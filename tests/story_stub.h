@@ -38,6 +38,8 @@ SfxRecord const& sfx_stub_record(unsigned index);
 unsigned story_stub_count();
 StoryEvent const& story_stub_event(unsigned index);
 unsigned story_stub_battles();
+// The first byte of the transient bits during the latest fade out of the world.
+uint8_t story_stub_faded_bits();
 unsigned story_stub_joins();
 NPC_ID story_stub_last_join();
 

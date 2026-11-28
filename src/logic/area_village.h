@@ -64,7 +64,9 @@ template <> struct NpcContent<NPC_BRAM> {
     static constexpr NpcDefinition PROGMEM definition{NPC_STAND, WEST, 1, 0, 0,    0,
                                                       0,         4,    0, 7, true, NPC_BODY_FIXED};
 
-    static void talk() {}
+    static void talk() {
+        story_talk(NPC_BRAM);
+    }
 };
 
 // A boulder rolls one tile away from the traveler who pushes it.

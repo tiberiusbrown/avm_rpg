@@ -3,15 +3,15 @@
 #include "world_assets.h"
 #include "chunk.h"
 constexpr uint8_t PROGMEM OUTDOOR_TILES[] = {
-    32, 32, 32, 53, 16, 35, 18, 32, 16, 18, 2, 1, 32, 16, 35, 18,
+    32, 32, 32, 53, 16, 35, 18, 32, 16, 18, 53, 32, 32, 16, 35, 18,
     16, 18, 3, 4, 2, 53, 88, 13, 22, 10, 89, 10, 32, 9, 12, 12,
     32, 89, 89, 13, 9, 9, 6, 32, 32, 9, 2, 32, 8, 10, 8, 10,
     32, 10, 9, 89, 10, 32, 10, 10, 89, 32, 10, 32, 10, 10, 32, 89,
-    16, 35, 18, 14, 32, 3, 4, 3, 4, 32, 53, 33, 3, 4, 32, 32,
+    16, 35, 18, 14, 32, 3, 4, 3, 4, 14, 10, 54, 3, 4, 32, 32,
     14, 2, 19, 20, 53, 32, 104, 88, 89, 14, 8, 89, 32, 32, 9, 2,
     10, 9, 9, 8, 9, 9, 10, 9, 10, 90, 105, 105, 107, 105, 88, 32,
     89, 89, 8, 10, 32, 9, 89, 8, 10, 32, 10, 9, 10, 32, 89, 2,
-    53, 3, 4, 3, 4, 19, 20, 19, 20, 32, 32, 32, 19, 20, 1, 32,
+    53, 3, 4, 3, 4, 19, 20, 19, 20, 13, 11, 55, 19, 20, 1, 32,
     16, 35, 18, 32, 3, 4, 32, 88, 9, 8, 14, 8, 32, 10, 32, 9,
     7, 7, 8, 90, 105, 107, 105, 105, 107, 106, 8, 9, 89, 10, 104, 105,
     105, 107, 88, 8, 10, 90, 105, 105, 107, 105, 88, 32, 89, 9, 10, 10,
@@ -42,15 +42,15 @@ constexpr uint8_t PROGMEM OUTDOOR_TILES[] = {
     32, 33, 23, 32, 6, 6, 89, 9, 6, 7, 89, 10, 32, 10, 7, 8,
     14, 89, 10, 23, 12, 6, 32, 72, 75, 89, 8, 22, 9, 90, 10, 10,
     7, 8, 89, 176, 128, 178, 9, 8, 10, 84, 65, 10, 8, 10, 89, 180,
-    181, 181, 78, 182, 39, 8, 84, 65, 9, 8, 22, 32, 22, 32, 32, 2,
+    181, 181, 78, 182, 39, 8, 84, 65, 39, 8, 22, 32, 22, 32, 32, 2,
     32, 3, 4, 23, 22, 13, 10, 10, 9, 9, 8, 89, 89, 10, 3, 4,
     10, 7, 10, 8, 6, 13, 72, 75, 9, 8, 10, 8, 2, 90, 8, 8,
     8, 9, 89, 192, 132, 194, 39, 6, 89, 85, 22, 39, 9, 7, 89, 196,
-    197, 197, 197, 198, 7, 10, 85, 9, 6, 22, 3, 4, 2, 1, 32, 32,
+    197, 197, 197, 198, 7, 10, 85, 9, 6, 38, 3, 4, 2, 1, 32, 32,
     14, 19, 20, 32, 23, 22, 89, 10, 9, 9, 9, 52, 9, 8, 19, 20,
     89, 53, 8, 2, 89, 6, 104, 105, 105, 107, 105, 105, 107, 106, 89, 8,
     7, 22, 38, 9, 84, 65, 10, 22, 86, 101, 7, 10, 8, 39, 8, 147,
-    148, 133, 149, 150, 12, 86, 101, 6, 10, 53, 19, 20, 53, 33, 3, 4,
+    148, 133, 149, 150, 12, 86, 101, 6, 39, 53, 19, 20, 53, 33, 3, 4,
     32, 3, 4, 2, 22, 6, 23, 2, 52, 10, 39, 10, 89, 9, 6, 8,
     89, 9, 22, 23, 7, 8, 22, 22, 13, 6, 9, 9, 9, 53, 22, 7,
     22, 89, 10, 9, 85, 8, 143, 38, 85, 89, 134, 6, 89, 89, 134, 89,
@@ -133,7 +133,7 @@ constexpr uint8_t PROGMEM OUTDOOR_TILES[] = {
     32, 33, 32, 32, 32, 2, 33, 32, 32, 32, 32, 32, 19, 20, 32, 32,
 };
 constexpr Area PROGMEM OUTDOOR_AREA{64, 32, 8, 8, OUTDOOR_TILES, {80, 224}};
-constexpr uint8_t PROGMEM INTERIORS_TILES[] = {
+constexpr uint8_t PROGMEM VILLAGE_INTERIORS_TILES[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
@@ -188,7 +188,7 @@ constexpr uint8_t PROGMEM INTERIORS_TILES[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0,
 };
-constexpr Area PROGMEM INTERIORS_AREA{76, 11, 10, 3, INTERIORS_TILES, {192, 96}};
+constexpr Area PROGMEM VILLAGE_INTERIORS_AREA{76, 11, 10, 3, VILLAGE_INTERIORS_TILES, {192, 96}};
 constexpr uint8_t PROGMEM RITUAL_TILES[] = {
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3,
@@ -219,6 +219,15 @@ constexpr uint8_t PROGMEM RITUAL_TILES[] = {
     0, 0, 0, 0,
 };
 constexpr Area PROGMEM RITUAL_AREA{30, 14, 4, 4, RITUAL_TILES, {32, 112}};
+constexpr uint8_t PROGMEM VILLAGE_CAVES_TILES[] = {
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 3, 27, 16, 25, 30, 2, 0, 0, 0, 0, 3, 32,
+    33, 34, 32, 6, 20, 22, 16, 2, 3, 34, 46, 46, 46, 19, 33, 32,
+    52, 2, 3, 33, 46, 46, 46, 71, 32, 34, 58, 2, 3, 45, 46, 46,
+    46, 7, 42, 33, 32, 2, 3, 41, 45, 34, 33, 11, 1, 1, 1, 8,
+    9, 1, 1, 1, 1, 8, 0, 0, 0, 0,
+};
+constexpr Area PROGMEM VILLAGE_CAVES_AREA{10, 9, 2, 3, VILLAGE_CAVES_TILES, {16, 48}};
 constexpr uint16_t PROGMEM TILE_COLLISION[] = {
     65535, 65280, 37887, 65520, 65295, 65535, 0, 0, 0, 0, 0, 0, 65280, 65535, 65535, 65535,
     61680, 65535, 3855, 61695, 4095, 65535, 0, 0, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
@@ -422,27 +431,28 @@ bool tile_portal(uint8_t tile) {
     return false;
 }
 constexpr uint16_t PROGMEM NPC_STATIC_COLLISION[] = {
-    65535, 65535,
+    65535, 65535, 65535,
 };
 uint16_t npc_static_collision(uint8_t frame) {
     return frame < NPC_STATIC_COUNT ? NPC_STATIC_COLLISION[frame] : 0;
 }
 #if !defined(RPG_AVM) || defined(RPG_FIXTURE_MAPS)
-static Area const PROGMEM* area_overrides[4];
+static Area const PROGMEM* area_overrides[5];
 void world_area_override(uint8_t id, Area const PROGMEM* area) {
-    if(id >= 1 && id <= 3)
+    if(id >= 1 && id <= 4)
         area_overrides[id] = area;
 }
 #endif
 Area const PROGMEM* world_area(uint8_t id) {
 #if !defined(RPG_AVM) || defined(RPG_FIXTURE_MAPS)
-    if(id >= 1 && id <= 3 && area_overrides[id])
+    if(id >= 1 && id <= 4 && area_overrides[id])
         return area_overrides[id];
 #endif
     switch(id) {
         case 1: return &OUTDOOR_AREA;
-        case 2: return &INTERIORS_AREA;
+        case 2: return &VILLAGE_INTERIORS_AREA;
         case 3: return &RITUAL_AREA;
+        case 4: return &VILLAGE_CAVES_AREA;
         default: return nullptr;
     }
 }

@@ -14,15 +14,16 @@ enum NPC_ID : uint8_t {
     NPC_BOULDER_B,
     NPC_BOULDER_C,
     NPC_BOULDER_D,
-    NPC_HOODED_FIGURE // The necromancer of the opening: a named speaker that no map casts.
+    NPC_HOODED_FIGURE, // The necromancer of the opening: a named speaker that no map casts.
+    NPC_LIGHTS_OUT_CAVE_BOULDER // A static object: the boulder over the lights-out cave.
 };
 // One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
-#define RPG_NPC_ID_LIMIT 9
+#define RPG_NPC_ID_LIMIT 10
 #endif
 inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 
 inline constexpr uint8_t NPC_ENEMY_FIRST = NPC_ID_LIMIT;
-static_assert(NPC_ENEMY_FIRST > NPC_HOODED_FIGURE, "enemy NPC identity range");
+static_assert(NPC_ENEMY_FIRST > NPC_LIGHTS_OUT_CAVE_BOULDER, "enemy NPC identity range");
 
 #endif

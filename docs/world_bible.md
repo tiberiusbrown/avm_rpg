@@ -9,7 +9,8 @@ A small village of a few homes and buildings, set at uneven distances along wind
 marked with signs: Alden's home, Eliza's home, Bram's home (locked), a shop, an inn, and a few
 other houses and buildings whose purposes are still open. Cliffs, a river, forest and rocks
 surround it. The only way out is the bridge south, and at the start of the story the watchman
-keeps it closed.
+keeps it closed: strange and violent creatures have appeared beyond the river. Eliza's home is in
+the northeast of the village, across it from Alden's.
 
 ## The forest clearings
 
@@ -17,7 +18,8 @@ Two clearings lie a short walk west of the village, walled by forest, rock, clif
 opens only toward the village.
 
 - The northern clearing is where the story begins. While Alden slept there, boulders rolled into
-  its opening.
+  its opening. At its north edge a boulder in a niche of the woods hides a way down into a cave,
+  where a floor of nine stone plates holds a gate shut over an old chest.
 - The southern clearing is reached by a path along the lake, which a fence closes.
 
 ## Residents
@@ -26,7 +28,7 @@ opens only toward the village.
 | --- | --- |
 | Alden | The traveler the player controls. Naps in the clearing, then walks home. |
 | Eliza | A village resident and Alden's friend. Keeps a two-room home with a kitchen, living area and bedroom, and asks Alden to chase out a giant rat. |
-| Bram | The village watchman, who blocks the bridge out of the village. |
+| Bram | The village watchman, who blocks the bridge out of the village and turns travelers back from the creatures beyond the river. |
 
 ## Story so far
 
@@ -45,6 +47,7 @@ friends, warriors and servants. He is known only as the Hooded Figure.
 ## Open questions
 
 - Who the hooded figure is, where the ritual chamber lies, and what had imprisoned the monsters.
-- Why the watchman keeps the village closed, and what lies beyond the bridge.
+- What the creatures beyond the river are, and what lies beyond the bridge.
 - Who will live in the other houses, and what the shop and inn will offer.
 - Why the path to the southern clearing is fenced.
+- Who built the plate floor in the cave below the northern clearing, and who left the chest.

@@ -4,10 +4,11 @@
 #include <stdint.h>
 #include "tile_ids.h"
 inline constexpr uint8_t AREA_OUTDOOR = 1;
-inline constexpr uint8_t AREA_INTERIORS = 2;
+inline constexpr uint8_t AREA_VILLAGE_INTERIORS = 2;
 inline constexpr uint8_t AREA_RITUAL = 3;
+inline constexpr uint8_t AREA_VILLAGE_CAVES = 4;
 // Area IDs run from 1 to NUM_AREAS, with no gaps.
-inline constexpr uint8_t NUM_AREAS = 3;
+inline constexpr uint8_t NUM_AREAS = 4;
 inline constexpr uint8_t TILESET_WORLD = 0;
 inline constexpr uint8_t TILESET_CAVE = 1;
 inline constexpr uint8_t TILESET_DUNGEON = 2;
@@ -18,6 +19,7 @@ constexpr uint8_t area_tileset(uint8_t area) {
     switch(area) {
         case 2: return TILESET_HOUSE;
         case 3: return TILESET_DUNGEON;
+        case 4: return TILESET_CAVE;
         default: return TILESET_WORLD;
     }
 }

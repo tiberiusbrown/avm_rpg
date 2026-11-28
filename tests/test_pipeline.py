@@ -357,11 +357,11 @@ class Pipeline(unittest.TestCase):
         maps, world, _ = load_world(self.root)
         by_symbol = {m.symbol: m for m in maps}
         self.assertEqual(by_symbol["OUTDOOR"].tileset, "world")
-        self.assertEqual(by_symbol["INTERIORS"].tileset, "house")
+        self.assertEqual(by_symbol["VILLAGE_INTERIORS"].tileset, "house")
         self.assertIs(by_symbol["OUTDOOR"].tiles, world)
         # Tile IDs are per tileset: the same ID names different tiles.
         self.assertEqual(world[0x41]["symbol"], "SIGN")
-        self.assertNotEqual(by_symbol["INTERIORS"].tiles[0x41]["symbol"], "SIGN")
+        self.assertNotEqual(by_symbol["VILLAGE_INTERIORS"].tiles[0x41]["symbol"], "SIGN")
         out = generate(self.root)
         areas, ids = out["area_ids.h"], out["tile_ids.h"]
         self.assertIn("TILESET_WORLD = 0;", areas)
@@ -372,7 +372,7 @@ class Pipeline(unittest.TestCase):
         for index, name in enumerate(("WORLD", "CAVE", "DUNGEON", "HOUSE")):
             self.assertIn(f"TILESET_{name} = {index};", areas)
         self.assertIn("TILESET_COUNT = 4;", areas)
-        interiors = by_symbol["INTERIORS"].area
+        interiors = by_symbol["VILLAGE_INTERIORS"].area
         self.assertIn(f"case {interiors}: return TILESET_HOUSE;", areas)
         self.assertIn("default: return TILESET_WORLD;", areas)
         self.assertIn("inline constexpr uint8_t TILE_SIGN = 65;", ids)

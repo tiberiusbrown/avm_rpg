@@ -52,12 +52,31 @@ and the canon in the same change.
 - Preserve deterministic rules, fixed capacities, and AVM memory/stack budgets.
 - Build and test in RelWithDebInfo; keep the playable `rpg.arduboy` updated in the repository root.
 - Test gameplay behavior and meaningful invariants, not frozen framebuffer contents or exact visual/animation sequences. Routine art, layout, and animation edits should not require test updates; keep display captures for human review.
+- Keep tests fast. The integration suite (`rpg_integration`) must finish within 30 seconds, excluding the build. Never let coverage grow until a suite runs longer: optimize it, or prune or shorten lower-value cases to make room. See [test runtime](#test-runtime).
 - Do not hardcode map positions in game code. Name the position as a point object in the map's Logic group and use the generated `positions::` constant. Derive nearby positions as offsets from a marker.
 - Before editing maps or tiles, read `assets/maps/AUTHORING.md`.
 
 - Define each essential NPC with `NpcPolicy<ID> : AtOneOf<...>` and `NpcContent<ID>` in its area header; use `When<POS, predicate>` for saved quest conditions. Keep possible sites and conditions together, without a second location registry or per-identity coordinates. Add positions in Tiled. Identity, portrait row and active slot are independent.
 - Preserve the eight-slot compact actor prefix, bounded candidate priority (higher priority then lower ID), guarded offscreen activation/retirement and pinned essential NPCs with unfinished target/route movement. Reacquire actor pointers after NPC-stage compaction. Run the full NPC stage every frame and throughout destination scene preparation.
 - Python emits map catalogs and area dimensions; C++20 owns chunk specialization and dense PROGMEM function tables. Keep 24-bit code pointers, full LTO and complete stack bounds. A save holds the NPC pool: loading validates it and resumes those actors, and location policies cast others through ordinary admission.
+
+## Test runtime
+
+- The integration suite (`rpg_integration`, `tests/guest_integration.py`) runs within 30 seconds,
+  with margin: it takes about 17 seconds on 20 cores. It prints a warning when it runs longer. A
+  change that adds a case keeps the total within the limit.
+- Spend the time near the frame budget. Keep watch on environments whose longest frames come close
+  to 320,000 cycles, such as the boulder gate, fades and menus, battle actions and the opening.
+  Areas far below the budget need no continuing device coverage: do not add exhaustive walks,
+  playthroughs or per-feature device scenarios for them.
+- Cover game rules with the native CTest suites, which are cheap. Use the device suite for what
+  only an emulated device shows: frame times, both interpreters, saves on the chip, and guest code
+  generation.
+- Optimize before cutting: run independent cases side by side, start past the opening cutscene
+  (`start_new_game` does), place the player instead of walking there, and measure only the frames
+  that matter.
+- A scenario written to check one change can stay in `rpg_device_tests` to be run by hand or by
+  the on-demand `rpg_integration_full` measurement run, outside the suite.
 
 ## UI panel style
 

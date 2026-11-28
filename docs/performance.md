@@ -727,11 +727,11 @@ the reports are not inputs to the build or tests. This document retains the
 summary of the measurement above.
 
 The integration script creates a fresh directory, launches actual ELF and package
-guests, runs frame-based input scenarios, and records avm-prof traces/HTML reports.
-The default `rpg_integration` target runs representative guest geometry, all-tile
-lookup validation, normal/FXC device smoke scenarios and 100 ms profiles. Full
-performance evidence requires `rpg_integration_full` (or the script's `--full` flag),
-which retains exhaustive guest geometry, all device scenarios and 8-second profiles.
+guests and runs frame-based input scenarios. The default `rpg_integration` target runs
+representative guest geometry, all-tile lookup validation and the device scenarios that
+watch the frame budget, within 30 seconds. Full performance evidence requires
+`rpg_integration_full` (or the script's `--full` flag), which adds exhaustive guest
+geometry, all device scenarios and 8-second avm-prof traces with HTML reports.
 The collector reads `latest-full-verification.txt`; `latest-verification.txt` points
 to the most recent run of either suite. Device battle scenarios wait for instrumented
 input/result readiness with bounded deadlines rather than spending a fixed 120 million

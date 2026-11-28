@@ -1,5 +1,7 @@
 #include "story.h"
 
+#include "dialog.h"
+#include "lights_out_cave.h"
 #include "quests/giant_rat.h"
 #include "quests/go_home.h"
 
@@ -9,12 +11,25 @@ RPG_NOINLINE void story_update() {
         giant_rat_update();
 }
 
-void story_talk(NPC_ID id) {
-    giant_rat_talk(id);
+// Bram turns everyone back. A traveler who has fought one of the creatures says so. Out of line,
+// so that the exploration frame, where conversations start, stays small.
+RPG_NOINLINE static void talk_to_bram() {
+    dialog::bram::blocked();
+    if(game.get_flag(FLAG_RAT_DEFEATED))
+        dialog::bram::rat_reply();
 }
 
-void story_push_boulder(NPC_ID id) {
-    go_home_push_boulder(id);
+void story_talk(NPC_ID id) {
+    if(!giant_rat_talk(id) && id == NPC_BRAM)
+        talk_to_bram();
+}
+
+// Out of line for the same reason: every boulder answers through it.
+RPG_NOINLINE void story_push_boulder(NPC_ID id) {
+    if(id == NPC_LIGHTS_OUT_CAVE_BOULDER)
+        lights_out_cave_push_boulder();
+    else
+        go_home_push_boulder(id);
 }
 
 // Out of line: the exploration loop asks every frame, and inlining would grow the frame that

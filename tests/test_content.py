@@ -1,5 +1,5 @@
 """Content checks: the village and forest clearing, the house interiors, the boulder gate, the
-ritual chamber and the tile semantics that assets/maps/AUTHORING.md, AUTHORING_INTERIOR.md and
+cave under the clearing, the ritual chamber and the tile semantics that assets/maps/AUTHORING.md, AUTHORING_INTERIOR.md and
 AUTHORING_DUNGEON.md describe."""
 
 import re
@@ -16,8 +16,8 @@ from generate_assets import (CHUNK_HEIGHT, CHUNK_WIDTH, collision_pixel_solid, l
 
 maps, tiles, names = load_world(ROOT)
 by_symbol = {m.symbol: m for m in maps}
-assert set(by_symbol) == {"OUTDOOR", "INTERIORS", "RITUAL"}
-m, interiors = by_symbol["OUTDOOR"], by_symbol["INTERIORS"]
+assert set(by_symbol) == {"OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES"}
+m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
 start = names[m.spawn]["tx"], names[m.spawn]["ty"]
@@ -272,7 +272,8 @@ assert {0x06, 0x07, 0x16, 0x17} <= set(m.data), "outdoor floors vary across gras
 assert {0x08, 0x09, 0x0A, 0x59} <= set(m.data), "outdoor floors use sparse grass too"
 assert 0 not in m.data, "0x00 is EMPTY and must not be painted outdoors"
 assert 255 not in m.data, "every outdoor cell is painted"
-assert {o["handler"] for o in m.objects if o["handler"]} == {"enter_house", "show_message"}
+assert {o["handler"] for o in m.objects if o["handler"]} == {
+    "enter_house", "lights_out_cave_entrance", "show_message"}
 assert {o["handler"] for o in interiors.objects if o["handler"]} == {"leave_house"}
 
 # The southern clearing is closed off by a fence until a later scene opens it. Shut, it cannot be
@@ -653,6 +654,24 @@ garden = position("ElizaGarden")
 assert garden in seen and tiles[at(*garden)]["collision"] == 0
 
 
+def walk_length(first, last):
+    """The fewest steps between two cells of the open outdoor ground."""
+    length, queue = {first: 0}, deque([first])
+    while queue:
+        cell = queue.popleft()
+        for step in adjacent(cell):
+            if step in floor and step not in length:
+                length[step] = length[cell] + 1
+                queue.append(step)
+    return length[last]
+
+
+# Eliza lives across the village from Alden, so her quest leads through it.
+fronts = {name: (position(f"{name}Door")[0], position(f"{name}Door")[1] + 1) for name in ("Alden", "Eliza")}
+assert walk_length(village_side, fronts["Eliza"]) >= 2 * walk_length(village_side, fronts["Alden"])
+assert walk_length(fronts["Alden"], fronts["Eliza"]) >= 20
+
+
 def check_rugs(area):
     """Every rug or carpet of several cells is a complete rectangle of at least 2x2 pieces,
     each in its place. Only furniture inside its outline may hide a piece."""
@@ -971,11 +990,118 @@ for y in range(ritual.height):
 for name in ("RitualPanStart", "RitualReveal", "RitualAltar", "RitualCircle"):
     assert names[name]["area"] == ritual.area, name
 
+# The lights-out cave. A boulder in a niche of the northern clearing hides its entrance: on the
+# entrance it closes the niche, and its one way to roll uncovers the way down.
+entrance, aside = position("LightsOutCaveEntrance"), position("LightsOutCaveBoulderAside")
+niche = cells_of("LightsOutCaveAlcove")
+assert niche == {entrance, aside} and aside == (entrance[0], entrance[1] - 1)
+assert len({(x // CHUNK_WIDTH, y // CHUNK_HEIGHT) for x, y in niche}) == 1, "the boulder leaves its chunk"
+assert tiles[at(*entrance)]["symbol"] == "HOLE_LADDER"
+assert tiles[at(*aside)]["symbol"].startswith("GRASS_")
+for x, y in niche:
+    assert all(tiles[at(x + dx, y)]["collision"] == 0xFFFF for dx in (-1, 1)), "the niche has a side way"
+assert tiles[at(aside[0], aside[1] - 1)]["collision"] == 0xFFFF
+below = entrance[0], entrance[1] + 1
+assert below in seen
+covered = standing_tiles(Ground(m, blocked={entrance}).walk(below))
+assert not niche & covered, "the boulder does not close the niche"
+assert entrance in standing_tiles(Ground(m, blocked={aside}).walk(below))
+
+caves = by_symbol["VILLAGE_CAVES"]
+assert caves.tileset == "cave" and 255 not in caves.data
+assert {o["handler"] for o in caves.objects if o["handler"]} == {
+    "lights_out_cave_plate", "open_chest", "show_state", "take_passage"}
+
+
+def cave_tile(x, y):
+    return caves.tiles[caves.data[y * caves.width + x]]
+
+
+ladder, gate, chest = (position(f"LightsOutCave{name}") for name in ("Ladder", "Gate", "Chest"))
+plates, rooms = cells_of("LightsOutCavePlates"), cells_of("LightsOutCaveRooms")
+assert cave_tile(*ladder)["symbol"] == "LADDER_UP" and cave_tile(*gate)["symbol"] == "GATE_SIDE"
+assert cave_tile(*chest)["symbol"] == "CHEST_CLOSED"
+assert all(cave_tile(*cell)["symbol"] == "PRESSURE_PLATE" for cell in plates)
+# The plates touch in a 3x3 board, with the gate east of its middle row.
+west, north = min(plates)
+assert plates == {(west + x, north + y) for x in range(3) for y in range(3)}
+assert gate == (west + 3, north + 1)
+arrival = ladder[0], ladder[1] + 1
+shut = standing_tiles(Ground(caves).walk(arrival))
+opened = standing_tiles(Ground(caves, opened={gate}).walk(arrival))
+assert plates <= shut and not any(step in shut for step in adjacent(chest)), "the gate holds nothing shut"
+assert any(step in opened for step in adjacent(chest)), "the chest cannot be reached"
+assert opened - {ladder} <= rooms, "LightsOutCaveRooms does not cover the cave"
+for cell in rooms:
+    if cave_tile(*cell)["collision"] == 0:
+        assert cell in opened, f"the cave floor at {cell} is walled off"
+# The gate is on screen from anywhere on the board: its whole width, and at least three quarters
+# of its height.
+for x, y in Ground(caves).walk(arrival):
+    if ((x + 8) >> 4, (y + 12) >> 4) not in plates:
+        continue
+    left = min(max(x - (128 - 16) // 2, 0), caves.width * 16 - 128)
+    top = min(max(y - (64 - 16) // 2, 0), caves.height * 16 - 64)
+    assert left <= gate[0] * 16 <= left + 128 - 16, (x, y)
+    assert min(gate[1] * 16 + 16, top + 64) - max(gate[1] * 16, top) >= 12, (x, y)
+# Lights Out, walked on this floor: each step onto a plate toggles it and the plates beside it.
+# Every arrangement that the traveler can make can still be solved, so nobody is ever stuck.
+bits = {cell: 1 << i for i, cell in enumerate(sorted(plates, key=lambda c: (c[1], c[0])))}
+toggles = {cell: bits[cell] | sum(bits.get(step, 0) for step in adjacent(cell)) for cell in plates}
+solved = sum(bits.values())
+first = arrival, 0
+came_from, queue = {first: []}, deque([first])
+while queue:
+    cell, down = queue.popleft()
+    if down == solved:
+        continue
+    for step in adjacent(cell):
+        if step not in shut or step == gate:
+            continue
+        state = step, down ^ toggles.get(step, 0)
+        if state not in came_from:
+            came_from[state] = []
+            queue.append(state)
+        came_from[state].append((cell, down))
+good = {state for state in came_from if state[1] == solved}
+assert good, "the plates cannot all be lowered"
+queue = deque(good)
+while queue:
+    for state in came_from[queue.popleft()]:
+        if state not in good:
+            good.add(state)
+            queue.append(state)
+assert len(good) == len(came_from), "the walker can reach an arrangement with no way to the solution"
+# Something moves in sight of every floor cell, and every chunk with floor has an ambient effect.
+for x, y in opened:
+    assert any(
+        any(rows is not None for rows in cave_tile(x + dx, y + dy)["phases"])
+        for dx in range(-5, 6) for dy in range(-3, 4)
+        if 0 <= x + dx < caves.width and 0 <= y + dy < caves.height
+    ), f"nothing moves in sight of {(x, y)}"
+    chunk_x, chunk_y = x // CHUNK_WIDTH * CHUNK_WIDTH, y // CHUNK_HEIGHT * CHUNK_HEIGHT
+    assert any(
+        cave_tile(cx, cy)["ambient"] != "none"
+        for cx in range(chunk_x, min(chunk_x + CHUNK_WIDTH, caves.width))
+        for cy in range(chunk_y, min(chunk_y + CHUNK_HEIGHT, caves.height))
+    ), f"no ambient tile in the chunk of {(x, y)}"
+# No other cave of the shared map is on screen from anywhere the traveler can stand.
+cave_rooms = {name: cells_of(name) for name, o in names.items()
+              if o["area"] == caves.area and name.endswith("Rooms")}
+for name, room in cave_rooms.items():
+    for x, y in room:
+        if cave_tile(x, y)["collision"] == 0:
+            seen_cells = {(x + dx, y + dy) for dx in range(-5, 6) for dy in range(-3, 4)}
+            assert not any(seen_cells & other for key, other in cave_rooms.items() if key != name), (name, x, y)
+
 # Static NPC images block with convex shapes, and the boulders fill their cells.
-symbols, collisions, _, _ = static_npc_frames(ROOT)
-assert {"BOULDER", "BOULDER_SPLIT"} <= set(symbols)
+symbols, collisions, _, alphas = static_npc_frames(ROOT)
+assert {"BOULDER", "BOULDER_SPLIT", "BOULDER_COVER"} <= set(symbols)
 assert all(mask in CONVEX for mask in collisions)
-assert all(collisions[symbols.index(name)] == 0xFFFF for name in ("BOULDER", "BOULDER_SPLIT"))
+assert all(collisions[symbols.index(name)] == 0xFFFF
+           for name in ("BOULDER", "BOULDER_SPLIT", "BOULDER_COVER"))
+# The covering boulder hides every pixel of the cell under it, and the hole there with them.
+assert all(set(row) == {"#"} for row in alphas[symbols.index("BOULDER_COVER")])
 
 for path in (ROOT / "assets/maps").glob("*.tmx"):
     node = ET.parse(path).getroot()
@@ -1013,6 +1139,6 @@ for script, beats in load_scripts(ROOT):
         )
 print(
     "PASS village and clearings, trap-free boulder gate, sealed border and fenced clearing, open "
-    "fences, linked houses, roof and rug joins, tile semantics, no guest allocations and only "
-    "played sound effects and spoken dialog"
+    "fences, linked houses, roof and rug joins, the lights-out cave, tile semantics, no guest "
+    "allocations and only played sound effects and spoken dialog"
 )

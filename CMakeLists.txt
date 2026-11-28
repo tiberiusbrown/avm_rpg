@@ -42,7 +42,7 @@ option(RPG_BUILD_GUEST "Build guest programs using installed SDK" ON)
 file(GLOB_RECURSE LOGIC_HEADERS CONFIGURE_DEPENDS src/logic/*.h src/logic/*.inc)
 file(GLOB_RECURSE QUEST_HEADERS CONFIGURE_DEPENDS src/quest*.h src/quests/*.h)
 set(RULES src/encounter.cpp src/equipment.cpp src/supplies.cpp src/shop.cpp src/game.cpp src/party_progress.cpp src/runtime_workspace.cpp src/world.cpp src/save.cpp src/npc.cpp src/soundscape.cpp src/logic/npc_logic.cpp src/logic/npc_appearance.cpp src/logic/story.cpp
-    src/quests/go_home.cpp src/quests/giant_rat.cpp generated/dialog.cpp src/cutscene_stage.cpp src/battle.cpp src/battle_enemies.cpp src/battlefields.cpp src/battle_ai.cpp src/rng.cpp generated/map_assets.cpp src/chunk_dispatch.cpp generated/npc_routes.cpp
+    src/logic/lights_out_cave.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp generated/dialog.cpp src/cutscene_stage.cpp src/battle.cpp src/battle_enemies.cpp src/battlefields.cpp src/battle_ai.cpp src/rng.cpp generated/map_assets.cpp src/chunk_dispatch.cpp generated/npc_routes.cpp
     src/quest_runtime.cpp)
 add_library(rpg_rules STATIC ${RULES})
 target_compile_features(rpg_rules PUBLIC cxx_std_20)
@@ -61,7 +61,7 @@ endif()
 set(FIXTURE_RULES ${RULES})
 list(REMOVE_ITEM FIXTURE_RULES src/logic/story.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp
     generated/dialog.cpp generated/npc_routes.cpp)
-set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=17 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
+set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=18 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
     RPG_NPC_CONTENT_HEADER="fixtures/content.h")
 function(fixture_rules name)
     add_library(${name} STATIC ${FIXTURE_RULES} tests/fixtures/routes.cpp)
@@ -403,7 +403,7 @@ if(RPG_BUILD_GUEST)
                 -DRPG_AVM=1 -DRPG_NPC_ID_LIMIT=65 -DRPG_DISABLE_ENEMY_SPAWNS
                 -I "${CMAKE_CURRENT_SOURCE_DIR}/src" -I "${CMAKE_CURRENT_SOURCE_DIR}/generated"
                 -c "${CMAKE_CURRENT_SOURCE_DIR}/${source}" -o "${object}"
-            DEPENDS "${source}" src/rpg.h src/cutscene_stage.h src/perks.def src/npc.h src/npc_types.h src/npc_ids.h src/journal.h src/text_wrap.h src/party_ui.h src/equipment.h src/equipment_ids.h src/supplies.h src/supplies_ui.h src/shop.h src/shop_ui.h src/pause_menu.h ${QUEST_HEADERS}
+            DEPENDS "${source}" src/rpg.h src/flags.h src/cutscene_stage.h src/perks.def src/npc.h src/npc_types.h src/npc_ids.h src/journal.h src/text_wrap.h src/party_ui.h src/equipment.h src/equipment_ids.h src/supplies.h src/supplies_ui.h src/shop.h src/shop_ui.h src/pause_menu.h ${QUEST_HEADERS}
                 ${ASSET_OUTPUTS} ${MUSIC_OUTPUTS} ${SDK_DEPS} "${AVM_CLANG}"
             VERBATIM)
         list(APPEND SCALING_UI_OBJECTS "${object}")

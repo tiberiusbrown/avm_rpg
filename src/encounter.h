@@ -4,6 +4,10 @@
 #include "rpg.h"
 
 inline constexpr uint16_t REMEMBER_DELAY_FRAMES = 15000;
+// A hostile actor starts a battle once its position is within this many pixels of the player's
+// along both axes, so one on any neighboring tile does. A solid tile between two actors keeps
+// them farther apart than this.
+inline constexpr uint8_t ENEMY_CONTACT_RANGE = TILE;
 
 struct EnemyPursuit {
     uint8_t detect, disengage, leash;

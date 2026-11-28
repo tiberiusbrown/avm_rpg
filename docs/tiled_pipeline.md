@@ -29,7 +29,7 @@ layer atlases instead; see [Animation](#animation).
 
 **Each map uses exactly one tileset, and the game selects the tileset by area.** A map
 with two tileset references is rejected. Outdoor maps use `world.tsx` with
-`tiles16.png`, `interiors.tmx` uses `house.tsx` with `tiles16_house.png`, and `ritual.tmx` uses
+`tiles16.png`, `village_interiors.tmx` uses `house.tsx` with `tiles16_house.png`, and `ritual.tmx` uses
 `dungeon.tsx` with `tiles16_dungeon.png`. `cave.tsx` is for caves; no map uses it yet, and its
 battlefields do. The
 TSX `name` attribute names the tileset in generated code and must be a lower-case identifier.
@@ -269,10 +269,11 @@ Keep RelWithDebInfo and guest full LTO. For native-only builds pass `-HostOnly`.
 Full-device QA requires matching `AVM_SOURCE_ROOT` and `AVM_BUILD_ROOT`; SDK-only
 builds still run LLDB guest probes and source profiles, with device QA explicitly
 skipped. `rpg_integration` runs distinct collision masks, validates every tile lookup
-against TSX metadata, exercises device smoke scenarios, and records 100 ms profiles.
-`rpg_integration_full` enables the exhaustive collision matrix, full normal/FXC device
-QA and 8-second profiles. Use the full target before collecting evidence; the collector
-reads `build/latest-full-verification.txt`, independently of subsequent fast runs.
+against TSX metadata, and runs the device scenarios that watch the frame budget, all within
+30 seconds. `rpg_integration_full` is an on-demand measurement run with the exhaustive
+collision matrix, every normal/FXC device scenario and 8-second profiles. Use it before
+collecting evidence; the collector reads `build/latest-full-verification.txt`,
+independently of subsequent fast runs.
 Each integration run records stage times in `results.json` and prints them as it runs.
 The default build refreshes root `rpg.arduboy` and builds the marker-bearing
 `build/artifacts/rpg_qa.arduboy` that device QA reads.

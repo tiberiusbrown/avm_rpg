@@ -11,7 +11,7 @@ static_assert(OUTDOOR_WIDTH == 64 && OUTDOOR_HEIGHT == 32,
 namespace {
 
 struct OpenFloor {
-    uint8_t tiles[INTERIORS_WIDTH * INTERIORS_HEIGHT];
+    uint8_t tiles[VILLAGE_INTERIORS_WIDTH * VILLAGE_INTERIORS_HEIGHT];
 };
 
 constexpr OpenFloor open_floor() {
@@ -28,13 +28,17 @@ constexpr Area PROGMEM OUTDOOR{
     OUTDOOR_CHUNK_COLUMNS, OUTDOOR_CHUNK_ROWS,
     FIXTURE_FIELD_TILES,   {(sites::PLAYER_START.x) * TILE, (sites::PLAYER_START.y) * TILE}};
 
-constexpr Area PROGMEM INTERIORS{INTERIORS_WIDTH,      INTERIORS_HEIGHT, INTERIORS_CHUNK_COLUMNS,
-                                 INTERIORS_CHUNK_ROWS, FLOOR.tiles,      {TILE, TILE}};
+constexpr Area PROGMEM VILLAGE_INTERIORS{VILLAGE_INTERIORS_WIDTH,
+                                         VILLAGE_INTERIORS_HEIGHT,
+                                         VILLAGE_INTERIORS_CHUNK_COLUMNS,
+                                         VILLAGE_INTERIORS_CHUNK_ROWS,
+                                         FLOOR.tiles,
+                                         {TILE, TILE}};
 
 struct Install {
     Install() {
         world_area_override(AREA_OUTDOOR, &OUTDOOR);
-        world_area_override(AREA_INTERIORS, &INTERIORS);
+        world_area_override(AREA_VILLAGE_INTERIORS, &VILLAGE_INTERIORS);
     }
 };
 

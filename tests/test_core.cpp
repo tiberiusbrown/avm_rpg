@@ -176,6 +176,31 @@ static void hostile_patrol_unloads() {
     }
 }
 
+// A hostile actor within a tile of the player along both axes starts a battle without touching,
+// and one a pixel farther along either axis does not.
+static void contact_range() {
+    static_assert(ENEMY_CONTACT_RANGE == TILE);
+    game_new();
+    story_stub_reset(BATTLE_DEFEAT);
+    constexpr int OFFSETS[] = {-TILE - 1, -TILE, 0, TILE, TILE + 1};
+    for(int dx : OFFSETS)
+        for(int dy : OFFSETS) {
+            enter_enemy_site(sites::GROVE_WOLF, 3 * TILE);
+            auto* wolf = npc_find(WOLF);
+            CHECK(wolf);
+            wolf->timer = 20; // It waits where it is put.
+            wolf->actor.x = (uint16_t)(game.player.x + dx);
+            wolf->actor.y = (uint16_t)(game.player.y + dy);
+            unsigned const before = story_stub_battles();
+            game.ticks = 1;
+            npc_update();
+            bool const inside = dx >= -TILE && dx <= TILE && dy >= -TILE && dy <= TILE;
+            // The defeat that the stub returns ends the game, so a battle reports false.
+            CHECK(encounter_run() != inside);
+            CHECK(story_stub_battles() == before + inside);
+        }
+}
+
 static void enemy_encounters() {
     game_new();
     story_stub_reset(BATTLE_VICTORY);
@@ -435,7 +460,7 @@ static void saves() {
     CHECK(game.dimensions.width_tiles == OUTDOOR_WIDTH);
     CHECK(cached_tile(sites::SIGN) == TILE_SIGN);
 
-    static_assert(SAVE_VERSION == 27 && sizeof(PartyMember) == 11);
+    static_assert(SAVE_VERSION == 28 && sizeof(PartyMember) == 11);
     static_assert(MOVEMENT_STEP == 0 && MOVEMENT_LEAP == 1 && MOVEMENT_CHARGE == 2);
     static_assert(ATTACK_STRIKE == 0 && ATTACK_SHOOT == 1 && ATTACK_REACH == 2 &&
                   ATTACK_IMPACT == 3 && ATTACK_REND == 4);
@@ -731,6 +756,7 @@ int main() {
     animate();
     movement();
     hostile_patrol_unloads();
+    contact_range();
     enemy_encounters();
     saves();
     party_statistics();

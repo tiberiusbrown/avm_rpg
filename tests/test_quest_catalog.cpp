@@ -197,7 +197,7 @@ static void markers() {
     test_status[6] = QUEST_ACTIVE;
     CHECK(quest_marker(Q(6), AREA_OUTDOOR, marker) && marker == sites::SIGN);
     // The quest answers only for its own area, and the map shows only the tracked quest.
-    CHECK(!quest_marker(Q(6), AREA_INTERIORS, marker));
+    CHECK(!quest_marker(Q(6), AREA_VILLAGE_INTERIORS, marker));
     CHECK(!quest_map_marker(AREA_OUTDOOR, marker));
     CHECK(quest_select(Q(6)) && quest_map_marker(AREA_OUTDOOR, marker) && marker == sites::SIGN);
     // A marker outside its map is refused, whatever the quest computed.

@@ -5,7 +5,7 @@
 
 // A wandering, a chasing and a patrolling enemy for engine tests.
 inline constexpr uint8_t FIXTURE_PATROL = 1;
-template <> inline constexpr uint8_t PATROL_AREA<FIXTURE_PATROL> = AREA_INTERIORS;
+template <> inline constexpr uint8_t PATROL_AREA<FIXTURE_PATROL> = AREA_VILLAGE_INTERIORS;
 
 inline constexpr BattleEncounter PROGMEM BATTLE_GROVE_WOLVES = battle_encounter(ENEMY_WOLF);
 inline constexpr BattleEncounter PROGMEM BATTLE_MINE_SCOUTS =

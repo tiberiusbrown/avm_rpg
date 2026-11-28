@@ -1,13 +1,21 @@
-"""Run genuine SDK-emulated guests, optional full-device QA, and source profiles."""
+"""Run genuine SDK-emulated guests and device QA.
+
+The default suite must finish within SUITE_LIMIT_SECONDS. It watches the workloads that run closest
+to the frame budget and checks what only an emulated device can show; the native CTest suites own
+game rules. Keep it that way: before adding to it, make room, and leave broad coverage to --full or
+to a scenario run by hand. --full is the on-demand measurement run behind collect_evidence.py.
+"""
 
 import argparse
 import hashlib
 import json
+import os
 import re
 import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -16,10 +24,31 @@ from elf import symbols
 from generate_assets import load_world
 
 TIMINGS = {}
+SUITE_LIMIT_SECONDS = 30
+FRAME_BUDGET = 320000
+# The summary lists the workloads whose longest frame reaches this share of the budget.
+WATCH_FRACTION = 0.8
 
-# A presses, one every 1.6 emulated seconds, that outlast the opening cutscene, its lines and
-# the button that ends it.
-OPENING_PRESSES = 45
+# The device scenarios of the default suite as (guest, package variant, scenario), the longest
+# first. `boot` is the one scenario that watches the opening cutscene; the others start past it.
+QUICK_CASES = [
+    ("rpg_qa", "", "boot"),  # Title, audio and every frame of the opening.
+    ("rpg_qa", "", "battle-peaks"),  # Battle entry and the longest battle actions.
+    ("rpg_qa", "", "gate"),  # The longest exploration frames.
+    ("rpg_qa", "", "smoke"),  # Input, menus, save and restart.
+    ("rpg_qa", ".fxc", "smoke"),  # The same on the FX-C chip and its interpreter.
+    ("rpg_qa", "", "transitions"),  # Fades, pause, load and Journal, all near the budget.
+    ("m0_proof", "", "proof"),
+]
+FULL_SCENARIOS = [
+    "story", "sounds", "cave", "perk-ranks", "battle-classes", "battle-formation", "pause",
+    "journal", "enemy-chase", "game-over", "battle",
+]
+FULL_CASES = [("m0_proof", "", "proof")] + [
+    ("rpg_qa", variant, scenario)
+    for variant, mode in (("", "normal"), (".fxc", "fxc"))
+    for scenario in [mode, *FULL_SCENARIOS]
+]
 
 
 def run(argv, log):
@@ -47,25 +76,12 @@ def lldb(sdk, elf, commands, log):
     return run([exe, "--no-lldbinit", "--batch", "--source", script, elf], log)
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--sdk", type=Path, required=True)
-    parser.add_argument("--build", type=Path, required=True)
-    parser.add_argument(
-        "--full", action="store_true",
-        help="Run exhaustive guest/device QA and 8-second profiles",
-    )
-    args = parser.parse_args()
-    sdk = args.sdk.resolve()
-    build = args.build.resolve()
-    artifacts = build / "artifacts"
-    work = Path(tempfile.mkdtemp(prefix="verification-", dir=build))
-    started = time.monotonic()
-    print(f"Verification artifacts: {work}", flush=True)
-    profiler = sdk / "bin" / ("avm-prof.exe" if sys.platform == "win32" else "avm-prof")
-    # Fail before running expensive guests if the installed tools cannot load.
-    run([profiler, "--help"], work / "profiler-preflight.log")
-    lldb(sdk, artifacts / "m0_proof.elf", ["version"], work / "lldb-preflight.log")
+def values_of(output, kind):
+    return [int(v) for v in re.findall(rf"\({kind}\) \$\d+ = (\d+)", output)]
+
+
+def sdk_input_check(sdk, artifacts, work, maps, names):
+    """Walking, pausing and a menu choice through avm-lldb, which needs no device harness."""
     commands = [
         "breakpoint set --name loop",
         "run",
@@ -76,14 +92,15 @@ def main():
         "avm run-for 100ms",
         "avm button set",
         "avm run-for 500ms",
+        # A new game's opening cutscene takes most of a minute, so it is marked as seen before
+        # the guest asks whether it is due.
+        "breakpoint set --name story_cutscene_due",
         "avm button set A",
-        "avm run-for 100ms",
+        "continue",
+        "breakpoint delete 2",
+        "expr game.flags.bytes[0] = (unsigned char)(game.flags.bytes[0] | 2)",
         "avm button set",
-        # A new game opens with its cutscene and then a line from the traveler. A closes each
-        # line, and the game ignores it while the scene plays.
-        *["avm run-for 1500ms", "avm button set A", "avm run-for 100ms", "avm button set"]
-        * OPENING_PRESSES,
-        "avm run-for 500ms",
+        "avm run-for 1000ms",
         "expr (int)game.ticks",
         "expr (int)game.player.x",
         "avm button set DOWN",
@@ -114,9 +131,8 @@ def main():
         "thread backtrace",
     ]
     output = lldb(sdk, artifacts / "rpg.elf", commands, work / "sdk-input.log")
-    values = [int(v) for v in re.findall(r"\(int\) \$\d+ = (\d+)", output)]
+    values = values_of(output, "int")
     # The player starts on the map's spawn marker and walks down from it.
-    maps, _, names = load_world(ROOT)
     spawn = names[next(m for m in maps if m.symbol == "OUTDOOR").spawn]
     assert (
         values[0] > 0
@@ -127,6 +143,9 @@ def main():
     # The opening menu holds Resume, Save, Map and Audio, so the third row opens the map.
     assert values[5] == 1
     assert "map_screen" in output and "explore" in output
+
+
+def m0_check(sdk, artifacts, work):
     proof = [
         # M0 returns from loop every frame; setup is a one-shot stop during boot.
         "breakpoint set --name setup",
@@ -150,7 +169,7 @@ def main():
         f'avm display save "{work / "proof.pgm"}" --mode logical',
     ]
     output = lldb(sdk, artifacts / "m0_proof.elf", proof, work / "m0-proof.log")
-    values = [int(v) for v in re.findall(r"\(int\) \$\d+ = (\d+)", output)]
+    values = values_of(output, "int")
     assert (
         values[0] > 24
         and values[1] > 24
@@ -161,98 +180,171 @@ def main():
     assert any((work / "proof.pgm").read_bytes()[len(b"P5\n128 64\n255\n") :]), (
         "blank M0 framebuffer"
     )
-    measurements = []
-    guest_checks = {}
-    for name, minimum in [("m15_probe", 32), ("m16_probe", 1000)]:
-        commands = ["breakpoint set --name probe_done", "run"]
-        if name == "m15_probe" and args.full:
-            commands = [
-                "breakpoint set --name setup",
-                "run",
-                "breakpoint delete 1",
-                "expr probe_exhaustive = true",
-                "breakpoint set --name probe_done",
-                "continue",
-            ]
-        # The check counter is 16 bits wide and can pass 32767.
-        commands += ["expr (unsigned)probe_checks", "expr (unsigned)probe_failure"]
-        if name == "m15_probe":
-            commands += ["expr (unsigned long)probe_collision_hash"]
-        output = lldb(
-            sdk,
-            artifacts / f"{name}.elf",
-            commands,
-            work / f"{name}.log",
-        )
-        values = [
-            int(v) for v in re.findall(r"\(unsigned (?:int|long)\) \$\d+ = (\d+)", output)
+
+
+def probe_check(sdk, artifacts, work, maps, name, minimum, exhaustive):
+    """Runs a guest rules probe and returns the number of checks that it passed."""
+    commands = ["breakpoint set --name probe_done", "run"]
+    if exhaustive:
+        commands = [
+            "breakpoint set --name setup",
+            "run",
+            "breakpoint delete 1",
+            "expr probe_exhaustive = true",
+            "breakpoint set --name probe_done",
+            "continue",
         ]
-        assert (
-            len(values) == (3 if name == "m15_probe" else 2)
-            and values[0] >= minimum
-            and values[1] == 0
-        ), f"{name}: {values}"
-        if name == "m15_probe":
-            expected = 2166136261
-            for area in sorted(maps, key=lambda m: m.area):
-                for tile in range(256):
-                    mask = area.tiles[tile]["collision"] if tile != 255 else 0xFFFF
-                    for byte in (mask & 255, mask >> 8):
-                        expected = ((expected ^ byte) * 16777619) & 0xFFFFFFFF
-            assert values[2] == expected, (
-                "guest tile collision lookup differs from TSX metadata"
-            )
-        guest_checks[name] = values[0]
+    # The check counter is 16 bits wide and can pass 32767.
+    commands += ["expr (unsigned)probe_checks", "expr (unsigned)probe_failure"]
+    if name == "m15_probe":
+        commands += ["expr (unsigned long)probe_collision_hash"]
+    output = lldb(sdk, artifacts / f"{name}.elf", commands, work / f"{name}.log")
+    values = values_of(output, "unsigned (?:int|long)")
+    assert (
+        len(values) == (3 if name == "m15_probe" else 2)
+        and values[0] >= minimum
+        and values[1] == 0
+    ), f"{name}: {values}"
+    if name == "m15_probe":
+        expected = 2166136261
+        for area in sorted(maps, key=lambda m: m.area):
+            for tile in range(256):
+                mask = area.tiles[tile]["collision"] if tile != 255 else 0xFFFF
+                for byte in (mask & 255, mask >> 8):
+                    expected = ((expected ^ byte) * 16777619) & 0xFFFFFFFF
+        assert values[2] == expected, "guest tile collision lookup differs from TSX metadata"
+    return values[0]
+
+
+def device_case(device, artifacts, work, guest, variant, scenario):
+    """Runs one device scenario and returns the measurements that it reports."""
+    refs = symbols(artifacts / f"{guest}.elf")
+    proof = guest == "m0_proof"
+    addresses = (
+        [0, refs["proof_marker"]["address"], refs["proof_serial"]["address"]]
+        if proof
+        else [refs[k]["address"] for k in ["game", "frame_marker", "frame_serial"]]
+    )
+    qa_keys = [
+        "dialog_prompt", "world_phase", "battle_qa_state", "battle_qa_ready",
+        "dialog_panel_open", "runtime_workspace",
+    ]
+    qa_addresses = [0 if proof else refs[key]["address"] for key in qa_keys]
+    mode = "proof" if proof else "fxc" if variant else "normal"
+    label = mode if scenario == mode else f"{mode}-{scenario}"
+    output = run(
+        [
+            device, artifacts / f"{guest}{variant}.arduboy", *addresses,
+            work / label, scenario, *qa_addresses,
+        ],
+        work / f"{label}.log",
+    )
+    measurements = [json.loads(row) for row in output.splitlines() if row.startswith("{")]
+    if mode == "fxc":
+        for measurement in measurements:
+            if "workload" in measurement:
+                measurement["workload"] = "fxc_" + measurement["workload"]
+    return measurements
+
+
+def profile(profiler, artifacts, work, name):
+    path = work / f"{name}.avmp"
+    run(
+        [
+            profiler,
+            "record",
+            artifacts / f"{name}.elf",
+            "--warmup",
+            # The replay presses through the opening cutscene before it walks.
+            "65s",
+            "--for",
+            "8s",
+            "--native",
+            "--replay",
+            ROOT / "tests/replays/exploration.json",
+            "-o",
+            path,
+        ],
+        work / f"{name}-record.log",
+    )
+    value = json.loads(path.read_text())
+    assert value["window"]["complete"]
+    assert int(value["window"]["partial_cycles"]) == 0
+    run(
+        [profiler, "report", path, "--html", work / f"{name}.html"],
+        work / f"{name}-profile.log",
+    )
+
+
+def print_budget_watch(measurements):
+    """The workloads whose longest frames come closest to the budget."""
+    worst = {}
+    for m in measurements:
+        if "workload" in m:
+            name, cycles = m["workload"], m.get("worst_cycles") or m.get("worst_frame_cycles")
+        else:
+            name, cycles = "opening_cutscene", m.get("worst_cutscene_cycles")
+        if cycles:
+            worst[name] = max(cycles, worst.get(name, 0))
+    # Fades and menus are measured between displayed frames, which sit at about 100% when paced.
+    print(f"Frames from {WATCH_FRACTION:.0%} of the {FRAME_BUDGET:,}-cycle budget:")
+    for name, cycles in sorted(worst.items(), key=lambda row: -row[1]):
+        if cycles >= WATCH_FRACTION * FRAME_BUDGET:
+            print(f"  {cycles:>9,}  {cycles / FRAME_BUDGET:6.1%}  {name}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--sdk", type=Path, required=True)
+    parser.add_argument("--build", type=Path, required=True)
+    parser.add_argument(
+        "--full", action="store_true",
+        help="On-demand measurement run: exhaustive guest QA, every device scenario and "
+        "8-second profiles. It is not part of the test suite and takes minutes.",
+    )
+    args = parser.parse_args()
+    sdk = args.sdk.resolve()
+    build = args.build.resolve()
+    artifacts = build / "artifacts"
+    work = Path(tempfile.mkdtemp(prefix="verification-", dir=build))
+    started = time.monotonic()
+    print(f"Verification artifacts: {work}", flush=True)
+    profiler = sdk / "bin" / ("avm-prof.exe" if sys.platform == "win32" else "avm-prof")
+    # Fail before running expensive guests if the installed tools cannot load.
+    if args.full:
+        run([profiler, "--help"], work / "profiler-preflight.log")
+    lldb(sdk, artifacts / "m0_proof.elf", ["version"], work / "lldb-preflight.log")
+    maps, _, names = load_world(ROOT)
     device = build / (
         "rpg_device_tests.exe" if sys.platform == "win32" else "rpg_device_tests"
     )
-    if device.exists():
-        for name, mode, variant in [
-            ("m0_proof", "proof", ""),
-            ("rpg_qa", "normal", ""),
-            ("rpg_qa", "fxc", ".fxc"),
-        ]:
-            refs = symbols(artifacts / f"{name}.elf")
-            addresses = (
-                [0, refs["proof_marker"]["address"], refs["proof_serial"]["address"]]
-                if mode == "proof"
-                else [
-                    refs[k]["address"] for k in ["game", "frame_marker", "frame_serial"]
-                ]
-            )
-            qa_keys = [
-                "dialog_prompt", "world_phase", "battle_qa_state", "battle_qa_ready",
-                "dialog_panel_open", "runtime_workspace",
-            ]
-            qa_addresses = [0 if mode == "proof" else refs[key]["address"] for key in qa_keys]
-            cases = [(mode, mode if args.full or mode == "proof" else "smoke")]
-            if mode != "proof":
-                cases.append((f"{mode}-story", "story"))
-                cases.append((f"{mode}-sounds", "sounds"))
-                cases.append((f"{mode}-perk-ranks", "perk-ranks"))
-                cases.append((f"{mode}-battle-classes", "battle-classes"))
-                cases.append((f"{mode}-battle-formation", "battle-formation"))
-                if args.full:
-                    for scenario in ("pause", "journal", "enemy-chase", "game-over", "battle"):
-                        cases.append((f"{mode}-{scenario}", scenario))
+    cases = (FULL_CASES if args.full else QUICK_CASES) if device.exists() else []
 
-            device_measurements = []
-            for label, scenario in cases:
-                output = run(
-                    [
-                        device, artifacts / f"{name}{variant}.arduboy", *addresses,
-                        work / label, scenario, *qa_addresses,
-                    ],
-                    work / f"{label}.log",
-                )
-                device_measurements += [
-                    json.loads(row) for row in output.splitlines() if row.startswith("{")
-                ]
-            if mode == "fxc":
-                for measurement in device_measurements:
-                    if "workload" in measurement:
-                        measurement["workload"] = "fxc_" + measurement["workload"]
-            measurements += device_measurements
+    # Each job is its own emulator process, so they run side by side.
+    with ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as pool:
+        device_runs = [
+            pool.submit(device_case, device, artifacts, work, *case) for case in cases
+        ]
+        probes = {
+            name: pool.submit(probe_check, sdk, artifacts, work, maps, name, minimum,
+                              args.full and name == "m15_probe")
+            for name, minimum in [("m15_probe", 32), ("m16_probe", 1000)]
+        }
+        checks = [
+            pool.submit(sdk_input_check, sdk, artifacts, work, maps, names),
+            pool.submit(m0_check, sdk, artifacts, work),
+        ]
+        if args.full:
+            checks += [
+                pool.submit(profile, profiler, artifacts, work, name)
+                for name in ["m0_proof", "rpg"]
+            ]
+    # Every job has ended; the first failure is raised here.
+    for job in checks:
+        job.result()
+    guest_checks = {name: job.result() for name, job in probes.items()}
+    measurements = [measurement for job in device_runs for measurement in job.result()]
+    if device.exists():
         (work / "measurements.json").write_text(
             json.dumps(measurements, indent=2) + "\n"
         )
@@ -260,34 +352,7 @@ def main():
         print(
             "Full-device restart/persistence and per-frame metrics SKIPPED: configure AVM_SOURCE_ROOT/AVM_BUILD_ROOT."
         )
-    replay = ROOT / "tests/replays/exploration.json"
-    for name in ["m0_proof", "rpg"]:
-        path = work / f"{name}.avmp"
-        run(
-            [
-                profiler,
-                "record",
-                artifacts / f"{name}.elf",
-                "--warmup",
-                # The replay presses through the opening cutscene before it walks.
-                "65s",
-                "--for",
-                "8s" if args.full else "100ms",
-                "--native",
-                "--replay",
-                replay,
-                "-o",
-                path,
-            ],
-            work / f"{name}-record.log",
-        )
-        value = json.loads(path.read_text())
-        assert value["window"]["complete"]
-        assert int(value["window"]["partial_cycles"]) == 0
-        run(
-            [profiler, "report", path, "--html", work / f"{name}.html"],
-            work / f"{name}-profile.log",
-        )
+    elapsed = round(time.monotonic() - started, 3)
     report = {
         "result": "PASS",
         "suite": "full" if args.full else "fast",
@@ -301,7 +366,7 @@ def main():
         "guest_checks": guest_checks,
         "measurements": measurements,
         "timings_seconds": TIMINGS,
-        "elapsed_seconds": round(time.monotonic() - started, 3),
+        "elapsed_seconds": elapsed,
         "elf_sha256": {
             name: hashlib.sha256((artifacts / f"{name}.elf").read_bytes()).hexdigest()
             for name in ["m0_proof", "rpg", "m15_probe", "m16_probe"]
@@ -311,7 +376,14 @@ def main():
     (build / "latest-verification.txt").write_text(str(work) + "\n")
     if args.full:
         (build / "latest-full-verification.txt").write_text(str(work) + "\n")
-    print(json.dumps(report, indent=2))
+    print_budget_watch(measurements)
+    print(f"PASS {report['suite']} suite in {elapsed:.1f} s; details in {work / 'results.json'}")
+    if not args.full and elapsed > SUITE_LIMIT_SECONDS:
+        print(
+            f"WARNING: the suite took {elapsed:.1f} s. It must finish within "
+            f"{SUITE_LIMIT_SECONDS} s: prune or optimize it (see AGENTS.md).",
+            file=sys.stderr,
+        )
 
 
 if __name__ == "__main__":

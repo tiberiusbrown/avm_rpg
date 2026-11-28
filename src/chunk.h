@@ -83,8 +83,11 @@ template <TilePos TARGET> bool teleport_player(DIRECTION facing = STILL) {
     // Keep the old area/cache intact until the outgoing world has disappeared. The frame's
     // update_visible_world reveals the destination after its tile and actor updates finish.
     fade_world_out();
+    // The screen stays black from here until that reveal, so state that the outgoing scene was
+    // drawn from changes unseen.
     game.area = TARGET.area;
     npc_reset();
+    game.transient_bits.reset();
     game.dimensions = dimensions;
     game.player = {(uint16_t)((uint16_t)TARGET.x * TILE), (uint16_t)((uint16_t)TARGET.y * TILE),
                    facing == STILL ? game.player.facing : facing, 0};

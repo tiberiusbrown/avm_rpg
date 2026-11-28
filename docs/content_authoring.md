@@ -152,7 +152,13 @@ Make rewards single-use and test repeated interactions and reloads.
 Start a moment from where the player is: test a named region, and record only
 the fact that the moment happened. Do not add saved fields that track how far the
 player has walked or where an object has been moved. A movable object keeps its
-state in its actor, and the save holds it.
+state in its actor, and the save holds it. A change that must outlive the actor,
+such as a boulder that stays off the entrance it covered, is a world flag that
+the object's location policy reads.
+
+The state of one visit to an interior, such as the plates of an unsolved puzzle,
+goes in `game.transient_bits`: teleports clear it and saves keep it. Give the
+solved state a world flag, so it stays solved.
 
 A line about something plays only where the player can see that thing while the
 words are on screen. The dialog panel leaves the top 33 pixel rows, centered on

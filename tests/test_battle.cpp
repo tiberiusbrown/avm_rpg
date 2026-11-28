@@ -2426,7 +2426,7 @@ static void random_battle_deployment() {
     CHECK(battlefields_for_area(AREA_OUTDOOR) == BATTLEFIELDS_WORLD);
     CHECK(battlefields_for_tileset(TILESET_CAVE) == BATTLEFIELDS_CAVE);
     CHECK(battlefields_for_tileset(TILESET_DUNGEON) == BATTLEFIELDS_DUNGEON);
-    CHECK(battlefields_for_area(AREA_INTERIORS) == BATTLEFIELDS_HOUSE);
+    CHECK(battlefields_for_area(AREA_VILLAGE_INTERIORS) == BATTLEFIELDS_HOUSE);
 
     bool obstacle_seen[TILESET_COUNT][256]{};
     uint8_t obstacle_types[TILESET_COUNT]{};

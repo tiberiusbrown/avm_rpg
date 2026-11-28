@@ -15,6 +15,13 @@
 
 namespace dialog {
 
+namespace bram {
+
+DIALOG_BEAT void blocked();
+DIALOG_BEAT void rat_reply();
+
+} // namespace bram
+
 namespace giant_rat {
 
 DIALOG_BEAT void greeting();

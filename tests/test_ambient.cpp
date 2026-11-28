@@ -84,7 +84,7 @@ static void ambient_classes() {
         if(ambient == AMBIENT_GRASS || ambient == AMBIENT_FLOWERS)
             CHECK(tile >= wind.first && tile < wind.first + wind.count);
     }
-    game.area = AREA_INTERIORS;
+    game.area = AREA_VILLAGE_INTERIORS;
     CHECK(tile_ambient(HOUSE_TILE_FLOOR_WOOD_A) == AMBIENT_FLOOR);
     CHECK(tile_ambient(HOUSE_TILE_STOVE) == AMBIENT_STEAM);
     CHECK(tile_ambient(HOUSE_TILE_EMPTY) == AMBIENT_NONE &&

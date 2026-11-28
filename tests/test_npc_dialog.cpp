@@ -98,7 +98,8 @@ static void names() {
     CHECK(!strcmp(npc_name(NPC_ALDEN), "Alden"));
     CHECK(npc_location(NPC_ALDEN).area == 0 && !npc_definition(NPC_ALDEN)->talkable);
     for(uint8_t id = 1; id < NPC_ID_LIMIT; ++id) {
-        bool boulder = id >= NPC_BOULDER_A && id <= NPC_BOULDER_D;
+        bool boulder =
+            (id >= NPC_BOULDER_A && id <= NPC_BOULDER_D) || id == NPC_LIGHTS_OUT_CAVE_BOULDER;
         CHECK(boulder ? !npc_name((NPC_ID)id) : npc_name((NPC_ID)id) && *npc_name((NPC_ID)id));
     }
     CHECK(!strcmp(npc_name(NPC_ARCHER), "Archer"));
@@ -161,7 +162,7 @@ static void party_limits() {
     CHECK(game.party.count == 2 && game.party.members[1].hp == 7);
     CHECK(!npc_find(NPC_ARCHER));
 
-    world_enter(AREA_INTERIORS, sites::INN.x * TILE, (sites::INN.y + 1) * TILE, NORTH);
+    world_enter(AREA_VILLAGE_INTERIORS, sites::INN.x * TILE, (sites::INN.y + 1) * TILE, NORTH);
     world_enter(AREA_OUTDOOR, sites::PLAYER_START.x * TILE, sites::PLAYER_START.y * TILE, NORTH);
     CHECK(!npc_find(NPC_ARCHER));
     CHECK(npc_find(NPC_VILLAGER) && npc_location(NPC_WANDERER) == sites::LANE);

@@ -10,8 +10,8 @@ guides, which build on this one.
 
 | Tileset | Atlas | For | Used by | Guide |
 | --- | --- | --- | --- | --- |
-| `house.tsx` | `tiles16_house.png` | Houses, shops and cellars | `interiors.tmx` | this guide |
-| `cave.tsx` | `tiles16_cave.png` | Caves and mines | No map yet (battlefields) | [AUTHORING_CAVE.md](AUTHORING_CAVE.md) |
+| `house.tsx` | `tiles16_house.png` | Houses, shops and cellars | `village_interiors.tmx` | this guide |
+| `cave.tsx` | `tiles16_cave.png` | Caves and mines | `village_caves.tmx` (and battlefields) | [AUTHORING_CAVE.md](AUTHORING_CAVE.md) |
 | `dungeon.tsx` | `tiles16_dungeon.png` | Dungeons, crypts and halls | `ritual.tmx` | [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) |
 
 ## Files
@@ -21,7 +21,7 @@ guides, which build on this one.
   256x256 monochrome atlases.
 - `assets/images/tiles16_<name>_collision.png`: each atlas with solid collision pixels
   tinted red. The generator writes them on every run.
-- `assets/maps/interiors.tmx`: the inside of every house, in one map.
+- `assets/maps/village_interiors.tmx`: the inside of every house, in one map.
 - **Each map uses exactly one tileset.** The game draws and collides an area with the
   tileset of its map. A house map uses `house.tsx`, a cave map uses `cave.tsx`, and a
   dungeon map uses `dungeon.tsx`. Pieces from two tilesets cannot share a map.
@@ -78,7 +78,7 @@ Build a room in this order:
 5. Add exits, then the handler points that make them work.
 6. Paint every remaining cell `0x00`.
 
-The cottage from `interiors.tmx`, as house tileset IDs. `00` is void.
+The cottage from `village_interiors.tmx`, as house tileset IDs. `00` is void.
 
 ```text
 03 14 20 37 14 24 02
@@ -181,7 +181,7 @@ all of them:
 
 ## The house map
 
-All house interiors live in `interiors.tmx`, one room per house. One map costs one area
+All house interiors live in `village_interiors.tmx`, one room per house. One map costs one area
 ID and one tileset, and it keeps every house of a region in one place.
 
 - **Keep rooms apart.** No painted cell of another room may be on screen from anywhere

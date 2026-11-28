@@ -9,7 +9,7 @@
 
 // A conversation with an essential character, which the quests answer in priority order.
 void story_talk(NPC_ID id);
-// Rolls a boulder one tile away from the traveler, if the gate has room for it.
+// Rolls a boulder one tile away from the traveler, if the gate or the cave's niche has room.
 void story_push_boulder(NPC_ID id);
 
 #endif

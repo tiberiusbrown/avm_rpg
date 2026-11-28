@@ -29,7 +29,12 @@ enum FLAG : uint16_t {
     FLAG_ITEM_FIRST,
     FLAG_ITEM_END = FLAG_ITEM_FIRST + ITEM_DEFINED_COUNT,
     FLAG_ENEMY_FIRST = FLAG_ITEM_END,
-    FLAG_COUNT = FLAG_ENEMY_FIRST + ENEMY_DEFEAT_CAPACITY
+    FLAG_ENEMY_END = FLAG_ENEMY_FIRST + ENEMY_DEFEAT_CAPACITY,
+    // The lights-out cave.
+    FLAG_LIGHTS_OUT_CAVE_OPENED = FLAG_ENEMY_END, // The boulder was pushed off the hole.
+    FLAG_LIGHTS_OUT_CAVE_SOLVED, // Every plate was down at once: the gate stays open.
+    FLAG_LIGHTS_OUT_CAVE_LOOTED, // The chest behind the gate was opened.
+    FLAG_COUNT
 };
 
 static_assert(FLAG_ITEM_END - FLAG_ITEM_FIRST == ITEM_DEFINED_COUNT);
@@ -45,9 +50,15 @@ constexpr FLAG equipment_flag(uint8_t item) {
     return item < ITEM_DEFINED_COUNT ? (FLAG)(FLAG_ITEM_FIRST + item) : FLAG_COUNT;
 }
 
+// A fixed number of bits in exactly the bytes they need: the saved world flags, and the transient
+// bits of custom logic. Single bits have the flag operations; runs of bits and whole bytes serve
+// logic that keeps a counter or a small value beside its flags. Bit 0 is the low bit of byte 0.
+// Bits and bytes outside the set read as zero, and writes to them are ignored.
 template <uint16_t COUNT> struct FlagSet {
     static_assert(COUNT > 0, "a flag set needs at least one flag");
     static constexpr uint16_t BYTE_COUNT = COUNT / 8 + (COUNT % 8 != 0);
+    // The most bits that one run holds.
+    static constexpr uint8_t RUN_LIMIT = 16;
     uint8_t bytes[BYTE_COUNT];
 
     bool get_flag(uint16_t flag) const {
@@ -74,6 +85,55 @@ template <uint16_t COUNT> struct FlagSet {
             return false;
         bytes[flag / 8] ^= (uint8_t)(1u << (flag % 8));
         return true;
+    }
+
+    void write_flag(uint16_t flag, bool value) {
+        if(value)
+            set_flag(flag);
+        else
+            clear_flag(flag);
+    }
+
+    // `width` bits from `first` up, up to RUN_LIMIT of them, with bit `first` in bit 0 of the
+    // result.
+    uint16_t read_bits(uint16_t first, uint8_t width) const {
+        uint16_t value = 0, mask = 1;
+        for(uint8_t i = 0; i < width && i < RUN_LIMIT; ++i, mask = (uint16_t)(mask << 1))
+            if(get_flag((uint16_t)(first + i)))
+                value |= mask;
+        return value;
+    }
+
+    // Stores the low `width` bits of `value` from bit `first` up, up to RUN_LIMIT of them.
+    void write_bits(uint16_t first, uint8_t width, uint16_t value) {
+        for(uint8_t i = 0; i < width && i < RUN_LIMIT; ++i, value >>= 1)
+            write_flag((uint16_t)(first + i), (value & 1) != 0);
+    }
+
+    // Toggles bit `first + i` for every bit i that is set in `mask`.
+    void toggle_bits(uint16_t first, uint16_t mask) {
+        for(; mask; ++first, mask >>= 1)
+            if(mask & 1)
+                toggle_flag(first);
+    }
+
+    uint8_t read_byte(uint16_t index) const {
+        return index < BYTE_COUNT ? bytes[index] : 0;
+    }
+
+    void write_byte(uint16_t index, uint8_t value) {
+        if(index >= BYTE_COUNT)
+            return;
+        // The last byte keeps clear the bits that lie past the end of the set.
+        if constexpr(COUNT % 8 != 0)
+            if(index == BYTE_COUNT - 1)
+                value &= (uint8_t)((1u << (COUNT % 8)) - 1);
+        bytes[index] = value;
+    }
+
+    void reset() {
+        for(uint8_t& byte : bytes)
+            byte = 0;
     }
 };
 

@@ -2,7 +2,9 @@
 #include "chunk.h"
 #include "dialog.h"
 #include "encounter.h"
+#include "equipment.h"
 #include "logic/enemy_catalog.h"
+#include "logic/lights_out_cave.h"
 #include "logic/handlers.h"
 #include "logic/npc_logic.h"
 #include "logic/story.h"
@@ -13,6 +15,7 @@
 #include "quest.h"
 #include "sfx.h"
 #include "story_stub.h"
+#include "tile_ids.h"
 #include "world_assets.h"
 
 #include <stdio.h>
@@ -21,7 +24,7 @@
 
 // Where the Light Ends is the song of the opening cutscene, and no area plays it.
 static_assert(area_music(AREA_OUTDOOR) != MUSIC_CREEPY &&
-              area_music(AREA_INTERIORS) != MUSIC_CREEPY && MUSIC_DEFAULT != MUSIC_CREEPY);
+              area_music(AREA_VILLAGE_INTERIORS) != MUSIC_CREEPY && MUSIC_DEFAULT != MUSIC_CREEPY);
 
 static unsigned checks;
 #define CHECK(value)                                                                               \
@@ -223,14 +226,14 @@ static void giant_rat() {
     CHECK(spoke(dialog::giant_rat::waiting));
 
     // The rat holds still in the bedroom until Alden comes close and has chosen how to fight.
-    stand(tile(AREA_INTERIORS, 26, 5), EAST);
+    stand(tile(AREA_VILLAGE_INTERIORS, 26, 5), EAST);
     CHECK(npc_find(NPC_GIANT_RAT));
     quiet_frames(100);
     CHECK(!line_count && !story_class_choice_due());
     Npc* rat = npc_find(NPC_GIANT_RAT);
     CHECK(rat->actor.x == positions::RatNest.x * TILE &&
           rat->actor.y == positions::RatNest.y * TILE);
-    stand(tile(AREA_INTERIORS, 29, 5), EAST);
+    stand(tile(AREA_VILLAGE_INTERIORS, 29, 5), EAST);
     line_count = 0;
     frame();
     CHECK(spoke(dialog::giant_rat::sighting));
@@ -420,16 +423,220 @@ static void houses() {
         CHECK(game.area == AREA_OUTDOOR && game.can_interact);
         sfx_stub_reset();
         game_update(0, BTN_A);
-        CHECK(game.area == AREA_INTERIORS);
+        CHECK(game.area == AREA_VILLAGE_INTERIORS);
         CHECK(sfx_stub_count() && sfx_stub_record(0).effect == SFX_DOOR_OPEN);
         CHECK(game.player.x == link.exit.x * TILE && game.player.y == (link.exit.y - 1) * TILE);
         CHECK(game.player_is_in_region(link.rooms) &&
               player_terrain_clear(game.player.x, game.player.y));
-        for(unsigned i = 0; i < 2 * TILE && game.area == AREA_INTERIORS; ++i)
+        for(unsigned i = 0; i < 2 * TILE && game.area == AREA_VILLAGE_INTERIORS; ++i)
             game_update(BTN_DOWN);
         CHECK(game.area == AREA_OUTDOOR && game.player.x == link.door.x * TILE &&
               game.player.y == (link.door.y + 1) * TILE && game.player.facing == SOUTH);
     }
+}
+
+// Bram turns the traveler back, who has something to add once the rat is gone.
+static void bram() {
+    settled_game();
+    talk(NPC_BRAM);
+    CHECK(spoke(dialog::bram::blocked));
+    game.set_flag(FLAG_RAT_DEFEATED);
+    talk(NPC_BRAM);
+    CHECK(spoke(dialog::bram::blocked, dialog::bram::rat_reply));
+}
+
+// Walks the player a pixel a frame to a tile, east or west first, and lets one more frame see the
+// arrival.
+static void walk_to(uint8_t tx, uint8_t ty) {
+    uint16_t const x = (uint16_t)(tx * TILE), y = (uint16_t)(ty * TILE);
+    for(unsigned i = 0; i < 512 && (game.player.x != x || game.player.y != y); ++i)
+        game_update(game.player.x < x   ? BTN_RIGHT
+                    : game.player.x > x ? BTN_LEFT
+                    : game.player.y < y ? BTN_DOWN
+                                        : BTN_UP);
+    CHECK(game.player.x == x && game.player.y == y);
+    frame();
+}
+
+// Walks north until the passage at the end of the way takes the player to another area.
+static void climb() {
+    uint8_t const from = game.area;
+    for(unsigned i = 0; i < 3 * TILE && game.area == from; ++i)
+        game_update(BTN_UP);
+    CHECK(game.area != from);
+}
+
+static constexpr TileRegion BOARD = positions::LightsOutCavePlatesRegion;
+
+static TilePos plate(uint8_t index) {
+    return {BOARD.origin.area, (uint8_t)(BOARD.origin.x + index % 3),
+            (uint8_t)(BOARD.origin.y + index / 3)};
+}
+
+static uint16_t plates_down() {
+    return game.transient_bits.read_bits(0, LIGHTS_OUT_PLATE_COUNT);
+}
+
+// Whether the board shows exactly the plates of `down` lowered.
+static bool board_shows(uint16_t down) {
+    for(uint8_t i = 0; i < LIGHTS_OUT_PLATE_COUNT; ++i)
+        if(cached_tile(plate(i)) !=
+           ((down >> i) & 1 ? CAVE_TILE_PRESSURE_PLATE_DOWN : CAVE_TILE_PRESSURE_PLATE))
+            return false;
+    return true;
+}
+
+// The cave under the northern clearing: the boulder, the passage, the walked Lights Out board and
+// the chest behind its gate.
+static void lights_out_cave() {
+    static_assert(lights_out_toggles(0) == 0x00B && lights_out_toggles(4) == 0x0BA &&
+                  lights_out_toggles(5) == 0x134);
+    static_assert(area_music(AREA_VILLAGE_CAVES) == MUSIC_CAVE);
+    constexpr TilePos mouth = positions::LightsOutCaveEntrance,
+                      aside = positions::LightsOutCaveBoulderAside,
+                      ladder = positions::LightsOutCaveLadder, gate = positions::LightsOutCaveGate,
+                      chest = positions::LightsOutCaveChest;
+    constexpr TilePos below{mouth.area, mouth.x, (uint8_t)(mouth.y + 1)};
+    // The floor north, south and west of the board.
+    uint8_t const left = BOARD.origin.x, top = BOARD.origin.y;
+    uint8_t const north = (uint8_t)(top - 1), south = (uint8_t)(top + 3),
+                  middle = (uint8_t)(top + 1), west = (uint8_t)(left - 1);
+
+    // The boulder covers the hole and bars the way.
+    static_assert(NpcContent<NPC_LIGHTS_OUT_CAVE_BOULDER>::definition.sprite_row ==
+                  NPC_STATIC_BOULDER_COVER);
+    settled_game();
+    CHECK(quest_select(QUEST_GO_HOME));
+    stand(below, NORTH);
+    CHECK(at_tile(npc_find(NPC_LIGHTS_OUT_CAVE_BOULDER), mouth.x, mouth.y));
+    CHECK(cached_tile(mouth) == TILE_HOLE_LADDER);
+    for(unsigned i = 0; i < 2 * TILE; ++i)
+        game_update(BTN_UP);
+    CHECK(game.area == AREA_OUTDOOR && !game.get_flag(FLAG_LIGHTS_OUT_CAVE_OPENED));
+
+    // One push rolls it to the back of the niche and opens the hole for good.
+    sfx_stub_reset();
+    game_update(0, BTN_A);
+    CHECK(game.get_flag(FLAG_LIGHTS_OUT_CAVE_OPENED));
+    CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_BOULDER_ROLL);
+    for(unsigned i = 0; i < TILE + 2; ++i)
+        frame();
+    CHECK(at_tile(npc_find(NPC_LIGHTS_OUT_CAVE_BOULDER), aside.x, aside.y));
+    // Cast again, it belongs there.
+    stand(below, NORTH);
+    CHECK(at_tile(npc_find(NPC_LIGHTS_OUT_CAVE_BOULDER), aside.x, aside.y));
+    CHECK(save_valid());
+
+    // The hole leads to the foot of the ladder, where an objective outside points back up.
+    climb();
+    CHECK(game.area == AREA_VILLAGE_CAVES && game.player.facing == SOUTH);
+    CHECK(game.player.x == ladder.x * TILE && game.player.y == (ladder.y + 1) * TILE);
+    TilePos marker{};
+    CHECK(quest_exploration_marker(marker) && marker == ladder);
+    CHECK(!plates_down() && board_shows(0) && !player_terrain_clear(gate.x * TILE, gate.y * TILE));
+
+    // A step onto a plate toggles it and its neighbors, once however long the traveler stays.
+    walk_to(left, north);
+    sfx_stub_reset();
+    walk_to(left, top);
+    CHECK(plates_down() == lights_out_toggles(0) && board_shows(plates_down()));
+    CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_PLATE_DOWN);
+    quiet_frames(5);
+    CHECK(plates_down() == lights_out_toggles(0) && sfx_stub_count() == 1);
+    walk_to(left, north);
+    sfx_stub_reset();
+    walk_to(left, top);
+    CHECK(!plates_down() && board_shows(0));
+    CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_PLATE_UP);
+    walk_to(left, north);
+
+    // Walking out the way one came leaves only the farthest plate's step.
+    walk_to(west, north);
+    walk_to(west, middle);
+    walk_to((uint8_t)(left + 1), middle);
+    walk_to(west, middle);
+    CHECK(plates_down() == lights_out_toggles(4));
+
+    // A save keeps the visit's plates, and a load resumes them.
+    Game saved = game;
+    game_new();
+    CHECK(!plates_down());
+    game = saved;
+    reload();
+    CHECK(game.area == AREA_VILLAGE_CAVES && plates_down() == lights_out_toggles(4));
+    CHECK(board_shows(plates_down()));
+
+    // Leaving clears them, only once the outgoing world has faded from view.
+    walk_to(west, north);
+    climb();
+    CHECK(game.area == AREA_OUTDOOR && game.player.facing == SOUTH);
+    CHECK(game.player.x == below.x * TILE && game.player.y == below.y * TILE);
+    CHECK(story_stub_faded_bits() == (uint8_t)lights_out_toggles(4));
+    for(uint8_t i = 0; i < sizeof(TransientBits); ++i)
+        CHECK(!game.transient_bits.read_byte(i));
+    CHECK(at_tile(npc_find(NPC_LIGHTS_OUT_CAVE_BOULDER), aside.x, aside.y));
+    climb();
+    CHECK(game.area == AREA_VILLAGE_CAVES && board_shows(0));
+
+    // Every corner, then the center, which is walked to and from over the plate west of it.
+    walk_to(left, north);
+    walk_to(left, top);
+    walk_to(left, north);
+    walk_to((uint8_t)(left + 2), north);
+    walk_to((uint8_t)(left + 2), top);
+    walk_to((uint8_t)(left + 2), north);
+    walk_to(west, north);
+    walk_to(west, south);
+    walk_to(left, south);
+    walk_to(left, (uint8_t)(top + 2));
+    walk_to(left, south);
+    walk_to((uint8_t)(left + 2), south);
+    walk_to((uint8_t)(left + 2), (uint8_t)(top + 2));
+    walk_to((uint8_t)(left + 2), south);
+    walk_to(west, south);
+    walk_to(west, middle);
+    walk_to((uint8_t)(left + 1), middle);
+    CHECK(!game.get_flag(FLAG_LIGHTS_OUT_CAVE_SOLVED));
+    sfx_stub_reset();
+    walk_to(left, middle);
+    CHECK(game.get_flag(FLAG_LIGHTS_OUT_CAVE_SOLVED));
+    CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_PLATE_DOWN &&
+          sfx_stub_record(0).then == SFX_GRIND_OPEN);
+    CHECK(board_shows(0x1FF) && cached_tile(gate) == CAVE_TILE_GATE_SIDE_OPEN);
+
+    // A solved board takes no more steps, and the way east is open.
+    sfx_stub_reset();
+    walk_to(west, middle);
+    uint16_t const locked = plates_down();
+    walk_to((uint8_t)(chest.x - 1), chest.y);
+    CHECK(plates_down() == locked && board_shows(0x1FF) && !sfx_stub_count());
+
+    // The chest pays once.
+    uint16_t const gold = game.gold;
+    CHECK(!equipment_owned(ITEM_LEATHER_JERKIN));
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(line_count == 1 && said(0, NPC_NONE, "You found 20 G"));
+    CHECK(game.gold == gold + 20 && equipment_owned(ITEM_LEATHER_JERKIN));
+    CHECK(game.get_flag(FLAG_LIGHTS_OUT_CAVE_LOOTED));
+    frame();
+    CHECK(cached_tile(chest) == CAVE_TILE_CHEST_OPEN);
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(line_count == 1 && said(0, NPC_NONE, "The chest is empty."));
+    CHECK(game.gold == gold + 20 && save_valid());
+
+    // Every later visit finds the board solved, with the gate and the chest open.
+    walk_to(west, middle);
+    walk_to(west, north);
+    climb();
+    climb();
+    CHECK(game.area == AREA_VILLAGE_CAVES && board_shows(0x1FF));
+    CHECK(cached_tile(gate) == CAVE_TILE_GATE_SIDE_OPEN &&
+          cached_tile(chest) == CAVE_TILE_CHEST_OPEN);
+    walk_to(west, middle);
+    walk_to((uint8_t)(left + 1), middle);
+    CHECK(!plates_down() && board_shows(0x1FF));
 }
 
 // Signs name their buildings, and the other doors only answer.
@@ -470,6 +677,8 @@ int main() {
     giant_rat();
     boulders();
     houses();
+    bram();
+    lights_out_cave();
     signs();
     printf("PASS story: %u checks\n", checks);
 }

@@ -5,6 +5,20 @@
 
 namespace dialog {
 
+namespace bram {
+
+void blocked() {
+    ::dialog_show(NPC_BRAM, F("Sorry, I can't let you pass right now. Some strange creatures "
+                              "have appeared beyond the river, and they're rather violent."));
+}
+
+void rat_reply() {
+    ::dialog_show(NPC_ALDEN, F("I know! I just fought a giant rat in Eliza's house. I'd never "
+                               "seen anything like it!"));
+}
+
+} // namespace bram
+
 namespace giant_rat {
 
 void greeting() {

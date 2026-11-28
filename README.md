@@ -2,14 +2,16 @@
 
 C++20 exploration on the 128x64 Arduboy AVM display, with 16x16 terrain and
 alpha-masked characters. Use the D-pad to move, A to interact, and B to open the pause menu.
-Walking into a hostile creature or blocking its step starts a battle.
+A hostile creature that comes within a tile starts a battle.
 
 A new game opens with a [cutscene](docs/game_logic.md#21-opening): the camera drifts through a
 ritual chamber to a hooded figure, who calls skeletons and then every other creature into the
 world. The summoning goes on until A, once the blinking button appears. Then Alden wakes from a
 nap in a forest clearing west of the village. Boulders have rolled into the
 only way out, so the first task is to push them aside and walk home. There Eliza is waiting with a
-problem: a giant rat in her bedroom. The [world bible](docs/world_bible.md) describes the village,
+problem: a giant rat in her bedroom, in the house across the village. A boulder in the woods at
+the north edge of the first clearing hides an optional [cave](docs/game_logic.md#73-lights-out-cave)
+with a floor puzzle and a chest. The [world bible](docs/world_bible.md) describes the village,
 its residents and the story so far, and the [game logic canon](docs/game_logic.md) details the
 shipped quests.
 
@@ -146,7 +148,7 @@ and sends at most five events in any 20 ms frame. With the song playing, the ani
 its 50 Hz pace (600 frames in 12 seconds, longest interval 332,136 cycles). The generated catalog exposes it as
 `MUSIC_TITLE` with the title **Call of Venlor**.
 
-[`cave.avms`](assets/music/cave.avms) is *Stone and Shadow*, a cave song for a later area: 26 bars at 68 BPM
+[`cave.avms`](assets/music/cave.avms) is *Stone and Shadow*, the song of the village caves: 26 bars at 68 BPM
 (91.8 seconds) in E minor. It is dark and foreboding but a real song, with a singable tune, honest chords and a
 steady bass, and none of the spoiled consonances of the creepy track. After a two-bar intro (a drone on E swells,
 a distant bell tolls E and B, and one drum answers) the tune enters on a 50% pulse "horn": two four-bar phrases
@@ -196,7 +198,7 @@ surroundings never cut off a sound that answers the player.
 | `enemy_turn` | The enemy's turn starts |
 | `menu_tick_a` to `menu_tick_e` | The cursor moves through a menu, one of the five picked at random |
 | `lever_on`, `lever_off` | A lever is thrown on, and back off |
-| `plate_down` | A pressure plate sinks under the player |
+| `plate_down`, `plate_up` | A pressure plate sinks under the player, or rises again when stepped on once more |
 | `door_unlock`, `orb_light`, `chest_open` | A barred door is forced, the orb wakes, a chest opens |
 | `boulder_roll` | A pushed boulder rolls one tile and settles, for as long as the slide lasts |
 | `grind_open`, `grind_close` | A gate, archway or block of stone slides open or shut |
@@ -286,16 +288,17 @@ The outdoor map is 64x32 tiles: the starting clearing, the boulder gate, a south
 behind a fence and the village with its river and bridge, walled by cliffs, water, forest and
 rocks. The village houses stand at uneven distances along winding streets with signs by their
 doors. Alden's home, Eliza's home, the Shop and the Inn
-share the interior map: face a door and press A to enter, and walk out through the exit at the
-bottom of the room to leave.
+share the village interiors map: face a door and press A to enter, and walk out through the exit at
+the bottom of the room to leave. The caves near the village share a map of their own.
 
 **Static objects**, such as the boulders, are NPCs drawn from their own image sheet and collide
 with per-image pixel masks. See [static objects](docs/essential_npcs.md#static-objects).
 
-**This development build requires save version 27.** The traveler's saved party identity is
+**This development build requires save version 28.** The traveler's saved party identity is
 `NPC_ALDEN`, so earlier development saves are rejected. The live, pointer-free
 `Game` struct is saved directly from AVM's `.saved` prefix, including 16 defeated-enemy
-bits and the shared two-byte respawn countdown. Validation checks the countdown,
+bits, the shared two-byte respawn countdown and the 64 transient bits of the current visit to an
+interior. Validation checks the countdown,
 unused flag bits, equipment ownership, slot categories, unique wearers and adjusted HP/AP. Supply quantities are validated against the limit of 15.
 Each member stores both perk ranks in a single byte, with three bits
 per rank and two reserved zero bits. Unspent choices are derived as half the level rounded down
@@ -314,7 +317,9 @@ reports are verified by the full-LTO guest link.
 - `assets/images/tiles16_phase1.png` to `_phase3.png`, `tiles16_wind.png` and the matching
   `tiles16_house_phase*.png`: the animation frames of the tiles. `assets/images/ambient16.png`:
   the ambient creatures. See [Environment animation](#environment-animation).
-- `assets/maps/interiors.tmx`: the inside of every house, entered through the house doors.
+- `assets/maps/village_interiors.tmx`: the inside of every house, entered through the house doors.
+- `assets/maps/village_caves.tmx`: the caves near the village, one cave to a room, entered through
+  passages.
 - `assets/tilesets/house.tsx`, `cave.tsx` and `dungeon.tsx`, with `tiles16_house.png`,
   `tiles16_cave.png` and `tiles16_dungeon.png`: the interior tilesets. Each map uses one
   tileset, and the game draws each area with its own. Battlefields use all of them. See
@@ -492,13 +497,28 @@ cmake --build build --config RelWithDebInfo --target rpg_audio_timing
 python tools/collect_evidence.py --build build --write-docs
 ```
 
-`rpg_integration` runs focused guest checks, short native profiles, and normal/FXC
-device smoke checks (boot, input, drawing, pause, save and restart), a playthrough of the
-opening story (device mode `story`), and sound checks (menu ticks, a gust heard as wind, the
-muted option, and a rolling and a blocked boulder, in the device mode `sounds`). With current artifacts it targets a 10–20 second run. `rpg_integration_full` retains the exhaustive
-guest collision matrix, full device scenarios and 8-second profiles; run it before
-collecting performance evidence. Both targets print per-stage wall times and retain
-logs/captures in a fresh `build/verification-*` directory. Compilation is additional.
+`rpg_integration` is the integration test suite. It must finish within 30 seconds, and takes about
+17 seconds on a 20-core machine and 21 on four cores. Its jobs run side by side: the guest rules
+probes, an input check through `avm-lldb`, and these device scenarios on the QA packages. Every
+scenario but `boot` starts past the opening cutscene.
+
+| Scenario | Covers |
+| --- | --- |
+| `boot` | The pre-title and title with their audio, every frame of the opening, and into exploration |
+| `smoke` (both interpreters) | Input, supplies, a level, a perk, equipment, save and restart |
+| `gate` | The longest exploration frames: the boulder gate walked, pushed open and approached again |
+| `transitions` | House fades, pause open, close and load, and the Journal |
+| `battle-peaks` | Battle entry and the longest battle actions |
+| `proof` | The M0 proof guest |
+
+The run ends by listing every workload whose longest frame reaches 80% of the 320,000-cycle budget.
+The native CTest suites own game rules.
+
+`rpg_integration_full` is an on-demand measurement run, not part of the test suite. It takes minutes
+and adds the exhaustive guest collision matrix, every device scenario (`story`, `sounds`, `cave`,
+`perk-ranks`, `pause`, `journal`, `enemy-chase`, `game-over` and the battle scenarios) and 8-second
+profiles. Run it before collecting performance evidence. Either run keeps its logs and captures in
+a fresh `build/verification-*` directory. Compilation is additional.
 
 With full-device QA and FFmpeg available, record the battle animation and sound review after the build.
 

@@ -146,7 +146,7 @@ int main() {
     game_new();
     game.set_flag(TEST_FLAG_A);
     update_visible_world(0, false);
-    CHECK(npc_find(NPC_VILLAGER) && npc_location(NPC_VILLAGER).area == AREA_INTERIORS);
+    CHECK(npc_find(NPC_VILLAGER) && npc_location(NPC_VILLAGER).area == AREA_VILLAGE_INTERIORS);
     game.player.x = sites::TEST_FIELD.x * TILE;
     game.player.y = sites::TEST_FIELD.y * TILE;
     update_visible_world(0, false);
@@ -164,7 +164,7 @@ int main() {
     update_visible_world(0, false);
     auto pinned = npc_find(NPC_VILLAGER);
     CHECK(pinned && pinned->behavior == NPC_ROUTE && pinned->route == 2);
-    CHECK(pinned->assigned_site.area == AREA_INTERIORS && pinned->policy_pending);
+    CHECK(pinned->assigned_site.area == AREA_VILLAGE_INTERIORS && pinned->policy_pending);
     CHECK(npc_move_to(NPC_VILLAGER, pinned->actor.x + 1, pinned->actor.y));
     update_visible_world(0, false);
     CHECK(npc_find(NPC_VILLAGER)->behavior == NPC_TARGET);

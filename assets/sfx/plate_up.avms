@@ -1,0 +1,17 @@
+// A stone plate rises again: a small click as it unlatches, then a light knock and a note that
+// climbs as the plate comes back up.
+sfx
+volume max
+automation 8ms
+instrument latch {
+    wave pulse duty 12.5% volume 8
+    volume_slide { to 0 over 24ms }
+}
+instrument knock { wave noise volume 7 volume_slide { to 0 over 50ms } }
+instrument rise {
+    wave pulse duty 50% volume 10
+    frequency_slide { delta 900cents over 80ms }
+    volume_slide { to 0 over 100ms }
+}
+channel 3 octave 4 { r:24ms c:60ms@knock }
+channel 1 octave 3 { c':24ms@latch c:100ms@rise }

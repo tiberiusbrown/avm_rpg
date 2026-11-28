@@ -13,9 +13,26 @@ objects and handlers. This guide covers what is particular to caves.
 - `assets/images/tiles16_cave_phase1.png` to `tiles16_cave_phase3.png`: the animation layers.
 - `assets/images/tiles16_cave_collision.png`: the atlas with solid pixels tinted red. The
   generator writes it on every run.
-- No cave map exists yet. A new one is `assets/maps/<name>.tmx` with `cave.tsx`, and its
-  battlefields already use this tileset.
+- `assets/maps/village_caves.tmx`: the caves near the village. See
+  [Shared cave maps](#shared-cave-maps). The cave battlefields already use this tileset.
 - The generator emits `CAVE_TILE_<symbol>` constants.
+
+## Shared cave maps
+
+Several caves of one region share a map, one cave to a room, as the houses share the interiors
+map. A new cave of the village goes into `village_caves.tmx`; a cave of another region starts a map
+of its own. A dungeon with the dungeon tileset needs a dungeon map, because a map uses one tileset.
+
+- **Name markers after the cave**, such as `LightsOutCaveLadder`, so the caves of a map stay apart
+  in code.
+- **Keep rooms apart.** No painted cell of another cave may be on screen from anywhere the player
+  can stand: leave at least five void cells between two caves in every direction. The content test
+  checks that no cave's rooms are in sight of another's.
+- **Name each cave's floor** with a rectangle `<Cave>Rooms`, and add its inside end and that region
+  to `handler_impl::CAVE_LINKS` in the map's area header. Quest guidance inside the cave then points
+  to its way out.
+- **One header holds the map's tables.** `AreaPassages`, `AreaMechanisms` and `AreaMessages` belong
+  to the area, so the area's header (`src/logic/area_village_caves.h`) lists the rows of every cave.
 
 ## How a cave looks
 
@@ -195,7 +212,13 @@ swaps in.
   flag. `mechanism_traits` in `src/logic/mechanisms.h` gives each kind its input (face and press
   A, stand on it, or none), whether a second operation undoes the first, and its sounds. A
   handler that does not suit its row's kind fails to compile, so `use_lever` on a `MECHANISM_PLATE`
-  row is an error. Every flag needs a row that the player works.
+  row is an error. Every flag needs a row that the player works, or content code of its own that
+  sets it.
+- **A lights-out floor** is content code, not `press_plate`: `lights_out_cave_plate` toggles each
+  stepped plate and its neighbors in the transient bits (`src/logic/lights_out_cave.h`), and sets
+  the flag that opens its gate through the mechanism table. Plates that touch are still solvable,
+  because walking back out the way one came undoes the earlier steps. A second board needs a flag
+  and a handler of its own.
 - **Sounds.** The player's operation is heard: the worked cell makes its own sound, and then the
   first cell of the same flag that moves and makes a noise is heard after it. A lever that opens
   a gate clicks and then the gate grinds. A rune only lights, so it has no sound, and the
@@ -283,7 +306,8 @@ A cave joins the outdoor map through passages.
 ## Rules for caves
 
 - **Irregular outlines.** Step the outline in or out by one or two cells every two to four
-  cells. Avoid straight runs longer than four cells and avoid rectangles.
+  cells. Avoid straight runs longer than four cells and avoid rectangles. A puzzle chamber keeps
+  a plain shape where its layout needs one, as the lights-out antechamber does.
 - **Wall faces follow the outline.** Where the outline steps, the face next to a room cell is
   `WALL_END_LEFT`, `WALL_END_RIGHT` or `WALL_PILLAR`.
 - **Mix the plain faces.** Paint about one `WALL` in three as `WALL_ALT` or `WALL_MOSS`.
@@ -312,6 +336,8 @@ A cave joins the outdoor map through passages.
 - Mechanisms are painted in their clear state. Each has a handler point on its tile and a row,
   with its kind, in the area's `AreaMechanisms` table, and each exit has a row in its `AreaPassages` table.
 - Every walkable cell can be reached once the mechanisms are open.
+- Each cave has a `<Cave>Rooms` rectangle and a row in `CAVE_LINKS`, and no other cave is in sight
+  from it.
 - An animated tile is in sight of every floor cell.
 - The spawn is on a walkable cell with no handler.
 - The generator, `test_pipeline.py` and `test_content.py` all pass.

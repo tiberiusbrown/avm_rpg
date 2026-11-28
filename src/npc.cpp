@@ -837,6 +837,13 @@ static RPG_NOINLINE void update_pursuit(Npc& n, uint8_t pause) {
     }
 }
 
+// The unsigned offsets wrap far out of range on the low side, so one comparison tests both.
+static bool within_contact_range(Actor const& actor) {
+    constexpr uint16_t SPAN = 2 * ENEMY_CONTACT_RANGE;
+    return (uint16_t)(actor.x - game.player.x + ENEMY_CONTACT_RANGE) <= SPAN &&
+           (uint16_t)(actor.y - game.player.y + ENEMY_CONTACT_RANGE) <= SPAN;
+}
+
 void npc_update() {
     // Called once after the complete effective cache, never from a chunk handler.
     for(auto& n : game.npcs.actors) {
@@ -852,6 +859,9 @@ void npc_update() {
             }
             game.npcs.terrain_dirty = 0;
         }
+        // Coming near is enough to start a battle, whichever of the two moved.
+        if(npc_is_enemy(n.id) && within_contact_range(n.actor))
+            encounter_contact(n.id);
         // A settled actor with known-clear feet has no movement or timer work this frame.
         if(n.behavior == NPC_STAND && (n.policy_pending & NPC_FLAG_CLEAR) &&
            !(n.policy_pending & NPC_FLAG_PURSUIT) && !(n.state & NPC_YIELDING) &&

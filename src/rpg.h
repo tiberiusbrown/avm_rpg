@@ -45,7 +45,7 @@ extern "C" void rpg_qa_cutscene_end();
 #define RPG_QA_MARK(call) ((void)0)
 #endif
 
-inline constexpr uint8_t SAVE_VERSION = 27;
+inline constexpr uint8_t SAVE_VERSION = 28;
 
 enum {
     BTN_B = 4,
@@ -325,6 +325,16 @@ bool party_add(PartyMember member);
 // Records that a flag changed value, so quests that watch it are evaluated at the next settle.
 void quest_flag_changed(FLAG flag);
 
+// Scratch state for the custom logic of a small interior, such as the plates of a puzzle. It
+// lasts for one visit: every teleport and new game clears it, and a save keeps it, so a load
+// resumes the visit as it was. Battles, menus, dialog and cutscenes leave it alone. Content
+// decides what the bits mean, and the logic of the interior that the player is in is their only
+// reader. A fact that must outlast the visit, such as a solved puzzle, takes a world flag.
+#ifndef RPG_TRANSIENT_BITS
+#define RPG_TRANSIENT_BITS 64
+#endif
+using TransientBits = FlagSet<RPG_TRANSIENT_BITS>;
+
 struct Game {
     // The live object is AVM's saved prefix. Bump the version when its byte layout changes.
     uint8_t save_version;
@@ -342,6 +352,8 @@ struct Game {
     AudioOptions options;
     // The tracked quest, or QUEST_NONE. Only an active quest is tracked; see quest.h.
     QUEST_ID selected_quest;
+    // The state of the current visit to an interior; see TransientBits.
+    TransientBits transient_bits;
 
     bool get_flag(FLAG flag) const {
         return flags.get_flag(flag);

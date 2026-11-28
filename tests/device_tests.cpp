@@ -38,7 +38,9 @@ static bool check_timing = std::getenv("RPG_NO_TIMING_CHECK") == nullptr;
 static uint64_t worst_exploration_cycles;
 static uint64_t worst_cutscene_cycles;
 
-static_assert(sizeof(Game) == 23 + sizeof(Party) + sizeof(Supplies) + WorldFlags::BYTE_COUNT + sizeof(NpcPool) + sizeof(AudioOptions) + sizeof(QUEST_ID),
+static_assert(sizeof(Game) == 23 + sizeof(Party) + sizeof(Supplies) + WorldFlags::BYTE_COUNT +
+                                  sizeof(NpcPool) + sizeof(AudioOptions) + sizeof(QUEST_ID) +
+                                  sizeof(TransientBits),
               "update QA reader if the guest state layout changes");
 
 static void require(bool ok, char const* message) {
@@ -771,11 +773,24 @@ static void watch_opening(Device& d, fs::path const& captures = {}, uint64_t lin
 
 // Starts exploring from the title of a game without a save, which opens with its cutscene and
 // then the traveler's waking line.
+// Starts a new game from the title without its opening cutscene, which takes most of a minute to
+// watch: the opening is marked as seen as soon as the new game has cleared the game state, before
+// the guest asks whether a cutscene is due. The boot scenario watches the opening.
 static void start_new_game(Device& d) {
-    d.tap(BTN_A);
-    watch_opening(d);
-    read_dialog(d);
+    auto& ram = d.ab->core_state.cpu.data;
+    uint8_t const& version = ram[d.game_addr + offsetof(Game, save_version)];
+    uint64_t const deadline = d.ab->core_state.cpu.cycle_count + 32000000;
+    d.buttons = BTN_A;
+    // The new game clears the state, the version first, and then writes the version again.
+    for(bool cleared = false; !(cleared && version == SAVE_VERSION); d.step()) {
+        cleared = cleared || !version;
+        require(d.ab->core_state.cpu.cycle_count < deadline, "the title did not start a new game");
+    }
+    ram[d.game_addr + offsetof(Game, flags) + FLAG_INTRO_SHOWN / 8] |=
+        (uint8_t)(1 << (FLAG_INTRO_SHOWN % 8));
+    d.buttons = 0;
     d.frame();
+    require(d.state().area == AREA_OUTDOOR, "the new game did not reach exploration");
 }
 
 // Records every step of the story short of the rat's defeat, with every menu unlocked, so that a
@@ -815,7 +830,7 @@ static void enter_house(Device& d, TilePos door) {
     require(d.state().can_interact, "house door did not become interactive");
     d.tap(BTN_A);
     d.advance(0, 4800000);
-    require(d.state().area == AREA_INTERIORS, "the door did not enter the house");
+    require(d.state().area == AREA_VILLAGE_INTERIORS, "the door did not enter the house");
 }
 
 // Walks out of a house from the floor above its exit.
@@ -1745,7 +1760,7 @@ static void grove_move_cursor(Device& d, GroveCell& cursor, GroveCell target) {
 // Starts a battle with the giant rat in Eliza's bedroom, whatever the story has reached.
 static void place_rat_contact(Device& d) {
     d.frame();
-    if(d.state().area != AREA_INTERIORS)
+    if(d.state().area != AREA_VILLAGE_INTERIORS)
         enter_house(d, positions::ElizaDoor);
     d.frame();
     Game world = d.state();
@@ -1934,8 +1949,25 @@ static void verify_consecutive_perk_ranks(Device& d, fs::path const& out) {
     std::cout << "{\"result\":\"PASS\",\"scenario\":\"learning consecutive perk ranks\"}\n";
 }
 
-static void verify_battle_classes(Device& d, fs::path const& out) {
-    start_rat_contact(d);
+static void press_with_music_fade(Device& d);
+static unsigned settled_song(Device& d);
+
+// Every movement and attack class through battle input. With `peaks`, only the actions whose
+// frames run longest, after a measured battle entry.
+static void verify_battle_classes(Device& d, fs::path const& out, bool peaks = false) {
+    if(peaks) {
+        // The entry's song change is checked against a settled song.
+        settled_song(d);
+        place_rat_contact(d);
+        {
+            FadeTrace trace(d);
+            press_with_music_fade(d);
+            trace.verify("battle_entry");
+        }
+        d.accept_formation();
+    } else {
+        start_rat_contact(d);
+    }
 
     BattleState inspection = d.battle_state();
     GroveCell inspect_cursor{battle_column(inspection.units[0].cell),
@@ -2009,6 +2041,9 @@ static void verify_battle_classes(Device& d, fs::path const& out) {
          battle_cell(3, 1), battle_cell(3, 1), 8, 0, true, 4, true},
     };
     for(auto const& test : CASES) {
+        std::string_view const name = test.name;
+        if(peaks && name != "battle_split_shot" && name != "battle_vault" && name != "battle_glide")
+            continue;
         Game world = d.state();
         PartyMember& member = world.party.members[0];
         member.movement_class = test.movement;
@@ -2625,7 +2660,9 @@ static void enter_opening_with_fade(Device& d, uint8_t button) {
             "the title did not fade out and the cutscene in");
 }
 
-static void verify_smoke(Device& d, fs::path const& package, fs::path const& out) {
+// The pre-title and title with their audio, then a new game through its opening cutscene, every
+// frame of which is held to the budget, and into exploration.
+static void verify_boot(Device& d, fs::path const& out) {
     d.advance(0, 3200000);
     require(d.serial() == 0 && !d.state().options.disabled && !d.music_enabled(),
             "audio started before the title");
@@ -2653,10 +2690,18 @@ static void verify_smoke(Device& d, fs::path const& package, fs::path const& out
     watch_opening(d, out / "opening");
     read_dialog(d);
     require(settled_song(d) != opening_song, "exploration kept the cutscene's song");
+    d.frame();
+    require(d.serial() != 0 && d.state().ticks != 0 && d.state().area == AREA_OUTDOOR,
+            "the opening did not give way to exploration");
+    std::cout << "{\"result\":\"PASS\",\"scenario\":\"boot, audio and the opening\"}\n";
+}
+
+// Movement, supplies, a level, a perk and equipment, then a save and a restart.
+static void verify_smoke(Device& d, fs::path const& package, fs::path const& out) {
+    d.open_title();
+    start_new_game(d);
     skip_story(d);
     auto initial = d.state();
-    require(d.serial() != 0 && initial.ticks != 0 && initial.area == AREA_OUTDOOR,
-            "smoke new game did not reach exploration");
     d.hold(BTN_DOWN, 4);
     require(d.state().player.y > initial.player.y, "smoke movement failed");
     d.capture(out / "exploration.pgm");
@@ -2702,7 +2747,7 @@ static void verify_smoke(Device& d, fs::path const& package, fs::path const& out
     require(party_movement_perk_rank(member) == 1 && member.hp == 8 && party_max_hp(member) == 12 &&
                 party_unspent_perks(member) == 0,
             "smoke restart did not restore the learned perk and current HP");
-    std::cout << "{\"result\":\"PASS\",\"scenario\":\"boot, input, display, perk confirmation and "
+    std::cout << "{\"result\":\"PASS\",\"scenario\":\"input, display, perk confirmation and "
                  "save/restart\"}\n";
 }
 
@@ -2859,38 +2904,9 @@ static void verify_saved_boulders(Device& d, fs::path const& package, fs::path c
     restarted.capture(out / "08-restarted-gate.pgm", true);
 }
 
-static void verify_story(Device& d, fs::path const& package, fs::path const& out) {
-    d.open_title();
-    d.tap(BTN_A);
-    watch_opening(d, out / "00-opening", 20 * 16000000);
-    require(read_captured(d, out / "01-wake.pgm") == 1, "waking took more than one line");
-    d.frame();
-    require(d.state().area == AREA_OUTDOOR && !d.state().flags.get_flag(FLAG_HOME_STARTED),
-            "the story moved on while the player stood still");
-    d.tap(BTN_B);
-    d.advance(0, 1600000);
-    require(pause_row_visible(d, 3) && !pause_row_visible(d, 4),
-            "the opening menu did not hold only Resume, Save, Map and Audio");
-    d.capture(out / "02-opening-menu.pgm", true);
-    d.tap(BTN_B);
-    d.frame();
-
-    play_until_dialog(d, BTN_RIGHT, "wandering did not start the way home");
-    read_captured(d, out / "03-way-home.pgm");
-    dismiss_notice(d, out / "04-go-home-notice.pgm");
-    play_until_dialog(d, 0, "the Journal hint did not appear");
-    read_captured(d, out / "05-journal-hint.pgm");
-    d.frame();
-    require(d.state().flags.get_flag(FLAG_MENU_JOURNAL), "the Journal did not unlock");
-
-    // Walking east toward the gate casts the boulders as they come within reach.
-    place_player(d,
-                 {AREA_OUTDOOR, (uint8_t)(positions::GateMouth.x - 8),
-                  (uint8_t)(positions::GateMouth.y + 1)},
-                 EAST);
-    play_until_dialog(d, BTN_RIGHT, "the blocked way out went unnoticed");
-    require(read_captured(d, out / "06-boulders.pgm") >= 2, "the boulder lines were cut short");
-    d.frame();
+// Measures the last of the way east, which casts the boulders, and pushes the gate open. The
+// content test proves this order of pushes, and that no order traps.
+static void open_boulder_gate(Device& d, fs::path const& out) {
     summary("approach_gate_east", d, 56, BTN_RIGHT);
     constexpr NPC_ID BOULDERS[] = {NPC_BOULDER_A, NPC_BOULDER_B, NPC_BOULDER_C, NPC_BOULDER_D};
     for(NPC_ID id : BOULDERS)
@@ -2931,7 +2947,11 @@ static void verify_story(Device& d, fs::path const& package, fs::path const& out
                 "a boulder of the solution did not roll");
         d.capture(out / ("08-push-" + std::to_string(++index) + ".pgm"), true);
     }
-    verify_saved_boulders(d, package, out);
+}
+
+// On past the open gate, then far enough that its boulders unload, and back to cast them again.
+static void pass_boulder_gate(Device& d, fs::path const& out) {
+    constexpr NPC_ID BOULDERS[] = {NPC_BOULDER_A, NPC_BOULDER_B, NPC_BOULDER_C, NPC_BOULDER_D};
     place_player(d, positions::ClearingExit, EAST);
     d.frame();
     require(d.state().flags.get_flag(FLAG_LEFT_CLEARING), "leaving the clearing went unnoticed");
@@ -2952,6 +2972,43 @@ static void verify_story(Device& d, fs::path const& package, fs::path const& out
     require(find_actor(d, NPC_BOULDER_A).actor.y == positions::BoulderA.y * TILE &&
                 find_actor(d, NPC_BOULDER_C).actor.x == positions::BoulderC.x * TILE,
             "an unloaded boulder did not return to its site");
+}
+
+static void verify_story(Device& d, fs::path const& package, fs::path const& out) {
+    d.open_title();
+    d.tap(BTN_A);
+    watch_opening(d, out / "00-opening", 20 * 16000000);
+    require(read_captured(d, out / "01-wake.pgm") == 1, "waking took more than one line");
+    d.frame();
+    require(d.state().area == AREA_OUTDOOR && !d.state().flags.get_flag(FLAG_HOME_STARTED),
+            "the story moved on while the player stood still");
+    d.tap(BTN_B);
+    d.advance(0, 1600000);
+    require(pause_row_visible(d, 3) && !pause_row_visible(d, 4),
+            "the opening menu did not hold only Resume, Save, Map and Audio");
+    d.capture(out / "02-opening-menu.pgm", true);
+    d.tap(BTN_B);
+    d.frame();
+
+    play_until_dialog(d, BTN_RIGHT, "wandering did not start the way home");
+    read_captured(d, out / "03-way-home.pgm");
+    dismiss_notice(d, out / "04-go-home-notice.pgm");
+    play_until_dialog(d, 0, "the Journal hint did not appear");
+    read_captured(d, out / "05-journal-hint.pgm");
+    d.frame();
+    require(d.state().flags.get_flag(FLAG_MENU_JOURNAL), "the Journal did not unlock");
+
+    // Walking east toward the gate casts the boulders as they come within reach.
+    place_player(d,
+                 {AREA_OUTDOOR, (uint8_t)(positions::GateMouth.x - 8),
+                  (uint8_t)(positions::GateMouth.y + 1)},
+                 EAST);
+    play_until_dialog(d, BTN_RIGHT, "the blocked way out went unnoticed");
+    require(read_captured(d, out / "06-boulders.pgm") >= 2, "the boulder lines were cut short");
+    d.frame();
+    open_boulder_gate(d, out);
+    verify_saved_boulders(d, package, out);
+    pass_boulder_gate(d, out);
 
     enter_house(d, positions::AldenDoor);
     dismiss_notice(d, out / "10-home-reward.pgm");
@@ -3048,8 +3105,8 @@ static void verify_story(Device& d, fs::path const& package, fs::path const& out
     d.advance(0, 1600000);
     require(d.serial() != resumed, "a quest panel survived the battle");
     d.frame();
-    require(d.state().flags.get_flag(FLAG_RAT_DEFEATED) && d.state().area == AREA_INTERIORS &&
-                d.state().gold == 3,
+    require(d.state().flags.get_flag(FLAG_RAT_DEFEATED) &&
+                d.state().area == AREA_VILLAGE_INTERIORS && d.state().gold == 3,
             "the victory did not return to Eliza's home");
 
     d.tap(BTN_B);
@@ -3130,6 +3187,217 @@ static void verify_story(Device& d, fs::path const& package, fs::path const& out
     std::cout << "{\"result\":\"PASS\",\"scenario\":\"the opening story, saved and resumed\"}\n";
 }
 
+// Walks the traveler a pixel a frame to a tile, east or west first, and lets one more frame see
+// the arrival.
+static void walk_to(Device& d, uint8_t tx, uint8_t ty) {
+    uint16_t const x = (uint16_t)(tx * TILE), y = (uint16_t)(ty * TILE);
+    for(unsigned frames = 0;; ++frames) {
+        Game const g = d.state();
+        if(g.player.x == x && g.player.y == y)
+            break;
+        require(frames < 512, "the walk did not arrive");
+        d.frame(g.player.x < x   ? BTN_RIGHT
+                : g.player.x > x ? BTN_LEFT
+                : g.player.y < y ? BTN_DOWN
+                                 : BTN_UP);
+    }
+    d.frame();
+    require(d.state().player.x == x && d.state().player.y == y, "the walk overshot");
+}
+
+// Holds north until the passage ahead takes the traveler to another area, and lets it fade in.
+static void climb(Device& d) {
+    uint8_t const from = d.state().area;
+    for(unsigned frames = 0; d.state().area == from; ++frames) {
+        require(frames < 3 * TILE, "walking north did not take the passage");
+        d.frame(BTN_UP);
+    }
+    d.advance(0, 4800000);
+    d.frame();
+}
+
+// The lights-out cave on the device: the boulder over its entrance, the way down, a save among the
+// plates, the walked puzzle, the chest and the way out.
+static void verify_cave(Device& d, fs::path const& package, fs::path const& out) {
+    constexpr TilePos mouth = positions::LightsOutCaveEntrance,
+                      aside = positions::LightsOutCaveBoulderAside,
+                      chest = positions::LightsOutCaveChest;
+    constexpr TileRegion board = positions::LightsOutCavePlatesRegion;
+    // The plate columns and rows, and the floor north, south and west of the board.
+    uint8_t const left = board.origin.x, top = board.origin.y;
+    uint8_t const north = (uint8_t)(top - 1), south = (uint8_t)(top + 3),
+                  middle = (uint8_t)(top + 1), west = (uint8_t)(left - 1);
+    unsigned const outdoor_song = settled_song(d);
+
+    place_player(d, {mouth.area, mouth.x, (uint8_t)(mouth.y + 1)}, NORTH);
+    d.frame();
+    Npc boulder = find_actor(d, NPC_LIGHTS_OUT_CAVE_BOULDER);
+    require(boulder.id && boulder.actor.x == mouth.x * TILE && boulder.actor.y == mouth.y * TILE,
+            "no boulder covers the cave");
+    require(d.state().can_interact, "the cave's boulder could not be reached");
+    d.capture(out / "40-niche.pgm", true);
+    d.tap(BTN_A);
+    d.advance(0, 8000000);
+    boulder = find_actor(d, NPC_LIGHTS_OUT_CAVE_BOULDER);
+    require(d.state().flags.get_flag(FLAG_LIGHTS_OUT_CAVE_OPENED) &&
+                boulder.actor.x == aside.x * TILE && boulder.actor.y == aside.y * TILE,
+            "the boulder did not roll off the entrance");
+    d.frame();
+    d.capture(out / "41-opened.pgm", true);
+    summary("cave_niche", d, 30);
+
+    climb(d);
+    require(d.state().area == AREA_VILLAGE_CAVES, "the hole did not lead into the cave");
+    require(settled_song(d) != outdoor_song, "the cave kept the village's song");
+    d.frame();
+    d.capture(out / "42-arrival.pgm", true);
+
+    // Every corner, each walked to and back from the floor beside it.
+    walk_to(d, left, north);
+    walk_to(d, left, top);
+    walk_to(d, left, north);
+    walk_to(d, (uint8_t)(left + 2), north);
+    walk_to(d, (uint8_t)(left + 2), top);
+    walk_to(d, (uint8_t)(left + 2), north);
+    walk_to(d, west, north);
+    walk_to(d, west, south);
+    walk_to(d, left, south);
+    walk_to(d, left, (uint8_t)(top + 2));
+    walk_to(d, left, south);
+    walk_to(d, (uint8_t)(left + 2), south);
+    walk_to(d, (uint8_t)(left + 2), (uint8_t)(top + 2));
+    d.capture(out / "43-corners.pgm", true);
+    walk_to(d, (uint8_t)(left + 2), south);
+    walk_to(d, west, south);
+    walk_to(d, west, middle);
+
+    // A save among the plates holds them: a restart shows the same board.
+    d.tap(BTN_B);
+    d.advance(0, 1600000);
+    d.tap(BTN_DOWN); // Save, immediately below Resume.
+    d.tap(BTN_A);
+    d.advance(0, 1600000);
+    Game const saved = d.state();
+    auto sector = d.sector();
+    require(!memcmp(newest_save(sector), &saved, sizeof(Game)), "the cave was not saved");
+    d.tap(BTN_B);
+    d.advance(0, 1600000);
+    Device restarted(package, d.game_addr, d.marker_addr, d.serial_addr, d.dialog_addr);
+    restarted.phase_addr = d.phase_addr;
+    restarted.import_sector(sector);
+    restarted.open_title();
+    restarted.tap(BTN_A);
+    restarted.advance(0, 8000000);
+    restarted.frame();
+    uint16_t const plates = saved.transient_bits.read_bits(0, 9);
+    require(plates && restarted.state().area == AREA_VILLAGE_CAVES &&
+                restarted.state().transient_bits.read_bits(0, 9) == plates,
+            "a restart did not restore the plates");
+    restarted.capture(out / "44-restarted.pgm", true);
+
+    // The center, walked to and from over the plate west of it, solves the board.
+    summary("cave_plates", d, 2 * TILE, BTN_RIGHT);
+    d.frame();
+    require(!d.state().flags.get_flag(FLAG_LIGHTS_OUT_CAVE_SOLVED), "solved too soon");
+    walk_to(d, west, middle);
+    require(d.state().flags.get_flag(FLAG_LIGHTS_OUT_CAVE_SOLVED), "the plates did not solve");
+    d.advance(0, 16000000);
+    d.frame();
+    d.capture(out / "45-solved.pgm", true);
+    summary("cave_solved", d, 30);
+
+    walk_to(d, (uint8_t)(chest.x - 1), chest.y);
+    uint16_t const gold = d.state().gold;
+    require(d.state().can_interact, "the chest could not be reached");
+    d.capture(out / "46-chest.pgm", true);
+    d.tap(BTN_A);
+    require(read_captured(d, out / "47-chest-words.pgm") >= 1, "the chest said nothing");
+    d.frame();
+    require(d.state().gold == gold + 20 &&
+                d.state().flags.get_flag(equipment_flag(ITEM_LEATHER_JERKIN)),
+            "the chest did not pay");
+    d.capture(out / "48-looted.pgm", true);
+
+    walk_to(d, west, middle);
+    walk_to(d, west, north);
+    climb(d);
+    Game const outside = d.state();
+    require(outside.area == AREA_OUTDOOR && outside.player.x == mouth.x * TILE &&
+                outside.player.y == (mouth.y + 1) * TILE && !outside.transient_bits.read_byte(0),
+            "the ladder did not lead back to the niche");
+    boulder = find_actor(d, NPC_LIGHTS_OUT_CAVE_BOULDER);
+    require(boulder.id && boulder.actor.x == aside.x * TILE && boulder.actor.y == aside.y * TILE,
+            "the boulder returned to the entrance");
+    d.capture(out / "49-outside.pgm", true);
+    std::cout << "{\"result\":\"PASS\",\"scenario\":\"the lights-out cave\"}\n";
+}
+
+// The exploration frames that run closest to the budget: the boulder gate, walked from the west,
+// pushed open, passed and approached again.
+static void verify_gate(Device& d, fs::path const& out) {
+    // The story's state on this walk: Go Home is tracked, so its arrow is drawn, and the boulders
+    // have been remarked on.
+    Game walking = d.state();
+    for(FLAG flag : {FLAG_HOME_STARTED, FLAG_MENU_JOURNAL, FLAG_BOULDERS_NOTICED})
+        walking.flags.set_flag(flag);
+    walking.selected_quest = QUEST_GO_HOME;
+    d.set_state(walking);
+
+    place_player(d,
+                 {AREA_OUTDOOR, (uint8_t)(positions::GateMouth.x - 8),
+                  (uint8_t)(positions::GateMouth.y + 1)},
+                 EAST);
+    uint16_t const sight = positions::BoulderSightRegion.origin.x;
+    for(unsigned frames = 0; (d.state().player.x + FOOT_CENTER_X) >> TILE_SHIFT < sight; ++frames) {
+        require(frames < 200, "the walk to the gate stalled");
+        d.frame(BTN_RIGHT);
+    }
+    open_boulder_gate(d, out);
+    pass_boulder_gate(d, out);
+    std::cout << "{\"result\":\"PASS\",\"scenario\":\"the boulder gate\"}\n";
+}
+
+// The transitions that run closest to the frame budget: entering and leaving a house, opening and
+// closing the pause menu, loading a save and opening the Journal.
+static void verify_transitions(Device& d) {
+    verify_house_fades(d);
+    {
+        PauseTiming timing(d);
+        d.advance(0, 800000);
+        d.tap(BTN_B);
+        d.advance(0, 3200000);
+        timing.verify("pause_open");
+    }
+    d.tap(BTN_DOWN); // Save
+    d.tap(BTN_A);
+    {
+        PauseTiming timing(d);
+        d.tap(BTN_B);
+        d.frame();
+        timing.verify("pause_close");
+    }
+    d.tap(BTN_B);
+    d.advance(0, 1600000);
+    d.tap(BTN_UP); // Load, the last row.
+    {
+        PauseTiming timing(d);
+        d.tap(BTN_A);
+        d.frame();
+        timing.verify("pause_load");
+    }
+    d.tap(BTN_B);
+    d.advance(0, 1600000);
+    for(unsigned row = 0; row < PAUSE_JOURNAL - PAUSE_RESUME; ++row)
+        d.tap(BTN_DOWN);
+    {
+        PauseTiming timing(d);
+        d.tap(BTN_A);
+        d.advance(0, 3200000);
+        timing.verify("journal_open");
+    }
+    std::cout << "{\"result\":\"PASS\",\"scenario\":\"transitions near the frame budget\"}\n";
+}
+
 int main(int argc, char** argv) try {
     require(argc >= 9 && argc <= 13,
             "device_tests package game_address marker_address serial_address "
@@ -3175,16 +3443,45 @@ int main(int argc, char** argv) try {
         return 0;
     }
 
+    if(std::string(argv[6]) == "boot") {
+        verify_boot(d, out);
+        return 0;
+    }
     if(std::string(argv[6]) == "smoke" || std::string(argv[6]) == "smoke-functional") {
         verify_smoke(d, package, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "gate" || std::string(argv[6]) == "transitions") {
+        d.open_title();
+        start_new_game(d);
+        if(std::string(argv[6]) == "gate") {
+            verify_gate(d, out);
+        } else {
+            skip_story(d);
+            verify_transitions(d);
+        }
+        std::cout << "{\"worst_exploration_cycles\":" << worst_exploration_cycles
+                  << ",\"within_frame_budget\":"
+                  << (worst_exploration_cycles <= 320000 ? "true" : "false") << "}\n";
         return 0;
     }
     if(std::string(argv[6]) == "story") {
         verify_story(d, package, out);
         return 0;
     }
+    if(std::string(argv[6]) == "cave") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_cave(d, package, out);
+        std::cout << "{\"worst_exploration_cycles\":" << worst_exploration_cycles
+                  << ",\"within_frame_budget\":"
+                  << (worst_exploration_cycles <= 320000 ? "true" : "false") << "}\n";
+        return 0;
+    }
     if(std::string(argv[6]) == "battle-classes" || std::string(argv[6]) == "battle-formation" ||
-       std::string(argv[6]) == "battle-recordings" || std::string(argv[6]) == "perk-ranks") {
+       std::string(argv[6]) == "battle-recordings" || std::string(argv[6]) == "perk-ranks" ||
+       std::string(argv[6]) == "battle-peaks") {
         d.open_title();
         start_new_game(d);
         skip_story(d);
@@ -3195,7 +3492,7 @@ int main(int argc, char** argv) try {
         else if(std::string(argv[6]) == "battle-formation")
             verify_battle_formation(d, out);
         else
-            verify_battle_classes(d, out);
+            verify_battle_classes(d, out, std::string(argv[6]) == "battle-peaks");
         return 0;
     }
 
@@ -3312,6 +3609,9 @@ int main(int argc, char** argv) try {
         world.player = {(uint16_t)(positions::RatNest.x * TILE - 40),
                         (uint16_t)(positions::RatNest.y * TILE), EAST, 0};
         d.set_state(world);
+        // The first frame casts the rat. It takes up the chase on its next step, which falls on
+        // every other frame.
+        d.frame();
         d.frame();
 
         auto rat = [&] {
@@ -3535,7 +3835,7 @@ int main(int argc, char** argv) try {
     d.advance(0, 1600000);
     d.tap(BTN_A);
     d.advance(0, 4800000);
-    require(d.state().area == AREA_INTERIORS, "load fixture did not enter the house");
+    require(d.state().area == AREA_VILLAGE_INTERIORS, "load fixture did not enter the house");
     open_audio(d, true);
     d.tap(BTN_DOWN);
     d.tap(BTN_LEFT);

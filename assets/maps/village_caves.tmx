@@ -1,0 +1,52 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="10" height="9" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="7">
+  <properties>
+    <property name="area_id" type="int" value="4" />
+    <property name="symbol" type="string" value="VILLAGE_CAVES" />
+    <property name="spawn" type="string" value="VillageCavesSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/cave.tsx" />
+  <layer id="1" name="Ground" width="10" height="9">
+    <data encoding="csv">
+1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,
+4,28,17,26,31,3,1,1,1,1,
+4,33,34,35,33,7,21,23,17,3,
+4,35,47,47,47,20,34,33,53,3,
+4,34,47,47,47,72,33,35,59,3,
+4,46,47,47,47,8,43,34,33,3,
+4,42,46,35,34,12,2,2,2,9,
+10,2,2,2,2,9,1,1,1,1
+</data>
+  </layer>
+  <objectgroup id="2" name="Logic">
+    <object id="1" name="LightsOutCaveLadder" x="24" y="40">
+      <properties>
+        <property name="handler" value="take_passage" />
+      </properties>
+      <point />
+    </object>
+    <object id="2" name="LightsOutCavePlates" x="32" y="64" width="48" height="48">
+      <properties>
+        <property name="handler" value="lights_out_cave_plate" />
+      </properties>
+    </object>
+    <object id="3" name="LightsOutCaveGate" x="88" y="88">
+      <properties>
+        <property name="handler" value="show_state" />
+      </properties>
+      <point />
+    </object>
+    <object id="4" name="LightsOutCaveChest" x="136" y="88">
+      <properties>
+        <property name="handler" value="open_chest" />
+      </properties>
+      <point />
+    </object>
+    <object id="5" name="VillageCavesSpawn" x="24" y="56">
+      <point />
+    </object>
+    <object id="6" name="LightsOutCaveRooms" x="16" y="48" width="128" height="80">
+    </object>
+  </objectgroup>
+</map>

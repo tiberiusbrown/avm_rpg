@@ -2,8 +2,8 @@
 <map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="76" height="11" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="13">
   <properties>
     <property name="area_id" type="int" value="2" />
-    <property name="symbol" type="string" value="INTERIORS" />
-    <property name="spawn" type="string" value="InteriorsSpawn" />
+    <property name="symbol" type="string" value="VILLAGE_INTERIORS" />
+    <property name="spawn" type="string" value="VillageInteriorsSpawn" />
   </properties>
   <tileset firstgid="1" source="../tilesets/house.tsx" />
   <layer id="1" name="Ground" width="76" height="11">
@@ -56,7 +56,7 @@
     </object>
     <object id="9" name="InnRooms" x="928" y="48" width="112" height="64">
     </object>
-    <object id="10" name="InteriorsSpawn" x="200" y="104">
+    <object id="10" name="VillageInteriorsSpawn" x="200" y="104">
       <point />
     </object>
     <object id="11" name="ElizaAtAlden" x="200" y="88">

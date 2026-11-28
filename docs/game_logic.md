@@ -1,6 +1,6 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 27`
+**Save format:** `SAVE_VERSION = 28`
 
 **Implemented quests:** Go Home and Eliza's Giant Rat.
 
@@ -27,18 +27,21 @@ content, persistent state, and dependencies. It contains no dialog prose.
 
 | Area | ID | Tileset | Implemented use |
 |---|---:|---|---|
-| `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east, a fenced southern clearing, and the village with its river bridge (64x32) |
-| `AREA_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop and the Inn (76x11) |
+| `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, a fenced southern clearing, and the village with its river bridge (64x32) |
+| `AREA_VILLAGE_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop and the Inn (76x11) |
 | `AREA_RITUAL` | 3 | Dungeon | The ritual chamber of the opening cutscene (30x14). No door, passage, actor or handler leads there, and the player never enters it |
+| `AREA_VILLAGE_CAVES` | 4 | Cave | The caves near the village, one cave to a room: the lights-out cave (10x9) |
 
-The cave tileset and battlefields remain for later areas, and no map uses that tileset. Dungeon
-battlefields likewise wait for a dungeon.
+A new cave of the village joins `AREA_VILLAGE_CAVES` as a room of its own, with its floor
+region in `handler_impl::CAVE_LINKS` and its passage in the area's table, both in
+`src/logic/area_village_caves.h`. Cave and dungeon battlefields wait for authored encounters.
 
 House doors and exits are paired by `handler_impl::HOUSE_LINKS` in
 `src/logic/area_village.h`: `Alden`, `Eliza`, `Shop`, `Inn` (`<Name>Door` ↔ `<Name>Exit`, with
 `<Name>RoomsRegion` as the floor). Facing a door and pressing A enters; walking onto the exit
 leaves, in front of the door. `ElizaRoomsRegion` includes the bedroom,
-`ElizaBedroomRegion`, which a hallway joins to the living room.
+`ElizaBedroomRegion`, which a hallway joins to the living room. Eliza's home is the northeast
+house, across the village from Alden's, so her quest leads through it.
 
 ### 1.2 NPC identities and roles
 
@@ -48,12 +51,13 @@ means no identity.
 | `NPC_ID` | Value | Body | Position policy and role |
 |---|---:|---|---|
 | `NPC_ELIZA` | 1 | Character, wandering | `ElizaAtAlden` (inside Alden's home) until `FLAG_RAT_REPORTED`, then `ElizaGarden`. Gives Eliza's Giant Rat |
-| `NPC_BRAM` | 2 | Fixed character | `BramPost`, the middle of the bridge. Never yields to the player, so the only way out of the village is closed. Turns to a speaker and says nothing |
+| `NPC_BRAM` | 2 | Fixed character | `BramPost`, the middle of the bridge. Never yields to the player, so the only way out of the village is closed. Turns to a speaker and turns them back (§3) |
 | `NPC_ALDEN` | 3 | None | The player character and first party member; a named speaker with a portrait, never placed on the map |
 | `NPC_BOULDER_A`–`NPC_BOULDER_D` | 4–7 | Static object | `BoulderA`–`BoulderD` in the boulder gate. Unnamed; pushed with A |
 | `NPC_HOODED_FIGURE` | 8 | None | The necromancer of the opening cutscene; a named speaker with a portrait (`Hooded Figure`), never placed on a map. The cutscene draws actor sprite row 31 |
+| `NPC_LIGHTS_OUT_CAVE_BOULDER` | 9 | Static object | `LightsOutCaveEntrance` until `FLAG_LIGHTS_OUT_CAVE_OPENED`, then `LightsOutCaveBoulderAside`. Unnamed; pushed with A (§7.3). Its image, `BOULDER_COVER`, hides the whole cell under it |
 
-`NPC_ID_LIMIT = 9`. Enemy identities start at 9.
+`NPC_ID_LIMIT = 10`. Enemy identities start at 10.
 
 **Static objects** are NPCs drawn from `assets/images/npc_static.png` with the plus-mask format.
 `assets/tilesets/npc_static.tsx` gives each image a 16-bit collision mask in the terrain format,
@@ -78,7 +82,7 @@ frame casts at most one actor, only off screen.
 
 ### 1.4 Persistent flag ledger
 
-All indices refer to save format 25.
+All indices refer to save format 28.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -98,9 +102,12 @@ All indices refer to save format 25.
 | 13 | `FLAG_MENU_SUPPLIES` | Never | Would unlock Supplies |
 | 14–47 | `FLAG_ITEM_FIRST + ITEM_ID` | Equipment acquisition | One ownership bit for each of the 34 items |
 | 48–63 | `FLAG_ENEMY_FIRST + spawn_index` | Victory against an authored map enemy | 16 defeat slots. `FLAG_RAT_DEFEATED` = 48; requires `RAT_ACCEPTED` |
+| 64 | `FLAG_LIGHTS_OUT_CAVE_OPENED` | Pushing the boulder off the cave's entrance | Shows the hole and opens its passage; moves the boulder's site |
+| 65 | `FLAG_LIGHTS_OUT_CAVE_SOLVED` | All nine plates of the lights-out board down at once | Opens the gate and locks the board |
+| 66 | `FLAG_LIGHTS_OUT_CAVE_LOOTED` | Opening the chest behind the gate | The chest stays open and empty |
 
-`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, and `FLAG_COUNT = 64`. The flag set occupies
-eight bytes.
+`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, and `FLAG_COUNT = 67`. The flag set occupies
+nine bytes.
 
 ### 1.5 Saved fields and transient state
 
@@ -108,7 +115,13 @@ eight bytes.
   65,535), world tick counter, world flags, World Remembers timer, current area, level field,
   party (identities, classes, current HP/AP, member level, XP, perk ranks and equipment
   references), supplies, area dimensions, previous tile, interaction readiness, NPC pool,
-  audio settings and `selected_quest`.
+  audio settings, `selected_quest` and `transient_bits`.
+- **Transient bits:** `transient_bits` is a `FlagSet` of 64 bits (`RPG_TRANSIENT_BITS`) for the
+  state of one visit to an interior, with bit, run and byte access. Every teleport and new game
+  clears it; a teleport does so only after the outgoing world has faded to black. A save keeps it,
+  so a load resumes the visit. Battles, menus, dialog and cutscenes leave it alone. The logic of
+  the interior that the player is in decides what the bits mean. A fact that must outlast the
+  visit takes a world flag.
 - **Rebuilt/transient:** tile cache, camera and workspaces, the tick counter, dialog and
   menu navigation, pending quest evaluations and notices, battle state, cutscene scenes and
   pending contacts.
@@ -124,13 +137,15 @@ eight bytes.
 - **Quest tracking:** only one active quest may be selected. The Quest Start panel names the
   quest and its starting objective and offers A (Track) or B (Close). The story selects Go Home and Eliza's Giant Rat when it starts them.
   A completed quest is untracked.
-- **Exploration guidance:** the tracked quest's objective, or the local exit toward it, has a
-  bobbing down arrow above its tile while visible; off screen the arrow slides along the screen
-  edge and points in one of eight directions.
-- **Save compatibility:** version 27 adds `NPC_HOODED_FIGURE`, which moves every enemy identity
-  up by one. Version 26 began to resume the saved NPC pool, and version 25 replaced the earlier
-  world, NPC, quest and flag layouts. Earlier saves are rejected. Because saved actors keep their
-  positions, bump the version when a map or NPC change would leave them wrong. The high bit of the saved SFX level marks audio as disabled. Saved
+- **Exploration guidance:** the tracked quest's objective, or the local exit toward it (a house's
+  exit or a cave's ladder), has a bobbing down arrow above its tile while visible; off screen the
+  arrow slides along the screen edge and points in one of eight directions.
+- **Save compatibility:** version 28 adds `NPC_LIGHTS_OUT_CAVE_BOULDER`, which moves every enemy
+  identity up by one, three world flags, `transient_bits` and `AREA_VILLAGE_CAVES`, and moves
+  Eliza's home. Version 27 added `NPC_HOODED_FIGURE`, version 26 began to resume the saved NPC
+  pool, and version 25 replaced the earlier world, NPC, quest and flag layouts. Earlier saves are
+  rejected. Because saved actors keep their positions, bump the version when a map or NPC change
+  would leave them wrong. The high bit of the saved SFX level marks audio as disabled. Saved
   Music and SFX levels above 15 are capped at 15 on startup.
 
 ### 1.6 Pause menu unlocks
@@ -238,8 +253,8 @@ script would stack on their frames.
 | Target | Result |
 |---|---|
 | Eliza | §2.3 |
-| Bram | Turns to the player; no lines |
-| Boulders | §7.1 |
+| Bram | Turns to the player and says that he cannot let anyone pass (`bram::blocked`). After `FLAG_RAT_DEFEATED`, Alden answers that he has fought one of the creatures (`bram::rat_reply`). No state changes |
+| Boulders | §7.1; the cave's boulder, §7.3 |
 | `AldenSign`, `ElizaSign`, `BramSign`, `ShopSign`, `InnSign` | Name the building |
 | `NorthHouseSign`, `SouthHouseSign` | A house |
 | `BarnSign` | A storehouse |
@@ -266,7 +281,7 @@ simulation copy has its own bits. Previews leave the bits untouched.
 #### Early game
 
 All 34 entries below have engine support. New games start with no equipment owned.
-Nothing in the world grants an entry yet.
+The lights-out cave's chest grants `ITEM_LEATHER_JERKIN` (§7.3); nothing else grants an entry yet.
 
 | `ITEM_ID` | ID | Slot | Implemented effect |
 |---|---:|---|---|
@@ -345,9 +360,9 @@ A supply is an owned **stack quantity**, not an equipment flag. Each has a maxim
 | `SUPPLY_REVIVE` | 1 | Set a fallen member to up to **5 HP** | One member at 0 HP |
 | `SUPPLY_ETHER` | 1 | Restore up to **3 AP** | One member below max AP, including one at 0 HP |
 
-The Supplies menu stays locked, so the starting supplies cannot be used yet. The shop, inn rest
-and chest reward rules remain implemented (`src/shop.cpp`, `party_rest`,
-`src/logic/container_rewards.h`) with no service or container in the world.
+The Supplies menu stays locked, so the starting supplies cannot be used yet. The shop and inn
+rest rules remain implemented (`src/shop.cpp`, `party_rest`) with no service in the world. Chest
+rewards use `src/logic/container_rewards.h`.
 
 ### 4.3 Rewards
 
@@ -356,13 +371,14 @@ and chest reward rules remain implemented (`src/shop.cpp`, `party_rest`,
 | Any victorious battle | 2 XP to each roster member, 3 G per deployed enemy, eligible equipment rewards and AP recovery | Per battle |
 | Go Home | 3 XP per member | Once |
 | Eliza's Giant Rat | 5 XP per member and 10 G | Once |
+| Lights-out cave chest | 20 G and `ITEM_LEATHER_JERKIN` | Once |
 
 Gold credits up to the wallet limit. The Quest Complete panel names the quest and reports party
 XP and gold after the completing dialog, before any level-up notice. Quest Start, Quest
 Complete and level-up notices each play their own sound effect; the level-up sound also plays
 for a level earned in battle. At most three quest panels wait at once. Further starts and
 completions are not announced, but they happen and reward as usual. A new player who finishes both quests holds
-10 XP, which reaches level 2, and 13 G.
+10 XP, which reaches level 2, and 13 G, or 33 G with the cave chest.
 
 ## 5. Character classes, progression and perks
 
@@ -612,10 +628,13 @@ The choice count is derived from level and learned ranks. Learned movement rank 
 
 | Spawn index / NPC ID | Marker | Availability and behavior | Battle | Respawn |
 |---|---|---|---|---|
-| **0 / 9** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
+| **0 / 10** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
 
-Spawn 0 uses defeat bit 48 (`FLAG_RAT_DEFEATED`). The reserve holds 16 bits. A battle begins on
-contact with a hostile actor.
+Spawn 0 uses defeat bit 48 (`FLAG_RAT_DEFEATED`). The reserve holds 16 bits. A battle begins when
+a hostile actor comes within a tile of the player: its position and the player's differ by at most
+16 pixels (`ENEMY_CONTACT_RANGE`) along both axes, whichever of the two moved. A solid tile between
+them keeps them farther apart than that. Overlap is also contact, and neither can walk into the
+other.
 
 ### 6.4 The World Remembers
 
@@ -653,10 +672,47 @@ clearing is reached through the boulder gate. A path along the south of the lake
 southern clearing (`SouthClearingRegion`), and the fence in `SouthClearingFenceRegion` closes it.
 No flag or interaction opens that fence yet.
 
-### 7.3 Mechanism support
+### 7.3 Lights-out cave
 
-Levers, pressure plates, doors, orbs, chests, passages and steam vents remain implemented in
-`src/logic/mechanisms.h` for later areas. No authored map uses them.
+An optional cave off the starting clearing, in `AREA_VILLAGE_CAVES` to the song `MUSIC_CAVE`,
+with no encounters. Its logic is in `src/logic/area_village_caves.h` and
+`src/logic/lights_out_cave.cpp`.
+
+**Entrance.** `LightsOutCaveEntrance` is a hole with a ladder in a niche one cell wide in the
+northern woods of the starting clearing (`LightsOutCaveAlcoveRegion`).
+`NPC_LIGHTS_OUT_CAVE_BOULDER` rests on it and hides it. Until `FLAG_LIGHTS_OUT_CAVE_OPENED` the
+hole does nothing.
+
+- A while facing the boulder from below pushes it to the back of the niche
+  (`LightsOutCaveBoulderAside`) with the rolling sound and sets the flag. The niche's walls give it
+  no other way, and nothing can push it back. From then on every cast places it there.
+- With the flag set, walking onto the hole enters the cave on the floor below
+  `LightsOutCaveLadder`, facing south. Walking onto the ladder returns the player to the cell below
+  the hole, facing south.
+
+**Board.** An antechamber 4 cells wide and 5 tall holds nine pressure plates
+(`LightsOutCavePlatesRegion`) as a dense 3x3 board against its east side, centered from north to
+south. Plate `i`, counted row by row from the northwest, is transient bit `i`, set while it is down.
+
+- Walking onto a plate (the foot center entering its cell) toggles it and each plate that shares a
+  side with it, and plays the sound of the stepped plate sinking or rising.
+- All nine plates down at once sets `FLAG_LIGHTS_OUT_CAVE_SOLVED`: the plate is heard, then the
+  gate grinding open. A solved board is locked: every plate shows down and steps do nothing.
+- An unsolved board starts with every plate up on each visit. A save keeps the visit's plates.
+- No arrangement is a dead end. Walking out the way one came in toggles the earlier plates again,
+  which leaves only the farthest plate's step, so every press of ordinary Lights Out can be walked.
+  From all plates up, the four corners and the center solve it; the shortest walk steps onto plates
+  seven times. The content test checks every arrangement that walking can reach.
+
+**Gate and chest.** `LightsOutCaveGate`, east of the board's middle row, is shut until the board is
+solved, and shows from every cell of the board. It leads to a small room whose chest
+(`LightsOutCaveChest`) gives **20 G** and the **Leather Jerkin** once
+(`FLAG_LIGHTS_OUT_CAVE_LOOTED`).
+
+### 7.4 Mechanism support
+
+The lights-out cave uses a gate, a chest and a passage. Levers, latching pressure plates, doors,
+orbs and steam vents remain implemented in `src/logic/mechanisms.h` for later areas.
 
 ## 8. Global invariants and design extension checklist
 
@@ -665,6 +721,8 @@ Levers, pressure plates, doors, orbs, chests, passages and steam vents remain im
 1. **Story order:** every story flag requires its predecessor in §1.4; a load rejects a violation.
    **Cutscenes:** a cutscene leaves the saved game as it found it.
 2. **Gate:** the player can never be trapped in the clearing by pushes, unloading or loading.
+   **Cave:** the lights-out board can be solved from every arrangement, and the boulder never
+   covers the opened entrance.
 3. **Enemy flags:** defeat flag meaning follows spawn-index order; the rat never returns.
 4. **Equipment:** an owned item has at most one wearer; changing equipment requires conscious
    wearers and clamps current HP/AP.
@@ -712,6 +770,7 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | NPC content, houses, signs, enemies and locations | [`src/logic/area_village.h`](../src/logic/area_village.h), [`src/npc_policy.h`](../src/npc_policy.h), [`generated/map_positions.h`](../generated/map_positions.h) |
 | NPC engine, static objects and casting | [`src/npc.cpp`](../src/npc.cpp), [`src/npc.h`](../src/npc.h) |
 | Mechanisms and chest policy | [`src/logic/mechanisms.h`](../src/logic/mechanisms.h), [`src/logic/container_rewards.h`](../src/logic/container_rewards.h) |
+| Village caves and the lights-out board | [`src/logic/area_village_caves.h`](../src/logic/area_village_caves.h), [`src/logic/lights_out_cave.h`](../src/logic/lights_out_cave.h), [`src/logic/lights_out_cave.cpp`](../src/logic/lights_out_cave.cpp) |
 | Combat, specials, classes, enemies, battlefields | [`src/battle.h`](../src/battle.h), [`src/battle.cpp`](../src/battle.cpp), [`src/battle_enemies.cpp`](../src/battle_enemies.cpp), [`src/battlefields.cpp`](../src/battlefields.cpp), [`src/logic/enemy_spawn.h`](../src/logic/enemy_spawn.h), [`src/logic/enemy_catalog.h`](../src/logic/enemy_catalog.h) |
 | Encounter respawns and hooks | [`src/encounter.cpp`](../src/encounter.cpp), [`src/encounter.h`](../src/encounter.h) |
 | Perks and rewards | [`src/perks.def`](../src/perks.def), [`src/party_progress.cpp`](../src/party_progress.cpp), [`src/equipment.cpp`](../src/equipment.cpp), [`src/supplies.cpp`](../src/supplies.cpp), [`src/shop.cpp`](../src/shop.cpp) |

@@ -14,7 +14,16 @@ static uint8_t next_choice;
 static SfxRecord sounds[SFX_LOG_CAPACITY];
 static unsigned sound_count;
 
-void fade_world_out() {}
+static uint8_t faded_bits;
+
+// The outgoing world is still on screen here, so a test can see what it is drawn from.
+void fade_world_out() {
+    faded_bits = game.transient_bits.read_byte(0);
+}
+
+uint8_t story_stub_faded_bits() {
+    return faded_bits;
+}
 
 void fade_world_in() {}
 

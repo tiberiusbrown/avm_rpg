@@ -12,7 +12,8 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 ## Files
 
 - `assets/maps/*.tmx`: one finite orthogonal Tiled map per area. `outdoor.tmx` is the
-  forest clearing and the village. `interiors.tmx` holds the inside of every house. No cave or
+  forest clearing and the village. `village_interiors.tmx` holds the inside of every house,
+  `village_caves.tmx` the caves near the village, and `ritual.tmx` the ritual chamber. No other
   dungeon map exists yet.
 - **Each map uses exactly one tileset**, and the game draws and collides each area with
   the tileset of its map. Outdoor maps use `world.tsx`. Tile IDs belong to a tileset, so
@@ -505,8 +506,11 @@ Three cells mark a way in or down. All three are fully walkable.
   it leads into. The handler calls
   `player_is_walking_onto<POS>()` and then `teleport_player<TARGET>()`. No tile sets `portal`.
   A marker that is missing from the tables fails to compile.
-- No authored map has an entrance yet. [AUTHORING_CAVE.md](AUTHORING_CAVE.md#exits)
-  describes both ends of a passage.
+- [AUTHORING_CAVE.md](AUTHORING_CAVE.md#exits) describes both ends of a passage.
+- **A hidden entrance** takes a handler of its own that takes the passage once a world flag is
+  set, as `lights_out_cave_entrance` does. Hide the hole in either way: paint it under a static
+  object whose image covers the whole cell, such as `BOULDER_COVER`, or paint the ground that
+  covers it and let the handler's tile pass show `HOLE_LADDER` while the flag is set.
 - **Give every entrance a handler that teleports.** The cells have no collision. A cave
   or mine with no handler acts as a ramp, and the player walks through it onto the floor
   above. A hole with no handler is walked over like grass. NPCs can also step onto an
@@ -669,12 +673,12 @@ Walls, doors and roofs are solid, except the shaped top-edge pieces `0x81`, `0x9
 ### Doors and interiors
 
 The player enters a house by standing in front of its door, facing it, and pressing A. The
-inside of every house is a room in `interiors.tmx`. Walking onto the room's exit returns
+inside of every house is a room in `village_interiors.tmx`. Walking onto the room's exit returns
 the player to the cell in front of the door. See
 [AUTHORING_INTERIOR.md](AUTHORING_INTERIOR.md#the-house-map).
 
 - Put a point named `<House>Door` on the door tile, with the handler `enter_house`.
-- Put a point named `<House>Exit` on the room's exit cell in `interiors.tmx`, with the
+- Put a point named `<House>Exit` on the room's exit cell in `village_interiors.tmx`, with the
   handler `leave_house`.
 - Name the interior's floor with a rectangle `<House>Rooms`, and add
   `{door, exit, <House>RoomsRegion}` to `HOUSE_LINKS` in `src/logic/area_village.h`. A door or
@@ -1065,7 +1069,7 @@ Place objects in the Logic group, with Locations and Routes as the other allowed
 - No cell on the map edge can be reached from the spawn, and the border uses several kinds
   of barrier.
 - Every house door has a `<House>Door` point with `enter_house`, a matching `<House>Exit`
-  in `interiors.tmx`, an entry in `HOUSE_LINKS`, and a walkable cell below it.
+  in `village_interiors.tmx`, an entry in `HOUSE_LINKS`, and a walkable cell below it.
 - Single trees never touch another tree, and loose trees sit near roads.
 - No `EMPTY` (`0x00`) cell is painted, and the floor mixes sparse and dense grass cells.
 - The spawn is passable, and every named point and route is reachable from the spawn

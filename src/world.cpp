@@ -612,6 +612,7 @@ static bool world_begin(uint8_t area, uint16_t x, uint16_t y, DIRECTION facing) 
 bool world_place(uint8_t area, uint16_t x, uint16_t y, DIRECTION facing) {
     if(!world_begin(area, x, y, facing))
         return false;
+    game.transient_bits.reset();
     npc_reset();
     return true;
 }
