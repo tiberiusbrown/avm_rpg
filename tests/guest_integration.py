@@ -209,7 +209,7 @@ def device_case(device, artifacts, work, guest, variant, scenario):
     )
     qa_keys = [
         "dialog_prompt", "world_phase", "battle_qa_state", "battle_qa_ready",
-        "dialog_panel_open", "runtime_workspace",
+        "dialog_panel_open", "runtime_workspace", "qa_frame_busy",
     ]
     qa_addresses = [0 if proof else refs[key]["address"] for key in qa_keys]
     mode = "proof" if proof else "fxc" if variant else "normal"
@@ -234,12 +234,8 @@ def print_budget_watch(measurements):
     worst = {}
     for m in measurements:
         if "workload" in m:
-            name, cycles = m["workload"], m.get("worst_cycles") or m.get("worst_frame_cycles")
-        else:
-            name, cycles = "opening_cutscene", m.get("worst_cutscene_cycles")
-        if cycles:
-            worst[name] = max(cycles, worst.get(name, 0))
-    # Fades and menus are measured between displayed frames, which sit at about 100% when paced.
+            name = m["workload"]
+            worst[name] = max(m["worst_cycles"], worst.get(name, 0))
     print(f"Frames from {WATCH_FRACTION:.0%} of the {FRAME_BUDGET:,}-cycle budget:")
     for name, cycles in sorted(worst.items(), key=lambda row: -row[1]):
         if cycles >= WATCH_FRACTION * FRAME_BUDGET:

@@ -291,6 +291,8 @@ static void record_battle_review(Device& d, fs::path const& out) {
         d.ab->load_state_from_vector(input_state);
         avm_test::observe_spi_writes(cpu);
         d.previous_marker = cpu.data[d.marker_addr];
+        d.previous_busy = cpu.data[d.busy_addr];
+        d.frame_start = cpu.cycle_count; // Loading the snapshot rewinds the clock.
         review_setup(d, board, move, attack, move_rank, rank, choice, enemy_reply);
         auto cursor = review_cursor(d, {battle_column(initial), battle_row(initial)}, board.from);
         review_tap(d, BTN_A);

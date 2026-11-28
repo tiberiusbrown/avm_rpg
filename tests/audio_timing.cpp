@@ -192,14 +192,16 @@ struct TimingObserver {
 };
 
 int main(int argc, char** argv) try {
-    require(argc == 14,
-            "audio_timing package listing game marker serial dialog phase battle ready workspace output seconds variant");
+    require(argc == 15,
+            "audio_timing package listing game marker serial dialog phase battle ready workspace "
+            "output seconds variant frame_busy");
     fs::path package = argv[1], listing = argv[2], out = argv[11];
     fs::create_directories(out);
     unsigned g = std::stoul(argv[3]), m = std::stoul(argv[4]), s = std::stoul(argv[5]);
     unsigned q = std::stoul(argv[6]), phase = std::stoul(argv[7]);
     unsigned seconds = std::stoul(argv[12]);
     std::string variant = argv[13];
+    frame_busy_arg = std::stoul(argv[14]);
     Device d(package, g, m, s, q);
     d.phase_addr = phase;
     d.battle_pointer_addr = std::stoul(argv[8]);

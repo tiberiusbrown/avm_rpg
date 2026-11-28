@@ -217,10 +217,12 @@ static void animate_cursor(Cursor& cursor) {
 // frame, rather than once, keeps a short tap from being lost.
 static uint8_t wait_frame_presses() {
     uint8_t pressed = 0;
+    RPG_QA_MARK(rpg_qa_frame_wait());
     while(!avm_next_frame()) {
         pressed = (uint8_t)(pressed | input_pressed());
         avm_idle();
     }
+    RPG_QA_MARK(rpg_qa_frame_start());
     return pressed;
 }
 
@@ -867,6 +869,8 @@ RPG_NOINLINE static void resolve(BattleScreen& screen, BattleAction action,
         lunger = BATTLE_NO_UNIT;
         impact = screen.flashing & ~(1 << actor) ? SFX_CLASH : SFX_PRICE;
     } else {
+        // An attack's rules take most of a frame, so its banner and drawing start on the next.
+        input_wait_frame();
         prepare_attack_banner(screen);
         if(attack == ATTACK_RECOIL && screen.origin[actor] == unit.cell)
             impact = SFX_STRIKE;
@@ -1013,7 +1017,11 @@ RPG_NOINLINE static BattleAction enemy_turn(BattleScreen const& screen) {
     avm_display(false);
     sfx_play(SFX_ENEMY_TURN);
     pause(RESULT_FRAMES);
-    return battle_enemy_action(screen.state);
+    // The search takes many frames' time and shows its own indicator.
+    RPG_QA_MARK(rpg_qa_frame_wait());
+    BattleAction action = battle_enemy_action(screen.state);
+    RPG_QA_MARK(rpg_qa_frame_start());
+    return action;
 }
 
 RPG_NOINLINE static BATTLE_RESULT show_battle_result(BattleScreen const& screen) {
@@ -1051,6 +1059,8 @@ BATTLE_RESULT battle_show(BattleEncounter const PROGMEM* encounter) {
     // Waiting quest panels show now: the battle takes over the workspace that holds them.
     show_quest_updates();
 
+    // Deploying and fading out take more than one frame's work.
+    RPG_QA_MARK(rpg_qa_frame_transition());
     // Battles cannot nest; reuse the one fixed screen, clearing it on every entry.
     BattleScreen& screen = active_screen;
     screen = {};

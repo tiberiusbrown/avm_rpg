@@ -229,7 +229,6 @@ RPG_NOINLINE static void run_frame(uint8_t fade) {
     // Dialog that the script just showed slides away over the scene before it moves on.
     dialog_close();
     input_wait_frame();
-    RPG_QA_MARK(rpg_qa_cutscene_begin());
     // Every frame reads the buttons, so only a fresh press answers a button.
     if(input_pressed() & BTN_A)
         stage_press(stage);
@@ -241,7 +240,6 @@ RPG_NOINLINE static void run_frame(uint8_t fade) {
         draw_prompt();
     draw_fade(fade);
     avm_display(true);
-    RPG_QA_MARK(rpg_qa_cutscene_end());
 }
 
 void cutscene_set_scene(TilePos focus) {

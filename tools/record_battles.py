@@ -21,6 +21,7 @@ def record(build, raw, group):
     keys = (
         "game", "frame_marker", "frame_serial", "dialog_prompt", "world_phase",
         "battle_qa_state", "battle_qa_ready", "dialog_panel_open", "runtime_workspace",
+        "qa_frame_busy",
     )
     addresses = [str(refs[key]["address"]) for key in keys]
     executable = build / ("rpg_device_tests.exe" if sys.platform == "win32" else "rpg_device_tests")

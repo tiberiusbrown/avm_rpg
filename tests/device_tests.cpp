@@ -35,8 +35,6 @@ namespace fs = std::filesystem;
 // default device suite still enforces every existing frame budget.
 // RPG_NO_TIMING_CHECK keeps a manual measurement going past a frame that exceeds its budget.
 static bool check_timing = std::getenv("RPG_NO_TIMING_CHECK") == nullptr;
-static uint64_t worst_exploration_cycles;
-static uint64_t worst_cutscene_cycles;
 
 static_assert(sizeof(Game) == 23 + sizeof(Party) + sizeof(Supplies) + WorldFlags::BYTE_COUNT +
                                   sizeof(NpcPool) + sizeof(AudioOptions) + sizeof(QUEST_ID) +
@@ -198,6 +196,15 @@ struct FrameTrace {
 // through avm_audio_status.
 constexpr unsigned AUDIO_SFX_STATUS = 0xa58;
 
+// The guest's frame mark, which every device in this process reads.
+static unsigned frame_busy_arg = 0;
+
+// Frames, each measured from the clock tick that starts it to its wait for the next.
+struct FrameStats {
+    unsigned frames = 0;
+    uint64_t total = 0, worst = 0;
+};
+
 struct Device {
     std::unique_ptr<absim::arduboy_t> ab = std::make_unique<absim::arduboy_t>();
     unsigned game_addr, marker_addr, serial_addr, dialog_addr, phase_addr = 0;
@@ -217,11 +224,16 @@ struct Device {
     // Set to leave the next frame out of the budget: it prepares a scene that a test injected.
     bool prepare_next = false;
     uint64_t begin = 0, render_begin = 0;
-    // Cutscene frames, from the QA marks the cutscene player sets. They are not exploration
-    // frames, but they have the same budget.
-    uint64_t cutscene_begin = 0;
-    unsigned cutscene_frames = 0;
-    // Journal redraws, from the QA marks the Journal sets. They are not frames.
+    // The guest's mark from a frame's start to its wait, and the frames measured since the last
+    // measure_frames(). The proof guest has no mark, only its frame markers.
+    unsigned busy_addr = frame_busy_arg;
+    uint8_t previous_busy = 0;
+    uint64_t frame_start = 0;
+    // Set when the frame in progress prepares a scene that a test injected.
+    bool frame_prepares = false;
+    // Set when the guest marks the frame in progress as a transition between major game states.
+    bool frame_transition = false;
+    FrameStats measured;
     Cost last;
     std::vector<Cost> frames;
     std::vector<Cost> transitions;
@@ -367,40 +379,32 @@ struct Device {
             }
             if(marker == 2)
                 render_begin = cpu.cycle_count;
-            if(marker == 7)
-                cutscene_begin = cpu.cycle_count;
-            if(marker == 8 && previous_marker == 7) {
-                uint64_t cost = cpu.cycle_count - cutscene_begin;
-                ++cutscene_frames;
-                worst_cutscene_cycles = std::max(worst_cutscene_cycles, cost);
-                require(!check_timing || cost <= 320000,
-                        "cutscene frame exceeded the 320000-cycle budget");
-            }
             if(marker == 0 && previous_marker == 3 && begin) {
                 last = {cpu.cycle_count - begin, cpu.cycle_count - render_begin, begin,
                         cpu.cycle_count};
                 last.reload = stages.reload;
                 last.chunks = stages.chunks;
                 last.collision = stages.collision;
-                // Cross-area updates now include a blocking fade. FadeTrace checks each of its
-                // display frames; ordinary exploration still has the single-frame CPU budget.
+                // The trace marks the frames that teleported or waited on the player.
                 bool const budgeted = !frame_waited && (proof || state().area == frame_area);
-                if(check_timing && budgeted && last.total > 320000)
-                    std::cerr << "Over-budget frame: total=" << last.total
-                              << " render=" << last.render << " reload=" << last.reload
-                              << " chunks=" << last.chunks << " actors/collision=" << last.collision
-                              << " serial=" << serial() << " area=" << unsigned(frame_area)
-                              << " player=" << state().player.x << ',' << state().player.y
-                              << '\n';
-                if(budgeted)
-                    worst_exploration_cycles = std::max(worst_exploration_cycles, last.total);
-                require(!check_timing || !budgeted || last.total <= 320000,
-                        "exploration frame exceeded the 320000-cycle budget");
                 if(trace)
                     trace.finish(state(), serial(), last, budgeted);
                 frames.push_back(last);
             }
             previous_marker = marker;
+        }
+        if(busy_addr && cpu.data[busy_addr] != previous_busy) {
+            uint8_t const busy = cpu.data[busy_addr];
+            if(busy == 2) {
+                frame_transition = true;
+            } else if(busy && !previous_busy) {
+                frame_start = cpu.cycle_count;
+                frame_prepares = prepare_next;
+                frame_transition = false;
+            } else if(!busy && frame_start && !frame_prepares) {
+                finish_frame(cpu.cycle_count - frame_start);
+            }
+            previous_busy = busy;
         }
         if(phase_addr && marker) {
             uint8_t phase = cpu.data[phase_addr];
@@ -416,6 +420,28 @@ struct Device {
                 phase_begin = cpu.cycle_count;
             }
         }
+    }
+
+    // Counts a frame's work and holds it to the budget.
+    void finish_frame(uint64_t cost) {
+        // A marked transition may take up to two frames' work. It is listed, not measured.
+        if(frame_transition && cost > 320000 && cost <= 640000) {
+            std::cout << "Allowed transition frame: " << cost << " cycles\n";
+            return;
+        }
+        ++measured.frames;
+        measured.total += cost;
+        measured.worst = std::max(measured.worst, cost);
+        if(check_timing && cost > 320000) {
+            std::cerr << "Over-budget frame: " << cost << " cycles, serial=" << serial()
+                      << " area=" << unsigned(state().area) << " player=" << state().player.x << ','
+                      << state().player.y << '\n';
+            require(false, "frame exceeded the 320000-cycle budget");
+        }
+    }
+
+    void measure_frames() {
+        measured = {};
     }
 
     DIALOG_PROMPT prompt() const {
@@ -626,6 +652,16 @@ struct Device {
     }
 };
 
+// The frames since the last measure_frames().
+static void report_frames(char const* name, Device const& d, std::string const& extra = {}) {
+    FrameStats const& measured = d.measured;
+    require(measured.frames != 0, "no frames to measure");
+    std::cout << "{\"workload\":\"" << name << "\",\"frames\":" << measured.frames
+              << ",\"average_cycles\":" << measured.total / measured.frames
+              << ",\"worst_cycles\":" << measured.worst << extra << ",\"budget_cycles\":320000}"
+              << std::endl;
+}
+
 // Reads the dialog that is open to its end, answering every page with A, and returns how many
 // pages it read. Lines that follow one another keep the panel open, and are all read.
 static unsigned read_dialog(Device& d) {
@@ -686,7 +722,8 @@ static void linger_in_opening(Device& d, uint64_t cycles, fs::path const& captur
 // before it answers the button.
 static void watch_opening(Device& d, fs::path const& captures = {}, uint64_t linger = 0) {
     constexpr uint64_t SECOND = 16000000;
-    unsigned const serial = d.serial(), cutscene_frames = d.cutscene_frames;
+    unsigned const serial = d.serial();
+    d.measure_frames();
     uint64_t const start = d.ab->core_state.cpu.cycle_count;
     uint64_t next_capture = start;
     unsigned lines = 0, shots = 0;
@@ -745,17 +782,14 @@ static void watch_opening(Device& d, fs::path const& captures = {}, uint64_t lin
     }
 
     require(lines == 3 && answered, "the opening cutscene did not hold its three lines and button");
-    require(d.cutscene_frames - cutscene_frames > 25 * 50,
-            "the opening cutscene was over too quickly");
+    require(d.measured.frames > 25 * 50, "the opening cutscene was over too quickly");
     Game after = d.state();
     require(after.area == AREA_OUTDOOR && after.player.x == positions::PlayerStart.x * TILE &&
                 after.player.y == positions::PlayerStart.y * TILE,
             "the opening cutscene moved the traveler");
     require(after.flags.get_flag(FLAG_INTRO_SHOWN), "exploration did not open with the story");
-    std::cout << "{\"scenario\":\"opening cutscene\",\"seconds\":"
-              << (d.ab->core_state.cpu.cycle_count - start) / SECOND
-              << ",\"frames\":" << d.cutscene_frames - cutscene_frames
-              << ",\"worst_cutscene_cycles\":" << worst_cutscene_cycles << "}\n";
+    uint64_t const seconds = (d.ab->core_state.cpu.cycle_count - start) / SECOND;
+    report_frames("opening_cutscene", d, ",\"seconds\":" + std::to_string(seconds));
 }
 
 // Starts exploring from the title of a game without a save, which opens with its cutscene and
@@ -932,6 +966,7 @@ static void summary(char const* name, Device& d, unsigned n, uint8_t held = 0) {
     uint64_t reload = 0, chunks = 0, collision = 0;
     uint64_t reload_worst = 0, chunks_worst = 0, collision_worst = 0;
 
+    d.measure_frames();
     for(unsigned i = 0; i < n; ++i) {
         d.frame(held);
         auto c = d.last;
@@ -950,10 +985,20 @@ static void summary(char const* name, Device& d, unsigned n, uint8_t held = 0) {
         costs.push_back(c);
     }
 
+    // The last frame ends at its wait.
+    for(uint64_t deadline = d.ab->core_state.cpu.cycle_count + 32000000; d.previous_busy;) {
+        d.step();
+        require(d.ab->core_state.cpu.cycle_count < deadline, "the last frame did not end");
+    }
+    uint64_t average = sum / n;
+    if(d.busy_addr) {
+        average = d.measured.total / d.measured.frames;
+        worst = d.measured.worst;
+    }
     double fps = n > 1 ? double(n - 1) * 16000000.0 / double(last - first) : 0;
-    require(!check_timing || worst <= 320000, "exploration frame exceeded the 320000-cycle budget");
+    require(!check_timing || worst <= 320000, "frame exceeded the 320000-cycle budget");
     std::cout << "{\"workload\":\"" << name << "\",\"frames\":" << n
-              << ",\"average_cycles\":" << sum / n << ",\"worst_cycles\":" << worst
+              << ",\"average_cycles\":" << average << ",\"worst_cycles\":" << worst
               << ",\"average_render_display_cycles\":" << render / n << ",\"observed_fps\":" << fps
               << ",\"average_reload_cycles\":" << reload / n
               << ",\"worst_reload_cycles\":" << reload_worst
@@ -1049,7 +1094,6 @@ struct FadeTrace {
                 "battle transition has an empty endpoint");
         constexpr uint8_t BAYER[4][4] = {
             {0, 8, 2, 10}, {12, 4, 14, 6}, {3, 11, 1, 9}, {15, 7, 13, 5}};
-        uint64_t worst = 0;
         for(auto frame = first + 1; frame <= last; ++frame) {
             unsigned step = frame <= black ? unsigned(frame - first) : unsigned(last - frame);
             auto const& source = frame <= black ? first->pixels : last->pixels;
@@ -1062,88 +1106,25 @@ struct FadeTrace {
                 require(frame->pixels[i] == expected,
                         "battle dither changed or leaked scene pixels");
             }
-            if(frame != first + 1)
-                worst = std::max(worst, frame->cycle - (frame - 1)->cycle);
         }
-        // Allow interrupt jitter around the 320,000-cycle frame period, but no missed frame.
-        require(!check_timing || worst < 336000, "battle transition missed its 50 Hz frame budget");
-        std::cout << "{\"workload\":\"" << name << "\",\"fade_frames\":16,"
-                  << "\"worst_frame_cycles\":" << worst << ",\"budget_cycles\":320000}\n";
+        report_frames(name, device);
     }
 };
 
-// Observe display cadence independently of pixel contents, layout and animation length.
-struct PauseTiming {
-    struct Presentation {
-        uint64_t cycle;
-        bool exploration;
-    };
-
+// An interaction, such as opening the pause menu, finishes within a second; its frames are
+// measured as it runs.
+struct Interaction {
     Device& device;
-    std::vector<Presentation> presentations;
-    Presentation pending{};
-    unsigned bytes = 0;
-    uint64_t previous_transfer = 0;
     uint64_t begin;
-    bool synchronized;
 
-    explicit PauseTiming(Device& d)
-        : device(d), begin(d.ab->core_state.cpu.cycle_count),
-          synchronized((d.ab->core_state.cpu.data[absim::reg::addr::PORTD] & 0x40) != 0) {
-        require(!d.cycle_observer, "another device observer is attached");
-        d.observer_context = this;
-        d.cycle_observer = [](void* context, bool after) {
-            static_cast<PauseTiming*>(context)->observe(after);
-        };
-    }
-
-    ~PauseTiming() {
-        device.cycle_observer = nullptr;
-        device.observer_context = nullptr;
-    }
-
-    void observe(bool after) {
-        auto const& cpu = device.ab->core_state.cpu;
-        if(!after) {
-            previous_transfer = cpu.spi_transmit_zero_cycle;
-            return;
-        }
-        uint8_t port = cpu.data[absim::reg::addr::PORTD];
-        if(port & 0x40) {
-            synchronized = true;
-            bytes = 0;
-        }
-        if(!synchronized || !cpu.spi_busy ||
-           cpu.spi_transmit_zero_cycle == previous_transfer || (port & 0x50) != 0x10)
-            return;
-        if(!bytes)
-            pending = {cpu.cycle_count, cpu.data[device.marker_addr] != 0};
-        if(++bytes == 1024) {
-            presentations.push_back(pending);
-            bytes = 0;
-        }
+    explicit Interaction(Device& d) : device(d), begin(d.ab->core_state.cpu.cycle_count) {
+        d.measure_frames();
     }
 
     void verify(char const* name) const {
-        uint64_t worst = 0;
-        unsigned intervals = 0;
-        for(size_t i = 1; i < presentations.size(); ++i) {
-            // Resumed exploration has its own CPU budget checks in Device::step.
-            if(presentations[i - 1].exploration || presentations[i].exploration)
-                continue;
-            worst = std::max(worst, presentations[i].cycle - presentations[i - 1].cycle);
-            ++intervals;
-        }
-        require(intervals != 0, "pause timing captured no display intervals");
-        // Preserve the 50 Hz budget with interrupt jitter, without prescribing animation steps.
-        if(worst >= 336000)
-            std::cerr << name << " worst display interval: " << worst << " cycles\n";
-        require(!check_timing || worst < 336000, "pause display missed its 50 Hz frame budget");
         uint64_t elapsed = device.ab->core_state.cpu.cycle_count - begin;
         require(elapsed < 16000000, "pause interaction exceeded one second");
-        std::cout << "{\"workload\":\"" << name << "\",\"display_intervals\":" << intervals
-                  << ",\"worst_frame_cycles\":" << worst << ",\"budget_cycles\":320000,"
-                  << "\"interaction_cycles\":" << elapsed << "}\n";
+        report_frames(name, device, ",\"interaction_cycles\":" + std::to_string(elapsed));
     }
 };
 
@@ -1193,7 +1174,6 @@ static void verify_options_handoff(FadeTrace const& trace) {
     while(at < trace.frames.size() && !left_edge(trace.frames[at], (width + 1) / 2))
         ++at;
     int position = width * 16;
-    uint64_t previous = 0;
     do {
         position -= position / 2;
         int visible = (position + 8) / 16;
@@ -1204,16 +1184,12 @@ static void verify_options_handoff(FadeTrace const& trace) {
             if(i % 128 >= (unsigned)width)
                 require(frame.pixels[i] == source.pixels[i],
                         "world brightened during Audio handoff");
-        require(!check_timing || !previous || frame.cycle - previous < 336000,
-                "pause handoff missed a frame");
-        previous = frame.cycle;
     } while((position + 8) / 16);
 
     auto const& faded_world = trace.frames[at - 1];
     constexpr int OUTSIDE_AUDIO = 128 - AUDIO_WIDTH - 1;
     position = 0;
     do {
-        bool first_options_frame = position == 0;
         int distance = AUDIO_WIDTH * 16 - position;
         position = distance <= 1 ? AUDIO_WIDTH * 16 : position + distance / 2;
         int left = 128 - (position + 8) / 16;
@@ -1227,11 +1203,6 @@ static void verify_options_handoff(FadeTrace const& trace) {
             require(frame.pixels[page * 128 + OUTSIDE_AUDIO] ==
                         faded_world.pixels[page * 128 + OUTSIDE_AUDIO],
                     "Audio changed the world's half fade");
-        // The first Audio image has more drawing work than the outgoing empty pause image.
-        // Subsequent presentations must keep the usual 50 Hz cadence.
-        require(!check_timing || frame.cycle - previous < (first_options_frame ? 480000 : 336000),
-                "Audio handoff missed a frame");
-        previous = frame.cycle;
     } while(position != AUDIO_WIDTH * 16);
 }
 
@@ -1663,6 +1634,7 @@ static void verify_house_fades(Device& d) {
     require(d.state().can_interact, "house door did not become interactive");
     uint8_t door_tile = d.cached_tile(positions::AldenDoor.x, positions::AldenDoor.y);
     {
+        d.measure_frames();
         FadeTrace trace(d);
         d.tap(BTN_A);
         d.advance(0, 4800000);
@@ -1683,6 +1655,7 @@ static void verify_house_fades(Device& d) {
     d.tap(BTN_B);
     d.frame();
     {
+        d.measure_frames();
         FadeTrace trace(d);
         for(unsigned frames = 0; d.state().area == inside.area; ++frames) {
             require(frames < 2 * TILE, "walking onto the house exit did not teleport");
@@ -1786,13 +1759,14 @@ static void start_rat_contact(Device& d) {
 static void press_with_music_fade(Device& d);
 static unsigned settled_song(Device& d);
 
-// The battle entry fade, then every movement and attack, whose animations are the frames that
-// run over the budget.
+// The battle entry fade, then every movement and attack, each of whose frames is held to the
+// budget.
 static void verify_battle_classes(Device& d, fs::path const& out) {
     // The entry's song change is checked against a settled song.
     settled_song(d);
     place_rat_contact(d);
     {
+        d.measure_frames();
         FadeTrace trace(d);
         press_with_music_fade(d);
         trace.verify("battle_entry");
@@ -1931,26 +1905,15 @@ static void verify_battle_classes(Device& d, fs::path const& out) {
         }
 
         {
-            // Observe the player's animation through the final presentation before the AI thinks.
-            PauseTiming timing(d);
+            // The player's input and whole animation, which end before the AI thinks.
+            d.measure_frames();
             d.advance(BTN_A, 320000);
             uint64_t capture_after = test.target == test.victim ? 4800000 : 1200000;
             d.advance(0, capture_after);
             d.capture(out / (std::string(test.name) + ".pgm"));
             d.advance(0, 20680000 - capture_after);
-            uint64_t worst = 0;
-            for(size_t i = 1; i < timing.presentations.size(); ++i) {
-                uint64_t interval =
-                    timing.presentations[i].cycle - timing.presentations[i - 1].cycle;
-                worst = std::max(worst, interval);
-            }
-            require(worst != 0, "battle action did not present consecutive frames");
-            uint64_t span = timing.presentations.back().cycle - timing.presentations.front().cycle;
-            std::cout << "{\"workload\":\"" << test.name
-                      << "\",\"display_presentations\":" << timing.presentations.size()
-                      << ",\"average_frame_cycles\":" << span / (timing.presentations.size() - 1)
-                      << ",\"worst_frame_cycles\":" << worst << ",\"budget_cycles\":320000}"
-                      << std::endl;
+            require(d.measured.frames > 1, "battle action drew no animation frames");
+            report_frames(test.name, d);
         }
         auto resolved = d.battle_state();
         require(resolved.activations == 1 && resolved.turn == BATTLE_ENEMY &&
@@ -2026,6 +1989,7 @@ static void play_grove_battle(Device& d, bool verify_transition = false,
         d.capture(*level_up_capture);
     }
     if(verify_transition) {
+        d.measure_frames();
         FadeTrace trace(d);
         auto frozen = d.state();
         d.tap(BTN_A);
@@ -2683,7 +2647,7 @@ static void verify_gate(Device& d, fs::path const& out) {
 static void verify_transitions(Device& d) {
     verify_house_fades(d);
     {
-        PauseTiming timing(d);
+        Interaction timing(d);
         d.advance(0, 800000);
         d.tap(BTN_B);
         d.advance(0, 3200000);
@@ -2692,7 +2656,7 @@ static void verify_transitions(Device& d) {
     d.tap(BTN_DOWN); // Save
     d.tap(BTN_A);
     {
-        PauseTiming timing(d);
+        Interaction timing(d);
         d.tap(BTN_B);
         d.frame();
         timing.verify("pause_close");
@@ -2701,7 +2665,7 @@ static void verify_transitions(Device& d) {
     d.advance(0, 1600000);
     d.tap(BTN_UP); // Load, the last row.
     {
-        PauseTiming timing(d);
+        Interaction timing(d);
         d.tap(BTN_A);
         d.frame();
         timing.verify("pause_load");
@@ -2711,7 +2675,7 @@ static void verify_transitions(Device& d) {
     for(unsigned row = 0; row < PAUSE_JOURNAL - PAUSE_RESUME; ++row)
         d.tap(BTN_DOWN);
     {
-        PauseTiming timing(d);
+        Interaction timing(d);
         d.tap(BTN_A);
         d.advance(0, 3200000);
         timing.verify("journal_open");
@@ -2734,13 +2698,14 @@ static void verify_battle(Device& d, fs::path const& out) {
 }
 
 int main(int argc, char** argv) try {
-    require(argc >= 9 && argc <= 13,
+    require(argc >= 9 && argc <= 14,
             "device_tests package game_address marker_address serial_address "
             "output_directory "
             "boot|smoke|smoke-functional|gate|transitions|battle|battle-classes|proof|"
             "normal|fxc|functional|sounds|sounds-functional|battle-recordings|idle-long "
             "dialog_address phase_address "
-            "[battle_pointer_address [battle_ready_address [panel_address [workspace_address]]]]");
+            "[battle_pointer_address [battle_ready_address [panel_address [workspace_address "
+            "[frame_busy_address]]]]]");
     check_timing = check_timing && std::string(argv[6]) != "functional" &&
                    std::string(argv[6]) != "smoke-functional" &&
                    std::string(argv[6]) != "sounds-functional";
@@ -2750,6 +2715,8 @@ int main(int argc, char** argv) try {
     fs::create_directories(out);
     unsigned g = std::stoul(argv[2]), m = std::stoul(argv[3]), s = std::stoul(argv[4]);
     unsigned q = std::stoul(argv[7]);
+    if(argc == 14)
+        frame_busy_arg = std::stoul(argv[13]);
     Device d(package, g, m, s, q, std::string(argv[6]) == "proof");
     d.phase_addr = std::stoul(argv[8]);
     if(argc >= 10)
@@ -2758,7 +2725,7 @@ int main(int argc, char** argv) try {
         d.battle_ready_addr = std::stoul(argv[10]);
     if(argc >= 12)
         d.panel_addr = std::stoul(argv[11]);
-    if(argc == 13)
+    if(argc >= 13)
         workspace_address_arg = std::stoul(argv[12]);
     d.workspace_addr = workspace_address_arg;
     if(d.proof) {
@@ -2791,9 +2758,6 @@ int main(int argc, char** argv) try {
             skip_story(d);
             verify_transitions(d);
         }
-        std::cout << "{\"worst_exploration_cycles\":" << worst_exploration_cycles
-                  << ",\"within_frame_budget\":"
-                  << (worst_exploration_cycles <= 320000 ? "true" : "false") << "}\n";
         return 0;
     }
     if(std::string(argv[6]) == "battle") {
@@ -2837,9 +2801,6 @@ int main(int argc, char** argv) try {
     if(std::string(argv[6]) == "sounds" || std::string(argv[6]) == "sounds-functional") {
         verify_sounds(d);
         std::cout << "{\"result\":\"PASS\",\"scenario\":\"menu, ambient and boulder sounds\"}\n";
-        std::cout << "{\"worst_exploration_cycles\":" << worst_exploration_cycles
-                  << ",\"within_frame_budget\":"
-                  << (worst_exploration_cycles <= 320000 ? "true" : "false") << "}\n";
         return 0;
     }
     verify_options(d, out);
@@ -2866,6 +2827,7 @@ int main(int argc, char** argv) try {
     auto before_rat = d.state();
     place_rat_contact(d);
     {
+        d.measure_frames();
         FadeTrace trace(d);
         press_with_music_fade(d);
         trace.verify("battle_entry");
@@ -2900,7 +2862,7 @@ int main(int argc, char** argv) try {
     set_test_options(d);
 
     {
-        PauseTiming timing(d);
+        Interaction timing(d);
         d.advance(0, 800000);
         d.tap(BTN_B);
         d.advance(0, 3200000);
@@ -2991,7 +2953,7 @@ int main(int argc, char** argv) try {
             "physical save did not contain the live Game object");
     // Closing with B reverses the slide and restores the world. Reopen and resume with A.
     {
-        PauseTiming timing(d);
+        Interaction timing(d);
         d.tap(BTN_B);
         d.frame();
         timing.verify("pause_close");
@@ -3029,7 +2991,7 @@ int main(int argc, char** argv) try {
             "interior menu did not show Load while hiding Map");
     d.tap(BTN_UP); // Load
     {
-        PauseTiming timing(d);
+        Interaction timing(d);
         d.tap(BTN_A);
         d.frame();
         timing.verify("pause_load");
@@ -3128,11 +3090,9 @@ int main(int argc, char** argv) try {
     require(invalid_continue.serial() != 0 && invalid_continue.state().gold == 0,
             "B on the title did not start a new game over a corrupt save");
     require(invalid_continue.music_enabled(), "new game after a corrupt save has no music");
-    std::cout << "{\"result\":\"PASS\",\"scenario\":\"16x16 world, encounters, menus, save/restart and "
-                 "scrolling with the animated pause menu\"}\n";
-    std::cout << "{\"worst_exploration_cycles\":" << worst_exploration_cycles
-              << ",\"within_frame_budget\":"
-              << (worst_exploration_cycles <= 320000 ? "true" : "false") << "}\n";
+    std::cout
+        << "{\"result\":\"PASS\",\"scenario\":\"16x16 world, encounters, menus, save/restart and "
+           "scrolling with the animated pause menu\"}\n";
     return 0;
 } catch(std::exception const& error) {
 

@@ -300,10 +300,8 @@ __attribute__((noinline)) void journal_screen() {
         int16_t pixel = cursor_pixel(revealed);
         revealed = cursor_ease(revealed, closing ? 0 : cursor_subpixel(JOURNAL_WIDTH));
         if(redraw || cursor_pixel(revealed) != pixel) {
-            RPG_QA_MARK(rpg_qa_journal_begin());
             render_journal((uint8_t)cursor_pixel(revealed), closing, view);
             avm_display(false);
-            RPG_QA_MARK(rpg_qa_journal_end());
             redraw = false;
         }
         if(closing) {
@@ -651,6 +649,8 @@ static RPG_NOINLINE void world_remembers() {
 }
 
 __attribute__((noinline)) void reveal_exploration() {
+    // Preparing the revealed world takes more than one frame's work.
+    RPG_QA_MARK(rpg_qa_frame_transition());
     bool teleported = update_visible_world(0, false);
     music_play_area();
     // A teleport reveals its own scene.

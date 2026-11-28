@@ -78,7 +78,7 @@ def main():
                    *[refs[name]["address"] for name in
                      ("game", "frame_marker", "frame_serial", "dialog_prompt", "world_phase",
                       "battle_qa_state", "battle_qa_ready", "runtime_workspace")],
-                   out, seconds, variant]
+                   out, seconds, variant, refs["qa_frame_busy"]["address"]]
         result = subprocess.run([str(item) for item in command], stdout=subprocess.PIPE,
                                 stderr=subprocess.STDOUT, text=True, timeout=600)
         (out / f"{variant}.log").write_text(result.stdout)

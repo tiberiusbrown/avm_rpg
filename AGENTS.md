@@ -97,6 +97,8 @@ implemented).
 - Put game rules in the native CTest suites. Use the device suite for what only emulation shows
   (frame times, both interpreters, saves on the chip, guest code generation), mostly where frames
   approach 320,000 cycles. Areas far below that budget need no device coverage.
+- Judge a frame budget by the work between QA marks. Gaps between displayed frames shift with each
+  frame's drawing time, and exceed 320,000 cycles even when no frame is late.
 - Optimize before cutting: run cases in parallel, start past the opening (`start_new_game`), place
   the player instead of walking, and measure only frames that matter. In `tiled_pipeline`, test a
   rejected sheet through its reader and share one export of the checked-in art.

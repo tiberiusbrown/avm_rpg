@@ -84,7 +84,7 @@ def main():
                out / "captures", mode,
                *[refs[k]["address"] for k in ("dialog_prompt", "world_phase", "battle_qa_state",
                                              "battle_qa_ready", "dialog_panel_open",
-                                             "runtime_workspace")]]
+                                             "runtime_workspace", "qa_frame_busy")]]
     env = dict(os.environ)
     env.pop("RPG_FRAME_TRACE", None)
     env.pop("RPG_FRAME_EVENTS", None)

@@ -1103,3 +1103,31 @@ took about a third of the frame between them.
 
 The scene's state is 263 bytes of the 270-byte runtime workspace. Cutscenes add one byte of
 static RAM and leave the complete stack bound at 236 bytes.
+
+## Battle frames (2026-11-28)
+
+A battle frame has the 320,000-cycle budget. QA guests mark each one from the clock tick that starts
+it, with its input or rules, to its wait for the next, and the device tests hold every marked frame
+to the budget. Earlier figures for battle actions, 105% to 122%, were gaps between display
+transfers: those shift by the difference in two frames' drawing times and by the millisecond clock,
+while the frames themselves stayed 318,000 to 322,000 cycles apart and none was late.
+
+An attack's rules ran in the same frame as its banner and first drawing. They now have a frame of
+their own, so an attack's animation starts one frame later. Moves are unchanged. Work from the
+frame start to the wait, over the sixteen cases of `battle-classes`:
+
+| Attack case | Worst animation frame before | After |
+|---|---:|---:|
+| Split Shot | 306,108 | 164,237 |
+| Detonation (Blast) | 274,998 | 165,124 |
+| Throughshot | 236,089 | 135,498 |
+| Driving Thrust (Reach) | 230,589 | 147,884 |
+| Other attacks | 189,787–224,434 | 132,512–171,895 |
+| Moves (unchanged) | 177,355–195,585 | 184,286–196,057 |
+
+The displayed pictures of all sixteen cases are identical, in the same order. A typical animation
+frame takes 88,000 to 138,000 cycles: about 49,000 in audio interrupts, 28,000 drawing the terrain,
+18,500 transferring the display, and the rest drawing actors, effects and the banner. The longest
+battle frames are now the party's selection frames with their destination markers and the attack
+offer, up to about 246,000 cycles.
+

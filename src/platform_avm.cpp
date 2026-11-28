@@ -152,23 +152,19 @@ extern "C" __attribute__((noinline)) void rpg_render_end() {
     frame_marker = 3;
 }
 
-// Journal redraws are not frames. Their own marks keep the frame serial and frame budget checks out
-// of the Journal, and the device harness counts them separately.
-extern "C" __attribute__((noinline)) void rpg_qa_journal_begin() {
-    frame_marker = 5;
+// 1 from a frame's start to its wait for the next, and 2 once it is marked as a transition.
+volatile uint8_t qa_frame_busy;
+
+extern "C" __attribute__((noinline)) void rpg_qa_frame_start() {
+    qa_frame_busy = 1;
 }
 
-extern "C" __attribute__((noinline)) void rpg_qa_journal_end() {
-    frame_marker = 6;
+extern "C" __attribute__((noinline)) void rpg_qa_frame_wait() {
+    qa_frame_busy = 0;
 }
 
-// Cutscene frames are marked apart as well. The device harness holds them to the frame budget.
-extern "C" __attribute__((noinline)) void rpg_qa_cutscene_begin() {
-    frame_marker = 7;
-}
-
-extern "C" __attribute__((noinline)) void rpg_qa_cutscene_end() {
-    frame_marker = 8;
+extern "C" __attribute__((noinline)) void rpg_qa_frame_transition() {
+    qa_frame_busy = 2;
 }
 #endif
 

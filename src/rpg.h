@@ -26,6 +26,10 @@
 
 // Device QA guests (RPG_DEVICE_QA) record the simulation phase and frame markers that the device
 // tests read. Shipping guests compile both out.
+//
+// A frame runs from the clock tick that starts it to its wait for the next, and the device tests
+// hold every frame to the frame budget. Work that is not part of a frame, such as waiting for a
+// press, lies between a wait and a start.
 #if defined(RPG_AVM) && defined(RPG_DEVICE_QA)
 extern volatile uint8_t world_phase;
 #define RPG_PHASE(value) (world_phase = (value))
@@ -34,12 +38,11 @@ extern "C" void rpg_frame_begin();
 extern "C" void rpg_frame_end();
 extern "C" void rpg_render_begin();
 extern "C" void rpg_render_end();
-// A Journal redraw, which is not a frame and does not advance the frame serial.
-extern "C" void rpg_qa_journal_begin();
-extern "C" void rpg_qa_journal_end();
-// A cutscene frame, which is held to the frame budget but is not an exploration frame.
-extern "C" void rpg_qa_cutscene_begin();
-extern "C" void rpg_qa_cutscene_end();
+extern "C" void rpg_qa_frame_start();
+extern "C" void rpg_qa_frame_wait();
+// Marks the frame in progress as a one-off transition between major game states, which may run
+// over the budget. Use it for nothing that recurs within a state.
+extern "C" void rpg_qa_frame_transition();
 #else
 #define RPG_PHASE(value) ((void)0)
 #define RPG_QA_MARK(call) ((void)0)
