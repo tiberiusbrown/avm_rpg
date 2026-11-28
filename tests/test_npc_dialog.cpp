@@ -21,24 +21,24 @@ static unsigned shown;
 static char const* last_text;
 static NPC_ID last_speaker = NPC_NONE;
 
-bool dialogue_show(char const PROGMEM* words) {
+bool dialog_show(char const PROGMEM* words) {
     ++shown;
     last_text = words;
     return true;
 }
 
-bool dialogue_show(NPC_ID id, char const PROGMEM* words) {
+bool dialog_show(NPC_ID id, char const PROGMEM* words) {
     last_speaker = id;
-    return dialogue_show(words);
+    return dialog_show(words);
 }
 
-bool dialogue_ask(char const PROGMEM*) {
+bool dialog_ask(char const PROGMEM*) {
     return true;
 }
 
-bool dialogue_ask(NPC_ID id, char const PROGMEM* question) {
+bool dialog_ask(NPC_ID id, char const PROGMEM* question) {
     (void)id;
-    return dialogue_ask(question);
+    return dialog_ask(question);
 }
 
 static void interaction_geometry() {
@@ -104,19 +104,19 @@ static void names() {
     CHECK(!strcmp(npc_name(NPC_ARCHER), "Archer"));
 }
 
-// A talk request waits for the Dialogue phase, which shows it once under the speaker's name.
+// A talk request waits for the Dialog phase, which shows it once under the speaker's name.
 static void requests() {
     game_new();
-    npc_dialogue();
+    npc_dialog();
     CHECK(shown == 0);
     npc_talk(NPC_WANDERER);
     CHECK(shown == 0);
-    npc_dialogue();
+    npc_dialog();
     CHECK(shown == 1 && last_speaker == NPC_WANDERER && !strcmp(last_text, "Hello."));
-    npc_dialogue();
+    npc_dialog();
     CHECK(shown == 1);
     npc_talk(NPC_NONE);
-    npc_dialogue();
+    npc_dialog();
     CHECK(shown == 1);
 
     // Interaction takes the actual path: the player faces the villager from the west.
@@ -197,6 +197,6 @@ int main() {
     interaction_geometry();
     requests();
     party_limits();
-    printf("npc dialogue checks passed: %u\n", checks);
+    printf("npc dialog checks passed: %u\n", checks);
     return 0;
 }

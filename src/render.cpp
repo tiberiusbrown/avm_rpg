@@ -453,10 +453,10 @@ void rpg_render_world(uint8_t covered) {
         draw_quest_arrow();
 }
 
-// Rebuild the outgoing image: exploration and dialogue normally clear the framebuffer after
+// Rebuild the outgoing image: exploration and dialog normally clear the framebuffer after
 // presenting it. This also removes any overlay before the world is faded away.
 void fade_world_out() {
-    dialogue_close();
+    dialog_close();
     avm_draw_filled_rect_black(0, 0, DISPLAY_WIDTH, 64);
     rpg_render_world();
     fade_to_black();
@@ -667,14 +667,14 @@ static void draw_menu_scroll(int16_t x, int16_t top, int16_t bottom, bool above,
         avm_draw_sprite_self_masked(x + width - 10, bottom - 3, MENU_ICONS, MENU_DOWN);
 }
 
-static void draw_dialogue_footer_button(int16_t x, int16_t y, MENU_BUTTON button,
-                                        char const PROGMEM* label, uint16_t label_width) {
+static void draw_dialog_footer_button(int16_t x, int16_t y, MENU_BUTTON button,
+                                      char const PROGMEM* label, uint16_t label_width) {
     avm_draw_filled_rect_black(x - 1, y, MENU_BUTTON_LABEL_OFFSET + label_width + 2, 1);
     draw_menu_button(x, y, button, label);
 }
 
-void render_dialogue_options(char const PROGMEM* const* rows, uint8_t count, uint8_t selected,
-                             uint8_t baseline, bool above, bool below, bool allow_back) {
+void render_dialog_options(char const PROGMEM* const* rows, uint8_t count, uint8_t selected,
+                           uint8_t baseline, bool above, bool below, bool allow_back) {
     constexpr uint8_t ROW_HEIGHT = 7, BAR_WIDTH = 112;
     for(uint8_t row = 0; row < count; ++row) {
         int16_t y = baseline + row * ROW_HEIGHT;
@@ -682,16 +682,15 @@ void render_dialogue_options(char const PROGMEM* const* rows, uint8_t count, uin
         text_draw_clipped(7, y, rows[row], BAR_WIDTH - 6);
         avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
     }
-    draw_menu_scroll(0, baseline, baseline + (DIALOGUE_OPTION_ROWS - 1) * ROW_HEIGHT,
-                     above, below);
-    int16_t footer = baseline + DIALOGUE_OPTION_ROWS * ROW_HEIGHT + 1;
+    draw_menu_scroll(0, baseline, baseline + (DIALOG_OPTION_ROWS - 1) * ROW_HEIGHT, above, below);
+    int16_t footer = baseline + DIALOG_OPTION_ROWS * ROW_HEIGHT + 1;
     auto pick = F("Pick");
-    draw_dialogue_footer_button(MENU_LEFT_EDGE, footer, MENU_BUTTON_A, pick, avm_text_width(pick));
+    draw_dialog_footer_button(MENU_LEFT_EDGE, footer, MENU_BUTTON_A, pick, avm_text_width(pick));
     if(allow_back) {
         auto back = F("Back");
         uint16_t width = avm_text_width(back);
-        draw_dialogue_footer_button(MENU_RIGHT_EDGE - MENU_BUTTON_LABEL_OFFSET - width,
-                                    footer, MENU_BUTTON_B, back, width);
+        draw_dialog_footer_button(MENU_RIGHT_EDGE - MENU_BUTTON_LABEL_OFFSET - width, footer,
+                                  MENU_BUTTON_B, back, width);
     }
 }
 
@@ -841,7 +840,7 @@ void render_audio(uint8_t revealed, OPTION_ITEM selection, bool closing,
     }
 }
 
-// Measures text[from, to) four characters at a time, as the dialogue measures words. Each chunk is
+// Measures text[from, to) four characters at a time, as the dialog measures words. Each chunk is
 // a short NUL-terminated scratch string on the stack, and the text itself stays in program memory.
 // Advances are additive, so the width of a range is the sum of its chunks.
 __attribute__((noinline)) static uint16_t text_range_width(char const PROGMEM* text, uint8_t from,

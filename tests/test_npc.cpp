@@ -14,24 +14,24 @@ static unsigned checks;
     } while(0)
 #include "npc_scenarios.h"
 
-bool dialogue_show(char const PROGMEM*) {
-    ++npc_test_dialogues;
+bool dialog_show(char const PROGMEM*) {
+    ++npc_test_dialogs;
     return true;
 }
 
-bool dialogue_show(NPC_ID id, char const PROGMEM* words) {
+bool dialog_show(NPC_ID id, char const PROGMEM* words) {
     (void)id;
-    return dialogue_show(words);
+    return dialog_show(words);
 }
 
-bool dialogue_ask(char const PROGMEM*) {
+bool dialog_ask(char const PROGMEM*) {
     ++npc_test_choices;
     return true;
 }
 
-bool dialogue_ask(NPC_ID id, char const PROGMEM* question) {
+bool dialog_ask(NPC_ID id, char const PROGMEM* question) {
     (void)id;
-    return dialogue_ask(question);
+    return dialog_ask(question);
 }
 
 // A party member is drawn in battle with the sprite row of the NPC it was recruited as. The

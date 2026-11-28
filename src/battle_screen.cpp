@@ -98,7 +98,7 @@ volatile BATTLE_QA_PHASE battle_qa_ready;
 }
 #endif
 
-// The screen stays outside the runtime workspace, so dialogue can draw the board while the battle's
+// The screen stays outside the runtime workspace, so dialog can draw the board while the battle's
 // search owns that workspace. battle_running says whether a battle is in progress.
 static BattleScreen active_screen;
 static bool battle_running;
@@ -381,7 +381,7 @@ void render_battle(BattleScreen const& screen) {
 bool battle_render_background() {
     if(!battle_running)
         return false;
-    // Dialogue shows the board from the battle's own state, without the cursor or the markers.
+    // Dialog shows the board from the battle's own state, without the cursor or the markers.
     draw_board<false>(active_screen, BATTLE_NO_UNIT, SOUTH);
     return true;
 }
@@ -1032,15 +1032,15 @@ RPG_NOINLINE static BATTLE_RESULT show_battle_result(BattleScreen const& screen)
         input_wait_press(BTN_A);
     }
     BATTLE_RESULT result = state.result;
-    // Dialogue still open from the battle closes over the board, before the world takes its place.
-    dialogue_close();
+    // Dialog still open from the battle closes over the board, before the world takes its place.
+    dialog_close();
     fade_to_black();
     battle_running = false;
     // The battle is done with the workspace. The caller's victory code may update quests.
     quest_resume_after_battle();
     if(result == BATTLE_VICTORY)
         music_play_area();
-    // Synchronize so that no button state carries into the dialogue or exploration that follows.
+    // Synchronize so that no button state carries into the dialog or exploration that follows.
     input_sync();
     RPG_QA_MARK(battle_qa_ready = BATTLE_QA_BUSY);
     RPG_QA_MARK(battle_qa_state = nullptr);
@@ -1059,10 +1059,10 @@ BATTLE_RESULT battle_show(BattleEncounter const PROGMEM* encounter) {
     battle_begin(state, encounter);
     RPG_QA_MARK(battle_qa_ready = BATTLE_QA_BUSY);
     RPG_QA_MARK(battle_qa_state = &state);
-    // The platform sets these at startup, and dialogue sets them to the same values.
+    // The platform sets these at startup, and dialog sets them to the same values.
     avm_set_text_font(AVM_FONT_BR5D);
     avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
-    // A press that led here, such as the one that closed dialogue, must not act in the battle.
+    // A press that led here, such as the one that closed dialog, must not act in the battle.
     input_wait_release(BTN_ALL);
     music_play(MUSIC_BATTLE);
 
@@ -1073,7 +1073,7 @@ BATTLE_RESULT battle_show(BattleEncounter const PROGMEM* encounter) {
         Cursor{first, cursor_subpixel(cell_x(first)), cursor_subpixel(cell_y(first)), 0, 0};
     screen.mover = BATTLE_NO_UNIT;
     // The world fades out while exploration still owns the runtime workspace. Once it is dark, the
-    // battle takes the workspace over, and dialogue draws the board until the battle ends.
+    // battle takes the workspace over, and dialog draws the board until the battle ends.
     fade_world_out();
     battle_running = true;
     fade_battle_in(screen);

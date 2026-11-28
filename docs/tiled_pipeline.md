@@ -161,7 +161,7 @@ reference it. See [static objects](essential_npcs.md#static-objects).
 `faces32.png` is a 256-pixel-wide sheet of opaque black and white 32x32 portraits arranged
 in closed/open column pairs. Each row offers four portraits. A portrait's row means nothing:
 rows 0-15 happen to follow the people in `actors16.png`, and later rows need not follow any
-sprite. The current dialogue assignments use pair 0.
+sprite. The current dialog assignments use pair 0.
 `faces32.json` assigns a zero-based `[row, pair]` to each NPC ID and uses `null` for
 `NPC_NONE` and other IDs without a portrait. The open mouth keeps
 the closed mouth's width and is three rows tall. The jaw drops two rows with it.
@@ -175,14 +175,14 @@ a black line, then the white line, and dark masses such as hair are black inside
 white line. `tools/generate_assets.py` exports the assigned pairs in NPC ID order as
 `FACE_SPRITES` (frame `NPC_ID * 2 + open`), with a `FACE_PRESENT` byte per exported
 ID and `FACE_ROW_COUNT` independent of `NPC_ID_LIMIT`. Speakers outside
-that range use text dialogue. The dialogue overlay draws portraits above the panel
+that range use text dialog. The dialog overlay draws portraits above the panel
 (see `docs/essential_npcs.md`). The [face authoring guide](../assets/images/AUTHORING_FACES.md)
 lists the sprite associated with every portrait.
 
-### Dialogue prompt indicators
+### Dialog prompt indicators
 
-`dialogue_prompts7.png` is 28x7: four opaque black and white 7x7 frames side by side. Frames 0
-and 1 are the A button filled and outlined, which blink after the last page of a dialogue.
+`dialog_prompts7.png` is 28x7: four opaque black and white 7x7 frames side by side. Frames 0
+and 1 are the A button filled and outlined, which blink after the last page of a dialog.
 Frames 2 and 3 are a down arrow in two positions, which bobs at a page that more text follows.
 The generator emits them as `PROMPT_SPRITES` and checks the frame count against
 `PROMPT_FRAME_COUNT` in `src/rpg.h`. The overlay draws one at the right end of the last text
@@ -219,9 +219,9 @@ handler name. Add ordinary overloads in `handler_impl`, after including
 `handler_defaults.h`:
 
 ```cpp
-template <TilePos POS> void read_waystone(Dialogue<POS>) {
+template <TilePos POS> void read_waystone(Dialog<POS>) {
     if(player_just_interacted<POS>())
-        dialogue_show(F("The lettering has weathered away."));
+        dialog_show(F("The lettering has weathered away."));
 }
 ```
 
@@ -235,11 +235,11 @@ for a sign or a plaque, and `take_passage` reads the `AreaPassages` tables. A ma
 name of its own in the map and its overloads in its environment's header. A cell that is missing
 from its table fails to compile.
 
-Overload `Gameplay<POS>`, `Tiles<POS>` or `Dialogue<POS>`. Finish the entire
+Overload `Gameplay<POS>`, `Tiles<POS>` or `Dialog<POS>`. Finish the entire
 gameplay pass, reload the baseline cache, finish all tile handlers, then run
-dialogue. Generated dependent calls use ADL; do not qualify them. New named or
+dialog. Generated dependent calls use ADL; do not qualify them. New named or
 unnamed handlers compile with their empty defaults before behavior is written.
-Blocking interactions belong to Dialogue. Runtime terrain reads stay cache-only.
+Blocking interactions belong to Dialog. Runtime terrain reads stay cache-only.
 
 `player_just_interacted<POS>()` advertises an A hint and consumes a fresh A edge
 only while facing the adjacent foot-center tile. Held A and diagonal targets do

@@ -1,7 +1,7 @@
 # actors16 people: physical descriptions
 
 Rows 0-15 of `actors16.png` are the people. This file describes each row so that
-per-NPC face portraits (`dialogue_show(NPC_ID, ...)`) can match the sprite in
+per-NPC face portraits (`dialog_show(NPC_ID, ...)`) can match the sprite in
 sex, hair colour and style, and head covering. Rows 16-31 are creatures and are
 not covered here, except row 31, the hooded figure at the end, who has a portrait.
 

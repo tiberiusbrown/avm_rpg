@@ -82,8 +82,8 @@ def main():
     command = [args.build.resolve() / "rpg_device_tests", package,
                *[refs[k]["address"] for k in ("game", "frame_marker", "frame_serial")],
                out / "captures", mode,
-               *[refs[k]["address"] for k in ("dialogue_prompt", "world_phase", "battle_qa_state",
-                                             "battle_qa_ready", "dialogue_panel_open",
+               *[refs[k]["address"] for k in ("dialog_prompt", "world_phase", "battle_qa_state",
+                                             "battle_qa_ready", "dialog_panel_open",
                                              "runtime_workspace")]]
     env = dict(os.environ)
     env.pop("RPG_FRAME_TRACE", None)

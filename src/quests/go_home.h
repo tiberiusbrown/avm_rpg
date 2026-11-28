@@ -4,8 +4,15 @@
 #include "map_positions.h"
 #include "quest.h"
 
-// The traveler wakes in the forest clearing and walks home through the boulder gate. The story
-// (src/logic/story.cpp) records each step as a saved fact.
+// The traveler wakes in the forest clearing and walks home through the boulder gate. go_home.cpp
+// records each step as a saved fact, and assets/dialog/go_home.md holds the words.
+
+// One frame of the story, after the NPC dialog. Returns true when it moved the story on, so that a
+// quest panel can appear before anything else happens.
+bool go_home_update();
+// Rolls a boulder one tile away from the traveler, if the gate has room for it.
+void go_home_push_boulder(NPC_ID id);
+
 template <> struct Quest<QUEST_GO_HOME> {
     static QUEST_STATUS status() {
         if(game.get_flag(FLAG_HOME_REACHED))

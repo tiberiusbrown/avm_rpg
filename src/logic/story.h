@@ -3,11 +3,12 @@
 
 #include "rpg.h"
 
-// The story script: what the characters say and the objects do when the traveler reaches them.
-// The per-frame hooks are declared in rpg.h, and story.cpp defines everything.
+// The story: what happens when the traveler reaches the characters and objects of the world. Each
+// quest's part lives in src/quests/<quest>.cpp, and story.cpp calls into them. The per-frame hooks
+// are declared in rpg.h.
 
-// Eliza's conversation, from asking for help to hearing that the rat is gone.
-void story_talk_eliza();
+// A conversation with an essential character, which the quests answer in priority order.
+void story_talk(NPC_ID id);
 // Rolls a boulder one tile away from the traveler, if the gate has room for it.
 void story_push_boulder(NPC_ID id);
 

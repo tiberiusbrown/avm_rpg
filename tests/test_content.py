@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
+from compile_dialog import load_scripts
 from generate_assets import (CHUNK_HEIGHT, CHUNK_WIDTH, collision_pixel_solid, load_world,
                              static_npc_frames, tileset)
 
@@ -435,10 +436,10 @@ assert any(spawn_side in region_from(anchor, stones) for stones, anchor in retur
 )
 
 # The traveler remarks on the boulders only when one can be seen while the words show. The
-# dialogue leaves the top of the screen, centered on the player, and a portrait and name cover its
+# dialog leaves the top of the screen, centered on the player, and a portrait and name cover its
 # left half. Wherever the remark can fire, a boulder stands there with at least three quarters of
 # its height showing, and nobody gets next to a boulder without passing that way.
-DIALOGUE_VIEW_HEIGHT = 64 - 31
+DIALOG_VIEW_HEIGHT = 64 - 31
 sight = cells_of("BoulderSight")
 fired = 0
 for x, y in Ground(m).walk(start):
@@ -446,9 +447,9 @@ for x, y in Ground(m).walk(start):
         continue
     fired += 1
     left = min(max(x - (128 - 16) // 2, 0), m.width * 16 - 128)
-    top = min(max(y - (DIALOGUE_VIEW_HEIGHT - 16) // 2, 0), m.height * 16 - DIALOGUE_VIEW_HEIGHT)
+    top = min(max(y - (DIALOG_VIEW_HEIGHT - 16) // 2, 0), m.height * 16 - DIALOG_VIEW_HEIGHT)
     assert any(left + 64 <= bx * 16 <= left + 128 - 16
-               and min(by * 16 + 16, top + DIALOGUE_VIEW_HEIGHT) - max(by * 16, top) >= 12
+               and min(by * 16 + 16, top + DIALOG_VIEW_HEIGHT) - max(by * 16, top) >= 12
                for bx, by in boulders), f"no boulder in view from {(x, y)}"
 assert fired, "the boulder remark cannot fire"
 unnoticed = standing_tiles(Ground(m).walk(start, avoid=sight))
@@ -1003,8 +1004,15 @@ for path in scores:
     assert re.search(r"^sfx$", path.read_text(), re.MULTILINE), f"{path.name} lacks the sfx setting"
     symbol = "SFX_" + re.sub(r"[^A-Za-z0-9_]", "_", path.stem).upper()
     assert re.search(rf"\b{symbol}\b", code), f"{symbol} is never played"
+# Every beat of the dialog scripts is spoken. An unused one is dead weight in flash, and usually
+# a call that was forgotten or renamed.
+for script, beats in load_scripts(ROOT):
+    for beat in beats:
+        assert re.search(rf"\bdialog::{script}::{beat.name}\(\)", code), (
+            f"dialog::{script}::{beat.name} is never spoken"
+        )
 print(
     "PASS village and clearings, trap-free boulder gate, sealed border and fenced clearing, open "
     "fences, linked houses, roof and rug joins, tile semantics, no guest allocations and only "
-    "played sound effects"
+    "played sound effects and spoken dialog"
 )

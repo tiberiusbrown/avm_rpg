@@ -5,11 +5,11 @@
 #include <stdlib.h>
 #include <string.h>
 
-// These tests open Party directly and never enter world dialogue.
-bool dialogue_show(char const PROGMEM*) { return false; }
-bool dialogue_show(NPC_ID, char const PROGMEM*) { return false; }
-bool dialogue_ask(char const PROGMEM*) { return false; }
-bool dialogue_ask(NPC_ID, char const PROGMEM*) { return false; }
+// These tests open Party directly and never enter world dialog.
+bool dialog_show(char const PROGMEM*) { return false; }
+bool dialog_show(NPC_ID, char const PROGMEM*) { return false; }
+bool dialog_ask(char const PROGMEM*) { return false; }
+bool dialog_ask(NPC_ID, char const PROGMEM*) { return false; }
 
 static unsigned checks;
 #define CHECK(value)                                                                               \

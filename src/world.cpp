@@ -548,7 +548,7 @@ bool update_visible_world(uint8_t pressed, bool simulate) {
     memset(chunk_trace_count, 0, sizeof(chunk_trace_count));
     memset(feature_trace_count, 0, sizeof(feature_trace_count));
 #endif
-    // Complete gameplay, then every tile update, before allowing blocking dialogue.
+    // Complete gameplay, then every tile update, before allowing blocking dialog.
     RPG_PHASE(5);
     process_all_chunks<STAGE_GAMEPLAY>();
     // Teleports abandon outgoing gameplay. Only tiles run at the destination.
@@ -564,8 +564,8 @@ bool update_visible_world(uint8_t pressed, bool simulate) {
         npc_interact();
         // Blocking work sees the complete cache. Flag changes wait for the next tiles pass.
         RPG_PHASE(5);
-        process_all_chunks<STAGE_DIALOGUE>();
-        npc_dialogue();
+        process_all_chunks<STAGE_DIALOG>();
+        npc_dialog();
         // The story judges only simulated frames, never a scene being prepared.
         if(simulate && !teleported)
             story_update();
@@ -578,7 +578,7 @@ bool update_visible_world(uint8_t pressed, bool simulate) {
             npc_stage_end();
         }
     }
-    // Quest evaluation runs after every world stage and dialogue, and before the frame ends. It
+    // Quest evaluation runs after every world stage and dialog, and before the frame ends. It
     // never runs inside a stage, so it cannot reenter the world update.
     quest_settle();
     RPG_PHASE(6);

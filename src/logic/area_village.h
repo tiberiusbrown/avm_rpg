@@ -54,7 +54,7 @@ template <> struct NpcContent<NPC_ELIZA> {
                                                       16,         4,     0, 8,  true};
 
     static void talk() {
-        story_talk_eliza();
+        story_talk(NPC_ELIZA);
     }
 };
 

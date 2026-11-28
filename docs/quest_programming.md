@@ -2,7 +2,7 @@
 
 Quests are compile-time definitions in their own headers. Each quest owns its status, text,
 objective, map marker and event handlers. The engine reaches them only through `src/quest.h`, so
-adding a quest does not change the Journal, the map or the dialogue code.
+adding a quest does not change the Journal, the map or the dialog code.
 
 `src/quest_runtime.cpp` compiles the registry. See [game logic](game_logic.md) for
 the canonical quest specifications and reward contracts.
@@ -15,10 +15,12 @@ the canonical quest specifications and reward contracts.
 | `src/quest.h` | Public API, `QUEST_STATUS`, event subscriptions and the `Quest<ID>` contract. |
 | `src/quest_dispatch.h` | Compile-time validation, subscription traits and the per-ID operation tables. |
 | `src/quest_registry.h` | The shipping catalog: includes each quest header. |
-| `src/quests/` | Authored quest definitions. |
+| `src/quests/<quest>.h` | The quest's definition: status, Journal text and map marker. It declares the quest's story functions. |
+| `src/quests/<quest>.cpp` | The quest's story: triggers, conversations and rewards, in plain C++. |
+| `assets/dialog/<quest>.md` | The words, which the build turns into `dialog::<quest>` functions. See [writing dialog](content_authoring.md#writing-dialog). |
 | `src/quest_runtime.cpp` | Generated dispatch, pending evaluation, selection and the public API. |
 | `src/journal.h` | Journal layout constants, the view struct and the summary word wrap. |
-| `src/logic/story.cpp`, `src/logic/area_village.h` | The story script, conversations and interactions that update saved facts or emit events. |
+| `src/logic/story.cpp`, `src/logic/area_village.h` | The calls into each quest's story, in order, and the NPC and object content that reaches them. |
 | `src/screens.cpp`, `src/render.cpp` | The Journal screen and the tracked-quest map marker. |
 
 ## Identity and registration
@@ -96,7 +98,7 @@ watches the flag, using a PROGMEM table indexed by flag, so an unwatched flag do
 The quest is evaluated later, at the settle described below.
 
 **`NpcTalked<ID>`** is a discrete occurrence. The conversation handler calls
-`quest_emit(NpcTalked<ID>{})` after the dialogue and the NPC's own movement have run. Each
+`quest_emit(NpcTalked<ID>{})` after the dialog and the NPC's own movement have run. Each
 occurrence is delivered once, immediately, to the quests that name that NPC. Delivery is a
 per-NPC sequence of direct calls, generated at compile time, so it never scans the catalog.
 
@@ -104,7 +106,7 @@ Handlers check prerequisites before they mutate saved state. A single successful
 
 ## Settling
 
-`update_visible_world` calls `quest_settle()` after the dialogue and every world stage, and before
+`update_visible_world` calls `quest_settle()` after the dialog and every world stage, and before
 the frame ends. It never runs inside a stage, so it cannot reenter the world update.
 
 Each settle takes up to four passes. In each pass it snapshots and clears the pending bits, then
@@ -199,12 +201,41 @@ place is caught only by a behavioral test.
 2. Record the content and saved-state contracts in [game logic](game_logic.md), then add any flags to `flags.h`. Review save compatibility.
 3. Create `src/quests/new_name.h` with `template <> struct Quest<QUEST_NEW_NAME> { ... };`.
 4. Include the header from `quest_registry.h`.
-5. Add tests in `tests/test_story.cpp`, and run `ctest` for `story` and `quest_validation`.
-6. If the quest is started from a conversation, call `quest_start` from that conversation. If it
+5. Write its words in `assets/dialog/new_name.md`.
+6. Create `src/quests/new_name.cpp` with the quest's story functions, declared in its header, and
+   add the file to `RULES` and to the files that `FIXTURE_RULES` leaves out in `CMakeLists.txt`.
+   Call the functions from `src/logic/story.cpp`. See [story functions](#story-functions).
+7. Add tests in `tests/test_story.cpp`, and run `ctest` for `story` and `quest_validation`.
+8. If the quest is started from a conversation, call `quest_start` from that conversation. If it
    reacts to one, subscribe with `NpcTalked` and emit the event from its handler.
 
 Keep a quest's progress in game flags, so that it is saved and restored with the rest of the game.
 A quest that reacts to a flag change should subscribe with `FlagChanged`, not poll each frame.
+
+## Story functions
+
+A quest's story is plain C++ in its source file. `story.cpp` calls into the quests:
+
+- **Each frame.** `story_update` calls the quests' update functions in story order. One that
+  moved the story on, such as `go_home_update`, returns true, and the later quests wait for the
+  next frame, so that a quest panel appears first.
+- **Conversations.** An NPC's `talk()` calls `story_talk(id)`, which asks the quests in priority
+  order. A function such as `giant_rat_talk(id)` returns whether the quest had something to say.
+  When an NPC serves several quests, chain these calls and put any small talk last.
+- **Other interactions.** Content reaches a quest through a function that `story.cpp` forwards,
+  as the boulders do through `story_push_boulder`.
+
+Branch on saved facts, say the lines by calling their beats, and record what happened with
+flags:
+
+```cpp
+if(dialog::giant_rat::plea()) {
+    dialog::giant_rat::thanks();
+    quest_start(QUEST_GIANT_RAT);
+} else {
+    dialog::giant_rat::refusal();
+}
+```
 
 ## Rewards and notifications
 
@@ -212,7 +243,7 @@ Content can call `quest_award_reward(quest, experience, gold)` after a confirmed
 completion. The runtime credits gold up to the wallet cap, queues a Quest Complete
 panel that names the quest and shows party XP and credited gold, and records
 level-ups from awarding party XP. Exploration presents quest panels in transition
-order after dialogue closes, followed by any level-up notice.
+order after dialog closes, followed by any level-up notice.
 
 Three panels (`QUEST_NOTICE_CAPACITY`) can wait at once. A start or completion beyond that is
 not announced; the quest still changes and its reward still applies, and level-ups are always

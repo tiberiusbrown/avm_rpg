@@ -5,7 +5,7 @@
 #include "npc.h"
 #include "runtime_workspace.h"
 
-enum HandlerStage : uint8_t { STAGE_GAMEPLAY, STAGE_TILES, STAGE_DIALOGUE, STAGE_NPCS };
+enum HandlerStage : uint8_t { STAGE_GAMEPLAY, STAGE_TILES, STAGE_DIALOG, STAGE_NPCS };
 
 // Frame events are shared by gameplay handlers and reset for each update.
 extern uint8_t frame_pressed;

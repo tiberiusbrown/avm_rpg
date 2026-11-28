@@ -78,7 +78,7 @@ template <unsigned A, std::size_t... I> struct ChunkBlocks<A, std::index_sequenc
         constexpr bool has[4][sizeof...(I)] = {
             {StaticChunk<A, I, STAGE_GAMEPLAY>::Work::occupied...},
             {StaticChunk<A, I, STAGE_TILES>::Work::occupied...},
-            {StaticChunk<A, I, STAGE_DIALOGUE>::Work::occupied...},
+            {StaticChunk<A, I, STAGE_DIALOG>::Work::occupied...},
             {StaticChunk<A, I, STAGE_NPCS>::Work::occupied...}};
         struct Table {
             uint16_t block[sizeof...(I)][4];
@@ -169,7 +169,7 @@ template <unsigned A> RPG_NOINLINE static void plan_window(uint8_t left, uint8_t
     constexpr auto area = STATIC_AREAS[A];
     static_assert(AreaTable<A, STAGE_GAMEPLAY>::most_per_window <= CHUNK_PLAN_CAPACITY &&
                       AreaTable<A, STAGE_TILES>::most_per_window <= CHUNK_PLAN_CAPACITY &&
-                      AreaTable<A, STAGE_DIALOGUE>::most_per_window <= CHUNK_PLAN_CAPACITY &&
+                      AreaTable<A, STAGE_DIALOG>::most_per_window <= CHUNK_PLAN_CAPACITY &&
                       AreaTable<A, STAGE_NPCS>::most_per_window <= CHUNK_PLAN_CAPACITY,
                   "a window collects more handlers than the chunk plan holds");
     ChunkPlan& plan = chunk_plan;
@@ -242,7 +242,7 @@ template <unsigned A, HandlerStage STAGE> static CHUNK_INLINE void process_area(
     uint16_t const first = (uint16_t)plan.chunk_top * area.columns + plan.chunk_left;
     for(uint8_t i = 0; i < plan.stage[STAGE].count; ++i) {
         AreaTable<A, STAGE>::functions[first + plan.stage[STAGE].offset[i]]();
-        if constexpr(STAGE == STAGE_GAMEPLAY || STAGE == STAGE_DIALOGUE)
+        if constexpr(STAGE == STAGE_GAMEPLAY || STAGE == STAGE_DIALOG)
             if(teleported)
                 return;
     }
@@ -263,7 +263,7 @@ template <HandlerStage STAGE> void process_all_chunks() {
 
 template void process_all_chunks<STAGE_GAMEPLAY>();
 template void process_all_chunks<STAGE_TILES>();
-template void process_all_chunks<STAGE_DIALOGUE>();
+template void process_all_chunks<STAGE_DIALOG>();
 template void process_all_chunks<STAGE_NPCS>();
 
 template <HandlerStage STAGE, std::size_t A = 0>
@@ -293,7 +293,7 @@ template <HandlerStage STAGE> RPG_NOINLINE void run_chunk(uint8_t area, uint8_t 
 
 template void run_chunk<STAGE_GAMEPLAY>(uint8_t, uint8_t, uint8_t);
 template void run_chunk<STAGE_TILES>(uint8_t, uint8_t, uint8_t);
-template void run_chunk<STAGE_DIALOGUE>(uint8_t, uint8_t, uint8_t);
+template void run_chunk<STAGE_DIALOG>(uint8_t, uint8_t, uint8_t);
 template void run_chunk<STAGE_NPCS>(uint8_t, uint8_t, uint8_t);
 
 namespace {

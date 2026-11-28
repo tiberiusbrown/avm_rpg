@@ -15,12 +15,12 @@ inline constexpr BattleEncounter PROGMEM BATTLE_VAULT_GUARDS =
 
 struct FixtureGuardHooks : EnemyHooks {
     static bool before_battle() {
-        dialogue_show(F("The guardian turns toward you."));
+        dialog_show(F("The guardian turns toward you."));
         return true;
     }
 
     static void after_victory() {
-        dialogue_show(F("The guardian falls still."));
+        dialog_show(F("The guardian falls still."));
     }
 };
 

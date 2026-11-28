@@ -13,6 +13,6 @@ uint16_t story_locked_menu_items() {
     return 0;
 }
 
-void story_talk_eliza() {}
+void story_talk(NPC_ID) {}
 
 void story_push_boulder(NPC_ID) {}

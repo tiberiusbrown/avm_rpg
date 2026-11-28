@@ -221,8 +221,8 @@ def main():
                 ]
             )
             qa_keys = [
-                "dialogue_prompt", "world_phase", "battle_qa_state", "battle_qa_ready",
-                "dialogue_panel_open", "runtime_workspace",
+                "dialog_prompt", "world_phase", "battle_qa_state", "battle_qa_ready",
+                "dialog_panel_open", "runtime_workspace",
             ]
             qa_addresses = [0 if mode == "proof" else refs[key]["address"] for key in qa_keys]
             cases = [(mode, mode if args.full or mode == "proof" else "smoke")]

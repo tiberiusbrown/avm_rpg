@@ -9,8 +9,8 @@ holds at most eight candidates, regardless of the identity count.
 
 The village residents are listed in the [world bible](world_bible.md).
 `npc_name(id)` returns a PROGMEM name, or null for an unknown ID.
-`dialogue_show(id, F("..."))` shows that name in a fitted panel above the main
-dialogue panel, aligned with its left edge. The name remains visible across pages.
+`dialog_show(id, F("..."))` shows that name in a fitted panel above the main
+dialog panel, aligned with its left edge. The name remains visible across pages.
 An ID with a portrait in `faces32.png` (`FACE_PRESENT`) also shows it in a 32x32 tab above
 the panel's left end, and the name panel moves beside it, one pixel clear of the portrait
 inside a black outline. The panel, its text width and its paging do not change. The mouth
@@ -21,21 +21,21 @@ its right end, so text on that line stops short of it. When A starts to work, ha
 after the page finishes, a bobbing arrow shows that more text follows and a blinking A button
 shows the last page. A question shows the legend `A yes  B no` right-aligned instead. B still
 leaves at a page of text and closes at the end.
-Dialogue panels slide up from the bottom with the name panel attached, and the render
+Dialog panels slide up from the bottom with the name panel attached, and the render
 camera centers the player in the remaining view. The gameplay camera, tile cache and
-simulation remain unchanged throughout the animation. Successive dialogue, questions
+simulation remain unchanged throughout the animation. Successive dialog, questions
 and recruitment announcements reuse the open panel; exploration closes it with the
 same easing curve and frame count in reverse before accepting gameplay input. The shop
-closes the dialogue before opening. Battle and area transitions close it before fading out.
+closes the dialog before opening. Battle and area transitions close it before fading out.
 Only the open flag and flash pointers for the visible page persist outside `Game`; no
 framebuffer copy or tile reload is needed for the motion.
-The text-only overloads use the unnamed panel. `dialogue_show(id, ...)` and `dialogue_ask(id, ...)` name the speaker, and NPC_NONE uses the unnamed panel.
+The text-only overloads use the unnamed panel. `dialog_show(id, ...)` and `dialog_ask(id, ...)` name the speaker, and NPC_NONE uses the unnamed panel.
 Successful `party_add` calls for NPCs then show "<name> has joined the party!"
 and play the `party_join` jingle. Failed additions and the initial traveler setup
 remain silent; the announcement uses the ordinary close/dismiss prompt.
 
-Eliza wanders where her policy places her, and Bram holds the bridge. Every resident’s dialogue
-is delivered through `npc_dialogue` after `npc_talk`.
+Eliza wanders where her policy places her, and Bram holds the bridge. Every resident’s dialog
+is delivered through `npc_dialog` after `npc_talk`.
 
 A recruit joins the four-member party through `party_add` at full HP and AP
 (`party_new_member`); recruitment retires its map actor immediately, and party membership
@@ -86,7 +86,9 @@ Each owning area header specializes `NpcPolicy<ID>` and `NpcContent<ID>` for its
 NPCs. The stable identities in `npc_ids.h` run from 1 through `NPC_ID_LIMIT - 1`.
 `NPC_ALDEN` is the player: it has a name and portrait, and its policy places it nowhere. The
 policy of `NPC_HOODED_FIGURE`, the speaker of the opening cutscene, places it nowhere either.
-`NpcContent` supplies the name, definition and dialogue. Name positions in Tiled; do not duplicate coordinates in C++.
+`NpcContent` supplies the name, definition and `talk()`, which hands a conversation that belongs
+to the story to `story_talk(id)`. The words are in [dialog scripts](content_authoring.md#writing-dialog).
+Name positions in Tiled; do not duplicate coordinates in C++.
 For example:
 
 ```cpp
@@ -172,7 +174,7 @@ applied after scripted motion completes. This can temporarily saturate the pool.
 
 The portrait sheet groups faces by actor sprite row. `faces32.json` selects a portrait
 pair for each NPC ID, and `FACE_ROW_COUNT` bounds the exported `FACE_PRESENT` table
-and frame selection. NPCs without a portrait use text dialogue.
+and frame selection. NPCs without a portrait use text dialog.
 Party names come from `npc_name`.
 
 ## Motion
@@ -200,7 +202,7 @@ step, and a frame moves an NPC at most once.
 
 Wandering obeys a pixel leash around its home. Steering tries the axis toward the target
 first, then the other, and a blocked NPC detours as described above. A frame, menu or
-blocking dialogue freezes simulation.
+blocking dialog freezes simulation.
 
 ## Cache margin and freezing
 
@@ -332,17 +334,17 @@ inside walkable tiles. The first point can coincide with the spawn. The route su
 `once`, `loop` or `reverse` and a pause in frames at each waypoint. A hostile patrol releases its slot
 when its sprite is safely offscreen and both its feet and spawn are outside the cache.
 When normal admission casts it again, it starts its route from the spawn. A permanent guard with
-dialogue before battle and a message after victory can be authored as follows.
+dialog before battle and a message after victory can be authored as follows.
 
 ```cpp
 struct GuardHooks : EnemyHooks {
     static bool before_battle() {
-        dialogue_show(F("The guardian turns toward you."));
+        dialog_show(F("The guardian turns toward you."));
         return true;
     }
 
     static void after_victory() {
-        dialogue_show(F("The guardian falls still."));
+        dialog_show(F("The guardian falls still."));
     }
 };
 
@@ -355,11 +357,11 @@ using GuardedEnemies = TypeList<
 
 `available()` is a cheap, nonblocking predicate for quest or world conditions. Returning
 false prevents admission and lets an existing actor unload once offscreen.
-`before_battle()` may show dialogue or ask a question after the simulation has unwound.
+`before_battle()` may show dialog or ask a question after the simulation has unwound.
 Returning false cancels battle, leaves rewards and flags alone, and releases the actor to
 normal offscreen admission. Override `select_battle(default_encounter)` to choose a different
 valid encounter once per contact. `victory()` can write flags while the display is black.
-It cannot open UI. `after_victory()` may show dialogue after exploration has reclaimed the
+It cannot open UI. `after_victory()` may show dialog after exploration has reclaimed the
 workspace. Neither victory hook runs on defeat.
 
 The shared countdown starts at 15,000 exploration frames after each respawnable victory.

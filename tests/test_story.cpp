@@ -1,5 +1,6 @@
 #include "rpg.h"
 #include "chunk.h"
+#include "dialog.h"
 #include "encounter.h"
 #include "logic/enemy_catalog.h"
 #include "logic/handlers.h"
@@ -38,7 +39,8 @@ struct Line {
     char const* words;
 };
 
-static Line lines[16];
+// Room for a beat of any reasonable length twice over.
+static Line lines[256];
 static unsigned line_count;
 static bool answer_yes;
 
@@ -48,20 +50,20 @@ static bool record(NPC_ID speaker, char const* words) {
     return true;
 }
 
-bool dialogue_show(char const PROGMEM* words) {
+bool dialog_show(char const PROGMEM* words) {
     return record(NPC_NONE, words);
 }
 
-bool dialogue_show(NPC_ID id, char const PROGMEM* words) {
+bool dialog_show(NPC_ID id, char const PROGMEM* words) {
     return record(id, words);
 }
 
-bool dialogue_ask(char const PROGMEM* question) {
+bool dialog_ask(char const PROGMEM* question) {
     record(NPC_NONE, question);
     return answer_yes;
 }
 
-bool dialogue_ask(NPC_ID id, char const PROGMEM* question) {
+bool dialog_ask(NPC_ID id, char const PROGMEM* question) {
     record(id, question);
     return answer_yes;
 }
@@ -69,6 +71,19 @@ bool dialogue_ask(NPC_ID id, char const PROGMEM* question) {
 static bool said(unsigned index, NPC_ID speaker, char const* start) {
     return index < line_count && lines[index].speaker == speaker &&
            !strncmp(lines[index].words, start, strlen(start));
+}
+
+// Whether the lines so far are exactly these beats of the dialog scripts, in order. The beats
+// speak again into the same log, so the check holds however the scripts word them.
+template <class... Beats> static bool spoke(Beats... beats) {
+    unsigned const told = line_count;
+    (static_cast<void>(beats()), ...);
+    bool same = told && line_count == 2 * told;
+    for(unsigned i = 0; same && i < told; ++i)
+        same = lines[told + i].speaker == lines[i].speaker &&
+               !strcmp(lines[told + i].words, lines[i].words);
+    line_count = told;
+    return same;
 }
 
 // Quest panels, as the exploration screen takes them after each frame.
@@ -137,7 +152,7 @@ static void way_home() {
     CHECK(story_locked_menu_items() ==
           (1u << PAUSE_PARTY | 1u << PAUSE_SUPPLIES | 1u << PAUSE_JOURNAL));
     frame();
-    CHECK(line_count == 1 && said(0, NPC_ALDEN, "Wow, I sure slept"));
+    CHECK(spoke(dialog::go_home::waking));
     CHECK(story_cutscene_due() == CUTSCENE_NONE);
     quiet_frames(5);
     CHECK(!line_count && quest_status(QUEST_GO_HOME) == QUEST_NOT_STARTED);
@@ -146,13 +161,13 @@ static void way_home() {
     stand(tile(AREA_OUTDOOR, 12, 15));
     line_count = 0;
     frame();
-    CHECK(line_count == 1 && said(0, NPC_ALDEN, "Now which way was home"));
+    CHECK(spoke(dialog::go_home::which_way));
     CHECK(quest_status(QUEST_GO_HOME) == QUEST_ACTIVE && quest_selected() == QUEST_GO_HOME);
     CHECK(!game.get_flag(FLAG_MENU_JOURNAL) && notices == 1);
     CHECK(last_started == QUEST_GO_HOME);
     line_count = 0;
     frame();
-    CHECK(line_count == 1 && said(0, NPC_NONE, "Press B to pause"));
+    CHECK(spoke(dialog::go_home::journal_hint));
     CHECK(game.get_flag(FLAG_MENU_JOURNAL));
     CHECK(story_locked_menu_items() == (1u << PAUSE_PARTY | 1u << PAUSE_SUPPLIES));
     CHECK(!strcmp(quest_objective(QUEST_GO_HOME), "Leave the clearing"));
@@ -166,8 +181,7 @@ static void way_home() {
     stand(positions::GateMouth);
     line_count = 0;
     frame();
-    CHECK(line_count == 2 && said(0, NPC_ALDEN, "Hey! Those boulders"));
-    CHECK(said(1, NPC_NONE, "Press A while facing"));
+    CHECK(spoke(dialog::go_home::boulders));
     CHECK(!strcmp(quest_objective(QUEST_GO_HOME), "Push the boulders aside"));
     quiet_frames(5);
     CHECK(!line_count);
@@ -188,7 +202,7 @@ static void way_home() {
     CHECK(last_completed == QUEST_GO_HOME);
     CHECK(last_experience == 3 && game.party.members[0].experience == experience + 3);
     frame();
-    CHECK(line_count == 1 && said(0, NPC_ELIZA, "Alden! I've been looking"));
+    CHECK(spoke(dialog::giant_rat::greeting));
     CHECK(npc_find(NPC_ELIZA) && npc_location(NPC_ELIZA) == positions::ElizaAtAlden);
     CHECK(save_valid());
 }
@@ -197,17 +211,16 @@ static void giant_rat() {
     // Refusing leaves the quest unstarted; she asks again.
     answer_yes = false;
     talk(NPC_ELIZA);
-    CHECK(line_count == 2 && said(0, NPC_ELIZA, "Alden... you have to help me!"));
-    CHECK(said(1, NPC_ELIZA, "You won't help me?"));
+    CHECK(spoke(dialog::giant_rat::plea, dialog::giant_rat::refusal));
     CHECK(quest_status(QUEST_GIANT_RAT) == QUEST_NOT_STARTED && !npc_find(NPC_GIANT_RAT));
     answer_yes = true;
     talk(NPC_ELIZA);
-    CHECK(line_count == 2 && said(1, NPC_ELIZA, "Thank you so much!"));
+    CHECK(spoke(dialog::giant_rat::plea, dialog::giant_rat::thanks));
     CHECK(quest_status(QUEST_GIANT_RAT) == QUEST_ACTIVE && quest_selected() == QUEST_GIANT_RAT);
     CHECK(last_started == QUEST_GIANT_RAT);
     CHECK(!strcmp(quest_objective(QUEST_GIANT_RAT), "Go to Eliza's home"));
     talk(NPC_ELIZA);
-    CHECK(line_count == 1 && said(0, NPC_ELIZA, "I'll just wait here"));
+    CHECK(spoke(dialog::giant_rat::waiting));
 
     // The rat holds still in the bedroom until Alden comes close and has chosen how to fight.
     stand(tile(AREA_INTERIORS, 26, 5), EAST);
@@ -220,8 +233,7 @@ static void giant_rat() {
     stand(tile(AREA_INTERIORS, 29, 5), EAST);
     line_count = 0;
     frame();
-    CHECK(line_count == 2 && said(0, NPC_ALDEN, "Wow! That must be the giant rat"));
-    CHECK(said(1, NPC_ALDEN, "I wonder how effective"));
+    CHECK(spoke(dialog::giant_rat::sighting));
     CHECK(story_class_choice_due() && story_stub_battles() == 0);
 
     story_choose_classes(MOVEMENT_LEAP, ATTACK_SHOOT);
@@ -230,7 +242,7 @@ static void giant_rat() {
           game.party.members[0].attack_class == ATTACK_SHOOT);
     line_count = 0;
     frame();
-    CHECK(line_count == 1 && said(0, NPC_NONE, "Press B to access the Party menu"));
+    CHECK(spoke(dialog::giant_rat::party_hint));
     CHECK(story_locked_menu_items() == 1u << PAUSE_SUPPLIES);
 
     // A save taken during the chase resumes it from where the rat stood.
@@ -258,8 +270,7 @@ static void giant_rat() {
            (uint8_t)(positions::ElizaAtAlden.y + 1)},
           NORTH);
     talk(NPC_ELIZA);
-    CHECK(line_count == 2 && said(0, NPC_ALDEN, "The rat is gone") &&
-          said(1, NPC_ELIZA, "Oh, thank goodness"));
+    CHECK(spoke(dialog::giant_rat::report));
     CHECK(quest_status(QUEST_GIANT_RAT) == QUEST_COMPLETED);
     CHECK(last_completed == QUEST_GIANT_RAT);
     CHECK(last_experience == 5 && last_gold == 10 && game.gold == gold + 10);

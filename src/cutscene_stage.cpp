@@ -27,7 +27,7 @@ Camera stage_focus(MapDimensions map, TilePos focus) {
             clamped(y, (int16_t)(map.height_tiles * TILE - CUTSCENE_VIEW_HEIGHT))};
 }
 
-Camera stage_dialogue_view(Camera camera, uint8_t covered) {
+Camera stage_dialog_view(Camera camera, uint8_t covered) {
     // Two thirds of the covered rows, so a subject in the middle of the view rises clear of both
     // the panel and the speaker's name above it. Moving less than the panel covers keeps the
     // uncovered rows on the map.

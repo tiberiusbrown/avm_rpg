@@ -80,7 +80,7 @@ RPG_NOINLINE bool encounter_run() {
         return true;
 
     auto battle = Hooks::before(id);
-    dialogue_close();
+    dialog_close();
     if(!battle) {
         npc_retire_enemy(id);
         return true;

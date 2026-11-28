@@ -485,7 +485,7 @@ class Pipeline(unittest.TestCase):
         edited = re.search(r"FACE_PRESENT\[\] = \{([^}]*)\}", generate(self.root)["sprites.cpp"])
         self.assertEqual(edited.group(1).split(", ")[1], "0")
 
-    def test_face_catalog_does_not_supply_dialogue_portraits(self):
+    def test_face_catalog_does_not_supply_dialog_portraits(self):
         path = self.root / "assets/images/faces32.png"
         path.with_suffix(".json").unlink()
         image = Image.new("RGBA", (128, 128), (0, 0, 0, 255))
@@ -544,7 +544,7 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(data[:2], [7, 7])
         # One page of seven columns per frame.
         self.assertEqual(len(data), 2 + 4 * 7)
-        image = Image.open(self.root / "assets" / "images" / "dialogue_prompts7.png").convert("RGBA")
+        image = Image.open(self.root / "assets" / "images" / "dialog_prompts7.png").convert("RGBA")
         for frame in range(4):
             for x in range(7):
                 byte = data[2 + frame * 7 + x]
@@ -554,7 +554,7 @@ class Pipeline(unittest.TestCase):
                     self.assertEqual((byte >> y) & 1, bool(r))
 
     def test_prompt_sheet_is_validated(self):
-        path = self.root / "assets/images/dialogue_prompts7.png"
+        path = self.root / "assets/images/dialog_prompts7.png"
         original = Image.open(path).convert("RGBA")
         self.assertEqual(original.size, (28, 7))
         for image in [original.crop((0, 0, 21, 7)), original.crop((0, 0, 28, 6))]:
@@ -881,7 +881,7 @@ class Pipeline(unittest.TestCase):
         )
         self.assertIn("GENERATED_TILE_1_", result["handler_defaults.h"])
         self.assertNotIn("GENERATED_TILE", result["map_positions.h"])
-        for name in ("Handler", "POS", "STAGE", "Tag", "Dialogue"):
+        for name in ("Handler", "POS", "STAGE", "Tag", "Dialog"):
             self.sign().find("properties/property").set("value", name)
             self.fails("conflicts with the generated Handler")
 

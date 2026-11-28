@@ -17,24 +17,24 @@ static unsigned checks;
         }                                                                                          \
     } while(0)
 
-// The NPC logic library needs the dialogue overlay; these tests never open it.
-bool dialogue_show(char const PROGMEM*) {
+// The NPC logic library needs the dialog overlay; these tests never open it.
+bool dialog_show(char const PROGMEM*) {
     return true;
 }
 
-bool dialogue_show(NPC_ID id, char const PROGMEM* words) {
+bool dialog_show(NPC_ID id, char const PROGMEM* words) {
     (void)id;
-    return dialogue_show(words);
+    return dialog_show(words);
 }
 
 // The test overlay declines questions.
-bool dialogue_ask(char const PROGMEM*) {
+bool dialog_ask(char const PROGMEM*) {
     return false;
 }
 
-bool dialogue_ask(NPC_ID id, char const PROGMEM* question) {
+bool dialog_ask(NPC_ID id, char const PROGMEM* question) {
     (void)id;
-    return dialogue_ask(question);
+    return dialog_ask(question);
 }
 
 static bool residence_site(TilePos site) {

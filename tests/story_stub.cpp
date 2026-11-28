@@ -18,12 +18,16 @@ void fade_world_out() {}
 
 void fade_world_in() {}
 
-void dialogue_close() {}
+void dialog_close() {}
 
-uint8_t dialogue_options_ex(char const* const*, uint8_t count, bool allow_back) {
+uint8_t dialog_options_ex(char const* const*, uint8_t count, bool allow_back) {
     if(next_choice >= count && !(allow_back && next_choice == 255))
         abort();
     return next_choice;
+}
+
+uint8_t dialog_options_ex(NPC_ID, char const* const* options, uint8_t count, bool allow_back) {
+    return dialog_options_ex(options, count, allow_back);
 }
 
 void story_stub_set_choice(uint8_t choice) {
@@ -51,8 +55,8 @@ void story_stub_set_result(BATTLE_RESULT result) {
     next_result = result;
 }
 
-void story_stub_record_dialogue(char const* text) {
-    record({STORY_EVENT_DIALOGUE, text, nullptr});
+void story_stub_record_dialog(char const* text) {
+    record({STORY_EVENT_DIALOG, text, nullptr});
 }
 
 // Records the call and returns the configured result at once. It never runs a display loop.

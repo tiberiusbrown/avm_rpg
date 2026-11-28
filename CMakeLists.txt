@@ -42,7 +42,7 @@ option(RPG_BUILD_GUEST "Build guest programs using installed SDK" ON)
 file(GLOB_RECURSE LOGIC_HEADERS CONFIGURE_DEPENDS src/logic/*.h src/logic/*.inc)
 file(GLOB_RECURSE QUEST_HEADERS CONFIGURE_DEPENDS src/quest*.h src/quests/*.h)
 set(RULES src/encounter.cpp src/equipment.cpp src/supplies.cpp src/shop.cpp src/game.cpp src/party_progress.cpp src/runtime_workspace.cpp src/world.cpp src/save.cpp src/npc.cpp src/soundscape.cpp src/logic/npc_logic.cpp src/logic/npc_appearance.cpp src/logic/story.cpp
-    src/cutscene_stage.cpp src/battle.cpp src/battle_enemies.cpp src/battlefields.cpp src/battle_ai.cpp src/rng.cpp generated/map_assets.cpp src/chunk_dispatch.cpp generated/npc_routes.cpp
+    src/quests/go_home.cpp src/quests/giant_rat.cpp generated/dialog.cpp src/cutscene_stage.cpp src/battle.cpp src/battle_enemies.cpp src/battlefields.cpp src/battle_ai.cpp src/rng.cpp generated/map_assets.cpp src/chunk_dispatch.cpp generated/npc_routes.cpp
     src/quest_runtime.cpp)
 add_library(rpg_rules STATIC ${RULES})
 target_compile_features(rpg_rules PUBLIC cxx_std_20)
@@ -59,7 +59,8 @@ endif()
 # Engine tests compile the rules against a synthetic cast, maps, enemies and patrol, so that they
 # do not depend on the game's content. The story is replaced by silent stand-ins.
 set(FIXTURE_RULES ${RULES})
-list(REMOVE_ITEM FIXTURE_RULES src/logic/story.cpp generated/npc_routes.cpp)
+list(REMOVE_ITEM FIXTURE_RULES src/logic/story.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp
+    generated/dialog.cpp generated/npc_routes.cpp)
 set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=17 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
     RPG_NPC_CONTENT_HEADER="fixtures/content.h")
 function(fixture_rules name)
@@ -103,7 +104,7 @@ add_test(NAME npc_policy_validation COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURREN
 fixture_test(essential_npcs rpg_npc_tests tests/test_npc.cpp)
 fixture_test(npc_lifecycle_hooks rpg_npc_hook_tests tests/test_npc_hooks.cpp
     $<TARGET_OBJECTS:rpg_hook_dispatch>)
-fixture_test(npc_dialogue rpg_npc_dialogue_tests tests/test_npc_dialogue.cpp)
+fixture_test(npc_dialog rpg_npc_dialog_tests tests/test_npc_dialog.cpp)
 fixture_test(npc_residence rpg_npc_residence_tests tests/test_npc_residence.cpp
     $<TARGET_OBJECTS:rpg_residence_dispatch>)
 fixture_test(npc_index rpg_npc_index_tests tests/test_npc_index.cpp
@@ -182,6 +183,9 @@ add_test(NAME battle_simulation COMMAND rpg_battle_sim)
 add_test(NAME tiled_pipeline COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_pipeline.py)
 add_test(NAME generated_assets COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_assets.py --check)
 add_test(NAME content COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_content.py)
+add_test(NAME dialog_pipeline COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_dialog.py
+    ${CMAKE_CXX_COMPILER} ${CMAKE_CURRENT_BINARY_DIR})
+add_test(NAME generated_dialog COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/compile_dialog.py --check)
 file(GLOB_RECURSE ASSET_INPUTS CONFIGURE_DEPENDS assets/*.tmx assets/*.tsx assets/*.png)
 list(APPEND ASSET_INPUTS "${CMAKE_CURRENT_SOURCE_DIR}/assets/images/faces32.json")
 set(ASSET_OUTPUTS)
@@ -192,6 +196,19 @@ add_custom_command(OUTPUT ${ASSET_OUTPUTS}
     COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/generate_assets.py
     DEPENDS tools/generate_assets.py ${ASSET_INPUTS}
     WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR} VERBATIM)
+
+file(GLOB DIALOG_SCRIPTS CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/assets/dialog/*.md")
+# A changed file list must regenerate the dialog even when a script was removed.
+set(DIALOG_MANIFEST "${CMAKE_CURRENT_BINARY_DIR}/dialog_sources.txt")
+file(GENERATE OUTPUT "${DIALOG_MANIFEST}" CONTENT "${DIALOG_SCRIPTS}\n")
+set(DIALOG_OUTPUTS
+    "${CMAKE_CURRENT_SOURCE_DIR}/generated/dialog.h"
+    "${CMAKE_CURRENT_SOURCE_DIR}/generated/dialog.cpp")
+add_custom_command(OUTPUT ${DIALOG_OUTPUTS}
+    COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/compile_dialog.py
+    DEPENDS tools/compile_dialog.py src/npc_ids.h "${DIALOG_MANIFEST}" ${DIALOG_SCRIPTS}
+    VERBATIM)
+list(APPEND ASSET_OUTPUTS ${DIALOG_OUTPUTS})
 add_custom_target(rpg_assets DEPENDS ${ASSET_OUTPUTS})
 add_dependencies(rpg_rules rpg_assets)
 add_dependencies(rpg_world_tests rpg_assets)
@@ -333,7 +350,7 @@ if(RPG_BUILD_GUEST)
             if(source STREQUAL "src/platform_avm.cpp")
                 list(APPEND source_dependencies src/music.h src/music_catalog.h src/sfx.h ${MUSIC_OUTPUTS})
             endif()
-            if(source STREQUAL "src/battle_screen.cpp" OR source STREQUAL "src/dialogue_overlay.cpp"
+            if(source STREQUAL "src/battle_screen.cpp" OR source STREQUAL "src/dialog_overlay.cpp"
                     OR source STREQUAL "src/cutscene.cpp" OR source STREQUAL "src/logic/cutscene_opening.cpp")
                 list(APPEND source_dependencies src/sfx.h ${SFX_OUTPUTS}
                     src/music_catalog.h ${MUSIC_CATALOG_OUTPUTS})
@@ -377,7 +394,7 @@ if(RPG_BUILD_GUEST)
     endfunction()
     # Verify that identity growth needs neither portrait rows nor a Party name array.
     set(SCALING_UI_OBJECTS)
-    foreach(source IN ITEMS src/render.cpp src/dialogue_overlay.cpp generated/sprites.cpp)
+    foreach(source IN ITEMS src/render.cpp src/dialog_overlay.cpp generated/sprites.cpp)
         get_filename_component(stem "${source}" NAME_WE)
         set(object "${CMAKE_CURRENT_BINARY_DIR}/scaling-ui/${stem}.o")
         add_custom_command(OUTPUT "${object}"
@@ -398,7 +415,7 @@ if(RPG_BUILD_GUEST)
     guest(m15_probe ${GUEST_FIXTURE_RULES} tests/world_probe.cpp)
     guest(m16_probe ${GUEST_FIXTURE_RULES} tests/npc_probe.cpp)
     guest(m17_battle_probe ${RULES} src/battle_thinking.cpp tests/battle_probe.cpp)
-    set(PLATFORM src/supplies_ui.cpp src/shop_ui.cpp src/input.cpp src/screens.cpp src/dialogue_overlay.cpp src/battle_screen.cpp src/battle_thinking.cpp src/render.cpp src/party_ui.cpp src/class_choice.cpp src/cutscene.cpp src/logic/cutscene_opening.cpp src/platform_avm.cpp generated/sprites.cpp)
+    set(PLATFORM src/supplies_ui.cpp src/shop_ui.cpp src/input.cpp src/screens.cpp src/dialog_overlay.cpp src/battle_screen.cpp src/battle_thinking.cpp src/render.cpp src/party_ui.cpp src/class_choice.cpp src/cutscene.cpp src/logic/cutscene_opening.cpp src/platform_avm.cpp generated/sprites.cpp)
     guest(rpg ${RULES} ${PLATFORM})
     add_dependencies(rpg rpg_music)
     # The shipping guest has no markers. Device QA reads this same logic with markers enabled.

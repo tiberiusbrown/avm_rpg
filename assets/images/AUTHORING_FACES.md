@@ -1,6 +1,6 @@
 # NPC face authoring guide
 
-This guide tells agents and artists how to draw the dialogue portraits in `faces32.png`. It
+This guide tells agents and artists how to draw the dialog portraits in `faces32.png`. It
 collects the project owner's direction for faces, with the measurements that came out of it.
 Read [actors16_descriptions.md](actors16_descriptions.md) first: it says what each face must
 match in its NPC's sprite.
@@ -8,7 +8,7 @@ match in its NPC's sprite.
 ## Files
 
 - `assets/images/faces32.png`: the portrait sheet, described below.
-- `assets/images/faces32.json`: dialogue portrait assignments in NPC ID order.
+- `assets/images/faces32.json`: dialog portrait assignments in NPC ID order.
 - `assets/images/actors16.png`: the overworld sprites. A face follows its NPC's sprite.
 - `assets/images/actors16_descriptions.md`: the sex, hair and head covering of every person
   row. It is the reference a face is drawn from.
@@ -17,14 +17,14 @@ match in its NPC's sprite.
 ## Status
 
 The generator reads the sheet into `FACE_SPRITES` and `FACE_PRESENT` in `generated/sprites.cpp`,
-and `src/dialogue_overlay.cpp` draws the face of the NPC that speaks. Each sheet row has four
-portraits. The current dialogue assignments use pair 0. To assign a portrait to a speaker,
+and `src/dialog_overlay.cpp` draws the face of the NPC that speaks. Each sheet row has four
+portraits. The current dialog assignments use pair 0. To assign a portrait to a speaker,
 put its zero-based `[row, pair]` in `faces32.json` at the speaker's NPC ID. A `null` entry,
 an all-black pair, or an ID beyond the assignment list uses the plain name panel.
 
-## In the dialogue
+## In the dialog
 
-The face is a tab above the left end of the dialogue panel, with the name panel beside it. The
+The face is a tab above the left end of the dialog panel, with the name panel beside it. The
 panel is 31 pixels tall with four lines of text, and the text keeps the full width, so long and
 multi-page text paginates as before. The frame is drawn at the top of the screen, so all 32 rows
 show, and one black row separates it from the panel. While the speaker types, the mouth
@@ -48,9 +48,9 @@ Fill any unused slots on the sheet with opaque black.
 Rows 0-15 happen to follow the people in the same rows of `actors16.png`. That is not a rule:
 put a new portrait in any free slot or in a new row, whatever sprite its speaker wears.
 
-## Dialogue assignments
+## Dialog assignments
 
-- **Assign dialogue portraits by NPC ID.** Two NPCs that share a sprite row can
+- **Assign dialog portraits by NPC ID.** Two NPCs that share a sprite row can
   have different faces, and a portrait's row need not match its speaker's sprite row.
 - **Match the sprite.** The face must agree with the NPC's sprite in sex, hair colour and
   style, and head covering, as written in `actors16_descriptions.md`. Hair hidden by a hood

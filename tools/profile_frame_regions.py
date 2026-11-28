@@ -4,7 +4,7 @@ import re
 REGIONS = ["other", "gameplay", "cache_reload", "tiles", "overlap_repair", "npc_frame_begin",
            "npc_begin", "npc_dispatch", "npc_end", "npc_update", "npc_movement_collision",
            "npc_player_begin", "npc_player_collision", "player_movement", "npc_interaction",
-           "dialogue", "terrain_render", "actor_render", "overlay_render", "display",
+           "dialog", "terrain_render", "actor_render", "overlay_render", "display",
            "terrain_collision", "player_terrain_collision"]
 
 
@@ -13,7 +13,7 @@ def operation(name):
                                    "StaticChunk")):
         match = re.search(r"L12HandlerStage([0-3])", name)
         if match:
-            return ["gameplay", "tiles", "dialogue", "npc_dispatch"][int(match[1])]
+            return ["gameplay", "tiles", "dialog", "npc_dispatch"][int(match[1])]
     for key, value in [
         ("npc_stage_begin", "npc_begin"), ("npc_stage_end", "npc_end"),
         ("npc_offer_candidate", "npc_dispatch"), ("npc_detail15offer_candidate", "npc_dispatch"), ("npc_update", "npc_update"),

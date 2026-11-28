@@ -1172,7 +1172,7 @@
         "72": 1
       }
     },
-    "normal/dialogue/midpoint/entry_lateness": {
+    "normal/dialog/midpoint/entry_lateness": {
       "count": 19200,
       "minimum": 0,
       "maximum": 79,
@@ -1197,7 +1197,7 @@
         "79": 1
       }
     },
-    "normal/dialogue/midpoint/isr_body_cycles": {
+    "normal/dialog/midpoint/isr_body_cycles": {
       "count": 19200,
       "minimum": 46,
       "maximum": 46,
@@ -1211,7 +1211,7 @@
         "46": 19200
       }
     },
-    "normal/dialogue/midpoint/pwm_interval_error": {
+    "normal/dialog/midpoint/pwm_interval_error": {
       "count": 19200,
       "minimum": -124,
       "maximum": 75,
@@ -1242,7 +1242,7 @@
         "75": 1
       }
     },
-    "normal/dialogue/midpoint/pwm_lateness": {
+    "normal/dialog/midpoint/pwm_lateness": {
       "count": 19200,
       "minimum": 0,
       "maximum": 79,
@@ -1267,7 +1267,7 @@
         "79": 1
       }
     },
-    "normal/dialogue/synthesis/entry_lateness": {
+    "normal/dialog/synthesis/entry_lateness": {
       "count": 19200,
       "minimum": 0,
       "maximum": 124,
@@ -1287,7 +1287,7 @@
         "124": 1
       }
     },
-    "normal/dialogue/synthesis/isr_body_cycles": {
+    "normal/dialog/synthesis/isr_body_cycles": {
       "count": 19200,
       "minimum": 206,
       "maximum": 223,
@@ -1309,7 +1309,7 @@
         "223": 1
       }
     },
-    "normal/dialogue/synthesis/pwm_interval_error": {
+    "normal/dialog/synthesis/pwm_interval_error": {
       "count": 19200,
       "minimum": -75,
       "maximum": 122,
@@ -1341,7 +1341,7 @@
         "122": 1
       }
     },
-    "normal/dialogue/synthesis/pwm_lateness": {
+    "normal/dialog/synthesis/pwm_lateness": {
       "count": 19200,
       "minimum": 0,
       "maximum": 124,
@@ -1361,7 +1361,7 @@
         "124": 1
       }
     },
-    "normal/dialogue/synthesis/synthesis_interval_error": {
+    "normal/dialog/synthesis/synthesis_interval_error": {
       "count": 19200,
       "minimum": -124,
       "maximum": 123,

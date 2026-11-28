@@ -365,7 +365,7 @@
         "7": 4
       }
     },
-    "normal/dialogue/synthesis/entry_lateness": {
+    "normal/dialog/synthesis/entry_lateness": {
       "count": 18750,
       "minimum": 0,
       "maximum": 7,
@@ -385,7 +385,7 @@
         "7": 1
       }
     },
-    "normal/dialogue/synthesis/isr_body_cycles": {
+    "normal/dialog/synthesis/isr_body_cycles": {
       "count": 18750,
       "minimum": 179,
       "maximum": 248,
@@ -401,7 +401,7 @@
         "248": 57
       }
     },
-    "normal/dialogue/synthesis/pwm_interval_error": {
+    "normal/dialog/synthesis/pwm_interval_error": {
       "count": 18750,
       "minimum": -6,
       "maximum": 7,
@@ -427,7 +427,7 @@
         "7": 1
       }
     },
-    "normal/dialogue/synthesis/pwm_lateness": {
+    "normal/dialog/synthesis/pwm_lateness": {
       "count": 18750,
       "minimum": 0,
       "maximum": 7,
@@ -447,7 +447,7 @@
         "7": 1
       }
     },
-    "normal/dialogue/synthesis/synthesis_interval_error": {
+    "normal/dialog/synthesis/synthesis_interval_error": {
       "count": 18750,
       "minimum": -6,
       "maximum": 7,

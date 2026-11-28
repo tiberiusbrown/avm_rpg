@@ -61,17 +61,17 @@ void npc_logic_restore() {}
 
 void npc_talk(NPC_ID) {}
 
-void npc_dialogue() {}
+void npc_dialog() {}
 
-bool dialogue_show(char const PROGMEM*) {
+bool dialog_show(char const PROGMEM*) {
     return true;
 }
 
-bool dialogue_ask(char const PROGMEM*) {
+bool dialog_ask(char const PROGMEM*) {
     return false;
 }
 
-bool dialogue_show(NPC_ID, char const PROGMEM*) {
+bool dialog_show(NPC_ID, char const PROGMEM*) {
     return true;
 }
 

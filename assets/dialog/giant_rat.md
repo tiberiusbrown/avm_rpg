@@ -1,0 +1,29 @@
+# Eliza's Giant Rat
+
+## greeting
+ELIZA: Alden! I've been looking for you everywhere! Please, I really need your help!
+
+## plea
+ELIZA?: Alden... you have to help me! There's a giant rat inside my home... bigger than anything I've ever seen! Will you please get rid of it?
+
+## thanks
+ELIZA: Thank you so much! I'll just wait here.... You're a much better fighter than I am.
+
+## refusal
+ELIZA: You won't help me? Oh dear.... What am I going to do?
+
+## waiting
+ELIZA: I'll just wait here.... You're a much better fighter than I am.
+
+## sighting
+ALDEN: Wow! That must be the giant rat Eliza mentioned. I've never seen a rat so big!
+
+ALDEN: I wonder how effective my fighting style would be against such a beast....
+
+## party_hint
+SYSTEM: Press B to access the Party menu, which gives information on each party member's classes, perks, equipment, and special abilities.
+
+## report
+ALDEN: The rat is gone, Eliza.
+
+ELIZA: Oh, thank goodness! I knew you could do it.

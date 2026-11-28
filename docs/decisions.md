@@ -23,14 +23,14 @@ use those RAM values; save validation still checks the candidate area before
 committing. The cache adds no RAM or save fields. Every live chunk completes its
 `STAGE_GAMEPLAY` gameplay stage before cache reload and the `STAGE_TILES` terrain
 stage. Then `STAGE_NPCS` completes chunk-local discovery and active simulation before
-`STAGE_DIALOGUE` runs blocking interactions. The exporter generates Tag<POS, STAGE>, stage aliases,
+`STAGE_DIALOG` runs blocking interactions. The exporter generates Tag<POS, STAGE>, stage aliases,
 generic empty handler functions, dependent dispatch helpers and a forwarding
 Handler<POS, STAGE> interface. Ordinary overloads in handler_impl supply behavior
 for a stage, position or exact pair; unimplemented combinations remain no-ops.
 Tile setters and input/teleport helpers access globals directly.
 TileContext, ChunkContext and WorldState have been removed. The tile stage reads
 the gameplay flags/time and produces consistent terrain during the same update.
-Dialogue terrain changes take effect on the next tile pass unless explicitly
+Dialog terrain changes take effect on the next tile pass unless explicitly
 refreshed with refresh_tile_cache().
 
 Tile reads are cache-only; misses return the solid outside sentinel. Rectangles
@@ -79,7 +79,7 @@ and no-cache decisions.
 `Game` owns durable character/world fields and fixed-capacity transient actors.
 `game_update(Game&, held_buttons)` advances exploration rules without drawing,
 waiting or performing IO. Screen functions call save/load directly. The same `game.cpp`, `world.cpp`,
-`dialogue.cpp`, `save.cpp` are linked into native tests and the guest. Areas and NPCs
+`dialog.cpp`, `save.cpp` are linked into native tests and the guest. Areas and NPCs
 have explicit stable IDs. Immutable ROM definitions are read directly, so map
 size affects program space rather than guest RAM. Only the active area's NPCs
 are simulated. Player/actor facing, walking and coordinates are independent.
@@ -195,7 +195,7 @@ controller; it is distinct from an incomplete search by the returned depth.
 uses the SDK frame limiter. Exploration uses `input_pressed` for actions and
 `input_held` for movement. Returning from a screen synchronizes button edges.
 
-`dialogue_show(game, F("..."))` and `dialogue_ask(game, F("..."))` are blocking
+`dialog_show(game, F("..."))` and `dialog_ask(game, F("..."))` are blocking
 calls usable from game logic. They render a fixed lower
 overlay over the frozen world, wrap and paginate flash text using the runtime
 font, and return to their caller. Text types out letter by letter with a blip per
@@ -204,11 +204,11 @@ confirms, but is ignored for half a second after the prompt appears. B dismisses
 or declines at a prompt. Each prompt requires a fresh press. Five-byte text scratch lives in shallow
 helpers that return before input waits; no page buffer or glyph table is stored.
 Facing plus proximity identifies an NPC on an A edge; `npc_talk` records the request
-and `npc_dialogue` shows that NPC's line in the Dialogue phase. Iona's ordinary function
+and `npc_dialog` shows that NPC's line in the Dialog phase. Iona's ordinary function
 calls show an introduction, ask a question, and apply its result; accepting sets
 the lantern flag and grants five gold once. An NPC's portrait is a 32x32 tab above the
-dialogue panel, not inside it, so the text keeps its full 124-pixel width: beside a portrait
-the column would hold about 30% fewer characters per page, and dialogue is expected to grow
+dialog panel, not inside it, so the text keeps its full 124-pixel width: beside a portrait
+the column would hold about 30% fewer characters per page, and dialog is expected to grow
 longer and span several pages. The panel is 31 pixels tall with four text lines; the prompt
 shares the last line, as an indicator at its right end, instead of taking a line of its own. Menu B opens/closes;
 A activates the selected pause item. Startup loads and validates the physical record to set
@@ -249,9 +249,9 @@ path and avoid deep action/AI dispatch chains.
 
 Use the SDK's BR5D variable-width font for game UI and the M0 proof. Its compact
 glyph advances allow more text within the 128-pixel display; descenders and a
-seven-pixel line height preserve readability. Dialogue measures chunks with the
+seven-pixel line height preserve readability. Dialog measures chunks with the
 runtime text renderer and reads its line height from the SDK font. There is no
-copied font-metrics fixture or native test for authored dialogue fit.
+copied font-metrics fixture or native test for authored dialog fit.
 
 ## M1.6 essential character decisions
 
@@ -274,7 +274,7 @@ ordinary collision. Otherwise plan a side step and animate one pixel per update;
 if no step is safe or it becomes blocked, allow only that player/NPC relationship
 to overlap until separation. This guarantees progress without immediate jumping.
 Story barriers use terrain/quest logic. Character definitions, placement, initial
-behavior, dialogue and lifecycle handlers belong in `src/logic/npcs`. A single
+behavior, dialog and lifecycle handlers belong in `src/logic/npcs`. A single
 native roster produces direct identity dispatch without callbacks stored in RAM.
 The engine reports typed movement events and retirement reasons; it retains
 generic movement, targeting and input consumption. Restore hooks resolve durable
@@ -573,13 +573,13 @@ checks retain one global Game, no game-reference helper arguments and no map til
 storage. Both playable root packages are updated.
 
 Verification includes all 17 native/content tests, 1,231,526 world checks, 9,227,197
-ambient checks and 9,686 NPC dialogue checks. The world checks cover every individual
+ambient checks and 9,686 NPC dialog checks. The world checks cover every individual
 triangle against all 529 foot windows, random combined masks, map edges and coordinate
 wrapping. All ordered render commands match over **1,665,024 synthetic frames and
 850,874,601 command bytes**, including both tilesets, all tile IDs, camera alignments,
 all tick values at eight locations, ambient effects and actor layering. Game and OLED
 sequence hashes match across all nine 1,024-frame workloads in both normal and FXC
-packages. Full-device SDK integration also checks world/NPC probes, pause, sign dialogue,
+packages. Full-device SDK integration also checks world/NPC probes, pause, sign dialog,
 menus, battles, save/restart and scrolling without relaxing its frame-budget assertions.
 
 The archived ELFs, resources, source profiles, disassemblies, observer source and fixtures,
@@ -629,7 +629,7 @@ hash and two calls on every frame added 3,900 cycles. The soundscape now judges 
   are the only sounds that come from a pass other than the soundscape, and both are ambient:
   they never replace another effect.
 - **Ambient sounds never interrupt.** `sfx_ambient` plays only when no effect is playing or waiting,
-  and runs only from exploration. Menus, dialogue and battles are silent apart from their own
+  and runs only from exploration. Menus, dialog and battles are silent apart from their own
   effects.
 - **A muted SFX option plays nothing.** A muted effect still owns the music's harmony and noise
   voices, so every effect, new and old, is skipped while the option is zero. Without this, each
@@ -672,7 +672,7 @@ without Python masks. Index arithmetic remains 16-bit and code pointers remain 2
 
 After gameplay, cache reload, tiles and overlap repair, the full NPC stage runs every frame.
 It examines only eight active actors plus sites in cached chunks, then updates motion before
-dialogue. Entry permissions span the full stage even when teleporting. Uncached offscreen
+dialog. Entry permissions span the full stage even when teleporting. Uncached offscreen
 ordinary actors retire and compact the pool; travel finishes logically without offscreen
 terrain reads. Unfinished scripted targets/routes remain pinned. Candidates are bounded to
 eight, ordered by priority and stable ID; visibility and collision constraints defer admission.
@@ -692,9 +692,9 @@ The window and camera are derived from the world assets and the persistent flags
 saved `Game`. A battle exit reconstructs them with the same reload and tile pass the game runs every
 frame; tile changes persist only through flags that the tile pass reapplies. Cached collision
 answers are invalidated, including the NPCs' known-clear feet, which is why the device check that
-battle exit does not advance the world ignores those derived bits. Dialogue opened during a battle
-draws the battlefield behind it, through its background in `dialogue_overlay.cpp`, which leaves the
-world renderer's per-frame cost unchanged. The battle screen stays outside the union, so that dialogue
+battle exit does not advance the world ignores those derived bits. Dialog opened during a battle
+draws the battlefield behind it, through its background in `dialog_overlay.cpp`, which leaves the
+world renderer's per-frame cost unchanged. The battle screen stays outside the union, so that dialog
 can still draw it.
 
 The device harness reads the view through the runtime workspace address, passed as its thirteenth

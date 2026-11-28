@@ -6,7 +6,7 @@
 // Fixture characters: their definitions cover standing and wandering villagers at several speeds.
 template <NPC_ID ID> struct FixtureTalk {
     static void talk() {
-        dialogue_show(ID, F("Hello."));
+        dialog_show(ID, F("Hello."));
     }
 };
 

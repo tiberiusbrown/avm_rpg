@@ -40,26 +40,26 @@ void npc_on_event(Npc&, NPC_EVENT event) {
 void npc_on_retire(Npc const&, NPC_RETIRE_REASON) {}
 void npc_logic_restore() {}
 void npc_talk(NPC_ID) {}
-void npc_dialogue() {}
+void npc_dialog() {}
 
 // The sign handler in the chunk dispatch references the overlay; these tests never open it.
-bool dialogue_show(char const PROGMEM*) {
+bool dialog_show(char const PROGMEM*) {
     return true;
 }
 
-bool dialogue_show(NPC_ID id, char const PROGMEM* words) {
+bool dialog_show(NPC_ID id, char const PROGMEM* words) {
     (void)id;
-    return dialogue_show(words);
+    return dialog_show(words);
 }
 
 // The test overlay declines questions.
-bool dialogue_ask(char const PROGMEM*) {
+bool dialog_ask(char const PROGMEM*) {
     return false;
 }
 
-bool dialogue_ask(NPC_ID id, char const PROGMEM* question) {
+bool dialog_ask(NPC_ID id, char const PROGMEM* question) {
     (void)id;
-    return dialogue_ask(question);
+    return dialog_ask(question);
 }
 
 static void place_player(uint8_t tx, uint8_t ty) {

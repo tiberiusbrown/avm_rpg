@@ -12,7 +12,7 @@ inline constexpr uint8_t CUTSCENE_ACTORS = 10;
 inline constexpr uint8_t CUTSCENE_EFFECTS = 6;
 // Frames that an arrival takes. An actor starts to walk once it has arrived.
 inline constexpr uint8_t CUTSCENE_ARRIVAL_FRAMES = 32;
-// The viewport, which the dialogue panel covers from below.
+// The viewport, which the dialog panel covers from below.
 inline constexpr uint8_t CUTSCENE_VIEW_WIDTH = 128, CUTSCENE_VIEW_HEIGHT = 64;
 
 // How an actor enters a scene. Each style hides the actor until its effect covers the entrance.
@@ -119,10 +119,10 @@ extern uint8_t const PROGMEM SPARK_SPRITES[];
 void stage_reset(CutsceneStage& stage, Camera camera);
 // The camera that centers a tile, held inside the map.
 Camera stage_focus(MapDimensions map, TilePos focus);
-// The view while the dialogue panel covers `covered` rows: the camera moves down, so that what
+// The view while the dialog panel covers `covered` rows: the camera moves down, so that what
 // stood in the middle of the view stays above the speaker's name. The rows that stay uncovered
 // remain on the map.
-Camera stage_dialogue_view(Camera camera, uint8_t covered);
+Camera stage_dialog_view(Camera camera, uint8_t covered);
 // Moves the camera from where it is to `to` over `frames` frames. Zero frames jumps there.
 void stage_pan(CutsceneStage& stage, Camera to, uint16_t frames);
 bool stage_panning(CutsceneStage const& stage);

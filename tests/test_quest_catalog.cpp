@@ -23,23 +23,23 @@ static unsigned checks;
         }                                                                                          \
     } while(0)
 
-// Conversations are not under test here, so the dialogue stubs only make the NPC library link.
-bool dialogue_show(char const PROGMEM*) {
+// Conversations are not under test here, so the dialog stubs only make the NPC library link.
+bool dialog_show(char const PROGMEM*) {
     return true;
 }
 
-bool dialogue_show(NPC_ID id, char const PROGMEM* words) {
+bool dialog_show(NPC_ID id, char const PROGMEM* words) {
     (void)id;
-    return dialogue_show(words);
+    return dialog_show(words);
 }
 
-bool dialogue_ask(char const PROGMEM*) {
+bool dialog_ask(char const PROGMEM*) {
     return false;
 }
 
-bool dialogue_ask(NPC_ID id, char const PROGMEM* question) {
+bool dialog_ask(NPC_ID id, char const PROGMEM* question) {
     (void)id;
-    return dialogue_ask(question);
+    return dialog_ask(question);
 }
 
 static QUEST_ID Q(uint8_t id) {

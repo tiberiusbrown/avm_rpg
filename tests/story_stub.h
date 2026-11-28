@@ -4,9 +4,9 @@
 #include "battle.h"
 #include "sfx.h"
 
-// Host records of story calls. Dialogue stubs and the battle stub append to one ordered log, so a
-// test can check that a handler's dialogue and battle calls happen in the right sequence.
-enum STORY_EVENT_KIND : uint8_t { STORY_EVENT_DIALOGUE, STORY_EVENT_BATTLE };
+// Host records of story calls. Dialog stubs and the battle stub append to one ordered log, so a
+// test can check that a handler's dialog and battle calls happen in the right sequence.
+enum STORY_EVENT_KIND : uint8_t { STORY_EVENT_DIALOG, STORY_EVENT_BATTLE };
 
 struct StoryEvent {
     STORY_EVENT_KIND kind;
@@ -20,7 +20,7 @@ inline constexpr unsigned STORY_LOG_CAPACITY = 32;
 void story_stub_reset(BATTLE_RESULT result);
 void story_stub_set_result(BATTLE_RESULT result);
 void story_stub_set_choice(uint8_t choice);
-void story_stub_record_dialogue(char const* text);
+void story_stub_record_dialog(char const* text);
 
 // Host records of sound requests, in order. `ambient` marks a sfx_ambient request, which the
 // platform drops while another effect plays; a test sees every request that the rules make.

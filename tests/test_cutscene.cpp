@@ -34,17 +34,17 @@ static void framing() {
     camera = stage_focus({4, 2}, {AREA, 2, 1});
     CHECK(camera.x == 0 && camera.y == 0);
 
-    // The dialogue panel pushes the view down, further the more it covers, and the rows it leaves
+    // The dialog panel pushes the view down, further the more it covers, and the rows it leaves
     // uncovered stay on the map even from the bottom edge.
     camera = stage_focus(MAP, {AREA, 19, 13});
     uint16_t last = camera.y;
     for(uint8_t rows = 0; rows <= 31; ++rows) {
-        Camera covered = stage_dialogue_view(camera, rows);
+        Camera covered = stage_dialog_view(camera, rows);
         CHECK(covered.x == camera.x && covered.y >= last && covered.y - camera.y <= rows);
         CHECK(covered.y + (64 - rows) <= MAP.height_tiles * TILE);
         last = covered.y;
     }
-    CHECK(stage_dialogue_view(camera, 0).y == camera.y && last > camera.y);
+    CHECK(stage_dialog_view(camera, 0).y == camera.y && last > camera.y);
 }
 
 static void pans() {
@@ -265,7 +265,7 @@ static void opening_markers() {
     }
     // The figure is in view where the first line is spoken, above the panel and to the right of
     // the portrait.
-    Camera line = stage_dialogue_view(stage_focus(chamber, positions::RitualReveal), 31);
+    Camera line = stage_dialog_view(stage_focus(chamber, positions::RitualReveal), 31);
     int x = positions::RitualCircle.x * TILE - line.x, y = positions::RitualCircle.y * TILE - line.y;
     CHECK(x >= 32 && x <= 128 - TILE && y >= 0 && y + TILE <= 22);
 }

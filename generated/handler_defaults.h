@@ -10,7 +10,7 @@ template <> inline constexpr bool authored_handler<void> = true;
 template <TilePos POS, HandlerStage STAGE> struct Tag {};
 template <TilePos POS> using Gameplay = Tag<POS, STAGE_GAMEPLAY>;
 template <TilePos POS> using Tiles = Tag<POS, STAGE_TILES>;
-template <TilePos POS> using Dialogue = Tag<POS, STAGE_DIALOGUE>;
+template <TilePos POS> using Dialog = Tag<POS, STAGE_DIALOG>;
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler enter_house(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>

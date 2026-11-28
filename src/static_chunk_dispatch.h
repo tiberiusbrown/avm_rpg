@@ -43,7 +43,7 @@ struct ChunkSites<AREA, X, Y, STAGE, TypeList<SITES...>> {
     template <typename SITE> static void one() {
         static_assert(valid_site(SITE::position), "site outside generated map dimensions");
         if constexpr(site_in_chunk<AREA, X, Y, SITE> && SITE::template implemented<STAGE>) {
-            if constexpr(STAGE == STAGE_GAMEPLAY || STAGE == STAGE_DIALOGUE)
+            if constexpr(STAGE == STAGE_GAMEPLAY || STAGE == STAGE_DIALOG)
                 if(teleported)
                     return;
             SITE::template run<STAGE>();

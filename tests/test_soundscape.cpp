@@ -19,22 +19,22 @@ static unsigned checks;
         }                                                                                          \
     } while(0)
 
-bool dialogue_show(char const PROGMEM*) {
+bool dialog_show(char const PROGMEM*) {
     return true;
 }
 
-bool dialogue_show(NPC_ID id, char const PROGMEM* words) {
+bool dialog_show(NPC_ID id, char const PROGMEM* words) {
     (void)id;
-    return dialogue_show(words);
+    return dialog_show(words);
 }
 
-bool dialogue_ask(char const PROGMEM*) {
+bool dialog_ask(char const PROGMEM*) {
     return true;
 }
 
-bool dialogue_ask(NPC_ID id, char const PROGMEM* question) {
+bool dialog_ask(NPC_ID id, char const PROGMEM* question) {
     (void)id;
-    return dialogue_ask(question);
+    return dialog_ask(question);
 }
 
 // The soundscape is a constant expression of the tick, so the guest can fold it and it keeps no

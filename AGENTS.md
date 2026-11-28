@@ -18,7 +18,7 @@ and the canon in the same change.
 | --- | --- |
 | [Game logic](docs/game_logic.md) | Authoritative gameplay logic, content inventories, saved state, mechanics, quests, dependencies, and rewards |
 | [World bible](docs/world_bible.md) | Setting, geography, history, personalities, relationships, and open mysteries |
-| [Content authoring](docs/content_authoring.md) | Design principles, density, dialogue, exploration, quest quality, and review checklist |
+| [Content authoring](docs/content_authoring.md) | Design principles, density, dialog writing and script format, exploration, quest quality, and review checklist |
 | [Quest framework](docs/quests.md) | Technical registry, events, Journal integration, and implementation interfaces |
 | [Game design](docs/game_design.md) | High-level vision, goals, scope, and design pillars |
 | [Map authoring](assets/maps/AUTHORING.md) and related guides | Technical Tiled map and tileset authoring rules |
@@ -27,6 +27,11 @@ and the canon in the same change.
 ## Development
 
 - Use C++20 for game code and native C++ tests.
+- Spell it "dialog", in identifiers, file names, comments and documents.
+- Write spoken words in the `assets/dialog/<script>.md` scripts, which hold only words and choices.
+  The owner edits them by hand: keep each box on one line and never hard-wrap these files.
+  Keep quest logic in C++, in `src/quests/<quest>.cpp`. See
+  [writing dialog](docs/content_authoring.md#writing-dialog).
 - Use snake_case for functions and variables, CamelCase for struct types, and ALL_CAPS for constants, macros, enum types, and enum values.
 - Indent with four spaces; do not use tabs.
 - Put spaces around binary and ternary operators and after commas.
@@ -41,7 +46,7 @@ and the canon in the same change.
 - Use the C++ AVM overloads instead of `_P` variants.
 - Declare generated assets `constexpr`.
 - Use procedural screen functions with local input/display loops; call and return instead of global mode dispatch.
-- Access the single global `game` directly for gameplay; do not pass `Game&` through engine or screen APIs. Customize generated `Handler<POS, HandlerStage>` through ordinary `handler_impl` overloads accepting `Gameplay<POS>`, `Tiles<POS>` or `Dialogue<POS>` tags. Generated generic functions provide empty defaults. Complete all `STAGE_GAMEPLAY` work, reload the cache, complete all `STAGE_TILES` work, complete `STAGE_NPCS`, update active actors, then run `STAGE_DIALOGUE`. Blocking interactions belong in Dialogue; its terrain flag changes take effect on the next tile pass unless explicitly refreshed. Newly authored handler names must export/compile without handwritten definitions. Do not reintroduce context objects or a frozen world snapshot. `teleported` and consumed frame input are transient globals.
+- Access the single global `game` directly for gameplay; do not pass `Game&` through engine or screen APIs. Customize generated `Handler<POS, HandlerStage>` through ordinary `handler_impl` overloads accepting `Gameplay<POS>`, `Tiles<POS>` or `Dialog<POS>` tags. Generated generic functions provide empty defaults. Complete all `STAGE_GAMEPLAY` work, reload the cache, complete all `STAGE_TILES` work, complete `STAGE_NPCS`, update active actors, then run `STAGE_DIALOG`. Blocking interactions belong in Dialog; its terrain flag changes take effect on the next tile pass unless explicitly refreshed. Newly authored handler names must export/compile without handwritten definitions. Do not reintroduce context objects or a frozen world snapshot. `teleported` and consumed frame input are transient globals.
 - Runtime tile reads use `cached_tile`; wrong-area and out-of-window reads return `TILE_OUTSIDE`. Do not add offscreen projection or direct PROGMEM tile lookup APIs. Saves validate structure/bounds before loading, then repair blocked positions using the loaded cache.
 - Keep guest full LTO enabled and verify the single global `Game`, the absence of game-reference helper arguments and elimination of map tile-position storage.
 - Preserve deterministic rules, fixed capacities, and AVM memory/stack budgets.

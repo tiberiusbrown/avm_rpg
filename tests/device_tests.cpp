@@ -198,7 +198,7 @@ constexpr unsigned AUDIO_SFX_STATUS = 0xa58;
 
 struct Device {
     std::unique_ptr<absim::arduboy_t> ab = std::make_unique<absim::arduboy_t>();
-    unsigned game_addr, marker_addr, serial_addr, dialogue_addr, phase_addr = 0;
+    unsigned game_addr, marker_addr, serial_addr, dialog_addr, phase_addr = 0;
     unsigned battle_pointer_addr = 0, battle_ready_addr = 0, panel_addr = 0;
     // The runtime workspace, which holds the exploration view. Every device in this process reads it.
     unsigned workspace_addr = workspace_address_arg;
@@ -210,7 +210,7 @@ struct Device {
     bool started = false;
     bool proof = false;
     uint8_t frame_area = 0;
-    // Set when dialogue opened during the frame, which then waited on the player.
+    // Set when dialog opened during the frame, which then waited on the player.
     bool frame_waited = false;
     // Set to leave the next frame out of the budget: it prepares a scene that a test injected.
     bool prepare_next = false;
@@ -229,7 +229,7 @@ struct Device {
     void* observer_context = nullptr;
 
     Device(fs::path const& package, unsigned g, unsigned m, unsigned s, unsigned q, bool p = false)
-        : game_addr(g), marker_addr(m), serial_addr(s), dialogue_addr(q), proof(p) {
+        : game_addr(g), marker_addr(m), serial_addr(s), dialog_addr(q), proof(p) {
         if(package.stem().extension() == ".fxc") {
             ab->program_state.cfg.fxport_reg = absim::reg::addr::PORTE;
             ab->program_state.cfg.fxport_mask = absim::reg::bit::PORTE::PORTE2;
@@ -342,7 +342,7 @@ struct Device {
         }
 
         uint8_t marker = cpu.data[marker_addr];
-        if(marker && prompt() != DIALOGUE_CLOSED)
+        if(marker && prompt() != DIALOG_CLOSED)
             frame_waited = true;
         if(marker != previous_marker) {
             if(marker == 1) {
@@ -417,8 +417,8 @@ struct Device {
         }
     }
 
-    DIALOGUE_PROMPT prompt() const {
-        return proof ? DIALOGUE_CLOSED : (DIALOGUE_PROMPT)ab->core_state.cpu.data[dialogue_addr];
+    DIALOG_PROMPT prompt() const {
+        return proof ? DIALOG_CLOSED : (DIALOG_PROMPT)ab->core_state.cpu.data[dialog_addr];
     }
 
     void advance(uint8_t held, uint64_t cycles = 800000) {
@@ -475,7 +475,7 @@ struct Device {
     }
 
     void frame(uint8_t held = 0) {
-        if(prompt() != DIALOGUE_CLOSED) {
+        if(prompt() != DIALOG_CLOSED) {
             advance(held);
             return;
         }
@@ -493,7 +493,7 @@ struct Device {
         do {
             step();
             require(ab->core_state.cpu.cycle_count < deadline, "frame timeout");
-            if(prompt() != DIALOGUE_CLOSED)
+            if(prompt() != DIALOG_CLOSED)
                 return;
         } while(frames.size() == old_frames);
         // Marker zero precedes the serial increment. Return only after its full
@@ -535,11 +535,11 @@ struct Device {
     // Lets letters finish typing until the overlay reaches a prompt.
     void wait_for_typing() {
         uint64_t deadline = ab->core_state.cpu.cycle_count + 200000000;
-        while(prompt() == DIALOGUE_TYPING) {
+        while(prompt() == DIALOG_TYPING) {
             advance(0, 533334);
-            require(ab->core_state.cpu.cycle_count < deadline, "dialogue typing timeout");
+            require(ab->core_state.cpu.cycle_count < deadline, "dialog typing timeout");
         }
-        require(prompt() != DIALOGUE_CLOSED, "dialogue closed while typing");
+        require(prompt() != DIALOG_CLOSED, "dialog closed while typing");
     }
 
     // Waits for typing, then half a second so the advance guard has passed.
@@ -548,27 +548,27 @@ struct Device {
         advance(0, 8000000);
     }
 
-    void dismiss_dialogue(bool resume_exploration = true) {
+    void dismiss_dialog(bool resume_exploration = true) {
         for(unsigned page = 0; page < 16; ++page) {
             wait_for_prompt();
             auto current = prompt();
-            require(current == DIALOGUE_MORE || current == DIALOGUE_DONE,
-                    "expected a text dialogue prompt");
+            require(current == DIALOG_MORE || current == DIALOG_DONE,
+                    "expected a text dialog prompt");
             tap(BTN_A);
-            if(current == DIALOGUE_DONE) {
-                require(prompt() == DIALOGUE_CLOSED, "dialogue did not close");
+            if(current == DIALOG_DONE) {
+                require(prompt() == DIALOG_CLOSED, "dialog did not close");
                 // Closing animation finishes before the next exploration update.
                 if(resume_exploration)
                     frame();
                 return;
             }
         }
-        throw std::runtime_error("dialogue exceeded the page bound");
+        throw std::runtime_error("dialog exceeded the page bound");
     }
 
     void capture(fs::path const& path, bool wait_for_scanout = false) {
-        // A new scene or dialogue panel may still be scanning out.
-        if(wait_for_scanout || prompt() != DIALOGUE_CLOSED)
+        // A new scene or dialog panel may still be scanning out.
+        if(wait_for_scanout || prompt() != DIALOG_CLOSED)
             advance(0, 1600000);
 
         // cycle() advances the OLED; advance(0) refreshes its unfiltered visible array.
@@ -637,18 +637,18 @@ static uint8_t const* newest_save(std::vector<uint8_t> const& sector) {
     return sector.data() + at + 2;
 }
 
-// Reads the dialogue that is open to its end, answering every page with A, and returns how many
+// Reads the dialog that is open to its end, answering every page with A, and returns how many
 // pages it read. Lines that follow one another keep the panel open, and are all read.
-static unsigned read_dialogue(Device& d) {
+static unsigned read_dialog(Device& d) {
     unsigned pages = 0;
     do {
         d.wait_for_prompt();
-        require(d.prompt() == DIALOGUE_MORE || d.prompt() == DIALOGUE_DONE,
-                "expected a text dialogue prompt");
+        require(d.prompt() == DIALOG_MORE || d.prompt() == DIALOG_DONE,
+                "expected a text dialog prompt");
         d.tap(BTN_A);
         d.advance(0, 1600000);
-        require(++pages <= 16, "dialogue exceeded the page bound");
-    } while(d.prompt() != DIALOGUE_CLOSED);
+        require(++pages <= 16, "dialog exceeded the page bound");
+    } while(d.prompt() != DIALOG_CLOSED);
     return pages;
 }
 
@@ -673,7 +673,7 @@ static void linger_in_opening(Device& d, uint64_t cycles, fs::path const& captur
         if(!captures.empty() && ++polls % 7 == 0)
             d.capture(captures / ("summon-" + std::to_string(1000 + polls) + ".pgm"));
         CutsceneStage stage = cutscene_stage(d);
-        require(d.state().area == AREA_RITUAL && d.prompt() == DIALOGUE_CLOSED && stage.prompt,
+        require(d.state().area == AREA_RITUAL && d.prompt() == DIALOG_CLOSED && stage.prompt,
                 "the opening cutscene ended without a press");
         // The button wears its outline for the second half of each blink.
         (stage.prompt > PROMPT_BLINK_FRAMES ? outlined : filled) = true;
@@ -714,7 +714,7 @@ static void watch_opening(Device& d, fs::path const& captures = {}, uint64_t lin
 
     bool pressed_early = false, answered = false;
     for(;;) {
-        while(d.prompt() == DIALOGUE_CLOSED) {
+        while(d.prompt() == DIALOG_CLOSED) {
             d.advance(0, 1600000);
             require(d.ab->core_state.cpu.cycle_count < start + 120 * SECOND + linger,
                     "the opening cutscene did not end");
@@ -752,7 +752,7 @@ static void watch_opening(Device& d, fs::path const& captures = {}, uint64_t lin
         if(!captures.empty())
             capture("line-" + std::to_string(lines + 1));
         ++lines;
-        read_dialogue(d);
+        read_dialog(d);
     }
 
     require(lines == 3 && answered, "the opening cutscene did not hold its three lines and button");
@@ -774,7 +774,7 @@ static void watch_opening(Device& d, fs::path const& captures = {}, uint64_t lin
 static void start_new_game(Device& d) {
     d.tap(BTN_A);
     watch_opening(d);
-    read_dialogue(d);
+    read_dialog(d);
     d.frame();
 }
 
@@ -1588,11 +1588,11 @@ static void verify_battle_menu(Device& d, fs::path const& out) {
 static void verify_game_over_title(Device& d, fs::path const& out, unsigned serial,
                                    std::vector<uint8_t> const& save) {
     d.advance(0, 1600000);
-    require(d.battle_address() != 0 && d.prompt() == DIALOGUE_CLOSED,
+    require(d.battle_address() != 0 && d.prompt() == DIALOG_CLOSED,
             "the battle-ending input also dismissed the defeat screen");
     d.advance(BTN_A, 4000000);
-    require(d.battle_address() == 0 && d.prompt() == DIALOGUE_CLOSED,
-            "Game Over did not close the battle and dialogue");
+    require(d.battle_address() == 0 && d.prompt() == DIALOG_CLOSED,
+            "Game Over did not close the battle and dialog");
     d.advance(BTN_A, 4000000);
     require(d.serial() == serial, "defeat acknowledgment also dismissed the title");
     d.capture(out / "battle-resigned-title.pgm");
@@ -1601,8 +1601,8 @@ static void verify_game_over_title(Device& d, fs::path const& out, unsigned seri
     if(stored) {
         d.tap(BTN_A);
         d.frame();
-        if(d.prompt() != DIALOGUE_CLOSED) {
-            read_dialogue(d);
+        if(d.prompt() != DIALOG_CLOSED) {
+            read_dialog(d);
             d.frame();
         }
     } else {
@@ -2155,7 +2155,7 @@ static void play_grove_battle(Device& d, bool verify_transition = false,
     if(level_up_capture) {
         d.capture(level_up_capture->parent_path() / "victory-rewards.pgm");
         d.advance(BTN_A, 3200000);
-        require(d.battle_address() != 0 && d.prompt() == DIALOGUE_CLOSED &&
+        require(d.battle_address() != 0 && d.prompt() == DIALOG_CLOSED &&
                     d.state().gold == gold_after,
                 "held A skipped the level-up notice or repeated the reward");
         require(d.ab->core_state.cpu.data[AUDIO_SFX_STATUS] != 0,
@@ -2180,7 +2180,7 @@ static void play_grove_battle(Device& d, bool verify_transition = false,
         d.advance(0, 4000000);
     }
     Game resumed = d.state();
-    require(d.prompt() == DIALOGUE_CLOSED && resumed.gold == gold_after &&
+    require(d.prompt() == DIALOG_CLOSED && resumed.gold == gold_after &&
                 resumed.flags.get_flag(FLAG_RAT_DEFEATED) && !resumed.remember_timer,
             "the victory did not persist before returning to exploration");
     for(auto const& npc : resumed.npcs.actors)
@@ -2457,8 +2457,8 @@ static void verify_quest_level_up(Device& d, fs::path const& out) {
     d.set_state(fixture);
     face_npc(d, NPC_ELIZA);
     d.tap(BTN_A);
-    require(d.prompt() != DIALOGUE_CLOSED, "Eliza did not answer");
-    read_dialogue(d);
+    require(d.prompt() != DIALOG_CLOSED, "Eliza did not answer");
+    read_dialog(d);
     d.advance(0, 3200000);
     Snapshot rewarded = d.state();
     require(rewarded.get_flag(FLAG_RAT_REPORTED) && rewarded.gold == fixture.gold + 10 &&
@@ -2651,7 +2651,7 @@ static void verify_smoke(Device& d, fs::path const& package, fs::path const& out
     unsigned opening_song = settled_song(d);
     require(opening_song != title_song, "the cutscene kept the title song");
     watch_opening(d, out / "opening");
-    read_dialogue(d);
+    read_dialog(d);
     require(settled_song(d) != opening_song, "exploration kept the cutscene's song");
     skip_story(d);
     auto initial = d.state();
@@ -2681,7 +2681,7 @@ static void verify_smoke(Device& d, fs::path const& package, fs::path const& out
                 sector[2] == SAVE_VERSION && !memcmp(sector.data() + 2, &saved, sizeof(Game)),
             "smoke save did not persist the live game");
 
-    Device restarted(package, d.game_addr, d.marker_addr, d.serial_addr, d.dialogue_addr);
+    Device restarted(package, d.game_addr, d.marker_addr, d.serial_addr, d.dialog_addr);
     restarted.phase_addr = d.phase_addr;
     restarted.import_sector(sector);
     restarted.open_title();
@@ -2799,25 +2799,25 @@ static void dismiss_notice(Device& d, fs::path const& capture) {
     require(d.ab->core_state.cpu.data[AUDIO_SFX_STATUS] != 0, "a notice appeared without a sound");
     unsigned serial = d.serial();
     d.advance(0, 1600000);
-    require(d.serial() == serial && d.prompt() == DIALOGUE_CLOSED, "expected a waiting notice");
+    require(d.serial() == serial && d.prompt() == DIALOG_CLOSED, "expected a waiting notice");
     d.capture(capture, true);
     d.tap(BTN_A);
     d.advance(0, 800000);
 }
 
-// Runs exploration, holding a button, until dialogue opens.
-static void play_until_dialogue(Device& d, uint8_t held, char const* message) {
-    for(unsigned frames = 0; d.prompt() == DIALOGUE_CLOSED; ++frames) {
+// Runs exploration, holding a button, until dialog opens.
+static void play_until_dialog(Device& d, uint8_t held, char const* message) {
+    for(unsigned frames = 0; d.prompt() == DIALOG_CLOSED; ++frames) {
         require(frames < 200, message);
         d.frame(held);
     }
 }
 
-// Captures the first page of the open dialogue, then reads it through.
+// Captures the first page of the open dialog, then reads it through.
 static unsigned read_captured(Device& d, fs::path const& capture) {
     d.wait_for_prompt();
     d.capture(capture);
-    return read_dialogue(d);
+    return read_dialog(d);
 }
 
 // The whole of the opening story on the device: waking in the clearing, the boulder gate, home,
@@ -2837,7 +2837,7 @@ static void verify_saved_boulders(Device& d, fs::path const& package, fs::path c
     d.tap(BTN_B);
     d.advance(0, 1600000);
 
-    Device restarted(package, d.game_addr, d.marker_addr, d.serial_addr, d.dialogue_addr);
+    Device restarted(package, d.game_addr, d.marker_addr, d.serial_addr, d.dialog_addr);
     restarted.phase_addr = d.phase_addr;
     restarted.import_sector(sector);
     restarted.open_title();
@@ -2875,10 +2875,10 @@ static void verify_story(Device& d, fs::path const& package, fs::path const& out
     d.tap(BTN_B);
     d.frame();
 
-    play_until_dialogue(d, BTN_RIGHT, "wandering did not start the way home");
+    play_until_dialog(d, BTN_RIGHT, "wandering did not start the way home");
     read_captured(d, out / "03-way-home.pgm");
     dismiss_notice(d, out / "04-go-home-notice.pgm");
-    play_until_dialogue(d, 0, "the Journal hint did not appear");
+    play_until_dialog(d, 0, "the Journal hint did not appear");
     read_captured(d, out / "05-journal-hint.pgm");
     d.frame();
     require(d.state().flags.get_flag(FLAG_MENU_JOURNAL), "the Journal did not unlock");
@@ -2888,7 +2888,7 @@ static void verify_story(Device& d, fs::path const& package, fs::path const& out
                  {AREA_OUTDOOR, (uint8_t)(positions::GateMouth.x - 8),
                   (uint8_t)(positions::GateMouth.y + 1)},
                  EAST);
-    play_until_dialogue(d, BTN_RIGHT, "the blocked way out went unnoticed");
+    play_until_dialog(d, BTN_RIGHT, "the blocked way out went unnoticed");
     require(read_captured(d, out / "06-boulders.pgm") >= 2, "the boulder lines were cut short");
     d.frame();
     summary("approach_gate_east", d, 56, BTN_RIGHT);
@@ -2955,18 +2955,18 @@ static void verify_story(Device& d, fs::path const& package, fs::path const& out
 
     enter_house(d, positions::AldenDoor);
     dismiss_notice(d, out / "10-home-reward.pgm");
-    play_until_dialogue(d, 0, "Eliza did not greet the traveler");
+    play_until_dialog(d, 0, "Eliza did not greet the traveler");
     read_captured(d, out / "11-eliza-greets.pgm");
     d.frame();
     face_npc(d, NPC_ELIZA);
     d.tap(BTN_A);
     for(unsigned page = 0; page < 8; ++page) {
         d.wait_for_prompt();
-        if(d.prompt() == DIALOGUE_CHOICE)
+        if(d.prompt() == DIALOG_CHOICE)
             break;
         d.tap(BTN_A);
     }
-    require(d.prompt() == DIALOGUE_CHOICE, "Eliza did not ask for help");
+    require(d.prompt() == DIALOG_CHOICE, "Eliza did not ask for help");
     d.capture(out / "12-eliza-asks.pgm");
     d.tap(BTN_A);
     d.advance(0, 1600000);
@@ -2980,7 +2980,7 @@ static void verify_story(Device& d, fs::path const& package, fs::path const& out
     place_player(
         d, {positions::RatNest.area, (uint8_t)(positions::RatNest.x - 2), positions::RatNest.y},
         EAST);
-    play_until_dialogue(d, 0, "the rat went unnoticed");
+    play_until_dialog(d, 0, "the rat went unnoticed");
     read_captured(d, out / "16-rat-sighted.pgm");
 
     // The class screen: choose Leap and Reach, reading each description.
@@ -3003,7 +3003,7 @@ static void verify_story(Device& d, fs::path const& package, fs::path const& out
     d.capture(out / "21-confirm.pgm", true);
     d.tap(BTN_A);
     d.advance(0, 4800000);
-    play_until_dialogue(d, 0, "the Party hint did not appear");
+    play_until_dialog(d, 0, "the Party hint did not appear");
     read_captured(d, out / "22-party-hint.pgm");
     PartyMember chosen = d.state().party.members[0];
     require(chosen.movement_class == MOVEMENT_LEAP && chosen.attack_class == ATTACK_REACH &&
@@ -3101,7 +3101,7 @@ static void verify_story(Device& d, fs::path const& package, fs::path const& out
     summary("village_garden", d, 30);
     face_npc(d, NPC_ELIZA);
     d.tap(BTN_A);
-    require(d.prompt() == DIALOGUE_CLOSED, "Eliza spoke again after her quest");
+    require(d.prompt() == DIALOG_CLOSED, "Eliza spoke again after her quest");
     d.capture(out / "32-village.pgm", true);
     place_player(
         d, {positions::BramPost.area, positions::BramPost.x, (uint8_t)(positions::BramPost.y - 2)},
@@ -3116,14 +3116,14 @@ static void verify_story(Device& d, fs::path const& package, fs::path const& out
     auto saved = d.state();
     auto sector = d.sector();
     require(!memcmp(newest_save(sector), &saved, sizeof(Game)), "the story was not saved");
-    Device restarted(package, d.game_addr, d.marker_addr, d.serial_addr, d.dialogue_addr);
+    Device restarted(package, d.game_addr, d.marker_addr, d.serial_addr, d.dialog_addr);
     restarted.phase_addr = d.phase_addr;
     restarted.import_sector(sector);
     restarted.open_title();
     restarted.tap(BTN_A);
     restarted.frame();
     Game loaded = restarted.state();
-    require(restarted.prompt() == DIALOGUE_CLOSED && loaded.gold == saved.gold &&
+    require(restarted.prompt() == DIALOG_CLOSED && loaded.gold == saved.gold &&
                 !memcmp(&loaded.flags, &saved.flags, sizeof(WorldFlags)) &&
                 !memcmp(&loaded.party, &saved.party, sizeof(Party)),
             "a restart did not resume the story where it was saved");
@@ -3139,7 +3139,7 @@ int main(int argc, char** argv) try {
             "sounds|"
             "functional|"
             "sounds-functional "
-            "dialogue_address phase_address "
+            "dialog_address phase_address "
             "[battle_pointer_address [battle_ready_address [panel_address [workspace_address]]]]");
     // The journal mode reports Journal frame costs, which may exceed the budget before they are fixed.
     check_timing = check_timing && std::string(argv[6]) != "functional" &&
@@ -3644,7 +3644,7 @@ int main(int argc, char** argv) try {
     invalid_continue.open_title();
     invalid_continue.tap(BTN_B);
     watch_opening(invalid_continue);
-    read_dialogue(invalid_continue);
+    read_dialog(invalid_continue);
     invalid_continue.frame();
     require(invalid_continue.serial() != 0 && invalid_continue.state().gold == 0,
             "B on the title did not start a new game over a corrupt save");

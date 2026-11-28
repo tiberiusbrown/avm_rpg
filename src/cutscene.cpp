@@ -185,14 +185,14 @@ static bool flash_lit() {
     return false;
 }
 
-// The scene with `covered` rows under the dialogue panel. Each pass is out of line, so only one
+// The scene with `covered` rows under the dialog panel. Each pass is out of line, so only one
 // pass's locals are on the stack at a time.
 RPG_NOINLINE static void draw_scene(uint8_t covered) {
     if(!covered && flash_lit()) {
         avm_draw_filled_rect_white(0, 0, CUTSCENE_VIEW_WIDTH, CUTSCENE_VIEW_HEIGHT);
         return;
     }
-    Camera view = stage_dialogue_view(stage.camera, covered);
+    Camera view = stage_dialog_view(stage.camera, covered);
     // The window holds the same tiles until the view's own tile changes.
     uint8_t tx = (uint8_t)(view.x >> TILE_SHIFT), ty = (uint8_t)(view.y >> TILE_SHIFT);
     if(tx != stage.window_x || ty != stage.window_y) {
@@ -207,7 +207,7 @@ RPG_NOINLINE static void draw_scene(uint8_t covered) {
     rpg_render_sky(view);
 }
 
-// The A button where dialogue shows it, ringed in black over the scene.
+// The A button where dialog shows it, ringed in black over the scene.
 RPG_NOINLINE static void draw_prompt() {
     constexpr uint8_t X = CUTSCENE_VIEW_WIDTH - PROMPT_SIZE - 2;
     constexpr uint8_t Y = CUTSCENE_VIEW_HEIGHT - PROMPT_SIZE - 2;
@@ -226,6 +226,8 @@ bool cutscene_render_background(uint8_t covered) {
 
 // Advances and presents one frame under `fade` steps of black.
 RPG_NOINLINE static void run_frame(uint8_t fade) {
+    // Dialog that the script just showed slides away over the scene before it moves on.
+    dialog_close();
     input_wait_frame();
     RPG_QA_MARK(rpg_qa_cutscene_begin());
     // Every frame reads the buttons, so only a fresh press answers a button.
@@ -320,11 +322,6 @@ void cutscene_fade_out(uint8_t step_frames) {
     for(uint8_t step = 1; step <= FADE_STEPS; ++step)
         for(uint8_t frame = 0; frame < step_frames; ++frame)
             run_frame(step);
-}
-
-void cutscene_say(NPC_ID speaker, char const PROGMEM* words) {
-    dialogue_show(speaker, words);
-    dialogue_close();
 }
 
 void cutscene_show_prompt() {

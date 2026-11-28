@@ -138,7 +138,7 @@ whether `candidate_offers` counts the former generic function or the new slow pa
 area/player/camera/cache, actor identities/positions/state, activation/retirement counts,
 site checks and execution-region costs. Guest-PC histograms retain frame 74, frame 180,
 all new maxima and frames over 310,000 cycles. DWARF inline ranges distinguish gameplay,
-tiles, dialogue, NPC dispatch, overlap repair, lifecycle, simulation, movement/collision,
+tiles, dialog, NPC dispatch, overlap repair, lifecycle, simulation, movement/collision,
 interaction, terrain/actor/overlay drawing and display. Categories are **exclusive**;
 shared collision helpers have separate rows, and interrupt time is charged to the
 interrupted guest instruction. Function size is not used as a proxy for hotness.
@@ -273,7 +273,7 @@ target/iteration limits to 256/2048; it retains the 256-byte runtime stack limit
 
 Native tests include 64 identities with 128 policy-derived sites, reversed chunk traversal,
 priority/ID selection and an eight-actor limit. Separate AVM compilation verifies render,
-dialogue and existing portrait assets with 65 as the identity limit. Portrait art is unchanged.
+dialog and existing portrait assets with 65 as the identity limit. Portrait art is unchanged.
 
 Device-emulator functional verification passes in normal and FXC modes with timing enforcement
 explicitly disabled for that diagnostic run. Observed QA workloads in either mode:
@@ -370,7 +370,7 @@ measured from the interval between frame beginnings, including pacing wait.
 |---|---:|---:|---:|---:|---:|
 | m0_proof | 120 | 33,630 | 33,655 | 19,095 | 20 |
 | stationary_world | 120 | 417,963 | 438,144 | 366,294 | 20 |
-| dialogue | 60 | 318,667 | 318,673 | 314,702 | 20 |
+| dialog | 60 | 318,667 | 318,673 | 314,702 | 20 |
 | area_transitions | 2 | 369,314 | 447,755 | — | single operation |
 | save_and_readback | 1 | 543,773 | 543,773 | — | single operation |
 | continue_load | 1 | 522,475 | 522,475 | — | single operation |
@@ -385,9 +385,9 @@ Safe-point saving/loading were measured separately, on an initially erased save
 sector. Saving is deliberate rather than performed every frame.
 
 The full-device scenario exercises stationary display, intermediate player pixels,
-scrolling, NPC movement, dense terrain collision, dialogue/choices, both portals,
+scrolling, NPC movement, dense terrain collision, dialog/choices, both portals,
 menu/status, saving, a new emulator instance loading the physical sector, changed
-dialogue after restart, and corrupt-data startup. Native tests additionally cover
+dialog after restart, and corrupt-data startup. Native tests additionally cover
 unsupported formats, bounds/corners, directions, deterministic wandering/limits,
 spawn relocation, UI freeze, refusal choices, checksum failures and unchanged
 state after failed load. CTest has four passing tests; exact rule-check counts are
@@ -653,11 +653,11 @@ the cached foot and NPC collision answers, and fades back in. The window and cam
 `Game`, which shrinks by 83 bytes (SAVE_VERSION 13). Shipping static RAM falls from 669 to 538 bytes
 (saved 310 to 227, ordinary data 359 to 311), and the QA guest from 676 to 545. The complete stack
 bound rises from 239 to 243 bytes, below the 256-byte limit: the `update_visible_world` frame grows
-from 38 to 42 bytes; the dialogue path through `rpg_render_world` is unchanged at 8 bytes.
+from 38 to 42 bytes; the dialog path through `rpg_render_world` is unchanged at 8 bytes.
 Per-frame work is unchanged within measurement noise. Against clean HEAD on the full device
 suite, the idle grove average goes from 275,942 to 275,805 cycles, pixel scrolling from 275,946
 to 275,921, and the cave music average from 183,682 to 184,108. Battle entry and exit keep their
-worst frames near 321.5 thousand cycles, as before. Dialogue draws the battlefield through its own
+worst frames near 321.5 thousand cycles, as before. Dialog draws the battlefield through its own
 background, so exploration's renderer carries no battle check.
 
 ### Decisions
@@ -824,7 +824,7 @@ show a spike; averages over all frames are the reliable view. Baseline cost by r
 | Terrain drawing (45 `draw_overwrite` calls, about 1,100 cycles each) | 67,716 | 27% |
 | Overlay passes (gusts, birds, ambient creatures) | 27,839 | 11% |
 | Display submission | 23,215 | 9% |
-| Chunk stage traversal and handlers (gameplay, tiles, dialogue, NPC dispatch) | 48,545 | 19% |
+| Chunk stage traversal and handlers (gameplay, tiles, dialog, NPC dispatch) | 48,545 | 19% |
 | Tile window reload | 12,961 | 5% |
 | NPC begin, update, movement, interaction | 29,497 | 12% |
 | Actor drawing | 11,601 | 5% |
@@ -913,7 +913,7 @@ Device workload rows (average / worst cycles, normal; FXC is within a few cycles
 The orchard row also shows 10,000 more render cycles than before: the workload's frames land on a
 different animation phase, which the matched-frame comparison above separates out.
 Average region costs: tile reload 12,961 to 4,231, gameplay stage 15,497 to 7,757, tile stage
-8,643 to 2,887, dialogue stage 11,366 to 4,839, NPC dispatch 13,039 to 6,440.
+8,643 to 2,887, dialog stage 11,366 to 4,839, NPC dispatch 13,039 to 6,440.
 Fade, battle-transition and pause intervals (320,500 to 329,000 cycles) did not change: they are
 50 Hz presentation intervals with jitter, checked against 336,000, and `pause_open` (328,968) is
 the one that overruns the period.

@@ -1,4 +1,4 @@
-/* Generated; 16x16 tiles with their phase and wind frames, alpha-derived actor, static NPC, ambient, cutscene magic, battle target, arrow, and damage plus masks, the 22x22 cursor plus masks, the 32x32 NPC faces, the 7x7 dialogue prompt indicators, and the title screen's picture, logo, foreground layers and plus-mask frames. */
+/* Generated; 16x16 tiles with their phase and wind frames, alpha-derived actor, static NPC, ambient, cutscene magic, battle target, arrow, and damage plus masks, the 22x22 cursor plus masks, the 32x32 NPC faces, the 7x7 dialog prompt indicators, and the title screen's picture, logo, foreground layers and plus-mask frames. */
 #include "rpg.h"
 #include "ambient.h"
 #include "cutscene_stage.h"
@@ -16115,7 +16115,7 @@ constexpr uint8_t PROGMEM TITLE_ROCK[] = {
 // clang-format on
 
 static_assert(ACTOR_ROW_COUNT == 32, "ACTOR_ROW_COUNT must match the rows in actors16.png");
-static_assert(PROMPT_FRAME_COUNT == 4, "PROMPT_FRAME_COUNT must match the frames in dialogue_prompts7.png");
+static_assert(PROMPT_FRAME_COUNT == 4, "PROMPT_FRAME_COUNT must match the frames in dialog_prompts7.png");
 static_assert(CURSOR_FRAME_COUNT == 4, "CURSOR_FRAME_COUNT must match the frames in cursor22.png");
 static_assert(BATTLE_TARGET_FRAMES == 4, "BATTLE_TARGET_FRAMES must match the frames in each row of battle_targets16.png");
 static_assert(BATTLE_TARGET_ATTACK + BATTLE_TARGET_FRAMES == 8, "the destination markers must match the frames in battle_targets16.png");

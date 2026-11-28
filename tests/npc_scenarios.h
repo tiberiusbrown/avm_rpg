@@ -5,7 +5,7 @@
 #include "actor_draw_order.h"
 #include <string.h>
 
-static unsigned npc_test_dialogues, npc_test_choices;
+static unsigned npc_test_dialogs, npc_test_choices;
 
 // Scenario positions are pixel offsets from the map point TestField, the origin of the cleared
 // window that these tests paint.

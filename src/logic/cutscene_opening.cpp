@@ -2,6 +2,7 @@
 
 #include "ambient.h"
 #include "cutscene.h"
+#include "dialog.h"
 #include "map_positions.h"
 
 #include <avm.h>
@@ -181,7 +182,7 @@ void cutscene_opening() {
     cutscene_pan(positions::RitualReveal, 320);
     cutscene_wait_camera();
     cutscene_wait(30);
-    cutscene_say(NPC_HOODED_FIGURE, F("At last... the hour is nigh."));
+    dialog::opening::hour();
 
     // It goes on past the altar, and comes to rest on the figure.
     cutscene_pan(positions::RitualAltar, 150);
@@ -189,11 +190,10 @@ void cutscene_opening() {
     cutscene_pan(CIRCLE, 120);
     cutscene_wait_camera();
     cutscene_wait(20);
-    cutscene_say(NPC_HOODED_FIGURE, F("Come forth, my friends! My warriors! My servants...."));
+    dialog::opening::come_forth();
 
     gather_magic();
-    cutscene_say(NPC_HOODED_FIGURE, F("Be free of your imprisonment! This world calls for you. "
-                                      "This world begs to be conquered!"));
+    dialog::opening::be_free();
     cutscene_wait(20);
 
     // The comets and the cascade go on while the creatures come.

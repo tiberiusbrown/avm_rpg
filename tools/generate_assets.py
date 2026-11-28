@@ -649,7 +649,7 @@ def load_world(root):
                             "Tag",
                             "Gameplay",
                             "Tiles",
-                            "Dialogue",
+                            "Dialog",
                         },
                         where,
                         f"handler name {handler!r} conflicts with the generated Handler declaration",
@@ -1356,7 +1356,7 @@ def export_world(root=ROOT):
     for name, stage in [
         ("Gameplay", "STAGE_GAMEPLAY"),
         ("Tiles", "STAGE_TILES"),
-        ("Dialogue", "STAGE_DIALOGUE"),
+        ("Dialog", "STAGE_DIALOG"),
     ]:
         defaults += [f"template <TilePos POS> using {name} = Tag<POS, {stage}>;"]
     for name in handler_names:
@@ -1465,15 +1465,15 @@ def read_sprite_sheet(name, columns, root=ROOT, size=TILE_SIZE):
     return frames, masks
 
 
-# The dialogue prompt indicators, dialogue_prompts7.png: opaque black and white 7x7 frames side by side.
-# Frames 0 and 1 are the A button filled and outlined, which blink at the last page of a dialogue,
+# The dialog prompt indicators, dialog_prompts7.png: opaque black and white 7x7 frames side by side.
+# Frames 0 and 1 are the A button filled and outlined, which blink at the last page of a dialog,
 # and frames 2 and 3 are a down arrow in two positions, which bobs at a page that is followed by more.
 PROMPT_SIZE = 7
 PROMPT_FRAMES = 4
 
 
 def read_prompt_frames(root=ROOT):
-    path = root / "assets" / "images" / "dialogue_prompts7.png"
+    path = root / "assets" / "images" / "dialog_prompts7.png"
     with Image.open(path) as image:
         require(
             image.format == "PNG" and image.size == (PROMPT_FRAMES * PROMPT_SIZE, PROMPT_SIZE),
@@ -1536,7 +1536,7 @@ def read_face_assignments(path, rows, pairs):
 
 
 def read_face_frames(root=ROOT):
-    """Pack the selected dialogue frames in NPC ID order."""
+    """Pack the selected dialog frames in NPC ID order."""
     path = root / "assets" / "images" / "faces32.png"
     with Image.open(path) as image:
         rows = image.height // FACE_SIZE
@@ -1563,10 +1563,10 @@ def read_face_frames(root=ROOT):
     if assignments_path.exists():
         assignments = read_face_assignments(assignments_path, rows, pixels.width // FACE_PAIR_WIDTH)
     else:
-        # Older sheets store the dialogue frames in NPC ID order in the first pair.
+        # Older sheets store the dialog frames in NPC ID order in the first pair.
         if pixels.width > FACE_PAIR_WIDTH:
-            dialogue = pixels.crop((0, 0, FACE_PAIR_WIDTH, pixels.height))
-            bounds = dialogue.getchannel("R").getbbox()
+            dialog = pixels.crop((0, 0, FACE_PAIR_WIDTH, pixels.height))
+            bounds = dialog.getchannel("R").getbbox()
             rows = (bounds[3] + FACE_SIZE - 1) // FACE_SIZE if bounds else 1
         assignments = [(row, 0) for row in range(rows)]
     frames = []
@@ -1950,7 +1950,7 @@ def generate(root=ROOT):
     title_pines = {name: read_title_pine(name, root) for name in TITLE_PINES}
     title_rock, title_rock_mask = read_picture("title_rock.png", root, masked=True)
     art = [
-        "/* Generated; 16x16 tiles with their phase and wind frames, alpha-derived actor, static NPC, ambient, cutscene magic, battle target, arrow, and damage plus masks, the 22x22 cursor plus masks, the 32x32 NPC faces, the 7x7 dialogue prompt indicators, and the title screen's picture, logo, foreground layers and plus-mask frames. */",
+        "/* Generated; 16x16 tiles with their phase and wind frames, alpha-derived actor, static NPC, ambient, cutscene magic, battle target, arrow, and damage plus masks, the 22x22 cursor plus masks, the 32x32 NPC faces, the 7x7 dialog prompt indicators, and the title screen's picture, logo, foreground layers and plus-mask frames. */",
         '#include "rpg.h"',
         '#include "ambient.h"',
         '#include "cutscene_stage.h"',
@@ -2024,7 +2024,7 @@ def generate(root=ROOT):
         f"static_assert(ACTOR_ROW_COUNT == {actor_rows}, "
         '"ACTOR_ROW_COUNT must match the rows in actors16.png");',
         f"static_assert(PROMPT_FRAME_COUNT == {PROMPT_FRAMES}, "
-        '"PROMPT_FRAME_COUNT must match the frames in dialogue_prompts7.png");',
+        '"PROMPT_FRAME_COUNT must match the frames in dialog_prompts7.png");',
         f"static_assert(CURSOR_FRAME_COUNT == {CURSOR_FRAMES}, "
         '"CURSOR_FRAME_COUNT must match the frames in cursor22.png");',
         f"static_assert(BATTLE_TARGET_FRAMES == {TARGET_FRAMES}, "

@@ -27,7 +27,7 @@ normal and 62500 FX-C output interrupts, with extra delay **0..7 cycles** and
 The PWM store completed at compare + 21 cycles plus interrupt acceptance delay.
 The current interpreter completes it at compare + 18 cycles, which the observer
 in `tests/audio_timing.cpp` expects.
-The normal run includes 40 seconds of music, dialogue, menus, saving, walking,
+The normal run includes 40 seconds of music, dialog, menus, saving, walking,
 and collision work; FX-C includes eight seconds.
 Native tests cover startup and live rate changes at all 32000 combinations of
 rate, Timer0 count and sub-tick phase. See the [implementation and resource
@@ -184,7 +184,7 @@ is 11 bytes normally and 13 while calling the copier. Libm/formatter stress
 still peaks at 41 bytes. Firmware is **29,148 bytes**, leaving 548 bytes below
 the bootloader ceiling. All **35 native audio cases, 471 guest tests, 10 RPG
 CTest checks, and complete normal/FX-C integration** pass, including save/restart,
-dialogue, menus, scrolling, and the full Zelda transcription.
+dialog, menus, scrolling, and the full Zelda transcription.
 
 Retained results: [timing summary](audio_timing_data/handoff.json),
 [normal histogram](audio_timing_data/handoff-normal-histogram.csv),
@@ -198,7 +198,7 @@ Retained results: [timing summary](audio_timing_data/handoff.json),
 ## Method and definition of zero
 
 The normal run plays 40 seconds of the complete Zelda transcription, then
-opens/closes dialogue, navigates menus/status, saves, walks for six seconds,
+opens/closes dialog, navigates menus/status, saves, walks for six seconds,
 and pushes against a wall for two seconds. Assertions verify that walking and
 collision actually occur. Each normal run covers about 55.1 seconds; FXC runs
 eight seconds of playback. Timer3 and selected Timer1 use identical guest bytes.

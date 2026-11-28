@@ -22,16 +22,16 @@ template <uint16_t GOLD, ItemReward ITEMS, SupplyReward... STACKS> struct Contai
     static bool claim() {
         Supplies next = game.supplies;
         if(!(supplies_add(next, STACKS.id, STACKS.amount) && ...)) {
-            dialogue_show(F("You cannot carry all the supplies."));
+            dialog_show(F("You cannot carry all the supplies."));
             return false;
         }
         if(game.gold > UINT16_MAX - GOLD) {
-            dialogue_show(F("You cannot carry all the gold."));
+            dialog_show(F("You cannot carry all the gold."));
             return false;
         }
         if constexpr(ITEMS.first != ITEM_NONE || ITEMS.second != ITEM_NONE) {
             if(equipment_owned(ITEMS.first) || equipment_owned(ITEMS.second)) {
-                dialogue_show(F("You already own equipment in this chest."));
+                dialog_show(F("You already own equipment in this chest."));
                 return false;
             }
         }

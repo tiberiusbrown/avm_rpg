@@ -49,7 +49,7 @@ PASS independent NPC lifecycle policy: 20 checks
 ```
 
 AVM guest checks: {'m15_probe': 72, 'm16_probe': 5448}.
-Full-device PASS for FX and FX-C covers actual buttons, two sample NPCs, sign dialogue,
+Full-device PASS for FX and FX-C covers actual buttons, two sample NPCs, sign dialog,
 paused simulation, menus/status, physical FX save/restart, corrupt-save
 rejection, terrain scrolling and actual masked actor overlap pixels.
 Startup and restart inherit enabled bootloader USB interrupts with a pending
@@ -59,7 +59,7 @@ boundary. Intentional dummy writes at 17 preserve the hardware WCOL flag and adv
 the stream. Timing, status flags, transmitted bytes and received bytes use upstream
 Ardens behavior without an emulation workaround.
 Audio checks verify that the title plays its own song, audible unclipped PWM after New Game and
-Continue, and uninterrupted playback through dialogue and menus. Exploration
+Continue, and uninterrupted playback through dialog and menus. Exploration
 measurements include music. The A2 score test decodes two complete loops of
 each of the six original songs, checking every note attack, exact musical
 duration, clean release tails, full channel resets, repeatability and mixer

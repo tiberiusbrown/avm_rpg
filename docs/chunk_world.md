@@ -34,7 +34,7 @@ width and destination stride equal to CACHE_WIDTH. All consumers read through
 5. Repair blocked player terrain; complete `STAGE_NPCS` over cached chunks, then
    update each active NPC once. Fresh A freezes ordinary simulation. NPC targeting
    can consume A.
-6. Finish STAGE_DIALOGUE after the complete cache exists. Blocking dialogue
+6. Finish STAGE_DIALOG after the complete cache exists. Blocking dialog
    uses local screen loops. Flag changes affect the next tile pass unless a
    handler explicitly refreshes the cache.
 7. Move the player one pixel per update, checking every intermediate pixel
@@ -78,7 +78,7 @@ teleport short-circuiting are preserved. Tile and NPC stages always finish desti
 Named rectangles additionally export query-only TileRegion metadata. `set_tile`
 validates logical area/bounds and clips against the resident cache. A scrolling
 viewport touches at most nine chunks. Gameplay derives its window from the current
-player camera. Tile, NPC, and dialogue stages use the loaded cache origin. Teleports stop outgoing gameplay/dialogue,
+player camera. Tile, NPC, and dialog stages use the loaded cache origin. Teleports stop outgoing gameplay/dialog,
 clear the NPC pool and rebuild destination tiles and the full NPC stage; destination gameplay begins
 on the next update. A load keeps the saved pool and uses the same cache-based terrain repair.
 

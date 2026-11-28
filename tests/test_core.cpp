@@ -22,29 +22,29 @@ static unsigned checks;
         }                                                                                          \
     } while(0)
 
-bool dialogue_show(char const PROGMEM* text) {
-    story_stub_record_dialogue(text);
+bool dialog_show(char const PROGMEM* text) {
+    story_stub_record_dialog(text);
     CHECK(chunk_trace_count[STAGE_TILES] > 0);
     return true;
 }
 
-bool dialogue_show(NPC_ID id, char const PROGMEM* words) {
+bool dialog_show(NPC_ID id, char const PROGMEM* words) {
     (void)id;
-    return dialogue_show(words);
+    return dialog_show(words);
 }
 
 static bool answer = true;
 static unsigned questions;
 
-bool dialogue_ask(char const PROGMEM* question) {
+bool dialog_ask(char const PROGMEM* question) {
     ++questions;
-    dialogue_show(question);
+    dialog_show(question);
     return answer;
 }
 
-bool dialogue_ask(NPC_ID id, char const PROGMEM* question) {
+bool dialog_ask(NPC_ID id, char const PROGMEM* question) {
     (void)id;
-    return dialogue_ask(question);
+    return dialog_ask(question);
 }
 
 static void animate() {
@@ -475,7 +475,7 @@ static void saves() {
 }
 
 // Every uncovered view must fit the original cache, including pixel phases and map edges.
-static void dialogue_camera_bounds() {
+static void dialog_camera_bounds() {
     game_new();
     for(uint8_t height_tiles : {uint8_t(1), uint8_t(3), uint8_t(4), uint8_t(7), uint8_t(248)}) {
         game.dimensions.height_tiles = height_tiles;
@@ -727,7 +727,7 @@ static void equipment_saves() {
 }
 
 int main() {
-    dialogue_camera_bounds();
+    dialog_camera_bounds();
     animate();
     movement();
     hostile_patrol_unloads();

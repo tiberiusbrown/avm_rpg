@@ -6,7 +6,16 @@
 #include "quest.h"
 
 // Eliza asks the traveler to clear a giant rat out of her bedroom. The rat's defeat is its enemy
-// flag; the quest completes when the traveler tells Eliza.
+// flag; the quest completes when the traveler tells Eliza. giant_rat.cpp plays the story, and
+// assets/dialog/giant_rat.md holds the words.
+
+// One frame of the story, after the NPC dialog.
+void giant_rat_update();
+// A conversation with `id`. Returns whether the quest had something to say.
+bool giant_rat_talk(NPC_ID id);
+// The traveler has seen the rat and must choose classes before going on.
+bool giant_rat_class_choice_due();
+
 template <> struct Quest<QUEST_GIANT_RAT> {
     static QUEST_STATUS status() {
         if(game.get_flag(FLAG_RAT_REPORTED))

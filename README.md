@@ -9,9 +9,9 @@ ritual chamber to a hooded figure, who calls skeletons and then every other crea
 world. The summoning goes on until A, once the blinking button appears. Then Alden wakes from a
 nap in a forest clearing west of the village. Boulders have rolled into the
 only way out, so the first task is to push them aside and walk home. There Eliza is waiting with a
-problem: a giant rat in her bedroom. The [story](docs/story.md) tells the opening, the
-[world bible](docs/world_bible.md) describes the village and its residents, and the
-[game logic canon](docs/game_logic.md) details the shipped quests.
+problem: a giant rat in her bedroom. The [world bible](docs/world_bible.md) describes the village,
+its residents and the story so far, and the [game logic canon](docs/game_logic.md) details the
+shipped quests.
 
 Teleports, including entering and leaving buildings, use the same 320 ms dither fade through
 black as battles. The destination's camera, tile cache and actors are prepared while the screen
@@ -43,7 +43,7 @@ is not drawn while the panel covers the screen.
   **From Equipment** lists the selected member’s active item effects and their sources.
   A `!` beside Party in the pause menu and a star beside the member's name mark pending choices.
   Victory shows the names and new levels of members who leveled up, with `Perk available!`
-  when the reward earned a choice. Quest experience uses the same level-up notice after dialogue closes.
+  when the reward earned a choice. Quest experience uses the same level-up notice after dialog closes.
 - **Equipment** shows the selected member’s weapon, armor and relic. Use left and right to switch
   members. Press A on a slot to see compatible owned items, who wears them, and the **Unequip**
   action. Press A on an item to inspect it, then A again to equip or transfer it. B returns to
@@ -177,7 +177,7 @@ still take the music's voices.
 `sfx_play(effect, then)` can chain two effects: `then` starts as soon as `effect` ends, unless
 something else starts first. A lever's click is followed by the grind of the gate it opens that way.
 The platform starts the second from `input_wait_frame`, which every loop that shows frames waits in,
-so the chain needs one byte of static RAM and works in menus, dialogue and fades alike.
+so the chain needs one byte of static RAM and works in menus, dialog and fades alike.
 `sfx_ambient` plays an effect only when none is playing or waiting, so the sounds of the
 surroundings never cut off a sound that answers the player.
 
@@ -242,7 +242,7 @@ two in a house. Ambient effects are quieter than the ones that answer the player
 The pre-title is silent while you choose whether to enable audio with B. If enabled, Call of Venlor
 starts when the animated title appears. Starting or continuing a game fades it into the
 area's song, Morning in the Meadow in both areas. Battles switch to Steel at Dawn and return to
-the area's song when A dismisses the result screen. Music continues through dialogue and menus.
+the area's song when A dismisses the result screen. Music continues through dialog and menus.
 
 `music_play(MUSIC_TRACK)` queues a different song with `avm_audio_play_fade`.
 The runtime starts it immediately when no song is active.
@@ -278,7 +278,7 @@ the roof, bats wheel through the caves and pale wisps drift over the dungeon's f
 
 All of it is a pure function of the game tick and a world position (`src/ambient.h`), so it
 adds no static RAM, nothing to the save, and stays frozen with the world behind menus and
-dialogue. Animated tiles cost nothing per tile: each of the four phases has its own sprite
+dialog. Animated tiles cost nothing per tile: each of the four phases has its own sprite
 sheet. The tile and map rules are in `assets/maps/AUTHORING.md`. The same tiles decide what the
 player hears: see the environment sounds under the music section above.
 
@@ -336,7 +336,12 @@ reports are verified by the full-LTO guest link.
   `mechanisms.h` holds what the environments share: flag-driven cells (levers, plates, doors,
   chests), each with a mechanism kind that decides how it is worked and how it sounds, messages
   that only show words, and passages between areas. `area_village.h` has the villagers, the
-  boulders, the enemy catalog, the signs and the houses, and `story.cpp` runs the story.
+  boulders, the enemy catalog, the signs and the houses. `story.cpp` calls into each quest's story,
+  and each `cutscene_*.cpp` stages a cutscene.
+- `assets/dialog/*.md`: the spoken words, one script per quest or scene. `tools/compile_dialog.py`
+  turns each heading into a C++ function in `generated/dialog.h`. See
+  [writing dialog](docs/content_authoring.md#writing-dialog). `tests/test_dialog.py` covers the
+  format.
 - `src/battle.h` and `src/battle.cpp`: the portable battle rules, encounter and unit types,
   and the legal-action enumeration shared by the UI and AI. `src/battlefields.cpp` defines the
   battlefield layouts and deployment areas.
@@ -346,12 +351,14 @@ reports are verified by the full-LTO guest link.
   in `tests/battle_reference.h`. `tests/battle_bench.cpp` reports search costs on the host, and
   `tests/story_stub.*` records story calls and sound requests on the host.
 - `src/quest.h`, `src/quest_dispatch.h`, `src/quest_runtime.cpp` and `src/quests/`: the quest interface,
-  compile-time event dispatch and the quests. `src/journal.h` and the Journal screen show them.
+  compile-time event dispatch and the quests, with a header for each quest's Journal definition and a
+  source file for its triggers, conversations and rewards. `src/journal.h` and the Journal screen show
+  them.
   `docs/quest_programming.md` describes the architecture. `tests/test_story.cpp` plays the story,
   `tests/test_quest_catalog.cpp` and `tests/test_quest_validation.py` cover the framework, and
   `tests/test_content.py` checks the maps, including that the boulder puzzle cannot trap the player.
 - `src/cutscene.h`, `src/cutscene.cpp` and `src/cutscene_stage.h`: the shared cutscene player (camera
-  pans, actors, magic effects, dialogue, waits, fades and the A button). Scripts live in
+  pans, actors, magic effects, dialog, waits, fades and the A button). Scripts live in
   `src/logic/`, and `assets/maps/ritual.tmx` is the opening's scene. `tests/test_cutscene.cpp`
   covers the scene logic. [Game logic](docs/game_logic.md#24-cutscenes) says how to add one.
 - `tests/fixtures/`: a synthetic cast, maps, enemies and patrol, which the engine tests use so that
@@ -377,7 +384,7 @@ fight, then chases him. Victory pays the normal battle rewards and removes the d
 before exploration reappears.
 
 A victory over a respawnable enemy starts or restarts a shared five-minute exploration
-countdown. Menus, dialogue, battle and cutscenes pause it. When it expires, **The World
+countdown. Menus, dialog, battle and cutscenes pause it. When it expires, **The World
 Remembers** shows the magical impressions of defeated creatures returning. Permanent enemies
 stay defeated. Remembered creatures become eligible for ordinary offscreen admission. Both
 the countdown and defeat flags are saved. See the authoring examples in the
@@ -507,7 +514,7 @@ with the separate 1 kHz Timer0 clock. The optional full-device build also provid
 `rpg_audio_timing`. It measures
 Timer1 entry lateness, PWM write intervals, synthesis cadence, ISR execution
 time, and foreground interrupt-disabled spans in the packaged game. The full
-run covers a complete song plus dialogue, menus, saving, walking, and collision;
+run covers a complete song plus dialog, menus, saving, walking, and collision;
 it also checks FXC. CSV and JSON
 distributions are written to `build/audio-timing`; matplotlib adds PNG/SVG plots.
 Audio timing is a manual measurement tool and is excluded from CTest. See
@@ -519,7 +526,7 @@ The M0 proof is an independent historical API diagnostic and retains its tiny te
 
 NPC identities use declarative C++20 `NpcPolicy<ID> : AtOneOf<...>` location policies driven
 by saved quest state. Eight reusable actor slots serve any number of authored identities.
-The four chunk stages are gameplay, tiles, NPC discovery, and dialogue, with active motion
+The four chunk stages are gameplay, tiles, NPC discovery, and dialog, with active motion
 after discovery. C++ builds ROM dispatch tables from generated map catalogs and policy sites;
 normal exploration visits at most nine cached chunks per stage and never scans all identities.
 See [NPC authoring and lifecycle](docs/essential_npcs.md) and [chunk dispatch](docs/chunk_world.md).

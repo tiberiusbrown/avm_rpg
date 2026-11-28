@@ -32,8 +32,8 @@ opens only toward the village.
 
 While the hooded figure calls monsters into the world, Alden wakes in the clearing, pushes the
 boulders aside and walks home. Eliza is waiting there: a giant rat, bigger than anything she has
-seen, is inside her home. On seeing it, Alden decides how to move and fight. See
-[the story](story.md) and, for quest mechanics and dependencies, [game logic](game_logic.md).
+seen, is inside her home. On seeing it, Alden decides how to move and fight. For quest
+mechanics and dependencies, see [game logic](game_logic.md).
 
 ## The hooded figure
 

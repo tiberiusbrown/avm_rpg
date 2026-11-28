@@ -43,7 +43,7 @@ Give residents relationships, concerns, and local knowledge. Include something
 worth finding by wandering. Let important events change what people say or
 where they are, or show their effects in the terrain.
 
-## NPCs and dialogue
+## NPCs and dialog
 
 Give important named residents a voice, an occupation or place in the community,
 and an opinion of someone nearby. Let some residents simply talk about their
@@ -51,14 +51,85 @@ work, rumors, or local history. Give each a reliable place to look for them,
 bounded movement, or an intelligible reason to move. Test approaches with
 the shared eight-slot actor pool full or near capacity.
 
-Use `dialogue_show(NPC_ID, ...)` for the speaker and portrait. Store static
-text in program memory. Use `dialogue_options<...>()` when distinct topics
-let the player explore at their own pace. It takes two or more short, single-line
-labels, scrolls through three visible options, and returns 255 when B cancels.
-Reserve `dialogue_options_noback<...>()` for choices that genuinely require an
-answer. A short exchange is enough for many characters. Check the actual
-screen for fit and handle closing a speech page, canceling a choice, revisiting
-a topic, and returning after a relevant event. Keep menu state transient.
+Use a choice when distinct topics let the player explore at their own pace, and
+require an answer only when the story genuinely needs one. A short exchange is
+enough for many characters. Check the actual screen and handle closing a speech
+page, canceling a choice, revisiting a topic, and returning after a relevant
+event. Keep menu state transient.
+
+### Writing dialog
+
+Spoken words live in dialog scripts, `assets/dialog/<script>.md`, one for each
+quest or scene. A script holds only words and choices. The quest logic that
+decides when to speak, and what follows an answer, is C++.
+
+```markdown
+# Eliza's Giant Rat
+
+> A note. The build ignores lines that start with ">".
+
+## plea
+ELIZA?: There's a giant rat inside my home! Will you please get rid of it?
+
+## report
+ALDEN: The rat is gone, Eliza.
+
+ELIZA: Oh, thank goodness! I knew you could do it.
+
+## topics
+ELIZA?: What would you like to know?
+- rat: The giant rat
+- village: The village
+- leave: Never mind
+
+## about_rat
+ELIZA: It has teeth like nails.
+```
+
+| In a script | Meaning |
+| --- | --- |
+| `## name` | A beat. Lower-case letters, digits and underscores |
+| `SPEAKER: words` | A box, on one line. The speaker is an NPC identity without `NPC_`, such as `ELIZA` or `HOODED_FIGURE`, or `SYSTEM` for a box without a name |
+| Several boxes | Shown in order, under one heading |
+| `SPEAKER?:` | A yes or no question |
+| `SPEAKER?:` and `- name: Label` lines | A choice between two or more options. B backs out |
+| `SPEAKER? (must choose):` | A choice that B cannot leave |
+| `>` | A note |
+| `# Title` | A title for readers |
+
+- Never wrap a script by hand: a box stays on one line however long it is, and the build
+  rejects a line without a speaker. Use your editor's soft wrap to read it.
+- A question ends its beat. Write the replies as further beats.
+- A box of any length pages itself, four lines at a time.
+- A choice without words, `ELIZA?:` followed by its options, shows the options at once.
+  Otherwise the words come first, and the options follow under the same name and portrait.
+- Each option takes one row, and a label wider than the menu is cut off, so keep labels
+  under about 25 characters. Three show at a time, and the list scrolls.
+- Curly quotes, long dashes and ellipses become plain ASCII. The font has no other characters.
+
+Each beat becomes the C++ function `dialog::<script>::<name>()`, declared in the generated
+`dialog.h`. A statement returns nothing, a yes or no question returns `true` for A, and a
+choice returns `dialog::<script>::<NAME>`, with a value for each option and `CANCEL` when the
+player may back out:
+
+```cpp
+if(dialog::giant_rat::plea())
+    quest_start(QUEST_GIANT_RAT);
+
+switch(dialog::giant_rat::topics()) {
+    case dialog::giant_rat::TOPICS::RAT:
+        dialog::giant_rat::about_rat();
+        break;
+    default:
+        break;
+}
+```
+
+Rewording a line, or adding a box to a beat, needs only a rebuild of the `rpg` target. The
+build also picks up a new or removed script. Removing or renaming a beat that the code calls
+fails the build, and the content test rejects a beat that nothing calls. A test of the story
+checks which beats it speaks, not their words. Signs, chest messages and Journal text stay in
+C++.
 
 ## Quests
 
@@ -84,7 +155,7 @@ player has walked or where an object has been moved. A movable object keeps its
 state in its actor, and the save holds it.
 
 A line about something plays only where the player can see that thing while the
-words are on screen. The dialogue panel leaves the top 33 pixel rows, centered on
+words are on screen. The dialog panel leaves the top 33 pixel rows, centered on
 the player, and a speaker's portrait and name cover much of the left half, so a
 remark about an object belongs within a tile or two of it, with the object ahead. A
 trigger that must come before an interaction lies across every route to it.
@@ -146,5 +217,5 @@ owning area's code.
 - [ ] Check navigation, doors, portal arrivals, NPC approaches, and actor retirement.
 - [ ] Try alternate orders, cancellation, repeat interactions, save/load, and post-quest reactions.
 - [ ] Try puzzle branches and returns, including saving on either side of a mechanism.
-- [ ] Check warnings, recovery, readable dialogue, and one-time rewards.
+- [ ] Check warnings, recovery, readable dialog, and one-time rewards.
 - [ ] Update the world bible and run asset, native, and guest validation.

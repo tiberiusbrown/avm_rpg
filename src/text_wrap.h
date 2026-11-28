@@ -7,7 +7,7 @@
 // text[starts[k], starts[k + 1]), with its trailing spaces excluded, and starts[count] marks the
 // end of the text. A line is at most `width` pixels as drawn. `range_width(text, from, to)` returns
 // the width of text[from, to) as it will be drawn. It must hold no state, and the caller measures
-// in short chunks, as the dialogue does. Returns the number of lines, which is at most `capacity`;
+// in short chunks, as the dialog does. Returns the number of lines, which is at most `capacity`;
 // longer text is truncated.
 template <typename RangeWidth>
 uint8_t text_wrap(char const PROGMEM* text, uint16_t width, RangeWidth range_width, uint8_t* starts,

@@ -10,9 +10,9 @@ void fade_world_out() {}
 
 void fade_world_in() {}
 
-void dialogue_close() {}
+void dialog_close() {}
 
-uint8_t dialogue_options_ex(char const PROGMEM* const PROGMEM*, uint8_t, bool) { return 0; }
+uint8_t dialog_options_ex(char const PROGMEM* const PROGMEM*, uint8_t, bool) { return 0; }
 
 void party_joined(NPC_ID) {}
 
@@ -32,24 +32,24 @@ static void check(bool value, uint16_t line) {
 #define CHECK(value) check((value), __LINE__)
 #include "npc_scenarios.h"
 
-bool dialogue_show(char const PROGMEM*) {
-    ++npc_test_dialogues;
+bool dialog_show(char const PROGMEM*) {
+    ++npc_test_dialogs;
     return true;
 }
 
-bool dialogue_show(NPC_ID id, char const PROGMEM* words) {
+bool dialog_show(NPC_ID id, char const PROGMEM* words) {
     (void)id;
-    return dialogue_show(words);
+    return dialog_show(words);
 }
 
-bool dialogue_ask(char const PROGMEM*) {
+bool dialog_ask(char const PROGMEM*) {
     ++npc_test_choices;
     return true;
 }
 
-bool dialogue_ask(NPC_ID id, char const PROGMEM* question) {
+bool dialog_ask(NPC_ID id, char const PROGMEM* question) {
     (void)id;
-    return dialogue_ask(question);
+    return dialog_ask(question);
 }
 
 // The probes do not run the battle screen. Every battle is a win.

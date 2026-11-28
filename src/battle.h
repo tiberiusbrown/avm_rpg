@@ -640,7 +640,7 @@ uint16_t battle_settle(BattleState& state);
 uint8_t battle_living(BattleState const& state, BATTLE_TEAM team);
 
 // Blocks until the battle is won or lost and its result is acknowledged with A, then returns that
-// result. Story code calls it like dialogue_show. The AVM screen is in battle_screen.cpp, and host
+// result. Story code calls it like dialog_show. The AVM screen is in battle_screen.cpp, and host
 // tests substitute their own definition.
 BATTLE_RESULT battle_show(BattleEncounter const PROGMEM* encounter);
 

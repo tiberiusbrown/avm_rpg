@@ -10,8 +10,9 @@
 //
 // Calls that take time run frames themselves, and everything else takes effect on the next frame,
 // so a script reads as its scene plays. While frames run, the camera pans, actors arrive and walk,
-// and effects animate. Input is ignored, except by dialogue and by the A button that a script can
-// show. The scene stands still while a line of dialogue waits.
+// and effects animate. Input is ignored, except by dialog and by the A button that a script can
+// show. A script speaks by calling the beats of its dialog script (dialog.h). The scene stands
+// still while dialog waits for the player, and the panel closes before the next frame.
 //
 // A script starts with a black screen and ends with one: it sets a scene, fades in, plays and
 // fades out. Positions are map markers, or offsets from them.
@@ -63,11 +64,7 @@ void cutscene_stop_effect(uint8_t effect);
 // `step_frames` frames.
 void cutscene_fade_in(uint8_t step_frames);
 void cutscene_fade_out(uint8_t step_frames);
-// A line of dialogue over the scene, with the speaker's name and portrait. Waits for the player,
-// then closes the panel. A or B goes on.
-void cutscene_say(NPC_ID speaker, char const PROGMEM* words);
-
-// Shows the blinking A button of dialogue in the bottom right corner, over a scene that goes on
+// Shows the blinking A button of dialog in the bottom right corner, over a scene that goes on
 // running, until the player presses A. A script loops over short waits meanwhile.
 void cutscene_show_prompt();
 // True once the player has pressed A on that button.

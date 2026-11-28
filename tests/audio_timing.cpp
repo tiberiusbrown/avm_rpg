@@ -192,7 +192,7 @@ struct TimingObserver {
 
 int main(int argc, char** argv) try {
     require(argc == 14,
-            "audio_timing package listing game marker serial dialogue phase battle ready workspace output seconds variant");
+            "audio_timing package listing game marker serial dialog phase battle ready workspace output seconds variant");
     fs::path package = argv[1], listing = argv[2], out = argv[11];
     fs::create_directories(out);
     unsigned g = std::stoul(argv[3]), m = std::stoul(argv[4]), s = std::stoul(argv[5]);
@@ -217,13 +217,13 @@ int main(int argc, char** argv) try {
     monitor.scenario = "idle_song";
     d.advance(0, uint64_t(seconds) * 16000000);
     if(variant == "normal" && seconds >= 8) {
-        monitor.scenario = "dialogue";
+        monitor.scenario = "dialog";
         Game exploration = d.state();
         enter_house(d, positions::AldenDoor);
         face_npc(d, NPC_ELIZA);
         d.tap(BTN_A);
-        require(d.prompt() != DIALOGUE_CLOSED, "timing dialogue scenario did not open");
-        read_dialogue(d);
+        require(d.prompt() != DIALOG_CLOSED, "timing dialog scenario did not open");
+        read_dialog(d);
         monitor.scenario = "battle";
         start_rat_contact(d);
         play_grove_battle(d);

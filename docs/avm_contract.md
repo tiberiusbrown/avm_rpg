@@ -124,7 +124,7 @@ image byte with its mask. `avm_draw_filled_rect_white/black` accept signed x/y a
 Exploration draws the strided viewport directly from its 77-byte live cache (11x7
 tiles) with `avm_draw_tilemap_u8_overwrite_skip`. The draw uses the current
 animation sheet, skips outside-map entries (255), and limits the rows to those
-that start above the dialogue panel when it covers part of the screen. Battle
+that start above the dialog panel when it covers part of the screen. Battle
 draws its full 8x4 terrain grid with `avm_draw_tilemap_u8_overwrite` after copying
 the board tile IDs from program memory into a 32-byte RAM buffer with `memcpy_P`.
 
@@ -133,11 +133,11 @@ font, with five pixels above the baseline, descenders, and seven-pixel line
 spacing. BR4, BR5 and BR5N alternatives exist. `avm_set_text_mode` selects overwrite/white
 transparent/black transparent. `avm_draw_text_P(x, baseline_y, flash_string)` and
 `avm_draw_textf_P` draw program text, including newline advances; returned cursors
-contain x/baseline_y. Dialogue reveals flash strings one letter per frame,
+contain x/baseline_y. Dialog reveals flash strings one letter per frame,
 measures words with `avm_text_width` before placing them, and automatically
 wraps/pages within a fixed overlay. Each visible letter sounds a one-frame
 `avm_audio_tone(note, amplitude, 0)` blip, stopped explicitly after its frame.
-Oversized words split at glyph boundaries. No copied glyph metrics or offline dialogue-fit checks are needed. Source: public header,
+Oversized words split at glyph boundaries. No copied glyph metrics or offline dialog-fit checks are needed. Source: public header,
 `runtime/lib/font_br5d_x5.c`,
 interpreter text services.
 
@@ -217,7 +217,7 @@ SFX is unaffected. Runtime getters read the existing music start pointer and gai
 from RAM. While audio is disabled, the game records the requested song for re-enabling playback.
 Startup waits at a silent pre-title screen where B toggles the current audio setting.
 When audio is enabled, the title plays its own song at 16 kHz with looping after the pre-title
-transition. The area's song replaces it through the fade. Dialogue and menus let playback continue. The Audio
+transition. The area's song replaces it through the fade. Dialog and menus let playback continue. The Audio
 panel adjusts Music and SFX attenuation independently in 16 positions from zero to full volume.
 The Enable toggle stops playback when turned off. Turning it back on starts the song currently
 requested by the game using the selected Music and SFX levels.

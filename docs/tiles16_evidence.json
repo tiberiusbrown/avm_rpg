@@ -32,7 +32,7 @@
     "README.md": "7d314bb381f57c5442f0d44d46ea7892884d55073565f801977ef169d9e92437",
     "src/actor_draw_order.h": "ee4775577f0bc053081da047c08d93b62c04d217b3465f13132d10664c1248cc",
     "src/chunk.h": "1157b29bc99c065befb343b16de1e050ece72b5d54ac5166f97584d5bca15bab",
-    "src/dialogue_overlay.cpp": "4487aa078ed060c4c1ff0c832a79038daf9506cc49cb447d1ba77e9665a066a3",
+    "src/dialog_overlay.cpp": "4487aa078ed060c4c1ff0c832a79038daf9506cc49cb447d1ba77e9665a066a3",
     "src/flags.h": "1eeffadf3b54bd5066d2a9abe5ba25e91d8a0801579f433a5a0f0505d2d26465",
     "src/game.cpp": "753584464ed2f31d2f2dad90212d84d3eb798af4450b2fade8c2983a82742d5f",
     "src/input.cpp": "fabb5ccdff9fc9a0a7ce4b47f52b250b23a3c7bf4dc655c4b1c370449ad68b42",

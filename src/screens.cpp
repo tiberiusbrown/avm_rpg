@@ -291,7 +291,7 @@ __attribute__((noinline)) void journal_screen() {
     bool closing = false;
     // Only a changed panel is drawn and presented. While it slides, and after input changes the
     // view, a frame redraws it. Otherwise the frame waits for input and keeps the framebuffer, as the
-    // dialogue's waiting frames do.
+    // dialog's waiting frames do.
     bool redraw = true;
     input_sync();
 
@@ -661,7 +661,7 @@ __attribute__((noinline)) void reveal_exploration() {
 // A cutscene that comes due during play takes the screen between frames.
 static RPG_NOINLINE void play_cutscene_from_exploration(CUTSCENE scene) {
     // Waiting quest panels show now: the cutscene takes over the workspace that holds them.
-    dialogue_close();
+    dialog_close();
     show_quest_updates();
     fade_world_out();
     cutscene_play(scene);
@@ -672,7 +672,7 @@ __attribute__((noinline)) void explore() {
     input_sync();
 
     for(;;) {
-        dialogue_close();
+        dialog_close();
         if(story_class_choice_due())
             class_choice_screen();
         show_quest_updates();
@@ -680,7 +680,7 @@ __attribute__((noinline)) void explore() {
         uint8_t pressed = input_pressed();
 
         if(pressed & BTN_B) {
-            // Refresh after the menu's locals have left the stack: the world can run chunk dialogue.
+            // Refresh after the menu's locals have left the stack: the world can run chunk dialog.
             MENU_EXIT action = menu_screen();
             if(action == MENU_PARTY)
                 party_screen();
@@ -712,7 +712,7 @@ __attribute__((noinline)) void explore() {
                 music_play_area();
             if(shop_requested) {
                 shop_requested = false;
-                dialogue_close();
+                dialog_close();
                 shop_screen();
             }
             input_sync();
@@ -726,7 +726,7 @@ __attribute__((noinline)) void explore() {
         // off another effect.
         if(sound_listening(game.ticks))
             sfx_ambient(ambient_sound_now());
-        dialogue_close();
+        dialog_close();
         RPG_QA_MARK(rpg_render_begin());
         rpg_render_world();
         avm_display(true);

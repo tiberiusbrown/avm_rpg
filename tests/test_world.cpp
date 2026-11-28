@@ -18,22 +18,22 @@ static unsigned checks;
         }                                                                                          \
     } while(0)
 
-bool dialogue_show(char const PROGMEM*) {
+bool dialog_show(char const PROGMEM*) {
     return true;
 }
 
-bool dialogue_show(NPC_ID id, char const PROGMEM* words) {
+bool dialog_show(NPC_ID id, char const PROGMEM* words) {
     (void)id;
-    return dialogue_show(words);
+    return dialog_show(words);
 }
 
-bool dialogue_ask(char const PROGMEM*) {
+bool dialog_ask(char const PROGMEM*) {
     return true;
 }
 
-bool dialogue_ask(NPC_ID id, char const PROGMEM* question) {
+bool dialog_ask(NPC_ID id, char const PROGMEM* question) {
     (void)id;
-    return dialogue_ask(question);
+    return dialog_ask(question);
 }
 
 #include "world_scenarios.h"
@@ -484,7 +484,7 @@ int main() {
     for(unsigned cy = top / CHUNK_HEIGHT; cy <= bottom / CHUNK_HEIGHT; ++cy)
         for(unsigned cx = left / CHUNK_WIDTH; cx <= right / CHUNK_WIDTH; ++cx)
             expected[chunks++] = (uint16_t)(cy * map.chunk_columns + cx);
-    HandlerStage stages[] = {STAGE_GAMEPLAY, STAGE_TILES, STAGE_DIALOGUE, STAGE_NPCS};
+    HandlerStage stages[] = {STAGE_GAMEPLAY, STAGE_TILES, STAGE_DIALOG, STAGE_NPCS};
     for(HandlerStage stage : stages) {
         CHECK(chunk_trace_count[stage] == chunks);
         for(unsigned i = 0; i < chunks; ++i)

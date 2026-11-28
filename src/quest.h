@@ -37,7 +37,7 @@ enum QUEST_STATUS : uint8_t { QUEST_NOT_STARTED, QUEST_ACTIVE, QUEST_COMPLETED, 
 
 // Event subscriptions. A FlagChanged subscription marks its quest for evaluate() at the next
 // settle, when a flag actually changes. An NpcTalked subscription calls on(NpcTalked<ID>) once for
-// each processed conversation, at the dialogue's safe point.
+// each processed conversation, at the dialog's safe point.
 template <FLAG FLAG_ID> struct FlagChanged {
     static_assert(FLAG_ID > FLAG_RESERVED && FLAG_ID < FLAG_COUNT, "invalid flag subscription");
     static constexpr bool is_event = true;

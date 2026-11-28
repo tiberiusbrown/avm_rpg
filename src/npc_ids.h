@@ -16,7 +16,7 @@ enum NPC_ID : uint8_t {
     NPC_BOULDER_D,
     NPC_HOODED_FIGURE // The necromancer of the opening: a named speaker that no map casts.
 };
-// One past the last essential identity. Party and quest dialogue use this range.
+// One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
 #define RPG_NPC_ID_LIMIT 9
 #endif

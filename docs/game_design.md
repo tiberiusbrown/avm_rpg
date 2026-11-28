@@ -16,7 +16,7 @@ and content. This document records Venlor’s wider design vision and proposals.
 
 The game is a top-down, tile-based, single-player fantasy RPG for a 128 × 64 monochrome display and six controls (D-pad plus A and B). The player can largely ignore the main storyline, travel around the world, explore settlements and wilderness, enter dungeons, meet people, fight enemies, find secrets, improve equipment, and follow side quests. Significant events change conversations and local world state. The world should feel authored, interconnected, and worth exploring rather than generated merely to fill space.
 
-AI agents are responsible for **all creative content**: world premise and lore, geography, named places, town layouts, interiors, dungeon layouts, NPC identities and personalities, dialogue, quests, encounters, items, monsters, environmental storytelling, and game balance. The human's role is to evaluate code and playable builds, not to supply quest premises or manually design levels.
+AI agents are responsible for **all creative content**: world premise and lore, geography, named places, town layouts, interiors, dungeon layouts, NPC identities and personalities, dialog, quests, encounters, items, monsters, environmental storytelling, and game balance. The human's role is to evaluate code and playable builds, not to supply quest premises or manually design levels.
 
 Development is **incremental, not one-shot**. The team first proves AVM integration and a playable engine, then produces a complete small region, then expands in tested regional increments toward a finished main story and meaningful optional content. The agent may iterate on creative work autonomously. Human feedback is primarily code review and playtesting.
 
@@ -36,7 +36,7 @@ Development is **incremental, not one-shot**. The team first proves AVM integrat
 - Real-time simulation of every NPC, complex daily schedules, physics-heavy action combat, or large active crowds.
 - Multiplayer, user-generated quests, a runtime scripting VM, general-purpose scene editor on-device, or procedural generation as a substitute for handcrafted-feeling content.
 - A vast but empty map, an infinite quest generator, or an obligation to complete all side content before the ending.
-- Fully voice-acted dialogue, colored artwork, or unbounded free-form text input.
+- Fully voice-acted dialog, colored artwork, or unbounded free-form text input.
 
 ## 2. Project decisions and ownership
 
@@ -46,7 +46,7 @@ Development is **incremental, not one-shot**. The team first proves AVM integrat
 | Camera/presentation | Top-down 16×16 tile world with smooth pixel scrolling | Proposed |
 | Primary movement | Real-time tile-to-tile walking | Proposed |
 | Combat | Turn-based or low-frequency tactical combat; prefer turn-based first | Proposed |
-| Dialogue/quests | Native C/C++ handlers and read-only text; no runtime quest scripting VM | **Locked principle** |
+| Dialog/quests | Native C/C++ handlers and read-only text; no runtime quest scripting VM | **Locked principle** |
 | NPC activity | Active-area-only wandering and short patrols; important NPCs retain persistent identity | **Locked principle** |
 | World structure | One connected overworld, entrances to local interior/dungeon maps | Proposed |
 | Saved progress | Durable, versioned save with persistent quest/world changes | Required; API unverified |
@@ -90,7 +90,7 @@ A first-time player begins in a recognizable settlement or nearby wilderness, me
 |---|---|---|---|
 | Overworld | Move/facing | Talk, inspect, open, use, confirm context | Open main menu |
 | Main menu | Navigate tabs/entries | Select | Back/close |
-| Dialogue | Change choice / advance selection | Advance / choose | Back if permitted; otherwise skip animation only |
+| Dialog | Change choice / advance selection | Advance / choose | Back if permitted; otherwise skip animation only |
 | Inventory | Move cursor | Use/equip/select | Back |
 | Battle | Navigate command/target | Execute/confirm | Cancel to previous step |
 | Map/journal | Scroll or navigate | Select detail | Return |
@@ -101,8 +101,8 @@ In exploration, face a person or an interactable tile and press A. Avoid requiri
 
 - Native display is **128×64 monochrome**. Primary world view shows up to **8×4 tiles at 16×16 pixels**, subject to camera and optional overlays.
 - Avoid reserving a permanent large HUD that sacrifices map visibility. Show health and location briefly on transitions or in a small unobtrusive overlay; detailed stats live in the menu.
-- Dialogue may cover much of the display and pause the simulation; use a readable bitmap font, bounded lines, and page transitions.
-- Character names should be legible; avoid large portraits that reduce dialogue space unless testing demonstrates benefit.
+- Dialog may cover much of the display and pause the simulation; use a readable bitmap font, bounded lines, and page transitions.
+- Character names should be legible; avoid large portraits that reduce dialog space unless testing demonstrates benefit.
 - Support visual distinction among terrain through high-contrast silhouettes and textures, not subtle grayscale patterns.
 - Draw only what is necessary; measure guest CPU and storage reads before committing to smooth pixel-scrolling.
 
@@ -149,7 +149,7 @@ Each dungeon has an explicit premise and reason to exist, a readable internal vi
 ### 6.1 NPC categories
 
 1. **Ambient:** anonymous or lightly named villagers, travelers, guards, animals, etc. They wander, pause, turn, and optionally speak a short contextual line. Positions are not persisted globally.
-2. **Named non-quest:** merchants, elders, craftsmen, witnesses, rivals, and other authored personalities with location-specific dialogue or services. Their identity persists in the static world database.
+2. **Named non-quest:** merchants, elders, craftsmen, witnesses, rivals, and other authored personalities with location-specific dialog or services. Their identity persists in the static world database.
 3. **Quest-important:** named characters with branching conversations, custom quest interactions, changed availability or location, and optionally direct consequences when killed/rescued/recruited (if these mechanics are enabled).
 4. **Hostile/creature:** map-based enemies using simpler patrol, pursuit, or battle-entry behavior.
 
@@ -168,44 +168,44 @@ Only NPCs in the **current active area** exist in live memory. Proposed cap: **1
 
 **Determinism:** Use a seeded tiny PRNG with independent or reproducible NPC-update behavior so replay tests can reproduce movement. Ambient randomness must never change quest outcomes unpredictably.
 
-### 6.3 Ambient dialogue
+### 6.3 Ambient dialog
 
-Ambient speech uses short authored snippets selected from a person's identity, area context, and relevant world flags. It may mention rumors, local dangers, current faction tensions, weather flavor, or recent quest outcomes. Repetition should be limited. Substantial branching dialogue is reserved for named characters.
+Ambient speech uses short authored snippets selected from a person's identity, area context, and relevant world flags. It may mention rumors, local dangers, current faction tensions, weather flavor, or recent quest outcomes. Repetition should be limited. Substantial branching dialog is reserved for named characters.
 
 ### 6.4 NPC acceptance tests
 
 No illegal moves; no overlapping solid NPCs; no permanently blocked doorway; movement remains within configured bounds; quest NPC is always accessible; entering/exiting area safely reconstructs NPCs; conversation reliably starts/stops; moving NPCs do not invalidate interactions in progress.
 
-## 7. Quest, dialogue, and choice system — native C/C++
+## 7. Quest, dialog, and choice system — native C/C++
 
 ### 7.1 Architectural rule
 
 **There will be no runtime quest scripting language or event bytecode interpreter.** Each quest can use ordinary C/C++ functions, shared helper APIs, persistent flags/phases, and compile-time data. A common dispatch mechanism may route a stable NPC/object/quest ID to a handler; dispatch is not a script VM. Complex quests are free to contain unique code and mechanics.
 
-Dialogue text and selectable option labels should generally be read-only, generated asset data. Choices invoke directly compiled handlers. On-device UI is an incremental state machine rather than a blocking function that expects to preserve a deep stack across player input.
+Dialog text and selectable option labels should generally be read-only, generated asset data. Choices invoke directly compiled handlers. On-device UI is an incremental state machine rather than a blocking function that expects to preserve a deep stack across player input.
 
 ### 7.2 Shared native APIs (conceptual, not AVM ABI)
 
-Use `dialogue_options<"First choice", "Second choice">()` for 2–255
-single-line choices. The dialogue panel shows up to three at a time, and Up and
+Use `dialog_options<"First choice", "Second choice">()` for 2–255
+single-line choices. The dialog panel shows up to three at a time, and Up and
 Down scroll through the list. A returns the zero-based choice. B returns 255.
-Use `dialogue_options_noback<"First choice", "Second choice">()` to require a
+Use `dialog_options_noback<"First choice", "Second choice">()` to require a
 selection. Both helpers store the option table and its strings in PROGMEM.
-To pass a PROGMEM table directly, use `dialogue_options_ex(options, count,
+To pass a PROGMEM table directly, use `dialog_options_ex(options, count,
 allow_back)`. The `allow_back` parameter defaults to `true`.
-Use `dialogue_ask` for a yes/no prompt that displays the dialogue context.
+Use `dialog_ask` for a yes/no prompt that displays the dialog context.
 
 ```cpp
 // Illustrative interfaces; actual names/types to be established in Phase 0/1.
 struct GameState;
-struct DialogueView;
+struct DialogView;
 
 bool has_flag(const GameState&, uint16_t flag);
 void set_flag(GameState&, uint16_t flag);
 bool has_item(const GameState&, uint8_t item_id);
 bool take_item(GameState&, uint8_t item_id, uint8_t quantity);
 bool give_item(GameState&, uint8_t item_id, uint8_t quantity);
-void start_dialogue(uint16_t text_id, uint16_t choice_set_id);
+void start_dialog(uint16_t text_id, uint16_t choice_set_id);
 void start_battle(uint8_t encounter_id);
 void move_named_npc(GameState&, uint16_t npc_id, uint16_t area_id);
 void mark_journal_event(GameState&, uint16_t event_id);
@@ -213,7 +213,7 @@ void mark_journal_event(GameState&, uint16_t event_id);
 // Called in response to player interactions, not held open on the stack.
 void on_npc_interact(GameState&, uint16_t npc_id);
 void on_object_interact(GameState&, uint16_t object_id);
-void on_dialogue_choice(GameState&, uint16_t choice_id);
+void on_dialog_choice(GameState&, uint16_t choice_id);
 ```
 
 ### 7.3 Persistent quest representation
@@ -236,11 +236,11 @@ Use **2–3 major multi-stage questlines** alongside smaller independent quests.
 ```cpp
 void talk_to_watch_captain(GameState& g) {
     if (has_flag(g, FLAG_GATE_REOPENED)) {
-        start_dialogue(TEXT_CAPTAIN_AFTER, CHOICES_NONE);
+        start_dialog(TEXT_CAPTAIN_AFTER, CHOICES_NONE);
     } else if (has_flag(g, FLAG_SMUGGLER_EVIDENCE)) {
-        start_dialogue(TEXT_CAPTAIN_EVIDENCE, CHOICES_REPORT_OR_CONCEAL);
+        start_dialog(TEXT_CAPTAIN_EVIDENCE, CHOICES_REPORT_OR_CONCEAL);
     } else {
-        start_dialogue(TEXT_CAPTAIN_RUMOR, CHOICES_ACCEPT_LEAD);
+        start_dialog(TEXT_CAPTAIN_RUMOR, CHOICES_ACCEPT_LEAD);
     }
 }
 
@@ -274,7 +274,7 @@ Start with 3–5 distinct quests in the vertical slice. Expand to **25–40 subs
 
 ### 8.3 Factions
 
-Prefer 3–5 groups with consistent interests, relationships, and localized influence. Represent reputation compactly: a few signed byte values or discrete relationship states. Reputation changes dialogue, prices, help, hostility, or access. Do not build a fully simulated diplomacy engine.
+Prefer 3–5 groups with consistent interests, relationships, and localized influence. Represent reputation compactly: a few signed byte values or discrete relationship states. Reputation changes dialog, prices, help, hostility, or access. Do not build a fully simulated diplomacy engine.
 
 ### 8.4 World bible, controlled by AI
 
@@ -339,9 +339,9 @@ inn service or chest yet, and the story keeps the Supplies menu locked.
 
 ## 10. Content authoring pipeline (offline; no runtime script VM)
 
-1. **Invent:** agent develops setting, region design, quest and character outline, map sketches, level structure, dialogue, and art motifs.
-2. **Structure:** write editable source assets such as JSON/TOML/CSV, ASCII tilemaps, dialogue Markdown, and C++ quest modules. These are **development assets**, not a scripting language executed on the AVR.
-3. **Validate source content:** check unique IDs, map bounds, collision/accessibility, entrance pairs, referenced dialogue IDs, quest prerequisites, spelling, and basic narrative consistency.
+1. **Invent:** agent develops setting, region design, quest and character outline, map sketches, level structure, dialog, and art motifs.
+2. **Structure:** write editable source assets such as JSON/TOML/CSV, ASCII tilemaps, dialog Markdown, and C++ quest modules. These are **development assets**, not a scripting language executed on the AVR.
+3. **Validate source content:** check unique IDs, map bounds, collision/accessibility, entrance pairs, referenced dialog IDs, quest prerequisites, spelling, and basic narrative consistency.
 4. **Compile assets:** offline generator emits compact static tables, packed maps, bitmap sprites, string banks, and stable IDs in C/C++ headers or other AVM-compatible read-only resources.
 5. **Build game:** compile native C/C++ systems, per-quest handlers, and generated assets to the AVM guest target.
 6. **Test:** run native logic tests, state-machine quest tests, map checks, full-playthrough fixtures, AVM integration tests, and emulator performance checks.
@@ -353,7 +353,7 @@ The authoring pipeline should preserve human-readable, version-controlled source
 
 ### 11.1 Proposed subsystem layout
 
-- **Guest C/C++ core:** movement, collision, NPC state, quest handlers, dialogue state, inventory, battle rules, save serialization.
+- **Guest C/C++ core:** movement, collision, NPC state, quest handlers, dialog state, inventory, battle rules, save serialization.
 - **Read-only content:** overworld maps, interior maps, strings, sprites, encounter tables, NPC definitions, item definitions, authored event/quest code.
 - **Host-facing services:** pixels/tiles/sprites, button input, elapsed ticks, optional audio, save/load, and flash access, as confirmed by AVM implementation.
 - **Native test executable:** same pure game-rules code with stubbed host services for deterministic test runs.
@@ -372,7 +372,7 @@ Avoid heap allocation, exceptions, RTTI, large standard-library containers, recu
 | Active NPC/enemy entities | 144 | Example: 12 entities × 12 bytes |
 | Current tile/visibility cache | 128 | Optional; benchmark direct reads |
 | Local dynamic overrides | 48 | Changes to interactive local tiles/objects |
-| Dialogue and menu state | 64 | IDs/cursor/page indices, not text copies |
+| Dialog and menu state | 64 | IDs/cursor/page indices, not text copies |
 | Combat working state | 64 | Encounter-local, possibly overlaid with other state |
 | Shared scratch | 128 | Reused; never stack-allocated |
 | **Target subtotal** | **896** | **128 bytes remain for compiler/runtime needs** |
@@ -383,7 +383,7 @@ This is a planning allocation, **not a measured binary**. The final compiler may
 
 - **Hard guest stack limit:** 256 bytes. Aim for **≤160–192 bytes measured peak** under representative worst-case tests, leaving margin.
 - Require call-depth review including compiler spills, interrupt/host-call ABI effects where applicable, and indirect dispatch.
-- No recursive pathfinding or dialogue evaluation; use fixed arrays and iterative traversals.
+- No recursive pathfinding or dialog evaluation; use fixed arrays and iterative traversals.
 - NPC updates are budgeted/coarsened independently from rendering; avoid recomputing offscreen AI.
 - Benchmark worst-case market square with all active NPCs, text paging, collision checks, battle transitions, area loads, and save serialization.
 - Prefer dirty redraws, tile caches, or host drawing calls **only when profiling proves value**.
@@ -407,13 +407,13 @@ The same state-transition functions should compile into a host-native test targe
 | Build/static | Guest link succeeds; static RAM fits; no forbidden allocations; stable asset IDs |
 | Map structure | Valid tiles, entrances, return paths, reachable exits, object coordinates, no accidental impassable spawn |
 | NPC dynamics | Legal movement, bounded wandering, no permanently blocked critical path, quest NPC remains findable |
-| Dialogue | Every text/choice ID resolves; long strings paginate; choices return correctly |
+| Dialog | Every text/choice ID resolves; long strings paginate; choices return correctly |
 | Quest logic | Prerequisites, each authored branch, item consumption, flags, rewards, persistent consequences |
 | Story graph | Main quest completable through supported choices; side quests may be ignored; no required unique item softlocks |
 | Economy/inventory | Capacity edges, equip/unequip, shop cost, currency underflow/overflow, quest-item safety |
 | Combat | Win/loss/run, statuses, deterministic seeded outcomes, boss-specific transitions |
 | Persistence | Save/load equivalence, invalid data handling, mid-quest resume, version changes |
-| Integration | All six inputs, actual dialogue UI, map transitions, rendering, audio if implemented |
+| Integration | All six inputs, actual dialog UI, map transitions, rendering, audio if implemented |
 | Performance | Worst-case active NPC frame, display workload, storage access, guest stack high-water |
 | Editorial | Distinct locations, no contradictory facts, meaningful quest variety, readable clues |
 
@@ -438,7 +438,7 @@ Agents may work sequentially or in parallel as tooling permits, but all tasks op
 - **Technical lead:** AVM ABI, limits, build/test framework, interfaces and integration.
 - **Creative director:** coherent original vision, narrative themes, world bible, editorial standards.
 - **World/level author:** geography, maps, collision, entrances, environmental details and secrets.
-- **Narrative/quest author:** NPCs, dialogue, quest logic in C++, alternative resolutions and journal strings.
+- **Narrative/quest author:** NPCs, dialog, quest logic in C++, alternative resolutions and journal strings.
 - **Systems programmer:** movement, UI, NPC simulation, combat, save, tools, asset packing.
 - **Independent QA agent:** state-based fixtures, path validation, contradictions, resource measurement, exploratory failure cases.
 
@@ -446,7 +446,7 @@ No agent may alter the public state schema, stable content IDs, save layout, or 
 
 ### 13.1 Definition of done for every content batch
 
-A region is complete only when: its map and interiors are connected and reachable; named/ambient NPCs behave; quests have authored dialogue and tested resolutions; rewards and consequences persist; the journal provides enough clues; a build remains within budgets; all global regression tests pass; a reviewer can play the content end-to-end; and the world bible reflects the region.
+A region is complete only when: its map and interiors are connected and reachable; named/ambient NPCs behave; quests have authored dialog and tested resolutions; rewards and consequences persist; the journal provides enough clues; a build remains within budgets; all global regression tests pass; a reviewer can play the content end-to-end; and the world bible reflects the region.
 
 ## 14. Milestone plan and stopping points
 
@@ -480,7 +480,7 @@ Add 2–3 regions per batch, with unique geography, NPCs, interiors, secrets, 4�
 
 ### M7 — Content and systems polish
 
-Rewrite weak quests and dialogue, diversify towns/dungeons, improve clue delivery and NPC ambient behaviors, tune economy and combat, add music/SFX if feasible, and refine endings. **Exit:** stable release candidate and measured resource margins across worst-case scenarios.
+Rewrite weak quests and dialog, diversify towns/dungeons, improve clue delivery and NPC ambient behaviors, tune economy and combat, add music/SFX if feasible, and refine endings. **Exit:** stable release candidate and measured resource margins across worst-case scenarios.
 
 **Ordering note:** M4 tooling should begin during M1–M3; milestones identify gates, not strict sequential silos. M5 ensures the complete narrative exists before extensive side-content expansion, reducing the risk of a beautiful but unfinished world.
 
@@ -494,7 +494,7 @@ Rewrite weak quests and dialogue, diversify towns/dungeons, improve clue deliver
 | Main story never finished | Implement full critical path by M5, before broad side-content expansion |
 | Quest softlocks | Stable flags, branch fixtures, reachability/choice tests, save/reload tests, multiple end-to-end routes |
 | NPCs block paths / disappear | Roaming radius, occupancy checks, fallback spawn and accessibility assertions |
-| Repetitive generated dialogue | Distinct character voices, contextual lines, independent editorial pass, repetition checks |
+| Repetitive generated dialog | Distinct character voices, contextual lines, independent editorial pass, repetition checks |
 | Save compatibility broken by new content | Frozen IDs, versioned serialization, migration review and fixture saves |
 | AI team invents conflicting canon | Shared world bible, ID registry, dependency graph, editorial merge gate |
 | Unverified AVM capabilities | M0 hardware/software contract and working instrumentation before core architecture freezes |
@@ -504,7 +504,7 @@ Rewrite weak quests and dialogue, diversify towns/dungeons, improve clue deliver
 
 The agent should deliver periodic **playable builds**, not only design prose. Each delivery includes: build artifact, revision/commit, concise change summary, noteworthy places/quests to test, test results, exact measured memory/stack/performance where possible, save compatibility status, and known limitations.
 
-The human can give high-level reactions (“quests feel repetitive,” “more people should wander through the marketplace,” “this dungeon is confusing”), report bugs, and review code. The agent chooses the design solution, updates code/content, adds regression tests, and explains the change. Unless explicitly requested, it should not ask the human to design maps, name characters, write dialogue, or choose story branches for the authoring process.
+The human can give high-level reactions (“quests feel repetitive,” “more people should wander through the marketplace,” “this dungeon is confusing”), report bugs, and review code. The agent chooses the design solution, updates code/content, adds regression tests, and explains the change. Unless explicitly requested, it should not ask the human to design maps, name characters, write dialog, or choose story branches for the authoring process.
 
 ### 16.1 Source-of-truth documents
 
@@ -528,7 +528,7 @@ rpg/
   src/core/             pure game state, movement, inventory, combat
   src/world/            area loading, NPC spawning and movement
   src/quests/           bespoke compiled quest C++ modules
-  src/ui/               renderer-facing UI, journal, dialogue, menus
+  src/ui/               renderer-facing UI, journal, dialog, menus
   src/platform/         verified AVM host interface and native stubs
   generated/            reproducibly generated C/C++ read-only assets
   tests/unit/           rules, quest branches, save/load

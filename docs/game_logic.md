@@ -7,12 +7,12 @@
 ## 0. Purpose and authority
 
 This document is the canonical specification for Venlor’s concrete game rules,
-content, persistent state, and dependencies. It contains no dialogue prose.
+content, persistent state, and dependencies. It contains no dialog prose.
 
 - **Update this file in the same change as any modification** to a quest, NPC, item, perk, special, encounter, reward, progression formula, permanent world interaction, or persistent state contract. Add entries before coding new content where practical.
 - **Do not duplicate or fork these definitions** in new design notes. Other documents may discuss worldbuilding (`docs/world_bible.md`), presentation and density (`docs/content_authoring.md`), mechanics architecture (`docs/quest_programming.md`), and map authoring (`assets/maps/AUTHORING*.md`); this file owns the logical inventories, prerequisites, effects, dependencies, and rewards.
 - **Stable identities:** preserve already-shipped IDs, and audit save compatibility whenever the layout, enum values, NPC identities, enemy catalog order, or map coordinates change. Do not derive identity from source-file order except where the current enemy catalog explicitly does so.
-- **Content style:** use identifiers, symbolic positions, gameplay conditions, effects and outcomes. Keep dialogue text, narrative descriptions, tile-art instructions and speculative story ideas out of this document.
+- **Content style:** use identifiers, symbolic positions, gameplay conditions, effects and outcomes. Keep dialog text, narrative descriptions, tile-art instructions and speculative story ideas out of this document.
 
 ### Entry conventions
 
@@ -109,7 +109,7 @@ eight bytes.
   party (identities, classes, current HP/AP, member level, XP, perk ranks and equipment
   references), supplies, area dimensions, previous tile, interaction readiness, NPC pool,
   audio settings and `selected_quest`.
-- **Rebuilt/transient:** tile cache, camera and workspaces, the tick counter, dialogue and
+- **Rebuilt/transient:** tile cache, camera and workspaces, the tick counter, dialog and
   menu navigation, pending quest evaluations and notices, battle state, cutscene scenes and
   pending contacts.
   Loading validates IDs, party data, flags, positions, quest invariants and the NPC pool, then
@@ -147,7 +147,9 @@ eight bytes.
 
 ## 2. Implemented quests and story
 
-The story script is `src/logic/story.cpp`. It runs after each simulated frame's NPC dialogue.
+The story runs after each simulated frame's NPC dialog: `src/logic/story.cpp` calls each quest's
+update in order, Go Home first, and conversations reach the quests through `story_talk`. Each
+quest's logic is in `src/quests/<quest>.cpp`, and its words are in `assets/dialog/<quest>.md`.
 Each step derives from saved facts.
 
 ### 2.1 Opening
@@ -164,7 +166,7 @@ A new game opens with `CUTSCENE_OPENING` (see [Cutscenes](#24-cutscenes)), which
 | 5 | Without end: creatures of actor rows 16–30 arrive on random routes in random magical ways and walk out of view, every kind once before any repeats, at most four at a time, while the magic goes on |
 | 6 | 400 frames into step 5 the blinking A button appears. A press of A fades the scene to black |
 
-Any dialogue line goes on with A or B. A presses before the button appears do nothing. The
+Any dialog line goes on with A or B. A presses before the button appears do nothing. The
 exploration scene then fades in. On its first simulated frame Alden, facing south at
 `PlayerStart`, speaks once (`FLAG_INTRO_SHOWN`).
 
@@ -174,7 +176,7 @@ exploration scene then fades in. On its first simulated frame Alden, facing sout
 |---|---|---|
 | Start | Outdoors and outside `NapAreaRegion` | One line, then `quest_start` and `quest_select`; the Quest Start panel |
 | Journal hint | The frame after the start | Set `FLAG_MENU_JOURNAL` and explain the pause menu |
-| Gate noticed | In `BoulderSightRegion` (the gate mouth, where a boulder shows beside the dialogue), gate not yet left | Set `FLAG_BOULDERS_NOTICED`; two lines, one explaining A |
+| Gate noticed | In `BoulderSightRegion` (the gate mouth, where a boulder shows beside the dialog), gate not yet left | Set `FLAG_BOULDERS_NOTICED`; two lines, one explaining A |
 | Clearing left | In `PathEastRegion` | Set `FLAG_LEFT_CLEARING` |
 | Completion | In `AldenRoomsRegion` | Set `FLAG_HOME_REACHED`; reward |
 
@@ -223,11 +225,12 @@ itself, so each one's due predicate must become false by a story fact.
 
 To add one: give it a `CUTSCENE` value in `src/rpg.h`, a script function in `src/logic/` declared
 in `cutscenes.h` and called by `cutscene_play`, a clause in `story_cutscene_due()`, and a row
-here. `src/cutscene.h` documents what a script can do: set a scene on any area, pan the camera,
-place, walk and remove actors, play magic effects, speak, wait, fade and offer the A button.
+here. Its words go in a dialog script, whose beats the function calls. `src/cutscene.h` documents
+what a script can do: set a scene on any area, pan the camera, place, walk and remove actors, play
+magic effects, speak, wait, fade and offer the A button.
 A scene holds 10 actors and 6 effects at once; keep its frames within the 50 Hz budget, which the
 device tests check. Name every camera point and actor position as a map marker, or an offset
-from one. A cutscene may not start from a handler, a dialogue or `story_update`, because its
+from one. A cutscene may not start from a handler, a dialog or `story_update`, because its
 script would stack on their frames.
 
 ## 3. NPC conversations and signs
@@ -355,7 +358,7 @@ and chest reward rules remain implemented (`src/shop.cpp`, `party_rest`,
 | Eliza's Giant Rat | 5 XP per member and 10 G | Once |
 
 Gold credits up to the wallet limit. The Quest Complete panel names the quest and reports party
-XP and gold after the completing dialogue, before any level-up notice. Quest Start, Quest
+XP and gold after the completing dialog, before any level-up notice. Quest Start, Quest
 Complete and level-up notices each play their own sound effect; the level-up sound also plays
 for a level earned in battle. At most three quest panels wait at once. Further starts and
 completions are not announced, but they happen and reward as usual. A new player who finishes both quests holds
@@ -702,7 +705,8 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 |---|---|
 | Saved world state, classes, progression formulas | [`src/rpg.h`](../src/rpg.h), [`src/game.cpp`](../src/game.cpp), [`src/save.cpp`](../src/save.cpp) |
 | Stable flag, quest, NPC and item identities | [`src/flags.h`](../src/flags.h), [`src/quest_ids.h`](../src/quest_ids.h), [`src/npc_ids.h`](../src/npc_ids.h), [`src/equipment_ids.h`](../src/equipment_ids.h) |
-| Story script and class choice | [`src/logic/story.cpp`](../src/logic/story.cpp), [`src/class_choice.cpp`](../src/class_choice.cpp) |
+| Story, per-quest logic and class choice | [`src/logic/story.cpp`](../src/logic/story.cpp), [`src/quests/`](../src/quests/), [`src/class_choice.cpp`](../src/class_choice.cpp) |
+| Dialog scripts and their compiler | [`assets/dialog/`](../assets/dialog/), [`tools/compile_dialog.py`](../tools/compile_dialog.py) |
 | Cutscene scripts, player and scene state | [`src/logic/cutscene_opening.cpp`](../src/logic/cutscene_opening.cpp), [`src/cutscene.h`](../src/cutscene.h), [`src/cutscene.cpp`](../src/cutscene.cpp), [`src/cutscene_stage.h`](../src/cutscene_stage.h) |
 | Quests, journal tracking and event delivery | [`src/quests/`](../src/quests/), [`src/quest.h`](../src/quest.h), [`src/quest_runtime.cpp`](../src/quest_runtime.cpp) |
 | NPC content, houses, signs, enemies and locations | [`src/logic/area_village.h`](../src/logic/area_village.h), [`src/npc_policy.h`](../src/npc_policy.h), [`generated/map_positions.h`](../generated/map_positions.h) |

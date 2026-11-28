@@ -190,13 +190,13 @@ template <TilePos POS> void open_door(Tiles<POS>) {
 // Area headers specialize the reward for each chest position. A policy's claim() either grants
 // the whole reward and returns true, or explains the failure and leaves the reward untouched.
 template <TilePos POS> struct ChestReward;
-template <TilePos POS> void open_chest(Dialogue<POS>) {
+template <TilePos POS> void open_chest(Dialog<POS>) {
     constexpr Mechanism entry = mechanism<POS>();
     static_assert(entry.kind == MECHANISM_CHEST, "the handler does not match the kind of the row");
     if(!player_just_interacted<POS>())
         return;
     if(game.get_flag(entry.flag)) {
-        dialogue_show(F("The chest is empty."));
+        dialog_show(F("The chest is empty."));
         return;
     }
     if(!ChestReward<POS>::claim())
@@ -204,7 +204,7 @@ template <TilePos POS> void open_chest(Dialogue<POS>) {
 
     switch_mechanism<POS>(true);
     set_tile<POS>(entry.tile);
-    dialogue_show(ChestReward<POS>::MESSAGE);
+    dialog_show(ChestReward<POS>::MESSAGE);
 }
 
 template <TilePos POS> void open_chest(Tiles<POS>) {
@@ -251,9 +251,9 @@ template <TilePos CELL> consteval Message message() {
     return AreaMessages<CELL.area>::TABLE[0];
 }
 
-template <TilePos POS> void show_message(Dialogue<POS>) {
+template <TilePos POS> void show_message(Dialog<POS>) {
     if(player_just_interacted<POS>())
-        dialogue_show(message<POS>().words);
+        dialog_show(message<POS>().words);
 }
 
 // A passage joins an entrance outdoors to a doorway of an interior map. Both are map markers, and

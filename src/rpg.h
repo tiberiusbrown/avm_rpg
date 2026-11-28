@@ -59,14 +59,14 @@ enum {
 
 enum DIRECTION : uint8_t { NORTH, EAST, SOUTH, WEST, STILL = 4 };
 
-// DIALOGUE_TYPING means the overlay is open and its letters are still animating.
-enum DIALOGUE_PROMPT : uint8_t {
-    DIALOGUE_CLOSED,
-    DIALOGUE_MORE,
-    DIALOGUE_DONE,
-    DIALOGUE_CHOICE,
-    DIALOGUE_TYPING,
-    DIALOGUE_OPTIONS,
+// DIALOG_TYPING means the overlay is open and its letters are still animating.
+enum DIALOG_PROMPT : uint8_t {
+    DIALOG_CLOSED,
+    DIALOG_MORE,
+    DIALOG_DONE,
+    DIALOG_CHOICE,
+    DIALOG_TYPING,
+    DIALOG_OPTIONS,
 };
 
 struct Actor {
@@ -459,7 +459,7 @@ void game_new();
 extern bool shop_requested;
 
 // Content hooks of the story, defined in src/logic/story.cpp.
-// Runs after the dialogue stage of every simulated frame; it may show blocking dialogue.
+// Runs after the dialog stage of every simulated frame; it may show blocking dialog.
 void story_update();
 // The player must choose the traveler's classes before exploration continues.
 bool story_class_choice_due();
@@ -475,9 +475,9 @@ CUTSCENE story_cutscene_due();
 // Plays a cutscene, and does nothing for CUTSCENE_NONE. The screen must be black, and the cutscene
 // leaves it black. It borrows the runtime workspace and restores the player's view, so the caller
 // prepares the world afterwards. Call it from a shallow frame, never from a handler or from
-// story_update: a cutscene stacks its script and dialogue on top of its caller.
+// story_update: a cutscene stacks its script and dialog on top of its caller.
 void cutscene_play(CUTSCENE scene);
-// While a cutscene plays, draws its scene as dialogue's background, with `covered` rows under the
+// While a cutscene plays, draws its scene as dialog's background, with `covered` rows under the
 // panel, and returns true. Otherwise it draws nothing and returns false.
 bool cutscene_render_background(uint8_t covered);
 
@@ -495,65 +495,68 @@ void render_battle_offer(uint8_t attack, uint8_t rows, uint8_t choice, bool at_b
 void render_level_up_notice(char const PROGMEM* title, LevelUpNotice notice);
 
 // Block until acknowledged (true) or dismissed with B (false).
-bool dialogue_show(char const PROGMEM* words);
-// Show the speaker's name in a left-aligned panel above the dialogue. An ID with a portrait also
+bool dialog_show(char const PROGMEM* words);
+// Show the speaker's name in a left-aligned panel above the dialog. An ID with a portrait also
 // shows it in a tab above the panel's left end, with the name beside it.
 // NPC_NONE and unknown IDs use the unnamed overlay.
-bool dialogue_show(NPC_ID id, char const PROGMEM* words);
+bool dialog_show(NPC_ID id, char const PROGMEM* words);
 // Announce a successful recruitment with a jingle; called by party_add after updating the party.
 void party_joined(NPC_ID id);
 // Wrap/page the question, then return A = yes or B = no. NPC_NONE and unknown IDs use the unnamed
-// overlay, as dialogue_show does.
-bool dialogue_ask(char const PROGMEM* question);
-bool dialogue_ask(NPC_ID id, char const PROGMEM* question);
+// overlay, as dialog_show does.
+bool dialog_ask(char const PROGMEM* question);
+bool dialog_ask(NPC_ID id, char const PROGMEM* question);
 // Show 2–255 single-line options. Return the zero-based choice, or 255 for B when allowed.
-uint8_t dialogue_options_ex(char const PROGMEM* const PROGMEM* options, uint8_t count,
-                            bool allow_back = true);
+uint8_t dialog_options_ex(char const PROGMEM* const PROGMEM* options, uint8_t count,
+                          bool allow_back = true);
+// The same, with the speaker's name and portrait above the options, as dialog_show draws them.
+uint8_t dialog_options_ex(NPC_ID speaker, char const PROGMEM* const PROGMEM* options, uint8_t count,
+                          bool allow_back);
 
-namespace dialogue_detail {
+namespace dialog_detail {
 
 template<unsigned Size>
-struct DialogueLabel {
+struct DialogLabel {
     char text[Size];
 
-    constexpr DialogueLabel(char const (&label)[Size]) : text{} {
+    constexpr DialogLabel(char const (&label)[Size]) : text{} {
         for(unsigned i = 0; i < Size; ++i)
             text[i] = label[i];
     }
 };
 
-template<DialogueLabel Label, typename Indices = std::make_index_sequence<sizeof(Label.text)>>
-struct DialogueLabelStorage;
+template<DialogLabel Label, typename Indices = std::make_index_sequence<sizeof(Label.text)>>
+struct DialogLabelStorage;
 
-template<DialogueLabel Label, std::size_t... I>
-struct DialogueLabelStorage<Label, std::index_sequence<I...>> {
+template<DialogLabel Label, std::size_t... I>
+struct DialogLabelStorage<Label, std::index_sequence<I...>> {
     static constexpr char PROGMEM TEXT[] = {Label.text[I]...};
 };
 
-template<bool AllowBack, DialogueLabel... Labels>
+template<bool AllowBack, DialogLabel... Labels>
 uint8_t choose() {
     static_assert(sizeof...(Labels) >= 2 && sizeof...(Labels) <= 255);
     static constexpr char const PROGMEM* const PROGMEM OPTIONS[] = {
-        DialogueLabelStorage<Labels>::TEXT...,
+        DialogLabelStorage<Labels>::TEXT...,
     };
-    return dialogue_options_ex(OPTIONS, sizeof...(Labels), AllowBack);
+    return dialog_options_ex(OPTIONS, sizeof...(Labels), AllowBack);
 }
 
-} // namespace dialogue_detail
+} // namespace dialog_detail
 
-template<dialogue_detail::DialogueLabel... Labels>
-uint8_t dialogue_options() {
-    return dialogue_detail::choose<true, Labels...>();
+template<dialog_detail::DialogLabel... Labels>
+uint8_t dialog_options() {
+    return dialog_detail::choose<true, Labels...>();
 }
 
-template<dialogue_detail::DialogueLabel... Labels>
-uint8_t dialogue_options_noback() {
-    return dialogue_detail::choose<false, Labels...>();
+template<dialog_detail::DialogLabel... Labels>
+uint8_t dialog_options_noback() {
+    return dialog_detail::choose<false, Labels...>();
 }
 
-inline constexpr uint8_t DIALOGUE_OPTION_ROWS = 3;
-void render_dialogue_options(char const PROGMEM* const* rows, uint8_t count, uint8_t selected,
-                             uint8_t baseline, bool above, bool below, bool allow_back);
+inline constexpr uint8_t DIALOG_OPTION_ROWS = 3;
+void render_dialog_options(char const PROGMEM* const* rows, uint8_t count, uint8_t selected,
+                           uint8_t baseline, bool above, bool below, bool allow_back);
 // Validate the loaded live object before using saved world or quest state.
 bool save_valid();
 // Validate and place the loaded player, rebuilding transient state. The caller refreshes the world.
@@ -565,12 +568,12 @@ void rpg_render_world(uint8_t covered = 0);
 // scenes with these and add their own actors in between.
 void rpg_render_terrain(Camera camera, uint8_t height);
 void rpg_render_sky(Camera camera);
-// While a battle runs, draws its board as dialogue's background and returns true. Otherwise it draws
+// While a battle runs, draws its board as dialog's background and returns true. Otherwise it draws
 // nothing and returns false.
 bool battle_render_background();
-extern bool dialogue_panel_open;
-// Non-dialogue screens close the retained panel before taking over. Blocks through the animation.
-void dialogue_close();
+extern bool dialog_panel_open;
+// Non-dialog screens close the retained panel before taking over. Blocks through the animation.
+void dialog_close();
 // Eight 20 ms steps per half, using flash-resident ordered-dither erase masks.
 inline constexpr uint8_t FADE_STEPS = 8;
 // Black coverage over the picture, without presenting it: none at step 0, all at FADE_STEPS.
@@ -692,7 +695,7 @@ extern uint8_t const PROGMEM FACE_SPRITES[];
 // none.
 extern uint16_t const PROGMEM FACE_ROW_COUNT;
 extern uint8_t const PROGMEM FACE_PRESENT[];
-// 7x7 dialogue prompt indicators: the A button filled and outlined (0, 1), and a down arrow
+// 7x7 dialog prompt indicators: the A button filled and outlined (0, 1), and a down arrow
 // high and low (2, 3).
 inline constexpr uint8_t PROMPT_FRAME_COUNT = 4;
 inline constexpr uint8_t PROMPT_SIZE = 7;

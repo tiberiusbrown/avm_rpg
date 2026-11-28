@@ -25,13 +25,13 @@ void npc_logic_restore() {
     pending_talk = NPC_NONE;
 }
 
-// Talking only records the request. Blocking dialogue runs later in npc_dialogue().
+// Talking only records the request. Blocking dialog runs later in npc_dialog().
 
 void npc_talk(NPC_ID id) {
     pending_talk = id;
 }
 
-void npc_dialogue() {
+void npc_dialog() {
     NPC_ID id = pending_talk;
     pending_talk = NPC_NONE;
     EssentialContent::talk(id);
