@@ -1,0 +1,203 @@
+#include "cutscenes.h"
+
+#include "ambient.h"
+#include "cutscene.h"
+#include "map_positions.h"
+
+#include <avm.h>
+
+// The opening of a new game. In a ritual chamber, a hooded figure calls creatures into the world,
+// and they walk out of its circle into the dark, until the player has seen enough.
+
+namespace {
+
+constexpr TilePos CIRCLE = positions::RitualCircle;
+constexpr uint8_t FIGURE_ROW = 31;
+// The figure stands in the first actor slot. The summoned creatures take the others as they come.
+constexpr uint8_t FIGURE = 0;
+// Effect slots.
+constexpr uint8_t SWIRL = 0, CASCADE = 1, FLASH = 2, BURST = 3;
+
+// A tile near the circle's center.
+constexpr TilePos beside(int8_t x, int8_t y) {
+    return {CIRCLE.area, (uint8_t)(CIRCLE.x + x), (uint8_t)(CIRCLE.y + y)};
+}
+
+// A way through the circle: where a creature arrives, and where its walk ends, just out of view,
+// so that it leaves the scene. Tiles are offsets from the circle's center.
+struct Route {
+    int8_t x, y;
+    int8_t to_x, to_y;
+    CUTSCENE_WALK walk;
+};
+
+constexpr CUTSCENE_WALK OUT = CUTSCENE_WALK_LEAVE;
+constexpr CUTSCENE_WALK DOWN_AND_OUT = CUTSCENE_WALK_LEAVE | CUTSCENE_WALK_DOWN_FIRST;
+
+// No route crosses the figure or anything that stands on the floor.
+constexpr Route PROGMEM ROUTES[] = {
+    {-2, 0, -5, 0, OUT},  {2, 0, 5, 0, OUT},    {-2, -1, -5, -1, OUT},
+    {2, -1, 5, -1, OUT},  {-2, 1, -5, 1, OUT},  {2, 1, 5, 1, OUT},
+    {-1, 0, -5, 0, OUT},  {1, 0, 5, 0, OUT},    {0, -1, -5, -1, OUT},
+    {0, -1, 5, -1, OUT},  {1, -1, 5, -1, OUT},  {-1, 1, -5, 2, DOWN_AND_OUT},
+    {-1, 1, -1, 3, OUT},  {0, 1, 0, 3, OUT},    {1, 1, 1, 3, OUT},
+};
+constexpr uint8_t ROUTE_COUNT = sizeof(ROUTES) / sizeof(ROUTES[0]);
+
+// The creatures of the world are the sprite rows from the rat to the golem.
+constexpr uint8_t FIRST_CREATURE = 16, CREATURES = 15, SKELETON = 23;
+// Frames for each pixel that a creature walks, by sprite row from the first creature: vermin and
+// wolves scurry, and the dead and the stone shamble.
+constexpr uint8_t PROGMEM PACES[CREATURES] = {1, 1, 1, 1, 2, 2, 2, 2, 3, 2, 1, 2, 2, 2, 3};
+
+// How long the summoning runs, in frames, before the A button offers to end it.
+constexpr uint16_t PROMPT_AFTER = 400;
+// The most actors in the circle at once, the figure included. With the magic around them, one more
+// would overrun the frame.
+constexpr uint8_t CROWD = 5;
+
+// A small generator of the scene's own, so the scene leaves the game's random numbers alone.
+uint16_t roll(uint16_t& seed) {
+    seed = ambient_hash(seed);
+    return seed;
+}
+
+void call(uint8_t sprite_row, CUTSCENE_ARRIVAL arrival, Route const& route) {
+    uint8_t actor = cutscene_free_actor();
+    cutscene_place(actor, sprite_row, beside(route.x, route.y), SOUTH, arrival);
+    cutscene_walk(actor, beside(route.to_x, route.to_y), PACES[sprite_row - FIRST_CREATURE],
+                  route.walk);
+}
+
+// The first to answer are skeletons, in bursts of light.
+RPG_NOINLINE void call_skeletons() {
+    // The routes west, east, and down on either side of the figure.
+    static constexpr uint8_t PROGMEM SKELETON_ROUTES[] = {0, 1, 12, 14};
+    for(uint8_t i = 0; i < sizeof(SKELETON_ROUTES); ++i) {
+        Route route;
+        memcpy_P(&route, &ROUTES[SKELETON_ROUTES[i]], sizeof(route));
+        call(SKELETON, CUTSCENE_ARRIVE_FLASH, route);
+        cutscene_wait(22);
+    }
+    cutscene_wait(40);
+}
+
+// A creature that has not come this round, in no fixed order. Every kind comes once before any
+// comes again.
+uint8_t next_creature(uint16_t& seed, uint16_t& called) {
+    if(called == (1u << CREATURES) - 1)
+        called = 0;
+    uint8_t kind = (uint8_t)(roll(seed) % CREATURES);
+    while(called & (1u << kind))
+        kind = (uint8_t)(kind + 1 < CREATURES ? kind + 1 : 0);
+    called |= (uint16_t)(1u << kind);
+    return (uint8_t)(FIRST_CREATURE + kind);
+}
+
+// Every other creature of the world follows, each in one of the magical ways, with bursts of
+// light between them. It goes on for as long as the player watches: A ends it once the button
+// shows.
+RPG_NOINLINE void summon_until_continued() {
+    uint16_t seed = (uint16_t)(avm_millis() | 1);
+    // The skeletons have come already.
+    uint16_t called = 1u << (SKELETON - FIRST_CREATURE);
+    uint16_t watched = 0;
+    uint8_t creature_wait = 0, burst_wait = 30, spark = 0;
+
+    while(!cutscene_continued()) {
+        if(watched < PROMPT_AFTER && ++watched == PROMPT_AFTER)
+            cutscene_show_prompt();
+
+        if(creature_wait) {
+            --creature_wait;
+        } else if(cutscene_actor_count() < CROWD) {
+            Route route;
+            memcpy_P(&route, &ROUTES[roll(seed) % ROUTE_COUNT], sizeof(route));
+            // Another route is tried on the next frame while someone stands in this one's way in.
+            if(cutscene_clear(beside(route.x, route.y))) {
+                auto arrival = (CUTSCENE_ARRIVAL)(1 + roll(seed) % (CUTSCENE_ARRIVAL_COUNT - 1));
+                call(next_creature(seed, called), arrival, route);
+                creature_wait = (uint8_t)(20 + roll(seed) % 24);
+            }
+        }
+
+        if(burst_wait) {
+            --burst_wait;
+        } else {
+            cutscene_effect((uint8_t)(BURST + spark), CUTSCENE_EFFECT_BURST,
+                            beside((int8_t)(roll(seed) % 7 - 3), (int8_t)(roll(seed) % 3 - 1)));
+            // A burst is heard only between the louder sounds of the arrivals.
+            sfx_ambient(SFX_ARCANE_SPARK);
+            spark = (uint8_t)(spark == 2 ? 0 : spark + 1);
+            burst_wait = (uint8_t)(25 + roll(seed) % 40);
+        }
+
+        cutscene_wait(1);
+    }
+}
+
+void burst(uint8_t effect, int8_t x, int8_t y) {
+    cutscene_effect(effect, CUTSCENE_EFFECT_BURST, beside(x, y));
+    sfx_play(SFX_ARCANE_SPARK);
+    cutscene_wait(16);
+}
+
+// Comets begin to circle the figure, sparks cascade and burst around, and the magic breaks loose.
+RPG_NOINLINE void gather_magic() {
+    cutscene_effect(SWIRL, CUTSCENE_EFFECT_SWIRL, CIRCLE);
+    sfx_play(SFX_ARCANE_SWIRL);
+    cutscene_wait(60);
+    cutscene_effect(CASCADE, CUTSCENE_EFFECT_CASCADE, CIRCLE);
+    sfx_play(SFX_ARCANE_CASCADE);
+    cutscene_wait(75);
+    burst(BURST, -2, -1);
+    burst(BURST + 1, 2, 0);
+    burst(BURST + 2, 1, -1);
+    burst(BURST, -1, 1);
+    sfx_play(SFX_ARCANE_CASCADE);
+    cutscene_wait(50);
+
+    cutscene_effect(FLASH, CUTSCENE_EFFECT_FLASH, CIRCLE);
+    sfx_play(SFX_ARCANE_SURGE);
+    cutscene_wait(4);
+    cutscene_effect(BURST, CUTSCENE_EFFECT_BURST, beside(-2, 0));
+    cutscene_effect(BURST + 1, CUTSCENE_EFFECT_BURST, beside(2, 0));
+    cutscene_effect(BURST + 2, CUTSCENE_EFFECT_BURST, beside(0, -1));
+    cutscene_wait(45);
+    sfx_play(SFX_ARCANE_CASCADE);
+    cutscene_wait(50);
+}
+
+} // namespace
+
+void cutscene_opening() {
+    cutscene_set_scene(positions::RitualPanStart);
+    cutscene_place(FIGURE, FIGURE_ROW, CIRCLE, SOUTH);
+    music_play(MUSIC_CREEPY);
+    cutscene_fade_in(6);
+
+    // The camera drifts from among the tombs to the circle and the figure in it.
+    cutscene_wait(40);
+    cutscene_pan(positions::RitualReveal, 320);
+    cutscene_wait_camera();
+    cutscene_wait(30);
+    cutscene_say(NPC_HOODED_FIGURE, F("At last... the hour is nigh."));
+
+    // It goes on past the altar, and comes to rest on the figure.
+    cutscene_pan(positions::RitualAltar, 150);
+    cutscene_wait_camera();
+    cutscene_pan(CIRCLE, 120);
+    cutscene_wait_camera();
+    cutscene_wait(20);
+    cutscene_say(NPC_HOODED_FIGURE, F("Come forth, my friends! My warriors! My servants...."));
+
+    gather_magic();
+    cutscene_say(NPC_HOODED_FIGURE, F("Be free of your imprisonment! This world calls for you. "
+                                      "This world begs to be conquered!"));
+    cutscene_wait(20);
+
+    // The comets and the cascade go on while the creatures come.
+    call_skeletons();
+    summon_until_continued();
+    cutscene_fade_out(10);
+}

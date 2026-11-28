@@ -1,5 +1,6 @@
-"""Content checks: the village and forest clearing, the house interiors, the boulder gate and
-the tile semantics that assets/maps/AUTHORING.md and AUTHORING_INTERIOR.md describe."""
+"""Content checks: the village and forest clearing, the house interiors, the boulder gate, the
+ritual chamber and the tile semantics that assets/maps/AUTHORING.md, AUTHORING_INTERIOR.md and
+AUTHORING_DUNGEON.md describe."""
 
 import re
 import sys
@@ -14,7 +15,7 @@ from generate_assets import (CHUNK_HEIGHT, CHUNK_WIDTH, collision_pixel_solid, l
 
 maps, tiles, names = load_world(ROOT)
 by_symbol = {m.symbol: m for m in maps}
-assert set(by_symbol) == {"OUTDOOR", "INTERIORS"}
+assert set(by_symbol) == {"OUTDOOR", "INTERIORS", "RITUAL"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -822,7 +823,7 @@ INTERIOR_TILESETS = {
         },
     },
     "dungeon": {
-        "named": 99,
+        "named": 132,
         "walkable": {
             "ARCHWAY", "BARS_DOOR_OPEN", "BLOCK_LOWERED", "BONES",
             "CARPET_BOTTOM", "CARPET_BOTTOM_LEFT", "CARPET_BOTTOM_RIGHT", "CARPET_CENTER",
@@ -833,7 +834,10 @@ INTERIOR_TILESETS = {
             "LADDER_UP", "PRESSURE_PLATE", "PRESSURE_PLATE_DOWN", "PUDDLE",
             "RUNE", "RUNE_LIT", "SPIKES_DOWN", "STAIRS_DOWN",
             "STAIRS_UP", "TRAPDOOR",
-        },
+        }
+        # The ritual circle is flat paint on the floor. Its four corner cells are plain floor.
+        | {f"RITUAL_R{row}C{col}" for row in range(5) for col in range(7)
+           if (row, col) not in ((0, 0), (0, 6), (4, 0), (4, 6))},
     },
 }
 SHARED = [
@@ -931,6 +935,40 @@ for path in sorted((ROOT / "assets/images").glob("*.png")):
                         for j in range(4)
                         for i in range(4)
                     ), f"{path.name}: checkerboard stipple in cell {(left // 16, top // 16)}"
+
+# The ritual chamber of the opening cutscene. No game rule leads there, so these checks keep the
+# scene whole: one closed room whose floor can all be reached, the circle laid out around its
+# center marker, and something that moves on every screen.
+ritual = by_symbol["RITUAL"]
+assert ritual.tileset == "dungeon" and 255 not in ritual.data
+
+
+def chamber(x, y):
+    return ritual.tiles[ritual.data[y * ritual.width + x]]
+
+
+circle_x, circle_y = position("RitualCircle")
+for row in range(5):
+    for col in range(7):
+        here = chamber(circle_x - 3 + col, circle_y - 2 + row)["symbol"]
+        if (row, col) in ((0, 0), (0, 6), (4, 0), (4, 6)):
+            assert here.startswith("FLOOR_"), (row, col, here)
+        else:
+            assert here == f"RITUAL_R{row}C{col}", (row, col, here)
+reached = standing_tiles(Ground(ritual).walk(position(ritual.spawn)))
+for y in range(ritual.height):
+    for x in range(ritual.width):
+        tile = chamber(x, y)
+        if tile["collision"] == 0:
+            assert (x, y) in reached, f"the ritual chamber floor at {(x, y)} is walled off"
+        if tile["symbol"].startswith("FLOOR_"):
+            assert any(
+                any(rows is not None for rows in chamber(x + dx, y + dy)["phases"])
+                for dx in range(-5, 6) for dy in range(-3, 4)
+                if 0 <= x + dx < ritual.width and 0 <= y + dy < ritual.height
+            ), f"nothing moves in sight of {(x, y)}"
+for name in ("RitualPanStart", "RitualReveal", "RitualAltar", "RitualCircle"):
+    assert names[name]["area"] == ritual.area, name
 
 # Static NPC images block with convex shapes, and the boulders fill their cells.
 symbols, collisions, _, _ = static_npc_frames(ROOT)

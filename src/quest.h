@@ -147,9 +147,10 @@ LevelUpNotice quest_take_level_ups();
 void render_quest_notice(QuestNotice const& notice);
 // Clears transient evaluations and notices on a new game or a loaded save.
 void quest_reset();
-// A battle borrows the workspace that holds the transient quest state, so its screen shows the
-// waiting notices first and calls this afterwards, before any victory code runs. The state starts
-// empty, and every quest that watches a flag is due for evaluation again, so no change is lost.
+// A battle or a cutscene borrows the workspace that holds the transient quest state, so the
+// waiting notices show first, and it calls this afterwards, before any code that follows it runs.
+// The state starts empty, and every quest that watches a flag is due for evaluation again, so no
+// change is lost.
 void quest_resume_after_battle();
 // Saved quest state is valid when the selection names a defined ID and every quest is consistent.
 bool quest_saved_state_valid();

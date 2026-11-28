@@ -1,0 +1,14 @@
+// The magic breaks loose: a roar of noise under a note that leaps upward and rings away.
+sfx
+volume max
+automation 8ms
+instrument swell { wave noise volume 3 volume_slide { to 13 over 120ms } }
+instrument roar { wave noise volume 13 volume_slide { to 0 over 620ms } }
+instrument leap {
+    wave pulse duty 50% volume 11
+    frequency_slide { delta 2400cents over 360ms }
+    lfo { target pitch depth 60cents period 60ms }
+    volume_slide { to 0 over 740ms }
+}
+channel 3 octave 4 { c:120ms@swell c:620ms@roar }
+channel 1 leap octave 2 { e:740ms }

@@ -36,7 +36,7 @@ Development is **incremental, not one-shot**. The team first proves AVM integrat
 - Real-time simulation of every NPC, complex daily schedules, physics-heavy action combat, or large active crowds.
 - Multiplayer, user-generated quests, a runtime scripting VM, general-purpose scene editor on-device, or procedural generation as a substitute for handcrafted-feeling content.
 - A vast but empty map, an infinite quest generator, or an obligation to complete all side content before the ending.
-- Fully voice-acted dialogue, colored artwork, large cutscenes, or unbounded free-form text input.
+- Fully voice-acted dialogue, colored artwork, or unbounded free-form text input.
 
 ## 2. Project decisions and ownership
 

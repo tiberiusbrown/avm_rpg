@@ -1085,3 +1085,24 @@ python3 projects/avm_rpg/tools/profile_frames.py --artifacts projects/avm_rpg/bu
 RPG_FRAME_ALL=1 python3 projects/avm_rpg/tools/profile_frames.py ... --mode normal   # all-frame profile
 ```
 
+
+## Cutscene frames (2026-11-28)
+
+A cutscene frame has the exploration budget of 320,000 cycles at 50 FPS, and the device suite
+holds every one to it. The heaviest scene is the endless summoning at the end of the opening: the
+room's tiles and ambient effects, the hooded figure and up to four creatures, nine orbiting motes,
+six cascading sparks, bursts, arrivals and the A button, with the song and sound effects playing.
+
+| Version of the summoning | Average busy cycles | Worst frame |
+| --- | ---: | ---: |
+| 16x16 particles, eight sparks, five creatures | about 295,000 | over 320,000 |
+| 8x8 particles, tile window reloaded only when the view crosses a tile | about 266,000 | 318,901 |
+| Also six sparks, four creatures, shifts in place of signed divisions | about 242,000 | 285,916 |
+
+The averages come from 10-second `avm-prof` windows of the shipping guest. The worst frames are
+from the device story scenario; the last row ran the summoning for 120 emulated seconds. Sparks
+and motes are the cost to watch in a new scene: with 16x16 sprites, the swirl and the cascade
+took about a third of the frame between them.
+
+The scene's state is 263 bytes of the 270-byte runtime workspace. Cutscenes add one byte of
+static RAM and leave the complete stack bound at 236 bytes.

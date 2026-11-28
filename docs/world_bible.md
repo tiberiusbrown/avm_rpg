@@ -30,13 +30,21 @@ opens only toward the village.
 
 ## Story so far
 
-Alden wakes in the clearing, pushes the boulders aside and walks home. Eliza is waiting there:
-a giant rat, bigger than anything she has seen, is inside her home. On seeing it, Alden decides
-how to move and fight. See [the story](story.md) and, for quest
-mechanics and dependencies, [game logic](game_logic.md).
+While the hooded figure calls monsters into the world, Alden wakes in the clearing, pushes the
+boulders aside and walks home. Eliza is waiting there: a giant rat, bigger than anything she has
+seen, is inside her home. On seeing it, Alden decides how to move and fight. See
+[the story](story.md) and, for quest mechanics and dependencies, [game logic](game_logic.md).
+
+## The hooded figure
+
+Somewhere, in a candlelit chamber of tombs and skulls, a necromancer in a white hood stands in a
+ritual circle. At the start of the story he calls skeletons and every other kind of monster out of
+their imprisonment and into the world, which he says begs to be conquered. The monsters are his
+friends, warriors and servants. He is known only as the Hooded Figure.
 
 ## Open questions
 
+- Who the hooded figure is, where the ritual chamber lies, and what had imprisoned the monsters.
 - Why the watchman keeps the village closed, and what lies beyond the bridge.
 - Who will live in the other houses, and what the shop and inn will offer.
 - Why the path to the southern clearing is fenced.

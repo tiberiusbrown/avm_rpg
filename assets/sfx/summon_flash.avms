@@ -1,0 +1,12 @@
+// A creature arrives in a burst of light: a quick rising zap.
+sfx
+volume max
+automation 8ms
+instrument zap {
+    wave pulse duty 12.5% volume 9
+    frequency_slide { delta 1900cents over 120ms }
+    volume_slide { to 0 over 200ms }
+}
+instrument pop { wave noise volume 7 volume_slide { to 0 over 60ms } }
+channel 3 pop octave 6 { c:64ms }
+channel 1 zap octave 4 { a:208ms }

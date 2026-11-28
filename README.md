@@ -4,7 +4,10 @@ C++20 exploration on the 128x64 Arduboy AVM display, with 16x16 terrain and
 alpha-masked characters. Use the D-pad to move, A to interact, and B to open the pause menu.
 Walking into a hostile creature or blocking its step starts a battle.
 
-Alden wakes from a nap in a forest clearing west of the village. Boulders have rolled into the
+A new game opens with a [cutscene](docs/game_logic.md#21-opening): the camera drifts through a
+ritual chamber to a hooded figure, who calls skeletons and then every other creature into the
+world. The summoning goes on until A, once the blinking button appears. Then Alden wakes from a
+nap in a forest clearing west of the village. Boulders have rolled into the
 only way out, so the first task is to push them aside and walk home. There Eliza is waiting with a
 problem: a giant rat in her bedroom. The [story](docs/story.md) tells the opening, the
 [world bible](docs/world_bible.md) describes the village and its residents, and the
@@ -112,7 +115,7 @@ The FamiTracker reference files remain in `assets/music/imported/`.
 | Steel at Dawn | Original fantasy battle theme | D minor / 4/4 | 152 | About 12.6 s |
 | Call of Venlor | Epic main title: a galloping march in which the singing Venlor theme returns between new tunes | D major / 4/4 | 160 | 63.000 s |
 | Stone and Shadow | Dark, foreboding cave march: swelling drone, tolling bell, distant drums and a slow minor tune with a glimmer in the middle (`cave.avms`) | E minor / 4/4 | 68 | 91.765 s |
-| Where the Light Ends | Super creepy special-purpose track, kept for a later scene and played by no area yet (`creepy.avms`) | D Phrygian / 4/4 | 56 | 85.714 s |
+| Where the Light Ends | Super creepy special-purpose track of the opening cutscene (`creepy.avms`) | D Phrygian / 4/4 | 56 | 85.714 s |
 
 [`peaceful.avms`](assets/music/peaceful.avms) is *Morning in the Meadow*, the song of the outdoors and the interiors: 24 bars at 76 BPM in G major, in one quiet style. A breathy flute sings its own eight-bar tune
 over G Em C D | G Em C D, with a rocking harp (one chord a bar, in eighth notes) and slow saw roots, and no
@@ -159,9 +162,9 @@ It does not quote the Venlor theme. The generated catalog exposes it as `MUSIC_C
 **Stone and Shadow**.
 
 [`creepy.avms`](assets/music/creepy.avms) is *Where the Light Ends*, the cave's earlier song, now a super creepy
-special-purpose track held back for a later scene (20 bars at 56 BPM, D Phrygian and chromatic: a breathing
-drone, drips a semitone or a tritone off the drone, a limping music box, a heartbeat and a scream). No area plays
-it, and `tests/test_story.cpp` asserts so. Play it with `music_play(MUSIC_CREEPY)`.
+special-purpose track (20 bars at 56 BPM, D Phrygian and chromatic: a breathing drone, drips a semitone or a
+tritone off the drone, a limping music box, a heartbeat and a scream). The
+[opening cutscene](docs/game_logic.md#21-opening) plays it. No area does, and `tests/test_story.cpp` asserts so.
 
 Sound effects cover battles, menus, mechanisms, doors and the places themselves. Each
 `assets/sfx/*.avms` score is a one-shot effect, and the build compiles them all with
@@ -205,6 +208,8 @@ surroundings never cut off a sound that answers the player.
 | `creak`, `fire_crackle` | A house floor creaks, and a hearth, stove, campfire or torch crackles |
 | `drip_a`, `drip_b`, `bat_squeak`, `crystal_chime`, `steam_hiss`, `rumble` | In the cave, drops fall, bats wheel, crystals ring, a vent starts to blow and stone settles |
 | `wisp_moan`, `chain_rattle` | In the dungeon, a wisp moans and a chain stirs in the dark |
+| `arcane_swirl`, `arcane_cascade`, `arcane_spark`, `arcane_surge` | In the opening cutscene, magic gathers, rains down, bursts and breaks loose |
+| `summon_flash`, `summon_blink`, `summon_smoke`, `summon_bolt`, `summon_vortex` | A cutscene actor arrives in a burst of light, a flicker, a cloud, a lightning strike or a vortex |
 
 The pause menu ticks as it opens and with every move through its list, with one of five small
 sounds chosen at random, so a list never sounds mechanical. A plays `select` and B plays `cancel`.
@@ -287,7 +292,7 @@ bottom of the room to leave.
 **Static objects**, such as the boulders, are NPCs drawn from their own image sheet and collide
 with per-image pixel masks. See [static objects](docs/essential_npcs.md#static-objects).
 
-**This development build requires save version 26.** The traveler's saved party identity is
+**This development build requires save version 27.** The traveler's saved party identity is
 `NPC_ALDEN`, so earlier development saves are rejected. The live, pointer-free
 `Game` struct is saved directly from AVM's `.saved` prefix, including 16 defeated-enemy
 bits and the shared two-byte respawn countdown. Validation checks the countdown,
@@ -345,6 +350,10 @@ reports are verified by the full-LTO guest link.
   `docs/quest_programming.md` describes the architecture. `tests/test_story.cpp` plays the story,
   `tests/test_quest_catalog.cpp` and `tests/test_quest_validation.py` cover the framework, and
   `tests/test_content.py` checks the maps, including that the boulder puzzle cannot trap the player.
+- `src/cutscene.h`, `src/cutscene.cpp` and `src/cutscene_stage.h`: the shared cutscene player (camera
+  pans, actors, magic effects, dialogue, waits, fades and the A button). Scripts live in
+  `src/logic/`, and `assets/maps/ritual.tmx` is the opening's scene. `tests/test_cutscene.cpp`
+  covers the scene logic. [Game logic](docs/game_logic.md#24-cutscenes) says how to add one.
 - `tests/fixtures/`: a synthetic cast, maps, enemies and patrol, which the engine tests use so that
   they do not depend on the game's content.
 - `assets/music/*.avms`: all editable soundtrack scores.

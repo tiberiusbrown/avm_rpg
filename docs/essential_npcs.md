@@ -84,7 +84,8 @@ and is cast afresh at the new site. A puzzle of objects should therefore lie ins
 
 Each owning area header specializes `NpcPolicy<ID>` and `NpcContent<ID>` for its essential
 NPCs. The stable identities in `npc_ids.h` run from 1 through `NPC_ID_LIMIT - 1`.
-`NPC_ALDEN` is the player: it has a name and portrait, and its policy places it nowhere.
+`NPC_ALDEN` is the player: it has a name and portrait, and its policy places it nowhere. The
+policy of `NPC_HOODED_FIGURE`, the speaker of the opening cutscene, places it nowhere either.
 `NpcContent` supplies the name, definition and dialogue. Name positions in Tiled; do not duplicate coordinates in C++.
 For example:
 

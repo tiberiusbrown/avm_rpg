@@ -1,0 +1,13 @@
+// A creature steps out of a cloud: a soft puff of air over a low note.
+sfx
+volume max
+automation 8ms
+instrument rise { wave noise volume 2 volume_slide { to 8 over 80ms } }
+instrument fall { wave noise volume 8 volume_slide { to 0 over 280ms } }
+instrument murmur {
+    wave pulse duty 50% volume 6
+    frequency_slide { delta -600cents over 280ms }
+    volume_slide { to 0 over 340ms }
+}
+channel 3 octave 3 { c:80ms@rise c:280ms@fall }
+channel 1 murmur octave 3 { g:340ms }

@@ -3,6 +3,10 @@
 #include <stdint.h>
 
 enum SFX : uint8_t {
+    SFX_ARCANE_CASCADE,
+    SFX_ARCANE_SPARK,
+    SFX_ARCANE_SURGE,
+    SFX_ARCANE_SWIRL,
     SFX_ARROW_HIT,
     SFX_BAT_SQUEAK,
     SFX_BATTLE_START,
@@ -68,6 +72,11 @@ enum SFX : uint8_t {
     SFX_STEAM_HISS,
     SFX_STEP,
     SFX_STRIKE,
+    SFX_SUMMON_BLINK,
+    SFX_SUMMON_BOLT,
+    SFX_SUMMON_FLASH,
+    SFX_SUMMON_SMOKE,
+    SFX_SUMMON_VORTEX,
     SFX_SWEEP,
     SFX_THRUST,
     SFX_VAULT,

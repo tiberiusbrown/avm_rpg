@@ -158,7 +158,7 @@ static constexpr auto FADE_SPRITE PROGMEM = [] {
 }();
 
 // Apply black coverage without presenting, so an overlay can remain bright above the world.
-static void draw_fade(uint8_t step) {
+void draw_fade(uint8_t step) {
     if(step >= FADE_STEPS) {
         avm_draw_filled_rect_black(0, 0, DISPLAY_WIDTH, 64);
     } else if(step) {
@@ -418,19 +418,33 @@ RPG_NOINLINE static void draw_actors(Camera c) {
     }
 }
 
-// Terrain, the effects that lie on it, the actors, and then the birds above them. Each pass is
-// out of line, so only one pass's locals are on the stack at a time.
-void rpg_render_world(uint8_t covered) {
-    uint8_t height = 64 - covered;
-    Camera shown = covered ? game_camera(height) : camera;
+// The terrain and the effects that lie on it. Inline, so the world renderer pays no extra call.
+static inline __attribute__((always_inline)) void draw_terrain(Camera shown, uint8_t height) {
     draw_tiles(shown, height);
-    uint8_t tileset = area_tileset(game.area);
-    if(tileset_has_ambient(tileset)) {
+    if(tileset_has_ambient(area_tileset(game.area))) {
         // Most frames have no gust in view, and that test needs only the camera's tile.
         if(gust_in_view(gust_origin(shown)))
             draw_gusts(shown, height);
         draw_ambient_tiles(shown, height);
     }
+}
+
+void rpg_render_terrain(Camera camera, uint8_t height) {
+    draw_terrain(camera, height);
+}
+
+void rpg_render_sky(Camera camera) {
+    if(tileset_has_sky(area_tileset(game.area)))
+        draw_birds(camera);
+}
+
+// Terrain, the effects that lie on it, the actors, and then the birds above them. Each pass is
+// out of line, so only one pass's locals are on the stack at a time.
+void rpg_render_world(uint8_t covered) {
+    uint8_t height = 64 - covered;
+    Camera shown = covered ? game_camera(height) : camera;
+    draw_terrain(shown, height);
+    uint8_t tileset = area_tileset(game.area);
     draw_actors(shown);
     if(tileset_has_sky(tileset))
         draw_birds(shown);

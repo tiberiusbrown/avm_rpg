@@ -37,12 +37,15 @@ extern "C" void rpg_render_end();
 // A Journal redraw, which is not a frame and does not advance the frame serial.
 extern "C" void rpg_qa_journal_begin();
 extern "C" void rpg_qa_journal_end();
+// A cutscene frame, which is held to the frame budget but is not an exploration frame.
+extern "C" void rpg_qa_cutscene_begin();
+extern "C" void rpg_qa_cutscene_end();
 #else
 #define RPG_PHASE(value) ((void)0)
 #define RPG_QA_MARK(call) ((void)0)
 #endif
 
-inline constexpr uint8_t SAVE_VERSION = 26;
+inline constexpr uint8_t SAVE_VERSION = 27;
 
 enum {
     BTN_B = 4,
@@ -464,6 +467,20 @@ void story_choose_classes(MOVEMENT_CLASS movement, ATTACK_CLASS attack);
 // The pause items that the story has not unlocked yet, one bit per PAUSE_ITEM.
 uint16_t story_locked_menu_items();
 
+// The scripted scenes. src/logic/cutscenes.h declares their scripts.
+enum CUTSCENE : uint8_t { CUTSCENE_NONE, CUTSCENE_OPENING };
+// The cutscene that must play before exploration goes on, or CUTSCENE_NONE. It is asked after a
+// title screen or a load, while the screen is black, and after each exploration frame.
+CUTSCENE story_cutscene_due();
+// Plays a cutscene, and does nothing for CUTSCENE_NONE. The screen must be black, and the cutscene
+// leaves it black. It borrows the runtime workspace and restores the player's view, so the caller
+// prepares the world afterwards. Call it from a shallow frame, never from a handler or from
+// story_update: a cutscene stacks its script and dialogue on top of its caller.
+void cutscene_play(CUTSCENE scene);
+// While a cutscene plays, draws its scene as dialogue's background, with `covered` rows under the
+// panel, and returns true. Otherwise it draws nothing and returns false.
+bool cutscene_render_background(uint8_t covered);
+
 // Returns true when the update teleported the player, so the area changed.
 bool game_update(uint8_t held, uint8_t pressed = 0);
 bool actor_move(Actor* actor, DIRECTION dir, uint8_t pixels);
@@ -543,6 +560,11 @@ bool save_valid();
 bool save_restore();
 // Rendering may shrink the world viewport without changing Game or reloading tiles.
 void rpg_render_world(uint8_t covered = 0);
+// The terrain of the area in game.area with the effects that lie on it, from the tile window, for
+// a view `height` rows tall; and the birds that fly over an outdoor area. Cutscenes draw their
+// scenes with these and add their own actors in between.
+void rpg_render_terrain(Camera camera, uint8_t height);
+void rpg_render_sky(Camera camera);
 // While a battle runs, draws its board as dialogue's background and returns true. Otherwise it draws
 // nothing and returns false.
 bool battle_render_background();
@@ -551,6 +573,8 @@ extern bool dialogue_panel_open;
 void dialogue_close();
 // Eight 20 ms steps per half, using flash-resident ordered-dither erase masks.
 inline constexpr uint8_t FADE_STEPS = 8;
+// Black coverage over the picture, without presenting it: none at step 0, all at FADE_STEPS.
+void draw_fade(uint8_t step);
 void show_fade(uint8_t step);
 void fade_to_black();
 void fade_world_out();
@@ -632,6 +656,8 @@ void input_wait_frame();
 void title_screen();
 void pre_title_screen();
 void explore();
+// Prepares the world behind a black screen and fades it in with the area's song.
+void reveal_exploration();
 // Return to the caller before opening Audio/Party or performing an action, keeping modal frames
 // shallow.
 MENU_EXIT menu_screen(BattleScreen const* battle = nullptr, PAUSE_ITEM initial = PAUSE_RESUME);
@@ -669,6 +695,9 @@ extern uint8_t const PROGMEM FACE_PRESENT[];
 // 7x7 dialogue prompt indicators: the A button filled and outlined (0, 1), and a down arrow
 // high and low (2, 3).
 inline constexpr uint8_t PROMPT_FRAME_COUNT = 4;
+inline constexpr uint8_t PROMPT_SIZE = 7;
+// A waiting indicator changes between its two frames this often.
+inline constexpr uint8_t PROMPT_BLINK_FRAMES = 25;
 extern uint8_t const PROGMEM PROMPT_SPRITES[];
 // The ambient creatures and effects, ambient16.png: 16x16 plus-mask frames that ambient.h names.
 extern uint8_t const PROGMEM AMBIENT_SPRITES[];

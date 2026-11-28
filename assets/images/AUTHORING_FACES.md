@@ -12,12 +12,12 @@ match in its NPC's sprite.
 - `assets/images/actors16.png`: the overworld sprites. A face follows its NPC's sprite.
 - `assets/images/actors16_descriptions.md`: the sex, hair and head covering of every person
   row. It is the reference a face is drawn from.
-- `src/npc_ids.h`: `NPC_ID` sets the identity associated with each portrait row.
+- `src/npc_ids.h`: the `NPC_ID` values, in whose order `faces32.json` assigns portraits.
 
 ## Status
 
 The generator reads the sheet into `FACE_SPRITES` and `FACE_PRESENT` in `generated/sprites.cpp`,
-and `src/dialogue_overlay.cpp` draws the face of the NPC that speaks. Each sprite row has four
+and `src/dialogue_overlay.cpp` draws the face of the NPC that speaks. Each sheet row has four
 portraits. The current dialogue assignments use pair 0. To assign a portrait to a speaker,
 put its zero-based `[row, pair]` in `faces32.json` at the speaker's NPC ID. A `null` entry,
 an all-black pair, or an ID beyond the assignment list uses the plain name panel.
@@ -37,40 +37,44 @@ for input or eases in or out.
 | --- | --- |
 | Frame size | 32x32 |
 | Columns | Four pairs of 32-pixel columns. The left frame in each pair has the mouth closed and the right frame has it open. |
-| Rows | Row `n` matches actor sprite row `n` across all four pairs. |
-| Size | 256x512 |
+| Rows | A row's position means nothing: `faces32.json` assigns each portrait. Add rows as needed. |
+| Size | 256 pixels wide; 32 for each row |
 | Pixels | Opaque black or opaque white only |
 | Background | Opaque black everywhere. Never transparent. |
 
 Use `null` for `NPC_NONE` and for any unused NPC IDs between assignments.
 Fill any unused slots on the sheet with opaque black.
 
+Rows 0-15 happen to follow the people in the same rows of `actors16.png`. That is not a rule:
+put a new portrait in any free slot or in a new row, whatever sprite its speaker wears.
+
 ## Dialogue assignments
 
 - **Assign dialogue portraits by NPC ID.** Two NPCs that share a sprite row can
-  have different faces.
+  have different faces, and a portrait's row need not match its speaker's sprite row.
 - **Match the sprite.** The face must agree with the NPC's sprite in sex, hair colour and
   style, and head covering, as written in `actors16_descriptions.md`. Hair hidden by a hood
   stays hidden.
 - **Draw an original face. Never scale up the sprite's head.** The face is a complete redraw
   in the style below.
 - **When a sprite changes, change the description and the face with it.** A character moved to
-  another row takes a face that follows the new row.
+  another sprite takes a face that follows the new one.
 
-| NPC ID | Name | Row in pair 0 | What the face shows |
+| NPC ID | Name | Portrait row, pair 0 | What the face shows |
 | --- | --- | --- | --- |
 | 1 `NPC_ELIZA` | Eliza | 8 | Female. Long center-parted medium-brown hair, round cheeks and neckline. |
 | 2 `NPC_BRAM` | Bram | 7 | Male. Bald crown, black hair at the sides, and a black moustache. |
 | 3 `NPC_ALDEN` | Alden | 0 | Male. Short medium-brown hair with a straight fringe, round cheeks and a plain V-neck collar. |
+| 8 `NPC_HOODED_FIGURE` | Hooded Figure | 16 | A pointed white hood with a drooping tip. The upper face is in shadow, with two glinting eyes; the nose, mouth, gaunt cheeks and chin are lit. Follows actor sprite row 31. |
 
 ## Portrait library
 
-Coordinates start at zero. Each row below identifies a row in both
-[`faces32.png`](faces32.png) and [`actors16.png`](actors16.png). Pairs 0–3
-use frame columns 0–1, 2–3, 4–5, and 6–7 respectively.
-The [actor descriptions](actors16_descriptions.md) record the shared sprite traits.
+Coordinates start at zero. Pairs 0–3 use frame columns 0–1, 2–3, 4–5, and 6–7 of
+[`faces32.png`](faces32.png) respectively. Rows 0-15 were drawn after the same rows of
+[`actors16.png`](actors16.png), whose shared traits the
+[actor descriptions](actors16_descriptions.md) record.
 
-| Actor and portrait row | Pair 0 | Pair 1 | Pair 2 | Pair 3 |
+| Portrait row | Pair 0 | Pair 1 | Pair 2 | Pair 3 |
 | --- | --- | --- | --- | --- |
 | 0 | Alden | Hatched side sweep, round cheeks | Cropped fringe, angular face, tied collar | Blunt fringe, square face, large ears |
 | 1 | Swept black fringe, angled brows, overlapping collar | Straight black fringe, raised collar | Swept black fringe, cheek crease | Shaggy black fringe, oval face |
@@ -88,6 +92,7 @@ The [actor descriptions](actors16_descriptions.md) record the shared sprite trai
 | 13 | Long uneven dark curls, angular chin, dress pin | Long tight waves, square face | Long corkscrew curls, tapered chin | Broad uneven waves, lined cheeks |
 | 14 | Polka-dot kerchief with a diagonal fold and side ties | Polka-dot kerchief tied on the right, round chin | Snug polka-dot kerchief, cheek creases | Left-tied polka-dot kerchief, long face |
 | 15 | Long center-parted silver hair, no brows, cheek creases, folded collar | Long silver waves, long cheeks, folded collar | Long symmetric silver waves, round neckline | Long center-parted silver hair, angular jaw |
+| 16 | Hooded Figure | Empty | Empty | Empty |
 
 ## Art style
 

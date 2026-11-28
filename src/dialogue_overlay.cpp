@@ -38,11 +38,10 @@ static constexpr uint8_t LAST_LINE = FIRST_LINE + (DIALOGUE_VISIBLE_LINES - 1) *
 // The last line carries the prompt at its right end, so text on that line stops short of it. A page
 // waiting for A shows a 7x7 indicator, and a question shows its legend. Easing in and out draws
 // the indicator in its first frame.
-static constexpr uint8_t PROMPT_SIZE = 7, PROMPT_GAP = 2;
+static constexpr uint8_t PROMPT_GAP = 2;
 static constexpr uint8_t PROMPT_X = RIGHT - PROMPT_SIZE;
 static constexpr uint8_t PROMPT_Y = LAST_LINE - ASCENT - 1;
 static constexpr uint8_t PROMPT_TEXT_RIGHT = PROMPT_X - PROMPT_GAP;
-static constexpr uint8_t PROMPT_BLINK_FRAMES = 25;
 
 // Frames run at 50 Hz. Each letter appears on its own frame and blips for that frame.
 // A prompt ignores A for half a second so a press that finished typing cannot advance. Its
@@ -165,10 +164,11 @@ __attribute__((noinline)) static void draw_name(NPC_ID id, uint8_t offset = 0) {
     avm_draw_text(left + LEFT, top + BORDER + PADDING + ASCENT, name);
 }
 
-// The background behind the panel: the battlefield while a battle runs, and otherwise the world. The
-// check lives here, so exploration's own world renderer pays nothing for battles.
+// The background behind the panel: the battlefield while a battle runs, the scene while a cutscene
+// plays, and otherwise the world. The checks live here, so exploration's own world renderer pays
+// nothing for battles and cutscenes.
 static inline __attribute__((always_inline)) void draw_background(uint8_t covered) {
-    if(!battle_render_background())
+    if(!battle_render_background() && !cutscene_render_background(covered))
         rpg_render_world(covered);
 }
 

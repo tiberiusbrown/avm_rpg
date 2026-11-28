@@ -17,6 +17,10 @@ from generate_assets import load_world
 
 TIMINGS = {}
 
+# A presses, one every 1.6 emulated seconds, that outlast the opening cutscene, its lines and
+# the button that ends it.
+OPENING_PRESSES = 45
+
 
 def run(argv, log):
     started = time.monotonic()
@@ -75,11 +79,10 @@ def main():
         "avm button set A",
         "avm run-for 100ms",
         "avm button set",
-        # A new game opens with a line from the traveler, which A closes.
-        "avm run-for 2500ms",
-        "avm button set A",
-        "avm run-for 100ms",
-        "avm button set",
+        # A new game opens with its cutscene and then a line from the traveler. A closes each
+        # line, and the game ignores it while the scene plays.
+        *["avm run-for 1500ms", "avm button set A", "avm run-for 100ms", "avm button set"]
+        * OPENING_PRESSES,
         "avm run-for 500ms",
         "expr (int)game.ticks",
         "expr (int)game.player.x",
@@ -266,7 +269,8 @@ def main():
                 "record",
                 artifacts / f"{name}.elf",
                 "--warmup",
-                "1s",
+                # The replay presses through the opening cutscene before it walks.
+                "65s",
                 "--for",
                 "8s" if args.full else "100ms",
                 "--native",

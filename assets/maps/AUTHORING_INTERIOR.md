@@ -12,7 +12,7 @@ guides, which build on this one.
 | --- | --- | --- | --- | --- |
 | `house.tsx` | `tiles16_house.png` | Houses, shops and cellars | `interiors.tmx` | this guide |
 | `cave.tsx` | `tiles16_cave.png` | Caves and mines | No map yet (battlefields) | [AUTHORING_CAVE.md](AUTHORING_CAVE.md) |
-| `dungeon.tsx` | `tiles16_dungeon.png` | Dungeons, crypts and halls | No map yet (battlefields) | [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) |
+| `dungeon.tsx` | `tiles16_dungeon.png` | Dungeons, crypts and halls | `ritual.tmx` | [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) |
 
 ## Files
 

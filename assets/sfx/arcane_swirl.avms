@@ -1,0 +1,11 @@
+// Magic gathers and wheels round a caster: a warbling shimmer that climbs and fades.
+sfx
+volume max
+automation 8ms
+instrument swirl {
+    wave pulse duty 25% volume 8
+    frequency_slide { delta 900cents over 1000ms }
+    lfo { target pitch depth 180cents period 120ms }
+    volume_slide { to 0 over 1150ms }
+}
+channel 1 swirl octave 3 { e:1150ms }

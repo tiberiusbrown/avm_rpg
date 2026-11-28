@@ -76,10 +76,11 @@ Computed statuses, summaries, markers, the Journal cursor, pending evaluations a
 Pending evaluation bits, the waiting panels and the pending level-up notice are the
 `QuestWorkspace` in the exploration share of the runtime workspace
 (`src/runtime_workspace.h`), so they take no RAM of their own. Their size grows by one byte
-per eight quests, for the pending bits. A battle borrows the workspace:
+per eight quests, for the pending bits. A battle or a cutscene borrows the workspace:
 
-- `battle_show` presents the waiting panels before it takes the workspace over.
-- When the battle is done with it, `quest_resume_after_battle()` empties the queue and the
+- `battle_show` presents the waiting panels before it takes the workspace over, and so does
+  exploration before a cutscene that comes due during play.
+- When the battle or `cutscene_play` is done with it, `quest_resume_after_battle()` empties the queue and the
   level-up notice, and marks every quest that watches a flag as due again. A change that was
   still waiting is therefore not lost, and an `evaluate` may run with nothing new to see.
 - Code that runs after `battle_show` returns, such as a victory hook, may update quests as usual.

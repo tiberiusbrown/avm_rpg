@@ -18,6 +18,30 @@
   - The only way out of the village is blocked by Bram at the start of the game.
 - forest clearing west of the village
 
+## Opening Cutscene
+
+The opening cutscene happens at the very start of a new game, before the player encounters exploration for the first time.
+
+The "creepy" music plays for this cutscene.
+
+Camera pans over a creepy-looking dungeon room with a ritual circle (generate tiles in the dungeon tileset as needed for this). The necromancer (actors row 31 -- hooded man) stands in the center of the circle.
+
+Generate a new talking face (faces32.png) for the necromancer/hooded figure: the face is hooded and the top half of the face is in shadow, with the mouth visible.
+
+> Hooded Figure: At last... the hour is nigh.
+
+The camera continues a slow pan for a bit.
+
+> Hooded Figure: Come forth, my friends! My warriors! My servants....
+
+Flashes of sparkling magic cascade around the necromancer (with appropriate sound effects), and swirls of magic orbit him.
+
+> Hooded Figure: Be free of your imprisonment! This world calls for you. This world begs to be conquered!
+
+Skeletons flash into existence, and walk off. Then a variety of other monsters from actor rows 16-30 flash/blink into existence with varying magical effects and walk off, out of the circle.
+
+After a while, the screen fades out to black, and fades in to exploration, where the start of story begins.
+
 ## Start of story
 
 At the beginning, only these menu items are unlocked:
@@ -78,7 +102,9 @@ If no:
 
 Eliza's home is two rooms, a kitchen/living area and a bedroom. The rat is inside the bedroom. As Alden draws close:
 
-> Alden: There's the giant rat Eliza mentioned. It sure is big. I wonder how effective my fighting style would be against a giant rat....
+> Alden: Wow! That must be the giant rat Eliza mentioned. I've never seen a rat so big!
+
+> Alden: I wonder how effective my fighting style would be against such a beast....
 
 Fade out to black and fade in to a panel (usual UI style) for the player to select movement and attack classes. Each movement and attack class offers a brief description of its mechanics and eventual style (i.e., the overall direction that the class's perks focus on). When the player is finished:
 
@@ -94,6 +120,6 @@ When Alden returns to Eliza:
 
 > Alden: The rat is gone, Eliza.
 
-> Eliza: Oh, thank goodness! I knew you could do it.
+> Eliza: Oh, thank goodness! I knew you could do it. 
 
 Quest complete: small XP and gold reward. Eliza NPC goes back to wandering around someplace in the village.

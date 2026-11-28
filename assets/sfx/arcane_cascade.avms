@@ -1,0 +1,12 @@
+// Sparks of magic rain down: quick bright notes that tumble through two octaves and thin out.
+sfx
+volume max
+automation 8ms
+instrument spark { wave pulse duty 12.5% volume 8 volume_slide { to 1 over 76ms } }
+instrument last { wave pulse duty 12.5% volume 6 volume_slide { to 0 over 420ms } }
+channel 1 spark octave 6 {
+    b:64ms f#:64ms g:64ms d:64ms
+    e:64ms b,:64ms d:64ms a,:64ms
+    c:64ms g,:64ms b,:64ms f#,:64ms
+    g,:64ms e,:64ms b,:480ms@last
+}

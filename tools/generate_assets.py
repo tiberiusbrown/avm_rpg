@@ -1502,7 +1502,7 @@ def read_prompt_frames(root=ROOT):
     ]
 
 
-# Portraits are grouped by actor sprite row. faces32.json selects a closed/open pair per NPC ID.
+# faces32.json selects a closed/open pair of faces32.png for each NPC ID.
 FACE_SIZE = 32
 FACE_COLUMNS = 2
 FACE_PAIR_WIDTH = FACE_COLUMNS * FACE_SIZE
@@ -1756,6 +1756,14 @@ def read_ambient_frames(root=ROOT):
     return frames[:count], masks[:count]
 
 
+# The cutscene magic effects, each sheet one row of plus-mask frames that cutscene_stage.h names:
+# the bursts, smoke and lightning of magic16.png, and the 8x8 sparkles and motes of magic8.png,
+# which a scene draws by the dozen.
+MAGIC_COLUMNS = 11
+SPARK_COLUMNS = 7
+SPARK_SIZE = 8
+
+
 def frame_bytes(rows, size=TILE_SIZE, width=None):
     # Page-major bytes. Bits below the frame's last row are padding and stay zero.
     return [
@@ -1934,15 +1942,18 @@ def generate(root=ROOT):
     fx_frames, fx_masks = read_sprite_sheet("battle_effects8.png", 15, root, size=8)
     damage_frames, damage_masks = read_battle_damage_frames(root)
     ambient_frames, ambient_masks = read_ambient_frames(root)
+    magic_frames, magic_masks = read_sprite_sheet("magic16.png", MAGIC_COLUMNS, root)
+    spark_frames, spark_masks = read_sprite_sheet("magic8.png", SPARK_COLUMNS, root, size=SPARK_SIZE)
     title_frames, title_masks = read_title_frames(root)
     title_scene, _ = read_picture("title_scene.png", root, TITLE_SCENE_SIZE)
     title_logo, title_logo_mask = read_picture("title_logo.png", root, masked=True)
     title_pines = {name: read_title_pine(name, root) for name in TITLE_PINES}
     title_rock, title_rock_mask = read_picture("title_rock.png", root, masked=True)
     art = [
-        "/* Generated; 16x16 tiles with their phase and wind frames, alpha-derived actor, static NPC, ambient, battle target, arrow, and damage plus masks, the 22x22 cursor plus masks, the 32x32 NPC faces, the 7x7 dialogue prompt indicators, and the title screen's picture, logo, foreground layers and plus-mask frames. */",
+        "/* Generated; 16x16 tiles with their phase and wind frames, alpha-derived actor, static NPC, ambient, cutscene magic, battle target, arrow, and damage plus masks, the 22x22 cursor plus masks, the 32x32 NPC faces, the 7x7 dialogue prompt indicators, and the title screen's picture, logo, foreground layers and plus-mask frames. */",
         '#include "rpg.h"',
         '#include "ambient.h"',
+        '#include "cutscene_stage.h"',
         '#include "title.h"',
         "",
         "// clang-format off: preserve frame byte groups.",
@@ -1993,6 +2004,10 @@ def generate(root=ROOT):
     art.append("")
     art += sprite_lines("AMBIENT_SPRITES", ambient_frames, ambient_masks)
     art.append("")
+    art += sprite_lines("MAGIC_SPRITES", magic_frames, magic_masks)
+    art.append("")
+    art += sprite_lines("SPARK_SPRITES", spark_frames, spark_masks, SPARK_SIZE)
+    art.append("")
     art += picture_lines("TITLE_SCENE", title_scene)
     art.append("")
     art += picture_lines("TITLE_LOGO", title_logo, title_logo_mask)
@@ -2026,6 +2041,10 @@ def generate(root=ROOT):
         '"BATTLE_DAMAGE_FRAMES must match the nonzero frames in battle_damage16.png");',
         f"static_assert(AMBIENT_FRAME_COUNT == {len(ambient_frames)}, "
         '"AMBIENT_FRAME_COUNT must match the frames in ambient16.png");',
+        f"static_assert(MAGIC_FRAME_COUNT == {len(magic_frames)}, "
+        '"MAGIC_FRAME_COUNT must match the frames in magic16.png");',
+        f"static_assert(SPARK_SIZE == {SPARK_SIZE} && SPARK_FRAME_COUNT == {len(spark_frames)}, "
+        '"the sparks must match the frame size and count of magic8.png");',
         f"static_assert(TITLE_FRAME_COUNT == {len(title_frames)}, "
         '"TITLE_FRAME_COUNT must match the frames in title16.png");',
         f"static_assert(TITLE_LOGO_WIDTH == {len(title_logo[0])} && "

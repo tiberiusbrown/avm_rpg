@@ -42,7 +42,7 @@ option(RPG_BUILD_GUEST "Build guest programs using installed SDK" ON)
 file(GLOB_RECURSE LOGIC_HEADERS CONFIGURE_DEPENDS src/logic/*.h src/logic/*.inc)
 file(GLOB_RECURSE QUEST_HEADERS CONFIGURE_DEPENDS src/quest*.h src/quests/*.h)
 set(RULES src/encounter.cpp src/equipment.cpp src/supplies.cpp src/shop.cpp src/game.cpp src/party_progress.cpp src/runtime_workspace.cpp src/world.cpp src/save.cpp src/npc.cpp src/soundscape.cpp src/logic/npc_logic.cpp src/logic/npc_appearance.cpp src/logic/story.cpp
-    src/battle.cpp src/battle_enemies.cpp src/battlefields.cpp src/battle_ai.cpp src/rng.cpp generated/map_assets.cpp src/chunk_dispatch.cpp generated/npc_routes.cpp
+    src/cutscene_stage.cpp src/battle.cpp src/battle_enemies.cpp src/battlefields.cpp src/battle_ai.cpp src/rng.cpp generated/map_assets.cpp src/chunk_dispatch.cpp generated/npc_routes.cpp
     src/quest_runtime.cpp)
 add_library(rpg_rules STATIC ${RULES})
 target_compile_features(rpg_rules PUBLIC cxx_std_20)
@@ -60,7 +60,7 @@ endif()
 # do not depend on the game's content. The story is replaced by silent stand-ins.
 set(FIXTURE_RULES ${RULES})
 list(REMOVE_ITEM FIXTURE_RULES src/logic/story.cpp generated/npc_routes.cpp)
-set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=16 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
+set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=17 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
     RPG_NPC_CONTENT_HEADER="fixtures/content.h")
 function(fixture_rules name)
     add_library(${name} STATIC ${FIXTURE_RULES} tests/fixtures/routes.cpp)
@@ -145,6 +145,11 @@ add_test(NAME party_ui COMMAND rpg_party_ui_tests)
 add_executable(rpg_supplies_tests tests/test_supplies.cpp src/supplies_ui.cpp src/shop_ui.cpp)
 target_link_libraries(rpg_supplies_tests PRIVATE rpg_rules)
 add_test(NAME supplies COMMAND rpg_supplies_tests)
+add_executable(rpg_cutscene_tests tests/test_cutscene.cpp)
+target_link_libraries(rpg_cutscene_tests PRIVATE rpg_rules rpg_story_stubs)
+target_include_directories(rpg_cutscene_tests PRIVATE generated)
+add_dependencies(rpg_cutscene_tests rpg_assets)
+add_test(NAME cutscene COMMAND rpg_cutscene_tests)
 add_executable(rpg_ambient_tests tests/test_ambient.cpp)
 target_link_libraries(rpg_ambient_tests PRIVATE rpg_rules rpg_story_stubs)
 target_include_directories(rpg_ambient_tests PRIVATE generated)
@@ -328,7 +333,8 @@ if(RPG_BUILD_GUEST)
             if(source STREQUAL "src/platform_avm.cpp")
                 list(APPEND source_dependencies src/music.h src/music_catalog.h src/sfx.h ${MUSIC_OUTPUTS})
             endif()
-            if(source STREQUAL "src/battle_screen.cpp" OR source STREQUAL "src/dialogue_overlay.cpp")
+            if(source STREQUAL "src/battle_screen.cpp" OR source STREQUAL "src/dialogue_overlay.cpp"
+                    OR source STREQUAL "src/cutscene.cpp" OR source STREQUAL "src/logic/cutscene_opening.cpp")
                 list(APPEND source_dependencies src/sfx.h ${SFX_OUTPUTS}
                     src/music_catalog.h ${MUSIC_CATALOG_OUTPUTS})
             endif()
@@ -337,7 +343,7 @@ if(RPG_BUILD_GUEST)
                 COMMAND "${AVM_CLANG}" -std=c++20 -O2 -g -flto=full -fno-discard-value-names -Wall -Wextra -Werror
                     ${defines} -I "${CMAKE_CURRENT_SOURCE_DIR}/src" -I "${CMAKE_CURRENT_SOURCE_DIR}/generated"
                     -c "${CMAKE_CURRENT_SOURCE_DIR}/${source}" -o "${object}"
-                DEPENDS "${source}" src/rpg.h src/perks.def src/world_map.h src/ambient.h src/sfx.h src/soundscape.h ${SFX_OUTPUTS} src/title.h src/class_choice.h src/flags.h src/world_types.h src/static_chunk_dispatch.h src/npc_policy.h src/encounter.h src/chunk.h src/npc.h src/npc_types.h src/actor_draw_order.h src/battle.h src/battle_ai.h src/battle_motion.h src/battle_cursor.h src/journal.h src/text_wrap.h src/party_ui.h src/equipment.h src/equipment_ids.h src/supplies.h src/supplies_ui.h src/shop.h src/shop_ui.h src/pause_menu.h ${LOGIC_HEADERS} ${QUEST_HEADERS} tests/npc_scenarios.h tests/world_scenarios.h tests/battle_fixtures.h ${ASSET_OUTPUTS} ${source_dependencies} ${SDK_DEPS} "${AVM_CLANG}"
+                DEPENDS "${source}" src/rpg.h src/perks.def src/world_map.h src/ambient.h src/sfx.h src/soundscape.h ${SFX_OUTPUTS} src/title.h src/class_choice.h src/flags.h src/world_types.h src/static_chunk_dispatch.h src/npc_policy.h src/encounter.h src/chunk.h src/npc.h src/npc_types.h src/actor_draw_order.h src/battle.h src/battle_ai.h src/battle_motion.h src/battle_cursor.h src/journal.h src/text_wrap.h src/party_ui.h src/equipment.h src/equipment_ids.h src/supplies.h src/supplies_ui.h src/shop.h src/shop_ui.h src/pause_menu.h src/cutscene.h src/cutscene_stage.h src/runtime_workspace.h src/quest_arrow.h src/music_catalog.h ${LOGIC_HEADERS} ${QUEST_HEADERS} tests/npc_scenarios.h tests/world_scenarios.h tests/battle_fixtures.h ${ASSET_OUTPUTS} ${source_dependencies} ${SDK_DEPS} "${AVM_CLANG}"
                 VERBATIM)
             list(APPEND objects "${object}")
         endforeach()
@@ -380,7 +386,7 @@ if(RPG_BUILD_GUEST)
                 -DRPG_AVM=1 -DRPG_NPC_ID_LIMIT=65 -DRPG_DISABLE_ENEMY_SPAWNS
                 -I "${CMAKE_CURRENT_SOURCE_DIR}/src" -I "${CMAKE_CURRENT_SOURCE_DIR}/generated"
                 -c "${CMAKE_CURRENT_SOURCE_DIR}/${source}" -o "${object}"
-            DEPENDS "${source}" src/rpg.h src/perks.def src/npc.h src/npc_types.h src/npc_ids.h src/journal.h src/text_wrap.h src/party_ui.h src/equipment.h src/equipment_ids.h src/supplies.h src/supplies_ui.h src/shop.h src/shop_ui.h src/pause_menu.h ${QUEST_HEADERS}
+            DEPENDS "${source}" src/rpg.h src/cutscene_stage.h src/perks.def src/npc.h src/npc_types.h src/npc_ids.h src/journal.h src/text_wrap.h src/party_ui.h src/equipment.h src/equipment_ids.h src/supplies.h src/supplies_ui.h src/shop.h src/shop_ui.h src/pause_menu.h ${QUEST_HEADERS}
                 ${ASSET_OUTPUTS} ${MUSIC_OUTPUTS} ${SDK_DEPS} "${AVM_CLANG}"
             VERBATIM)
         list(APPEND SCALING_UI_OBJECTS "${object}")
@@ -392,7 +398,7 @@ if(RPG_BUILD_GUEST)
     guest(m15_probe ${GUEST_FIXTURE_RULES} tests/world_probe.cpp)
     guest(m16_probe ${GUEST_FIXTURE_RULES} tests/npc_probe.cpp)
     guest(m17_battle_probe ${RULES} src/battle_thinking.cpp tests/battle_probe.cpp)
-    set(PLATFORM src/supplies_ui.cpp src/shop_ui.cpp src/input.cpp src/screens.cpp src/dialogue_overlay.cpp src/battle_screen.cpp src/battle_thinking.cpp src/render.cpp src/party_ui.cpp src/class_choice.cpp src/platform_avm.cpp generated/sprites.cpp)
+    set(PLATFORM src/supplies_ui.cpp src/shop_ui.cpp src/input.cpp src/screens.cpp src/dialogue_overlay.cpp src/battle_screen.cpp src/battle_thinking.cpp src/render.cpp src/party_ui.cpp src/class_choice.cpp src/cutscene.cpp src/logic/cutscene_opening.cpp src/platform_avm.cpp generated/sprites.cpp)
     guest(rpg ${RULES} ${PLATFORM})
     add_dependencies(rpg rpg_music)
     # The shipping guest has no markers. Device QA reads this same logic with markers enabled.

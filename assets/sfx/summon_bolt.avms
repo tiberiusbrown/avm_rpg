@@ -1,0 +1,13 @@
+// A creature is struck into the world: a crack of lightning and a falling echo.
+sfx
+volume max
+automation 8ms
+instrument strike { wave noise volume 15 volume_slide { to 4 over 80ms } }
+instrument rumble { wave noise volume 6 volume_slide { to 0 over 320ms } }
+instrument arc {
+    wave pulse duty 12.5% volume 12
+    frequency_slide { delta -3000cents over 150ms }
+    volume_slide { to 0 over 180ms }
+}
+channel 3 octave 5 { c:80ms@strike c,:320ms@rumble }
+channel 1 arc octave 6 { e:188ms }

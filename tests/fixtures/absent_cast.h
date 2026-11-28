@@ -16,3 +16,5 @@ template <> struct NpcPolicy<NPC_BOULDER_B> : AtOneOf<NO_LOCATION> {};
 template <> struct NpcPolicy<NPC_BOULDER_C> : AtOneOf<NO_LOCATION> {};
 
 template <> struct NpcPolicy<NPC_BOULDER_D> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_HOODED_FIGURE> : AtOneOf<NO_LOCATION> {};

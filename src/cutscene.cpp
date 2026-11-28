@@ -1,0 +1,363 @@
+#include "cutscene.h"
+
+#include "ambient.h"
+#include "logic/cutscenes.h"
+#include "quest.h"
+#include "runtime_workspace.h"
+
+#include <avm.h>
+
+// The stage owns the runtime workspace while a cutscene plays.
+static constexpr CutsceneStage& stage = runtime_workspace.cutscene;
+static bool cutscene_playing;
+
+static constexpr SFX PROGMEM ARRIVAL_SOUNDS[] = {
+    SFX_NONE,        SFX_SUMMON_FLASH, SFX_SUMMON_BLINK,
+    SFX_SUMMON_SMOKE, SFX_SUMMON_BOLT, SFX_SUMMON_VORTEX,
+};
+static_assert(sizeof(ARRIVAL_SOUNDS) / sizeof(ARRIVAL_SOUNDS[0]) == CUTSCENE_ARRIVAL_COUNT);
+
+// ---- Drawing ----
+
+// `radius` pixels along a turn of 256 steps. A shift divides much faster than a signed division.
+static int16_t reach(uint8_t angle, uint8_t radius) {
+    return (int16_t)((int16_t)(ambient_sine(angle) * radius) >> 6);
+}
+
+// A magic frame with its middle at a screen position. The magic sheet is selected.
+static void draw_magic(int16_t x, int16_t y, uint8_t frame) {
+    avm_draw_plus_mask((int16_t)(x - TILE / 2), (int16_t)(y - TILE / 2), frame);
+}
+
+// A sparkle or mote with its middle at a screen position. The spark sheet is selected.
+static void draw_spark(int16_t x, int16_t y, uint8_t frame) {
+    avm_draw_plus_mask((int16_t)(x - SPARK_SIZE / 2), (int16_t)(y - SPARK_SIZE / 2), frame);
+}
+
+// Three comets of motes circle the center, on an orbit flattened as the floor is, and widen from
+// nothing as they start. The far half of the orbit passes behind whoever stands in the middle, so
+// each pass draws one half.
+RPG_NOINLINE static void draw_swirl(CutsceneEffect const& effect, int16_t cx, int16_t cy,
+                                    bool front) {
+    static constexpr int8_t PROGMEM LIFT[] = {-7, -1, 5};
+    uint8_t grown = effect.age < 32 ? effect.age : 32;
+    uint8_t across = (uint8_t)(grown * 3 / 4), along = (uint8_t)(grown * 5 / 16);
+
+    avm_set_sprite(SPARK_SPRITES);
+    for(uint8_t comet = 0; comet < 3; ++comet) {
+        // The head of each comet, then the smaller motes that trail it.
+        for(uint8_t tail = 0; tail < 3; ++tail) {
+            uint8_t angle = (uint8_t)(stage.clock * 5 + comet * 85 - tail * 13);
+            // The wave rises over the first half of the turn: the half in front.
+            if((angle < 128) != front)
+                continue;
+            int16_t x = (int16_t)(cx + reach((uint8_t)(angle + 64), across));
+            int16_t y = (int16_t)(cy + reach(angle, along) + LIFT[comet]);
+            draw_spark(x, y, (uint8_t)(SPARK_MOTE + tail));
+        }
+    }
+}
+
+// Sparkles that open, fall a little and break apart, each at its own beat and at a new place
+// every time. More of them join over the first half second.
+RPG_NOINLINE static void draw_cascade(CutsceneEffect const& effect, int16_t cx, int16_t cy) {
+    constexpr uint8_t SPARKS = 6;
+    static constexpr uint8_t PROGMEM SHAPES[] = {0, 1, 2, 2, 2, 1, 3, 3};
+    uint8_t count = (uint8_t)(effect.age / 4 + 1);
+    if(count > SPARKS)
+        count = SPARKS;
+
+    avm_set_sprite(SPARK_SPRITES);
+    for(uint8_t spark = 0; spark < count; ++spark) {
+        uint16_t beat = (uint16_t)(stage.clock + spark * 7);
+        uint8_t phase = beat & 15;
+        uint16_t place = ambient_hash((uint16_t)((beat >> 4) * 0x6D2Bu + spark * 0x9E37u + 1));
+        int16_t x = (int16_t)(cx + (place & 63) - 32);
+        int16_t y = (int16_t)(cy + ((place >> 8) & 31) - 24 + phase / 2);
+        draw_spark(x, y, (uint8_t)(SPARK_SPARKLE + SHAPES[phase / 2]));
+    }
+}
+
+// The effect that covers an actor's entrance, over the actor's screen position.
+RPG_NOINLINE static void draw_arrival(CUTSCENE_ARRIVAL arrival, uint8_t age, int16_t x, int16_t y) {
+    int16_t cx = (int16_t)(x + TILE / 2), cy = (int16_t)(y + TILE / 2);
+    // Blinks and the first part of a vortex are sparks; the rest are the larger magic.
+    bool sparks = arrival == CUTSCENE_ARRIVE_BLINK ||
+                  (arrival == CUTSCENE_ARRIVE_VORTEX && age < 18);
+    avm_set_sprite(sparks ? SPARK_SPRITES : MAGIC_SPRITES);
+    switch(arrival) {
+        case CUTSCENE_ARRIVE_FLASH:
+            if(age < 16)
+                draw_magic(cx, cy, (uint8_t)(MAGIC_BURST + age / 4));
+            break;
+        case CUTSCENE_ARRIVE_BLINK:
+            // Sparkles hop from side to side of the flickering shape.
+            if(age < 24)
+                draw_spark((int16_t)(cx + ((age & 4) ? 7 : -7)), (int16_t)(cy - 6 + age / 3),
+                           (uint8_t)(SPARK_SPARKLE + (age & 7) / 2));
+            break;
+        case CUTSCENE_ARRIVE_SMOKE:
+            if(age < 24)
+                draw_magic(cx, cy, (uint8_t)(MAGIC_SMOKE + age / 6));
+            break;
+        case CUTSCENE_ARRIVE_LIGHTNING: {
+            // The bolt reaches from the top of the view to the feet, and flickers once.
+            if(age < 4 || (age >= 6 && age < 10)) {
+                uint8_t stroke = (uint8_t)(age / 3);
+                for(int16_t top = (int16_t)(y - 3); top > -TILE; top -= TILE) {
+                    avm_draw_plus_mask(x, top, (uint8_t)(MAGIC_BOLT + stroke % 3));
+                    ++stroke;
+                }
+            }
+            if(age >= 4 && age < 16)
+                draw_magic(cx, (int16_t)(cy + 5), (uint8_t)(MAGIC_BURST + (age - 4) / 3));
+            break;
+        }
+        case CUTSCENE_ARRIVE_VORTEX:
+            if(age < 18) {
+                uint8_t radius = (uint8_t)(20 - age);
+                for(uint8_t mote = 0; mote < 6; ++mote) {
+                    uint8_t angle = (uint8_t)(age * 9 + mote * 43);
+                    // The ring is flattened as the floor is.
+                    draw_spark((int16_t)(cx + reach((uint8_t)(angle + 64), radius)),
+                               (int16_t)(cy + reach(angle, (uint8_t)(radius * 2 / 3))),
+                               (uint8_t)(SPARK_MOTE + (mote & 1)));
+                }
+            } else if(age < 30) {
+                draw_magic(cx, cy, (uint8_t)(MAGIC_BURST + (age - 18) / 3));
+            }
+            break;
+        default:
+            break;
+    }
+}
+
+// One layer of magic: what lies behind the actors, or what lies over them.
+RPG_NOINLINE static void draw_effects(Camera view, bool front) {
+    for(auto const& effect : stage.effects) {
+        int16_t x = (int16_t)(effect.x - view.x), y = (int16_t)(effect.y - view.y);
+        if(effect.kind == CUTSCENE_EFFECT_SWIRL) {
+            draw_swirl(effect, x, y, front);
+        } else if(front && effect.kind == CUTSCENE_EFFECT_CASCADE) {
+            draw_cascade(effect, x, y);
+        } else if(front && effect.kind == CUTSCENE_EFFECT_BURST) {
+            avm_set_sprite(MAGIC_SPRITES);
+            uint8_t frame = (uint8_t)(effect.age / 3);
+            draw_magic(x, y, (uint8_t)(MAGIC_BURST + (frame < 3 ? frame : 3)));
+        }
+    }
+    if(!front)
+        return;
+    for(auto const& actor : stage.actors)
+        if(actor.flags && actor.age < CUTSCENE_ARRIVAL_FRAMES)
+            draw_arrival(actor.arrival, actor.age, (int16_t)(actor.x - view.x),
+                         (int16_t)(actor.y - view.y));
+}
+
+// The actors from the back of the scene to the front, so a lower actor covers a higher one.
+RPG_NOINLINE static void draw_cast(Camera view) {
+    uint8_t order[CUTSCENE_ACTORS];
+    uint8_t count = 0;
+    for(uint8_t i = 0; i < CUTSCENE_ACTORS; ++i) {
+        if(!stage_actor_visible(stage.actors[i]))
+            continue;
+        uint8_t at = count++;
+        for(; at && stage.actors[order[at - 1]].y > stage.actors[i].y; --at)
+            order[at] = order[at - 1];
+        order[at] = i;
+    }
+
+    avm_set_sprite(ACTOR_SPRITES);
+    for(uint8_t i = 0; i < count; ++i) {
+        CutsceneActor const& shown = stage.actors[order[i]];
+        Actor actor{shown.x, shown.y, shown.facing,
+                    (uint8_t)((shown.flags & CUTSCENE_ACTOR_WALKING) &&
+                              shown.age >= CUTSCENE_ARRIVAL_FRAMES)};
+        avm_draw_plus_mask((int16_t)(actor.x - view.x), (int16_t)(actor.y - view.y),
+                           actor_frame(actor, shown.row, game.ticks));
+    }
+}
+
+static bool flash_lit() {
+    for(auto const& effect : stage.effects)
+        if(effect.kind == CUTSCENE_EFFECT_FLASH)
+            return true;
+    return false;
+}
+
+// The scene with `covered` rows under the dialogue panel. Each pass is out of line, so only one
+// pass's locals are on the stack at a time.
+RPG_NOINLINE static void draw_scene(uint8_t covered) {
+    if(!covered && flash_lit()) {
+        avm_draw_filled_rect_white(0, 0, CUTSCENE_VIEW_WIDTH, CUTSCENE_VIEW_HEIGHT);
+        return;
+    }
+    Camera view = stage_dialogue_view(stage.camera, covered);
+    // The window holds the same tiles until the view's own tile changes.
+    uint8_t tx = (uint8_t)(view.x >> TILE_SHIFT), ty = (uint8_t)(view.y >> TILE_SHIFT);
+    if(tx != stage.window_x || ty != stage.window_y) {
+        reload_tile_window(stage.cache, world_area(game.area)->tiles, game.dimensions, view);
+        stage.window_x = tx;
+        stage.window_y = ty;
+    }
+    rpg_render_terrain(view, (uint8_t)(CUTSCENE_VIEW_HEIGHT - covered));
+    draw_effects(view, false);
+    draw_cast(view);
+    draw_effects(view, true);
+    rpg_render_sky(view);
+}
+
+// The A button where dialogue shows it, ringed in black over the scene.
+RPG_NOINLINE static void draw_prompt() {
+    constexpr uint8_t X = CUTSCENE_VIEW_WIDTH - PROMPT_SIZE - 2;
+    constexpr uint8_t Y = CUTSCENE_VIEW_HEIGHT - PROMPT_SIZE - 2;
+    avm_draw_filled_rect_black(X - 1, Y - 1, PROMPT_SIZE + 2, PROMPT_SIZE + 2);
+    avm_draw_sprite_overwrite(X, Y, PROMPT_SPRITES, stage_prompt_frame(stage));
+}
+
+bool cutscene_render_background(uint8_t covered) {
+    if(!cutscene_playing)
+        return false;
+    draw_scene(covered);
+    return true;
+}
+
+// ---- The script's calls ----
+
+// Advances and presents one frame under `fade` steps of black.
+RPG_NOINLINE static void run_frame(uint8_t fade) {
+    input_wait_frame();
+    RPG_QA_MARK(rpg_qa_cutscene_begin());
+    // Every frame reads the buttons, so only a fresh press answers a button.
+    if(input_pressed() & BTN_A)
+        stage_press(stage);
+    stage_step(stage);
+    // The animation clock of tiles, ambient effects and walking poses.
+    ++game.ticks;
+    draw_scene(0);
+    if(stage.prompt)
+        draw_prompt();
+    draw_fade(fade);
+    avm_display(true);
+    RPG_QA_MARK(rpg_qa_cutscene_end());
+}
+
+void cutscene_set_scene(TilePos focus) {
+    Area const PROGMEM* area = world_area(focus.area);
+    game.area = focus.area;
+    game.dimensions = {area->width, area->height};
+    stage_reset(stage, stage_focus(game.dimensions, focus));
+}
+
+void cutscene_wait(uint16_t frames) {
+    while(frames--)
+        run_frame(0);
+}
+
+void cutscene_wait_camera() {
+    while(stage_panning(stage))
+        run_frame(0);
+}
+
+void cutscene_wait_actors() {
+    while(stage_busy(stage))
+        run_frame(0);
+}
+
+void cutscene_pan(TilePos focus, uint16_t frames) {
+    stage_pan(stage, stage_focus(game.dimensions, focus), frames);
+}
+
+uint8_t cutscene_free_actor() {
+    uint8_t slot;
+    while((slot = stage_free_actor(stage)) == CUTSCENE_ACTORS)
+        run_frame(0);
+    return slot;
+}
+
+uint8_t cutscene_actor_count() {
+    return stage_actor_count(stage);
+}
+
+bool cutscene_clear(TilePos at) {
+    return stage_clear(stage, at);
+}
+
+void cutscene_place(uint8_t actor, uint8_t sprite_row, TilePos at, DIRECTION facing,
+                    CUTSCENE_ARRIVAL arrival) {
+    stage_place(stage.actors[actor], sprite_row, at, facing, arrival);
+    if(arrival != CUTSCENE_ARRIVE_NOW)
+        sfx_play(ARRIVAL_SOUNDS[arrival]);
+}
+
+void cutscene_walk(uint8_t actor, TilePos to, uint8_t pace, CUTSCENE_WALK walk) {
+    stage_walk(stage.actors[actor], to, pace, walk);
+}
+
+void cutscene_face(uint8_t actor, DIRECTION facing) {
+    stage.actors[actor].facing = facing;
+}
+
+void cutscene_remove(uint8_t actor) {
+    stage.actors[actor].flags = 0;
+}
+
+void cutscene_effect(uint8_t effect, CUTSCENE_EFFECT_KIND kind, TilePos at, uint8_t duration) {
+    stage_effect(stage.effects[effect], kind, at, duration);
+}
+
+void cutscene_stop_effect(uint8_t effect) {
+    stage.effects[effect].kind = CUTSCENE_EFFECT_NONE;
+}
+
+void cutscene_fade_in(uint8_t step_frames) {
+    for(uint8_t step = FADE_STEPS; step--;)
+        for(uint8_t frame = 0; frame < step_frames; ++frame)
+            run_frame(step);
+}
+
+void cutscene_fade_out(uint8_t step_frames) {
+    for(uint8_t step = 1; step <= FADE_STEPS; ++step)
+        for(uint8_t frame = 0; frame < step_frames; ++frame)
+            run_frame(step);
+}
+
+void cutscene_say(NPC_ID speaker, char const PROGMEM* words) {
+    dialogue_show(speaker, words);
+    dialogue_close();
+}
+
+void cutscene_show_prompt() {
+    stage_show_prompt(stage);
+}
+
+bool cutscene_continued() {
+    return stage.continued;
+}
+
+RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
+    if(scene == CUTSCENE_NONE)
+        return;
+    // A scene borrows the area, its dimensions and the animation clock, which draw it.
+    uint8_t area = game.area;
+    MapDimensions dimensions = game.dimensions;
+    uint16_t ticks = game.ticks;
+
+    cutscene_playing = true;
+    switch(scene) {
+        case CUTSCENE_OPENING:
+            cutscene_opening();
+            break;
+        default:
+            break;
+    }
+    cutscene_playing = false;
+
+    game.area = area;
+    game.dimensions = dimensions;
+    game.ticks = ticks;
+    // The stage overwrote the runtime workspace, as a battle does.
+    quest_resume_after_battle();
+    world_reclaim_workspace();
+    input_sync();
+}

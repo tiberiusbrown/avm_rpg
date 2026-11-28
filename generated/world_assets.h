@@ -19,10 +19,17 @@ inline constexpr uint8_t INTERIORS_CHUNK_COLUMNS = 10;
 inline constexpr uint8_t INTERIORS_CHUNK_ROWS = 3;
 extern uint8_t const PROGMEM INTERIORS_TILES[];
 extern Area const PROGMEM INTERIORS_AREA;
+inline constexpr uint8_t RITUAL_WIDTH = 30;
+inline constexpr uint8_t RITUAL_HEIGHT = 14;
+inline constexpr uint8_t RITUAL_CHUNK_COLUMNS = 4;
+inline constexpr uint8_t RITUAL_CHUNK_ROWS = 4;
+extern uint8_t const PROGMEM RITUAL_TILES[];
+extern Area const PROGMEM RITUAL_AREA;
 // Pixels per tile of WORLD_MAP_SPRITE.
 inline constexpr uint8_t WORLD_MAP_SCALE = 2;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
 inline constexpr StaticArea STATIC_AREAS[] = {
     {1, 64, 32, 8, 8},
     {2, 76, 11, 10, 3},
+    {3, 30, 14, 4, 4},
 };

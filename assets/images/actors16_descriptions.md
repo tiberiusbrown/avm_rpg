@@ -3,7 +3,7 @@
 Rows 0-15 of `actors16.png` are the people. This file describes each row so that
 per-NPC face portraits (`dialogue_show(NPC_ID, ...)`) can match the sprite in
 sex, hair colour and style, and head covering. Rows 16-31 are creatures and are
-not covered here.
+not covered here, except row 31, the hooded figure at the end, who has a portrait.
 
 ## How to read this
 
@@ -248,3 +248,15 @@ Used by Eliza (`NPC_ELIZA`).
 - **Clothing:** plain dress with a flared hem.
 - **Basis:** parting on pixel column 7; hairline stubs on row 4 of the S frame at
   columns 4-5 and 10-11.
+
+### Row 31: hooded figure
+
+Used by the Hooded Figure (`NPC_HOODED_FIGURE`) in the opening cutscene.
+
+- **Sex:** male.
+- **Hair:** hidden by the hood.
+- **Head covering:** a white pointed hood around a black opening.
+- **Face:** lost in the shadow of the hood, with two white eyes.
+- **Clothing:** a long white robe with a dark mark on the chest.
+- **Basis:** S frame rows 0-3 form the pointed hood, rows 3-7 the black opening with two
+  white pixels for eyes, and the rows below the robe.

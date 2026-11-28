@@ -57,7 +57,8 @@ def main():
     profile = trial / "exploration.avmp"
     if not args.resume or not profile.exists():
         run(
-            [profiler, "record", elf, "--warmup", "1s", "--for", "8s", "--native",
+            # The replay presses through the opening cutscene before it walks.
+            [profiler, "record", elf, "--warmup", "65s", "--for", "8s", "--native",
              "--source-map", f"{ROOT}={trial / 'source'}",
              "--replay", trial / "replay.json", "-o", profile],
             trial / "record.log",

@@ -18,7 +18,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Where the Light Ends is held back for a later scene.
+// Where the Light Ends is the song of the opening cutscene, and no area plays it.
 static_assert(area_music(AREA_OUTDOOR) != MUSIC_CREEPY &&
               area_music(AREA_INTERIORS) != MUSIC_CREEPY && MUSIC_DEFAULT != MUSIC_CREEPY);
 
@@ -129,6 +129,8 @@ static void way_home() {
     story_stub_reset(BATTLE_VICTORY);
     game_new();
     line_count = 0;
+    // A new game opens with its cutscene, which is due until the first frame of exploration.
+    CHECK(story_cutscene_due() == CUTSCENE_OPENING);
     // The story opens beside the nap spot with only the Alden line, and the story menus locked.
     CHECK(game.area == AREA_OUTDOOR && game.player.facing == SOUTH);
     CHECK(game.player_is_in_region(positions::NapAreaRegion));
@@ -136,6 +138,7 @@ static void way_home() {
           (1u << PAUSE_PARTY | 1u << PAUSE_SUPPLIES | 1u << PAUSE_JOURNAL));
     frame();
     CHECK(line_count == 1 && said(0, NPC_ALDEN, "Wow, I sure slept"));
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
     quiet_frames(5);
     CHECK(!line_count && quest_status(QUEST_GO_HOME) == QUEST_NOT_STARTED);
 
@@ -217,7 +220,8 @@ static void giant_rat() {
     stand(tile(AREA_INTERIORS, 29, 5), EAST);
     line_count = 0;
     frame();
-    CHECK(line_count == 1 && said(0, NPC_ALDEN, "There's the giant rat"));
+    CHECK(line_count == 2 && said(0, NPC_ALDEN, "Wow! That must be the giant rat"));
+    CHECK(said(1, NPC_ALDEN, "I wonder how effective"));
     CHECK(story_class_choice_due() && story_stub_battles() == 0);
 
     story_choose_classes(MOVEMENT_LEAP, ATTACK_SHOOT);

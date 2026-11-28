@@ -4,15 +4,15 @@
 #include "rpg.h"
 
 // A synthetic cast for engine tests, independent of the game's characters. Engine tests compile
-// with RPG_NPC_ID_LIMIT=16, so these identities follow the game's.
-inline constexpr NPC_ID NPC_VILLAGER = (NPC_ID)8;
-inline constexpr NPC_ID NPC_WANDERER = (NPC_ID)9;
-inline constexpr NPC_ID NPC_ARCHER = (NPC_ID)10;
-inline constexpr NPC_ID NPC_INNKEEPER = (NPC_ID)11;
-inline constexpr NPC_ID NPC_SMITH = (NPC_ID)12;
-inline constexpr NPC_ID NPC_WATCHER = (NPC_ID)13;
-inline constexpr NPC_ID NPC_MERCHANT = (NPC_ID)14;
-inline constexpr NPC_ID NPC_SURVEY = (NPC_ID)15;
+// with RPG_NPC_ID_LIMIT=17, so these identities follow the game's.
+inline constexpr NPC_ID NPC_VILLAGER = (NPC_ID)9;
+inline constexpr NPC_ID NPC_WANDERER = (NPC_ID)10;
+inline constexpr NPC_ID NPC_ARCHER = (NPC_ID)11;
+inline constexpr NPC_ID NPC_INNKEEPER = (NPC_ID)12;
+inline constexpr NPC_ID NPC_SMITH = (NPC_ID)13;
+inline constexpr NPC_ID NPC_WATCHER = (NPC_ID)14;
+inline constexpr NPC_ID NPC_MERCHANT = (NPC_ID)15;
+inline constexpr NPC_ID NPC_SURVEY = (NPC_ID)16;
 
 // Flags that engine tests toggle to move fixture policies. Equipment ownership flags have no other
 // effect while nobody wears the item.

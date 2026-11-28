@@ -29,8 +29,9 @@ layer atlases instead; see [Animation](#animation).
 
 **Each map uses exactly one tileset, and the game selects the tileset by area.** A map
 with two tileset references is rejected. Outdoor maps use `world.tsx` with
-`tiles16.png`, and `interiors.tmx` uses `house.tsx` with `tiles16_house.png`. `cave.tsx` and
-`dungeon.tsx` are for caves and dungeons; no map uses them yet, and their battlefields do. The
+`tiles16.png`, `interiors.tmx` uses `house.tsx` with `tiles16_house.png`, and `ritual.tmx` uses
+`dungeon.tsx` with `tiles16_dungeon.png`. `cave.tsx` is for caves; no map uses it yet, and its
+battlefields do. The
 TSX `name` attribute names the tileset in generated code and must be a lower-case identifier.
 
 Every atlas is opaque monochrome, 256x256, with 16 columns and 16 rows. Runtime
@@ -157,15 +158,16 @@ reference it. See [static objects](essential_npcs.md#static-objects).
 
 ## NPC faces
 
-`faces32.png` is a 256x512 sheet of opaque black and white 32x32 portraits arranged
-in closed/open column pairs. Each row lines up with the same row in `actors16.png`.
-Each row offers four portraits. The current dialogue assignments use pair 0.
+`faces32.png` is a 256-pixel-wide sheet of opaque black and white 32x32 portraits arranged
+in closed/open column pairs. Each row offers four portraits. A portrait's row means nothing:
+rows 0-15 happen to follow the people in `actors16.png`, and later rows need not follow any
+sprite. The current dialogue assignments use pair 0.
 `faces32.json` assigns a zero-based `[row, pair]` to each NPC ID and uses `null` for
 `NPC_NONE` and other IDs without a portrait. The open mouth keeps
 the closed mouth's width and is three rows tall. The jaw drops two rows with it.
 Two NPCs with the same overworld sprite can have different faces. Each face is drawn from
 scratch to match its sprite's sex, hair and head covering (see
-`actors16_descriptions.md`), and a row with no portrait is solid black. Facial features
+`actors16_descriptions.md`), and an unused slot is solid black. Facial features
 share one grid in every face: eyes are three pixels wide on rows 15-16 at columns 11-13
 and 18-20, the nose ends on row 18, and the closed mouth is columns 14-17 of row 21. Every figure
 has a thin white line around its black outline, so skin and cloth read as a white fill,
@@ -184,7 +186,15 @@ and 1 are the A button filled and outlined, which blink after the last page of a
 Frames 2 and 3 are a down arrow in two positions, which bobs at a page that more text follows.
 The generator emits them as `PROMPT_SPRITES` and checks the frame count against
 `PROMPT_FRAME_COUNT` in `src/rpg.h`. The overlay draws one at the right end of the last text
-line when A starts to work.
+line when A starts to work. A cutscene shows the A button at the same place, over its scene.
+
+### Cutscene magic
+
+`magic16.png` is 176x16 and `magic8.png` is 56x8: each is one row of binary-alpha plus-mask
+frames that `src/cutscene_stage.h` names. The 16x16 sheet holds four burst frames, four of smoke
+and three lightning strokes that stack from top to bottom. The 8x8 sheet holds four sparkle
+frames and three motes, which a scene draws by the dozen. The generator emits them as
+`MAGIC_SPRITES` and `SPARK_SPRITES` and checks the frame counts.
 
 ## Positions and native handlers
 

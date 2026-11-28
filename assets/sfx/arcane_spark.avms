@@ -1,0 +1,8 @@
+// One burst of magic: a sharp crackle and a high ringing note.
+sfx
+volume max
+automation 8ms
+instrument crack { wave noise volume 8 volume_slide { to 0 over 90ms } }
+instrument ping { wave pulse duty 12.5% volume 9 volume_slide { to 0 over 240ms } }
+channel 3 crack octave 6 { c:96ms }
+channel 1 ping octave 6 { e:48ms b:260ms }

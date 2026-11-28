@@ -5,6 +5,7 @@
 
 #pragma pack(push, 1)
 #include "rpg.h"
+#include "cutscene_stage.h"
 #include "pause_menu.h"
 #include "soundscape.h"
 #include "map_positions.h"
@@ -35,6 +36,7 @@ namespace fs = std::filesystem;
 // RPG_NO_TIMING_CHECK keeps a manual measurement going past a frame that exceeds its budget.
 static bool check_timing = std::getenv("RPG_NO_TIMING_CHECK") == nullptr;
 static uint64_t worst_exploration_cycles;
+static uint64_t worst_cutscene_cycles;
 
 static_assert(sizeof(Game) == 23 + sizeof(Party) + sizeof(Supplies) + WorldFlags::BYTE_COUNT + sizeof(NpcPool) + sizeof(AudioOptions) + sizeof(QUEST_ID),
               "update QA reader if the guest state layout changes");
@@ -213,6 +215,10 @@ struct Device {
     // Set to leave the next frame out of the budget: it prepares a scene that a test injected.
     bool prepare_next = false;
     uint64_t begin = 0, render_begin = 0;
+    // Cutscene frames, from the QA marks the cutscene player sets. They are not exploration
+    // frames, but they have the same budget.
+    uint64_t cutscene_begin = 0;
+    unsigned cutscene_frames = 0;
     // Journal redraws, from the QA marks the Journal sets. They are not frames.
     uint64_t journal_begin = 0, journal_render = 0;
     unsigned journal_redraws = 0;
@@ -354,6 +360,15 @@ struct Device {
             }
             if(marker == 2)
                 render_begin = cpu.cycle_count;
+            if(marker == 7)
+                cutscene_begin = cpu.cycle_count;
+            if(marker == 8 && previous_marker == 7) {
+                uint64_t cost = cpu.cycle_count - cutscene_begin;
+                ++cutscene_frames;
+                worst_cutscene_cycles = std::max(worst_cutscene_cycles, cost);
+                require(!check_timing || cost <= 320000,
+                        "cutscene frame exceeded the 320000-cycle budget");
+            }
             if(marker == 5)
                 journal_begin = cpu.cycle_count;
             if(marker == 6) {
@@ -637,11 +652,128 @@ static unsigned read_dialogue(Device& d) {
     return pages;
 }
 
-// Starts exploring from the title of a game without a save, which opens with a line.
+// The cutscene stage in the runtime workspace, which holds it while a cutscene plays.
+static CutsceneStage cutscene_stage(Device const& d) {
+    require(d.workspace_addr, "missing runtime workspace address");
+    CutsceneStage stage;
+    memcpy(&stage, &d.ab->core_state.cpu.data[d.workspace_addr], sizeof(stage));
+    return stage;
+}
+
+// The opening's last scene goes on while the A button waits: the magic plays, creatures of many
+// kinds arrive and walk off, and the button blinks.
+static void linger_in_opening(Device& d, uint64_t cycles, fs::path const& captures) {
+    std::array<bool, 256> kinds{};
+    bool filled = false, outlined = false;
+    unsigned most = 0, polls = 0;
+    uint64_t const end = d.ab->core_state.cpu.cycle_count + cycles;
+    while(d.ab->core_state.cpu.cycle_count < end) {
+        d.advance(0, 1600000);
+        // Every poll is a tenth of a second.
+        if(!captures.empty() && ++polls % 7 == 0)
+            d.capture(captures / ("summon-" + std::to_string(1000 + polls) + ".pgm"));
+        CutsceneStage stage = cutscene_stage(d);
+        require(d.state().area == AREA_RITUAL && d.prompt() == DIALOGUE_CLOSED && stage.prompt,
+                "the opening cutscene ended without a press");
+        // The button wears its outline for the second half of each blink.
+        (stage.prompt > PROMPT_BLINK_FRAMES ? outlined : filled) = true;
+        unsigned present = 0;
+        for(auto const& actor : stage.actors)
+            if(actor.flags) {
+                kinds[actor.row] = true;
+                ++present;
+            }
+        most = std::max(most, present);
+    }
+    require(filled && outlined, "the A button does not blink");
+    require(std::count(kinds.begin() + 16, kinds.begin() + 31, true) >= 12,
+            "the summoning did not go on with many kinds of creature");
+    require(most > 2 && most < CUTSCENE_ACTORS, "the summoned crowd is out of bounds");
+}
+
+// Watches the opening cutscene of a new game, answering each of its lines and then its A button,
+// until the traveler's waking line opens over the first exploration frame. With a directory, it
+// keeps captures of the scene about once a second, and of each line. It waits `linger` cycles
+// before it answers the button.
+static void watch_opening(Device& d, fs::path const& captures = {}, uint64_t linger = 0) {
+    constexpr uint64_t SECOND = 16000000;
+    unsigned const serial = d.serial(), cutscene_frames = d.cutscene_frames;
+    uint64_t const start = d.ab->core_state.cpu.cycle_count;
+    uint64_t next_capture = start;
+    unsigned lines = 0, shots = 0;
+
+    auto capture = [&](std::string const& name) {
+        d.ab->advance(0);
+        auto const& pixels = d.ab->peripherals.display.filtered_pixels;
+        // A fade passes through black, which is not worth keeping.
+        if(std::any_of(pixels.begin(), pixels.end(), [](auto p) { return p != 0; }))
+            d.capture(captures / (name + ".pgm"));
+    };
+    if(!captures.empty())
+        fs::create_directories(captures);
+
+    bool pressed_early = false, answered = false;
+    for(;;) {
+        while(d.prompt() == DIALOGUE_CLOSED) {
+            d.advance(0, 1600000);
+            require(d.ab->core_state.cpu.cycle_count < start + 120 * SECOND + linger,
+                    "the opening cutscene did not end");
+            if(!captures.empty() && !answered &&
+               d.ab->core_state.cpu.cycle_count >= next_capture) {
+                next_capture += SECOND;
+                capture("scene-" + std::to_string(100 + shots++));
+            }
+            if(lines < 3 || answered || d.state().area != AREA_RITUAL)
+                continue;
+            if(!cutscene_stage(d).prompt) {
+                // A press before the button shows is not remembered.
+                if(!pressed_early) {
+                    d.advance(0, SECOND);
+                    d.tap(BTN_A);
+                    pressed_early = true;
+                }
+                continue;
+            }
+            require(pressed_early, "the A button showed at once");
+            if(!captures.empty())
+                capture("button");
+            if(linger)
+                linger_in_opening(d, linger, captures);
+            d.tap(BTN_A);
+            require(cutscene_stage(d).continued, "A did not answer the cutscene's button");
+            answered = true;
+        }
+        // The waking line opens once the player's own world is back.
+        if(d.state().area != AREA_RITUAL)
+            break;
+        require(d.serial() == serial, "exploration advanced during the opening cutscene");
+        require(d.music_enabled(), "the opening cutscene has no music");
+        d.wait_for_prompt();
+        if(!captures.empty())
+            capture("line-" + std::to_string(lines + 1));
+        ++lines;
+        read_dialogue(d);
+    }
+
+    require(lines == 3 && answered, "the opening cutscene did not hold its three lines and button");
+    require(d.cutscene_frames - cutscene_frames > 25 * 50,
+            "the opening cutscene was over too quickly");
+    Game after = d.state();
+    require(after.area == AREA_OUTDOOR && after.player.x == positions::PlayerStart.x * TILE &&
+                after.player.y == positions::PlayerStart.y * TILE,
+            "the opening cutscene moved the traveler");
+    require(after.flags.get_flag(FLAG_INTRO_SHOWN), "exploration did not open with the story");
+    std::cout << "{\"scenario\":\"opening cutscene\",\"seconds\":"
+              << (d.ab->core_state.cpu.cycle_count - start) / SECOND
+              << ",\"frames\":" << d.cutscene_frames - cutscene_frames
+              << ",\"worst_cutscene_cycles\":" << worst_cutscene_cycles << "}\n";
+}
+
+// Starts exploring from the title of a game without a save, which opens with its cutscene and
+// then the traveler's waking line.
 static void start_new_game(Device& d) {
     d.tap(BTN_A);
-    d.frame();
-    require(d.prompt() != DIALOGUE_CLOSED, "a new game did not open with the traveler's line");
+    watch_opening(d);
     read_dialogue(d);
     d.frame();
 }
@@ -1465,16 +1597,21 @@ static void verify_game_over_title(Device& d, fs::path const& out, unsigned seri
     require(d.serial() == serial, "defeat acknowledgment also dismissed the title");
     d.capture(out / "battle-resigned-title.pgm");
     d.advance(0, 1600000);
-    d.tap(BTN_A);
-    d.frame();
-    if(d.prompt() != DIALOGUE_CLOSED) {
-        read_dialogue(d);
+    bool const stored = (save[0] | (uint16_t)save[1] << 8) == sizeof(Game) && save[2] == SAVE_VERSION;
+    if(stored) {
+        d.tap(BTN_A);
         d.frame();
+        if(d.prompt() != DIALOGUE_CLOSED) {
+            read_dialogue(d);
+            d.frame();
+        }
+    } else {
+        start_new_game(d);
     }
     require(d.serial() != serial, "title did not resume after a fresh A press");
     require(d.sector() == save, "Game Over changed the stored save");
     Game next = d.state();
-    if((save[0] | (uint16_t)save[1] << 8) == sizeof(Game) && save[2] == SAVE_VERSION) {
+    if(stored) {
         Game expected_save;
         memcpy(&expected_save, save.data() + 2, sizeof(Game));
         require(next.gold == expected_save.gold && next.player.x == expected_save.player.x &&
@@ -2467,6 +2604,27 @@ static void enter_exploration_with_fade(Device& d, uint8_t button) {
             "the title transition did not fade out and back in");
 }
 
+// A new game leaves the title through black into the opening cutscene, which fades in.
+static void enter_opening_with_fade(Device& d, uint8_t button) {
+    auto serial = d.serial();
+    FadeTrace trace(d);
+    d.advance(button, 32000000);
+    require(d.serial() == serial && d.state().area == AREA_RITUAL,
+            "a new game did not open with its cutscene");
+
+    auto lit_pixels = [](FadeTrace::Frame const& frame) {
+        return std::accumulate(frame.pixels.begin(), frame.pixels.end(), 0,
+                               [](int total, uint8_t pixels) { return total + std::popcount(pixels); });
+    };
+    auto black = std::find_if(trace.frames.begin() + 1, trace.frames.end(),
+                              [&](FadeTrace::Frame const& frame) { return !lit_pixels(frame); });
+    require(black - trace.frames.begin() >= 3 && trace.frames.end() - black > 3,
+            "the title did not fade to black before the cutscene");
+    require(lit_pixels(*(black - 3)) > lit_pixels(*(black - 1)) &&
+                lit_pixels(trace.frames.back()) > lit_pixels(*(black - 1)),
+            "the title did not fade out and the cutscene in");
+}
+
 static void verify_smoke(Device& d, fs::path const& package, fs::path const& out) {
     d.advance(0, 3200000);
     require(d.serial() == 0 && !d.state().options.disabled && !d.music_enabled(),
@@ -2488,9 +2646,13 @@ static void verify_smoke(Device& d, fs::path const& package, fs::path const& out
     require(d.serial() == 0 && d.music_enabled(), "held A skipped the animated title");
     d.advance(0);
     d.capture(out / "title.pgm");
-    enter_exploration_with_fade(d, BTN_A);
-    require(d.prompt() != DIALOGUE_CLOSED, "a new game did not open with the traveler's line");
+    unsigned title_song = audio_pointer(d, AUDIO_MUSIC_START);
+    enter_opening_with_fade(d, BTN_A);
+    unsigned opening_song = settled_song(d);
+    require(opening_song != title_song, "the cutscene kept the title song");
+    watch_opening(d, out / "opening");
     read_dialogue(d);
+    require(settled_song(d) != opening_song, "exploration kept the cutscene's song");
     skip_story(d);
     auto initial = d.state();
     require(d.serial() != 0 && initial.ticks != 0 && initial.area == AREA_OUTDOOR,
@@ -2700,7 +2862,7 @@ static void verify_saved_boulders(Device& d, fs::path const& package, fs::path c
 static void verify_story(Device& d, fs::path const& package, fs::path const& out) {
     d.open_title();
     d.tap(BTN_A);
-    play_until_dialogue(d, 0, "the story did not open");
+    watch_opening(d, out / "00-opening", 20 * 16000000);
     require(read_captured(d, out / "01-wake.pgm") == 1, "waking took more than one line");
     d.frame();
     require(d.state().area == AREA_OUTDOOR && !d.state().flags.get_flag(FLAG_HOME_STARTED),
@@ -3008,7 +3170,7 @@ int main(int argc, char** argv) try {
     }
     if(std::string(argv[6]) == "idle-long") {
         d.open_title();
-        d.tap(BTN_A);
+        start_new_game(d);
         summary("idle_long", d, 550);
         return 0;
     }
@@ -3481,9 +3643,7 @@ int main(int argc, char** argv) try {
     invalid_continue.import_sector(sector);
     invalid_continue.open_title();
     invalid_continue.tap(BTN_B);
-    invalid_continue.frame();
-    require(invalid_continue.prompt() != DIALOGUE_CLOSED,
-            "a new game did not open with the traveler's line");
+    watch_opening(invalid_continue);
     read_dialogue(invalid_continue);
     invalid_continue.frame();
     require(invalid_continue.serial() != 0 && invalid_continue.state().gold == 0,

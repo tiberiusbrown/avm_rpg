@@ -161,6 +161,15 @@ extern "C" __attribute__((noinline)) void rpg_qa_journal_begin() {
 extern "C" __attribute__((noinline)) void rpg_qa_journal_end() {
     frame_marker = 6;
 }
+
+// Cutscene frames are marked apart as well. The device harness holds them to the frame budget.
+extern "C" __attribute__((noinline)) void rpg_qa_cutscene_begin() {
+    frame_marker = 7;
+}
+
+extern "C" __attribute__((noinline)) void rpg_qa_cutscene_end() {
+    frame_marker = 8;
+}
 #endif
 
 bool game_load() {
@@ -208,11 +217,9 @@ extern "C" void loop() {
     for(;;) {
         music_play(MUSIC_TITLE);
         title_screen();
-        // Prepare the destination while the OLED stays black. A teleport reveals its own scene.
-        bool teleported = update_visible_world(0, false);
-        music_play_area();
-        if(!teleported)
-            fade_world_in();
+        // A new game opens with its cutscene, which leaves the screen black.
+        cutscene_play(story_cutscene_due());
+        reveal_exploration();
 
         explore();
         sfx_waiting = 0;

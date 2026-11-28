@@ -1,0 +1,76 @@
+#ifndef CUTSCENE_H
+#define CUTSCENE_H
+
+#include "cutscene_stage.h"
+#include "music_catalog.h"
+#include "sfx.h"
+
+// The shared cutscene player. A cutscene is a script in src/logic: a function that calls these in
+// order, listed in cutscenes.h and started by cutscene_play when the story says it is due.
+//
+// Calls that take time run frames themselves, and everything else takes effect on the next frame,
+// so a script reads as its scene plays. While frames run, the camera pans, actors arrive and walk,
+// and effects animate. Input is ignored, except by dialogue and by the A button that a script can
+// show. The scene stands still while a line of dialogue waits.
+//
+// A script starts with a black screen and ends with one: it sets a scene, fades in, plays and
+// fades out. Positions are map markers, or offsets from them.
+
+// Shows an area, centered on a tile, with no actors and no effects. A script calls this first, and
+// again behind a black screen to change scenes.
+void cutscene_set_scene(TilePos focus);
+
+// ---- Time ----
+
+void cutscene_wait(uint16_t frames);
+// Runs frames until the camera is at rest.
+void cutscene_wait_camera();
+// Runs frames until no actor is arriving or walking.
+void cutscene_wait_actors();
+
+// ---- Camera ----
+
+// Starts to pan the camera until a tile is centered, taking `frames` frames. Returns at once.
+void cutscene_pan(TilePos focus, uint16_t frames);
+
+// ---- Actors ----
+
+// A free actor slot. Runs frames until an actor leaves when every slot is taken.
+uint8_t cutscene_free_actor();
+// The actors in the scene.
+uint8_t cutscene_actor_count();
+// Whether no actor stands on a tile or overlaps it.
+bool cutscene_clear(TilePos at);
+// Puts an actor in a slot, with the sound of its arrival.
+void cutscene_place(uint8_t actor, uint8_t sprite_row, TilePos at, DIRECTION facing,
+                    CUTSCENE_ARRIVAL arrival = CUTSCENE_ARRIVE_NOW);
+// Sends an actor to a tile, one pixel every `pace` frames, once it has arrived. Returns at once.
+void cutscene_walk(uint8_t actor, TilePos to, uint8_t pace,
+                   CUTSCENE_WALK walk = CUTSCENE_WALK_STAY);
+void cutscene_face(uint8_t actor, DIRECTION facing);
+void cutscene_remove(uint8_t actor);
+
+// ---- Effects ----
+
+// Starts an effect on a tile in one of the effect slots, replacing what it held. A zero duration
+// lasts until cutscene_stop_effect, except for bursts and flashes, which end by themselves.
+void cutscene_effect(uint8_t effect, CUTSCENE_EFFECT_KIND kind, TilePos at, uint8_t duration = 0);
+void cutscene_stop_effect(uint8_t effect);
+
+// ---- Presentation ----
+
+// Fades the running scene in or out through black, holding each of the eight steps for
+// `step_frames` frames.
+void cutscene_fade_in(uint8_t step_frames);
+void cutscene_fade_out(uint8_t step_frames);
+// A line of dialogue over the scene, with the speaker's name and portrait. Waits for the player,
+// then closes the panel. A or B goes on.
+void cutscene_say(NPC_ID speaker, char const PROGMEM* words);
+
+// Shows the blinking A button of dialogue in the bottom right corner, over a scene that goes on
+// running, until the player presses A. A script loops over short waits meanwhile.
+void cutscene_show_prompt();
+// True once the player has pressed A on that button.
+bool cutscene_continued();
+
+#endif

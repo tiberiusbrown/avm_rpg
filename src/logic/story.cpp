@@ -91,8 +91,11 @@ void follow_the_giant_rat() {
         if(game.player_is_in_region(positions::ElizaBedroomRegion) && near_rat()) {
             game.set_flag(FLAG_RAT_SIGHTED);
             dialogue_show(NPC_ALDEN,
-                          F("There's the giant rat Eliza mentioned. It sure is big. I wonder how "
-                            "effective my fighting style would be against a giant rat...."));
+                          F("Wow! That must be the giant rat Eliza mentioned. "
+                            "I've never seen a rat so big!"));
+            dialogue_show(NPC_ALDEN,
+                          F("I wonder how effective my fighting style would be "
+                            "against such a beast...."));
         }
         return;
     }
@@ -128,6 +131,12 @@ void story_choose_classes(MOVEMENT_CLASS movement, ATTACK_CLASS attack) {
     traveler.movement_class = movement;
     traveler.attack_class = attack;
     game.set_flag(FLAG_CLASSES_CHOSEN);
+}
+
+// A new game opens with its cutscene before the first exploration frame, which is the one in which
+// the traveler speaks on waking. Out of line, because the exploration loop asks every frame.
+RPG_NOINLINE CUTSCENE story_cutscene_due() {
+    return game.get_flag(FLAG_INTRO_SHOWN) ? CUTSCENE_NONE : CUTSCENE_OPENING;
 }
 
 uint16_t story_locked_menu_items() {

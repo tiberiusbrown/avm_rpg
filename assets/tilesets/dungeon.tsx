@@ -809,16 +809,17 @@
   <tile id="99">
     <properties>
       <property name="runtime_id" type="int" value="99" />
-      <property name="symbol" type="string" value="ATLAS_63" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="CANDLES" />
+      <property name="collision" type="int" value="37830" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="ember" />
     </properties>
   </tile>
   <tile id="100">
     <properties>
       <property name="runtime_id" type="int" value="100" />
-      <property name="symbol" type="string" value="ATLAS_64" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="SKULL_PILE" />
+      <property name="collision" type="int" value="65478" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
@@ -1049,41 +1050,46 @@
   <tile id="129">
     <properties>
       <property name="runtime_id" type="int" value="129" />
-      <property name="symbol" type="string" value="ATLAS_81" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R0C1" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="130">
     <properties>
       <property name="runtime_id" type="int" value="130" />
-      <property name="symbol" type="string" value="ATLAS_82" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R0C2" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="131">
     <properties>
       <property name="runtime_id" type="int" value="131" />
-      <property name="symbol" type="string" value="ATLAS_83" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R0C3" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="132">
     <properties>
       <property name="runtime_id" type="int" value="132" />
-      <property name="symbol" type="string" value="ATLAS_84" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R0C4" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="133">
     <properties>
       <property name="runtime_id" type="int" value="133" />
-      <property name="symbol" type="string" value="ATLAS_85" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R0C5" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="134">
@@ -1169,57 +1175,64 @@
   <tile id="144">
     <properties>
       <property name="runtime_id" type="int" value="144" />
-      <property name="symbol" type="string" value="ATLAS_90" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R1C0" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="145">
     <properties>
       <property name="runtime_id" type="int" value="145" />
-      <property name="symbol" type="string" value="ATLAS_91" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R1C1" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="146">
     <properties>
       <property name="runtime_id" type="int" value="146" />
-      <property name="symbol" type="string" value="ATLAS_92" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R1C2" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="147">
     <properties>
       <property name="runtime_id" type="int" value="147" />
-      <property name="symbol" type="string" value="ATLAS_93" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R1C3" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="148">
     <properties>
       <property name="runtime_id" type="int" value="148" />
-      <property name="symbol" type="string" value="ATLAS_94" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R1C4" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="149">
     <properties>
       <property name="runtime_id" type="int" value="149" />
-      <property name="symbol" type="string" value="ATLAS_95" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R1C5" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="150">
     <properties>
       <property name="runtime_id" type="int" value="150" />
-      <property name="symbol" type="string" value="ATLAS_96" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R1C6" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="151">
@@ -1297,57 +1310,64 @@
   <tile id="160">
     <properties>
       <property name="runtime_id" type="int" value="160" />
-      <property name="symbol" type="string" value="ATLAS_A0" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R2C0" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="161">
     <properties>
       <property name="runtime_id" type="int" value="161" />
-      <property name="symbol" type="string" value="ATLAS_A1" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R2C1" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="162">
     <properties>
       <property name="runtime_id" type="int" value="162" />
-      <property name="symbol" type="string" value="ATLAS_A2" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R2C2" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="163">
     <properties>
       <property name="runtime_id" type="int" value="163" />
-      <property name="symbol" type="string" value="ATLAS_A3" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R2C3" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="164">
     <properties>
       <property name="runtime_id" type="int" value="164" />
-      <property name="symbol" type="string" value="ATLAS_A4" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R2C4" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="165">
     <properties>
       <property name="runtime_id" type="int" value="165" />
-      <property name="symbol" type="string" value="ATLAS_A5" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R2C5" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="166">
     <properties>
       <property name="runtime_id" type="int" value="166" />
-      <property name="symbol" type="string" value="ATLAS_A6" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R2C6" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="167">
@@ -1425,57 +1445,64 @@
   <tile id="176">
     <properties>
       <property name="runtime_id" type="int" value="176" />
-      <property name="symbol" type="string" value="ATLAS_B0" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R3C0" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="177">
     <properties>
       <property name="runtime_id" type="int" value="177" />
-      <property name="symbol" type="string" value="ATLAS_B1" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R3C1" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="178">
     <properties>
       <property name="runtime_id" type="int" value="178" />
-      <property name="symbol" type="string" value="ATLAS_B2" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R3C2" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="179">
     <properties>
       <property name="runtime_id" type="int" value="179" />
-      <property name="symbol" type="string" value="ATLAS_B3" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R3C3" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="180">
     <properties>
       <property name="runtime_id" type="int" value="180" />
-      <property name="symbol" type="string" value="ATLAS_B4" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R3C4" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="181">
     <properties>
       <property name="runtime_id" type="int" value="181" />
-      <property name="symbol" type="string" value="ATLAS_B5" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R3C5" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="182">
     <properties>
       <property name="runtime_id" type="int" value="182" />
-      <property name="symbol" type="string" value="ATLAS_B6" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R3C6" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="183">
@@ -1561,41 +1588,46 @@
   <tile id="193">
     <properties>
       <property name="runtime_id" type="int" value="193" />
-      <property name="symbol" type="string" value="ATLAS_C1" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R4C1" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="194">
     <properties>
       <property name="runtime_id" type="int" value="194" />
-      <property name="symbol" type="string" value="ATLAS_C2" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R4C2" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="195">
     <properties>
       <property name="runtime_id" type="int" value="195" />
-      <property name="symbol" type="string" value="ATLAS_C3" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R4C3" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="196">
     <properties>
       <property name="runtime_id" type="int" value="196" />
-      <property name="symbol" type="string" value="ATLAS_C4" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R4C4" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="197">
     <properties>
       <property name="runtime_id" type="int" value="197" />
-      <property name="symbol" type="string" value="ATLAS_C5" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RITUAL_R4C5" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="crystal" />
     </properties>
   </tile>
   <tile id="198">

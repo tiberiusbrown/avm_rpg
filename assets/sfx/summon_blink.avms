@@ -1,0 +1,10 @@
+// A creature flickers into the world: stuttering blips that climb.
+sfx
+volume max
+automation 8ms
+instrument blip { wave pulse duty 25% volume 8 volume_slide { to 3 over 36ms } }
+instrument last { wave pulse duty 25% volume 8 volume_slide { to 0 over 160ms } }
+channel 1 blip octave 5 {
+    c:36ms r:36ms c:36ms r:32ms e:36ms r:28ms
+    g:36ms r:24ms b:36ms r:16ms e':180ms@last
+}

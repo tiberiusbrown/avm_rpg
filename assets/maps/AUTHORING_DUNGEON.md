@@ -14,8 +14,9 @@ collision masks, objects and handlers. This guide covers what is particular to d
   layers.
 - `assets/images/tiles16_dungeon_collision.png`: the atlas with solid pixels tinted red. The
   generator writes it on every run.
-- No dungeon map exists yet. A new one is `assets/maps/<name>.tmx` with `dungeon.tsx`, and its
-  battlefields already use this tileset.
+- `assets/maps/ritual.tmx`: the ritual chamber of the opening cutscene, so far the only dungeon
+  map. A new one is `assets/maps/<name>.tmx` with `dungeon.tsx`. Dungeon battlefields use this
+  tileset too.
 - The generator emits `DUNGEON_TILE_<symbol>` constants.
 
 ## How a dungeon looks
@@ -71,6 +72,7 @@ Each replaces a `WALL` face. A decorated piece cannot stand next to a room cell.
 | `0x27` | `FLOOR_GRATE` | yes | Drain grate in the floor. Water drips onto it. |
 | `0x2E` | `PUDDLE` | yes | Shallow puddle that shimmers. Water drips into it. |
 | `0x2F` | `BONES` | yes | Skull and bone. Decoration. |
+| `0x81`–`0xC5` | `RITUAL_R<row>C<col>` | yes | The ritual circle. See below. |
 | `0x2B` | `STAIRS_DOWN` | yes | Stairwell down through the floor. A doorway. |
 | `0x2C` | `TRAPDOOR` | yes | Trapdoor with a ring pull. A doorway. |
 | `0x2D` | `PIT` | no | Deep pit. Solid, so nothing walks into it. |
@@ -97,6 +99,12 @@ place in the carpet. Carpets are fully walkable.
 | `0x70` | `CARPET_BOTTOM_LEFT` | yes | Bottom-left corner. |
 | `0x71` | `CARPET_BOTTOM` | yes | Bottom edge. |
 | `0x72` | `CARPET_BOTTOM_RIGHT` | yes | Bottom-right corner. |
+
+- **The ritual circle is one block.** Its pieces lie in the atlas as they lie on the map, seven
+  cells wide and five tall from `0x80`: `RITUAL_R<row>C<col>` is atlas cell
+  `0x80 + 16 * row + col`. The four corner cells of the block hold no ring and have no piece, so
+  paint floor there. The circle spans 108x62 pixels around the middle of its center cell, so one
+  view shows all of it. Its ring of dashes creeps and its runes flare.
 
 ## Mechanisms
 
@@ -195,13 +203,16 @@ of one thing take the same shape. See [AUTHORING.md](AUTHORING.md#what-solidity-
 | `0x3B` | `CHEST_OPEN` | partly | Opened chest. The collected state of `CHEST_CLOSED`. |
 | `0x3C` | `BARREL` | no | Barrel. |
 | `0x3D` | `CRATE` | no | Crate. |
+| `0x63` | `CANDLES` | partly | Three candles in pools of wax, burning. |
+| `0x64` | `SKULL_PILE` | partly | Heap of skulls. |
 
 ## Animation
 
 Something moves on every screen of a dungeon. Animated tiles cost nothing per tile, and the
 ambient effects keep no state. [AUTHORING.md](AUTHORING.md#animation) explains both.
 
-- **Animated tiles.** `TORCH`, `BRAZIER`, `CANDELABRA` and the candle on `ALTAR` flicker.
+- **Animated tiles.** `TORCH`, `BRAZIER`, `CANDELABRA`, `CANDLES` and the candle on `ALTAR` flicker.
+  The ritual circle turns.
   `CHAINS` and `BANNER` sway. `WALL_FACE` blinks, `WALL_FOUNTAIN` pours and `WALL_RUNES` glint.
   `PUDDLE` shimmers, and the two channels flow. `RUNE_LIT` turns and `ORB_LIT` shines.
 - **Ambient classes.** The `ambient` property of a tile decides what may appear on it.
@@ -211,8 +222,8 @@ ambient effects keep no state. [AUTHORING.md](AUTHORING.md#animation) explains b
   | `crypt` | the three flagstone cells | A pale wisp that drifts in slow loops, or grit that sifts down from the vault |
   | `drip` | `PUDDLE`, `FLOOR_GRATE` | A drop of water that falls and rings |
   | `pool` | the two channels | A ripple ring or a glint |
-  | `crystal` | `WALL_RUNES`, `RUNE_LIT`, `ORB_LIT` | A glint |
-  | `ember` | `TORCH`, `BRAZIER`, `CANDELABRA` | A spark that rises from the flame |
+  | `crystal` | `WALL_RUNES`, `RUNE_LIT`, `ORB_LIT`, the ritual circle | A glint |
+  | `ember` | `TORCH`, `BRAZIER`, `CANDELABRA`, `CANDLES` | A spark that rises from the flame |
 
 - **Keep an animated tile in sight.** From every flagstone cell, an animated tile lies within
   five columns and three rows. The content test checks this, and it checks that every 8x4 chunk

@@ -1,0 +1,11 @@
+// Motes spiral inward and a creature gathers: a whirling note that climbs to a chime.
+sfx
+volume max
+automation 8ms
+instrument whirl {
+    wave pulse duty 50% volume 3
+    arpeggio { offsets 0,7,3,10,7,14,10,19,15,22,19,24 step 24ms once }
+    volume_slide { to 9 over 300ms }
+}
+instrument chime { wave pulse duty 25% volume 9 volume_slide { to 0 over 150ms } }
+channel 1 octave 3 { a:300ms@whirl e'':150ms@chime }

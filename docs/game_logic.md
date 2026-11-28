@@ -1,6 +1,6 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 26`
+**Save format:** `SAVE_VERSION = 27`
 
 **Implemented quests:** Go Home and Eliza's Giant Rat.
 
@@ -29,8 +29,10 @@ content, persistent state, and dependencies. It contains no dialogue prose.
 |---|---:|---|---|
 | `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east, a fenced southern clearing, and the village with its river bridge (64x32) |
 | `AREA_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop and the Inn (76x11) |
+| `AREA_RITUAL` | 3 | Dungeon | The ritual chamber of the opening cutscene (30x14). No door, passage, actor or handler leads there, and the player never enters it |
 
-The cave and dungeon tilesets and battlefields remain for later areas. No map uses them.
+The cave tileset and battlefields remain for later areas, and no map uses that tileset. Dungeon
+battlefields likewise wait for a dungeon.
 
 House doors and exits are paired by `handler_impl::HOUSE_LINKS` in
 `src/logic/area_village.h`: `Alden`, `Eliza`, `Shop`, `Inn` (`<Name>Door` ↔ `<Name>Exit`, with
@@ -49,8 +51,9 @@ means no identity.
 | `NPC_BRAM` | 2 | Fixed character | `BramPost`, the middle of the bridge. Never yields to the player, so the only way out of the village is closed. Turns to a speaker and says nothing |
 | `NPC_ALDEN` | 3 | None | The player character and first party member; a named speaker with a portrait, never placed on the map |
 | `NPC_BOULDER_A`–`NPC_BOULDER_D` | 4–7 | Static object | `BoulderA`–`BoulderD` in the boulder gate. Unnamed; pushed with A |
+| `NPC_HOODED_FIGURE` | 8 | None | The necromancer of the opening cutscene; a named speaker with a portrait (`Hooded Figure`), never placed on a map. The cutscene draws actor sprite row 31 |
 
-`NPC_ID_LIMIT = 8`. Enemy identities start at 8.
+`NPC_ID_LIMIT = 9`. Enemy identities start at 9.
 
 **Static objects** are NPCs drawn from `assets/images/npc_static.png` with the plus-mask format.
 `assets/tilesets/npc_static.tsx` gives each image a 16-bit collision mask in the terrain format,
@@ -80,7 +83,7 @@ All indices refer to save format 25.
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
 | 0 | `FLAG_RESERVED` | Never | Sentinel |
-| 1 | `FLAG_INTRO_SHOWN` | The first simulated frame of a new game | The waking line is spoken once |
+| 1 | `FLAG_INTRO_SHOWN` | The first simulated frame of a new game | The waking line is spoken once; the opening cutscene is due while clear |
 | 2 | `FLAG_HOME_STARTED` | Leaving `NapAreaRegion` | Go Home active until `FLAG_HOME_REACHED` |
 | 3 | `FLAG_BOULDERS_NOTICED` | Entering `BoulderSightRegion` while Go Home is active and unfinished and the clearing has not been left | Go Home objective; requires `HOME_STARTED` |
 | 4 | `FLAG_LEFT_CLEARING` | Entering `PathEastRegion` | Go Home objective and marker; requires `HOME_STARTED` |
@@ -107,7 +110,8 @@ eight bytes.
   references), supplies, area dimensions, previous tile, interaction readiness, NPC pool,
   audio settings and `selected_quest`.
 - **Rebuilt/transient:** tile cache, camera and workspaces, the tick counter, dialogue and
-  menu navigation, pending quest evaluations and notices, battle state and pending contacts.
+  menu navigation, pending quest evaluations and notices, battle state, cutscene scenes and
+  pending contacts.
   Loading validates IDs, party data, flags, positions, quest invariants and the NPC pool, then
   rebuilds the view.
 - **NPC pool:** a load keeps every actor as saved: identity, position, behavior, movement
@@ -123,7 +127,8 @@ eight bytes.
 - **Exploration guidance:** the tracked quest's objective, or the local exit toward it, has a
   bobbing down arrow above its tile while visible; off screen the arrow slides along the screen
   edge and points in one of eight directions.
-- **Save compatibility:** version 26 resumes the saved NPC pool. Version 25 replaced the earlier
+- **Save compatibility:** version 27 adds `NPC_HOODED_FIGURE`, which moves every enemy identity
+  up by one. Version 26 began to resume the saved NPC pool, and version 25 replaced the earlier
   world, NPC, quest and flag layouts. Earlier saves are rejected. Because saved actors keep their
   positions, bump the version when a map or NPC change would leave them wrong. The high bit of the saved SFX level marks audio as disabled. Saved
   Music and SFX levels above 15 are capped at 15 on startup.
@@ -147,8 +152,21 @@ Each step derives from saved facts.
 
 ### 2.1 Opening
 
-On the first simulated frame Alden, facing south at `PlayerStart`, speaks once
-(`FLAG_INTRO_SHOWN`).
+A new game opens with `CUTSCENE_OPENING` (see [Cutscenes](#24-cutscenes)), which is due while
+`!FLAG_INTRO_SHOWN`. It plays in `AREA_RITUAL` to the song `MUSIC_CREEPY`, in this order:
+
+| Step | Scene |
+|---|---|
+| 1 | The camera fades in at `RitualPanStart` and pans to `RitualReveal`; the first line of `NPC_HOODED_FIGURE`, who stands at `RitualCircle` |
+| 2 | The camera pans by `RitualAltar` to `RitualCircle`; the second line |
+| 3 | Orbiting comets, cascading sparks, bursts and one white flash around the figure; the third line |
+| 4 | Four skeletons (actor row 23) arrive in bursts of light and walk out of the circle |
+| 5 | Without end: creatures of actor rows 16–30 arrive on random routes in random magical ways and walk out of view, every kind once before any repeats, at most four at a time, while the magic goes on |
+| 6 | 400 frames into step 5 the blinking A button appears. A press of A fades the scene to black |
+
+Any dialogue line goes on with A or B. A presses before the button appears do nothing. The
+exploration scene then fades in. On its first simulated frame Alden, facing south at
+`PlayerStart`, speaks once (`FLAG_INTRO_SHOWN`).
 
 ### 2.2 `QUEST_GO_HOME` — Go Home
 
@@ -189,6 +207,28 @@ On the first simulated frame Alden, facing south at `PlayerStart`, speaks once
 **Class choice.** The panel lists all five movement classes, then all ten attack classes, each
 with a description page, then a confirmation. B steps back one page and refuses on the first.
 The choice is permanent. Level, HP, AP and perks are unchanged.
+
+### 2.4 Cutscenes
+
+`story_cutscene_due()` names the cutscene that must play, from saved facts. It is asked while the
+screen is black after the title or a load, and after each exploration frame; one that comes due
+during play shows any waiting quest panels, fades the world out, plays, and fades the world back
+in. A cutscene's own scene never changes the saved game: the player's area, position and tick
+counter are as before, and it draws its own random numbers. A cutscene records nothing by
+itself, so each one's due predicate must become false by a story fact.
+
+| Cutscene | Due while | Script |
+|---|---|---|
+| `CUTSCENE_OPENING` | `!FLAG_INTRO_SHOWN` | `src/logic/cutscene_opening.cpp` |
+
+To add one: give it a `CUTSCENE` value in `src/rpg.h`, a script function in `src/logic/` declared
+in `cutscenes.h` and called by `cutscene_play`, a clause in `story_cutscene_due()`, and a row
+here. `src/cutscene.h` documents what a script can do: set a scene on any area, pan the camera,
+place, walk and remove actors, play magic effects, speak, wait, fade and offer the A button.
+A scene holds 10 actors and 6 effects at once; keep its frames within the 50 Hz budget, which the
+device tests check. Name every camera point and actor position as a map marker, or an offset
+from one. A cutscene may not start from a handler, a dialogue or `story_update`, because its
+script would stack on their frames.
 
 ## 3. NPC conversations and signs
 
@@ -569,7 +609,7 @@ The choice count is derived from level and learned ranks. Learned movement rank 
 
 | Spawn index / NPC ID | Marker | Availability and behavior | Battle | Respawn |
 |---|---|---|---|---|
-| **0 / 8** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
+| **0 / 9** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
 
 Spawn 0 uses defeat bit 48 (`FLAG_RAT_DEFEATED`). The reserve holds 16 bits. A battle begins on
 contact with a hostile actor.
@@ -620,6 +660,7 @@ Levers, pressure plates, doors, orbs, chests, passages and steam vents remain im
 ### 8.1 Logical invariants
 
 1. **Story order:** every story flag requires its predecessor in §1.4; a load rejects a violation.
+   **Cutscenes:** a cutscene leaves the saved game as it found it.
 2. **Gate:** the player can never be trapped in the clearing by pushes, unloading or loading.
 3. **Enemy flags:** defeat flag meaning follows spawn-index order; the rat never returns.
 4. **Equipment:** an owned item has at most one wearer; changing equipment requires conscious
@@ -662,6 +703,7 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | Saved world state, classes, progression formulas | [`src/rpg.h`](../src/rpg.h), [`src/game.cpp`](../src/game.cpp), [`src/save.cpp`](../src/save.cpp) |
 | Stable flag, quest, NPC and item identities | [`src/flags.h`](../src/flags.h), [`src/quest_ids.h`](../src/quest_ids.h), [`src/npc_ids.h`](../src/npc_ids.h), [`src/equipment_ids.h`](../src/equipment_ids.h) |
 | Story script and class choice | [`src/logic/story.cpp`](../src/logic/story.cpp), [`src/class_choice.cpp`](../src/class_choice.cpp) |
+| Cutscene scripts, player and scene state | [`src/logic/cutscene_opening.cpp`](../src/logic/cutscene_opening.cpp), [`src/cutscene.h`](../src/cutscene.h), [`src/cutscene.cpp`](../src/cutscene.cpp), [`src/cutscene_stage.h`](../src/cutscene_stage.h) |
 | Quests, journal tracking and event delivery | [`src/quests/`](../src/quests/), [`src/quest.h`](../src/quest.h), [`src/quest_runtime.cpp`](../src/quest_runtime.cpp) |
 | NPC content, houses, signs, enemies and locations | [`src/logic/area_village.h`](../src/logic/area_village.h), [`src/npc_policy.h`](../src/npc_policy.h), [`generated/map_positions.h`](../generated/map_positions.h) |
 | NPC engine, static objects and casting | [`src/npc.cpp`](../src/npc.cpp), [`src/npc.h`](../src/npc.h) |

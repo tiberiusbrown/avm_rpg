@@ -650,6 +650,24 @@ static RPG_NOINLINE void world_remembers() {
     fade_world_in();
 }
 
+__attribute__((noinline)) void reveal_exploration() {
+    bool teleported = update_visible_world(0, false);
+    music_play_area();
+    // A teleport reveals its own scene.
+    if(!teleported)
+        fade_world_in();
+}
+
+// A cutscene that comes due during play takes the screen between frames.
+static RPG_NOINLINE void play_cutscene_from_exploration(CUTSCENE scene) {
+    // Waiting quest panels show now: the cutscene takes over the workspace that holds them.
+    dialogue_close();
+    show_quest_updates();
+    fade_world_out();
+    cutscene_play(scene);
+    reveal_exploration();
+}
+
 __attribute__((noinline)) void explore() {
     input_sync();
 
@@ -674,6 +692,8 @@ __attribute__((noinline)) void explore() {
                 map_screen();
             if(action == MENU_LOAD) {
                 game_load();
+                // A load that fails prepares a new game, which opens with its cutscene.
+                cutscene_play(story_cutscene_due());
                 update_visible_world(0, false);
                 music_play_area();
                 // Keep the black load frame while rebuilding the saved world. Its first render
@@ -717,5 +737,7 @@ __attribute__((noinline)) void explore() {
             return;
         if(remember && !game.remember_timer)
             world_remembers();
+        if(CUTSCENE scene = story_cutscene_due())
+            play_cutscene_from_exploration(scene);
     }
 }
