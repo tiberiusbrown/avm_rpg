@@ -509,8 +509,9 @@ Three cells mark a way in or down. All three are fully walkable.
 - [AUTHORING_CAVE.md](AUTHORING_CAVE.md#exits) describes both ends of a passage.
 - **A hidden entrance** takes a handler of its own that takes the passage once a world flag is
   set, as `lights_out_cave_entrance` does. Hide the hole in either way: paint it under a static
-  object whose image covers the whole cell, such as `BOULDER_COVER`, or paint the ground that
-  covers it and let the handler's tile pass show `HOLE_LADDER` while the flag is set.
+  object, such as the lights-out cave's boulder, whose transparent corners let a little of the rim
+  show as a clue, or paint the ground that covers it and let the handler's tile pass show
+  `HOLE_LADDER` while the flag is set.
 - **Give every entrance a handler that teleports.** The cells have no collision. A cave
   or mine with no handler acts as a ramp, and the player walks through it onto the floor
   above. A hole with no handler is walked over like grass. NPCs can also step onto an

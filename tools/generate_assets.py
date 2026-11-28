@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from decimal import ROUND_CEILING, Decimal, InvalidOperation
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ROOT = Path(__file__).resolve().parents[1]
 TILE_SIZE = 16
@@ -63,13 +63,29 @@ def integer(node, key, where, default=None):
         raise ValueError(f"{where}: {key} must be an integer, got {text!r}") from None
 
 
-def pixel_values(image):
-    # Pillow 10 and 14 expose the same pixels through different iterator names.
-    return (
-        image.get_flattened_data()
-        if hasattr(image, "get_flattened_data")
-        else image.getdata()
-    )
+# One byte per pixel to the text of a bitmap row: '.' where it is zero, '#' elsewhere.
+INK = bytes.maketrans(bytes(range(256)), b"." + b"#" * 255)
+BINARY_COLORS = {(r, r, r, a) for r in (0, 255) for a in (0, 255)}
+
+
+def only_colors(image, allowed):
+    """Whether every pixel of an RGBA image is one of the `allowed` values."""
+    colors = image.getcolors(len(allowed))
+    return colors is not None and all(color in allowed for _, color in colors)
+
+
+def ink_rows(band, left=0, top=0, width=None, height=None):
+    """A rectangle of a one-byte-per-pixel image as rows of '#' (nonzero) and '.'. Read whole
+    rectangles with it: reading pixel by pixel dominates the export time."""
+    width = band.width if width is None else width
+    height = band.height if height is None else height
+    text = band.crop((left, top, left + width, top + height)).tobytes().translate(INK).decode()
+    return [text[y * width : (y + 1) * width] for y in range(height)]
+
+
+def white_opaque(image):
+    """The band of an RGBA image of binary pixels that is nonzero where white is drawn."""
+    return ImageChops.darker(image.getchannel("R"), image.getchannel("A"))
 
 
 # A tileset's animation frames live in optional layer atlases beside its atlas, so they take
@@ -99,26 +115,20 @@ def tile_layer(path, where):
         )
         pixels = image.convert("RGBA")
     cells = {}
+    alpha, red = pixels.getchannel("A"), pixels.getchannel("R")
     for index in range(256):
         left, top = index % 16 * TILE_SIZE, index // 16 * TILE_SIZE
-        values = [
-            pixels.getpixel((left + x, top + y))
-            for y in range(TILE_SIZE)
-            for x in range(TILE_SIZE)
-        ]
-        if all(a == 0 for _, _, _, a in values):
+        box = (left, top, left + TILE_SIZE, top + TILE_SIZE)
+        if alpha.crop(box).getextrema()[1] == 0:
             continue
         require(
             index != 255
-            and all(v in ((0, 0, 0, 255), (255, 255, 255, 255)) for v in values),
+            and only_colors(pixels.crop(box), {(0, 0, 0, 255), (255, 255, 255, 255)}),
             path,
             f"layer cell 0x{index:02X} must be fully transparent or opaque monochrome, "
             "and cell 255 is reserved",
         )
-        cells[index] = [
-            "".join("#" if values[y * TILE_SIZE + x][0] else "." for x in range(TILE_SIZE))
-            for y in range(TILE_SIZE)
-        ]
+        cells[index] = ink_rows(red, left, top, TILE_SIZE, TILE_SIZE)
     require(bool(cells), path, f"{where}: a layer atlas with no opaque cell must be removed")
     return cells
 
@@ -169,10 +179,7 @@ def tileset(path):
             "image dimensions do not match the 16x16 atlas",
         )
         require(
-            all(
-                p in ((0, 0, 0, 255), (255, 255, 255, 255))
-                for p in pixel_values(pixels.convert("RGBA"))
-            ),
+            only_colors(pixels.convert("RGBA"), {(0, 0, 0, 255), (255, 255, 255, 255)}),
             path,
             "use opaque monochrome pixels",
         )
@@ -930,14 +937,8 @@ def world_map_image(root=ROOT):
 def world_map_sprite(image):
     """AVM page-major sprite, padded only to the last eight-pixel page."""
     width, height = image.size
-    return [width, height] + [
-        sum(
-            1 << bit for bit in range(8)
-            if page + bit < height and image.getpixel((x, page + bit))
-        )
-        for page in range(0, height, 8)
-        for x in range(width)
-    ]
+    rows = ink_rows(image.convert("L"))
+    return [width, height] + frame_bytes(rows, height, width)
 
 
 def map_previews(root=ROOT):
@@ -1007,23 +1008,16 @@ def read_tileset_phase_frames(root):
 
 
 def tile_frames(metadata, count=None):
-    frames = []
+    frames, atlases = [], {}
     for _, t in sorted(metadata.items())[:count]:
-        with Image.open(t["image"]) as im:
-            x, y = (
-                t["frame"] % t["columns"] * TILE_SIZE,
-                t["frame"] // t["columns"] * TILE_SIZE,
-            )
-            pixels = im.convert("RGB")
-            frames.append(
-                [
-                    "".join(
-                        "#" if pixels.getpixel((x + dx, y + dy))[0] else "."
-                        for dx in range(TILE_SIZE)
-                    )
-                    for dy in range(TILE_SIZE)
-                ]
-            )
+        if t["image"] not in atlases:
+            with Image.open(t["image"]) as im:
+                atlases[t["image"]] = im.convert("RGB").getchannel("R")
+        x, y = (
+            t["frame"] % t["columns"] * TILE_SIZE,
+            t["frame"] // t["columns"] * TILE_SIZE,
+        )
+        frames.append(ink_rows(atlases[t["image"]], x, y, TILE_SIZE, TILE_SIZE))
     return frames
 
 
@@ -1439,29 +1433,16 @@ def read_sprite_sheet(name, columns, root=ROOT, size=TILE_SIZE):
         )
         pixels = image.convert("RGBA")
         require(
-            all(
-                (r, g, b) in ((0, 0, 0), (255, 255, 255)) and a in (0, 255)
-                for r, g, b, a in pixel_values(pixels)
-            ),
+            only_colors(pixels, BINARY_COLORS),
             path,
             "use binary monochrome and alpha pixels",
         )
+    colors, opacity = white_opaque(pixels), pixels.getchannel("A")
     frames, masks = [], []
     for frame_y in range(rows):
         for frame_x in range(columns):
-            bitmap, mask = [], []
-            for y in range(size):
-                colors, opacity = "", ""
-                for x in range(size):
-                    r, _, _, a = pixels.getpixel(
-                        (frame_x * size + x, frame_y * size + y)
-                    )
-                    colors += "#" if r and a else "."
-                    opacity += "#" if a else "."
-                bitmap.append(colors)
-                mask.append(opacity)
-            frames.append(bitmap)
-            masks.append(mask)
+            frames.append(ink_rows(colors, frame_x * size, frame_y * size, size, size))
+            masks.append(ink_rows(opacity, frame_x * size, frame_y * size, size, size))
     return frames, masks
 
 
@@ -1483,21 +1464,13 @@ def read_prompt_frames(root=ROOT):
         )
         pixels = image.convert("RGBA")
         require(
-            all(
-                (r, g, b, a) in ((0, 0, 0, 255), (255, 255, 255, 255))
-                for r, g, b, a in pixel_values(pixels)
-            ),
+            only_colors(pixels, {(0, 0, 0, 255), (255, 255, 255, 255)}),
             path,
             "use opaque black and white pixels",
         )
+    red = pixels.getchannel("R")
     return [
-        [
-            "".join(
-                "#" if pixels.getpixel((frame * PROMPT_SIZE + x, y))[0] else "."
-                for x in range(PROMPT_SIZE)
-            )
-            for y in range(PROMPT_SIZE)
-        ]
+        ink_rows(red, frame * PROMPT_SIZE, 0, PROMPT_SIZE, PROMPT_SIZE)
         for frame in range(PROMPT_FRAMES)
     ]
 
@@ -1550,12 +1523,8 @@ def read_face_frames(root=ROOT):
             f"expected a PNG in {FACE_PAIR_WIDTH}-pixel column pairs holding 1..256 rows of {FACE_SIZE}",
         )
         pixels = image.convert("RGBA")
-        colors = pixels.getcolors(maxcolors=2)
         require(
-            colors is not None and all(
-                color in ((0, 0, 0, 255), (255, 255, 255, 255))
-                for _, color in colors
-            ),
+            only_colors(pixels, {(0, 0, 0, 255), (255, 255, 255, 255)}),
             path,
             "use opaque black and white pixels",
         )
@@ -1569,6 +1538,7 @@ def read_face_frames(root=ROOT):
             bounds = dialog.getchannel("R").getbbox()
             rows = (bounds[3] + FACE_SIZE - 1) // FACE_SIZE if bounds else 1
         assignments = [(row, 0) for row in range(rows)]
+    red = pixels.getchannel("R")
     frames = []
     for slot in assignments:
         if slot is None:
@@ -1577,15 +1547,7 @@ def read_face_frames(root=ROOT):
         frame_y, pair = slot
         for frame_x in range(pair * FACE_COLUMNS, (pair + 1) * FACE_COLUMNS):
             frames.append(
-                [
-                    "".join(
-                        "#"
-                        if pixels.getpixel((frame_x * FACE_SIZE + x, frame_y * FACE_SIZE + y))[0]
-                        else "."
-                        for x in range(FACE_SIZE)
-                    )
-                    for y in range(FACE_SIZE)
-                ]
+                ink_rows(red, frame_x * FACE_SIZE, frame_y * FACE_SIZE, FACE_SIZE, FACE_SIZE)
             )
     return frames
 
@@ -1607,27 +1569,15 @@ def read_cursor_frames(root=ROOT):
         )
         pixels = image.convert("RGBA")
         require(
-            all(
-                (r, g, b) in ((0, 0, 0), (255, 255, 255)) and a in (0, 255)
-                for r, g, b, a in pixel_values(pixels)
-            ),
+            only_colors(pixels, BINARY_COLORS),
             path,
             "use binary monochrome and alpha pixels",
         )
-    frames, masks = [], []
-    for frame in range(CURSOR_FRAMES):
-        bitmap, mask = [], []
-        for y in range(CURSOR_SIZE):
-            colors, opacity = "", ""
-            for x in range(CURSOR_SIZE):
-                r, _, _, a = pixels.getpixel((frame * CURSOR_SIZE + x, y))
-                colors += "#" if r and a else "."
-                opacity += "#" if a else "."
-            bitmap.append(colors)
-            mask.append(opacity)
-        frames.append(bitmap)
-        masks.append(mask)
-    return frames, masks
+    colors, opacity = white_opaque(pixels), pixels.getchannel("A")
+    boxes = [
+        (frame * CURSOR_SIZE, 0, CURSOR_SIZE, CURSOR_SIZE) for frame in range(CURSOR_FRAMES)
+    ]
+    return [ink_rows(colors, *box) for box in boxes], [ink_rows(opacity, *box) for box in boxes]
 
 
 # The battle destination markers: four pulse frames for a movement diamond, then four bracket frames
@@ -1830,24 +1780,16 @@ def read_picture(name, root=ROOT, size=None, masked=False):
         )
         pixels = image.convert("RGBA")
         require(
-            all(
-                (r, g, b) in ((0, 0, 0), (255, 255, 255)) and a in (0, 255)
-                for r, g, b, a in pixel_values(pixels)
-            ),
+            only_colors(pixels, BINARY_COLORS),
             path,
             "use binary monochrome and alpha pixels",
         )
         require(
-            masked or all(a == 255 for _, _, _, a in pixel_values(pixels)),
+            masked or pixels.getchannel("A").getextrema()[0] == 255,
             path,
             "the picture must be opaque",
         )
-    bitmap, mask = [], []
-    for y in range(pixels.height):
-        row = [pixels.getpixel((x, y)) for x in range(pixels.width)]
-        bitmap.append("".join("#" if r and a else "." for r, _, _, a in row))
-        mask.append("".join("#" if a else "." for _, _, _, a in row))
-    return bitmap, mask
+    return ink_rows(white_opaque(pixels)), ink_rows(pixels.getchannel("A"))
 
 
 def picture_lines(name, bitmap, mask=None):

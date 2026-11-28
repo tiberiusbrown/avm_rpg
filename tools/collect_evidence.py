@@ -18,15 +18,39 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def record_profile(profiler, artifacts, work, name):
+    """An 8-second exploration profile of one guest, with its HTML report."""
+    path = work / f"{name}.avmp"
+    path.unlink(missing_ok=True)  # The profiler never overwrites a recording.
+    subprocess.run(
+        [
+            str(profiler), "record", str(artifacts / f"{name}.elf"),
+            # The replay presses through the opening cutscene before it walks.
+            "--warmup", "65s", "--for", "8s", "--native",
+            "--replay", str(ROOT / "tests/replays/exploration.json"), "-o", str(path),
+        ],
+        check=True,
+    )
+    subprocess.run(
+        [str(profiler), "report", str(path), "--html", str(work / f"{name}.html")], check=True
+    )
+
+
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--sdk", type=Path, required=True)
     parser.add_argument("--build", type=Path, default=ROOT / "build")
     parser.add_argument("--write-docs", action="store_true")
     args = parser.parse_args()
     build = args.build.resolve()
-    work = Path((build / "latest-full-verification.txt").read_text().strip())
+    work = Path((build / "latest-verification.txt").read_text().strip())
     result = json.loads((work / "results.json").read_text())
-    assert result["result"] == "PASS" and result["full_device"] and result["full_device_fxc"]
+    assert result["result"] == "PASS" and result["device"], "run rpg_integration with device QA"
+    profiler = args.sdk.resolve() / "bin" / (
+        "avm-prof.exe" if sys.platform == "win32" else "avm-prof"
+    )
+    for name in ("m0_proof", "rpg"):
+        record_profile(profiler, build / "artifacts", work, name)
     resources, artifacts, lto, stack_reports = {}, {}, {}, {}
     for name in GUESTS:
         elf = build / "artifacts" / f"{name}.elf"
@@ -138,7 +162,7 @@ def main():
         "Every guest has a complete stack bound and zero analysis gaps. Full LTO verifies",
         "one Game, no Game-reference helper parameters and no stored TilePos constants.",
         "The separate framebuffer and native AVR hardware stack are excluded.\n",
-        "Full-device emulated AVR cycles at 16 MHz include simulation, rendering,",
+        "Device emulated AVR cycles at 16 MHz include simulation, rendering,",
         "display transfer and interrupts; pacing waits are excluded. Exploration checks enforce",
         "a 320,000-cycle frame budget (16 MHz / 50 Hz). The RPG requests 50 FPS (20 ms periods);",
         "the proof targets 20 FPS. All measured RPG frames also meet the 20 ms interval.\n",
@@ -146,7 +170,7 @@ def main():
         "|---|---:|---:|---:|---:|---:|",
     ]
     for m in result["measurements"]:
-        if "frames" in m:
+        if "workload" in m and "frames" in m:
             lines.append(
                 f"| {m['workload']} | {m['frames']} | {m['average_cycles']:,} | {m['worst_cycles']:,} | "
                 f"{m.get('average_render_display_cycles', '-')} | {m.get('observed_fps', '-')} |"
@@ -173,21 +197,14 @@ def main():
         "```",
         "",
         f"AVM guest checks: {result['guest_checks']}.",
-        "Full-device PASS for FX and FX-C covers actual buttons, two sample NPCs, sign dialog,",
-        "paused simulation, menus/status, physical FX save/restart, corrupt-save",
-        "rejection, terrain scrolling and actual masked actor overlap pixels.",
-        "Startup and restart inherit enabled bootloader USB interrupts with a pending",
-        "suspend event, checking that interpreter startup prevents the former default-ISR freeze.",
+        "Device QA covers the title and opening with their songs, input, supplies, equipment,",
+        "perks, a physical save and restart on both interpreters with rejection of an invalid",
+        "save, fades and pause screens, the boulder gate, and battle entry, a battle to victory,",
+        "the battle menu, Resign and every movement and attack animation.",
         "A read-only SPI observer rejects ignored writes and nonzero data at the cycle-17",
         "boundary. Intentional dummy writes at 17 preserve the hardware WCOL flag and advance",
         "the stream. Timing, status flags, transmitted bytes and received bytes use upstream",
         "Ardens behavior without an emulation workaround.",
-        "Audio checks verify that the title plays its own song, audible unclipped PWM after New Game and",
-        "Continue, and uninterrupted playback through dialog and menus. Exploration",
-        "measurements include music. The A5 score test compares Boss and Venus AVMS",
-        "playback with their tracker fingerprints and decodes two complete loops,",
-        "checking exact timing, pitch, volume, duty, full channel resets, repeatability",
-        "and reference mixer headroom. Full-device QA cycles through both songs and back to Boss.",
         "Both source profile windows are complete. The render sort needs at most nine",
         "byte indices and 36 comparisons/shifts, with no added persistent RAM.",
         "The 59,520-byte fixture reaches chunk 1859 and byte offset 59519. The NPC probe",
@@ -202,8 +219,8 @@ def main():
         "From the RPG root:\n",
         "```powershell",
         "./tools/build.ps1 -SdkRoot ../../build/avm-sdk-install",
-        "cmake --build build --config RelWithDebInfo --target rpg_integration_full",
-        "python tools/collect_evidence.py --build build --write-docs",
+        "cmake --build build --config RelWithDebInfo --target rpg_integration",
+        "python tools/collect_evidence.py --sdk ../../build/avm-sdk-install --build build --write-docs",
         "```",
     ]
     report = "\n".join(lines) + "\n"

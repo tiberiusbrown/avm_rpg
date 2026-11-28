@@ -108,6 +108,7 @@ struct TimingObserver {
             before_active = c.active;
             before_i = (c.data[absim::reg::addr::SREG] & 128) != 0;
             if(!next_due && device.music_enabled()) {
+                device.sync(); // The next compare is computed from the timer's current count.
                 require(c.timer1.divider == 8 && c.timer1.top == 127,
                         "expected 15625 Hz Timer1 CTC output");
                 require(!(c.data[absim::reg::addr::TIFR1] & 2), "observer attached with IRQ pending");
@@ -210,8 +211,10 @@ int main(int argc, char** argv) try {
     require(d.music_enabled(), "RPG did not enable music");
     while(!d.ab->core_state.cpu.active ||
           !(d.ab->core_state.cpu.data[absim::reg::addr::SREG] & 128) ||
-          (d.ab->core_state.cpu.data[absim::reg::addr::TIFR1] & 2))
+          (d.ab->core_state.cpu.data[absim::reg::addr::TIFR1] & 2)) {
         d.step();
+        d.sync(); // TIFR1 must be current.
+    }
     auto prefix = out / variant;
     TimingObserver monitor(d, listing, prefix);
     monitor.scenario = "idle_song";

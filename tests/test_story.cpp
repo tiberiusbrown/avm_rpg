@@ -502,9 +502,7 @@ static void lights_out_cave() {
     uint8_t const north = (uint8_t)(top - 1), south = (uint8_t)(top + 3),
                   middle = (uint8_t)(top + 1), west = (uint8_t)(left - 1);
 
-    // The boulder covers the hole and bars the way.
-    static_assert(NpcContent<NPC_LIGHTS_OUT_CAVE_BOULDER>::definition.sprite_row ==
-                  NPC_STATIC_BOULDER_COVER);
+    // The boulder stands on the hole and bars the way.
     settled_game();
     CHECK(quest_select(QUEST_GO_HOME));
     stand(below, NORTH);

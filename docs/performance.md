@@ -17,8 +17,8 @@ outside the tile window. The site now checks its tile against the cache before
 evaluating the policy or requesting admission. This removes redundant admission
 work while preserving the offscreen guard and actor-pool priority.
 
-Reproduce with the `rpg_integration_full` CMake target. The target retains
-logs, timing measurements, and captures in `build/verification-*`.
+The `rpg_integration` CMake target retains logs, timing measurements, and captures in
+`build/verification-*`.
 
 
 ## Exploration regression diagnosis and correction (2026-11-18)
@@ -717,8 +717,8 @@ AVM source/build library with -DAVM_SOURCE_ROOT=/path/to/avm and
 -DAVM_BUILD_ROOT=/path/to/avm/build, then build. The core installed-SDK command is:
 
 ```sh
-python tests/guest_integration.py --sdk /path/to/sdk --build build --full
-python tools/collect_evidence.py --build build
+python tests/guest_integration.py --sdk /path/to/sdk --build build
+python tools/collect_evidence.py --sdk /path/to/sdk --build build
 ```
 
 The collector writes `evidence.json`, `revisions.json`, and `performance.md` under
@@ -727,25 +727,22 @@ the reports are not inputs to the build or tests. This document retains the
 summary of the measurement above.
 
 The integration script creates a fresh directory, launches actual ELF and package
-guests and runs frame-based input scenarios. The default `rpg_integration` target runs
+guests and runs frame-based input scenarios. The `rpg_integration` target runs
 representative guest geometry, all-tile lookup validation and the device scenarios that
-watch the frame budget, within 30 seconds. Full performance evidence requires
-`rpg_integration_full` (or the script's `--full` flag), which adds exhaustive guest
-geometry, all device scenarios and 8-second avm-prof traces with HTML reports.
-The collector reads `latest-full-verification.txt`; `latest-verification.txt` points
-to the most recent run of either suite. Device battle scenarios wait for instrumented
-input/result readiness with bounded deadlines rather than spending a fixed 120 million
-cycles after every action. Both suites report stage and total wall times.
+watch the frame budget, within 30 seconds. `latest-verification.txt` points to the most
+recent run. The collector reads that run and records 8-second avm-prof traces with HTML
+reports. Device battle scenarios wait for instrumented input/result readiness with
+bounded deadlines rather than spending a fixed 120 million cycles after every action.
+The run reports stage and total wall times.
 Pause opening, closing, and loading checks verify gameplay behavior and display timing,
 without comparing framebuffer contents or prescribing animation steps. Menu display intervals
 must stay below 336,000 cycles (the 50 Hz period plus interrupt jitter), and each observed
 interaction must finish within one second. Resumed exploration uses its separate CPU budget.
 Display captures remain available for visual review.
 
-Raw evidence for this run is `verification-ior6tcas` under build/;
-`latest-full-verification.txt` points to the latest exhaustive run. SDK-only users
-can execute the LLDB/replay checks, but full-device
-per-frame/restart checks are explicitly skipped without the optional harness.
+Raw evidence for this run is `verification-ior6tcas` under build/. SDK-only users
+can execute the LLDB checks, but device per-frame/restart checks are explicitly skipped
+without the optional harness.
 
 Limitations: Windows/MSVC and emulated device verified; physical hardware, other
 host platforms and audio-enabled workloads remain unverified. The installed SDK's unfiltered visible buffer can be

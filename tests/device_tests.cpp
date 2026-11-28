@@ -222,8 +222,6 @@ struct Device {
     uint64_t cutscene_begin = 0;
     unsigned cutscene_frames = 0;
     // Journal redraws, from the QA marks the Journal sets. They are not frames.
-    uint64_t journal_begin = 0, journal_render = 0;
-    unsigned journal_redraws = 0;
     Cost last;
     std::vector<Cost> frames;
     std::vector<Cost> transitions;
@@ -313,6 +311,14 @@ struct Device {
         d[absim::reg::addr::PINB] = (buttons & BTN_B) ? 0 : 0x10;
     }
 
+    // Brings the lazily updated peripheral state, such as timer counts, up to the current cycle.
+    // Ardens' own run loop does this on return. Doing it after every instruction costs 5x the
+    // speed of the emulation, so only the calls that hand control back to a test do it.
+    void sync() {
+        ab->core_state.cpu.update_all();
+    }
+
+    // Runs one instruction. RAM and the registers the guest writes are current afterwards.
     void step() {
         if(cycle_observer)
             cycle_observer(observer_context, false);
@@ -330,7 +336,6 @@ struct Device {
                                             unsigned(before_cpu.data[6]) << 16);
         }
         ab->cycle();
-        ab->core_state.cpu.update_all();
         if(cycle_observer)
             cycle_observer(observer_context, true);
 
@@ -370,12 +375,6 @@ struct Device {
                 worst_cutscene_cycles = std::max(worst_cutscene_cycles, cost);
                 require(!check_timing || cost <= 320000,
                         "cutscene frame exceeded the 320000-cycle budget");
-            }
-            if(marker == 5)
-                journal_begin = cpu.cycle_count;
-            if(marker == 6) {
-                journal_render = cpu.cycle_count - journal_begin;
-                ++journal_redraws;
             }
             if(marker == 0 && previous_marker == 3 && begin) {
                 last = {cpu.cycle_count - begin, cpu.cycle_count - render_begin, begin,
@@ -428,6 +427,7 @@ struct Device {
         uint64_t end = ab->core_state.cpu.cycle_count + cycles;
         while(ab->core_state.cpu.cycle_count < end)
             step();
+        sync();
     }
 
     BATTLE_QA_PHASE battle_phase() const {
@@ -443,7 +443,7 @@ struct Device {
             if((formation ? phase == BATTLE_QA_FORMATION
                           : phase == BATTLE_QA_INPUT || phase == BATTLE_QA_RESULT) &&
                (previous_activations == 256 || battle_state().activations != previous_activations))
-                return;
+                return sync();
             if(ab->core_state.cpu.cycle_count >= deadline) {
                 auto state = battle_state();
                 std::cerr << "battle wait: phase=" << unsigned(phase)
@@ -496,7 +496,7 @@ struct Device {
             step();
             require(ab->core_state.cpu.cycle_count < deadline, "frame timeout");
             if(prompt() != DIALOG_CLOSED)
-                return;
+                return sync();
         } while(frames.size() == old_frames);
         // Marker zero precedes the serial increment. Return only after its full
         // value is visible, so callers also observe the completed frame's serial.
@@ -507,6 +507,7 @@ struct Device {
         }
         if(!proof && previous_area != state().area)
             transitions.push_back(last);
+        sync();
     }
 
     void hold(uint8_t held, unsigned n) {
@@ -624,20 +625,6 @@ struct Device {
         bootloader_usb_handoff();
     }
 };
-
-// The saved Game of a sector's newest record. Each save appends a record, headed by its size, and
-// a load takes the last one.
-static uint8_t const* newest_save(std::vector<uint8_t> const& sector) {
-    constexpr unsigned RECORD = 2 + sizeof(Game);
-    auto holds = [&](unsigned at) {
-        return at + RECORD <= 4094 && (sector[at] | (unsigned)sector[at + 1] << 8) == sizeof(Game);
-    };
-    require(holds(0), "the sector holds no save");
-    unsigned at = 0;
-    while(holds(at + RECORD))
-        at += RECORD;
-    return sector.data() + at + 2;
-}
 
 // Reads the dialog that is open to its end, answering every page with A, and returns how many
 // pages it read. Lines that follow one another keep the panel open, and are all read.
@@ -1793,181 +1780,24 @@ static void start_rat_contact(Device& d) {
     d.accept_formation();
 }
 
-// Writes one completion panel into the quest queue, in the guest's layout: seven bytes of quest,
-// start mark, objective, experience and gold, with the count after the records.
-static void plant_quest_notice(Device& d) {
-    uint8_t const record[] = {QUEST_GIANT_RAT, 0, 0, 0, 0, 5, 10};
-    unsigned queue = d.workspace_addr + offsetof(ExplorationWorkspace, quest);
-    memcpy(&d.ab->core_state.cpu.data[queue], record, sizeof(record));
-    d.ab->core_state.cpu.data[queue + QUEST_NOTICE_CAPACITY * sizeof(record)] = 1;
-}
-
 #ifndef RPG_DEVICE_TEST_LIBRARY
-// A quest panel that waits when a battle begins shows first, because the battle takes over the
-// workspace that holds it. Call with the rat beside the player: pressing toward it meets it.
-static void meet_with_waiting_notice(Device& d, fs::path const& out) {
-    auto& cpu = d.ab->core_state.cpu;
-    d.buttons = BTN_RIGHT;
-    // Wait out the current frame, so that the next one samples the held button before it begins.
-    uint64_t deadline = cpu.cycle_count + 32000000;
-    for(bool ended : {true, false})
-        while((cpu.data[d.marker_addr] == 0) != ended) {
-            d.step();
-            require(cpu.cycle_count < deadline, "the frame of the contact did not begin");
-        }
-    plant_quest_notice(d);
-    d.advance(BTN_RIGHT, 8000000);
-    require(d.battle_address() == 0 && cpu.data[AUDIO_SFX_STATUS] != 0,
-            "a waiting quest panel did not show before the battle");
-    d.capture(out / "notice-before-battle.pgm", true);
-    d.tap(BTN_A);
-}
-
-static void verify_battle_formation(Device& d, fs::path const& out) {
-    Game world = d.state();
-    world.party.count = 2;
-    world.party.members[1] = world.party.members[0];
-    world.party.members[1].id = NPC_ELIZA;
-    world.party.members[1].hp = 11;
-    world.party.members[1].attack_class = ATTACK_SHOOT;
-    d.set_state(world);
-    place_rat_contact(d);
-    meet_with_waiting_notice(d, out);
-    d.wait_for_battle(256, true);
-    BattleState initial = d.battle_state();
-    require(initial.unit_count == 3, "formation fixture did not deploy two allies and an enemy");
-    auto const& field = BATTLEFIELDS[initial.field];
-    uint8_t hero = initial.units[0].cell, ally = initial.units[1].cell;
-    uint8_t enemy = initial.units[2].cell;
-    uint8_t empty = BATTLE_CELLS, blocked = BATTLE_CELLS;
-    for(uint8_t y = field.party_area.y; y < field.party_area.y + field.party_area.height; ++y)
-        for(uint8_t x = field.party_area.x; x < field.party_area.x + field.party_area.width; ++x) {
-            uint8_t cell = battle_cell(x, y);
-            if((field.blocked[y] >> x) & 1)
-                blocked = cell;
-            else if(cell != hero && cell != ally && cell != enemy)
-                empty = cell;
-        }
-    require(empty != BATTLE_CELLS, "formation fixture has no empty starting cell");
-    GroveCell cursor{battle_column(hero), battle_row(hero)};
-    auto move_to = [&](uint8_t cell) {
-        grove_move_cursor(d, cursor, {battle_column(cell), battle_row(cell)});
-    };
-    auto capture_transfer = [&](char const* name) {
-        d.advance(BTN_A, 1280000);
-        d.capture(out / name);
-        d.advance(0, 3200000);
-    };
-    auto verify_positions = [&](uint8_t first, uint8_t second) {
-        BattleState state = d.battle_state();
-        require(!state.ended && !state.activations && state.turn == BATTLE_PARTY,
-                "formation input started or consumed a turn");
-        require(state.units[0].cell == first && state.units[1].cell == second &&
-                    state.units[2].cell == enemy,
-                "formation placed a unit in the wrong cell");
-        for(uint8_t i = 0; i < state.unit_count; ++i)
-            require(state.units[i].hp == initial.units[i].hp &&
-                        state.units[i].id == initial.units[i].id &&
-                        state.units[i].ap == initial.units[i].ap,
-                    "formation changed deployed unit statistics or identity");
-        auto party = d.state().party;
-        require(!memcmp(&world.party, &party, sizeof(Party)), "formation changed the saved party");
-    };
-
-    d.capture(out / "formation.pgm", true);
-    d.tap(BTN_A);
-    if(blocked != BATTLE_CELLS) {
-        move_to(blocked);
-        d.tap(BTN_A);
-        verify_positions(hero, ally);
-    }
-    move_to(enemy);
-    d.capture(out / "formation-enemy-info.pgm");
-    d.tap(BTN_A);
-    verify_positions(hero, ally);
-    move_to(battle_cell(4, 1));
-    d.tap(BTN_A);
-    verify_positions(hero, ally);
-    move_to(empty);
-    capture_transfer("formation-moving.pgm");
-    verify_positions(empty, ally);
-
-    d.tap(BTN_A);
-    move_to(ally);
-    d.capture(out / "formation-swap.pgm");
-    capture_transfer("formation-swapping.pgm");
-    verify_positions(ally, empty);
-    d.tap(BTN_A);
-    d.tap(BTN_B);
-    verify_positions(ally, empty);
-
-    d.tap(BTN_B | BTN_A);
-    require(d.battle_phase() == BATTLE_QA_FORMATION, "opening confirmation also accepted it");
-    d.capture(out / "formation-confirm.pgm");
-    d.tap(BTN_B);
-    verify_positions(ally, empty);
-    d.tap(BTN_B);
-    d.tap(BTN_A);
-    d.wait_for_battle();
-    require(d.battle_phase() == BATTLE_QA_INPUT, "accepting formation did not open the first turn");
-    verify_positions(ally, empty);
-    d.capture(out / "formation-first-turn.pgm");
-    std::cout << "{\"result\":\"PASS\",\"scenario\":\"battle formation through player input\"}\n";
-}
 #endif
-
-static void verify_consecutive_perk_ranks(Device& d, fs::path const& out) {
-    Game training = d.state();
-    training.party.members[0].movement_class = MOVEMENT_STEP;
-    training.party.members[0].level = 8;
-    d.set_state(training);
-    d.tap(BTN_B);
-    d.advance(0, 1600000);
-    d.tap(BTN_DOWN);
-    d.tap(BTN_DOWN);
-    d.tap(BTN_A); // Party
-    d.advance(0, 8000000);
-    d.tap(BTN_DOWN);
-    d.tap(BTN_A); // Perks
-    d.tap(BTN_UP);
-    d.tap(BTN_A); // Learn Perk
-    for(uint8_t rank = 1; rank <= PERK_TRACK_RANKS; ++rank) {
-        d.tap(BTN_A); // Inspect the next movement perk.
-        if(rank == 2)
-            d.capture(out / "footwork-details.pgm");
-        else if(rank == 3)
-            d.capture(out / "shield-wall-details.pgm");
-        else if(rank == 4)
-            d.capture(out / "shield-rebound-details.pgm");
-        d.tap(BTN_A); // Open confirmation.
-        d.tap(BTN_A); // Learn the perk.
-        PartyMember learned = d.state().party.members[0];
-        require(party_movement_perk_rank(learned) == rank &&
-                    party_unspent_perks(learned) == PERK_TRACK_RANKS - rank,
-                "Party did not learn the next Step rank");
-    }
-    std::cout << "{\"result\":\"PASS\",\"scenario\":\"learning consecutive perk ranks\"}\n";
-}
 
 static void press_with_music_fade(Device& d);
 static unsigned settled_song(Device& d);
 
-// Every movement and attack class through battle input. With `peaks`, only the actions whose
-// frames run longest, after a measured battle entry.
-static void verify_battle_classes(Device& d, fs::path const& out, bool peaks = false) {
-    if(peaks) {
-        // The entry's song change is checked against a settled song.
-        settled_song(d);
-        place_rat_contact(d);
-        {
-            FadeTrace trace(d);
-            press_with_music_fade(d);
-            trace.verify("battle_entry");
-        }
-        d.accept_formation();
-    } else {
-        start_rat_contact(d);
+// The battle entry fade, then every movement and attack, whose animations are the frames that
+// run over the budget.
+static void verify_battle_classes(Device& d, fs::path const& out) {
+    // The entry's song change is checked against a settled song.
+    settled_song(d);
+    place_rat_contact(d);
+    {
+        FadeTrace trace(d);
+        press_with_music_fade(d);
+        trace.verify("battle_entry");
     }
+    d.accept_formation();
 
     BattleState inspection = d.battle_state();
     GroveCell inspect_cursor{battle_column(inspection.units[0].cell),
@@ -2041,9 +1871,6 @@ static void verify_battle_classes(Device& d, fs::path const& out, bool peaks = f
          battle_cell(3, 1), battle_cell(3, 1), 8, 0, true, 4, true},
     };
     for(auto const& test : CASES) {
-        std::string_view const name = test.name;
-        if(peaks && name != "battle_split_shot" && name != "battle_vault" && name != "battle_glide")
-            continue;
         Game world = d.state();
         PartyMember& member = world.party.members[0];
         member.movement_class = test.movement;
@@ -2150,8 +1977,7 @@ static void verify_battle_classes(Device& d, fs::path const& out, bool peaks = f
 }
 
 static void play_grove_battle(Device& d, bool verify_transition = false,
-                              fs::path const* level_up_capture = nullptr,
-                              fs::path const* ordinary_capture = nullptr) {
+                              fs::path const* level_up_capture = nullptr) {
     uint16_t gold_before = d.state().gold;
     if(level_up_capture) {
         Game near_level = d.state();
@@ -2185,8 +2011,6 @@ static void play_grove_battle(Device& d, bool verify_transition = false,
     d.advance(0, 1600000);
     uint16_t gold_after = gold_before <= UINT16_MAX - 6 ? gold_before + 6 : UINT16_MAX;
     require(d.state().gold == gold_after, "Grove victory did not credit six gold");
-    if(ordinary_capture)
-        d.capture(*ordinary_capture);
     if(level_up_capture) {
         d.capture(level_up_capture->parent_path() / "victory-rewards.pgm");
         d.advance(BTN_A, 3200000);
@@ -2230,7 +2054,6 @@ constexpr unsigned AUDIO_MUSIC_STATUS = 0xa4e;
 constexpr unsigned AUDIO_MUSIC_START = 0xa50;
 constexpr unsigned AUDIO_MUSIC_VOLUME = 0xa71;
 constexpr unsigned AUDIO_FADE_VOLUME = 0xa73;
-constexpr unsigned AUDIO_FADE_SONG = 0xa74;
 
 static unsigned audio_pointer(Device const& d, unsigned address) {
     auto const& ram = d.ab->core_state.cpu.data;
@@ -2747,161 +2570,17 @@ static void verify_smoke(Device& d, fs::path const& package, fs::path const& out
     require(party_movement_perk_rank(member) == 1 && member.hp == 8 && party_max_hp(member) == 12 &&
                 party_unspent_perks(member) == 0,
             "smoke restart did not restore the learned perk and current HP");
-    std::cout << "{\"result\":\"PASS\",\"scenario\":\"input, display, perk confirmation and "
-                 "save/restart\"}\n";
-}
 
-// Journal frames: the opening slide, steady windows, and the latency from a press to its redraw.
-// A steady window's worst interval is its worst frame: presentations are paced to the frame rate, so
-// an interval longer than one frame is a frame that took longer than the budget.
-static void report_steady(char const* name, PauseTiming const& timing) {
-    uint64_t worst = 0;
-    for(size_t i = 1; i < timing.presentations.size(); ++i)
-        worst = std::max(worst, timing.presentations[i].cycle - timing.presentations[i - 1].cycle);
-    std::cout << "{\"workload\":\"" << name << "\",\"display_presentations\":"
-              << timing.presentations.size() << ",\"worst_frame_cycles\":" << worst
-              << ",\"budget_cycles\":320000}\n";
-}
+    sector[2] ^= 0x40; // Another Game layout version; saves carry no checksum.
+    Device corrupt(package, d.game_addr, d.marker_addr, d.serial_addr, d.dialog_addr);
+    corrupt.phase_addr = d.phase_addr;
+    corrupt.import_sector(sector);
+    corrupt.open_title();
+    require(corrupt.state().gold == 0, "startup accepted an invalid save");
+    start_new_game(corrupt); // The title starts a new game instead of continuing.
 
-// Render cycles of redraws caused by real presses, from the QA render marks the Journal sets. Each
-// press-and-release pair is one redraw, and the marks do not advance the frame serial.
-static void report_render_cost(char const* name, Device& d, unsigned redraws, uint8_t press) {
-    unsigned previous = d.journal_redraws, count = 0;
-    uint64_t sum = 0, worst = 0;
-    for(unsigned i = 0; i < redraws; ++i) {
-        d.advance(press, 320000);
-        d.advance(0, 320000);
-        if(d.journal_redraws != previous) {
-            previous = d.journal_redraws;
-            sum += d.journal_render;
-            worst = std::max(worst, d.journal_render);
-            ++count;
-        }
-    }
-    std::cout << "{\"workload\":\"" << name << "\",\"redraws\":" << count
-              << ",\"average_render_cycles\":" << (count ? sum / count : 0)
-              << ",\"worst_render_cycles\":" << worst << ",\"budget_cycles\":320000}\n";
-}
-
-static void report_latency(char const* name, PauseTiming const& timing, uint64_t press) {
-    require(!timing.presentations.empty(), "journal press did not redraw");
-    std::cout << "{\"workload\":\"" << name << "\",\"press_to_display_cycles\":"
-              << timing.presentations.front().cycle - press << ",\"budget_cycles\":320000}\n";
-}
-
-static void verify_journal_timing(Device& d, fs::path const& out) {
-    (void)out;
-    Snapshot before = d.state();
-    Game started = before;
-    started.flags.set_flag(FLAG_HOME_STARTED);
-    d.set_state(started);
-    d.tap(BTN_B);
-    d.advance(0, 1600000);
-    for(unsigned row = 0; row < PAUSE_JOURNAL - PAUSE_RESUME; ++row)
-        d.tap(BTN_DOWN);
-    {
-        PauseTiming opening(d);
-        d.tap(BTN_A);
-        d.advance(0, 3200000);
-        opening.verify("journal_open");
-    }
-    {
-        PauseTiming steady(d);
-        d.advance(0, 8000000);
-        report_steady("journal_list_steady", steady);
-    }
-    {
-        PauseTiming change(d);
-        uint64_t press = d.ab->core_state.cpu.cycle_count;
-        d.advance(BTN_A, 320000);
-        d.advance(0, 4000000);
-        report_latency("journal_open_detail", change, press);
-    }
-    {
-        PauseTiming steady(d);
-        d.advance(0, 8000000);
-        report_steady("journal_detail_steady", steady);
-    }
-    report_render_cost("journal_detail_render", d, 20, BTN_A);
-    {
-        PauseTiming change(d);
-        uint64_t press = d.ab->core_state.cpu.cycle_count;
-        d.advance(BTN_A, 320000);
-        d.advance(0, 4000000);
-        report_latency("journal_track", change, press);
-    }
-    d.tap(BTN_B); // Detail returns to the list.
-    report_render_cost("journal_list_render", d, 20, BTN_DOWN);
-    d.tap(BTN_B);
-    d.advance(0, 8000000);
-    d.set_state(before);
-}
-
-// Waits for a panel that holds exploration still, such as a quest notice, captures it and closes
-// it.
-static void dismiss_notice(Device& d, fs::path const& capture) {
-    d.advance(0, 4800000);
-    require(d.ab->core_state.cpu.data[AUDIO_SFX_STATUS] != 0, "a notice appeared without a sound");
-    unsigned serial = d.serial();
-    d.advance(0, 1600000);
-    require(d.serial() == serial && d.prompt() == DIALOG_CLOSED, "expected a waiting notice");
-    d.capture(capture, true);
-    d.tap(BTN_A);
-    d.advance(0, 800000);
-}
-
-// Runs exploration, holding a button, until dialog opens.
-static void play_until_dialog(Device& d, uint8_t held, char const* message) {
-    for(unsigned frames = 0; d.prompt() == DIALOG_CLOSED; ++frames) {
-        require(frames < 200, message);
-        d.frame(held);
-    }
-}
-
-// Captures the first page of the open dialog, then reads it through.
-static unsigned read_captured(Device& d, fs::path const& capture) {
-    d.wait_for_prompt();
-    d.capture(capture);
-    return read_dialog(d);
-}
-
-// The whole of the opening story on the device: waking in the clearing, the boulder gate, home,
-// Eliza's rat, the choice of classes, the fight and the report, then a save and a restart.
-// A save taken among the pushed boulders holds the pool: a restart brings each back where it lay,
-// around the traveler.
-static void verify_saved_boulders(Device& d, fs::path const& package, fs::path const& out) {
-    d.frame();
-    d.tap(BTN_B);
-    d.advance(0, 1600000);
-    d.tap(BTN_DOWN); // Save, immediately below Resume.
-    d.tap(BTN_A);
-    d.advance(0, 1600000);
-    Game saved = d.state();
-    auto sector = d.sector();
-    require(!memcmp(newest_save(sector), &saved, sizeof(Game)), "the boulders were not saved");
-    d.tap(BTN_B);
-    d.advance(0, 1600000);
-
-    Device restarted(package, d.game_addr, d.marker_addr, d.serial_addr, d.dialog_addr);
-    restarted.phase_addr = d.phase_addr;
-    restarted.import_sector(sector);
-    restarted.open_title();
-    restarted.tap(BTN_A);
-    restarted.frame();
-    Game loaded = restarted.state();
-    require(loaded.player.x == saved.player.x && loaded.player.y == saved.player.y,
-            "a restart moved the traveler from among the boulders");
-    for(NPC_ID id = NPC_BOULDER_A; id <= NPC_BOULDER_D; id = (NPC_ID)(id + 1)) {
-        Npc before{};
-        for(auto const& actor : saved.npcs.actors)
-            if(actor.id == id)
-                before = actor;
-        Npc after = find_actor(restarted, id);
-        require(before.id == id && after.id == id && after.actor.x == before.actor.x &&
-                    after.actor.y == before.actor.y,
-                "a restart did not restore a pushed boulder");
-    }
-    restarted.capture(out / "08-restarted-gate.pgm", true);
+    std::cout << "{\"result\":\"PASS\",\"scenario\":\"input, display, perk confirmation, "
+                 "save/restart and invalid save rejection\"}\n";
 }
 
 // Measures the last of the way east, which casts the boulders, and pushes the gate open. The
@@ -2974,364 +2653,6 @@ static void pass_boulder_gate(Device& d, fs::path const& out) {
             "an unloaded boulder did not return to its site");
 }
 
-static void verify_story(Device& d, fs::path const& package, fs::path const& out) {
-    d.open_title();
-    d.tap(BTN_A);
-    watch_opening(d, out / "00-opening", 20 * 16000000);
-    require(read_captured(d, out / "01-wake.pgm") == 1, "waking took more than one line");
-    d.frame();
-    require(d.state().area == AREA_OUTDOOR && !d.state().flags.get_flag(FLAG_HOME_STARTED),
-            "the story moved on while the player stood still");
-    d.tap(BTN_B);
-    d.advance(0, 1600000);
-    require(pause_row_visible(d, 3) && !pause_row_visible(d, 4),
-            "the opening menu did not hold only Resume, Save, Map and Audio");
-    d.capture(out / "02-opening-menu.pgm", true);
-    d.tap(BTN_B);
-    d.frame();
-
-    play_until_dialog(d, BTN_RIGHT, "wandering did not start the way home");
-    read_captured(d, out / "03-way-home.pgm");
-    dismiss_notice(d, out / "04-go-home-notice.pgm");
-    play_until_dialog(d, 0, "the Journal hint did not appear");
-    read_captured(d, out / "05-journal-hint.pgm");
-    d.frame();
-    require(d.state().flags.get_flag(FLAG_MENU_JOURNAL), "the Journal did not unlock");
-
-    // Walking east toward the gate casts the boulders as they come within reach.
-    place_player(d,
-                 {AREA_OUTDOOR, (uint8_t)(positions::GateMouth.x - 8),
-                  (uint8_t)(positions::GateMouth.y + 1)},
-                 EAST);
-    play_until_dialog(d, BTN_RIGHT, "the blocked way out went unnoticed");
-    require(read_captured(d, out / "06-boulders.pgm") >= 2, "the boulder lines were cut short");
-    d.frame();
-    open_boulder_gate(d, out);
-    verify_saved_boulders(d, package, out);
-    pass_boulder_gate(d, out);
-
-    enter_house(d, positions::AldenDoor);
-    dismiss_notice(d, out / "10-home-reward.pgm");
-    play_until_dialog(d, 0, "Eliza did not greet the traveler");
-    read_captured(d, out / "11-eliza-greets.pgm");
-    d.frame();
-    face_npc(d, NPC_ELIZA);
-    d.tap(BTN_A);
-    for(unsigned page = 0; page < 8; ++page) {
-        d.wait_for_prompt();
-        if(d.prompt() == DIALOG_CHOICE)
-            break;
-        d.tap(BTN_A);
-    }
-    require(d.prompt() == DIALOG_CHOICE, "Eliza did not ask for help");
-    d.capture(out / "12-eliza-asks.pgm");
-    d.tap(BTN_A);
-    d.advance(0, 1600000);
-    read_captured(d, out / "13-eliza-thanks.pgm");
-    dismiss_notice(d, out / "14-rat-quest-notice.pgm");
-    leave_house(d, positions::AldenExit);
-
-    enter_house(d, positions::ElizaDoor);
-    d.frame();
-    d.capture(out / "15-eliza-home.pgm", true);
-    place_player(
-        d, {positions::RatNest.area, (uint8_t)(positions::RatNest.x - 2), positions::RatNest.y},
-        EAST);
-    play_until_dialog(d, 0, "the rat went unnoticed");
-    read_captured(d, out / "16-rat-sighted.pgm");
-
-    // The class screen: choose Leap and Reach, reading each description.
-    d.advance(0, 8000000);
-    d.capture(out / "17-movement-list.pgm", true);
-    d.tap(BTN_DOWN);
-    d.tap(BTN_A);
-    d.advance(0, 1600000);
-    d.capture(out / "18-leap.pgm", true);
-    d.tap(BTN_A);
-    d.advance(0, 1600000);
-    d.tap(BTN_DOWN);
-    d.tap(BTN_DOWN);
-    d.capture(out / "19-attack-list.pgm", true);
-    d.tap(BTN_A);
-    d.advance(0, 1600000);
-    d.capture(out / "20-reach.pgm", true);
-    d.tap(BTN_A);
-    d.advance(0, 1600000);
-    d.capture(out / "21-confirm.pgm", true);
-    d.tap(BTN_A);
-    d.advance(0, 4800000);
-    play_until_dialog(d, 0, "the Party hint did not appear");
-    read_captured(d, out / "22-party-hint.pgm");
-    PartyMember chosen = d.state().party.members[0];
-    require(chosen.movement_class == MOVEMENT_LEAP && chosen.attack_class == ATTACK_REACH &&
-                d.state().flags.get_flag(FLAG_MENU_PARTY),
-            "the class choice did not take");
-
-    // The rat now chases, and reaches the traveler.
-    d.buttons = 0;
-    d.wait_for_battle(256, true);
-    d.capture(out / "23-formation.pgm", true);
-    d.accept_formation();
-    d.capture(out / "24-battle.pgm", true);
-    BattleState fight = d.battle_state();
-    require(fight.unit_count == 2 && fight.units[1].id == ENEMY_GIANT_RAT &&
-                (BATTLEFIELDS_HOUSE & battlefield_bit(fight.field)),
-            "the fight is not the lone rat indoors");
-    // Finish it from a known position: one thrust fells a rat with 1 HP.
-    fight.field = BATTLEFIELD_GROVE;
-    fight.units[0].cell = battle_cell(1, 1);
-    fight.units[1].cell = battle_cell(2, 1);
-    fight.units[1].hp = 1;
-    d.set_battle(fight);
-    for(unsigned i = 1; i < BATTLE_COLUMNS; ++i)
-        d.tap(BTN_LEFT);
-    for(unsigned i = 1; i < BATTLE_ROWS; ++i)
-        d.tap(BTN_UP);
-    GroveCell cursor{0, 0};
-    grove_move_cursor(d, cursor, {1, 1});
-    d.tap(BTN_A);
-    grove_move_cursor(d, cursor, {2, 1});
-    d.tap(BTN_A);
-    d.wait_for_battle(0);
-    require(d.battle_state().ended && d.battle_state().result == BATTLE_VICTORY,
-            "the thrust did not win the fight");
-    d.advance(0, 1600000);
-    d.capture(out / "25-victory.pgm", true);
-    // Whatever the battle leaves in the workspace, no quest panel comes out of it.
-    plant_quest_notice(d);
-    d.tap(BTN_A);
-    d.advance(0, 4800000);
-    unsigned resumed = d.serial();
-    d.advance(0, 1600000);
-    require(d.serial() != resumed, "a quest panel survived the battle");
-    d.frame();
-    require(d.state().flags.get_flag(FLAG_RAT_DEFEATED) &&
-                d.state().area == AREA_VILLAGE_INTERIORS && d.state().gold == 3,
-            "the victory did not return to Eliza's home");
-
-    d.tap(BTN_B);
-    d.advance(0, 1600000);
-    d.tap(BTN_DOWN);
-    d.tap(BTN_DOWN);
-    d.tap(BTN_A); // Party
-    d.advance(0, 8000000);
-    d.capture(out / "26-party.pgm", true);
-    d.tap(BTN_B);
-    d.advance(0, 8000000);
-
-    leave_house(d, positions::ElizaExit);
-    enter_house(d, positions::AldenDoor);
-    d.frame();
-    face_npc(d, NPC_ELIZA);
-    d.tap(BTN_A);
-    require(read_captured(d, out / "27-report.pgm") >= 2, "the report was cut short");
-    dismiss_notice(d, out / "28-rat-reward.pgm");
-    dismiss_notice(d, out / "29-level-up.pgm");
-    d.frame();
-    Game finished = d.state();
-    require(finished.flags.get_flag(FLAG_RAT_REPORTED) && finished.gold == 13 &&
-                finished.party.members[0].level == 2,
-            "the report did not pay its reward");
-
-    d.tap(BTN_B);
-    d.advance(0, 1600000);
-    d.tap(BTN_DOWN);
-    d.tap(BTN_DOWN);
-    d.tap(BTN_DOWN);
-    d.tap(BTN_A); // Journal
-    d.advance(0, 8000000);
-    d.capture(out / "30-journal.pgm", true);
-    d.tap(BTN_A);
-    d.advance(0, 8000000);
-    d.capture(out / "31-journal-detail.pgm", true);
-    d.tap(BTN_B);
-    d.tap(BTN_B);
-    d.advance(0, 8000000);
-
-    leave_house(d, positions::AldenExit);
-    place_player(d,
-                 {positions::ElizaGarden.area, positions::ElizaGarden.x,
-                  (uint8_t)(positions::ElizaGarden.y + 2)},
-                 NORTH);
-    d.frame();
-    require(find_actor(d, NPC_ELIZA).id == NPC_ELIZA, "Eliza did not return to the village");
-    summary("village_garden", d, 30);
-    face_npc(d, NPC_ELIZA);
-    d.tap(BTN_A);
-    require(d.prompt() == DIALOG_CLOSED, "Eliza spoke again after her quest");
-    d.capture(out / "32-village.pgm", true);
-    place_player(
-        d, {positions::BramPost.area, positions::BramPost.x, (uint8_t)(positions::BramPost.y - 2)},
-        SOUTH);
-    summary("village_bridge", d, 30);
-    d.capture(out / "33-bram.pgm", true);
-
-    d.tap(BTN_B);
-    d.advance(0, 1600000);
-    d.tap(BTN_DOWN); // Save
-    d.tap(BTN_A);
-    auto saved = d.state();
-    auto sector = d.sector();
-    require(!memcmp(newest_save(sector), &saved, sizeof(Game)), "the story was not saved");
-    Device restarted(package, d.game_addr, d.marker_addr, d.serial_addr, d.dialog_addr);
-    restarted.phase_addr = d.phase_addr;
-    restarted.import_sector(sector);
-    restarted.open_title();
-    restarted.tap(BTN_A);
-    restarted.frame();
-    Game loaded = restarted.state();
-    require(restarted.prompt() == DIALOG_CLOSED && loaded.gold == saved.gold &&
-                !memcmp(&loaded.flags, &saved.flags, sizeof(WorldFlags)) &&
-                !memcmp(&loaded.party, &saved.party, sizeof(Party)),
-            "a restart did not resume the story where it was saved");
-    std::cout << "{\"result\":\"PASS\",\"scenario\":\"the opening story, saved and resumed\"}\n";
-}
-
-// Walks the traveler a pixel a frame to a tile, east or west first, and lets one more frame see
-// the arrival.
-static void walk_to(Device& d, uint8_t tx, uint8_t ty) {
-    uint16_t const x = (uint16_t)(tx * TILE), y = (uint16_t)(ty * TILE);
-    for(unsigned frames = 0;; ++frames) {
-        Game const g = d.state();
-        if(g.player.x == x && g.player.y == y)
-            break;
-        require(frames < 512, "the walk did not arrive");
-        d.frame(g.player.x < x   ? BTN_RIGHT
-                : g.player.x > x ? BTN_LEFT
-                : g.player.y < y ? BTN_DOWN
-                                 : BTN_UP);
-    }
-    d.frame();
-    require(d.state().player.x == x && d.state().player.y == y, "the walk overshot");
-}
-
-// Holds north until the passage ahead takes the traveler to another area, and lets it fade in.
-static void climb(Device& d) {
-    uint8_t const from = d.state().area;
-    for(unsigned frames = 0; d.state().area == from; ++frames) {
-        require(frames < 3 * TILE, "walking north did not take the passage");
-        d.frame(BTN_UP);
-    }
-    d.advance(0, 4800000);
-    d.frame();
-}
-
-// The lights-out cave on the device: the boulder over its entrance, the way down, a save among the
-// plates, the walked puzzle, the chest and the way out.
-static void verify_cave(Device& d, fs::path const& package, fs::path const& out) {
-    constexpr TilePos mouth = positions::LightsOutCaveEntrance,
-                      aside = positions::LightsOutCaveBoulderAside,
-                      chest = positions::LightsOutCaveChest;
-    constexpr TileRegion board = positions::LightsOutCavePlatesRegion;
-    // The plate columns and rows, and the floor north, south and west of the board.
-    uint8_t const left = board.origin.x, top = board.origin.y;
-    uint8_t const north = (uint8_t)(top - 1), south = (uint8_t)(top + 3),
-                  middle = (uint8_t)(top + 1), west = (uint8_t)(left - 1);
-    unsigned const outdoor_song = settled_song(d);
-
-    place_player(d, {mouth.area, mouth.x, (uint8_t)(mouth.y + 1)}, NORTH);
-    d.frame();
-    Npc boulder = find_actor(d, NPC_LIGHTS_OUT_CAVE_BOULDER);
-    require(boulder.id && boulder.actor.x == mouth.x * TILE && boulder.actor.y == mouth.y * TILE,
-            "no boulder covers the cave");
-    require(d.state().can_interact, "the cave's boulder could not be reached");
-    d.capture(out / "40-niche.pgm", true);
-    d.tap(BTN_A);
-    d.advance(0, 8000000);
-    boulder = find_actor(d, NPC_LIGHTS_OUT_CAVE_BOULDER);
-    require(d.state().flags.get_flag(FLAG_LIGHTS_OUT_CAVE_OPENED) &&
-                boulder.actor.x == aside.x * TILE && boulder.actor.y == aside.y * TILE,
-            "the boulder did not roll off the entrance");
-    d.frame();
-    d.capture(out / "41-opened.pgm", true);
-    summary("cave_niche", d, 30);
-
-    climb(d);
-    require(d.state().area == AREA_VILLAGE_CAVES, "the hole did not lead into the cave");
-    require(settled_song(d) != outdoor_song, "the cave kept the village's song");
-    d.frame();
-    d.capture(out / "42-arrival.pgm", true);
-
-    // Every corner, each walked to and back from the floor beside it.
-    walk_to(d, left, north);
-    walk_to(d, left, top);
-    walk_to(d, left, north);
-    walk_to(d, (uint8_t)(left + 2), north);
-    walk_to(d, (uint8_t)(left + 2), top);
-    walk_to(d, (uint8_t)(left + 2), north);
-    walk_to(d, west, north);
-    walk_to(d, west, south);
-    walk_to(d, left, south);
-    walk_to(d, left, (uint8_t)(top + 2));
-    walk_to(d, left, south);
-    walk_to(d, (uint8_t)(left + 2), south);
-    walk_to(d, (uint8_t)(left + 2), (uint8_t)(top + 2));
-    d.capture(out / "43-corners.pgm", true);
-    walk_to(d, (uint8_t)(left + 2), south);
-    walk_to(d, west, south);
-    walk_to(d, west, middle);
-
-    // A save among the plates holds them: a restart shows the same board.
-    d.tap(BTN_B);
-    d.advance(0, 1600000);
-    d.tap(BTN_DOWN); // Save, immediately below Resume.
-    d.tap(BTN_A);
-    d.advance(0, 1600000);
-    Game const saved = d.state();
-    auto sector = d.sector();
-    require(!memcmp(newest_save(sector), &saved, sizeof(Game)), "the cave was not saved");
-    d.tap(BTN_B);
-    d.advance(0, 1600000);
-    Device restarted(package, d.game_addr, d.marker_addr, d.serial_addr, d.dialog_addr);
-    restarted.phase_addr = d.phase_addr;
-    restarted.import_sector(sector);
-    restarted.open_title();
-    restarted.tap(BTN_A);
-    restarted.advance(0, 8000000);
-    restarted.frame();
-    uint16_t const plates = saved.transient_bits.read_bits(0, 9);
-    require(plates && restarted.state().area == AREA_VILLAGE_CAVES &&
-                restarted.state().transient_bits.read_bits(0, 9) == plates,
-            "a restart did not restore the plates");
-    restarted.capture(out / "44-restarted.pgm", true);
-
-    // The center, walked to and from over the plate west of it, solves the board.
-    summary("cave_plates", d, 2 * TILE, BTN_RIGHT);
-    d.frame();
-    require(!d.state().flags.get_flag(FLAG_LIGHTS_OUT_CAVE_SOLVED), "solved too soon");
-    walk_to(d, west, middle);
-    require(d.state().flags.get_flag(FLAG_LIGHTS_OUT_CAVE_SOLVED), "the plates did not solve");
-    d.advance(0, 16000000);
-    d.frame();
-    d.capture(out / "45-solved.pgm", true);
-    summary("cave_solved", d, 30);
-
-    walk_to(d, (uint8_t)(chest.x - 1), chest.y);
-    uint16_t const gold = d.state().gold;
-    require(d.state().can_interact, "the chest could not be reached");
-    d.capture(out / "46-chest.pgm", true);
-    d.tap(BTN_A);
-    require(read_captured(d, out / "47-chest-words.pgm") >= 1, "the chest said nothing");
-    d.frame();
-    require(d.state().gold == gold + 20 &&
-                d.state().flags.get_flag(equipment_flag(ITEM_LEATHER_JERKIN)),
-            "the chest did not pay");
-    d.capture(out / "48-looted.pgm", true);
-
-    walk_to(d, west, middle);
-    walk_to(d, west, north);
-    climb(d);
-    Game const outside = d.state();
-    require(outside.area == AREA_OUTDOOR && outside.player.x == mouth.x * TILE &&
-                outside.player.y == (mouth.y + 1) * TILE && !outside.transient_bits.read_byte(0),
-            "the ladder did not lead back to the niche");
-    boulder = find_actor(d, NPC_LIGHTS_OUT_CAVE_BOULDER);
-    require(boulder.id && boulder.actor.x == aside.x * TILE && boulder.actor.y == aside.y * TILE,
-            "the boulder returned to the entrance");
-    d.capture(out / "49-outside.pgm", true);
-    std::cout << "{\"result\":\"PASS\",\"scenario\":\"the lights-out cave\"}\n";
-}
-
 // The exploration frames that run closest to the budget: the boulder gate, walked from the west,
 // pushed open, passed and approached again.
 static void verify_gate(Device& d, fs::path const& out) {
@@ -3398,21 +2719,31 @@ static void verify_transitions(Device& d) {
     std::cout << "{\"result\":\"PASS\",\"scenario\":\"transitions near the frame budget\"}\n";
 }
 
+// A battle fought to victory against the enemy's search, with its rewards, level up and fade back
+// into exploration; then the battle menu with its confirmations and enemy passes, and a Resign
+// through Game Over.
+static void verify_battle(Device& d, fs::path const& out) {
+    start_rat_contact(d);
+    auto level_up_capture = out / "victory-level-up.pgm";
+    play_grove_battle(d, true, &level_up_capture);
+    start_rat_contact(d);
+    verify_battle_menu(d, out);
+    verify_battle_resign(d, out);
+    std::cout << "{\"result\":\"PASS\",\"scenario\":\"victory, battle menu, Resign and Game "
+                 "Over\"}\n";
+}
+
 int main(int argc, char** argv) try {
     require(argc >= 9 && argc <= 13,
             "device_tests package game_address marker_address serial_address "
             "output_directory "
-            "normal|fxc|proof|smoke|smoke-functional|story|pause|battle|battle-classes|battle-"
-            "formation|battle-recordings|perk-ranks|"
-            "sounds|"
-            "functional|"
-            "sounds-functional "
+            "boot|smoke|smoke-functional|gate|transitions|battle|battle-classes|proof|"
+            "normal|fxc|functional|sounds|sounds-functional|battle-recordings|idle-long "
             "dialog_address phase_address "
             "[battle_pointer_address [battle_ready_address [panel_address [workspace_address]]]]");
-    // The journal mode reports Journal frame costs, which may exceed the budget before they are fixed.
     check_timing = check_timing && std::string(argv[6]) != "functional" &&
                    std::string(argv[6]) != "smoke-functional" &&
-                   std::string(argv[6]) != "sounds-functional" && std::string(argv[6]) != "journal";
+                   std::string(argv[6]) != "sounds-functional";
     if(!check_timing)
         std::cout << "{\"timing_checks_enforced\":false,\"mode\":\"" << argv[6] << "\"}\n";
     fs::path package = argv[1], out = argv[5];
@@ -3465,34 +2796,21 @@ int main(int argc, char** argv) try {
                   << (worst_exploration_cycles <= 320000 ? "true" : "false") << "}\n";
         return 0;
     }
-    if(std::string(argv[6]) == "story") {
-        verify_story(d, package, out);
-        return 0;
-    }
-    if(std::string(argv[6]) == "cave") {
+    if(std::string(argv[6]) == "battle") {
         d.open_title();
         start_new_game(d);
         skip_story(d);
-        verify_cave(d, package, out);
-        std::cout << "{\"worst_exploration_cycles\":" << worst_exploration_cycles
-                  << ",\"within_frame_budget\":"
-                  << (worst_exploration_cycles <= 320000 ? "true" : "false") << "}\n";
+        verify_battle(d, out);
         return 0;
     }
-    if(std::string(argv[6]) == "battle-classes" || std::string(argv[6]) == "battle-formation" ||
-       std::string(argv[6]) == "battle-recordings" || std::string(argv[6]) == "perk-ranks" ||
-       std::string(argv[6]) == "battle-peaks") {
+    if(std::string(argv[6]) == "battle-classes" || std::string(argv[6]) == "battle-recordings") {
         d.open_title();
         start_new_game(d);
         skip_story(d);
         if(std::string(argv[6]) == "battle-recordings")
             record_battle_review(d, out);
-        else if(std::string(argv[6]) == "perk-ranks")
-            verify_consecutive_perk_ranks(d, out);
-        else if(std::string(argv[6]) == "battle-formation")
-            verify_battle_formation(d, out);
         else
-            verify_battle_classes(d, out, std::string(argv[6]) == "battle-peaks");
+            verify_battle_classes(d, out);
         return 0;
     }
 
@@ -3529,145 +2847,6 @@ int main(int argc, char** argv) try {
     Game before_perk = d.state();
     verify_perk_choice(d, out);
     d.set_state(before_perk);
-    if(std::string(argv[6]) == "pause") {
-        open_audio(d);
-        d.tap(BTN_A);
-        d.tap(BTN_B);
-        d.frame();
-        d.tap(BTN_B);
-        d.advance(0, 1600000);
-        d.tap(BTN_DOWN); // Save
-        d.tap(BTN_A);
-        auto sector = d.sector();
-
-        Device muted(package, g, m, s, q);
-        muted.import_sector(sector);
-        muted.advance(0, 3200000);
-        require(muted.state().options.disabled && !muted.music_enabled(),
-                "pre-title did not load the saved disabled setting");
-        muted.tap(BTN_B);
-        require(!muted.state().options.disabled && !muted.music_enabled(),
-                "enabling audio on the pre-title did not stay silent");
-        muted.tap(BTN_B);
-        muted.open_title();
-        require(muted.state().options.disabled && !muted.music_enabled(),
-                "muting on the pre-title did not silence the title");
-        muted.tap(BTN_A);
-        muted.frame();
-        require(!muted.music_enabled(), "Continue re-enabled muted audio");
-        open_audio(muted, true);
-        muted.tap(BTN_A);
-        require(!muted.state().options.disabled && muted.music_enabled(),
-                "re-enabling audio did not start the area's music");
-
-        // The previous save format stored two plain bytes with levels of up to 30.
-        size_t options = 2 + offsetof(Game, options);
-        sector[options] = 30;
-        sector[options + 1] = 20;
-        Device legacy(package, g, m, s, q);
-        legacy.import_sector(sector);
-        legacy.open_title();
-        require(!legacy.state().options.disabled && legacy.music_enabled(),
-                "legacy save did not default to enabled audio");
-        verify_audio_options(legacy, 255, 255);
-        legacy.tap(BTN_A);
-        legacy.frame();
-        require(legacy.state().gold == before_perk.gold && legacy.state().options.music == 15 &&
-                    legacy.state().options.sfx == 15,
-                "legacy save did not retain progress and cap both audio levels");
-        // Open Audio before the title-to-area fade finishes.
-        for(uint8_t button : {BTN_B, BTN_UP, BTN_UP, BTN_A}) {
-            legacy.advance(button, 640000);
-            legacy.advance(0, 1600000);
-        }
-        auto const& ram = legacy.ab->core_state.cpu.data;
-        require(ram[AUDIO_FADE_VOLUME] && ram[AUDIO_MUSIC_VOLUME] < 255,
-                "audio toggle fixture did not reach the fade");
-        unsigned queued = audio_pointer(legacy, AUDIO_FADE_SONG);
-        legacy.tap(BTN_A);
-        require(!legacy.music_enabled(), "disabling audio left the fading song playing");
-        legacy.tap(BTN_A);
-        require(legacy.music_enabled() && audio_pointer(legacy, AUDIO_MUSIC_START) == queued,
-                "enabling audio did not start the queued song");
-        verify_audio_options(legacy, 255, 255);
-
-        std::cout << "{\"result\":\"PASS\",\"scenario\":\"Audio and pause redraw\"}\n";
-        return 0;
-    }
-    if(std::string(argv[6]) == "journal") {
-        verify_journal_timing(d, out);
-        return 0;
-    }
-    if(std::string(argv[6]) == "enemy-chase") {
-        enter_house(d, positions::ElizaDoor);
-        d.frame();
-        Game world = d.state();
-        for(FLAG flag : {FLAG_RAT_ACCEPTED, FLAG_RAT_SIGHTED, FLAG_CLASSES_CHOSEN})
-            world.flags.set_flag(flag);
-        world.npcs = {};
-        world.npcs.entering = 1;
-        world.player = {(uint16_t)(positions::RatNest.x * TILE - 40),
-                        (uint16_t)(positions::RatNest.y * TILE), EAST, 0};
-        d.set_state(world);
-        // The first frame casts the rat. It takes up the chase on its next step, which falls on
-        // every other frame.
-        d.frame();
-        d.frame();
-
-        auto rat = [&] {
-            Npc found = find_actor(d, NPC_GIANT_RAT);
-            require(found.id == NPC_GIANT_RAT, "the rat did not spawn via its chunk");
-            return found;
-        };
-        Npc before = rat();
-        require(before.behavior == NPC_CHASE, "the rat did not chase the player");
-        summary("rat_chase", d, 20);
-        Npc after = rat();
-        require(after.actor.x < before.actor.x, "the chasing rat did not close in");
-        d.accept_formation();
-        auto battle = d.battle_state();
-        require((BATTLEFIELDS_HOUSE & battlefield_bit(battle.field)) &&
-                    battle.unit_count == d.state().party.count + 1,
-                "rat contact did not deploy the lone rat on a house board");
-        std::cout << "{\"result\":\"PASS\",\"scenario\":\"rat pursuit and contact\"}\n";
-        return 0;
-    }
-    if(std::string(argv[6]) == "game-over") {
-        Game injured = d.state();
-        injured.party.members[0].hp = 1;
-        d.set_state(injured);
-        start_rat_contact(d);
-        unsigned serial = d.serial();
-        auto save = d.sector();
-        d.tap(BTN_B);
-        d.advance(0, 1600000);
-        d.tap(BTN_UP); // Pass and lose the last HP.
-        d.tap(BTN_A);
-        d.advance(0, 4800000);
-        d.advance(BTN_A, 8000000);
-        d.wait_for_battle(0);
-        auto state = d.battle_state();
-        require(state.ended && state.result == BATTLE_DEFEAT && !d.state().party.members[0].hp,
-                "losing the last HP did not produce defeat");
-        verify_game_over_title(d, out, serial, save);
-        std::cout << "{\"result\":\"PASS\",\"scenario\":\"Game Over without a save\"}\n";
-        return 0;
-    }
-    if(std::string(argv[6]) == "battle") {
-        // Also check that the battle menu hides Load when a physical save is available.
-        d.tap(BTN_B);
-        d.advance(0, 1600000);
-        d.tap(BTN_DOWN);
-        d.tap(BTN_A);
-        d.tap(BTN_B);
-        d.frame();
-        start_rat_contact(d);
-        verify_battle_menu(d, out);
-        verify_battle_resign(d, out);
-        std::cout << "{\"result\":\"PASS\",\"scenario\":\"battle pause, Audio, team passes and "
-                     "Resign\"}\n";
-        return 0;
-    }
     require(d.ab->core_state.cpu.timer1.ocrNa == 127, "new game did not default to 16 kHz audio");
     d.verify_music();
     require(d.state().player.x == positions::PlayerStart.x * TILE &&

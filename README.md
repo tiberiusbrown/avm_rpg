@@ -492,33 +492,28 @@ From this repository root:
 ```powershell
 ./tools/build.ps1 -SdkRoot ../../build/avm-sdk-install
 cmake --build build --config RelWithDebInfo --target rpg_integration
-cmake --build build --config RelWithDebInfo --target rpg_integration_full
 cmake --build build --config RelWithDebInfo --target rpg_audio_timing
-python tools/collect_evidence.py --build build --write-docs
+python tools/collect_evidence.py --sdk ../../build/avm-sdk-install --build build --write-docs
 ```
 
-`rpg_integration` is the integration test suite. It must finish within 30 seconds, and takes about
-17 seconds on a 20-core machine and 21 on four cores. Its jobs run side by side: the guest rules
+`rpg_integration` is the one integration target. It must finish within 30 seconds, and takes about
+13 seconds on a 20-core machine and 15 on four cores. Its jobs run side by side: the guest rules
 probes, an input check through `avm-lldb`, and these device scenarios on the QA packages. Every
 scenario but `boot` starts past the opening cutscene.
 
 | Scenario | Covers |
 | --- | --- |
 | `boot` | The pre-title and title with their audio, every frame of the opening, and into exploration |
-| `smoke` (both interpreters) | Input, supplies, a level, a perk, equipment, save and restart |
+| `smoke` (both interpreters) | Input, supplies, a level, a perk, equipment, save, restart and an invalid save |
 | `gate` | The longest exploration frames: the boulder gate walked, pushed open and approached again |
 | `transitions` | House fades, pause open, close and load, and the Journal |
-| `battle-peaks` | Battle entry and the longest battle actions |
+| `battle` | A battle to victory and its fade, the battle menu and passes, Resign and Game Over |
+| `battle-classes` | Battle entry and every movement and attack animation |
 | `proof` | The M0 proof guest |
 
-The run ends by listing every workload whose longest frame reaches 80% of the 320,000-cycle budget.
-The native CTest suites own game rules.
-
-`rpg_integration_full` is an on-demand measurement run, not part of the test suite. It takes minutes
-and adds the exhaustive guest collision matrix, every device scenario (`story`, `sounds`, `cave`,
-`perk-ranks`, `pause`, `journal`, `enemy-chase`, `game-over` and the battle scenarios) and 8-second
-profiles. Run it before collecting performance evidence. Either run keeps its logs and captures in
-a fresh `build/verification-*` directory. Compilation is additional.
+The run ends by listing every workload whose longest frame reaches 80% of the 320,000-cycle budget,
+and keeps its logs and captures in a fresh `build/verification-*` directory. Compilation is
+additional. The native CTest suites own game rules.
 
 With full-device QA and FFmpeg available, record the battle animation and sound review after the build.
 

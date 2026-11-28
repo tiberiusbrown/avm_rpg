@@ -1,5 +1,6 @@
 """16x16 atlas/mask packing and finite Tiled authoring contracts."""
 
+import functools
 import io
 import json
 import re
@@ -17,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MAX_WIDTH, MAX_HEIGHT = 240, 248
 sys.path.insert(0, str(ROOT / "tools"))
 from generate_assets import (
+    ACTOR_COLUMNS,
     COLLISION_OVERLAY,
     map_preview_path,
     OUTSIDE_PREVIEW_GRAY,
@@ -27,7 +29,12 @@ from generate_assets import (
     load_tilesets,
     load_world,
     map_previews,
+    read_battle_arrow_frames,
+    read_battle_damage_frames,
+    read_battle_target_frames,
     read_face_frames,
+    read_prompt_frames,
+    read_sprite_sheet,
     tile_export_counts,
     tile_wind_block,
     tileset_overlays,
@@ -36,6 +43,14 @@ from generate_assets import (
     world_map_scale,
     world_map_sprite,
 )
+
+
+@functools.cache
+def shipped():
+    """The outputs for the checked-in art, generated once. Tests that edit assets generate from
+    their own copy; those that expect one sheet to be rejected call that sheet's reader, because
+    the whole export takes far longer."""
+    return generate(ROOT)
 
 
 class Pipeline(unittest.TestCase):
@@ -66,6 +81,7 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(world_map_sprite(image), [3, 9, 255, 255, 255, 1, 1, 1])
 
     def setUp(self):
+        self.layers = {}
         self.temp = tempfile.TemporaryDirectory(
             prefix="rpg16-test-", dir=ROOT / "build"
         )
@@ -141,7 +157,7 @@ class Pipeline(unittest.TestCase):
         self.assertNotIn("TILE_ATLAS_FF", first["tile_ids.h"])
 
     def test_all_bitmap_and_alpha_mask_pixels(self):
-        source = generate(self.root)["sprites.cpp"]
+        source = shipped()["sprites.cpp"]
         maps, _, _ = load_world(self.root)
         counts = tile_export_counts(maps, load_tilesets(self.root))
         for name, file, frames, masked in [
@@ -207,7 +223,9 @@ class Pipeline(unittest.TestCase):
         path = self.root / "assets" / "images" / file
         if not path.exists():
             return None
-        image = Image.open(path).convert("RGBA")
+        if path not in self.layers:
+            self.layers[path] = Image.open(path).convert("RGBA")
+        image = self.layers[path]
         left, top = index % 16 * 16, index // 16 * 16
         if image.getpixel((left, top))[3] == 0:
             return None
@@ -222,7 +240,7 @@ class Pipeline(unittest.TestCase):
         ]
 
     def test_phase_sheets_and_wind_frames(self):
-        out = generate(self.root)
+        out = shipped()
         maps, _, _ = load_world(self.root)
         by_name = load_tilesets(self.root)
         counts = tile_export_counts(maps, by_name)
@@ -362,7 +380,7 @@ class Pipeline(unittest.TestCase):
         # Tile IDs are per tileset: the same ID names different tiles.
         self.assertEqual(world[0x41]["symbol"], "SIGN")
         self.assertNotEqual(by_symbol["VILLAGE_INTERIORS"].tiles[0x41]["symbol"], "SIGN")
-        out = generate(self.root)
+        out = shipped()
         areas, ids = out["area_ids.h"], out["tile_ids.h"]
         self.assertIn("TILESET_WORLD = 0;", areas)
         self.assertIn(f"inline constexpr uint8_t NUM_AREAS = {len(maps)};", areas)
@@ -421,7 +439,7 @@ class Pipeline(unittest.TestCase):
         image.putpixel((0, 0), (0, 0, 0, 127))
         image.save(path)
         with self.assertRaisesRegex(ValueError, "binary monochrome and alpha"):
-            generate(self.root)
+            read_sprite_sheet("actors16.png", ACTOR_COLUMNS, self.root)
         path = self.root / "assets/images/tiles16.png"
         image = Image.open(path).convert("RGBA")
         image.putpixel((0, 0), (0, 0, 0, 0))
@@ -434,15 +452,13 @@ class Pipeline(unittest.TestCase):
         image = Image.open(path).convert("RGBA")
         rows = image.height // 16
         self.assertGreater(rows, 16)
-        self.assertIn(
-            f"static_assert(ACTOR_ROW_COUNT == {rows},", generate(self.root)["sprites.cpp"]
-        )
+        self.assertIn(f"static_assert(ACTOR_ROW_COUNT == {rows},", shipped()["sprites.cpp"])
         image.crop((0, 0, image.width, image.height - 8)).save(path)
         with self.assertRaisesRegex(ValueError, "rows of 16"):
-            generate(self.root)
+            read_sprite_sheet(path.name, ACTOR_COLUMNS, self.root)
 
     def test_face_sprites_match_the_sheet(self):
-        source = generate(self.root)["sprites.cpp"]
+        source = shipped()["sprites.cpp"]
         body = source.split(" FACE_SPRITES[] = {", 1)[1].split("};", 1)[0]
         body = re.sub(r"//[^\n]*", "", body)
         data = [int(v, 0) for v in re.findall(r"0x[0-9a-f]+|\b\d+\b", body)]
@@ -527,16 +543,16 @@ class Pipeline(unittest.TestCase):
         ]:
             image.save(path)
             with self.assertRaisesRegex(ValueError, "expected a PNG in 64-pixel column pairs"):
-                generate(self.root)
+                read_face_frames(self.root)
         for pixel, color in [((0, 0), (0, 0, 0, 0)), ((1, 1), (128, 128, 128, 255))]:
             edited = original.copy()
             edited.putpixel(pixel, color)
             edited.save(path)
             with self.assertRaisesRegex(ValueError, "opaque black and white"):
-                generate(self.root)
+                read_face_frames(self.root)
 
     def test_prompt_sprites_match_the_sheet(self):
-        source = generate(self.root)["sprites.cpp"]
+        source = shipped()["sprites.cpp"]
         self.assertIn("static_assert(PROMPT_FRAME_COUNT == 4,", source)
         body = source.split(" PROMPT_SPRITES[] = {", 1)[1].split("};", 1)[0]
         body = re.sub(r"//[^\n]*", "", body)
@@ -560,13 +576,13 @@ class Pipeline(unittest.TestCase):
         for image in [original.crop((0, 0, 21, 7)), original.crop((0, 0, 28, 6))]:
             image.save(path)
             with self.assertRaisesRegex(ValueError, "expected a PNG 28 pixels wide"):
-                generate(self.root)
+                read_prompt_frames(self.root)
         for pixel, color in [((0, 0), (0, 0, 0, 0)), ((1, 1), (128, 128, 128, 255))]:
             edited = original.copy()
             edited.putpixel(pixel, color)
             edited.save(path)
             with self.assertRaisesRegex(ValueError, "opaque black and white"):
-                generate(self.root)
+                read_prompt_frames(self.root)
 
     def test_battle_target_sheet_is_validated(self):
         path = self.root / "assets/images/battle_targets16.png"
@@ -574,36 +590,36 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(original.size, (64, 32))
         self.assertIn(
             "static_assert(BATTLE_TARGET_ATTACK + BATTLE_TARGET_FRAMES == 8,",
-            generate(self.root)["sprites.cpp"],
+            shipped()["sprites.cpp"],
         )
         for image in [original.crop((0, 0, 48, 32)), original.crop((0, 0, 64, 16))]:
             image.save(path)
             with self.assertRaisesRegex(ValueError, "expected a PNG 64 pixels wide"):
-                generate(self.root)
+                read_battle_target_frames(self.root)
         for pixel, color in [((0, 0), (0, 0, 0, 127)), ((1, 1), (128, 128, 128, 255))]:
             edited = original.copy()
             edited.putpixel(pixel, color)
             edited.save(path)
             with self.assertRaisesRegex(ValueError, "binary monochrome and alpha"):
-                generate(self.root)
+                read_battle_target_frames(self.root)
 
     def test_battle_arrow_sheet_is_validated(self):
         path = self.root / "assets/images/battle_arrows16.png"
         original = Image.open(path).convert("RGBA")
         self.assertEqual(original.size, (64, 16))
         self.assertIn(
-            "static_assert(BATTLE_ARROW_FRAMES == 4,", generate(self.root)["sprites.cpp"]
+            "static_assert(BATTLE_ARROW_FRAMES == 4,", shipped()["sprites.cpp"]
         )
         original.crop((0, 0, 48, 16)).save(path)
         with self.assertRaisesRegex(ValueError, "expected a PNG 64 pixels wide"):
-            generate(self.root)
+            read_battle_arrow_frames(self.root)
 
     def test_battle_damage_sheet_is_validated(self):
         path = self.root / "assets/images/battle_damage16.png"
         original = Image.open(path).convert("RGBA")
         self.assertEqual(original.size, (160, 160))
         self.assertIn(
-            "static_assert(BATTLE_DAMAGE_FRAMES == 99,", generate(self.root)["sprites.cpp"]
+            "static_assert(BATTLE_DAMAGE_FRAMES == 99,", shipped()["sprites.cpp"]
         )
 
         def cell_pixel(damage, x, y):
@@ -641,21 +657,21 @@ class Pipeline(unittest.TestCase):
             edited.putpixel(cell_pixel(damage, x, y), (255, 255, 255, 255))
             edited.save(path)
             with self.assertRaisesRegex(ValueError, "one-pixel black border"):
-                generate(self.root)
+                read_battle_damage_frames(self.root)
         # Only the number may differ within a burst size, and every label is unique.
         edited = original.copy()
         edited.putpixel(cell_pixel(4, 7, 1), (0, 0, 0, 255))
         edited.save(path)
         with self.assertRaisesRegex(ValueError, "same burst in every frame"):
-            generate(self.root)
+            read_battle_damage_frames(self.root)
         edited = original.copy()
         edited.paste(original.crop((16, 0, 32, 16)), cell_pixel(2, 0, 0))
         edited.save(path)
         with self.assertRaisesRegex(ValueError, "its own digit"):
-            generate(self.root)
+            read_battle_damage_frames(self.root)
         original.crop((0, 0, 144, 160)).save(path)
         with self.assertRaisesRegex(ValueError, "expected a PNG 160 pixels wide"):
-            generate(self.root)
+            read_battle_damage_frames(self.root)
 
     def test_battle_arrows_point_in_direction_order(self):
         image = Image.open(self.root / "assets/images/battle_arrows16.png").convert("RGBA")
@@ -723,7 +739,7 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(contracted[2][2], (0, 0, 0, 255))
 
     def test_cursor_plus_masks_match_cursor22(self):
-        source = generate(self.root)["sprites.cpp"]
+        source = shipped()["sprites.cpp"]
         body = source.split(" CURSOR_SPRITES[] = {", 1)[1].split("};", 1)[0]
         body = re.sub(r"//[^\n]*", "", body)
         data = [int(v, 0) for v in re.findall(r"0x[0-9a-f]+|\b\d+\b", body)]

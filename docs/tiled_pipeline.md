@@ -260,8 +260,7 @@ python tools/generate_assets.py --check
 ./tools/build.ps1 -SdkRoot ../../build/avm-sdk-install
 ctest --test-dir build -C RelWithDebInfo --output-on-failure
 cmake --build build --config RelWithDebInfo --target rpg_integration
-cmake --build build --config RelWithDebInfo --target rpg_integration_full
-python tools/collect_evidence.py --build build --write-docs
+python tools/collect_evidence.py --sdk ../../build/avm-sdk-install --build build --write-docs
 ```
 
 `build.ps1` initializes the MSVC environment matching the configured compiler.
@@ -270,11 +269,9 @@ Full-device QA requires matching `AVM_SOURCE_ROOT` and `AVM_BUILD_ROOT`; SDK-onl
 builds still run LLDB guest probes and source profiles, with device QA explicitly
 skipped. `rpg_integration` runs distinct collision masks, validates every tile lookup
 against TSX metadata, and runs the device scenarios that watch the frame budget, all within
-30 seconds. `rpg_integration_full` is an on-demand measurement run with the exhaustive
-collision matrix, every normal/FXC device scenario and 8-second profiles. Use it before
-collecting evidence; the collector reads `build/latest-full-verification.txt`,
-independently of subsequent fast runs.
-Each integration run records stage times in `results.json` and prints them as it runs.
+30 seconds. It records stage times in `results.json` and prints them as it runs. The
+evidence collector reads the latest run and records its own exploration profiles.
+The `tiled_pipeline` CTest, which covers the asset exporter, runs within 10 seconds.
 The default build refreshes root `rpg.arduboy` and builds the marker-bearing
 `build/artifacts/rpg_qa.arduboy` that device QA reads.
 

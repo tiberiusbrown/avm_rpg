@@ -1095,13 +1095,10 @@ for name, room in cave_rooms.items():
             assert not any(seen_cells & other for key, other in cave_rooms.items() if key != name), (name, x, y)
 
 # Static NPC images block with convex shapes, and the boulders fill their cells.
-symbols, collisions, _, alphas = static_npc_frames(ROOT)
-assert {"BOULDER", "BOULDER_SPLIT", "BOULDER_COVER"} <= set(symbols)
+symbols, collisions, _, _ = static_npc_frames(ROOT)
+assert {"BOULDER", "BOULDER_SPLIT"} <= set(symbols)
 assert all(mask in CONVEX for mask in collisions)
-assert all(collisions[symbols.index(name)] == 0xFFFF
-           for name in ("BOULDER", "BOULDER_SPLIT", "BOULDER_COVER"))
-# The covering boulder hides every pixel of the cell under it, and the hole there with them.
-assert all(set(row) == {"#"} for row in alphas[symbols.index("BOULDER_COVER")])
+assert all(collisions[symbols.index(name)] == 0xFFFF for name in ("BOULDER", "BOULDER_SPLIT"))
 
 for path in (ROOT / "assets/maps").glob("*.tmx"):
     node = ET.parse(path).getroot()

@@ -55,7 +55,7 @@ means no identity.
 | `NPC_ALDEN` | 3 | None | The player character and first party member; a named speaker with a portrait, never placed on the map |
 | `NPC_BOULDER_A`–`NPC_BOULDER_D` | 4–7 | Static object | `BoulderA`–`BoulderD` in the boulder gate. Unnamed; pushed with A |
 | `NPC_HOODED_FIGURE` | 8 | None | The necromancer of the opening cutscene; a named speaker with a portrait (`Hooded Figure`), never placed on a map. The cutscene draws actor sprite row 31 |
-| `NPC_LIGHTS_OUT_CAVE_BOULDER` | 9 | Static object | `LightsOutCaveEntrance` until `FLAG_LIGHTS_OUT_CAVE_OPENED`, then `LightsOutCaveBoulderAside`. Unnamed; pushed with A (§7.3). Its image, `BOULDER_COVER`, hides the whole cell under it |
+| `NPC_LIGHTS_OUT_CAVE_BOULDER` | 9 | Static object | `LightsOutCaveEntrance` until `FLAG_LIGHTS_OUT_CAVE_OPENED`, then `LightsOutCaveBoulderAside`. Unnamed; pushed with A (§7.3) |
 
 `NPC_ID_LIMIT = 10`. Enemy identities start at 10.
 
@@ -680,7 +680,8 @@ with no encounters. Its logic is in `src/logic/area_village_caves.h` and
 
 **Entrance.** `LightsOutCaveEntrance` is a hole with a ladder in a niche one cell wide in the
 northern woods of the starting clearing (`LightsOutCaveAlcoveRegion`).
-`NPC_LIGHTS_OUT_CAVE_BOULDER` rests on it and hides it. Until `FLAG_LIGHTS_OUT_CAVE_OPENED` the
+`NPC_LIGHTS_OUT_CAVE_BOULDER` rests on it, with a little of the rim showing around its base as
+a clue. Until `FLAG_LIGHTS_OUT_CAVE_OPENED` the
 hole does nothing.
 
 - A while facing the boulder from below pushes it to the back of the niche

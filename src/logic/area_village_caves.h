@@ -30,11 +30,11 @@ struct NpcPolicy<NPC_LIGHTS_OUT_CAVE_BOULDER>
               When<positions::LightsOutCaveBoulderAside, lights_out_cave_opened>> {};
 #endif
 
-// The boulder over the hole, whose image hides all of the cell under it. The niche gives it one way
+// The boulder over the hole, whose rim shows around its base as a clue. The niche gives it one way
 // to roll, and one push uncovers the hole.
 template <>
 struct NpcContent<NPC_LIGHTS_OUT_CAVE_BOULDER>
-    : Boulder<NPC_LIGHTS_OUT_CAVE_BOULDER, NPC_STATIC_BOULDER_COVER> {};
+    : Boulder<NPC_LIGHTS_OUT_CAVE_BOULDER, NPC_STATIC_BOULDER> {};
 
 namespace handler_impl {
 

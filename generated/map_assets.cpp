@@ -431,7 +431,7 @@ bool tile_portal(uint8_t tile) {
     return false;
 }
 constexpr uint16_t PROGMEM NPC_STATIC_COLLISION[] = {
-    65535, 65535, 65535,
+    65535, 65535,
 };
 uint16_t npc_static_collision(uint8_t frame) {
     return frame < NPC_STATIC_COUNT ? NPC_STATIC_COLLISION[frame] : 0;
