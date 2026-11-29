@@ -430,12 +430,6 @@ bool tile_portal(uint8_t tile) {
     (void)tile;
     return false;
 }
-constexpr uint16_t PROGMEM NPC_STATIC_COLLISION[] = {
-    65535, 65535,
-};
-uint16_t npc_static_collision(uint8_t frame) {
-    return frame < NPC_STATIC_COUNT ? NPC_STATIC_COLLISION[frame] : 0;
-}
 #if !defined(RPG_AVM) || defined(RPG_FIXTURE_MAPS)
 static Area const PROGMEM* area_overrides[5];
 void world_area_override(uint8_t id, Area const PROGMEM* area) {

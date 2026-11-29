@@ -441,16 +441,14 @@ bool terrain_clear(uint16_t x, uint16_t y);
 bool terrain_step_clear(uint16_t x, uint16_t y, DIRECTION dir);
 // Player foot box against collision masks. Full tiles block the whole box.
 bool player_terrain_clear(uint16_t x, uint16_t y);
-// Whether the foot box at pixel (x, y) touches the solid pixels of a 16x16 collision mask whose
-// top-left corner is at pixel (ox, oy).
-bool foot_hits_object(uint16_t mask, uint16_t x, uint16_t y, uint16_t ox, uint16_t oy);
-// Bit i is set when pixel i of the foot box's leading edge is blocked: the right or left
-// column for east and west steps, and the bottom or top row for south and north steps.
-uint8_t player_leading_edge(uint16_t x, uint16_t y, DIRECTION dir);
-// The solid pixels of a 16x16 collision mask along eight pixels of one of its columns, or of one
-// of its rows. `across` picks the line, and `along`, from -7 to 15, is where the first of the
-// eight pixels falls on it. Bit i is set when pixel along + i is solid.
-uint8_t object_edge_bits(uint16_t mask, uint8_t across, int8_t along, bool column);
+// The same for the player where they stand, remembered until they move or the terrain changes.
+bool player_stands_clear();
+// Records that the player stands clear of terrain, as a checked step leaves them.
+void player_remember_clear();
+// Bit i is set when terrain fills pixel i of the line that a one-pixel step in dir to (x, y)
+// newly covers: the right or left column of the foot box there for east and west steps, and the
+// bottom or top row for south and north steps. (x, y) must lie within the map.
+uint8_t player_step_edge(uint16_t x, uint16_t y, DIRECTION dir);
 void reload_tile_cache();
 // Exploration takes back the runtime workspace after a battle: it rebuilds the camera and tile window
 // from the world assets and persistent flags, and invalidates every cached collision answer.

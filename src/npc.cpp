@@ -85,42 +85,27 @@ static void saturate(uint8_t& value) {
         ++value;
 }
 
-// A static object fills the 16x16 square at its position with the solid part of its mask. A
-// character fills only its foot box. A body is described by its mask: zero for a character.
-static RPG_NOINLINE uint16_t body_mask(NPC_ID id) {
+// A static NPC is a kinematic object: it fills the 16x16 square at its position, and moves
+// wherever its handler logic sends it, through terrain and actors alike.
+static RPG_NOINLINE bool body_is_object(NPC_ID id) {
     auto def = npc_definition(id);
-    return def && def->body == NPC_BODY_STATIC ? npc_static_collision(def->sprite_row) : 0;
+    return def && def->body == NPC_BODY_STATIC;
 }
 
-static uint16_t object_mask(Npc const& n) {
-    return n.policy_pending & NPC_FLAG_STATIC ? body_mask(n.id) : 0;
-}
-
+// Positions are map pixels, so two squares overlap when each offset is under a tile either way.
 static bool squares_overlap(uint16_t x, uint16_t y, uint16_t ox, uint16_t oy) {
-    return x < ox + TILE && ox < x + TILE && y < oy + TILE && oy < y + TILE;
+    return (uint16_t)(x - ox + TILE - 1) < 2 * TILE - 1 &&
+           (uint16_t)(y - oy + TILE - 1) < 2 * TILE - 1;
 }
 
-// Whether the foot box at (x, y) reaches the 16x16 square at (ox, oy), which holds all of an
-// object there.
-static bool foot_reaches_square(uint16_t x, uint16_t y, uint16_t ox, uint16_t oy) {
-    return (uint16_t)(x + FOOT_RIGHT - ox) < TILE + FOOT_WIDTH - 1 &&
-           (uint16_t)(y + FOOT_BOTTOM - oy) < TILE + FOOT_HEIGHT - 1;
-}
-
-// Whether the NPC fills any of the foot box at (x, y). A sliding object also reserves its
-// destination, so nothing can step into its way.
-static RPG_NOINLINE bool npc_blocks_foot(Npc const& n, uint16_t x, uint16_t y) {
+// Whether the NPC n fills any of the foot box at (x, y): its own foot box, or a static NPC's
+// whole square.
+static bool npc_blocks_foot(Npc const& n, uint16_t x, uint16_t y) {
     if(!(n.policy_pending & NPC_FLAG_STATIC))
         return npc_overlap(x, y, n.actor.x, n.actor.y);
-    // Movement asks this of every object, and looking up a mask costs far more than ruling out
-    // an object that is nowhere near.
-    bool here = foot_reaches_square(x, y, n.actor.x, n.actor.y);
-    bool there = n.behavior == NPC_TARGET && foot_reaches_square(x, y, n.target.x, n.target.y);
-    if(!here && !there)
-        return false;
-    uint16_t mask = object_mask(n);
-    return (here && foot_hits_object(mask, x, y, n.actor.x, n.actor.y)) ||
-           (there && foot_hits_object(mask, x, y, n.target.x, n.target.y));
+    // The offsets are unsigned, so a foot box left of or above the square wraps out of range.
+    return (uint16_t)(x + FOOT_RIGHT - n.actor.x) < TILE + FOOT_WIDTH - 1 &&
+           (uint16_t)(y + FOOT_BOTTOM - n.actor.y) < TILE + FOOT_HEIGHT - 1;
 }
 
 // Whether a character at (x, y) is free of the player and the other NPCs. Terrain is not checked.
@@ -137,60 +122,16 @@ static bool character_space_clear(Npc const* self, uint16_t x, uint16_t y) {
     return true;
 }
 
-// The same for a static object with the given mask, whose square nothing may share with another
-// object.
-static bool object_space_clear(Npc const* self, uint16_t x, uint16_t y, uint16_t mask) {
-    if((!self || !(self->state & NPC_PASS_PLAYER)) &&
-       foot_hits_object(mask, game.player.x, game.player.y, x, y))
-        return false;
-    for(auto const& other : game.npcs.actors) {
-        if(!other.id)
-            break;
-        if(&other == self)
-            continue;
-        if(other.policy_pending & NPC_FLAG_STATIC) {
-            if(squares_overlap(x, y, other.actor.x, other.actor.y) ||
-               (other.behavior == NPC_TARGET &&
-                squares_overlap(x, y, other.target.x, other.target.y)))
-                return false;
-        } else if(foot_hits_object(mask, other.actor.x, other.actor.y, x, y)) {
-            return false;
-        }
-    }
-    return true;
-}
-
-// Whether every tile under the 16x16 square at (x, y) is passable, as a static object needs.
-static bool object_terrain_clear(uint16_t x, uint16_t y) {
-    if(!game.dimensions.pixel_bounds(x, y))
-        return false;
-    for(uint8_t ty = (uint8_t)(y >> TILE_SHIFT); ty <= (uint8_t)((y + TILE - 1) >> TILE_SHIFT);
-        ++ty)
-        for(uint8_t tx = (uint8_t)(x >> TILE_SHIFT); tx <= (uint8_t)((x + TILE - 1) >> TILE_SHIFT);
-            ++tx)
-            if(tile_solid(cached_tile({game.area, tx, ty})))
-                return false;
-    return true;
-}
-
-// Whether a body can stand at (x, y): a character, or a static object with a nonzero mask.
-static bool position_clear(Npc const* self, uint16_t x, uint16_t y, uint16_t mask = 0) {
-    if(mask)
-        return object_terrain_clear(x, y) && object_space_clear(self, x, y, mask);
+// Whether a character can stand at (x, y).
+static bool position_clear(Npc const* self, uint16_t x, uint16_t y) {
     return terrain_clear(x, y) && character_space_clear(self, x, y);
-}
-
-// A sliding object's step. Out of line and apart from position_clear, so that the steps of
-// characters, which are the deepest, do not pay for it.
-static RPG_NOINLINE bool object_step_clear(Npc const& n, uint16_t x, uint16_t y) {
-    return object_terrain_clear(x, y) && object_space_clear(&n, x, y, object_mask(n));
 }
 
 // Whether a one-pixel step of n to (x, y) is clear. Known-clear feet need only the tiles the step
 // enters; otherwise the whole footprint is checked.
 static bool step_clear(Npc const& n, uint16_t x, uint16_t y, DIRECTION dir) {
     if(n.policy_pending & NPC_FLAG_STATIC)
-        return object_step_clear(n, x, y);
+        return true;
     bool terrain =
         n.policy_pending & NPC_FLAG_CLEAR ? terrain_step_clear(x, y, dir) : terrain_clear(x, y);
     if(!terrain)
@@ -238,10 +179,10 @@ static bool foot_cached(Npc const& n) {
 // Whether a body can be cast at its site now: cached, out of view after entry, and clear.
 static bool site_clear(NPC_ID id, TilePos site) {
     uint16_t x = (uint16_t)site.x * TILE, y = (uint16_t)site.y * TILE;
-    uint16_t mask = body_mask(id);
-    return (mask ? square_cached_at(x, y) : foot_cached_at(x, y)) &&
+    bool object = body_is_object(id);
+    return (object ? square_cached_at(x, y) : foot_cached_at(x, y)) &&
            (game.npcs.entering || !protected_view(x, y)) && !tile_portal(cached_tile(site)) &&
-           position_clear(nullptr, x, y, mask);
+           (object || position_clear(nullptr, x, y));
 }
 
 // The flags that content decides for as long as an actor holds its slot.
@@ -693,9 +634,6 @@ __attribute__((noinline)) static bool steer_or_detour(Npc& n, PixelPos target, u
     }
     if(steer(n, target))
         return true;
-    // An object slides straight: it never walks around what blocks it.
-    if(n.policy_pending & NPC_FLAG_STATIC)
-        return false;
     if(n.stuck + period < NPC_DETOUR_FRAMES)
         return false;
     DIRECTION ahead = toward_ahead(n, target);
@@ -806,10 +744,22 @@ bool npc_push(NPC_ID id, DIRECTION dir, TileRegion bounds) {
         return false;
     TilePos destination{game.area, (uint8_t)tx, (uint8_t)ty};
     uint16_t x = (uint16_t)tx * TILE, y = (uint16_t)ty * TILE;
-    // An object stays in the chunk of its site, which it unloads with.
+    // An object stays in the chunk of its site, which it unloads with. Only terrain and other
+    // objects can refuse the tile: authored puzzles keep characters away from objects, and the
+    // player who pushes stands on the other side.
     if(!bounds.contains(destination) || !same_chunk(destination, n->assigned_site) ||
-       !position_clear(n, x, y, object_mask(*n)))
+       tile_solid(cached_tile(destination)))
         return false;
+    for(auto const& other : game.npcs.actors) {
+        if(!other.id)
+            break;
+        // A sliding object holds the tile that it is entering as well.
+        if(&other != n && (other.policy_pending & NPC_FLAG_STATIC) &&
+           (squares_overlap(x, y, other.actor.x, other.actor.y) ||
+            (other.behavior == NPC_TARGET &&
+             squares_overlap(x, y, other.target.x, other.target.y))))
+            return false;
+    }
     return npc_move_to(id, x, y);
 }
 
@@ -1009,37 +959,6 @@ static bool player_position_clear(uint16_t x, uint16_t y) {
             return false;
     }
     return true;
-}
-
-bool npc_object_clear(uint16_t x, uint16_t y) {
-    for(auto const& n : game.npcs.actors) {
-        if(!n.id)
-            break;
-        if((n.policy_pending & NPC_FLAG_STATIC) && npc_blocks_foot(n, x, y) &&
-           !npc_blocks_foot(n, game.player.x, game.player.y))
-            return false;
-    }
-    return true;
-}
-
-RPG_NOINLINE uint8_t npc_object_edge(uint16_t x, uint16_t y, DIRECTION dir) {
-    bool horizontal = dir == EAST || dir == WEST;
-    uint16_t fixed = horizontal ? (uint16_t)(x + (dir == EAST ? FOOT_RIGHT : FOOT_LEFT))
-                                : (uint16_t)(y + (dir == SOUTH ? FOOT_BOTTOM : FOOT_TOP));
-    uint16_t first = horizontal ? (uint16_t)(y + FOOT_TOP) : (uint16_t)(x + FOOT_LEFT);
-    uint8_t bits = 0;
-    for(auto const& n : game.npcs.actors) {
-        if(!n.id)
-            break;
-        if(!(n.policy_pending & NPC_FLAG_STATIC))
-            continue;
-        // Where the edge's line and its first pixel fall within the object's square.
-        uint16_t across = (uint16_t)(fixed - (horizontal ? n.actor.x : n.actor.y));
-        uint16_t along = (uint16_t)(first - (horizontal ? n.actor.y : n.actor.x));
-        if(across < TILE && (uint16_t)(along + 7) < TILE + 7)
-            bits |= object_edge_bits(object_mask(n), (uint8_t)across, (int8_t)along, horizontal);
-    }
-    return bits;
 }
 
 static bool player_segment(int16_t& x, int16_t& y, DIRECTION dir, uint8_t pixels) {

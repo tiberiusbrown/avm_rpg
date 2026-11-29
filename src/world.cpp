@@ -9,12 +9,19 @@
 uint8_t frame_pressed;
 bool teleported;
 
-// The foot position that last passed player_terrain_clear (foot_cache) answers for the area, the
+// The foot position last known to be clear of terrain (foot_cache) answers for the area, the
 // position, and the terrain. Terrain changes only through tile edits and reloads that discard them,
 // so until one of those, a repeat of this position needs no tile reads.
 static bool player_foot_clear_known() {
     return foot_cache.known && foot_cache.area == game.area && foot_cache.x == game.player.x &&
            foot_cache.y == game.player.y;
+}
+
+static void remember_clear(uint16_t x, uint16_t y) {
+    foot_cache.known = true;
+    foot_cache.area = game.area;
+    foot_cache.x = x;
+    foot_cache.y = y;
 }
 
 // Terrain changed under the NPCs: none keeps known-clear feet until a full check confirms them.
@@ -305,73 +312,39 @@ RPG_NOINLINE static bool foot_hits_mask(uint16_t mask, uint16_t left, uint16_t t
     return (mask & FOOT_TRIANGLES.mask[(uint16_t)yi * FOOT_X_SPANS + xi]) != 0;
 }
 
-bool foot_hits_object(uint16_t mask, uint16_t x, uint16_t y, uint16_t ox, uint16_t oy) {
-    // The span index is unsigned, so a foot box left of or above the object wraps out of range.
-    uint16_t xi = (uint16_t)(x + FOOT_RIGHT - ox), yi = (uint16_t)(y + FOOT_BOTTOM - oy);
-    if(xi >= FOOT_X_SPANS || yi >= FOOT_Y_SPANS)
-        return false;
-    return (mask & FOOT_TRIANGLES.mask[yi * FOOT_X_SPANS + xi]) != 0;
+// Bit i is set when terrain fills pixel i of one quadrant's line from (px, py) onward: down the
+// rest of the pixel's column, or along the rest of its row.
+static uint8_t quadrant_line(uint16_t px, uint16_t py, bool column) {
+    uint16_t mask = tile_collision(
+        cached_tile({game.area, (uint8_t)(px >> TILE_SHIFT), (uint8_t)(py >> TILE_SHIFT)}));
+    uint8_t nibble = (uint8_t)((mask >> (uint8_t)((py & 8) | ((px & 8) >> 1))) & 0xF);
+    if(!nibble)
+        return 0;
+    uint8_t line = 0xFF;
+    if(nibble != 0xF) {
+        uint8_t const PROGMEM* lines =
+            column ? reinterpret_cast<uint8_t const PROGMEM*>(&QUADRANT_COLUMNS)
+                   : reinterpret_cast<uint8_t const PROGMEM*>(&QUADRANT_ROWS);
+        line = lines[nibble * 8 + ((column ? px : py) & 7)];
+    }
+    return (uint8_t)(line >> ((column ? py : px) & 7));
 }
 
-uint8_t object_edge_bits(uint16_t mask, uint8_t across, int8_t along, bool column) {
-    // The line crosses two quadrants of the square, which hold its first and last eight pixels.
-    uint8_t const PROGMEM* lines = column
-                                       ? reinterpret_cast<uint8_t const PROGMEM*>(&QUADRANT_COLUMNS)
-                                       : reinterpret_cast<uint8_t const PROGMEM*>(&QUADRANT_ROWS);
-    uint8_t shift = column ? (uint8_t)((across & 8) >> 1) : (uint8_t)(across & 8);
-    uint8_t low = lines[(uint8_t)((mask >> shift) & 0xF) * 8 + (across & 7)];
-    shift = (uint8_t)(shift + (column ? 8 : 4));
-    uint8_t high = lines[(uint8_t)((mask >> shift) & 0xF) * 8 + (across & 7)];
-    uint16_t line = (uint16_t)(low | (uint16_t)high << 8);
-    return (uint8_t)(along < 0 ? line << -along : line >> along);
-}
-
-__attribute__((noinline)) uint8_t player_leading_edge(uint16_t x, uint16_t y, DIRECTION dir) {
-    static_assert(FOOT_WIDTH == 8 && FOOT_HEIGHT == 8, "sidestep bits cover the 8-pixel edge");
-    bool horizontal = dir == EAST || dir == WEST;
-    // The column of an east or west step, or the row of a north or south one.
-    uint16_t fixed = horizontal ? (uint16_t)(x + (dir == EAST ? FOOT_RIGHT : FOOT_LEFT))
-                                : (uint16_t)(y + (dir == SOUTH ? FOOT_BOTTOM : FOOT_TOP));
-    if(!game.dimensions.pixel_bounds(horizontal ? fixed : 0, horizontal ? 0 : fixed))
-        return 0xFF;
-    uint16_t along = horizontal ? (uint16_t)(y + FOOT_TOP) : (uint16_t)(x + FOOT_LEFT);
-    uint16_t limit =
-        (uint16_t)(horizontal ? game.dimensions.height_tiles : game.dimensions.width_tiles) * TILE -
-        TILE;
-    uint8_t const PROGMEM* lines = horizontal
-                                       ? reinterpret_cast<uint8_t const PROGMEM*>(&QUADRANT_COLUMNS)
-                                       : reinterpret_cast<uint8_t const PROGMEM*>(&QUADRANT_ROWS);
-    uint8_t bits = 0;
-    uint16_t tile_key = 0, mask = 0;
-    bool loaded = false;
-    for(uint8_t i = 0; i < 8;) {
-        // A run ends at the next quadrant, map boundary or end of the edge. One
-        // table byte tests each run; advancing the coordinate preserves 16-bit wrap.
-        uint8_t offset = (uint8_t)(along & 7);
-        uint8_t count = (uint8_t)(8 - offset);
-        if(count > 8 - i)
-            count = (uint8_t)(8 - i);
-        uint8_t line = 0xFF;
-        if(along <= limit) {
-            if(limit - along < count)
-                count = (uint8_t)(limit - along + 1);
-            uint16_t wx = horizontal ? fixed : along;
-            uint16_t wy = horizontal ? along : fixed;
-            uint16_t key = (uint16_t)(((wy >> TILE_SHIFT) << 8) | (wx >> TILE_SHIFT));
-            if(!loaded || key != tile_key) {
-                tile_key = key;
-                loaded = true;
-                mask = tile_collision(cached_tile(
-                    {game.area, (uint8_t)(wx >> TILE_SHIFT), (uint8_t)(wy >> TILE_SHIFT)}));
-            }
-            uint8_t shift = horizontal ? (uint8_t)((along & 8) | ((fixed & 8) >> 1))
-                                       : (uint8_t)((fixed & 8) | ((along & 8) >> 1));
-            uint8_t nibble = (uint8_t)((mask >> shift) & 0xF);
-            line = nibble == 0xF ? 0xFF : nibble ? lines[nibble * 8 + (fixed & 7)] : 0;
-        }
-        bits |= (uint8_t)(((line >> offset) & ((1u << count) - 1)) << i);
-        along = (uint16_t)(along + count);
-        i = (uint8_t)(i + count);
+__attribute__((noinline)) uint8_t player_step_edge(uint16_t x, uint16_t y, DIRECTION dir) {
+    static_assert(FOOT_WIDTH == 8 && FOOT_HEIGHT == 8, "a line of the foot box is one byte");
+    bool column = dir == EAST || dir == WEST;
+    // The first pixel of the line: the top of the leading column, or the left of the leading row.
+    uint16_t px = (uint16_t)(x + (dir == EAST ? FOOT_RIGHT : FOOT_LEFT));
+    uint16_t py = (uint16_t)(y + (dir == SOUTH ? FOOT_BOTTOM : FOOT_TOP));
+    // Eight pixels cross at most two quadrants. A quadrant's bits past its end are clear.
+    uint8_t bits = quadrant_line(px, py, column);
+    uint8_t first = (uint8_t)(8 - ((column ? py : px) & 7));
+    if(first < 8) {
+        if(column)
+            py = (uint16_t)(py + first);
+        else
+            px = (uint16_t)(px + first);
+        bits |= (uint8_t)(quadrant_line(px, py, column) << first);
     }
     return bits;
 }
@@ -401,11 +374,16 @@ bool player_terrain_clear(uint16_t x, uint16_t y) {
                 return false;
         }
     }
-    foot_cache.known = true;
-    foot_cache.area = game.area;
-    foot_cache.x = x;
-    foot_cache.y = y;
+    remember_clear(x, y);
     return true;
+}
+
+bool player_stands_clear() {
+    return player_foot_clear_known() || player_terrain_clear(game.player.x, game.player.y);
+}
+
+void player_remember_clear() {
+    remember_clear(game.player.x, game.player.y);
 }
 
 bool terrain_clear(uint16_t x, uint16_t y) {
@@ -480,16 +458,18 @@ bool Game::player_is_on_tile(TilePos tile) const {
 }
 
 bool Game::player_is_in_region(TileRegion region) const {
-    if(region.origin.area != area || !dimensions.pixel_bounds(player.x, player.y))
+    if(region.origin.area != area)
+        return false;
+    // Handlers ask every frame, almost always from outside: rule that out before validating.
+    uint16_t x = (player.x + FOOT_CENTER_X) >> TILE_SHIFT,
+             y = (player.y + FOOT_CENTER_Y) >> TILE_SHIFT;
+    if(!region.contains({area, (uint8_t)x, (uint8_t)y}) ||
+       !dimensions.pixel_bounds(player.x, player.y))
         return false;
     uint16_t right = (uint16_t)region.origin.x + region.width;
     uint16_t bottom = (uint16_t)region.origin.y + region.height;
-    if(!region.width || !region.height || right > dimensions.width_tiles ||
-       bottom > dimensions.height_tiles)
-        return false;
-    uint16_t x = (player.x + FOOT_CENTER_X) >> TILE_SHIFT,
-             y = (player.y + FOOT_CENTER_Y) >> TILE_SHIFT;
-    return region.contains({area, (uint8_t)x, (uint8_t)y});
+    return region.width && region.height && right <= dimensions.width_tiles &&
+           bottom <= dimensions.height_tiles;
 }
 
 // A closing feature ejects N/E/S/W at increasing distances of 1..16 pixels. Only the player
@@ -527,8 +507,7 @@ void refresh_tile_cache() {
 }
 
 static void repair_player_overlap() {
-    if(!player_foot_clear_known() && !player_terrain_clear(game.player.x, game.player.y) &&
-       !eject_actor(game.player)) {
+    if(!player_stands_clear() && !eject_actor(game.player)) {
         Area const PROGMEM* a = world_area(game.area);
         game.player.x = a->spawn.x;
         game.player.y = a->spawn.y;

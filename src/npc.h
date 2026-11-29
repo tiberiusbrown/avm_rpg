@@ -18,7 +18,7 @@ enum NPC_RETIRE_REASON : uint8_t { NPC_RETIRED_RESET, NPC_RETIRED_PARTY, NPC_RET
 enum NPC_BODY : uint8_t {
     NPC_BODY_CHARACTER, // An actors16 sprite with an 8x8 foot box. It steps aside for the player.
     NPC_BODY_FIXED,     // A character that holds its ground: it never yields or lets anyone pass.
-    NPC_BODY_STATIC     // An object from npc_static.png that blocks with its collision mask.
+    NPC_BODY_STATIC     // A kinematic object from npc_static.png, as large as its 16x16 image.
 };
 
 struct NpcDefinition {
@@ -58,8 +58,6 @@ struct NpcRoute {
 
 // Display name in program memory; unknown IDs have no name.
 char const PROGMEM* npc_name(NPC_ID id);
-// The collision mask of one npc_static frame, in the layout of TILE_COLLISION.
-uint16_t npc_static_collision(uint8_t frame);
 NpcDefinition const PROGMEM* npc_definition(NPC_ID id);
 NpcRoute const PROGMEM* npc_route(uint8_t id);
 #ifndef RPG_AVM
@@ -100,6 +98,8 @@ void npc_begin_frame();
 void npc_update();
 void npc_interact();
 void npc_player_begin(DIRECTION dir);
+// Whether the NPCs let the player take a one-pixel step in dir to (x, y), after a step check has
+// found it clear of terrain. A character in the way is pushed.
 bool npc_player_clear(uint16_t x, uint16_t y, DIRECTION dir, bool actual_step = true);
 bool npc_move_to(NPC_ID id, uint16_t x, uint16_t y);
 
@@ -111,15 +111,10 @@ bool npc_follow_route(NPC_ID id, uint8_t route);
 // Makes an active enemy chase the player, with the pursuit rules of its spawn.
 bool npc_start_pursuit(NPC_ID id);
 // Slides a resting static NPC one tile in dir, if the destination lies in bounds and in the
-// chunk of the object's site, and is free of terrain, the player and other NPCs. The object
-// reserves the destination while it slides. It keeps its place while the terrain cache reaches
+// chunk of the object's site, and its tile is passable and neither holds nor awaits another
+// static NPC. Nothing else is consulted, and the slide ignores collision: see the authoring
+// constraints for pushable objects. The object keeps its place while the terrain cache reaches
 // that chunk; once cast again, it is back at its policy site.
 bool npc_push(NPC_ID id, DIRECTION dir, TileRegion bounds);
-// Whether the player's foot box at (x, y) is clear of every static NPC. An object that the player
-// already overlaps does not block, so the player can always walk out of it.
-bool npc_object_clear(uint16_t x, uint16_t y);
-// Bit i is set when pixel i of the foot box's leading edge lies in a static NPC, as
-// player_leading_edge reports for terrain.
-uint8_t npc_object_edge(uint16_t x, uint16_t y, DIRECTION dir);
 
 #endif

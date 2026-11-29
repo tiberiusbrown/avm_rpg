@@ -60,12 +60,13 @@ means no identity.
 `NPC_ID_LIMIT = 10`. Enemy identities start at 10.
 
 **Static objects** are NPCs drawn from `assets/images/npc_static.png` with the plus-mask format.
-`assets/tilesets/npc_static.tsx` gives each image a 16-bit collision mask in the terrain format,
-and the object blocks the player and other actors with those pixels instead of a foot box. A
-static object never turns, yields or walks out of terrain, and slides without detours. It
-stays in the 8x4 chunk of its site, keeps its place while the terrain cache reaches that chunk
-or it is on screen, and otherwise unloads with every other object of the chunk; it is later cast
-at its policy site again.
+They are kinematic: an object ignores collision and moves only where its logic sends it. The
+player and characters collide with its whole 16x16 square, the player as with a character that
+never yields, and the corner assist does not slide around it. An object never turns. It stays in
+the 8x4 chunk of its site, keeps its place while the terrain cache reaches that chunk or it is on
+screen, and otherwise unloads with every other object of the chunk; it is later cast at its
+policy site again. Puzzles that push objects follow the
+[pushable-object constraints](content_authoring.md#pushable-objects).
 
 **Casting.** On scene entry every eligible actor may be cast, including on screen. After entry a
 frame casts at most one actor, only off screen.
@@ -652,10 +653,9 @@ The gate is `BoulderGateRegion` (tiles x 24–28, y 12–15), inside one 8x4 chu
 and four boulders are the only barrier between the clearing and the village.
 
 - A while facing a resting boulder slides it one tile away at one pixel per frame
-  (`npc_push`). The destination must lie in the region and in the boulder's chunk, be free of
-  terrain and of the player and other actors, and is reserved while the boulder slides. A push
-  that moves plays a grinding sound that ends as the 16-frame slide does; a blocked push plays
-  the error tone.
+  (`npc_push`). The destination must lie in the region and in the boulder's chunk, have no
+  terrain collision, and not hold or await another boulder. A push that moves plays a grinding
+  sound that ends as the 16-frame slide does; a blocked push plays the error tone.
 - Boulders return to their sites only when they unload (§1.2). Saving and loading keeps them
   where they are.
 - The authored arrangement takes at least four pushes. No order of pushes from either side can

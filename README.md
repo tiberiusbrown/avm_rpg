@@ -291,8 +291,9 @@ doors. Alden's home, Eliza's home, the Shop and the Inn
 share the village interiors map: face a door and press A to enter, and walk out through the exit at
 the bottom of the room to leave. The caves near the village share a map of their own.
 
-**Static objects**, such as the boulders, are NPCs drawn from their own image sheet and collide
-with per-image pixel masks. See [static objects](docs/essential_npcs.md#static-objects).
+**Static objects**, such as the boulders, are kinematic NPCs drawn from their own image sheet.
+The player collides with their 16x16 square, and puzzle logic moves them tile by tile. See
+[static objects](docs/essential_npcs.md#static-objects).
 
 **This development build requires save version 28.** The traveler's saved party identity is
 `NPC_ALDEN`, so earlier development saves are rejected. The live, pointer-free
@@ -325,7 +326,7 @@ reports are verified by the full-LTO guest link.
   tileset, and the game draws each area with its own. Battlefields use all of them. See
   `assets/maps/AUTHORING_INTERIOR.md`, `AUTHORING_CAVE.md` and `AUTHORING_DUNGEON.md`.
 - `assets/images/npc_static.png` and `assets/tilesets/npc_static.tsx`: the static object images
-  and their collision masks.
+  and their names.
 - `assets/images/actors16.png`: 32 character rows (16 people, then 16 creatures and
   enemies), 12 frames per row, binary alpha.
 - `assets/images/cursor22.png`, `battle_targets16.png` and `battle_arrows16.png`: the battle

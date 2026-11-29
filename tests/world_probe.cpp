@@ -63,11 +63,11 @@ extern "C" RPG_NOINLINE void probe_done() {
     avm_debug_break();
 }
 
-// Verify the batched edge probe against independent per-pixel geometry on the
-// actual guest, including quadrant/tile boundaries and 16-bit coordinate wraps.
+// Verify the step-line probe against independent per-pixel geometry on the
+// actual guest, including quadrant/tile boundaries and the map's far corner.
 RPG_NOINLINE static void run_edge_probe() {
-    static constexpr PixelPos PROGMEM POSITIONS[] = {
-        {0, 0}, {4, 0}, {7, 7}, {8, 8}, {12, 9}, {15, 15}, {16, 16}, {23, 7}, {65530, 65530}};
+    static constexpr PixelPos PROGMEM POSITIONS[] = {{0, 0},   {4, 0},   {7, 7},  {8, 8},  {12, 9},
+                                                     {15, 15}, {16, 16}, {23, 7}, {32, 16}};
     game.dimensions = {3, 2};
     cache.origin_tx = cache.origin_ty = 0;
     uint32_t hash = 2166136261u;
@@ -104,16 +104,12 @@ RPG_NOINLINE static void run_edge_probe() {
                         uint16_t wy =
                             (uint16_t)(horizontal ? y + FOOT_TOP + i
                                                   : y + (dir == SOUTH ? FOOT_BOTTOM : FOOT_TOP));
-                        bool blocked = !game.dimensions.pixel_bounds(wx, wy);
-                        if(!blocked) {
-                            uint8_t id = cached_tile({game.area, (uint8_t)(wx >> TILE_SHIFT),
-                                                      (uint8_t)(wy >> TILE_SHIFT)});
-                            blocked = collision_pixel_solid(tile_collision(id), wx & 15, wy & 15);
-                        }
-                        if(blocked)
+                        uint8_t id = cached_tile(
+                            {game.area, (uint8_t)(wx >> TILE_SHIFT), (uint8_t)(wy >> TILE_SHIFT)});
+                        if(collision_pixel_solid(tile_collision(id), wx & 15, wy & 15))
                             expected |= (uint8_t)(1u << i);
                     }
-                    CHECK(player_leading_edge(x, y, dir) == expected);
+                    CHECK(player_step_edge(x, y, dir) == expected);
                 }
             }
         }

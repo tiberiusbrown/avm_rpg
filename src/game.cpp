@@ -97,85 +97,104 @@ static bool next_pixel(uint16_t x, uint16_t y, DIRECTION dir, uint16_t& nx, uint
     return true;
 }
 
-// How one pixel step ended. Only a terrain block lets the player sidestep.
-enum STEP_RESULT : uint8_t { STEP_MOVED, STEP_TERRAIN, STEP_NPC, STEP_EDGE };
-
-// The player's foot box against terrain and static objects. Out of line: movement is inlined
+// The pixels of the foot box's newly covered line where terrain blocks the player's one-pixel
+// step in dir to (x, y). From a clear position nothing else can block, since the rest of the box
+// was there before. A player whom terrain has closed on, until the next frame's repair, may only
+// step wholly clear, and otherwise every pixel counts as blocked. Out of line: movement is inlined
 // into the exploration loop, whose frame every deep path stands on.
-RPG_NOINLINE static bool player_ground_clear(uint16_t x, uint16_t y) {
-    return player_terrain_clear(x, y) && npc_object_clear(x, y);
+RPG_NOINLINE static uint8_t player_blocked_line(uint16_t x, uint16_t y, DIRECTION dir,
+                                                bool from_clear) {
+    if(!game.dimensions.pixel_bounds(x, y))
+        return 0xFF;
+    if(!from_clear)
+        return player_terrain_clear(x, y) ? 0 : 0xFF;
+    return player_step_edge(x, y, dir);
 }
 
-// Moves one pixel in dir when that pixel is clear for the actor.
-static STEP_RESULT step_actor(Actor* a, DIRECTION dir) {
-    uint16_t x, y;
-    if(!next_pixel(a->x, a->y, dir, x, y))
-        return STEP_EDGE;
-    bool player = a == &game.player;
-    // Static objects block the player as terrain does, so a corner slides past them too.
-    if(!(player ? player_ground_clear(x, y) : terrain_clear(x, y)))
-        return STEP_TERRAIN;
-    if(player && !npc_player_clear(x, y, dir))
-        return STEP_NPC;
-    a->x = x;
-    a->y = y;
-    return STEP_MOVED;
+// Moves the player to a position that a step check has found clear.
+static void place_checked(uint16_t x, uint16_t y) {
+    game.player.x = x;
+    game.player.y = y;
+    player_remember_clear();
 }
 
-static_assert(CORNER_ASSIST_PIXELS < FOOT_WIDTH, "sidestep shifts stay within the edge");
+static_assert(CORNER_ASSIST_PIXELS < FOOT_WIDTH, "sidestep shifts stay within the line");
 
-// A sidestep of `shift` pixels toward side 0 (north or west) keeps the edge pixels below the
-// shift, which therefore must be clear. Side 1 (south or east) keeps the pixels above it. The
-// exact foot-box test still decides each candidate.
-static bool sidestep_admissible(uint8_t edge, uint8_t shift, uint8_t side) {
+// A sidestep of `shift` pixels toward side 0 (north or west) keeps the part of the forward line
+// before the shift from its end, which therefore must be clear. Side 1 (south or east) keeps the
+// part past the shift.
+static bool sidestep_admissible(uint8_t ahead, uint8_t shift, uint8_t side) {
     if(side == 0)
-        return (edge & ((1u << (FOOT_WIDTH - shift)) - 1)) == 0;
-    return (edge >> shift) == 0;
+        return (ahead & ((1u << (FOOT_WIDTH - shift)) - 1)) == 0;
+    return (ahead >> shift) == 0;
 }
 
-// A blocked player step sidesteps by up to CORNER_ASSIST_PIXELS toward a clear position, as a
-// one-pixel move in that direction. Walking on from there takes it past a corner a few pixels
-// deep. Deeper overlaps stay blocked, and NPCs never sidestep.
-__attribute__((noinline)) static bool sidestep_corner(Actor* a, DIRECTION dir) {
-    uint16_t fx, fy;
-    if(!next_pixel(a->x, a->y, dir, fx, fy))
-        return false;
-    uint8_t edge = player_leading_edge(fx, fy, dir);
-    if(edge != 0xFF)
-        edge |= npc_object_edge(fx, fy, dir);
-    // Every edge pixel is blocked, so no sidestep up to the assist distance clears it.
-    if(edge == 0xFF)
+// A step that terrain blocks sidesteps by up to CORNER_ASSIST_PIXELS toward a clear position, as
+// a one-pixel move in that direction. Walking on from there takes it past a corner a few pixels
+// deep. Deeper overlaps stay blocked.
+//
+// `ahead` is the blocked line of the forward step to (x, y). The position `shift` pixels aside of
+// that one covers everything that a smaller shift newly covers aside, so each side needs only its
+// smallest admissible shift checked: if that fails, every larger one does. `ahead_clear` reports
+// whether the forward step is open from where the sidestep leaves the player.
+__attribute__((noinline)) static bool sidestep_corner(DIRECTION dir, uint16_t x, uint16_t y,
+                                                      uint8_t ahead, bool& ahead_clear) {
+    // Every pixel ahead is blocked, so no sidestep up to the assist distance clears it.
+    if(ahead == 0xFF)
         return false;
     bool horizontal = dir == EAST || dir == WEST;
-    // A strafe pixel depends only on its side, so each side is tested at most once.
-    uint8_t strafe[2] = {0, 0}; // 0 untested, 1 clear, 2 blocked
+    bool tried[2] = {false, false};
     for(uint8_t shift = 1; shift <= CORNER_ASSIST_PIXELS; ++shift) {
         for(uint8_t side = 0; side < 2; ++side) {
-            if(!sidestep_admissible(edge, shift, side))
+            if(tried[side] || !sidestep_admissible(ahead, shift, side))
                 continue;
+            tried[side] = true;
             int16_t offset = side ? shift : -shift;
-            uint16_t cx = horizontal ? fx : (uint16_t)(fx + offset);
-            uint16_t cy = horizontal ? (uint16_t)(fy + offset) : fy;
-            if(!player_ground_clear(cx, cy))
+            if(!player_terrain_clear(horizontal ? x : (uint16_t)(x + offset),
+                                     horizontal ? (uint16_t)(y + offset) : y))
                 continue;
             DIRECTION sidestep = horizontal ? (side ? SOUTH : NORTH) : (side ? EAST : WEST);
-            if(!strafe[side]) {
-                uint16_t sx, sy;
-                bool clear = next_pixel(a->x, a->y, sidestep, sx, sy) &&
-                             player_ground_clear(sx, sy) &&
-                             npc_player_clear(sx, sy, sidestep, false);
-                strafe[side] = clear ? 1 : 2;
-            }
-            if(strafe[side] == 2)
-                continue;
             uint16_t sx, sy;
-            next_pixel(a->x, a->y, sidestep, sx, sy);
-            a->x = sx;
-            a->y = sy;
+            if(!next_pixel(game.player.x, game.player.y, sidestep, sx, sy) ||
+               player_blocked_line(sx, sy, sidestep, true) ||
+               !npc_player_clear(sx, sy, sidestep, false))
+                continue;
+            // The forward step from here goes one pixel aside of (x, y). The checks above covered
+            // what the box newly covers aside; the rest of that position is level with `ahead`.
+            ahead_clear = sidestep_admissible(ahead, 1, side);
+            place_checked(sx, sy);
             return true;
         }
     }
+    // The checks above remembered other positions; the player still stands clear where they were.
+    player_remember_clear();
     return false;
+}
+
+static bool player_move(DIRECTION dir, uint8_t pixels) {
+    bool moved = false;
+    bool from_clear = player_stands_clear();
+    while(pixels--) {
+        uint16_t x, y;
+        if(!next_pixel(game.player.x, game.player.y, dir, x, y))
+            break;
+        uint8_t ahead = player_blocked_line(x, y, dir, from_clear);
+        if(!ahead) {
+            if(!npc_player_clear(x, y, dir))
+                break;
+            place_checked(x, y);
+        } else {
+            bool ahead_clear;
+            if(!sidestep_corner(dir, x, y, ahead, ahead_clear))
+                break;
+            // The sidestep uses this pixel, and the forward pixel is taken if it is now clear.
+            if(ahead_clear && next_pixel(game.player.x, game.player.y, dir, x, y) &&
+               npc_player_clear(x, y, dir))
+                place_checked(x, y);
+        }
+        moved = from_clear = true;
+    }
+    return moved;
 }
 
 bool actor_move(Actor* a, DIRECTION dir, uint8_t pixels) {
@@ -187,19 +206,16 @@ bool actor_move(Actor* a, DIRECTION dir, uint8_t pixels) {
 
     a->facing = dir;
 
-    while(pixels--) {
-        STEP_RESULT step = step_actor(a, dir);
-        if(step == STEP_MOVED) {
+    if(a == &game.player) {
+        moved = player_move(dir, pixels);
+    } else {
+        // Any other actor treats a tile with collision as solid, and never sidesteps.
+        uint16_t x, y;
+        while(pixels-- && next_pixel(a->x, a->y, dir, x, y) && terrain_clear(x, y)) {
+            a->x = x;
+            a->y = y;
             moved = true;
-            continue;
         }
-        if(step == STEP_TERRAIN && a == &game.player && sidestep_corner(a, dir)) {
-            moved = true;
-            // The sidestep uses this pixel, and the forward pixel is taken if it is now clear.
-            step_actor(a, dir);
-            continue;
-        }
-        break;
     }
 
     a->walking = (uint8_t)moved;

@@ -171,6 +171,32 @@ A puzzle never traps the player: not after any order of moves, from either side,
 or across saving, loading and walking away. Keep its objects in one 8x4 chunk so
 that they reset together, and only when unloaded out of sight.
 
+### Pushable objects
+
+A pushable object, such as a boulder, is a [static NPC](essential_npcs.md#static-objects).
+It is an actor only so that its movement can be animated: it ignores collision,
+and the logic that moves it decides from tiles whether the move is legal. Author
+every environmental puzzle with pushable objects to these constraints:
+
+- **Whole tiles.** An object rests on a tile. Its sites and the ends of every
+  move are whole tiles, and puzzle logic reasons about the tiles that objects
+  hold, never about pixels.
+- **Nothing else in the way.** A push consults only the terrain of the
+  destination tile and the other pushable objects. Keep every character and
+  enemy away from the object's 8x4 chunk: no site, wandering range or route may
+  reach it. The story test rejects a character or enemy site there.
+- **Passable destinations.** A push is refused by a destination with any terrain
+  collision, even a partial shape, outside the push region or the object's chunk,
+  or held by another object. Enclose the region so that every allowed move is one
+  the puzzle intends.
+- **Clear of the player.** A push moves an object away from the player, who
+  therefore never stands in its destination. Any other scripted move, and every
+  entrance or teleport destination, must keep objects off the player: one that
+  overlaps the player does not hold them, but looks wrong.
+- **Room to line up.** The player collides with the object's full 16x16 square,
+  and the corner assist does not slide around it. Leave the cell that a push is
+  made from open, so the player can stand square to the object.
+
 ## Caves and dungeons
 
 Establish why the place exists and what sets it apart. Vary geography,

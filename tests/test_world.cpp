@@ -289,10 +289,8 @@ static void corner_assist() {
     tile_collision_reset();
 }
 
-// Blocked for the player at one world pixel: outside the map, or solid in its tile's mask.
+// Solid for the player at one world pixel in its tile's mask.
 static bool oracle_pixel_blocked(uint16_t wx, uint16_t wy) {
-    if(!game.dimensions.pixel_bounds(wx, wy))
-        return true;
     uint16_t mask =
         tile_collision(cached_tile({AREA_OUTDOOR, (uint8_t)(wx >> 4), (uint8_t)(wy >> 4)}));
     if(mask == 0xFFFF)
@@ -300,7 +298,20 @@ static bool oracle_pixel_blocked(uint16_t wx, uint16_t wy) {
     return mask != 0 && collision_pixel_solid(mask, wx & 15, wy & 15);
 }
 
-// Random partial masks: the foot-box test and the leading-edge probe agree with per-pixel
+// The line that a one-pixel step to (x, y) newly covers, pixel by pixel.
+static uint8_t oracle_step_edge(uint16_t x, uint16_t y, DIRECTION dir) {
+    bool column = dir == EAST || dir == WEST;
+    uint8_t bits = 0;
+    for(unsigned i = 0; i < 8; ++i) {
+        unsigned wx = column ? x + (dir == EAST ? FOOT_RIGHT : FOOT_LEFT) : x + FOOT_LEFT + i;
+        unsigned wy = column ? y + FOOT_TOP + i : y + (dir == SOUTH ? FOOT_BOTTOM : FOOT_TOP);
+        if(oracle_pixel_blocked((uint16_t)wx, (uint16_t)wy))
+            bits = (uint8_t)(bits | (1u << i));
+    }
+    return bits;
+}
+
+// Random partial masks: the foot-box test and the step-line probe agree with per-pixel
 // oracles, so the table-driven tests cannot drift from the triangle rule.
 static void random_masks() {
     game_new();
@@ -318,19 +329,9 @@ static void random_masks() {
             for(unsigned rx = 16; rx <= 40; ++rx) {
                 unsigned x = field_x(rx), y = field_y(ry);
                 CHECK(player_terrain_clear(x, y) == oracle_clear(x, y));
-                for(DIRECTION dir = NORTH; dir <= WEST; dir = (DIRECTION)(dir + 1)) {
-                    bool horizontal = dir == EAST || dir == WEST;
-                    uint8_t expected = 0;
-                    for(unsigned i = 0; i < 8; ++i) {
-                        unsigned wx = horizontal ? x + (dir == EAST ? FOOT_RIGHT : FOOT_LEFT)
-                                                 : x + FOOT_LEFT + i;
-                        unsigned wy = horizontal ? y + FOOT_TOP + i
-                                                 : y + (dir == SOUTH ? FOOT_BOTTOM : FOOT_TOP);
-                        if(oracle_pixel_blocked((uint16_t)wx, (uint16_t)wy))
-                            expected = (uint8_t)(expected | (1u << i));
-                    }
-                    CHECK(player_leading_edge((uint16_t)x, (uint16_t)y, dir) == expected);
-                }
+                for(DIRECTION dir = NORTH; dir <= WEST; dir = (DIRECTION)(dir + 1))
+                    CHECK(player_step_edge((uint16_t)x, (uint16_t)y, dir) ==
+                          oracle_step_edge((uint16_t)x, (uint16_t)y, dir));
             }
         }
     }
@@ -359,41 +360,166 @@ static void foot_triangle_windows() {
     tile_collision_reset();
 }
 
-static void leading_edge_boundaries() {
+// Every position that a step can name on small maps, up to their far corners.
+static void step_edge_boundaries() {
     game_new();
     cache.origin_tx = cache.origin_ty = 0;
     constexpr uint8_t SHAPE = TILE_ATLAS_25;
     memset(cache.tiles, SHAPE, sizeof(cache.tiles));
-    constexpr MapDimensions DIMENSIONS[] = {{0, 0}, {1, 1}, {3, 2}, {2, 3}};
-    constexpr uint16_t POINTS[] = {0,  1,  3,  4,  7,  8,     11,    12,    15,    16,    17,   23,
-                                   24, 31, 32, 33, 63, 65520, 65527, 65528, 65531, 65532, 65535};
+    constexpr MapDimensions DIMENSIONS[] = {{1, 1}, {3, 2}, {2, 3}};
     uint32_t seed = 451;
     for(unsigned trial = 0; trial < 32; ++trial) {
         seed = seed * 1664525u + 1013904223u;
         tile_collision_override(SHAPE, (uint16_t)(seed >> 16));
         for(MapDimensions dimensions : DIMENSIONS) {
             game.dimensions = dimensions;
-            for(uint16_t y : POINTS) {
-                for(uint16_t x : POINTS) {
-                    for(DIRECTION dir = NORTH; dir <= WEST; dir = (DIRECTION)(dir + 1)) {
-                        bool horizontal = dir == EAST || dir == WEST;
-                        uint8_t expected = 0;
-                        for(unsigned i = 0; i < 8; ++i) {
-                            uint16_t wx =
-                                (uint16_t)(horizontal ? x + (dir == EAST ? FOOT_RIGHT : FOOT_LEFT)
-                                                      : x + FOOT_LEFT + i);
-                            uint16_t wy = (uint16_t)(horizontal ? y + FOOT_TOP + i
-                                                                : y + (dir == SOUTH ? FOOT_BOTTOM
-                                                                                    : FOOT_TOP));
-                            if(oracle_pixel_blocked(wx, wy))
-                                expected |= (uint8_t)(1u << i);
-                        }
-                        CHECK(player_leading_edge(x, y, dir) == expected);
-                    }
-                }
-            }
+            for(uint16_t y = 0; y <= (dimensions.height_tiles - 1) * TILE; ++y)
+                for(uint16_t x = 0; x <= (dimensions.width_tiles - 1) * TILE; ++x)
+                    for(DIRECTION dir = NORTH; dir <= WEST; dir = (DIRECTION)(dir + 1))
+                        CHECK(player_step_edge(x, y, dir) == oracle_step_edge(x, y, dir));
         }
     }
+    tile_collision_reset();
+}
+
+// The player's movement stated over whole foot boxes. The engine reads only the line that each
+// pixel newly covers, and what an earlier read of the same frame already told it.
+static bool box_next(DIRECTION dir, uint16_t& x, uint16_t& y) {
+    x = game.player.x;
+    y = game.player.y;
+    if((dir == NORTH && !y) || (dir == WEST && !x))
+        return false;
+    x = (uint16_t)(x + (dir == EAST) - (dir == WEST));
+    y = (uint16_t)(y + (dir == SOUTH) - (dir == NORTH));
+    return true;
+}
+
+static bool box_walk(DIRECTION dir) {
+    uint16_t x, y;
+    if(!box_next(dir, x, y) || !player_terrain_clear(x, y) || !npc_player_clear(x, y, dir))
+        return false;
+    game.player.x = x;
+    game.player.y = y;
+    return true;
+}
+
+static bool box_sidestep(DIRECTION dir) {
+    uint16_t fx, fy;
+    if(!box_next(dir, fx, fy) || player_terrain_clear(fx, fy))
+        return false;
+    bool horizontal = dir == EAST || dir == WEST;
+    bool closed[2] = {};
+    for(int shift = 1; shift <= CORNER_ASSIST_PIXELS; ++shift) {
+        for(unsigned side = 0; side < 2; ++side) {
+            int offset = side ? shift : -shift;
+            if(closed[side] || !player_terrain_clear((uint16_t)(horizontal ? fx : fx + offset),
+                                                     (uint16_t)(horizontal ? fy + offset : fy)))
+                continue;
+            DIRECTION aside = horizontal ? (side ? SOUTH : NORTH) : (side ? EAST : WEST);
+            uint16_t x, y;
+            if(!box_next(aside, x, y) || !player_terrain_clear(x, y) ||
+               !npc_player_clear(x, y, aside, false)) {
+                closed[side] = true;
+                continue;
+            }
+            game.player.x = x;
+            game.player.y = y;
+            box_walk(dir);
+            return true;
+        }
+    }
+    return false;
+}
+
+static void box_move(DIRECTION dir, unsigned pixels) {
+    game.player.facing = dir;
+    bool moved = false;
+    while(pixels--) {
+        if(!box_walk(dir) && !box_sidestep(dir))
+            break;
+        moved = true;
+    }
+    game.player.walking = moved;
+}
+
+// Random terrain shapes, resting and sliding objects and characters around a player who stands
+// clear of terrain: the engine and the whole-box rules leave the same game.
+static void movement_follows_whole_boxes() {
+    game_new();
+    cache.origin_tx = sites::TEST_FIELD.x;
+    cache.origin_ty = sites::TEST_FIELD.y;
+    // Tile IDs whose collision this test chooses.
+    constexpr uint8_t SHAPES[] = {100, 101, 102, 103, 104, 105};
+    uint32_t seed = 977;
+    auto random = [&seed](unsigned bound) {
+        seed = seed * 1664525u + 1013904223u;
+        return (unsigned)(seed >> 16) % bound;
+    };
+    unsigned moves = 0, sidesteps = 0, refusals = 0, npc_refusals = 0;
+    Game const start = game;
+    for(unsigned trial = 0; trial < 200000; ++trial) {
+        game = start;
+        if(!(trial % 64)) {
+            for(uint8_t shape : SHAPES) {
+                uint16_t mask = (uint16_t)(random(0x10000));
+                // Mostly sparse shapes and whole blocks, which leave corners to slide past.
+                if(random(3))
+                    mask &= (uint16_t)random(0x10000);
+                tile_collision_override(shape, random(4) ? mask : 0xFFFF);
+            }
+            for(uint8_t& tile : cache.tiles)
+                tile = random(2) ? TILE_GRASS_06 : SHAPES[random(6)];
+            note_tile_edit();
+        }
+        // Mostly positions whose step meets terrain, where the two ways could differ.
+        DIRECTION const dir = (DIRECTION)random(4);
+        uint16_t ahead_x, ahead_y;
+        do {
+            game.player.x = field_x(24 + random(7 * TILE));
+            game.player.y = field_y(12 + random(4 * TILE));
+        } while(!player_terrain_clear(game.player.x, game.player.y) ||
+                (box_next(dir, ahead_x, ahead_y) && player_terrain_clear(ahead_x, ahead_y) &&
+                 random(8)));
+        memset(&game.npcs.actors, 0, sizeof(game.npcs.actors));
+        unsigned count = random(5);
+        for(unsigned i = 0; i < count; ++i) {
+            Npc& n = game.npcs.actors[i];
+            bool object = random(3) != 0;
+            n.id = i & 1 ? NPC_WANDERER : NPC_VILLAGER;
+            if(i > 1)
+                n.id = (NPC_ID)(NPC_ARCHER + i - 2);
+            n.policy_pending = object ? NPC_FLAG_STATIC | NPC_FLAG_IMMOVABLE : 0;
+            n.actor.x = (uint16_t)(game.player.x + random(49) - 24);
+            n.actor.y = (uint16_t)(game.player.y + random(49) - 24);
+            if(object && !random(3)) {
+                n.behavior = NPC_TARGET;
+                n.target = {n.actor.x, n.actor.y};
+                (random(2) ? n.target.x : n.target.y) += random(2) ? TILE : -TILE;
+            }
+            if(!object) {
+                n.push = (uint8_t)random(40);
+                n.state = random(4) ? NPC_STATE_NONE : NPC_CAN_DETOUR;
+            }
+        }
+        unsigned pixels = random(8) ? 1 : 1 + random(4);
+        Game const before = game;
+        actor_move(&game.player, dir, (uint8_t)pixels);
+        Game const engine = game;
+        game = before;
+        box_move(dir, pixels);
+        CHECK(!memcmp(&engine, &game, sizeof(Game)));
+        bool forward = dir == EAST || dir == WEST ? engine.player.x != before.player.x
+                                                  : engine.player.y != before.player.y;
+        bool aside = dir == EAST || dir == WEST ? engine.player.y != before.player.y
+                                                : engine.player.x != before.player.x;
+        moves += forward;
+        sidesteps += aside;
+        refusals += !forward && !aside;
+        npc_refusals += !forward && !aside && box_next(dir, ahead_x, ahead_y) &&
+                        player_terrain_clear(ahead_x, ahead_y);
+    }
+    // The shapes reach every outcome, so the comparison covers each of them.
+    CHECK(moves > 50000 && sidesteps > 5000 && refusals > 20000 && npc_refusals > 1000);
     tile_collision_reset();
 }
 
@@ -449,7 +575,8 @@ int main() {
     player_shapes();
     corner_assist();
     random_masks();
-    leading_edge_boundaries();
+    step_edge_boundaries();
+    movement_follows_whole_boxes();
     tile_edits_reset_each_frame();
     game_new();
     Area const& area = *world_area(AREA_OUTDOOR);

@@ -722,3 +722,20 @@ before any traversal or reload, because a lost battle returns to the title, not 
 The plan is only a cache of what the chunk tables say: any stale or cleared plan rebuilds to the
 same lists, which the host golden traces check by clobbering the workspace between frames.
 
+## Kinematic static objects and line-based player movement (2026-11-28)
+
+Choice. A static NPC ignores collision and fills its whole 16x16 square. The logic that moves it
+decides from tiles whether a move is legal, under the
+[pushable-object constraints](content_authoring.md#pushable-objects). The player collides with it
+in the same check as a character that never yields, so the corner assist concerns terrain only
+and no longer slides around objects. A player's step from a clear position tests only the line of
+pixels that it newly covers.
+
+Why. Objects exist as actors only so that their movement can be animated. Per-pixel object masks,
+object checks inside every corner-assist candidate and per-pixel checks of sliding objects put
+exploration frames over budget.
+
+Alternatives considered: keeping the masks with faster checks, which left frames over budget; and
+a mask of the object-filled tiles around the player inside the terrain check, which the owner
+rejected as the wrong model for objects.
+

@@ -283,29 +283,75 @@ static void giant_rat() {
     CHECK(save_valid() && save_restore());
 }
 
-// The table-driven edge of an object matches its mask pixel by pixel, for every line of the
-// square and every way an edge can overhang it.
-static void object_edges() {
-    for(uint32_t step = 0; step <= 0xFFFF / 7; ++step) {
-        uint16_t mask = step == 0xFFFF / 7 ? 0xFFFF : (uint16_t)(step * 7);
-        for(uint8_t across = 0; across < TILE; ++across)
-            for(int8_t along = -7; along < TILE; ++along)
-                for(bool column : {false, true}) {
-                    uint8_t expected = 0;
-                    for(uint8_t i = 0; i < 8; ++i) {
-                        int at = along + i;
-                        if(at < 0 || at >= TILE)
-                            continue;
-                        uint8_t x = column ? across : (uint8_t)at,
-                                y = column ? (uint8_t)at : across;
-                        if(collision_pixel_solid(mask, x, y))
-                            expected |= (uint8_t)(1u << i);
-                    }
-                    if(object_edge_bits(mask, across, along, column) != expected)
-                        CHECK(!"object edge differs from its pixels");
-                }
+// A static NPC blocks the player with its whole 16x16 square, like a character that never yields:
+// a step into it is refused, and a player whom it already overlaps may walk out.
+static void object_blocks_player() {
+    constexpr uint16_t X = 160, Y = 160;
+    // Far from the object, and overlapping it.
+    constexpr PixelPos PLAYERS[] = {{0, 0}, {X - 4, Y - 8}};
+    game = {};
+    Npc& n = game.npcs.actors[0];
+    n.id = NPC_BOULDER_A;
+    n.policy_pending = NPC_FLAG_STATIC | NPC_FLAG_IMMOVABLE;
+    n.actor.x = X;
+    n.actor.y = Y;
+    auto reaches = [&](unsigned x, unsigned y) {
+        for(unsigned fy = FOOT_TOP; fy <= FOOT_BOTTOM; ++fy)
+            for(unsigned fx = FOOT_LEFT; fx <= FOOT_RIGHT; ++fx)
+                if(x + fx - X < TILE && y + fy - Y < TILE)
+                    return true;
+        return false;
+    };
+    for(PixelPos player : PLAYERS) {
+        game.player.x = player.x;
+        game.player.y = player.y;
+        for(unsigned y = Y - 24; y <= Y + 24; ++y)
+            for(unsigned x = X - 24; x <= X + 24; ++x)
+                if(npc_player_clear((uint16_t)x, (uint16_t)y, EAST, false) !=
+                   (!reaches(x, y) || reaches(player.x, player.y)))
+                    CHECK(!"an object blocks the wrong positions");
     }
     ++checks;
+}
+
+// A push consults only terrain and other static NPCs, and an object moves through whatever is in
+// its way. So no character or enemy has a site in a chunk with a static NPC's site, which a push
+// never leaves.
+template <size_t... I> static void objects_stand_apart(std::index_sequence<I...>) {
+    struct Site {
+        TilePos at;
+        bool object;
+    };
+
+    Site sites[64] = {};
+    unsigned count = 0;
+    auto add = [&](NPC_ID id, auto const& locations) {
+        bool object = npc_definition(id)->body == NPC_BODY_STATIC;
+        for(TilePos at : locations)
+            if(at != NO_LOCATION) {
+                CHECK(count < 64);
+                sites[count++] = {at, object};
+            }
+    };
+    (add((NPC_ID)(I + 1), LocationPolicy<(NPC_ID)(I + 1)>::locations), ...);
+    for(unsigned i = 0; i < ENEMY_SPAWN_COUNT; ++i) {
+        CHECK(count < 64);
+        sites[count++] = {AuthoredEnemies::positions[i], false};
+    }
+    unsigned objects = 0;
+    for(unsigned i = 0; i < count; ++i) {
+        if(!sites[i].object)
+            continue;
+        ++objects;
+        TilePos const object = sites[i].at;
+        for(unsigned j = 0; j < count; ++j) {
+            TilePos const other = sites[j].at;
+            CHECK(sites[j].object || other.area != object.area ||
+                  other.x / CHUNK_WIDTH != object.x / CHUNK_WIDTH ||
+                  other.y / CHUNK_HEIGHT != object.y / CHUNK_HEIGHT);
+        }
+    }
+    CHECK(objects);
 }
 
 static constexpr NPC_ID BOULDERS[] = {NPC_BOULDER_A, NPC_BOULDER_B, NPC_BOULDER_C, NPC_BOULDER_D};
@@ -343,7 +389,8 @@ static void boulders() {
     story_push_boulder(NPC_BOULDER_B);
     CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_ERROR);
     CHECK(npc_push(NPC_BOULDER_B, WEST, positions::BoulderGateRegion));
-    CHECK(!npc_object_clear(25 * TILE, row * TILE) && !npc_object_clear(24 * TILE, row * TILE));
+    // The player collides with a sliding boulder where it is.
+    CHECK(!npc_player_clear(25 * TILE, row * TILE, EAST, false));
     CHECK(!npc_push(NPC_BOULDER_B, WEST, positions::BoulderGateRegion));
     for(unsigned i = 0; i < TILE + 2; ++i)
         frame();
@@ -670,7 +717,8 @@ static void signs() {
 }
 
 int main() {
-    object_edges();
+    object_blocks_player();
+    objects_stand_apart(std::make_index_sequence<NPC_ID_LIMIT - 1>{});
     way_home();
     giant_rat();
     boulders();

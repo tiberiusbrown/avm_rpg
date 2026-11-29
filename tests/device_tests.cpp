@@ -2617,8 +2617,28 @@ static void pass_boulder_gate(Device& d, fs::path const& out) {
             "an unloaded boulder did not return to its site");
 }
 
+// Walking into slanted terrain searches for a corner to slide past on every frame. These walks
+// along slopes around the gate once overran the budget.
+static void walk_gate_slopes(Device& d) {
+    struct Walk {
+        char const* name;
+        int16_t x, y; // Pixels from the gate's mouth.
+        uint8_t held;
+        unsigned frames;
+    };
+
+    constexpr Walk WALKS[] = {{"gate_slope_east", -12, -14, BTN_RIGHT, 6},
+                              {"gate_slope_south", 132, 32, BTN_DOWN, 8},
+                              {"gate_slope_north", -9, -8, BTN_UP, 4}};
+    for(Walk const& walk : WALKS) {
+        place_player(d, (uint16_t)(positions::GateMouth.x * TILE + walk.x),
+                     (uint16_t)(positions::GateMouth.y * TILE + walk.y), EAST);
+        summary(walk.name, d, walk.frames, walk.held);
+    }
+}
+
 // The exploration frames that run closest to the budget: the boulder gate, walked from the west,
-// pushed open, passed and approached again.
+// pushed open, passed and approached again, and the slopes around it.
 static void verify_gate(Device& d, fs::path const& out) {
     // The story's state on this walk: Go Home is tracked, so its arrow is drawn, and the boulders
     // have been remarked on.
@@ -2639,6 +2659,7 @@ static void verify_gate(Device& d, fs::path const& out) {
     }
     open_boulder_gate(d, out);
     pass_boulder_gate(d, out);
+    walk_gate_slopes(d);
     std::cout << "{\"result\":\"PASS\",\"scenario\":\"the boulder gate\"}\n";
 }
 

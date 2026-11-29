@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from compile_dialog import load_scripts
 from generate_assets import (CHUNK_HEIGHT, CHUNK_WIDTH, collision_pixel_solid, load_world,
-                             static_npc_frames, tileset)
+                             tileset)
 
 maps, tiles, names = load_world(ROOT)
 by_symbol = {m.symbol: m for m in maps}
@@ -1093,12 +1093,6 @@ for name, room in cave_rooms.items():
         if cave_tile(x, y)["collision"] == 0:
             seen_cells = {(x + dx, y + dy) for dx in range(-5, 6) for dy in range(-3, 4)}
             assert not any(seen_cells & other for key, other in cave_rooms.items() if key != name), (name, x, y)
-
-# Static NPC images block with convex shapes, and the boulders fill their cells.
-symbols, collisions, _, _ = static_npc_frames(ROOT)
-assert {"BOULDER", "BOULDER_SPLIT"} <= set(symbols)
-assert all(mask in CONVEX for mask in collisions)
-assert all(collisions[symbols.index(name)] == 0xFFFF for name in ("BOULDER", "BOULDER_SPLIT"))
 
 for path in (ROOT / "assets/maps").glob("*.tmx"):
     node = ET.parse(path).getroot()

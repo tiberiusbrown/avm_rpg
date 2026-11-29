@@ -60,19 +60,25 @@ through `actor_frame`: north/east/south/west groups of three, idle 0, gait 0,1,0
   under [Movement and collision](#movement-and-collision).
 - `NPC_BODY_FIXED`: a character that never yields. The player cannot pass it, except to walk out
   of an existing overlap. Bram holds the only exit of the village this way.
-- `NPC_BODY_STATIC`: an object drawn from `assets/images/npc_static.png`. `sprite_row` names an
-  image (`NPC_STATIC_*`), and the image's 16-bit mask in `assets/tilesets/npc_static.tsx`
-  (the terrain collision format) is its collision shape.
+- `NPC_BODY_STATIC`: a kinematic object drawn from `assets/images/npc_static.png`. `sprite_row`
+  names an image (`NPC_STATIC_*`), and the object is as large as that 16x16 image.
 
 ### Static objects
 
-A static object blocks the player and other actors with its mask's solid pixels. The player's
-corner assist slides past partial shapes as it does past terrain. A answers from the tile that
-the player faces, and the object never turns. It moves only as scripted: `npc_push(id, dir,
-bounds)` slides it one tile if the destination lies in `bounds` and in the chunk of its site and
-is free of terrain, the player and other actors. `npc_move_to` and routes work as for
-characters, but an object slides straight and never detours, escapes or yields. While sliding,
-it reserves its destination.
+A static object is kinematic: nothing blocks its movement. It moves only where its handler logic
+sends it, with `npc_push`, `npc_move_to` or a route, one pixel a step, through terrain and
+actors alike, and it never detours, escapes or yields. It is cast at its site without any terrain
+or actor check.
+
+The player collides with its whole 16x16 square exactly as with a character that never yields: a
+step into it is refused, and a player it already overlaps may walk out. The corner assist slides
+past terrain only, never around an object. Characters are blocked by the square too. A answers
+from the tile that the player faces, and the object never turns.
+
+`npc_push(id, dir, bounds)` slides a resting object one tile if the destination lies in `bounds`
+and in the chunk of its site, its tile is passable, and no other static object holds it or is
+sliding into it. It consults nothing else, which the
+[pushable-object constraints](content_authoring.md#pushable-objects) make safe.
 
 Objects of a chunk live together. An object stays in the 8x4 chunk of its policy site, keeps
 its slot while the terrain cache reaches that chunk or it is on screen, and then unloads with
@@ -114,7 +120,8 @@ alternate sites are skipped before checking their coordinates. Begin examines on
 slots, refreshes their derived `assigned_site`, and retires safely unloadable actors.
 Chunk specializations check only policy sites in their
 chunk and evaluate only their compile-time location policy. `npc_offer_candidate` owns
-area, party, active identity, definition, cache, visibility, portal and collision checks.
+area, party, active identity, definition, cache, visibility and portal checks, and the collision
+check of a character.
 The inline admission front door checks the area and active identity before party membership.
 Its outlined `npc_detail::offer_candidate` slow path handles the remaining validation.
 This preserves constant site IDs without putting eligibility back into `NpcSite::run`.

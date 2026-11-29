@@ -151,10 +151,9 @@ transparent pixels preserve it. Each frame has its own mask. No standalone
 
 `npc_static.png` holds 16x16 cells with binary alpha, one per image of
 `tilesets/npc_static.tsx`, exported as plus-mask frames. Each tile there has a unique `symbol`
-and an int `collision` mask in the terrain format. The generator emits `NPC_STATIC_<symbol>`
-and `NPC_STATIC_COUNT` in `tile_ids.h`, `NPC_STATIC_SPRITES` in `sprites.cpp` and
-`npc_static_collision()` in `map_assets.cpp`. It is not a terrain tileset, and maps do not
-reference it. See [static objects](essential_npcs.md#static-objects).
+and no other property: an object collides as its whole 16x16 square. The generator emits
+`NPC_STATIC_<symbol>` and `NPC_STATIC_COUNT` in `tile_ids.h` and `NPC_STATIC_SPRITES` in
+`sprites.cpp`. It is not a terrain tileset, and maps do not reference it. See [static objects](essential_npcs.md#static-objects).
 
 ## NPC faces
 

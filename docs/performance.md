@@ -1128,7 +1128,7 @@ frame was late. The new method also covers frames that were never checked, and t
 
 Dialog text is now read a piece of a line at a time and compacted in place, and the pictures are
 unchanged. A cutscene's dialog takes two more frames to close. After these changes the longest
-frames are exploration at the boulder gate (316,224) and the opening cutscene (296,384).
+frames were exploration at the boulder gate (316,224) and the opening cutscene (296,384).
 
 An attack's rules ran in the same frame as its banner and first drawing. They now have a frame of
 their own, so an attack's animation starts one frame later. Worst frames of the sixteen cases of
@@ -1147,3 +1147,38 @@ A typical animation frame takes 88,000 to 138,000 cycles: about 49,000 in audio 
 drawing the terrain, 18,500 transferring the display, and the rest drawing actors, effects and the
 banner. The longest battle frames are the party's selection frames with their destination markers
 and the attack offer, up to about 246,000 cycles.
+These shares come from a profile that charged the cycles of several instructions to the first of
+them, so treat them as approximate. The frame totals are exact.
+
+## Boulder-gate collision (2026-11-28)
+
+A scripted random walk around the gate and the village found normal exploration frames over
+budget that the device suite never visited: the player pushing into, or sliding along, slanted
+terrain near the boulders. Each such frame ran the corner assist, which tested several whole foot
+boxes against terrain and against every boulder's pixel mask.
+
+- Static objects are now kinematic and 16x16 solid. Their movement checks nothing, and the push
+  checks one destination tile and the other objects. The player meets them in the NPC check, as
+  other characters, so terrain collision and the corner assist no longer look at them.
+- A step from a clear position tests only the line of eight pixels that it newly covers, and
+  reuses it for the corner assist.
+- The corner assist checks each side once, at the smallest shift that its line allows, and takes
+  the forward pixel after a sidestep without testing it again.
+- A region test rules out a player outside the region before it validates the region.
+
+| Frames, in cycles | Before | After |
+|---|---:|---:|
+| Gate approach from the west, worst | 316,187 | 279,138 |
+| Gate approach from the east, worst | 299,208 | 266,167 |
+| Past the gate, worst | 269,888 | 269,663 |
+| Random walk of 6,394 frames, worst | 414,650 | 273,693 |
+| Random walk, frames over 320,000 | 35 | 0 |
+| The walk's slow steps replayed from the same pixels, worst | 398,190 | 279,871 |
+| Slope walks of the device suite, worst | over 372,000 | 302,025 |
+
+Static RAM stays at 702 bytes, the stack bound goes from 237 to 235 bytes, and `.text` shrinks
+from 129,217 to 127,761 bytes. The random walk and the replay are one-off measurements; the
+suite's `gate_slope_*` walks keep watch on the slopes.
+
+On every terrain-clear pixel position reachable on foot, in all four directions, the new terrain
+movement leaves the player where the old one did.

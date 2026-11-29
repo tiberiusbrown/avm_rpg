@@ -4,13 +4,11 @@
  <tile id="0">
   <properties>
    <property name="symbol" value="BOULDER"/>
-   <property name="collision" type="int" value="65535"/>
   </properties>
  </tile>
  <tile id="1">
   <properties>
    <property name="symbol" value="BOULDER_SPLIT"/>
-   <property name="collision" type="int" value="65535"/>
   </properties>
  </tile>
 </tileset>

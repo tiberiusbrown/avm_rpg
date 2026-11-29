@@ -329,8 +329,8 @@ def load_tilesets(root):
 
 
 def static_npc_frames(root=ROOT):
-    """The static NPC images of npc_static.tsx as (symbols, collision masks, frames, alpha
-    masks). Frame i is tile i of the tileset, whose image is a sheet of 16x16 plus-mask cells."""
+    """The static NPC images of npc_static.tsx as (symbols, frames, alpha masks). Frame i is
+    tile i of the tileset, whose image is a sheet of 16x16 plus-mask cells."""
     path = root / "assets/tilesets" / STATIC_NPC_TILESET
     node = ET.parse(path).getroot()
     require(
@@ -355,32 +355,16 @@ def static_npc_frames(root=ROOT):
         local = integer(tile, "id", path)
         require(0 <= local < count and local not in records, path, "invalid/duplicate tile id")
         p = properties(tile, path)
-        require(
-            set(p) == {"symbol", "collision"},
-            path,
-            "a static image declares exactly the symbol and collision properties",
-        )
-        require(
-            type(p["collision"]) is int and 0 < p["collision"] <= 0xFFFF,
-            path,
-            "a static NPC blocks somewhere: collision 1..65535",
-        )
-        records[local] = (identifier(p["symbol"], path), p["collision"])
+        require(set(p) == {"symbol"}, path, "a static image declares exactly the symbol property")
+        records[local] = identifier(p["symbol"], path)
     require(
-        set(records) == set(range(count))
-        and len({symbol for symbol, _ in records.values()}) == count,
+        set(records) == set(range(count)) and len(set(records.values())) == count,
         path,
         "declare every static image once with a unique symbol",
     )
     for index in range(count):
         require(any("#" in row for row in masks[index]), path, f"static image {index} is blank")
-    ordered = [records[index] for index in range(count)]
-    return (
-        [symbol for symbol, _ in ordered],
-        [collision for _, collision in ordered],
-        frames[:count],
-        masks[:count],
-    )
+    return [records[index] for index in range(count)], frames[:count], masks[:count]
 
 
 def load_world(root):
@@ -1058,7 +1042,7 @@ def export_world(root=ROOT):
     prologue = "/* Generated from TMX/TSX; do not edit. */\n"
     by_name = load_tilesets(root)
     order = tileset_order(by_name)
-    static_symbols, static_collisions, _, _ = static_npc_frames(root)
+    static_symbols, _, _ = static_npc_frames(root)
     areas = [prologue, "#pragma once", "#include <stdint.h>", '#include "tile_ids.h"']
     areas += [f"inline constexpr uint8_t AREA_{m.symbol} = {m.area};" for m in maps]
     areas += [
@@ -1286,11 +1270,7 @@ def export_world(root=ROOT):
             if portal
         ]
         assets += ["        default: return false;", "    }", "}"]
-    assets += array_lines("constexpr uint16_t PROGMEM NPC_STATIC_COLLISION[]", static_collisions)
     assets += [
-        "uint16_t npc_static_collision(uint8_t frame) {",
-        "    return frame < NPC_STATIC_COUNT ? NPC_STATIC_COLLISION[frame] : 0;",
-        "}",
         "#if !defined(RPG_AVM) || defined(RPG_FIXTURE_MAPS)",
         f"static Area const PROGMEM* area_overrides[{len(maps) + 1}];",
         "void world_area_override(uint8_t id, Area const PROGMEM* area) {",
@@ -1866,7 +1846,7 @@ def generate(root=ROOT):
     phase_sheets = read_tileset_phase_frames(root)
     actor_frames, actor_masks = read_sprite_sheet("actors16.png", ACTOR_COLUMNS, root)
     actor_rows = len(actor_frames) // ACTOR_COLUMNS
-    _, _, static_frames, static_masks = static_npc_frames(root)
+    _, static_frames, static_masks = static_npc_frames(root)
     face_frames = read_face_frames(root)
     face_rows = len(face_frames) // FACE_COLUMNS
     prompt_frames = read_prompt_frames(root)
