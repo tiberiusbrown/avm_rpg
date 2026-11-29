@@ -30,8 +30,8 @@ layer atlases instead; see [Animation](#animation).
 **Each map uses exactly one tileset, and the game selects the tileset by area.** A map
 with two tileset references is rejected. Outdoor maps use `world.tsx` with
 `tiles16.png`, `village_interiors.tmx` uses `house.tsx` with `tiles16_house.png`,
-`village_caves.tmx` uses `cave.tsx` with `tiles16_cave.png`, and `ritual.tmx` and
-`village_dungeons.tmx` use `dungeon.tsx` with `tiles16_dungeon.png`. The
+`village_caves.tmx` uses `cave.tsx` with `tiles16_cave.png`, and `ritual.tmx`,
+`laser_vault.tmx` and `inscription_shrine.tmx` use `dungeon.tsx` with `tiles16_dungeon.png`. The
 TSX `name` attribute names the tileset in generated code and must be a lower-case identifier.
 
 Every atlas is opaque monochrome, 256x256, with 16 columns and 16 rows. Runtime
@@ -258,7 +258,8 @@ tiles are rebuilt before destination gameplay runs on the next frame.
 Optional Routes layers contain named polylines, `mode=once/loop/reverse` and
 integer `pause` 0..255. Points must lie inside tiles, not on their edges. Export
 assigns route IDs by sorted name and stores two-byte tile coordinates in PROGMEM.
-No authored map has routes; native fixtures exercise the generic system.
+The village interiors map has one route, the inn guest's pacing path; native fixtures exercise
+the generic system.
 
 ## Build and verification
 

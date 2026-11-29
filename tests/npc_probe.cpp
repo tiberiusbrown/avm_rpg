@@ -12,6 +12,9 @@ void fade_world_in() {}
 
 void dialog_close() {}
 
+// Content that holds a screen for some frames shows none here.
+void input_wait_frame() {}
+
 uint8_t dialog_options_ex(char const PROGMEM* const PROGMEM*, uint8_t, bool) { return 0; }
 
 void party_joined(NPC_ID) {}

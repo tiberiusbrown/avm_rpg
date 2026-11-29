@@ -75,6 +75,10 @@ bool dialog_show(NPC_ID, char const PROGMEM*) {
     return true;
 }
 
+bool dialog_ask(NPC_ID, char const PROGMEM*) {
+    return false;
+}
+
 template <typename> struct SiteCount;
 
 template <typename... T> struct SiteCount<TypeList<T...>> {

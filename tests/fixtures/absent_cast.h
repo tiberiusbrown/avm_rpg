@@ -20,3 +20,25 @@ template <> struct NpcPolicy<NPC_BOULDER_D> : AtOneOf<NO_LOCATION> {};
 template <> struct NpcPolicy<NPC_HOODED_FIGURE> : AtOneOf<NO_LOCATION> {};
 
 template <> struct NpcPolicy<NPC_LIGHTS_OUT_CAVE_BOULDER> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_MAREN> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_CORWIN> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_ISOLDE> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_FENN> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_ODILE> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_TILDA> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_ROOK> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_WILLA> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_HAMLIN> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_PETRA> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_ABANDONED_HOUSE_DRESSER> : AtOneOf<NO_LOCATION> {};

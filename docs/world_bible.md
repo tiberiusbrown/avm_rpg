@@ -6,11 +6,26 @@ revision should update the affected conversations, maps, quests, and this guide.
 ## The village
 
 A small village of a few homes and buildings, set at uneven distances along winding roads and
-marked with signs: Alden's home, Eliza's home, Bram's home (locked), a shop, an inn, and a few
-other houses and buildings whose purposes are still open. Cliffs, a river, forest and rocks
-surround it. The only way out is the bridge south, and at the start of the story the watchman
-keeps it closed: strange and violent creatures have appeared beyond the river. Eliza's home is in
-the northeast of the village, across it from Alden's.
+marked with signs: Alden's home, Eliza's home, Bram's home (locked), a shop, an inn, an abandoned
+house, and a few other houses and buildings whose purposes are still open. Cliffs, a river, forest
+and rocks surround it. The only way out is the bridge south, and at the start of the story the
+watchman keeps it closed: strange and violent creatures have appeared beyond the river. Eliza's
+home is in the northeast of the village, across it from Alden's.
+
+- The shop sells potions, elixirs and the like over a counter that Maren keeps.
+- The inn, kept by Corwin, lets rooms for 10 gold a night. It has four, off a hall; three are taken
+  by travelers whom the closed bridge has stranded or who came on business of their own.
+- Nobody has lived in the abandoned house for years. Its furniture lies broken among cobwebs
+  behind a boarded window. Under a dresser, a trapdoor leads down to an old shrine.
+
+## The Forgotten Inscription
+
+Below the abandoned house lies a shrine to the study of old magic. A lantern on a pedestal throws
+a pale light under which marks that ordinary light does not show appear on the stones: a trail to a
+hidden archway, the one safe way across a cursed floor, and the inscriptions that give the order
+in which four seals, marked with a diamond, a circle, a triangle and a square, must wake. A wrong
+step on the cursed floor only carries the traveler back to where it begins. Behind the sealed gate
+lies a chest.
 
 ## The forest clearings
 
@@ -31,6 +46,16 @@ opens only toward the village.
 | Alden | The traveler the player controls. Naps in the clearing, then walks home. |
 | Eliza | A village resident and Alden's friend. Keeps a two-room home with a kitchen, living area and bedroom, and asks Alden to chase out a giant rat. |
 | Bram | The village watchman, who blocks the bridge out of the village and turns travelers back from the creatures beyond the river. |
+| Maren | The shopkeeper. |
+| Corwin | The innkeeper. |
+| Isolde | A guest at the inn who meant to stay one night, until the bridge closed. |
+| Fenn | A restless guest who walked all day to get to the village. |
+| Odile | A scholar at the inn, studying old writing. Their books speak of a shrine to the study of magic somewhere near the village, whose inscriptions ordinary light would not show. |
+| Tilda | Enjoys the beautiful days and watching the clouds in the square. |
+| Rook | Swears they saw a bat the size of a dog flapping over the rooftops one night, and has not slept right since. |
+| Willa | Wonders who keeps the torches by the old mine burning. |
+| Hamlin | Watches the high river, whose far bank only the fish can reach. |
+| Petra | Says nobody has lived in the old house for years, yet some nights hears something heavy scraping across its floor. |
 
 ## Story so far
 
@@ -50,7 +75,10 @@ friends, warriors and servants. He is known only as the Hooded Figure.
 
 - Who the hooded figure is, where the ritual chamber lies, and what had imprisoned the monsters.
 - What the creatures beyond the river are, and what lies beyond the bridge.
-- Who will live in the other houses, and what the shop and inn will offer.
+- Who will live in the other houses, and who lived in the abandoned house.
+- Who built the shrine below it, why its words show only by the lantern's light, and who set the
+  curse on its floor and sealed its chest.
+- Who keeps the torches by the mine door burning.
 - Who built the mirror vault below the southern clearing, what feeds its light, and who left the
   chest there.
 - Who built the plate floor in the cave below the northern clearing, and who left the chest.

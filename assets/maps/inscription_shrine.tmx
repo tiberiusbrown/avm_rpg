@@ -1,0 +1,224 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="21" height="14" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="36">
+  <properties>
+    <property name="area_id" type="int" value="6" />
+    <property name="symbol" type="string" value="INSCRIPTION_SHRINE" />
+    <property name="spawn" type="string" value="InscriptionShrineSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/dungeon.tsx" />
+  <layer id="1" name="Ground" width="21" height="14">
+    <data encoding="csv">
+1,4,17,24,36,68,65,17,36,24,17,17,17,74,25,36,7,17,66,17,3,
+1,4,112,95,38,37,37,29,37,37,38,37,37,38,37,37,20,37,38,64,3,
+1,4,37,38,37,39,37,7,50,37,109,37,38,108,37,38,78,37,37,59,3,
+1,4,38,37,37,38,37,7,38,49,37,39,37,37,49,37,8,101,38,37,3,
+1,4,37,39,38,37,38,7,37,38,37,37,38,37,37,38,12,2,2,2,9,
+1,4,38,37,37,37,39,7,37,37,110,38,37,107,39,47,3,1,1,1,1,
+1,4,37,38,39,38,37,7,112,47,38,37,37,38,37,112,3,1,1,1,1,
+1,4,47,37,38,37,37,12,6,76,5,2,2,2,2,2,9,1,1,1,1,
+4,65,74,17,17,24,36,35,19,37,18,3,1,1,1,1,1,1,1,1,1,
+4,112,37,38,37,39,37,37,38,37,95,3,1,1,1,1,1,1,1,1,1,
+4,37,37,38,37,37,49,37,49,38,37,3,1,1,1,1,1,1,1,1,1,
+4,111,37,37,38,37,37,38,37,37,39,3,1,1,1,1,1,1,1,1,1,
+4,37,38,37,49,37,50,37,47,38,112,3,1,1,1,1,1,1,1,1,1,
+10,2,2,2,2,2,2,2,2,2,2,9,1,1,1,1,1,1,1,1,1
+</data>
+  </layer>
+  <objectgroup id="2" name="Logic">
+    <object id="1" name="InscriptionShrineLadder" x="120" y="136">
+      <properties>
+        <property name="handler" value="inscription_shrine_ladder" />
+      </properties>
+      <point />
+    </object>
+    <object id="2" name="InscriptionShrineRooms" x="16" y="16" width="304" height="192">
+    </object>
+    <object id="3" name="InscriptionShrineEntrancePlaque" x="40" y="136">
+      <properties>
+        <property name="handler" value="show_message" />
+      </properties>
+      <point />
+    </object>
+    <object id="4" name="InscriptionShrinePedestal" x="24" y="184">
+      <properties>
+        <property name="handler" value="inscription_shrine_pedestal" />
+      </properties>
+      <point />
+    </object>
+    <object id="5" name="InscriptionShrineTrailA" x="40" y="184">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+      <point />
+    </object>
+    <object id="6" name="InscriptionShrineTrailB" x="40" y="168">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+      <point />
+    </object>
+    <object id="7" name="InscriptionShrineTrailC" x="56" y="168">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+      <point />
+    </object>
+    <object id="8" name="InscriptionShrineTrailD" x="72" y="168">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+      <point />
+    </object>
+    <object id="9" name="InscriptionShrineTrailE" x="72" y="152">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+      <point />
+    </object>
+    <object id="10" name="InscriptionShrineHiddenWall" x="72" y="136">
+      <properties>
+        <property name="handler" value="inscription_shrine_hidden_wall" />
+      </properties>
+      <point />
+    </object>
+    <object id="11" name="InscriptionShrineCursedFloor" x="32" y="32" width="80" height="80">
+      <properties>
+        <property name="handler" value="inscription_shrine_cursed_floor" />
+      </properties>
+    </object>
+    <object id="12" name="InscriptionShrineCurseReturn" x="72" y="120">
+      <point />
+    </object>
+    <object id="13" name="InscriptionShrinePathA" x="104" y="104">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+      <point />
+    </object>
+    <object id="14" name="InscriptionShrinePathB" x="104" y="88">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+      <point />
+    </object>
+    <object id="15" name="InscriptionShrinePathC" x="88" y="88">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+      <point />
+    </object>
+    <object id="16" name="InscriptionShrinePathD" x="72" y="88">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+      <point />
+    </object>
+    <object id="17" name="InscriptionShrinePathE" x="56" y="88">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+      <point />
+    </object>
+    <object id="18" name="InscriptionShrinePathF" x="56" y="72">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+      <point />
+    </object>
+    <object id="19" name="InscriptionShrinePathG" x="56" y="56">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+      <point />
+    </object>
+    <object id="20" name="InscriptionShrinePathH" x="72" y="56">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+      <point />
+    </object>
+    <object id="21" name="InscriptionShrinePathI" x="88" y="56">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+      <point />
+    </object>
+    <object id="22" name="InscriptionShrinePathJ" x="88" y="40">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+      <point />
+    </object>
+    <object id="23" name="InscriptionShrineDiamondClue" x="176" y="0" width="32" height="16">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+    </object>
+    <object id="24" name="InscriptionShrineCircleClue" x="128" y="64" width="32" height="16">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+    </object>
+    <object id="25" name="InscriptionShrineTriangleClue" x="176" y="96" width="32" height="16">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+    </object>
+    <object id="26" name="InscriptionShrineSquareClue" x="224" y="64" width="32" height="16">
+      <properties>
+        <property name="handler" value="inscription_shrine_rune" />
+      </properties>
+    </object>
+    <object id="27" name="InscriptionShrineTriangleSeal" x="168" y="40">
+      <properties>
+        <property name="handler" value="inscription_shrine_seal" />
+      </properties>
+      <point />
+    </object>
+    <object id="28" name="InscriptionShrineCircleSeal" x="216" y="40">
+      <properties>
+        <property name="handler" value="inscription_shrine_seal" />
+      </properties>
+      <point />
+    </object>
+    <object id="29" name="InscriptionShrineSquareSeal" x="168" y="88">
+      <properties>
+        <property name="handler" value="inscription_shrine_seal" />
+      </properties>
+      <point />
+    </object>
+    <object id="30" name="InscriptionShrineDiamondSeal" x="216" y="88">
+      <properties>
+        <property name="handler" value="inscription_shrine_seal" />
+      </properties>
+      <point />
+    </object>
+    <object id="31" name="InscriptionShrineSealPlaque" x="216" y="8">
+      <properties>
+        <property name="handler" value="show_message" />
+      </properties>
+      <point />
+    </object>
+    <object id="32" name="InscriptionShrineShortcut" x="152" y="120">
+      <properties>
+        <property name="handler" value="show_state" />
+      </properties>
+      <point />
+    </object>
+    <object id="33" name="InscriptionShrineVaultGate" x="264" y="40">
+      <properties>
+        <property name="handler" value="show_state" />
+      </properties>
+      <point />
+    </object>
+    <object id="34" name="InscriptionShrineChest" x="312" y="40">
+      <properties>
+        <property name="handler" value="open_chest" />
+      </properties>
+      <point />
+    </object>
+    <object id="35" name="InscriptionShrineSpawn" x="120" y="200">
+      <point />
+    </object>
+  </objectgroup>
+</map>

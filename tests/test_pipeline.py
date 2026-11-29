@@ -957,6 +957,13 @@ class Pipeline(unittest.TestCase):
             self.fails("conflicts with the generated Handler")
 
     def test_route_markers_and_ids(self):
+        # The authored routes are content. Without them the test numbers its own.
+        for path in (self.root / "assets/maps").glob("*.tmx"):
+            tree = ET.parse(path)
+            for group in tree.getroot().findall("objectgroup"):
+                if group.get("name") == "Routes":
+                    tree.getroot().remove(group)
+                    tree.write(path, encoding="utf-8", xml_declaration=True)
         sx, sy = self.tile_of("PlayerStart")
         group = ET.SubElement(self.tree.getroot(), "objectgroup", name="Routes")
         route = ET.SubElement(group, "object", name="TestRoute", x=str(16 * sx + 8), y=str(16 * sy + 8))

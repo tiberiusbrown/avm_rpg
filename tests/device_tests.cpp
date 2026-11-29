@@ -2489,8 +2489,8 @@ static void verify_boot(Device& d, fs::path const& out) {
 static void verify_laser_vault(Device& d, fs::path const& out) {
     d.frame();
     Game g = d.state();
-    g.area = AREA_VILLAGE_DUNGEONS;
-    g.dimensions = {VILLAGE_DUNGEONS_WIDTH, VILLAGE_DUNGEONS_HEIGHT};
+    g.area = AREA_LASER_VAULT;
+    g.dimensions = {LASER_VAULT_WIDTH, LASER_VAULT_HEIGHT};
     // Beside the first mirror, with the second and fourth already turned.
     g.player = {(uint16_t)((positions::LaserVaultMirrorA.x + 1) * TILE),
                 (uint16_t)(positions::LaserVaultMirrorA.y * TILE), WEST, 0};

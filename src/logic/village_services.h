@@ -1,0 +1,25 @@
+#ifndef LOGIC_VILLAGE_SERVICES_H
+#define LOGIC_VILLAGE_SERVICES_H
+
+#include "rpg.h"
+
+// The shop and the inn of the village, and the few words of its residents.
+//
+// The shop opens from its keeper or its counter. The inn lets one room at a time:
+// FLAG_INN_ROOM_RESERVED is set by paying for it and cleared by sleeping in its bed, which heals
+// the party.
+
+inline constexpr uint8_t INN_ROOM_PRICE = 10;
+
+// The shopkeeper greets the traveler, and the shop opens.
+void shop_serve();
+// The innkeeper offers a room for INN_ROOM_PRICE, or shows the way to the one already paid for.
+void inn_serve();
+// The bed of the free room. A paid room is slept in: the party is healed and must pay again.
+void inn_rest();
+// The bed of a room that a guest has.
+void inn_taken_bed_line();
+// A word from a guest of the inn or a villager.
+void village_talk(NPC_ID id);
+
+#endif

@@ -9,7 +9,8 @@
 #include RPG_QUEST_REGISTRY_HEADER
 #include "logic/area_village.h"
 #include "logic/area_village_caves.h"
-#include "logic/area_village_dungeons.h"
+#include "logic/area_laser_vault.h"
+#include "logic/area_inscription_shrine.h"
 #include <string.h>
 
 #ifndef RPG_AVM
@@ -120,8 +121,8 @@ void validate_selection() {
         game.selected_quest = QUEST_NONE;
 }
 
-// Houses share a map, and so do caves and dungeons, each in rooms of its own. A link's authored
-// floor region names the rooms that its way out serves.
+// Houses share a map, each in rooms of its own, and each cave or dungeon has a floor of its own. A
+// link's authored floor region names the rooms that its way out serves.
 struct Room {
     TileRegion floor;
     TilePos way_out;
@@ -158,8 +159,8 @@ template <auto const&... LINKS> struct RoomTable {
     static_assert(table.first[NUM_AREAS + 1] == COUNT, "a link's rooms lie outside every area");
 };
 
-using Rooms =
-    RoomTable<handler_impl::HOUSE_LINKS, handler_impl::CAVE_LINKS, handler_impl::DUNGEON_LINKS>;
+using Rooms = RoomTable<handler_impl::HOUSE_LINKS, handler_impl::CAVE_LINKS,
+                        handler_impl::LASER_VAULT_LINKS, handler_impl::INSCRIPTION_SHRINE_LINKS>;
 
 // Searches the rooms from `first` up to `end`. Out of line, so that an area without rooms, which
 // has no search to make, pays none of the loop's frame.

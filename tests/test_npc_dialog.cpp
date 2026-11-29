@@ -91,16 +91,17 @@ static void interaction_geometry() {
     npc_talk(NPC_NONE);
 }
 
-// The traveler is a named speaker whose policy places no actor. Boulders are objects and unnamed.
+// The traveler is a named speaker whose policy places no actor. Boulders and furniture are objects
+// and unnamed.
 static void names() {
     CHECK(npc_name(NPC_NONE) == nullptr);
     CHECK(npc_name((NPC_ID)NPC_ID_LIMIT) == nullptr);
     CHECK(!strcmp(npc_name(NPC_ALDEN), "Alden"));
     CHECK(npc_location(NPC_ALDEN).area == 0 && !npc_definition(NPC_ALDEN)->talkable);
     for(uint8_t id = 1; id < NPC_ID_LIMIT; ++id) {
-        bool boulder =
-            (id >= NPC_BOULDER_A && id <= NPC_BOULDER_D) || id == NPC_LIGHTS_OUT_CAVE_BOULDER;
-        CHECK(boulder ? !npc_name((NPC_ID)id) : npc_name((NPC_ID)id) && *npc_name((NPC_ID)id));
+        bool object = (id >= NPC_BOULDER_A && id <= NPC_BOULDER_D) ||
+                      id == NPC_LIGHTS_OUT_CAVE_BOULDER || id == NPC_ABANDONED_HOUSE_DRESSER;
+        CHECK(object ? !npc_name((NPC_ID)id) : npc_name((NPC_ID)id) && *npc_name((NPC_ID)id));
     }
     CHECK(!strcmp(npc_name(NPC_ARCHER), "Archer"));
 }

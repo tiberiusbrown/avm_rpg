@@ -1,4 +1,5 @@
 #include "encounter.h"
+#include "logic/debug_start.h"
 #include "rpg.h"
 #include "battle_cursor.h"
 #include "journal.h"
@@ -62,6 +63,12 @@ __attribute__((noinline)) void title_screen() {
     }
 
     fade_to_black();
+
+    // A debug start takes the place of the saved game; see logic/debug_start.h.
+    if constexpr(DEBUG_START != DEBUG_START_NONE) {
+        debug_start(DEBUG_START);
+        return;
+    }
 
     // A load that fails prepares a new game itself.
     if(save_exists)

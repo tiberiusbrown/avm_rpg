@@ -1,6 +1,7 @@
-"""Content checks: the village and forest clearing, the house interiors, the boulder gate, the
-cave under the clearing, the laser vault, the ritual chamber and the tile semantics that
-assets/maps/AUTHORING.md, AUTHORING_INTERIOR.md and AUTHORING_DUNGEON.md describe."""
+"""Content checks: the village and forest clearing, the house interiors with the shop, the inn
+and the abandoned house, the boulder gate, the cave under the clearing, the laser vault, the
+inscription shrine, the ritual chamber and the tile semantics that assets/maps/AUTHORING.md,
+AUTHORING_INTERIOR.md and AUTHORING_DUNGEON.md describe."""
 
 import re
 import sys
@@ -17,7 +18,8 @@ from generate_assets import (CHUNK_HEIGHT, CHUNK_WIDTH, collision_pixel_solid, l
 maps, tiles, names = load_world(ROOT)
 by_symbol = {m.symbol: m for m in maps}
 assert set(by_symbol) == {
-    "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "VILLAGE_DUNGEONS"}
+    "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "LASER_VAULT",
+    "INSCRIPTION_SHRINE"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -275,7 +277,8 @@ assert 0 not in m.data, "0x00 is EMPTY and must not be painted outdoors"
 assert 255 not in m.data, "every outdoor cell is painted"
 assert {o["handler"] for o in m.objects if o["handler"]} == {
     "enter_house", "lights_out_cave_entrance", "show_message", "take_passage"}
-assert {o["handler"] for o in interiors.objects if o["handler"]} == {"leave_house"}
+assert {o["handler"] for o in interiors.objects if o["handler"]} == {
+    "inn_bed", "inn_counter", "inn_taken_bed", "leave_house", "shop_counter", "take_passage"}
 
 # The player cannot reach the edge of the map, and every marker and walkable cell is reachable,
 # the open southern clearing included.
@@ -506,7 +509,7 @@ assert not any(y > bram[1] and abs(x - bram[0]) <= 4 for x, y in beyond), "Bram 
 assert (bram[0], bram[1] + 1) in standing_tiles(Ground(m).walk(start))
 
 # Every building has a sign beside its door.
-buildings = ("Alden", "Eliza", "Bram", "Shop", "Inn", "NorthHouse", "SouthHouse", "Barn")
+buildings = ("Alden", "Eliza", "Bram", "Shop", "Inn", "NorthHouse", "AbandonedHouse", "Barn")
 for name in buildings:
     door, sign = position(f"{name}Door"), position(f"{name}Sign")
     assert at(*door) in (0x84, 0x85), f"{name}Door is not on a door tile"
@@ -586,10 +589,11 @@ for index, tile in enumerate(m.data):
 
 assert 255 not in interiors.data, "interior void is painted with EMPTY (0x00), never left unpainted"
 houses = sorted(name for name in buildings if names[f"{name}Door"]["handler"] == "enter_house")
-assert houses == ["Alden", "Eliza", "Inn", "Shop"]
+assert houses == ["AbandonedHouse", "Alden", "Eliza", "Inn", "Shop"]
 exits = sorted(name[:-4] for name, o in names.items() if name.endswith("Exit") and o["area"] == interiors.area)
 assert houses == exits, (houses, exits)
-logic = (ROOT / "src/logic/area_village.h").read_text()
+# With each run of white space as one space, so a row may wrap.
+logic = " ".join((ROOT / "src/logic/area_village.h").read_text().split())
 for name in buildings:
     check_gable(name, *position(f"{name}Door"))
     if name not in houses:
@@ -647,6 +651,117 @@ spawn = names[interiors.spawn]
 assert house[inside(spawn["tx"], spawn["ty"])]["collision"] == 0
 garden = position("ElizaGarden")
 assert garden in seen and tiles[at(*garden)]["collision"] == 0
+# Villagers stand on open ground that the traveler reaches, clear of every door's way in.
+doorsteps = {(position(f"{name}Door")[0], position(f"{name}Door")[1] + 1) for name in buildings}
+for site in ("TildaSquare", "RookCorner", "WillaPath", "HamlinBank", "PetraLane"):
+    cell = position(site)
+    assert cell in seen and tiles[at(*cell)]["collision"] == 0 and cell not in doorsteps, site
+
+# Villagers hold their ground, so none can close a way: with every tile that a villager's leash
+# reaches blocked, the traveler still gets everywhere else.
+village_logic = " ".join((ROOT / "src/logic/area_village.h").read_text().split())
+VILLAGERS = {"TILDA": "TildaSquare", "ROOK": "RookCorner", "WILLA": "WillaPath",
+             "HAMLIN": "HamlinBank", "PETRA": "PetraLane"}
+roamed = set()
+for villager, site in VILLAGERS.items():
+    found = re.search(rf"Resident<NPC_{villager}, \d+(?:, NPC_WANDER, (\d+), (\d+))?>", village_logic)
+    assert found, f"{villager} is not a resident"
+    leash_x, leash_y = (int(value or 0) for value in found.groups())
+    x, y = position(site)
+    roamed |= {((x * 16 + dx + 8) >> 4, (y * 16 + dy + 12) >> 4)
+               for dx in range(-leash_x, leash_x + 1) for dy in range(-leash_y, leash_y + 1)}
+open_village = standing_tiles(Ground(m, blocked=gate).walk(village_side))
+beside_villagers = standing_tiles(Ground(m, blocked=gate | roamed).walk(village_side))
+lost = open_village - roamed - beside_villagers
+assert not lost, f"a villager closes a way to {sorted(lost)[:8]}"
+
+# The shop's counter stands across the room with floor behind it, reached round its end. The
+# keeper stands behind it, and every cell of it can be faced from the south.
+counter = cells_of("ShopCounter")
+keeper = position("ShopkeeperPost")
+shop_floor = room_cells["Shop"]
+assert len({y for _, y in counter}) == 1 and keeper[1] == next(iter(counter))[1] - 1
+assert keeper[0] in {x for x, _ in counter} and keeper in shop_floor
+for x, y in counter:
+    assert house[inside(x, y)]["symbol"].startswith("COUNTER_") and (x, y + 1) in shop_floor, (x, y)
+assert names["ShopCounter"]["handler"] == "shop_counter"
+
+# The inn: the keeper behind the counter, and a hall with four rooms north of it, each behind an
+# archway of its own with one bed. Three rooms have a guest and their beds only answer; the other
+# is the free room, whose bed the traveler sleeps in.
+counter = cells_of("InnCounter")
+keeper = position("InnkeeperPost")
+inn_floor = room_cells["Inn"]
+assert keeper[1] == next(iter(counter))[1] - 1 and keeper[0] in {x for x, _ in counter}
+assert names["InnCounter"]["handler"] == "inn_counter"
+for x, y in counter:
+    assert house[inside(x, y)]["symbol"].startswith("COUNTER_") and (x, y + 1) in inn_floor, (x, y)
+archways = {cell for cell in cells_of("InnRooms") if house[inside(*cell)]["symbol"] == "ARCHWAY"}
+assert len(archways) == 4
+
+
+def room_beyond(door):
+    """The floor north of a doorway, which only the doorway joins to the rest of the inn."""
+    found, queue = {(door[0], door[1] - 1)}, deque([(door[0], door[1] - 1)])
+    while queue:
+        for step in adjacent(queue.popleft()):
+            if step != door and step not in found and house[inside(*step)]["collision"] != 0xFFFF:
+                found.add(step)
+                queue.append(step)
+    return found
+
+
+guest_rooms = [room_beyond(door) for door in sorted(archways)]
+assert sum(len(room) for room in guest_rooms) == len(set().union(*guest_rooms)), "inn rooms join"
+beds = {name: cells_of(name) for name, o in names.items() if name.startswith("InnBed")}
+assert sorted(beds) == ["InnBed", "InnBedA", "InnBedB", "InnBedC"]
+for name, bed in beds.items():
+    assert names[name]["handler"] == ("inn_bed" if name == "InnBed" else "inn_taken_bed")
+    head, foot = sorted(bed, key=lambda cell: cell[1])
+    assert [house[inside(*cell)]["symbol"] for cell in (head, foot)] == ["BED_HEAD", "BED_FOOT"]
+    assert any(step in inn_floor for cell in bed for step in adjacent(cell)), f"{name} cannot be faced"
+sites = {name: position(name) for name in
+         ("InnGuestStanding", "InnGuestWandering", "InnGuestPacing")}
+for room in guest_rooms:
+    in_room = [name for name, bed in beds.items()
+               if any(step in room for cell in bed for step in adjacent(cell))]
+    guests = [name for name, site in sites.items() if site in room]
+    assert len(in_room) == 1 and len(guests) == (0 if in_room == ["InnBed"] else 1), (in_room, guests)
+assert all(site in inn_floor and house[inside(*site)]["collision"] == 0 for site in sites.values())
+route = next(r for r in interiors.routes if r["name"] == "InnGuestPace")
+pacing = next(room for room in guest_rooms if sites["InnGuestPacing"] in room)
+assert route["points"][0] == sites["InnGuestPacing"]
+xs, ys = zip(*route["points"])
+assert all(house[inside(x, y)]["collision"] == 0 and (x, y) in pacing
+           for x in range(min(xs), max(xs) + 1) for y in range(min(ys), max(ys) + 1))
+# Guests hold their ground too, and none leaves their own room to stand in the hall.
+found = re.search(r"Resident<NPC_FENN, \d+, NPC_WANDER, (\d+), (\d+)>", village_logic)
+assert found
+leash_x, leash_y = map(int, found.groups())
+x, y = sites["InnGuestWandering"]
+wandering = next(room for room in guest_rooms if (x, y) in room)
+reached = {((x * 16 + dx + 8) >> 4, (y * 16 + dy + 12) >> 4)
+           for dx in range(-leash_x, leash_x + 1) for dy in range(-leash_y, leash_y + 1)}
+assert all(cell in wandering or house[inside(*cell)]["collision"] == 0xFFFF for cell in reached)
+
+# The abandoned house's dresser stands on the trapdoor. Its one way to roll is east, into the
+# scratched cell, and a push from the west moves it there; from its other sides it cannot move,
+# and once aside it can never be pushed back.
+trapdoor, aside = position("AbandonedHouseTrapdoor"), position("AbandonedHouseDresserAside")
+slide = cells_of("AbandonedHouseDresserSlide")
+assert slide == {trapdoor, aside} and aside == (trapdoor[0] + 1, trapdoor[1])
+assert len({(x // CHUNK_WIDTH, y // CHUNK_HEIGHT) for x, y in slide}) == 1
+assert house[inside(*trapdoor)]["symbol"] == "TRAPDOOR"
+assert house[inside(*aside)]["symbol"] == "FLOOR_SCRATCHES"
+assert names["AbandonedHouseTrapdoor"]["handler"] == "take_passage"
+assert house[inside(aside[0] + 1, aside[1])]["collision"] == 0xFFFF, "the dresser could be pushed back"
+way_in = position("AbandonedHouseExit")
+way_in = way_in[0], way_in[1] - 1
+covered = standing_tiles(Ground(interiors, blocked={trapdoor}).walk(way_in))
+west = trapdoor[0] - 1, trapdoor[1]
+assert west in covered and trapdoor not in covered
+uncovered = standing_tiles(Ground(interiors, blocked={aside}).walk(way_in))
+assert trapdoor in uncovered and (trapdoor[0], trapdoor[1] + 1) in uncovered
 
 
 def walk_length(first, last):
@@ -714,7 +829,7 @@ def check_rugs(area):
 # The room model's walls, by tileset: the cells of the north wall row, which show a wall face
 # from the front, and the edge pieces around a room.
 WALL_ROWS = {
-    "house": set(range(0x10, 0x1C)) | set(range(0x20, 0x2C)) | set(range(0x30, 0x3B)),
+    "house": set(range(0x10, 0x1C)) | set(range(0x20, 0x2E)) | set(range(0x30, 0x3B)),
     "cave": set(range(0x10, 0x20)),
     "dungeon": (set(range(0x10, 0x24)) | set(range(0x40, 0x4A))) - {0x1C, 0x44},
 }
@@ -812,9 +927,9 @@ for chimney, roof in (("ROOF_FLAT_CHIMNEY", 0xB5), ("ROOF_SLOPE_CHIMNEY", 0x92))
 # AUTHORING_DUNGEON.md. The three tilesets share their room pieces, cell for cell.
 INTERIOR_TILESETS = {
     "house": {
-        "named": 112,
+        "named": 118,
         "walkable": {
-            "ARCHWAY", "DOORMAT", "DOOR_OPEN", "EDGE_LEFT_EXIT",
+            "ARCHWAY", "DEBRIS", "FLOOR_SCRATCHES", "DOORMAT", "DOOR_OPEN", "EDGE_LEFT_EXIT",
             "EDGE_LEFT_RIGHT_EXIT", "EDGE_RIGHT_EXIT", "EDGE_TOP_EXIT", "FLOOR_CHECKER",
             "FLOOR_PLAIN_A", "FLOOR_PLAIN_B", "FLOOR_STONE_A", "FLOOR_STONE_B",
             "FLOOR_TILE_A", "FLOOR_TILE_B", "FLOOR_WOOD_A", "FLOOR_WOOD_B",
@@ -838,7 +953,7 @@ INTERIOR_TILESETS = {
         },
     },
     "dungeon": {
-        "named": 137,
+        "named": 143,
         "walkable": {
             "ARCHWAY", "BARS_DOOR_OPEN", "BLOCK_LOWERED", "BONES",
             "CARPET_BOTTOM", "CARPET_BOTTOM_LEFT", "CARPET_BOTTOM_RIGHT", "CARPET_CENTER",
@@ -907,7 +1022,9 @@ for name, records in {**interior_records, "world": world_records}.items():
 # States and pieces of one thing block alike, in every tileset that has them.
 ALIKE = (
     ("SWITCH_LEFT", "SWITCH_RIGHT"), ("CHEST_CLOSED", "CHEST_OPEN"), ("BARREL", "CRATE"),
-    ("MINECART", "MINECART_FULL"), ("PEDESTAL", "ORB_DARK", "ORB_LIT"), ("STATUE", "STATUE_BROKEN"),
+    ("MINECART", "MINECART_FULL"), ("STATUE", "STATUE_BROKEN"),
+    ("PEDESTAL", "ORB_DARK", "ORB_LIT", "LANTERN_PEDESTAL", "SEAL_DIAMOND", "SEAL_CIRCLE",
+     "SEAL_TRIANGLE", "SEAL_SQUARE"),
     ("TABLE", "TABLE_SET", "TABLE_CANDLE", "TABLE_LEFT", "TABLE_MIDDLE", "TABLE_RIGHT",
      "TABLE_WORKSHOP_RECORD", "TABLE_SURVEY_NOTES"),
     ("VILLAGE_LANTERN_DARK", "VILLAGE_LANTERN_MODERN", "VILLAGE_LANTERN_ANCIENT"),
@@ -1101,7 +1218,7 @@ assert [tiles[at(mine[0] + dx, mouth[1])]["symbol"] for dx in (-1, 1)] == ["TORC
 # The whole mine door is walked through, and the player is back below it on the way out.
 assert mine in standing_tiles(Ground(m).walk(mouth))
 
-dungeons = by_symbol["VILLAGE_DUNGEONS"]
+dungeons = by_symbol["LASER_VAULT"]
 assert dungeons.tileset == "dungeon" and 255 not in dungeons.data
 assert {o["handler"] for o in dungeons.objects if o["handler"]} == {
     "laser_vault_beam", "laser_vault_mirror", "open_chest", "show_message", "show_state",
@@ -1156,7 +1273,7 @@ vault_exit = position("LaserVaultExit")
 assert dungeon_tile(*vault_exit)["symbol"] == "EDGE_TOP_EXIT"
 assert names["LaserVaultExit"]["handler"] == "take_passage"
 # The mine door and the exit are the two ends of one passage, listed in the area's table.
-dungeon_logic = (ROOT / "src/logic/area_village_dungeons.h").read_text()
+dungeon_logic = (ROOT / "src/logic/area_laser_vault.h").read_text()
 assert "{positions::LaserVaultEntrance, positions::LaserVaultExit, -1}" in dungeon_logic
 assert "{positions::LaserVaultExit, positions::LaserVaultRoomsRegion}" in dungeon_logic
 
@@ -1238,6 +1355,121 @@ for x, y in opened:
         for cy in range(chunk_y, chunk_y + CHUNK_HEIGHT)
     ), f"no ambient tile in the chunk of {(x, y)}"
 
+# The inscription shrine, under the abandoned house. The trapdoor and the ladder are its passage.
+shrine = by_symbol["INSCRIPTION_SHRINE"]
+assert shrine.tileset == "dungeon" and 255 not in shrine.data
+assert {o["handler"] for o in shrine.objects if o["handler"]} == {
+    "inscription_shrine_cursed_floor", "inscription_shrine_hidden_wall",
+    "inscription_shrine_ladder", "inscription_shrine_pedestal", "inscription_shrine_rune",
+    "inscription_shrine_seal", "open_chest", "show_message", "show_state"}
+shrine_logic = " ".join((ROOT / "src/logic/area_inscription_shrine.h").read_text().split())
+assert "{positions::AbandonedHouseTrapdoor, positions::InscriptionShrineLadder, 1}" in shrine_logic
+assert "{positions::InscriptionShrineLadder, positions::InscriptionShrineRoomsRegion}" in shrine_logic
+
+
+def shrine_tile(x, y):
+    if not (0 <= x < shrine.width and 0 <= y < shrine.height):
+        return None
+    return shrine.tiles[shrine.data[y * shrine.width + x]]
+
+
+def part(name):
+    return position(f"InscriptionShrine{name}")
+
+
+SEALS = ("Diamond", "Circle", "Triangle", "Square")
+ladder, pedestal, hidden = part("Ladder"), part("Pedestal"), part("HiddenWall")
+sealed_gate, shortcut, chest = part("VaultGate"), part("Shortcut"), part("Chest")
+for cell, symbol_name in ((ladder, "LADDER_UP"), (pedestal, "LANTERN_PEDESTAL"), (hidden, "WALL"),
+                          (sealed_gate, "GATE_SIDE"), (shortcut, "GATE_FRONT"),
+                          (chest, "CHEST_CLOSED"), (part("EntrancePlaque"), "PLAQUE"),
+                          (part("SealPlaque"), "PLAQUE"),
+                          *((part(f"{seal}Seal"), f"SEAL_{seal.upper()}") for seal in SEALS)):
+    assert shrine_tile(*cell)["symbol"] == symbol_name, (cell, symbol_name)
+
+# The cursed floor is ordinary flagstones across the whole width of its chamber. Its safe path
+# crosses it from south to north, and no two tiles of the path touch unless one follows the other.
+cursed = cells_of("InscriptionShrineCursedFloor")
+assert len(cursed) == 25
+assert all(shrine_tile(*cell)["symbol"].startswith("FLOOR_") for cell in cursed)
+assert all(shrine_tile(x, y)["collision"] == 0xFFFF for x, y in
+           {(min(x for x, _ in cursed) - 1, y) for _, y in cursed}
+           | {(max(x for x, _ in cursed) + 1, y) for _, y in cursed})
+path = [part(f"Path{letter}") for letter in "ABCDEFGHIJ"]
+assert set(path) <= cursed
+assert path[0][1] == max(y for _, y in cursed) and path[-1][1] == min(y for _, y in cursed)
+for i, a in enumerate(path):
+    for j, b in enumerate(path):
+        assert (abs(a[0] - b[0]) + abs(a[1] - b[1]) == 1) == (abs(i - j) == 1), (i, j)
+
+# The trail starts beside the pedestal, goes on tile by tile and ends under the hidden wall.
+trail = [part(f"Trail{letter}") for letter in "ABCDE"]
+assert trail[0] in adjacent(pedestal) and hidden == (trail[-1][0], trail[-1][1] - 1)
+assert all(b in adjacent(a) for a, b in zip(trail, trail[1:]))
+
+# Closed, the hidden wall holds the traveler in the lantern's chamber. Open, the way north starts
+# below the cursed floor, and only its path reaches the hall: no seal can be faced around it.
+arrival = ladder[0], ladder[1] + 1
+shut = standing_tiles(Ground(shrine).walk(arrival))
+assert (hidden[0], hidden[1] + 1) in shut and any(step in shut for step in adjacent(pedestal))
+assert not cursed & shut
+through = standing_tiles(Ground(shrine, opened={hidden}).walk(arrival))
+back = part("CurseReturn")
+assert back in through and back not in cursed and back[1] == path[0][1] + 1
+around = standing_tiles(Ground(shrine, opened={hidden}, blocked=cursed).walk(arrival))
+across = standing_tiles(Ground(shrine, opened={hidden}, blocked=cursed - set(path)).walk(arrival))
+for seal in SEALS:
+    cell = part(f"{seal}Seal")
+    assert not any(step in around for step in adjacent(cell)), seal
+    assert any(step in across for step in adjacent(cell)), seal
+assert not any(step in across for step in adjacent(chest)), "the sealed chamber is open"
+# Solved, the sealed chamber opens, and the shortcut leads from the hall to the first chamber
+# without the cursed floor.
+solved = standing_tiles(Ground(shrine, opened={sealed_gate, shortcut}, blocked=cursed).walk(arrival))
+assert any(step in solved for step in adjacent(chest))
+assert all(any(step in solved for step in adjacent(part(f"{seal}Seal"))) for seal in SEALS)
+everywhere = standing_tiles(Ground(shrine, opened={hidden, sealed_gate, shortcut}).walk(arrival))
+shrine_rooms = cells_of("InscriptionShrineRooms")
+assert everywhere - {ladder} <= shrine_rooms, "InscriptionShrineRooms does not cover the shrine"
+for cell in shrine_rooms:
+    if shrine_tile(*cell)["collision"] == 0 and cell not in (sealed_gate, shortcut):
+        assert cell in everywhere, f"the shrine floor at {cell} is walled off"
+for plaque in (part("EntrancePlaque"), part("SealPlaque")):
+    assert (plaque[0], plaque[1] + 1) in everywhere, plaque
+
+# The lantern shows what lies within two tiles. From the landing the path's first tile shows, and
+# never the whole path at once. Every clue is a symbol with its number east of it, shows whole from
+# somewhere in the hall, and never with another whole clue.
+LANTERN_REACH = 2
+
+
+def lit(cell, mark):
+    return abs(cell[0] - mark[0]) + abs(cell[1] - mark[1]) <= LANTERN_REACH
+
+
+assert any(lit((x, back[1]), path[0]) for x, y in through if y == back[1])
+assert not any(all(lit(cell, step) for step in path) for cell in everywhere)
+hall = across - around - cursed
+clues = {seal: sorted(cells_of(f"InscriptionShrine{seal}Clue")) for seal in SEALS}
+for seal, (first, second) in clues.items():
+    assert second == (first[0] + 1, first[1]), seal
+    assert any(lit(cell, first) and lit(cell, second) for cell in hall), seal
+for cell in hall:
+    assert sum(all(lit(cell, mark) for mark in clue) for clue in clues.values()) <= 1, cell
+
+# Something moves in sight of every floor cell, and every chunk with floor has an ambient effect.
+for x, y in everywhere:
+    assert any(
+        (tile := shrine_tile(x + dx, y + dy)) and any(rows is not None for rows in tile["phases"])
+        for dx in range(-5, 6) for dy in range(-3, 4)
+    ), f"nothing moves in sight of {(x, y)}"
+    chunk_x, chunk_y = x // CHUNK_WIDTH * CHUNK_WIDTH, y // CHUNK_HEIGHT * CHUNK_HEIGHT
+    assert any(
+        (tile := shrine_tile(cx, cy)) and tile["ambient"] != "none"
+        for cx in range(chunk_x, chunk_x + CHUNK_WIDTH)
+        for cy in range(chunk_y, chunk_y + CHUNK_HEIGHT)
+    ), f"no ambient tile in the chunk of {(x, y)}"
+
 # The overlay's turned mirrors are the dungeon tiles themselves in every phase.
 overlay_names = re.search(r"enum OVERLAY_FRAME : uint8_t \{(.*?)\};",
                           (ROOT / "src/overlay.h").read_text(), re.DOTALL).group(1)
@@ -1253,6 +1485,10 @@ for phase in range(4):
         assert sheet.crop((frame % 8 * 16, frame // 8 * 16, frame % 8 * 16 + 16, frame // 8 * 16 + 16)).tobytes() \
             == atlas.crop((tile % 16 * 16, tile // 16 * 16, tile % 16 * 16 + 16, tile // 16 * 16 + 16)).tobytes(), (
             phase, facing)
+
+# A debug start is a developer's setting: what is committed starts the game as it ships.
+assert "DEBUG_START = DEBUG_START_NONE;" in (ROOT / "src/logic/debug_start.h").read_text(), (
+    "src/logic/debug_start.h names a debug start: set DEBUG_START back to DEBUG_START_NONE")
 
 for path in (ROOT / "assets/maps").glob("*.tmx"):
     node = ET.parse(path).getroot()
@@ -1290,6 +1526,7 @@ for script, beats in load_scripts(ROOT):
         )
 print(
     "PASS village and clearings, trap-free boulder gate, sealed border and open southern clearing, "
-    "linked houses, roof and rug joins, the lights-out cave, the laser vault, tile semantics, no "
-    "guest allocations and only played sound effects and spoken dialog"
+    "linked houses, roof and rug joins, the shop, the inn, the abandoned house, the lights-out "
+    "cave, the laser vault, the inscription shrine, tile semantics, no guest allocations and only "
+    "played sound effects and spoken dialog"
 )

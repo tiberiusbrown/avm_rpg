@@ -2,14 +2,18 @@
 #define LOGIC_AREA_VILLAGE_H
 
 #include "enemy_spawn.h"
+#include "inscription_shrine.h"
 #include "npc_content.h"
 #include "npc_policy.h"
 #include "story.h"
 #include "tile_ids.h"
 #include "mechanisms.h"
 #include "area_ids.h"
+#include "npc_routes.h"
+#include "village_services.h"
 
-// The village, the forest clearing west of it, and the village houses.
+// The village, the forest clearing west of it, and the village houses, with the shop, the inn and
+// the abandoned house among them.
 
 // The giant rat in Eliza's bedroom is the first enemy of the catalog.
 inline constexpr BattleEncounter PROGMEM BATTLE_GIANT_RAT =
@@ -35,6 +39,37 @@ template <> struct NpcPolicy<NPC_BOULDER_B> : AtOneOf<positions::BoulderB> {};
 template <> struct NpcPolicy<NPC_BOULDER_C> : AtOneOf<positions::BoulderC> {};
 
 template <> struct NpcPolicy<NPC_BOULDER_D> : AtOneOf<positions::BoulderD> {};
+
+template <> struct NpcPolicy<NPC_MAREN> : AtOneOf<positions::ShopkeeperPost> {};
+
+template <> struct NpcPolicy<NPC_CORWIN> : AtOneOf<positions::InnkeeperPost> {};
+
+template <> struct NpcPolicy<NPC_ISOLDE> : AtOneOf<positions::InnGuestStanding> {};
+
+template <> struct NpcPolicy<NPC_FENN> : AtOneOf<positions::InnGuestWandering> {};
+
+template <> struct NpcPolicy<NPC_ODILE> : AtOneOf<positions::InnGuestPacing> {};
+
+template <> struct NpcPolicy<NPC_TILDA> : AtOneOf<positions::TildaSquare> {};
+
+template <> struct NpcPolicy<NPC_ROOK> : AtOneOf<positions::RookCorner> {};
+
+template <> struct NpcPolicy<NPC_WILLA> : AtOneOf<positions::WillaPath> {};
+
+template <> struct NpcPolicy<NPC_HAMLIN> : AtOneOf<positions::HamlinBank> {};
+
+template <> struct NpcPolicy<NPC_PETRA> : AtOneOf<positions::PetraLane> {};
+
+// The dresser stands over the trapdoor until the traveler pushes it. It stays aside for the rest
+// of that visit and for the climb back up, and for good once the shrine below is solved.
+inline bool abandoned_house_dresser_aside() {
+    return shrine_solved() || game.transient_bits.get_flag(ABANDONED_HOUSE_BIT_DRESSER_ASIDE);
+}
+
+template <>
+struct NpcPolicy<NPC_ABANDONED_HOUSE_DRESSER>
+    : AtOneOf<positions::AbandonedHouseTrapdoor,
+              When<positions::AbandonedHouseDresserAside, abandoned_house_dresser_aside>> {};
 #endif
 
 // The player is a named speaker without a map actor or conversation. The definition's sprite row
@@ -66,6 +101,88 @@ template <> struct NpcContent<NPC_BRAM> {
 
     static void talk() {
         story_talk(NPC_BRAM);
+    }
+};
+
+// A resident with a few words for whoever speaks to them: its sprite row, and how it moves about
+// its site. A wanderer keeps within its leash in pixels, and a pacer walks its route. Residents
+// hold their ground, because the search for a way around a character that yields to a pushing
+// traveler costs more than a frame on rough ground. So none may be able to close a way through.
+template <NPC_ID ID, uint8_t ROW, NPC_BEHAVIOR BEHAVIOR = NPC_STAND, uint8_t LEASH_X = 0,
+          uint8_t LEASH_Y = 0, uint8_t ROUTE = 0>
+struct Resident {
+    static constexpr NpcDefinition PROGMEM definition{
+        BEHAVIOR, SOUTH, 2, 64, 32, LEASH_X, LEASH_Y, 3, ROUTE, ROW, true, NPC_BODY_FIXED};
+
+    static void talk() {
+        village_talk(ID);
+    }
+};
+
+// A keeper stands behind a counter, holds that ground and turns to whoever speaks.
+template <uint8_t ROW> struct Keeper {
+    static constexpr NpcDefinition PROGMEM definition{
+        NPC_STAND, SOUTH, 1, 0, 0, 0, 0, 4, 0, ROW, true, NPC_BODY_FIXED};
+};
+
+template <> struct NpcContent<NPC_MAREN> : Keeper<14> {
+    static constexpr auto name = F("Maren");
+
+    static void talk() {
+        shop_serve();
+    }
+};
+
+template <> struct NpcContent<NPC_CORWIN> : Keeper<2> {
+    static constexpr auto name = F("Corwin");
+
+    static void talk() {
+        inn_serve();
+    }
+};
+
+// The inn's guests: one stands, one wanders and one paces its room.
+template <> struct NpcContent<NPC_ISOLDE> : Resident<NPC_ISOLDE, 12> {
+    static constexpr auto name = F("Isolde");
+};
+
+template <> struct NpcContent<NPC_FENN> : Resident<NPC_FENN, 4, NPC_WANDER, 16, 16> {
+    static constexpr auto name = F("Fenn");
+};
+
+template <>
+struct NpcContent<NPC_ODILE> : Resident<NPC_ODILE, 15, NPC_ROUTE, 0, 0, routes::InnGuestPace> {
+    static constexpr auto name = F("Odile");
+};
+
+template <> struct NpcContent<NPC_TILDA> : Resident<NPC_TILDA, 10, NPC_WANDER, 16, 8> {
+    static constexpr auto name = F("Tilda");
+};
+
+template <> struct NpcContent<NPC_ROOK> : Resident<NPC_ROOK, 6, NPC_WANDER, 24, 8> {
+    static constexpr auto name = F("Rook");
+};
+
+template <> struct NpcContent<NPC_WILLA> : Resident<NPC_WILLA, 11, NPC_WANDER, 16, 16> {
+    static constexpr auto name = F("Willa");
+};
+
+template <> struct NpcContent<NPC_HAMLIN> : Resident<NPC_HAMLIN, 1> {
+    static constexpr auto name = F("Hamlin");
+};
+
+template <> struct NpcContent<NPC_PETRA> : Resident<NPC_PETRA, 13> {
+    static constexpr auto name = F("Petra");
+};
+
+// The dresser over the abandoned house's trapdoor, which one push from the west moves aside.
+template <> struct NpcContent<NPC_ABANDONED_HOUSE_DRESSER> {
+    static constexpr char const PROGMEM* name = nullptr;
+    static constexpr NpcDefinition PROGMEM definition{
+        NPC_STAND, SOUTH, 1, 0, 0, 0, 0, 3, 0, NPC_STATIC_DRESSER, true, NPC_BODY_STATIC};
+
+    static void talk() {
+        abandoned_house_push_dresser();
     }
 };
 
@@ -116,11 +233,10 @@ template <> struct AreaMessages<AREA_OUTDOOR> {
         {positions::ShopSign, F("Shop.")},
         {positions::InnSign, F("Inn.")},
         {positions::NorthHouseSign, F("A house.")},
-        {positions::SouthHouseSign, F("A house.")},
+        {positions::AbandonedHouseSign, F("An old house. No one has lived here in years.")},
         {positions::BarnSign, F("A storehouse.")},
         {positions::BramDoor, F("The door is locked.")},
         {positions::NorthHouseDoor, F("No one answers.")},
-        {positions::SouthHouseDoor, F("No one answers.")},
         {positions::BarnDoor, F("No one answers.")},
     };
 };
@@ -137,6 +253,8 @@ inline constexpr HouseLink HOUSE_LINKS[] = {
     {positions::ElizaDoor, positions::ElizaExit, positions::ElizaRoomsRegion},
     {positions::ShopDoor, positions::ShopExit, positions::ShopRoomsRegion},
     {positions::InnDoor, positions::InnExit, positions::InnRoomsRegion},
+    {positions::AbandonedHouseDoor, positions::AbandonedHouseExit,
+     positions::AbandonedHouseRoomsRegion},
 };
 
 // Declared and never defined. A door or exit that is missing from HOUSE_LINKS reaches this
@@ -168,6 +286,28 @@ template <TilePos POS> void enter_house(Gameplay<POS>) {
         sfx_play(SFX_DOOR_OPEN);
         teleport_player<house_inside(POS)>(NORTH);
     }
+}
+
+// Facing a counter and pressing A asks its keeper to serve.
+template <TilePos POS> void shop_counter(Dialog<POS>) {
+    if(player_just_interacted<POS>())
+        shop_serve();
+}
+
+template <TilePos POS> void inn_counter(Dialog<POS>) {
+    if(player_just_interacted<POS>())
+        inn_serve();
+}
+
+// The bed of the inn's free room, and the beds that its guests have.
+template <TilePos POS> void inn_bed(Dialog<POS>) {
+    if(player_just_interacted<POS>())
+        inn_rest();
+}
+
+template <TilePos POS> void inn_taken_bed(Dialog<POS>) {
+    if(player_just_interacted<POS>())
+        inn_taken_bed_line();
 }
 
 // Walking onto the exit leaves the house. No button is needed.

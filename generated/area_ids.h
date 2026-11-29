@@ -7,9 +7,10 @@ inline constexpr uint8_t AREA_OUTDOOR = 1;
 inline constexpr uint8_t AREA_VILLAGE_INTERIORS = 2;
 inline constexpr uint8_t AREA_RITUAL = 3;
 inline constexpr uint8_t AREA_VILLAGE_CAVES = 4;
-inline constexpr uint8_t AREA_VILLAGE_DUNGEONS = 5;
+inline constexpr uint8_t AREA_LASER_VAULT = 5;
+inline constexpr uint8_t AREA_INSCRIPTION_SHRINE = 6;
 // Area IDs run from 1 to NUM_AREAS, with no gaps.
-inline constexpr uint8_t NUM_AREAS = 5;
+inline constexpr uint8_t NUM_AREAS = 6;
 inline constexpr uint8_t TILESET_WORLD = 0;
 inline constexpr uint8_t TILESET_CAVE = 1;
 inline constexpr uint8_t TILESET_DUNGEON = 2;
@@ -22,6 +23,7 @@ constexpr uint8_t area_tileset(uint8_t area) {
         case 3: return TILESET_DUNGEON;
         case 4: return TILESET_CAVE;
         case 5: return TILESET_DUNGEON;
+        case 6: return TILESET_DUNGEON;
         default: return TILESET_WORLD;
     }
 }

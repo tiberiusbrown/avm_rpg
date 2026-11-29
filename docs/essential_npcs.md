@@ -60,7 +60,9 @@ through `actor_frame`: north/east/south/west groups of three, idle 0, gait 0,1,0
 - `NPC_BODY_CHARACTER` (default): the 8x8 foot box. It yields to a pushing player as described
   under [Movement and collision](#movement-and-collision).
 - `NPC_BODY_FIXED`: a character that never yields. The player cannot pass it, except to walk out
-  of an existing overlap. Bram holds the only exit of the village this way.
+  of an existing overlap. Bram holds the only exit of the village this way. The shop and inn
+  keepers, the inn's guests and the villagers are fixed too: yielding costs far more than a frame
+  on rough ground (see below), so their sites, leashes and routes leave every way open.
 - `NPC_BODY_STATIC`: a kinematic object drawn from `assets/images/npc_static.png`. `sprite_row`
   names an image (`NPC_STATIC_*`), and the object is as large as that 16x16 image.
 
@@ -245,6 +247,10 @@ footprints can fit side by side in a 16-pixel lane when aligned appropriately, s
 still and permits an actual player detour there. Centered tight lanes still yield or allow
 temporary passage. Yield search checks up to 15 pixels to cover contacts offset by as much as
 seven pixels.
+
+The lane check tests terrain at each pixel of both lanes. Where they are long and open, the frames
+in which a player pushes a yielding character on outdoor ground took up to 730,000 cycles, more
+than twice the budget, in a device measurement of 2026-11-29.
 
 Rendering sorts the visible NPC slots together with the player by ascending Y. A stable
 insertion sort stores at most nine byte indices on the stack, leaving the simulation pool

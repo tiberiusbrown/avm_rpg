@@ -37,6 +37,11 @@ enum FLAG : uint16_t {
     // The laser vault.
     FLAG_LASER_VAULT_SOLVED, // The beam reached the receptor: the gate stays open.
     FLAG_LASER_VAULT_LOOTED, // The chest behind the gate was opened.
+    // The inn. Set by paying for a room, and cleared by sleeping in it.
+    FLAG_INN_ROOM_RESERVED,
+    // The inscription shrine.
+    FLAG_INSCRIPTION_SHRINE_SOLVED, // The four seals were lit in order: the gates stay open.
+    FLAG_INSCRIPTION_SHRINE_LOOTED, // The chest of the sealed chamber was opened.
     FLAG_COUNT
 };
 

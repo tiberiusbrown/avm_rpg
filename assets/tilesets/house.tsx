@@ -356,7 +356,7 @@
   <tile id="44">
     <properties>
       <property name="runtime_id" type="int" value="44" />
-      <property name="symbol" type="string" value="ATLAS_2C" />
+      <property name="symbol" type="string" value="COBWEB" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -364,7 +364,7 @@
   <tile id="45">
     <properties>
       <property name="runtime_id" type="int" value="45" />
-      <property name="symbol" type="string" value="ATLAS_2D" />
+      <property name="symbol" type="string" value="WINDOW_BOARDED" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -476,7 +476,7 @@
   <tile id="59">
     <properties>
       <property name="runtime_id" type="int" value="59" />
-      <property name="symbol" type="string" value="ATLAS_3B" />
+      <property name="symbol" type="string" value="TABLE_WORKSHOP_RECORD" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -484,7 +484,7 @@
   <tile id="60">
     <properties>
       <property name="runtime_id" type="int" value="60" />
-      <property name="symbol" type="string" value="ATLAS_3C" />
+      <property name="symbol" type="string" value="TABLE_SURVEY_NOTES" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -492,8 +492,8 @@
   <tile id="61">
     <properties>
       <property name="runtime_id" type="int" value="61" />
-      <property name="symbol" type="string" value="ATLAS_3D" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="TABLE_BROKEN" />
+      <property name="collision" type="int" value="65478" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
@@ -647,9 +647,10 @@
   <tile id="79">
     <properties>
       <property name="runtime_id" type="int" value="79" />
-      <property name="symbol" type="string" value="ATLAS_4F" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="DEBRIS" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="floor" />
     </properties>
   </tile>
   <tile id="80">
@@ -807,9 +808,10 @@
   <tile id="99">
     <properties>
       <property name="runtime_id" type="int" value="99" />
-      <property name="symbol" type="string" value="ATLAS_63" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="FLOOR_SCRATCHES" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="floor" />
     </properties>
   </tile>
   <tile id="100">
@@ -936,8 +938,8 @@
   <tile id="115">
     <properties>
       <property name="runtime_id" type="int" value="115" />
-      <property name="symbol" type="string" value="ATLAS_73" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="CHAIR_TOPPLED" />
+      <property name="collision" type="int" value="37830" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
@@ -1681,7 +1683,7 @@
   <tile id="208">
     <properties>
       <property name="runtime_id" type="int" value="208" />
-      <property name="symbol" type="string" value="TABLE_WORKSHOP_RECORD" />
+      <property name="symbol" type="string" value="ATLAS_D0" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1689,7 +1691,7 @@
   <tile id="209">
     <properties>
       <property name="runtime_id" type="int" value="209" />
-      <property name="symbol" type="string" value="TABLE_SURVEY_NOTES" />
+      <property name="symbol" type="string" value="ATLAS_D1" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>

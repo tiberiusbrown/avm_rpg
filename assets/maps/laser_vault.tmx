@@ -2,8 +2,8 @@
 <map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="19" height="11" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="18">
   <properties>
     <property name="area_id" type="int" value="5" />
-    <property name="symbol" type="string" value="VILLAGE_DUNGEONS" />
-    <property name="spawn" type="string" value="VillageDungeonsSpawn" />
+    <property name="symbol" type="string" value="LASER_VAULT" />
+    <property name="spawn" type="string" value="LaserVaultSpawn" />
   </properties>
   <tileset firstgid="1" source="../tilesets/dungeon.tsx" />
   <layer id="1" name="Ground" width="19" height="11">
@@ -97,7 +97,7 @@
     </object>
     <object id="16" name="LaserVaultRooms" x="16" y="16" width="272" height="144">
     </object>
-    <object id="17" name="VillageDungeonsSpawn" x="120" y="152">
+    <object id="17" name="LaserVaultSpawn" x="120" y="152">
       <point />
     </object>
   </objectgroup>

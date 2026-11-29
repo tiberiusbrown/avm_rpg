@@ -7,6 +7,7 @@
 #include "area_village.h"
 #include "area_ritual.h"
 #include "area_village_caves.h"
-#include "area_village_dungeons.h"
+#include "area_laser_vault.h"
+#include "area_inscription_shrine.h"
 
 #endif

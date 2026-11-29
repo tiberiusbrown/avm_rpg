@@ -13,26 +13,27 @@ objects and handlers. This guide covers what is particular to caves.
 - `assets/images/tiles16_cave_phase1.png` to `tiles16_cave_phase3.png`: the animation layers.
 - `assets/images/tiles16_cave_collision.png`: the atlas with solid pixels tinted red. The
   generator writes it on every run.
-- `assets/maps/village_caves.tmx`: the caves near the village. See
-  [Shared cave maps](#shared-cave-maps). The cave battlefields already use this tileset.
+- `assets/maps/village_caves.tmx`: the lights-out cave. See [Cave maps](#cave-maps). The cave
+  battlefields already use this tileset.
 - The generator emits `CAVE_TILE_<symbol>` constants.
 
-## Shared cave maps
+## Cave maps
 
-Several caves of one region share a map, one cave to a room, as the houses share the interiors
-map. A new cave of the village goes into `village_caves.tmx`; a cave of another region starts a map
-of its own. A dungeon with the dungeon tileset needs a dungeon map, because a map uses one tileset.
+Each cave with logic of its own is an area with its own map, area header and sources, and a
+[debug start](../../docs/content_authoring.md#debug-starts), as each dungeon is. Only trivial
+rooms with nothing to work, such as a bare hermit's grotto, may share a map, one to a room, as the
+houses share the interiors map.
 
-- **Name markers after the cave**, such as `LightsOutCaveLadder`, so the caves of a map stay apart
-  in code.
-- **Keep rooms apart.** No painted cell of another cave may be on screen from anywhere the player
-  can stand: leave at least five void cells between two caves in every direction. The content test
-  checks that no cave's rooms are in sight of another's.
+- **Name markers after the cave**, such as `LightsOutCaveLadder`.
+- **Keep rooms apart** where caves share a map. No painted cell of another cave may be on screen
+  from anywhere the player can stand: leave at least five void cells between two caves in every
+  direction. The content test checks that no cave's rooms are in sight of another's.
 - **Name each cave's floor** with a rectangle `<Cave>Rooms`, and add its inside end and that region
-  to `handler_impl::CAVE_LINKS` in the map's area header. Quest guidance inside the cave then points
-  to its way out.
+  to the area's link table, as `handler_impl::CAVE_LINKS` does, in the area's header. List a new
+  table in the `Rooms` table of `src/quest_runtime.cpp`, and quest guidance inside the cave then
+  points to its way out.
 - **One header holds the map's tables.** `AreaPassages`, `AreaMechanisms` and `AreaMessages` belong
-  to the area, so the area's header (`src/logic/area_village_caves.h`) lists the rows of every cave.
+  to the area, so the area's header (`src/logic/area_village_caves.h`) holds them.
 
 ## How a cave looks
 
@@ -336,8 +337,8 @@ A cave joins the outdoor map through passages.
 - Mechanisms are painted in their clear state. Each has a handler point on its tile and a row,
   with its kind, in the area's `AreaMechanisms` table, and each exit has a row in its `AreaPassages` table.
 - Every walkable cell can be reached once the mechanisms are open.
-- Each cave has a `<Cave>Rooms` rectangle and a row in `CAVE_LINKS`, and no other cave is in sight
-  from it.
+- Each cave has a `<Cave>Rooms` rectangle and a row in its link table, a new cave has its debug
+  start, and no other cave is in sight from it.
 - An animated tile is in sight of every floor cell.
 - The spawn is on a walkable cell with no handler.
 - The generator, `test_pipeline.py` and `test_content.py` all pass.

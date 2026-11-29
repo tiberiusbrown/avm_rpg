@@ -5,6 +5,15 @@
 
 namespace dialog {
 
+namespace abandoned_house {
+
+void stuck() {
+    ::dialog_show(NPC_ALDEN, F("It won't budge from this side. Long scratches run across the "
+                               "floor beside it...."));
+}
+
+} // namespace abandoned_house
+
 namespace bram {
 
 void blocked() {
@@ -62,6 +71,13 @@ void report() {
     ::dialog_show(NPC_ELIZA, F("Oh, thank goodness! I knew you could do it."));
 }
 
+void grateful() {
+    ::dialog_show(NPC_ELIZA, F("Thank you again, Alden. My home is quiet at last, and I can tend "
+                               "my garden in peace."));
+    ::dialog_show(NPC_ELIZA, F("If you're ever worn out, Corwin lets rooms at the inn. Don't "
+                               "push yourself too hard."));
+}
+
 } // namespace giant_rat
 
 namespace go_home {
@@ -86,6 +102,71 @@ void boulders() {
 
 } // namespace go_home
 
+namespace inn {
+
+bool offer() {
+    ::dialog_show(NPC_CORWIN, F("Welcome to the inn, traveler."));
+    return ::dialog_ask(NPC_CORWIN, F("A room for the night is 10 gold. Would you like one?"));
+}
+
+void directions() {
+    ::dialog_show(NPC_CORWIN, F("Thank you kindly. Yours is the only free room: the last one "
+                                "down the hall, at the east end."));
+}
+
+void declined() {
+    ::dialog_show(NPC_CORWIN, F("Another time, then. The fire's warm whenever you want it."));
+}
+
+void short_of_gold() {
+    ::dialog_show(NPC_CORWIN, F("I'm afraid that isn't quite enough. A room is 10 gold."));
+}
+
+void reserved() {
+    ::dialog_show(NPC_CORWIN, F("Your room is waiting: the last one down the hall, at the east "
+                                "end. Get some rest."));
+}
+
+void unpaid() {
+    ::dialog_show(NPC_ALDEN, F("I should pay Corwin for a room before I use a bed here."));
+}
+
+void taken() {
+    ::dialog_show(NPC_ALDEN, F("Someone else is staying here. I'd better leave their bed alone."));
+}
+
+void rested() {
+    ::dialog_show(NPC_ALDEN, F("Ahh... that's much better. We're all rested up."));
+}
+
+void isolde() {
+    ::dialog_show(NPC_ISOLDE, F("I only meant to stay one night. Then the bridge closed, and "
+                                "here I still am."));
+}
+
+void fenn() {
+    ::dialog_show(NPC_FENN, F("I can't settle. I walked all day to get here, and my feet haven't "
+                              "heard that we've stopped."));
+}
+
+void odile() {
+    ::dialog_show(NPC_ODILE, F("I came to study old writing. My books speak of a shrine to the "
+                               "study of magic somewhere near this village."));
+    ::dialog_show(NPC_ODILE, F("If its inscriptions survive, I doubt ordinary light would show "
+                               "them."));
+}
+
+} // namespace inn
+
+namespace inscription_shrine {
+
+void lantern() {
+    ::dialog_show(NPC_ALDEN, F("An old lantern.... Where its pale light falls, marks appear on "
+                               "the stones!"));
+}
+
+} // namespace inscription_shrine
+
 namespace opening {
 
 void hour() {
@@ -102,5 +183,45 @@ void be_free() {
 }
 
 } // namespace opening
+
+namespace shop {
+
+void welcome() {
+    ::dialog_show(NPC_MAREN, F("Welcome in! Potions, elixirs and the like. Have a look."));
+}
+
+} // namespace shop
+
+namespace village {
+
+void tilda() {
+    ::dialog_show(NPC_TILDA, F("Another beautiful day!"));
+    ::dialog_show(NPC_TILDA, F("I could stand out here all afternoon, watching the clouds go "
+                               "over."));
+}
+
+void rook() {
+    ::dialog_show(NPC_ROOK, F("The other night I could have sworn I saw a bat the size of a dog."));
+    ::dialog_show(NPC_ROOK, F("It went flapping over the rooftops, and I haven't slept right "
+                              "since."));
+}
+
+void willa() {
+    ::dialog_show(NPC_WILLA, F("Someone keeps the torches by that old mine burning, and it "
+                               "certainly isn't me."));
+}
+
+void hamlin() {
+    ::dialog_show(NPC_HAMLIN, F("The river's running high. With nobody allowed over the bridge, "
+                                "the fish have the far bank all to themselves."));
+}
+
+void petra() {
+    ::dialog_show(NPC_PETRA, F("Nobody has lived in that old house for years."));
+    ::dialog_show(NPC_PETRA, F("Still, some nights I hear something heavy scraping across its "
+                               "floor."));
+}
+
+} // namespace village
 
 } // namespace dialog

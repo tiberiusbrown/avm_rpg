@@ -51,6 +51,11 @@ work, rumors, or local history. Give each a reliable place to look for them,
 bounded movement, or an intelligible reason to move. Test approaches with
 the shared eight-slot actor pool full or near capacity.
 
+Residents hold their ground (`NPC_BODY_FIXED`). For a character that steps aside, a player who
+pushes it makes the engine search for a way around it one pixel at a time, which takes more than a
+frame on rough ground. Since a resident never yields, keep its site, leash and route clear of every
+way through, and a guest inside their own room; the content test checks both.
+
 Use a choice when distinct topics let the player explore at their own pace, and
 require an answer only when the story genuinely needs one. A short exchange is
 enough for many characters. Check the actual screen and handle closing a speech
@@ -209,6 +214,26 @@ relevant configuration, including dead ends, reverse entry, changing a
 lever twice, returning through a hazard, and reloading on either side of a
 barrier. Preserve a way out.
 
+### Debug starts
+
+A debug start begins a new game just inside one puzzle area, so that its puzzle can be tried
+without playing the game up to it. Set `DEBUG_START` in
+[`src/logic/debug_start.h`](../src/logic/debug_start.h) to the area, build, and press A at the
+title; set it back to `DEBUG_START_NONE` afterwards, which leaves the game as it ships. The content
+test fails while it names an area, so that such a build is not committed.
+
+A debug start takes the place of the saved game, whatever save there is, and every press of A at
+the title starts it afresh. The story is told and the menus unlocked, and the area's own puzzle is
+untouched. Saving during one overwrites the save slot.
+
+**Every puzzle interior area has a debug start.** With each new area:
+
+1. Add a value to `DEBUG_START_AREA`, and declare a `debug_start_<area>()`.
+2. Define it in `debug_start.cpp`: call `start_after_story()`, set any flag that the way into or out
+   of the area depends on, and `arrive<>()` at the outside end of its passage. Add its case to
+   `debug_start()`.
+3. Cover it in the story test's `debug_starts()`: the player arrives, and can walk out.
+
 ## Lore and rewards
 
 Reveal Venlor in small pieces through work, turns of phrase, inscriptions,
@@ -250,4 +275,6 @@ owning area's code.
 - [ ] Try alternate orders, cancellation, repeat interactions, save/load, and post-quest reactions.
 - [ ] Try puzzle branches and returns, including saving on either side of a mechanism.
 - [ ] Check warnings, recovery, readable dialog, and one-time rewards.
+- [ ] Give a new puzzle area its [debug start](#debug-starts), and leave `DEBUG_START` at
+      `DEBUG_START_NONE`.
 - [ ] Update the world bible and run asset, native, and guest validation.

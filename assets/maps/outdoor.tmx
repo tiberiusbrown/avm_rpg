@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="64" height="32" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="36">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="64" height="32" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="41">
  <properties>
   <property name="area_id" type="int" value="1"/>
   <property name="spawn" value="PlayerStart"/>
@@ -101,9 +101,9 @@
    </properties>
    <point/>
   </object>
-  <object id="18" name="SouthHouseDoor" x="776" y="360">
+  <object id="18" name="AbandonedHouseDoor" x="776" y="360">
    <properties>
-    <property name="handler" value="show_message"/>
+    <property name="handler" value="enter_house"/>
    </properties>
    <point/>
   </object>
@@ -149,7 +149,7 @@
    </properties>
    <point/>
   </object>
-  <object id="26" name="SouthHouseSign" x="792" y="376">
+  <object id="26" name="AbandonedHouseSign" x="792" y="376">
    <properties>
     <property name="handler" value="show_message"/>
    </properties>
@@ -185,6 +185,21 @@
    <properties>
     <property name="handler" value="take_passage"/>
    </properties>
+   <point/>
+  </object>
+  <object id="36" name="TildaSquare" x="712" y="200">
+   <point/>
+  </object>
+  <object id="37" name="RookCorner" x="824" y="264">
+   <point/>
+  </object>
+  <object id="38" name="WillaPath" x="488" y="376">
+   <point/>
+  </object>
+  <object id="39" name="HamlinBank" x="648" y="408">
+   <point/>
+  </object>
+  <object id="40" name="PetraLane" x="840" y="376">
    <point/>
   </object>
  </objectgroup>

@@ -27,3 +27,8 @@ SYSTEM: Press B to access the Party menu, which gives information on each party 
 ALDEN: The rat is gone, Eliza.
 
 ELIZA: Oh, thank goodness! I knew you could do it.
+
+## grateful
+ELIZA: Thank you again, Alden. My home is quiet at last, and I can tend my garden in peace.
+
+ELIZA: If you're ever worn out, Corwin lets rooms at the inn. Don't push yourself too hard.

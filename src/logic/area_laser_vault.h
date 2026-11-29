@@ -1,5 +1,5 @@
-#ifndef LOGIC_AREA_VILLAGE_DUNGEONS_H
-#define LOGIC_AREA_VILLAGE_DUNGEONS_H
+#ifndef LOGIC_AREA_LASER_VAULT_H
+#define LOGIC_AREA_LASER_VAULT_H
 
 #include "area_ids.h"
 #include "container_rewards.h"
@@ -8,28 +8,17 @@
 #include "overlay.h"
 #include "tile_ids.h"
 
-// The dungeons near the village. They share one map, one dungeon to a room, as the caves share the
-// caves map. This header owns that map's tables, which list every dungeon, and each dungeon's
-// content.
-//
-// The laser vault lies behind the mine door in the southern clearing. A beam of light must be led
-// by turning mirrors (laser_vault.h) into a crystal receptor, which opens the gate to a small vault
+// The laser vault, behind the mine door in the southern clearing. A beam of light must be led by
+// turning mirrors (laser_vault.h) into a crystal receptor, which opens the gate to a small vault
 // with a chest.
 
 namespace handler_impl {
 
-// A dungeon pairs the inside end of its passage with the floor that it serves. Both are map
-// markers. Quest guidance inside a dungeon points to that way out.
-struct DungeonLink {
-    TilePos exit;
-    TileRegion rooms;
-};
-
-inline constexpr DungeonLink DUNGEON_LINKS[] = {
+inline constexpr DungeonLink LASER_VAULT_LINKS[] = {
     {positions::LaserVaultExit, positions::LaserVaultRoomsRegion},
 };
 
-template <> struct AreaPassages<AREA_VILLAGE_DUNGEONS> {
+template <> struct AreaPassages<AREA_LASER_VAULT> {
     static constexpr Passage TABLE[] = {
         {positions::LaserVaultEntrance, positions::LaserVaultExit, -1},
     };
@@ -37,7 +26,7 @@ template <> struct AreaPassages<AREA_VILLAGE_DUNGEONS> {
 
 // The gate opens with the flag that solving the puzzle sets. The receptor lights on the overlay
 // with the beam.
-template <> struct AreaMechanisms<AREA_VILLAGE_DUNGEONS> {
+template <> struct AreaMechanisms<AREA_LASER_VAULT> {
     static constexpr Mechanism TABLE[] = {
         {MECHANISM_GATE, one_cell(positions::LaserVaultGate), FLAG_LASER_VAULT_SOLVED,
          DUNGEON_TILE_GATE_SIDE_OPEN},
@@ -51,7 +40,7 @@ struct ChestReward<positions::LaserVaultChest> : ContainerReward<25, ItemReward{
     static constexpr auto MESSAGE = F("You found 25 G and a Moon Shard!");
 };
 
-template <> struct AreaMessages<AREA_VILLAGE_DUNGEONS> {
+template <> struct AreaMessages<AREA_LASER_VAULT> {
     static constexpr Message TABLE[] = {
         {positions::LaserVaultPlaque, F("Turn the mirrors until the light finds its crystal.")},
         {positions::LaserVaultFixedMirror, F("This mirror is set fast in stone.")},

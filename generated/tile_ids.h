@@ -626,12 +626,12 @@ inline constexpr uint8_t DUNGEON_TILE_MIRROR_BACKSLASH = 102;
 inline constexpr uint8_t DUNGEON_TILE_MIRROR_FIXED = 103;
 inline constexpr uint8_t DUNGEON_TILE_LASER_SOURCE = 104;
 inline constexpr uint8_t DUNGEON_TILE_RECEPTOR = 105;
-inline constexpr uint8_t DUNGEON_TILE_ATLAS_6A = 106;
-inline constexpr uint8_t DUNGEON_TILE_ATLAS_6B = 107;
-inline constexpr uint8_t DUNGEON_TILE_ATLAS_6C = 108;
-inline constexpr uint8_t DUNGEON_TILE_ATLAS_6D = 109;
-inline constexpr uint8_t DUNGEON_TILE_ATLAS_6E = 110;
-inline constexpr uint8_t DUNGEON_TILE_ATLAS_6F = 111;
+inline constexpr uint8_t DUNGEON_TILE_SEAL_DIAMOND = 106;
+inline constexpr uint8_t DUNGEON_TILE_SEAL_CIRCLE = 107;
+inline constexpr uint8_t DUNGEON_TILE_SEAL_TRIANGLE = 108;
+inline constexpr uint8_t DUNGEON_TILE_SEAL_SQUARE = 109;
+inline constexpr uint8_t DUNGEON_TILE_LANTERN_PEDESTAL = 110;
+inline constexpr uint8_t DUNGEON_TILE_BRAZIER_COLD = 111;
 inline constexpr uint8_t DUNGEON_TILE_CARPET_BOTTOM_LEFT = 112;
 inline constexpr uint8_t DUNGEON_TILE_CARPET_BOTTOM = 113;
 inline constexpr uint8_t DUNGEON_TILE_CARPET_BOTTOM_RIGHT = 114;
@@ -823,8 +823,8 @@ inline constexpr uint8_t HOUSE_TILE_SHELF_BOTTLES = 40;
 inline constexpr uint8_t HOUSE_TILE_WEAPONS = 41;
 inline constexpr uint8_t HOUSE_TILE_TROPHY = 42;
 inline constexpr uint8_t HOUSE_TILE_HANGING_PANS = 43;
-inline constexpr uint8_t HOUSE_TILE_ATLAS_2C = 44;
-inline constexpr uint8_t HOUSE_TILE_ATLAS_2D = 45;
+inline constexpr uint8_t HOUSE_TILE_COBWEB = 44;
+inline constexpr uint8_t HOUSE_TILE_WINDOW_BOARDED = 45;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_2E = 46;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_2F = 47;
 inline constexpr uint8_t HOUSE_TILE_DOOR_CLOSED = 48;
@@ -838,9 +838,9 @@ inline constexpr uint8_t HOUSE_TILE_BOOKCASE = 55;
 inline constexpr uint8_t HOUSE_TILE_BOOKCASE_SPARSE = 56;
 inline constexpr uint8_t HOUSE_TILE_CUPBOARD = 57;
 inline constexpr uint8_t HOUSE_TILE_WARDROBE = 58;
-inline constexpr uint8_t HOUSE_TILE_ATLAS_3B = 59;
-inline constexpr uint8_t HOUSE_TILE_ATLAS_3C = 60;
-inline constexpr uint8_t HOUSE_TILE_ATLAS_3D = 61;
+inline constexpr uint8_t HOUSE_TILE_TABLE_WORKSHOP_RECORD = 59;
+inline constexpr uint8_t HOUSE_TILE_TABLE_SURVEY_NOTES = 60;
+inline constexpr uint8_t HOUSE_TILE_TABLE_BROKEN = 61;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_3E = 62;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_3F = 63;
 inline constexpr uint8_t HOUSE_TILE_FLOOR_WOOD_A = 64;
@@ -858,7 +858,7 @@ inline constexpr uint8_t HOUSE_TILE_TRAPDOOR = 75;
 inline constexpr uint8_t HOUSE_TILE_DOORMAT = 76;
 inline constexpr uint8_t HOUSE_TILE_RUG_SMALL = 77;
 inline constexpr uint8_t HOUSE_TILE_FLOOR_WOOD_D = 78;
-inline constexpr uint8_t HOUSE_TILE_ATLAS_4F = 79;
+inline constexpr uint8_t HOUSE_TILE_DEBRIS = 79;
 inline constexpr uint8_t HOUSE_TILE_RUG_TOP_LEFT = 80;
 inline constexpr uint8_t HOUSE_TILE_RUG_TOP = 81;
 inline constexpr uint8_t HOUSE_TILE_RUG_TOP_RIGHT = 82;
@@ -878,7 +878,7 @@ inline constexpr uint8_t HOUSE_TILE_BENCH = 95;
 inline constexpr uint8_t HOUSE_TILE_RUG_LEFT = 96;
 inline constexpr uint8_t HOUSE_TILE_RUG_CENTER = 97;
 inline constexpr uint8_t HOUSE_TILE_RUG_RIGHT = 98;
-inline constexpr uint8_t HOUSE_TILE_ATLAS_63 = 99;
+inline constexpr uint8_t HOUSE_TILE_FLOOR_SCRATCHES = 99;
 inline constexpr uint8_t HOUSE_TILE_BED_HEAD = 100;
 inline constexpr uint8_t HOUSE_TILE_DRESSER = 101;
 inline constexpr uint8_t HOUSE_TILE_CABINET = 102;
@@ -894,7 +894,7 @@ inline constexpr uint8_t HOUSE_TILE_SACK = 111;
 inline constexpr uint8_t HOUSE_TILE_RUG_BOTTOM_LEFT = 112;
 inline constexpr uint8_t HOUSE_TILE_RUG_BOTTOM = 113;
 inline constexpr uint8_t HOUSE_TILE_RUG_BOTTOM_RIGHT = 114;
-inline constexpr uint8_t HOUSE_TILE_ATLAS_73 = 115;
+inline constexpr uint8_t HOUSE_TILE_CHAIR_TOPPLED = 115;
 inline constexpr uint8_t HOUSE_TILE_BED_FOOT = 116;
 inline constexpr uint8_t HOUSE_TILE_PLANT = 117;
 inline constexpr uint8_t HOUSE_TILE_VASE = 118;
@@ -987,8 +987,8 @@ inline constexpr uint8_t HOUSE_TILE_ATLAS_CC = 204;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_CD = 205;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_CE = 206;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_CF = 207;
-inline constexpr uint8_t HOUSE_TILE_TABLE_WORKSHOP_RECORD = 208;
-inline constexpr uint8_t HOUSE_TILE_TABLE_SURVEY_NOTES = 209;
+inline constexpr uint8_t HOUSE_TILE_ATLAS_D0 = 208;
+inline constexpr uint8_t HOUSE_TILE_ATLAS_D1 = 209;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_D2 = 210;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_D3 = 211;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_D4 = 212;
@@ -1037,7 +1037,7 @@ inline constexpr uint8_t HOUSE_TILE_ATLAS_FE = 254;
 inline constexpr uint8_t HOUSE_TILE_COUNT = 255;
 // The atlas frames in the tileset's sprite sheets. The sheets stop after the highest
 // tile that has art or is painted on a map, and a wind block follows them.
-inline constexpr uint16_t HOUSE_TILE_SPRITE_COUNT = 210;
+inline constexpr uint16_t HOUSE_TILE_SPRITE_COUNT = 126;
 inline constexpr uint8_t TILESET_BLOCKED[] = {
     63, 240, 63, 255, 63, 255, 255, 255, 14, 255, 0, 253, 8, 255, 8, 248,
     255, 191, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
@@ -1045,10 +1045,11 @@ inline constexpr uint8_t TILESET_BLOCKED[] = {
     255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
     255, 31, 255, 103, 8, 34, 255, 255, 255, 171, 192, 255, 248, 255, 248, 255,
     193, 255, 128, 255, 128, 255, 128, 255, 193, 255, 255, 255, 255, 255, 255, 255,
-    255, 31, 255, 239, 255, 255, 225, 255, 0, 128, 240, 255, 248, 255, 248, 255,
+    255, 31, 255, 239, 255, 255, 225, 255, 0, 0, 240, 255, 240, 255, 248, 255,
     255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
 };
 // The images of npc_static.png, which static NPCs name as their sprite_row.
 inline constexpr uint8_t NPC_STATIC_BOULDER = 0;
 inline constexpr uint8_t NPC_STATIC_BOULDER_SPLIT = 1;
-inline constexpr uint8_t NPC_STATIC_COUNT = 2;
+inline constexpr uint8_t NPC_STATIC_DRESSER = 2;
+inline constexpr uint8_t NPC_STATIC_COUNT = 3;

@@ -83,7 +83,8 @@ collision, cached tiles, NPC clearance, saves and rules never read it.
   chunks of the tile window run. `overlay_first_in(region, part)` picks one of them each frame: the
   one whose part holds the region's first tile in view. The laser vault puts one handler on its
   whole region, keeps it for the first tile of each chunk's part with a `requires` clause, and
-  copies its whole beam once a frame from whichever chunk leads.
+  copies its whole beam once a frame from whichever chunk leads. Single marks, such as the
+  inscription shrine's hidden markings, take a tile handler on each of their cells instead.
 - `rpg_render_world` draws it with `avm_draw_tilemap_u8_plus_mask_skip` only while it holds a
   frame, using the sheet of the current animation phase (`overlay_phase_sprites`), as terrain does.
   It is placed by the world tiles it was laid over, so a dialog's shorter, shifted view shows the

@@ -12,7 +12,7 @@ guides, which build on this one.
 | --- | --- | --- | --- | --- |
 | `house.tsx` | `tiles16_house.png` | Houses, shops and cellars | `village_interiors.tmx` | this guide |
 | `cave.tsx` | `tiles16_cave.png` | Caves and mines | `village_caves.tmx` (and battlefields) | [AUTHORING_CAVE.md](AUTHORING_CAVE.md) |
-| `dungeon.tsx` | `tiles16_dungeon.png` | Dungeons, crypts and halls | `village_dungeons.tmx`, `ritual.tmx` | [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) |
+| `dungeon.tsx` | `tiles16_dungeon.png` | Dungeons, crypts and halls | `laser_vault.tmx`, `inscription_shrine.tmx`, `ritual.tmx` | [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) |
 
 ## Files
 
@@ -39,6 +39,9 @@ guides, which build on this one.
 - **Do not leave cells unpainted.** An unpainted cell is not drawn at all, so it shows
   whatever was on the screen before. Use `0x00` for all empty space.
 - `0xFF` is reserved. Unnamed cells are `ATLAS_XX` and are solid.
+- **Keep atlases compact.** Draw a new tile in a free cell among the ones in use. Every row of an
+  atlas up to its highest named tile is exported, with its animation phases, so one tile far down
+  the sheet costs kilobytes of flash.
 - Some symbols repeat across tilesets, such as `POT` and `CHEST_CLOSED`. They are
   separate cells in separate atlases.
 
@@ -182,7 +185,9 @@ all of them:
 ## The house map
 
 All house interiors live in `village_interiors.tmx`, one room per house. One map costs one area
-ID and one tileset, and it keeps every house of a region in one place.
+ID and one tileset, and it keeps every house of a region in one place. Only such trivial
+interiors share a map: a dungeon, or any other area with logic of its own, has its own map, area
+header and sources.
 
 - **Keep rooms apart.** No painted cell of another room may be on screen from anywhere
   the player can stand. Leave at least five void cells between two rooms in every
@@ -235,6 +240,8 @@ without a wall pattern, so they suit all three wall styles.
 | `0x29` | `WEAPONS` | no | Shield over crossed swords. |
 | `0x2A` | `TROPHY` | no | Mounted antlers. |
 | `0x2B` | `HANGING_PANS` | no | Rail with a pan and ladles. Kitchen walls. |
+| `0x2C` | `COBWEB` | no | Cobwebs across the wall, stirring. Neglected rooms. |
+| `0x2D` | `WINDOW_BOARDED` | no | Window nailed shut with boards. |
 | `0x35` | `FIREPLACE` | no | Unlit fireplace. |
 | `0x36` | `FIREPLACE_LIT` | no | Fireplace with a fire. |
 | `0x37` | `BOOKCASE` | no | Tall bookcase, full. |
@@ -271,6 +278,8 @@ Floors. All are fully walkable.
 | `0x49` | `FLOOR_PLAIN_B` | yes | Bare floor. |
 | `0x4C` | `DOORMAT` | yes | Striped doormat. Put it on the floor cell above an `EDGE_TOP_EXIT`. |
 | `0x4D` | `RUG_SMALL` | yes | Oval rug with a border, one cell. |
+| `0x4F` | `DEBRIS` | yes | Scattered splinters and shards. |
+| `0x63` | `FLOOR_SCRATCHES` | yes | Long scrape marks, where something heavy has been dragged. |
 
 A rug of two or more cells in each direction uses the 3x3 block. Choose each cell by its
 place in the rug, as for flat roofs outdoors.
@@ -342,6 +351,10 @@ Other objects:
 | `0x79` | `POT_BROKEN` | partly | Broken pot. The collected state of `POT`. |
 | `0x7A` | `CHEST_CLOSED` | partly | Closed chest with a rounded lid and a lock. Collectible, as outdoors. |
 | `0x7B` | `CHEST_OPEN` | partly | Opened chest with its lid raised. The collected state of `CHEST_CLOSED`. |
+| `0x3B` | `TABLE_WORKSHOP_RECORD` | no | Table with a written record. |
+| `0x3C` | `TABLE_SURVEY_NOTES` | no | Table with survey notes. |
+| `0x3D` | `TABLE_BROKEN` | partly | Collapsed table. |
+| `0x73` | `CHAIR_TOPPLED` | partly | Chair lying on its side. |
 
 Rules for houses:
 
@@ -372,10 +385,14 @@ Rules for houses:
 - **A rug is at least 2x2.** For one cell, use `RUG_SMALL` or `DOORMAT`. Lay a rug as a
   complete rectangle with each piece in its place. Only furniture inside the outline may hide a
   center piece, so keep a rug's outline cells free. The content test checks every rug.
-- **Shop and inn.** No shop or inn service is wired yet. A counter handler goes on the counter
-  cell, with the floor south of it clear so the player can face it.
-- **Document tables.** `TABLE_WORKSHOP_RECORD` (`0xD0`) and `TABLE_SURVEY_NOTES` (`0xD1`) show
+- **Shop and inn.** A keeper stands behind a counter that has `shop_counter` or `inn_counter` on
+  every cell, with the floor south of it clear so the player can face it. The inn's free bed takes
+  `inn_bed` and every other guest's bed `inn_taken_bed`, on both cells, and each guest room is
+  closed off behind an `ARCHWAY` of its own.
+- **Document tables.** `TABLE_WORKSHOP_RECORD` (`0x3B`) and `TABLE_SURVEY_NOTES` (`0x3C`) show
   written pages. Leave a clear adjacent cell for reading.
+- **Abandoned rooms** take cobwebs and a boarded window on the wall, and debris, scratches, broken
+  and toppled furniture on the floor. Keep a clear path through the mess.
 - **Interactive tiles block.** A pot or chest takes its handler point on its own
   cell, and the player interacts from the next cell while facing it. Content code records
   the collected state, as outdoors.
@@ -394,7 +411,8 @@ phase layer atlases and the ambient classes. The house tileset's layers are
 `tiles16_house_phase1.png` to `tiles16_house_phase3.png`.
 
 - Animated house tiles: `SCONCE`, `FIREPLACE_LIT`, `TABLE_CANDLE`, `CANDELABRA` (flames),
-  `CLOCK` (pendulum), `CAULDRON` (bubbles), `STOVE` (steam) and `WINDOW_CURTAINS` (curtains).
+  `CLOCK` (pendulum), `CAULDRON` (bubbles), `STOVE` (steam), `WINDOW_CURTAINS` (curtains) and
+  `COBWEB`.
 - The floor cells of the wood, tile, checker, stone and plain families have the ambient class
   `floor`: a moth or a drifting speck of dust appears over them. Rugs and the doormat have no
   class.

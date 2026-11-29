@@ -1258,3 +1258,32 @@ outdoors, so both answers are kept in RAM.
 Remaining limits: area numbers are bytes, the room table holds at most 255 rooms, chunk numbers
 are 16 bits, and the compiler expands at most 2,048 items in one fold, so one area's map sites, and
 the NPC sites of all areas, stay within that.
+
+## Village services, residents and the inscription shrine (2026-11-29)
+
+A one-off device probe on the QA package walked the new content. It is not part of
+`rpg_integration`, since every frame measured here stays under 90% of the budget.
+
+| Walks | Worst frame, cycles |
+|---|---:|
+| Past the village's new residents | 277,912 |
+| The shop: entry, greeting and shop screen | 221,424 |
+| The inn: lobby, guest rooms and a night's rest | 268,750 |
+| The abandoned house | 205,739 |
+| The shrine: lantern, cursed floor, seals, chest and return | 262,073 |
+
+A walk into a resident who yielded took up to 730,008 cycles a frame, nearly all of it in the
+detour search (`player_segment` and its terrain checks), so residents hold their ground
+(`NPC_BODY_FIXED`). The same walk's worst frame is then 235,894. The search is unchanged.
+
+| Resource | Before | After |
+|---|---:|---:|
+| Static RAM, bytes | 702 | 703 |
+| Stack bound, bytes | 236 | 239 |
+| `.text`, bytes | 129,165 | 145,021 |
+| `.rodata`, bytes | 328,510 | 326,893 |
+
+The added static byte is `shop_requested`, which full LTO removed while nothing set it. Of the new
+code, the shrine's chunk handlers take about 6.5 kB, since each marked cell has its own, the
+village interiors' handlers 4.4 kB, and the shop screen, now reachable, 2.5 kB. `.rodata` shrinks
+because the house tileset now exports 126 tiles rather than 210.

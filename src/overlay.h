@@ -23,6 +23,10 @@ inline constexpr uint8_t OVERLAY_EMPTY = 0xFF;
 //
 // The laser vault's frames cover their cells whole: a turning mirror either way, bare or with the
 // beam turning on one of its faces, and the crystal receptor lit by a beam from one side.
+//
+// The inscription shrine's frames are the markings that its lantern reveals, in the order of
+// SHRINE_SEAL for the symbols and counting up for the numbers, and the flame that stands over a
+// lit seal.
 enum OVERLAY_FRAME : uint8_t {
     OVERLAY_BEAM_HORIZONTAL,
     OVERLAY_BEAM_VERTICAL,
@@ -49,6 +53,17 @@ enum OVERLAY_FRAME : uint8_t {
     OVERLAY_RECEPTOR_EAST,
     OVERLAY_RECEPTOR_SOUTH,
     OVERLAY_RECEPTOR_WEST,
+    OVERLAY_RUNE_PATH,
+    OVERLAY_RUNE_PASSAGE,
+    OVERLAY_RUNE_DIAMOND,
+    OVERLAY_RUNE_CIRCLE,
+    OVERLAY_RUNE_TRIANGLE,
+    OVERLAY_RUNE_SQUARE,
+    OVERLAY_RUNE_ONE,
+    OVERLAY_RUNE_TWO,
+    OVERLAY_RUNE_THREE,
+    OVERLAY_RUNE_FOUR,
+    OVERLAY_SEAL_LIT,
     OVERLAY_FRAME_COUNT
 };
 

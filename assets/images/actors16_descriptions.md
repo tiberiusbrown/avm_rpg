@@ -54,21 +54,21 @@ south-facing idle frame (column 6).
 | Row | Sex | Hair | Head covering | Distinguishing detail | Used by |
 | --- | --- | --- | --- | --- | --- |
 | 0 | male | medium brown, short, fringe | none | none | player (`NPC_ALDEN`) |
-| 1 | male | black, short, heavy fringe | none | none | unused |
-| 2 | male | white, short | none | thick dark brows | unused |
+| 1 | male | black, short, heavy fringe | none | none | Hamlin (`NPC_HAMLIN`) |
+| 2 | male | white, short | none | thick dark brows | Corwin (`NPC_CORWIN`) |
 | 3 | male | hidden by the hood | white pointed hood | strap or lacing marks | unused |
-| 4 | male | black, short, heavy fringe | none | black eyepatch with strap; pin at the collar | unused |
+| 4 | male | black, short, heavy fringe | none | black eyepatch with strap; pin at the collar | Fenn (`NPC_FENN`) |
 | 5 | male | medium brown, short | white headband | none | unused |
-| 6 | male | dark brown, short, ruffled | none | strap or lacing marks | unused |
+| 6 | male | dark brown, short, ruffled | none | strap or lacing marks | Rook (`NPC_ROOK`) |
 | 7 | male | bald; black hair ring at the back | none | black moustache; wide dark sash | Bram (`NPC_BRAM`) |
 | 8 | female | medium brown, long, centre parting | none | none | Eliza (`NPC_ELIZA`) |
 | 9 | female | black, long, centre parting | none | none | unused |
-| 10 | female | pale blond, long (assigned) | none | thick dark brows | unused |
-| 11 | female | medium brown, long, straight strands | none | smile; collar and hip marks | unused |
-| 12 | female | black, long | wide-brimmed hat | none | unused |
-| 13 | female | dark brown, long, ruffled | none | collar and hip marks | unused |
-| 14 | female | medium brown, long | polka-dot kerchief | dark waist sash | unused |
-| 15 | female | silver-gray, long, centre parting | none | no brows | unused |
+| 10 | female | pale blond, long (assigned) | none | thick dark brows | Tilda (`NPC_TILDA`) |
+| 11 | female | medium brown, long, straight strands | none | smile; collar and hip marks | Willa (`NPC_WILLA`) |
+| 12 | female | black, long | wide-brimmed hat | none | Isolde (`NPC_ISOLDE`) |
+| 13 | female | dark brown, long, ruffled | none | collar and hip marks | Petra (`NPC_PETRA`) |
+| 14 | female | medium brown, long | polka-dot kerchief | dark waist sash | Maren (`NPC_MAREN`) |
+| 15 | female | silver-gray, long, centre parting | none | no brows | Odile (`NPC_ODILE`) |
 
 ## Rows
 
@@ -86,6 +86,8 @@ Used by the player and Alden's (`NPC_ALDEN`) party slot.
 
 ### Row 1: black short hair
 
+Used by Hamlin (`NPC_HAMLIN`).
+
 - **Sex:** male.
 - **Hair:** black, short, falling over the forehead in a heavy fringe, with a small
   tip at the centre. The back of the head is solid black with two white glints.
@@ -94,6 +96,8 @@ Used by the player and Alden's (`NPC_ALDEN`) party slot.
 - **Basis:** S frame rows 1-4 solid black with white glints.
 
 ### Row 2: white short hair
+
+Used by Corwin (`NPC_CORWIN`).
 
 - **Sex:** male.
 - **Hair:** white (reads as white or silver), short and smooth with two dark specks.
@@ -120,6 +124,8 @@ Used by the player and Alden's (`NPC_ALDEN`) party slot.
 
 ### Row 4: eyepatch
 
+Used by Fenn (`NPC_FENN`).
+
 - **Sex:** male.
 - **Hair:** black, short, heavy fringe, drawn as in row 1.
 - **Head covering:** none.
@@ -141,6 +147,8 @@ Used by the player and Alden's (`NPC_ALDEN`) party slot.
   and below it in the N frame.
 
 ### Row 6: dark brown ruffled hair
+
+Used by Rook (`NPC_ROOK`).
 
 - **Sex:** male.
 - **Hair:** dark brown, short, with a dense ruffled or slightly curly texture and a
@@ -185,6 +193,8 @@ Used by Eliza (`NPC_ELIZA`).
 
 ### Row 10: pale blond, long
 
+Used by Tilda (`NPC_TILDA`).
+
 - **Sex:** female.
 - **Hair:** pale blond or white, long to mid-back and smooth, with a few dark
   specks. **Assigned** blond; the sprite is only white with specks.
@@ -194,6 +204,8 @@ Used by Eliza (`NPC_ELIZA`).
 - **Basis:** white head with dark bar on pixel row 4 of the S frame.
 
 ### Row 11: brown, long, straight strands
+
+Used by Willa (`NPC_WILLA`).
 
 - **Sex:** female.
 - **Hair:** medium brown, long, with a straight fringe and no parting. It is drawn
@@ -208,6 +220,8 @@ Used by Eliza (`NPC_ELIZA`).
 
 ### Row 12: black, long, wide-brimmed hat
 
+Used by Isolde (`NPC_ISOLDE`).
+
 - **Sex:** female.
 - **Hair:** black, long to mid-back. It is covered on top; the long hair shows below
   the brim from behind and the sides.
@@ -219,6 +233,8 @@ Used by Eliza (`NPC_ELIZA`).
 
 ### Row 13: dark brown ruffled, long
 
+Used by Petra (`NPC_PETRA`).
+
 - **Sex:** female.
 - **Hair:** dark brown, long, with the same ruffled or slightly curly texture as
   row 6.
@@ -227,6 +243,8 @@ Used by Eliza (`NPC_ELIZA`).
 - **Basis:** checker texture over the whole head, continuing below it.
 
 ### Row 14: brown, long, kerchief
+
+Used by Maren (`NPC_MAREN`).
 
 - **Sex:** female.
 - **Hair:** medium brown, long. It is covered on top; the hatched hair shows below
@@ -238,6 +256,8 @@ Used by Eliza (`NPC_ELIZA`).
   extra dark row on the body.
 
 ### Row 15: silver-gray, long, parted
+
+Used by Odile (`NPC_ODILE`).
 
 - **Sex:** female.
 - **Hair:** silver-gray (white with a few sparse dark diagonal strokes), long to

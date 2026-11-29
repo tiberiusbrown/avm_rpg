@@ -316,6 +316,14 @@ template <TilePos POS> void take_passage(Gameplay<POS>) {
         teleport_player<passage_arrival<POS>()>(passage_facing<POS>());
 }
 
+// A dungeon pairs the inside end of its passage with the floor that it serves. Both are map
+// markers. Quest guidance inside a dungeon points to that way out. Each dungeon's area header
+// lists its own, and quest_runtime.cpp gathers them.
+struct DungeonLink {
+    TilePos exit;
+    TileRegion rooms;
+};
+
 } // namespace handler_impl
 
 #endif

@@ -12,9 +12,13 @@ only way out, so the first task is to push them aside and walk home. There Eliza
 problem: a giant rat in her bedroom, in the house across the village. A boulder in the woods at
 the north edge of the first clearing hides an optional [cave](docs/game_logic.md#73-lights-out-cave)
 with a floor puzzle and a chest, and a mine door in the southern clearing leads to an optional
-[vault](docs/game_logic.md#74-laser-vault) where turning mirrors lead a beam of light. The
-[world bible](docs/world_bible.md) describes the village, its residents and the story so far, and
-the [game logic canon](docs/game_logic.md) details the shipped quests.
+[vault](docs/game_logic.md#74-laser-vault) where turning mirrors lead a beam of light. In the
+village, a dresser in an abandoned house hides a way down into
+[a shrine](docs/game_logic.md#75-the-abandoned-house-and-the-forgotten-inscription) whose lantern
+shows hidden markings. The shop sells supplies, the inn lets a room to rest in for 10 gold, and
+the villagers have a few words for a passer-by. The [world bible](docs/world_bible.md) describes
+the village, its residents and the story so far, and the [game logic canon](docs/game_logic.md)
+details the shipped quests.
 
 Teleports, including entering and leaving buildings, use the same 320 ms dither fade through
 black as battles. The destination's camera, tile cache and actors are prepared while the screen
@@ -288,16 +292,16 @@ player hears: see the environment sounds under the music section above.
 The outdoor map is 64x32 tiles: the starting clearing, the boulder gate, a southern clearing
 with the mine door of the laser vault, and the village with its river and bridge, walled by
 cliffs, water, forest and rocks. The village houses stand at uneven distances along winding
-streets with signs by their doors. Alden's home, Eliza's home, the Shop and the Inn
-share the village interiors map: face a door and press A to enter, and walk out through the exit at
-the bottom of the room to leave. The caves near the village share a map of their own, and so do
-the dungeons.
+streets with signs by their doors. Alden's home, Eliza's home, the Shop, the Inn and an abandoned
+house share the village interiors map: face a door and press A to enter, and walk out through the
+exit at the bottom of the room to leave. The lights-out cave, the laser vault and the shrine each
+have a floor of their own, the dungeons each on a map of their own.
 
 **Static objects**, such as the boulders, are kinematic NPCs drawn from their own image sheet.
 The player collides with their 16x16 square, and puzzle logic moves them tile by tile. See
 [static objects](docs/essential_npcs.md#static-objects).
 
-**This development build requires save version 28.** The traveler's saved party identity is
+**This development build requires save version 29.** The traveler's saved party identity is
 `NPC_ALDEN`, so earlier development saves are rejected. The live, pointer-free
 `Game` struct is saved directly from AVM's `.saved` prefix, including 16 defeated-enemy
 bits, the shared two-byte respawn countdown and the 64 transient bits of the current visit to an
@@ -321,10 +325,12 @@ reports are verified by the full-LTO guest link.
   `tiles16_house_phase*.png`: the animation frames of the tiles. `assets/images/ambient16.png`:
   the ambient creatures. See [Environment animation](#environment-animation).
 - `assets/maps/village_interiors.tmx`: the inside of every house, entered through the house doors.
-- `assets/maps/village_caves.tmx`: the caves near the village, one cave to a room, entered through
-  passages. `village_dungeons.tmx` holds the dungeons near the village the same way.
+- `assets/maps/village_caves.tmx`: the lights-out cave, entered through a passage.
+  `laser_vault.tmx` and `inscription_shrine.tmx` are the dungeons near the village, one map to
+  each. Only trivial interiors, such as the village houses, share a map.
 - `assets/images/overlay16.png` and `overlay16_phase*.png`: the frames of the
-  [overlay](docs/chunk_world.md#overlay), such as the laser vault's beam.
+  [overlay](docs/chunk_world.md#overlay), such as the laser vault's beam and the shrine's hidden
+  markings.
 - `assets/tilesets/house.tsx`, `cave.tsx` and `dungeon.tsx`, with `tiles16_house.png`,
   `tiles16_cave.png` and `tiles16_dungeon.png`: the interior tilesets. Each map uses one
   tileset, and the game draws each area with its own. Battlefields use all of them. See
@@ -346,8 +352,9 @@ reports are verified by the full-LTO guest link.
   `mechanisms.h` holds what the environments share: flag-driven cells (levers, plates, doors,
   chests), each with a mechanism kind that decides how it is worked and how it sounds, messages
   that only show words, and passages between areas. `area_village.h` has the villagers, the
-  boulders, the enemy catalog, the signs and the houses. `story.cpp` calls into each quest's story,
-  and each `cutscene_*.cpp` stages a cutscene.
+  boulders, the enemy catalog, the signs and the houses, and `village_services.*` the shop, the
+  inn and the villagers' words. Each dungeon has an area header and sources of its own.
+  `story.cpp` calls into each quest's story, and each `cutscene_*.cpp` stages a cutscene.
 - `assets/dialog/*.md`: the spoken words, one script per quest or scene. `tools/compile_dialog.py`
   turns each heading into a C++ function in `generated/dialog.h`. See
   [writing dialog](docs/content_authoring.md#writing-dialog). `tests/test_dialog.py` covers the
@@ -491,6 +498,11 @@ checkout's `avm_sdk_install` CMake target before building.
 
 For map and story changes, follow the [content authoring guide](docs/content_authoring.md).
 The advisory review can run with `python tools/review_content_density.py`.
+
+To try a puzzle area without playing up to it, set `DEBUG_START` in
+[`src/logic/debug_start.h`](src/logic/debug_start.h) to the area, build, and press A at the title.
+Set it back to `DEBUG_START_NONE` afterwards. See
+[debug starts](docs/content_authoring.md#debug-starts).
 
 From this repository root:
 

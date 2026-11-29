@@ -1,6 +1,6 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 28`
+**Save format:** `SAVE_VERSION = 29`
 
 **Implemented quests:** Go Home and Eliza's Giant Rat.
 
@@ -28,19 +28,20 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | Area | ID | Tileset | Implemented use |
 |---|---:|---|---|
 | `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, the southern clearing with the mine door of the laser vault, and the village with its river bridge (64x32) |
-| `AREA_VILLAGE_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop and the Inn (76x11) |
+| `AREA_VILLAGE_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop, the Inn and the abandoned house (98x11) |
 | `AREA_RITUAL` | 3 | Dungeon | The ritual chamber of the opening cutscene (30x14). No door, passage, actor or handler leads there, and the player never enters it |
 | `AREA_VILLAGE_CAVES` | 4 | Cave | The caves near the village, one cave to a room: the lights-out cave (10x9) |
-| `AREA_VILLAGE_DUNGEONS` | 5 | Dungeon | The dungeons near the village, one dungeon to a room: the laser vault (19x11) |
+| `AREA_LASER_VAULT` | 5 | Dungeon | The laser vault (19x11) |
+| `AREA_INSCRIPTION_SHRINE` | 6 | Dungeon | The Forgotten Inscription (21x14) |
 
-A new cave of the village joins `AREA_VILLAGE_CAVES` as a room of its own, with its floor
-region in `handler_impl::CAVE_LINKS` and its passage in the area's table, both in
-`src/logic/area_village_caves.h`. A new dungeon joins `AREA_VILLAGE_DUNGEONS` the same way, with
-`handler_impl::DUNGEON_LINKS` and the passage table of `src/logic/area_village_dungeons.h`. Cave
-and dungeon battlefields wait for authored encounters.
+Each dungeon is an area of its own, with its map, area header and passage table, and lists its way
+out in a `DungeonLink` table that quest guidance reads (`handler_impl::LASER_VAULT_LINKS`,
+`INSCRIPTION_SHRINE_LINKS`). The lights-out cave is a room of `AREA_VILLAGE_CAVES`
+(`handler_impl::CAVE_LINKS`). Only trivial interiors, such as the village houses, share a map.
+Cave and dungeon battlefields wait for authored encounters.
 
 House doors and exits are paired by `handler_impl::HOUSE_LINKS` in
-`src/logic/area_village.h`: `Alden`, `Eliza`, `Shop`, `Inn` (`<Name>Door` ↔ `<Name>Exit`, with
+`src/logic/area_village.h`: `Alden`, `Eliza`, `Shop`, `Inn`, `AbandonedHouse` (`<Name>Door` ↔ `<Name>Exit`, with
 `<Name>RoomsRegion` as the floor). Facing a door and pressing A enters; walking onto the exit
 leaves, in front of the door. `ElizaRoomsRegion` includes the bedroom,
 `ElizaBedroomRegion`, which a hallway joins to the living room. Eliza's home is the northeast
@@ -59,8 +60,22 @@ means no identity.
 | `NPC_BOULDER_A`–`NPC_BOULDER_D` | 4–7 | Static object | `BoulderA`–`BoulderD` in the boulder gate. Unnamed; pushed with A |
 | `NPC_HOODED_FIGURE` | 8 | None | The necromancer of the opening cutscene; a named speaker with a portrait (`Hooded Figure`), never placed on a map. The cutscene draws actor sprite row 31 |
 | `NPC_LIGHTS_OUT_CAVE_BOULDER` | 9 | Static object | `LightsOutCaveEntrance` until `FLAG_LIGHTS_OUT_CAVE_OPENED`, then `LightsOutCaveBoulderAside`. Unnamed; pushed with A (§7.3) |
+| `NPC_MAREN` | 10 | Fixed character | `ShopkeeperPost`, behind the shop counter. Keeps the shop (§4.4) |
+| `NPC_CORWIN` | 11 | Fixed character | `InnkeeperPost`, behind the inn counter. Keeps the inn (§4.4) |
+| `NPC_ISOLDE` | 12 | Fixed character, standing | `InnGuestStanding`, a guest room of the inn |
+| `NPC_FENN` | 13 | Fixed character, wandering 16x16 pixels | `InnGuestWandering`, a guest room |
+| `NPC_ODILE` | 14 | Fixed character, route `InnGuestPace` | `InnGuestPacing`, a guest room |
+| `NPC_TILDA` | 15 | Fixed character, wandering 16x8 pixels | `TildaSquare` |
+| `NPC_ROOK` | 16 | Fixed character, wandering 24x8 pixels | `RookCorner` |
+| `NPC_WILLA` | 17 | Fixed character, wandering 16x16 pixels | `WillaPath` |
+| `NPC_HAMLIN` | 18 | Fixed character, standing | `HamlinBank` |
+| `NPC_PETRA` | 19 | Fixed character, standing | `PetraLane` |
+| `NPC_ABANDONED_HOUSE_DRESSER` | 20 | Static object | `AbandonedHouseTrapdoor`, then `AbandonedHouseDresserAside` once aside (§7.5). Unnamed; pushed with A |
 
-`NPC_ID_LIMIT = 10`. Enemy identities start at 10.
+`NPC_ID_LIMIT = 21`. Enemy identities start at 21.
+
+The keepers, guests and villagers are **fixed characters**: they never yield to the player. A
+villager's site and leash leave every way open, and a guest never leaves their room.
 
 **Static objects** are NPCs drawn from `assets/images/npc_static.png` with the plus-mask format.
 They are kinematic: an object ignores collision and moves only where its logic sends it. The
@@ -86,7 +101,7 @@ frame casts at most one actor, only off screen.
 
 ### 1.4 Persistent flag ledger
 
-All indices refer to save format 28.
+All indices refer to save format 29.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -111,8 +126,11 @@ All indices refer to save format 28.
 | 66 | `FLAG_LIGHTS_OUT_CAVE_LOOTED` | Opening the chest behind the gate | The chest stays open and empty |
 | 67 | `FLAG_LASER_VAULT_SOLVED` | The turn that leads the beam into the receptor | Opens the vault gate, locks the mirrors and holds the solving arrangement (§7.4) |
 | 68 | `FLAG_LASER_VAULT_LOOTED` | Opening the vault's chest | The chest stays open and empty |
+| 69 | `FLAG_INN_ROOM_RESERVED` | Paying Corwin for a room; cleared by sleeping in the free room's bed | The bed rests the party (§4.4) |
+| 70 | `FLAG_INSCRIPTION_SHRINE_SOLVED` | Lighting the shrine's fourth seal in order | Opens both gates and holds the lantern, the wall, the seals and the dresser aside (§7.5) |
+| 71 | `FLAG_INSCRIPTION_SHRINE_LOOTED` | Opening the shrine's chest | The chest stays open and empty |
 
-`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, and `FLAG_COUNT = 69`. The flag set occupies
+`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, and `FLAG_COUNT = 72`. The flag set occupies
 nine bytes.
 
 ### 1.5 Saved fields and transient state
@@ -126,8 +144,9 @@ nine bytes.
   state of one visit to an interior, with bit, run and byte access. Every teleport and new game
   clears it; a teleport does so only after the outgoing world has faded to black. A save keeps it,
   so a load resumes the visit. Battles, menus, dialog and cutscenes leave it alone. The logic of
-  the interior that the player is in decides what the bits mean. A fact that must outlast the
-  visit takes a world flag.
+  the interior that the player is in decides what the bits mean: the lights-out cave bits 0–8
+  (§7.3), the laser vault bits 0–3 (§7.4), the shrine bits 0–4 and the abandoned house bit 8
+  (§7.5). A fact that must outlast the visit takes a world flag.
 - **Rebuilt/transient:** tile cache, overlay, camera and workspaces, the tick counter, dialog and
   menu navigation, pending quest evaluations and notices, battle state, cutscene scenes and
   pending contacts.
@@ -146,16 +165,16 @@ nine bytes.
 - **Exploration guidance:** the tracked quest's objective, or the local exit toward it (a house's
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
-- **Save compatibility:** the laser vault keeps version 28. Its two flags lie past the previous
-  end of the flag set, in bits that earlier version-28 saves hold clear, its area appears only in
-  saves made with it, and the southern clearing, the only ground it changed, could not be entered
-  before, so no saved position or actor moves. Version 28 adds `NPC_LIGHTS_OUT_CAVE_BOULDER`, which moves every enemy
-  identity up by one, three world flags, `transient_bits` and `AREA_VILLAGE_CAVES`, and moves
-  Eliza's home. Version 27 added `NPC_HOODED_FIGURE`, version 26 began to resume the saved NPC
-  pool, and version 25 replaced the earlier world, NPC, quest and flag layouts. Earlier saves are
-  rejected. Because saved actors keep their positions, bump the version when a map or NPC change
-  would leave them wrong. The high bit of the saved SFX level marks audio as disabled. Saved
-  Music and SFX levels above 15 are capped at 15 on startup.
+- **Save compatibility:** version 29 adds the NPC identities 10–20, which moves every enemy
+  identity up by eleven, and three world flags; it splits the dungeons' shared area into
+  `AREA_LASER_VAULT` (5) and `AREA_INSCRIPTION_SHRINE` (6), widens the village interiors and moves
+  the shop counter and the inn. Version 28 added `NPC_LIGHTS_OUT_CAVE_BOULDER`, three world flags,
+  `transient_bits` and `AREA_VILLAGE_CAVES`, and moved Eliza's home. Version 27 added
+  `NPC_HOODED_FIGURE`, version 26 began to resume the saved NPC pool, and version 25 replaced the
+  earlier world, NPC, quest and flag layouts. Earlier saves are rejected. Because saved actors keep
+  their positions, bump the version when a map or NPC change would leave them wrong. The high bit
+  of the saved SFX level marks audio as disabled. Saved Music and SFX levels above 15 are capped at
+  15 on startup.
 
 ### 1.6 Pause menu unlocks
 
@@ -221,7 +240,7 @@ exploration scene then fades in. On its first simulated frame Alden, facing sout
 | Party hint | After the choice | Set `FLAG_MENU_PARTY`; the rat starts its pursuit |
 | Battle | Contact with the rat | §6.3 |
 | Report | Talk to Eliza after `RAT_DEFEATED` | Two lines; set `FLAG_RAT_REPORTED`; reward; Eliza belongs at `ElizaGarden` |
-| After completion | Talk to Eliza | Nothing |
+| After completion | Talk to Eliza | Two lines (`giant_rat::grateful`); no state changes |
 
 - **Objectives:** "Go to Eliza's home", then "Go back to Eliza" after the rat falls.
 - **Markers:** outdoors `ElizaDoor`, then `AldenDoor`; indoors the rat (from `RatNest`) and then
@@ -263,15 +282,21 @@ script would stack on their frames.
 |---|---|
 | Eliza | §2.3 |
 | Bram | Turns to the player and says that he cannot let anyone pass (`bram::blocked`). After `FLAG_RAT_DEFEATED`, Alden answers that he has fought one of the creatures (`bram::rat_reply`). No state changes |
+| Maren, the shop counter | The shop (§4.4) |
+| Corwin, the inn counter, the inn's beds | The inn (§4.4) |
+| Isolde, Fenn, Odile | A few words each (`dialog::inn::<name>`); no state changes. Odile speaks of a shrine near the village whose writing ordinary light would not show |
+| Tilda, Rook, Willa, Hamlin, Petra | A few words each (`dialog::village::<name>`); no state changes. Petra speaks of something heavy scraping inside the abandoned house |
 | Boulders | §7.1; the cave's boulder, §7.3 |
 | The laser vault's plaque and fixed mirror | §7.4 |
+| The abandoned house's dresser; the shrine's pedestal and plaques | §7.5 |
 | `AldenSign`, `ElizaSign`, `BramSign`, `ShopSign`, `InnSign` | Name the building |
-| `NorthHouseSign`, `SouthHouseSign` | A house |
+| `NorthHouseSign` | A house |
+| `AbandonedHouseSign` | An old house where no one lives |
 | `BarnSign` | A storehouse |
 | `BramDoor` | Locked |
-| `NorthHouseDoor`, `SouthHouseDoor`, `BarnDoor` | No answer |
+| `NorthHouseDoor`, `BarnDoor` | No answer |
 
-The Shop and Inn can be entered; neither offers a service yet.
+Every character that stands on a map answers when spoken to.
 
 ## 4. Items, inventory, services and rewards
 
@@ -291,8 +316,9 @@ simulation copy has its own bits. Previews leave the bits untouched.
 #### Early game
 
 All 34 entries below have engine support. New games start with no equipment owned.
-The lights-out cave's chest grants `ITEM_LEATHER_JERKIN` (§7.3) and the laser vault's chest grants
-`ITEM_MOON_SHARD` (§7.4); nothing else grants an entry yet.
+The lights-out cave's chest grants `ITEM_LEATHER_JERKIN` (§7.3), the laser vault's chest grants
+`ITEM_MOON_SHARD` (§7.4) and the shrine's chest grants `ITEM_ASH_CLOAK` (§7.5); nothing else grants
+an entry yet.
 
 | `ITEM_ID` | ID | Slot | Implemented effect |
 |---|---:|---|---|
@@ -371,9 +397,8 @@ A supply is an owned **stack quantity**, not an equipment flag. Each has a maxim
 | `SUPPLY_REVIVE` | 1 | Set a fallen member to up to **5 HP** | One member at 0 HP |
 | `SUPPLY_ETHER` | 1 | Restore up to **3 AP** | One member below max AP, including one at 0 HP |
 
-The Supplies menu stays locked, so the starting supplies cannot be used yet. The shop and inn
-rest rules remain implemented (`src/shop.cpp`, `party_rest`) with no service in the world. Chest
-rewards use `src/logic/container_rewards.h`.
+The Supplies menu stays locked, so no supply can be used yet, whether carried from the start or
+bought at the shop (§4.4). Chest rewards use `src/logic/container_rewards.h`.
 
 ### 4.3 Rewards
 
@@ -384,14 +409,39 @@ rewards use `src/logic/container_rewards.h`.
 | Eliza's Giant Rat | 5 XP per member and 10 G | Once |
 | Lights-out cave chest | 20 G and `ITEM_LEATHER_JERKIN` | Once |
 | Laser vault chest | 25 G and `ITEM_MOON_SHARD` | Once |
+| Inscription shrine chest | 30 G and `ITEM_ASH_CLOAK` | Once |
 
 Gold credits up to the wallet limit. The Quest Complete panel names the quest and reports party
 XP and gold after the completing dialog, before any level-up notice. Quest Start, Quest
 Complete and level-up notices each play their own sound effect; the level-up sound also plays
 for a level earned in battle. At most three quest panels wait at once. Further starts and
 completions are not announced, but they happen and reward as usual. A new player who finishes both quests holds
-10 XP, which reaches level 2, and 13 G, plus 20 G from the cave chest and 25 G from the vault
-chest.
+10 XP, which reaches level 2, and 13 G, plus 20 G from the cave chest, 25 G from the vault chest
+and 30 G from the shrine chest. Gold is spent only at the shop and the inn.
+
+### 4.4 Services
+
+Both are in `src/logic/village_services.cpp`. A keeper is served by speaking to them or by facing
+any cell of their counter and pressing A.
+
+**Shop.** Maren says one line, and the shop screen opens once it closes. It sells one supply at a
+time while the party has the gold and the stack is below 15: Potion **12 G**, Elixir **22 G**,
+Revive **30 G**, Ether **18 G** (`src/shop.cpp`).
+
+**Inn.** Four rooms open off a hall, each with one bed. Three have a guest; the fourth, at the east
+end (`InnBed`), is free.
+
+| Step | Requirements | Result |
+|---|---|---|
+| Offer | Served while `!FLAG_INN_ROOM_RESERVED` | Corwin offers a room for **10 G** (`INN_ROOM_PRICE`). No: nothing changes |
+| Too poor | Yes with less than 10 G | One line; nothing changes |
+| Reservation | Yes with 10 G or more | Pay 10 G, set `FLAG_INN_ROOM_RESERVED`; Corwin directs the player to the free room |
+| Reminder | Served while reserved | Corwin repeats the directions; no charge |
+| Unpaid bed | A facing `InnBed` while `!FLAG_INN_ROOM_RESERVED` | One line; no rest |
+| Rest | A facing `InnBed` while reserved | Clear the flag, restore every member to full HP and AP (`party_rest`, which also revives), fade out, hold black for 50 frames, fade in; one line |
+| Taken bed | A facing `InnBedA`, `InnBedB` or `InnBedC` | One line; nothing changes |
+
+A reservation is saved and lasts until the party sleeps. The next night must be paid for again.
 
 ## 5. Character classes, progression and perks
 
@@ -641,7 +691,7 @@ The choice count is derived from level and learned ranks. Learned movement rank 
 
 | Spawn index / NPC ID | Marker | Availability and behavior | Battle | Respawn |
 |---|---|---|---|---|
-| **0 / 10** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
+| **0 / 21** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
 
 Spawn 0 uses defeat bit 48 (`FLAG_RAT_DEFEATED`). The reserve holds 16 bits. A battle begins when
 a hostile actor comes within a tile of the player: its position and the player's differ by at most
@@ -725,8 +775,8 @@ solved, and shows from every cell of the board. It leads to a small room whose c
 
 ### 7.4 Laser vault
 
-An optional dungeon behind the southern clearing's mine door, in `AREA_VILLAGE_DUNGEONS` to the
-song `MUSIC_CAVE`, with no encounters. Its logic is in `src/logic/area_village_dungeons.h`,
+An optional dungeon behind the southern clearing's mine door, in `AREA_LASER_VAULT` to the song
+`MUSIC_CAVE`, with no encounters. Its logic is in `src/logic/area_laser_vault.h`,
 `src/logic/laser_vault.h` and `src/logic/laser_vault.cpp`.
 
 **Entrance.** Walking north into `LaserVaultEntrance` enters the dungeon on the floor above
@@ -771,11 +821,87 @@ from the markers (`LASER_VAULT_TURNING`, `LASER_VAULT_FIXED`, `LASER_VAULT_BLOCK
 **Vault and chest.** The gate, in the east wall, leads to a small room whose chest
 (`LaserVaultChest`) gives **25 G** and the **Moon Shard** once (`FLAG_LASER_VAULT_LOOTED`).
 
-### 7.5 Mechanism support
+### 7.5 The abandoned house and the Forgotten Inscription
 
-The lights-out cave and the laser vault use gates, chests and passages. Levers, latching pressure
-plates, doors, orbs and steam vents remain implemented in `src/logic/mechanisms.h` for later
-areas.
+An optional dungeon under the village's abandoned house, in `AREA_INSCRIPTION_SHRINE` to the song
+`MUSIC_CAVE`, with no encounters and no prerequisite. Its logic is in
+`src/logic/area_inscription_shrine.h`, `src/logic/inscription_shrine.h` and
+`src/logic/inscription_shrine.cpp`.
+
+**Abandoned house.** Its door (`AbandonedHouseDoor`) opens into a littered room where
+`NPC_ABANDONED_HOUSE_DRESSER` stands on a trapdoor (`AbandonedHouseTrapdoor`), beside a scratched
+floor cell (`AbandonedHouseDresserAside`).
+
+- A while facing the dresser from the west slides it east onto the scratched cell, with the rolling
+  sound, and sets transient bit 8. The push region (`AbandonedHouseDresserSlideRegion`) is those
+  two cells, so no other push moves it, and once aside it cannot be pushed back. A push that cannot
+  move it plays the error tone, and while it covers the trapdoor Alden remarks on the scratches.
+- It is cast aside while `FLAG_INSCRIPTION_SHRINE_SOLVED` or bit 8 is set, and on the trapdoor
+  otherwise. Until the shrine is solved it therefore covers the trapdoor again on each new visit to
+  the house. Climbing up from the shrine sets bit 8, so the player never arrives under it.
+- Walking onto the uncovered trapdoor enters the shrine on the floor below
+  `InscriptionShrineLadder`, facing south. Walking onto the ladder returns the player to the cell
+  below the trapdoor, facing south.
+
+**Visit state.** Until the shrine is solved, everything the player does there lasts one visit, in
+transient bits; leaving puts it all back, and a save keeps it.
+
+| Bit | Meaning |
+|---:|---|
+| 0 | The lantern is in hand |
+| 1 | The hidden wall is open |
+| 2–4 | The number of lit seals, 0–3 |
+
+Solving sets `FLAG_INSCRIPTION_SHRINE_SOLVED`, from which the lantern, the open wall, every lit
+seal, both open gates and the dresser aside all follow for good. The only world flags are that one
+and `FLAG_INSCRIPTION_SHRINE_LOOTED`.
+
+**Lantern.** A facing the pedestal (`InscriptionShrinePedestal`) takes the lantern, with
+`SFX_ORB_LIGHT` and one line. The empty pedestal answers that it is empty. Nothing can lose or
+spend the lantern. While held, it shows every hidden marking within a Manhattan distance of
+**2** tiles of the tile under the player's feet, drawn on the [overlay](chunk_world.md#overlay)
+with a pulsing frame. Nothing else shows them.
+
+**Hidden wall.** A trail of path runes (`InscriptionShrineTrailA`–`E`) leads from the pedestal to
+`InscriptionShrineHiddenWall`, whose own mark the lantern shows. With the lantern, A while facing
+it opens an archway, with the grinding sound.
+
+**Cursed floor.** `InscriptionShrineCursedFloorRegion` is 5x5 tiles. Ten of them, `PathA`–`PathJ`
+(`SHRINE_PATH`), make one winding way from its south side to its north, and path runes mark them.
+While walking, the foot center entering any other tile of the floor plays `SFX_ARCANE_SURGE`,
+flashes the screen white for 6 frames and puts the player, facing north, on
+`InscriptionShrineCurseReturn`, just inside the archway. It costs nothing and ends nothing: the
+visit's bits stay, the held direction takes no step in that frame, and the room fades back in. The
+floor stays cursed after the shrine is solved.
+
+**Inscriptions and seals.** Four clues, each a symbol with a number east of it, and four seals lie
+about the northern hall. A facing an unlit seal lights it if it is next in the order
+(`SHRINE_ORDER`) with a chime; any other puts all the seals out with the error tone. A lit seal
+takes no more touches. The fourth in order sets `FLAG_INSCRIPTION_SHRINE_SOLVED`; the seal is heard
+to wake and then the gates to grind open.
+
+| Order | Seal | Clue region | Seal marker |
+|---:|---|---|---|
+| 1 | Circle | `InscriptionShrineCircleClueRegion` | `InscriptionShrineCircleSeal` |
+| 2 | Square | `InscriptionShrineSquareClueRegion` | `InscriptionShrineSquareSeal` |
+| 3 | Diamond | `InscriptionShrineDiamondClueRegion` | `InscriptionShrineDiamondSeal` |
+| 4 | Triangle | `InscriptionShrineTriangleClueRegion` | `InscriptionShrineTriangleSeal` |
+
+**Sealed chamber.** Solving opens `InscriptionShrineVaultGate`, which leads to the chest
+(`InscriptionShrineChest`: **30 G** and the **Ash Cloak**, once,
+`FLAG_INSCRIPTION_SHRINE_LOOTED`), and `InscriptionShrineShortcut`, a way back to the first chamber
+that passes by the cursed floor. Plaques (`InscriptionShrineEntrancePlaque`,
+`InscriptionShrineSealPlaque`) hint that some words show only by their own light, and that the
+seals wake in a written order.
+
+Every part can be tried again without limit: after a mistake, after leaving, and after saving and
+loading.
+
+### 7.6 Mechanism support
+
+The lights-out cave, the laser vault and the shrine use gates, chests and passages. Levers,
+latching pressure plates, doors, orbs and steam vents remain implemented in
+`src/logic/mechanisms.h` for later areas.
 
 ## 8. Global invariants and design extension checklist
 
@@ -788,6 +914,9 @@ areas.
    covers the opened entrance.
    **Vault:** every mirror turn can be undone, exactly one arrangement solves the vault, and a
    solved vault stays solved.
+   **Shrine:** the dresser can always be moved off the trapdoor and never covers the player's way
+   up; the safe path crosses the cursed floor; every seal order can be retried; a solved shrine
+   stays solved.
 3. **Enemy flags:** defeat flag meaning follows spawn-index order; the rat never returns.
 4. **Equipment:** an owned item has at most one wearer; changing equipment requires conscious
    wearers and clamps current HP/AP.
@@ -836,7 +965,10 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | NPC engine, static objects and casting | [`src/npc.cpp`](../src/npc.cpp), [`src/npc.h`](../src/npc.h) |
 | Mechanisms and chest policy | [`src/logic/mechanisms.h`](../src/logic/mechanisms.h), [`src/logic/container_rewards.h`](../src/logic/container_rewards.h) |
 | Village caves and the lights-out board | [`src/logic/area_village_caves.h`](../src/logic/area_village_caves.h), [`src/logic/lights_out_cave.h`](../src/logic/lights_out_cave.h), [`src/logic/lights_out_cave.cpp`](../src/logic/lights_out_cave.cpp) |
-| Village dungeons and the laser vault | [`src/logic/area_village_dungeons.h`](../src/logic/area_village_dungeons.h), [`src/logic/laser_vault.h`](../src/logic/laser_vault.h), [`src/logic/laser_vault.cpp`](../src/logic/laser_vault.cpp) |
+| Laser vault | [`src/logic/area_laser_vault.h`](../src/logic/area_laser_vault.h), [`src/logic/laser_vault.h`](../src/logic/laser_vault.h), [`src/logic/laser_vault.cpp`](../src/logic/laser_vault.cpp) |
+| Abandoned house and inscription shrine | [`src/logic/area_inscription_shrine.h`](../src/logic/area_inscription_shrine.h), [`src/logic/inscription_shrine.h`](../src/logic/inscription_shrine.h), [`src/logic/inscription_shrine.cpp`](../src/logic/inscription_shrine.cpp) |
+| Shop, inn and villagers' lines | [`src/logic/village_services.h`](../src/logic/village_services.h), [`src/logic/village_services.cpp`](../src/logic/village_services.cpp), [`src/shop.cpp`](../src/shop.cpp), [`src/shop_ui.cpp`](../src/shop_ui.cpp) |
+| Debug starts | [`src/logic/debug_start.h`](../src/logic/debug_start.h), [`src/logic/debug_start.cpp`](../src/logic/debug_start.cpp) |
 | Overlay layer | [`src/overlay.h`](../src/overlay.h), [`src/overlay.cpp`](../src/overlay.cpp) |
 | Combat, specials, classes, enemies, battlefields | [`src/battle.h`](../src/battle.h), [`src/battle.cpp`](../src/battle.cpp), [`src/battle_enemies.cpp`](../src/battle_enemies.cpp), [`src/battlefields.cpp`](../src/battlefields.cpp), [`src/logic/enemy_spawn.h`](../src/logic/enemy_spawn.h), [`src/logic/enemy_catalog.h`](../src/logic/enemy_catalog.h) |
 | Encounter respawns and hooks | [`src/encounter.cpp`](../src/encounter.cpp), [`src/encounter.h`](../src/encounter.h) |

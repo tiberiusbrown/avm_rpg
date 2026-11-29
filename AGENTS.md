@@ -30,6 +30,14 @@ implemented).
   `src/quests/<quest>.cpp`. See [writing dialog](docs/content_authoring.md#writing-dialog).
 - Name map positions as point objects in the Logic group and use the generated `positions::`
   constants, deriving nearby positions as offsets. Never hardcode coordinates.
+- Give each non-trivial area its own Tiled map, area header and logic source. Only trivial
+  interiors, such as the village houses, share a map.
+- Every puzzle interior area has a debug start in `src/logic/debug_start.h` and `debug_start.cpp`,
+  which begins a new game just inside its entrance; add one with each new area. The one setting,
+  `DEBUG_START`, is committed as `DEBUG_START_NONE`. See
+  [debug starts](docs/content_authoring.md#debug-starts).
+- Keep tilesets compact: put new tiles in free slots beside the ones in use, because every atlas row
+  up to the highest used tile is exported.
 
 ## Code style
 

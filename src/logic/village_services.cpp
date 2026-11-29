@@ -1,0 +1,98 @@
+#include "logic/village_services.h"
+
+#include "dialog.h"
+#include "sfx.h"
+
+// How long a night at the inn holds the screen black, in frames.
+static constexpr uint8_t INN_NIGHT_FRAMES = 50;
+
+// Out of line: the keeper and every cell of the counter share it.
+RPG_NOINLINE void shop_serve() {
+    dialog::shop::welcome();
+    // Exploration opens the shop once the conversation has returned.
+    shop_requested = true;
+}
+
+// Out of line: the keeper and every cell of the counter share it.
+RPG_NOINLINE void inn_serve() {
+    if(game.get_flag(FLAG_INN_ROOM_RESERVED)) {
+        dialog::inn::reserved();
+        return;
+    }
+    if(!dialog::inn::offer()) {
+        dialog::inn::declined();
+        return;
+    }
+    if(game.gold < INN_ROOM_PRICE) {
+        dialog::inn::short_of_gold();
+        return;
+    }
+    game.gold -= INN_ROOM_PRICE;
+    game.set_flag(FLAG_INN_ROOM_RESERVED);
+    sfx_play(SFX_PRICE);
+    dialog::inn::directions();
+}
+
+// The world fades out, the night passes, and it fades back in. Host tests show only the fades,
+// which they stand in for.
+RPG_NOINLINE static void inn_night() {
+#ifdef RPG_AVM
+    // The frame that answered the press ends before the fade draws the world.
+    input_wait_frame();
+#endif
+    fade_world_out();
+    sfx_play(SFX_ORB_LIGHT);
+#ifdef RPG_AVM
+    for(uint8_t frame = 0; frame < INN_NIGHT_FRAMES; ++frame)
+        input_wait_frame();
+#endif
+    fade_world_in();
+}
+
+// Out of line: both cells of the bed share it.
+RPG_NOINLINE void inn_rest() {
+    if(!game.get_flag(FLAG_INN_ROOM_RESERVED)) {
+        dialog::inn::unpaid();
+        return;
+    }
+    game.clear_flag(FLAG_INN_ROOM_RESERVED);
+    party_rest(game.party);
+    inn_night();
+    dialog::inn::rested();
+}
+
+// Out of line: every taken bed shares it.
+RPG_NOINLINE void inn_taken_bed_line() {
+    dialog::inn::taken();
+}
+
+RPG_NOINLINE void village_talk(NPC_ID id) {
+    switch(id) {
+        case NPC_ISOLDE:
+            dialog::inn::isolde();
+            break;
+        case NPC_FENN:
+            dialog::inn::fenn();
+            break;
+        case NPC_ODILE:
+            dialog::inn::odile();
+            break;
+        case NPC_TILDA:
+            dialog::village::tilda();
+            break;
+        case NPC_ROOK:
+            dialog::village::rook();
+            break;
+        case NPC_WILLA:
+            dialog::village::willa();
+            break;
+        case NPC_HAMLIN:
+            dialog::village::hamlin();
+            break;
+        case NPC_PETRA:
+            dialog::village::petra();
+            break;
+        default:
+            break;
+    }
+}

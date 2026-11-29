@@ -66,6 +66,16 @@ put a new portrait in any free slot or in a new row, whatever sprite its speaker
 | 2 `NPC_BRAM` | Bram | 7 | Male. Bald crown, black hair at the sides, and a black moustache. |
 | 3 `NPC_ALDEN` | Alden | 0 | Male. Short medium-brown hair with a straight fringe, round cheeks and a plain V-neck collar. |
 | 8 `NPC_HOODED_FIGURE` | Hooded Figure | 16 | A pointed white hood with a drooping tip. The upper face is in shadow, with two glinting eyes; the nose, mouth, gaunt cheeks and chin are lit. Follows actor sprite row 31. |
+| 10 `NPC_MAREN` | Maren | 14 | Female. A polka-dot kerchief with a diagonal fold and side ties. |
+| 11 `NPC_CORWIN` | Corwin | 2 | Male. Short white hair and thick dark brows. |
+| 12 `NPC_ISOLDE` | Isolde | 12 | Female. Long black hair under a white banded hat. |
+| 13 `NPC_FENN` | Fenn | 4 | Male. A short black fringe and an eyepatch. |
+| 14 `NPC_ODILE` | Odile | 15 | Female. Long center-parted silver hair, no brows. |
+| 15 `NPC_TILDA` | Tilda | 10 | Female. Swept pale-blond hair and thick brows. |
+| 16 `NPC_ROOK` | Rook | 6 | Male. Short ruffled curls and a laced tunic. |
+| 17 `NPC_WILLA` | Willa | 11 | Female. Long hair with a straight fringe. |
+| 18 `NPC_HAMLIN` | Hamlin | 1 | Male. A swept black fringe. |
+| 19 `NPC_PETRA` | Petra | 13 | Female. Long uneven dark curls. |
 
 ## Portrait library
 
@@ -77,21 +87,21 @@ Coordinates start at zero. Pairs 0–3 use frame columns 0–1, 2–3, 4–5, an
 | Portrait row | Pair 0 | Pair 1 | Pair 2 | Pair 3 |
 | --- | --- | --- | --- | --- |
 | 0 | Alden | Hatched side sweep, round cheeks | Cropped fringe, angular face, tied collar | Blunt fringe, square face, large ears |
-| 1 | Swept black fringe, angled brows, overlapping collar | Straight black fringe, raised collar | Swept black fringe, cheek crease | Shaggy black fringe, oval face |
-| 2 | Short white hair, thick dark brows | White hair, heavy brows, deep cheek folds | Swept white hair, narrow jaw | Peaked white hair, long face |
+| 1 | Hamlin | Straight black fringe, raised collar | Swept black fringe, cheek crease | Shaggy black fringe, oval face |
+| 2 | Corwin | White hair, heavy brows, deep cheek folds | Swept white hair, narrow jaw | Peaked white hair, long face |
 | 3 | Curved white hood and cowl, diagonal chest strap | Curled white hood, crossed laces | Left-drooping white hood, diagonal shoulder strap | Rounded white hood with a slanted seam, square jaw, heavy brows, cheek creases |
-| 4 | Short black fringe, eyepatch with a diagonal strap, collar pin | Eyepatch and square jaw | Eyepatch and round cheeks | Eyepatch and lined cheeks |
+| 4 | Fenn | Eyepatch and square jaw | Eyepatch and round cheeks | Eyepatch and lined cheeks |
 | 5 | White headband, short hatched hair, oval jaw, folded collar | Broad headband, sleeveless collar | Narrow headband tied on the right, long face | Headband tied on the left, pointed chin |
-| 6 | Short ruffled curls, broad jaw, laced tunic | Short scalloped curls, long face, shoulder strap | Dense short curls, wide brow, top laces | Cropped curls, defined ear folds, cheek creases |
+| 6 | Rook | Short scalloped curls, long face, shoulder strap | Dense short curls, wide brow, top laces | Cropped curls, defined ear folds, cheek creases |
 | 7 | Bram | Bald with a wide handlebar moustache and curved collar | Bald with a compact straight moustache and broad sash | Bald with a drooping moustache and broad chin |
 | 8 | Eliza | Long center-parted hatched hair, narrow face | Long hatched hair tucked behind an ear, rounded face | Long center-parted waves, square neckline |
 | 9 | Long black hair, bangs and a centre parting | Black curtain bangs, angular cheeks | Symmetric black bangs, pointed collar | Asymmetric black bangs, narrow chin |
-| 10 | Swept pale-blond hair, thick brows, standing collar | Long pale-blond waves, wide jaw | Long pale-blond curls, narrow chin | Long pale-blond side sweep, folded neckline |
-| 11 | Long hair with a straight fringe, collar pin | Long striped fringe, round cheeks | Long straight fringe, square collar pin, cheek creases | Short fringe over long straight hair, full cheeks |
-| 12 | Long black hair under a white banded hat | Wide floppy hat, long face | Round high-crowned hat, small face | Tilted wide-brimmed hat, angular face |
-| 13 | Long uneven dark curls, angular chin, dress pin | Long tight waves, square face | Long corkscrew curls, tapered chin | Broad uneven waves, lined cheeks |
-| 14 | Polka-dot kerchief with a diagonal fold and side ties | Polka-dot kerchief tied on the right, round chin | Snug polka-dot kerchief, cheek creases | Left-tied polka-dot kerchief, long face |
-| 15 | Long center-parted silver hair, no brows, cheek creases, folded collar | Long silver waves, long cheeks, folded collar | Long symmetric silver waves, round neckline | Long center-parted silver hair, angular jaw |
+| 10 | Tilda | Long pale-blond waves, wide jaw | Long pale-blond curls, narrow chin | Long pale-blond side sweep, folded neckline |
+| 11 | Willa | Long striped fringe, round cheeks | Long straight fringe, square collar pin, cheek creases | Short fringe over long straight hair, full cheeks |
+| 12 | Isolde | Wide floppy hat, long face | Round high-crowned hat, small face | Tilted wide-brimmed hat, angular face |
+| 13 | Petra | Long tight waves, square face | Long corkscrew curls, tapered chin | Broad uneven waves, lined cheeks |
+| 14 | Maren | Polka-dot kerchief tied on the right, round chin | Snug polka-dot kerchief, cheek creases | Left-tied polka-dot kerchief, long face |
+| 15 | Odile | Long silver waves, long cheeks, folded collar | Long symmetric silver waves, round neckline | Long center-parted silver hair, angular jaw |
 | 16 | Hooded Figure | Empty | Empty | Empty |
 
 ## Art style

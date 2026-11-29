@@ -2,13 +2,16 @@
 #include "chunk.h"
 #include "dialog.h"
 #include "encounter.h"
+#include "logic/debug_start.h"
 #include "equipment.h"
 #include "logic/enemy_catalog.h"
 #include "logic/laser_vault.h"
 #include "logic/lights_out_cave.h"
 #include "logic/handlers.h"
+#include "logic/inscription_shrine.h"
 #include "logic/npc_logic.h"
 #include "logic/story.h"
+#include "logic/village_services.h"
 #include "map_positions.h"
 #include "music_catalog.h"
 #include "npc.h"
@@ -282,7 +285,8 @@ static void giant_rat() {
     CHECK(last_experience == 5 && last_gold == 10 && game.gold == gold + 10);
     CHECK(npc_location(NPC_ELIZA) == positions::ElizaGarden);
     talk(NPC_ELIZA);
-    CHECK(!line_count);
+    CHECK(spoke(dialog::giant_rat::grateful));
+    CHECK(game.gold == gold + 10 && quest_status(QUEST_GIANT_RAT) == QUEST_COMPLETED);
     CHECK(save_valid() && save_restore());
 }
 
@@ -511,7 +515,9 @@ static void ways_out() {
         CHECK(quest_exploration_marker(marker) && marker == objective);
         for(auto const& link : handler_impl::CAVE_LINKS)
             leads_out(link.rooms, link.exit);
-        for(auto const& link : handler_impl::DUNGEON_LINKS)
+        for(auto const& link : handler_impl::LASER_VAULT_LINKS)
+            leads_out(link.rooms, link.exit);
+        for(auto const& link : handler_impl::INSCRIPTION_SHRINE_LINKS)
             leads_out(link.rooms, link.exit);
         // A battle or a cutscene overwrites the room range that the workspace keeps.
         memset(&runtime_workspace, 0xA5, sizeof(runtime_workspace));
@@ -856,7 +862,7 @@ static uint8_t mirrors_turned() {
 static void enter_vault() {
     stand(VAULT_MOUTH, NORTH);
     climb();
-    CHECK(game.area == AREA_VILLAGE_DUNGEONS);
+    CHECK(game.area == AREA_LASER_VAULT);
     walk_to(9, 6);
     walk_to(9, 4);
 }
@@ -864,7 +870,7 @@ static void enter_vault() {
 // Out the way one came, from the middle of the room.
 static void leave_vault() {
     walk_to(9, 8);
-    for(unsigned i = 0; i < 4 * TILE && game.area == AREA_VILLAGE_DUNGEONS; ++i)
+    for(unsigned i = 0; i < 4 * TILE && game.area == AREA_LASER_VAULT; ++i)
         game_update(BTN_DOWN);
     CHECK(game.area == AREA_OUTDOOR);
 }
@@ -890,7 +896,7 @@ static void turn_mirror(uint8_t mirror) {
 // The laser vault behind the mine door: the beam as the mirrors lead it across the room, its four
 // turning mirrors, the gate that the receptor opens and the chest behind it.
 static void laser_vault() {
-    static_assert(area_music(AREA_VILLAGE_DUNGEONS) == MUSIC_CAVE);
+    static_assert(area_music(AREA_LASER_VAULT) == MUSIC_CAVE);
     constexpr TilePos exit_tile = positions::LaserVaultExit, gate = positions::LaserVaultGate,
                       chest = positions::LaserVaultChest;
 
@@ -900,7 +906,7 @@ static void laser_vault() {
     stand(VAULT_MOUTH, NORTH);
     CHECK(!tile_overlay.used);
     climb();
-    CHECK(game.area == AREA_VILLAGE_DUNGEONS && game.player.facing == NORTH);
+    CHECK(game.area == AREA_LASER_VAULT && game.player.facing == NORTH);
     CHECK(game.player.x == exit_tile.x * TILE && game.player.y == (exit_tile.y - 1) * TILE);
     TilePos marker{};
     CHECK(quest_exploration_marker(marker) && marker == exit_tile);
@@ -948,7 +954,7 @@ static void laser_vault() {
     CHECK(!tile_overlay.used);
     game = saved;
     reload();
-    CHECK(game.area == AREA_VILLAGE_DUNGEONS && mirrors_turned() == 0b0001);
+    CHECK(game.area == AREA_LASER_VAULT && mirrors_turned() == 0b0001);
     CHECK(vault_shows(BEAM_A_TURNED));
 
     // Leaving puts the mirrors back at rest: no visit can spoil the next one.
@@ -1037,6 +1043,585 @@ static void laser_vault() {
     CHECK(vault_shows(BEAM_SOLVED) && cached_tile(gate) == DUNGEON_TILE_GATE_SIDE_OPEN);
 }
 
+// Talking to a resident says their few words, and changes nothing but who speaks.
+static void residents() {
+    settled_game();
+
+    struct Resident {
+        NPC_ID id;
+        TilePos site;
+        void (*beat)();
+    };
+
+    static Resident const RESIDENTS[] = {
+        {NPC_TILDA, positions::TildaSquare, dialog::village::tilda},
+        {NPC_ROOK, positions::RookCorner, dialog::village::rook},
+        {NPC_WILLA, positions::WillaPath, dialog::village::willa},
+        {NPC_HAMLIN, positions::HamlinBank, dialog::village::hamlin},
+        {NPC_PETRA, positions::PetraLane, dialog::village::petra},
+        {NPC_ISOLDE, positions::InnGuestStanding, dialog::inn::isolde},
+        {NPC_FENN, positions::InnGuestWandering, dialog::inn::fenn},
+        {NPC_ODILE, positions::InnGuestPacing, dialog::inn::odile},
+    };
+    for(Resident const& resident : RESIDENTS) {
+        stand({resident.site.area, resident.site.x, (uint8_t)(resident.site.y + 1)}, NORTH);
+        CHECK(npc_find(resident.id));
+        Game before = game;
+        talk(resident.id);
+        CHECK(spoke(resident.beat));
+        CHECK(game.gold == before.gold && !memcmp(&game.flags, &before.flags, sizeof(WorldFlags)));
+    }
+
+    // Each guest keeps to its room while the traveler watches from the hall below it, and the
+    // pacer walks the whole of its route. The rooms lie on rows 1 to 3, four columns wide.
+    struct Guest {
+        NPC_ID id;
+        TilePos site;
+        uint16_t range;
+    };
+
+    for(Guest const& guest : {Guest{NPC_ISOLDE, positions::InnGuestStanding, 0},
+                              Guest{NPC_FENN, positions::InnGuestWandering, 0},
+                              Guest{NPC_ODILE, positions::InnGuestPacing, 2 * TILE}}) {
+        stand({guest.site.area, guest.site.x, (uint8_t)(guest.site.y + 3)}, NORTH);
+        uint16_t left = UINT16_MAX, right = 0;
+        for(unsigned i = 0; i < 2000; ++i) {
+            frame();
+            Npc const* npc = npc_find(guest.id);
+            CHECK(npc);
+            uint8_t const column = (uint8_t)((npc->actor.x + FOOT_CENTER_X) >> TILE_SHIFT),
+                          row = (uint8_t)((npc->actor.y + FOOT_CENTER_Y) >> TILE_SHIFT);
+            CHECK(row >= 1 && row <= 3 && column + 2 >= guest.site.x && column <= guest.site.x + 2);
+            left = npc->actor.x < left ? npc->actor.x : left;
+            right = npc->actor.x > right ? npc->actor.x : right;
+        }
+        if(guest.range)
+            CHECK(right - left == guest.range);
+        if(guest.id == NPC_ISOLDE)
+            CHECK(right == left);
+    }
+    CHECK(save_valid() && save_restore());
+}
+
+// Pressing A while standing on a tile and facing one way.
+static void press_from(TilePos from, DIRECTION facing) {
+    stand(from, facing);
+    line_count = 0;
+    sfx_stub_reset();
+    game_update(0, BTN_A);
+}
+
+// The shop opens from its keeper and from every cell of its counter.
+static void shop() {
+    settled_game();
+    constexpr TileRegion counter = positions::ShopCounterRegion;
+    static_assert(counter.width == 5 && positions::ShopkeeperPost.y == counter.origin.y - 1);
+    for(uint8_t i = 0; i < counter.width; ++i) {
+        shop_requested = false;
+        press_from(
+            {counter.origin.area, (uint8_t)(counter.origin.x + i), (uint8_t)(counter.origin.y + 1)},
+            NORTH);
+        CHECK(shop_requested && spoke(dialog::shop::welcome));
+    }
+    shop_requested = false;
+    talk(NPC_MAREN);
+    CHECK(shop_requested && spoke(dialog::shop::welcome));
+    shop_requested = false;
+    CHECK(npc_find(NPC_MAREN) && game.gold == 0);
+}
+
+// A room costs 10 gold, its bed heals the party once, and the next night is paid for again.
+static void inn() {
+    settled_game();
+    CHECK(party_add(party_new_member(NPC_TILDA, MOVEMENT_LEAP, ATTACK_SHOOT)));
+    constexpr TileRegion counter = positions::InnCounterRegion;
+    constexpr TilePos lobby{counter.origin.area, positions::InnkeeperPost.x,
+                            (uint8_t)(counter.origin.y + 1)};
+    constexpr TilePos bed = positions::InnBed_1;
+    constexpr TilePos beside{bed.area, (uint8_t)(bed.x - 1), bed.y};
+
+    // Turning the offer down, and offering too little, reserve nothing.
+    answer_yes = false;
+    press_from(lobby, NORTH);
+    CHECK(spoke(dialog::inn::offer, dialog::inn::declined));
+    answer_yes = true;
+    game.gold = INN_ROOM_PRICE - 1;
+    press_from(lobby, NORTH);
+    CHECK(spoke(dialog::inn::offer, dialog::inn::short_of_gold));
+    CHECK(!game.get_flag(FLAG_INN_ROOM_RESERVED) && game.gold == INN_ROOM_PRICE - 1);
+
+    // A bed does nothing for a traveler who has not paid, and no guest's bed is for the taking.
+    game.party.members[0].hp = 1;
+    game.party.members[0].ap = 0;
+    game.party.members[1].hp = 0;
+    press_from(beside, EAST);
+    CHECK(spoke(dialog::inn::unpaid) && game.party.members[0].hp == 1);
+
+    // Each is faced from its foot, or from beside it where furniture stands at its foot.
+    struct Approach {
+        TilePos from;
+        DIRECTION facing;
+    };
+
+    constexpr TilePos a = positions::InnBedA_1, b = positions::InnBedB_1, c = positions::InnBedC_1;
+    for(Approach const& taken : {Approach{{a.area, a.x, (uint8_t)(a.y + 1)}, NORTH},
+                                 Approach{{b.area, (uint8_t)(b.x - 1), b.y}, EAST},
+                                 Approach{{c.area, c.x, (uint8_t)(c.y + 1)}, NORTH}}) {
+        press_from(taken.from, taken.facing);
+        CHECK(spoke(dialog::inn::taken) && game.party.members[1].hp == 0);
+    }
+
+    // Paying reserves the room, once.
+    game.gold = 2 * INN_ROOM_PRICE + 5;
+    talk(NPC_CORWIN);
+    CHECK(spoke(dialog::inn::offer, dialog::inn::directions));
+    CHECK(game.get_flag(FLAG_INN_ROOM_RESERVED) && game.gold == INN_ROOM_PRICE + 5);
+    for(uint8_t i = 0; i < counter.width; ++i) {
+        press_from(
+            {counter.origin.area, (uint8_t)(counter.origin.x + i), (uint8_t)(counter.origin.y + 1)},
+            NORTH);
+        CHECK(spoke(dialog::inn::reserved) && game.gold == INN_ROOM_PRICE + 5);
+    }
+
+    // A save keeps the reservation, and either cell of the bed takes the night.
+    Game saved = game;
+    game_new();
+    game = saved;
+    reload();
+    CHECK(game.get_flag(FLAG_INN_ROOM_RESERVED));
+    press_from(beside, EAST);
+    CHECK(spoke(dialog::inn::rested) && !game.get_flag(FLAG_INN_ROOM_RESERVED));
+    CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_ORB_LIGHT);
+    for(uint8_t i = 0; i < game.party.count; ++i) {
+        PartyMember const& member = game.party.members[i];
+        CHECK(member.hp == party_max_hp(member) && member.ap == party_max_ap(member));
+    }
+    game.party.members[0].hp = 1;
+    press_from({beside.area, beside.x, (uint8_t)(beside.y - 1)}, EAST);
+    CHECK(spoke(dialog::inn::unpaid) && game.party.members[0].hp == 1);
+    CHECK(save_valid());
+}
+
+// Holds a direction until the player leaves the area, as a passage takes them.
+static void walk_out(uint8_t button) {
+    uint8_t const from = game.area;
+    for(unsigned i = 0; i < 3 * TILE && game.area == from; ++i)
+        game_update(button);
+    CHECK(game.area != from);
+}
+
+static constexpr TilePos TRAPDOOR = positions::AbandonedHouseTrapdoor;
+static constexpr TilePos DRESSER_ASIDE = positions::AbandonedHouseDresserAside;
+// The cell west of the trapdoor, which the dresser is pushed from.
+static constexpr TilePos WEST_OF_TRAPDOOR{TRAPDOOR.area, (uint8_t)(TRAPDOOR.x - 1), TRAPDOOR.y};
+
+static bool dresser_at(TilePos tile) {
+    return at_tile(npc_find(NPC_ABANDONED_HOUSE_DRESSER), tile.x, tile.y);
+}
+
+// Enters the abandoned house by its door and walks up to the clear row below its trapdoor.
+static void enter_abandoned_house() {
+    stand({positions::AbandonedHouseDoor.area, positions::AbandonedHouseDoor.x,
+           (uint8_t)(positions::AbandonedHouseDoor.y + 1)},
+          NORTH);
+    frame();
+    game_update(0, BTN_A);
+    CHECK(game.area == AREA_VILLAGE_INTERIORS &&
+          game.player_is_in_region(positions::AbandonedHouseRoomsRegion));
+    walk_to(positions::AbandonedHouseExit.x, (uint8_t)(positions::AbandonedHouseTrapdoor.y + 1));
+}
+
+// The frame that the overlay shows on a tile.
+static uint8_t marking(TilePos tile) {
+    uint8_t const x = (uint8_t)(tile.x - tile_overlay.left),
+                  y = (uint8_t)(tile.y - tile_overlay.top);
+    if(!tile_overlay.used || x >= VIEW_SPAN_WIDTH || y >= VIEW_SPAN_HEIGHT)
+        return OVERLAY_EMPTY;
+    return tile_overlay.frames[y * VIEW_SPAN_WIDTH + x];
+}
+
+struct Marking {
+    TilePos tile;
+    uint8_t frame;
+};
+
+// Every marking of the shrine, with its frame.
+static unsigned shrine_markings(Marking (&out)[32]) {
+    unsigned count = 0;
+    for(TilePos step : SHRINE_PATH)
+        out[count++] = {step, OVERLAY_RUNE_PATH};
+    for(TilePos step : {positions::InscriptionShrineTrailA, positions::InscriptionShrineTrailB,
+                        positions::InscriptionShrineTrailC, positions::InscriptionShrineTrailD,
+                        positions::InscriptionShrineTrailE})
+        out[count++] = {step, OVERLAY_RUNE_PATH};
+
+    struct Clue {
+        TilePos symbol;
+        SHRINE_SEAL seal;
+    };
+
+    for(Clue clue : {Clue{positions::InscriptionShrineDiamondClue_0, SEAL_DIAMOND},
+                     Clue{positions::InscriptionShrineCircleClue_0, SEAL_CIRCLE},
+                     Clue{positions::InscriptionShrineTriangleClue_0, SEAL_TRIANGLE},
+                     Clue{positions::InscriptionShrineSquareClue_0, SEAL_SQUARE}}) {
+        out[count++] = {clue.symbol, (uint8_t)(OVERLAY_RUNE_DIAMOND + (uint8_t)clue.seal)};
+        out[count++] = {{clue.symbol.area, (uint8_t)(clue.symbol.x + 1), clue.symbol.y},
+                        (uint8_t)(OVERLAY_RUNE_ONE + shrine_seal_place(clue.seal))};
+    }
+    if(!shrine_passage_open())
+        out[count++] = {positions::InscriptionShrineHiddenWall, OVERLAY_RUNE_PASSAGE};
+    return count;
+}
+
+// Whether the overlay shows exactly the markings that the lantern reaches from where the player
+// stands, and the flames of the lit seals.
+static bool shrine_reveals() {
+    frame();
+    Marking markings[32];
+    unsigned const count = shrine_markings(markings);
+    int const px = (game.player.x + FOOT_CENTER_X) >> TILE_SHIFT,
+              py = (game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT;
+    uint8_t const left = (uint8_t)(camera.x >> TILE_SHIFT), top = (uint8_t)(camera.y >> TILE_SHIFT);
+    for(uint8_t row = 0; row < VIEW_SPAN_HEIGHT; ++row) {
+        for(uint8_t column = 0; column < VIEW_SPAN_WIDTH; ++column) {
+            TilePos const here{game.area, (uint8_t)(left + column), (uint8_t)(top + row)};
+            uint8_t wanted = OVERLAY_EMPTY;
+            for(unsigned i = 0; i < count; ++i)
+                if(markings[i].tile == here && shrine_lantern_held() &&
+                   abs(here.x - px) + abs(here.y - py) <= SHRINE_LANTERN_REACH)
+                    wanted = markings[i].frame;
+            TilePos const SEALS[] = {
+                positions::InscriptionShrineDiamondSeal, positions::InscriptionShrineCircleSeal,
+                positions::InscriptionShrineTriangleSeal, positions::InscriptionShrineSquareSeal};
+            for(uint8_t seal = 0; seal < SEAL_COUNT; ++seal)
+                if(SEALS[seal] == here && shrine_seal_lit(shrine_seal_place((SHRINE_SEAL)seal)))
+                    wanted = OVERLAY_SEAL_LIT;
+            if(marking(here) != wanted)
+                return false;
+        }
+    }
+    return true;
+}
+
+static void walk_to_tile(TilePos tile) {
+    walk_to(tile.x, tile.y);
+}
+
+// Walks the safe path from the landing south of the cursed floor to the one north of it, or back.
+static void cross_floor(bool north) {
+    constexpr unsigned count = sizeof(SHRINE_PATH) / sizeof(SHRINE_PATH[0]);
+    TilePos const first = SHRINE_PATH[north ? 0 : count - 1];
+    walk_to(first.x, (uint8_t)(north ? first.y + 1 : first.y - 1));
+    sfx_stub_reset();
+    for(unsigned i = 0; i < count; ++i) {
+        TilePos const step = SHRINE_PATH[north ? i : count - 1 - i];
+        walk_to_tile(step);
+        CHECK(shrine_reveals());
+    }
+    TilePos const last = SHRINE_PATH[north ? count - 1 : 0];
+    walk_to(last.x, (uint8_t)(north ? last.y - 1 : last.y + 1));
+    CHECK(!sfx_stub_count());
+}
+
+// Holds a direction until the cursed floor takes the traveler back, which it must.
+static void misstep(uint8_t button) {
+    constexpr TilePos back = positions::InscriptionShrineCurseReturn;
+    sfx_stub_reset();
+    for(unsigned i = 0; i < 2 * TILE && !sfx_stub_count(); ++i)
+        game_update(button);
+    CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_ARCANE_SURGE);
+    CHECK(game.player.x == back.x * TILE && game.player.y == back.y * TILE &&
+          game.player.facing == NORTH && game.area == AREA_INSCRIPTION_SHRINE);
+}
+
+// Walks to a tile and presses A there, facing one way.
+static void touch(uint8_t tx, uint8_t ty, DIRECTION facing) {
+    walk_to(tx, ty);
+    game.player.facing = facing;
+    line_count = 0;
+    sfx_stub_reset();
+    game_update(0, BTN_A);
+}
+
+// The hall of seals: its north row, its row between the pairs of seals, and the column west of
+// its shortcut, which the passage from the cursed floor leads into.
+static constexpr uint8_t HALL_NORTH = positions::InscriptionShrineTriangleSeal.y - 1;
+static constexpr uint8_t HALL_MIDDLE = positions::InscriptionShrineCircleClue_0.y;
+static constexpr uint8_t HALL_ENTRY = positions::InscriptionShrineShortcut.x - 1;
+static constexpr uint8_t HALL_AISLE = positions::InscriptionShrineTriangleSeal.x + 1;
+
+// Touches a seal from the cell north of it. The walk there keeps to the north row, the middle row
+// and the aisle between the pairs, which are clear.
+static void touch_seal(SHRINE_SEAL seal) {
+    TilePos const SEALS[] = {
+        positions::InscriptionShrineDiamondSeal, positions::InscriptionShrineCircleSeal,
+        positions::InscriptionShrineTriangleSeal, positions::InscriptionShrineSquareSeal};
+    TilePos const at = SEALS[seal];
+    uint8_t const row = (uint8_t)(at.y - 1);
+    uint8_t const here = (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT);
+    uint8_t const aisle = at.x == positions::InscriptionShrineTriangleSeal.x ? (uint8_t)(at.x + 1)
+                                                                             : (uint8_t)(at.x - 1);
+    walk_to(aisle, here);
+    walk_to(aisle, row);
+    touch(at.x, row, SOUTH);
+}
+
+static uint8_t seals_lit() {
+    return (uint8_t)game.transient_bits.read_bits(SHRINE_BIT_SEALS, SHRINE_SEAL_BITS);
+}
+
+// Descends from the abandoned house's floor, with the dresser aside.
+static void descend() {
+    walk_to(WEST_OF_TRAPDOOR.x, WEST_OF_TRAPDOOR.y);
+    walk_out(BTN_RIGHT);
+    CHECK(game.area == AREA_INSCRIPTION_SHRINE);
+}
+
+// From the foot of the ladder: takes the lantern, opens the wall and goes through it.
+static void to_the_floor() {
+    constexpr TilePos pedestal = positions::InscriptionShrinePedestal;
+    touch((uint8_t)(pedestal.x + 1), pedestal.y, WEST);
+    CHECK(shrine_lantern_held());
+    constexpr TilePos wall = positions::InscriptionShrineHiddenWall;
+    touch(wall.x, (uint8_t)(wall.y + 1), NORTH);
+    CHECK(shrine_passage_open());
+    walk_to(wall.x, (uint8_t)(wall.y - 1));
+}
+
+static void inscription_shrine() {
+    static_assert(area_music(AREA_INSCRIPTION_SHRINE) == MUSIC_CAVE);
+    constexpr TilePos ladder = positions::InscriptionShrineLadder,
+                      pedestal = positions::InscriptionShrinePedestal,
+                      wall = positions::InscriptionShrineHiddenWall,
+                      gate = positions::InscriptionShrineVaultGate,
+                      shortcut = positions::InscriptionShrineShortcut,
+                      chest = positions::InscriptionShrineChest;
+
+    // The dresser stands on the trapdoor. A push that has nowhere to go finds the clue.
+    settled_game();
+    CHECK(quest_select(QUEST_GO_HOME));
+    enter_abandoned_house();
+    walk_to(TRAPDOOR.x, (uint8_t)(TRAPDOOR.y + 1));
+    CHECK(dresser_at(TRAPDOOR));
+    for(unsigned i = 0; i < 2 * TILE; ++i)
+        game_update(BTN_UP);
+    // The foot box stops under the dresser's square, and the foot center stays off the trapdoor.
+    CHECK(game.area == AREA_VILLAGE_INTERIORS && game.player.y == TRAPDOOR.y * TILE + FOOT_TOP &&
+          !game.player_is_on_tile(TRAPDOOR));
+    touch(TRAPDOOR.x, (uint8_t)(TRAPDOOR.y + 1), NORTH);
+    CHECK(spoke(dialog::abandoned_house::stuck));
+    CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_ERROR);
+
+    // A push from the west rolls it aside, and the trapdoor leads down.
+    touch(WEST_OF_TRAPDOOR.x, WEST_OF_TRAPDOOR.y, EAST);
+    CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_BOULDER_ROLL && !line_count);
+    for(unsigned i = 0; i < TILE + 2; ++i)
+        frame();
+    CHECK(dresser_at(DRESSER_ASIDE));
+    descend();
+    CHECK(game.player.x == ladder.x * TILE && game.player.y == (ladder.y + 1) * TILE &&
+          game.player.facing == SOUTH);
+    TilePos marker{};
+    CHECK(quest_exploration_marker(marker) && marker == ladder);
+
+    // Without the lantern nothing shows, and the wall is only a wall.
+    CHECK(shrine_reveals() && !tile_overlay.used);
+    touch(wall.x, (uint8_t)(wall.y + 1), NORTH);
+    CHECK(!shrine_passage_open() && !game.can_interact && !tile_overlay.used);
+
+    // The pedestal gives the lantern, once, and its light shows the trail.
+    touch((uint8_t)(pedestal.x + 1), pedestal.y, WEST);
+    CHECK(spoke(dialog::inscription_shrine::lantern) && shrine_lantern_held());
+    CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_ORB_LIGHT);
+    CHECK(cached_tile(pedestal) == DUNGEON_TILE_PEDESTAL);
+    CHECK(marking(positions::InscriptionShrineTrailA) == OVERLAY_RUNE_PATH);
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(line_count == 1 && said(0, NPC_NONE, "The pedestal is empty."));
+    CHECK(shrine_reveals());
+    for(TilePos step : {positions::InscriptionShrineTrailB, positions::InscriptionShrineTrailC,
+                        positions::InscriptionShrineTrailD, positions::InscriptionShrineTrailE}) {
+        walk_to_tile(step);
+        CHECK(shrine_reveals());
+    }
+    CHECK(marking(wall) == OVERLAY_RUNE_PASSAGE);
+
+    // A at the marked wall opens it, and the wall shows no more mark.
+    touch(wall.x, (uint8_t)(wall.y + 1), NORTH);
+    CHECK(shrine_passage_open());
+    CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_GRIND_OPEN);
+    CHECK(shrine_reveals() && cached_tile(wall) == DUNGEON_TILE_ARCHWAY);
+    walk_to(wall.x, (uint8_t)(wall.y - 1));
+    CHECK(shrine_reveals());
+
+    // A step off the path goes back to the start of the floor, keeping the visit. The path's first
+    // tile shows from the landing beside it, and the tile north of the archway is not safe.
+    CHECK(!shrine_floor_safe({AREA_INSCRIPTION_SHRINE, wall.x, (uint8_t)(wall.y - 2)}));
+    misstep(BTN_UP);
+    CHECK(shrine_lantern_held() && shrine_passage_open() && shrine_reveals());
+    // Far along the path, a step aside is punished the same way.
+    walk_to(SHRINE_PATH[0].x, (uint8_t)(SHRINE_PATH[0].y + 1));
+    for(unsigned i = 0; i < 5; ++i)
+        walk_to_tile(SHRINE_PATH[i]);
+    CHECK(!shrine_floor_safe(
+        {AREA_INSCRIPTION_SHRINE, (uint8_t)(SHRINE_PATH[4].x - 1), SHRINE_PATH[4].y}));
+    misstep(BTN_LEFT);
+
+    // The path crosses without harm, and leads to the hall of seals.
+    cross_floor(true);
+    walk_to(HALL_ENTRY, HALL_NORTH);
+    CHECK(game.area == AREA_INSCRIPTION_SHRINE && !shrine_solved());
+    walk_to((uint8_t)(gate.x - 1), HALL_NORTH);
+    walk_to((uint8_t)(gate.x - 1), gate.y);
+    CHECK(cached_tile(gate) == DUNGEON_TILE_GATE_SIDE);
+    walk_to((uint8_t)(gate.x - 1), HALL_NORTH);
+
+    // Each seal in its turn lights. A wrong one puts them all out, and a lit one takes no touch.
+    touch_seal(SHRINE_ORDER[0]);
+    CHECK(seals_lit() == 1 && shrine_reveals());
+    CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_CRYSTAL_CHIME);
+    sfx_stub_reset();
+    game_update(0, BTN_A);
+    CHECK(seals_lit() == 1 && !sfx_stub_count() && !game.can_interact);
+    touch_seal(SHRINE_ORDER[2]);
+    CHECK(!seals_lit() && shrine_reveals());
+    CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_ERROR);
+    touch_seal(SHRINE_ORDER[0]);
+    touch_seal(SHRINE_ORDER[1]);
+    CHECK(seals_lit() == 2);
+
+    // A save keeps the visit, and a load resumes it.
+    Game saved = game;
+    game_new();
+    CHECK(!shrine_lantern_held());
+    game = saved;
+    reload();
+    CHECK(shrine_lantern_held() && shrine_passage_open() && seals_lit() == 2 && shrine_reveals());
+
+    // Leaving ends the visit. The climb comes up past the dresser, which still stands aside, and
+    // below the shrine everything is as it began.
+    walk_to(HALL_AISLE, (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT));
+    walk_to(HALL_AISLE, HALL_NORTH);
+    walk_to(HALL_ENTRY, HALL_NORTH);
+    cross_floor(false);
+    walk_to(wall.x, (uint8_t)(wall.y - 1));
+    walk_to(wall.x, (uint8_t)(wall.y + 1));
+    walk_to(ladder.x, (uint8_t)(ladder.y + 1));
+    walk_out(BTN_UP);
+    CHECK(game.area == AREA_VILLAGE_INTERIORS && game.player.x == TRAPDOOR.x * TILE &&
+          game.player.y == (TRAPDOOR.y + 1) * TILE && game.player.facing == SOUTH);
+    frame();
+    CHECK(dresser_at(DRESSER_ASIDE) && !shrine_lantern_held() && !shrine_passage_open() &&
+          !seals_lit());
+    descend();
+    CHECK(shrine_reveals() && !tile_overlay.used && cached_tile(wall) != DUNGEON_TILE_ARCHWAY);
+
+    // A later visit to the house finds the dresser back on the trapdoor.
+    settled_game();
+    enter_abandoned_house();
+    walk_to(WEST_OF_TRAPDOOR.x, (uint8_t)(WEST_OF_TRAPDOOR.y + 1));
+    CHECK(dresser_at(TRAPDOOR));
+    touch(WEST_OF_TRAPDOOR.x, WEST_OF_TRAPDOOR.y, EAST);
+    for(unsigned i = 0; i < TILE + 2; ++i)
+        frame();
+    descend();
+
+    // The four seals in order solve the shrine: the gates grind open and every seal stays lit.
+    to_the_floor();
+    cross_floor(true);
+    walk_to(HALL_ENTRY, HALL_NORTH);
+    for(uint8_t i = 0; i + 1 < SEAL_COUNT; ++i)
+        touch_seal(SHRINE_ORDER[i]);
+    CHECK(!shrine_solved());
+    touch_seal(SHRINE_ORDER[SEAL_COUNT - 1]);
+    CHECK(shrine_solved() && save_valid());
+    CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_ORB_LIGHT &&
+          sfx_stub_record(0).then == SFX_GRIND_OPEN);
+    CHECK(shrine_reveals());
+
+    // The sealed chamber is open, and its chest pays once.
+    walk_to((uint8_t)(gate.x - 1), HALL_NORTH);
+    walk_to((uint8_t)(gate.x - 1), gate.y);
+    CHECK(cached_tile(gate) == DUNGEON_TILE_GATE_SIDE_OPEN);
+    uint16_t const gold = game.gold;
+    CHECK(!equipment_owned(ITEM_ASH_CLOAK));
+    touch((uint8_t)(chest.x - 1), chest.y, EAST);
+    CHECK(line_count == 1 && said(0, NPC_NONE, "You found 30 G"));
+    CHECK(game.gold == gold + 30 && equipment_owned(ITEM_ASH_CLOAK));
+    CHECK(game.get_flag(FLAG_INSCRIPTION_SHRINE_LOOTED));
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(line_count == 1 && said(0, NPC_NONE, "The chest is empty."));
+    CHECK(game.gold == gold + 30 && cached_tile(chest) == DUNGEON_TILE_CHEST_OPEN);
+
+    // The shortcut leads straight back to the lantern's chamber, whose ladder leads up.
+    walk_to((uint8_t)(gate.x - 1), gate.y);
+    walk_to((uint8_t)(gate.x - 1), HALL_NORTH);
+    walk_to(HALL_AISLE, HALL_NORTH);
+    walk_to(HALL_AISLE, HALL_MIDDLE);
+    walk_to(shortcut.x, HALL_MIDDLE);
+    walk_to(shortcut.x, (uint8_t)(shortcut.y - 1));
+    CHECK(cached_tile(shortcut) == DUNGEON_TILE_GATE_FRONT_OPEN);
+    walk_to(shortcut.x, (uint8_t)(shortcut.y + 2));
+    walk_to(ladder.x, (uint8_t)(ladder.y + 1));
+    walk_out(BTN_UP);
+
+    // Solved for good: the dresser stays aside on every visit, the lantern is in hand, the wall
+    // is open, and no bit of the visit is needed.
+    settled_game();
+    game.set_flag(FLAG_INSCRIPTION_SHRINE_SOLVED);
+    game.set_flag(FLAG_INSCRIPTION_SHRINE_LOOTED);
+    enter_abandoned_house();
+    walk_to(WEST_OF_TRAPDOOR.x, (uint8_t)(WEST_OF_TRAPDOOR.y + 1));
+    CHECK(dresser_at(DRESSER_ASIDE));
+    descend();
+    walk_to_tile(positions::InscriptionShrineTrailE);
+    CHECK(shrine_reveals() && marking(positions::InscriptionShrineTrailE) == OVERLAY_RUNE_PATH);
+    CHECK(cached_tile(pedestal) == DUNGEON_TILE_PEDESTAL &&
+          cached_tile(wall) == DUNGEON_TILE_ARCHWAY &&
+          cached_tile(shortcut) == DUNGEON_TILE_GATE_FRONT_OPEN);
+    walk_to(shortcut.x, (uint8_t)(ladder.y + 1));
+    walk_to(shortcut.x, (uint8_t)(shortcut.y - 2));
+    CHECK(game.area == AREA_INSCRIPTION_SHRINE && shrine_seal_lit(SEAL_COUNT - 1));
+}
+
+// Each debug start begins a game that the story leaves alone, standing just inside its area with
+// the puzzle untouched, and walking back the way it came leaves the area.
+static void debug_starts() {
+    struct Start {
+        DEBUG_START_AREA start;
+        uint8_t area;
+        uint8_t way_out;
+    };
+
+    for(Start const& at :
+        {Start{DEBUG_START_LIGHTS_OUT_CAVE, AREA_VILLAGE_CAVES, BTN_UP},
+         Start{DEBUG_START_LASER_VAULT, AREA_LASER_VAULT, BTN_DOWN},
+         Start{DEBUG_START_INSCRIPTION_SHRINE, AREA_INSCRIPTION_SHRINE, BTN_UP}}) {
+        // Whatever came before is gone.
+        unsigned const told = notices;
+        game_new();
+        game.gold = 99;
+        game.set_flag(FLAG_LASER_VAULT_SOLVED);
+        debug_start(at.start);
+        update_visible_world(0, false);
+        CHECK(game.area == at.area && player_terrain_clear(game.player.x, game.player.y));
+        CHECK(!game.gold && !game.get_flag(FLAG_LASER_VAULT_SOLVED) && !shrine_solved() &&
+              !game.get_flag(FLAG_LIGHTS_OUT_CAVE_SOLVED));
+        CHECK(save_valid() && story_cutscene_due() == CUTSCENE_NONE && !story_locked_menu_items());
+        quiet_frames(5);
+        CHECK(!line_count && notices == told && game.area == at.area);
+        walk_out(at.way_out);
+        quiet_frames(5);
+        CHECK(!line_count);
+    }
+    // No start leaves the game alone.
+    game_new();
+    Game const before = game;
+    debug_start(DEBUG_START_NONE);
+    CHECK(!memcmp(&before, &game, sizeof(Game)));
+}
+
 // Signs name their buildings, and the other doors only answer.
 static void signs() {
     constexpr struct {
@@ -1049,11 +1634,10 @@ static void signs() {
         {positions::ShopSign, "Shop."},
         {positions::InnSign, "Inn."},
         {positions::NorthHouseSign, "A house."},
-        {positions::SouthHouseSign, "A house."},
+        {positions::AbandonedHouseSign, "An old house."},
         {positions::BarnSign, "A storehouse."},
         {positions::BramDoor, "The door is locked."},
         {positions::NorthHouseDoor, "No one answers."},
-        {positions::SouthHouseDoor, "No one answers."},
         {positions::BarnDoor, "No one answers."},
     };
 
@@ -1080,6 +1664,11 @@ int main() {
     bram();
     lights_out_cave();
     laser_vault();
+    residents();
+    shop();
+    inn();
+    inscription_shrine();
+    debug_starts();
     signs();
     printf("PASS story: %u checks\n", checks);
 }

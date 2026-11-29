@@ -62,8 +62,10 @@ bool giant_rat_talk(NPC_ID id) {
         greet();
         return true;
     }
-    if(game.get_flag(FLAG_RAT_REPORTED))
-        return false;
+    if(game.get_flag(FLAG_RAT_REPORTED)) {
+        dialog::giant_rat::grateful();
+        return true;
+    }
     if(!game.get_flag(FLAG_RAT_ACCEPTED)) {
         if(dialog::giant_rat::plea()) {
             dialog::giant_rat::thanks();

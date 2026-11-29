@@ -435,9 +435,12 @@ static void saves() {
     game = saved;
     game.rng = 0;
     reject();
-    game = saved;
-    game.flags.bytes[WorldFlags::BYTE_COUNT - 1] |= 0x80;
-    reject();
+    // The bits of the last flag byte past the final flag must be clear, when it has any.
+    if constexpr(FLAG_COUNT % 8 != 0) {
+        game = saved;
+        game.flags.bytes[WorldFlags::BYTE_COUNT - 1] |= 0x80;
+        reject();
+    }
     game = saved;
     game.options.music = 31;
     reject();
@@ -460,7 +463,7 @@ static void saves() {
     CHECK(game.dimensions.width_tiles == OUTDOOR_WIDTH);
     CHECK(cached_tile(sites::SIGN) == TILE_SIGN);
 
-    static_assert(SAVE_VERSION == 28 && sizeof(PartyMember) == 11);
+    static_assert(SAVE_VERSION == 29 && sizeof(PartyMember) == 11);
     static_assert(MOVEMENT_STEP == 0 && MOVEMENT_LEAP == 1 && MOVEMENT_CHARGE == 2);
     static_assert(ATTACK_STRIKE == 0 && ATTACK_SHOOT == 1 && ATTACK_REACH == 2 &&
                   ATTACK_IMPACT == 3 && ATTACK_REND == 4);
@@ -736,8 +739,10 @@ static void equipment_saves() {
     reject();
     game.party.members[0].hp = 14;
     reject();
-    game.flags.bytes[WorldFlags::BYTE_COUNT - 1] |= 0x80;
-    reject();
+    if constexpr(FLAG_COUNT % 8 != 0) {
+        game.flags.bytes[WorldFlags::BYTE_COUNT - 1] |= 0x80;
+        reject();
+    }
 
     game_start();
     unsigned char image[sizeof(Game)];

@@ -21,6 +21,9 @@ void fade_world_out() {}
 
 void fade_world_in() {}
 
+// Content that holds a screen for some frames shows none here.
+void input_wait_frame() {}
+
 void party_joined(NPC_ID) {}
 
 // The probes make no sound.

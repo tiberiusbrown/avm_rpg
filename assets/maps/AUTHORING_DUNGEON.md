@@ -14,9 +14,12 @@ collision masks, objects and handlers. This guide covers what is particular to d
   layers.
 - `assets/images/tiles16_dungeon_collision.png`: the atlas with solid pixels tinted red. The
   generator writes it on every run.
-- `assets/maps/village_dungeons.tmx`: the dungeons near the village, one dungeon to a room, as
-  the caves share their map. A new village dungeon joins it, with its content in
-  `src/logic/area_village_dungeons.h`.
+- `assets/maps/laser_vault.tmx` and `inscription_shrine.tmx`: the village's two dungeons. Each
+  dungeon is a map of its own, an area with its own header and sources under `src/logic/`
+  (`area_laser_vault.h`, `area_inscription_shrine.h`), and a
+  [debug start](../../docs/content_authoring.md#debug-starts). Its header lists its way out in a
+  `DungeonLink` table, which the `Rooms` table of `src/quest_runtime.cpp` names for quest
+  guidance.
 - `assets/maps/ritual.tmx`: the ritual chamber of the opening cutscene. Dungeon battlefields use
   this tileset too.
 - The generator emits `DUNGEON_TILE_<symbol>` constants.
@@ -208,6 +211,29 @@ twice or runs along itself.
 - Turning mirrors take `laser_vault_mirror`. The mirrors' collision never changes, so no
   arrangement can shut the player out; keep every mirror reachable.
 
+## Hidden markings
+
+Pieces for puzzles that read what ordinary light hides, as in the inscription shrine.
+
+| Hex | Symbol | Passable | Meaning |
+| --- | --- | --- | --- |
+| `0x6A` | `SEAL_DIAMOND` | partly | Pedestal that bears a diamond. Interactive. |
+| `0x6B` | `SEAL_CIRCLE` | partly | Pedestal that bears a circle. |
+| `0x6C` | `SEAL_TRIANGLE` | partly | Pedestal that bears a triangle. |
+| `0x6D` | `SEAL_SQUARE` | partly | Pedestal that bears a square. |
+| `0x6E` | `LANTERN_PEDESTAL` | partly | Pedestal with a glinting lantern. `PEDESTAL` is its empty state. |
+| `0x6F` | `BRAZIER_COLD` | partly | Brazier with no fire. |
+
+The markings themselves are [overlay frames](AUTHORING.md#overlay-art): a path rune, a hidden
+wall's mark, the four symbols, the numbers one to four, and the glow over a lit seal. They pulse
+with the overlay's phases. A tile handler draws a marking only while it shows, so the map paints
+plain floor or wall under it.
+
+- Paint plain floor under every marking, so that nothing gives it away.
+- Place each marking as a map marker, and derive what it shows from the markers at compile time,
+  as `area_inscription_shrine.h` does.
+- Reach every place a marking is read from without crossing the hazard it describes.
+
 ## Objects
 
 Objects stand on room cells. Each takes the simple convex collision shape that roughly covers
@@ -246,7 +272,8 @@ ambient effects keep no state. [AUTHORING.md](AUTHORING.md#animation) explains b
 - **Animated tiles.** `TORCH`, `BRAZIER`, `CANDELABRA`, `CANDLES` and the candle on `ALTAR` flicker.
   The ritual circle turns.
   `CHAINS` and `BANNER` sway. `WALL_FACE` blinks, `WALL_FOUNTAIN` pours and `WALL_RUNES` glint.
-  `PUDDLE` shimmers, and the two channels flow. `RUNE_LIT` turns and `ORB_LIT` shines.
+  `PUDDLE` shimmers, and the two channels flow. `RUNE_LIT` turns, `ORB_LIT` shines and the
+  lantern on `LANTERN_PEDESTAL` glints.
 - **Ambient classes.** The `ambient` property of a tile decides what may appear on it.
 
   | Class | Tiles | What appears |
@@ -254,7 +281,7 @@ ambient effects keep no state. [AUTHORING.md](AUTHORING.md#animation) explains b
   | `crypt` | the three flagstone cells | A pale wisp that drifts in slow loops, or grit that sifts down from the vault |
   | `drip` | `PUDDLE`, `FLOOR_GRATE` | A drop of water that falls and rings |
   | `pool` | the two channels | A ripple ring or a glint |
-  | `crystal` | `WALL_RUNES`, `RUNE_LIT`, `ORB_LIT`, the ritual circle | A glint |
+  | `crystal` | `WALL_RUNES`, `RUNE_LIT`, `ORB_LIT`, `LANTERN_PEDESTAL`, the ritual circle | A glint |
   | `ember` | `TORCH`, `BRAZIER`, `CANDELABRA`, `CANDLES` | A spark that rises from the flame |
 
 - **Keep an animated tile in sight.** From every flagstone cell, an animated tile lies within
@@ -295,6 +322,7 @@ A dungeon joins the outdoor map through passages.
 ## Before committing a dungeon map
 
 - The map uses `dungeon.tsx`, and no cell is unpainted. Void is `0x00`.
+- A new dungeon has its own map, area header and sources, and its debug start.
 - Every non-room cell above a room cell is a wall row piece, and every edge cell uses the piece
   that its bands and dots select.
 - No decorated wall row piece, `WALL_ALT` or `WALL_MOSS` stands next to a room cell.

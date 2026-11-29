@@ -14,6 +14,24 @@ template <TilePos POS> using Dialog = Tag<POS, STAGE_DIALOG>;
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler enter_house(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler inn_bed(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler inn_counter(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler inn_taken_bed(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler inscription_shrine_cursed_floor(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler inscription_shrine_hidden_wall(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler inscription_shrine_ladder(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler inscription_shrine_pedestal(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler inscription_shrine_rune(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler inscription_shrine_seal(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler laser_vault_beam(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler laser_vault_mirror(Tag<POS, STAGE>) { return {}; }
@@ -25,6 +43,8 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler lights_out_cave_plate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler open_chest(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler shop_counter(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler show_message(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -38,6 +58,78 @@ constexpr bool implemented_enter_house() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_enter_house() {
     enter_house(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_inn_bed() {
+    return authored_handler<decltype(inn_bed(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_inn_bed() {
+    inn_bed(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_inn_counter() {
+    return authored_handler<decltype(inn_counter(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_inn_counter() {
+    inn_counter(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_inn_taken_bed() {
+    return authored_handler<decltype(inn_taken_bed(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_inn_taken_bed() {
+    inn_taken_bed(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_inscription_shrine_cursed_floor() {
+    return authored_handler<decltype(inscription_shrine_cursed_floor(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_inscription_shrine_cursed_floor() {
+    inscription_shrine_cursed_floor(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_inscription_shrine_hidden_wall() {
+    return authored_handler<decltype(inscription_shrine_hidden_wall(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_inscription_shrine_hidden_wall() {
+    inscription_shrine_hidden_wall(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_inscription_shrine_ladder() {
+    return authored_handler<decltype(inscription_shrine_ladder(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_inscription_shrine_ladder() {
+    inscription_shrine_ladder(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_inscription_shrine_pedestal() {
+    return authored_handler<decltype(inscription_shrine_pedestal(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_inscription_shrine_pedestal() {
+    inscription_shrine_pedestal(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_inscription_shrine_rune() {
+    return authored_handler<decltype(inscription_shrine_rune(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_inscription_shrine_rune() {
+    inscription_shrine_rune(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_inscription_shrine_seal() {
+    return authored_handler<decltype(inscription_shrine_seal(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_inscription_shrine_seal() {
+    inscription_shrine_seal(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_laser_vault_beam() {
@@ -88,6 +180,14 @@ void dispatch_open_chest() {
     open_chest(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_shop_counter() {
+    return authored_handler<decltype(shop_counter(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_shop_counter() {
+    shop_counter(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_show_message() {
     return authored_handler<decltype(show_message(Tag<POS, STAGE>{}))>;
 }
@@ -117,6 +217,33 @@ struct Handler {
     void enter_house() {
         handler_impl::dispatch_enter_house<POS, STAGE>();
     }
+    void inn_bed() {
+        handler_impl::dispatch_inn_bed<POS, STAGE>();
+    }
+    void inn_counter() {
+        handler_impl::dispatch_inn_counter<POS, STAGE>();
+    }
+    void inn_taken_bed() {
+        handler_impl::dispatch_inn_taken_bed<POS, STAGE>();
+    }
+    void inscription_shrine_cursed_floor() {
+        handler_impl::dispatch_inscription_shrine_cursed_floor<POS, STAGE>();
+    }
+    void inscription_shrine_hidden_wall() {
+        handler_impl::dispatch_inscription_shrine_hidden_wall<POS, STAGE>();
+    }
+    void inscription_shrine_ladder() {
+        handler_impl::dispatch_inscription_shrine_ladder<POS, STAGE>();
+    }
+    void inscription_shrine_pedestal() {
+        handler_impl::dispatch_inscription_shrine_pedestal<POS, STAGE>();
+    }
+    void inscription_shrine_rune() {
+        handler_impl::dispatch_inscription_shrine_rune<POS, STAGE>();
+    }
+    void inscription_shrine_seal() {
+        handler_impl::dispatch_inscription_shrine_seal<POS, STAGE>();
+    }
     void laser_vault_beam() {
         handler_impl::dispatch_laser_vault_beam<POS, STAGE>();
     }
@@ -134,6 +261,9 @@ struct Handler {
     }
     void open_chest() {
         handler_impl::dispatch_open_chest<POS, STAGE>();
+    }
+    void shop_counter() {
+        handler_impl::dispatch_shop_counter<POS, STAGE>();
     }
     void show_message() {
         handler_impl::dispatch_show_message<POS, STAGE>();

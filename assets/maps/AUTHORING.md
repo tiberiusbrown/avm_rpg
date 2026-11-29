@@ -13,8 +13,9 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 
 - `assets/maps/*.tmx`: one finite orthogonal Tiled map per area. `outdoor.tmx` is the
   forest clearings and the village. `village_interiors.tmx` holds the inside of every house,
-  `village_caves.tmx` the caves near the village, `village_dungeons.tmx` the dungeons near it,
-  and `ritual.tmx` the ritual chamber.
+  `village_caves.tmx` the lights-out cave, `laser_vault.tmx` and `inscription_shrine.tmx` the two
+  dungeons, and `ritual.tmx` the ritual chamber. Each area with logic of its own has a map of its
+  own; only trivial interiors, such as the houses, share one.
 - **Each map uses exactly one tileset**, and the game draws and collides each area with
   the tileset of its map. Outdoor maps use `world.tsx`. Tile IDs belong to a tileset, so
   the same ID is a different tile in another tileset.
@@ -24,6 +25,8 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
   checking shapes. The generator writes it on every run, so open it after changing a mask.
 - `assets/images/<SYMBOL>_preview.png`: a 1x preview of each map, drawn from the atlas. Open
   it to check the whole layout at once.
+- **Keep atlases compact.** Draw a new tile in a free cell among the ones in use, since every
+  atlas row up to the highest named tile is exported with its animation phases.
 - After any change, run `python tools/generate_assets.py`, then `tests/test_pipeline.py`
   and `tests/test_content.py`. The generator writes `generated/`, including
   `tile_ids.h` and `map_positions.h`.

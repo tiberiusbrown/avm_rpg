@@ -754,3 +754,20 @@ chunks, and a handler runs only while its chunk is in the tile window.
 Alternatives considered: one handler on the source, which works only while its chunk stays in the
 window; a copy by every visible chunk of its own part, which cost about 32,000 cycles; and an
 engine hook outside chunk dispatch.
+
+## Inscription shrine, inn and villagers (2026-11-29)
+
+Choice. The shrine uses only existing mechanisms. Each hidden marking has a tile handler that
+places an overlay frame while the lantern reaches it. A visit keeps the lantern, the open wall and
+the lit seals in transient bits, and every later state follows from one solved flag. The cursed
+floor moves the player back within the room and sets `teleported`, which ends the frame without a
+step and fades the room in, so the visit goes on. The inn and the shop are ordinary handlers and
+fixed keepers. Guests and villagers are fixed characters.
+
+Why. `teleport_player` clears the transient bits, which would end the visit on every wrong step.
+A push against a character that yields runs a pixel-by-pixel search for a way around it, which
+took up to 730,000 cycles in a frame on outdoor ground.
+
+Alternatives considered: saved positions or flags for the lantern, wall and seals, which the
+puzzle does not need once solved; and a cheaper yield search in the NPC engine, which is engine
+work outside this content change.

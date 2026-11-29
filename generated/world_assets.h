@@ -13,9 +13,9 @@ inline constexpr uint8_t OUTDOOR_CHUNK_COLUMNS = 8;
 inline constexpr uint8_t OUTDOOR_CHUNK_ROWS = 8;
 extern uint8_t const PROGMEM OUTDOOR_TILES[];
 extern Area const PROGMEM OUTDOOR_AREA;
-inline constexpr uint8_t VILLAGE_INTERIORS_WIDTH = 76;
+inline constexpr uint8_t VILLAGE_INTERIORS_WIDTH = 98;
 inline constexpr uint8_t VILLAGE_INTERIORS_HEIGHT = 11;
-inline constexpr uint8_t VILLAGE_INTERIORS_CHUNK_COLUMNS = 10;
+inline constexpr uint8_t VILLAGE_INTERIORS_CHUNK_COLUMNS = 13;
 inline constexpr uint8_t VILLAGE_INTERIORS_CHUNK_ROWS = 3;
 extern uint8_t const PROGMEM VILLAGE_INTERIORS_TILES[];
 extern Area const PROGMEM VILLAGE_INTERIORS_AREA;
@@ -31,19 +31,26 @@ inline constexpr uint8_t VILLAGE_CAVES_CHUNK_COLUMNS = 2;
 inline constexpr uint8_t VILLAGE_CAVES_CHUNK_ROWS = 3;
 extern uint8_t const PROGMEM VILLAGE_CAVES_TILES[];
 extern Area const PROGMEM VILLAGE_CAVES_AREA;
-inline constexpr uint8_t VILLAGE_DUNGEONS_WIDTH = 19;
-inline constexpr uint8_t VILLAGE_DUNGEONS_HEIGHT = 11;
-inline constexpr uint8_t VILLAGE_DUNGEONS_CHUNK_COLUMNS = 3;
-inline constexpr uint8_t VILLAGE_DUNGEONS_CHUNK_ROWS = 3;
-extern uint8_t const PROGMEM VILLAGE_DUNGEONS_TILES[];
-extern Area const PROGMEM VILLAGE_DUNGEONS_AREA;
+inline constexpr uint8_t LASER_VAULT_WIDTH = 19;
+inline constexpr uint8_t LASER_VAULT_HEIGHT = 11;
+inline constexpr uint8_t LASER_VAULT_CHUNK_COLUMNS = 3;
+inline constexpr uint8_t LASER_VAULT_CHUNK_ROWS = 3;
+extern uint8_t const PROGMEM LASER_VAULT_TILES[];
+extern Area const PROGMEM LASER_VAULT_AREA;
+inline constexpr uint8_t INSCRIPTION_SHRINE_WIDTH = 21;
+inline constexpr uint8_t INSCRIPTION_SHRINE_HEIGHT = 14;
+inline constexpr uint8_t INSCRIPTION_SHRINE_CHUNK_COLUMNS = 3;
+inline constexpr uint8_t INSCRIPTION_SHRINE_CHUNK_ROWS = 4;
+extern uint8_t const PROGMEM INSCRIPTION_SHRINE_TILES[];
+extern Area const PROGMEM INSCRIPTION_SHRINE_AREA;
 // Pixels per tile of WORLD_MAP_SPRITE.
 inline constexpr uint8_t WORLD_MAP_SCALE = 2;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
 inline constexpr StaticArea STATIC_AREAS[] = {
     {1, 64, 32, 8, 8},
-    {2, 76, 11, 10, 3},
+    {2, 98, 11, 13, 3},
     {3, 30, 14, 4, 4},
     {4, 10, 9, 2, 3},
     {5, 19, 11, 3, 3},
+    {6, 21, 14, 3, 4},
 };
