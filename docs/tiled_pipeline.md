@@ -29,9 +29,9 @@ layer atlases instead; see [Animation](#animation).
 
 **Each map uses exactly one tileset, and the game selects the tileset by area.** A map
 with two tileset references is rejected. Outdoor maps use `world.tsx` with
-`tiles16.png`, `village_interiors.tmx` uses `house.tsx` with `tiles16_house.png`, and `ritual.tmx` uses
-`dungeon.tsx` with `tiles16_dungeon.png`. `cave.tsx` is for caves; no map uses it yet, and its
-battlefields do. The
+`tiles16.png`, `village_interiors.tmx` uses `house.tsx` with `tiles16_house.png`,
+`village_caves.tmx` uses `cave.tsx` with `tiles16_cave.png`, and `ritual.tmx` and
+`village_dungeons.tmx` use `dungeon.tsx` with `tiles16_dungeon.png`. The
 TSX `name` attribute names the tileset in generated code and must be a lower-case identifier.
 
 Every atlas is opaque monochrome, 256x256, with 16 columns and 16 rows. Runtime
@@ -90,6 +90,13 @@ frame count as `<PREFIX>TILE_SPRITE_COUNT`, which `tile_wind_frames()` uses as t
   one byte per tile in 256-entry blocks like `TILE_COLLISION`.
 - **Sky.** The bool tileset property `sky` is the only tileset property. It generates
   `tileset_has_sky()`, which lets birds fly over the tileset's maps.
+- **Overlay sprites.** `overlay16.png` holds 16x16 plus-mask frames in rows of eight, which
+  `src/overlay.h` names, and `overlay16_phase1.png` to `_phase3.png` hold the later phases of the
+  tile cycle in the same layout. A transparent cell of a layer repeats the base frame, and a
+  missing layer repeats every frame. A layer has the base sheet's size and draws only its frames;
+  the base leaves no blank cell between frames and at most 255 of them. `sprites.cpp` gets
+  `OVERLAY_SPRITES` and a sheet per differing phase, which `overlay_phase_sprites(phase)` selects,
+  and asserts `OVERLAY_FRAME_COUNT`. See [overlay art](../assets/maps/AUTHORING.md#overlay-art).
 - **Ambient sprites.** `ambient16.png` holds 16x16 plus-mask frames in rows of eight. The
   blank cells after the last frame are dropped, and `sprites.cpp` asserts that the count
   matches `AMBIENT_FRAME_COUNT` in `src/ambient.h`.

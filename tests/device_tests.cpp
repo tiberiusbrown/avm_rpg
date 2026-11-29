@@ -2484,6 +2484,34 @@ static void verify_boot(Device& d, fs::path const& out) {
 }
 
 // Movement, supplies, a level, a perk and equipment, then a save and a restart.
+// The laser vault, the dungeon's costliest scene: the last turn that lights the crystal, then a
+// walk through the room with the longest beam in view. The native tests cover its rules.
+static void verify_laser_vault(Device& d, fs::path const& out) {
+    d.frame();
+    Game g = d.state();
+    g.area = AREA_VILLAGE_DUNGEONS;
+    g.dimensions = {VILLAGE_DUNGEONS_WIDTH, VILLAGE_DUNGEONS_HEIGHT};
+    // Beside the first mirror, with the second and fourth already turned.
+    g.player = {(uint16_t)((positions::LaserVaultMirrorA.x + 1) * TILE),
+                (uint16_t)(positions::LaserVaultMirrorA.y * TILE), WEST, 0};
+    memset(&g.npcs, 0, sizeof(g.npcs));
+    g.npcs.entering = 1;
+    g.transient_bits.write_bits(0, 4, 0b1010);
+    d.set_state(g);
+    d.prepare_next = true;
+    d.frame();
+    d.measure_frames();
+    d.tap(BTN_A);
+    d.advance(0, 1600000);
+    require(d.state().get_flag(FLAG_LASER_VAULT_SOLVED), "the last turn did not light the crystal");
+    d.capture(out / "laser-vault.pgm");
+    summary("laser_vault_north", d, 40, BTN_UP);
+    summary("laser_vault_east", d, 96, BTN_RIGHT);
+    summary("laser_vault_south", d, 32, BTN_DOWN);
+    summary("laser_vault_west", d, 64, BTN_LEFT);
+    d.capture(out / "laser-vault-walked.pgm");
+}
+
 static void verify_smoke(Device& d, fs::path const& package, fs::path const& out) {
     d.open_title();
     start_new_game(d);
@@ -2542,9 +2570,11 @@ static void verify_smoke(Device& d, fs::path const& package, fs::path const& out
     corrupt.open_title();
     require(corrupt.state().gold == 0, "startup accepted an invalid save");
     start_new_game(corrupt); // The title starts a new game instead of continuing.
+    skip_story(corrupt);
+    verify_laser_vault(corrupt, out);
 
     std::cout << "{\"result\":\"PASS\",\"scenario\":\"input, display, perk confirmation, "
-                 "save/restart and invalid save rejection\"}\n";
+                 "save/restart, invalid save rejection and the laser vault\"}\n";
 }
 
 // Measures the last of the way east, which casts the boulders, and pushes the gate open. The

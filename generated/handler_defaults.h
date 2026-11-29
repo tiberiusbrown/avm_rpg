@@ -14,6 +14,10 @@ template <TilePos POS> using Dialog = Tag<POS, STAGE_DIALOG>;
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler enter_house(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler laser_vault_beam(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler laser_vault_mirror(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler leave_house(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler lights_out_cave_entrance(Tag<POS, STAGE>) { return {}; }
@@ -34,6 +38,22 @@ constexpr bool implemented_enter_house() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_enter_house() {
     enter_house(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_laser_vault_beam() {
+    return authored_handler<decltype(laser_vault_beam(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_laser_vault_beam() {
+    laser_vault_beam(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_laser_vault_mirror() {
+    return authored_handler<decltype(laser_vault_mirror(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_laser_vault_mirror() {
+    laser_vault_mirror(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_leave_house() {
@@ -96,6 +116,12 @@ template <TilePos POS, HandlerStage STAGE>
 struct Handler {
     void enter_house() {
         handler_impl::dispatch_enter_house<POS, STAGE>();
+    }
+    void laser_vault_beam() {
+        handler_impl::dispatch_laser_vault_beam<POS, STAGE>();
+    }
+    void laser_vault_mirror() {
+        handler_impl::dispatch_laser_vault_mirror<POS, STAGE>();
     }
     void leave_house() {
         handler_impl::dispatch_leave_house<POS, STAGE>();

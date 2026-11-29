@@ -1694,6 +1694,58 @@ SPARK_COLUMNS = 7
 SPARK_SIZE = 8
 
 
+# The overlay, overlay16.png and its phase layers: 16x16 plus-mask frames in rows of eight that
+# overlay.h names. A layer holds the frames of one later phase of the tile cycle in the base
+# sheet's layout. A cell that a layer leaves fully transparent repeats the base frame in that
+# phase, and a missing layer repeats every frame.
+OVERLAY_COLUMNS = 8
+
+
+def read_overlay_frames(root=ROOT):
+    """The (frames, masks) of each phase, without the blank cells that end the base sheet."""
+
+    def blank(mask):
+        return all("#" not in row for row in mask)
+
+    frames, masks = read_sprite_sheet("overlay16.png", OVERLAY_COLUMNS, root)
+    count = len(frames)
+    while count and blank(masks[count - 1]):
+        count -= 1
+    path = root / "assets" / "images" / "overlay16.png"
+    # Frame 255 is the entry that shows nothing.
+    require(0 < count <= 255, path, "the overlay sheet holds 1..255 frames")
+    require(
+        not any(blank(mask) for mask in masks[:count]),
+        path,
+        "leave no blank frame between overlay frames",
+    )
+    phases = [(frames[:count], masks[:count])]
+    for phase in range(1, TILE_PHASES):
+        name = f"overlay16_phase{phase}.png"
+        path = root / "assets" / "images" / name
+        if not path.exists():
+            phases.append(phases[0])
+            continue
+        layer, layer_masks = read_sprite_sheet(name, OVERLAY_COLUMNS, root)
+        require(
+            len(layer) == len(frames),
+            path,
+            "a phase layer has the size of overlay16.png",
+        )
+        require(
+            all(blank(mask) for mask in layer_masks[count:]),
+            path,
+            "a phase layer draws only the frames of overlay16.png",
+        )
+        chosen = [
+            (frames[index], masks[index]) if blank(layer_masks[index])
+            else (layer[index], layer_masks[index])
+            for index in range(count)
+        ]
+        phases.append(([frame for frame, _ in chosen], [mask for _, mask in chosen]))
+    return phases
+
+
 def frame_bytes(rows, size=TILE_SIZE, width=None):
     # Page-major bytes. Bits below the frame's last row are padding and stay zero.
     return [
@@ -1864,6 +1916,7 @@ def generate(root=ROOT):
     fx_frames, fx_masks = read_sprite_sheet("battle_effects8.png", 15, root, size=8)
     damage_frames, damage_masks = read_battle_damage_frames(root)
     ambient_frames, ambient_masks = read_ambient_frames(root)
+    overlay_phases = read_overlay_frames(root)
     magic_frames, magic_masks = read_sprite_sheet("magic16.png", MAGIC_COLUMNS, root)
     spark_frames, spark_masks = read_sprite_sheet("magic8.png", SPARK_COLUMNS, root, size=SPARK_SIZE)
     title_frames, title_masks = read_title_frames(root)
@@ -1872,10 +1925,11 @@ def generate(root=ROOT):
     title_pines = {name: read_title_pine(name, root) for name in TITLE_PINES}
     title_rock, title_rock_mask = read_picture("title_rock.png", root, masked=True)
     art = [
-        "/* Generated; 16x16 tiles with their phase and wind frames, alpha-derived actor, static NPC, ambient, cutscene magic, battle target, arrow, and damage plus masks, the 22x22 cursor plus masks, the 32x32 NPC faces, the 7x7 dialog prompt indicators, and the title screen's picture, logo, foreground layers and plus-mask frames. */",
+        "/* Generated; 16x16 tiles with their phase and wind frames, alpha-derived actor, static NPC, ambient, overlay, cutscene magic, battle target, arrow, and damage plus masks, the 22x22 cursor plus masks, the 32x32 NPC faces, the 7x7 dialog prompt indicators, and the title screen's picture, logo, foreground layers and plus-mask frames. */",
         '#include "rpg.h"',
         '#include "ambient.h"',
         '#include "cutscene_stage.h"',
+        '#include "overlay.h"',
         '#include "title.h"',
         "",
         "// clang-format off: preserve frame byte groups.",
@@ -1926,6 +1980,18 @@ def generate(root=ROOT):
     art.append("")
     art += sprite_lines("AMBIENT_SPRITES", ambient_frames, ambient_masks)
     art.append("")
+    # A phase whose frames all match an earlier sheet shares that sheet, as tile phases do.
+    overlay_names = []
+    for phase, (frames, masks) in enumerate(overlay_phases):
+        earlier = next(
+            (overlay_names[i] for i in range(phase) if overlay_phases[i] == (frames, masks)), None
+        )
+        overlay_names.append(
+            earlier or ("OVERLAY_SPRITES" if not phase else f"OVERLAY_SPRITES_PHASE{phase}")
+        )
+        if not earlier:
+            art += sprite_lines(overlay_names[phase], frames, masks)
+            art.append("")
     art += sprite_lines("MAGIC_SPRITES", magic_frames, magic_masks)
     art.append("")
     art += sprite_lines("SPARK_SPRITES", spark_frames, spark_masks, SPARK_SIZE)
@@ -1963,6 +2029,8 @@ def generate(root=ROOT):
         '"BATTLE_DAMAGE_FRAMES must match the nonzero frames in battle_damage16.png");',
         f"static_assert(AMBIENT_FRAME_COUNT == {len(ambient_frames)}, "
         '"AMBIENT_FRAME_COUNT must match the frames in ambient16.png");',
+        f"static_assert(OVERLAY_FRAME_COUNT == {len(overlay_phases[0][0])}, "
+        '"OVERLAY_FRAME_COUNT must match the frames in overlay16.png");',
         f"static_assert(MAGIC_FRAME_COUNT == {len(magic_frames)}, "
         '"MAGIC_FRAME_COUNT must match the frames in magic16.png");',
         f"static_assert(SPARK_SIZE == {SPARK_SIZE} && SPARK_FRAME_COUNT == {len(spark_frames)}, "
@@ -2001,6 +2069,17 @@ def generate(root=ROOT):
             if phase_names[name, phase] != tileset_prefix(name) + "TILE_SPRITES"
         ]
     art += ["        default: return tileset_sprites(tileset);", "    }", "}"]
+    art += [
+        "",
+        "uint8_t const PROGMEM* overlay_phase_sprites(uint8_t phase) {",
+        "    switch(phase) {",
+    ]
+    art += [
+        f"        case {phase}: return {overlay_names[phase]};"
+        for phase in range(1, TILE_PHASES)
+        if overlay_names[phase] != overlay_names[0]
+    ]
+    art += [f"        default: return {overlay_names[0]};", "    }", "}"]
     return {**world, "sprites.cpp": "\n".join(art) + "\n"}
 
 

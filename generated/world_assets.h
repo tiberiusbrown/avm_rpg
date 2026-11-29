@@ -31,6 +31,12 @@ inline constexpr uint8_t VILLAGE_CAVES_CHUNK_COLUMNS = 2;
 inline constexpr uint8_t VILLAGE_CAVES_CHUNK_ROWS = 3;
 extern uint8_t const PROGMEM VILLAGE_CAVES_TILES[];
 extern Area const PROGMEM VILLAGE_CAVES_AREA;
+inline constexpr uint8_t VILLAGE_DUNGEONS_WIDTH = 19;
+inline constexpr uint8_t VILLAGE_DUNGEONS_HEIGHT = 11;
+inline constexpr uint8_t VILLAGE_DUNGEONS_CHUNK_COLUMNS = 3;
+inline constexpr uint8_t VILLAGE_DUNGEONS_CHUNK_ROWS = 3;
+extern uint8_t const PROGMEM VILLAGE_DUNGEONS_TILES[];
+extern Area const PROGMEM VILLAGE_DUNGEONS_AREA;
 // Pixels per tile of WORLD_MAP_SPRITE.
 inline constexpr uint8_t WORLD_MAP_SCALE = 2;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
@@ -39,4 +45,5 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {2, 76, 11, 10, 3},
     {3, 30, 14, 4, 4},
     {4, 10, 9, 2, 3},
+    {5, 19, 11, 3, 3},
 };

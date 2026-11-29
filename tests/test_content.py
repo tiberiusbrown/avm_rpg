@@ -1,6 +1,6 @@
 """Content checks: the village and forest clearing, the house interiors, the boulder gate, the
-cave under the clearing, the ritual chamber and the tile semantics that assets/maps/AUTHORING.md, AUTHORING_INTERIOR.md and
-AUTHORING_DUNGEON.md describe."""
+cave under the clearing, the laser vault, the ritual chamber and the tile semantics that
+assets/maps/AUTHORING.md, AUTHORING_INTERIOR.md and AUTHORING_DUNGEON.md describe."""
 
 import re
 import sys
@@ -16,7 +16,8 @@ from generate_assets import (CHUNK_HEIGHT, CHUNK_WIDTH, collision_pixel_solid, l
 
 maps, tiles, names = load_world(ROOT)
 by_symbol = {m.symbol: m for m in maps}
-assert set(by_symbol) == {"OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES"}
+assert set(by_symbol) == {
+    "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "VILLAGE_DUNGEONS"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -273,25 +274,19 @@ assert {0x08, 0x09, 0x0A, 0x59} <= set(m.data), "outdoor floors use sparse grass
 assert 0 not in m.data, "0x00 is EMPTY and must not be painted outdoors"
 assert 255 not in m.data, "every outdoor cell is painted"
 assert {o["handler"] for o in m.objects if o["handler"]} == {
-    "enter_house", "lights_out_cave_entrance", "show_message"}
+    "enter_house", "lights_out_cave_entrance", "show_message", "take_passage"}
 assert {o["handler"] for o in interiors.objects if o["handler"]} == {"leave_house"}
 
-# The southern clearing is closed off by a fence until a later scene opens it. Shut, it cannot be
-# entered.
-south, south_fence = cells_of("SouthClearing"), cells_of("SouthClearingFence")
-assert all(tiles[at(*cell)]["symbol"].startswith("FENCE_") for cell in south_fence)
-shut = standing_tiles(Ground(m).walk(start))
-assert not shut & south, "the fence does not close the southern clearing"
-
-# The player cannot reach the edge of the map, and every marker and walkable cell is reachable.
-# Both hold with the southern clearing open.
-outdoors = Ground(m, opened=south_fence)
+# The player cannot reach the edge of the map, and every marker and walkable cell is reachable,
+# the open southern clearing included.
+south = cells_of("SouthClearing")
+outdoors = Ground(m)
 walked = outdoors.walk(start)
 assert not any(
     x <= 0 or y <= 0 or x >= outdoors.width - 16 or y >= outdoors.height - 16 for x, y in walked
 ), "the player can reach the edge of the map"
 seen = standing_tiles(walked)
-assert len(seen & south) > 80, "opening the fence does not open a clearing"
+assert len(seen & south) > 80, "the southern clearing is not open"
 for name, o in names.items():
     if o["area"] == m.area and len(o["points"]) == 1:
         cell = position(name)
@@ -353,13 +348,13 @@ for x, y in gate:
         # Whole or empty cells make the gate behave exactly as a grid puzzle.
         assert tiles[at(nx, ny)]["collision"] in (0, 0xFFFF), f"partial tile beside the gate at {(nx, ny)}"
 assert all(tiles[at(*cell)]["collision"] == 0 for cell in boulders)
-sealed = standing_tiles(Ground(m, blocked=gate, opened=south_fence).walk(start))
+sealed = standing_tiles(Ground(m, blocked=gate).walk(start))
 assert village_side not in sealed and not any(
     cell in sealed for cell in cells_of("PathEast")
 ), "the clearing has a way out around the boulders"
 # Each clearing has its own way to the village: neither leads to the other.
 assert not sealed & south, "the southern clearing opens off the starting clearing"
-beside = standing_tiles(Ground(m, blocked=gate, opened=south_fence).walk(village_side))
+beside = standing_tiles(Ground(m, blocked=gate).walk(village_side))
 assert len(beside & south) > 80 and start not in beside, (
     "the southern clearing is not reached from the village alone"
 )
@@ -843,7 +838,7 @@ INTERIOR_TILESETS = {
         },
     },
     "dungeon": {
-        "named": 132,
+        "named": 137,
         "walkable": {
             "ARCHWAY", "BARS_DOOR_OPEN", "BLOCK_LOWERED", "BONES",
             "CARPET_BOTTOM", "CARPET_BOTTOM_LEFT", "CARPET_BOTTOM_RIGHT", "CARPET_CENTER",
@@ -920,6 +915,7 @@ ALIKE = (
     ("CHAIR_SOUTH", "CHAIR_NORTH", "CHAIR_EAST", "CHAIR_WEST"),
     ("ROCK_SMALL", "ROCK_FLAT"), ("TORCH_POST", "FLAG"),
     ("PRESSURE_PLATE", "PRESSURE_PLATE_DOWN"),
+    ("MIRROR_SLASH", "MIRROR_BACKSLASH"),
 )
 shared_masks = {}
 for name, records in {**interior_records, "world": world_records}.items():
@@ -941,7 +937,7 @@ for name, records in interior_records.items():
 from PIL import Image
 
 for path in sorted((ROOT / "assets/images").glob("*.png")):
-    if not path.name.startswith(("tiles16", "ambient16")) or "collision" in path.name:
+    if not path.name.startswith(("tiles16", "ambient16", "overlay16")) or "collision" in path.name:
         continue
     pixels = Image.open(path).convert("RGBA")
     data = pixels.load()
@@ -1094,6 +1090,170 @@ for name, room in cave_rooms.items():
             seen_cells = {(x + dx, y + dy) for dx in range(-5, 6) for dy in range(-3, 4)}
             assert not any(seen_cells & other for key, other in cave_rooms.items() if key != name), (name, x, y)
 
+# The laser vault. The mine door in the southern clearing leads in, and from the clearing only.
+mine, vault_exit = position("LaserVaultEntrance"), position("LaserVaultExit")
+assert mine in south and tiles[at(*mine)]["symbol"] == "CLIFF_MINE"
+assert names["LaserVaultEntrance"]["handler"] == "take_passage"
+mouth = mine[0], mine[1] + 1
+assert mouth in seen & standing_tiles(Ground(m, blocked=gate).walk(village_side))
+# Torches mark the way in, clear of the approach.
+assert [tiles[at(mine[0] + dx, mouth[1])]["symbol"] for dx in (-1, 1)] == ["TORCH_POST"] * 2
+# The whole mine door is walked through, and the player is back below it on the way out.
+assert mine in standing_tiles(Ground(m).walk(mouth))
+
+dungeons = by_symbol["VILLAGE_DUNGEONS"]
+assert dungeons.tileset == "dungeon" and 255 not in dungeons.data
+assert {o["handler"] for o in dungeons.objects if o["handler"]} == {
+    "laser_vault_beam", "laser_vault_mirror", "open_chest", "show_message", "show_state",
+    "take_passage"}
+
+
+def dungeon_tile(x, y):
+    if not (0 <= x < dungeons.width and 0 <= y < dungeons.height):
+        return None
+    return dungeons.tiles[dungeons.data[y * dungeons.width + x]]
+
+
+# The puzzle's geometry as the C++ declares it, which the beam is worked out from.
+vault_logic = (ROOT / "src/logic/laser_vault.h").read_text()
+
+
+def declared(name):
+    body = re.search(rf"{name}\[\] = \{{(.*?)\}};", vault_logic, re.DOTALL).group(1)
+    return [position(marker) for marker in re.findall(r"positions::(\w+)", body)]
+
+
+turning = [(position(marker), facing) for marker, facing in
+           re.findall(r"\{positions::(\w+), MIRROR_(SLASH|BACKSLASH)\}", vault_logic)]
+mirrors = [cell for cell, _ in turning]
+fixed, blockers = declared("LASER_VAULT_FIXED"), declared("LASER_VAULT_BLOCKERS")
+source, receptor = position("LaserVaultSource"), position("LaserVaultReceptor")
+gate_cell, chest = position("LaserVaultGate"), position("LaserVaultChest")
+plaque = position("LaserVaultPlaque")
+assert len(turning) == 4 and mirrors == [position(f"LaserVaultMirror{k}") for k in "ABCD"]
+for cell, facing in turning:
+    assert dungeon_tile(*cell)["symbol"] == f"MIRROR_{facing}", cell
+    assert names[next(n for n in names if position(n) == cell and n.startswith("LaserVaultMirror"))][
+        "handler"] == "laser_vault_mirror"
+for cells, symbol_name in ((fixed, "MIRROR_FIXED"), (blockers, "BRAZIER"), ([source], "LASER_SOURCE"),
+                           ([receptor], "RECEPTOR"), ([gate_cell], "GATE_SIDE"),
+                           ([chest], "CHEST_CLOSED"), ([plaque], "PLAQUE")):
+    assert cells and all(dungeon_tile(*cell)["symbol"] == symbol_name for cell in cells), symbol_name
+
+floor_cells, beam_cells = cells_of("LaserVaultFloor"), cells_of("LaserVaultBeam")
+dungeon_rooms = cells_of("LaserVaultRooms")
+# Everything solid on the puzzle floor is something that the beam knows of, and nothing else is.
+objects_on_floor = {source, receptor, *mirrors, *fixed, *blockers}
+assert objects_on_floor <= floor_cells
+assert {cell for cell in floor_cells if dungeon_tile(*cell)["collision"]} == objects_on_floor
+# The beam's region is the floor with the walls around it, and it spans several chunks.
+assert beam_cells == {(x + dx, y + dy) for x, y in floor_cells for dx in (-1, 0, 1) for dy in (-1, 0, 1)}
+assert names["LaserVaultBeam"]["handler"] == "laser_vault_beam"
+assert len({x // CHUNK_WIDTH for x, y in beam_cells}) > 1
+assert len({y // CHUNK_HEIGHT for x, y in beam_cells}) > 1
+
+vault_exit = position("LaserVaultExit")
+assert dungeon_tile(*vault_exit)["symbol"] == "EDGE_TOP_EXIT"
+assert names["LaserVaultExit"]["handler"] == "take_passage"
+# The mine door and the exit are the two ends of one passage, listed in the area's table.
+dungeon_logic = (ROOT / "src/logic/area_village_dungeons.h").read_text()
+assert "{positions::LaserVaultEntrance, positions::LaserVaultExit, -1}" in dungeon_logic
+assert "{positions::LaserVaultExit, positions::LaserVaultRoomsRegion}" in dungeon_logic
+
+arrival = vault_exit[0], vault_exit[1] - 1
+assert arrival not in {position(n) for n, o in names.items()
+                       if o["handler"] and o["area"] == dungeons.area and len(o["points"]) == 1}
+shut = standing_tiles(Ground(dungeons).walk(arrival))
+opened = standing_tiles(Ground(dungeons, opened={gate_cell}).walk(arrival))
+assert not any(step in shut for step in adjacent(chest)), "the gate holds nothing shut"
+assert any(step in opened for step in adjacent(chest)), "the chest cannot be reached"
+assert opened - {vault_exit} <= dungeon_rooms, "LaserVaultRooms does not cover the dungeon"
+for cell in dungeon_rooms:
+    if dungeon_tile(*cell)["collision"] == 0 and cell != gate_cell:
+        assert cell in opened, f"the vault floor at {cell} is walled off"
+# Everything that is turned or read can be faced from a cell the player reaches while it matters.
+# Turning a mirror never changes the ground, so no arrangement can shut the player out of one.
+for cell in (*mirrors, *fixed, plaque):
+    assert any(step in shut for step in adjacent(cell)), f"{cell} cannot be faced"
+
+
+def beam(state):
+    """The cells that the beam crosses with the mirrors of `state` turned, and whether it ends in
+    the receptor. Mirrors the walk in src/logic/laser_vault.cpp."""
+    facing = {cell: (rest == "BACKSLASH") ^ (state >> i & 1) for i, (cell, rest) in enumerate(turning)}
+    facing.update({cell: 0 for cell in fixed})
+    x, y = source
+    dx, dy = 1, 0
+    cells = []
+    for _ in range(2 * len(floor_cells)):
+        x, y = x + dx, y + dy
+        cells.append((x, y))
+        assert (x, y) in beam_cells, (state, x, y)
+        if (x, y) == receptor:
+            return cells, True
+        if (x, y) in facing:
+            assert cells.count((x, y)) == 1, f"arrangement {state} meets a mirror twice"
+            # "/" turns east to north; "\\" turns east to south.
+            dx, dy = (dy, dx) if facing[x, y] else (-dy, -dx)
+        elif (x, y) not in floor_cells or (x, y) in blockers or (x, y) == source:
+            return cells, False
+    raise AssertionError("the beam does not end")
+
+
+states = {state: beam(state) for state in range(1 << len(turning))}
+solving = [state for state, (_, lit) in states.items() if lit]
+assert len(solving) == 1, solving
+solution = solving[0]
+# The puzzle starts unsolved, and it needs three of the four mirrors turned: turning them all fails.
+assert bin(solution).count("1") == 3, solution
+for state, (cells, lit) in states.items():
+    if not lit:
+        # A beam that misses strikes something solid, never an open doorway or the gate.
+        assert dungeon_tile(*cells[-1])["collision"] != 0 and cells[-1] != gate_cell, (state, cells[-1])
+# The light leads the way: from rest, turning the next mirror of the solution that the beam meets
+# lengthens its run through the solving mirrors, until the crystal lights.
+state = 0
+while state != solution:
+    met = [mirrors.index(cell) for cell in states[state][0] if cell in mirrors]
+    wrong = [i for i in met if (solution >> i & 1) and not (state >> i & 1)]
+    assert wrong, f"the beam of arrangement {state} reaches no mirror to turn"
+    longer = state | 1 << wrong[0]
+    assert len(states[longer][0]) > len(states[state][0]) or longer == solution, (state, longer)
+    state = longer
+# Some wrong arrangements lead the light far before it fails, and the solved beam crosses itself.
+assert sum(not lit and sum(cell in mirrors for cell in cells) >= 3 for cells, lit in states.values()) >= 2
+assert len(set(states[solution][0])) < len(states[solution][0]), "the beam crosses"
+assert len({(x // CHUNK_WIDTH, y // CHUNK_HEIGHT) for x, y in states[solution][0]}) >= 4
+
+# Something moves in sight of every floor cell, and every chunk with floor has an ambient effect.
+for x, y in opened:
+    assert any(
+        (tile := dungeon_tile(x + dx, y + dy)) and any(rows is not None for rows in tile["phases"])
+        for dx in range(-5, 6) for dy in range(-3, 4)
+    ), f"nothing moves in sight of {(x, y)}"
+    chunk_x, chunk_y = x // CHUNK_WIDTH * CHUNK_WIDTH, y // CHUNK_HEIGHT * CHUNK_HEIGHT
+    assert any(
+        (tile := dungeon_tile(cx, cy)) and tile["ambient"] != "none"
+        for cx in range(chunk_x, chunk_x + CHUNK_WIDTH)
+        for cy in range(chunk_y, chunk_y + CHUNK_HEIGHT)
+    ), f"no ambient tile in the chunk of {(x, y)}"
+
+# The overlay's turned mirrors are the dungeon tiles themselves in every phase.
+overlay_names = re.search(r"enum OVERLAY_FRAME : uint8_t \{(.*?)\};",
+                          (ROOT / "src/overlay.h").read_text(), re.DOTALL).group(1)
+overlay_index = {name: i for i, name in enumerate(re.findall(r"OVERLAY_\w+", overlay_names))}
+atlas = Image.open(ROOT / "assets/images/tiles16_dungeon.png").convert("RGBA")
+dungeon_symbols = {tile["symbol"]: i for i, tile in interior_records["dungeon"].items()}
+for phase in range(4):
+    sheet = Image.open(ROOT / f"assets/images/overlay16{f'_phase{phase}' if phase else ''}.png")
+    sheet = sheet.convert("RGBA")
+    for facing in ("SLASH", "BACKSLASH"):
+        tile = dungeon_symbols[f"MIRROR_{facing}"]
+        frame = overlay_index[f"OVERLAY_MIRROR_{facing}"]
+        assert sheet.crop((frame % 8 * 16, frame // 8 * 16, frame % 8 * 16 + 16, frame // 8 * 16 + 16)).tobytes() \
+            == atlas.crop((tile % 16 * 16, tile // 16 * 16, tile % 16 * 16 + 16, tile // 16 * 16 + 16)).tobytes(), (
+            phase, facing)
+
 for path in (ROOT / "assets/maps").glob("*.tmx"):
     node = ET.parse(path).getroot()
     ids = [int(o.get("id")) for o in node.findall(".//object")]
@@ -1129,7 +1289,7 @@ for script, beats in load_scripts(ROOT):
             f"dialog::{script}::{beat.name} is never spoken"
         )
 print(
-    "PASS village and clearings, trap-free boulder gate, sealed border and fenced clearing, open "
-    "fences, linked houses, roof and rug joins, the lights-out cave, tile semantics, no guest "
-    "allocations and only played sound effects and spoken dialog"
+    "PASS village and clearings, trap-free boulder gate, sealed border and open southern clearing, "
+    "linked houses, roof and rug joins, the lights-out cave, the laser vault, tile semantics, no "
+    "guest allocations and only played sound effects and spoken dialog"
 )

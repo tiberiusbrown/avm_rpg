@@ -4,6 +4,7 @@
 #include "encounter.h"
 #include "equipment.h"
 #include "logic/enemy_catalog.h"
+#include "logic/laser_vault.h"
 #include "logic/lights_out_cave.h"
 #include "logic/handlers.h"
 #include "logic/npc_logic.h"
@@ -11,8 +12,10 @@
 #include "map_positions.h"
 #include "music_catalog.h"
 #include "npc.h"
+#include "overlay.h"
 #include "pause_menu.h"
 #include "quest.h"
+#include "runtime_workspace.h"
 #include "sfx.h"
 #include "story_stub.h"
 #include "tile_ids.h"
@@ -684,6 +687,321 @@ static void lights_out_cave() {
     CHECK(!plates_down() && board_shows(0x1FF));
 }
 
+// A piece of the beam: its tile in the vault and the overlay frame there.
+struct BeamPiece {
+    uint8_t x, y, frame;
+};
+
+static constexpr TilePos VAULT_MINE = positions::LaserVaultEntrance;
+static constexpr TilePos VAULT_MOUTH{VAULT_MINE.area, VAULT_MINE.x, (uint8_t)(VAULT_MINE.y + 1)};
+
+// Puts the player on a tile of the vault between two frames, which keeps the visit's mirrors.
+static void look_from(uint8_t tx, uint8_t ty) {
+    game.player = {(uint16_t)(tx * TILE), (uint16_t)(ty * TILE), SOUTH, 0};
+    game_update(0);
+}
+
+// Whether the overlay shows exactly these pieces of the whole room: every one of them, and nothing
+// else, seen from places whose views together cover the room. The player returns afterwards.
+template <unsigned N> static bool vault_shows(BeamPiece const (&pieces)[N]) {
+    Actor const back = game.player;
+    bool seen[N] = {};
+    for(TilePos from : {TilePos{0, 3, 2}, TilePos{0, 12, 2}, TilePos{0, 3, 5}, TilePos{0, 12, 5}}) {
+        look_from(from.x, from.y);
+        bool holds = false;
+        for(uint8_t row = 0; row < VIEW_SPAN_HEIGHT; ++row) {
+            for(uint8_t column = 0; column < VIEW_SPAN_WIDTH; ++column) {
+                uint8_t const x = (uint8_t)((camera.x >> TILE_SHIFT) + column),
+                              y = (uint8_t)((camera.y >> TILE_SHIFT) + row);
+                uint8_t wanted = OVERLAY_EMPTY;
+                for(unsigned i = 0; i < N; ++i) {
+                    if(pieces[i].x == x && pieces[i].y == y) {
+                        wanted = pieces[i].frame;
+                        seen[i] = true;
+                    }
+                }
+                if(tile_overlay.frames[row * VIEW_SPAN_WIDTH + column] != wanted)
+                    return false;
+                holds = holds || wanted != OVERLAY_EMPTY;
+            }
+        }
+        // A view that shows no piece leaves the layer undrawn, and one that shows some lays it
+        // over the view.
+        if(tile_overlay.used != holds || (holds && (tile_overlay.left != camera.x >> TILE_SHIFT ||
+                                                    tile_overlay.top != camera.y >> TILE_SHIFT)))
+            return false;
+    }
+    game.player = back;
+    game_update(0);
+    for(bool piece : seen)
+        if(!piece)
+            return false;
+    return true;
+}
+
+// The beam as the map rests: east to the fixed mirror, up to the second turning mirror and east
+// into the wall beside the gate.
+static constexpr BeamPiece BEAM_RESTING[] = {
+    {1, 5, OVERLAY_BEAM_NODE_EAST},   {2, 5, OVERLAY_BEAM_HORIZONTAL},
+    {3, 5, OVERLAY_BEAM_HORIZONTAL},  {4, 5, OVERLAY_BEAM_HORIZONTAL},
+    {5, 5, OVERLAY_BEAM_HORIZONTAL},  {6, 5, OVERLAY_BEAM_HORIZONTAL},
+    {7, 5, OVERLAY_BEAM_HORIZONTAL},  {8, 5, OVERLAY_BEAM_HORIZONTAL},
+    {9, 5, OVERLAY_BEAM_HORIZONTAL},  {10, 5, OVERLAY_BEAM_NORTH_WEST},
+    {10, 4, OVERLAY_BEAM_VERTICAL},   {10, 3, OVERLAY_BEAM_SOUTH_EAST},
+    {11, 3, OVERLAY_BEAM_HORIZONTAL}, {12, 3, OVERLAY_BEAM_HORIZONTAL},
+    {13, 3, OVERLAY_BEAM_HORIZONTAL}, {14, 3, OVERLAY_BEAM_HORIZONTAL},
+    {15, 3, OVERLAY_BEAM_IMPACT_WEST}};
+// With the first mirror turned, off the beam, only its turned face is drawn too.
+static constexpr BeamPiece BEAM_A_TURNED[] = {
+    {1, 5, OVERLAY_BEAM_NODE_EAST},    {2, 5, OVERLAY_BEAM_HORIZONTAL},
+    {3, 5, OVERLAY_BEAM_HORIZONTAL},   {4, 5, OVERLAY_BEAM_HORIZONTAL},
+    {5, 5, OVERLAY_BEAM_HORIZONTAL},   {6, 5, OVERLAY_BEAM_HORIZONTAL},
+    {7, 5, OVERLAY_BEAM_HORIZONTAL},   {8, 5, OVERLAY_BEAM_HORIZONTAL},
+    {9, 5, OVERLAY_BEAM_HORIZONTAL},   {10, 5, OVERLAY_BEAM_NORTH_WEST},
+    {10, 4, OVERLAY_BEAM_VERTICAL},    {10, 3, OVERLAY_BEAM_SOUTH_EAST},
+    {11, 3, OVERLAY_BEAM_HORIZONTAL},  {12, 3, OVERLAY_BEAM_HORIZONTAL},
+    {13, 3, OVERLAY_BEAM_HORIZONTAL},  {14, 3, OVERLAY_BEAM_HORIZONTAL},
+    {15, 3, OVERLAY_BEAM_IMPACT_WEST}, {3, 6, OVERLAY_MIRROR_BACKSLASH}};
+// With the second mirror turned: west to the fourth, and north into the wall.
+static constexpr BeamPiece BEAM_B_TURNED[] = {
+    {1, 5, OVERLAY_BEAM_NODE_EAST},  {2, 5, OVERLAY_BEAM_HORIZONTAL},
+    {3, 5, OVERLAY_BEAM_HORIZONTAL}, {4, 5, OVERLAY_BEAM_HORIZONTAL},
+    {5, 5, OVERLAY_BEAM_HORIZONTAL}, {6, 5, OVERLAY_BEAM_HORIZONTAL},
+    {7, 5, OVERLAY_BEAM_HORIZONTAL}, {8, 5, OVERLAY_BEAM_HORIZONTAL},
+    {9, 5, OVERLAY_BEAM_HORIZONTAL}, {10, 5, OVERLAY_BEAM_NORTH_WEST},
+    {10, 4, OVERLAY_BEAM_VERTICAL},  {10, 3, OVERLAY_MIRROR_BACKSLASH_SOUTH_WEST},
+    {9, 3, OVERLAY_BEAM_HORIZONTAL}, {8, 3, OVERLAY_BEAM_HORIZONTAL},
+    {7, 3, OVERLAY_BEAM_HORIZONTAL}, {6, 3, OVERLAY_BEAM_HORIZONTAL},
+    {5, 3, OVERLAY_BEAM_HORIZONTAL}, {4, 3, OVERLAY_BEAM_HORIZONTAL},
+    {3, 3, OVERLAY_BEAM_NORTH_EAST}, {3, 2, OVERLAY_BEAM_VERTICAL},
+    {3, 1, OVERLAY_BEAM_VERTICAL},   {3, 0, OVERLAY_BEAM_IMPACT_SOUTH}};
+// Solved: round through the fourth and first mirrors, across the first run, to the third mirror,
+// which rests as it must, and north into the crystal.
+static constexpr BeamPiece BEAM_SOLVED[] = {{1, 5, OVERLAY_BEAM_NODE_EAST},
+                                            {2, 5, OVERLAY_BEAM_HORIZONTAL},
+                                            {3, 5, OVERLAY_BEAM_CROSS},
+                                            {4, 5, OVERLAY_BEAM_HORIZONTAL},
+                                            {5, 5, OVERLAY_BEAM_HORIZONTAL},
+                                            {6, 5, OVERLAY_BEAM_HORIZONTAL},
+                                            {7, 5, OVERLAY_BEAM_HORIZONTAL},
+                                            {8, 5, OVERLAY_BEAM_HORIZONTAL},
+                                            {9, 5, OVERLAY_BEAM_HORIZONTAL},
+                                            {10, 5, OVERLAY_BEAM_NORTH_WEST},
+                                            {10, 4, OVERLAY_BEAM_VERTICAL},
+                                            {10, 3, OVERLAY_MIRROR_BACKSLASH_SOUTH_WEST},
+                                            {9, 3, OVERLAY_BEAM_HORIZONTAL},
+                                            {8, 3, OVERLAY_BEAM_HORIZONTAL},
+                                            {7, 3, OVERLAY_BEAM_HORIZONTAL},
+                                            {6, 3, OVERLAY_BEAM_HORIZONTAL},
+                                            {5, 3, OVERLAY_BEAM_HORIZONTAL},
+                                            {4, 3, OVERLAY_BEAM_HORIZONTAL},
+                                            {3, 3, OVERLAY_MIRROR_SLASH_SOUTH_EAST},
+                                            {3, 4, OVERLAY_BEAM_VERTICAL},
+                                            {3, 6, OVERLAY_MIRROR_BACKSLASH_NORTH_EAST},
+                                            {4, 6, OVERLAY_BEAM_HORIZONTAL},
+                                            {5, 6, OVERLAY_BEAM_HORIZONTAL},
+                                            {6, 6, OVERLAY_BEAM_HORIZONTAL},
+                                            {7, 6, OVERLAY_BEAM_HORIZONTAL},
+                                            {8, 6, OVERLAY_BEAM_HORIZONTAL},
+                                            {9, 6, OVERLAY_BEAM_HORIZONTAL},
+                                            {10, 6, OVERLAY_BEAM_HORIZONTAL},
+                                            {11, 6, OVERLAY_BEAM_NORTH_WEST},
+                                            {11, 5, OVERLAY_BEAM_VERTICAL},
+                                            {11, 4, OVERLAY_BEAM_VERTICAL},
+                                            {11, 3, OVERLAY_BEAM_VERTICAL},
+                                            {11, 2, OVERLAY_RECEPTOR_SOUTH}};
+// The turns that solve the vault from rest.
+static constexpr uint8_t VAULT_SOLUTION = 0b1011;
+
+static uint8_t mirrors_turned() {
+    return (uint8_t)game.transient_bits.read_bits(0, LASER_VAULT_TURNING_COUNT);
+}
+
+// In through the mine door and up to the middle of the room, from where every mirror is walked to.
+static void enter_vault() {
+    stand(VAULT_MOUTH, NORTH);
+    climb();
+    CHECK(game.area == AREA_VILLAGE_DUNGEONS);
+    walk_to(9, 6);
+    walk_to(9, 4);
+}
+
+// Out the way one came, from the middle of the room.
+static void leave_vault() {
+    walk_to(9, 8);
+    for(unsigned i = 0; i < 4 * TILE && game.area == AREA_VILLAGE_DUNGEONS; ++i)
+        game_update(BTN_DOWN);
+    CHECK(game.area == AREA_OUTDOOR);
+}
+
+// Walks from the middle of the room to a turning mirror, faces it, presses A and walks back.
+static void turn_mirror(uint8_t mirror) {
+    // For each mirror: a waypoint, the tile beside the mirror and the way to face it.
+    constexpr struct {
+        uint8_t via_x, via_y, x, y;
+        DIRECTION facing;
+    } SPOTS[LASER_VAULT_TURNING_COUNT] = {
+        {9, 6, 4, 6, WEST}, {9, 4, 9, 3, EAST}, {12, 4, 12, 6, WEST}, {9, 3, 4, 3, WEST}};
+
+    auto const& spot = SPOTS[mirror];
+    walk_to(spot.via_x, spot.via_y);
+    walk_to(spot.x, spot.y);
+    game.player.facing = spot.facing;
+    game_update(0, BTN_A);
+    walk_to(spot.via_x, spot.via_y);
+    walk_to(9, 4);
+}
+
+// The laser vault behind the mine door: the beam as the mirrors lead it across the room, its four
+// turning mirrors, the gate that the receptor opens and the chest behind it.
+static void laser_vault() {
+    static_assert(area_music(AREA_VILLAGE_DUNGEONS) == MUSIC_CAVE);
+    constexpr TilePos exit_tile = positions::LaserVaultExit, gate = positions::LaserVaultGate,
+                      chest = positions::LaserVaultChest;
+
+    // The southern clearing is open, and its mine door leads to the antechamber.
+    settled_game();
+    CHECK(quest_select(QUEST_GO_HOME));
+    stand(VAULT_MOUTH, NORTH);
+    CHECK(!tile_overlay.used);
+    climb();
+    CHECK(game.area == AREA_VILLAGE_DUNGEONS && game.player.facing == NORTH);
+    CHECK(game.player.x == exit_tile.x * TILE && game.player.y == (exit_tile.y - 1) * TILE);
+    TilePos marker{};
+    CHECK(quest_exploration_marker(marker) && marker == exit_tile);
+    // No part of the resting beam is in view from the doorway, so the overlay holds nothing.
+    CHECK(!tile_overlay.used);
+    // The plaque hints, and the fixed mirror says why it stays.
+    walk_to(8, 8);
+    game.player.facing = NORTH;
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(line_count == 1 && said(0, NPC_NONE, "Turn the mirrors"));
+    walk_to(9, 8);
+    walk_to(9, 5);
+    game.player.facing = EAST;
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(line_count == 1 && said(0, NPC_NONE, "This mirror is set fast"));
+    CHECK(!mirrors_turned());
+    walk_to(9, 4);
+
+    // The map's tiles show the mirrors at rest, and the beam spans the room.
+    CHECK(vault_shows(BEAM_RESTING));
+    CHECK(cached_tile(positions::LaserVaultMirrorB) == DUNGEON_TILE_MIRROR_SLASH);
+    look_from(12, 2);
+    CHECK(cached_tile(gate) == DUNGEON_TILE_GATE_SIDE &&
+          !player_terrain_clear(gate.x * TILE, gate.y * TILE));
+    look_from(9, 4);
+
+    // A turn moves the beam at once, and another turn takes it back. No tile changes.
+    sfx_stub_reset();
+    turn_mirror(1);
+    CHECK(mirrors_turned() == 0b0010 && vault_shows(BEAM_B_TURNED));
+    CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_LEVER_ON);
+    CHECK(cached_tile(positions::LaserVaultMirrorB) == DUNGEON_TILE_MIRROR_SLASH);
+    sfx_stub_reset();
+    turn_mirror(1);
+    CHECK(!mirrors_turned() && vault_shows(BEAM_RESTING));
+    CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_LEVER_OFF);
+
+    // A save keeps the visit's mirrors, and a load shows the beam that they make.
+    turn_mirror(0);
+    CHECK(mirrors_turned() == 0b0001 && vault_shows(BEAM_A_TURNED));
+    Game saved = game;
+    game_new();
+    CHECK(!tile_overlay.used);
+    game = saved;
+    reload();
+    CHECK(game.area == AREA_VILLAGE_DUNGEONS && mirrors_turned() == 0b0001);
+    CHECK(vault_shows(BEAM_A_TURNED));
+
+    // Leaving puts the mirrors back at rest: no visit can spoil the next one.
+    walk_to(9, 4);
+    leave_vault();
+    CHECK(!mirrors_turned() && !tile_overlay.used);
+    CHECK(game.player.x == VAULT_MOUTH.x * TILE && game.player.y == VAULT_MOUTH.y * TILE &&
+          game.player.facing == SOUTH);
+
+    // Only one arrangement solves the vault, and from every other one the turns that differ from it
+    // still do. The turns that the solution does not share come first, which reaches each
+    // arrangement without passing through the solution.
+    for(uint8_t arrangement = 0; arrangement < 1 << LASER_VAULT_TURNING_COUNT; ++arrangement) {
+        settled_game();
+        enter_vault();
+        for(bool shared : {false, true})
+            for(uint8_t i = 0; i < LASER_VAULT_TURNING_COUNT; ++i)
+                if((arrangement >> i & 1) && (bool)(VAULT_SOLUTION >> i & 1) == shared)
+                    turn_mirror(i);
+        CHECK(mirrors_turned() == arrangement);
+        CHECK(game.get_flag(FLAG_LASER_VAULT_SOLVED) == (arrangement == VAULT_SOLUTION));
+        for(uint8_t i = 0; i < LASER_VAULT_TURNING_COUNT; ++i)
+            if((arrangement ^ VAULT_SOLUTION) >> i & 1)
+                if(!game.get_flag(FLAG_LASER_VAULT_SOLVED))
+                    turn_mirror(i);
+        CHECK(game.get_flag(FLAG_LASER_VAULT_SOLVED) && mirrors_turned() == VAULT_SOLUTION);
+    }
+
+    // Following the light: each turn along the beam leads it on, and the last lights the crystal,
+    // which is heard to wake and then the gate to grind open.
+    settled_game();
+    enter_vault();
+    turn_mirror(1);
+    turn_mirror(3);
+    sfx_stub_reset();
+    turn_mirror(0);
+    CHECK(game.get_flag(FLAG_LASER_VAULT_SOLVED));
+    CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_ORB_LIGHT &&
+          sfx_stub_record(0).then == SFX_GRIND_OPEN);
+    CHECK(vault_shows(BEAM_SOLVED) && save_valid());
+    look_from(12, 2);
+    CHECK(cached_tile(gate) == DUNGEON_TILE_GATE_SIDE_OPEN);
+    look_from(9, 4);
+
+    // A solved vault's mirrors take no more turns.
+    sfx_stub_reset();
+    for(uint8_t i = 0; i < LASER_VAULT_TURNING_COUNT; ++i) {
+        turn_mirror(i);
+        CHECK(!game.can_interact);
+    }
+    CHECK(mirrors_turned() == VAULT_SOLUTION && vault_shows(BEAM_SOLVED) && !sfx_stub_count());
+
+    // The way east is open, and the chest pays once.
+    walk_to(12, 4);
+    walk_to(12, 2);
+    walk_to((uint8_t)(chest.x - 1), chest.y);
+    uint16_t const gold = game.gold;
+    CHECK(!equipment_owned(ITEM_MOON_SHARD));
+    game.player.facing = EAST;
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(line_count == 1 && said(0, NPC_NONE, "You found 25 G"));
+    CHECK(game.gold == gold + 25 && equipment_owned(ITEM_MOON_SHARD));
+    CHECK(game.get_flag(FLAG_LASER_VAULT_LOOTED));
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(line_count == 1 && said(0, NPC_NONE, "The chest is empty."));
+    CHECK(game.gold == gold + 25 && cached_tile(chest) == DUNGEON_TILE_CHEST_OPEN);
+
+    // Every later visit finds the beam in the crystal, with the gate and the chest open, though the
+    // visit's bits start clear.
+    walk_to(12, 2);
+    walk_to(12, 4);
+    walk_to(9, 4);
+    leave_vault();
+    enter_vault();
+    CHECK(!mirrors_turned() && vault_shows(BEAM_SOLVED));
+    walk_to(12, 4);
+    walk_to(12, 2);
+    CHECK(cached_tile(gate) == DUNGEON_TILE_GATE_SIDE_OPEN &&
+          cached_tile(chest) == DUNGEON_TILE_CHEST_OPEN);
+    saved = game;
+    game_new();
+    game = saved;
+    reload();
+    CHECK(vault_shows(BEAM_SOLVED) && cached_tile(gate) == DUNGEON_TILE_GATE_SIDE_OPEN);
+}
+
 // Signs name their buildings, and the other doors only answer.
 static void signs() {
     constexpr struct {
@@ -725,6 +1043,7 @@ int main() {
     houses();
     bram();
     lights_out_cave();
+    laser_vault();
     signs();
     printf("PASS story: %u checks\n", checks);
 }

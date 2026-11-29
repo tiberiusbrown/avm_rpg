@@ -4,6 +4,7 @@
 #include "battle_ai.h"
 #include "cutscene_stage.h"
 #include "npc_types.h"
+#include "overlay.h"
 #include "quest.h"
 #include "world_types.h"
 
@@ -12,10 +13,10 @@
 // One block of guest RAM serves exploration, battle and cutscenes, and only one of them is active
 // at a time.
 // Exploration owns it normally. A battle takes it after the world has faded out, and battle exit
-// gives it back: world_reclaim_workspace rebuilds the tile window and camera from the world assets
-// and the persistent flags, and invalidates every cached collision answer. Nothing exploration
-// keeps in this block survives a battle, so the saved Game holds none of it. The battle screen
-// shows waiting quest notices first, and quest_resume_after_battle rebuilds the quest state.
+// gives it back: world_reclaim_workspace rebuilds the tile window, camera and overlay from the
+// world assets and the persistent flags, and invalidates every cached collision answer. Nothing
+// exploration keeps in this block survives a battle, so the saved Game holds none of it. The battle
+// screen shows waiting quest notices first, and quest_resume_after_battle rebuilds the quest state.
 // A cutscene takes the block the same way, and cutscene_play gives it back with the same two calls.
 
 // One entry of an NPC stage's admission list: the identity, its home, and its priority.
@@ -75,6 +76,8 @@ struct ExplorationWorkspace {
     // The area whose tiles the window holds, or 0 when the window must be loaded. The window is
     // exactly the assets' tiles at its origin, until a tile edit or a battle changes it.
     uint8_t tile_area;
+    // The overlay of the latest tile pass.
+    TileOverlay overlay;
     QuestWorkspace quest;
 };
 
@@ -115,6 +118,7 @@ inline constexpr uint8_t& candidate_count = runtime_workspace.explore.candidate_
 inline constexpr FootCache& foot_cache = runtime_workspace.explore.foot;
 inline constexpr ChunkPlan& chunk_plan = runtime_workspace.explore.plan;
 inline constexpr uint8_t& tile_area = runtime_workspace.explore.tile_area;
+inline constexpr TileOverlay& tile_overlay = runtime_workspace.explore.overlay;
 inline constexpr QuestWorkspace& quest_workspace = runtime_workspace.explore.quest;
 inline constexpr BattleState (&ply_state)[BATTLE_AI_DEPTH] = runtime_workspace.battle.ply_state;
 inline constexpr SearchPly (&plies)[BATTLE_AI_DEPTH] = runtime_workspace.battle.plies;
@@ -129,8 +133,9 @@ static_assert(offsetof(CutsceneStage, cache) ==
 #ifdef RPG_AVM
 static_assert(sizeof(ChunkPlan) == 6 + 4 * (1 + CHUNK_PLAN_CAPACITY), "byte-sized plan entries");
 static_assert(sizeof(QuestWorkspace) == 3 * 7 + 1 + 2 + QUEST_BYTES, "byte-sized quest state");
-static_assert(sizeof(ExplorationWorkspace) == 131 + sizeof(ChunkPlan) + 1 + sizeof(QuestWorkspace),
-              "tile window, camera, admission, foot cache, chunk plan and quest state");
+static_assert(sizeof(ExplorationWorkspace) ==
+                  131 + sizeof(ChunkPlan) + 1 + sizeof(TileOverlay) + sizeof(QuestWorkspace),
+              "tile window, camera, admission, foot cache, chunk plan, overlay and quest state");
 static_assert(sizeof(ExplorationWorkspace) <= sizeof(BattleWorkspace),
               "exploration must fit in the share that the battle search sizes");
 static_assert(sizeof(CutsceneStage) <= sizeof(BattleWorkspace),

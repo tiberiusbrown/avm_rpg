@@ -33,6 +33,7 @@ from generate_assets import (
     read_battle_damage_frames,
     read_battle_target_frames,
     read_face_frames,
+    read_overlay_frames,
     read_prompt_frames,
     read_sprite_sheet,
     tile_export_counts,
@@ -583,6 +584,60 @@ class Pipeline(unittest.TestCase):
             edited.save(path)
             with self.assertRaisesRegex(ValueError, "opaque black and white"):
                 read_prompt_frames(self.root)
+
+    def test_overlay_phase_sheets(self):
+        source = shipped()["sprites.cpp"]
+        frames = len(read_overlay_frames(ROOT)[0][0])
+        self.assertIn(f"static_assert(OVERLAY_FRAME_COUNT == {frames},", source)
+        sheets = ["OVERLAY_SPRITES"] + [f"OVERLAY_SPRITES_PHASE{p}" for p in range(1, TILE_PHASES)]
+        for phase, name in enumerate(sheets):
+            if phase:
+                self.assertIn(f"case {phase}: return {name};", source)
+            body = source.split(" " + name + "[] = {", 1)[1].split("};", 1)[0]
+            body = re.sub(r"//[^\n]*", "", body)
+            data = [int(v, 0) for v in re.findall(r"0x[0-9a-f]+|\b\d+\b", body)]
+            self.assertEqual(data[:2], [16, 16])
+            # Interleaved image and mask bytes, as plus-mask sprites are.
+            self.assertEqual(len(data), 2 + frames * 64)
+            file = "overlay16.png" if not phase else f"overlay16_phase{phase}.png"
+            image = Image.open(ROOT / "assets/images" / file).convert("RGBA")
+            for frame in range(frames):
+                for y in range(16):
+                    for x in range(16):
+                        r, _, _, a = image.getpixel((frame % 8 * 16 + x, frame // 8 * 16 + y))
+                        offset = 2 + frame * 64 + (y // 8 * 16 + x) * 2
+                        self.assertEqual((data[offset] >> (y % 8)) & 1, bool(r and a))
+                        self.assertEqual((data[offset + 1] >> (y % 8)) & 1, bool(a))
+
+    def test_overlay_layers_repeat_and_are_validated(self):
+        images = self.root / "assets/images"
+        base = Image.open(images / "overlay16.png").convert("RGBA")
+        phases = read_overlay_frames(self.root)
+        count = len(phases[0][0])
+        # A transparent cell in a layer repeats the base frame, and so does a missing layer.
+        layer = Image.open(images / "overlay16_phase1.png").convert("RGBA")
+        layer.paste((0, 0, 0, 0), (0, 0, 16, 16))
+        layer.save(images / "overlay16_phase1.png")
+        (images / "overlay16_phase3.png").unlink()
+        edited = read_overlay_frames(self.root)
+        self.assertEqual(edited[1][0][0], phases[0][0][0])
+        self.assertEqual(edited[1][0][1], phases[1][0][1])
+        self.assertEqual(edited[3], phases[0])
+        # A layer has the base sheet's size and draws only its frames; the base leaves no gap.
+        layer.crop((0, 0, layer.width, 16)).save(images / "overlay16_phase1.png")
+        with self.assertRaisesRegex(ValueError, "size of overlay16.png"):
+            read_overlay_frames(self.root)
+        extra = Image.open(images / "overlay16_phase2.png").convert("RGBA")
+        extra.putpixel((count % 8 * 16, count // 8 * 16), (255, 255, 255, 255))
+        layer.save(images / "overlay16_phase1.png")
+        extra.save(images / "overlay16_phase2.png")
+        with self.assertRaisesRegex(ValueError, "only the frames of overlay16.png"):
+            read_overlay_frames(self.root)
+        gap = base.copy()
+        gap.paste((0, 0, 0, 0), (16, 0, 32, 16))
+        gap.save(images / "overlay16.png")
+        with self.assertRaisesRegex(ValueError, "no blank frame"):
+            read_overlay_frames(self.root)
 
     def test_battle_target_sheet_is_validated(self):
         path = self.root / "assets/images/battle_targets16.png"

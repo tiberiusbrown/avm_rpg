@@ -34,6 +34,9 @@ enum FLAG : uint16_t {
     FLAG_LIGHTS_OUT_CAVE_OPENED = FLAG_ENEMY_END, // The boulder was pushed off the hole.
     FLAG_LIGHTS_OUT_CAVE_SOLVED, // Every plate was down at once: the gate stays open.
     FLAG_LIGHTS_OUT_CAVE_LOOTED, // The chest behind the gate was opened.
+    // The laser vault.
+    FLAG_LASER_VAULT_SOLVED, // The beam reached the receptor: the gate stays open.
+    FLAG_LASER_VAULT_LOOTED, // The chest behind the gate was opened.
     FLAG_COUNT
 };
 

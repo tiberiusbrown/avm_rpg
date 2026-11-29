@@ -1,0 +1,104 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="19" height="11" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="18">
+  <properties>
+    <property name="area_id" type="int" value="5" />
+    <property name="symbol" type="string" value="VILLAGE_DUNGEONS" />
+    <property name="spawn" type="string" value="VillageDungeonsSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/dungeon.tsx" />
+  <layer id="1" name="Ground" width="19" height="11">
+    <data encoding="csv">
+4,17,22,17,17,36,22,17,65,17,17,70,17,22,17,7,22,17,3,
+4,37,38,38,37,37,38,37,37,38,38,37,37,38,37,20,38,63,3,
+4,38,37,37,39,37,37,38,38,37,37,106,37,37,38,78,37,59,3,
+4,37,38,103,37,38,38,37,37,38,102,37,38,38,37,8,39,37,3,
+4,37,37,38,38,37,51,38,39,37,38,38,37,37,38,12,2,2,9,
+4,105,38,37,37,38,37,37,38,38,104,37,38,51,37,3,1,1,1,
+4,37,37,102,37,37,38,38,37,37,38,102,39,38,38,3,1,1,1,
+10,2,2,2,2,2,6,22,74,33,22,5,2,2,2,9,1,1,1,
+1,1,1,1,1,1,4,37,37,38,38,3,1,1,1,1,1,1,1,
+1,1,1,1,1,1,4,38,39,37,37,3,1,1,1,1,1,1,1,
+1,1,1,1,1,1,10,2,2,14,2,9,1,1,1,1,1,1,1
+</data>
+  </layer>
+  <objectgroup id="2" name="Logic">
+    <object id="1" name="LaserVaultExit" x="152" y="168">
+      <properties>
+        <property name="handler" value="take_passage" />
+      </properties>
+      <point />
+    </object>
+    <object id="2" name="LaserVaultSource" x="24" y="88">
+      <point />
+    </object>
+    <object id="3" name="LaserVaultReceptor" x="184" y="40">
+      <point />
+    </object>
+    <object id="4" name="LaserVaultMirrorA" x="56" y="104">
+      <properties>
+        <property name="handler" value="laser_vault_mirror" />
+      </properties>
+      <point />
+    </object>
+    <object id="5" name="LaserVaultMirrorB" x="168" y="56">
+      <properties>
+        <property name="handler" value="laser_vault_mirror" />
+      </properties>
+      <point />
+    </object>
+    <object id="6" name="LaserVaultMirrorC" x="184" y="104">
+      <properties>
+        <property name="handler" value="laser_vault_mirror" />
+      </properties>
+      <point />
+    </object>
+    <object id="7" name="LaserVaultMirrorD" x="56" y="56">
+      <properties>
+        <property name="handler" value="laser_vault_mirror" />
+      </properties>
+      <point />
+    </object>
+    <object id="8" name="LaserVaultFixedMirror" x="168" y="88">
+      <properties>
+        <property name="handler" value="show_message" />
+      </properties>
+      <point />
+    </object>
+    <object id="9" name="LaserVaultBrazierWest" x="104" y="72">
+      <point />
+    </object>
+    <object id="10" name="LaserVaultBrazierEast" x="216" y="88">
+      <point />
+    </object>
+    <object id="11" name="LaserVaultGate" x="248" y="40">
+      <properties>
+        <property name="handler" value="show_state" />
+      </properties>
+      <point />
+    </object>
+    <object id="12" name="LaserVaultChest" x="280" y="40">
+      <properties>
+        <property name="handler" value="open_chest" />
+      </properties>
+      <point />
+    </object>
+    <object id="13" name="LaserVaultPlaque" x="136" y="120">
+      <properties>
+        <property name="handler" value="show_message" />
+      </properties>
+      <point />
+    </object>
+    <object id="14" name="LaserVaultBeam" x="0" y="0" width="256" height="128">
+      <properties>
+        <property name="handler" value="laser_vault_beam" />
+      </properties>
+    </object>
+    <object id="15" name="LaserVaultFloor" x="16" y="16" width="224" height="96">
+    </object>
+    <object id="16" name="LaserVaultRooms" x="16" y="16" width="272" height="144">
+    </object>
+    <object id="17" name="VillageDungeonsSpawn" x="120" y="152">
+      <point />
+    </object>
+  </objectgroup>
+</map>

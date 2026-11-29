@@ -1182,3 +1182,33 @@ suite's `gate_slope_*` walks keep watch on the slopes.
 
 On every terrain-clear pixel position reachable on foot, in all four directions, the new terrain
 movement leaves the player where the old one did.
+
+## Laser vault (2026-11-29)
+
+The laser vault draws its beam on the [overlay](chunk_world.md#overlay). A first one-room version
+with two mirrors walked the beam cell by cell in every tile pass, about 42,000 cycles a frame, and
+showed turned mirrors by editing tiles, which made the next frame reload the tile window and test
+the player's foot again, about 16,000 more. The shipped four-mirror room is larger and its beam
+longer, and costs less:
+
+- The beam of all 16 arrangements is worked out at compile time (2,048 bytes of flash). One chunk
+  of the room copies the rows in view from it once a frame, about 9,000 cycles.
+- Turned mirrors and the lit receptor are overlay frames, so the room edits no tiles until the gate
+  opens. Mirrors at rest are left to the map's tiles.
+- A layer that holds nothing is already empty, so areas without an overlay pay one test in the
+  tile pass and one in the renderer.
+
+| Standing still, average frame in cycles | One room, two mirrors | Four mirrors |
+|---|---:|---:|
+| Mirrors at rest | 197,797 | 179,009 |
+| Solved, the whole beam | 238,228 | 217,238 |
+
+The two rooms and views differ, and these are one-off measurements. The device suite's
+`laser_vault_*` walks keep watch on the solved room: their worst frame is 287,314 cycles on both
+interpreters, while the player slides around a brazier.
+
+The fifth area lengthened the switch in `area_tileset`, which `tile_collision` reads, and the
+compiler stopped inlining `quadrant_line` into `player_step_edge`; it is now always inlined. The
+boulder-gate slope walk's worst frame went from 302,025 to 305,403 cycles. Static RAM stays at
+702 bytes and the stack bound at 235; `.text` grows from 127,904 to 131,337 bytes and `.rodata`
+from 315,103 to 327,683.

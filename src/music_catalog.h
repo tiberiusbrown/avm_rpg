@@ -9,6 +9,7 @@ constexpr MUSIC_TRACK area_music(uint8_t area) {
         case AREA_OUTDOOR: return MUSIC_PEACEFUL;
         case AREA_VILLAGE_INTERIORS: return MUSIC_PEACEFUL;
         case AREA_VILLAGE_CAVES: return MUSIC_CAVE;
+        case AREA_VILLAGE_DUNGEONS: return MUSIC_CAVE;
         default: return MUSIC_DEFAULT;
     }
 }

@@ -12,9 +12,9 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 ## Files
 
 - `assets/maps/*.tmx`: one finite orthogonal Tiled map per area. `outdoor.tmx` is the
-  forest clearing and the village. `village_interiors.tmx` holds the inside of every house,
-  `village_caves.tmx` the caves near the village, and `ritual.tmx` the ritual chamber. No other
-  dungeon map exists yet.
+  forest clearings and the village. `village_interiors.tmx` holds the inside of every house,
+  `village_caves.tmx` the caves near the village, `village_dungeons.tmx` the dungeons near it,
+  and `ritual.tmx` the ritual chamber.
 - **Each map uses exactly one tileset**, and the game draws and collides each area with
   the tileset of its map. Outdoor maps use `world.tsx`. Tile IDs belong to a tileset, so
   the same ID is a different tile in another tileset.
@@ -562,7 +562,8 @@ Rules for fences:
   half of `FENCE_END_WEST` are walkable. Where a fence closes a path, put a rock or other full
   cell beside that half, and check that nothing slips past.
 - **A locked area is listed.** Ground that a fence closes off until later takes a region for the
-  area and one for the fence, and the content test checks both the shut and the opened state.
+  area and one for the fence, so that the content test can check both the shut and the opened
+  state.
 - **Leave a gap.** A fence has no gate piece. End the run on both sides of the opening.
   A pen with fully walkable cells inside needs an opening, because the content test
   requires those cells to be reachable from the spawn, unless the pen is a listed locked area.
@@ -725,6 +726,24 @@ water laps at the shore and the piles), `FLOWERS_26` and
 
 Give a house one chimney at most. `REEDS` is the one walkable cell that is not grass, so no
 gust bends it and no rabbit sits in it.
+
+### Overlay art
+
+The overlay is a transparent layer that content places over the terrain and under the actors, such
+as the laser vault's beam ([chunk world](../../docs/chunk_world.md#overlay)). Its frames are
+16x16 plus-mask frames in `assets/images/overlay16.png`, in rows of eight, in the order that
+`OVERLAY_FRAME` in `src/overlay.h` names them. `overlay16_phase1.png` to `_phase3.png` animate
+them in the same four phases as tiles, 160 ms each.
+
+- Pixels are opaque black, opaque white or fully transparent. Ring white strokes in black, so
+  they read over any floor.
+- A frame that joins its neighbors must meet their edges in every phase. The beam pieces keep
+  their two-pixel core on the middle rows at the cell's edges and center, and let it jog one pixel
+  between them.
+- A frame that replaces a tile's look, such as a turned mirror, covers its whole cell opaquely.
+  The vault's turned mirrors are the dungeon atlas cells themselves, and the content test checks
+  that.
+- The same stipple rule applies as to tiles.
 
 ### Wind
 

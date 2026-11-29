@@ -16,6 +16,7 @@
 #define PROGMEM
 #define F(text) (text)
 #define memcpy_P(dst, src, size) memcpy((dst), (src), (size))
+#define memcmp_P(a, b, size) memcmp((a), (b), (size))
 #endif
 
 #ifdef _MSC_VER
@@ -703,6 +704,9 @@ uint8_t const PROGMEM* tileset_sprites(uint8_t tileset);
 // The sheet that draws a tileset's atlas frames in one phase of the tile cycle. Phase 0 is
 // tileset_sprites(). Selecting the sheet is the whole cost of the animation.
 uint8_t const PROGMEM* tileset_phase_sprites(uint8_t tileset, uint8_t phase);
+// The overlay's frames in one phase of the tile cycle, overlay16.png and its phase layers: 16x16
+// plus-mask frames that overlay.h names.
+uint8_t const PROGMEM* overlay_phase_sprites(uint8_t phase);
 extern uint8_t const PROGMEM ACTOR_SPRITES[];
 // Static NPC images, npc_static.png: 16x16 plus-mask frames that npc_static.tsx names.
 extern uint8_t const PROGMEM NPC_STATIC_SPRITES[];

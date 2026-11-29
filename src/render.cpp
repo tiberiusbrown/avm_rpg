@@ -395,6 +395,15 @@ RPG_NOINLINE static void draw_tiles(Camera camera, uint8_t height) {
         view.left, view.top, view.tiles, VIEW_SPAN_WIDTH, rows, CACHE_WIDTH);
 }
 
+// The overlay of the tile pass, drawn at its tiles' places in this view, which dialog may have
+// shifted. Each phase of the tile cycle has its own sheet, as the terrain does.
+RPG_NOINLINE static void draw_tile_overlay(Camera shown) {
+    avm_set_sprite(overlay_phase_sprites(tile_phase(game.ticks)));
+    avm_draw_tilemap_u8_plus_mask_skip(
+        (int16_t)(tile_overlay.left * TILE - shown.x), (int16_t)(tile_overlay.top * TILE - shown.y),
+        tile_overlay.frames, VIEW_SPAN_WIDTH, VIEW_SPAN_HEIGHT, VIEW_SPAN_WIDTH);
+}
+
 // Actors in ascending foot order, so a lower actor covers a higher one.
 RPG_NOINLINE static void draw_actors(Camera c) {
     avm_set_sprite(ACTOR_SPRITES);
@@ -438,12 +447,14 @@ void rpg_render_sky(Camera camera) {
         draw_birds(camera);
 }
 
-// Terrain, the effects that lie on it, the actors, and then the birds above them. Each pass is
-// out of line, so only one pass's locals are on the stack at a time.
+// Terrain, the effects that lie on it, the overlay, the actors, and then the birds above them. Each
+// pass is out of line, so only one pass's locals are on the stack at a time.
 void rpg_render_world(uint8_t covered) {
     uint8_t height = 64 - covered;
     Camera shown = covered ? game_camera(height) : camera;
     draw_terrain(shown, height);
+    if(tile_overlay.used)
+        draw_tile_overlay(shown);
     uint8_t tileset = area_tileset(game.area);
     draw_actors(shown);
     if(tileset_has_sky(tileset))

@@ -30,7 +30,8 @@ width and destination stride equal to CACHE_WIDTH. All consumers read through
 2. Enumerate live chunks in row-major order and finish STAGE_GAMEPLAY. Native
    handlers perform nonblocking changes.
 3. Recompute the camera and reload all 77 cache entries.
-4. Finish STAGE_TILES over all live chunks, clipping overrides to the cache.
+4. Empty the [overlay](#overlay), then finish STAGE_TILES over all live chunks, clipping tile
+   overrides to the cache and overlay frames to the view.
 5. Repair blocked player terrain; complete `STAGE_NPCS` over cached chunks, then
    update each active NPC once. Fresh A freezes ordinary simulation. NPC targeting
    can consume A.
@@ -40,8 +41,8 @@ width and destination stride equal to CACHE_WIDTH. All consumers read through
 7. Move the player one pixel per update, checking every intermediate pixel
    against terrain and NPCs. Fresh A or a teleport pauses movement/time.
 8. Advance the tick and render opaque terrain from the sheet of the current animation phase,
-   then the wind gust and the ambient effects that lie on the terrain, then all alpha-masked actors
-   in ascending foot Y, from the fixed camera/cache. Lower actors cover higher
+   then the wind gust and the ambient effects that lie on the terrain, then the overlay, then all
+   alpha-masked actors in ascending foot Y, from the fixed camera/cache. Lower actors cover higher
    actors, including the player. The next frame follows the updated player.
 
 The collision footprint is 8x8 pixels at sprite offset (4,8), inclusive
@@ -57,6 +58,32 @@ Actor rendering uses stable insertion sort over at most nine byte slot indices
 NPC slot order and puts the player last. Nine local scratch bytes and at most
 36 comparisons/shifts avoid heap or persistent RAM and leave NPC simulation order
 unchanged. All sprites have equal height, so sorting origin Y also sorts feet Y.
+
+## Overlay
+
+The overlay (`src/overlay.h`) is a transparent layer over the terrain and its ambient effects,
+under the actors: one byte for each tile of the 9x5 view, a frame of the overlay sheet or
+`OVERLAY_EMPTY` (0xFF), which shows nothing. It lives in the exploration share of the runtime
+workspace (`TileOverlay`, 48 bytes), so it adds no static RAM, and it is only a picture:
+collision, cached tiles, NPC clearance, saves and rules never read it.
+
+- `refresh_tile_cache` empties it ahead of every tile pass, which every frame, teleport, load and
+  return from a battle or a cutscene runs through, so content rebuilds it from the game's state
+  each time. A layer that held nothing is already empty and costs one test. World setup and the
+  reclaim of the workspace call `overlay_invalidate`, since another user may have overwritten it.
+- Tile handlers write it: `set_overlay(pos, frame)` places one frame by world tile, and
+  `overlay_copy(region, frames, stride)` copies a rectangle from a picture in program memory in one
+  row copy per view row, much cheaper than a call for each tile. Both ignore other areas and clip
+  to the view.
+- A picture larger than a chunk needs a handler in every chunk that it crosses, because only the
+  chunks of the tile window run. `overlay_first_in(region, part)` picks one of them each frame: the
+  one whose part holds the region's first tile in view. The laser vault puts one handler on its
+  whole region, keeps it for the first tile of each chunk's part with a `requires` clause, and
+  copies its whole beam once a frame from whichever chunk leads.
+- `rpg_render_world` draws it with `avm_draw_tilemap_u8_plus_mask_skip` only while it holds a
+  frame, using the sheet of the current animation phase (`overlay_phase_sprites`), as terrain does.
+  It is placed by the world tiles it was laid over, so a dialog's shorter, shifted view shows the
+  same picture. Cutscene scenes do not draw it.
 
 ## Compile-time dispatch and singleton state
 

@@ -229,6 +229,7 @@ void world_reclaim_workspace() {
     tile_area = 0;
     foot_cache.known = false;
     foot_cache.tiles_edited = false;
+    overlay_invalidate();
     npc_feet_unknown();
     // The reload rebuilds the window from the world assets, and the tile pass reapplies every
     // persistent tile change from its flags, as each frame does. Nothing else is needed.
@@ -313,8 +314,10 @@ RPG_NOINLINE static bool foot_hits_mask(uint16_t mask, uint16_t left, uint16_t t
 }
 
 // Bit i is set when terrain fills pixel i of one quadrant's line from (px, py) onward: down the
-// rest of the pixel's column, or along the rest of its row.
-static uint8_t quadrant_line(uint16_t px, uint16_t py, bool column) {
+// rest of the pixel's column, or along the rest of its row. Inline, as player_step_edge calls it on
+// every walking frame beside shaped terrain, where a call costs thousands of cycles.
+static inline __attribute__((always_inline)) uint8_t quadrant_line(uint16_t px, uint16_t py,
+                                                                   bool column) {
     uint16_t mask = tile_collision(
         cached_tile({game.area, (uint8_t)(px >> TILE_SHIFT), (uint8_t)(py >> TILE_SHIFT)}));
     uint8_t nibble = (uint8_t)((mask >> (uint8_t)((py & 8) | ((px & 8) >> 1))) & 0xF);
@@ -502,6 +505,8 @@ static bool eject_actor(Actor& actor) {
 void refresh_tile_cache() {
     RPG_PHASE(4);
     reload_tile_cache();
+    // The tile pass sets this frame's overlay on the view that the reload just placed.
+    overlay_clear();
     RPG_PHASE(5);
     process_all_chunks<STAGE_TILES>();
 }
@@ -579,6 +584,7 @@ static bool world_begin(uint8_t area, uint16_t x, uint16_t y, DIRECTION facing) 
     chunk_plan.area = 0;
     tile_area = 0;
     foot_cache.known = false;
+    overlay_invalidate();
     game.area = area;
     encounter_restore();
     game.dimensions = {a->width, a->height};

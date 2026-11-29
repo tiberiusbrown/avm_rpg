@@ -739,3 +739,18 @@ Alternatives considered: keeping the masks with faster checks, which left frames
 a mask of the object-filled tiles around the player inside the terrain check, which the owner
 rejected as the wrong model for objects.
 
+## Overlay layer and compiled beam pictures (2026-11-29)
+
+Choice. A transparent layer of one frame per view tile, in spare bytes of the exploration share of
+the runtime workspace, is rebuilt by every tile pass and drawn over the terrain and under the
+actors ([chunk world](chunk_world.md#overlay)). The laser vault compiles the picture of every
+mirror arrangement into program memory and copies the part in view onto it. One chunk of the room
+does the copy, chosen each frame by `overlay_first_in`.
+
+Why. Walking the beam in the guest cost about 42,000 cycles a frame, and showing turned mirrors as
+tile edits reloaded the tile window every frame. A beam wider than the view crosses several
+chunks, and a handler runs only while its chunk is in the tile window.
+
+Alternatives considered: one handler on the source, which works only while its chunk stays in the
+window; a copy by every visible chunk of its own part, which cost about 32,000 cycles; and an
+engine hook outside chunk dispatch.

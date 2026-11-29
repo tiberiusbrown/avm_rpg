@@ -3,6 +3,8 @@
 #include "world_assets.h"
 #include "cast.h"
 #include "npc.h"
+#include "overlay.h"
+#include "runtime_workspace.h"
 #include <initializer_list>
 #include <stdio.h>
 #include <stdlib.h>
@@ -565,8 +567,122 @@ static void battle_reclaim() {
     CHECK(!memcmp(&cache, &view, sizeof(view)) && camera.x == shown.x && camera.y == shown.y);
 }
 
+// Whether the overlay holds exactly `wanted` at each tile of its view, given by view offsets.
+template <class F> static bool overlay_holds(F wanted) {
+    for(unsigned row = 0; row < VIEW_SPAN_HEIGHT; ++row)
+        for(unsigned column = 0; column < VIEW_SPAN_WIDTH; ++column)
+            if(tile_overlay.frames[row * VIEW_SPAN_WIDTH + column] != wanted(column, row))
+                return false;
+    return true;
+}
+
+static uint8_t no_frame(unsigned, unsigned) {
+    return OVERLAY_EMPTY;
+}
+
+// The overlay lies on the view, takes frames by world tile, clipped to the view, and is drawn only
+// when it holds one. The tile pass rebuilds it, and nothing else reads it.
+static void overlay_layer() {
+    game_new();
+    game.player = {field_x(3 * TILE), field_y(8 * TILE), SOUTH, 0};
+    update_visible_world(0, false);
+    uint8_t const left = (uint8_t)(camera.x >> TILE_SHIFT), top = (uint8_t)(camera.y >> TILE_SHIFT);
+    CHECK(left > 2 && top > 2);
+    CHECK(!tile_overlay.used && overlay_holds(no_frame));
+    auto at = [&](int column, int row) {
+        return TilePos{AREA_OUTDOOR, (uint8_t)(left + column), (uint8_t)(top + row)};
+    };
+
+    // Tiles beyond any side of the view, or of another area, are ignored, and an empty entry alone
+    // leaves the layer undrawn.
+    for(TilePos outside : {at(-1, 0), at(0, -1), at(VIEW_SPAN_WIDTH, 0), at(0, VIEW_SPAN_HEIGHT),
+                           TilePos{(uint8_t)(AREA_OUTDOOR + 1), left, top}})
+        set_overlay(outside, 3);
+    set_overlay(at(1, 1), OVERLAY_EMPTY);
+    CHECK(!tile_overlay.used && overlay_holds(no_frame));
+
+    // The view's corners take their frames, and the last frame set on a tile wins.
+    set_overlay(at(0, 0), 1);
+    set_overlay(at(VIEW_SPAN_WIDTH - 1, VIEW_SPAN_HEIGHT - 1), 2);
+    set_overlay(at(0, 0), 4);
+    CHECK(tile_overlay.used && tile_overlay.left == left && tile_overlay.top == top);
+    CHECK(overlay_holds([](unsigned column, unsigned row) -> uint8_t {
+        if(!column && !row)
+            return 4;
+        return column == VIEW_SPAN_WIDTH - 1 && row == VIEW_SPAN_HEIGHT - 1 ? 2 : OVERLAY_EMPTY;
+    }));
+
+    // A picture copied past the view's north-west corner keeps its rows and columns in step with
+    // the tiles, whatever the stride.
+    static constexpr unsigned STRIDE = 7;
+    static uint8_t picture[STRIDE * 8];
+    for(unsigned i = 0; i < sizeof(picture); ++i)
+        picture[i] = (uint8_t)(i + 10);
+    overlay_clear();
+    overlay_copy({at(-2, -1), 5, 3}, picture, STRIDE);
+    CHECK(tile_overlay.used);
+    CHECK(overlay_holds([](unsigned column, unsigned row) -> uint8_t {
+        return column < 3 && row < 2 ? picture[(row + 1) * STRIDE + column + 2] : OVERLAY_EMPTY;
+    }));
+    // And past its south-east corner.
+    overlay_clear();
+    overlay_copy({at(VIEW_SPAN_WIDTH - 2, VIEW_SPAN_HEIGHT - 2), 6, 6}, picture, STRIDE);
+    CHECK(overlay_holds([](unsigned column, unsigned row) -> uint8_t {
+        if(column < VIEW_SPAN_WIDTH - 2 || row < VIEW_SPAN_HEIGHT - 2)
+            return OVERLAY_EMPTY;
+        return picture[(row - (VIEW_SPAN_HEIGHT - 2)) * STRIDE + column - (VIEW_SPAN_WIDTH - 2)];
+    }));
+    // A region outside the view or of another area changes nothing, and one of empty entries leaves
+    // the layer undrawn.
+    overlay_clear();
+    overlay_copy({at(VIEW_SPAN_WIDTH, 0), 3, 3}, picture, STRIDE);
+    overlay_copy({{(uint8_t)(AREA_OUTDOOR + 1), left, top}, 3, 3}, picture, STRIDE);
+    static uint8_t blank[STRIDE * 8];
+    memset(blank, OVERLAY_EMPTY, sizeof(blank));
+    overlay_copy({at(0, 0), 7, 5}, blank, STRIDE);
+    CHECK(!tile_overlay.used && overlay_holds(no_frame));
+
+    // One part of a large region leads: the one that holds the region's first tile in view.
+    TileRegion const region{at(-2, 1), 12, 8};
+    CHECK(overlay_first_in(region, {at(-2, 1), 6, 4}));
+    CHECK(!overlay_first_in(region, {at(4, 1), 6, 4}));
+    CHECK(!overlay_first_in(region, {at(-2, 5), 6, 4}));
+    CHECK(!overlay_first_in({{(uint8_t)(AREA_OUTDOOR + 1), left, top}, 3, 3}, region));
+
+    // The layer is only a picture: collision and cached tiles are as before.
+    TileCache const view = cache;
+    bool const clear = terrain_clear(game.player.x, game.player.y);
+    for(unsigned row = 0; row < VIEW_SPAN_HEIGHT; ++row)
+        for(unsigned column = 0; column < VIEW_SPAN_WIDTH; ++column)
+            set_overlay(at((int)column, (int)row), 0);
+    CHECK(!memcmp(&cache, &view, sizeof(view)));
+    CHECK(terrain_clear(game.player.x, game.player.y) == clear);
+
+    // Every refresh of the visible world rebuilds it: a frame, a move of the camera, and the
+    // reclaim after a battle, which overwrites the workspace that holds it. A frame set after the
+    // camera moved lies on the new view.
+    update_visible_world(0, false);
+    CHECK(!tile_overlay.used && overlay_holds(no_frame));
+    set_overlay(at(2, 2), 5);
+    game.player.x = (uint16_t)(game.player.x + 3 * TILE);
+    update_visible_world(0, false);
+    CHECK(!tile_overlay.used && overlay_holds(no_frame));
+    set_overlay(at(3, 0), 6);
+    CHECK(tile_overlay.used && tile_overlay.left == left + 3 && tile_overlay.frames[0] == 6);
+    // Garbage that claims to be unused is emptied too.
+    for(uint8_t garbage : {(uint8_t)0xA5, (uint8_t)0}) {
+        memset(&runtime_workspace, garbage, sizeof(runtime_workspace));
+        world_reclaim_workspace();
+        CHECK(!tile_overlay.used && overlay_holds(no_frame));
+    }
+    memset(&runtime_workspace, 0, sizeof(runtime_workspace));
+    world_enter(AREA_OUTDOOR, game.player.x, game.player.y, SOUTH);
+    CHECK(!tile_overlay.used && overlay_holds(no_frame));
+}
+
 int main() {
     run_world_scenarios();
+    overlay_layer();
     battle_reclaim();
     window_edges();
     terrain_footprints();

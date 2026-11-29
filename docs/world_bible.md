@@ -20,7 +20,9 @@ opens only toward the village.
 - The northern clearing is where the story begins. While Alden slept there, boulders rolled into
   its opening. At its north edge a boulder in a niche of the woods hides a way down into a cave,
   where a floor of nine stone plates holds a gate shut over an old chest.
-- The southern clearing is reached by a path along the lake, which a fence closes.
+- The southern clearing is reached by a path along the lake. In a low outcrop at its far end, a
+  mine door lit by two torches leads down to a vault where a beam of light, turned by old mirrors,
+  guards a small chest behind a gate.
 
 ## Residents
 
@@ -49,5 +51,6 @@ friends, warriors and servants. He is known only as the Hooded Figure.
 - Who the hooded figure is, where the ritual chamber lies, and what had imprisoned the monsters.
 - What the creatures beyond the river are, and what lies beyond the bridge.
 - Who will live in the other houses, and what the shop and inn will offer.
-- Why the path to the southern clearing is fenced.
+- Who built the mirror vault below the southern clearing, what feeds its light, and who left the
+  chest there.
 - Who built the plate floor in the cave below the northern clearing, and who left the chest.

@@ -9,6 +9,7 @@
 #include RPG_QUEST_REGISTRY_HEADER
 #include "logic/area_village.h"
 #include "logic/area_village_caves.h"
+#include "logic/area_village_dungeons.h"
 
 #ifndef RPG_AVM
 unsigned quest_evaluations;
@@ -118,9 +119,9 @@ void validate_selection() {
         game.selected_quest = QUEST_NONE;
 }
 
-// Houses share a map, and so do caves, each in rooms of its own. A link's authored floor region
-// names the rooms that its way out serves. Expand the links at compile time to keep the coordinates
-// as immediate values. Returns false for a tile outside every room of the links.
+// Houses share a map, and so do caves and dungeons, each in rooms of its own. A link's authored
+// floor region names the rooms that its way out serves. Expand the links at compile time to keep
+// the coordinates as immediate values. Returns false for a tile outside every room of the links.
 template <auto const& LINKS, std::size_t... I>
 bool room_exit(TilePos tile, TilePos& exit, std::index_sequence<I...>) {
     auto consider = [&](TileRegion rooms, TilePos way_out) {
@@ -135,12 +136,14 @@ bool room_exit(TilePos tile, TilePos& exit, std::index_sequence<I...>) {
 template <auto const& LINKS>
 using LinkIndices = std::make_index_sequence<sizeof(LINKS) / sizeof(LINKS[0])>;
 
-// The way out of the house or the cave that holds `tile`.
+// The way out of the house, cave or dungeon that holds `tile`.
 bool way_out(TilePos tile, TilePos& exit) {
     using handler_impl::CAVE_LINKS;
+    using handler_impl::DUNGEON_LINKS;
     using handler_impl::HOUSE_LINKS;
     return room_exit<HOUSE_LINKS>(tile, exit, LinkIndices<HOUSE_LINKS>{}) ||
-           room_exit<CAVE_LINKS>(tile, exit, LinkIndices<CAVE_LINKS>{});
+           room_exit<CAVE_LINKS>(tile, exit, LinkIndices<CAVE_LINKS>{}) ||
+           room_exit<DUNGEON_LINKS>(tile, exit, LinkIndices<DUNGEON_LINKS>{});
 }
 
 } // namespace

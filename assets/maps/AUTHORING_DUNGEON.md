@@ -14,9 +14,11 @@ collision masks, objects and handlers. This guide covers what is particular to d
   layers.
 - `assets/images/tiles16_dungeon_collision.png`: the atlas with solid pixels tinted red. The
   generator writes it on every run.
-- `assets/maps/ritual.tmx`: the ritual chamber of the opening cutscene, so far the only dungeon
-  map. A new one is `assets/maps/<name>.tmx` with `dungeon.tsx`. Dungeon battlefields use this
-  tileset too.
+- `assets/maps/village_dungeons.tmx`: the dungeons near the village, one dungeon to a room, as
+  the caves share their map. A new village dungeon joins it, with its content in
+  `src/logic/area_village_dungeons.h`.
+- `assets/maps/ritual.tmx`: the ritual chamber of the opening cutscene. Dungeon battlefields use
+  this tileset too.
 - The generator emits `DUNGEON_TILE_<symbol>` constants.
 
 ## How a dungeon looks
@@ -175,6 +177,36 @@ swaps in.
 
 - **A lever toggles. A plate, a door and an orb latch.** Use a lever where the player may need
   to close the way again, and the others where a step should stay solved.
+
+## Light puzzles
+
+Pieces of a beam of light that mirrors turn. The beam itself is drawn on the
+[overlay](AUTHORING.md#overlay-art).
+
+| Hex | Symbol | Passable | Meaning |
+| --- | --- | --- | --- |
+| `0x65` | `MIRROR_SLASH` | partly | Turning mirror on a pivot, "/". |
+| `0x66` | `MIRROR_BACKSLASH` | partly | Turning mirror on a pivot, "\". The other state of `MIRROR_SLASH`. |
+| `0x67` | `MIRROR_FIXED` | no | "/" mirror set fast in a stone frame. |
+| `0x68` | `LASER_SOURCE` | partly | Lens that casts a beam east. |
+| `0x69` | `RECEPTOR` | partly | Crystal that the beam is led into, dark. |
+
+The laser vault is built from these. Its rules and compile-time geometry are in
+`src/logic/laser_vault.h`: the source casts east, and the beam of every mirror arrangement is
+worked out from the markers, which the build rejects if a beam leaves its region, meets a mirror
+twice or runs along itself.
+
+- **Paint every mirror at rest**, and list each turning mirror with its rest facing in
+  `LASER_VAULT_TURNING`, each fixed mirror in `LASER_VAULT_FIXED`, and every other solid object on
+  the floor, such as a brazier, in `LASER_VAULT_BLOCKERS`. Nothing else solid may stand on the
+  floor rectangle (`<Name>Floor`).
+- **The beam region** (`<Name>Beam`) is the floor with the walls around it, and the whole of it
+  takes the beam's tile handler. It may span several chunks.
+- **Exactly one arrangement** lights the receptor, and a beam that misses ends on something solid,
+  never an open doorway or the gate. From rest, each turn that follows the light should lead it
+  further.
+- Turning mirrors take `laser_vault_mirror`. The mirrors' collision never changes, so no
+  arrangement can shut the player out; keep every mirror reachable.
 
 ## Objects
 

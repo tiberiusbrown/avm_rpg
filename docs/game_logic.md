@@ -27,14 +27,17 @@ content, persistent state, and dependencies. It contains no dialog prose.
 
 | Area | ID | Tileset | Implemented use |
 |---|---:|---|---|
-| `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, a fenced southern clearing, and the village with its river bridge (64x32) |
+| `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, the southern clearing with the mine door of the laser vault, and the village with its river bridge (64x32) |
 | `AREA_VILLAGE_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop and the Inn (76x11) |
 | `AREA_RITUAL` | 3 | Dungeon | The ritual chamber of the opening cutscene (30x14). No door, passage, actor or handler leads there, and the player never enters it |
 | `AREA_VILLAGE_CAVES` | 4 | Cave | The caves near the village, one cave to a room: the lights-out cave (10x9) |
+| `AREA_VILLAGE_DUNGEONS` | 5 | Dungeon | The dungeons near the village, one dungeon to a room: the laser vault (19x11) |
 
 A new cave of the village joins `AREA_VILLAGE_CAVES` as a room of its own, with its floor
 region in `handler_impl::CAVE_LINKS` and its passage in the area's table, both in
-`src/logic/area_village_caves.h`. Cave and dungeon battlefields wait for authored encounters.
+`src/logic/area_village_caves.h`. A new dungeon joins `AREA_VILLAGE_DUNGEONS` the same way, with
+`handler_impl::DUNGEON_LINKS` and the passage table of `src/logic/area_village_dungeons.h`. Cave
+and dungeon battlefields wait for authored encounters.
 
 House doors and exits are paired by `handler_impl::HOUSE_LINKS` in
 `src/logic/area_village.h`: `Alden`, `Eliza`, `Shop`, `Inn` (`<Name>Door` ↔ `<Name>Exit`, with
@@ -106,8 +109,10 @@ All indices refer to save format 28.
 | 64 | `FLAG_LIGHTS_OUT_CAVE_OPENED` | Pushing the boulder off the cave's entrance | Shows the hole and opens its passage; moves the boulder's site |
 | 65 | `FLAG_LIGHTS_OUT_CAVE_SOLVED` | All nine plates of the lights-out board down at once | Opens the gate and locks the board |
 | 66 | `FLAG_LIGHTS_OUT_CAVE_LOOTED` | Opening the chest behind the gate | The chest stays open and empty |
+| 67 | `FLAG_LASER_VAULT_SOLVED` | The turn that leads the beam into the receptor | Opens the vault gate, locks the mirrors and holds the solving arrangement (§7.4) |
+| 68 | `FLAG_LASER_VAULT_LOOTED` | Opening the vault's chest | The chest stays open and empty |
 
-`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, and `FLAG_COUNT = 67`. The flag set occupies
+`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, and `FLAG_COUNT = 69`. The flag set occupies
 nine bytes.
 
 ### 1.5 Saved fields and transient state
@@ -123,7 +128,7 @@ nine bytes.
   so a load resumes the visit. Battles, menus, dialog and cutscenes leave it alone. The logic of
   the interior that the player is in decides what the bits mean. A fact that must outlast the
   visit takes a world flag.
-- **Rebuilt/transient:** tile cache, camera and workspaces, the tick counter, dialog and
+- **Rebuilt/transient:** tile cache, overlay, camera and workspaces, the tick counter, dialog and
   menu navigation, pending quest evaluations and notices, battle state, cutscene scenes and
   pending contacts.
   Loading validates IDs, party data, flags, positions, quest invariants and the NPC pool, then
@@ -139,9 +144,12 @@ nine bytes.
   quest and its starting objective and offers A (Track) or B (Close). The story selects Go Home and Eliza's Giant Rat when it starts them.
   A completed quest is untracked.
 - **Exploration guidance:** the tracked quest's objective, or the local exit toward it (a house's
-  exit or a cave's ladder), has a bobbing down arrow above its tile while visible; off screen the
-  arrow slides along the screen edge and points in one of eight directions.
-- **Save compatibility:** version 28 adds `NPC_LIGHTS_OUT_CAVE_BOULDER`, which moves every enemy
+  exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
+  visible; off screen the arrow slides along the screen edge and points in one of eight directions.
+- **Save compatibility:** the laser vault keeps version 28. Its two flags lie past the previous
+  end of the flag set, in bits that earlier version-28 saves hold clear, its area appears only in
+  saves made with it, and the southern clearing, the only ground it changed, could not be entered
+  before, so no saved position or actor moves. Version 28 adds `NPC_LIGHTS_OUT_CAVE_BOULDER`, which moves every enemy
   identity up by one, three world flags, `transient_bits` and `AREA_VILLAGE_CAVES`, and moves
   Eliza's home. Version 27 added `NPC_HOODED_FIGURE`, version 26 began to resume the saved NPC
   pool, and version 25 replaced the earlier world, NPC, quest and flag layouts. Earlier saves are
@@ -256,6 +264,7 @@ script would stack on their frames.
 | Eliza | §2.3 |
 | Bram | Turns to the player and says that he cannot let anyone pass (`bram::blocked`). After `FLAG_RAT_DEFEATED`, Alden answers that he has fought one of the creatures (`bram::rat_reply`). No state changes |
 | Boulders | §7.1; the cave's boulder, §7.3 |
+| The laser vault's plaque and fixed mirror | §7.4 |
 | `AldenSign`, `ElizaSign`, `BramSign`, `ShopSign`, `InnSign` | Name the building |
 | `NorthHouseSign`, `SouthHouseSign` | A house |
 | `BarnSign` | A storehouse |
@@ -282,7 +291,8 @@ simulation copy has its own bits. Previews leave the bits untouched.
 #### Early game
 
 All 34 entries below have engine support. New games start with no equipment owned.
-The lights-out cave's chest grants `ITEM_LEATHER_JERKIN` (§7.3); nothing else grants an entry yet.
+The lights-out cave's chest grants `ITEM_LEATHER_JERKIN` (§7.3) and the laser vault's chest grants
+`ITEM_MOON_SHARD` (§7.4); nothing else grants an entry yet.
 
 | `ITEM_ID` | ID | Slot | Implemented effect |
 |---|---:|---|---|
@@ -373,13 +383,15 @@ rewards use `src/logic/container_rewards.h`.
 | Go Home | 3 XP per member | Once |
 | Eliza's Giant Rat | 5 XP per member and 10 G | Once |
 | Lights-out cave chest | 20 G and `ITEM_LEATHER_JERKIN` | Once |
+| Laser vault chest | 25 G and `ITEM_MOON_SHARD` | Once |
 
 Gold credits up to the wallet limit. The Quest Complete panel names the quest and reports party
 XP and gold after the completing dialog, before any level-up notice. Quest Start, Quest
 Complete and level-up notices each play their own sound effect; the level-up sound also plays
 for a level earned in battle. At most three quest panels wait at once. Further starts and
 completions are not announced, but they happen and reward as usual. A new player who finishes both quests holds
-10 XP, which reaches level 2, and 13 G, or 33 G with the cave chest.
+10 XP, which reaches level 2, and 13 G, plus 20 G from the cave chest and 25 G from the vault
+chest.
 
 ## 5. Character classes, progression and perks
 
@@ -668,9 +680,10 @@ Cliffs, water, forest and rocks surround the clearings and the village. The only
 village is the bridge south, which Bram holds.
 
 Each clearing has its own way to the village, and neither leads to the other. The starting
-clearing is reached through the boulder gate. A path along the south of the lake leads to the
-southern clearing (`SouthClearingRegion`), and the fence in `SouthClearingFenceRegion` closes it.
-No flag or interaction opens that fence yet.
+clearing is reached through the boulder gate. A path along the south of the lake leads from the
+village to the southern clearing (`SouthClearingRegion`), which is open. A low outcrop in its west
+holds a mine door (`LaserVaultEntrance`) between two torches, the way into the laser vault
+(§7.4). No quest or flag is needed.
 
 ### 7.3 Lights-out cave
 
@@ -710,10 +723,59 @@ solved, and shows from every cell of the board. It leads to a small room whose c
 (`LightsOutCaveChest`) gives **20 G** and the **Leather Jerkin** once
 (`FLAG_LIGHTS_OUT_CAVE_LOOTED`).
 
-### 7.4 Mechanism support
+### 7.4 Laser vault
 
-The lights-out cave uses a gate, a chest and a passage. Levers, latching pressure plates, doors,
-orbs and steam vents remain implemented in `src/logic/mechanisms.h` for later areas.
+An optional dungeon behind the southern clearing's mine door, in `AREA_VILLAGE_DUNGEONS` to the
+song `MUSIC_CAVE`, with no encounters. Its logic is in `src/logic/area_village_dungeons.h`,
+`src/logic/laser_vault.h` and `src/logic/laser_vault.cpp`.
+
+**Entrance.** Walking north into `LaserVaultEntrance` enters the dungeon on the floor above
+`LaserVaultExit`, facing north. Walking south onto the exit returns the player to the cell below
+the mine door, facing south. An antechamber holds a plaque (`LaserVaultPlaque`, "Turn the mirrors
+until the light finds its crystal.") beside the archway into the puzzle room.
+
+**Room.** The puzzle floor (`LaserVaultFloorRegion`) is 14x6 tiles, wider and taller than the
+view and across four chunks. A source (`LaserVaultSource`) in the west casts a beam east. A "/"
+mirror swaps north with east and south with west; a "\" mirror swaps north with west and east with
+south. The beam passes over floor and stops at the first wall, brazier (`LaserVaultBrazierWest`,
+`LaserVaultBrazierEast`) or other solid object. It is only light: it blocks nothing, and the
+player walks through it.
+
+| Marker | Rests as | Role in the solution |
+|---|---|---|
+| `LaserVaultMirrorA` | "/" | Turned |
+| `LaserVaultMirrorB` | "/" | Turned |
+| `LaserVaultMirrorC` | "/" | Left at rest |
+| `LaserVaultMirrorD` | "\" | Turned |
+| `LaserVaultFixedMirror` | "/" | Fixed: A answers "This mirror is set fast in stone." |
+
+**Turning.** Facing a turning mirror and pressing A turns it to the other facing, with the lever
+sound (`SFX_LEVER_ON` for a turn from rest, `SFX_LEVER_OFF` back to rest). Mirror `i` of A–D is
+transient bit `i`, set while it stands turned. Every visit starts at rest, a save keeps the
+visit's bits, and a second turn undoes the first, so no arrangement can be lost or trap anyone.
+
+**Solution.** Exactly one of the 16 arrangements leads the beam into the receptor
+(`LaserVaultReceptor`): A, B and D turned, C at rest. Followed from rest, each correct turn leads
+the light on to the next mirror: B, then D, then A, and the light crosses its own first run on the
+way through C into the crystal. The turn that lights the receptor sets
+`FLAG_LASER_VAULT_SOLVED`; the receptor is heard to wake and then the gate to grind open. From
+then on the mirrors hold that arrangement and take no more turns, the beam and the lit receptor
+show on every visit, and `LaserVaultGate` stays open.
+
+**Picture.** The beam is derived from the mirrors in every tile pass and never saved. It is drawn
+on the [overlay](chunk_world.md#overlay), with the mirrors turned from rest and the lit receptor;
+the map's tiles show the rest. Its pictures for all 16 arrangements are worked out at compile time
+from the markers (`LASER_VAULT_TURNING`, `LASER_VAULT_FIXED`, `LASER_VAULT_BLOCKERS` and the
+`LaserVaultBeam` region).
+
+**Vault and chest.** The gate, in the east wall, leads to a small room whose chest
+(`LaserVaultChest`) gives **25 G** and the **Moon Shard** once (`FLAG_LASER_VAULT_LOOTED`).
+
+### 7.5 Mechanism support
+
+The lights-out cave and the laser vault use gates, chests and passages. Levers, latching pressure
+plates, doors, orbs and steam vents remain implemented in `src/logic/mechanisms.h` for later
+areas.
 
 ## 8. Global invariants and design extension checklist
 
@@ -724,6 +786,8 @@ orbs and steam vents remain implemented in `src/logic/mechanisms.h` for later ar
 2. **Gate:** the player can never be trapped in the clearing by pushes, unloading or loading.
    **Cave:** the lights-out board can be solved from every arrangement, and the boulder never
    covers the opened entrance.
+   **Vault:** every mirror turn can be undone, exactly one arrangement solves the vault, and a
+   solved vault stays solved.
 3. **Enemy flags:** defeat flag meaning follows spawn-index order; the rat never returns.
 4. **Equipment:** an owned item has at most one wearer; changing equipment requires conscious
    wearers and clamps current HP/AP.
@@ -772,6 +836,8 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | NPC engine, static objects and casting | [`src/npc.cpp`](../src/npc.cpp), [`src/npc.h`](../src/npc.h) |
 | Mechanisms and chest policy | [`src/logic/mechanisms.h`](../src/logic/mechanisms.h), [`src/logic/container_rewards.h`](../src/logic/container_rewards.h) |
 | Village caves and the lights-out board | [`src/logic/area_village_caves.h`](../src/logic/area_village_caves.h), [`src/logic/lights_out_cave.h`](../src/logic/lights_out_cave.h), [`src/logic/lights_out_cave.cpp`](../src/logic/lights_out_cave.cpp) |
+| Village dungeons and the laser vault | [`src/logic/area_village_dungeons.h`](../src/logic/area_village_dungeons.h), [`src/logic/laser_vault.h`](../src/logic/laser_vault.h), [`src/logic/laser_vault.cpp`](../src/logic/laser_vault.cpp) |
+| Overlay layer | [`src/overlay.h`](../src/overlay.h), [`src/overlay.cpp`](../src/overlay.cpp) |
 | Combat, specials, classes, enemies, battlefields | [`src/battle.h`](../src/battle.h), [`src/battle.cpp`](../src/battle.cpp), [`src/battle_enemies.cpp`](../src/battle_enemies.cpp), [`src/battlefields.cpp`](../src/battlefields.cpp), [`src/logic/enemy_spawn.h`](../src/logic/enemy_spawn.h), [`src/logic/enemy_catalog.h`](../src/logic/enemy_catalog.h) |
 | Encounter respawns and hooks | [`src/encounter.cpp`](../src/encounter.cpp), [`src/encounter.h`](../src/encounter.h) |
 | Perks and rewards | [`src/perks.def`](../src/perks.def), [`src/party_progress.cpp`](../src/party_progress.cpp), [`src/equipment.cpp`](../src/equipment.cpp), [`src/supplies.cpp`](../src/supplies.cpp), [`src/shop.cpp`](../src/shop.cpp) |

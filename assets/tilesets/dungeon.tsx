@@ -826,23 +826,23 @@
   <tile id="101">
     <properties>
       <property name="runtime_id" type="int" value="101" />
-      <property name="symbol" type="string" value="ATLAS_65" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="MIRROR_SLASH" />
+      <property name="collision" type="int" value="37830" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="102">
     <properties>
       <property name="runtime_id" type="int" value="102" />
-      <property name="symbol" type="string" value="ATLAS_66" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="MIRROR_BACKSLASH" />
+      <property name="collision" type="int" value="37830" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="103">
     <properties>
       <property name="runtime_id" type="int" value="103" />
-      <property name="symbol" type="string" value="ATLAS_67" />
+      <property name="symbol" type="string" value="MIRROR_FIXED" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -850,16 +850,16 @@
   <tile id="104">
     <properties>
       <property name="runtime_id" type="int" value="104" />
-      <property name="symbol" type="string" value="ATLAS_68" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="LASER_SOURCE" />
+      <property name="collision" type="int" value="37830" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="105">
     <properties>
       <property name="runtime_id" type="int" value="105" />
-      <property name="symbol" type="string" value="ATLAS_69" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RECEPTOR" />
+      <property name="collision" type="int" value="37830" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
