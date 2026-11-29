@@ -19,7 +19,8 @@ for input and while it eases in or out. The portrait slides up with the panel.
 The panel is 31 pixels tall and shows four lines of text. Its last line carries the prompt at
 its right end, so text on that line stops short of it. When A starts to work, half a second
 after the page finishes, a bobbing arrow shows that more text follows and a blinking A button
-shows the last page. A question shows the legend `A yes  B no` right-aligned instead. B still
+shows the last page. A question instead shows the shared A and B button sprites labeled `Yes`
+and `No`, right-aligned on the panel's bottom border like the option menu's footer. B still
 leaves at a page of text and closes at the end.
 Dialog panels slide up from the bottom with the name panel attached, and the render
 camera centers the player in the remaining view. The gameplay camera, tile cache and

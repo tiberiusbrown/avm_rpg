@@ -28,8 +28,8 @@ void greeting() {
 
 bool plea() {
     return ::dialog_ask(NPC_ELIZA, F("Alden... you have to help me! There's a giant rat inside "
-                                     "my home... bigger than anything I've ever seen! Will you "
-                                     "please get rid of it?"));
+                                     "my home... bigger than anything I've ever seen! Please get "
+                                     "rid of it?"));
 }
 
 void thanks() {

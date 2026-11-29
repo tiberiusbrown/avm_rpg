@@ -694,6 +694,29 @@ void render_dialog_options(char const PROGMEM* const* rows, uint8_t count, uint8
     }
 }
 
+static constexpr uint8_t ANSWER_GAP = 6;
+
+// Where the "No" button starts. Its label ends at the menu's right edge.
+static int16_t answer_no_x() {
+    return MENU_RIGHT_EDGE - MENU_BUTTON_LABEL_OFFSET - avm_text_width(F("No"));
+}
+
+static int16_t answer_yes_x() {
+    return answer_no_x() - ANSWER_GAP - MENU_BUTTON_LABEL_OFFSET - avm_text_width(F("Yes"));
+}
+
+uint8_t dialog_answers_left() {
+    // The cleared border reaches one column past the button.
+    return (uint8_t)(answer_yes_x() - 1);
+}
+
+void render_dialog_answers(int16_t baseline) {
+    auto yes = F("Yes");
+    auto no = F("No");
+    draw_dialog_footer_button(answer_yes_x(), baseline, MENU_BUTTON_A, yes, avm_text_width(yes) - 1);
+    draw_dialog_footer_button(answer_no_x(), baseline, MENU_BUTTON_B, no, avm_text_width(no) - 1);
+}
+
 RPG_NOINLINE static char const PROGMEM* menu_label(PAUSE_ITEM item) {
     static char const PROGMEM* const PROGMEM LABELS[] = {
         F("Resume"), F("Save"), F("Party"), F("Supplies"), F("Journal"), F("Map"),

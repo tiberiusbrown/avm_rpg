@@ -37,12 +37,13 @@ static constexpr uint8_t FIRST_LINE = OVERLAY_TOP + BORDER + PADDING + ASCENT;
 static constexpr uint8_t LAST_LINE = FIRST_LINE + (DIALOG_VISIBLE_LINES - 1) * LINE_HEIGHT;
 
 // The last line carries the prompt at its right end, so text on that line stops short of it. A page
-// waiting for A shows a 7x7 indicator, and a question shows its legend. Easing in and out draws
-// the indicator in its first frame.
+// waiting for A shows a 7x7 indicator, and a question shows its answer buttons, which sit lower,
+// on the bottom border. Easing in and out draws the indicator in its first frame.
 static constexpr uint8_t PROMPT_GAP = 2;
 static constexpr uint8_t PROMPT_X = RIGHT - PROMPT_SIZE;
 static constexpr uint8_t PROMPT_Y = LAST_LINE - ASCENT - 1;
 static constexpr uint8_t PROMPT_TEXT_RIGHT = PROMPT_X - PROMPT_GAP;
+static constexpr uint8_t ANSWERS_BASELINE = DISPLAY_HEIGHT - 1;
 
 // Frames run at 50 Hz. Each letter appears on its own frame and blips for that frame.
 // A prompt ignores A for half a second so a press that finished typing cannot advance. Its
@@ -201,18 +202,13 @@ static inline __attribute__((always_inline)) void open_overlay(NPC_ID id = NPC_N
         draw_face(id, false);
 }
 
-static char const PROGMEM* choice_legend() {
-    return F("A yes  B no");
-}
-
-// A question shows its legend right-aligned on the last line. The other prompts show an arrow
-// that bobs while more text follows, or the A button, which blinks, after the last page.
-// The phase picks the arrow's height or the button's fill.
+// A question shows its answer buttons. The other prompts show an arrow that bobs while more text
+// follows, or the A button, which blinks, after the last page. The phase picks the arrow's height
+// or the button's fill.
 __attribute__((noinline)) static void draw_prompt(DIALOG_PROMPT prompt, uint8_t offset = 0,
                                                   bool phase = false) {
     if(prompt == DIALOG_CHOICE) {
-        char const PROGMEM* legend = choice_legend();
-        avm_draw_text(RIGHT - avm_text_width(legend), LAST_LINE + offset, legend);
+        render_dialog_answers(ANSWERS_BASELINE + offset);
         return;
     }
     avm_draw_sprite_overwrite(PROMPT_X, PROMPT_Y + offset, PROMPT_SPRITES,
@@ -222,7 +218,7 @@ __attribute__((noinline)) static void draw_prompt(DIALOG_PROMPT prompt, uint8_t 
 static bool wait_for_input(DIALOG_PROMPT prompt) {
     dialog_page.prompt = prompt;
     bool indicator = prompt != DIALOG_CHOICE;
-    // A legend is there at once. An indicator appears when A starts to work.
+    // Answer buttons are there at once. An indicator appears when A starts to work.
     if(!indicator) {
         draw_prompt(prompt);
         avm_display(false);
@@ -509,9 +505,9 @@ bool dialog_ask(char const PROGMEM* question) {
 
 bool dialog_ask(NPC_ID id, char const PROGMEM* question) {
     open_overlay(id);
-    // The legend sits at the right end of the last line, so the question stops short of it.
+    // The answer buttons reach into the last line, so the question stops short of them.
     Typing typing = {has_face(id), false, MOUTH_LETTERS - 1,
-                     (uint8_t)(RIGHT - avm_text_width(choice_legend()) - PROMPT_GAP)};
+                     (uint8_t)(dialog_answers_left() - PROMPT_GAP)};
     if(question && !stream_text(question, true, typing))
         return false;
     set_mouth(typing, false);

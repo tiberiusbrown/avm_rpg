@@ -570,6 +570,10 @@ uint8_t dialog_options_noback() {
 inline constexpr uint8_t DIALOG_OPTION_ROWS = 3;
 void render_dialog_options(char const PROGMEM* const* rows, uint8_t count, uint8_t selected,
                            uint8_t baseline, bool above, bool below, bool allow_back);
+// A question's A "Yes" and B "No" buttons, right-aligned on `baseline` like the option footer.
+void render_dialog_answers(int16_t baseline);
+// The leftmost column that those buttons cover.
+uint8_t dialog_answers_left();
 // Validate the loaded live object before using saved world or quest state.
 bool save_valid();
 // Validate and place the loaded player, rebuilding transient state. The caller refreshes the world.

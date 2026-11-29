@@ -4,7 +4,7 @@
 ELIZA: Alden! I've been looking for you everywhere! Please, I really need your help!
 
 ## plea
-ELIZA?: Alden... you have to help me! There's a giant rat inside my home... bigger than anything I've ever seen! Will you please get rid of it?
+ELIZA?: Alden... you have to help me! There's a giant rat inside my home... bigger than anything I've ever seen! Please get rid of it?
 
 ## thanks
 ELIZA: Thank you so much! I'll just wait here.... You're a much better fighter than I am.
