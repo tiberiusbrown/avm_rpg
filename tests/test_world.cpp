@@ -567,6 +567,45 @@ static void battle_reclaim() {
     CHECK(!memcmp(&cache, &view, sizeof(view)) && camera.x == shown.x && camera.y == shown.y);
 }
 
+// A window takes the tileset of the player's area, even where the next area's window sits at the
+// same origin, and a reclaimed workspace gets it back.
+static void window_tileset() {
+    game_new();
+    for(uint8_t area = 1; area <= NUM_AREAS; ++area) {
+        CHECK(world_place(area, 0, 0, SOUTH));
+        refresh_tile_cache();
+        CHECK(cache.tileset == area_tileset(area));
+        uint8_t const next = (uint8_t)(area % NUM_AREAS + 1);
+        // As a teleport changes areas, without starting the world over.
+        Area const& map = *world_area(next);
+        game.area = next;
+        game.dimensions = {map.width, map.height};
+        refresh_tile_cache();
+        CHECK(cache.tileset == area_tileset(next));
+        memset(&runtime_workspace, 0xA5, sizeof(runtime_workspace));
+        world_reclaim_workspace();
+        CHECK(cache.tileset == area_tileset(next));
+    }
+}
+
+// A number that names no area has no chunks to run.
+static void unknown_areas() {
+    game_new();
+    uint8_t const areas[] = {0, NUM_AREAS + 1, UINT8_MAX};
+    for(uint8_t area : areas) {
+        game.area = area;
+        for(uint8_t stage = 0; stage < 4; ++stage)
+            chunk_trace_count[stage] = feature_trace_count[stage] = 0;
+        process_all_chunks<STAGE_GAMEPLAY>();
+        process_all_chunks<STAGE_TILES>();
+        process_all_chunks<STAGE_NPCS>();
+        process_all_chunks<STAGE_DIALOG>();
+        run_chunk<STAGE_TILES>(area, 0, 0);
+        for(uint8_t stage = 0; stage < 4; ++stage)
+            CHECK(!chunk_trace_count[stage] && !feature_trace_count[stage]);
+    }
+}
+
 // Whether the overlay holds exactly `wanted` at each tile of its view, given by view offsets.
 template <class F> static bool overlay_holds(F wanted) {
     for(unsigned row = 0; row < VIEW_SPAN_HEIGHT; ++row)
@@ -684,6 +723,8 @@ int main() {
     run_world_scenarios();
     overlay_layer();
     battle_reclaim();
+    window_tileset();
+    unknown_areas();
     window_edges();
     terrain_footprints();
     foot_triangle_windows();

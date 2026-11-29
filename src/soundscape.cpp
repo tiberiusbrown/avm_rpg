@@ -1,4 +1,5 @@
 #include "soundscape.h"
+#include "runtime_workspace.h"
 
 // Out of line: the exploration loop calls it, and inlined it would grow that loop's frame, which
 // every path through the game's deepest calls stands on.
@@ -12,7 +13,7 @@ RPG_NOINLINE SFX ambient_sound_now() {
     uint8_t player_x = (uint8_t)((game.player.x + FOOT_CENTER_X) >> TILE_SHIFT);
     uint8_t player_y = (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT);
     // Only a tileset with wind frames has gusts.
-    if(tile_wind_frames(area_tileset(game.area)).count && wind_passes(ticks, player_x, player_y))
+    if(tile_wind_frames(cache.tileset).count && wind_passes(ticks, player_x, player_y))
         return SFX_WIND;
     if(!moment)
         return SFX_NONE;
@@ -27,7 +28,7 @@ RPG_NOINLINE SFX ambient_sound_now() {
         if(x < 0 || y < 0 || x >= game.dimensions.width_tiles || y >= game.dimensions.height_tiles)
             continue;
         uint8_t tile = cached_tile({game.area, (uint8_t)x, (uint8_t)y});
-        SFX sound = tile_sound(area_tileset(game.area), tile_ambient(tile), probe.roll, probe.vary);
+        SFX sound = tile_sound(cache.tileset, tile_ambient(tile), probe.roll, probe.vary);
         if(sound != SFX_NONE)
             return sound;
     }

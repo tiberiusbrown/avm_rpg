@@ -60,12 +60,15 @@ struct TileRegion {
 struct TileCache {
     uint8_t origin_tx, origin_ty;
     uint8_t tiles[CACHE_WIDTH * CACHE_HEIGHT];
+    // The tileset of the area whose tiles these are. Their collision, ambient effects and
+    // sprites are read with it, which costs a load rather than a lookup of the area.
+    uint8_t tileset;
 };
 
 static_assert(sizeof(TilePos) == 3 && sizeof(ChunkCoord) == 3, "byte tile/chunk coordinates");
 static_assert(sizeof(MapDimensions) == 2, "byte map dimensions");
 static_assert(sizeof(PixelPos) == 4, "16-bit pixel coordinates");
-static_assert(sizeof(TileCache) == 79 && sizeof(TileCache::tiles) == 77, "only 77 tile entries");
+static_assert(sizeof(TileCache) == 80 && sizeof(TileCache::tiles) == 77, "only 77 tile entries");
 static_assert(sizeof(TileRegion) == 5, "byte feature footprint/origin");
 
 #endif

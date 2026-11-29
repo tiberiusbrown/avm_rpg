@@ -9,9 +9,67 @@
 using EssentialSites = typename PolicyCatalog<std::make_index_sequence<NPC_ID_LIMIT - 1>>::sites;
 using AllNpcSites = typename Join<EssentialSites, AuthoredEnemies::sites>::type;
 
+template <typename LIST> inline constexpr bool sites_on_maps = false;
+
+template <typename... SITES>
+inline constexpr bool sites_on_maps<TypeList<SITES...>> = (valid_site(SITES::position) && ...);
+
+// A chunk looks only through its own area's sites, so no chunk would check a site of an area that
+// does not exist. Map sites come from the maps; the NPC sites are authored in C++.
+static_assert(sites_on_maps<AllNpcSites>, "an NPC site lies outside the generated maps");
+
+// The sites of one area, in their order.
+template <typename... A, typename... B>
+TypeList<A..., B...> operator+(TypeList<A...>, TypeList<B...>); // Only for decltype.
+
+template <uint8_t AREA, typename LIST> struct SitesInArea;
+
+template <uint8_t AREA, typename... SITES> struct SitesInArea<AREA, TypeList<SITES...>> {
+    using type =
+        decltype((TypeList<>{} + ... +
+                  std::conditional_t<SITES::position.area == AREA, TypeList<SITES>, TypeList<>>{}));
+};
+
+// The chunks of every area share one table for each stage, so that selecting an area costs the
+// same however many areas there are. An area's chunks follow those of the areas before it.
+static constexpr unsigned AREA_COUNT = sizeof(STATIC_AREAS) / sizeof(STATIC_AREAS[0]);
+
+struct ChunkStarts {
+    uint32_t first[AREA_COUNT + 1];
+};
+
+static constexpr ChunkStarts CHUNK_STARTS = [] {
+    ChunkStarts starts{};
+    for(unsigned a = 0; a < AREA_COUNT; ++a)
+        starts.first[a + 1] =
+            starts.first[a] + (uint32_t)STATIC_AREAS[a].columns * STATIC_AREAS[a].rows;
+    return starts;
+}();
+
+static constexpr unsigned TOTAL_CHUNKS = CHUNK_STARTS.first[AREA_COUNT];
+static_assert(CHUNK_STARTS.first[AREA_COUNT] <= UINT16_MAX, "chunk numbers are 16 bits");
+static_assert(
+    [] {
+        for(unsigned a = 0; a < AREA_COUNT; ++a)
+            if(STATIC_AREAS[a].id != a + 1)
+                return false;
+        return true;
+    }(),
+    "areas are numbered from 1 in table order");
+
+static constexpr unsigned area_of_chunk(unsigned chunk) {
+    unsigned a = 0;
+    while(chunk >= CHUNK_STARTS.first[a + 1])
+        ++a;
+    return a;
+}
+
+// One chunk of area number A + 1, at INDEX in the area's row-major chunk grid.
 template <unsigned A, unsigned INDEX, HandlerStage STAGE> struct StaticChunk {
     static constexpr auto area = STATIC_AREAS[A];
-    using Sites = typename std::conditional<STAGE == STAGE_NPCS, AllNpcSites, AllMapHandlers>::type;
+    using Sites =
+        typename std::conditional_t<STAGE == STAGE_NPCS, SitesInArea<area.id, AllNpcSites>,
+                                    MapHandlers<area.id>>::type;
     using Work = ChunkSites<area.id, INDEX % area.columns, INDEX / area.columns, STAGE, Sites>;
 
     static RPG_NOINLINE void run() {
@@ -25,84 +83,84 @@ template <unsigned A, unsigned INDEX, HandlerStage STAGE> struct StaticChunk {
     }
 };
 
-template <unsigned A, HandlerStage STAGE, typename SEQUENCE> struct ChunkTable;
+template <HandlerStage STAGE, typename SEQUENCE> struct ChunkTable;
 
-template <unsigned A, HandlerStage STAGE, std::size_t... I>
-struct ChunkTable<A, STAGE, std::index_sequence<I...>> {
-    static constexpr ChunkFunction PROGMEM functions[] = {StaticChunk<A, I, STAGE>::function()...};
+template <HandlerStage STAGE, std::size_t... C>
+struct ChunkTable<STAGE, std::index_sequence<C...>> {
+    template <std::size_t CHUNK>
+    using Chunk =
+        StaticChunk<area_of_chunk(CHUNK), CHUNK - CHUNK_STARTS.first[area_of_chunk(CHUNK)], STAGE>;
 
-    static constexpr bool occupied = [] {
-        constexpr bool entries[] = {StaticChunk<A, I, STAGE>::Work::occupied...};
-        for(bool entry : entries)
-            if(entry)
-                return true;
-        return false;
-    }();
-
-    // The most chunks with a handler that a window of three chunk columns and three chunk rows
-    // holds. A cache window intersects at most that many chunks, wherever it starts.
-    static constexpr unsigned most_per_window = [] {
-        constexpr bool entries[] = {StaticChunk<A, I, STAGE>::Work::occupied...};
-        constexpr auto area = STATIC_AREAS[A];
-        unsigned most = 0;
-        for(unsigned top = 0; top < area.rows; ++top) {
-            for(unsigned left = 0; left < area.columns; ++left) {
-                unsigned count = 0;
-                for(unsigned cy = top; cy < top + 3 && cy < area.rows; ++cy)
-                    for(unsigned cx = left; cx < left + 3 && cx < area.columns; ++cx)
-                        if(entries[cy * area.columns + cx])
-                            ++count;
-                if(count > most)
-                    most = count;
-            }
-        }
-        return most;
-    }();
+    static constexpr ChunkFunction PROGMEM functions[] = {Chunk<C>::function()...};
+    static constexpr bool PROGMEM occupied[] = {Chunk<C>::Work::occupied...};
 };
 
-template <unsigned A, HandlerStage STAGE>
-using AreaTable =
-    ChunkTable<A, STAGE,
-               std::make_index_sequence<(unsigned)STATIC_AREAS[A].columns * STATIC_AREAS[A].rows>>;
+template <HandlerStage STAGE>
+using StageTable = ChunkTable<STAGE, std::make_index_sequence<TOTAL_CHUNKS>>;
 
 // Which of the nine chunks of a window have a handler, per stage. A window's chunks are the
 // three-by-three block that starts at its first chunk, less a third column or row that it does not
 // reach. Bit three times the row plus the column of the block is set for a chunk with a handler;
 // chunks past the end of the area are never set. Rebuilding a window reads one record, the
 // block's four stage masks, rather than visiting its chunks.
-template <unsigned A, typename SEQUENCE> struct ChunkBlocks;
+struct ChunkOccupancy {
+    uint16_t block[TOTAL_CHUNKS][4];
+};
 
-template <unsigned A, std::size_t... I> struct ChunkBlocks<A, std::index_sequence<I...>> {
-    static constexpr auto occupancy PROGMEM = [] {
-        constexpr auto area = STATIC_AREAS[A];
-        constexpr bool has[4][sizeof...(I)] = {
-            {StaticChunk<A, I, STAGE_GAMEPLAY>::Work::occupied...},
-            {StaticChunk<A, I, STAGE_TILES>::Work::occupied...},
-            {StaticChunk<A, I, STAGE_DIALOG>::Work::occupied...},
-            {StaticChunk<A, I, STAGE_NPCS>::Work::occupied...}};
-        struct Table {
-            uint16_t block[sizeof...(I)][4];
-        } table{};
-        for(unsigned index = 0; index < sizeof...(I); ++index)
+static constexpr ChunkOccupancy PROGMEM CHUNK_OCCUPANCY = [] {
+    bool const PROGMEM* has[4] = {
+        StageTable<STAGE_GAMEPLAY>::occupied, StageTable<STAGE_TILES>::occupied,
+        StageTable<STAGE_DIALOG>::occupied, StageTable<STAGE_NPCS>::occupied};
+    ChunkOccupancy table{};
+    for(unsigned a = 0; a < AREA_COUNT; ++a) {
+        auto const area = STATIC_AREAS[a];
+        unsigned const first = CHUNK_STARTS.first[a];
+        for(unsigned index = 0; index < (unsigned)area.columns * area.rows; ++index)
             for(unsigned stage = 0; stage < 4; ++stage) {
                 unsigned bits = 0;
                 for(unsigned row = 0; row < 3; ++row)
                     for(unsigned column = 0; column < 3; ++column)
                         if(index % area.columns + column < area.columns &&
                            index / area.columns + row < area.rows &&
-                           has[stage][index + row * area.columns + column])
+                           has[stage][first + index + row * area.columns + column])
                             bits |= 1u << (row * 3 + column);
-                table.block[index][stage] = (uint16_t)bits;
+                table.block[first + index][stage] = (uint16_t)bits;
             }
-        return table;
-    }();
+    }
+    return table;
+}();
 
-    // For every set of chunks in a block, their distances from the block's first chunk in the
-    // area's chunk table, in chunk order. No set that a window can have holds more than
-    // CHUNK_PLAN_CAPACITY chunks.
+// A cache window intersects at most the three-by-three block at its first chunk.
+static_assert(
+    [] {
+        for(unsigned chunk = 0; chunk < TOTAL_CHUNKS; ++chunk)
+            for(unsigned stage = 0; stage < 4; ++stage) {
+                unsigned count = 0;
+                for(unsigned bits = CHUNK_OCCUPANCY.block[chunk][stage]; bits; bits >>= 1)
+                    count += bits & 1;
+                if(count > CHUNK_PLAN_CAPACITY)
+                    return false;
+            }
+        return true;
+    }(),
+    "a window collects more handlers than the chunk plan holds");
+
+// Whether any chunk of area number A + 1 has a handler.
+static constexpr bool area_has_handlers(unsigned a) {
+    for(unsigned chunk = CHUNK_STARTS.first[a]; chunk < CHUNK_STARTS.first[a + 1]; ++chunk)
+        for(unsigned stage = 0; stage < 4; ++stage)
+            if(CHUNK_OCCUPANCY.block[chunk][stage])
+                return true;
+    return false;
+}
+
+// For every set of chunks in a block, their distances from the block's first chunk in an area's
+// part of a chunk table, in chunk order. No set that a window can have holds more than
+// CHUNK_PLAN_CAPACITY chunks. The distances depend only on the area's width in chunks, so areas of
+// one width share their lists.
+template <unsigned COLUMNS> struct ChunkLists {
     static constexpr auto lists PROGMEM = [] {
-        constexpr auto area = STATIC_AREAS[A];
-        static_assert(2 * area.columns + 2 <= 255, "chunk distances fit in a byte");
+        static_assert(2 * COLUMNS + 2 <= 255, "chunk distances fit in a byte");
         struct Table {
             ChunkStageList list[512];
         } table{};
@@ -112,23 +170,35 @@ template <unsigned A, std::size_t... I> struct ChunkBlocks<A, std::index_sequenc
                     if((bits >> (row * 3 + column) & 1) &&
                        table.list[bits].count < CHUNK_PLAN_CAPACITY)
                         table.list[bits].offset[table.list[bits].count++] =
-                            (uint8_t)(row * area.columns + column);
+                            (uint8_t)(row * COLUMNS + column);
         return table;
     }();
 };
 
-template <unsigned A>
-using AreaBlocks =
-    ChunkBlocks<A,
-                std::make_index_sequence<(unsigned)STATIC_AREAS[A].columns * STATIC_AREAS[A].rows>>;
+// What dispatch needs of an area at run time.
+struct ChunkArea {
+    uint16_t first; // The area's first chunk in the chunk tables.
+    uint8_t columns, rows;
+    ChunkStageList const PROGMEM* lists;
+};
 
-// The hot traversal selects its area once. Chunk lookups then need only the
-// dense table offset, without repeated area selection and coordinate validation.
-#ifdef _MSC_VER
-#define CHUNK_INLINE __forceinline
-#else
-#define CHUNK_INLINE inline __attribute__((always_inline))
-#endif
+template <typename SEQUENCE> struct ChunkAreas;
+
+template <std::size_t... A> struct ChunkAreas<std::index_sequence<A...>> {
+    // An area without handlers needs no lists, since its windows never read one.
+    template <std::size_t AREA> static consteval ChunkStageList const PROGMEM* lists() {
+        if constexpr(area_has_handlers(AREA))
+            return ChunkLists<STATIC_AREAS[AREA].columns>::lists.list;
+        return nullptr;
+    }
+
+    // Area number N is record N - 1.
+    static constexpr ChunkArea PROGMEM records[] = {{(uint16_t)CHUNK_STARTS.first[A],
+                                                     STATIC_AREAS[A].columns, STATIC_AREAS[A].rows,
+                                                     lists<A>()}...};
+};
+
+using Areas = ChunkAreas<std::make_index_sequence<AREA_COUNT>>;
 
 #ifndef RPG_AVM
 // The chunks that a cache window with this origin intersects: columns from left_chunk up to
@@ -138,8 +208,7 @@ struct ChunkWindow {
     uint8_t left_chunk, end_chunk, top_chunk, bottom_chunk;
 };
 
-template <unsigned A> static ChunkWindow chunk_window(uint8_t left, uint8_t top) {
-    constexpr auto area = STATIC_AREAS[A];
+static ChunkWindow chunk_window(StaticArea area, uint8_t left, uint8_t top) {
     static_assert(MAX_MAP_WIDTH + CACHE_WIDTH <= 256 && MAX_MAP_HEIGHT + CACHE_HEIGHT <= 256);
     uint8_t right = (uint8_t)(left + CACHE_WIDTH - 1);
     uint8_t bottom = (uint8_t)(top + CACHE_HEIGHT - 1);
@@ -162,32 +231,34 @@ static_assert(CACHE_WIDTH - 1 >= CHUNK_WIDTH && CACHE_HEIGHT - 1 >= CHUNK_HEIGHT
                   CHUNK_HEIGHT - 1 + CACHE_HEIGHT - 1 < 3 * CHUNK_HEIGHT,
               "chunk plans assume windows of two or three chunks each way");
 
-// Lists the chunks of the window that have a handler, per stage in chunk order: the order that
-// the stages have always visited them in. Only the chunk's distance is kept. The handler itself is
-// still read from its table when it runs, which is what lets the link prove its stack use.
-template <unsigned A> RPG_NOINLINE static void plan_window(uint8_t left, uint8_t top) {
-    constexpr auto area = STATIC_AREAS[A];
-    static_assert(AreaTable<A, STAGE_GAMEPLAY>::most_per_window <= CHUNK_PLAN_CAPACITY &&
-                      AreaTable<A, STAGE_TILES>::most_per_window <= CHUNK_PLAN_CAPACITY &&
-                      AreaTable<A, STAGE_DIALOG>::most_per_window <= CHUNK_PLAN_CAPACITY &&
-                      AreaTable<A, STAGE_NPCS>::most_per_window <= CHUNK_PLAN_CAPACITY,
-                  "a window collects more handlers than the chunk plan holds");
+// Lists the chunks of a window of the player's area, which the caller has checked, that have a
+// handler, per stage in chunk order: the order that the stages have always visited them in. Only
+// the chunk's distance is kept. The handler itself is still read from its table when it runs, which
+// is what lets the link prove its stack use.
+RPG_NOINLINE static void plan_window(uint8_t left, uint8_t top) {
     ChunkPlan& plan = chunk_plan;
+    uint8_t const area = game.area;
     uint8_t const chunk_left = (uint8_t)(left / CHUNK_WIDTH);
     uint8_t const chunk_top = (uint8_t)(top / CHUNK_HEIGHT);
     uint8_t const extent = (uint8_t)((left % CHUNK_WIDTH >= THIRD_COLUMN_FROM ? 1 : 0) |
                                      (top % CHUNK_HEIGHT >= THIRD_ROW_FROM ? 2 : 0));
-    bool const same_chunks = plan.area == area.id && plan.chunk_left == chunk_left &&
+    bool const same_chunks = plan.area == area && plan.chunk_left == chunk_left &&
                              plan.chunk_top == chunk_top && plan.extent == extent;
-    plan.area = area.id;
+    plan.area = area;
     plan.left = left;
     plan.top = top;
+
     // The camera usually moves within the same chunks, which keep the lists they have.
     if(same_chunks)
         return;
     plan.chunk_left = chunk_left;
     plan.chunk_top = chunk_top;
     plan.extent = extent;
+
+    ChunkArea record;
+    memcpy_P(&record, &Areas::records[(uint8_t)(area - 1)], sizeof(record));
+    plan.first = (uint16_t)(record.first + (uint16_t)chunk_top * record.columns + chunk_left);
+
     // The block's chunks that the window reaches.
     uint16_t keep = 0x1FF;
     if(!(extent & 1))
@@ -195,24 +266,21 @@ template <unsigned A> RPG_NOINLINE static void plan_window(uint8_t left, uint8_t
     if(!(extent & 2))
         keep &= (uint16_t)~0x1C0; // The third row.
     uint16_t block[4];
-    memcpy_P(block,
-             &AreaBlocks<A>::occupancy.block[(uint16_t)chunk_top * area.columns + chunk_left],
-             sizeof(block));
+    memcpy_P(block, &CHUNK_OCCUPANCY.block[plan.first], sizeof(block));
     for(uint8_t stage = 0; stage < 4; ++stage) {
         uint16_t bits = block[stage] & keep;
         if(bits)
-            memcpy_P(&plan.stage[stage], &AreaBlocks<A>::lists.list[bits], sizeof(ChunkStageList));
+            memcpy_P(&plan.stage[stage], &record.lists[bits], sizeof(ChunkStageList));
         else
             plan.stage[stage].count = 0;
     }
 }
 
-template <unsigned A, HandlerStage STAGE> static CHUNK_INLINE void process_area() {
-    constexpr auto area = STATIC_AREAS[A];
-#ifdef RPG_AVM
-    if constexpr(!AreaTable<A, STAGE>::occupied)
+template <HandlerStage STAGE> void process_all_chunks() {
+    // A number that names no area has no chunks.
+    if((uint8_t)(game.area - 1) >= AREA_COUNT)
         return;
-#endif
+
     // Gameplay precedes the reload. The later stages already have the exact cache window.
     uint8_t left, top;
     if constexpr(STAGE == STAGE_GAMEPLAY) {
@@ -225,59 +293,37 @@ template <unsigned A, HandlerStage STAGE> static CHUNK_INLINE void process_area(
         left = cache.origin_tx;
         top = cache.origin_ty;
     }
+
 #ifndef RPG_AVM
     // Native instrumentation describes the requested cache window, including empty chunks.
-    ChunkWindow window = chunk_window<A>(left, top);
+    StaticArea const traced = STATIC_AREAS[game.area - 1];
+    ChunkWindow window = chunk_window(traced, left, top);
     for(uint8_t cy = window.top_chunk; cy <= window.bottom_chunk; ++cy)
         for(uint8_t cx = window.left_chunk; cx < window.end_chunk; ++cx)
             if(chunk_trace_count[STAGE] < CHUNK_TRACE_CAPACITY)
-                chunk_trace[STAGE][chunk_trace_count[STAGE]++] = (uint16_t)cy * area.columns + cx;
+                chunk_trace[STAGE][chunk_trace_count[STAGE]++] = (uint16_t)cy * traced.columns + cx;
 #endif
+
     ChunkPlan& plan = chunk_plan;
-    if(plan.area != area.id || plan.left != left || plan.top != top)
-        plan_window<A>(left, top);
+    if(plan.area != game.area || plan.left != left || plan.top != top)
+        plan_window(left, top);
+
     // The list depends only on the window. A handler edits tiles and flags but does not move the
     // window and then refresh it before this stage ends, so the list outlasts the calls. The loop
     // keeps only its index across a call, which holds this function's frame to what it was.
-    uint16_t const first = (uint16_t)plan.chunk_top * area.columns + plan.chunk_left;
+    uint16_t const first = plan.first;
     for(uint8_t i = 0; i < plan.stage[STAGE].count; ++i) {
-        AreaTable<A, STAGE>::functions[first + plan.stage[STAGE].offset[i]]();
+        StageTable<STAGE>::functions[first + plan.stage[STAGE].offset[i]]();
         if constexpr(STAGE == STAGE_GAMEPLAY || STAGE == STAGE_DIALOG)
             if(teleported)
                 return;
     }
 }
 
-template <HandlerStage STAGE, unsigned A = 0> static void process_selected_area() {
-    if(game.area == STATIC_AREAS[A].id) {
-        process_area<A, STAGE>();
-        return;
-    }
-    if constexpr(A + 1 < sizeof(STATIC_AREAS) / sizeof(STATIC_AREAS[0]))
-        process_selected_area<STAGE, A + 1>();
-}
-
-template <HandlerStage STAGE> void process_all_chunks() {
-    process_selected_area<STAGE>();
-}
-
 template void process_all_chunks<STAGE_GAMEPLAY>();
 template void process_all_chunks<STAGE_TILES>();
 template void process_all_chunks<STAGE_DIALOG>();
 template void process_all_chunks<STAGE_NPCS>();
-
-template <HandlerStage STAGE, std::size_t A = 0>
-static ChunkFunction lookup(uint8_t id, uint8_t x, uint8_t y) {
-    constexpr auto area = STATIC_AREAS[A];
-    if(id == area.id) {
-        if(x >= area.columns || y >= area.rows)
-            return nullptr;
-        return AreaTable<A, STAGE>::functions[(uint16_t)y * area.columns + x];
-    }
-    if constexpr(A + 1 < sizeof(STATIC_AREAS) / sizeof(STATIC_AREAS[0]))
-        return lookup<STAGE, A + 1>(id, x, y);
-    return nullptr;
-}
 
 template <HandlerStage STAGE> RPG_NOINLINE void run_chunk(uint8_t area, uint8_t x, uint8_t y) {
 #ifndef RPG_AVM
@@ -287,7 +333,15 @@ template <HandlerStage STAGE> RPG_NOINLINE void run_chunk(uint8_t area, uint8_t 
         chunk_trace[STAGE][chunk_trace_count[STAGE]++] =
             (uint16_t)y * dimensions->chunk_columns + x;
 #endif
-    if(auto function = lookup<STAGE>(area, x, y))
+    uint8_t const index = (uint8_t)(area - 1);
+    if(index >= AREA_COUNT)
+        return;
+    ChunkArea record;
+    memcpy_P(&record, &Areas::records[index], sizeof(record));
+    if(x >= record.columns || y >= record.rows)
+        return;
+    if(auto function =
+           StageTable<STAGE>::functions[record.first + (uint16_t)y * record.columns + x])
         function();
 }
 

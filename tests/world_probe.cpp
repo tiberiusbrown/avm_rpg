@@ -73,6 +73,8 @@ RPG_NOINLINE static void run_edge_probe() {
     uint32_t hash = 2166136261u;
     for(uint8_t area = 1; area <= NUM_AREAS; ++area) {
         game.area = area;
+        // No window is loaded here, so give the window the area's tileset.
+        cache.tileset = area_tileset(area);
         for(uint16_t tile = 0; tile < 256; ++tile) {
             uint16_t mask = tile_collision((uint8_t)tile);
             // Independently compared with TSX metadata by the host, for every tile

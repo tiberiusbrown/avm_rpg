@@ -30,6 +30,9 @@ struct QuestWorkspace {
     uint8_t notice_count;
     LevelUpNotice level_ups;
     uint8_t pending[QUEST_BYTES]; // The quests due for evaluation.
+    // The rooms of the area that the exploration arrow searched last, from rooms_first up to
+    // rooms_end in the room table. Area 0 holds none.
+    uint8_t rooms_area, rooms_first, rooms_end;
 };
 
 // Derived by each quest from game state on every query. No generic status is stored.

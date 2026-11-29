@@ -10,6 +10,7 @@
 #include "logic/area_village.h"
 #include "logic/area_village_caves.h"
 #include "logic/area_village_dungeons.h"
+#include <string.h>
 
 #ifndef RPG_AVM
 unsigned quest_evaluations;
@@ -120,30 +121,74 @@ void validate_selection() {
 }
 
 // Houses share a map, and so do caves and dungeons, each in rooms of its own. A link's authored
-// floor region names the rooms that its way out serves. Expand the links at compile time to keep
-// the coordinates as immediate values. Returns false for a tile outside every room of the links.
-template <auto const& LINKS, std::size_t... I>
-bool room_exit(TilePos tile, TilePos& exit, std::index_sequence<I...>) {
-    auto consider = [&](TileRegion rooms, TilePos way_out) {
-        if(!rooms.contains(tile))
-            return false;
-        exit = way_out;
-        return true;
+// floor region names the rooms that its way out serves.
+struct Room {
+    TileRegion floor;
+    TilePos way_out;
+};
+
+// The rooms of every link, grouped by the area that holds them, so that a search reads only that
+// area's rooms, and outdoors none, however many rooms the world has.
+template <auto const&... LINKS> struct RoomTable {
+    static constexpr unsigned COUNT = ((sizeof(LINKS) / sizeof(LINKS[0])) + ...);
+    static_assert(COUNT <= UINT8_MAX, "byte room numbers");
+
+    struct Table {
+        // Area number A holds the rooms from first[A] up to first[A + 1].
+        uint8_t first[NUM_AREAS + 2];
+        Room rooms[COUNT];
     };
-    return (consider(LINKS[I].rooms, LINKS[I].exit) || ...);
+
+    static constexpr Table PROGMEM table = [] {
+        Table t{};
+        uint8_t count = 0;
+        for(unsigned area = 1; area <= NUM_AREAS; ++area) {
+            t.first[area] = count;
+            auto add = [&](auto const& links) {
+                for(auto const& link : links)
+                    if(link.rooms.origin.area == area)
+                        t.rooms[count++] = {link.rooms, link.exit};
+            };
+            (add(LINKS), ...);
+        }
+        t.first[NUM_AREAS + 1] = count;
+        return t;
+    }();
+
+    static_assert(table.first[NUM_AREAS + 1] == COUNT, "a link's rooms lie outside every area");
+};
+
+using Rooms =
+    RoomTable<handler_impl::HOUSE_LINKS, handler_impl::CAVE_LINKS, handler_impl::DUNGEON_LINKS>;
+
+// Searches the rooms from `first` up to `end`. Out of line, so that an area without rooms, which
+// has no search to make, pays none of the loop's frame.
+RPG_NOINLINE bool search_rooms(uint8_t first, uint8_t end, TilePos tile, TilePos& exit) {
+    for(uint8_t i = first; i < end; ++i) {
+        Room room;
+        memcpy_P(&room, &Rooms::table.rooms[i], sizeof(room));
+        if(room.floor.contains(tile)) {
+            exit = room.way_out;
+            return true;
+        }
+    }
+    return false;
 }
 
-template <auto const& LINKS>
-using LinkIndices = std::make_index_sequence<sizeof(LINKS) / sizeof(LINKS[0])>;
-
-// The way out of the house, cave or dungeon that holds `tile`.
+// The way out of the house, cave or dungeon that holds `tile`, or false outside every room. The
+// workspace keeps the last area's room range: the exploration arrow asks each frame, and reading
+// the range from program memory costs far more than the rest of an outdoor answer.
 bool way_out(TilePos tile, TilePos& exit) {
-    using handler_impl::CAVE_LINKS;
-    using handler_impl::DUNGEON_LINKS;
-    using handler_impl::HOUSE_LINKS;
-    return room_exit<HOUSE_LINKS>(tile, exit, LinkIndices<HOUSE_LINKS>{}) ||
-           room_exit<CAVE_LINKS>(tile, exit, LinkIndices<CAVE_LINKS>{}) ||
-           room_exit<DUNGEON_LINKS>(tile, exit, LinkIndices<DUNGEON_LINKS>{});
+    QuestWorkspace& quests = quest_workspace;
+    if(tile.area != quests.rooms_area) {
+        if(!tile.area || tile.area > NUM_AREAS)
+            return false;
+        quests.rooms_area = tile.area;
+        quests.rooms_first = Rooms::table.first[tile.area];
+        quests.rooms_end = Rooms::table.first[tile.area + 1];
+    }
+    return quests.rooms_first != quests.rooms_end &&
+           search_rooms(quests.rooms_first, quests.rooms_end, tile, exit);
 }
 
 } // namespace
@@ -178,9 +223,16 @@ RPG_NOINLINE char const PROGMEM* quest_objective(QUEST_ID id) {
 bool quest_marker(QUEST_ID id, uint8_t area, TilePos& out) {
     if(!valid_quest(id) || Tables::status[id]() != QUEST_ACTIVE || !Tables::marker[id](area, out))
         return false;
-    // A marker must name the requested area and lie inside it, whatever the quest computed.
-    Area const PROGMEM* a = world_area(area);
-    return a && out.area == area && out.x < a->width && out.y < a->height;
+    // A marker must name the requested area and lie inside it, whatever the quest computed. The
+    // game holds the size of the player's area, which the exploration arrow asks about each frame.
+    MapDimensions size = game.dimensions;
+    if(area != game.area) {
+        Area const PROGMEM* a = world_area(area);
+        if(!a)
+            return false;
+        size = {a->width, a->height};
+    }
+    return out.area == area && out.x < size.width_tiles && out.y < size.height_tiles;
 }
 
 QUEST_ID quest_selected() {

@@ -4,9 +4,13 @@ The world uses finite TMX areas with 16x16 terrain and characters. Immutable
 map data stores one byte per tile in contiguous rows in PROGMEM, without padding.
 Logic chunks cover 8x4 tiles (128x64 pixels) and determine handler dispatch only;
 they never become RAM objects. An 11x7 effective tile cache covers the 9x5 view span
-plus one margin tile on every side: 77 entries and two byte origins, 79 bytes total.
-The margin lets walking NPCs leave view before the cache edge. It replaces the former
-155-byte cache.
+plus one margin tile on every side: 77 entries, two byte origins and a tileset byte, 80
+bytes total. The margin lets walking NPCs leave view before the cache edge. It replaces the
+former 155-byte cache.
+
+The tileset is that of the area whose tiles the cache holds. Every window load sets it, for
+exploration and cutscenes alike, and collision, terrain ambient effects, sprites and
+ambient sounds read it, which costs a RAM load rather than a lookup of the area.
 
 Area IDs, tile coordinates, chunk coordinates and logical dimensions remain
 bytes; actor/camera coordinates remain 16-bit pixels. Maximum logical dimensions
@@ -93,11 +97,16 @@ methods select ordinary `handler_impl` tag overloads with empty fallbacks.
 Rectangles expand into independently owned tile calls. Full LTO verifies one
 Game, no retained Game-reference helper arguments and no stored TilePos constants.
 
-Python exports `AllMapHandlers` in `map_handler_catalog.h` and compile-time area dimensions
-in `world_assets.h`. `src/chunk_dispatch.cpp` combines these with the automatically enumerated
-NPC policies. C++20 folds filter sites by chunk; `if constexpr` retains only occupied function
-specializations. Each area/stage has a dense immutable ROM function-pointer table; lookup
-validates byte coordinates and uses a 16-bit flattened index, including index 1859.
+Python exports each area's map sites as `MapHandlers<area>` in `map_handler_catalog.h` and
+compile-time area dimensions in `world_assets.h`. `src/chunk_dispatch.cpp` combines these with
+the automatically enumerated NPC policies, filtered by area. C++20 folds filter an area's sites
+by chunk, so compile time grows with the areas rather than with the areas times their sites;
+`if constexpr` retains only occupied function specializations. Each stage has one dense immutable
+ROM function-pointer table for the chunks of every area, an area's chunks following those of the
+areas before it. A record per area gives its first chunk, grid and chunk lists, so selecting an
+area costs the same however many there are. Lookup validates the area and byte coordinates and
+uses a 16-bit flattened index. The link proves stack use through these tables however large they
+grow, since AVM's stack analysis takes a constant function table as a whole.
 Generated fallback handlers return a marker, while authored overloads return void. Dependent
 call traits omit no-op stages without a separately authored stage mask. Authored ordering and
 teleport short-circuiting are preserved. Tile and NPC stages always finish destination work.
@@ -112,13 +121,15 @@ on the next update. A load keeps the saved pool and uses the same cache-based te
 The window's chunks do not change from frame to frame, so each stage does not walk them. The
 `ChunkPlan` in the runtime workspace lists, per stage and in chunk order, the window's chunks that
 have a handler. It is keyed by area and cache origin, and `plan_window` rebuilds it when the key
-changes: one read of the block's four occupancy masks (compile-time, per chunk, covering that chunk
-and the eight after it) and one read of the matching ordered list per occupied stage. A window
-reaches a third chunk column from its sixth tile of a chunk and a third row from its third, which
-selects the masks that apply. A stage then calls `functions[first + offset]` for each listed chunk,
-so the order, teleport short-circuiting and handler tables are unchanged. The lists hold at most
-`CHUNK_PLAN_CAPACITY` (6) chunks per stage, checked at compile time against every window of every
-area. Native builds still record the requested window's chunks, empty ones included, for tests.
+changes: one read of the area's record, one of the block's four occupancy masks (compile-time, per
+chunk, covering that chunk and the eight after it) and one of the matching ordered list per occupied
+stage. A window reaches a third chunk column from its sixth tile of a chunk and a third row from its
+third, which selects the masks that apply. A stage then calls `functions[first + offset]` for each
+listed chunk, where `first` is the window's first chunk in the tables, so the order and teleport
+short-circuiting hold. The lists depend only on an area's width in chunks, so areas of one width
+share them, and an area without handlers has none. They hold at most `CHUNK_PLAN_CAPACITY` (6)
+chunks per stage, checked at compile time against every window of every area. Native builds still
+record the requested window's chunks, empty ones included, for tests.
 
 ## Encounter and save boundary
 

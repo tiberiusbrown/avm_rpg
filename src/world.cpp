@@ -61,12 +61,12 @@ uint16_t tile_collision(uint8_t tile) {
     if(collision_overridden[tile])
         return collision_override[tile];
 #endif
-    // One 256-entry block per tileset. The active area selects the block.
-    return TILE_COLLISION[(uint16_t)((uint16_t)area_tileset(game.area) << 8 | tile)];
+    // One 256-entry block per tileset. The window's tileset selects the block.
+    return TILE_COLLISION[(uint16_t)((uint16_t)cache.tileset << 8 | tile)];
 }
 
 uint8_t tile_ambient(uint8_t tile) {
-    return TILE_AMBIENT[(uint16_t)((uint16_t)area_tileset(game.area) << 8 | tile)];
+    return TILE_AMBIENT[(uint16_t)((uint16_t)cache.tileset << 8 | tile)];
 }
 
 #ifndef RPG_AVM
@@ -152,8 +152,11 @@ static void reload_tile_window_clamped(TileCache& cache, uint8_t const PROGMEM* 
     if(!tiles) {
         memset(&cache, TILE_OUTSIDE, sizeof(cache));
         cache.origin_tx = cache.origin_ty = 0;
+        cache.tileset = area_tileset(game.area);
         return;
     }
+    // Every window shows the player's area, which a cutscene also moves to its scene.
+    cache.tileset = area_tileset(game.area);
     uint8_t width = dimensions.width_tiles, height = dimensions.height_tiles;
     uint8_t view_tx = (uint8_t)(camera.x >> TILE_SHIFT),
             view_ty = (uint8_t)(camera.y >> TILE_SHIFT);
@@ -357,7 +360,7 @@ bool player_terrain_clear(uint16_t x, uint16_t y) {
     if(!game.dimensions.pixel_bounds(x, y))
         return false;
 #ifdef RPG_AVM
-    auto const* masks = &TILE_COLLISION[(uint16_t)area_tileset(game.area) << 8];
+    auto const* masks = &TILE_COLLISION[(uint16_t)cache.tileset << 8];
 #endif
     uint16_t left = x + FOOT_LEFT, right = x + FOOT_RIGHT;
     uint16_t top = y + FOOT_TOP, bottom = y + FOOT_BOTTOM;
@@ -393,10 +396,10 @@ bool terrain_clear(uint16_t x, uint16_t y) {
     if(!game.dimensions.pixel_bounds(x, y))
         return false;
         // Every tile in this footprint uses the same collision atlas. Resolve its
-        // program-memory base once, rather than repeating the area switch and base
-        // address arithmetic for each of up to four cached tile reads.
+        // program-memory base once, rather than repeating the base address
+        // arithmetic for each of up to four cached tile reads.
 #ifdef RPG_AVM
-    auto const* masks = &TILE_COLLISION[(uint16_t)area_tileset(game.area) << 8];
+    auto const* masks = &TILE_COLLISION[(uint16_t)cache.tileset << 8];
     auto solid = [masks](TilePos pos) { return masks[cached_tile(pos)] != 0; };
 #else
     // Native collision overrides remain observable by the rules tests.
@@ -440,7 +443,7 @@ bool terrain_step_clear(uint16_t x, uint16_t y, DIRECTION dir) {
     uint16_t first = horizontal ? (uint16_t)(y + FOOT_TOP) : (uint16_t)(x + FOOT_LEFT);
     uint16_t last = horizontal ? (uint16_t)(y + FOOT_BOTTOM) : (uint16_t)(x + FOOT_RIGHT);
 #ifdef RPG_AVM
-    auto const* masks = &TILE_COLLISION[(uint16_t)area_tileset(game.area) << 8];
+    auto const* masks = &TILE_COLLISION[(uint16_t)cache.tileset << 8];
     auto solid = [masks](TilePos pos) { return masks[cached_tile(pos)] != 0; };
 #else
     auto solid = [](TilePos pos) { return tile_solid(cached_tile(pos)); };

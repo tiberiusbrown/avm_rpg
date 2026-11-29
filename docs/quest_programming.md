@@ -168,11 +168,17 @@ points at the rat or at Eliza while indoors.
 
 The exploration arrow uses the tracked quest's marker. It points toward the
 current room's exit (a house's exit, a cave's ladder or a dungeon's exit, from the link tables
-that pair each room with its way out) when the marker is in another room or outdoors. Its eight bearings use `assets/images/quest_arrows9.png`.
+that pair each room with its way out) when the marker is in another room or outdoors. Its eight
+bearings use `assets/images/quest_arrows9.png`.
 A visible target has a bobbing down arrow above its tile. For an offscreen target,
 the player's bearing intersects an inset screen rectangle to place the arrow.
 The inset animates the bob. Sprite selection still uses the eight bearings
 and does not affect where the arrow lands. It is hidden when there is no tracking target.
+
+`src/quest_runtime.cpp` gathers the link tables into one program-memory table grouped by area
+and searches only the rooms of the player's area, whose range the runtime workspace keeps, so
+areas and rooms elsewhere cost no frame time. A new kind of link table joins the `Rooms` list
+there.
 
 ## Compile-time and runtime checks
 

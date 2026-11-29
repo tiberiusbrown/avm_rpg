@@ -54,10 +54,11 @@ it: `world` is 0, and the others follow by name, so `cave` is 1, `dungeon` is 2 
 - `tile_ids.h`: `TILE_<symbol>` for the world tileset and `<NAME>_TILE_<symbol>` for each
   other tileset, such as `HOUSE_TILE_FLOOR_WOOD_A`.
 - `map_assets.cpp`: `TILE_COLLISION`, one 256-entry block per tileset, read at
-  `(area_tileset(game.area) << 8) | tile`. Entry 255 of each block is the solid sentinel.
+  `(cache.tileset << 8) | tile`: a tile window load sets its tileset from
+  `area_tileset(game.area)`. Entry 255 of each block is the solid sentinel.
 - `sprites.cpp`: `TILE_SPRITES` and one `<NAME>_TILE_SPRITES` sheet per other tileset,
   with `tileset_sprites(tileset)` to select one. `rpg_render_world` draws with the sheet
-  of the active area.
+  of the tile window's tileset.
 
 The generator also writes `assets/images/<atlas>_collision.png` for each tileset.
 
@@ -284,15 +285,15 @@ The default build refreshes root `rpg.arduboy` and builds the marker-bearing
 ## Compile-time chunk catalogs
 
 The exporter writes `map_handler_catalog.h`, not a C++ dispatch implementation. Its
-`AllMapHandlers` type list preserves map object order, rectangle expansion, overlapping
-operations and private unnamed points. Operation tags call the existing generated
-`Handler<POS, STAGE>` API. Empty fallback overloads return a marker so C++ can detect
-actual stage implementations. New names compile safely before handwritten logic exists.
+`MapHandlers<area>` type lists, one for each area that has handlers, preserve map object
+order, rectangle expansion, overlapping operations and private unnamed points. Operation tags
+call the existing generated `Handler<POS, STAGE>` API. Empty fallback overloads return a marker
+so C++ can detect actual stage implementations. New names compile safely before handwritten logic exists.
 `world_assets.h` also exports area IDs, tile dimensions and chunk dimensions as constexpr
 metadata, validated against Tiled. All flattened indices use at least 16 bits.
 
-`src/chunk_dispatch.cpp` builds stage-specific dense PROGMEM tables and retains only
-occupied chunk functions. NPC spatial sites come entirely from C++ `NpcPolicy` declarations;
-Python has no NPC policy knowledge. Native fixture compilation uses its own generated
+`src/chunk_dispatch.cpp` builds one dense PROGMEM table per stage for the chunks of every area
+and retains only occupied chunk functions. NPC spatial sites come entirely from C++ `NpcPolicy`
+declarations; Python has no NPC policy knowledge. Native fixture compilation uses its own generated
 catalog and defaults, including unimplemented named and unnamed operations. Engine tests also
 replace the maps (`world_area_override`) and the cast with the fixtures in `tests/fixtures/`.

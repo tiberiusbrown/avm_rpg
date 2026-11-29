@@ -8,6 +8,13 @@
 
 template <typename... T> struct TypeList {};
 
+// The map handler sites of one area, in the order that its map authors them. The generated
+// catalog specializes this for each area that has any, so that a chunk looks through its own
+// area's sites alone.
+template <uint8_t AREA> struct MapHandlers {
+    using type = TypeList<>;
+};
+
 template <TilePos POS, typename OP> struct MapSite {
     static constexpr TilePos position = POS;
     template <HandlerStage STAGE>

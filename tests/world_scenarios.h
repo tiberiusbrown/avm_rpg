@@ -22,7 +22,7 @@ static constexpr LargeTiles PROGMEM LARGE_TILES = make_large_tiles();
 static void run_world_scenarios() {
     game_new();
     CHECK(TILE == 16 && CHUNK_WIDTH == 8 && CHUNK_HEIGHT == 4);
-    CHECK(CACHE_WIDTH == 11 && CACHE_HEIGHT == 7 && sizeof(TileCache) == 79);
+    CHECK(CACHE_WIDTH == 11 && CACHE_HEIGHT == 7 && sizeof(TileCache) == 80);
     CHECK(TILE_COUNT == 255 && TILE_OUTSIDE == 255 && TILE_SIGN == 0x41);
     CHECK(tile_solid(TILE_OUTSIDE) && !tile_portal(TILE_OUTSIDE));
     CHECK(!tile_solid(TILE_GRASS_06) && !tile_solid(TILE_FLOWERS_26) && tile_solid(TILE_SIGN));

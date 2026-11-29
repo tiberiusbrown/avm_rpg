@@ -73,7 +73,8 @@ struct MapOperation_take_passage {
         Handler<POS, STAGE>{}.take_passage();
     }
 };
-using AllMapHandlers = TypeList<
+template <> struct MapHandlers<1> {
+    using type = TypeList<
     MapSite<positions::AldenDoor, MapOperation_enter_house>,
     MapSite<positions::AldenSign, MapOperation_show_message>,
     MapSite<positions::BarnDoor, MapOperation_show_message>,
@@ -91,11 +92,19 @@ using AllMapHandlers = TypeList<
     MapSite<positions::ShopDoor, MapOperation_enter_house>,
     MapSite<positions::ShopSign, MapOperation_show_message>,
     MapSite<positions::SouthHouseDoor, MapOperation_show_message>,
-    MapSite<positions::SouthHouseSign, MapOperation_show_message>,
+    MapSite<positions::SouthHouseSign, MapOperation_show_message>
+>;
+};
+template <> struct MapHandlers<2> {
+    using type = TypeList<
     MapSite<positions::AldenExit, MapOperation_leave_house>,
     MapSite<positions::ElizaExit, MapOperation_leave_house>,
     MapSite<positions::InnExit, MapOperation_leave_house>,
-    MapSite<positions::ShopExit, MapOperation_leave_house>,
+    MapSite<positions::ShopExit, MapOperation_leave_house>
+>;
+};
+template <> struct MapHandlers<4> {
+    using type = TypeList<
     MapSite<positions::LightsOutCaveChest, MapOperation_open_chest>,
     MapSite<positions::LightsOutCaveGate, MapOperation_show_state>,
     MapSite<positions::LightsOutCaveLadder, MapOperation_take_passage>,
@@ -107,7 +116,11 @@ using AllMapHandlers = TypeList<
     MapSite<positions::LightsOutCavePlates_5, MapOperation_lights_out_cave_plate>,
     MapSite<positions::LightsOutCavePlates_6, MapOperation_lights_out_cave_plate>,
     MapSite<positions::LightsOutCavePlates_7, MapOperation_lights_out_cave_plate>,
-    MapSite<positions::LightsOutCavePlates_8, MapOperation_lights_out_cave_plate>,
+    MapSite<positions::LightsOutCavePlates_8, MapOperation_lights_out_cave_plate>
+>;
+};
+template <> struct MapHandlers<5> {
+    using type = TypeList<
     MapSite<positions::LaserVaultBeam_0, MapOperation_laser_vault_beam>,
     MapSite<positions::LaserVaultBeam_1, MapOperation_laser_vault_beam>,
     MapSite<positions::LaserVaultBeam_2, MapOperation_laser_vault_beam>,
@@ -246,3 +259,4 @@ using AllMapHandlers = TypeList<
     MapSite<positions::LaserVaultMirrorD, MapOperation_laser_vault_mirror>,
     MapSite<positions::LaserVaultPlaque, MapOperation_show_message>
 >;
+};

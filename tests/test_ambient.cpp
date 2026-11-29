@@ -1,6 +1,7 @@
 #include "ambient.h"
 #include "title.h"
 #include "world_assets.h"
+#include "runtime_workspace.h"
 
 #include <initializer_list>
 #include <stdio.h>
@@ -66,6 +67,7 @@ static void tile_sheets() {
 
 static void ambient_classes() {
     game.area = AREA_OUTDOOR;
+    cache.tileset = area_tileset(game.area);
     CHECK(tile_ambient(TILE_WATER) == AMBIENT_WATER &&
           tile_ambient(TILE_WATER_TOP) == AMBIENT_WATER);
     CHECK(tile_ambient(TILE_GRASS_06) == AMBIENT_GRASS &&
@@ -85,6 +87,7 @@ static void ambient_classes() {
             CHECK(tile >= wind.first && tile < wind.first + wind.count);
     }
     game.area = AREA_VILLAGE_INTERIORS;
+    cache.tileset = area_tileset(game.area);
     CHECK(tile_ambient(HOUSE_TILE_FLOOR_WOOD_A) == AMBIENT_FLOOR);
     CHECK(tile_ambient(HOUSE_TILE_STOVE) == AMBIENT_STEAM);
     CHECK(tile_ambient(HOUSE_TILE_EMPTY) == AMBIENT_NONE &&
@@ -111,6 +114,7 @@ static void ambient_classes() {
           dungeon(DUNGEON_TILE_CARPET_CENTER) == AMBIENT_NONE &&
           dungeon(DUNGEON_TILE_SPIKES) == AMBIENT_NONE);
     game.area = AREA_OUTDOOR;
+    cache.tileset = area_tileset(game.area);
 }
 
 static void gusts() {

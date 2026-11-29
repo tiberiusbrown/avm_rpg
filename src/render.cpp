@@ -280,7 +280,7 @@ static uint8_t gust_origin(Camera camera) {
 }
 
 RPG_NOINLINE static void draw_gusts(Camera camera, uint8_t height) {
-    uint8_t tileset = area_tileset(game.area);
+    uint8_t tileset = cache.tileset;
     TileFrames wind = tile_wind_frames(tileset);
     if(!wind.count)
         return;
@@ -390,7 +390,7 @@ RPG_NOINLINE static void draw_tiles(Camera camera, uint8_t height) {
     static_assert(TILE_OUTSIDE == UINT8_MAX);
     View view = world_view(camera);
     uint8_t rows = (uint8_t)((height - view.top + TILE - 1) >> TILE_SHIFT);
-    avm_set_sprite(tileset_phase_sprites(area_tileset(game.area), tile_phase(game.ticks)));
+    avm_set_sprite(tileset_phase_sprites(cache.tileset, tile_phase(game.ticks)));
     avm_draw_tilemap_u8_overwrite_skip(
         view.left, view.top, view.tiles, VIEW_SPAN_WIDTH, rows, CACHE_WIDTH);
 }
@@ -430,7 +430,7 @@ RPG_NOINLINE static void draw_actors(Camera c) {
 // The terrain and the effects that lie on it. Inline, so the world renderer pays no extra call.
 static inline __attribute__((always_inline)) void draw_terrain(Camera shown, uint8_t height) {
     draw_tiles(shown, height);
-    if(tileset_has_ambient(area_tileset(game.area))) {
+    if(tileset_has_ambient(cache.tileset)) {
         // Most frames have no gust in view, and that test needs only the camera's tile.
         if(gust_in_view(gust_origin(shown)))
             draw_gusts(shown, height);
@@ -443,7 +443,7 @@ void rpg_render_terrain(Camera camera, uint8_t height) {
 }
 
 void rpg_render_sky(Camera camera) {
-    if(tileset_has_sky(area_tileset(game.area)))
+    if(tileset_has_sky(cache.tileset))
         draw_birds(camera);
 }
 
@@ -455,7 +455,7 @@ void rpg_render_world(uint8_t covered) {
     draw_terrain(shown, height);
     if(tile_overlay.used)
         draw_tile_overlay(shown);
-    uint8_t tileset = area_tileset(game.area);
+    uint8_t tileset = cache.tileset;
     draw_actors(shown);
     if(tileset_has_sky(tileset))
         draw_birds(shown);

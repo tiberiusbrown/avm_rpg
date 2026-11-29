@@ -1212,3 +1212,49 @@ compiler stopped inlining `quadrant_line` into `player_step_edge`; it is now alw
 boulder-gate slope walk's worst frame went from 302,025 to 305,403 cycles. Static RAM stays at
 702 bytes and the stack bound at 235; `.text` grows from 127,904 to 131,337 bytes and `.rodata`
 from 315,103 to 327,683.
+
+## Many areas (2026-11-29)
+
+Exploration frames grew with the number of areas. Copies of the lights-out cave room, each with
+one handler and no NPCs, showed the worst boulder-gate frame at 317,639 cycles with 20 areas and
+346,322 with 30; 50 areas exceeded the 256-byte stack bound. The quest arrow's search for a room's
+way out tested every room each frame and grew its stack frame, each area added its own dispatch
+code and a 3.6 kB chunk list, switches over areas stopped inlining, and the dispatch checked every
+map site for every chunk at compile time.
+
+- The rooms form one table grouped by area, and only the player's area's rooms are searched. The
+  workspace keeps that area's range.
+- Dispatch has one chunk table per stage and one record per area. Chunk lists are shared by
+  areas of one width, and each area's map sites are listed on their own. Calls through the
+  tables, however large, need AVM's stack analysis to take a constant function table as a whole.
+- The tile window holds its area's tileset, and quest markers in the player's area are bounded by
+  `game.dimensions` rather than by `world_area`.
+
+| Worst boulder-gate frame, cycles | Before | After |
+|---|---:|---:|
+| 5 areas | 305,403 | 299,500 |
+| 30 areas | 346,322 | not measured |
+| 50 areas | does not link | 299,246 |
+| 200 areas | not measured | 299,158 |
+
+| Per added area, bytes of flash | Before | After |
+|---|---:|---:|
+| `.text` | 1,053 | 299 |
+| `.rodata` | 3,796 | 237 |
+
+At 50 areas the guest builds in 10 seconds rather than about 25 (timed before this change with the
+room search patched so that it linked), and the 200-area guest in 27.
+The stack bound is 236 bytes with the shipped five areas and 238 with 50 or 200. The 50- and
+200-area guests ran only the boulder-gate walk; the added areas are one-off measurement copies.
+
+The shipped game keeps 702 bytes of static RAM, `.text` shrinks from 131,337 to 129,165 bytes,
+`.rodata` grows from 327,683 to 328,510 and the stack bound from 235 to 236 bytes. The
+`laser_vault_*` walks' worst frame falls from 287,314 to 281,512 cycles.
+
+A read from program memory costs about 350 cycles. Looking the tileset up in a table each time was
+slower than the switch it replaced, and reading the room range every frame cost about 700 cycles
+outdoors, so both answers are kept in RAM.
+
+Remaining limits: area numbers are bytes, the room table holds at most 255 rooms, chunk numbers
+are 16 bits, and the compiler expands at most 2,048 items in one fold, so one area's map sites, and
+the NPC sites of all areas, stay within that.

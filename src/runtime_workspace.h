@@ -60,6 +60,8 @@ struct ChunkPlan {
     // The chunks that window intersects: the first one's column and row, and whether the window
     // reaches a third column and a third row. A different origin often intersects the same chunks.
     uint8_t chunk_left, chunk_top, extent;
+    // The first of those chunks in the stages' chunk tables, which hold every area's chunks.
+    uint16_t first;
     ChunkStageList stage[4];
 };
 
@@ -131,10 +133,10 @@ static_assert(offsetof(CutsceneStage, cache) ==
                   offsetof(ExplorationWorkspace, cache),
               "the world renderer draws a cutscene from the same tile window");
 #ifdef RPG_AVM
-static_assert(sizeof(ChunkPlan) == 6 + 4 * (1 + CHUNK_PLAN_CAPACITY), "byte-sized plan entries");
-static_assert(sizeof(QuestWorkspace) == 3 * 7 + 1 + 2 + QUEST_BYTES, "byte-sized quest state");
+static_assert(sizeof(ChunkPlan) == 8 + 4 * (1 + CHUNK_PLAN_CAPACITY), "byte-sized plan entries");
+static_assert(sizeof(QuestWorkspace) == 3 * 7 + 1 + 2 + QUEST_BYTES + 3, "byte-sized quest state");
 static_assert(sizeof(ExplorationWorkspace) ==
-                  131 + sizeof(ChunkPlan) + 1 + sizeof(TileOverlay) + sizeof(QuestWorkspace),
+                  132 + sizeof(ChunkPlan) + 1 + sizeof(TileOverlay) + sizeof(QuestWorkspace),
               "tile window, camera, admission, foot cache, chunk plan, overlay and quest state");
 static_assert(sizeof(ExplorationWorkspace) <= sizeof(BattleWorkspace),
               "exploration must fit in the share that the battle search sizes");

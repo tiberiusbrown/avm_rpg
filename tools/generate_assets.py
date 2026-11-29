@@ -1365,13 +1365,18 @@ def export_world(root=ROOT):
                     f"        handler_impl::implemented_{name}<POS, STAGE>();",
                     "    template <TilePos POS, HandlerStage STAGE> static void run() {",
                     f"        Handler<POS, STAGE>{{}}.{name}();", "    }", "};"]
-    sites = []
+    # Each area's sites on their own: a chunk looks only through its area's, so compile time
+    # grows with the areas rather than with the areas times the sites.
     for m in maps:
-        for o in m.objects:
-            if o["handler"]:
-                for point in o["points"]:
-                    sites.append(f"    MapSite<{point['symbol']}, MapOperation_{o['handler']}>")
-    catalog += ["using AllMapHandlers = TypeList<", ",\n".join(sites), ">;"]
+        sites = [
+            f"    MapSite<{point['symbol']}, MapOperation_{o['handler']}>"
+            for o in m.objects
+            if o["handler"]
+            for point in o["points"]
+        ]
+        if sites:
+            catalog += [f"template <> struct MapHandlers<{m.area}> {{",
+                        "    using type = TypeList<", ",\n".join(sites), ">;", "};"]
     outdoor = next((m for m in maps if m.symbol == "OUTDOOR"), None)
     if outdoor:
         header.append("// Pixels per tile of WORLD_MAP_SPRITE.")

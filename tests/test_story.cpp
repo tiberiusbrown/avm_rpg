@@ -485,6 +485,41 @@ static void houses() {
     }
 }
 
+// In a room, an objective elsewhere points to that room's own way out, whichever rooms were
+// searched before, and outdoors the arrow points at the objective.
+static void ways_out() {
+    settled_game();
+    CHECK(quest_select(QUEST_GO_HOME));
+    TilePos objective{}, marker{};
+    CHECK(quest_map_marker(AREA_OUTDOOR, objective));
+    auto stand_in = [](TilePos tile) {
+        CHECK(world_place(tile.area, (uint16_t)(tile.x * TILE), (uint16_t)(tile.y * TILE), SOUTH));
+    };
+    auto leads_out = [&](TileRegion rooms, TilePos way_out) {
+        TilePos const corners[] = {rooms.origin,
+                                   {rooms.origin.area, (uint8_t)(rooms.origin.x + rooms.width - 1),
+                                    (uint8_t)(rooms.origin.y + rooms.height - 1)}};
+        for(TilePos corner : corners) {
+            stand_in(corner);
+            CHECK(quest_exploration_marker(marker) && marker == way_out);
+        }
+    };
+    for(unsigned pass = 0; pass < 2; ++pass) {
+        for(auto const& link : handler_impl::HOUSE_LINKS)
+            leads_out(link.rooms, link.exit);
+        stand_in(positions::PlayerStart);
+        CHECK(quest_exploration_marker(marker) && marker == objective);
+        for(auto const& link : handler_impl::CAVE_LINKS)
+            leads_out(link.rooms, link.exit);
+        for(auto const& link : handler_impl::DUNGEON_LINKS)
+            leads_out(link.rooms, link.exit);
+        // A battle or a cutscene overwrites the room range that the workspace keeps.
+        memset(&runtime_workspace, 0xA5, sizeof(runtime_workspace));
+        quest_resume_after_battle();
+        world_reclaim_workspace();
+    }
+}
+
 // Bram turns the traveler back, who has something to add once the rat is gone.
 static void bram() {
     settled_game();
@@ -1041,6 +1076,7 @@ int main() {
     giant_rat();
     boulders();
     houses();
+    ways_out();
     bram();
     lights_out_cave();
     laser_vault();
