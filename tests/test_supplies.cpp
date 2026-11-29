@@ -14,6 +14,9 @@
         }                                                                                          \
     } while(0)
 
+// A few of each supply to work with.
+static constexpr Supplies STOCK{{2, 1, 1, 1}};
+
 static Party make_party() {
     Party party{};
     party.count = PARTY_CAPACITY;
@@ -23,7 +26,7 @@ static Party make_party() {
 }
 
 static void supplies_model() {
-    Supplies supplies = STARTING_SUPPLIES;
+    Supplies supplies = STOCK;
     Party party = make_party();
     auto invalid = (SUPPLY_ID)255;
     CHECK(!supply_valid(invalid) && supply_count(supplies, invalid) == 0);
@@ -79,7 +82,7 @@ static void supplies_model() {
 }
 
 static void equipment_supply_modifiers() {
-    Supplies supplies = STARTING_SUPPLIES;
+    Supplies supplies = STOCK;
     Party party = make_party();
     auto& target = party.members[0];
     auto& cup = party.members[1];
@@ -123,7 +126,7 @@ static void recovery() {
 static void supplies_navigation() {
     for(uint8_t count = 1; count <= PARTY_CAPACITY; ++count) {
         for(uint8_t id = 0; id < SUPPLY_COUNT; ++id) {
-            Supplies supplies = STARTING_SUPPLIES;
+            Supplies supplies = STOCK;
             Party party = make_party();
             party.count = count;
             auto& member = party.members[count - 1];
@@ -175,11 +178,11 @@ static void supplies_navigation() {
 
     SuppliesUi ui{};
     Party party = make_party();
-    CHECK(supplies_press(ui, STARTING_SUPPLIES, party, BTN_A) == SUPPLIES_OPEN);
-    CHECK(supplies_press(ui, STARTING_SUPPLIES, party, BTN_A) == SUPPLIES_EDGE);
+    CHECK(supplies_press(ui, STOCK, party, BTN_A) == SUPPLIES_OPEN);
+    CHECK(supplies_press(ui, STOCK, party, BTN_A) == SUPPLIES_EDGE);
     CHECK(ui.page == SUPPLIES_DETAILS);
-    CHECK(supplies_press(ui, STARTING_SUPPLIES, party, BTN_B) == SUPPLIES_BACK);
-    CHECK(supplies_press(ui, STARTING_SUPPLIES, party, BTN_B) == SUPPLIES_CLOSE);
+    CHECK(supplies_press(ui, STOCK, party, BTN_B) == SUPPLIES_BACK);
+    CHECK(supplies_press(ui, STOCK, party, BTN_B) == SUPPLIES_CLOSE);
 }
 
 static void pause_navigation() {
@@ -218,7 +221,7 @@ static void shop_transactions() {
     constexpr uint8_t prices[] = {12, 22, 30, 18};
     for(uint8_t i = 0; i < SUPPLY_COUNT; ++i) {
         auto item = (SUPPLY_ID)i;
-        Supplies supplies = STARTING_SUPPLIES;
+        Supplies supplies = STOCK;
         Supplies expected = supplies;
         uint16_t gold = prices[i] * 2;
         CHECK(shop_price(item) == prices[i]);

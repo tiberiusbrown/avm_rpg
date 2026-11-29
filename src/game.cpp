@@ -50,7 +50,6 @@ void game_start() {
     // The traveler occupies the first slot from the start. Recruitment is for NPCs.
     game.party.members[0] = party_new_member(NPC_ALDEN, MOVEMENT_STEP, ATTACK_STRIKE);
     game.party.count = 1;
-    game.supplies = STARTING_SUPPLIES;
     game.level = 1;
 
     // The story opens with the traveler waking from a nap, facing the player.

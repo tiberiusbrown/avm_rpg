@@ -275,19 +275,38 @@ static void giant_rat() {
     CHECK(save_valid());
 
     uint16_t gold = game.gold;
+    CHECK(!supply_count(game.supplies, SUPPLY_POTION) &&
+          story_locked_menu_items() == 1u << PAUSE_SUPPLIES);
     stand({positions::ElizaAtAlden.area, positions::ElizaAtAlden.x,
            (uint8_t)(positions::ElizaAtAlden.y + 1)},
           NORTH);
+    // Her thanks come with a potion, and the Supplies menu opens to use it.
     talk(NPC_ELIZA);
-    CHECK(spoke(dialog::giant_rat::report));
+    CHECK(spoke(dialog::giant_rat::report, dialog::giant_rat::supplies_hint));
     CHECK(quest_status(QUEST_GIANT_RAT) == QUEST_COMPLETED);
     CHECK(last_completed == QUEST_GIANT_RAT);
     CHECK(last_experience == 5 && last_gold == 10 && game.gold == gold + 10);
+    CHECK(supply_count(game.supplies, SUPPLY_POTION) == 1 && !story_locked_menu_items());
     CHECK(npc_location(NPC_ELIZA) == positions::ElizaGarden);
     talk(NPC_ELIZA);
     CHECK(spoke(dialog::giant_rat::grateful));
     CHECK(game.gold == gold + 10 && quest_status(QUEST_GIANT_RAT) == QUEST_COMPLETED);
+    CHECK(supply_count(game.supplies, SUPPLY_POTION) == 1);
     CHECK(save_valid() && save_restore());
+
+    // The menu cannot be open before she has heard. A save from after the report that still has it
+    // shut gets the potion on its next frame, and only once.
+    game.clear_flag(FLAG_RAT_REPORTED);
+    CHECK(!save_valid());
+    game.set_flag(FLAG_RAT_REPORTED);
+    game.clear_flag(FLAG_MENU_SUPPLIES);
+    CHECK(save_valid() && save_restore());
+    line_count = 0;
+    frame();
+    CHECK(spoke(dialog::giant_rat::supplies_hint));
+    CHECK(supply_count(game.supplies, SUPPLY_POTION) == 2 && !story_locked_menu_items());
+    quiet_frames(3);
+    CHECK(!line_count && supply_count(game.supplies, SUPPLY_POTION) == 2);
 }
 
 // A static NPC blocks the player with its whole 16x16 square, like a character that never yields:

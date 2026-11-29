@@ -118,7 +118,7 @@ All indices refer to save format 29.
 | 10 | `FLAG_RAT_REPORTED` | Telling Eliza after the rat's defeat | Completes the quest; moves Eliza; requires `RAT_DEFEATED` |
 | 11 | `FLAG_MENU_JOURNAL` | The Journal hint, one frame after Go Home starts | Unlocks Journal; requires `HOME_STARTED` |
 | 12 | `FLAG_MENU_PARTY` | The Party hint after the class choice | Unlocks Party; the rat then chases; requires `CLASSES_CHOSEN` |
-| 13 | `FLAG_MENU_SUPPLIES` | Never | Would unlock Supplies |
+| 13 | `FLAG_MENU_SUPPLIES` | Eliza's potion, once she has heard that the rat is gone (§2.3) | Unlocks Supplies; requires `RAT_REPORTED` |
 | 14–47 | `FLAG_ITEM_FIRST + ITEM_ID` | Equipment acquisition | One ownership bit for each of the 34 items |
 | 48–63 | `FLAG_ENEMY_FIRST + spawn_index` | Victory against an authored map enemy | 16 defeat slots. `FLAG_RAT_DEFEATED` = 48; requires `RAT_ACCEPTED` |
 | 64 | `FLAG_LIGHTS_OUT_CAVE_OPENED` | Pushing the boulder off the cave's entrance | Shows the hole and opens its passage; moves the boulder's site |
@@ -186,7 +186,7 @@ nine bytes.
 | Load | When a valid save exists, outside battle |
 | Journal | After `FLAG_MENU_JOURNAL` |
 | Party | After `FLAG_MENU_PARTY` |
-| Supplies | After `FLAG_MENU_SUPPLIES`, which nothing sets yet |
+| Supplies | After `FLAG_MENU_SUPPLIES` |
 
 ## 2. Implemented quests and story
 
@@ -239,15 +239,19 @@ exploration scene then fades in. On its first simulated frame Alden, facing sout
 | Class choice | `RAT_SIGHTED && !CLASSES_CHOSEN && !RAT_DEFEATED` | Fade to the class panel; confirming sets Alden's movement and attack classes and `CLASSES_CHOSEN` |
 | Party hint | After the choice | Set `FLAG_MENU_PARTY`; the rat starts its pursuit |
 | Battle | Contact with the rat | §6.3 |
-| Report | Talk to Eliza after `RAT_DEFEATED` | Two lines; set `FLAG_RAT_REPORTED`; reward; Eliza belongs at `ElizaGarden` |
+| Report | Talk to Eliza after `RAT_DEFEATED` | Three lines; set `FLAG_RAT_REPORTED`; reward; Eliza belongs at `ElizaGarden` |
+| Potion | `RAT_REPORTED && !MENU_SUPPLIES` | Add **1** Potion; set `FLAG_MENU_SUPPLIES`; Supplies hint (`giant_rat::supplies_hint`) |
 | After completion | Talk to Eliza | Two lines (`giant_rat::grateful`); no state changes |
 
 - **Objectives:** "Go to Eliza's home", then "Go back to Eliza" after the rat falls.
 - **Markers:** outdoors `ElizaDoor`, then `AldenDoor`; indoors the rat (from `RatNest`) and then
   Eliza (from `ElizaAtAlden`), following the actor while it is present.
-- **Reward:** 5 XP per party member and 10 G, once.
-- **Invariants:** each flag of the chain requires the one before it, and
-  `RAT_REPORTED => RAT_DEFEATED => RAT_ACCEPTED`.
+- **Reward:** 5 XP per party member and 10 G, once, and Eliza's Potion.
+- **Potion:** it comes in the frame of the report, so the Supplies hint follows her words and
+  precedes the Quest Complete panel. A save that has the report without `MENU_SUPPLIES` gets the
+  potion and the hint in its first simulated frame.
+- **Invariants:** each flag of the chain requires the one before it,
+  `RAT_REPORTED => RAT_DEFEATED => RAT_ACCEPTED`, and `MENU_SUPPLIES => RAT_REPORTED`.
 
 **Class choice.** The panel lists all five movement classes, then all ten attack classes, each
 with a description page, then a confirmation. B steps back one page and refuses on the first.
@@ -390,15 +394,16 @@ Ideas only. See the [endgame proposals](ideas_for_items_perks_abilities.md#endga
 A supply is an owned **stack quantity**, not an equipment flag. Each has a maximum stack size of
 **15**. Using an invalid supply or targeting an ineligible member consumes nothing.
 
-| `SUPPLY_ID` | Starts with | Effect when used outside combat | Eligible target / condition |
-|---|---:|---|---|
-| `SUPPLY_POTION` | 2 | Heal up to **8 HP** | One living, injured member |
-| `SUPPLY_ELIXIR` | 1 | Heal up to **4 HP** to each eligible member | Whole party; at least one living injured member; does not revive |
-| `SUPPLY_REVIVE` | 1 | Set a fallen member to up to **5 HP** | One member at 0 HP |
-| `SUPPLY_ETHER` | 1 | Restore up to **3 AP** | One member below max AP, including one at 0 HP |
+| `SUPPLY_ID` | Effect when used outside combat | Eligible target / condition |
+|---|---|---|
+| `SUPPLY_POTION` | Heal up to **8 HP** | One living, injured member |
+| `SUPPLY_ELIXIR` | Heal up to **4 HP** to each eligible member | Whole party; at least one living injured member; does not revive |
+| `SUPPLY_REVIVE` | Set a fallen member to up to **5 HP** | One member at 0 HP |
+| `SUPPLY_ETHER` | Restore up to **3 AP** | One member below max AP, including one at 0 HP |
 
-The Supplies menu stays locked, so no supply can be used yet, whether carried from the start or
-bought at the shop (§4.4). Chest rewards use `src/logic/container_rewards.h`.
+A new game has none. Eliza gives the first Potion and opens the Supplies menu (§2.3); the shop
+sells all four (§4.4), and what is bought before then waits until the menu opens. Chest rewards use
+`src/logic/container_rewards.h`.
 
 ### 4.3 Rewards
 
@@ -406,7 +411,7 @@ bought at the shop (§4.4). Chest rewards use `src/logic/container_rewards.h`.
 |---|---|---|
 | Any victorious battle | 2 XP to each roster member, 3 G per deployed enemy, eligible equipment rewards and AP recovery | Per battle |
 | Go Home | 3 XP per member | Once |
-| Eliza's Giant Rat | 5 XP per member and 10 G | Once |
+| Eliza's Giant Rat | 5 XP per member, 10 G and 1 `SUPPLY_POTION` | Once |
 | Lights-out cave chest | 20 G and `ITEM_LEATHER_JERKIN` | Once |
 | Laser vault chest | 25 G and `ITEM_MOON_SHARD` | Once |
 | Inscription shrine chest | 30 G and `ITEM_ASH_CLOAK` | Once |
@@ -416,8 +421,8 @@ XP and gold after the completing dialog, before any level-up notice. Quest Start
 Complete and level-up notices each play their own sound effect; the level-up sound also plays
 for a level earned in battle. At most three quest panels wait at once. Further starts and
 completions are not announced, but they happen and reward as usual. A new player who finishes both quests holds
-10 XP, which reaches level 2, and 13 G, plus 20 G from the cave chest, 25 G from the vault chest
-and 30 G from the shrine chest. Gold is spent only at the shop and the inn.
+10 XP, which reaches level 2, 13 G and one Potion, plus 20 G from the cave chest, 25 G from the
+vault chest and 30 G from the shrine chest. Gold is spent only at the shop and the inn.
 
 ### 4.4 Services
 
@@ -448,7 +453,7 @@ A reservation is saved and lasts until the party sleeps. The next night must be 
 ### 5.1 Starting party and base progression
 
 - New game: Alden alone, `MOVEMENT_STEP` / `ATTACK_STRIKE` until the class choice, **level 1**,
-  **12/12 HP**, **4/4 AP**, no owned equipment, **0 G**, and the supply counts above.
+  **12/12 HP**, **4/4 AP**, no owned equipment, **0 G**, and no supplies.
 - Party capacity: **4**. Identities are unique. A recruit begins at full derived HP/AP and level 1.
 - Party member levels: **1–10**. XP to the next level from level `L`: `5 × (L + 1)` (10 at level 1,
   15 at level 2). XP counts toward the next level, carries over, and is discarded at level 10.

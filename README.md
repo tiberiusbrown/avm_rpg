@@ -28,7 +28,8 @@ The pause menu slides in from the left, easing halfway to its target each frame 
 world fades to 50% black. Up/down selects **Resume**, **Save**, **Party**, **Supplies**, **Journal**,
 **Map**, **Audio**, or **Load**; A activates the selection, and B resumes with the
 reverse animation. The compact black panel has a white border and black outer edge.
-The story unlocks **Journal** and **Party**; **Supplies** stays hidden for now.
+The story unlocks **Journal**, **Party** and **Supplies**, the last with a potion from Eliza once the
+giant rat is gone. A new game has no supplies.
 Map appears only in the overworld, and Load appears only when the save flag is set, including
 immediately after saving. Seven rows fit in the pause panel. When more entries are visible,
 the list follows the inverted selection bar and arrow sprites show entries above or below.

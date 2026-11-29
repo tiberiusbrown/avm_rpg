@@ -69,6 +69,13 @@ void party_hint() {
 void report() {
     ::dialog_show(NPC_ALDEN, F("The rat is gone, Eliza."));
     ::dialog_show(NPC_ELIZA, F("Oh, thank goodness! I knew you could do it."));
+    ::dialog_show(NPC_ELIZA, F("I hope you didn't get too scratched up in the fight. Here, take "
+                               "this potion, just in case."));
+}
+
+void supplies_hint() {
+    ::dialog_show(NPC_NONE, F("Press B to access the Supplies menu, where you can use potions "
+                              "and other items to restore your party."));
 }
 
 void grateful() {

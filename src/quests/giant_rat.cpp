@@ -5,7 +5,7 @@
 #include "map_positions.h"
 #include "npc.h"
 
-static constexpr uint8_t GIANT_RAT_EXPERIENCE = 5, GIANT_RAT_GOLD = 10;
+static constexpr uint8_t GIANT_RAT_EXPERIENCE = 5, GIANT_RAT_GOLD = 10, GIANT_RAT_POTIONS = 1;
 // How near the traveler comes before noticing the rat, in pixels along both axes together.
 static constexpr uint16_t RAT_SIGHT = 3 * TILE;
 
@@ -28,11 +28,20 @@ static bool near_rat() {
     return dx + dy <= RAT_SIGHT;
 }
 
-// Eliza's greeting, the rat in her bedroom, and the chase once the traveler has chosen how to
-// fight.
+// Eliza's greeting, the rat in her bedroom, the chase once the traveler has chosen how to fight,
+// and her potion once she has heard that the rat is gone.
 void giant_rat_update() {
     if(!game.get_flag(FLAG_HOME_REACHED))
         return;
+    if(game.get_flag(FLAG_RAT_REPORTED)) {
+        // The potion opens the Supplies menu. This follows her words in the same frame.
+        if(!game.get_flag(FLAG_MENU_SUPPLIES)) {
+            supplies_add(game.supplies, SUPPLY_POTION, GIANT_RAT_POTIONS);
+            game.set_flag(FLAG_MENU_SUPPLIES);
+            dialog::giant_rat::supplies_hint();
+        }
+        return;
+    }
     if(!game.get_flag(FLAG_ELIZA_GREETED)) {
         if(game.player_is_in_region(positions::AldenRoomsRegion) && npc_find(NPC_ELIZA))
             greet();

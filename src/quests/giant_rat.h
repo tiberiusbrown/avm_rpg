@@ -6,8 +6,8 @@
 #include "quest.h"
 
 // Eliza asks the traveler to clear a giant rat out of her bedroom. The rat's defeat is its enemy
-// flag; the quest completes when the traveler tells Eliza. giant_rat.cpp plays the story, and
-// assets/dialog/giant_rat.md holds the words.
+// flag; the quest completes when the traveler tells Eliza, who hands over a potion. giant_rat.cpp
+// plays the story, and assets/dialog/giant_rat.md holds the words.
 
 // One frame of the story, after the NPC dialog.
 void giant_rat_update();
@@ -74,7 +74,8 @@ template <> struct Quest<QUEST_GIANT_RAT> {
                follows(FLAG_CLASSES_CHOSEN, FLAG_RAT_SIGHTED) &&
                follows(FLAG_MENU_PARTY, FLAG_CLASSES_CHOSEN) &&
                follows(FLAG_RAT_DEFEATED, FLAG_RAT_ACCEPTED) &&
-               follows(FLAG_RAT_REPORTED, FLAG_RAT_DEFEATED);
+               follows(FLAG_RAT_REPORTED, FLAG_RAT_DEFEATED) &&
+               follows(FLAG_MENU_SUPPLIES, FLAG_RAT_REPORTED);
     }
 };
 

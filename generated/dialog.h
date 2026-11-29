@@ -38,6 +38,7 @@ DIALOG_BEAT void waiting();
 DIALOG_BEAT void sighting();
 DIALOG_BEAT void party_hint();
 DIALOG_BEAT void report();
+DIALOG_BEAT void supplies_hint();
 DIALOG_BEAT void grateful();
 
 } // namespace giant_rat

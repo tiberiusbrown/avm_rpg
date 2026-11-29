@@ -18,7 +18,6 @@ struct Supplies {
     uint8_t quantity[SUPPLY_COUNT];
 };
 
-inline constexpr Supplies STARTING_SUPPLIES{{2, 1, 1, 1}};
 static_assert(sizeof(Supplies) == 4);
 
 struct Party;

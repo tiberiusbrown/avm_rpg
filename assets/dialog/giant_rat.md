@@ -28,6 +28,11 @@ ALDEN: The rat is gone, Eliza.
 
 ELIZA: Oh, thank goodness! I knew you could do it.
 
+ELIZA: I hope you didn't get too scratched up in the fight. Here, take this potion, just in case.
+
+## supplies_hint
+SYSTEM: Press B to access the Supplies menu, where you can use potions and other items to restore your party.
+
 ## grateful
 ELIZA: Thank you again, Alden. My home is quiet at last, and I can tend my garden in peace.
 

@@ -814,15 +814,16 @@ static void start_new_game(Device& d) {
     require(d.state().area == AREA_OUTDOOR, "the new game did not reach exploration");
 }
 
-// Records every step of the story short of the rat's defeat, with every menu unlocked, so that a
-// scenario tests its menus and mechanics without the story interrupting it. The facts stay ones
-// that a save accepts: the Party menu follows the choice of classes, and so the rat quest.
+// Records the whole story, with every menu unlocked, so that a scenario tests its menus and
+// mechanics without the story interrupting it. The facts stay ones that a save accepts: the Party
+// menu follows the choice of classes, and the Supplies menu the report of the rat's defeat.
 static void skip_story(Device& d) {
     d.frame();
     Game g = d.state();
     for(FLAG flag : {FLAG_INTRO_SHOWN, FLAG_HOME_STARTED, FLAG_BOULDERS_NOTICED, FLAG_LEFT_CLEARING,
                      FLAG_HOME_REACHED, FLAG_ELIZA_GREETED, FLAG_RAT_ACCEPTED, FLAG_RAT_SIGHTED,
-                     FLAG_CLASSES_CHOSEN, FLAG_MENU_JOURNAL, FLAG_MENU_PARTY, FLAG_MENU_SUPPLIES})
+                     FLAG_CLASSES_CHOSEN, FLAG_RAT_DEFEATED, FLAG_RAT_REPORTED, FLAG_MENU_JOURNAL,
+                     FLAG_MENU_PARTY, FLAG_MENU_SUPPLIES})
         g.flags.set_flag(flag);
     d.set_state(g);
     d.frame();
@@ -1726,7 +1727,9 @@ static void place_rat_contact(Device& d) {
     Game world = d.state();
     for(FLAG flag : {FLAG_RAT_ACCEPTED, FLAG_RAT_SIGHTED, FLAG_CLASSES_CHOSEN})
         world.flags.set_flag(flag);
-    world.flags.clear_flag(FLAG_RAT_DEFEATED);
+    // The rat lives, so its end has not been reported and the Supplies menu is still shut.
+    for(FLAG flag : {FLAG_RAT_DEFEATED, FLAG_RAT_REPORTED, FLAG_MENU_SUPPLIES})
+        world.flags.clear_flag(flag);
     world.player = {(uint16_t)(positions::RatNest.x * TILE - TILE - 2),
                     (uint16_t)(positions::RatNest.y * TILE), EAST, 0};
     world.npcs = {};
@@ -2265,14 +2268,20 @@ static void press_with_music_fade(Device& d) {
         require(trace.levels[i] < trace.levels[i - 1], "music fade did not ramp down");
 }
 
-// Telling Eliza that the rat is gone completes her quest, and its experience earns a level.
+// Telling Eliza that the rat is gone completes her quest: her potion opens the Supplies menu, and
+// the quest's experience earns a level.
 static void verify_quest_level_up(Device& d, fs::path const& out) {
     Game original = d.state();
+    // She waits in Alden's home to hear of it.
+    Game waiting = original;
+    for(FLAG flag : {FLAG_RAT_ACCEPTED, FLAG_RAT_SIGHTED, FLAG_CLASSES_CHOSEN, FLAG_RAT_DEFEATED})
+        waiting.flags.set_flag(flag);
+    for(FLAG flag : {FLAG_RAT_REPORTED, FLAG_MENU_SUPPLIES})
+        waiting.flags.clear_flag(flag);
+    d.set_state(waiting);
     enter_house(d, positions::AldenDoor);
     d.frame();
     Game fixture = d.state();
-    for(FLAG flag : {FLAG_RAT_ACCEPTED, FLAG_RAT_SIGHTED, FLAG_CLASSES_CHOSEN, FLAG_RAT_DEFEATED})
-        fixture.flags.set_flag(flag);
     fixture.party.members[0].level = 1;
     fixture.party.members[0].experience = 8;
     fixture.party.members[0].perk_ranks = 0;
@@ -2287,6 +2296,10 @@ static void verify_quest_level_up(Device& d, fs::path const& out) {
                 rewarded.party.members[0].level == 2 &&
                 party_unspent_perks(rewarded.party.members[0]) == 1,
             "reporting the rat did not earn a level and a perk choice");
+    require(rewarded.get_flag(FLAG_MENU_SUPPLIES) &&
+                rewarded.supplies.quantity[SUPPLY_POTION] ==
+                    fixture.supplies.quantity[SUPPLY_POTION] + 1,
+            "reporting the rat did not bring a potion and open the Supplies menu");
     unsigned serial = d.serial();
     d.advance(0, 3200000);
     require(d.serial() == serial, "quest completion panel did not wait for dismissal");
@@ -2361,12 +2374,10 @@ static void verify_equipment(Device& d, fs::path const& out) {
 
 static void verify_supplies(Device& d, fs::path const& out) {
     Game original = d.state();
-    require(original.supplies.quantity[SUPPLY_POTION] == 2 &&
-                original.supplies.quantity[SUPPLY_ELIXIR] == 1 &&
-                original.supplies.quantity[SUPPLY_REVIVE] == 1 &&
-                original.supplies.quantity[SUPPLY_ETHER] == 1,
-            "new game supplies have incorrect quantities");
+    require(std::ranges::all_of(original.supplies.quantity, [](uint8_t n) { return !n; }),
+            "a new game has supplies");
     Game injured = original;
+    injured.supplies = {{2, 1, 1, 1}};
     injured.party.members[0].hp = 1;
     d.set_state(injured);
     d.tap(BTN_B);

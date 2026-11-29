@@ -364,7 +364,9 @@ static void enemy_encounters() {
 
 static void saves() {
     game_new();
-    CHECK(!memcmp(&game.supplies, &STARTING_SUPPLIES, sizeof(Supplies)));
+    // A new game has no supplies.
+    for(uint8_t quantity : game.supplies.quantity)
+        CHECK(!quantity);
     game.supplies = {{0, 9, 6, 15}};
     game.gold = 37;
     game.set_flag(FLAG_RESERVED);
@@ -705,6 +707,7 @@ static void equipment_operations() {
     CHECK(!equipment_equip(1, ITEM_TESSAS_ROSETTE) && !equipment_equip(1, ITEM_LEATHER_JERKIN));
     CHECK(!memcmp(&before, &game, sizeof(Game)));
     CHECK(save_valid());
+    CHECK(supplies_add(game.supplies, SUPPLY_REVIVE, 1));
     CHECK(supply_use(game.supplies, game.party, SUPPLY_REVIVE, 0) && leader.hp == 7);
     CHECK(equipment_equip(1, ITEM_TESSAS_ROSETTE));
     CHECK(equipment_unequip(0, SLOT_ARMOR));
