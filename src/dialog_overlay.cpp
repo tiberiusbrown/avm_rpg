@@ -3,6 +3,7 @@
 #include "sfx.h"
 
 #include <avm.h>
+#include <string.h>
 
 // Overlay geometry. Changing the visible line count recomputes every position below.
 static constexpr uint8_t DISPLAY_WIDTH = 128, DISPLAY_HEIGHT = 64;
@@ -166,10 +167,14 @@ __attribute__((noinline)) static void draw_name(NPC_ID id, uint8_t offset = 0) {
 
 // The background behind the panel: the battlefield while a battle runs, the scene while a cutscene
 // plays, and otherwise the world. The checks live here, so exploration's own world renderer pays
-// nothing for battles and cutscenes.
-static inline __attribute__((always_inline)) void draw_background(uint8_t covered) {
-    if(!battle_render_background() && !cutscene_render_background(covered))
-        rpg_render_world(covered);
+// nothing for battles and cutscenes. Returns whether it drew a cutscene's scene.
+static inline __attribute__((always_inline)) bool draw_background(uint8_t covered) {
+    if(battle_render_background())
+        return false;
+    if(cutscene_render_background(covered))
+        return true;
+    rpg_render_world(covered);
+    return false;
 }
 
 // Opening can draw the world from inside a tile handler. Share its caller’s stack frame.
@@ -183,11 +188,13 @@ static inline __attribute__((always_inline)) void open_overlay(NPC_ID id = NPC_N
     dialog_prompt = DIALOG_TYPING;
     if(!dialog_panel_open) {
         dialog_panel_open = true;
+        // The last step of the opening leaves the uncovered background in the buffer.
         animate_overlay(false);
+    } else {
+        // Rebuild the uncovered background, removing the previous speaker's name if it changed.
+        avm_draw_filled_rect_black(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
+        draw_background(OVERLAY_HEIGHT);
     }
-    // Rebuild the uncovered background, removing the previous speaker's name if it changed.
-    avm_draw_filled_rect_black(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
-    draw_background(OVERLAY_HEIGHT);
     clear_overlay();
     draw_name(id);
     if(has_face(id))
@@ -363,52 +370,73 @@ static bool stream_text(char const PROGMEM* words, bool blips, Typing& typing) {
     return true;
 }
 
-// Line starts are recorded during typing. Replay uses those same breaks without
-// measuring the page again, keeping the close animation within its frame budget.
-static uint8_t page_line(char const PROGMEM* words) {
-    for(uint8_t line = 0; line < DIALOG_VISIBLE_LINES - 1; ++line)
-        if(dialog_page.lines[line] == words)
-            return line + 1;
-    return 0;
-}
-
+// Draws one segment of the page with the line breaks that typing recorded, without measuring it
+// again. Each piece of a line is read from program memory at once and its words are compacted in
+// place, with every run of separators drawn as one space. Reading character by character would not
+// keep the close animation within its frame budget.
 static void draw_segment(char const PROGMEM* words, char const PROGMEM* end, uint8_t offset,
                          uint8_t& x, uint8_t& y) {
+    static constexpr uint8_t PIECE = 24;
     bool space = x != LEFT;
     while(*words && words != end) {
-        char chunk[25];
-        uint8_t count = 0;
-        while(count < 24 && *words && words != end) {
-            if(uint8_t line = page_line(words)) {
-                if(count)
-                    break;
+        // The piece runs to the next recorded line start or `end`, at most PIECE characters.
+        uint8_t length = PIECE;
+        if(end && end - words < length)
+            length = (uint8_t)(end - words);
+        for(uint8_t line = 0; line < DIALOG_VISIBLE_LINES - 1; ++line) {
+            char const PROGMEM* start = dialog_page.lines[line];
+            if(start == words) {
                 x = LEFT;
-                y = FIRST_LINE + line * LINE_HEIGHT;
+                y = (uint8_t)(FIRST_LINE + (line + 1) * LINE_HEIGHT);
                 space = false;
+            } else if(start > words && start - words < length) {
+                length = (uint8_t)(start - words);
             }
-            if(y + offset >= DISPLAY_HEIGHT + ASCENT)
-                return;
-            if(separator(*words)) {
-                ++words;
+        }
+        if(y + offset >= DISPLAY_HEIGHT + ASCENT)
+            return;
+
+        // The text is read one byte ahead of where it is written, which leaves room for a
+        // leading space. A NUL ends the piece, and whatever follows the text's own is ignored.
+        // memcpy_P masks interrupts for less time than strncpy_P, which the audio needs.
+        char chunk[PIECE + 2];
+        memcpy_P(chunk + 1, words, length);
+        chunk[length + 1] = 0;
+        char const* read = chunk + 1;
+        char* write = chunk;
+        bool const follows = x != LEFT;
+        for(char c = *read; c;) {
+            if(separator(c)) {
                 space = true;
+                c = *++read;
                 continue;
             }
-            if(space && (x != LEFT || count))
-                chunk[count++] = ' ';
-            space = false;
-            if(count < 24)
-                chunk[count++] = *words++;
+            if(space) {
+                if(follows || write != chunk)
+                    *write++ = ' ';
+                space = false;
+            }
+            // Letters sort above the space, so a word is copied with one test for each.
+            do {
+                *write++ = c;
+                c = *++read;
+            } while((uint8_t)c > ' ');
         }
-        chunk[count] = 0;
-        if(count)
+        words += read - (chunk + 1);
+        *write = 0;
+        if(write != chunk)
             x = (uint8_t)avm_draw_text(x, y + offset, chunk).x;
     }
 }
 
 static void draw_transition(uint8_t offset) {
-    avm_draw_filled_rect_black(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT);
     uint8_t covered = offset < OVERLAY_HEIGHT ? OVERLAY_HEIGHT - offset : 0;
-    draw_background(covered);
+    // The panel paints every row that it covers, so only the background's rows need clearing.
+    avm_draw_filled_rect_black(0, 0, DISPLAY_WIDTH, DISPLAY_HEIGHT - covered);
+    // A cutscene's scene and a panel of text are more than one frame's work, so while the text
+    // still shows, the panel is drawn in the frame after the scene.
+    if(draw_background(covered) && covered && dialog_page.first)
+        input_wait_frame();
     if(has_face(dialog_page.speaker))
         draw_face(dialog_page.speaker, false, offset);
     draw_name(dialog_page.speaker, offset);

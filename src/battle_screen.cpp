@@ -1104,6 +1104,8 @@ BATTLE_RESULT battle_show(BattleEncounter const PROGMEM* encounter) {
                 MENU_EXIT selected = menu_screen(&screen);
                 if(selected == MENU_AUDIO)
                     audio_screen(&screen);
+                // The menu has drawn this frame, so the battle goes on in the next.
+                input_wait_frame();
                 if(selected == MENU_RESIGN) {
                     state.ended = true;
                     state.result = BATTLE_DEFEAT;

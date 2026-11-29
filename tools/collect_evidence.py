@@ -162,30 +162,30 @@ def main():
         "Every guest has a complete stack bound and zero analysis gaps. Full LTO verifies",
         "one Game, no Game-reference helper parameters and no stored TilePos constants.",
         "The separate framebuffer and native AVR hardware stack are excluded.\n",
-        "Device emulated AVR cycles at 16 MHz include simulation, rendering,",
-        "display transfer and interrupts; pacing waits are excluded. Exploration checks enforce",
-        "a 320,000-cycle frame budget (16 MHz / 50 Hz). The RPG requests 50 FPS (20 ms periods);",
-        "the proof targets 20 FPS. All measured RPG frames also meet the 20 ms interval.\n",
-        "| Workload | frames | average cycles | worst observed | render/display | FPS |",
-        "|---|---:|---:|---:|---:|---:|",
+        "Device emulated AVR cycles at 16 MHz run from a frame's clock tick to its wait, with",
+        "simulation, rendering, display transfer and interrupts. Every frame is held to a",
+        "320,000-cycle budget (16 MHz / 50 Hz) except marked one-off transitions between major",
+        "game states. The RPG requests 50 FPS (20 ms periods); the proof targets 20 FPS.\n",
+        "| Workload | frames | average cycles | worst observed | render/display | FPS | interaction cycles |",
+        "|---|---:|---:|---:|---:|---:|---:|",
     ]
     for m in result["measurements"]:
-        if "workload" in m and "frames" in m:
+        if "workload" in m:
             lines.append(
                 f"| {m['workload']} | {m['frames']} | {m['average_cycles']:,} | {m['worst_cycles']:,} | "
-                f"{m.get('average_render_display_cycles', '-')} | {m.get('observed_fps', '-')} |"
+                f"{m.get('average_render_display_cycles', '-')} | {m.get('observed_fps', '-')} | "
+                f"{m.get('interaction_cycles', '-')} |"
             )
-    lines += [
-        "",
-        "| Display workload | fade frames / display intervals | worst interval cycles | interaction cycles |",
-        "|---|---:|---:|---:|",
+    transitions = [
+        m["transition_frame_cycles"]
+        for m in result["measurements"]
+        if "transition_frame_cycles" in m
     ]
-    for m in result["measurements"]:
-        if "worst_frame_cycles" in m:
-            lines.append(
-                f"| {m['workload']} | {m.get('fade_frames', m.get('display_intervals'))} | "
-                f"{m['worst_frame_cycles']:,} | {m.get('interaction_cycles', '-')} |"
-            )
+    if transitions:
+        lines.append(
+            f"\n{len(transitions)} marked transition frames exceeded the budget, up to "
+            f"{max(transitions):,} cycles."
+        )
     lines += [
         "",
         "Eight CTest suites cover core, essential_npcs, npc_lifecycle_hooks, flags,",

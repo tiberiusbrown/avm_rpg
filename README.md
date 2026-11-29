@@ -511,9 +511,11 @@ scenario but `boot` starts past the opening cutscene.
 | `battle-classes` | Battle entry and every movement and attack animation |
 | `proof` | The M0 proof guest |
 
-The run ends by listing every workload whose longest frame reaches 80% of the 320,000-cycle budget,
-and keeps its logs and captures in a fresh `build/verification-*` directory. Compilation is
-additional. The native CTest suites own game rules.
+Every frame, from its clock tick to its wait, is held to the 320,000-cycle budget, except marked
+one-off transitions between major game states. The run ends by listing every workload whose longest
+frame reaches 80% of the budget and the allowed transition frames, and keeps its logs and captures
+in a fresh `build/verification-*` directory. Compilation is additional. The native CTest suites own
+game rules.
 
 With full-device QA and FFmpeg available, record the battle animation and sound review after the build.
 

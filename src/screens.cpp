@@ -427,6 +427,8 @@ __attribute__((noinline)) MENU_EXIT menu_screen(BattleScreen const* battle, PAUS
                     feedback = nullptr;
                     break;
                 case PAUSE_SAVE:
+                    // This frame has drawn the menu, so the save gets the next.
+                    input_wait_frame();
                     game_save();
                     view = pause_open(PAUSE_SAVE, save_exists, false, game.area == AREA_OUTDOOR,
                                       story_locked_menu_items());

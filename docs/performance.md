@@ -734,11 +734,10 @@ recent run. The collector reads that run and records 8-second avm-prof traces wi
 reports. Device battle scenarios wait for instrumented input/result readiness with
 bounded deadlines rather than spending a fixed 120 million cycles after every action.
 The run reports stage and total wall times.
-Pause opening, closing, and loading checks verify gameplay behavior and display timing,
-without comparing framebuffer contents or prescribing animation steps. Menu display intervals
-must stay below 336,000 cycles (the 50 Hz period plus interrupt jitter), and each observed
-interaction must finish within one second. Resumed exploration uses its separate CPU budget.
-Display captures remain available for visual review.
+Pause opening, closing, and loading checks verify gameplay behavior and frame time,
+without comparing framebuffer contents or prescribing animation steps. Each observed
+interaction must finish within one second, and its frames are held to the
+[frame budget](#frame-budget-2026-11-28). Display captures remain available for visual review.
 
 Raw evidence for this run is `verification-ior6tcas` under build/. SDK-only users
 can execute the LLDB checks, but device per-frame/restart checks are explicitly skipped
@@ -1104,17 +1103,36 @@ took about a third of the frame between them.
 The scene's state is 263 bytes of the 270-byte runtime workspace. Cutscenes add one byte of
 static RAM and leave the complete stack bound at 236 bytes.
 
-## Battle frames (2026-11-28)
+## Frame budget (2026-11-28)
 
-A battle frame has the 320,000-cycle budget. QA guests mark each one from the clock tick that starts
-it, with its input or rules, to its wait for the next, and the device tests hold every marked frame
-to the budget. Earlier figures for battle actions, 105% to 122%, were gaps between display
-transfers: those shift by the difference in two frames' drawing times and by the millisecond clock,
-while the frames themselves stayed 318,000 to 322,000 cycles apart and none was late.
+Every frame is measured the same way: from the clock tick that starts it to its wait for the next,
+between QA marks in the pacing functions. Waiting for a press and the enemy's search for its move
+lie between frames. The device tests hold each frame to 320,000 cycles. Only one-off transitions
+between major game states may exceed it, up to two frames' work, and the run lists them: battle
+start (about 350,000 to 391,000 cycles) and the return from a cutscene to exploration (about
+363,000 to 381,000).
+
+Earlier checks measured gaps between display transfers, which shift with each frame's drawing time
+and with the millisecond clock: figures of 105% to 122% for battle actions were such gaps, and no
+frame was late. The new method also covers frames that were never checked, and these overran:
+
+| Frame | Before | Change |
+|---|---:|---|
+| Dialog closing, cutscene | up to 609,995 | Faster text redraw; the scene and the text take a frame each while the text shows |
+| Dialog closing, exploration | up to 333,755 | Faster text redraw |
+| Dialog opening | up to 456,448 | The opened panel's background is no longer drawn twice |
+| Party page layout | 429,524 | Word wrapping measures each word once, not each line prefix |
+| Battle menu closing | up to 398,094 | The battle continues on the next frame |
+| Save from the pause menu | 322,557 | The save takes the next frame |
+| Boulder-gate exploration | 320,607 | The faced tile is found once for all static objects |
+
+Dialog text is now read a piece of a line at a time and compacted in place, and the pictures are
+unchanged. A cutscene's dialog takes two more frames to close. After these changes the longest
+frames are exploration at the boulder gate (316,224) and the opening cutscene (296,384).
 
 An attack's rules ran in the same frame as its banner and first drawing. They now have a frame of
-their own, so an attack's animation starts one frame later. Moves are unchanged. Work from the
-frame start to the wait, over the sixteen cases of `battle-classes`:
+their own, so an attack's animation starts one frame later. Worst frames of the sixteen cases of
+`battle-classes`, from the frame start to the wait:
 
 | Attack case | Worst animation frame before | After |
 |---|---:|---:|
@@ -1125,9 +1143,7 @@ frame start to the wait, over the sixteen cases of `battle-classes`:
 | Other attacks | 189,787–224,434 | 132,512–171,895 |
 | Moves (unchanged) | 177,355–195,585 | 184,286–196,057 |
 
-The displayed pictures of all sixteen cases are identical, in the same order. A typical animation
-frame takes 88,000 to 138,000 cycles: about 49,000 in audio interrupts, 28,000 drawing the terrain,
-18,500 transferring the display, and the rest drawing actors, effects and the banner. The longest
-battle frames are now the party's selection frames with their destination markers and the attack
-offer, up to about 246,000 cycles.
-
+A typical animation frame takes 88,000 to 138,000 cycles: about 49,000 in audio interrupts, 28,000
+drawing the terrain, 18,500 transferring the display, and the rest drawing actors, effects and the
+banner. The longest battle frames are the party's selection frames with their destination markers
+and the attack offer, up to about 246,000 cycles.

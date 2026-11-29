@@ -232,14 +232,22 @@ def device_case(device, artifacts, work, guest, variant, scenario):
 def print_budget_watch(measurements):
     """The workloads whose longest frames come closest to the budget."""
     worst = {}
+    transitions = []
     for m in measurements:
         if "workload" in m:
             name = m["workload"]
             worst[name] = max(m["worst_cycles"], worst.get(name, 0))
+        elif "transition_frame_cycles" in m:
+            transitions.append(m["transition_frame_cycles"])
     print(f"Frames from {WATCH_FRACTION:.0%} of the {FRAME_BUDGET:,}-cycle budget:")
     for name, cycles in sorted(worst.items(), key=lambda row: -row[1]):
         if cycles >= WATCH_FRACTION * FRAME_BUDGET:
             print(f"  {cycles:>9,}  {cycles / FRAME_BUDGET:6.1%}  {name}")
+    if transitions:
+        print(
+            f"Allowed over budget: {len(transitions)} one-off transition frames between game "
+            f"states, up to {max(transitions):,} cycles."
+        )
 
 
 def main():

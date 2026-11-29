@@ -1161,28 +1161,18 @@ bool npc_player_clear(uint16_t x, uint16_t y, DIRECTION dir, bool actual_step) {
     return clear;
 }
 
-// Whether the tile that the player faces holds the center of the object.
-static RPG_NOINLINE bool object_faced(Npc const& n, DIRECTION facing) {
-    uint16_t x = (uint16_t)((game.player.x + FOOT_CENTER_X) >> TILE_SHIFT);
-    uint16_t y = (uint16_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT);
-    if(facing == NORTH)
-        --y;
-    if(facing == EAST)
-        ++x;
-    if(facing == SOUTH)
-        ++y;
-    if(facing == WEST)
-        --x;
-    return ((n.actor.x + TILE / 2) >> TILE_SHIFT) == x &&
-           ((n.actor.y + TILE / 2) >> TILE_SHIFT) == y;
-}
-
-void npc_interact() {
+// Out of line, which keeps its locals out of the frame that updates every NPC.
+RPG_NOINLINE void npc_interact() {
     DIRECTION facing = game.player.facing;
     if(facing > WEST)
         return;
     bool horizontal = facing == EAST || facing == WEST;
     bool reverse = facing == NORTH || facing == WEST;
+    // The tile that the player faces, where static objects answer from. Found once for all.
+    uint8_t faced_x = (uint8_t)((game.player.x + FOOT_CENTER_X) >> TILE_SHIFT);
+    uint8_t faced_y = (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT);
+    uint8_t& ahead = horizontal ? faced_x : faced_y;
+    ahead = (uint8_t)(reverse ? ahead - 1 : ahead + 1);
     Npc* best = nullptr;
     uint16_t nearest = 65535;
     for(auto& n : game.npcs.actors) {
@@ -1195,9 +1185,10 @@ void npc_interact() {
         if(reverse)
             forward = (int16_t)-forward;
         // A character answers from a window ahead. An object answers, as terrain does, from the
-        // tile that the player faces.
+        // tile that the player faces, when that tile holds its center.
         if(n.policy_pending & NPC_FLAG_STATIC
-               ? !object_faced(n, facing)
+               ? (uint8_t)((n.actor.x + TILE / 2) >> TILE_SHIFT) != faced_x ||
+                     (uint8_t)((n.actor.y + TILE / 2) >> TILE_SHIFT) != faced_y
                : forward < 1 || forward > 24 || side < -10 || side > 10)
             continue;
         if(!npc_definition(n.id)->talkable)

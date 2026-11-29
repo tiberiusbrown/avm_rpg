@@ -97,8 +97,10 @@ implemented).
 - Put game rules in the native CTest suites. Use the device suite for what only emulation shows
   (frame times, both interpreters, saves on the chip, guest code generation), mostly where frames
   approach 320,000 cycles. Areas far below that budget need no device coverage.
-- Judge a frame budget by the work between QA marks. Gaps between displayed frames shift with each
-  frame's drawing time, and exceed 320,000 cycles even when no frame is late.
+- Device tests hold every frame, from its clock tick to its wait (QA marks in the pacing
+  functions), to 320,000 cycles. Only one-off transitions between major game states may exceed it,
+  marked with `rpg_qa_frame_transition()`; trim or spread any other work. Never judge a budget by
+  gaps between displayed frames, which shift with each frame's drawing time.
 - Optimize before cutting: run cases in parallel, start past the opening (`start_new_game`), place
   the player instead of walking, and measure only frames that matter. In `tiled_pipeline`, test a
   rejected sheet through its reader and share one export of the checked-in art.

@@ -426,7 +426,7 @@ struct Device {
     void finish_frame(uint64_t cost) {
         // A marked transition may take up to two frames' work. It is listed, not measured.
         if(frame_transition && cost > 320000 && cost <= 640000) {
-            std::cout << "Allowed transition frame: " << cost << " cycles\n";
+            std::cout << "{\"transition_frame_cycles\":" << cost << "}" << std::endl;
             return;
         }
         ++measured.frames;
