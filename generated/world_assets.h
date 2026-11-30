@@ -8,9 +8,9 @@ extern uint8_t const PROGMEM TILE_PORTALS[];
 // One AMBIENT_CLASS per tile, in 256-entry blocks like TILE_COLLISION.
 extern uint8_t const PROGMEM TILE_AMBIENT[];
 inline constexpr uint8_t OUTDOOR_WIDTH = 64;
-inline constexpr uint8_t OUTDOOR_HEIGHT = 64;
+inline constexpr uint8_t OUTDOOR_HEIGHT = 96;
 inline constexpr uint8_t OUTDOOR_CHUNK_COLUMNS = 8;
-inline constexpr uint8_t OUTDOOR_CHUNK_ROWS = 16;
+inline constexpr uint8_t OUTDOOR_CHUNK_ROWS = 24;
 extern uint8_t const PROGMEM OUTDOOR_TILES[];
 extern Area const PROGMEM OUTDOOR_AREA;
 inline constexpr uint8_t VILLAGE_INTERIORS_WIDTH = 112;
@@ -59,7 +59,7 @@ extern Area const PROGMEM WATCHTOWER_AREA;
 inline constexpr uint8_t WORLD_MAP_SCALE = 2;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
 inline constexpr StaticArea STATIC_AREAS[] = {
-    {1, 64, 64, 8, 16},
+    {1, 64, 96, 8, 24},
     {2, 112, 11, 14, 3},
     {3, 30, 14, 4, 4},
     {4, 10, 9, 2, 3},

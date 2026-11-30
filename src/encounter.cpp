@@ -30,9 +30,18 @@ struct EncounterHooks<TypeList<EnemySite<Spawns, I>...>> {
     static void after(NPC_ID id) {
         (void)((id == EnemySite<Spawns, I>::id && (Spawns::hooks::after_victory(), true)) || ...);
     }
+
+    static bool actorless(NPC_ID id) {
+        return ((Spawns::hooks::actorless && id == EnemySite<Spawns, I>::id) || ...);
+    }
 };
 
 using Hooks = EncounterHooks<AuthoredEnemies::sites>;
+
+// Whether an enemy is there to be fought: its actor stands in this area, or it has none to stand.
+bool present(NPC_ID id) {
+    return Hooks::actorless(id) || (npc_find(id) && npc_location(id).area == game.area);
+}
 } // namespace
 
 EnemyPursuit enemy_pursuit(NPC_ID id) {
@@ -81,7 +90,7 @@ void defeat_reset() {
 RPG_NOINLINE bool encounter_run() {
     NPC_ID id = pending_enemy;
     pending_enemy = NPC_NONE;
-    if(!id || !npc_find(id) || npc_location(id).area != game.area)
+    if(!id || !present(id))
         return true;
 
     auto battle = Hooks::before(id);
@@ -90,7 +99,7 @@ RPG_NOINLINE bool encounter_run() {
         npc_retire_enemy(id);
         return true;
     }
-    if(!npc_find(id) || npc_location(id).area != game.area)
+    if(!present(id))
         return true;
     if(!battle_encounter_valid(battle)) {
         npc_retire_enemy(id);

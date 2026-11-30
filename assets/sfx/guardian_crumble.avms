@@ -1,0 +1,14 @@
+// The beaten guardian comes apart: a long crash over a falling groan, and the last stones settle.
+sfx
+volume max
+automation 8ms
+instrument crash { wave noise volume 14 volume_slide { to 2 over 520ms } }
+instrument pebble { wave noise volume 8 volume_slide { to 0 over 64ms } }
+instrument fall {
+    wave pulse duty 50% volume 10
+    frequency_slide { delta -1600cents over 600ms }
+    lfo { target pitch depth 90cents period 64ms }
+    volume_slide { to 0 over 600ms }
+}
+channel 1 fall octave 2 { a:600ms }
+channel 3 octave 4 { c:520ms@crash r:80ms c:110ms@pebble c:140ms@pebble r:60ms c:90ms@pebble }

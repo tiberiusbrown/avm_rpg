@@ -11,6 +11,7 @@
 #include "area_ids.h"
 #include "npc_routes.h"
 #include "village_services.h"
+#include "overlay.h"
 
 // The outdoor area and the village houses: the village, the forest clearing west of it, and the
 // houses, with the shop, the inn and the abandoned house among them. The outdoor map goes on south
@@ -271,25 +272,15 @@ template <> struct AreaMessages<AREA_OUTDOOR> {
         {positions::BarnDoor, F("No one answers.")},
         // South of the river.
         {positions::SouthRoadForkSign, F("West: the old watchtower. East: the pond.")},
-        {positions::SouthRoadSouthSign, F("The road south is buried under fallen rock.")},
         {positions::WatchtowerSign, F("Village watchtower.")},
         {positions::CampRemains, F("An abandoned camp. A watchman's boot prints lead south.")},
         {positions::RuinPillar, F("Weathered carvings circle the old stone.")},
     };
 };
 
-// The mark that the creatures by the old mine came through, which shows once they have come, and
-// the chest south of the river.
+// The chest south of the river.
 template <> struct AreaMechanisms<AREA_OUTDOOR> {
     static constexpr Mechanism TABLE[] = {
-        {MECHANISM_RUNE, one_cell(positions::MineMarking), FLAG_TROUBLE_STARTED,
-         TILE_SCORCH_NORTH_WEST},
-        {MECHANISM_RUNE, one_cell(positions::MineMarkingNorthEast), FLAG_TROUBLE_STARTED,
-         TILE_SCORCH_NORTH_EAST},
-        {MECHANISM_RUNE, one_cell(positions::MineMarkingSouthWest), FLAG_TROUBLE_STARTED,
-         TILE_SCORCH_SOUTH_WEST},
-        {MECHANISM_RUNE, one_cell(positions::MineMarkingSouthEast), FLAG_TROUBLE_STARTED,
-         TILE_SCORCH_SOUTH_EAST},
         {MECHANISM_CHEST, one_cell(positions::SouthRoadChest), FLAG_SOUTH_ROAD_CHEST_LOOTED,
          TILE_CHEST_OPEN},
     };
@@ -334,6 +325,29 @@ consteval TilePos house_front(TilePos exit) {
             return {link.door.area, link.door.x, (uint8_t)(link.door.y + 1)};
     house_link_missing();
     return exit;
+}
+
+// The mark that the creatures by the old mine came through shows once they have come. It lies on
+// the overlay, as the ruin's mark does.
+template <TilePos POS> void mine_mark(uint8_t frame) {
+    if(game.get_flag(FLAG_TROUBLE_STARTED))
+        set_overlay(POS, frame);
+}
+
+template <TilePos POS> void mine_mark_north_west(Tiles<POS>) {
+    mine_mark<POS>(OVERLAY_SCORCH_NORTH_WEST);
+}
+
+template <TilePos POS> void mine_mark_north_east(Tiles<POS>) {
+    mine_mark<POS>(OVERLAY_SCORCH_NORTH_EAST);
+}
+
+template <TilePos POS> void mine_mark_south_west(Tiles<POS>) {
+    mine_mark<POS>(OVERLAY_SCORCH_SOUTH_WEST);
+}
+
+template <TilePos POS> void mine_mark_south_east(Tiles<POS>) {
+    mine_mark<POS>(OVERLAY_SCORCH_SOUTH_EAST);
 }
 
 // Facing a door and pressing A enters the house.

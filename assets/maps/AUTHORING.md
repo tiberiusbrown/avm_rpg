@@ -12,8 +12,8 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 ## Files
 
 - `assets/maps/*.tmx`: one finite orthogonal Tiled map per area. `outdoor.tmx` is the
-  whole overworld: the forest clearings, the village and, in its lower half, the countryside south
-  of the river. `village_interiors.tmx` holds the inside of every village house,
+  whole overworld: the forest clearings, the village and, south of the river, the countryside with
+  the abandoned quarry and the southern lowlands below it. `village_interiors.tmx` holds the inside of every village house,
   `watchtower.tmx` the watchtower's room, `village_caves.tmx` the lights-out cave,
   `crystal_cave.tmx` the crystal cave, `laser_vault.tmx` and `inscription_shrine.tmx` the two
   dungeons, and `ritual.tmx` the ritual chamber. Each area with logic of its own has a map of its
@@ -38,9 +38,10 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 - A tile's runtime ID is its atlas cell index: `row * 16 + column`. The top-left
   cell is `0x00`, and `0x41` is the sign.
 - In the TMX Ground layer, each CSV value is the runtime ID plus one (`firstgid=1`).
-  GID `1` is `EMPTY` (`0x00`), and GID `66` is `SIGN` (`0x41`).
-- **Do not paint `0x00`.** It is `EMPTY`, a blank placeholder. It is solid, so it blocks
-  movement and reads as a black hole. Paint a grass or other floor cell instead.
+  GID `1` is runtime ID `0x00`, and GID `66` is `SIGN` (`0x41`).
+- `0x00` is an ordinary cell, like any other. It is blank and free in every tileset.
+- **Unpainted cells are outside.** An empty CSV cell (GID `0`) becomes the sentinel `0xFF`.
+  Outdoors every cell is painted; an interior leaves its void unpainted.
 - Cell `0xFF` (255) is reserved as the outside sentinel. It is never drawn and never
   walkable. Do not paint it as art.
 - Named cells use their symbol. Unnamed cells are `ATLAS_XX`, with two hex digits,
@@ -50,7 +51,6 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 
 | Hex | ID | Symbol | Passable | Meaning |
 | --- | --- | --- | --- | --- |
-| `0x00` | 0 | `EMPTY` | no | Blank placeholder. Never paint it. |
 | `0x01` | 1 | `TREE_PLUS_NORTH` | partly | Top arm of the round-tree plus. Solid on the bottom half. |
 | `0x02` | 2 | `TREE_ROUND` | partly | One isolated round tree. Do not clump it. Blocks its cell without the bottom corners. |
 | `0x03` | 3 | `TREE_CLUMP_TOP_LEFT` | partly | Clump piece. The tree continues down and to the right. The top-left quadrant is open. |
@@ -77,8 +77,6 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 | `0x24` | 36 | `TREE_SPLIT_VERTICAL` | no | Two half trees in one tile: the bottom half of a tree on the top side, and the top half of a tree on the bottom side. |
 | `0x26` | 38 | `FLOWERS_26` | yes | Flowers on grass. Use sparingly among the grass. |
 | `0x27` | 39 | `FLOWERS_27` | yes | Flowers on grass. Use sparingly among the grass. |
-| `0x30` | 48 | `SWITCH_RIGHT` | partly | Interactive lever pointing right. Blocks its cell without the top corners, as `SWITCH_LEFT` does. |
-| `0x31` | 49 | `SWITCH_LEFT` | partly | Interactive lever pointing left. Blocks its cell without the top corners, as `POT` does. |
 | `0x32` | 50 | `POT` | partly | Unbroken pot. Collectible. Blocks its cell without the top corners. |
 | `0x33` | 51 | `POT_BROKEN` | partly | Broken pot. The collected state of `POT`. Solid on the bottom half. |
 | `0x34` | 52 | `ROCK_SMALL` | partly | Small rock. Solid on the bottom half. |
@@ -89,22 +87,28 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 | `0x42` | 66 | `CHEST_CLOSED` | partly | Closed chest with a lit lid and a lock. Collectible. Blocks its cell without the top corners. |
 | `0x43` | 67 | `CHEST_OPEN` | partly | Opened chest with its lid raised. The collected state of `CHEST_CLOSED`. |
 | `0x59` | 89 | `GRASS_59` | yes | Sparse grass floor with two tufts. It sits in the center of the cliff block. |
-| `0xD0–0xD2` | 208–210 | `VILLAGE_LANTERN_DARK`, `VILLAGE_LANTERN_MODERN`, `VILLAGE_LANTERN_ANCIENT` | partly | A public lamp, unlit or lit two ways. Shared diamond collision. |
-| `0xAB–0xAD`, `0xBB–0xBD`, `0xCB–0xCD` | | `TOWER_*` | no | The old watchtower. See [The watchtower](#the-watchtower). |
-| `0xD3–0xD6` | 211–214 | `SCORCH_NORTH_WEST`, `_NORTH_EAST`, `_SOUTH_WEST`, `_SOUTH_EAST` | yes | A mark burned into the ground. See [Ruins and marks](#ruins-and-marks). |
+| `0xAB–0xAD`, `0xBC`, `0xCC` | | `PARAPET_*`, `WALL_SLIT`, `DOOR_ARCHED` | no | Shared building pieces. See [Composing buildings](#composing-buildings). |
 | `0xD7–0xDA` | 215–218 | `RUIN_PILLAR`, `RUIN_PILLAR_BROKEN`, `RUIN_WALL`, `RUIN_BLOCK` | partly | Weathered ruins. `RUIN_WALL` is solid. |
+| `0xDD`, `0xDE`, `0xCE` | 221, 222, 206 | `STONE_FLOOR_A`, `STONE_FLOOR_B`, `PATH_BROKEN` | yes | Quarry floor and overgrown paving. See [The quarry](#the-quarry). |
+| `0xDB`, `0xDC` | 219, 220 | `RAIL_HORIZONTAL`, `RAIL_VERTICAL` | yes | Mine track. Its ends and turn lie on the overlay. See [The quarry](#the-quarry). |
+| `0xBF`, `0xAE`, `0xAF` | 191, 174, 175 | `MINECART`, `MINECART_LOADED`, `MINECART_TIPPED` | partly | Abandoned carts. |
+| `0xBA`, `0xCA` | 186, 202 | `HOIST_TOP`, `HOIST_BASE` | partly | A hoist, two cells tall. |
+| `0x9D–0x9F` | 157–159 | `CUT_BLOCK`, `CUT_BLOCKS`, `QUARRY_TOOLS` | partly | Dressed stone and abandoned tools. |
+| `0x6C`, `0x6D`, `0x7C`, `0x7D` | | `TREE_OAK_*` | partly | A great oak, 2x2. See [Landmarks](#landmarks). |
+| `0x63`, `0x73`, `0x5D` | 99, 115, 93 | `LOG_LEFT`, `LOG_RIGHT`, `STUMP` | partly | A fallen trunk, two cells across, and a stump. |
 
 The road, bridge, large boulder, water, raised-area and fence cells are named too. Their
 tables are in [Roads](#roads), [Bridges](#bridges), [Rocks](#rocks), [Water](#water),
 [Raised areas](#raised-areas), [Entrances](#entrances) and [Fences](#fences).
 
-Forty-six cells are fully walkable: the four `SCORCH_*` cells, `REEDS` (`0x8E`, see [Animation](#animation)), the eight grass cells (`GRASS_06`, `GRASS_07`,
-`GRASS_16`, `GRASS_17`, `GRASS_08`, `GRASS_09`, `GRASS_0A` and `GRASS_59`), `FLOWERS_26`,
-`FLOWERS_27`, the twenty-one road cells, the six bridge cells, `HOLE_LADDER` (`0x0B`),
+Forty-four cells are fully walkable: `REEDS` (`0x8E`, see [Animation](#animation)), the two
+`STONE_FLOOR_*` cells, `PATH_BROKEN`, the two `RAIL_*` cells, the eight grass cells (`GRASS_06`,
+`GRASS_07`, `GRASS_16`, `GRASS_17`, `GRASS_08`, `GRASS_09`, `GRASS_0A` and `GRASS_59`),
+`FLOWERS_26`, `FLOWERS_27`, the twenty road cells, the four bridge cells, `HOLE_LADDER` (`0x0B`),
 `CLIFF_RAMP` (`0x78`), `CLIFF_CAVE` (`0x79`) and `CLIFF_MINE` (`0x7A`).
 Shaped cells are partly walkable, and the shapes are listed in
 [What solidity means](#what-solidity-means). Every other cell is solid by default,
-including `EMPTY` and the unnamed cells listed below. Check the atlas cell before you
+including the unnamed cells listed below. Check the atlas cell before you
 paint it.
 
 The eight grass cells are interchangeable floor, and each one tiles cleanly against every
@@ -202,11 +206,10 @@ the column and the high two bits give the row.
 | `0x76` | `ROAD_ESW` | east, south, west | T junction |
 | `0x77` | `ROAD_NESW` | all four | Crossing, and the inside of a paved square |
 
-Five more pieces are for paved areas two or more cells wide:
+Four more pieces are for paved areas two or more cells wide:
 
 | Hex | Symbol | Use for |
 | --- | --- | --- |
-| `0x40` | `ROAD_NESW_ALT` | Second pattern for `ROAD_NESW`. Mix it into paved squares. |
 | `0x50` | `ROAD_INNER_NW` | Road on all four sides, grass at the top-left diagonal |
 | `0x51` | `ROAD_INNER_NE` | Road on all four sides, grass at the top-right diagonal |
 | `0x52` | `ROAD_INNER_SW` | Road on all four sides, grass at the bottom-left diagonal |
@@ -359,9 +362,7 @@ The two directions are drawn differently, because the view is from the front and
 | `0x60` | `BRIDGE_WEST` | West end of a bridge that runs east to west |
 | `0x61` | `BRIDGE_HORIZONTAL` | Middle of a bridge that runs east to west |
 | `0x62` | `BRIDGE_EAST` | East end of a bridge that runs east to west |
-| `0x70` | `BRIDGE_NORTH` | North end of a bridge that runs north to south |
-| `0x71` | `BRIDGE_VERTICAL` | Middle of a bridge that runs north to south |
-| `0x72` | `BRIDGE_SOUTH` | South end of a bridge that runs north to south |
+| `0x71` | `BRIDGE_VERTICAL` | Every cell of a bridge that runs north to south |
 | `0x9A` | `WATER_PILES_WEST` | Water with the piles of a bridge. It goes directly below `BRIDGE_WEST` and replaces a `WATER_LEFT`. |
 | `0x9B` | `WATER_PILES` | Water with the piles of a bridge. It goes directly below `BRIDGE_HORIZONTAL` and replaces a `WATER` or `WATER_CALM`. |
 | `0x9C` | `WATER_PILES_EAST` | Water with the piles of a bridge. It goes directly below `BRIDGE_EAST` and replaces a `WATER_RIGHT`. |
@@ -372,8 +373,9 @@ Rules for bridges:
   north to south, and the river is straight for the bridge row and one row on each side.
   A north-to-south bridge crosses a river that runs east to west in the same way.
 - **A bridge spans the whole river.** Replace every water cell in the row or column,
-  bank to bank: the two end pieces, with middle pieces between them on a river three or
-  more cells wide. A river two cells wide takes the two end pieces alone.
+  bank to bank. An east-to-west bridge takes its two end pieces, with middle pieces between
+  them on a river three or more cells wide; a river two cells wide takes the two end pieces
+  alone. A north-to-south bridge is `BRIDGE_VERTICAL` throughout.
 - **An east-to-west bridge takes a row of piles.** Directly below each of its deck cells goes
   the matching `WATER_PILES` cell. The pile cells are water: solid, and they count as water
   for the pieces around them. They exist for a west bank, open water and an east bank only,
@@ -416,12 +418,10 @@ boulders reach the edges of their cells, so a few of them together read as one m
 | `0x37` | `BOULDER_CRACKED` | no | Split boulder. |
 | `0x0D` | `BOULDER_TALL` | no | Tall pointed boulder. |
 | `0x0E` | `ROCK_PILE` | no | Pile of rocks. |
-| `0x5E`, `0x5F` | `BOULDER_WIDE_LEFT`, `BOULDER_WIDE_RIGHT` | no | A wide boulder, two cells across. |
 | `0x6E`, `0x6F`, `0x7E`, `0x7F` | `BOULDER_BIG_TOP_LEFT`, `BOULDER_BIG_TOP_RIGHT`, `BOULDER_BIG_BOTTOM_LEFT`, `BOULDER_BIG_BOTTOM_RIGHT` | no | A large boulder, 2x2 cells. |
 
 - Rocks need no neighbors and may touch each other and anything else.
-- The wide and large boulders must be complete: both cells of the wide one, and all four
-  of the large one.
+- The large boulder must be complete: all four of its cells.
 - Mix several kinds. A field of one rock repeats visibly.
 - `ROCK_SMALL` and `ROCK_FLAT` block only their bottom half, or less. Do not rely on them
   alone to close a gap. Every other rock blocks its whole cell.
@@ -431,7 +431,7 @@ boulders reach the edges of their cells, so a few of them together read as one m
 A raised area is a plateau seen from the front and slightly above. Its floor is ordinary
 grass. Its outline is drawn on the outermost raised cells: a thin wavering rim along the
 back and the sides, and a wall one tile tall along the front. Walls face south only. The
-pieces are `0x48` to `0x4D`, `0x58` to `0x5C`, `0x68` to `0x6B` and `0x78` to `0x7A`. Outer
+pieces are `0x48` to `0x4C`, `0x58`, `0x5A`, `0x68` to `0x6B` and `0x78` to `0x7A`. Outer
 corners are rounded, and the ground outside each rim is drawn as bare grass. Put grass
 cells next to the outline, on the lower ground and on the floor.
 
@@ -461,13 +461,9 @@ Decide which cells are raised. Then choose the piece for each raised cell:
 | right | `0x5A` | `CLIFF_RIGHT` | left half |
 | top-left notch | `0x4B` | `CLIFF_INNER_TOP_LEFT` | all but the top-left quadrant |
 | top-right notch | `0x4C` | `CLIFF_INNER_TOP_RIGHT` | all but the top-right quadrant |
-| left, right | `0x4D` | `CLIFF_LEFT_RIGHT` | none |
-| left, top-right notch | `0x5B` | `CLIFF_LEFT_INNER_TOP_RIGHT` | bottom-right quadrant |
-| right, top-left notch | `0x5C` | `CLIFF_RIGHT_INNER_TOP_LEFT` | bottom-left quadrant |
 
-The last three pieces appear only where a raised area narrows to a diagonal neck. They keep
-the outline whole, but they leave little or no room to walk. Widen the area where the player
-must cross.
+There are no pieces for a raised area that narrows to a diagonal neck, where a floor cell would
+need rims on both sides, or a rim and the opposite notch. Widen the area there.
 
 Two layouts, as runtime IDs. The first is a 5x4 area with a ramp. The second is an L-shaped
 area, where `4C` is the top-right notch.
@@ -505,17 +501,64 @@ The ruins are broken carved stone: a fluted pillar, its stump, a stretch of brok
 fallen block with a carving. Scatter them in a ragged ring or cluster, never in a straight row,
 with grass between them.
 
-The four `SCORCH_*` cells make one 2x2 mark, a miniature of the ritual circle burned into the
-ground, with embers that glint at a different point in each phase. Paint all four together. Where
-the story makes a mark appear, paint grass and let `show_state` rows in the area's mechanism table
-lay the mark once its flag is set, as the southern clearing does.
+The scorched mark is a miniature of the ritual circle burned into the ground, 2x2 cells with
+embers that glint at a different point in each phase. It is a
+[ground decoration](#ground-decorations): paint grass, and put a point on each of the four cells.
+Use the handlers `decor_scorch_north_west`, `_north_east`, `_south_west` and `_south_east` for a
+mark that is always there, as at the ruin, and `mine_mark_*` for one that the story makes appear.
 
-## The watchtower
+## Ground decorations
 
-The tower is nine pieces, three columns by three rows: parapet, wall with an arrow slit, and base
-with an arched door in the middle (`TOWER_DOOR`). Every piece is solid. The door is entered like a
-house door: a point with the handler `enter_house` on it, paired in `HOUSE_LINKS`, so the player
-faces it and presses A from below.
+A walkable decoration that appears in only a place or two takes no atlas cell. It is an overlay
+frame (`overlay16.png`, [overlay art](#overlay-art)) laid over ordinary ground by a map point on
+its cell, with a handler in `src/logic/ground_decor.h`. The frames are opaque and cover their
+cells whole. A handler whose name starts with `decor_` lays its frame always, and the map previews
+show it; its name after `decor_` is the frame's name. A decoration lies on open ground and plays as
+that ground does, one to a cell. Cutscene scenes do not draw the overlay.
+
+Only walkable art goes here. Anything with collision stays a tile.
+
+## The quarry
+
+The abandoned quarry is built from ordinary terrain and a small set of props. Its faces, terraces
+and recesses are the normal [raised areas](#raised-areas): there are no quarry cliff pieces, because
+the atlas has little room left. Step the faces back into recesses, stand a terrace in front with
+a `CLIFF_RAMP`, and leave heights without a ramp as scenery.
+
+- **Floor.** Mix `STONE_FLOOR_A` and `STONE_FLOOR_B` with sparse grass, a little over half stone,
+  so that weeds show through.
+- **Overgrown paths** are `PATH_BROKEN`, one cell wide, with a grass or flower cell here and there
+  and never two in a row. It needs no neighbor pieces and it is not a road: it takes no road
+  piece beside it, and the road ends where the broken paving begins. The world map draws it as a
+  dashed line.
+- **Track** lies flat and is walkable. Each piece has arms, and every arm must meet an arm in the
+  next cell, as fences do. The straight runs are tiles; the ends and the turn are
+  [ground decorations](#ground-decorations) over quarry floor:
+
+  | Piece | Arms |
+  | --- | --- |
+  | `RAIL_HORIZONTAL` | east, west |
+  | `RAIL_VERTICAL` | north, south |
+  | `decor_rail_east_north` | east, north |
+  | `decor_rail_end_west`, `decor_rail_end_east` | east; west. The torn west and east ends of a line |
+  | `decor_rail_end_north`, `decor_rail_end_south` | south; north. The torn north and south ends of a line |
+  | `MINECART`, `MINECART_LOADED` | east, west. A cart standing on the track |
+
+  Only one corner exists. Draw another, from the same rails, when a map needs it.
+- **Carts** block their cell without its top corners. `MINECART_TIPPED` lies off the track.
+- **The store** by the working face is a small flat-roofed building of the
+  [shared pieces](#composing-buildings). It is scenery and has no interior.
+- **The hoist** is `HOIST_TOP` over `HOIST_BASE`. Its post stands on the left of its cells.
+- **Room for a puzzle.** The `QuarryWorkYard` rectangle is one whole 8x4 chunk of walkable floor,
+  with a line of track running into it. Keep it free of solid tiles.
+
+## Landmarks
+
+- **The great oak** is `TREE_OAK_TOP_LEFT`, `TREE_OAK_TOP_RIGHT` over `TREE_OAK_BOTTOM_LEFT`,
+  `TREE_OAK_BOTTOM_RIGHT`, in a clearing of its own. It takes no tree seams, and its masks are
+  those of a tree clump.
+- **A fallen trunk** is `LOG_LEFT` and `LOG_RIGHT` side by side. It and `STUMP` block the bottom
+  half of their cells.
 
 ## Entrances
 
@@ -609,8 +652,25 @@ A8 8B 06 8A A9
 
 ## Buildings
 
-A building is base walls with roofs above them. Base wall sections can join at the same
-or different y-levels, and one building can mix roof types.
+Every building, whether a house, the watchtower or the quarry's store, is composed from one set of
+pieces: a base of walls, with roofs, upper walls or a parapet above it. Base wall sections can join
+at the same or different y-levels, and one building can mix roof types.
+
+### Composing buildings
+
+| Part | Pieces | Use |
+| --- | --- | --- |
+| Base ends and middle | `0xc0`, `0xc1`, `0xc2` | The walls of every building, two or more wide. `0xc3` is one wide |
+| Window | `0x94` | An interior base wall with a window |
+| Doors | `0x84`, `0x85`, `DOOR_ARCHED` (`0xcc`) | An interior base wall with a door |
+| Upper wall | `0xc0`, `0xc1`, `0xc2`, `WALL_SLIT` (`0xbc`) | Stacked on a base for a taller building; each row keeps its lit foot as a floor line |
+| Crown | `PARAPET_LEFT`, `PARAPET`, `PARAPET_RIGHT` (`0xab` to `0xad`) | Battlements over any wall two or more wide |
+| Roofs | slanted, flat and one-wide | Described below |
+
+The watchtower is three wide: its parapet, a row `0xc0`, `WALL_SLIT`, `0xc2`, and a base
+`0xc0`, `DOOR_ARCHED`, `0xc2`. Every piece is solid. Its door is entered like a house door: a point
+with the handler `enter_house` on it, paired in `HOUSE_LINKS`, so the player faces it and presses A
+from below.
 
 ### Base walls
 
@@ -618,14 +678,11 @@ or different y-levels, and one building can mix roof types.
   stands on a plinth whose top is a lit line. The west corner post is lit, and the east one
   is hollow, because it is in shade. Windows have a lit sill, and a door has a lit lintel and
   a lit step.
-- Empty base walls are 3 wide: `0xc0` is the left end, `0xc1` is interior, and `0xc2` is
-  the right end.
-- Decorated base walls with windows are 4 wide: `0x93` is the left end, `0x94` and `0x95`
-  are interior, and `0x96` is the right end.
+- Base walls are two or more wide: `0xc0` is the left end, `0xc1` is interior, and `0xc2` is
+  the right end. Windows (`0x94`) and doors take interior places.
 - A one-wide base wall is `0xc3`. Attach it to another building as a side extension, at
   the same or a different y-level from the wall it joins.
-- Door tiles are `0x84` and `0x85`. They are interior pieces, so a door wall needs a side
-  piece at each end. Each building has exactly one door, on one of these tiles. The tile in
+- A door wall needs a side piece at each end. Each building has exactly one door. The tile in
   front of the door is the only road tile that touches the base wall (see
   [Layout principles](#layout-principles)).
 
@@ -644,10 +701,6 @@ a second line runs inside its east rim and its back edge.
 - **A rake is two pixels thick, thickened toward the wall.** Its inner line ends on the
   corner pixel of the wall cell below it, `0xb1` or `0x80`, so the gable's front edge runs
   unbroken from cell to cell.
-- **A window nook stands out of the slope.** Its window faces along the roof, so it is not
-  seen. `0x82` and `0x83` show the nook's own small roof from above and, below it, the end
-  wall as a triangle, because the wall's foot follows the slope. A nook sits toward the
-  ridge, clear of the roof's rim, so `0x83` keeps the east rim's second line as `0xa2` has it.
 - **The east slope's second line is unbroken.** It runs two pixels inside the back edge,
   from `0x81` across the top-right corner of the cell below the peak (`0x91` or `0xa1`),
   through `0x92`, and down the inside of the east rim.
@@ -670,9 +723,8 @@ C0 DD C2      B0 B1 B2
 `DD` is the door. Tile `0xa1` joins the front rake to the center ridge.
 The deeper roof inserts `0x91` between that junction and the back peak.
 
-- Three pieces have a decorative alternative that fits the same place. `0x80` replaces
-  `0xb1` and adds a window to the gable. `0x82` replaces `0xa0`, and `0x83` replaces
-  `0xa2`; each adds a window to that side of the roof. Use them on some houses for variety.
+- `0x80` is an alternative to `0xb1` that adds a window to the gable. Use it on some houses for
+  variety.
 
 ### Flat roofs
 
@@ -754,8 +806,8 @@ water laps at the shore and the piles), `FLOWERS_26` and
 | `0x8E` | `REEDS` | yes | Reeds on the bank, swaying. Put it on a land cell that touches water. |
 | `0x8F` | `FLAG` | partly | Flag on a pole, waving. The pole stands on the left of its cell, and only the left half blocks. |
 
-Give a house one chimney at most. `REEDS` is the one walkable cell that is not grass, so no
-gust bends it and no rabbit sits in it.
+Give a house one chimney at most. `REEDS` is walkable but not grass, so no gust bends it and no
+rabbit sits in it. The same is true of the quarry's floor, paving and track.
 
 ### Overlay art
 
@@ -793,7 +845,7 @@ optional `ambient` string property in `world.tsx`, decides what may appear there
 | `grass` | the eight grass cells | A butterfly, or a rabbit that sits up and looks around |
 | `flowers` | `FLOWERS_26`, `FLOWERS_27` | A butterfly or a bee |
 | `water` | all water cells | A jumping fish, a ripple ring or a glint |
-| `tree` | the round-tree pieces and `TREE` | A falling leaf, or a bird that leaves the crown and returns |
+| `tree` | the round-tree pieces, `TREE` and the great oak | A falling leaf, or a bird that leaves the crown and returns |
 | `perch` | `SIGN`, the solid rocks and boulders | A bird that flies down, perches, pecks and leaves |
 | `road` | the 21 road cells | A dry leaf skipping along on the wind |
 | `steam` | the chimneys and `CAMPFIRE` | A puff of smoke rising |
@@ -825,27 +877,35 @@ Check a cell before you rely on it. A cell with no entry here is solid by defaul
 - `0x08` to `0x0A`: sparse grass, walkable. `0x0B`: the hole with a ladder, walkable. See
   [Entrances](#entrances).
 - `0x0C` to `0x0E`: rocks. See [Rocks](#rocks). `0x0F`: a blank black cell. Solid.
+- `0x5D`, `0x63`, `0x6C`, `0x6D`, `0x73`, `0x7C` and `0x7D`: the stump, the fallen trunk and the
+  great oak. See [Landmarks](#landmarks).
+- `0x9D` to `0x9F`, `0xAE`, `0xAF`, `0xBA`, `0xBF`, `0xCA`, `0xCE`, `0xDB` to `0xDE`: the quarry.
+  See [The quarry](#the-quarry).
+- **Free cells**, blank and solid: `0x00`, `0x05`, `0x0F`, `0x15`, `0x22`, `0x25`, `0x30`, `0x31`,
+  `0x40`, `0x4D`, `0x5B`, `0x5C`, `0x5E`, `0x5F`, `0x70`, `0x72`, `0x82`, `0x83`, `0x93`, `0x95` to
+  `0x97`, `0xA7`, `0xAA`, `0xB7` to `0xB9`, `0xBB`, `0xBD`, `0xBE`, `0xC7` to `0xC9`, `0xCB`,
+  `0xCD`, `0xCF`, `0xD0` to `0xD6` and `0xDF` to `0xFE`. Draw new art there, after checking that no
+  existing terrain or [ground decoration](#ground-decorations) serves.
 - `0x18` to `0x1F`, `0x28` to `0x2F` and `0x38` to `0x3F`: water. Solid. See [Water](#water).
 - `0x25`: a blank black cell that is solid. It looks like floor but is not.
 - `0x34` to `0x37`: rocks and boulders. See [Rocks](#rocks).
-- `0x40` and `0x50` to `0x53`: the extra road pieces for paved squares. Walkable.
+- `0x50` to `0x53`: the extra road pieces for paved squares. Walkable.
 - `0x44` to `0x47`, `0x54` to `0x57`, `0x64` to `0x67` and `0x74` to `0x77`: the sixteen
   road pieces. Walkable. See [Roads](#roads).
-- `0x60` to `0x62` and `0x70` to `0x72`: bridges. Walkable. See [Bridges](#bridges).
-- `0x5E`, `0x5F`, `0x6E`, `0x6F`, `0x7E` and `0x7F`: the wide and large boulders.
-- `0x48` to `0x4D`, `0x58` to `0x5C`, `0x68` to `0x6B` and `0x78` to `0x7A`: raised areas
+- `0x60` to `0x62` and `0x71`: bridges. Walkable. See [Bridges](#bridges).
+- `0x6E`, `0x6F`, `0x7E` and `0x7F`: the large boulder.
+- `0x48` to `0x4C`, `0x58` to `0x5A`, `0x68` to `0x6B` and `0x78` to `0x7A`: raised areas
   and their entrances. `0x59` is sparse grass. See [Raised areas](#raised-areas).
 - `0x4E`, `0x4F`, `0x7B`, `0x86`, `0x87`, `0x8E` and `0x8F`: the animated scenery tiles. See
   [Animation](#animation).
 - `0x80` to `0x85`: building fronts, doors and windows. Solid, except `0x81`, which is a
-  triangle. `0x80`, `0x82` and `0x83` are decorative roof alternatives. See the shapes list
+  triangle. `0x80` is a decorative gable alternative. See the shapes list
   and [Buildings](#buildings).
 - `0x88` to `0x8D`, `0x98`, `0x99`, `0xA8` and `0xA9`: fences. See [Fences](#fences).
 - `0x9A` to `0x9C`: the piles under an east-to-west bridge. Solid. See [Bridges](#bridges).
-- `0x90` to `0x97`: wall and window panels, and signboards. Solid, except the ramps `0x90`
-  and `0x92`. Decorated base walls and roof edges: see [Buildings](#buildings).
-- `0xA0` to `0xA7`, `0xB0` to `0xB7` and `0xC0` to `0xC7`: roofs, hatching, paving and
-  framed pavers. Solid. Roofs and base walls: see [Buildings](#buildings).
+- `0x90` to `0x92` and `0x94`: roof edges and the window wall. Solid, except the ramps `0x90`
+  and `0x92`. See [Buildings](#buildings).
+- `0xA0` to `0xA6`, `0xB0` to `0xB6` and `0xC0` to `0xC6`: roofs and base walls. Solid. Roofs and base walls: see [Buildings](#buildings).
 
 ## What solidity means
 
@@ -889,17 +949,21 @@ Check a cell before you rely on it. A cell with no entry here is solid by defaul
   - `0x8A`: solid on the bottom-right quadrant (`0xF000`).
   - `0xA8`: top-right quadrant open (`0xFF0F`).
   - `0x5A`: solid on the right half (`0xF0F0`).
-  - `0x48` and `0x5B`: bottom-right quadrant open (`0x0FFF`).
-  - `0x4A` and `0x5C`: bottom-left quadrant open (`0xF0FF`).
+  - `0x48`: bottom-right quadrant open (`0x0FFF`).
+  - `0x4A`: bottom-left quadrant open (`0xF0FF`).
   - `0x4B`: solid on the top-left quadrant (`0x000F`).
   - `0x4C`: solid on the top-right quadrant (`0x00F0`).
+  - `0x63`, `0x73`, `0x5D` and `0x9F`: solid on the bottom half (`0xFF00`).
+  - `0xBA`: solid on the left half (`0x0F0F`).
+  - `0x6C`, `0x6D`, `0x7C` and `0x7D`: the masks of the tree clump pieces in the same places.
+  - `0x9D`, `0x9E`, `0xAE`, `0xAF` and `0xBF`: the cell without its top corners (`0xFFC6`).
 - **Objects take a simple convex shape.** A mask only needs to follow its art roughly. An
   object takes one of these shapes, the one that covers its art best:
 
   | Mask | Shape | For |
   | --- | --- | --- |
   | `0xFFFF` | the whole cell | A piece that fills its cell: a boulder, a table, a crate |
-  | `0x93C6` | the diamond, with its points at the middle of each side | A small round piece: a lever, a campfire, a lantern |
+  | `0x93C6` | the diamond, with its points at the middle of each side | A small round piece: a campfire, a scarecrow |
   | `0xFFC6` | the cell without its top corners | A piece with a rounded or narrow top: a pot, a chest, a sack |
   | `0x93FF` | the cell without its bottom corners | A piece that narrows to a foot: a round tree, a chair |
   | `0xFF00`, `0x00FF`, `0x0F0F`, `0xF0F0` | a half | A low piece, or a post that stands on one side |
@@ -917,7 +981,7 @@ Check a cell before you rely on it. A cell with no entry here is solid by defaul
     cliff walls, buildings and the large boulders.
   - **A post stands on one side of its cell.** `TORCH_POST` and `FLAG` stand on the left, and
     only the left half blocks.
-  - The world's objects: `TREE_ROUND` (cell without its bottom corners), `SWITCH_RIGHT` (cell without its top corners), `SWITCH_LEFT` (cell without its top corners), `POT` (cell without its top corners), `POT_BROKEN` (bottom half), `ROCK_SMALL` (bottom half), `ROCK_FLAT` (bottom half), `CHEST_CLOSED` (cell without its top corners), `CHEST_OPEN` (cell without its top corners), `SCARECROW` (diamond), `CAMPFIRE` (diamond), `TORCH_POST` (left half), `FLAG` (left half).
+  - The world's objects: `TREE_ROUND` (cell without its bottom corners), `POT` (cell without its top corners), `POT_BROKEN` (bottom half), `ROCK_SMALL` (bottom half), `ROCK_FLAT` (bottom half), `CHEST_CLOSED` (cell without its top corners), `CHEST_OPEN` (cell without its top corners), `SCARECROW` (diamond), `CAMPFIRE` (diamond), `TORCH_POST` (left half), `FLAG` (left half).
   - Check the red area in `tiles16_collision.png` against the art after you set a mask.
 - **Pixel rule.** A pixel is solid when its center lies in a solid triangle. A center on a
   quadrant diagonal lies on the edge of two triangles, and it is solid when either one is.
@@ -1130,7 +1194,8 @@ Place objects in the Logic group, with Locations and Routes as the other allowed
 - Every house door has a `<House>Door` point with `enter_house`, a matching `<House>Exit`
   in `village_interiors.tmx`, an entry in `HOUSE_LINKS`, and a walkable cell below it.
 - Single trees never touch another tree, and loose trees sit near roads.
-- No `EMPTY` (`0x00`) cell is painted, and the floor mixes sparse and dense grass cells.
+- No cell of an outdoor map is unpainted or blank, and the floor mixes sparse and dense grass
+  cells.
 - The spawn is passable, and every named point and route is reachable from the spawn
   over passable tiles.
 - Every fully walkable cell is reachable from the spawn once listed fences are open, except
@@ -1141,6 +1206,7 @@ Place objects in the Logic group, with Locations and Routes as the other allowed
   [Raised areas](#raised-areas) selects. Ramps, caves and mines replace a `CLIFF_WALL`.
 - Every fence arm meets a matching arm, every run ends in an end piece or a corner, and
   every pen has an opening.
+- Every track arm meets a matching arm, and every hoist, oak and fallen trunk is whole.
 - Every cave, mine and hole has a `take_passage` point on its cell and a row in `AreaPassages`.
 - Every object's mask is one of the convex shapes, states of one thing share a mask, and a
   torch stands clear of the path.
@@ -1150,8 +1216,9 @@ Place objects in the Logic group, with Locations and Routes as the other allowed
   the spawn.
 - Route waypoints are on passable tiles and clear of edges and corners.
 - No large clumps of `TREE_ROUND` sit next to each other. Groups use the tiling pieces.
-- Each building has exactly one door, on an interior base wall tile (`0x84` or `0x85`).
-- Every base wall run starts and ends with a side piece (`0xc0` or `0xc2`, or `0x93` or
-  `0x96`), or is a single `0xc3`.
+- Each building has exactly one door, on an interior base wall tile (`0x84`, `0x85` or
+  `DOOR_ARCHED`).
+- Every base wall run starts and ends with a side piece (`0xc0` and `0xc2`), or is a single
+  `0xc3`.
 - Every tree seam matches its neighbor. Seams may face outside the map (see Round trees).
 - Device QA passes when a change touches NPCs, collisions or sightlines.

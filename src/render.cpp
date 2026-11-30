@@ -390,6 +390,9 @@ RPG_NOINLINE static void draw_tiles(Camera camera, uint8_t height) {
     static_assert(TILE_OUTSIDE == UINT8_MAX);
     View view = world_view(camera);
     uint8_t rows = (uint8_t)((height - view.top + TILE - 1) >> TILE_SHIFT);
+    // The outside sentinel is skipped, so a map with unpainted cells starts from black.
+    if(tileset_has_outside(cache.tileset))
+        avm_draw_filled_rect_black(0, 0, DISPLAY_WIDTH, height);
     avm_set_sprite(tileset_phase_sprites(cache.tileset, tile_phase(game.ticks)));
     avm_draw_tilemap_u8_overwrite_skip(
         view.left, view.top, view.tiles, VIEW_SPAN_WIDTH, rows, CACHE_WIDTH);

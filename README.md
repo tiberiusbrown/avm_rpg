@@ -307,10 +307,12 @@ dialog. Animated tiles cost nothing per tile: each of the four phases has its ow
 sheet. The tile and map rules are in `assets/maps/AUTHORING.md`. The same tiles decide what the
 player hears: see the environment sounds under the music section above.
 
-The outdoor map is 64x64 tiles. Its upper half holds the starting clearing, the boulder gate, a
+The outdoor map is 64x96 tiles. Its top third holds the starting clearing, the boulder gate, a
 southern clearing with the mine door of the laser vault, and the village with its river and bridge,
-walled by cliffs, water and woods. Across the bridge, the lower half is open country with the
-road, the watchtower, a ruin, a pond and an old camp. The village houses stand at uneven
+walled by cliffs, water and woods. Across the bridge is open country with the road, the watchtower,
+a ruin, a pond and an old camp. Where a landslide buries the road, a way leads round it through an
+abandoned quarry into the southern lowlands, with a stream, two bridges, meadows, woods and a great
+oak. The village houses stand at uneven
 distances along winding streets with signs by their doors. Alden's home, Eliza's home, Garrick's
 home, the Shop, the Inn and an abandoned house share the village interiors map: face a door and
 press A to enter, and walk out through the exit at the bottom of the room to leave. The lights-out

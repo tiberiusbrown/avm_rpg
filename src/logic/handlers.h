@@ -4,8 +4,10 @@
 // Handler logic is split by environment. The shared machinery comes first, because the
 // environments register their tables with it.
 #include "mechanisms.h"
+#include "ground_decor.h"
 #include "area_village.h"
 #include "south_road.h"
+#include "stone_guardian.h"
 #include "area_ritual.h"
 #include "area_village_caves.h"
 #include "area_laser_vault.h"

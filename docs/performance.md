@@ -1377,3 +1377,22 @@ announcement draws from a shallow frame, and enemy sites build their locations f
 keeps map positions out of memory.
 
 The world map overview doubled to 2,048 bytes with the map's height.
+
+## Quarry and southern lowlands (2026-11-30)
+
+The outdoor map grew to 64x96 tiles. Measured on the device QA guest with a scratch scenario that
+places the traveler on 400 reachable tiles from row 58 down, then walks 64 frames from each in
+random directions: 25,200 frames, none over 320,000 cycles, with a worst frame of 225,919 and
+averages of about 163,000. Scrolling the taller Map screen from top to bottom took at most 60,902
+cycles a frame.
+
+| Resource (`rpg`) | Before | After |
+|---|---:|---:|
+| Static RAM, bytes | 708 | 708 |
+| Stack bound, bytes | 252 | 252 |
+| `.text`, bytes | 165,172 | 165,169 |
+| `.rodata`, bytes | 352,249 | 357,241 |
+
+The added read-only data is mostly the map's second 2,048 bytes, the world map overview's growth
+from 2,048 to 3,072 bytes, the chunk tables for the new rows and the five tile frames by which each
+world sprite sheet grew. The 31 new tiles fill the free cells below atlas row `E`.

@@ -27,7 +27,7 @@ content, persistent state, and dependencies. It contains no dialog prose.
 
 | Area | ID | Tileset | Implemented use |
 |---|---:|---|---|
-| `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, the southern clearing with the mine door of the laser vault, the village with its river bridge and, south of the river, the countryside with the watchtower, a ruin, a pond, an old camp and a chest (§7.9; 64x64) |
+| `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, the southern clearing with the mine door of the laser vault, the village with its river bridge and, south of the river, the countryside with the watchtower, a ruin, a pond, an old camp and a chest (§7.9), then the abandoned quarry and the southern lowlands (§7.10; 64x96) |
 | `AREA_VILLAGE_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop, the Inn, the abandoned house and Garrick's home (112x11) |
 | `AREA_RITUAL` | 3 | Dungeon | The ritual chamber of the opening cutscene (30x14). No door, passage, actor or handler leads there, and the player never enters it |
 | `AREA_VILLAGE_CAVES` | 4 | Cave | The caves near the village, one cave to a room: the lights-out cave (10x9) |
@@ -189,7 +189,10 @@ fourteen bytes. Defeat bits 49–50 are the clearing's group and 51–52 the wat
 - **Save compatibility:** version 31 adds `NPC_GARRICK`, which moves every enemy identity up by
   one, ten world flags and Garrick's 24-bit record, which widen the flag set to fourteen bytes;
   it doubles the outdoor map's height, adds `AREA_WATCHTOWER`, widens the village interiors and
-  appends eight enemy spawns. Version 30 adds the crystal cave's two world flags, which widen the
+  appends eight enemy spawns. The quarry and southern lowlands extend the outdoor map to 96 rows
+  and keep version 31: the layout of the save is unchanged, every earlier coordinate and actor stays
+  valid, loading takes the area's size from the map, and a player standing where a cell along the old
+  south edge became more solid is moved clear. Version 30 adds the crystal cave's two world flags, which widen the
   flag set to ten bytes, and a load now resumes the saved tick counter. Version 29 added the NPC identities 10–20, which moves every enemy
   identity up by eleven, and three world flags; it splits the dungeons' shared area into
   `AREA_LASER_VAULT` (5) and `AREA_INSCRIPTION_SHRINE` (6), widens the village interiors and moves
@@ -344,7 +347,7 @@ Prerequisite: completion of Trouble Close to Home, in the same conversation.
 | State or transition | Requirements | Action / result |
 |---|---|---|
 | Start | Bram's report conversation | `quest_start` and `quest_select`; set `FLAG_WATCHMAN_STARTED` |
-| Countryside | Walk south across the bridge | The lower half of `AREA_OUTDOOR`, with four avoidable roaming creatures (§6.3) |
+| Countryside | Walk south across the bridge | Rows 32–63 of `AREA_OUTDOOR`, with four avoidable roaming creatures (§6.3) |
 | Find Garrick | Talk to Garrick in the watchtower | Set `FLAG_GARRICK_FOUND`. With the tower's creatures alive he asks for help; reminders follow. The cot rests the party at any time (§7.9) |
 | Clear the tower | Contact with the skeleton or the bat by `TowerSkeleton`/`TowerBat` | One battle against both; victory sets both defeat flags, removes both and Alden speaks. May happen before Garrick is found |
 | Set out | Talk to Garrick after the tower is cleared (or on finding him then) | Set `FLAG_GARRICK_LEADING`; he walks out of the room (`GarrickLeavesTower`) |
@@ -804,7 +807,7 @@ The choice count is derived from level and learned ranks. Learned movement rank 
 | `ENEMY_GOBLIN` | Goblin | 8 | Leap 1 | Shoot 1 | 2 | 26 |
 | `ENEMY_GHOST` | Ghost | 11 | Glide 3 | Drain 2 | 2 | 27 |
 | `ENEMY_MUSHROOM` | Mushroom | 10 | Step 1 | Blast 1 | 2 | 28 |
-| `ENEMY_GOLEM` | Golem | 18 | Step 3 | Impact 4 | 3 | 30 |
+| `ENEMY_GOLEM` | Golem | 24 | Step 3 | Impact 4 | 3 | 30 |
 | `ENEMY_HOODED_CULTIST` | Hooded Cultist | 14 | Vault 2 | Shoot 4 | 5 | 31 |
 
 ### 6.3 Authored map encounters (catalog order is save-sensitive)
@@ -861,7 +864,8 @@ and four boulders are the only barrier between the clearing and the village.
 
 Stepped cliffs, water and stands of trees surround the clearings and the village. The only
 exit from the village is the bridge south, which Bram holds until Trouble Close to Home is complete. The road
-runs on from it into the countryside, the lower half of the same map (§7.9).
+runs on from it into the countryside (§7.9), the quarry and the southern lowlands (§7.10), all on
+the same map.
 
 Each clearing has its own way to the village, and neither leads to the other. The starting
 clearing is reached through the boulder gate. A path along the south of the lake leads from the
@@ -1146,7 +1150,8 @@ of it, separate it from the village, with the bridge as the only way across. Its
 Saving is allowed in both areas. The Map screen scrolls over the whole outdoor map.
 
 **Countryside.** The road forks (`SouthRoadForkSign`) west to the watchtower and east to the pond; a
-third branch runs south to `SouthRoadSouthSign`, where fallen rock closes it. An old camp
+third branch runs south to `SouthRoadSouthSign`, where fallen rock closes it; the way round it
+leaves the road just north of the sign (§7.10). An old camp
 (`CampRemains`) lies northwest, and a path leads east from the tower clearing to the ruin, a broken
 ring of stones around a permanent copy of the mark (`RuinsMark`, `RuinPillar`). The content test
 checks that a traveler can reach the tower's door without coming within reach of any creature, that
@@ -1158,6 +1163,32 @@ Garrick's route is open, and that the mark shows wherever the ruin scene can sta
 **Watchtower.** `WatchtowerDoor` leads into one room with Garrick's cot (`WatchtowerCot`). A facing
 the cot restores every member to full HP and AP (`party_rest`) with the inn's night fade, at no
 cost, any number of times.
+
+### 7.10 The abandoned quarry and the southern lowlands
+
+Geography only: no quest, NPC, creature, item, sign, handler, interior or flag. Everything here is
+open as soon as the countryside is, with no further predicate, and saving is allowed as elsewhere
+outdoors.
+
+**Landslide.** The old road still ends against the fallen rock (`LandslideNorth`, rows 61–66), and
+shows again below it (`LandslideSouth`). Nothing opens it yet.
+
+**Quarry bypass** (about columns 6–32, rows 61–79). A branch of road leaves the south road westward
+and becomes overgrown paving, which runs down a cutting into the quarry and out east to the road
+below the landslide. The quarry has stepped faces, a recessed working yard (`QuarryWorkYard`, one
+8x4 chunk of walkable floor, left for a later puzzle), mine track with carts, a hoist, dressed stone, a
+shut equipment shed and a loading terrace with a ramp. A second path leaves it south to the
+meadow. None of these objects responds to A.
+
+**Southern lowlands** (rows 64–95). The road runs south over a bridge across a stream and ends at
+boulders near the south edge. A branch runs east to boulders at the east edge. A second path
+crosses the stream by an east-west bridge and joins that branch, so either bridge alone leads to
+the far bank. East of the road a clearing holds a great oak; in the south-west a nook lies under a
+crag, and open meadow lies between it and the road.
+
+The map markers `LandslideNorth`, `LandslideSouth` and `QuarryWorkYard` carry no handler, and no
+game code reads them yet. The content test proves that the old road cannot be passed except through
+the quarry, that the yard is open, that each stream bridge suffices alone, and that the track joins.
 
 ## 8. Global invariants and design extension checklist
 

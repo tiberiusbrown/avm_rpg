@@ -31,6 +31,12 @@ inline constexpr uint8_t OVERLAY_EMPTY = 0xFF;
 // The crystal cave's frames are the crest of a shockwave as it passes over a tile, bowing away
 // from its crystal in eight directions clockwise from north, and the motes that rise from a tile
 // that the next wave will cross.
+//
+// The stone guardian of the south road: standing, half gathered from the fallen rock, and the
+// rubble that it falls to.
+//
+// The ground decorations that appear in a place or two: the four quarters of a scorched mark, and
+// the torn ends and one turn of the quarry's track (logic/ground_decor.h). They cover their cells.
 enum OVERLAY_FRAME : uint8_t {
     OVERLAY_BEAM_HORIZONTAL,
     OVERLAY_BEAM_VERTICAL,
@@ -77,6 +83,18 @@ enum OVERLAY_FRAME : uint8_t {
     OVERLAY_WAVE_WEST,
     OVERLAY_WAVE_NORTH_WEST,
     OVERLAY_WAVE_OMEN,
+    OVERLAY_GUARDIAN,
+    OVERLAY_GUARDIAN_GATHERING,
+    OVERLAY_GUARDIAN_RUBBLE,
+    OVERLAY_SCORCH_NORTH_WEST,
+    OVERLAY_SCORCH_NORTH_EAST,
+    OVERLAY_SCORCH_SOUTH_WEST,
+    OVERLAY_SCORCH_SOUTH_EAST,
+    OVERLAY_RAIL_END_NORTH,
+    OVERLAY_RAIL_END_SOUTH,
+    OVERLAY_RAIL_END_EAST,
+    OVERLAY_RAIL_END_WEST,
+    OVERLAY_RAIL_EAST_NORTH,
     OVERLAY_FRAME_COUNT
 };
 

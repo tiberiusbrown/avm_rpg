@@ -12,7 +12,7 @@
 #include "story.h"
 #include "tile_ids.h"
 
-// The countryside south of the river, the southern half of the outdoor map, with the old
+// The countryside south of the river, in the middle of the outdoor map, with the old
 // watchtower, a ruin and the one room of the watchtower. This header owns Garrick's policy and
 // content, the creatures that roam the countryside, and the handlers of the chest and the cot. The
 // outdoor area's tables are in area_village.h.

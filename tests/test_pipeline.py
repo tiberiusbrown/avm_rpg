@@ -21,6 +21,7 @@ from generate_assets import (
     ACTOR_COLUMNS,
     COLLISION_OVERLAY,
     map_preview_path,
+    DECOR_HANDLER,
     OUTSIDE_PREVIEW_GRAY,
     collision_overlay,
     collision_pixel_solid,
@@ -29,6 +30,7 @@ from generate_assets import (
     load_tilesets,
     load_world,
     map_previews,
+    overlay_frame_names,
     read_battle_arrow_frames,
     read_battle_damage_frames,
     read_battle_target_frames,
@@ -119,12 +121,15 @@ class Pipeline(unittest.TestCase):
 
     def fit_objects(self, width, height):
         """Move every named marker into a small map as a point: the spawn in the middle, the
-        rest on distinct tiles, so that the map is still a valid authoring input."""
+        rest on distinct tiles, so that the map is still a valid authoring input. Unnamed
+        handler points are dropped."""
         spawn = (width // 2, height // 2)
         free = [(x, y) for y in range(height) for x in range(width) if (x, y) != spawn]
+        for group in self.tree.getroot().findall("objectgroup"):
+            for obj in group.findall("object"):
+                if not obj.get("name"):
+                    group.remove(obj)
         for obj in self.tree.getroot().iter("object"):
-            if not obj.get("name"):
-                continue
             # A region would not fit; its marker becomes a point.
             obj.attrib.pop("width", None)
             obj.attrib.pop("height", None)
@@ -1058,21 +1063,33 @@ class MapPreviews(unittest.TestCase):
     def test_each_tile_is_its_atlas_cell_at_native_size(self):
         maps, _, _ = load_world(ROOT)
         previews = map_previews(ROOT)
+        frames = overlay_frame_names(ROOT)
+        overlay = Image.open(ROOT / "assets/images/overlay16.png").convert("RGBA")
         for m in maps:
             # Each map is drawn from the atlas of its own tileset.
             atlas = Image.open(next(iter(m.tiles.values()))["image"]).convert("L")
             name = map_preview_path(m.symbol)
             image = Image.open(io.BytesIO(previews[name])).convert("L")
             self.assertEqual(image.size, (m.width * 16, m.height * 16), name)
+            # The ground decorations that the overlay always lays on the map.
+            decor = {(p["tx"], p["ty"]): frames.index(o["handler"][len(DECOR_HANDLER):].upper())
+                     for o in m.objects if (o["handler"] or "").startswith(DECOR_HANDLER)
+                     for p in o["points"]}
+            outside = OUTSIDE_PREVIEW_GRAY if m.tileset == "world" else 0
             for index, runtime in enumerate(m.data):
                 x, y = index % m.width * 16, index // m.width * 16
                 cell = image.crop((x, y, x + 16, y + 16)).tobytes()
                 if runtime == 255:
-                    self.assertEqual(set(cell), {OUTSIDE_PREVIEW_GRAY}, (name, x, y))
+                    self.assertEqual(set(cell), {outside}, (name, x, y))
                     continue
                 left, top = runtime % 16 * 16, runtime // 16 * 16
-                expected = atlas.crop((left, top, left + 16, top + 16)).tobytes()
-                self.assertEqual(cell, expected, (name, x, y, runtime))
+                expected = atlas.crop((left, top, left + 16, top + 16))
+                frame = decor.get((x // 16, y // 16))
+                if frame is not None:
+                    left, top = frame % 8 * 16, frame // 8 * 16
+                    art = overlay.crop((left, top, left + 16, top + 16))
+                    expected.paste(art.convert("L"), (0, 0), art)
+                self.assertEqual(cell, expected.tobytes(), (name, x, y, runtime))
 
 
 if __name__ == "__main__":

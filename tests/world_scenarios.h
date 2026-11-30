@@ -26,7 +26,7 @@ static void run_world_scenarios() {
     CHECK(TILE_COUNT == 255 && TILE_OUTSIDE == 255 && TILE_SIGN == 0x41);
     CHECK(tile_solid(TILE_OUTSIDE) && !tile_portal(TILE_OUTSIDE));
     CHECK(!tile_solid(TILE_GRASS_06) && !tile_solid(TILE_FLOWERS_26) && tile_solid(TILE_SIGN));
-    CHECK(tile_solid(TILE_EMPTY) && tile_solid(TILE_SWITCH_LEFT) && tile_solid(TILE_POT));
+    CHECK(tile_solid(TILE_ATLAS_00) && tile_solid(TILE_POT));
     CHECK(tile_solid(TILE_POT_BROKEN) && tile_solid(TILE_CHEST_CLOSED) && tile_solid(TILE_CHEST_OPEN));
     game.dimensions = {MAX_MAP_WIDTH, MAX_MAP_HEIGHT};
     reload_tile_window(cache, LARGE_TILES.tiles, {MAX_MAP_WIDTH, MAX_MAP_HEIGHT},

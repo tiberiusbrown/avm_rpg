@@ -3,6 +3,20 @@
 #pragma once
 #include "chunk.h"
 #include "map_positions.h"
+namespace {
+inline constexpr TilePos GENERATED_TILE_1_71_0{1, 32, 52};
+inline constexpr TilePos GENERATED_TILE_1_72_0{1, 31, 53};
+inline constexpr TilePos GENERATED_TILE_1_73_0{1, 32, 53};
+inline constexpr TilePos GENERATED_TILE_1_74_0{1, 19, 68};
+inline constexpr TilePos GENERATED_TILE_1_75_0{1, 28, 69};
+inline constexpr TilePos GENERATED_TILE_1_76_0{1, 28, 71};
+inline constexpr TilePos GENERATED_TILE_1_77_0{1, 14, 73};
+inline constexpr TilePos GENERATED_TILE_1_78_0{1, 17, 73};
+inline constexpr TilePos GENERATED_TILE_1_79_0{1, 19, 73};
+inline constexpr TilePos GENERATED_TILE_1_80_0{1, 26, 73};
+inline constexpr TilePos GENERATED_TILE_1_81_0{1, 8, 76};
+inline constexpr TilePos GENERATED_TILE_1_82_0{1, 14, 76};
+}
 namespace handler_impl {
 struct EmptyHandler {};
 template <typename T> inline constexpr bool authored_handler = false;
@@ -19,6 +33,24 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler crystal_cave_spikes(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler crystal_cave_stone(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler decor_rail_east_north(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler decor_rail_end_east(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler decor_rail_end_north(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler decor_rail_end_south(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler decor_rail_end_west(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler decor_scorch_north_east(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler decor_scorch_north_west(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler decor_scorch_south_east(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler decor_scorch_south_west(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler enter_house(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -42,6 +74,10 @@ EmptyHandler inscription_shrine_rune(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler inscription_shrine_seal(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler landslide(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler landslide_sign(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler laser_vault_beam(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler laser_vault_mirror(Tag<POS, STAGE>) { return {}; }
@@ -51,6 +87,14 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler lights_out_cave_entrance(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler lights_out_cave_plate(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_mark_north_east(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_mark_north_west(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_mark_south_east(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_mark_south_west(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler open_chest(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -96,6 +140,78 @@ constexpr bool implemented_crystal_cave_stone() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_crystal_cave_stone() {
     crystal_cave_stone(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_decor_rail_east_north() {
+    return authored_handler<decltype(decor_rail_east_north(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_decor_rail_east_north() {
+    decor_rail_east_north(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_decor_rail_end_east() {
+    return authored_handler<decltype(decor_rail_end_east(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_decor_rail_end_east() {
+    decor_rail_end_east(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_decor_rail_end_north() {
+    return authored_handler<decltype(decor_rail_end_north(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_decor_rail_end_north() {
+    decor_rail_end_north(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_decor_rail_end_south() {
+    return authored_handler<decltype(decor_rail_end_south(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_decor_rail_end_south() {
+    decor_rail_end_south(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_decor_rail_end_west() {
+    return authored_handler<decltype(decor_rail_end_west(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_decor_rail_end_west() {
+    decor_rail_end_west(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_decor_scorch_north_east() {
+    return authored_handler<decltype(decor_scorch_north_east(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_decor_scorch_north_east() {
+    decor_scorch_north_east(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_decor_scorch_north_west() {
+    return authored_handler<decltype(decor_scorch_north_west(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_decor_scorch_north_west() {
+    decor_scorch_north_west(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_decor_scorch_south_east() {
+    return authored_handler<decltype(decor_scorch_south_east(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_decor_scorch_south_east() {
+    decor_scorch_south_east(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_decor_scorch_south_west() {
+    return authored_handler<decltype(decor_scorch_south_west(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_decor_scorch_south_west() {
+    decor_scorch_south_west(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_enter_house() {
@@ -186,6 +302,22 @@ void dispatch_inscription_shrine_seal() {
     inscription_shrine_seal(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_landslide() {
+    return authored_handler<decltype(landslide(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_landslide() {
+    landslide(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_landslide_sign() {
+    return authored_handler<decltype(landslide_sign(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_landslide_sign() {
+    landslide_sign(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_laser_vault_beam() {
     return authored_handler<decltype(laser_vault_beam(Tag<POS, STAGE>{}))>;
 }
@@ -224,6 +356,38 @@ constexpr bool implemented_lights_out_cave_plate() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_lights_out_cave_plate() {
     lights_out_cave_plate(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_mark_north_east() {
+    return authored_handler<decltype(mine_mark_north_east(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_mark_north_east() {
+    mine_mark_north_east(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_mark_north_west() {
+    return authored_handler<decltype(mine_mark_north_west(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_mark_north_west() {
+    mine_mark_north_west(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_mark_south_east() {
+    return authored_handler<decltype(mine_mark_south_east(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_mark_south_east() {
+    mine_mark_south_east(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_mark_south_west() {
+    return authored_handler<decltype(mine_mark_south_west(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_mark_south_west() {
+    mine_mark_south_west(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_open_chest() {
@@ -296,6 +460,33 @@ struct Handler {
     void crystal_cave_stone() {
         handler_impl::dispatch_crystal_cave_stone<POS, STAGE>();
     }
+    void decor_rail_east_north() {
+        handler_impl::dispatch_decor_rail_east_north<POS, STAGE>();
+    }
+    void decor_rail_end_east() {
+        handler_impl::dispatch_decor_rail_end_east<POS, STAGE>();
+    }
+    void decor_rail_end_north() {
+        handler_impl::dispatch_decor_rail_end_north<POS, STAGE>();
+    }
+    void decor_rail_end_south() {
+        handler_impl::dispatch_decor_rail_end_south<POS, STAGE>();
+    }
+    void decor_rail_end_west() {
+        handler_impl::dispatch_decor_rail_end_west<POS, STAGE>();
+    }
+    void decor_scorch_north_east() {
+        handler_impl::dispatch_decor_scorch_north_east<POS, STAGE>();
+    }
+    void decor_scorch_north_west() {
+        handler_impl::dispatch_decor_scorch_north_west<POS, STAGE>();
+    }
+    void decor_scorch_south_east() {
+        handler_impl::dispatch_decor_scorch_south_east<POS, STAGE>();
+    }
+    void decor_scorch_south_west() {
+        handler_impl::dispatch_decor_scorch_south_west<POS, STAGE>();
+    }
     void enter_house() {
         handler_impl::dispatch_enter_house<POS, STAGE>();
     }
@@ -329,6 +520,12 @@ struct Handler {
     void inscription_shrine_seal() {
         handler_impl::dispatch_inscription_shrine_seal<POS, STAGE>();
     }
+    void landslide() {
+        handler_impl::dispatch_landslide<POS, STAGE>();
+    }
+    void landslide_sign() {
+        handler_impl::dispatch_landslide_sign<POS, STAGE>();
+    }
     void laser_vault_beam() {
         handler_impl::dispatch_laser_vault_beam<POS, STAGE>();
     }
@@ -343,6 +540,18 @@ struct Handler {
     }
     void lights_out_cave_plate() {
         handler_impl::dispatch_lights_out_cave_plate<POS, STAGE>();
+    }
+    void mine_mark_north_east() {
+        handler_impl::dispatch_mine_mark_north_east<POS, STAGE>();
+    }
+    void mine_mark_north_west() {
+        handler_impl::dispatch_mine_mark_north_west<POS, STAGE>();
+    }
+    void mine_mark_south_east() {
+        handler_impl::dispatch_mine_mark_south_east<POS, STAGE>();
+    }
+    void mine_mark_south_west() {
+        handler_impl::dispatch_mine_mark_south_west<POS, STAGE>();
     }
     void open_chest() {
         handler_impl::dispatch_open_chest<POS, STAGE>();

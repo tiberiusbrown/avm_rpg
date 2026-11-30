@@ -26,6 +26,10 @@ struct EnemyHooks {
 
     static void victory() {}
     static void after_victory() {}
+
+    // An actorless spawn never stands in the world: it is never available, and a handler starts
+    // its battle with encounter_contact.
+    static constexpr bool actorless = false;
 };
 
 // Defeats every spawn of a group that fights as one battle, whichever of them the traveler met:

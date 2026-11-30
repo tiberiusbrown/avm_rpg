@@ -31,6 +31,69 @@ struct MapOperation_crystal_cave_stone {
         Handler<POS, STAGE>{}.crystal_cave_stone();
     }
 };
+struct MapOperation_decor_rail_east_north {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_decor_rail_east_north<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.decor_rail_east_north();
+    }
+};
+struct MapOperation_decor_rail_end_east {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_decor_rail_end_east<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.decor_rail_end_east();
+    }
+};
+struct MapOperation_decor_rail_end_north {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_decor_rail_end_north<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.decor_rail_end_north();
+    }
+};
+struct MapOperation_decor_rail_end_south {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_decor_rail_end_south<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.decor_rail_end_south();
+    }
+};
+struct MapOperation_decor_rail_end_west {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_decor_rail_end_west<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.decor_rail_end_west();
+    }
+};
+struct MapOperation_decor_scorch_north_east {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_decor_scorch_north_east<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.decor_scorch_north_east();
+    }
+};
+struct MapOperation_decor_scorch_north_west {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_decor_scorch_north_west<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.decor_scorch_north_west();
+    }
+};
+struct MapOperation_decor_scorch_south_east {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_decor_scorch_south_east<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.decor_scorch_south_east();
+    }
+};
+struct MapOperation_decor_scorch_south_west {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_decor_scorch_south_west<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.decor_scorch_south_west();
+    }
+};
 struct MapOperation_enter_house {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_enter_house<POS, STAGE>();
@@ -108,6 +171,20 @@ struct MapOperation_inscription_shrine_seal {
         Handler<POS, STAGE>{}.inscription_shrine_seal();
     }
 };
+struct MapOperation_landslide {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_landslide<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.landslide();
+    }
+};
+struct MapOperation_landslide_sign {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_landslide_sign<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.landslide_sign();
+    }
+};
 struct MapOperation_laser_vault_beam {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_laser_vault_beam<POS, STAGE>();
@@ -141,6 +218,34 @@ struct MapOperation_lights_out_cave_plate {
         handler_impl::implemented_lights_out_cave_plate<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.lights_out_cave_plate();
+    }
+};
+struct MapOperation_mine_mark_north_east {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_mark_north_east<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_mark_north_east();
+    }
+};
+struct MapOperation_mine_mark_north_west {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_mark_north_west<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_mark_north_west();
+    }
+};
+struct MapOperation_mine_mark_south_east {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_mark_south_east<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_mark_south_east();
+    }
+};
+struct MapOperation_mine_mark_south_west {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_mark_south_west<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_mark_south_west();
     }
 };
 struct MapOperation_open_chest {
@@ -210,20 +315,49 @@ template <> struct MapHandlers<1> {
     MapSite<positions::GarrickSign, MapOperation_show_message>,
     MapSite<positions::InnDoor, MapOperation_enter_house>,
     MapSite<positions::InnSign, MapOperation_show_message>,
+    MapSite<positions::Landslide_0, MapOperation_landslide>,
+    MapSite<positions::Landslide_1, MapOperation_landslide>,
+    MapSite<positions::Landslide_2, MapOperation_landslide>,
+    MapSite<positions::Landslide_3, MapOperation_landslide>,
+    MapSite<positions::Landslide_4, MapOperation_landslide>,
+    MapSite<positions::Landslide_5, MapOperation_landslide>,
+    MapSite<positions::Landslide_6, MapOperation_landslide>,
+    MapSite<positions::Landslide_7, MapOperation_landslide>,
+    MapSite<positions::Landslide_8, MapOperation_landslide>,
+    MapSite<positions::Landslide_9, MapOperation_landslide>,
+    MapSite<positions::Landslide_10, MapOperation_landslide>,
+    MapSite<positions::Landslide_11, MapOperation_landslide>,
+    MapSite<positions::Landslide_12, MapOperation_landslide>,
+    MapSite<positions::Landslide_13, MapOperation_landslide>,
+    MapSite<positions::Landslide_14, MapOperation_landslide>,
+    MapSite<positions::Landslide_15, MapOperation_landslide>,
     MapSite<positions::LaserVaultEntrance, MapOperation_take_passage>,
     MapSite<positions::LightsOutCaveEntrance, MapOperation_lights_out_cave_entrance>,
-    MapSite<positions::MineMarking, MapOperation_show_state>,
-    MapSite<positions::MineMarkingNorthEast, MapOperation_show_state>,
-    MapSite<positions::MineMarkingSouthEast, MapOperation_show_state>,
-    MapSite<positions::MineMarkingSouthWest, MapOperation_show_state>,
+    MapSite<positions::MineMarking, MapOperation_mine_mark_north_west>,
+    MapSite<positions::MineMarkingNorthEast, MapOperation_mine_mark_north_east>,
+    MapSite<positions::MineMarkingSouthEast, MapOperation_mine_mark_south_east>,
+    MapSite<positions::MineMarkingSouthWest, MapOperation_mine_mark_south_west>,
     MapSite<positions::RuinPillar, MapOperation_show_message>,
+    MapSite<positions::RuinsMark, MapOperation_decor_scorch_north_west>,
     MapSite<positions::ShopDoor, MapOperation_enter_house>,
     MapSite<positions::ShopSign, MapOperation_show_message>,
     MapSite<positions::SouthRoadChest, MapOperation_open_chest>,
     MapSite<positions::SouthRoadForkSign, MapOperation_show_message>,
-    MapSite<positions::SouthRoadSouthSign, MapOperation_show_message>,
+    MapSite<positions::SouthRoadSouthSign, MapOperation_landslide_sign>,
     MapSite<positions::WatchtowerDoor, MapOperation_enter_house>,
-    MapSite<positions::WatchtowerSign, MapOperation_show_message>
+    MapSite<positions::WatchtowerSign, MapOperation_show_message>,
+    MapSite<GENERATED_TILE_1_71_0, MapOperation_decor_scorch_north_east>,
+    MapSite<GENERATED_TILE_1_72_0, MapOperation_decor_scorch_south_west>,
+    MapSite<GENERATED_TILE_1_73_0, MapOperation_decor_scorch_south_east>,
+    MapSite<GENERATED_TILE_1_74_0, MapOperation_decor_rail_end_north>,
+    MapSite<GENERATED_TILE_1_75_0, MapOperation_decor_rail_end_north>,
+    MapSite<GENERATED_TILE_1_76_0, MapOperation_decor_rail_end_south>,
+    MapSite<GENERATED_TILE_1_77_0, MapOperation_decor_rail_end_west>,
+    MapSite<GENERATED_TILE_1_78_0, MapOperation_decor_rail_end_east>,
+    MapSite<GENERATED_TILE_1_79_0, MapOperation_decor_rail_east_north>,
+    MapSite<GENERATED_TILE_1_80_0, MapOperation_decor_rail_end_east>,
+    MapSite<GENERATED_TILE_1_81_0, MapOperation_decor_rail_end_west>,
+    MapSite<GENERATED_TILE_1_82_0, MapOperation_decor_rail_end_east>
 >;
 };
 template <> struct MapHandlers<2> {

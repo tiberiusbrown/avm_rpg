@@ -31,10 +31,17 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_WATCHMAN_ESCORT,  // At the watchtower, as Garrick sets out for the ruin.
     DEBUG_START_WATCHMAN_REPORT,  // Facing Bram beside the bridge, with the ruin seen.
     DEBUG_START_GARRICK_HOME,     // In Garrick's home, before asking them to join.
+    // Above the rocks of the stone guardian, with every quest done, from the least prepared to
+    // the best. docs/content_authoring.md lists the party of each.
+    DEBUG_START_GUARDIAN_UNPREPARED, // Level 3, nothing equipped: a fight that cannot be won.
+    DEBUG_START_GUARDIAN_ARMED,      // Level 3, Leap and Rend, one piece of armor: hard.
+    DEBUG_START_GUARDIAN_EVEN,       // Level 4, Charge and Strike, weapon and armor: even.
+    DEBUG_START_GUARDIAN_VETERAN,    // Level 4, Charge and Reach, every slot filled: strong.
+    DEBUG_START_GUARDIAN_COMPANION,  // Level 3, Glide and Arc, bare, with Garrick along.
 };
 
 // The one setting: where the title starts, or DEBUG_START_NONE for the normal game.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_NONE;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_GUARDIAN_EVEN;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

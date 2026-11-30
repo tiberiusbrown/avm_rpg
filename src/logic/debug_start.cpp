@@ -3,6 +3,8 @@
 #include "equipment.h"
 #include "handlers.h"
 
+#include <string.h>
+
 // A new game with the story told as far as the village needs: Alden home, the rat gone and every
 // menu unlocked, so that nothing interrupts what is under test.
 static void start_after_story() {
@@ -100,13 +102,67 @@ static void start_in_quests(DEBUG_START_POINT point) {
     quest_select(QUEST_MISSING_WATCHMAN);
 }
 
+// The party that meets the stone guardian: the traveler's classes, level and perk ranks, what
+// they wear, and whether Garrick came along.
+struct GuardianParty {
+    uint8_t level;
+    MOVEMENT_CLASS movement;
+    ATTACK_CLASS attack;
+    uint8_t movement_rank, attack_rank;
+    ITEM_ID items[SLOT_COUNT];
+    bool companion;
+};
+
+// In the order of the guardian's starts. The perks are the better way of spending them in the
+// balance simulator (tools/simulate_balance.py).
+static constexpr GuardianParty PROGMEM GUARDIAN_PARTIES[] = {
+    {3, MOVEMENT_STEP, ATTACK_STRIKE, 0, 1, {ITEM_NONE, ITEM_NONE, ITEM_NONE}, false},
+    {3, MOVEMENT_LEAP, ATTACK_REND, 0, 1, {ITEM_NONE, ITEM_LEATHER_JERKIN, ITEM_NONE}, false},
+    {4, MOVEMENT_CHARGE, ATTACK_STRIKE, 1, 1,
+     {ITEM_HUNTERS_BLADE, ITEM_LEATHER_JERKIN, ITEM_NONE}, false},
+    {4, MOVEMENT_CHARGE, ATTACK_REACH, 0, 2,
+     {ITEM_HUNTERS_BLADE, ITEM_LEATHER_JERKIN, ITEM_MOON_SHARD}, false},
+    {3, MOVEMENT_GLIDE, ATTACK_ARC, 1, 0, {ITEM_NONE, ITEM_NONE, ITEM_NONE}, true},
+};
+static_assert(sizeof(GUARDIAN_PARTIES) / sizeof(*GUARDIAN_PARTIES) ==
+                  DEBUG_START_GUARDIAN_COMPANION - DEBUG_START_GUARDIAN_UNPREPARED + 1,
+              "a party for every start at the guardian");
+
+static void start_at_guardian(DEBUG_START_POINT point) {
+    GuardianParty wanted;
+    memcpy_P(&wanted, &GUARDIAN_PARTIES[point - DEBUG_START_GUARDIAN_UNPREPARED], sizeof(wanted));
+    start_in_quests(DEBUG_START_GARRICK_HOME);
+    // The quests leave a jerkin; each of these parties brings only its own things. The chests that
+    // held them are open.
+    equipment_unequip(0, SLOT_ARMOR);
+    for(FLAG flag : {FLAG_LASER_VAULT_SOLVED, FLAG_LASER_VAULT_LOOTED,
+                     FLAG_SOUTH_ROAD_CHEST_LOOTED})
+        game.set_flag(flag);
+    PartyMember& traveler = game.party.members[0];
+    traveler.movement_class = wanted.movement;
+    traveler.attack_class = wanted.attack;
+    traveler.level = wanted.level;
+    traveler.experience = 0;
+    traveler.perk_ranks = (uint8_t)(wanted.movement_rank | wanted.attack_rank << 3);
+    for(ITEM_ID item : wanted.items)
+        if(item != ITEM_NONE) {
+            equipment_acquire(item);
+            equipment_equip(0, item);
+        }
+    if(wanted.companion)
+        party_add(party_new_member(NPC_GARRICK, MOVEMENT_CHARGE, ATTACK_REACH));
+    party_rest(game.party);
+}
+
 // Places the player `dx` and `dy` tiles from a map position.
 static void stand_by(TilePos at, int8_t dx, int8_t dy, DIRECTION facing) {
     world_place(at.area, (at.x + dx) * TILE, (at.y + dy) * TILE, facing);
 }
 
 void debug_start(DEBUG_START_POINT point) {
-    if(point >= DEBUG_START_TROUBLE_OFFER)
+    if(point >= DEBUG_START_GUARDIAN_UNPREPARED)
+        start_at_guardian(point);
+    else if(point >= DEBUG_START_TROUBLE_OFFER)
         start_in_quests(point);
     switch(point) {
         case DEBUG_START_LIGHTS_OUT_CAVE:
@@ -144,6 +200,14 @@ void debug_start(DEBUG_START_POINT point) {
             stand_by(inside, 0, 0, NORTH);
             break;
         }
+        case DEBUG_START_GUARDIAN_UNPREPARED:
+        case DEBUG_START_GUARDIAN_ARMED:
+        case DEBUG_START_GUARDIAN_EVEN:
+        case DEBUG_START_GUARDIAN_VETERAN:
+        case DEBUG_START_GUARDIAN_COMPANION:
+            // A step short of the rocks, beside their sign, so that A does not wake them at once.
+            stand_by(positions::LandslideNorth, 0, -1, SOUTH);
+            break;
         default:
             break;
     }

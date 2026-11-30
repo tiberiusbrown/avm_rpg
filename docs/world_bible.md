@@ -58,6 +58,19 @@ the fork stands an old stone watchtower, with a cot inside for the watch. East o
 ruin, a broken ring of weathered stones, one of many old monuments scattered across the region.
 Someone in a neighboring settlement may know more about such monuments.
 
+## The abandoned quarry
+
+A stone quarry lies just west of the landslide, and a way through it leads round to the road beyond.
+Work stopped there long ago: weeds have broken up the paving, carts stand on torn track, dressed
+blocks lie where they were left, and a hoist and a shut equipment shed remain.
+
+## The southern lowlands
+
+South of the quarry and the landslide the land opens out, unlike the walled valley around the
+village: meadows, scattered woods and a stream crossed by two bridges, a great old oak in a clearing
+of its own, and quiet nooks under low crags. The road goes on south, and a track runs east. Fallen
+boulders close both a little farther on.
+
 ## The marks
 
 Where creatures have appeared from nowhere, a mark is burned into the ground: rings, a pointed
@@ -106,6 +119,7 @@ friends, warriors and servants. He is known only as the Hooded Figure.
 
 ## Open questions
 
+- Who worked the quarry, and why they left it.
 - Who the hooded figure is, where the ritual chamber lies, and what had imprisoned the monsters.
 - Where the creatures that appear at the marks come from, who burns the marks, and how they relate
   to the Hooded Figure's circle.

@@ -1,0 +1,17 @@
+// The fallen rock stirs: stones knock together faster and faster over a deep, wavering grind.
+sfx
+volume max
+automation 8ms
+instrument grind {
+    wave noise volume 5
+    noise_retrigger { every 42ms seed 29 }
+    volume_slide { to 11 over 720ms }
+}
+instrument growl {
+    wave pulse duty 50% volume 6
+    frequency_slide { delta 400cents over 720ms }
+    lfo { target pitch depth 130cents period 90ms }
+    volume_slide { to 9 over 720ms }
+}
+channel 1 growl octave 1 { g:720ms }
+channel 3 octave 3 { c:720ms@grind }

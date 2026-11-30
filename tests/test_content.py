@@ -1,9 +1,10 @@
 """Content checks: the village and forest clearing, the countryside south of the river with its
-watchtower, the house interiors with the shop, the inn and the abandoned house, the boulder gate, the cave under the clearing, the laser vault, the
+watchtower, the quarry and lowlands, the house interiors with the shop, the inn and the abandoned house, the boulder gate, the cave under the clearing, the laser vault, the
 inscription shrine, the crystal cave, the ritual chamber and the tile semantics that
 assets/maps/AUTHORING.md, AUTHORING_INTERIOR.md, AUTHORING_CAVE.md and AUTHORING_DUNGEON.md
 describe."""
 
+import copy
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -24,6 +25,11 @@ assert set(by_symbol) == {
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
+# An interior's unpainted cells are the outside sentinel: solid, black and still.
+for area in maps:
+    if area.tileset != "world":
+        area.tiles.setdefault(255, {"symbol": "OUTSIDE", "collision": 0xFFFF, "ambient": "none",
+                                    "phases": [None, None, None]})
 start = names[m.spawn]["tx"], names[m.spawn]["ty"]
 symbol = {tile["symbol"]: index for index, tile in tiles.items()}
 symbol_index = dict(symbol)
@@ -102,7 +108,7 @@ def standing_tiles(positions):
 # Every named world tile and its collision mask. Quadrant bits are TL 0-3, TR 4-7,
 # BL 8-11, BR 12-15.
 for index, name, mask in (
-    (0x00, "EMPTY", 0xFFFF), (0x01, "TREE_PLUS_NORTH", 0xFF00),
+    (0x01, "TREE_PLUS_NORTH", 0xFF00),
     (0x02, "TREE_ROUND", 0x93FF), (0x03, "TREE_CLUMP_TOP_LEFT", 0xFFF0),
     (0x04, "TREE_CLUMP_TOP_RIGHT", 0xFF0F), (0x06, "GRASS_06", 0x0000),
     (0x07, "GRASS_07", 0x0000), (0x08, "GRASS_08", 0x0000),
@@ -123,22 +129,21 @@ for index, name, mask in (
     (0x29, "WATER", 0xFFFF), (0x2A, "WATER_RIGHT", 0xFFFF),
     (0x2B, "WATER_INNER_TOP_RIGHT", 0xFFFF), (0x2C, "WATER_INNER_TOP_LEFT", 0xFFFF),
     (0x2D, "WATER_BOTTOM_INNER_TOP_LEFT", 0xFFFF), (0x2E, "WATER_BOTTOM_INNER_TOP_RIGHT", 0xFFFF),
-    (0x2F, "WATER_INNER_TOP_LEFT_BOTTOM_RIGHT", 0xFFFF), (0x30, "SWITCH_RIGHT", 0xFFC6),
-    (0x31, "SWITCH_LEFT", 0xFFC6), (0x32, "POT", 0xFFC6),
+    (0x2F, "WATER_INNER_TOP_LEFT_BOTTOM_RIGHT", 0xFFFF),
+    (0x32, "POT", 0xFFC6),
     (0x33, "POT_BROKEN", 0xFF00), (0x34, "ROCK_SMALL", 0xFF00),
     (0x35, "ROCKS", 0xFFFF), (0x36, "BOULDER", 0xFFFF),
     (0x37, "BOULDER_CRACKED", 0xFFFF), (0x38, "WATER_BOTTOM_LEFT", 0xFFFF),
     (0x39, "WATER_BOTTOM", 0xFFFF), (0x3A, "WATER_BOTTOM_RIGHT", 0xFFFF),
     (0x3B, "WATER_LEFT_INNER_TOP_RIGHT", 0xFFFF), (0x3C, "WATER_LEFT_INNER_BOTTOM_RIGHT", 0xFFFF),
     (0x3D, "WATER_RIGHT_INNER_TOP_LEFT", 0xFFFF), (0x3E, "WATER_RIGHT_INNER_BOTTOM_LEFT", 0xFFFF),
-    (0x3F, "WATER_CALM", 0xFFFF), (0x40, "ROAD_NESW_ALT", 0x0000),
+    (0x3F, "WATER_CALM", 0xFFFF),
     (0x41, "SIGN", 0xFFFF), (0x42, "CHEST_CLOSED", 0xFFC6),
     (0x43, "CHEST_OPEN", 0xFFC6), (0x44, "ROAD_PATCH", 0x0000),
     (0x45, "ROAD_N", 0x0000), (0x46, "ROAD_E", 0x0000),
     (0x47, "ROAD_NE", 0x0000), (0x48, "CLIFF_TOP_LEFT", 0x0FFF),
     (0x49, "CLIFF_TOP", 0x00FF), (0x4A, "CLIFF_TOP_RIGHT", 0xF0FF),
     (0x4B, "CLIFF_INNER_TOP_LEFT", 0x000F), (0x4C, "CLIFF_INNER_TOP_RIGHT", 0x00F0),
-    (0x4D, "CLIFF_LEFT_RIGHT", 0xFFFF),
     (0x4E, "ROOF_FLAT_CHIMNEY", 0xFFFF), (0x4F, "ROOF_SLOPE_CHIMNEY", 0xCF0C),
     (0x50, "ROAD_INNER_NW", 0x0000),
     (0x51, "ROAD_INNER_NE", 0x0000), (0x52, "ROAD_INNER_SW", 0x0000),
@@ -146,16 +151,14 @@ for index, name, mask in (
     (0x55, "ROAD_NS", 0x0000), (0x56, "ROAD_ES", 0x0000),
     (0x57, "ROAD_NES", 0x0000), (0x58, "CLIFF_LEFT", 0x0F0F),
     (0x59, "GRASS_59", 0x0000), (0x5A, "CLIFF_RIGHT", 0xF0F0),
-    (0x5B, "CLIFF_LEFT_INNER_TOP_RIGHT", 0x0FFF), (0x5C, "CLIFF_RIGHT_INNER_TOP_LEFT", 0xF0FF),
-    (0x5E, "BOULDER_WIDE_LEFT", 0xFFFF), (0x5F, "BOULDER_WIDE_RIGHT", 0xFFFF),
     (0x60, "BRIDGE_WEST", 0x0000), (0x61, "BRIDGE_HORIZONTAL", 0x0000),
     (0x62, "BRIDGE_EAST", 0x0000), (0x64, "ROAD_W", 0x0000),
     (0x65, "ROAD_NW", 0x0000), (0x66, "ROAD_EW", 0x0000),
     (0x67, "ROAD_NEW", 0x0000), (0x68, "CLIFF_WALL_LEFT", 0xFFFF),
     (0x69, "CLIFF_WALL", 0xFFFF), (0x6A, "CLIFF_WALL_RIGHT", 0xFFFF),
     (0x6B, "CLIFF_WALL_ALT", 0xFFFF), (0x6E, "BOULDER_BIG_TOP_LEFT", 0xFFFF),
-    (0x6F, "BOULDER_BIG_TOP_RIGHT", 0xFFFF), (0x70, "BRIDGE_NORTH", 0x0000),
-    (0x71, "BRIDGE_VERTICAL", 0x0000), (0x72, "BRIDGE_SOUTH", 0x0000),
+    (0x6F, "BOULDER_BIG_TOP_RIGHT", 0xFFFF),
+    (0x71, "BRIDGE_VERTICAL", 0x0000),
     (0x74, "ROAD_SW", 0x0000), (0x75, "ROAD_NSW", 0x0000),
     (0x76, "ROAD_ESW", 0x0000), (0x77, "ROAD_NESW", 0x0000),
     (0x78, "CLIFF_RAMP", 0x0000), (0x79, "CLIFF_CAVE", 0x0000),
@@ -165,19 +168,27 @@ for index, name, mask in (
     (0x8B, "FENCE_END_EAST", 0xFF00), (0x8C, "FENCE_END_NORTH", 0x0F00),
     (0x8D, "FENCE_END_SOUTH", 0x0F0F), (0x98, "FENCE_TOP_LEFT", 0xFF00),
     (0x99, "FENCE_TOP_RIGHT", 0x0F00), (0xA8, "FENCE_BOTTOM_LEFT", 0xFF0F),
-    (0xA9, "FENCE_BOTTOM_RIGHT", 0x0F0F), (0xAB, "TOWER_TOP_LEFT", 0xFFFF),
-    (0xAC, "TOWER_TOP", 0xFFFF), (0xAD, "TOWER_TOP_RIGHT", 0xFFFF),
-    (0xBB, "TOWER_WALL_LEFT", 0xFFFF), (0xBC, "TOWER_SLIT", 0xFFFF),
-    (0xBD, "TOWER_WALL_RIGHT", 0xFFFF), (0xCB, "TOWER_BASE_LEFT", 0xFFFF),
-    (0xCC, "TOWER_DOOR", 0xFFFF), (0xCD, "TOWER_BASE_RIGHT", 0xFFFF),
-    (0xD3, "SCORCH_NORTH_WEST", 0x0000), (0xD4, "SCORCH_NORTH_EAST", 0x0000),
-    (0xD5, "SCORCH_SOUTH_WEST", 0x0000), (0xD6, "SCORCH_SOUTH_EAST", 0x0000),
+    (0xA9, "FENCE_BOTTOM_RIGHT", 0x0F0F), (0xAB, "PARAPET_LEFT", 0xFFFF),
+    (0xAC, "PARAPET", 0xFFFF), (0xAD, "PARAPET_RIGHT", 0xFFFF),
+    (0xBC, "WALL_SLIT", 0xFFFF),
+    (0xCC, "DOOR_ARCHED", 0xFFFF),
     (0xD7, "RUIN_PILLAR", 0xFFC6), (0xD8, "RUIN_PILLAR_BROKEN", 0xFF00),
     (0xD9, "RUIN_WALL", 0xFFFF), (0xDA, "RUIN_BLOCK", 0xFFC6),
+    # The abandoned quarry and the lowlands beyond it.
+    (0x5D, "STUMP", 0xFF00), (0x63, "LOG_LEFT", 0xFF00), (0x6C, "TREE_OAK_TOP_LEFT", 0xFFF0),
+    (0x6D, "TREE_OAK_TOP_RIGHT", 0xFF0F), (0x73, "LOG_RIGHT", 0xFF00), (0x7C, "TREE_OAK_BOTTOM_LEFT", 0xF0FF),
+    (0x7D, "TREE_OAK_BOTTOM_RIGHT", 0x0FFF), (0x9D, "CUT_BLOCK", 0xFFC6),
+    (0x9E, "CUT_BLOCKS", 0xFFC6), (0x9F, "QUARRY_TOOLS", 0xFF00),
+    (0xAE, "MINECART_LOADED", 0xFFC6), (0xAF, "MINECART_TIPPED", 0xFFC6),
+    (0xBA, "HOIST_TOP", 0x0F0F),
+    (0xBF, "MINECART", 0xFFC6),
+    (0xCA, "HOIST_BASE", 0xFFFF),
+    (0xCE, "PATH_BROKEN", 0x0000), (0xDB, "RAIL_HORIZONTAL", 0x0000),
+    (0xDC, "RAIL_VERTICAL", 0x0000), (0xDD, "STONE_FLOOR_A", 0x0000), (0xDE, "STONE_FLOOR_B", 0x0000),
 ):
     assert tiles[index]["symbol"] == name and tiles[index]["collision"] == mask, name
     assert not tiles[index]["portal"]
-assert sum(not t["symbol"].startswith("ATLAS_") for t in tiles.values()) == 153
+assert sum(not t["symbol"].startswith("ATLAS_") for t in tiles.values()) == 151
 # Unnamed cells are solid, except the shaped roof pieces.
 SHAPED_UNNAMED = {0x81: 0xC600, 0x90: 0xF660, 0x92: 0xCF0C}
 for index, tile in tiles.items():
@@ -303,7 +314,7 @@ def check_ground(area, origin):
 
     assert {0x06, 0x07, 0x16, 0x17} <= set(area.data), "outdoor floors vary across grass"
     assert {0x08, 0x09, 0x0A, 0x59} <= set(area.data), "outdoor floors use sparse grass too"
-    assert 0 not in area.data, "0x00 is EMPTY and must not be painted outdoors"
+    assert 0 not in area.data, "0x00 is a blank solid cell here, and no map paints it"
     assert 255 not in area.data, "every outdoor cell is painted"
 
     # The player cannot reach the edge of the map, and every marker and walkable cell is reachable.
@@ -365,12 +376,47 @@ def check_ground(area, origin):
     return seen
 
 
+QUARTERS = ("north_west", "north_east", "south_west", "south_east")
+RAIL_DECOR = ("rail_end_north", "rail_end_south", "rail_end_east", "rail_end_west", "rail_east_north")
 assert {o["handler"] for o in m.objects if o["handler"]} == {
-    "enter_house", "garrick_door", "lights_out_cave_entrance", "open_chest", "show_message",
-    "show_state", "take_passage"}
+    "enter_house", "garrick_door", "landslide", "landslide_sign", "lights_out_cave_entrance",
+    "open_chest", "show_message", "take_passage"} | {
+    f"decor_{name}" for name in RAIL_DECOR} | {
+    f"{kind}_{quarter}" for kind in ("decor_scorch", "mine_mark") for quarter in QUARTERS}
+# The cells that a handler lays an overlay decoration on, by handler.
+decor = {}
+for o in m.objects:
+    if (o["handler"] or "").startswith(("decor_", "mine_mark_")):
+        for point in o["points"]:
+            cell = point["tx"], point["ty"]
+            assert cell not in decor, f"two decorations on {cell}"
+            decor[cell] = o["handler"]
+# A decoration lies on open ground, and plays as that ground does.
+assert all(tiles[at(*cell)]["collision"] == 0 for cell in decor)
 assert {o["handler"] for o in interiors.objects if o["handler"]} == {
     "inn_bed", "inn_counter", "inn_taken_bed", "leave_house", "shop_counter", "take_passage"}
-seen = check_ground(m, start)
+# The stone guardian lies across the road south as fallen rock. Its header lists the ground that
+# shows once the rocks have left, which is the map that the ground rules judge: everything must be
+# reachable once it has fallen.
+guardian_ground = re.search(r"LANDSLIDE_GROUND\[.*?= \{(.*?)\n\};",
+                            (ROOT / "src/logic/stone_guardian.h").read_text(), re.DOTALL).group(1)
+landslide = sorted(cells_of("Landslide"), key=lambda cell: (cell[1], cell[0]))
+opened_data = list(m.data)
+entries = re.findall(r"LANDSLIDE_KEEP|TILE_\w+", guardian_ground)
+assert len(entries) == len(landslide) == 16
+for (x, y), name in zip(landslide, entries):
+    if name != "LANDSLIDE_KEEP":
+        opened_data[y * m.width + x] = symbol[name.removeprefix("TILE_")]
+open_road = copy.copy(m)
+open_road.data = opened_data
+check_terrain(open_road)
+opened_seen = check_ground(open_road, start)
+# While the rocks lie there, the ground reached from the spawn is held to the same edge rule, and
+# it ends above them.
+closed = Ground(m).walk(start, avoid={position(name) for name, o in names.items()
+                                      if o["area"] == m.area and o["handler"] == "take_passage"})
+seen = standing_tiles(closed)
+assert seen <= opened_seen
 south = cells_of("SouthClearing")
 assert len(seen & south) > 80, "the southern clearing is not open"
 
@@ -636,7 +682,7 @@ for index, tile in enumerate(m.data):
         )
 
 
-assert 255 not in interiors.data, "interior void is painted with EMPTY (0x00), never left unpainted"
+assert 0 not in interiors.data, "interior void is left unpainted, as the outside sentinel"
 houses = sorted(name for name in buildings
                 if names[f"{name}Door"]["handler"] in ("enter_house", "garrick_door"))
 assert houses == ["AbandonedHouse", "Alden", "Eliza", "Garrick", "Inn", "Shop"]
@@ -675,7 +721,7 @@ painted = {
     (x, y)
     for y in range(interiors.height)
     for x in range(interiors.width)
-    if inside(x, y) != 0
+    if inside(x, y) != 255
 }
 owner = {}
 for name, room in room_cells.items():
@@ -898,7 +944,7 @@ def check_north_walls(area):
         return area.data[y * area.width + x] if y >= 0 else 0
 
     def room(value):
-        return value != 0 and value not in walls and value not in EDGE_CELLS
+        return value != 255 and value not in walls and value not in EDGE_CELLS
 
     for y in range(area.height):
         for x in range(area.width):
@@ -921,7 +967,7 @@ def check_wall_tops(area):
         return area.data[y * area.width + x] if 0 <= x < area.width and y >= 0 else 0
 
     def room(value):
-        return value != 0 and value not in walls and value not in EDGE_CELLS
+        return value != 255 and value not in walls and value not in EDGE_CELLS
 
     for y in range(1, area.height):
         for x in range(area.width):
@@ -954,7 +1000,6 @@ ambient_of = {index: tile["ambient"] for index, tile in m.tiles.items()}
 # A bird lands on tall solid scenery whose top is near the top of its cell.
 PERCHES = {
     "SIGN", "BOULDER_TALL", "ROCK_PILE", "ROCKS", "BOULDER", "BOULDER_CRACKED",
-    "BOULDER_WIDE_LEFT", "BOULDER_WIDE_RIGHT",
 }
 for index, tile in m.tiles.items():
     symbol = tile["symbol"]
@@ -1055,7 +1100,6 @@ for name, expected in INTERIOR_TILESETS.items():
     records = tileset(ROOT / f"assets/tilesets/{name}.tsx")
     interior_records[name] = records
     assert len(records) == 255 and all(index == tile["runtime"] for index, tile in records.items())
-    assert records[0]["symbol"] == "EMPTY" and records[0]["collision"] == 0xFFFF
     masks = {tile["symbol"]: tile["collision"] for tile in records.values()}
     index_of = {tile["symbol"]: index for index, tile in records.items()}
     assert [index_of[piece] for piece in SHARED] == [*range(0x01, 0x0E), *range(0x10, 0x14)], name
@@ -1068,7 +1112,7 @@ for name, expected in INTERIOR_TILESETS.items():
     for piece in SHARED:
         assert masks[piece] == (0 if piece in EXITS else 0xFFFF), (name, piece)
     assert all(s.startswith("ATLAS_") is False or mask == 0xFFFF for s, mask in masks.items())
-    assert sum(not s.startswith("ATLAS_") and s != "EMPTY" for s in masks) == expected["named"], name
+    assert sum(not s.startswith("ATLAS_") for s in masks) == expected["named"], name
     assert not any(tile["portal"] for tile in records.values())
     for solid in ("CHEST_CLOSED", "CHEST_OPEN", "POT", "POT_BROKEN", "BARREL", "CRATE"):
         assert masks[solid] != 0, (name, solid)
@@ -1077,7 +1121,7 @@ for name, expected in INTERIOR_TILESETS.items():
         assert masks["GATE_FRONT"] == 0xFFFF and masks["GATE_SIDE"] == 0x0F0F
         assert masks["GATE_FRONT_OPEN"] == masks["GATE_SIDE_OPEN"] == 0
         assert masks["PRESSURE_PLATE"] == masks["PRESSURE_PLATE_DOWN"] == 0
-assert tileset(ROOT / "assets/tilesets/house.tsx") == {t["frame"]: t for t in house.values()}
+assert tileset(ROOT / "assets/tilesets/house.tsx") == {t["frame"]: t for k, t in house.items() if k != 255}
 
 
 # Collision shapes. A mask follows its art roughly, as one of a few simple convex shapes: the
@@ -1102,7 +1146,6 @@ ALIKE = (
      "SEAL_TRIANGLE", "SEAL_SQUARE"),
     ("TABLE", "TABLE_SET", "TABLE_CANDLE", "TABLE_LEFT", "TABLE_MIDDLE", "TABLE_RIGHT",
      "TABLE_WORKSHOP_RECORD", "TABLE_SURVEY_NOTES"),
-    ("VILLAGE_LANTERN_DARK", "VILLAGE_LANTERN_MODERN", "VILLAGE_LANTERN_ANCIENT"),
     ("COUNTER_LEFT", "COUNTER_MIDDLE", "COUNTER_RIGHT", "COUNTER_SINK"),
     ("CHAIR_SOUTH", "CHAIR_NORTH", "CHAIR_EAST", "CHAIR_WEST"),
     ("ROCK_SMALL", "ROCK_FLAT"), ("TORCH_POST", "FLAG"),
@@ -1151,7 +1194,7 @@ for path in sorted((ROOT / "assets/images").glob("*.png")):
 # scene whole: one closed room whose floor can all be reached, the circle laid out around its
 # center marker, and something that moves on every screen.
 ritual = by_symbol["RITUAL"]
-assert ritual.tileset == "dungeon" and 255 not in ritual.data
+assert ritual.tileset == "dungeon" and 0 not in ritual.data
 
 
 def chamber(x, y):
@@ -1199,7 +1242,7 @@ assert not niche & covered, "the boulder does not close the niche"
 assert entrance in standing_tiles(Ground(m, blocked={aside}).walk(below))
 
 caves = by_symbol["VILLAGE_CAVES"]
-assert caves.tileset == "cave" and 255 not in caves.data
+assert caves.tileset == "cave" and 0 not in caves.data
 assert {o["handler"] for o in caves.objects if o["handler"]} == {
     "lights_out_cave_plate", "open_chest", "show_state", "take_passage"}
 
@@ -1297,7 +1340,7 @@ assert [tiles[at(mine[0] + dx, mouth[1])]["symbol"] for dx in (-1, 1)] == ["TORC
 assert mine in standing_tiles(Ground(m).walk(mouth))
 
 dungeons = by_symbol["LASER_VAULT"]
-assert dungeons.tileset == "dungeon" and 255 not in dungeons.data
+assert dungeons.tileset == "dungeon" and 0 not in dungeons.data
 assert {o["handler"] for o in dungeons.objects if o["handler"]} == {
     "laser_vault_beam", "laser_vault_mirror", "open_chest", "show_message", "show_state",
     "take_passage"}
@@ -1435,7 +1478,7 @@ for x, y in opened:
 
 # The inscription shrine, under the abandoned house. The trapdoor and the ladder are its passage.
 shrine = by_symbol["INSCRIPTION_SHRINE"]
-assert shrine.tileset == "dungeon" and 255 not in shrine.data
+assert shrine.tileset == "dungeon" and 0 not in shrine.data
 assert {o["handler"] for o in shrine.objects if o["handler"]} == {
     "inscription_shrine_cursed_floor", "inscription_shrine_hidden_wall",
     "inscription_shrine_ladder", "inscription_shrine_pedestal", "inscription_shrine_rune",
@@ -1559,7 +1602,7 @@ assert below_mouth in seen & standing_tiles(Ground(m, blocked=gate).walk(village
 assert mouth_cell in standing_tiles(Ground(m).walk(below_mouth))
 
 cave = by_symbol["CRYSTAL_CAVE"]
-assert cave.tileset == "cave" and 255 not in cave.data
+assert cave.tileset == "cave" and 0 not in cave.data
 assert {o["handler"] for o in cave.objects if o["handler"]} == {
     "crystal_cave_pulse_crystal", "crystal_cave_shockwaves", "crystal_cave_spikes",
     "crystal_cave_stone", "open_chest", "press_plate", "show_state", "take_passage"}
@@ -1731,7 +1774,8 @@ mark_cells = [position(name) for name in MARK]
 corner = position("MineMarking")
 assert set(mark_cells) == {(corner[0] + x, corner[1] + y) for x in range(2) for y in range(2)}
 assert all(tiles[at(*cell)]["collision"] == 0 for cell in mark_cells)
-assert all(names[name]["handler"] == "show_state" for name in MARK)
+assert [names[name]["handler"] for name in MARK] == [
+    f"mine_mark_{quarter}" for quarter in QUARTERS]
 
 
 def marks_in_view(area, sight, marks):
@@ -1755,20 +1799,27 @@ mine_creatures = [position("MineBat"), position("MineRat")]
 for cell in mine_creatures:
     assert cell in seen and tiles[at(*cell)]["collision"] == 0, cell
 
-# The countryside south of the river, the lower half of the outdoor map. Bram on the bridge keeps
-# the traveler out of all of it.
+# The countryside south of the river, with the quarry and the lowlands below it. Bram on the bridge
+# keeps the traveler out of all of it.
 COUNTRYSIDE = 32  # The first row below the village's.
-assert m.height == 2 * COUNTRYSIDE and position("WatchtowerDoor")[1] > COUNTRYSIDE
+SOUTHLANDS = 64  # The first row below the watchtower's countryside.
+assert m.height == 96 and COUNTRYSIDE < position("WatchtowerDoor")[1] < SOUTHLANDS
 assert not any(y >= COUNTRYSIDE for _, y in beyond), "the countryside opens before Bram stands aside"
 door = position("WatchtowerDoor")
-assert tiles[at(*door)]["symbol"] == "TOWER_DOOR"
-for dx in range(-1, 2):
-    for dy in range(-2, 1):
-        assert tiles[at(door[0] + dx, door[1] + dy)]["symbol"].startswith("TOWER_")
+# The tower is composed from the shared building pieces: a parapet, an upper floor with a slit and
+# a base with an arched door.
+TOWER = (("PARAPET_LEFT", "PARAPET", "PARAPET_RIGHT"),
+         ("ATLAS_C0", "WALL_SLIT", "ATLAS_C2"),
+         ("ATLAS_C0", "DOOR_ARCHED", "ATLAS_C2"))
+for dy, row in enumerate(TOWER, -2):
+    for dx, name in enumerate(row, -1):
+        assert tiles[at(door[0] + dx, door[1] + dy)]["symbol"] == name, (dx, dy)
 assert tiles[at(*position("SouthRoadChest"))]["symbol"] == "CHEST_CLOSED"
-ruin_marks = [(x, y) for y in range(COUNTRYSIDE, m.height) for x in range(m.width)
-              if tiles[at(x, y)]["symbol"].startswith("SCORCH_")]
-assert len(ruin_marks) == 4 and position("RuinsMark") in ruin_marks
+ruin_marks = [cell for cell, handler in decor.items() if handler.startswith("decor_scorch_")]
+corner = position("RuinsMark")
+assert sorted((x - corner[0], y - corner[1], decor[x, y]) for x, y in ruin_marks) == sorted(
+    (dx, dy, f"decor_scorch_{quarter}")
+    for (dx, dy), quarter in zip(((0, 0), (1, 0), (0, 1), (1, 1)), QUARTERS))
 # The world map shows the watchtower as a building: white, with a notch at its door.
 overview = world_map_image(ROOT)
 scale = overview.width // m.width
@@ -1851,7 +1902,7 @@ assert tiles[at(*beside_bram)]["collision"] == 0
 
 # The watchtower's one room, with Garrick and the cot.
 watchtower = by_symbol["WATCHTOWER"]
-assert watchtower.tileset == "house" and 255 not in watchtower.data
+assert watchtower.tileset == "house" and 0 not in watchtower.data
 assert {o["handler"] for o in watchtower.objects if o["handler"]} == {"leave_house", "watchtower_cot"}
 exit_cell = position("WatchtowerExit")
 room = standing_tiles(Ground(watchtower).walk((exit_cell[0], exit_cell[1] - 1)))
@@ -1863,6 +1914,102 @@ assert [watchtower.tiles[watchtower.data[y * watchtower.width + x]]["symbol"]
         for x, y in sorted(cot, key=lambda c: c[1])] == ["BED_HEAD", "BED_FOOT"]
 assert any(step in beside_garrick for cell in cot for step in adjacent(cell)), "the cot cannot be faced"
 assert any(step in beside_garrick for step in adjacent(position("GarrickShelter")))
+
+# The landslide closes the only way south until the guardian falls, and the road then runs through.
+slide_left, slide_top = landslide[0]
+slide_north, slide_south = (slide_left, slide_top), (slide_left, slide_top + 7)
+assert slide_south[1] > SOUTHLANDS > slide_north[1]
+assert position("StoneGuardian") == (slide_left, slide_top + 1)
+rocks = [cell for cell in landslide if slide_top < cell[1] < slide_south[1]]
+assert all(tiles[at(*cell)]["collision"] for cell in rocks)
+assert all(tiles[at(slide_left + dx, slide_top)]["collision"] == 0 and (slide_left + dx, slide_top) in seen
+           for dx in range(2)), "the rocks cannot be faced from the north"
+assert slide_south not in seen and not any(y >= SOUTHLANDS for _, y in seen), (
+    "the south can be reached while the guardian lies there")
+for y in range(slide_north[1], slide_south[1] + 1):
+    cell = open_road.data[y * m.width + slide_left]
+    assert tiles[cell]["symbol"] == "ROAD_NS" and (slide_left, y) in opened_seen, (slide_left, y)
+assert at(*position("SouthRoadSouthSign")) == symbol_index["SIGN"]
+# The working yard is a whole chunk of open floor, where a puzzle's objects could unload together.
+yard = cells_of("QuarryWorkYard")
+yard_left, yard_top = min(yard)
+assert yard_left % CHUNK_WIDTH == 0 and yard_top % CHUNK_HEIGHT == 0
+assert len(yard) == CHUNK_WIDTH * CHUNK_HEIGHT and yard <= opened_seen
+assert all(tiles[at(*cell)]["collision"] == 0 for cell in yard)
+# The lowland stream has two bridges, and either one alone leads across it.
+decks = {(x, y) for y in range(SOUTHLANDS, m.height) for x in range(m.width) if at(x, y) in BRIDGES}
+crossings = []
+while decks:
+    first = decks.pop()
+    crossing, queue = {first}, deque([first])
+    while queue:
+        for step in adjacent(queue.popleft()):
+            if step in decks:
+                decks.remove(step)
+                crossing.add(step)
+                queue.append(step)
+    crossings.append(crossing)
+assert len(crossings) == 2
+
+
+opened_floor = {(x, y) for y in range(m.height) for x in range(m.width)
+                if tiles[open_road.data[y * m.width + x]]["collision"] == 0}
+
+
+def flood(blocked):
+    """The fully walkable tiles joined to the spawn once the road is open. Tile floods keep these
+    checks quick."""
+    reached, queue = {start}, deque([start])
+    while queue:
+        for step in adjacent(queue.popleft()):
+            if step in opened_floor and step not in blocked and step not in reached:
+                reached.add(step)
+                queue.append(step)
+    return reached
+
+
+across = flood(set()) - flood(crossings[0] | crossings[1])
+assert len(across) > 150, "the stream divides no ground"
+for crossing in crossings:
+    assert across - crossing <= flood(crossing), (
+        f"one bridge alone does not lead across the stream: {sorted(crossing)}")
+
+# Track joins: every arm of a rail meets an arm in the next cell. A cart stands on east-west track.
+RAIL_ARMS = {
+    "RAIL_HORIZONTAL": "EW", "RAIL_VERTICAL": "NS", "RAIL_EAST_NORTH": "EN", "RAIL_END_WEST": "E",
+    "RAIL_END_EAST": "W",
+    "RAIL_END_NORTH": "S", "RAIL_END_SOUTH": "N", "MINECART": "EW", "MINECART_LOADED": "EW",
+}
+RAIL_STEPS = {"N": (0, -1, "S"), "E": (1, 0, "W"), "S": (0, 1, "N"), "W": (-1, 0, "E")}
+
+
+def track_arms(x, y):
+    """The arms of the track on a cell, whether it is a tile or lies on the overlay."""
+    handler = decor.get((x, y), "")
+    return RAIL_ARMS.get(handler.removeprefix("decor_").upper() if handler.startswith("decor_rail")
+                         else tiles[at(x, y)]["symbol"], "")
+
+
+track = 0
+for y in range(m.height):
+    for x in range(m.width):
+        for arm in track_arms(x, y):
+            track += 1
+            dx, dy, facing = RAIL_STEPS[arm]
+            assert facing in track_arms(x + dx, y + dy), f"the track breaks off at {(x, y)}"
+assert track
+
+# Scenery drawn across several cells stands whole.
+for pieces in (
+        (("TREE_OAK_TOP_LEFT", "TREE_OAK_TOP_RIGHT"), ("TREE_OAK_BOTTOM_LEFT", "TREE_OAK_BOTTOM_RIGHT")),
+        (("HOIST_TOP",), ("HOIST_BASE",)), (("LOG_LEFT", "LOG_RIGHT"),)):
+    placed_at = [[(x, y) for y in range(m.height) for x in range(m.width)
+                  if tiles[at(x, y)]["symbol"] == name] for row in pieces for name in row]
+    offsets = [(dx, dy) for dy, row in enumerate(pieces) for dx in range(len(row))]
+    corners = {(x - dx, y - dy) for cells, (dx, dy) in zip(placed_at, offsets) for x, y in cells}
+    assert corners, f"the map has no {pieces[0][0]}"
+    for (dx, dy), cells in zip(offsets, placed_at):
+        assert set(cells) == {(x + dx, y + dy) for x, y in corners}, f"a broken {pieces[0][0]}"
 
 # A talking portrait drops its jaw and keeps its shoulders: in every pair of the sheet, assigned or
 # not, the closed and open frames match beside the neck.
@@ -1917,7 +2064,7 @@ for script, beats in load_scripts(ROOT):
 print(
     "PASS village and clearings, trap-free boulder gate, sealed border and open southern clearing, "
     "linked houses, roof and rug joins, the shop, the inn, the abandoned house, the countryside "
-    "and watchtower, the lights-out "
+    "and watchtower, the stone guardian's road, the quarry and lowlands, the lights-out "
     "cave, the laser vault, the inscription shrine, the crystal cave, tile semantics, no guest "
     "allocations and only played sound effects and spoken dialog"
 )

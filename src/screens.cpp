@@ -770,6 +770,9 @@ __attribute__((noinline)) void explore() {
                 dialog_close();
                 shop_screen();
             }
+            // A battle that a handler started is fought before another frame shows.
+            if(!encounter_run())
+                return;
             input_sync();
             continue;
         }

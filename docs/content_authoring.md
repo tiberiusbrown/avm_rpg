@@ -276,6 +276,18 @@ The traveler has the experience and potion earned by that point and the gold of 
 every perk still to choose and full HP and AP. From `WATCHMAN_BRIDGE` on, the lights-out cave has
 been solved and the traveler wears its Leather Jerkin.
 
+**Stone guardian starts** begin a step short of the rocks on the south road, with every quest
+done, the menus open and the party rested. The win rates are those of a careful player, from
+`tools/simulate_balance.py`; each party's perks are already spent.
+
+| Start | Party | Careful player wins |
+|---|---|---:|
+| `GUARDIAN_UNPREPARED` | Alden 3, Step / Strike, nothing equipped | 0% |
+| `GUARDIAN_ARMED` | Alden 3, Leap / Rend, Leather Jerkin | 39% |
+| `GUARDIAN_EVEN` | Alden 4, Charge / Strike, Hunter's Blade and Leather Jerkin | 52% |
+| `GUARDIAN_VETERAN` | Alden 4, Charge / Reach, Hunter's Blade, Leather Jerkin and Moon Shard | 95% |
+| `GUARDIAN_COMPANION` | Alden 3, Glide / Arc, nothing equipped, with Garrick at level 1 | 89% |
+
 **Every puzzle interior area has a debug start.** With each new area:
 
 1. Add a value to `DEBUG_START_POINT`, before the quest starts, and declare a

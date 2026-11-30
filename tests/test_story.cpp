@@ -668,11 +668,93 @@ static void fight_beside(TilePos from, BattleEncounter const* encounter) {
           story_stub_event(logged).encounter == encounter);
 }
 
+// Whether the overlay shows `frame` on a tile of the view.
+static bool overlay_shows(TilePos pos, uint8_t frame) {
+    uint8_t const x = (uint8_t)(pos.x - tile_overlay.left), y = (uint8_t)(pos.y - tile_overlay.top);
+    return pos.area == game.area && tile_overlay.used && x < VIEW_SPAN_WIDTH &&
+           y < VIEW_SPAN_HEIGHT && tile_overlay.frames[y * VIEW_SPAN_WIDTH + x] == frame;
+}
+
 static bool marking_shown() {
-    return cached_tile(positions::MineMarking) == TILE_SCORCH_NORTH_WEST &&
-           cached_tile(positions::MineMarkingNorthEast) == TILE_SCORCH_NORTH_EAST &&
-           cached_tile(positions::MineMarkingSouthWest) == TILE_SCORCH_SOUTH_WEST &&
-           cached_tile(positions::MineMarkingSouthEast) == TILE_SCORCH_SOUTH_EAST;
+    return overlay_shows(positions::MineMarking, OVERLAY_SCORCH_NORTH_WEST) &&
+           overlay_shows(positions::MineMarkingNorthEast, OVERLAY_SCORCH_NORTH_EAST) &&
+           overlay_shows(positions::MineMarkingSouthWest, OVERLAY_SCORCH_SOUTH_WEST) &&
+           overlay_shows(positions::MineMarkingSouthEast, OVERLAY_SCORCH_SOUTH_EAST);
+}
+
+// Whether the landslide, as far as the view above it reaches, shows the road that its fall leaves.
+static bool landslide_open() {
+    for(uint8_t row = 0; row < 4; ++row)
+        if(cached_tile({AREA_OUTDOOR, LANDSLIDE.origin.x,
+                        (uint8_t)(LANDSLIDE.origin.y + row)}) != TILE_ROAD_NS)
+            return false;
+    return true;
+}
+
+// Faces the rocks from the road and presses A, as the exploration loop does.
+static bool press_rocks() {
+    game_update(0, BTN_A);
+    return encounter_run();
+}
+
+// The stone guardian: the fallen rock wakes into a battle, its defeat of the party ends the game,
+// and beating it opens the road for good.
+static void stone_guardian() {
+    constexpr TilePos north = positions::LandslideNorth;
+    constexpr TilePos rock = positions::StoneGuardian;
+    NPC_ID const guardian = (NPC_ID)(NPC_ENEMY_FIRST + STONE_GUARDIAN_SPAWN);
+    settled_game();
+    stand(north, SOUTH);
+    frame();
+    CHECK(cached_tile(rock) == TILE_BOULDER_BIG_TOP_LEFT && !landslide_open());
+    // Walking into the rocks and standing by them wakes nothing.
+    story_stub_reset(BATTLE_DEFEAT);
+    for(unsigned i = 0; i < 2 * TILE; ++i)
+        game_update(BTN_DOWN);
+    CHECK(encounter_run() && !story_stub_battles() && !stone_guardian_awake());
+    CHECK(game.player.y == north.y * TILE);
+
+    // A wakes the guardian, which fights at once. Losing ends the game and keeps the rocks.
+    Game const saved = game;
+    CHECK(!press_rocks());
+    CHECK(story_stub_battles() == 1 && story_stub_event(0).kind == STORY_EVENT_BATTLE &&
+          story_stub_event(0).encounter == &BATTLE_STONE_GUARDIAN);
+    CHECK(!stone_guardian_fallen() && !npc_find(guardian));
+    // A load finds it asleep.
+    game = saved;
+    reload();
+    CHECK(!stone_guardian_awake() && !landslide_open());
+
+    // Garrick is not needed: the traveler alone can wake it and win.
+    CHECK(game.party.count == 1);
+    story_stub_reset(BATTLE_VICTORY);
+    CHECK(press_rocks());
+    CHECK(story_stub_battles() == 1 && stone_guardian_fallen() && !stone_guardian_awake());
+    frame();
+    CHECK(landslide_open() && !npc_find(guardian));
+
+    // The road is open to walk, past the old rocks to the ground below them.
+    for(unsigned i = 0; i < 9 * TILE; ++i) {
+        frame();
+        game_update(BTN_DOWN);
+    }
+    CHECK(game.player.y > positions::LandslideSouth.y * TILE);
+
+    // The fall is permanent: a load, the world's remembering and another press bring nothing back.
+    reload();
+    remember_reset();
+    CHECK(stone_guardian_fallen());
+    stand(north, SOUTH);
+    frame();
+    CHECK(landslide_open() && press_rocks() && story_stub_battles() == 1);
+    // The sign tells what became of the rocks.
+    stand({positions::SouthRoadSouthSign.area, (uint8_t)(positions::SouthRoadSouthSign.x - 1),
+           positions::SouthRoadSouthSign.y},
+          EAST);
+    frame();
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(said(0, NPC_NONE, "The road south is open."));
 }
 
 // Nothing of the first of Bram's quests shows before it starts; its creatures fight as one group,
@@ -2169,6 +2251,43 @@ static void quest_debug_starts() {
     }
 }
 
+// Each start at the stone guardian begins a step short of the rocks with its own party, and from
+// there walking up and pressing A wakes them.
+static void guardian_debug_starts() {
+    struct Start {
+        DEBUG_START_POINT start;
+        uint8_t level, count, equipped;
+    };
+
+    for(Start const& at : {Start{DEBUG_START_GUARDIAN_UNPREPARED, 3, 1, 0},
+                           Start{DEBUG_START_GUARDIAN_ARMED, 3, 1, 1},
+                           Start{DEBUG_START_GUARDIAN_EVEN, 4, 1, 2},
+                           Start{DEBUG_START_GUARDIAN_VETERAN, 4, 1, 3},
+                           Start{DEBUG_START_GUARDIAN_COMPANION, 3, 2, 0}}) {
+        story_stub_reset(BATTLE_VICTORY);
+        game_new();
+        line_count = 0;
+        debug_start(at.start);
+        update_visible_world(0, false);
+        PartyMember const& traveler = game.party.members[0];
+        CHECK(save_valid() && story_cutscene_due() == CUTSCENE_NONE && !story_locked_menu_items());
+        CHECK(game.party.count == at.count && traveler.level == at.level &&
+              traveler.hp == party_max_hp(traveler) && traveler.ap == party_max_ap(traveler));
+        uint8_t equipped = 0;
+        for(uint8_t slot : traveler.equipment)
+            equipped += slot != 0;
+        CHECK(equipped == at.equipped && party_movement_perk_rank(traveler) +
+                                              party_attack_perk_rank(traveler) ==
+                                          traveler.level / 2);
+        CHECK(!stone_guardian_fallen() && quest_selected() == QUEST_NONE);
+        quiet_frames(100);
+        CHECK(!line_count && !story_stub_battles());
+        for(unsigned i = 0; i < TILE; ++i)
+            game_update(BTN_DOWN);
+        CHECK(press_rocks() && story_stub_battles() == 1 && stone_guardian_fallen());
+    }
+}
+
 // Signs name their buildings, and the other doors only answer.
 static void signs() {
     constexpr struct {
@@ -2243,6 +2362,7 @@ int main() {
     trouble_close_to_home();
     missing_watchman();
     companions();
+    stone_guardian();
     lights_out_cave();
     laser_vault();
     residents();
@@ -2252,6 +2372,7 @@ int main() {
     saving_areas();
     debug_starts();
     quest_debug_starts();
+    guardian_debug_starts();
     signs();
     faced_tile_first();
     printf("PASS story: %u checks\n", checks);

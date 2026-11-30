@@ -9,11 +9,11 @@ It also writes `assets/images/OUTDOOR_world_map.png`, the monochrome exterior ov
 It uses two pixels per tile while the map is no wider than the 128x64 display and its height still
 fits a sprite, and one pixel per tile otherwise (`world_map_scale`, exported as `WORLD_MAP_SCALE`).
 The map screen scrolls over an overview taller than the display. Region patterns are anchored in map coordinates: dotted woodland,
-checkerboard water, solid roads and bridges, building silhouettes (houses and the watchtower) with door notches, and
+checkerboard water, solid roads and bridges, dashed broken paving, building silhouettes (houses, the watchtower and the quarry shed) with door notches, and
 sparse rock and cliff marks. Grass and minor objects are omitted. The same image is packed
 as `WORLD_MAP_SPRITE` in `sprites.cpp`, with two dimension bytes followed by page-major
-bitmap bytes; only the last eight-pixel page needs padding. The current 64x64 map is drawn
-at scale 2, 2,048 bitmap bytes, clipped directly from program memory by the sprite renderer.
+bitmap bytes; only the last eight-pixel page needs padding. The current 64x96 map is drawn
+at scale 2, 3,072 bitmap bytes, clipped directly from program memory by the sprite renderer.
 For tile meanings and map design rules, see `assets/maps/AUTHORING.md`, and
 `AUTHORING_INTERIOR.md`, `AUTHORING_CAVE.md` and `AUTHORING_DUNGEON.md` beside it.
 

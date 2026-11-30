@@ -14,7 +14,8 @@ using EnemyEntries = TypeList<>;
 #elif defined(RPG_ENEMY_CATALOG_HEADER)
 using EnemyEntries = FixtureEnemies;
 #else
-using EnemyEntries = typename Join<VillageEnemies, SouthRoadEnemies>::type;
+using EnemyEntries =
+    typename Join<VillageEnemies, SouthRoadEnemies, StoneGuardianEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;
@@ -24,6 +25,11 @@ template <typename... Entries> struct CatalogFor<TypeList<Entries...>> {
 };
 
 using AuthoredEnemies = CatalogFor<EnemyEntries>::type;
+#if !defined(RPG_DISABLE_ENEMY_SPAWNS) && !defined(RPG_ENEMY_CATALOG_HEADER)
+static_assert(CatalogFor<typename Join<VillageEnemies, SouthRoadEnemies>::type>::type::count ==
+                  STONE_GUARDIAN_SPAWN,
+              "the stone guardian's catalog place");
+#endif
 
 inline constexpr unsigned ENEMY_SPAWN_COUNT = AuthoredEnemies::count;
 inline constexpr unsigned NPC_ENEMY_END = NPC_ENEMY_FIRST + ENEMY_SPAWN_COUNT;

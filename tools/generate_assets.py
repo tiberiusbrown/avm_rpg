@@ -903,9 +903,11 @@ def world_map_image(root=ROOT):
             lit |= not water_at(x, y - 1) and not water_at(x, y + 1)
         elif name.startswith(("ROAD", "BRIDGE")):
             lit = True
-        elif tile in buildings or name.startswith("TOWER_"):
+        elif name.startswith("PATH_"):
+            lit = (x + y) % 2 == 0
+        elif tile in buildings or name.startswith(("PARAPET", "WALL_SLIT", "DOOR_ARCHED")):
             # Door notch in the building silhouette.
-            lit = tile not in (132, 133) and name != "TOWER_DOOR"
+            lit = tile not in (132, 133) and name != "DOOR_ARCHED"
         elif name.startswith("CLIFF"):
             edge = any(
                 not symbol_at(x + dx, y + dy).startswith("CLIFF")
@@ -928,10 +930,23 @@ def world_map_sprite(image):
     return [width, height] + frame_bytes(rows, height, width)
 
 
+# A map point whose handler starts with this lays the overlay frame named by the rest of it,
+# always, so the previews show it (logic/ground_decor.h).
+DECOR_HANDLER = "decor_"
+
+
+def overlay_frame_names(root=ROOT):
+    """The frames of overlay16.png as src/overlay.h names them, in sheet order."""
+    source = (root / "src/overlay.h").read_text()
+    body = re.search(r"enum OVERLAY_FRAME : uint8_t \{(.*?)\};", source, re.DOTALL).group(1)
+    return re.findall(r"OVERLAY_(\w+)", body)
+
+
 def map_previews(root=ROOT):
     """1x PNG per map, keyed by its generated path: every tile is its atlas cell at
-    native 16x16 pixels. Unpainted outside cells (runtime ID 255) are flat gray, so
-    they stand out from the black EMPTY and blank atlas cells."""
+    native 16x16 pixels, with the ground decorations that the overlay always lays on it.
+    Unpainted outside cells (runtime ID 255) are flat gray on an outdoor map, so that they
+    stand out from the black atlas cells, and black in an interior, as the game draws them."""
     maps, _, _ = load_world(root)
     atlases, previews = {}, {}
     for m in maps:
@@ -939,9 +954,8 @@ def map_previews(root=ROOT):
         if image_path not in atlases:
             atlases[image_path] = (Image.open(image_path).convert("L"), {})
         atlas, cells = atlases[image_path]
-        image = Image.new(
-            "L", (m.width * TILE_SIZE, m.height * TILE_SIZE), OUTSIDE_PREVIEW_GRAY
-        )
+        outside = OUTSIDE_PREVIEW_GRAY if m.tileset == "world" else 0
+        image = Image.new("L", (m.width * TILE_SIZE, m.height * TILE_SIZE), outside)
         for index, runtime in enumerate(m.data):
             if runtime == 255:
                 continue
@@ -951,6 +965,16 @@ def map_previews(root=ROOT):
                 cells[runtime] = atlas.crop((left, top, left + TILE_SIZE, top + TILE_SIZE))
             x, y = index % m.width, index // m.width
             image.paste(cells[runtime], (x * TILE_SIZE, y * TILE_SIZE))
+        decor = [o for o in m.objects if (o["handler"] or "").startswith(DECOR_HANDLER)]
+        if decor:
+            frames = overlay_frame_names(root)
+            sheet = Image.open(root / "assets/images/overlay16.png").convert("RGBA")
+        for o in decor:
+            frame = frames.index(o["handler"][len(DECOR_HANDLER):].upper())
+            left, top = frame % OVERLAY_COLUMNS * TILE_SIZE, frame // OVERLAY_COLUMNS * TILE_SIZE
+            art = sheet.crop((left, top, left + TILE_SIZE, top + TILE_SIZE))
+            for point in o["points"]:
+                image.paste(art.convert("L"), (point["tx"] * TILE_SIZE, point["ty"] * TILE_SIZE), art)
         buffer = io.BytesIO()
         image.save(buffer, format="PNG")
         previews[map_preview_path(m.symbol)] = buffer.getvalue()
@@ -967,7 +991,7 @@ def tile_export_counts(maps, tilesets):
         top = max(
             [i for i, frame in enumerate(tile_frames(metadata)) if any("#" in row for row in frame)]
             + [i for i, t in metadata.items() if t["wind"] is not None or any(t["phases"])]
-            + [tile for m in maps if m.tileset == name for tile in m.data]
+            + [tile for m in maps if m.tileset == name for tile in m.data if tile != 255]
         )
         counts[name] = top + 1
     return counts
@@ -1128,6 +1152,11 @@ def export_world(root=ROOT):
         "tileset_has_ambient",
         "// False for a tileset whose tiles all have the class AMBIENT_NONE.",
         ambient_tilesets,
+    )
+    areas += tileset_predicate(
+        "tileset_has_outside",
+        "// True for a tileset with a map that leaves cells unpainted, which show black.",
+        [name for name in order if any(m.tileset == name and 255 in m.data for m in maps)],
     )
     areas += tileset_predicate(
         "tileset_has_sky",

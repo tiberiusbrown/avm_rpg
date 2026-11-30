@@ -1,5 +1,7 @@
 #include "story_stub.h"
 
+#include "logic/stone_guardian.h"
+
 #include <stdio.h>
 #include <stdlib.h>
 
@@ -26,6 +28,11 @@ uint8_t story_stub_faded_bits() {
 }
 
 void fade_world_in() {}
+
+// The guardian's scenes only draw.
+void stone_guardian_rise(TilePos) {}
+
+void stone_guardian_crumble(TilePos) {}
 
 void dialog_close() {}
 

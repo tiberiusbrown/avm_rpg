@@ -76,7 +76,7 @@ static void ambient_classes() {
     CHECK(tile_ambient(TILE_TREE_ROUND) == AMBIENT_TREE && tile_ambient(TILE_TREE) == AMBIENT_TREE);
     CHECK(tile_ambient(TILE_SIGN) == AMBIENT_PERCH && tile_ambient(TILE_BOULDER) == AMBIENT_PERCH);
     CHECK(tile_ambient(TILE_ROAD_EW) == AMBIENT_ROAD &&
-          tile_ambient(TILE_ROAD_NESW_ALT) == AMBIENT_ROAD);
+          tile_ambient(TILE_ROAD_NESW) == AMBIENT_ROAD);
     CHECK(tile_ambient(TILE_OUTSIDE) == AMBIENT_NONE && tile_ambient(TILE_REEDS) == AMBIENT_NONE);
     CHECK(tile_ambient(TILE_BRIDGE_HORIZONTAL) == AMBIENT_NONE);
     // Exactly the grass and flowers tiles have a wind frame, so the wind block covers them.
@@ -90,7 +90,7 @@ static void ambient_classes() {
     cache.tileset = area_tileset(game.area);
     CHECK(tile_ambient(HOUSE_TILE_FLOOR_WOOD_A) == AMBIENT_FLOOR);
     CHECK(tile_ambient(HOUSE_TILE_STOVE) == AMBIENT_STEAM);
-    CHECK(tile_ambient(HOUSE_TILE_EMPTY) == AMBIENT_NONE &&
+    CHECK(tile_ambient(TILE_OUTSIDE) == AMBIENT_NONE &&
           tile_ambient(HOUSE_TILE_RUG_CENTER) == AMBIENT_NONE);
     auto cave = [](uint8_t tile) { return tileset_tile_ambient(TILESET_CAVE, tile); };
     CHECK(cave(CAVE_TILE_FLOOR_A) == AMBIENT_CAVE && cave(CAVE_TILE_FLOOR_MOSS) == AMBIENT_CAVE);
@@ -99,7 +99,7 @@ static void ambient_classes() {
           cave(CAVE_TILE_WALL_ORE) == AMBIENT_CRYSTAL);
     CHECK(cave(CAVE_TILE_WALL_TORCH) == AMBIENT_EMBER && cave(CAVE_TILE_CAMPFIRE) == AMBIENT_EMBER);
     CHECK(cave(CAVE_TILE_VENT_ACTIVE) == AMBIENT_STEAM && cave(CAVE_TILE_VENT) == AMBIENT_NONE);
-    CHECK(cave(CAVE_TILE_EMPTY) == AMBIENT_NONE && cave(CAVE_TILE_CHASM) == AMBIENT_NONE &&
+    CHECK(cave(TILE_OUTSIDE) == AMBIENT_NONE && cave(CAVE_TILE_CHASM) == AMBIENT_NONE &&
           cave(CAVE_TILE_RAIL_HORIZONTAL) == AMBIENT_NONE);
     auto dungeon = [](uint8_t tile) { return tileset_tile_ambient(TILESET_DUNGEON, tile); };
     CHECK(dungeon(DUNGEON_TILE_FLOOR_A) == AMBIENT_CRYPT &&

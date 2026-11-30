@@ -1,0 +1,16 @@
+// The stones fly together: quickening clacks, then a heavy thud and a rising moan.
+sfx
+volume max
+automation 8ms
+instrument clack { wave noise volume 12 volume_slide { to 0 over 56ms } }
+instrument thud { wave noise volume 15 volume_slide { to 0 over 240ms } }
+instrument moan {
+    wave pulse duty 50% volume 4
+    frequency_slide { delta 700cents over 520ms }
+    lfo { target pitch depth 60cents period 80ms }
+    volume_slide { to 10 over 520ms }
+}
+channel 1 moan octave 2 { c:520ms r:120ms }
+channel 3 octave 5 {
+    c:120ms@clack c:100ms@clack c:80ms@clack c:80ms@clack c:70ms@clack c:70ms@clack c:240ms@thud
+}
