@@ -298,6 +298,18 @@ void npc_leave_scene(NPC_ID id) {
             retire_slot((uint8_t)(actor - game.npcs.actors));
 }
 
+bool npc_depart(NPC_ID id) {
+    Npc* n = npc_find(id);
+    if(!n || id >= NPC_ID_LIMIT || protected_view(n->actor.x, n->actor.y))
+        return false;
+    TilePos site = npc_location(id);
+    if(site.area == game.area &&
+       protected_view((uint16_t)((uint16_t)site.x * TILE), (uint16_t)((uint16_t)site.y * TILE)))
+        return false;
+    retire_slot((uint8_t)(n - game.npcs.actors));
+    return true;
+}
+
 RPG_NOINLINE void npc_stage_begin() {
 #ifndef RPG_AVM
     npc_site_checks = 0;

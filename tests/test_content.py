@@ -1,5 +1,5 @@
-"""Content checks: the village and forest clearing, the house interiors with the shop, the inn
-and the abandoned house, the boulder gate, the cave under the clearing, the laser vault, the
+"""Content checks: the village and forest clearing, the countryside south of the river with its
+watchtower, the house interiors with the shop, the inn and the abandoned house, the boulder gate, the cave under the clearing, the laser vault, the
 inscription shrine, the crystal cave, the ritual chamber and the tile semantics that
 assets/maps/AUTHORING.md, AUTHORING_INTERIOR.md, AUTHORING_CAVE.md and AUTHORING_DUNGEON.md
 describe."""
@@ -14,13 +14,13 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from compile_dialog import load_scripts
 from generate_assets import (CHUNK_HEIGHT, CHUNK_WIDTH, collision_pixel_solid, load_world,
-                             tileset)
+                             tileset, world_map_image)
 
 maps, tiles, names = load_world(ROOT)
 by_symbol = {m.symbol: m for m in maps}
 assert set(by_symbol) == {
     "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "LASER_VAULT",
-    "INSCRIPTION_SHRINE", "CRYSTAL_CAVE"}
+    "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -165,11 +165,19 @@ for index, name, mask in (
     (0x8B, "FENCE_END_EAST", 0xFF00), (0x8C, "FENCE_END_NORTH", 0x0F00),
     (0x8D, "FENCE_END_SOUTH", 0x0F0F), (0x98, "FENCE_TOP_LEFT", 0xFF00),
     (0x99, "FENCE_TOP_RIGHT", 0x0F00), (0xA8, "FENCE_BOTTOM_LEFT", 0xFF0F),
-    (0xA9, "FENCE_BOTTOM_RIGHT", 0x0F0F),
+    (0xA9, "FENCE_BOTTOM_RIGHT", 0x0F0F), (0xAB, "TOWER_TOP_LEFT", 0xFFFF),
+    (0xAC, "TOWER_TOP", 0xFFFF), (0xAD, "TOWER_TOP_RIGHT", 0xFFFF),
+    (0xBB, "TOWER_WALL_LEFT", 0xFFFF), (0xBC, "TOWER_SLIT", 0xFFFF),
+    (0xBD, "TOWER_WALL_RIGHT", 0xFFFF), (0xCB, "TOWER_BASE_LEFT", 0xFFFF),
+    (0xCC, "TOWER_DOOR", 0xFFFF), (0xCD, "TOWER_BASE_RIGHT", 0xFFFF),
+    (0xD3, "SCORCH_NORTH_WEST", 0x0000), (0xD4, "SCORCH_NORTH_EAST", 0x0000),
+    (0xD5, "SCORCH_SOUTH_WEST", 0x0000), (0xD6, "SCORCH_SOUTH_EAST", 0x0000),
+    (0xD7, "RUIN_PILLAR", 0xFFC6), (0xD8, "RUIN_PILLAR_BROKEN", 0xFF00),
+    (0xD9, "RUIN_WALL", 0xFFFF), (0xDA, "RUIN_BLOCK", 0xFFC6),
 ):
     assert tiles[index]["symbol"] == name and tiles[index]["collision"] == mask, name
     assert not tiles[index]["portal"]
-assert sum(not t["symbol"].startswith("ATLAS_") for t in tiles.values()) == 136
+assert sum(not t["symbol"].startswith("ATLAS_") for t in tiles.values()) == 153
 # Unnamed cells are solid, except the shaped roof pieces.
 SHAPED_UNNAMED = {0x81: 0xC600, 0x90: 0xF660, 0x92: 0xCF0C}
 for index, tile in tiles.items():
@@ -184,62 +192,6 @@ BRIDGES = {index for name, index in symbol.items() if name.startswith("BRIDGE_")
 WATER = {index for name, index in symbol.items() if name.startswith("WATER")}
 
 
-def road_like(x, y):
-    return 0 <= x < m.width and 0 <= y < m.height and at(x, y) in ROADS | BRIDGES
-
-
-def wet(x, y):
-    # Bridges stand in water, and water continues beyond the map edge.
-    return not (0 <= x < m.width and 0 <= y < m.height) or at(x, y) in WATER | BRIDGES
-
-
-for y in range(m.height):
-    for x in range(m.width):
-        value = at(x, y)
-        if value in ROADS and 0x44 <= value <= 0x77 and value % 16 in (4, 5, 6, 7):
-            bits = (value - 0x44) // 16 * 4 + value % 16 - 4
-            want = (
-                road_like(x, y - 1)
-                | road_like(x + 1, y) << 1
-                | road_like(x, y + 1) << 2
-                | road_like(x - 1, y) << 3
-            )
-            assert bits == want, f"road piece at {(x, y)} does not match its neighbors"
-        if value in WATER | BRIDGES:
-            assert any(
-                all(wet(x + ox + i, y + oy + j) for i in (0, 1) for j in (0, 1))
-                for ox in (-1, 0)
-                for oy in (-1, 0)
-            ), f"water at {(x, y)} is one tile wide"
-        if value in BRIDGES:
-            name = tiles[value]["symbol"]
-            if name in ("BRIDGE_WEST", "BRIDGE_HORIZONTAL", "BRIDGE_EAST"):
-                assert wet(x, y - 1) and wet(x, y + 1), f"bridge at {(x, y)} is not over water"
-            else:
-                assert wet(x - 1, y) and wet(x + 1, y), f"bridge at {(x, y)} is not over water"
-assert BRIDGES & set(m.data) and ROADS & set(m.data) and WATER & set(m.data)
-# The piles of an east-to-west bridge stand in the water cell below each of its deck cells, and
-# nowhere else. They are water: solid, and part of the river for the pieces around them.
-PILES = {"BRIDGE_WEST": "WATER_PILES_WEST", "BRIDGE_HORIZONTAL": "WATER_PILES", "BRIDGE_EAST": "WATER_PILES_EAST"}
-pile_tiles = {symbol[name] for name in PILES.values()}
-assert all(tiles[index]["collision"] == 0xFFFF for index in pile_tiles)
-for y in range(m.height):
-    for x in range(m.width):
-        deck = tiles[at(x, y)]["symbol"]
-        if deck in PILES:
-            assert at(x, y + 1) == symbol[PILES[deck]], f"no piles under the bridge at {(x, y)}"
-        if at(x, y) in pile_tiles:
-            above = tiles[at(x, y - 1)]["symbol"]
-            assert PILES.get(above) == tiles[at(x, y)]["symbol"], f"piles at {(x, y)} stand under no bridge"
-# TREE_ROUND is for isolated single trees. Groups use the tiling pieces.
-round_trees = {
-    (x, y) for y in range(m.height) for x in range(m.width) if at(x, y) == 0x02
-}
-for x, y in round_trees:
-    for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
-        assert (nx, ny) not in round_trees, f"TREE_ROUND at {(x, y)} touches another"
-# Tree seams: each side of a tree piece is empty, H or V. Neighbors must match. The map
-# edge matches anything, because the forest continues beyond it. Mirrors AUTHORING.md.
 TREE_SEAMS = {
     0x02: (None, None, None, None),
     0x23: ("H", "H", None, None),
@@ -262,85 +214,167 @@ def seam(value, side):
     return TREE_SEAMS[value][side] if value in TREE_SEAMS else None
 
 
-for y in range(m.height):
-    for x in range(m.width):
-        value = at(x, y)
-        for side, (dx, dy) in SIDES.items():
-            nx, ny = x + dx, y + dy
-            if not (0 <= nx < m.width and 0 <= ny < m.height):
-                continue
-            assert seam(value, side) == seam(at(nx, ny), OPPOSITE[side]), (
-                f"tree seam mismatch at {(x, y)} side {side}"
+def check_terrain(area):
+    """The road, water, bridge and tree rules of AUTHORING.md, for an outdoor map."""
+    def at(x, y):
+        return area.data[y * area.width + x]
+
+    def road_like(x, y):
+        return 0 <= x < area.width and 0 <= y < area.height and at(x, y) in ROADS | BRIDGES
+
+    def wet(x, y):
+        # Bridges stand in water, and water continues beyond the map edge.
+        return not (0 <= x < area.width and 0 <= y < area.height) or at(x, y) in WATER | BRIDGES
+
+    m = area
+    for y in range(m.height):
+        for x in range(m.width):
+            value = at(x, y)
+            if value in ROADS and 0x44 <= value <= 0x77 and value % 16 in (4, 5, 6, 7):
+                bits = (value - 0x44) // 16 * 4 + value % 16 - 4
+                want = (
+                    road_like(x, y - 1)
+                    | road_like(x + 1, y) << 1
+                    | road_like(x, y + 1) << 2
+                    | road_like(x - 1, y) << 3
+                )
+                assert bits == want, f"road piece at {(x, y)} does not match its neighbors"
+            if value in WATER | BRIDGES:
+                assert any(
+                    all(wet(x + ox + i, y + oy + j) for i in (0, 1) for j in (0, 1))
+                    for ox in (-1, 0)
+                    for oy in (-1, 0)
+                ), f"water at {(x, y)} is one tile wide"
+            if value in BRIDGES:
+                name = tiles[value]["symbol"]
+                if name in ("BRIDGE_WEST", "BRIDGE_HORIZONTAL", "BRIDGE_EAST"):
+                    assert wet(x, y - 1) and wet(x, y + 1), f"bridge at {(x, y)} is not over water"
+                else:
+                    assert wet(x - 1, y) and wet(x + 1, y), f"bridge at {(x, y)} is not over water"
+    assert ROADS & set(m.data) and WATER & set(m.data)
+    # The piles of an east-to-west bridge stand in the water cell below each of its deck cells, and
+    # nowhere else. They are water: solid, and part of the river for the pieces around them.
+    PILES = {"BRIDGE_WEST": "WATER_PILES_WEST", "BRIDGE_HORIZONTAL": "WATER_PILES", "BRIDGE_EAST": "WATER_PILES_EAST"}
+    pile_tiles = {symbol_index[name] for name in PILES.values()}
+    assert all(tiles[index]["collision"] == 0xFFFF for index in pile_tiles)
+    for y in range(m.height):
+        for x in range(m.width):
+            deck = tiles[at(x, y)]["symbol"]
+            if deck in PILES:
+                assert at(x, y + 1) == symbol_index[PILES[deck]], f"no piles under the bridge at {(x, y)}"
+            if at(x, y) in pile_tiles:
+                above = tiles[at(x, y - 1)]["symbol"]
+                assert PILES.get(above) == tiles[at(x, y)]["symbol"], f"piles at {(x, y)} stand under no bridge"
+    round_trees = {
+        (x, y) for y in range(m.height) for x in range(m.width) if at(x, y) == 0x02
+    }
+    for x, y in round_trees:
+        for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+            assert (nx, ny) not in round_trees, f"TREE_ROUND at {(x, y)} touches another"
+    # Tree seams: each side of a tree piece is empty, H or V. Neighbors must match. The map
+    # edge matches anything, because the forest continues beyond it. Mirrors AUTHORING.md.
+    for y in range(m.height):
+        for x in range(m.width):
+            value = at(x, y)
+            for side, (dx, dy) in SIDES.items():
+                nx, ny = x + dx, y + dy
+                if not (0 <= nx < m.width and 0 <= ny < m.height):
+                    continue
+                assert seam(value, side) == seam(at(nx, ny), OPPOSITE[side]), (
+                    f"tree seam mismatch at {(x, y)} side {side}"
+                )
+
+
+check_terrain(m)
+assert BRIDGES & set(m.data)
+
+
+def wet(x, y):
+    # Bridges stand in water, and water continues beyond the map edge.
+    return not (0 <= x < m.width and 0 <= y < m.height) or at(x, y) in WATER | BRIDGES
+
+
+def check_ground(area, origin):
+    """The rules of an outdoor map's ground: every cell painted, the player kept off the edge, every
+    marker reached, no walled-off ground, a mixed border and broken-up forests. Returns the tiles
+    that the player can stand on."""
+    def at(x, y):
+        return area.data[y * area.width + x]
+
+    assert {0x06, 0x07, 0x16, 0x17} <= set(area.data), "outdoor floors vary across grass"
+    assert {0x08, 0x09, 0x0A, 0x59} <= set(area.data), "outdoor floors use sparse grass too"
+    assert 0 not in area.data, "0x00 is EMPTY and must not be painted outdoors"
+    assert 255 not in area.data, "every outdoor cell is painted"
+
+    # The player cannot reach the edge of the map, and every marker and walkable cell is reachable.
+    ground = Ground(area)
+    # A cave mouth or a mine door takes the player away as they step onto it, so no walk goes
+    # through one to the raised ground behind it.
+    passages = {position(name) for name, o in names.items()
+                if o["area"] == area.area and o["handler"] == "take_passage"}
+    walked = ground.walk(origin, avoid=passages)
+    assert not any(
+        x <= 0 or y <= 0 or x >= ground.width - 16 or y >= ground.height - 16 for x, y in walked
+    ), "the player can reach the edge of the map"
+    seen = standing_tiles(walked)
+    for name, o in names.items():
+        if o["area"] == area.area and len(o["points"]) == 1:
+            cell = position(name)
+            assert cell in seen or any(step in seen for step in adjacent(cell)), f"{name} cannot be reached"
+    # Walkable ground that the player cannot reach is either a plateau sealed behind cliff pieces
+    # or a small gap inside a forest.
+    cliff_outline = {
+        index for index, tile in tiles.items() if tile["symbol"].startswith("CLIFF_") and tile["collision"]
+    }
+    unreached = {
+        (x, y) for y in range(area.height) for x in range(area.width)
+        if tiles[at(x, y)]["collision"] == 0 and (x, y) not in seen | passages
+    }
+    while unreached:
+        first = unreached.pop()
+        pocket, queue = {first}, deque([first])
+        while queue:
+            for step in adjacent(queue.popleft()):
+                if step in unreached:
+                    unreached.remove(step)
+                    pocket.add(step)
+                    queue.append(step)
+        if len(pocket) <= 2:
+            continue
+        outline, queue = set(pocket), deque(pocket)
+        while queue:
+            for x, y in adjacent(queue.popleft()):
+                if (0 <= x < area.width and 0 <= y < area.height and (x, y) not in outline
+                        and (x, y) not in passages and at(x, y) not in cliff_outline):
+                    assert (x, y) not in seen, f"walled-off ground near {first}"
+                    outline.add((x, y))
+                    queue.append((x, y))
+    # The border uses several kinds of barrier.
+    ring = {at(x, y) for x in range(area.width) for y in (0, area.height - 1)} | {
+        at(x, y) for y in range(area.height) for x in (0, area.width - 1)
+    }
+    ring_symbols = {tiles[index]["symbol"] for index in ring}
+    for prefix in ("WATER", "CLIFF_", "TREE", "ROCK"):
+        assert any(name.startswith(prefix) for name in ring_symbols), (
+            f"no {prefix} barrier on the border of {area.symbol}")
+    # Forests are broken up: no 4x4 block holds only tree pieces.
+    trees = {index for index, tile in tiles.items() if tile["symbol"].startswith("TREE")}
+    for top in range(area.height - 3):
+        for left in range(area.width - 3):
+            assert not all(at(left + x, top + y) in trees for x in range(4) for y in range(4)), (
+                f"solid block of trees at {(left, top)}"
             )
-assert {0x06, 0x07, 0x16, 0x17} <= set(m.data), "outdoor floors vary across grass"
-assert {0x08, 0x09, 0x0A, 0x59} <= set(m.data), "outdoor floors use sparse grass too"
-assert 0 not in m.data, "0x00 is EMPTY and must not be painted outdoors"
-assert 255 not in m.data, "every outdoor cell is painted"
+    return seen
+
+
 assert {o["handler"] for o in m.objects if o["handler"]} == {
-    "enter_house", "lights_out_cave_entrance", "show_message", "take_passage"}
+    "enter_house", "garrick_door", "lights_out_cave_entrance", "open_chest", "show_message",
+    "show_state", "take_passage"}
 assert {o["handler"] for o in interiors.objects if o["handler"]} == {
     "inn_bed", "inn_counter", "inn_taken_bed", "leave_house", "shop_counter", "take_passage"}
-
-# The player cannot reach the edge of the map, and every marker and walkable cell is reachable,
-# the open southern clearing included.
+seen = check_ground(m, start)
 south = cells_of("SouthClearing")
-outdoors = Ground(m)
-# A cave mouth or a mine door takes the player away as they step onto it, so no walk goes through
-# one to the raised ground behind it.
-passages = {position(name) for name, o in names.items()
-            if o["area"] == m.area and o["handler"] == "take_passage"}
-walked = outdoors.walk(start, avoid=passages)
-assert not any(
-    x <= 0 or y <= 0 or x >= outdoors.width - 16 or y >= outdoors.height - 16 for x, y in walked
-), "the player can reach the edge of the map"
-seen = standing_tiles(walked)
 assert len(seen & south) > 80, "the southern clearing is not open"
-for name, o in names.items():
-    if o["area"] == m.area and len(o["points"]) == 1:
-        cell = position(name)
-        assert cell in seen or any(step in seen for step in adjacent(cell)), f"{name} cannot be reached"
-# Walkable ground that the player cannot reach is either a plateau sealed behind cliff pieces
-# or a small gap inside a forest.
-cliff_outline = {
-    index for index, tile in tiles.items() if tile["symbol"].startswith("CLIFF_") and tile["collision"]
-}
-unreached = {
-    (x, y) for y in range(m.height) for x in range(m.width)
-    if tiles[at(x, y)]["collision"] == 0 and (x, y) not in seen | passages
-}
-while unreached:
-    first = unreached.pop()
-    pocket, queue = {first}, deque([first])
-    while queue:
-        for step in adjacent(queue.popleft()):
-            if step in unreached:
-                unreached.remove(step)
-                pocket.add(step)
-                queue.append(step)
-    if len(pocket) <= 2:
-        continue
-    outline, queue = set(pocket), deque(pocket)
-    while queue:
-        for x, y in adjacent(queue.popleft()):
-            if (0 <= x < m.width and 0 <= y < m.height and (x, y) not in outline
-                    and (x, y) not in passages and at(x, y) not in cliff_outline):
-                assert (x, y) not in seen, f"walled-off ground near {first}"
-                outline.add((x, y))
-                queue.append((x, y))
-# The border uses several kinds of barrier.
-ring = {at(x, y) for x in range(m.width) for y in (0, m.height - 1)} | {
-    at(x, y) for y in range(m.height) for x in (0, m.width - 1)
-}
-ring_symbols = {tiles[index]["symbol"] for index in ring}
-for prefix in ("WATER", "CLIFF_", "TREE", "ROCK"):
-    assert any(name.startswith(prefix) for name in ring_symbols), f"no {prefix} barrier on the border"
-# Forests are broken up: no 4x4 block holds only tree pieces.
-trees = {index for index, tile in tiles.items() if tile["symbol"].startswith("TREE")}
-for top in range(m.height - 3):
-    for left in range(m.width - 3):
-        assert not all(at(left + x, top + y) in trees for x in range(4) for y in range(4)), (
-            f"solid block of trees at {(left, top)}"
-        )
 
 # The boulder gate. The boulders are the only thing between the clearing and the village, and no
 # order of pushes can ever trap the player in the clearing.
@@ -514,8 +548,19 @@ beyond = standing_tiles(open_gate.walk(start))
 assert not any(y > bram[1] and abs(x - bram[0]) <= 4 for x, y in beyond), "Bram can be passed"
 assert (bram[0], bram[1] + 1) in standing_tiles(Ground(m).walk(start))
 
+# Once Bram stands aside, they and Garrick beside the bridge close no way: the traveler still gets
+# across the river and everywhere else.
+for site in ("BramBesideBridge", "GarrickBesideBridge"):
+    assert tiles[at(*position(site))]["symbol"].startswith("GRASS_"), site
+aside = Ground(m, bodies=[position("BramBesideBridge"), position("GarrickBesideBridge")])
+passed = standing_tiles(aside.walk(start))
+south_bank = bram[0], bram[1] + 6
+assert south_bank in passed, "the bridge stays shut"
+assert seen - passed <= {position("BramBesideBridge"), position("GarrickBesideBridge")} | {
+    step for site in ("BramBesideBridge", "GarrickBesideBridge") for step in adjacent(position(site))}
+
 # Every building has a sign beside its door.
-buildings = ("Alden", "Eliza", "Bram", "Shop", "Inn", "NorthHouse", "AbandonedHouse", "Barn")
+buildings = ("Alden", "Eliza", "Bram", "Shop", "Inn", "Garrick", "AbandonedHouse", "Barn")
 for name in buildings:
     door, sign = position(f"{name}Door"), position(f"{name}Sign")
     assert at(*door) in (0x84, 0x85), f"{name}Door is not on a door tile"
@@ -594,8 +639,9 @@ for index, tile in enumerate(m.data):
 
 
 assert 255 not in interiors.data, "interior void is painted with EMPTY (0x00), never left unpainted"
-houses = sorted(name for name in buildings if names[f"{name}Door"]["handler"] == "enter_house")
-assert houses == ["AbandonedHouse", "Alden", "Eliza", "Inn", "Shop"]
+houses = sorted(name for name in buildings
+                if names[f"{name}Door"]["handler"] in ("enter_house", "garrick_door"))
+assert houses == ["AbandonedHouse", "Alden", "Eliza", "Garrick", "Inn", "Shop"]
 exits = sorted(name[:-4] for name, o in names.items() if name.endswith("Exit") and o["area"] == interiors.area)
 assert houses == exits, (houses, exits)
 # With each run of white space as one space, so a row may wrap.
@@ -651,7 +697,8 @@ for name, room in room_cells.items():
 # Eliza's home is a kitchen and living room, with a bedroom for the rat.
 bedroom = cells_of("ElizaBedroom")
 assert bedroom <= cells_of("ElizaRooms") and position("RatNest") in bedroom & room_cells["Eliza"]
-for person, room in (("ElizaAtAlden", "Alden"), ("RatNest", "Eliza")):
+for person, room in (("ElizaAtAlden", "Alden"), ("RatNest", "Eliza"),
+                     ("GarrickHomeSite", "Garrick")):
     assert position(person) in room_cells[room] and house[inside(*position(person))]["collision"] == 0
 spawn = names[interiors.spawn]
 assert house[inside(spawn["tx"], spawn["ty"])]["collision"] == 0
@@ -1679,6 +1726,158 @@ for phase in range(4):
             == atlas.crop((tile % 16 * 16, tile // 16 * 16, tile % 16 * 16 + 16, tile // 16 * 16 + 16)).tobytes(), (
             phase, facing)
 
+# The clearing's mark is noticed only where a part of it shows beside the dialog, which covers the
+# lower rows and, with its portrait, much of the left half.
+MARK = ("MineMarking", "MineMarkingNorthEast", "MineMarkingSouthWest", "MineMarkingSouthEast")
+mark_cells = [position(name) for name in MARK]
+corner = position("MineMarking")
+assert set(mark_cells) == {(corner[0] + x, corner[1] + y) for x in range(2) for y in range(2)}
+assert all(tiles[at(*cell)]["collision"] == 0 for cell in mark_cells)
+assert all(names[name]["handler"] == "show_state" for name in MARK)
+
+
+def marks_in_view(area, sight, marks):
+    """Every position inside `sight` from which dialog shows at least one marked tile clear of the
+    portrait, with at least three quarters of its height showing. Returns how many were checked."""
+    checked = 0
+    for x, y in Ground(area).walk(position(area.spawn)):
+        if ((x + 8) >> 4, (y + 12) >> 4) not in sight:
+            continue
+        checked += 1
+        left = min(max(x - (128 - 16) // 2, 0), area.width * 16 - 128)
+        top = min(max(y - (DIALOG_VIEW_HEIGHT - 16) // 2, 0), area.height * 16 - DIALOG_VIEW_HEIGHT)
+        assert any(left + 64 <= bx * 16 <= left + 128 - 8
+                   and min(by * 16 + 16, top + DIALOG_VIEW_HEIGHT) - max(by * 16, top) >= 12
+                   for bx, by in marks), f"no mark in view from {(x, y)} in {area.symbol}"
+    return checked
+
+
+assert marks_in_view(m, cells_of("MineMarkingSight"), mark_cells)
+mine_creatures = [position("MineBat"), position("MineRat")]
+for cell in mine_creatures:
+    assert cell in seen and tiles[at(*cell)]["collision"] == 0, cell
+
+# The countryside south of the river, the lower half of the outdoor map. Bram on the bridge keeps
+# the traveler out of all of it.
+COUNTRYSIDE = 32  # The first row below the village's.
+assert m.height == 2 * COUNTRYSIDE and position("WatchtowerDoor")[1] > COUNTRYSIDE
+assert not any(y >= COUNTRYSIDE for _, y in beyond), "the countryside opens before Bram stands aside"
+door = position("WatchtowerDoor")
+assert tiles[at(*door)]["symbol"] == "TOWER_DOOR"
+for dx in range(-1, 2):
+    for dy in range(-2, 1):
+        assert tiles[at(door[0] + dx, door[1] + dy)]["symbol"].startswith("TOWER_")
+assert tiles[at(*position("SouthRoadChest"))]["symbol"] == "CHEST_CLOSED"
+ruin_marks = [(x, y) for y in range(COUNTRYSIDE, m.height) for x in range(m.width)
+              if tiles[at(x, y)]["symbol"].startswith("SCORCH_")]
+assert len(ruin_marks) == 4 and position("RuinsMark") in ruin_marks
+# The world map shows the watchtower as a building: white, with a notch at its door.
+overview = world_map_image(ROOT)
+scale = overview.width // m.width
+for dx in range(-1, 2):
+    for dy in range(-2, 1):
+        pixel = overview.getpixel(((door[0] + dx) * scale, (door[1] + dy) * scale))
+        assert bool(pixel) == ((dx, dy) != (0, 0)), (dx, dy)
+assert marks_in_view(m, cells_of("RuinsSight"), ruin_marks)
+# The creatures stand on open ground. The traveler can reach the tower's door without coming
+# within reach of any of them, so every fight on the way there can be avoided.
+ROAD_SPAWNS = {"TowerSkeleton": (16, 8), "TowerBat": (16, 8), "RoadSnake": (32, 16),
+               "RoadSlime": (32, 16), "RoadSpider": (48, 48), "RoadWolf": (48, 48)}
+logic_south = (ROOT / "src/logic/south_road.h").read_text()
+for name, (reach_x, reach_y) in ROAD_SPAWNS.items():
+    assert f"positions::{name}," in logic_south
+    cell = position(name)
+    assert cell in seen and tiles[at(*cell)]["collision"] == 0, name
+# Contact reaches 16 pixels beyond a wandering creature's range, and a hunter notices a traveler
+# within three tiles.
+front = door[0], door[1] + 1
+
+
+def clear_of_creatures(x, y):
+    for name, (reach_x, reach_y) in ROAD_SPAWNS.items():
+        sx, sy = (value * 16 for value in position(name))
+        if abs(x - sx) <= reach_x + 16 and abs(y - sy) <= reach_y + 16:
+            return False
+    return True
+
+
+safe = Ground(m)
+reachable = {(south_bank[0] * 16, south_bank[1] * 16)}
+queue = deque(reachable)
+while queue:
+    x, y = queue.popleft()
+    for step in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
+        if step not in reachable and safe.clear(*step) and clear_of_creatures(*step):
+            reachable.add(step)
+            queue.append(step)
+assert front in standing_tiles(reachable), "no way to the watchtower avoids the creatures"
+# Garrick's walk runs along open ground in straight legs from outside the tower to the ruin, and no
+# creature's range reaches it.
+route = next(r for r in m.routes if r["name"] == "GarrickToRuins")
+points = route["points"]
+assert points[0] == position("GarrickOutsideTower") and points[-1] == position("GarrickRuins")
+walk_cells = []
+for (x0, y0), (x1, y1) in zip(points, points[1:]):
+    assert x0 == x1 or y0 == y1, "Garrick's route has a diagonal leg"
+    walk_cells += [(x, y) for x in range(min(x0, x1), max(x0, x1) + 1)
+                   for y in range(min(y0, y1), max(y0, y1) + 1)]
+for cell in walk_cells:
+    assert tiles[at(*cell)]["collision"] == 0, f"Garrick's way is blocked at {cell}"
+    assert all(abs(cell[0] - position(n)[0]) > 2 or abs(cell[1] - position(n)[1]) > 1
+               for n in ROAD_SPAWNS if not n.startswith("Tower")), cell
+
+# The other walks that stand in for a character appearing elsewhere. Each runs in straight legs
+# over open ground between the places the story names, clear of everyone who stands in the way.
+front_of_home = position("GarrickDoor")[0], position("GarrickDoor")[1] + 1
+RESIDENTS = ("TildaSquare", "RookCorner", "WillaPath", "HamlinBank", "PetraLane", "BramBesideBridge")
+for area, name, ends in (
+        (m, "BramStepsAside", (position("BramPost"), position("BramBesideBridge"))),
+        (m, "GarrickToBridge", (position("GarrickRuins"), position("GarrickBesideBridge"))),
+        (m, "GarrickWalksHome", (position("GarrickBesideBridge"), front_of_home)),
+        (by_symbol["WATCHTOWER"], "GarrickLeavesTower",
+         (position("GarrickShelter"), position("WatchtowerExit")))):
+    points = next(r for r in area.routes if r["name"] == name)["points"]
+    assert (points[0], points[-1]) == ends, name
+    for (x0, y0), (x1, y1) in zip(points, points[1:]):
+        assert x0 == x1 or y0 == y1, f"{name} has a diagonal leg"
+        for cell in ((x, y) for x in range(min(x0, x1), max(x0, x1) + 1)
+                     for y in range(min(y0, y1), max(y0, y1) + 1)):
+            assert area.tiles[area.data[cell[1] * area.width + cell[0]]]["collision"] == 0, (
+                f"{name} is blocked at {cell}")
+            if area is m:
+                assert all(cell != position(site) for site in RESIDENTS if cell not in ends), (
+                    f"{name} runs into a resident at {cell}")
+# The traveler reports from the road beside Bram, and does not stand in Garrick's way home.
+beside_bram = position("BramBesideBridge")[0] - 1, position("BramBesideBridge")[1]
+assert tiles[at(*beside_bram)]["collision"] == 0
+
+# The watchtower's one room, with Garrick and the cot.
+watchtower = by_symbol["WATCHTOWER"]
+assert watchtower.tileset == "house" and 255 not in watchtower.data
+assert {o["handler"] for o in watchtower.objects if o["handler"]} == {"leave_house", "watchtower_cot"}
+exit_cell = position("WatchtowerExit")
+room = standing_tiles(Ground(watchtower).walk((exit_cell[0], exit_cell[1] - 1)))
+assert position("GarrickShelter") in room and room - {exit_cell} <= cells_of("WatchtowerRooms")
+shelter = Ground(watchtower, bodies=[position("GarrickShelter")])
+beside_garrick = standing_tiles(shelter.walk((exit_cell[0], exit_cell[1] - 1)))
+cot = cells_of("WatchtowerCot")
+assert [watchtower.tiles[watchtower.data[y * watchtower.width + x]]["symbol"]
+        for x, y in sorted(cot, key=lambda c: c[1])] == ["BED_HEAD", "BED_FOOT"]
+assert any(step in beside_garrick for cell in cot for step in adjacent(cell)), "the cot cannot be faced"
+assert any(step in beside_garrick for step in adjacent(position("GarrickShelter")))
+
+# A talking portrait drops its jaw and keeps its shoulders: in every pair of the sheet, assigned or
+# not, the closed and open frames match beside the neck.
+faces = Image.open(ROOT / "assets/images/faces32.png").convert("L")
+for row in range(faces.height // 32):
+    for pair in range(faces.width // 64):
+        closed, talking = (faces.crop((64 * pair + 32 * i, 32 * row, 64 * pair + 32 * i + 32, 32 * row + 32))
+                           for i in range(2))
+        # One column nearer the neck is compared below row 27, where the jaw's outline ends.
+        for box in ((0, 27, 7, 32), (25, 27, 32, 32), (0, 28, 8, 32), (24, 28, 32, 32)):
+            assert closed.crop(box).tobytes() == talking.crop(box).tobytes(), (
+                f"the shoulders move in portrait row {row}, pair {pair}")
+
 # A debug start is a developer's setting: what is committed starts the game as it ships.
 assert "DEBUG_START = DEBUG_START_NONE;" in (ROOT / "src/logic/debug_start.h").read_text(), (
     "src/logic/debug_start.h names a debug start: set DEBUG_START back to DEBUG_START_NONE")
@@ -1719,7 +1918,8 @@ for script, beats in load_scripts(ROOT):
         )
 print(
     "PASS village and clearings, trap-free boulder gate, sealed border and open southern clearing, "
-    "linked houses, roof and rug joins, the shop, the inn, the abandoned house, the lights-out "
+    "linked houses, roof and rug joins, the shop, the inn, the abandoned house, the countryside "
+    "and watchtower, the lights-out "
     "cave, the laser vault, the inscription shrine, the crystal cave, tile semantics, no guest "
     "allocations and only played sound effects and spoken dialog"
 )

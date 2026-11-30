@@ -2,17 +2,52 @@
 
 #include "dialog.h"
 #include "lights_out_cave.h"
+#include "npc.h"
 #include "quests/giant_rat.h"
 #include "quests/go_home.h"
+#include "quests/missing_watchman.h"
+#include "quests/trouble_close_to_home.h"
+#include "sfx.h"
 
-RPG_NOINLINE void story_update() {
-    // The quests in order. One that moved the story on lets its panel appear first.
-    if(!go_home_update())
-        giant_rat_update();
+// A character who has been sent walking is seen on the way. Out of sight, they finish the walk
+// unseen and are cast where they belong; a walk that ends at a door takes them through it.
+static void finish_walk(NPC_ID id) {
+    Npc const* walker = npc_find(id);
+    if(!walker)
+        return;
+    if(walker->behavior == NPC_ROUTE) {
+        npc_depart(id);
+    } else if(npc_location(id).area != game.area) {
+        sfx_play(SFX_DOOR_CLOSE);
+        npc_leave_scene(id);
+    }
 }
 
-// Bram turns everyone back. A traveler who has fought one of the creatures says so. Out of line,
-// so that the exploration frame, where conversations start, stays small.
+// Bram steps off the bridge, and Garrick leaves the watchtower, returns to the village and goes
+// home. On the way to the ruin Garrick waits for the traveler instead. Out of line, so that the
+// story's frame stays small.
+RPG_NOINLINE static void finish_walks() {
+    if(game.get_flag(FLAG_TROUBLE_REPORTED))
+        finish_walk(NPC_BRAM);
+    if(game.get_flag(FLAG_RUINS_SEEN) ||
+       (game.get_flag(FLAG_GARRICK_LEADING) && game.area == AREA_WATCHTOWER))
+        finish_walk(NPC_GARRICK);
+}
+
+RPG_NOINLINE void story_update() {
+    finish_walks();
+    // The quests in order. Go Home moving the story on lets its panel appear first; the others
+    // wait on facts that exclude one another.
+    if(go_home_update())
+        return;
+    giant_rat_update();
+    trouble_update();
+    missing_watchman_update();
+}
+
+// Until the traveler has dealt with the rat, Bram turns them back, and hears of any fight with one
+// of the creatures. Out of line, so that the exploration frame, where conversations start, stays
+// small.
 RPG_NOINLINE static void talk_to_bram() {
     dialog::bram::blocked();
     if(game.get_flag(FLAG_RAT_DEFEATED))
@@ -20,8 +55,25 @@ RPG_NOINLINE static void talk_to_bram() {
 }
 
 void story_talk(NPC_ID id) {
-    if(!giant_rat_talk(id) && id == NPC_BRAM)
+    if(!giant_rat_talk(id) && !trouble_talk(id) && !missing_watchman_talk(id) && id == NPC_BRAM)
         talk_to_bram();
+}
+
+RPG_NOINLINE void story_show_rewards() {
+    dialog_close();
+    show_quest_updates();
+}
+
+void story_tower_cleared() {
+    missing_watchman_tower_cleared();
+}
+
+void story_garrick_arrived() {
+    missing_watchman_garrick_arrived();
+}
+
+void story_watchtower_rest() {
+    missing_watchman_rest();
 }
 
 // Out of line for the same reason: every boulder answers through it.

@@ -188,6 +188,9 @@ BattleRewards battle_finish(BattleState const& state) {
         member.ap = ap < maximum ? (uint8_t)ap : maximum;
         rewards.levels.award(game.party, i, party_victory_experience(member));
     }
+    // The traveler leads the party, and comes round from a fall once the battle is won.
+    if(!game.party.members[0].hp)
+        game.party.members[0].hp = 1;
     return rewards;
 }
 

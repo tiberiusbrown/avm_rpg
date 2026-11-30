@@ -2,6 +2,7 @@
 
 #include "handlers.h"
 #include "npc_content.h"
+#include "story.h"
 // Test fixtures add characters of their own.
 #ifdef RPG_NPC_CONTENT_HEADER
 #include RPG_NPC_CONTENT_HEADER
@@ -9,13 +10,28 @@
 
 using EssentialContent = NpcContentCatalog<std::make_index_sequence<NPC_ID_LIMIT - 1>>;
 
-// A rat that is cast again after the traveler has chosen how to fight resumes the chase.
+// A rat that is cast again after the traveler has chosen how to fight resumes the chase, and
+// Garrick, cast on the way to the ruin, sets out for it again.
 void npc_on_activate(Npc& npc) {
     if(npc.id == NPC_GIANT_RAT && game.get_flag(FLAG_MENU_PARTY))
         npc_start_pursuit(npc.id);
+    if(npc.id == NPC_GARRICK && game.get_flag(FLAG_GARRICK_LEADING) &&
+       !game.get_flag(FLAG_GARRICK_AT_RUINS))
+        npc_follow_route(npc.id, routes::GarrickToRuins);
 }
 
-void npc_on_event(Npc&, NPC_EVENT) {}
+// At the end of a walk Bram turns to the road and Garrick, back from the ruin, to Bram. Garrick's
+// arrival at the ruin goes to the story.
+void npc_on_event(Npc& npc, NPC_EVENT event) {
+    if(event != NPC_EVENT_ROUTE_COMPLETED)
+        return;
+    if(npc.route == routes::BramStepsAside)
+        npc.actor.facing = WEST;
+    else if(npc.route == routes::GarrickToBridge)
+        npc.actor.facing = EAST;
+    else if(npc.route == routes::GarrickToRuins)
+        story_garrick_arrived();
+}
 
 void npc_on_retire(Npc const&, NPC_RETIRE_REASON) {}
 

@@ -35,7 +35,7 @@ RPG_NOINLINE void inn_serve() {
 
 // The world fades out, the night passes, and it fades back in. Host tests show only the fades,
 // which they stand in for.
-RPG_NOINLINE static void inn_night() {
+RPG_NOINLINE void rest_overnight() {
 #ifdef RPG_AVM
     // The frame that answered the press ends before the fade draws the world.
     input_wait_frame();
@@ -57,7 +57,7 @@ RPG_NOINLINE void inn_rest() {
     }
     game.clear_flag(FLAG_INN_ROOM_RESERVED);
     party_rest(game.party);
-    inn_night();
+    rest_overnight();
     dialog::inn::rested();
 }
 
@@ -69,7 +69,10 @@ RPG_NOINLINE void inn_taken_bed_line() {
 RPG_NOINLINE void village_talk(NPC_ID id) {
     switch(id) {
         case NPC_ISOLDE:
-            dialog::inn::isolde();
+            if(game.get_flag(FLAG_TROUBLE_REPORTED))
+                dialog::inn::isolde_open();
+            else
+                dialog::inn::isolde();
             break;
         case NPC_FENN:
             dialog::inn::fenn();
@@ -81,13 +84,25 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
             dialog::village::tilda();
             break;
         case NPC_ROOK:
-            dialog::village::rook();
+            if(game.get_flag(FLAG_TROUBLE_REPORTED))
+                dialog::village::rook_relieved();
+            else if(game.get_flag(FLAG_TROUBLE_STARTED))
+                dialog::village::rook_hunt();
+            else
+                dialog::village::rook();
             break;
         case NPC_WILLA:
-            dialog::village::willa();
+            // The creatures stay by the mine until the traveler has driven them off.
+            if(game.get_flag(FLAG_TROUBLE_STARTED) && !game.get_flag(FLAG_CLEARING_DEFEATED))
+                dialog::village::willa_creatures();
+            else
+                dialog::village::willa();
             break;
         case NPC_HAMLIN:
-            dialog::village::hamlin();
+            if(game.get_flag(FLAG_TROUBLE_REPORTED))
+                dialog::village::hamlin_open();
+            else
+                dialog::village::hamlin();
             break;
         case NPC_PETRA:
             dialog::village::petra();

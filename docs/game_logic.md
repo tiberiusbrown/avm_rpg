@@ -1,8 +1,8 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 30`
+**Save format:** `SAVE_VERSION = 31`
 
-**Implemented quests:** Go Home and Eliza's Giant Rat.
+**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home and The Missing Watchman.
 
 ## 0. Purpose and authority
 
@@ -27,13 +27,14 @@ content, persistent state, and dependencies. It contains no dialog prose.
 
 | Area | ID | Tileset | Implemented use |
 |---|---:|---|---|
-| `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, the southern clearing with the mine door of the laser vault, and the village with its river bridge (64x32) |
-| `AREA_VILLAGE_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop, the Inn and the abandoned house (98x11) |
+| `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, the southern clearing with the mine door of the laser vault, the village with its river bridge and, south of the river, the countryside with the watchtower, a ruin, a pond, an old camp and a chest (§7.9; 64x64) |
+| `AREA_VILLAGE_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop, the Inn, the abandoned house and Garrick's home (112x11) |
 | `AREA_RITUAL` | 3 | Dungeon | The ritual chamber of the opening cutscene (30x14). No door, passage, actor or handler leads there, and the player never enters it |
 | `AREA_VILLAGE_CAVES` | 4 | Cave | The caves near the village, one cave to a room: the lights-out cave (10x9) |
 | `AREA_LASER_VAULT` | 5 | Dungeon | The laser vault (19x11) |
 | `AREA_INSCRIPTION_SHRINE` | 6 | Dungeon | The Forgotten Inscription (21x14) |
 | `AREA_CRYSTAL_CAVE` | 7 | Cave | The crystal cave: three obstacle chambers, a vault and a shortcut (45x27) |
+| `AREA_WATCHTOWER` | 8 | House | The watchtower's one room, with Garrick's cot (10x9) |
 
 Each dungeon, and the crystal cave, is an area of its own, with its map, area header and passage
 table, and lists its way out in a `DungeonLink` table that quest guidance reads
@@ -43,9 +44,11 @@ lights-out cave is a room of `AREA_VILLAGE_CAVES`
 Cave and dungeon battlefields wait for authored encounters.
 
 House doors and exits are paired by `handler_impl::HOUSE_LINKS` in
-`src/logic/area_village.h`: `Alden`, `Eliza`, `Shop`, `Inn`, `AbandonedHouse` (`<Name>Door` ↔ `<Name>Exit`, with
-`<Name>RoomsRegion` as the floor). Facing a door and pressing A enters; walking onto the exit
-leaves, in front of the door. `ElizaRoomsRegion` includes the bedroom,
+`src/logic/area_village.h`: `Alden`, `Eliza`, `Shop`, `Inn`, `AbandonedHouse`, `Garrick`,
+`Watchtower` (`<Name>Door` ↔ `<Name>Exit`, with `<Name>RoomsRegion` as the floor). Facing a door
+and pressing A enters; walking onto the exit leaves, in front of the door. `GarrickDoor` opens only
+after `FLAG_WATCHMAN_REPORTED`; before that A answers that no one is home. The watchtower's door is
+outdoors, south of the river, and its room in `AREA_WATCHTOWER`. `ElizaRoomsRegion` includes the bedroom,
 `ElizaBedroomRegion`, which a hallway joins to the living room. Eliza's home is the northeast
 house, across the village from Alden's, so her quest leads through it.
 
@@ -57,7 +60,7 @@ means no identity.
 | `NPC_ID` | Value | Body | Position policy and role |
 |---|---:|---|---|
 | `NPC_ELIZA` | 1 | Character, wandering | `ElizaAtAlden` (inside Alden's home) until `FLAG_RAT_REPORTED`, then `ElizaGarden`. Gives Eliza's Giant Rat |
-| `NPC_BRAM` | 2 | Fixed character | `BramPost`, the middle of the bridge. Never yields to the player, so the only way out of the village is closed. Turns to a speaker and turns them back (§3) |
+| `NPC_BRAM` | 2 | Fixed character | `BramPost`, the middle of the bridge, until `FLAG_TROUBLE_REPORTED`; then `BramBesideBridge`, on the south bank beside the bridge, for good. Bram walks there along `BramStepsAside`. Never yields to the player, so at the post the only way out of the village is closed. Turns to a speaker. Gives Trouble Close to Home and The Missing Watchman (§2.5, §2.6) |
 | `NPC_ALDEN` | 3 | None | The player character and first party member; a named speaker with a portrait, never placed on the map |
 | `NPC_BOULDER_A`–`NPC_BOULDER_D` | 4–7 | Static object | `BoulderA`–`BoulderD` in the boulder gate. Unnamed; pushed with A |
 | `NPC_HOODED_FIGURE` | 8 | None | The necromancer of the opening cutscene; a named speaker with a portrait (`Hooded Figure`), never placed on a map. The cutscene draws actor sprite row 31 |
@@ -73,8 +76,9 @@ means no identity.
 | `NPC_HAMLIN` | 18 | Fixed character, standing | `HamlinBank` |
 | `NPC_PETRA` | 19 | Fixed character, standing | `PetraLane` |
 | `NPC_ABANDONED_HOUSE_DRESSER` | 20 | Static object | `AbandonedHouseTrapdoor`, then `AbandonedHouseDresserAside` once aside (§7.5). Unnamed; pushed with A |
+| `NPC_GARRICK` | 21 | Fixed character, sprite row 5, step period 2 | The first companion. Absent until `FLAG_WATCHMAN_STARTED`; then the first of these whose condition holds: `GarrickHomeSite` (`WATCHMAN_REPORTED`), `GarrickBesideBridge` (`RUINS_SEEN`), `GarrickRuins` (`GARRICK_AT_RUINS`), `GarrickOutsideTower` (`GARRICK_LEADING`), `GarrickShelter` (`WATCHMAN_STARTED`). Walks between them where he can be seen (§2.6). Never cast while in the party |
 
-`NPC_ID_LIMIT = 21`. Enemy identities start at 21.
+`NPC_ID_LIMIT = 22`. Enemy identities start at 22.
 
 The keepers, guests and villagers are **fixed characters**: they never yield to the player. A
 villager's site and leash leave every way open, and a guest never leaves their room.
@@ -98,12 +102,14 @@ frame casts at most one actor, only off screen.
 | `QUEST_NONE` | 0 | Sentinel | — |
 | `QUEST_GO_HOME` | 1 | `src/quests/go_home.h` | `FLAG_HOME_REACHED` |
 | `QUEST_GIANT_RAT` | 2 | `src/quests/giant_rat.h` | `FLAG_RAT_REPORTED` |
+| `QUEST_TROUBLE_CLOSE_TO_HOME` | 3 | `src/quests/trouble_close_to_home.h` | `FLAG_TROUBLE_REPORTED` |
+| `QUEST_MISSING_WATCHMAN` | 4 | `src/quests/missing_watchman.h` | `FLAG_WATCHMAN_REPORTED` |
 
-`QUEST_ID_LIMIT = 3`. The Journal lists started and completed quests from this registry.
+`QUEST_ID_LIMIT = 5`. The Journal lists started and completed quests from this registry.
 
 ### 1.4 Persistent flag ledger
 
-All indices refer to save format 30.
+All indices refer to save format 31.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -113,8 +119,8 @@ All indices refer to save format 30.
 | 3 | `FLAG_BOULDERS_NOTICED` | Entering `BoulderSightRegion` while Go Home is active and unfinished and the clearing has not been left | Go Home objective; requires `HOME_STARTED` |
 | 4 | `FLAG_LEFT_CLEARING` | Entering `PathEastRegion` | Go Home objective and marker; requires `HOME_STARTED` |
 | 5 | `FLAG_HOME_REACHED` | Standing inside `AldenRoomsRegion` | Completes Go Home; opens Eliza's story; requires `HOME_STARTED` |
-| 6 | `FLAG_ELIZA_GREETED` | Eliza's greeting inside Alden's home, or talking to her first | Requires `HOME_REACHED` |
-| 7 | `FLAG_RAT_ACCEPTED` | Answering yes to Eliza (`quest_start`) | Quest active; casts the rat; requires `ELIZA_GREETED` |
+| 6 | `FLAG_ELIZA_GREETED` | Eliza's greeting inside Alden's home, or talking to her first (`quest_start`) | Eliza's Giant Rat active; requires `HOME_REACHED` |
+| 7 | `FLAG_RAT_ACCEPTED` | Eliza's plea | Casts the rat; requires `ELIZA_GREETED` |
 | 8 | `FLAG_RAT_SIGHTED` | Being in `ElizaBedroomRegion` within three tiles of the rat | Opens the class choice; requires `RAT_ACCEPTED` |
 | 9 | `FLAG_CLASSES_CHOSEN` | Confirming the class choice | Requires `RAT_SIGHTED` |
 | 10 | `FLAG_RAT_REPORTED` | Telling Eliza after the rat's defeat | Completes the quest; moves Eliza; requires `RAT_DEFEATED` |
@@ -133,9 +139,20 @@ All indices refer to save format 30.
 | 71 | `FLAG_INSCRIPTION_SHRINE_LOOTED` | Opening the shrine's chest | The chest stays open and empty |
 | 72 | `FLAG_CRYSTAL_CAVE_SHORTCUT` | Stepping on the crystal cave's plate beside its vault | The plate stays down and the shortcut's gate open (§7.6) |
 | 73 | `FLAG_CRYSTAL_CAVE_LOOTED` | Opening the crystal cave's chest | The chest stays open and empty |
+| 74 | `FLAG_TROUBLE_STARTED` | Reporting the rat to Bram (`quest_start`) | Trouble Close to Home active; casts the clearing's creatures and shows its mark; requires `RAT_REPORTED` |
+| 75 | `FLAG_MINE_MARKING_SEEN` | Entering `MineMarkingSightRegion` after the creatures fall | Requires the clearing's defeat flags |
+| 76 | `FLAG_TROUBLE_REPORTED` | Telling Bram of the mark | Completes the quest; moves Bram aside; opens the countryside's creatures; requires `MINE_MARKING_SEEN` |
+| 77 | `FLAG_WATCHMAN_STARTED` | Bram's request in the same conversation (`quest_start`) | The Missing Watchman active; casts Garrick and the tower's creatures; requires `TROUBLE_REPORTED` |
+| 78 | `FLAG_GARRICK_FOUND` | First conversation with Garrick in the watchtower | Requires `WATCHMAN_STARTED` |
+| 79 | `FLAG_GARRICK_LEADING` | Garrick, after the tower is cleared | Garrick walks to the ruin; requires `GARRICK_FOUND` and the tower's defeat flags |
+| 80 | `FLAG_GARRICK_AT_RUINS` | Garrick's route `GarrickToRuins` completes | Requires `GARRICK_LEADING` |
+| 81 | `FLAG_RUINS_SEEN` | The scene at the ruin | Garrick moves beside the bridge; requires `GARRICK_AT_RUINS` |
+| 82 | `FLAG_WATCHMAN_REPORTED` | Bram's conversation after the ruin | Completes the quest; Garrick goes home and may join; requires `RUINS_SEEN` |
+| 83 | `FLAG_SOUTH_ROAD_CHEST_LOOTED` | Opening the countryside's chest | The chest stays open and empty; requires `TROUBLE_REPORTED` |
+| 84–107 | `FLAG_GARRICK_RECORD_FIRST` + 0–23 | `party_dismiss`; cleared by `party_recruit` | Garrick's saved progress while out of the party (§5.1) |
 
-`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, and `FLAG_COUNT = 74`. The flag set occupies
-ten bytes.
+`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, and `FLAG_COUNT = 108`. The flag set occupies
+fourteen bytes. Defeat bits 49–50 are the clearing's group and 51–52 the watchtower's (§6.3).
 
 ### 1.5 Saved fields and transient state
 
@@ -169,7 +186,10 @@ ten bytes.
 - **Exploration guidance:** the tracked quest's objective, or the local exit toward it (a house's
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
-- **Save compatibility:** version 30 adds the crystal cave's two world flags, which widen the
+- **Save compatibility:** version 31 adds `NPC_GARRICK`, which moves every enemy identity up by
+  one, ten world flags and Garrick's 24-bit record, which widen the flag set to fourteen bytes;
+  it doubles the outdoor map's height, adds `AREA_WATCHTOWER`, widens the village interiors and
+  appends eight enemy spawns. Version 30 adds the crystal cave's two world flags, which widen the
   flag set to ten bytes, and a load now resumes the saved tick counter. Version 29 added the NPC identities 10–20, which moves every enemy
   identity up by eleven, and three world flags; it splits the dungeons' shared area into
   `AREA_LASER_VAULT` (5) and `AREA_INSCRIPTION_SHRINE` (6), widens the village interiors and moves
@@ -186,7 +206,7 @@ ten bytes.
 | Item | Available |
 |---|---|
 | Resume, Audio | Always |
-| Save | Outside battle, in `AREA_OUTDOOR` and `AREA_VILLAGE_INTERIORS` |
+| Save | Outside battle, in `AREA_OUTDOOR`, `AREA_VILLAGE_INTERIORS` and `AREA_WATCHTOWER` |
 | Map | Outdoors, outside battle |
 | Load | When a valid save exists, outside battle |
 | Journal | After `FLAG_MENU_JOURNAL` |
@@ -243,26 +263,29 @@ exploration scene then fades in. On its first simulated frame Alden, facing sout
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Greeting | In `AldenRoomsRegion` with Eliza present, or talking to her, after `HOME_REACHED` | Set `FLAG_ELIZA_GREETED` |
-| Offer | Talk to Eliza, not yet accepted | Yes: `quest_start` and `quest_select`. No: she can be asked again |
+| Start | In `AldenRoomsRegion` with Eliza present, or talking to her, after `HOME_REACHED` | Eliza's greeting, then `quest_start` and `quest_select`, which set `FLAG_ELIZA_GREETED`. There is no choice: the quest is part of the main story |
+| Plea | Talk to Eliza before `RAT_ACCEPTED` | Four lines; set `FLAG_RAT_ACCEPTED` |
 | Waiting | Talk to Eliza while accepted and the rat lives | One line |
 | Sighting | In `ElizaBedroomRegion` within three tiles (48 pixels, both axes summed) of the rat | Set `FLAG_RAT_SIGHTED`; one line |
 | Class choice | `RAT_SIGHTED && !CLASSES_CHOSEN && !RAT_DEFEATED` | Fade to the class panel; confirming sets Alden's movement and attack classes and `CLASSES_CHOSEN` |
 | Party hint | After the choice | Set `FLAG_MENU_PARTY`; the rat starts its pursuit |
 | Battle | Contact with the rat | §6.3 |
-| Report | Talk to Eliza after `RAT_DEFEATED` | Three lines; set `FLAG_RAT_REPORTED`; reward; Eliza belongs at `ElizaGarden` |
+| Report | Talk to Eliza after `RAT_DEFEATED` | Three lines (`giant_rat::report`); set `FLAG_RAT_REPORTED`; reward, whose panels show at once; one line sending Alden to Bram (`giant_rat::advice`); Eliza belongs at `ElizaGarden` |
 | Potion | `RAT_REPORTED && !MENU_SUPPLIES` | Add **1** Potion; set `FLAG_MENU_SUPPLIES`; Supplies hint (`giant_rat::supplies_hint`) |
 | After completion | Talk to Eliza | Two lines (`giant_rat::grateful`); no state changes |
 
-- **Objectives:** "Go to Eliza's home", then "Go back to Eliza" after the rat falls.
-- **Markers:** outdoors `ElizaDoor`, then `AldenDoor`; indoors the rat (from `RatNest`) and then
-  Eliza (from `ElizaAtAlden`), following the actor while it is present.
+- **Objectives:** "Talk to Eliza", then "Go to Eliza's home" after the plea, then "Go back to
+  Eliza" after the rat falls.
+- **Markers:** outdoors `AldenDoor` while Eliza is the next step and `ElizaDoor` while the rat is;
+  indoors Eliza (from `ElizaAtAlden`) or the rat (from `RatNest`), following the actor while it is
+  present.
 - **Reward:** 5 XP per party member and 10 G, once, and Eliza's Potion.
 - **Potion:** it comes in the frame of the report, so the Supplies hint follows her words and
   precedes the Quest Complete panel. A save that has the report without `MENU_SUPPLIES` gets the
   potion and the hint in its first simulated frame.
 - **Invariants:** each flag of the chain requires the one before it,
-  `RAT_REPORTED => RAT_DEFEATED => RAT_ACCEPTED`, and `MENU_SUPPLIES => RAT_REPORTED`.
+  `RAT_REPORTED => RAT_DEFEATED => RAT_ACCEPTED => ELIZA_GREETED`, and
+  `MENU_SUPPLIES => RAT_REPORTED`.
 
 **Class choice.** The panel lists all five movement classes, then all ten attack classes, each
 with a description page, then a confirmation. B steps back one page and refuses on the first.
@@ -291,25 +314,87 @@ device tests check. Name every camera point and actor position as a map marker, 
 from one. A cutscene may not start from a handler, a dialog or `story_update`, because its
 script would stack on their frames.
 
+### 2.5 `QUEST_TROUBLE_CLOSE_TO_HOME` — Trouble Close to Home
+
+Logic: `src/quests/trouble_close_to_home.cpp`; words: `assets/dialog/trouble_close_to_home.md`.
+Giver: Bram. Prerequisite: `FLAG_RAT_REPORTED`.
+
+| State or transition | Requirements | Action / result |
+|---|---|---|
+| Start | Talk to Bram after `RAT_REPORTED` | Alden tells of the rat and Bram asks them to look; `quest_start` and `quest_select`; set `FLAG_TROUBLE_STARTED`. The clearing's creatures and mark appear |
+| Reminder | Talk to Bram before `MINE_MARKING_SEEN` | One line |
+| Battle | Contact with the giant bat or the giant rat by `MineBat`/`MineRat` | One battle against both (§6.3). Victory sets both defeat flags and removes both actors |
+| Discovery | In `MineMarkingSightRegion` (where the mark shows beside the dialog) after the creatures fall | Two lines; set `FLAG_MINE_MARKING_SEEN` |
+| Report | Talk to Bram after `MINE_MARKING_SEEN` | The report; set `FLAG_TROUBLE_REPORTED`; reward, whose panels show as soon as Bram hands it over; The Missing Watchman starts (§2.6); after the conversation Bram walks to `BramBesideBridge` |
+
+- **Objectives:** "Search the old mine", "Search the clearing" after the creatures fall, "Report
+  to Bram" after the mark.
+- **Markers:** the bat (from `MineBat`), then `MineMarking`, then Bram on the bridge.
+- **Reward:** 15 XP per party member and 20 G, once, and the open bridge.
+- **The mark:** four `SCORCH_*` tiles at `MineMarking` (a 2x2 block), shown from
+  `FLAG_TROUBLE_STARTED` on. The southern clearing's other content is unchanged.
+- **Invariants:** `TROUBLE_REPORTED => MINE_MARKING_SEEN => ` creatures defeated
+  `=> TROUBLE_STARTED => RAT_REPORTED`; the group's two defeat bits are equal.
+
+### 2.6 `QUEST_MISSING_WATCHMAN` — The Missing Watchman
+
+Logic: `src/quests/missing_watchman.cpp`; words: `assets/dialog/missing_watchman.md`. Giver: Bram.
+Prerequisite: completion of Trouble Close to Home, in the same conversation.
+
+| State or transition | Requirements | Action / result |
+|---|---|---|
+| Start | Bram's report conversation | `quest_start` and `quest_select`; set `FLAG_WATCHMAN_STARTED` |
+| Countryside | Walk south across the bridge | The lower half of `AREA_OUTDOOR`, with four avoidable roaming creatures (§6.3) |
+| Find Garrick | Talk to Garrick in the watchtower | Set `FLAG_GARRICK_FOUND`. With the tower's creatures alive he asks for help; reminders follow. The cot rests the party at any time (§7.9) |
+| Clear the tower | Contact with the skeleton or the bat by `TowerSkeleton`/`TowerBat` | One battle against both; victory sets both defeat flags, removes both and Alden speaks. May happen before Garrick is found |
+| Set out | Talk to Garrick after the tower is cleared (or on finding him then) | Set `FLAG_GARRICK_LEADING`; he walks out of the room (`GarrickLeavesTower`) |
+| Escort | Garrick is cast at `GarrickOutsideTower` while leading | Walks route `GarrickToRuins`, waiting while out of the terrain window; leaving the area restarts the walk from the tower, a load resumes it. Talking: one line. Arrival sets `FLAG_GARRICK_AT_RUINS` |
+| The ruin | In `RuinsSightRegion` with Garrick present after arrival, or talking to him then | Set `FLAG_RUINS_SEEN`; he walks back toward the bridge (`GarrickToBridge`) |
+| At the bridge | Talk to Garrick before the report | One line |
+| Report | Talk to Bram after `RUINS_SEEN` | Set `FLAG_WATCHMAN_REPORTED`; reward, whose panels show as soon as Bram hands it over; a line from Garrick (`report_leave`), who then walks home (`GarrickWalksHome`) |
+| Recruit | Talk to Garrick at home | Two lines about the monuments, then yes or no. Yes: `party_recruit(NPC_GARRICK)`; no: ask again later. Repeats after a dismissal |
+| After | Talk to Bram | One line |
+
+**Walks.** Bram and Garrick walk where a scene changes their places (`story.cpp`, `finish_walks`).
+A walker out of sight, whose destination is out of sight too, leaves the scene and is cast at the
+destination as usual (`npc_depart`). A walk that ends at a door, out of the watchtower or into
+Garrick's home, takes him through it with the door's sound. A fixed character never pushes past the
+traveler, so a walk waits while the way is taken. A save keeps a walk in progress. Only the walk to
+the ruin waits for the traveler out of sight.
+
+- **Objectives:** "Find Garrick"; "Drive off the creatures" once found; "Tell Garrick it's safe"
+  after the tower; "Follow Garrick"; "Return to Bram".
+- **Markers:** outdoors, `WatchtowerDoor`, the skeleton while found and not cleared, Garrick while
+  they lead (from `GarrickOutsideTower`, then `GarrickRuins`), and Bram on the way back. The
+  watchtower points at Garrick while talking to them is the next step.
+- **Reward:** 15 XP per party member and 30 G, once; Garrick as an optional companion; the lead
+  that someone in a neighboring settlement may know of the monuments (Journal summary). No
+  settlement is authored yet.
+- **Invariants:** `WATCHMAN_REPORTED => RUINS_SEEN => GARRICK_AT_RUINS => GARRICK_LEADING =>
+  (GARRICK_FOUND` and tower defeated`) => WATCHMAN_STARTED => TROUBLE_REPORTED`; the tower's two
+  defeat bits are equal.
+
 ## 3. NPC conversations and signs
 
 | Target | Result |
 |---|---|
 | Eliza | §2.3 |
-| Bram | Turns to the player and says that he cannot let anyone pass (`bram::blocked`). After `FLAG_RAT_DEFEATED`, Alden answers that he has fought one of the creatures (`bram::rat_reply`). No state changes |
+| Bram | Until `FLAG_RAT_REPORTED`, says that he cannot let anyone pass (`bram::blocked`); after `FLAG_RAT_DEFEATED`, Alden answers that he has fought one of the creatures (`bram::rat_reply`). Then §2.5 and §2.6 |
+| Garrick | §2.6 |
 | Maren, the shop counter | The shop (§4.4) |
 | Corwin, the inn counter, the inn's beds | The inn (§4.4) |
-| Isolde, Fenn, Odile | A few words each (`dialog::inn::<name>`); no state changes. Odile speaks of a shrine near the village whose writing ordinary light would not show |
-| Tilda, Rook, Willa, Hamlin, Petra | A few words each (`dialog::village::<name>`); no state changes. Petra speaks of something heavy scraping inside the abandoned house |
+| Isolde, Fenn, Odile | A few words each (`dialog::inn::<name>`); no state changes. Odile speaks of a shrine near the village whose writing ordinary light would not show. Isolde speaks of the open bridge after `TROUBLE_REPORTED` |
+| Tilda, Rook, Willa, Hamlin, Petra | A few words each (`dialog::village::<name>`); no state changes. Petra speaks of something heavy scraping inside the abandoned house. Rook answers the bat's hunt from `TROUBLE_STARTED` and its end from `TROUBLE_REPORTED`; Willa speaks of prowlers by the mine while the clearing's creatures live; Hamlin speaks of the open bridge after `TROUBLE_REPORTED` |
 | Boulders | §7.1; the cave's boulder, §7.3 |
 | The laser vault's plaque and fixed mirror | §7.4 |
 | The abandoned house's dresser; the shrine's pedestal and plaques | §7.5 |
 | `AldenSign`, `ElizaSign`, `BramSign`, `ShopSign`, `InnSign` | Name the building |
-| `NorthHouseSign` | A house |
+| `GarrickSign` | Names Garrick's home |
 | `AbandonedHouseSign` | An old house where no one lives |
 | `BarnSign` | A storehouse |
 | `BramDoor` | Locked |
-| `NorthHouseDoor`, `BarnDoor` | No answer |
+| `GarrickDoor` (before `WATCHMAN_REPORTED`), `BarnDoor` | No answer |
+| `SouthRoadForkSign`, `SouthRoadSouthSign`, `WatchtowerSign`, `CampRemains`, `RuinPillar` | Countryside signs and remarks (§7.9) |
 
 Every character that stands on a map answers when spoken to.
 
@@ -333,7 +418,8 @@ simulation copy has its own bits. Previews leave the bits untouched.
 All 34 entries below have engine support. New games start with no equipment owned.
 The lights-out cave's chest grants `ITEM_LEATHER_JERKIN` (§7.3), the laser vault's chest grants
 `ITEM_MOON_SHARD` (§7.4), the shrine's chest grants `ITEM_ASH_CLOAK` (§7.5) and the crystal cave's
-chest grants `ITEM_SCOUT_SANDALS` (§7.6); nothing else grants an entry yet.
+chest grants `ITEM_SCOUT_SANDALS` (§7.6) and the countryside's chest grants
+`ITEM_HUNTERS_BLADE` (§7.9); nothing else grants an entry yet.
 
 | `ITEM_ID` | ID | Slot | Implemented effect |
 |---|---:|---|---|
@@ -423,18 +509,24 @@ sells all four (§4.4), and what is bought before then waits until the menu open
 | Any victorious battle | 2 XP to each roster member, 3 G per deployed enemy, eligible equipment rewards and AP recovery | Per battle |
 | Go Home | 3 XP per member | Once |
 | Eliza's Giant Rat | 5 XP per member, 10 G and 1 `SUPPLY_POTION` | Once |
+| Trouble Close to Home | 15 XP per member and 20 G | Once |
+| The Missing Watchman | 15 XP per member and 30 G | Once |
+| Countryside chest | 15 G and `ITEM_HUNTERS_BLADE` | Once |
 | Lights-out cave chest | 20 G and `ITEM_LEATHER_JERKIN` | Once |
 | Laser vault chest | 25 G and `ITEM_MOON_SHARD` | Once |
 | Inscription shrine chest | 30 G and `ITEM_ASH_CLOAK` | Once |
 | Crystal cave chest | 35 G and `ITEM_SCOUT_SANDALS` | Once |
 
 Gold credits up to the wallet limit. The Quest Complete panel names the quest and reports party
-XP and gold after the completing dialog, before any level-up notice. Quest Start, Quest
+XP and gold, before any level-up notice. Where a character hands over the reward (Eliza's potion
+and Bram's two reports), the dialog closes for these panels at once and the conversation then goes
+on (`story_show_rewards`); otherwise they follow the dialog. Quest Start, Quest
 Complete and level-up notices each play their own sound effect; the level-up sound also plays
 for a level earned in battle. At most three quest panels wait at once. Further starts and
-completions are not announced, but they happen and reward as usual. A new player who finishes both quests holds
-10 XP, which reaches level 2, 13 G and one Potion, plus 20 G from the cave chest, 25 G from the
-vault chest, 30 G from the shrine chest and 35 G from the crystal cave chest. Gold is spent only at the shop and the inn.
+completions are not announced, but they happen and reward as usual. Alden earns 10 XP (level 2)
+from Go Home, the rat's battle and Eliza's Giant Rat, and with the clearing's battle and Trouble
+Close to Home reaches level 3 before the countryside. The four quests pay 63 G with their battles'
+gold; the chests add 125 G. Gold is spent only at the shop and the inn.
 
 ### 4.4 Services
 
@@ -467,6 +559,13 @@ A reservation is saved and lasts until the party sleeps. The next night must be 
 - New game: Alden alone, `MOVEMENT_STEP` / `ATTACK_STRIKE` until the class choice, **level 1**,
   **12/12 HP**, **4/4 AP**, no owned equipment, **0 G**, and no supplies.
 - Party capacity: **4**. Identities are unique. A recruit begins at full derived HP/AP and level 1.
+- **Companions** (`src/game.cpp`): Garrick, `MOVEMENT_CHARGE` / `ATTACK_REACH`.
+- **Dismissal** (Party panel, never for Alden; `party_dismiss`): removes the member, returns their
+  equipment, clamps HP and AP to the bare maximums and keeps level, XP, perk ranks, HP and AP in
+  the 24 record bits (level 4 bits with 0 meaning no record, XP 6, perks 6, HP 5, AP 3). Rejoining
+  (`party_recruit`) restores them without equipment and clears the record. A load rejects a record
+  that is impossible, kept by a current member, or partly empty. A dismissed companion earns
+  nothing while away and is not healed.
 - Party member levels: **1–10**. XP to the next level from level `L`: `5 × (L + 1)` (10 at level 1,
   15 at level 2). XP counts toward the next level, carries over, and is discarded at level 10.
 - Maximum HP: **12** for every member, **+2 at level 3**, **+2 more at level 7**, plus equipped HP
@@ -677,7 +776,7 @@ The choice count is derived from level and learned ranks. Learned movement rank 
   alone. Enemy panels show AP while the unit has AP remaining. Party panels show AP from level 3,
   including 0 AP. The panel fits the wider rendered line.
 - Zero-HP party members do not deploy in subsequent encounters until revived/rested. Battle outcome is victory/defeat, never a draw. Defeat returns to the title screen rather than applying quest rewards.
-- Victory writes surviving and fallen party HP back to saved members; grants each roster member (including those not deployed or at 0 HP) **2 XP** and victory AP recovery; credits **3 G for each deployed enemy** plus any equipment gold bonus, subject to wallet cap.
+- Victory writes surviving and fallen party HP back to saved members; grants each roster member (including those not deployed or at 0 HP) **2 XP** and victory AP recovery; credits **3 G for each deployed enemy** plus any equipment gold bonus, subject to wallet cap. Then, if Alden is at 0 HP, **Alden revives with 1 HP**; other fallen members stay down.
 
 **Battlefield IDs:** world (`BATTLEFIELD_GROVE`, `MEADOW`, `RIVERBANK`); cave (`MINE_GALLERY`, `MINE_CROSSING`, `MINE_CHAMBER`); dungeon (`VAULT_HALL`, `VAULT_CRYPT`, `VAULT_COURT`); house (`HOUSE_TAVERN`, `HOUSE_STORE`, `HOUSE_HALL`). Each tileset selects its three boards. No authored encounter uses the cave or dungeon boards. Geometry and obstacles reside in `src/battlefields.cpp`.
 
@@ -704,13 +803,24 @@ The choice count is derived from level and learned ranks. Learned movement rank 
 
 ### 6.3 Authored map encounters (catalog order is save-sensitive)
 
-`VillageEnemies` is the whole catalog. List order defines each spawn's defeat flag.
+The catalog is `VillageEnemies` followed by `SouthRoadEnemies`. List order defines each spawn's
+defeat flag.
 
-| Spawn index / NPC ID | Marker | Availability and behavior | Battle | Respawn |
+| Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
 |---|---|---|---|---|
-| **0 / 21** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
+| **0 / 22** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
+| **1 / 23** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
+| **2 / 24** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
+| **3 / 25** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
+| **4 / 26** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
+| **5 / 27** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_NEVER` |
+| **6 / 28** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_NEVER` |
+| **7 / 29** (giant spider) | `RoadSpider` | `TROUBLE_REPORTED`. Chases: detect 3, disengage 5, leash 6 tiles | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_NEVER` |
+| **8 / 30** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_NEVER` |
 
-Spawn 0 uses defeat bit 48 (`FLAG_RAT_DEFEATED`). The reserve holds 16 bits. A battle begins when
+A **group** fights as one battle whichever member is met: victory sets every member's defeat bit and
+removes all of them (`defeat_enemy_group`). Spawn 0 uses defeat bit 48 (`FLAG_RAT_DEFEATED`); a
+spawn's bit is 48 plus its index. The reserve holds 16 bits. A battle begins when
 a hostile actor comes within a tile of the player: its position and the player's differ by at most
 16 pixels (`ENEMY_CONTACT_RANGE`) along both axes, whichever of the two moved. A solid tile between
 them keeps them farther apart than that. Overlap is also contact, and neither can walk into the
@@ -744,7 +854,8 @@ and four boulders are the only barrier between the clearing and the village.
 ### 7.2 Barriers and clearings
 
 Cliffs, water, forest and rocks surround the clearings and the village. The only exit from the
-village is the bridge south, which Bram holds.
+village is the bridge south, which Bram holds until Trouble Close to Home is complete. The road
+runs on from it into the countryside, the lower half of the same map (§7.9).
 
 Each clearing has its own way to the village, and neither leads to the other. The starting
 clearing is reached through the boulder gate. A path along the south of the lake leads from the
@@ -1020,6 +1131,28 @@ The lights-out cave, the laser vault and the shrine use gates, chests and passag
 crystal cave a latching pressure plate with its gate and chest. Levers, doors, orbs and steam
 vents remain implemented in `src/logic/mechanisms.h` for later areas.
 
+### 7.9 The south road and the watchtower
+
+The countryside is rows 32 to 63 of `AREA_OUTDOOR`; the river and its forests separate it from the
+village, with the bridge as the only way across. Its content and Garrick's are in
+`src/logic/south_road.h`, and its signs and chest are rows of the outdoor tables in
+`src/logic/area_village.h`. It shares the outdoor song, which also plays in `AREA_WATCHTOWER`.
+Saving is allowed in both areas. The Map screen scrolls over the whole outdoor map.
+
+**Countryside.** The road forks (`SouthRoadForkSign`) west to the watchtower and east to the pond; a
+third branch runs south to `SouthRoadSouthSign`, where fallen rock closes it. An old camp
+(`CampRemains`) lies northwest, and a path leads east from the tower clearing to the ruin, a broken
+ring of stones around a permanent copy of the mark (`RuinsMark`, `RuinPillar`). The content test
+checks that a traveler can reach the tower's door without coming within reach of any creature, that
+Garrick's route is open, and that the mark shows wherever the ruin scene can start.
+
+**Chest.** `SouthRoadChest`, past the pond: **15 G** and the **Hunter's Blade**, once
+(`FLAG_SOUTH_ROAD_CHEST_LOOTED`).
+
+**Watchtower.** `WatchtowerDoor` leads into one room with Garrick's cot (`WatchtowerCot`). A facing
+the cot restores every member to full HP and AP (`party_rest`) with the inn's night fade, at no
+cost, any number of times.
+
 ## 8. Global invariants and design extension checklist
 
 ### 8.1 Logical invariants
@@ -1037,11 +1170,13 @@ vents remain implemented in `src/logic/mechanisms.h` for later areas.
    **Crystal cave:** every obstacle can be crossed both ways from safe ground at any tick, the
    shortcut opens only from the vault and stays open, and the obstacles keep no state.
    **Saving:** no puzzle dungeon allows it, so no save can hold the player inside one.
-3. **Enemy flags:** defeat flag meaning follows spawn-index order; the rat never returns.
+3. **Enemy flags:** defeat flag meaning follows spawn-index order; a group's bits are equal; no
+   authored enemy returns.
 4. **Equipment:** an owned item has at most one wearer; changing equipment requires conscious
    wearers and clamps current HP/AP.
 5. **Party/perks:** no duplicate members; party size ≤ 4; ranks bounded by earned milestones;
-   current HP/AP ≤ derived maxima.
+   current HP/AP ≤ derived maxima; Alden is always the first member and cannot be dismissed, and
+   after a victory Alden has at least 1 HP; a companion record exists only for a member away.
 6. **Quests:** status, objectives and markers are read-only derivations; loads never replay
    rewards.
 7. **Defeat:** the player returns to the title screen; a lost battle or an obstacle's strike grants
@@ -1093,6 +1228,7 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | Where saving is allowed | [`src/save_areas.h`](../src/save_areas.h), [`src/screens.cpp`](../src/screens.cpp) |
 | Abandoned house and inscription shrine | [`src/logic/area_inscription_shrine.h`](../src/logic/area_inscription_shrine.h), [`src/logic/inscription_shrine.h`](../src/logic/inscription_shrine.h), [`src/logic/inscription_shrine.cpp`](../src/logic/inscription_shrine.cpp) |
 | Shop, inn and villagers' lines | [`src/logic/village_services.h`](../src/logic/village_services.h), [`src/logic/village_services.cpp`](../src/logic/village_services.cpp), [`src/shop.cpp`](../src/shop.cpp), [`src/shop_ui.cpp`](../src/shop_ui.cpp) |
+| South road, watchtower and companions | [`src/logic/south_road.h`](../src/logic/south_road.h), [`src/game.cpp`](../src/game.cpp) |
 | Debug starts | [`src/logic/debug_start.h`](../src/logic/debug_start.h), [`src/logic/debug_start.cpp`](../src/logic/debug_start.cpp) |
 | Overlay layer | [`src/overlay.h`](../src/overlay.h), [`src/overlay.cpp`](../src/overlay.cpp) |
 | Combat, specials, classes, enemies, battlefields | [`src/battle.h`](../src/battle.h), [`src/battle.cpp`](../src/battle.cpp), [`src/battle_enemies.cpp`](../src/battle_enemies.cpp), [`src/battlefields.cpp`](../src/battlefields.cpp), [`src/logic/enemy_spawn.h`](../src/logic/enemy_spawn.h), [`src/logic/enemy_catalog.h`](../src/logic/enemy_catalog.h) |

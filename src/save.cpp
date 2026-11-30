@@ -27,7 +27,7 @@ bool save_valid() {
             if(game.party.members[j].id == member.id)
                 return false;
     }
-    if(!equipment_saved_state_valid())
+    if(!equipment_saved_state_valid() || !companion_records_valid())
         return false;
     if(FLAG_COUNT % 8 && (game.flags.bytes[WorldFlags::BYTE_COUNT - 1] >> (FLAG_COUNT % 8)))
         return false;

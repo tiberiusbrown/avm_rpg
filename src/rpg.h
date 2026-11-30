@@ -49,7 +49,7 @@ extern "C" void rpg_qa_frame_transition();
 #define RPG_QA_MARK(call) ((void)0)
 #endif
 
-inline constexpr uint8_t SAVE_VERSION = 30;
+inline constexpr uint8_t SAVE_VERSION = 31;
 
 enum {
     BTN_B = 4,
@@ -321,6 +321,21 @@ struct LevelUpNotice {
 bool party_has_unspent_perks(Party const& party);
 
 bool party_contains(NPC_ID id);
+
+// The traveler leads the party and never leaves it: only the others can be dismissed.
+constexpr bool party_can_dismiss(PartyMember const& member) {
+    return member.id != NPC_ALDEN;
+}
+
+// Removes a companion from the party and keeps their progress for when they join again. Their
+// equipment returns to the party. Returns false, changing nothing, for the traveler, for an unknown
+// companion and for an index past the party.
+bool party_dismiss(uint8_t index);
+// Adds a companion with the progress they left with, or as a new recruit, and announces it. Returns
+// false, changing nothing, for an unknown companion, one already in the party or a full party.
+bool party_recruit(NPC_ID id);
+// Whether every companion's saved record is empty or describes a possible member who is away.
+bool companion_records_valid();
 // Rejects duplicate identities, HP or AP above the member's maximum, invalid classes, and a full
 // party without changing state. Successful NPC recruitment shows a blocking announcement and plays
 // a jingle.
@@ -692,6 +707,7 @@ void class_choice_screen();
 struct WorldMapView;
 void render_world_map(WorldMapView const& view, uint8_t ticks, bool markers = true);
 void transition_world_map(WorldMapView const& view, uint8_t ticks, bool closing);
+// The overview of the outdoor map that the world map screen shows.
 extern uint8_t const PROGMEM WORLD_MAP_SPRITE[];
 void game_save();
 bool game_load();

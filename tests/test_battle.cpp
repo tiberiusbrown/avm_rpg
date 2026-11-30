@@ -2716,6 +2716,39 @@ static void victory_ap_recovery() {
     CHECK(party_has_unspent_perks(game.party));
 }
 
+// After a victory the traveler, who leads the party, comes round with 1 HP if they fell. Everyone
+// else stays fallen, and a defeat revives nobody.
+static void victory_revives_leader() {
+    game = {};
+    game.party.count = 2;
+    game.party.members[0] = {12, 4, MOVEMENT_STEP, ATTACK_STRIKE, NPC_ALDEN, 1, 0};
+    game.party.members[1] = {11, 4, MOVEMENT_LEAP, ATTACK_SHOOT, NPC_BRAM, 1, 0};
+    BattleState state;
+    battle_begin(state, &MIXED_CAVE_FIXTURE);
+    state.units[0].hp = 0;
+    state.units[1].hp = 0;
+    state.ended = true;
+    state.result = BATTLE_DEFEAT;
+    battle_finish(state);
+    CHECK(game.party.members[0].hp == 0 && game.party.members[1].hp == 0);
+
+    game.party.members[0].hp = 12;
+    game.party.members[1].hp = 11;
+    battle_begin(state, &MIXED_CAVE_FIXTURE);
+    state.units[0].hp = 0;
+    state.units[1].hp = 7;
+    state.ended = true;
+    state.result = BATTLE_VICTORY;
+    battle_finish(state);
+    CHECK(game.party.members[0].hp == 1 && game.party.members[1].hp == 7);
+
+    // A standing traveler keeps their HP, and a fallen companion stays down.
+    state.units[0].hp = 3;
+    state.units[1].hp = 0;
+    battle_finish(state);
+    CHECK(game.party.members[0].hp == 3 && game.party.members[1].hp == 0);
+}
+
 static void victory_gold() {
     game = {};
     BattleState state{};
@@ -3070,13 +3103,13 @@ static void perk_victory_recovery() {
     victory.result = BATTLE_VICTORY;
     battle_finish(victory);
     CHECK(game.party.members[0].ap == 1 && game.party.members[1].ap == 1);
-    CHECK(game.party.members[0].hp == 0);
+    CHECK(game.party.members[0].hp == 1);
     game.party.members[0].equipment[SLOT_RELIC] = equipment_encode(ITEM_MOON_SHARD);
     game.party.members[0].ap = 4;
     game.party.members[1].ap = 4;
     battle_finish(victory);
     CHECK(game.party.members[0].ap == 5 && game.party.members[1].ap == 4);
-    CHECK(game.party.members[0].hp == 0);
+    CHECK(game.party.members[0].hp == 1);
 }
 
 static void perk_winning_action(BattleState const& state, BattleAction action, bool wins) {
@@ -4514,6 +4547,7 @@ int main() {
     rend_damage();
     level_attack_damage();
     victory_ap_recovery();
+    victory_revives_leader();
     victory_gold();
     special_attacks();
     signature_attacks();

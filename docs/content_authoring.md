@@ -248,22 +248,45 @@ and these rules:
 ### Debug starts
 
 A debug start begins a new game just inside one puzzle area, so that its puzzle can be tried
-without playing the game up to it. Set `DEBUG_START` in
-[`src/logic/debug_start.h`](../src/logic/debug_start.h) to the area, build, and press A at the
-title; set it back to `DEBUG_START_NONE` afterwards, which leaves the game as it ships. The content
-test fails while it names an area, so that such a build is not committed.
+without playing the game up to it, or partway through a quest. Set `DEBUG_START` in
+[`src/logic/debug_start.h`](../src/logic/debug_start.h), build, and press A at the title; set it
+back to `DEBUG_START_NONE` afterwards, which leaves the game as it ships. The content test fails
+while it names a start, so that such a build is not committed.
 
 A debug start takes the place of the saved game, whatever save there is, and every press of A at
-the title starts it afresh. The story is told and the menus unlocked, and the area's own puzzle is
-untouched. Saving during one overwrites the save slot.
+the title starts it afresh. The story is told as far as the start needs and the menus unlocked, and
+what comes after is untouched. Saving during one overwrites the save slot.
+
+**Quest starts** (each name begins `DEBUG_START_`), in story order, each with everything before it:
+
+| Start | Where and when | Next step |
+| --- | --- | --- |
+| `TROUBLE_OFFER` | Facing Bram on the bridge, after Eliza's Giant Rat | Talk to Bram |
+| `TROUBLE_CLEARING` | In the southern clearing | Fight the bat and the rat, then find the mark |
+| `TROUBLE_REPORT` | Facing Bram, with the mark seen | Report; The Missing Watchman starts |
+| `WATCHMAN_BRIDGE` | On the opened bridge | Cross to the countryside |
+| `WATCHMAN_TOWER` | At the watchtower's door | Meet Garrick inside, fight the tower's creatures |
+| `WATCHMAN_ESCORT` | At the tower, as Garrick sets out | Follow Garrick to the ruin |
+| `WATCHMAN_REPORT` | Facing Bram beside the bridge, with the ruin seen | Report |
+| `GARRICK_HOME` | Inside Garrick's home, both quests complete | Ask Garrick to join |
+
+The traveler has the experience and potion earned by that point and the gold of its quests and chest
+(level 2 through the first three starts, level 3 afterwards), with the Step and Strike classes,
+every perk still to choose and full HP and AP. From `WATCHMAN_BRIDGE` on, the lights-out cave has
+been solved and the traveler wears its Leather Jerkin.
 
 **Every puzzle interior area has a debug start.** With each new area:
 
-1. Add a value to `DEBUG_START_AREA`, and declare a `debug_start_<area>()`.
+1. Add a value to `DEBUG_START_POINT`, before the quest starts, and declare a
+   `debug_start_<area>()`.
 2. Define it in `debug_start.cpp`: call `start_after_story()`, set any flag that the way into or out
    of the area depends on, and `arrive<>()` at the outside end of its passage. Add its case to
    `debug_start()`.
 3. Cover it in the story test's `debug_starts()`: the player arrives, and can walk out.
+
+**A new quest start** takes its place in story order in `DEBUG_START_POINT`: add the facts and
+rewards of its step to `start_in_quests()`, place the traveler by a map position in `debug_start()`,
+and cover it in the story test's `quest_debug_starts()`.
 
 ## Lore and rewards
 

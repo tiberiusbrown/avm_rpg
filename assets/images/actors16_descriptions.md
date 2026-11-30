@@ -58,7 +58,7 @@ south-facing idle frame (column 6).
 | 2 | male | white, short | none | thick dark brows | Corwin (`NPC_CORWIN`) |
 | 3 | male | hidden by the hood | white pointed hood | strap or lacing marks | unused |
 | 4 | male | black, short, heavy fringe | none | black eyepatch with strap; pin at the collar | Fenn (`NPC_FENN`) |
-| 5 | male | medium brown, short | white headband | none | unused |
+| 5 | male | medium brown, short | white headband | none | Garrick (`NPC_GARRICK`) |
 | 6 | male | dark brown, short, ruffled | none | strap or lacing marks | Rook (`NPC_ROOK`) |
 | 7 | male | bald; black hair ring at the back | none | black moustache; wide dark sash | Bram (`NPC_BRAM`) |
 | 8 | female | medium brown, long, centre parting | none | none | Eliza (`NPC_ELIZA`) |
@@ -137,6 +137,8 @@ Used by Fenn (`NPC_FENN`).
   steps up from it to the fringe.
 
 ### Row 5: headband
+
+Used by Garrick (`NPC_GARRICK`).
 
 - **Sex:** male.
 - **Hair:** medium brown, short; hatched on the crown and at the back.

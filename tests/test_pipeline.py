@@ -71,10 +71,11 @@ class Pipeline(unittest.TestCase):
                 byte = packed[2 + (y // 8) * width + x]
                 self.assertEqual(bool(byte & (1 << (y % 8))), bool(image.getpixel((x, y))))
 
-    def test_world_map_scale_keeps_the_whole_map_on_the_display(self):
+    def test_world_map_scale_keeps_the_map_within_the_display_width(self):
         self.assertEqual(world_map_scale(64, 32), 2)
+        self.assertEqual(world_map_scale(64, 127), 2)
         self.assertEqual(world_map_scale(65, 32), 1)
-        self.assertEqual(world_map_scale(64, 33), 1)
+        self.assertEqual(world_map_scale(64, 128), 1)
         self.assertEqual(world_map_scale(MAX_WIDTH, MAX_HEIGHT), 1)
 
     def test_world_map_partial_page_padding(self):
@@ -90,6 +91,9 @@ class Pipeline(unittest.TestCase):
         shutil.copytree(ROOT / "assets", self.root / "assets")
         self.path = self.root / "assets/maps/outdoor.tmx"
         self.tree = ET.parse(self.path)
+        # The authored routes are content, and tests that reshape the map have none.
+        for group in self.tree.getroot().findall("objectgroup[@name='Routes']"):
+            self.tree.getroot().remove(group)
         self.sign().find("properties/property[@name='handler']").set("value", "fixture_sign")
         self.write()
 
@@ -412,7 +416,7 @@ class Pipeline(unittest.TestCase):
         self.assertIn("default: return TILE_SPRITES;", sprites)
 
     def test_area_ids_have_no_gaps(self):
-        self.tree.find("properties/property[@name='area_id']").set("value", "9")
+        self.tree.find("properties/property[@name='area_id']").set("value", "200")
         self.fails("area_id values must run 1..N with no gaps")
 
     def test_a_map_uses_exactly_one_tileset(self):

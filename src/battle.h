@@ -475,9 +475,10 @@ bool battle_encounter_valid(BattleEncounter const PROGMEM* encounter);
 
 // Deploys the saved party and the encounter's enemies; zero-HP members do not deploy.
 void battle_begin(BattleState& state, BattleEncounter const PROGMEM* encounter);
+
 // Writes final ally HP back to the saved roster, without changing its classes or membership. After
 // a victory, every member of the saved party, including one that fell, recovers AP up to its
-// maximum.
+// maximum, and a fallen leader, the traveler, comes round with 1 HP.
 struct BattleRewards {
     LevelUpNotice levels{};
     uint8_t gold_gained{};

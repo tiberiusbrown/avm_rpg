@@ -2,6 +2,7 @@
 
 #include "dialog.h"
 #include "logic/enemy_catalog.h"
+#include "logic/story.h"
 #include "map_positions.h"
 #include "npc.h"
 
@@ -12,10 +13,12 @@ static constexpr uint16_t RAT_SIGHT = 3 * TILE;
 static_assert(enemy_defeated_flag(NPC_GIANT_RAT) == FLAG_RAT_DEFEATED,
               "the giant rat's catalog index is its defeat flag");
 
-// Eliza asks for help as soon as she finds the traveler.
+// Eliza calls out as soon as she finds the traveler, and the quest starts. The main story goes
+// through it, so there is nothing to accept.
 static void greet() {
-    game.set_flag(FLAG_ELIZA_GREETED);
     dialog::giant_rat::greeting();
+    quest_start(QUEST_GIANT_RAT);
+    quest_select(QUEST_GIANT_RAT);
 }
 
 static bool near_rat() {
@@ -76,13 +79,9 @@ bool giant_rat_talk(NPC_ID id) {
         return true;
     }
     if(!game.get_flag(FLAG_RAT_ACCEPTED)) {
-        if(dialog::giant_rat::plea()) {
-            dialog::giant_rat::thanks();
-            quest_start(QUEST_GIANT_RAT);
-            quest_select(QUEST_GIANT_RAT);
-        } else {
-            dialog::giant_rat::refusal();
-        }
+        dialog::giant_rat::plea();
+        dialog::giant_rat::thanks();
+        game.set_flag(FLAG_RAT_ACCEPTED);
         return true;
     }
     if(!game.get_flag(FLAG_RAT_DEFEATED)) {
@@ -92,6 +91,8 @@ bool giant_rat_talk(NPC_ID id) {
     dialog::giant_rat::report();
     game.set_flag(FLAG_RAT_REPORTED);
     quest_award_reward(QUEST_GIANT_RAT, GIANT_RAT_EXPERIENCE, GIANT_RAT_GOLD);
+    story_show_rewards();
+    dialog::giant_rat::advice();
     return true;
 }
 

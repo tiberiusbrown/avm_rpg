@@ -6,13 +6,14 @@ Pillow suffice for regeneration. Run `python tools/generate_assets.py`, or use
 generator also writes `assets/images/<SYMBOL>_preview.png`, a 1x preview of each map with
 every tile drawn from its atlas cell at 16x16 pixels; unpainted outside cells are gray.
 It also writes `assets/images/OUTDOOR_world_map.png`, the monochrome exterior overview.
-It uses two pixels per tile while the whole map fits the 128x64 display and one pixel per tile
-otherwise (`world_map_scale`, exported as `WORLD_MAP_SCALE`). Region patterns are anchored in map coordinates: dotted woodland,
-checkerboard water, solid roads and bridges, building silhouettes with door notches, and
+It uses two pixels per tile while the map is no wider than the 128x64 display and its height still
+fits a sprite, and one pixel per tile otherwise (`world_map_scale`, exported as `WORLD_MAP_SCALE`).
+The map screen scrolls over an overview taller than the display. Region patterns are anchored in map coordinates: dotted woodland,
+checkerboard water, solid roads and bridges, building silhouettes (houses and the watchtower) with door notches, and
 sparse rock and cliff marks. Grass and minor objects are omitted. The same image is packed
 as `WORLD_MAP_SPRITE` in `sprites.cpp`, with two dimension bytes followed by page-major
-bitmap bytes; only the last eight-pixel page needs padding. The current 64x32 map is drawn
-at scale 2, 1,024 bitmap bytes, clipped directly from program memory by the sprite renderer.
+bitmap bytes; only the last eight-pixel page needs padding. The current 64x64 map is drawn
+at scale 2, 2,048 bitmap bytes, clipped directly from program memory by the sprite renderer.
 For tile meanings and map design rules, see `assets/maps/AUTHORING.md`, and
 `AUTHORING_INTERIOR.md`, `AUTHORING_CAVE.md` and `AUTHORING_DUNGEON.md` beside it.
 
@@ -29,7 +30,8 @@ layer atlases instead; see [Animation](#animation).
 
 **Each map uses exactly one tileset, and the game selects the tileset by area.** A map
 with two tileset references is rejected. Outdoor maps use `world.tsx` with
-`tiles16.png`, `village_interiors.tmx` uses `house.tsx` with `tiles16_house.png`,
+`tiles16.png`, `village_interiors.tmx` and `watchtower.tmx` use `house.tsx` with
+`tiles16_house.png`,
 `village_caves.tmx` and `crystal_cave.tmx` use `cave.tsx` with `tiles16_cave.png`, and
 `ritual.tmx`, `laser_vault.tmx` and `inscription_shrine.tmx` use `dungeon.tsx` with
 `tiles16_dungeon.png`. The
@@ -259,8 +261,8 @@ tiles are rebuilt before destination gameplay runs on the next frame.
 Optional Routes layers contain named polylines, `mode=once/loop/reverse` and
 integer `pause` 0..255. Points must lie inside tiles, not on their edges. Export
 assigns route IDs by sorted name and stores two-byte tile coordinates in PROGMEM.
-The village interiors map has one route, the inn guest's pacing path; native fixtures exercise
-the generic system.
+The village interiors map has one route, the inn guest's pacing path. The outdoor and watchtower
+maps hold the story's walks of Bram and Garrick; native fixtures exercise the generic system.
 
 ## Build and verification
 

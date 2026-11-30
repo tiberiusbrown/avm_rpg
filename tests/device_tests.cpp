@@ -2338,10 +2338,8 @@ static void verify_quest_level_up(Device& d, fs::path const& out) {
                 rewarded.party.members[0].level == 2 &&
                 party_unspent_perks(rewarded.party.members[0]) == 1,
             "reporting the rat did not earn a level and a perk choice");
-    require(rewarded.get_flag(FLAG_MENU_SUPPLIES) &&
-                rewarded.supplies.quantity[SUPPLY_POTION] ==
-                    fixture.supplies.quantity[SUPPLY_POTION] + 1,
-            "reporting the rat did not bring a potion and open the Supplies menu");
+    // The panels show as soon as the reward is handed over, in the middle of the conversation.
+    require(!rewarded.get_flag(FLAG_MENU_SUPPLIES), "Eliza went on before the quest panel");
     unsigned serial = d.serial();
     d.advance(0, 3200000);
     require(d.serial() == serial, "quest completion panel did not wait for dismissal");
@@ -2351,6 +2349,16 @@ static void verify_quest_level_up(Device& d, fs::path const& out) {
     require(d.serial() == serial, "quest level-up notice did not wait for dismissal");
     d.capture(out / "quest-level-up.pgm");
     d.tap(BTN_A);
+    d.advance(0, 3200000);
+    require(d.prompt() != DIALOG_CLOSED, "Eliza did not go on after the quest panels");
+    read_dialog(d);
+    d.advance(0, 3200000);
+    Snapshot const thanked = d.state();
+    require(thanked.get_flag(FLAG_MENU_SUPPLIES) &&
+                thanked.supplies.quantity[SUPPLY_POTION] ==
+                    fixture.supplies.quantity[SUPPLY_POTION] + 1,
+            "reporting the rat did not bring a potion and open the Supplies menu");
+    serial = d.serial();
     d.frame();
     require(d.serial() != serial && party_unspent_perks(d.state().party.members[0]) == 1,
             "dismissing the quest notice did not resume exploration with a pending perk");

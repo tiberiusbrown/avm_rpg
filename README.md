@@ -9,7 +9,11 @@ ritual chamber to a hooded figure, who calls skeletons and then every other crea
 world. The summoning goes on until A, once the blinking button appears. Then Alden wakes from a
 nap in a forest clearing west of the village. Boulders have rolled into the
 only way out, so the first task is to push them aside and walk home. There Eliza is waiting with a
-problem: a giant rat in her bedroom, in the house across the village. A boulder in the woods at
+problem: a giant rat in her bedroom, in the house across the village. Dealing with it leads to Bram,
+the watchman on the village's only bridge: creatures have gathered by the old mine, and once they
+are driven off Bram opens the bridge to the [south road](docs/game_logic.md#79-the-south-road-and-the-watchtower)
+and asks the traveler to find Garrick, a watchman who never came back from the old watchtower.
+Garrick, once rescued, can join the party. A boulder in the woods at
 the north edge of the first clearing hides an optional [cave](docs/game_logic.md#73-lights-out-cave)
 with a floor puzzle and a chest, and a mine door in the southern clearing leads to an optional
 [vault](docs/game_logic.md#74-laser-vault) where turning mirrors lead a beam of light. In the
@@ -33,9 +37,9 @@ world fades to 50% black. Up/down selects **Resume**, **Save**, **Party**, **Sup
 reverse animation. The compact black panel has a white border and black outer edge.
 The story unlocks **Journal**, **Party** and **Supplies**, the last with a potion from Eliza once the
 giant rat is gone. A new game has no supplies.
-Map appears only in the overworld, and Load appears only when the save flag is set, including
-immediately after saving. Save appears only outdoors and in friendly interiors: a puzzle dungeon's
-menu has none.
+Map appears only outdoors, where it scrolls over the whole overworld, and Load appears only when
+the save flag is set, including immediately after saving. Save appears only outdoors and in
+friendly interiors: a puzzle dungeon's menu has none.
 Seven rows fit in the pause panel. When more entries are visible,
 the list follows the inverted selection bar and arrow sprites show entries above or below.
 Up/down still wraps between the first and last available actions.
@@ -45,8 +49,12 @@ right switch members and wrap at either end. Up and down choose **Specials**, **
 opens the highlighted category, and B climbs back one level. B on the overview closes the panel and returns
 directly to gameplay, and A never closes it. Party pages change without replaying the slide, and the world
 is not drawn while the panel covers the screen.
-- The overview groups level, current/maximum HP and AP, movement and attack types, and XP above the
-  category list. For parties with more than one member, chevrons flank the member counter.
+- The overview shows level, current/maximum HP and AP and XP on one line, then the movement and
+  attack types, above the category list. For parties with more than one member, chevrons flank the
+  member counter.
+- **Dismiss** appears for every member but Alden. After a confirmation the member leaves the party:
+  their equipment returns, they go home, and they rejoin later with the same level, XP, perks, HP
+  and AP. Garrick, the first companion, can be asked back at home.
 - **Specials** lists the 2 AP starter from level 3 and the 3 AP signature from level 5. A opens
   the selected special's cost, range, and effect. Up and down scroll the description.
 - **Perks** shows two ordered tracks, one for the member's movement class and one for their attack
@@ -299,19 +307,21 @@ dialog. Animated tiles cost nothing per tile: each of the four phases has its ow
 sheet. The tile and map rules are in `assets/maps/AUTHORING.md`. The same tiles decide what the
 player hears: see the environment sounds under the music section above.
 
-The outdoor map is 64x32 tiles: the starting clearing, the boulder gate, a southern clearing
-with the mine door of the laser vault, and the village with its river and bridge, walled by
-cliffs, water, forest and rocks. The village houses stand at uneven distances along winding
-streets with signs by their doors. Alden's home, Eliza's home, the Shop, the Inn and an abandoned
-house share the village interiors map: face a door and press A to enter, and walk out through the
-exit at the bottom of the room to leave. The lights-out cave, the crystal cave, the laser vault
-and the shrine each have a floor of their own, all but the first on a map of their own.
+The outdoor map is 64x64 tiles. Its upper half holds the starting clearing, the boulder gate, a
+southern clearing with the mine door of the laser vault, and the village with its river and bridge,
+walled by cliffs, water, forest and rocks. Across the bridge, the lower half is open country with
+the road, the watchtower, a ruin, a pond and an old camp. The village houses stand at uneven
+distances along winding streets with signs by their doors. Alden's home, Eliza's home, Garrick's
+home, the Shop, the Inn and an abandoned house share the village interiors map: face a door and
+press A to enter, and walk out through the exit at the bottom of the room to leave. The lights-out
+cave, the crystal cave, the laser vault, the shrine and the watchtower's room each have a floor of
+their own, all but the first on a map of their own.
 
 **Static objects**, such as the boulders, are kinematic NPCs drawn from their own image sheet.
 The player collides with their 16x16 square, and puzzle logic moves them tile by tile. See
 [static objects](docs/essential_npcs.md#static-objects).
 
-**This development build requires save version 30.** The traveler's saved party identity is
+**This development build requires save version 31.** The traveler's saved party identity is
 `NPC_ALDEN`, so earlier development saves are rejected. The live, pointer-free
 `Game` struct is saved directly from AVM's `.saved` prefix, including 16 defeated-enemy
 bits, the shared two-byte respawn countdown and the 64 transient bits of the current visit to an
@@ -328,7 +338,8 @@ saved world, including each active NPC and pushed boulder where it was. The tile
 animation tick are rebuilt when a save is loaded. Resource and stack
 reports are verified by the full-LTO guest link.
 
-- `assets/maps/outdoor.tmx`: overworld terrain and native handler anchors.
+- `assets/maps/outdoor.tmx`: overworld terrain and native handler anchors. `watchtower.tmx` is
+  the watchtower's room.
 - `assets/tilesets/world.tsx`: row-major tile IDs, symbols and solidity.
 - `assets/images/tiles16.png`: opaque 256x256 atlas; IDs 0x00–0xFE are usable.
 - `assets/images/tiles16_phase1.png` to `_phase3.png`, `tiles16_wind.png` and the matching
@@ -366,7 +377,8 @@ reports are verified by the full-LTO guest link.
   obstacles. `area_village.h` has the villagers, the boulders, the enemy catalog, the signs and
   the houses, and `village_services.*` the shop, the inn and the villagers' words. Each dungeon and
   the crystal cave has an area header and sources of its own.
-  `story.cpp` calls into each quest's story, and each `cutscene_*.cpp` stages a cutscene.
+  `south_road.h` has Garrick and the creatures south of the river. `story.cpp` calls into each
+  quest's story, and each `cutscene_*.cpp` stages a cutscene.
 - `assets/dialog/*.md`: the spoken words, one script per quest or scene. `tools/compile_dialog.py`
   turns each heading into a C++ function in `generated/dialog.h`. See
   [writing dialog](docs/content_authoring.md#writing-dialog). `tests/test_dialog.py` covers the
@@ -408,9 +420,12 @@ reports are verified by the full-LTO guest link.
 
 ## Overworld encounters
 
-The giant rat in Eliza's bedroom is the only enemy. It holds still until Alden has chosen how to
-fight, then chases him. Victory pays the normal battle rewards and removes the defeated creature
-before exploration reappears.
+The giant rat in Eliza's bedroom holds still until Alden has chosen how to fight, then chases him.
+A giant bat and a giant rat gather by the old mine, a skeleton and a bat circle the watchtower, and a
+snake, a slime, a giant spider and a wolf roam the south road, all avoidable. Creatures that stand
+together fight as one battle. Victory pays the normal battle rewards and removes the defeated
+creatures before exploration reappears; if Alden fell during a won battle, he comes round with 1 HP.
+None of these creatures returns.
 
 A victory over a respawnable enemy starts or restarts a shared five-minute exploration
 countdown. Menus, dialog, battle and cutscenes pause it. When it expires, **The World
@@ -512,9 +527,9 @@ checkout's `avm_sdk_install` CMake target before building.
 For map and story changes, follow the [content authoring guide](docs/content_authoring.md).
 The advisory review can run with `python tools/review_content_density.py`.
 
-To try a puzzle area without playing up to it, set `DEBUG_START` in
-[`src/logic/debug_start.h`](src/logic/debug_start.h) to the area, build, and press A at the title.
-Set it back to `DEBUG_START_NONE` afterwards. See
+To try a puzzle area or a point in a quest without playing up to it, set `DEBUG_START` in
+[`src/logic/debug_start.h`](src/logic/debug_start.h), build, and press A at the title. Set it back
+to `DEBUG_START_NONE` afterwards. See
 [debug starts](docs/content_authoring.md#debug-starts).
 
 From this repository root:

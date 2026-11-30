@@ -29,6 +29,9 @@ ALDEN: Ahh... that's much better. We're all rested up.
 ## isolde
 ISOLDE: I only meant to stay one night. Then the bridge closed, and here I still am.
 
+## isolde_open
+ISOLDE: I hear the bridge is open again. With creatures like that about, I'm in no hurry to cross it.
+
 ## fenn
 FENN: I can't settle. I walked all day to get here, and my feet haven't heard that we've stopped.
 

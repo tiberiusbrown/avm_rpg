@@ -852,7 +852,8 @@ def overlay_png(atlas_path, metadata, scale=3):
 
 
 MAP_PREVIEW_DIR = "assets/images"
-# The world map screen draws a small outdoor map at two pixels per tile when it fits the display.
+# The world map screen draws the outdoor map at two pixels per tile while it fits the display's
+# width, and scrolls over it.
 DISPLAY_WIDTH, DISPLAY_HEIGHT = 128, 64
 OUTSIDE_PREVIEW_GRAY = 128
 
@@ -862,8 +863,9 @@ def map_preview_path(symbol):
 
 
 def world_map_scale(width, height):
-    """Pixels per tile of the world map overview: two while the whole map still fits."""
-    return 2 if 2 * width <= DISPLAY_WIDTH and 2 * height <= DISPLAY_HEIGHT else 1
+    """Pixels per tile of the world map overview: two while the map is no wider than the display
+    and its height still fits a sprite."""
+    return 2 if 2 * width <= DISPLAY_WIDTH and 2 * height <= 255 else 1
 
 
 def world_map_image(root=ROOT):
@@ -901,8 +903,9 @@ def world_map_image(root=ROOT):
             lit |= not water_at(x, y - 1) and not water_at(x, y + 1)
         elif name.startswith(("ROAD", "BRIDGE")):
             lit = True
-        elif tile in buildings:
-            lit = tile not in (132, 133)  # Door notch in the building silhouette.
+        elif tile in buildings or name.startswith("TOWER_"):
+            # Door notch in the building silhouette.
+            lit = tile not in (132, 133) and name != "TOWER_DOOR"
         elif name.startswith("CLIFF"):
             edge = any(
                 not symbol_at(x + dx, y + dy).startswith("CLIFF")

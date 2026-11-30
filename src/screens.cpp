@@ -153,6 +153,14 @@ __attribute__((noinline)) void party_screen() {
                 ui.equipment_feedback = PartyUi::UNEQUIPPED;
                 sfx_play(SFX_SELECT);
                 break;
+            case PARTY_EVENT_DISMISS:
+                if(!party_dismiss(ui.member)) {
+                    sfx_play(SFX_CURSOR_EDGE);
+                    continue;
+                }
+                party_ui_member_dismissed(ui, game.party);
+                sfx_play(SFX_SELECT);
+                break;
             case PARTY_EVENT_CLOSE:
                 sfx_play(SFX_CANCEL);
                 closing = true;

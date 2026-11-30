@@ -89,7 +89,8 @@ static void test_open_state() {
     CHECK(ui.page == PARTY_PAGE_OVERVIEW);
     CHECK(ui.member == 0);
     CHECK(ui.selection[PARTY_PAGE_OVERVIEW] == 0);
-    CHECK(party_ui_entries(ui, party) == CATEGORY_COUNT);
+    // The traveler cannot be dismissed, so their overview ends at Equipment.
+    CHECK(party_ui_entries(ui, party) == CATEGORY_DISMISS);
     CHECK(party_ui_press(ui, party, 0) == PARTY_EVENT_NONE);
 }
 
@@ -195,6 +196,37 @@ static void test_member_change_clamps_highlight() {
     ui.selection[PARTY_PAGE_SPECIALS] = 3;
     CHECK(press(ui, party, BTN_RIGHT) == PARTY_EVENT_TICK);
     CHECK(ui.selection[PARTY_PAGE_SPECIALS] == 0);
+}
+
+// Only a companion's overview offers Dismiss, which a confirmation page guards.
+static void test_dismiss() {
+    Party party = make_party(2);
+    PartyUi ui{};
+    party_ui_open(ui);
+    CHECK(press(ui, party, BTN_RIGHT) == PARTY_EVENT_TICK && ui.member == 1);
+    CHECK(party_ui_entries(ui, party) == CATEGORY_COUNT);
+    CHECK(press(ui, party, BTN_UP) == PARTY_EVENT_TICK);
+    CHECK(ui.selection[PARTY_PAGE_OVERVIEW] == CATEGORY_DISMISS);
+    // The traveler's overview has no such row, so the highlight moves up on switching to it.
+    CHECK(press(ui, party, BTN_LEFT) == PARTY_EVENT_TICK && ui.member == 0);
+    CHECK(ui.selection[PARTY_PAGE_OVERVIEW] == CATEGORY_EQUIPMENT);
+    CHECK(press(ui, party, BTN_RIGHT) == PARTY_EVENT_TICK);
+    CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK);
+    CHECK(ui.selection[PARTY_PAGE_OVERVIEW] == CATEGORY_DISMISS);
+    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT && ui.page == PARTY_PAGE_DISMISS);
+    // The page stays with its member and B backs out.
+    CHECK(press(ui, party, BTN_LEFT) == PARTY_EVENT_NONE && ui.member == 1);
+    CHECK(press(ui, party, BTN_B) == PARTY_EVENT_CANCEL && ui.page == PARTY_PAGE_OVERVIEW);
+    CHECK(ui.selection[PARTY_PAGE_OVERVIEW] == CATEGORY_DISMISS);
+    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
+    Party const before = party;
+    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_DISMISS);
+    CHECK(!memcmp(&before, &party, sizeof(Party)));
+    // The controller removes the member, and the panel returns to the overview.
+    party.count = 1;
+    party_ui_member_dismissed(ui, party);
+    CHECK(ui.page == PARTY_PAGE_OVERVIEW && ui.member == 0);
+    CHECK(ui.selection[PARTY_PAGE_OVERVIEW] == CATEGORY_SPECIALS);
 }
 
 static void test_list_bounds_and_wrap() {
@@ -717,6 +749,7 @@ int main() {
     test_member_switch_keeps_section();
     test_no_member_switch_inside_lists_and_details();
     test_member_change_clamps_highlight();
+    test_dismiss();
     test_list_bounds_and_wrap();
     test_specials_for_each_attack_class();
     test_perk_tracks_follow_classes();

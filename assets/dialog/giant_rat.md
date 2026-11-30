@@ -4,13 +4,12 @@
 ELIZA: Alden! I've been looking for you everywhere! Please, I really need your help!
 
 ## plea
-ELIZA?: Alden... you have to help me! There's a giant rat inside my home... bigger than anything I've ever seen! Please get rid of it?
+ELIZA: Alden... you have to help me! There's a giant rat inside my home... bigger than anything I've ever seen! Please get rid of it!
+
+ALDEN: A giant rat? Leave it to me.
 
 ## thanks
 ELIZA: Thank you so much! I'll just wait here.... You're a much better fighter than I am.
-
-## refusal
-ELIZA: You won't help me? Oh dear.... What am I going to do?
 
 ## waiting
 ELIZA: I'll just wait here.... You're a much better fighter than I am.
@@ -29,6 +28,9 @@ ALDEN: The rat is gone, Eliza.
 ELIZA: Oh, thank goodness! I knew you could do it.
 
 ELIZA: I hope you didn't get too scratched up in the fight. Here, take this potion, just in case.
+
+## advice
+ELIZA: You should tell Bram about this. He's been fretting over strange creatures for days.
 
 ## supplies_hint
 SYSTEM: Press B to access the Supplies menu, where you can use potions and other items to restore your party.

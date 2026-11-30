@@ -28,15 +28,16 @@ enum NPC_ID : uint8_t {
     NPC_WILLA,
     NPC_HAMLIN,
     NPC_PETRA,
-    NPC_ABANDONED_HOUSE_DRESSER // A static object: the dresser over the abandoned house's trapdoor.
+    NPC_ABANDONED_HOUSE_DRESSER, // A static object: the dresser over the old house's trapdoor.
+    NPC_GARRICK // The watchman who went to the old watchtower, and the first companion.
 };
 // One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
-#define RPG_NPC_ID_LIMIT 21
+#define RPG_NPC_ID_LIMIT 22
 #endif
 inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 
 inline constexpr uint8_t NPC_ENEMY_FIRST = NPC_ID_LIMIT;
-static_assert(NPC_ENEMY_FIRST > NPC_ABANDONED_HOUSE_DRESSER, "enemy NPC identity range");
+static_assert(NPC_ENEMY_FIRST > NPC_GARRICK, "enemy NPC identity range");
 
 #endif

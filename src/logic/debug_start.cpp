@@ -1,9 +1,10 @@
 #include "logic/debug_start.h"
 
+#include "equipment.h"
 #include "handlers.h"
 
-// A new game with the story told: both quests done, the rat gone and every menu unlocked, so that
-// nothing interrupts the area under test.
+// A new game with the story told as far as the village needs: Alden home, the rat gone and every
+// menu unlocked, so that nothing interrupts what is under test.
 static void start_after_story() {
     game_start();
     for(FLAG flag : {FLAG_INTRO_SHOWN, FLAG_HOME_STARTED, FLAG_BOULDERS_NOTICED, FLAG_LEFT_CLEARING,
@@ -42,8 +43,72 @@ void debug_start_crystal_cave() {
     arrive<positions::CrystalCaveEntrance>();
 }
 
-void debug_start(DEBUG_START_AREA area) {
-    switch(area) {
+static void earn(uint8_t experience) {
+    for(uint8_t i = 0; i < game.party.count; ++i)
+        party_gain_experience(game.party.members[i], experience);
+}
+
+// The story from the end of Eliza's Giant Rat to the quest start `point`: its facts, and what the
+// traveler earned on the way. The traveler keeps the first classes, Step and Strike, and has every
+// perk still to choose.
+static void start_in_quests(DEBUG_START_POINT point) {
+    start_after_story();
+    // Go Home, the rat's battle and Eliza's Giant Rat, whose potion and gold come with them.
+    earn(3 + PARTY_VICTORY_EXPERIENCE + 5);
+    game.gold = 10;
+    supplies_add(game.supplies, SUPPLY_POTION, 1);
+    if(point >= DEBUG_START_TROUBLE_CLEARING)
+        game.set_flag(FLAG_TROUBLE_STARTED);
+    if(point >= DEBUG_START_TROUBLE_REPORT) {
+        for(FLAG flag : {FLAG_CLEARING_DEFEATED, enemy_defeated_flag_at(CLEARING_RAT_SPAWN),
+                         FLAG_MINE_MARKING_SEEN})
+            game.set_flag(flag);
+        earn(PARTY_VICTORY_EXPERIENCE);
+    }
+    if(point >= DEBUG_START_WATCHMAN_BRIDGE) {
+        game.set_flag(FLAG_TROUBLE_REPORTED);
+        game.set_flag(FLAG_WATCHMAN_STARTED);
+        earn(15);
+        game.gold += 20;
+        // The countryside is fought in armor: the lights-out cave has been solved and its jerkin
+        // put on. The Party screen takes it off again.
+        for(FLAG flag :
+            {FLAG_LIGHTS_OUT_CAVE_OPENED, FLAG_LIGHTS_OUT_CAVE_SOLVED, FLAG_LIGHTS_OUT_CAVE_LOOTED})
+            game.set_flag(flag);
+        equipment_acquire(ITEM_LEATHER_JERKIN);
+        equipment_equip(0, ITEM_LEATHER_JERKIN);
+        game.gold += 20;
+    }
+    if(point >= DEBUG_START_WATCHMAN_ESCORT) {
+        for(FLAG flag : {FLAG_TOWER_DEFEATED, enemy_defeated_flag_at(TOWER_BAT_SPAWN),
+                         FLAG_GARRICK_FOUND, FLAG_GARRICK_LEADING})
+            game.set_flag(flag);
+        earn(PARTY_VICTORY_EXPERIENCE);
+    }
+    if(point >= DEBUG_START_WATCHMAN_REPORT) {
+        game.set_flag(FLAG_GARRICK_AT_RUINS);
+        game.set_flag(FLAG_RUINS_SEEN);
+    }
+    if(point >= DEBUG_START_GARRICK_HOME) {
+        game.set_flag(FLAG_WATCHMAN_REPORTED);
+        earn(15);
+        game.gold += 30;
+    }
+    party_rest(game.party);
+    // The arrow follows whichever of the two quests is under way.
+    quest_select(QUEST_TROUBLE_CLOSE_TO_HOME);
+    quest_select(QUEST_MISSING_WATCHMAN);
+}
+
+// Places the player `dx` and `dy` tiles from a map position.
+static void stand_by(TilePos at, int8_t dx, int8_t dy, DIRECTION facing) {
+    world_place(at.area, (at.x + dx) * TILE, (at.y + dy) * TILE, facing);
+}
+
+void debug_start(DEBUG_START_POINT point) {
+    if(point >= DEBUG_START_TROUBLE_OFFER)
+        start_in_quests(point);
+    switch(point) {
         case DEBUG_START_LIGHTS_OUT_CAVE:
             debug_start_lights_out_cave();
             break;
@@ -56,6 +121,29 @@ void debug_start(DEBUG_START_AREA area) {
         case DEBUG_START_CRYSTAL_CAVE:
             debug_start_crystal_cave();
             break;
+        case DEBUG_START_TROUBLE_OFFER:
+        case DEBUG_START_TROUBLE_REPORT:
+        case DEBUG_START_WATCHMAN_BRIDGE:
+            stand_by(positions::BramPost, 0, -1, SOUTH);
+            break;
+        case DEBUG_START_TROUBLE_CLEARING:
+            // East of the creatures, out of their reach.
+            stand_by(positions::MineRat, 4, 1, WEST);
+            break;
+        case DEBUG_START_WATCHMAN_TOWER:
+            stand_by(positions::WatchtowerDoor, 0, 1, NORTH);
+            break;
+        case DEBUG_START_WATCHMAN_ESCORT:
+            stand_by(positions::WatchtowerDoor, 0, 1, EAST);
+            break;
+        case DEBUG_START_WATCHMAN_REPORT:
+            stand_by(positions::BramBesideBridge, -1, 0, EAST);
+            break;
+        case DEBUG_START_GARRICK_HOME: {
+            constexpr TilePos inside = handler_impl::house_inside(positions::GarrickDoor);
+            stand_by(inside, 0, 0, NORTH);
+            break;
+        }
         default:
             break;
     }

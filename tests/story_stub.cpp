@@ -29,6 +29,19 @@ void fade_world_in() {}
 
 void dialog_close() {}
 
+static void (*panel_hook)();
+
+void story_stub_set_panel_hook(void (*hook)()) {
+    panel_hook = hook;
+}
+
+// A conversation that hands over a reward shows the quest panels at once. Without a hook they stay
+// queued for the test to take.
+void show_quest_updates() {
+    if(panel_hook)
+        panel_hook();
+}
+
 uint8_t dialog_options_ex(char const* const*, uint8_t count, bool allow_back) {
     if(next_choice >= count && !(allow_back && next_choice == 255))
         abort();

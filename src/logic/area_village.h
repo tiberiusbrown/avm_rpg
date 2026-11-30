@@ -12,13 +12,17 @@
 #include "npc_routes.h"
 #include "village_services.h"
 
-// The village, the forest clearing west of it, and the village houses, with the shop, the inn and
-// the abandoned house among them.
+// The outdoor area and the village houses: the village, the forest clearing west of it, and the
+// houses, with the shop, the inn and the abandoned house among them. The outdoor map goes on south
+// of the river; Garrick, and the creatures there, are in south_road.h.
 
 // The giant rat in Eliza's bedroom is the first enemy of the catalog.
 inline constexpr BattleEncounter PROGMEM BATTLE_GIANT_RAT =
     battle_encounter(BATTLEFIELDS_HOUSE, ENEMY_GIANT_RAT);
 inline constexpr NPC_ID NPC_GIANT_RAT = (NPC_ID)NPC_ENEMY_FIRST;
+// The giant bat by the old mine and the giant rat that came with it fight as one group.
+inline constexpr BattleEncounter PROGMEM BATTLE_MINE_CLEARING =
+    battle_encounter(ENEMY_GIANT_BAT, ENEMY_GIANT_RAT);
 
 #ifndef RPG_NPC_POLICY_HEADER
 inline bool eliza_in_village() {
@@ -29,7 +33,15 @@ template <>
 struct NpcPolicy<NPC_ELIZA>
     : AtOneOf<positions::ElizaAtAlden, When<positions::ElizaGarden, eliza_in_village>> {};
 
-template <> struct NpcPolicy<NPC_BRAM> : AtOneOf<positions::BramPost> {};
+inline bool bram_beside_bridge() {
+    return game.get_flag(FLAG_TROUBLE_REPORTED);
+}
+
+// Bram holds the bridge until the traveler has dealt with the creatures by the mine, and then
+// stands beside it for good.
+template <>
+struct NpcPolicy<NPC_BRAM>
+    : AtOneOf<positions::BramPost, When<positions::BramBesideBridge, bram_beside_bridge>> {};
 template <> struct NpcPolicy<NPC_ALDEN> : AtOneOf<NO_LOCATION> {};
 
 template <> struct NpcPolicy<NPC_BOULDER_A> : AtOneOf<positions::BoulderA> {};
@@ -93,7 +105,8 @@ template <> struct NpcContent<NPC_ELIZA> {
     }
 };
 
-// Bram holds the only way out of the village. He turns to whoever speaks to him.
+// Bram holds the only way out of the village, until they stand aside for the traveler. Bram turns
+// to whoever speaks to them.
 template <> struct NpcContent<NPC_BRAM> {
     static constexpr auto name = F("Bram");
     static constexpr NpcDefinition PROGMEM definition{NPC_STAND, WEST, 1, 0, 0,    0,
@@ -220,8 +233,27 @@ inline constexpr EnemySettings RAT_SETTINGS{.facing = WEST,
                                             .disengage = 12 * TILE,
                                             .leash = 12 * TILE};
 
-using VillageEnemies = TypeList<EnemySpawn<positions::RatNest, &BATTLE_GIANT_RAT, 16, ENEMY_WANDER,
-                                           SPEED_NORMAL, 0, RESPAWN_NEVER, RatHooks, RAT_SETTINGS>>;
+// The creatures by the old mine come once Bram has asked the traveler to look. Fighting either
+// brings both into the battle, and winning it clears the clearing.
+struct ClearingHooks : EnemyHooks {
+    static bool available() {
+        return game.get_flag(FLAG_TROUBLE_STARTED);
+    }
+
+    static void victory() {
+        defeat_enemy_group<CLEARING_BAT_SPAWN, CLEARING_RAT_SPAWN>();
+    }
+};
+
+inline constexpr EnemySettings CLEARING_SETTINGS{.wander_x = TILE, .wander_y = TILE / 2};
+
+using VillageEnemies =
+    TypeList<EnemySpawn<positions::RatNest, &BATTLE_GIANT_RAT, 16, ENEMY_WANDER, SPEED_NORMAL, 0,
+                        RESPAWN_NEVER, RatHooks, RAT_SETTINGS>,
+             EnemySpawn<positions::MineBat, &BATTLE_MINE_CLEARING, 18, ENEMY_WANDER, SPEED_NORMAL,
+                        0, RESPAWN_NEVER, ClearingHooks, CLEARING_SETTINGS>,
+             EnemySpawn<positions::MineRat, &BATTLE_MINE_CLEARING, 16, ENEMY_WANDER, SPEED_NORMAL,
+                        0, RESPAWN_NEVER, ClearingHooks, CLEARING_SETTINGS>>;
 
 namespace handler_impl {
 
@@ -232,12 +264,34 @@ template <> struct AreaMessages<AREA_OUTDOOR> {
         {positions::BramSign, F("Bram's home.")},
         {positions::ShopSign, F("Shop.")},
         {positions::InnSign, F("Inn.")},
-        {positions::NorthHouseSign, F("A house.")},
+        {positions::GarrickSign, F("Garrick's home.")},
         {positions::AbandonedHouseSign, F("An old house. No one has lived here in years.")},
         {positions::BarnSign, F("A storehouse.")},
         {positions::BramDoor, F("The door is locked.")},
-        {positions::NorthHouseDoor, F("No one answers.")},
         {positions::BarnDoor, F("No one answers.")},
+        // South of the river.
+        {positions::SouthRoadForkSign, F("West: the old watchtower. East: the pond.")},
+        {positions::SouthRoadSouthSign, F("The road south is buried under fallen rock.")},
+        {positions::WatchtowerSign, F("Village watchtower.")},
+        {positions::CampRemains, F("An abandoned camp. A watchman's boot prints lead south.")},
+        {positions::RuinPillar, F("Weathered carvings circle the old stone.")},
+    };
+};
+
+// The mark that the creatures by the old mine came through, which shows once they have come, and
+// the chest south of the river.
+template <> struct AreaMechanisms<AREA_OUTDOOR> {
+    static constexpr Mechanism TABLE[] = {
+        {MECHANISM_RUNE, one_cell(positions::MineMarking), FLAG_TROUBLE_STARTED,
+         TILE_SCORCH_NORTH_WEST},
+        {MECHANISM_RUNE, one_cell(positions::MineMarkingNorthEast), FLAG_TROUBLE_STARTED,
+         TILE_SCORCH_NORTH_EAST},
+        {MECHANISM_RUNE, one_cell(positions::MineMarkingSouthWest), FLAG_TROUBLE_STARTED,
+         TILE_SCORCH_SOUTH_WEST},
+        {MECHANISM_RUNE, one_cell(positions::MineMarkingSouthEast), FLAG_TROUBLE_STARTED,
+         TILE_SCORCH_SOUTH_EAST},
+        {MECHANISM_CHEST, one_cell(positions::SouthRoadChest), FLAG_SOUTH_ROAD_CHEST_LOOTED,
+         TILE_CHEST_OPEN},
     };
 };
 
@@ -255,6 +309,9 @@ inline constexpr HouseLink HOUSE_LINKS[] = {
     {positions::InnDoor, positions::InnExit, positions::InnRoomsRegion},
     {positions::AbandonedHouseDoor, positions::AbandonedHouseExit,
      positions::AbandonedHouseRoomsRegion},
+    {positions::GarrickDoor, positions::GarrickExit, positions::GarrickRoomsRegion},
+    // The old watchtower beyond the river, whose interior is a map of its own.
+    {positions::WatchtowerDoor, positions::WatchtowerExit, positions::WatchtowerRoomsRegion},
 };
 
 // Declared and never defined. A door or exit that is missing from HOUSE_LINKS reaches this
@@ -286,6 +343,17 @@ template <TilePos POS> void enter_house(Gameplay<POS>) {
         sfx_play(SFX_DOOR_OPEN);
         teleport_player<house_inside(POS)>(NORTH);
     }
+}
+
+// Garrick's door opens once Garrick is home. Until then it only answers.
+template <TilePos POS> void garrick_door(Gameplay<POS>) {
+    if(game.get_flag(FLAG_WATCHMAN_REPORTED))
+        enter_house<POS>(Gameplay<POS>{});
+}
+
+template <TilePos POS> void garrick_door(Dialog<POS>) {
+    if(!game.get_flag(FLAG_WATCHMAN_REPORTED) && player_just_interacted<POS>())
+        dialog_show(F("No one answers."));
 }
 
 // Facing a counter and pressing A asks its keeper to serve.

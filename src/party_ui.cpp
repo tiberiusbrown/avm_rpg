@@ -76,6 +76,8 @@ static PARTY_EVENT back(PartyUi& ui) {
             return leave(ui, PARTY_PAGE_EQUIPMENT);
         case PARTY_PAGE_ITEM_DETAILS:
             return leave(ui, PARTY_PAGE_ITEM_LIST);
+        case PARTY_PAGE_DISMISS:
+            return leave(ui, PARTY_PAGE_OVERVIEW);
         default:
             return PARTY_EVENT_CLOSE;
     }
@@ -88,6 +90,8 @@ static PARTY_EVENT activate(PartyUi& ui, Party const& party) {
                 return open(ui, PARTY_PAGE_SPECIALS);
             if(highlight(ui) == CATEGORY_PERKS)
                 return open(ui, PARTY_PAGE_PERKS);
+            if(highlight(ui) == CATEGORY_DISMISS)
+                return open(ui, PARTY_PAGE_DISMISS);
             return open(ui, PARTY_PAGE_EQUIPMENT);
         case PARTY_PAGE_SPECIALS:
             if(!party_ui_entries(ui, party))
@@ -127,6 +131,8 @@ static PARTY_EVENT activate(PartyUi& ui, Party const& party) {
         case PARTY_PAGE_ITEM_DETAILS:
             return equipment_can_equip(ui.member, (ITEM_ID)ui.entry) ? PARTY_EVENT_EQUIP
                                                                      : PARTY_EVENT_EDGE;
+        case PARTY_PAGE_DISMISS:
+            return PARTY_EVENT_DISMISS;
         default:
             return PARTY_EVENT_EDGE;
     }
@@ -184,6 +190,13 @@ PARTY_PERK_STATUS party_perk_status(PartyMember const& member, PERK_TRACK_KIND t
                : PERK_STATUS_LOCKED;
 }
 
+void party_ui_member_dismissed(PartyUi& ui, Party const& party) {
+    leave(ui, PARTY_PAGE_OVERVIEW);
+    if(ui.member >= party.count)
+        ui.member = (uint8_t)(party.count - 1);
+    ui.selection[PARTY_PAGE_OVERVIEW] = 0;
+}
+
 void party_ui_open(PartyUi& ui) {
     ui = PartyUi{};
 }
@@ -218,7 +231,7 @@ ITEM_ID party_ui_row_item(PartyUi const& ui, uint8_t row) {
 uint8_t party_ui_entries(PartyUi const& ui, Party const& party) {
     switch(ui.page) {
         case PARTY_PAGE_OVERVIEW:
-            return CATEGORY_COUNT;
+            return party_can_dismiss(party.members[ui.member]) ? CATEGORY_COUNT : CATEGORY_DISMISS;
         case PARTY_PAGE_SPECIALS:
             return party_special_count(party.members[ui.member]);
         case PARTY_PAGE_PERKS:

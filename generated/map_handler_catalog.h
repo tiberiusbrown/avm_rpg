@@ -38,6 +38,13 @@ struct MapOperation_enter_house {
         Handler<POS, STAGE>{}.enter_house();
     }
 };
+struct MapOperation_garrick_door {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_garrick_door<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.garrick_door();
+    }
+};
 struct MapOperation_inn_bed {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_inn_bed<POS, STAGE>();
@@ -178,6 +185,13 @@ struct MapOperation_take_passage {
         Handler<POS, STAGE>{}.take_passage();
     }
 };
+struct MapOperation_watchtower_cot {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_watchtower_cot<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.watchtower_cot();
+    }
+};
 template <> struct MapHandlers<1> {
     using type = TypeList<
     MapSite<positions::AbandonedHouseDoor, MapOperation_enter_house>,
@@ -188,17 +202,28 @@ template <> struct MapHandlers<1> {
     MapSite<positions::BarnSign, MapOperation_show_message>,
     MapSite<positions::BramDoor, MapOperation_show_message>,
     MapSite<positions::BramSign, MapOperation_show_message>,
+    MapSite<positions::CampRemains, MapOperation_show_message>,
     MapSite<positions::CrystalCaveEntrance, MapOperation_take_passage>,
     MapSite<positions::ElizaDoor, MapOperation_enter_house>,
     MapSite<positions::ElizaSign, MapOperation_show_message>,
+    MapSite<positions::GarrickDoor, MapOperation_garrick_door>,
+    MapSite<positions::GarrickSign, MapOperation_show_message>,
     MapSite<positions::InnDoor, MapOperation_enter_house>,
     MapSite<positions::InnSign, MapOperation_show_message>,
     MapSite<positions::LaserVaultEntrance, MapOperation_take_passage>,
     MapSite<positions::LightsOutCaveEntrance, MapOperation_lights_out_cave_entrance>,
-    MapSite<positions::NorthHouseDoor, MapOperation_show_message>,
-    MapSite<positions::NorthHouseSign, MapOperation_show_message>,
+    MapSite<positions::MineMarking, MapOperation_show_state>,
+    MapSite<positions::MineMarkingNorthEast, MapOperation_show_state>,
+    MapSite<positions::MineMarkingSouthEast, MapOperation_show_state>,
+    MapSite<positions::MineMarkingSouthWest, MapOperation_show_state>,
+    MapSite<positions::RuinPillar, MapOperation_show_message>,
     MapSite<positions::ShopDoor, MapOperation_enter_house>,
-    MapSite<positions::ShopSign, MapOperation_show_message>
+    MapSite<positions::ShopSign, MapOperation_show_message>,
+    MapSite<positions::SouthRoadChest, MapOperation_open_chest>,
+    MapSite<positions::SouthRoadForkSign, MapOperation_show_message>,
+    MapSite<positions::SouthRoadSouthSign, MapOperation_show_message>,
+    MapSite<positions::WatchtowerDoor, MapOperation_enter_house>,
+    MapSite<positions::WatchtowerSign, MapOperation_show_message>
 >;
 };
 template <> struct MapHandlers<2> {
@@ -207,6 +232,7 @@ template <> struct MapHandlers<2> {
     MapSite<positions::AbandonedHouseTrapdoor, MapOperation_take_passage>,
     MapSite<positions::AldenExit, MapOperation_leave_house>,
     MapSite<positions::ElizaExit, MapOperation_leave_house>,
+    MapSite<positions::GarrickExit, MapOperation_leave_house>,
     MapSite<positions::InnBed_0, MapOperation_inn_bed>,
     MapSite<positions::InnBed_1, MapOperation_inn_bed>,
     MapSite<positions::InnBedA_0, MapOperation_inn_taken_bed>,
@@ -613,5 +639,12 @@ template <> struct MapHandlers<7> {
     MapSite<positions::CrystalCaveStoneJ, MapOperation_crystal_cave_stone>,
     MapSite<positions::CrystalCaveStoneK, MapOperation_crystal_cave_stone>,
     MapSite<positions::CrystalCaveStoneL, MapOperation_crystal_cave_stone>
+>;
+};
+template <> struct MapHandlers<8> {
+    using type = TypeList<
+    MapSite<positions::WatchtowerCot_0, MapOperation_watchtower_cot>,
+    MapSite<positions::WatchtowerCot_1, MapOperation_watchtower_cot>,
+    MapSite<positions::WatchtowerExit, MapOperation_leave_house>
 >;
 };

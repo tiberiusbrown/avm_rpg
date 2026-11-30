@@ -45,13 +45,38 @@ enum FLAG : uint16_t {
     // The crystal cave.
     FLAG_CRYSTAL_CAVE_SHORTCUT, // The plate by the vault was pressed: the shortcut stays open.
     FLAG_CRYSTAL_CAVE_LOOTED,   // The chest of the vault was opened.
-    FLAG_COUNT
+    // Trouble Close to Home.
+    FLAG_TROUBLE_STARTED,   // Bram asked the traveler to look into the creatures by the old mine.
+    FLAG_MINE_MARKING_SEEN, // The traveler found the mark burned into the southern clearing.
+    FLAG_TROUBLE_REPORTED,  // Bram heard of it: the quest is complete and the bridge is open.
+    // The Missing Watchman.
+    FLAG_WATCHMAN_STARTED,        // Bram asked the traveler to find Garrick.
+    FLAG_GARRICK_FOUND,           // The traveler found Garrick in the watchtower.
+    FLAG_GARRICK_LEADING,         // Garrick set out from the watchtower to show the ruin.
+    FLAG_GARRICK_AT_RUINS,        // Garrick reached the ruin.
+    FLAG_RUINS_SEEN,              // The traveler saw the ruin, and Garrick left for the village.
+    FLAG_WATCHMAN_REPORTED,       // Bram heard of it: the quest is complete and Garrick is home.
+    FLAG_SOUTH_ROAD_CHEST_LOOTED, // The traveler opened the chest left by the south road.
+    // The progress that Garrick keeps while out of the party: see party_dismiss.
+    FLAG_GARRICK_RECORD_FIRST,
+    FLAG_COUNT = FLAG_GARRICK_RECORD_FIRST + 24
 };
+
+// A dismissed companion's progress in 24 flag bits: bits 0-3 their level, 0 for no record, bits
+// 4-9 experience, bits 10-15 perk ranks, bits 16-20 HP and bits 21-23 AP.
+inline constexpr uint8_t COMPANION_RECORD_BITS = 24;
+static_assert(FLAG_COUNT - FLAG_GARRICK_RECORD_FIRST == COMPANION_RECORD_BITS);
 
 static_assert(FLAG_ITEM_END - FLAG_ITEM_FIRST == ITEM_DEFINED_COUNT);
 
 // The giant rat is entry 0 of the enemy catalog; area_village.h checks it.
 inline constexpr FLAG FLAG_RAT_DEFEATED = FLAG_ENEMY_FIRST;
+// The creatures by the old mine and around the watchtower fight as groups, so a group's members
+// are defeated together. area_village.h and south_road.h check their catalog places.
+inline constexpr uint8_t CLEARING_BAT_SPAWN = 1, CLEARING_RAT_SPAWN = 2;
+inline constexpr uint8_t TOWER_SKELETON_SPAWN = 3, TOWER_BAT_SPAWN = 4;
+inline constexpr FLAG FLAG_CLEARING_DEFEATED = (FLAG)(FLAG_ENEMY_FIRST + CLEARING_BAT_SPAWN);
+inline constexpr FLAG FLAG_TOWER_DEFEATED = (FLAG)(FLAG_ENEMY_FIRST + TOWER_SKELETON_SPAWN);
 
 constexpr FLAG enemy_defeated_flag_at(unsigned index) {
     return index < ENEMY_DEFEAT_CAPACITY ? (FLAG)(FLAG_ENEMY_FIRST + index) : FLAG_COUNT;

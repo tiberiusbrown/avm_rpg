@@ -12,10 +12,12 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 ## Files
 
 - `assets/maps/*.tmx`: one finite orthogonal Tiled map per area. `outdoor.tmx` is the
-  forest clearings and the village. `village_interiors.tmx` holds the inside of every house,
-  `village_caves.tmx` the lights-out cave, `crystal_cave.tmx` the crystal cave, `laser_vault.tmx`
-  and `inscription_shrine.tmx` the two dungeons, and `ritual.tmx` the ritual chamber. Each area
-  with logic of its own has a map of its own; only trivial interiors, such as the houses, share one.
+  whole overworld: the forest clearings, the village and, in its lower half, the countryside south
+  of the river. `village_interiors.tmx` holds the inside of every village house,
+  `watchtower.tmx` the watchtower's room, `village_caves.tmx` the lights-out cave,
+  `crystal_cave.tmx` the crystal cave, `laser_vault.tmx` and `inscription_shrine.tmx` the two
+  dungeons, and `ritual.tmx` the ritual chamber. Each area with logic of its own has a map of its
+  own; only trivial interiors, such as the houses, share one.
 - **Each map uses exactly one tileset**, and the game draws and collides each area with
   the tileset of its map. Outdoor maps use `world.tsx`. Tile IDs belong to a tileset, so
   the same ID is a different tile in another tileset.
@@ -88,12 +90,15 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 | `0x43` | 67 | `CHEST_OPEN` | partly | Opened chest with its lid raised. The collected state of `CHEST_CLOSED`. |
 | `0x59` | 89 | `GRASS_59` | yes | Sparse grass floor with two tufts. It sits in the center of the cliff block. |
 | `0xD0–0xD2` | 208–210 | `VILLAGE_LANTERN_DARK`, `VILLAGE_LANTERN_MODERN`, `VILLAGE_LANTERN_ANCIENT` | partly | A public lamp, unlit or lit two ways. Shared diamond collision. |
+| `0xAB–0xAD`, `0xBB–0xBD`, `0xCB–0xCD` | | `TOWER_*` | no | The old watchtower. See [The watchtower](#the-watchtower). |
+| `0xD3–0xD6` | 211–214 | `SCORCH_NORTH_WEST`, `_NORTH_EAST`, `_SOUTH_WEST`, `_SOUTH_EAST` | yes | A mark burned into the ground. See [Ruins and marks](#ruins-and-marks). |
+| `0xD7–0xDA` | 215–218 | `RUIN_PILLAR`, `RUIN_PILLAR_BROKEN`, `RUIN_WALL`, `RUIN_BLOCK` | partly | Weathered ruins. `RUIN_WALL` is solid. |
 
 The road, bridge, large boulder, water, raised-area and fence cells are named too. Their
 tables are in [Roads](#roads), [Bridges](#bridges), [Rocks](#rocks), [Water](#water),
 [Raised areas](#raised-areas), [Entrances](#entrances) and [Fences](#fences).
 
-Forty-two cells are fully walkable: `REEDS` (`0x8E`, see [Animation](#animation)), the eight grass cells (`GRASS_06`, `GRASS_07`,
+Forty-six cells are fully walkable: the four `SCORCH_*` cells, `REEDS` (`0x8E`, see [Animation](#animation)), the eight grass cells (`GRASS_06`, `GRASS_07`,
 `GRASS_16`, `GRASS_17`, `GRASS_08`, `GRASS_09`, `GRASS_0A` and `GRASS_59`), `FLOWERS_26`,
 `FLOWERS_27`, the twenty-one road cells, the six bridge cells, `HOLE_LADDER` (`0x0B`),
 `CLIFF_RAMP` (`0x78`), `CLIFF_CAVE` (`0x79`) and `CLIFF_MINE` (`0x7A`).
@@ -489,6 +494,24 @@ Rules for raised areas:
   same way, and keep at least one floor cell between the two outlines.
 - Use sparse grass for most of the floor. `GRASS_59` sits in the center of the cliff block
   for this purpose, but any grass cell works.
+
+## Ruins and marks
+
+The ruins are broken carved stone: a fluted pillar, its stump, a stretch of broken wall and a
+fallen block with a carving. Scatter them in a ragged ring or cluster, never in a straight row,
+with grass between them.
+
+The four `SCORCH_*` cells make one 2x2 mark, a miniature of the ritual circle burned into the
+ground, with embers that glint at a different point in each phase. Paint all four together. Where
+the story makes a mark appear, paint grass and let `show_state` rows in the area's mechanism table
+lay the mark once its flag is set, as the southern clearing does.
+
+## The watchtower
+
+The tower is nine pieces, three columns by three rows: parapet, wall with an arrow slit, and base
+with an arched door in the middle (`TOWER_DOOR`). Every piece is solid. The door is entered like a
+house door: a point with the handler `enter_house` on it, paired in `HOUSE_LINKS`, so the player
+faces it and presses A from below.
 
 ## Entrances
 

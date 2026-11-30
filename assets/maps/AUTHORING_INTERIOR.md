@@ -10,7 +10,7 @@ guides, which build on this one.
 
 | Tileset | Atlas | For | Used by | Guide |
 | --- | --- | --- | --- | --- |
-| `house.tsx` | `tiles16_house.png` | Houses, shops and cellars | `village_interiors.tmx` | this guide |
+| `house.tsx` | `tiles16_house.png` | Houses, shops and cellars | `village_interiors.tmx`, `watchtower.tmx` | this guide |
 | `cave.tsx` | `tiles16_cave.png` | Caves and mines | `village_caves.tmx` (and battlefields) | [AUTHORING_CAVE.md](AUTHORING_CAVE.md) |
 | `dungeon.tsx` | `tiles16_dungeon.png` | Dungeons, crypts and halls | `laser_vault.tmx`, `inscription_shrine.tmx`, `ritual.tmx` | [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) |
 
@@ -21,7 +21,8 @@ guides, which build on this one.
   256x256 monochrome atlases.
 - `assets/images/tiles16_<name>_collision.png`: each atlas with solid collision pixels
   tinted red. The generator writes them on every run.
-- `assets/maps/village_interiors.tmx`: the inside of every house, in one map.
+- `assets/maps/village_interiors.tmx`: the inside of every village house, in one map.
+  `watchtower.tmx` is the room of the watchtower south of the river, a map of its own.
 - **Each map uses exactly one tileset.** The game draws and collides an area with the
   tileset of its map. A house map uses `house.tsx`, a cave map uses `cave.tsx`, and a
   dungeon map uses `dungeon.tsx`. Pieces from two tilesets cannot share a map.

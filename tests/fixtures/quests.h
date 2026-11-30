@@ -21,3 +21,8 @@ template <QUEST_ID ID> struct FixtureQuest {
 template <> struct Quest<QUEST_GO_HOME> : FixtureQuest<QUEST_GO_HOME> {};
 
 template <> struct Quest<QUEST_GIANT_RAT> : FixtureQuest<QUEST_GIANT_RAT> {};
+
+template <>
+struct Quest<QUEST_TROUBLE_CLOSE_TO_HOME> : FixtureQuest<QUEST_TROUBLE_CLOSE_TO_HOME> {};
+
+template <> struct Quest<QUEST_MISSING_WATCHMAN> : FixtureQuest<QUEST_MISSING_WATCHMAN> {};

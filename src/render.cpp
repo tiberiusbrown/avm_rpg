@@ -557,6 +557,7 @@ enum MENU_ICON : uint8_t {
     MENU_BLADE,
     MENU_STAR,
     MENU_PACK,
+    MENU_CROSS,
 };
 
 static constexpr uint8_t MENU_ICONS[] PROGMEM = {
@@ -569,6 +570,7 @@ static constexpr uint8_t MENU_ICONS[] PROGMEM = {
     0x10, 0x18, 0x0c, 0x06, 0x03, // Blade
     0x04, 0x0e, 0x1f, 0x0e, 0x04, // Star
     0x1e, 0x15, 0x17, 0x15, 0x1e, // Pack
+    0x11, 0x0a, 0x04, 0x0a, 0x11, // Cross
 };
 
 enum MENU_BUTTON : uint8_t { MENU_BUTTON_A, MENU_BUTTON_B };
@@ -984,7 +986,13 @@ static void render_journal_detail(int16_t x, JournalView const& view) {
     if(avm_text_width(title) > 110 && title[0] == 'T' && title[1] == 'h' &&
        title[2] == 'e' && title[3] == ' ')
         title += 4;
-    draw_menu_title(x + 14, title, 110);
+    // A title too wide for the title font is set whole in the row font instead of being clipped.
+    if(avm_text_width(title) <= 110) {
+        draw_menu_title(x + 14, title, 110);
+    } else {
+        avm_set_text_font(AVM_FONT_BR5D);
+        avm_draw_text(x + 14, 10, title);
+    }
     draw_menu_rule(x, 21);
 
     bool tracked = quest_selected() == id;
@@ -1203,26 +1211,32 @@ static void render_party_overview(int16_t x, PartyUi const& ui) {
     render_party_header(x, ui);
     draw_menu_rule(x, 12);
 
+    // Level, HP, AP and experience share one line, in columns that fit their widest values.
     avm_draw_textf(left, 20, F("Lv %u"), member.level);
-    avm_draw_filled_rect_white(x + 27, 14, 1, 7);
-    avm_draw_textf(x + 33, 20, F("HP %u/%u"), member.hp, party_max_hp(member));
-    avm_draw_filled_rect_white(x + 77, 14, 1, 7);
-    avm_draw_textf(x + 83, 20, F("AP %u/%u"), member.ap, party_max_ap(member));
+    avm_draw_filled_rect_white(x + 24, 14, 1, 7);
+    avm_draw_textf(x + 27, 20, F("HP %u/%u"), member.hp, party_max_hp(member));
+    avm_draw_filled_rect_white(x + 59, 14, 1, 7);
+    avm_draw_textf(x + 62, 20, F("AP %u/%u"), member.ap, party_max_ap(member));
+    avm_draw_filled_rect_white(x + 86, 14, 1, 7);
+    if(member.level == PARTY_MAX_LEVEL)
+        avm_draw_text(x + 89, 20, F("XP max"));
+    else
+        avm_draw_textf(x + 89, 20, F("XP %u/%u"), member.experience,
+                       party_experience_needed(member.level));
 
     draw_label_value(left, 28, F("Move:"), party_movement_name(member.movement_class));
     draw_label_value(x + 64, 28, F("Attack:"), party_attack_name(member.attack_class));
-    if(member.level == PARTY_MAX_LEVEL)
-        avm_draw_text(left, 36, F("Max level"));
-    else
-        avm_draw_textf(left, 36, F("XP %u/%u"), member.experience,
-                       party_experience_needed(member.level));
-    draw_menu_rule(x, 38);
+    draw_menu_rule(x, 30);
 
     static constexpr char const PROGMEM* CATEGORIES[CATEGORY_COUNT] PROGMEM = {
-        F("Special Attacks"), F("Perks"), F("Equipment"),
+        F("Special Attacks"),
+        F("Perks"),
+        F("Equipment"),
+        F("Dismiss"),
     };
-    for(uint8_t category = 0; category < CATEGORY_COUNT; ++category) {
-        int16_t y = 46 + 7 * category;
+    uint8_t const categories = party_ui_entries(ui, game.party);
+    for(uint8_t category = 0; category < categories; ++category) {
+        int16_t y = 38 + 7 * category;
         bool selected = category == ui.selection[PARTY_PAGE_OVERVIEW];
         MENU_ICON icon = static_cast<MENU_ICON>(MENU_BLADE + category);
         begin_menu_row(x, y, selected, PARTY_EDGE - PARTY_MARGIN);
@@ -1518,6 +1532,18 @@ static void render_party_item_details(int16_t x, PartyUi const& ui) {
         avm_draw_text(left, MENU_FOOTER, F("Unconscious"));
 }
 
+static void render_party_dismiss(int16_t x, PartyUi const& ui) {
+    PartyMember const& member = game.party.members[ui.member];
+    int16_t left = x + PARTY_MARGIN;
+    draw_menu_title(left, F("Dismiss?"), 120);
+    avm_draw_text(left, PARTY_ROW_SUBTITLE, party_member_name(member));
+    render_party_divider(x);
+    avm_draw_text(left, PARTY_ROW_BODY, F("Their equipment returns to you."));
+    avm_draw_text(left, PARTY_ROW_BODY + PARTY_ROW_STEP, F("They go home, keeping their"));
+    avm_draw_text(left, PARTY_ROW_BODY + PARTY_ROW_STEP * 2, F("progress, and can rejoin."));
+    draw_menu_footer(x, F("Dismiss"), F("Cancel"));
+}
+
 // The sliding background and the panel render in sequence, so their temporary frames can be
 // separate.
 RPG_NOINLINE static void render_party_panel(int16_t x, PartyUi const& ui) {
@@ -1555,6 +1581,9 @@ RPG_NOINLINE static void render_party_panel(int16_t x, PartyUi const& ui) {
             break;
         case PARTY_PAGE_ITEM_DETAILS:
             render_party_item_details(x, ui);
+            break;
+        case PARTY_PAGE_DISMISS:
+            render_party_dismiss(x, ui);
             break;
         case PARTY_PAGE_COUNT:
             break;

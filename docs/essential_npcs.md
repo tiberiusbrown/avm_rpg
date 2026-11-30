@@ -285,7 +285,7 @@ deepest paths.
 
 The generic engine calls activation, movement-event, retirement and restore hooks declared in
 `logic/npc_logic.h`. The game's activation hook resumes the giant rat's chase when it is cast
-again after the story started it; the other essential hooks are empty. Events cover route start/completion/invalidity
+again after the story started it, and Garrick's walk to the ruin; its movement hook records Garrick's arrival there and turns Bram and Garrick as their walks end. Events cover route start/completion/invalidity
 and target reached/failed. Retirement reports reset, recruitment or safe unloading. Independent native policy
 fixtures exercise route replacement, pauses, endpoints and targets without quest code inside
 `src/npc.cpp`.
@@ -298,6 +298,14 @@ state. Only the fixed-site, static and immovable bits are taken from the content
 terrain under the actors is checked against the rebuilt cache. No activation hook runs. The
 next NPC stage retires and casts as on any other frame. Older save versions are rejected
 without migration.
+
+A character whose place the story changes walks there along a route, which the story starts with
+`npc_follow_route` once the flag that changes the policy is set. Out of sight the walk need not be
+finished: `npc_depart(id)` retires a walker once neither they nor, in the same area, their
+destination can be seen, and admission casts them at the destination. A walk to a door ends in
+`npc_leave_scene` with the door's sound. A walk that must wait for the player, such as Garrick's
+to the ruin, is never departed, and its `npc_on_activate` hook starts it again whenever the actor
+is cast on the way. Arrival hooks tell walks apart by `Npc::route`.
 
 A hook that keeps state outside `Game` must be able to rebuild it in `npc_logic_restore`,
 which runs after a load as well as after a reset.
@@ -368,6 +376,10 @@ using GuardedEnemies = TypeList<
                RESPAWN_NEVER, GuardHooks>
 >;
 ```
+
+Creatures that stand together and fight as one battle share their encounter and call
+`defeat_enemy_group<indices...>()` from `victory()`, which sets every member's defeat flag and
+removes their actors, whichever one the player met.
 
 `available()` is a cheap, nonblocking predicate for quest or world conditions. Returning
 false prevents admission and lets an existing actor unload once offscreen.

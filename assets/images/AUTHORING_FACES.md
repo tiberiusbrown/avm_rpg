@@ -76,6 +76,7 @@ put a new portrait in any free slot or in a new row, whatever sprite its speaker
 | 17 `NPC_WILLA` | Willa | 11 | Female. Long hair with a straight fringe. |
 | 18 `NPC_HAMLIN` | Hamlin | 1 | Male. A swept black fringe. |
 | 19 `NPC_PETRA` | Petra | 13 | Female. Long uneven dark curls. |
+| 21 `NPC_GARRICK` | Garrick | 5 | Male. A white headband, short hatched hair, an oval jaw and a folded collar. |
 
 ## Portrait library
 
@@ -91,7 +92,7 @@ Coordinates start at zero. Pairs 0–3 use frame columns 0–1, 2–3, 4–5, an
 | 2 | Corwin | White hair, heavy brows, deep cheek folds | Swept white hair, narrow jaw | Peaked white hair, long face |
 | 3 | Curved white hood and cowl, diagonal chest strap | Curled white hood, crossed laces | Left-drooping white hood, diagonal shoulder strap | Rounded white hood with a slanted seam, square jaw, heavy brows, cheek creases |
 | 4 | Fenn | Eyepatch and square jaw | Eyepatch and round cheeks | Eyepatch and lined cheeks |
-| 5 | White headband, short hatched hair, oval jaw, folded collar | Broad headband, sleeveless collar | Narrow headband tied on the right, long face | Headband tied on the left, pointed chin |
+| 5 | Garrick | Broad headband, sleeveless collar | Narrow headband tied on the right, long face | Headband tied on the left, pointed chin |
 | 6 | Rook | Short scalloped curls, long face, shoulder strap | Dense short curls, wide brow, top laces | Cropped curls, defined ear folds, cheek creases |
 | 7 | Bram | Bald with a wide handlebar moustache and curved collar | Bald with a compact straight moustache and broad sash | Bald with a drooping moustache and broad chin |
 | 8 | Eliza | Long center-parted hatched hair, narrow face | Long hatched hair tucked behind an ear, rounded face | Long center-parted waves, square neckline |
@@ -167,6 +168,10 @@ Column 1 is what the player sees while an NPC speaks, alternating with column 0.
 - **The jaw drops.** Every row of the face below the mouth moves down by two rows, so the chin,
   the jaw line and the lower part of a hood opening all move with it. The face and the hood
   opening get two rows taller.
+- **The shoulders stay put.** Only the head's jaw moves, over the neck and collar. The shoulder
+  lines on each side of the jaw are the same pixels in both frames, or the shoulders dip as the
+  character talks. The content test compares them in every pair of the sheet: columns 0-6 and
+  25-31 from row 27 down, and columns 7 and 24 from row 28 down.
 - **Nothing above the mouth changes** between the two columns: the eyes, brows, hair and the
   top of the hood stay put.
 
@@ -180,7 +185,7 @@ On the grid above: the closed mouth is row 21. The open mouth fills rows 21 and 
 3. Add the black outline around every white shape, then the thin white line outside the black
    one. Hair and other black masses take just the white line.
 4. Make the open frame from the closed one: shift the rows below the mouth down by two, then
-   replace the mouth with the open shape.
+   replace the mouth with the open shape and restore the closed frame's shoulders.
 5. Fill every pixel that is not part of the figure with opaque black.
 
 ## Checks
@@ -190,8 +195,8 @@ On the grid above: the closed mouth is row 21. The open mouth fills rows 21 and 
 - The first assignment in `faces32.json` is `null` for `NPC_NONE`.
 - In every face the eyes, nose and mouth are on the shared grid, and the closed and open mouths
   have the same width.
-- Compare the closed and open frames: only the mouth and the rows below it should differ, and
-  they differ by the two-row jaw drop.
+- Compare the closed and open frames: only the mouth and the rows below it should differ, by the
+  two-row jaw drop, and the shoulders should not move.
 - View the sheet on black at true size, and again enlarged. The face must read at true size.
 - The face still agrees with `actors16_descriptions.md`.
 - `docs/tiled_pipeline.md` describes the sheet. Keep its "NPC faces" note in step with this

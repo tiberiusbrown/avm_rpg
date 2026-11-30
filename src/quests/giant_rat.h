@@ -2,12 +2,12 @@
 #define QUEST_GIANT_RAT_H
 
 #include "map_positions.h"
-#include "npc.h"
-#include "quest.h"
+#include "quests/quest_markers.h"
 
-// Eliza asks the traveler to clear a giant rat out of her bedroom. The rat's defeat is its enemy
-// flag; the quest completes when the traveler tells Eliza, who hands over a potion. giant_rat.cpp
-// plays the story, and assets/dialog/giant_rat.md holds the words.
+// Eliza comes to the traveler for help with a giant rat in her bedroom. The quest starts as soon as
+// Eliza calls out, since it is part of the main story. The rat's defeat is its enemy flag; the
+// quest completes when the traveler tells Eliza, who hands over a potion. giant_rat.cpp plays the
+// story, and assets/dialog/giant_rat.md holds the words.
 
 // One frame of the story, after the NPC dialog.
 void giant_rat_update();
@@ -20,7 +20,7 @@ template <> struct Quest<QUEST_GIANT_RAT> {
     static QUEST_STATUS status() {
         if(game.get_flag(FLAG_RAT_REPORTED))
             return QUEST_COMPLETED;
-        return game.get_flag(FLAG_RAT_ACCEPTED) ? QUEST_ACTIVE : QUEST_NOT_STARTED;
+        return game.get_flag(FLAG_ELIZA_GREETED) ? QUEST_ACTIVE : QUEST_NOT_STARTED;
     }
 
     static auto title() {
@@ -32,50 +32,43 @@ template <> struct Quest<QUEST_GIANT_RAT> {
             return F("I got rid of the giant rat in Eliza's home.");
         if(game.get_flag(FLAG_RAT_DEFEATED))
             return F("The giant rat is gone. Eliza is waiting for me at my home.");
-        return F("There's a giant rat inside Eliza's home. She asked me to get rid of it.");
+        if(game.get_flag(FLAG_RAT_ACCEPTED))
+            return F("There's a giant rat inside Eliza's home. She asked me to get rid of it.");
+        return F("Eliza has been looking for me. She needs my help.");
     }
 
     static char const PROGMEM* objective() {
         if(status() != QUEST_ACTIVE)
             return nullptr;
+        if(!game.get_flag(FLAG_RAT_ACCEPTED))
+            return F("Talk to Eliza");
         return game.get_flag(FLAG_RAT_DEFEATED) ? F("Go back to Eliza") : F("Go to Eliza's home");
     }
 
-    // Outdoors the marker names a house. Indoors it follows the rat, and then Eliza.
+    // Outdoors the marker names a house. Indoors it follows Eliza or the rat.
     static bool marker(uint8_t area, TilePos& out) {
-        bool report = game.get_flag(FLAG_RAT_DEFEATED);
+        bool eliza = !game.get_flag(FLAG_RAT_ACCEPTED) || game.get_flag(FLAG_RAT_DEFEATED);
         if(area == positions::AldenDoor.area)
-            return report ? quest_fixed_marker<positions::AldenDoor>(area, out)
-                          : quest_fixed_marker<positions::ElizaDoor>(area, out);
-        if(!(report ? quest_fixed_marker<positions::ElizaAtAlden>(area, out)
-                    : quest_fixed_marker<positions::RatNest>(area, out)))
-            return false;
-        NPC_ID id = report ? NPC_ELIZA : (NPC_ID)NPC_ENEMY_FIRST;
-        if(game.area == area)
-            if(Npc const* actor = npc_find(id)) {
-                out.x = (uint8_t)((actor->actor.x + FOOT_CENTER_X) >> TILE_SHIFT);
-                out.y = (uint8_t)((actor->actor.y + FOOT_CENTER_Y) >> TILE_SHIFT);
-            }
-        return true;
+            return eliza ? quest_fixed_marker<positions::AldenDoor>(area, out)
+                         : quest_fixed_marker<positions::ElizaDoor>(area, out);
+        return eliza ? quest_actor_marker<positions::ElizaAtAlden>(NPC_ELIZA, area, out)
+                     : quest_actor_marker<positions::RatNest>((NPC_ID)NPC_ENEMY_FIRST, area, out);
     }
 
     static void start() {
-        game.set_flag(FLAG_RAT_ACCEPTED);
+        game.set_flag(FLAG_ELIZA_GREETED);
     }
 
     // Each step follows the one before it.
     static bool consistent() {
-        auto follows = [](FLAG later, FLAG earlier) {
-            return !game.get_flag(later) || game.get_flag(earlier);
-        };
-        return follows(FLAG_ELIZA_GREETED, FLAG_HOME_REACHED) &&
-               follows(FLAG_RAT_ACCEPTED, FLAG_ELIZA_GREETED) &&
-               follows(FLAG_RAT_SIGHTED, FLAG_RAT_ACCEPTED) &&
-               follows(FLAG_CLASSES_CHOSEN, FLAG_RAT_SIGHTED) &&
-               follows(FLAG_MENU_PARTY, FLAG_CLASSES_CHOSEN) &&
-               follows(FLAG_RAT_DEFEATED, FLAG_RAT_ACCEPTED) &&
-               follows(FLAG_RAT_REPORTED, FLAG_RAT_DEFEATED) &&
-               follows(FLAG_MENU_SUPPLIES, FLAG_RAT_REPORTED);
+        return quest_follows(FLAG_ELIZA_GREETED, FLAG_HOME_REACHED) &&
+               quest_follows(FLAG_RAT_ACCEPTED, FLAG_ELIZA_GREETED) &&
+               quest_follows(FLAG_RAT_SIGHTED, FLAG_RAT_ACCEPTED) &&
+               quest_follows(FLAG_CLASSES_CHOSEN, FLAG_RAT_SIGHTED) &&
+               quest_follows(FLAG_MENU_PARTY, FLAG_CLASSES_CHOSEN) &&
+               quest_follows(FLAG_RAT_DEFEATED, FLAG_RAT_ACCEPTED) &&
+               quest_follows(FLAG_RAT_REPORTED, FLAG_RAT_DEFEATED) &&
+               quest_follows(FLAG_MENU_SUPPLIES, FLAG_RAT_REPORTED);
     }
 };
 

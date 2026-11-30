@@ -5,5 +5,7 @@
 // quest_ids.h; the dispatch and validation in quest_dispatch.h follow from the ID range.
 #include "quests/go_home.h"
 #include "quests/giant_rat.h"
+#include "quests/trouble_close_to_home.h"
+#include "quests/missing_watchman.h"
 
 #endif

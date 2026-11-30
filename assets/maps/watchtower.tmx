@@ -1,0 +1,52 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="10" height="9" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="7">
+  <properties>
+    <property name="area_id" type="int" value="8" />
+    <property name="symbol" type="string" value="WATCHTOWER" />
+    <property name="spawn" type="string" value="WatchtowerSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/house.tsx" />
+  <layer id="1" name="Ground" width="10" height="9">
+    <data encoding="csv">
+1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,
+1,4,42,25,33,37,25,40,3,1,
+1,4,101,71,71,72,111,110,3,1,
+1,4,117,71,72,71,71,110,3,1,
+1,4,71,72,71,71,85,93,3,1,
+1,4,72,71,77,72,71,112,3,1,
+1,10,2,2,14,2,2,2,9,1,
+1,1,1,1,1,1,1,1,1,1
+</data>
+  </layer>
+  <objectgroup id="2" name="Logic">
+    <object id="1" name="WatchtowerSpawn" x="72" y="104">
+      <point />
+    </object>
+    <object id="2" name="WatchtowerExit" x="72" y="120">
+      <properties>
+        <property name="handler" value="leave_house" />
+      </properties>
+      <point />
+    </object>
+    <object id="3" name="WatchtowerRooms" x="32" y="48" width="96" height="64">
+    </object>
+    <object id="4" name="GarrickShelter" x="88" y="72">
+      <point />
+    </object>
+    <object id="5" name="WatchtowerCot" x="32" y="48" width="16" height="32">
+      <properties>
+        <property name="handler" value="watchtower_cot" />
+      </properties>
+    </object>
+  </objectgroup>
+  <objectgroup id="3" name="Routes">
+    <object id="6" name="GarrickLeavesTower" x="88" y="72">
+      <properties>
+        <property name="mode" value="once" />
+        <property name="pause" type="int" value="0" />
+      </properties>
+      <polyline points="0,0 -16,0 -16,48" />
+    </object>
+  </objectgroup>
+</map>

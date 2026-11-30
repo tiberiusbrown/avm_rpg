@@ -19,6 +19,9 @@ void inn_serve();
 void inn_rest();
 // The bed of a room that a guest has.
 void inn_taken_bed_line();
+// The pause of a night's rest, here and elsewhere: the world fades to black, holds, and fades back
+// in.
+void rest_overnight();
 // A word from a guest of the inn or a villager.
 void village_talk(NPC_ID id);
 

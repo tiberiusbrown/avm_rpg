@@ -8,7 +8,7 @@
 // anywhere else, so an attempt at a puzzle dungeon always starts from a save made outside it. A new
 // area has no saving until it is listed here.
 constexpr bool area_allows_saving(uint8_t area) {
-    return area == AREA_OUTDOOR || area == AREA_VILLAGE_INTERIORS;
+    return area == AREA_OUTDOOR || area == AREA_VILLAGE_INTERIORS || area == AREA_WATCHTOWER;
 }
 
 // The pause items that are not offered where the player is: those that the story has yet to

@@ -1335,3 +1335,36 @@ bytes. The defeat flag is one byte of the exploration share of the runtime works
 read-only data, the overlay's nine new frames take 2,304 bytes in four phases, the six sound
 effects 1,816, the grotto's wave, mote and reach tables 1,800, the eleven new cave tiles 1,408 and
 the cave's map 1,215. The rest is mostly the new area's dispatch tables.
+
+## South road and the first companion (2026-11-30)
+
+Measured on the device QA guest with a scratch scenario that places the traveler, with every
+creature of the story present where it applies, and walks or stands for 24 to 120 frames. Every
+frame of those workloads stayed within 320,000 cycles. The outdoor map is 64x64 tiles, with the
+countryside in its lower half.
+
+| Workload | Worst frame |
+|---|---:|
+| Southern clearing with the bat, the rat and the mark | 253,500 |
+| Garrick's walk to the ruin, followed | 252,911 |
+| Walking between the bridge and the countryside | 249,921 |
+| Watchtower clearing | 229,043 |
+| Bram and Garrick beside the bridge, standing | 223,106 |
+| Garrick walking out of the tower and home, and standing after Bram's walk | 186,074 to 221,525 |
+| Other countryside walks (road, fork, pond, southern road, ruin) | 147,121 to 211,989 |
+| Watchtower room and Garrick's home | 178,289 to 185,646 |
+
+| Resource (`rpg`) | Before | After |
+|---|---:|---:|
+| Static RAM, bytes | 712 | 708 |
+| Stack bound, bytes | 240 | 251 |
+| `.text`, bytes | 152,315 | 164,705 |
+| `.rodata`, bytes | 340,078 | 352,249 |
+
+The saved prefix grew by the flag set's four bytes (ten flags and the companion record); ordinary
+data shrank. The stack's deepest path now runs through Garrick's conversation at home. Two changes
+kept it there: `party_recruit` fills the new member's slot in an out-of-line helper, so the join
+announcement draws from a shallow frame, and enemy sites build their locations from parts, which
+keeps map positions out of memory.
+
+The world map overview doubled to 2,048 bytes with the map's height.

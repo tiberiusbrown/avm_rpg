@@ -3,6 +3,7 @@
 
 #include "battle.h"
 #include "encounter.h"
+#include "npc.h"
 #include "npc_policy.h"
 #include "npc_routes.h"
 
@@ -26,6 +27,13 @@ struct EnemyHooks {
     static void victory() {}
     static void after_victory() {}
 };
+
+// Defeats every spawn of a group that fights as one battle, whichever of them the traveler met:
+// their flags are set and the actors retire. A group's hooks call it from victory().
+template <uint8_t... INDEX> void defeat_enemy_group() {
+    (game.set_flag(enemy_defeated_flag_at(INDEX)), ...);
+    (npc_retire_enemy((NPC_ID)(NPC_ENEMY_FIRST + INDEX)), ...);
+}
 
 struct EnemySettings {
     DIRECTION facing = SOUTH;
@@ -94,9 +102,11 @@ template <typename Spawn, std::size_t INDEX> struct EnemySite {
     static constexpr NPC_ID id = (NPC_ID)(NPC_ENEMY_FIRST + INDEX);
     template <HandlerStage> static constexpr bool implemented = true;
 
+    // Built from its parts: choosing between the two named positions would keep both in memory.
     static TilePos current() {
-        return !game.get_flag(enemy_defeated_flag_at(INDEX)) && Spawn::hooks::available()
-                   ? position : NO_LOCATION;
+        if(game.get_flag(enemy_defeated_flag_at(INDEX)) || !Spawn::hooks::available())
+            return {0, 0, 0};
+        return {position.area, position.x, position.y};
     }
 
     template <HandlerStage> static void run() {

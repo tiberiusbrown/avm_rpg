@@ -5,11 +5,17 @@
 
 // Quest identities are save and dispatch contracts. Journal order, activity and storage offsets
 // never define them, and a quest keeps its ID for as long as it exists.
-enum QUEST_ID : uint8_t { QUEST_NONE, QUEST_GO_HOME, QUEST_GIANT_RAT };
+enum QUEST_ID : uint8_t {
+    QUEST_NONE,
+    QUEST_GO_HOME,
+    QUEST_GIANT_RAT,
+    QUEST_TROUBLE_CLOSE_TO_HOME,
+    QUEST_MISSING_WATCHMAN
+};
 
 // One past the largest stable identity. Test catalogs override it to build larger registries.
 #ifndef RPG_QUEST_ID_LIMIT
-#define RPG_QUEST_ID_LIMIT 3
+#define RPG_QUEST_ID_LIMIT 5
 #endif
 inline constexpr uint8_t QUEST_ID_LIMIT = RPG_QUEST_ID_LIMIT;
 

@@ -101,8 +101,7 @@ static unsigned notices;
 static QUEST_ID last_started, last_completed;
 static uint8_t last_experience, last_gold;
 
-static void frame() {
-    game_update(0);
+static void take_notices() {
     QuestNotice notice;
     while(quest_take_notice(notice)) {
         ++notices;
@@ -115,6 +114,28 @@ static void frame() {
         }
     }
     quest_take_level_ups();
+}
+
+static void frame() {
+    game_update(0);
+    take_notices();
+}
+
+// The panels shown in the middle of a conversation, and how many lines had been said by then.
+static unsigned lines_before_panels;
+
+static void show_panels() {
+    lines_before_panels = line_count;
+    take_notices();
+}
+
+// How many lines a beat of a dialog script has.
+template <class Beat> static unsigned length_of(Beat beat) {
+    unsigned const told = line_count;
+    beat();
+    unsigned const length = line_count - told;
+    line_count = told;
+    return length;
 }
 
 static void quiet_frames(unsigned count) {
@@ -133,7 +154,7 @@ static void talk(NPC_ID id) {
     frame();
 }
 
-static TilePos tile(uint8_t area, uint8_t x, uint8_t y) {
+static constexpr TilePos tile(uint8_t area, uint8_t x, uint8_t y) {
     return {area, x, y};
 }
 
@@ -218,17 +239,19 @@ static void way_home() {
 }
 
 static void giant_rat() {
-    // Refusing leaves the quest unstarted; she asks again.
-    answer_yes = false;
-    talk(NPC_ELIZA);
-    CHECK(spoke(dialog::giant_rat::plea, dialog::giant_rat::refusal));
-    CHECK(quest_status(QUEST_GIANT_RAT) == QUEST_NOT_STARTED && !npc_find(NPC_GIANT_RAT));
-    answer_yes = true;
+    // Eliza's call started the quest, whose first step is to talk to them. Nothing is declined:
+    // the plea sends Alden on the way.
+    CHECK(quest_status(QUEST_GIANT_RAT) == QUEST_ACTIVE && quest_selected() == QUEST_GIANT_RAT);
+    CHECK(!strcmp(quest_objective(QUEST_GIANT_RAT), "Talk to Eliza"));
+    CHECK(!npc_find(NPC_GIANT_RAT) && !game.get_flag(FLAG_RAT_ACCEPTED));
+    TilePos marker{};
+    CHECK(quest_map_marker(game.area, marker) && marker.area == game.area);
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == positions::AldenDoor);
     talk(NPC_ELIZA);
     CHECK(spoke(dialog::giant_rat::plea, dialog::giant_rat::thanks));
-    CHECK(quest_status(QUEST_GIANT_RAT) == QUEST_ACTIVE && quest_selected() == QUEST_GIANT_RAT);
-    CHECK(last_started == QUEST_GIANT_RAT);
+    CHECK(quest_status(QUEST_GIANT_RAT) == QUEST_ACTIVE);
     CHECK(!strcmp(quest_objective(QUEST_GIANT_RAT), "Go to Eliza's home"));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == positions::ElizaDoor);
     talk(NPC_ELIZA);
     CHECK(spoke(dialog::giant_rat::waiting));
 
@@ -283,7 +306,10 @@ static void giant_rat() {
           NORTH);
     // Her thanks come with a potion, and the Supplies menu opens to use it.
     talk(NPC_ELIZA);
-    CHECK(spoke(dialog::giant_rat::report, dialog::giant_rat::supplies_hint));
+    CHECK(spoke(dialog::giant_rat::report, dialog::giant_rat::advice,
+                dialog::giant_rat::supplies_hint));
+    // The panel shows as soon as the potion is handed over, before Eliza goes on.
+    CHECK(lines_before_panels == length_of(dialog::giant_rat::report));
     CHECK(quest_status(QUEST_GIANT_RAT) == QUEST_COMPLETED);
     CHECK(last_completed == QUEST_GIANT_RAT);
     CHECK(last_experience == 5 && last_gold == 10 && game.gold == gold + 10);
@@ -488,23 +514,25 @@ static void settled_game() {
     game.set_flag(FLAG_MENU_JOURNAL);
 }
 
-// Activating a door enters its house, and walking onto the exit returns to the door.
+// Activating a door enters its house, and walking onto the exit returns to the door. Garrick's
+// door opens once Garrick is home.
 static void houses() {
     settled_game();
+    game.set_flag(FLAG_WATCHMAN_REPORTED);
     for(auto const& link : handler_impl::HOUSE_LINKS) {
         stand({link.door.area, link.door.x, (uint8_t)(link.door.y + 1)}, NORTH);
         frame();
-        CHECK(game.area == AREA_OUTDOOR && game.can_interact);
+        CHECK(game.area == link.door.area && game.can_interact);
         sfx_stub_reset();
         game_update(0, BTN_A);
-        CHECK(game.area == AREA_VILLAGE_INTERIORS);
+        CHECK(game.area == link.exit.area);
         CHECK(sfx_stub_count() && sfx_stub_record(0).effect == SFX_DOOR_OPEN);
         CHECK(game.player.x == link.exit.x * TILE && game.player.y == (link.exit.y - 1) * TILE);
         CHECK(game.player_is_in_region(link.rooms) &&
               player_terrain_clear(game.player.x, game.player.y));
-        for(unsigned i = 0; i < 2 * TILE && game.area == AREA_VILLAGE_INTERIORS; ++i)
+        for(unsigned i = 0; i < 2 * TILE && game.area == link.exit.area; ++i)
             game_update(BTN_DOWN);
-        CHECK(game.area == AREA_OUTDOOR && game.player.x == link.door.x * TILE &&
+        CHECK(game.area == link.door.area && game.player.x == link.door.x * TILE &&
               game.player.y == (link.door.y + 1) * TILE && game.player.facing == SOUTH);
     }
 }
@@ -554,6 +582,418 @@ static void bram() {
     game.set_flag(FLAG_RAT_DEFEATED);
     talk(NPC_BRAM);
     CHECK(spoke(dialog::bram::blocked, dialog::bram::rat_reply));
+}
+
+// A story that has reached the report of the giant rat, with Alden outdoors.
+static void after_the_rat() {
+    story_stub_reset(BATTLE_VICTORY);
+    settled_game();
+    for(FLAG flag : {FLAG_LEFT_CLEARING, FLAG_HOME_REACHED, FLAG_ELIZA_GREETED, FLAG_RAT_ACCEPTED,
+                     FLAG_RAT_SIGHTED, FLAG_CLASSES_CHOSEN, FLAG_RAT_DEFEATED, FLAG_RAT_REPORTED,
+                     FLAG_MENU_PARTY, FLAG_MENU_SUPPLIES})
+        game.set_flag(flag);
+}
+
+static bool at_site(NPC_ID id, TilePos site) {
+    Npc const* n = npc_find(id);
+    return n && n->actor.x == site.x * TILE && n->actor.y == site.y * TILE;
+}
+
+static constexpr NPC_ID enemy_id(uint8_t spawn) {
+    return (NPC_ID)(NPC_ENEMY_FIRST + spawn);
+}
+
+// Moves the traveler, without a new scene, to stand near an actor on open ground, so that the
+// actor's route goes on.
+static void keep_near(NPC_ID id) {
+    Npc const* n = npc_find(id);
+    CHECK(n);
+    // Behind the actor or beside them, never in the way of the next steps.
+    static constexpr int OFFSETS[][2] = {{0, -32},  {-32, 0}, {0, 32},  {-32, -32},
+                                         {-32, 32}, {0, -48}, {-48, 0}, {0, 48}};
+    for(auto const& offset : OFFSETS) {
+        uint16_t const x = (uint16_t)(n->actor.x + offset[0]);
+        uint16_t const y = (uint16_t)(n->actor.y + offset[1]);
+        if(player_terrain_clear(x, y)) {
+            game.player.x = x;
+            game.player.y = y;
+            return;
+        }
+    }
+    CHECK(false);
+}
+
+// Runs frames, after `act` each time, until `done`, while the character `id` walks. They are never
+// seen to jump, to appear or to vanish, except through a door. Returns where they were last.
+template <class Done, class Act> static Actor watch_walk(NPC_ID id, Done done, Act act) {
+    Actor last{};
+    for(unsigned i = 0; i < 4000 && !done(); ++i) {
+        act();
+        Npc const* n = npc_find(id);
+        bool const present = n;
+        if(present)
+            last = n->actor;
+        sfx_stub_reset();
+        frame();
+        bool door = false;
+        for(unsigned s = 0; s < sfx_stub_count(); ++s)
+            door |= sfx_stub_record(s).effect == SFX_DOOR_CLOSE;
+        n = npc_find(id);
+        if(present && n) {
+            int const dx = (int)n->actor.x - last.x, dy = (int)n->actor.y - last.y;
+            CHECK(dx * dx + dy * dy <= 1);
+        } else if(present) {
+            CHECK(door || !npc_visible(last.x, last.y));
+        } else if(n) {
+            CHECK(!npc_visible(n->actor.x, n->actor.y));
+        }
+    }
+    CHECK(done());
+    return last;
+}
+
+static void stay() {}
+
+// Walks into the group by `spawn`, and fights the battle that the contact starts.
+static void fight_beside(TilePos from, BattleEncounter const* encounter) {
+    unsigned const fought = story_stub_battles(), logged = story_stub_count();
+    stand(from);
+    line_count = 0;
+    for(unsigned i = 0; i < 200 && story_stub_battles() == fought; ++i) {
+        frame();
+        CHECK(encounter_run());
+    }
+    CHECK(story_stub_battles() == fought + 1);
+    CHECK(story_stub_event(logged).kind == STORY_EVENT_BATTLE &&
+          story_stub_event(logged).encounter == encounter);
+}
+
+static bool marking_shown() {
+    return cached_tile(positions::MineMarking) == TILE_SCORCH_NORTH_WEST &&
+           cached_tile(positions::MineMarkingNorthEast) == TILE_SCORCH_NORTH_EAST &&
+           cached_tile(positions::MineMarkingSouthWest) == TILE_SCORCH_SOUTH_WEST &&
+           cached_tile(positions::MineMarkingSouthEast) == TILE_SCORCH_SOUTH_EAST;
+}
+
+// Nothing of the first of Bram's quests shows before it starts; its creatures fight as one group,
+// the mark is noticed where it shows, and the report opens the bridge.
+static void trouble_close_to_home() {
+    after_the_rat();
+    constexpr TilePos LOOK = tile(AREA_OUTDOOR, 20, 25);
+    stand(LOOK);
+    quiet_frames(3);
+    CHECK(!npc_find(enemy_id(CLEARING_BAT_SPAWN)) && !npc_find(enemy_id(CLEARING_RAT_SPAWN)));
+    stand(tile(AREA_OUTDOOR, 18, 25));
+    CHECK(!marking_shown());
+    talk(NPC_ROOK);
+    CHECK(spoke(dialog::village::rook));
+    CHECK(quest_status(QUEST_TROUBLE_CLOSE_TO_HOME) == QUEST_NOT_STARTED);
+
+    // Bram stays on the bridge until the report.
+    stand({positions::BramPost.area, positions::BramPost.x, (uint8_t)(positions::BramPost.y - 1)},
+          SOUTH);
+    CHECK(at_site(NPC_BRAM, positions::BramPost));
+    talk(NPC_BRAM);
+    CHECK(spoke(dialog::trouble_close_to_home::report_rat));
+    CHECK(quest_status(QUEST_TROUBLE_CLOSE_TO_HOME) == QUEST_ACTIVE &&
+          quest_selected() == QUEST_TROUBLE_CLOSE_TO_HOME);
+    CHECK(last_started == QUEST_TROUBLE_CLOSE_TO_HOME);
+    CHECK(!strcmp(quest_objective(QUEST_TROUBLE_CLOSE_TO_HOME), "Search the old mine"));
+    TilePos marker{};
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == positions::MineBat);
+    talk(NPC_BRAM);
+    CHECK(spoke(dialog::trouble_close_to_home::waiting));
+    talk(NPC_ROOK);
+    CHECK(spoke(dialog::village::rook_hunt));
+    talk(NPC_WILLA);
+    CHECK(spoke(dialog::village::willa_creatures));
+
+    // The creatures and the mark are there now. Either creature brings both into one battle.
+    stand(tile(AREA_OUTDOOR, 17, 24));
+    quiet_frames(2);
+    CHECK(npc_find(enemy_id(CLEARING_BAT_SPAWN)) && npc_find(enemy_id(CLEARING_RAT_SPAWN)));
+    CHECK(marking_shown());
+    CHECK(!story_stub_battles());
+    fight_beside(tile(AREA_OUTDOOR, 20, 23), &BATTLE_MINE_CLEARING);
+    CHECK(game.get_flag(FLAG_CLEARING_DEFEATED) &&
+          game.get_flag(enemy_defeated_flag_at(CLEARING_RAT_SPAWN)));
+    CHECK(!npc_find(enemy_id(CLEARING_BAT_SPAWN)) && !npc_find(enemy_id(CLEARING_RAT_SPAWN)));
+    CHECK(save_valid());
+    CHECK(!strcmp(quest_objective(QUEST_TROUBLE_CLOSE_TO_HOME), "Search the clearing"));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == positions::MineMarking);
+    talk(NPC_WILLA);
+    CHECK(spoke(dialog::village::willa));
+
+    // The mark is noticed only near it, once.
+    stand(tile(AREA_OUTDOOR, 20, 23));
+    quiet_frames(3);
+    CHECK(!line_count && !game.get_flag(FLAG_MINE_MARKING_SEEN));
+    stand(positions::MineMarkingSightRegion.origin);
+    line_count = 0;
+    frame();
+    CHECK(spoke(dialog::trouble_close_to_home::marking));
+    quiet_frames(3);
+    CHECK(!line_count && !strcmp(quest_objective(QUEST_TROUBLE_CLOSE_TO_HOME), "Report to Bram"));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == positions::BramPost);
+    CHECK(save_valid());
+
+    // The report pays and starts the second quest, and Bram walks off the bridge.
+    stand({positions::BramPost.area, positions::BramPost.x, (uint8_t)(positions::BramPost.y - 1)},
+          SOUTH);
+    uint16_t const gold = game.gold;
+    talk(NPC_BRAM);
+    CHECK(spoke(dialog::trouble_close_to_home::report, dialog::missing_watchman::send,
+                dialog::missing_watchman::bridge_open));
+    // The reward's panel shows as soon as Bram hands it over.
+    CHECK(lines_before_panels == length_of(dialog::trouble_close_to_home::report));
+    CHECK(quest_status(QUEST_TROUBLE_CLOSE_TO_HOME) == QUEST_COMPLETED);
+    CHECK(game.gold == gold + 20 && last_completed == QUEST_TROUBLE_CLOSE_TO_HOME);
+    CHECK(quest_status(QUEST_MISSING_WATCHMAN) == QUEST_ACTIVE &&
+          quest_selected() == QUEST_MISSING_WATCHMAN);
+    CHECK(at_site(NPC_BRAM, positions::BramPost) && npc_find(NPC_BRAM)->behavior == NPC_ROUTE);
+    CHECK(save_valid());
+    reload();
+    watch_walk(NPC_BRAM, [] { return at_site(NPC_BRAM, positions::BramBesideBridge); }, stay);
+    CHECK(npc_find(NPC_BRAM)->behavior == NPC_STAND);
+    talk(NPC_ROOK);
+    CHECK(spoke(dialog::village::rook_relieved));
+    talk(NPC_HAMLIN);
+    CHECK(spoke(dialog::village::hamlin_open));
+    talk(NPC_ISOLDE);
+    CHECK(spoke(dialog::inn::isolde_open));
+    CHECK(save_valid());
+    reload();
+
+    // A save cannot hold a later fact without the earlier ones.
+    game.clear_flag(FLAG_MINE_MARKING_SEEN);
+    CHECK(!save_valid());
+    game.set_flag(FLAG_MINE_MARKING_SEEN);
+    CHECK(save_valid());
+}
+
+static void missing_watchman() {
+    // Continues from trouble_close_to_home(). The road runs on across the bridge to the
+    // countryside, the southern part of the same map, and back.
+    stand(tile(AREA_OUTDOOR, positions::BramPost.x, (uint8_t)(positions::BramPost.y - 1)));
+    for(unsigned i = 0; i < 8 * TILE; ++i) {
+        frame();
+        game_update(BTN_DOWN);
+    }
+    CHECK(game.area == AREA_OUTDOOR && game.player.y > (positions::BramPost.y + 6) * TILE);
+    for(unsigned i = 0; i < 10 * TILE; ++i) {
+        frame();
+        game_update(BTN_UP);
+    }
+    CHECK(game.area == AREA_OUTDOOR && game.player.y < positions::BramPost.y * TILE);
+    TilePos marker{};
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == positions::WatchtowerDoor);
+    CHECK(area_allows_saving(AREA_WATCHTOWER));
+
+    // The chest beyond the pond pays out once.
+    uint16_t const purse = game.gold;
+    stand({positions::SouthRoadChest.area, positions::SouthRoadChest.x,
+           (uint8_t)(positions::SouthRoadChest.y + 1)},
+          NORTH);
+    for(unsigned i = 0; i < 2; ++i) {
+        frame();
+        game_update(0, BTN_A);
+        CHECK(game.get_flag(FLAG_SOUTH_ROAD_CHEST_LOOTED) && game.gold == purse + 15 &&
+              equipment_owned(ITEM_HUNTERS_BLADE));
+    }
+
+    // The cot rests the party, and Garrick waits beside it.
+    stand({positions::WatchtowerDoor.area, positions::WatchtowerDoor.x,
+           (uint8_t)(positions::WatchtowerDoor.y + 1)},
+          NORTH);
+    frame();
+    game_update(0, BTN_A);
+    CHECK(game.area == AREA_WATCHTOWER);
+    quiet_frames(2);
+    CHECK(at_site(NPC_GARRICK, positions::GarrickShelter));
+    game.party.members[0].hp = 1;
+    stand({positions::WatchtowerCot_0.area, (uint8_t)(positions::WatchtowerCot_0.x + 1),
+           positions::WatchtowerCot_0.y},
+          WEST);
+    frame();
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(spoke(dialog::missing_watchman::rest, dialog::missing_watchman::rested));
+    CHECK(game.party.members[0].hp == party_max_hp(game.party.members[0]));
+    talk(NPC_GARRICK);
+    CHECK(spoke(dialog::missing_watchman::found));
+    CHECK(game.get_flag(FLAG_GARRICK_FOUND) && !game.get_flag(FLAG_GARRICK_LEADING));
+    CHECK(!strcmp(quest_objective(QUEST_MISSING_WATCHMAN), "Drive off the creatures"));
+    talk(NPC_GARRICK);
+    CHECK(spoke(dialog::missing_watchman::still_there));
+    CHECK(save_valid());
+
+    // The tower's creatures fight as one, and the traveler says that it is over.
+    fight_beside(
+        tile(AREA_OUTDOOR, (uint8_t)(positions::TowerSkeleton.x + 1), positions::TowerSkeleton.y),
+        &BATTLE_WATCHTOWER);
+    CHECK(spoke(dialog::missing_watchman::cleared));
+    CHECK(game.get_flag(FLAG_TOWER_DEFEATED) &&
+          game.get_flag(enemy_defeated_flag_at(TOWER_BAT_SPAWN)));
+    CHECK(!npc_find(enemy_id(TOWER_SKELETON_SPAWN)) && !npc_find(enemy_id(TOWER_BAT_SPAWN)));
+    CHECK(!strcmp(quest_objective(QUEST_MISSING_WATCHMAN), "Tell Garrick it's safe"));
+
+    // Garrick leaves the tower and waits outside to lead the way.
+    stand({positions::GarrickShelter.area, positions::GarrickShelter.x,
+           (uint8_t)(positions::GarrickShelter.y + 1)},
+          NORTH);
+    talk(NPC_GARRICK);
+    CHECK(spoke(dialog::missing_watchman::lead));
+    CHECK(game.get_flag(FLAG_GARRICK_LEADING) && at_site(NPC_GARRICK, positions::GarrickShelter) &&
+          npc_find(NPC_GARRICK)->behavior == NPC_ROUTE);
+    CHECK(!strcmp(quest_objective(QUEST_MISSING_WATCHMAN), "Follow Garrick"));
+    // Garrick walks to the door and goes out through it.
+    Actor out = watch_walk(NPC_GARRICK, [] { return !npc_find(NPC_GARRICK); }, stay);
+    CHECK(out.x == positions::WatchtowerExit.x * TILE &&
+          out.y == positions::WatchtowerExit.y * TILE);
+    CHECK(!game.get_flag(FLAG_GARRICK_AT_RUINS));
+    stand({positions::WatchtowerDoor.area, positions::WatchtowerDoor.x,
+           (uint8_t)(positions::WatchtowerDoor.y + 1)});
+    quiet_frames(1);
+    CHECK(npc_find(NPC_GARRICK) && npc_find(NPC_GARRICK)->behavior == NPC_ROUTE);
+
+    // Leaving and coming back starts the walk again from the tower, where the arrow leads while
+    // Garrick is out of sight, and a load resumes it.
+    stand(positions::BramBesideBridge);
+    quiet_frames(1);
+    CHECK(!npc_find(NPC_GARRICK));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == positions::GarrickOutsideTower);
+    stand({positions::WatchtowerDoor.area, positions::WatchtowerDoor.x,
+           (uint8_t)(positions::WatchtowerDoor.y + 1)});
+    CHECK(npc_find(NPC_GARRICK) && npc_find(NPC_GARRICK)->behavior == NPC_ROUTE);
+    talk(NPC_GARRICK);
+    CHECK(spoke(dialog::missing_watchman::walking));
+    for(unsigned i = 0; i < 200; ++i) {
+        keep_near(NPC_GARRICK);
+        quiet_frames(1);
+    }
+    CHECK(save_valid());
+    reload();
+    CHECK(npc_find(NPC_GARRICK) && npc_find(NPC_GARRICK)->behavior == NPC_ROUTE);
+    line_count = 0;
+    for(unsigned i = 0; i < 2000 && !game.get_flag(FLAG_RUINS_SEEN); ++i) {
+        if(!game.get_flag(FLAG_GARRICK_AT_RUINS))
+            keep_near(NPC_GARRICK);
+        else {
+            game.player.x = positions::RuinsSightRegion.origin.x * TILE;
+            game.player.y = (uint16_t)((positions::RuinsSightRegion.origin.y + 1) * TILE);
+        }
+        frame();
+        CHECK(!story_stub_battles() || story_stub_battles() == 2);
+    }
+    CHECK(game.get_flag(FLAG_GARRICK_AT_RUINS) && game.get_flag(FLAG_RUINS_SEEN));
+    CHECK(spoke(dialog::missing_watchman::ruins));
+    CHECK(npc_find(NPC_GARRICK) && npc_find(NPC_GARRICK)->behavior == NPC_ROUTE);
+    CHECK(!strcmp(quest_objective(QUEST_MISSING_WATCHMAN), "Return to Bram"));
+    // Garrick walks off toward the bridge, and goes on unseen.
+    watch_walk(NPC_GARRICK, [] { return !npc_find(NPC_GARRICK); }, stay);
+    CHECK(npc_location(NPC_GARRICK) == positions::GarrickBesideBridge);
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == positions::BramBesideBridge);
+    CHECK(save_valid());
+
+    // Back at the bridge, Bram hears of it and Garrick sets out for home.
+    TilePos const beside = tile(AREA_OUTDOOR, (uint8_t)(positions::BramBesideBridge.x - 1),
+                                positions::BramBesideBridge.y);
+    stand(beside, EAST);
+    CHECK(at_site(NPC_GARRICK, positions::GarrickBesideBridge));
+    talk(NPC_GARRICK);
+    CHECK(spoke(dialog::missing_watchman::at_bridge));
+    uint16_t const gold = game.gold;
+    talk(NPC_BRAM);
+    CHECK(spoke(dialog::missing_watchman::report, dialog::missing_watchman::report_leave));
+    CHECK(lines_before_panels == length_of(dialog::missing_watchman::report));
+    CHECK(quest_status(QUEST_MISSING_WATCHMAN) == QUEST_COMPLETED);
+    CHECK(game.gold == gold + 30);
+    CHECK(npc_location(NPC_GARRICK) == positions::GarrickHomeSite);
+    CHECK(npc_find(NPC_GARRICK) && npc_find(NPC_GARRICK)->behavior == NPC_ROUTE);
+    CHECK(save_valid());
+    Game const reported = game;
+    // Left alone, Garrick walks out of sight.
+    watch_walk(NPC_GARRICK, [] { return !npc_find(NPC_GARRICK); }, stay);
+    // Followed, Garrick walks all the way to the door of their home and goes in.
+    game = reported;
+    reload();
+    Actor in = watch_walk(
+        NPC_GARRICK, [] { return !npc_find(NPC_GARRICK); },
+        [] {
+            if(npc_find(NPC_GARRICK))
+                keep_near(NPC_GARRICK);
+        });
+    CHECK(in.x == positions::GarrickDoor.x * TILE && in.y == (positions::GarrickDoor.y + 1) * TILE);
+    quiet_frames(100);
+    CHECK(!npc_find(NPC_GARRICK));
+    talk(NPC_BRAM);
+    CHECK(spoke(dialog::missing_watchman::farewell));
+
+    // At home Garrick offers to come along.
+    stand({positions::GarrickHomeSite.area, positions::GarrickHomeSite.x,
+           (uint8_t)(positions::GarrickHomeSite.y + 1)},
+          NORTH);
+    answer_yes = false;
+    talk(NPC_GARRICK);
+    CHECK(spoke(dialog::missing_watchman::home, dialog::missing_watchman::offer,
+                dialog::missing_watchman::decline));
+    CHECK(game.party.count == 1);
+    answer_yes = true;
+    talk(NPC_GARRICK);
+    CHECK(spoke(dialog::missing_watchman::home, dialog::missing_watchman::offer,
+                dialog::missing_watchman::join));
+    CHECK(game.party.count == 2 && party_contains(NPC_GARRICK) && !npc_find(NPC_GARRICK));
+    CHECK(story_stub_joins() == 1 && story_stub_last_join() == NPC_GARRICK);
+    PartyMember& garrick = game.party.members[1];
+    CHECK(garrick.level == 1 && garrick.movement_class == MOVEMENT_CHARGE &&
+          garrick.attack_class == ATTACK_REACH && garrick.hp == party_max_hp(garrick));
+    quiet_frames(100);
+    CHECK(!npc_find(NPC_GARRICK) && save_valid());
+    reload();
+}
+
+// A dismissed companion goes home with their progress and returns their equipment; the traveler
+// never leaves.
+static void companions() {
+    CHECK(game.party.count == 2);
+    PartyMember& garrick = game.party.members[1];
+    party_gain_experience(garrick, 40);
+    CHECK(garrick.level >= 3);
+    CHECK(party_learn_perk(garrick, PERK_ATTACK));
+    garrick.hp = 5;
+    garrick.ap = 1;
+    equipment_acquire(ITEM_LEATHER_JERKIN);
+    CHECK(equipment_equip(1, ITEM_LEATHER_JERKIN));
+    PartyMember const left = game.party.members[1];
+    CHECK(!party_dismiss(0) && !party_dismiss(2) && game.party.count == 2);
+    CHECK(party_dismiss(1) && game.party.count == 1 && !party_contains(NPC_GARRICK));
+    CHECK(equipment_owned(ITEM_LEATHER_JERKIN) &&
+          equipment_wearer(ITEM_LEATHER_JERKIN) == PARTY_CAPACITY);
+    CHECK(save_valid());
+    reload();
+    quiet_frames(100);
+    // Cast at home again, off screen or on a new scene.
+    stand({positions::GarrickHomeSite.area, positions::GarrickHomeSite.x,
+           (uint8_t)(positions::GarrickHomeSite.y + 1)},
+          NORTH);
+    CHECK(at_site(NPC_GARRICK, positions::GarrickHomeSite));
+    talk(NPC_GARRICK);
+    CHECK(game.party.count == 2);
+    PartyMember const& back = game.party.members[1];
+    CHECK(back.id == NPC_GARRICK && back.level == left.level &&
+          back.experience == left.experience && back.perk_ranks == left.perk_ranks &&
+          back.hp == 5 && back.ap == 1 && !back.equipment[SLOT_ARMOR]);
+    CHECK(save_valid());
+
+    // A record must describe a possible member who is away.
+    CHECK(party_dismiss(1) && save_valid());
+    game.flags.write_bits(FLAG_GARRICK_RECORD_FIRST, 4, 15);
+    CHECK(!save_valid());
+    game.flags.write_bits(FLAG_GARRICK_RECORD_FIRST, 4, 0);
+    CHECK(!save_valid()); // The other bits are left behind.
+    game.flags.write_bits(FLAG_GARRICK_RECORD_FIRST, 16, 0);
+    game.flags.write_bits((uint16_t)(FLAG_GARRICK_RECORD_FIRST + 16), 8, 0);
+    CHECK(save_valid());
 }
 
 // Walks the player a pixel a frame to a tile, east or west first, and lets one more frame see the
@@ -1611,7 +2051,8 @@ static void inscription_shrine() {
 static void saving_areas() {
     game_new();
     for(uint8_t area = 1; area <= NUM_AREAS; ++area) {
-        bool const friendly = area == AREA_OUTDOOR || area == AREA_VILLAGE_INTERIORS;
+        bool const friendly =
+            area == AREA_OUTDOOR || area == AREA_VILLAGE_INTERIORS || area == AREA_WATCHTOWER;
         game.area = area;
         CHECK(area_allows_saving(area) == friendly);
         PauseMenuView const menu =
@@ -1625,7 +2066,7 @@ static void saving_areas() {
 
 static void debug_starts() {
     struct Start {
-        DEBUG_START_AREA start;
+        DEBUG_START_POINT start;
         uint8_t area;
         uint8_t way_out;
     };
@@ -1658,6 +2099,76 @@ static void debug_starts() {
     CHECK(!memcmp(&before, &game, sizeof(Game)));
 }
 
+// Each quest start begins where its step of the story can be played at once: the actor it needs is
+// there, nothing happens by itself, and the step goes on from there.
+static void quest_debug_starts() {
+    struct Start {
+        DEBUG_START_POINT start;
+        NPC_ID actor;
+        QUEST_ID tracked;
+        char const* objective;
+        uint8_t level;
+    };
+
+    for(Start const& at : {
+            Start{DEBUG_START_TROUBLE_OFFER, NPC_BRAM, QUEST_NONE, nullptr, 2},
+            Start{DEBUG_START_TROUBLE_CLEARING, enemy_id(CLEARING_RAT_SPAWN),
+                  QUEST_TROUBLE_CLOSE_TO_HOME, "Search the old mine", 2},
+            Start{DEBUG_START_TROUBLE_REPORT, NPC_BRAM, QUEST_TROUBLE_CLOSE_TO_HOME,
+                  "Report to Bram", 2},
+            Start{DEBUG_START_WATCHMAN_BRIDGE, NPC_BRAM, QUEST_MISSING_WATCHMAN, "Find Garrick", 3},
+            Start{DEBUG_START_WATCHMAN_TOWER, enemy_id(TOWER_SKELETON_SPAWN),
+                  QUEST_MISSING_WATCHMAN, "Find Garrick", 3},
+            Start{DEBUG_START_WATCHMAN_ESCORT, NPC_GARRICK, QUEST_MISSING_WATCHMAN,
+                  "Follow Garrick", 3},
+            Start{DEBUG_START_WATCHMAN_REPORT, NPC_BRAM, QUEST_MISSING_WATCHMAN, "Return to Bram",
+                  3},
+            Start{DEBUG_START_GARRICK_HOME, NPC_GARRICK, QUEST_NONE, nullptr, 3},
+        }) {
+        story_stub_reset(BATTLE_VICTORY);
+        game_new();
+        unsigned const told = notices;
+        line_count = 0;
+        debug_start(at.start);
+        update_visible_world(0, false);
+        CHECK(player_terrain_clear(game.player.x, game.player.y));
+        CHECK(save_valid() && story_cutscene_due() == CUTSCENE_NONE && !story_locked_menu_items());
+        CHECK(game.party.count == 1 && game.party.members[0].level == at.level);
+        CHECK(game.party.members[0].hp == party_max_hp(game.party.members[0]));
+        // Time passes, and neither words, panels nor a battle come of it.
+        quiet_frames(100);
+        CHECK(!line_count && notices == told && !story_stub_battles());
+        CHECK(npc_find(at.actor));
+        CHECK(quest_selected() == at.tracked);
+        if(at.objective)
+            CHECK(!strcmp(quest_objective(at.tracked), at.objective));
+        switch(at.start) {
+            case DEBUG_START_TROUBLE_OFFER:
+                talk(NPC_BRAM);
+                CHECK(game.get_flag(FLAG_TROUBLE_STARTED));
+                break;
+            case DEBUG_START_TROUBLE_REPORT:
+                talk(NPC_BRAM);
+                CHECK(game.get_flag(FLAG_TROUBLE_REPORTED) && game.get_flag(FLAG_WATCHMAN_STARTED));
+                break;
+            case DEBUG_START_WATCHMAN_ESCORT:
+                CHECK(npc_find(NPC_GARRICK)->behavior == NPC_ROUTE);
+                break;
+            case DEBUG_START_WATCHMAN_REPORT:
+                talk(NPC_BRAM);
+                CHECK(game.get_flag(FLAG_WATCHMAN_REPORTED));
+                break;
+            case DEBUG_START_GARRICK_HOME:
+                talk(NPC_GARRICK);
+                CHECK(game.party.count == 2 && party_contains(NPC_GARRICK));
+                break;
+            default:
+                break;
+        }
+        CHECK(save_valid());
+    }
+}
+
 // Signs name their buildings, and the other doors only answer.
 static void signs() {
     constexpr struct {
@@ -1669,11 +2180,11 @@ static void signs() {
         {positions::BramSign, "Bram's home."},
         {positions::ShopSign, "Shop."},
         {positions::InnSign, "Inn."},
-        {positions::NorthHouseSign, "A house."},
+        {positions::GarrickSign, "Garrick's home."},
         {positions::AbandonedHouseSign, "An old house."},
         {positions::BarnSign, "A storehouse."},
         {positions::BramDoor, "The door is locked."},
-        {positions::NorthHouseDoor, "No one answers."},
+        {positions::GarrickDoor, "No one answers."},
         {positions::BarnDoor, "No one answers."},
     };
 
@@ -1690,6 +2201,7 @@ static void signs() {
 }
 
 int main() {
+    story_stub_set_panel_hook(show_panels);
     object_blocks_player();
     objects_stand_apart(std::make_index_sequence<NPC_ID_LIMIT - 1>{});
     way_home();
@@ -1698,6 +2210,9 @@ int main() {
     houses();
     ways_out();
     bram();
+    trouble_close_to_home();
+    missing_watchman();
+    companions();
     lights_out_cave();
     laser_vault();
     residents();
@@ -1706,6 +2221,7 @@ int main() {
     inscription_shrine();
     saving_areas();
     debug_starts();
+    quest_debug_starts();
     signs();
     printf("PASS story: %u checks\n", checks);
 }

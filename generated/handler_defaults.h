@@ -22,6 +22,8 @@ EmptyHandler crystal_cave_stone(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler enter_house(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler garrick_door(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler inn_bed(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler inn_counter(Tag<POS, STAGE>) { return {}; }
@@ -62,6 +64,8 @@ EmptyHandler show_state(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler take_passage(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler watchtower_cot(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_crystal_cave_pulse_crystal() {
     return authored_handler<decltype(crystal_cave_pulse_crystal(Tag<POS, STAGE>{}))>;
 }
@@ -100,6 +104,14 @@ constexpr bool implemented_enter_house() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_enter_house() {
     enter_house(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_garrick_door() {
+    return authored_handler<decltype(garrick_door(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_garrick_door() {
+    garrick_door(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_inn_bed() {
@@ -261,6 +273,14 @@ template <TilePos POS, HandlerStage STAGE>
 void dispatch_take_passage() {
     take_passage(Tag<POS, STAGE>{});
 }
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_watchtower_cot() {
+    return authored_handler<decltype(watchtower_cot(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_watchtower_cot() {
+    watchtower_cot(Tag<POS, STAGE>{});
+}
 }
 template <TilePos POS, HandlerStage STAGE>
 struct Handler {
@@ -278,6 +298,9 @@ struct Handler {
     }
     void enter_house() {
         handler_impl::dispatch_enter_house<POS, STAGE>();
+    }
+    void garrick_door() {
+        handler_impl::dispatch_garrick_door<POS, STAGE>();
     }
     void inn_bed() {
         handler_impl::dispatch_inn_bed<POS, STAGE>();
@@ -338,5 +361,8 @@ struct Handler {
     }
     void take_passage() {
         handler_impl::dispatch_take_passage<POS, STAGE>();
+    }
+    void watchtower_cot() {
+        handler_impl::dispatch_watchtower_cot<POS, STAGE>();
     }
 };

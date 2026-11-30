@@ -6,11 +6,13 @@ revision should update the affected conversations, maps, quests, and this guide.
 ## The village
 
 A small village of a few homes and buildings, set at uneven distances along winding roads and
-marked with signs: Alden's home, Eliza's home, Bram's home (locked), a shop, an inn, an abandoned
-house, and a few other houses and buildings whose purposes are still open. Cliffs, a river, forest
-and rocks surround it. The only way out is the bridge south, and at the start of the story the
-watchman keeps it closed: strange and violent creatures have appeared beyond the river. Eliza's
-home is in the northeast of the village, across it from Alden's.
+marked with signs: Alden's home, Eliza's home, Bram's home (locked), Garrick's home, a shop, an
+inn, an abandoned house, and a few other buildings whose purposes are still open. Cliffs, a river,
+forest and rocks surround it. The only way out is the bridge south, and at the start of the story
+the watchman keeps it closed: strange and violent creatures have appeared beyond the river. Once
+Alden has proven capable of handling them, Bram opens the bridge and keeps watch beside it.
+Eliza's home is in the northeast of the village, across it from Alden's. The village keeps a watch,
+and Bram and Garrick belong to it.
 
 - The shop sells potions, elixirs and the like over a counter that Maren keeps.
 - The inn, kept by Corwin, lets rooms for 10 gold a night. It has four, off a hall; three are taken
@@ -48,13 +50,29 @@ opens only toward the village.
   mine door lit by two torches leads down to a vault where a beam of light, turned by old mirrors,
   guards a small chest behind a gate.
 
+## The south road
+
+Beyond the river the road runs on south across open meadow into country of scattered woods, a
+pond and an old camp, where creatures roam. The road once went on to other settlements, but fallen rock now buries it. West of
+the fork stands an old stone watchtower, with a cot inside for the watch. East of the tower lies a
+ruin, a broken ring of weathered stones, one of many old monuments scattered across the region.
+Someone in a neighboring settlement may know more about such monuments.
+
+## The marks
+
+Where creatures have appeared from nowhere, a mark is burned into the ground: rings, a pointed
+figure and small symbols, like a part of the circle in the Hooded Figure's chamber. One is in the
+southern clearing near the old mine, and one lies among the stones of the ruin, where Garrick saw a
+light flare and the creatures step out of the air. Nobody in the village knows what they are.
+
 ## Residents
 
 | Resident | Place and role |
 | --- | --- |
-| Alden | The traveler the player controls. Naps in the clearing, then walks home. |
+| Alden | The traveler the player controls. Naps in the clearing, then walks home, and turns out to be a capable fighter. |
 | Eliza | A village resident and Alden's friend. Keeps a two-room home with a kitchen, living area and bedroom, and asks Alden to chase out a giant rat. |
-| Bram | The village watchman, who blocks the bridge out of the village and turns travelers back from the creatures beyond the river. |
+| Bram | A village watchman, who blocks the bridge out of the village and turns travelers back from the creatures beyond the river, until Alden earns the crossing. |
+| Garrick | A watchman whom Bram sent to look into sightings near the old watchtower. Garrick was clawed in the leg and pinned there by a walking skeleton and a giant bat. Once home and mending, Garrick offers to help Alden look into the marks. Garrick fights with a charge and a long reach. |
 | Maren | The shopkeeper. |
 | Corwin | The innkeeper. |
 | Isolde | A guest at the inn who meant to stay one night, until the bridge closed. |
@@ -69,9 +87,15 @@ opens only toward the village.
 ## Story so far
 
 While the hooded figure calls monsters into the world, Alden wakes in the clearing, pushes the
-boulders aside and walks home. Eliza is waiting there: a giant rat, bigger than anything she has
-seen, is inside her home. On seeing it, Alden decides how to move and fight. For quest
-mechanics and dependencies, see [game logic](game_logic.md).
+boulders aside and walks home. Eliza comes looking for him there: a giant rat, bigger than anything
+she has seen, is inside her home. On seeing it, Alden decides how to move and fight.
+
+Hearing of the rat, Bram realizes that Rook's giant bat may have been real, and asks Alden to look
+by the old mine, where a giant bat and another oversized creature have gathered around a burned
+mark. Bram then asks Alden to find Garrick beyond the river. Alden drives off the creatures around
+the watchtower, and Garrick leads him to the ruin with its matching mark before going home to Bram,
+who sees that the creatures are more than overgrown wildlife and that something far worse is going
+on. For quest mechanics and dependencies, see [game logic](game_logic.md).
 
 ## The hooded figure
 
@@ -83,8 +107,10 @@ friends, warriors and servants. He is known only as the Hooded Figure.
 ## Open questions
 
 - Who the hooded figure is, where the ritual chamber lies, and what had imprisoned the monsters.
-- What the creatures beyond the river are, and what lies beyond the bridge.
-- Who will live in the other houses, and who lived in the abandoned house.
+- Where the creatures that appear at the marks come from, who burns the marks, and how they relate
+  to the Hooded Figure's circle.
+- Who raised the old monuments, which settlement knows of them, and what it is called.
+- Who will live in the other buildings, and who lived in the abandoned house.
 - Who built the shrine below it, why its words show only by the lantern's light, and who set the
   curse on its floor and sealed its chest.
 - Who keeps the torches by the mine door burning.

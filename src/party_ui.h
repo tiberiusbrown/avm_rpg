@@ -9,17 +9,18 @@
 // with A, one level up with B, or within the page with the D-pad. The state is transient: it lives
 // in the screen's frame and is never saved. Pressing a button reads the party but never changes it.
 enum PARTY_PAGE : uint8_t {
-    PARTY_PAGE_OVERVIEW,        // the member's header and the three categories
+    PARTY_PAGE_OVERVIEW,        // the member's header and the categories
     PARTY_PAGE_SPECIALS,        // the member's available specials
     PARTY_PAGE_SPECIAL_DETAILS, // one special's cost, range, and effect
-    PARTY_PAGE_PERKS,        // the perk index: two tracks, equipment perks, and learning
-    PARTY_PAGE_PERK_LIST,    // a movement or attack track, or the equipment perks
-    PARTY_PAGE_PERK_CHOICE,  // the next rank of each track, for learning
-    PARTY_PAGE_PERK_DETAILS, // one perk or rank, reached from PERK_LIST or PERK_CHOICE
+    PARTY_PAGE_PERKS,           // the perk index: two tracks, equipment perks, and learning
+    PARTY_PAGE_PERK_LIST,       // a movement or attack track, or the equipment perks
+    PARTY_PAGE_PERK_CHOICE,     // the next rank of each track, for learning
+    PARTY_PAGE_PERK_DETAILS,    // one perk or rank, reached from PERK_LIST or PERK_CHOICE
     PARTY_PAGE_PERK_CONFIRM,
     PARTY_PAGE_EQUIPMENT,    // the weapon, armor and relic slots
     PARTY_PAGE_ITEM_LIST,    // the owned items of one slot
     PARTY_PAGE_ITEM_DETAILS, // one item
+    PARTY_PAGE_DISMISS,      // confirming that a companion leaves the party
     PARTY_PAGE_COUNT,
 };
 
@@ -33,14 +34,17 @@ enum PARTY_EVENT : uint8_t {
     PARTY_EVENT_LEARN,  // the controller commits the confirmed choice
     PARTY_EVENT_EQUIP,
     PARTY_EVENT_UNEQUIP,
-    PARTY_EVENT_CLOSE,  // the Party panel closes
+    PARTY_EVENT_DISMISS, // the controller removes the confirmed member
+    PARTY_EVENT_CLOSE,   // the Party panel closes
 };
 
-// The overview's categories, in order.
+// The overview's categories, in order. Dismiss is offered only for a member who can leave the
+// party, so the traveler has the others alone.
 enum PARTY_CATEGORY : uint8_t {
     CATEGORY_SPECIALS,
     CATEGORY_PERKS,
     CATEGORY_EQUIPMENT,
+    CATEGORY_DISMISS,
     CATEGORY_COUNT
 };
 
@@ -104,6 +108,8 @@ uint8_t party_special_count(PartyMember const& member);
 // The track selected for inspection or confirmation.
 PERK_TRACK_KIND party_ui_choice_track(PartyUi const& ui);
 void party_ui_perk_learned(PartyUi& ui);
+// Returns to the overview after the shown member left the party, which `party` no longer holds.
+void party_ui_member_dismissed(PartyUi& ui, Party const& party);
 
 enum PARTY_PERK_STATUS : uint8_t {
     PERK_STATUS_FUTURE, PERK_STATUS_LOCKED, PERK_STATUS_LEARNABLE, PERK_STATUS_EARNED

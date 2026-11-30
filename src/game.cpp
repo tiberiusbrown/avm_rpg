@@ -37,6 +37,116 @@ bool party_add(PartyMember member) {
     return true;
 }
 
+namespace {
+// The characters who can join the party and be dismissed from it, with their fixed classes and the
+// flag bits that keep their progress while they are away.
+struct Companion {
+    NPC_ID id;
+    MOVEMENT_CLASS movement;
+    ATTACK_CLASS attack;
+    FLAG record;
+};
+
+constexpr Companion PROGMEM COMPANIONS[] = {
+    {NPC_GARRICK, MOVEMENT_CHARGE, ATTACK_REACH, FLAG_GARRICK_RECORD_FIRST},
+};
+
+bool companion_find(NPC_ID id, Companion& out) {
+    for(auto const& entry : COMPANIONS) {
+        memcpy_P(&out, &entry, sizeof(out));
+        if(out.id == id)
+            return true;
+    }
+    return false;
+}
+
+// The member who is away, as their record has them, or a new recruit when there is no record.
+PartyMember companion_member(Companion const& companion) {
+    PartyMember member = party_new_member(companion.id, companion.movement, companion.attack);
+    uint16_t progress = game.flags.read_bits(companion.record, 16);
+    if(!(progress & 0x0f))
+        return member;
+    uint16_t pools = game.flags.read_bits((uint16_t)(companion.record + 16), 8);
+    member.level = (uint8_t)(progress & 0x0f);
+    member.experience = (uint8_t)((progress >> 4) & 0x3f);
+    member.perk_ranks = (uint8_t)(progress >> 10);
+    member.hp = (uint8_t)(pools & 0x1f);
+    member.ap = (uint8_t)(pools >> 5);
+    return member;
+}
+} // namespace
+
+// Out of line, with their records of a member, so that conversations and screens keep small frames.
+RPG_NOINLINE bool party_dismiss(uint8_t index) {
+    if(index >= game.party.count)
+        return false;
+    PartyMember member = game.party.members[index];
+    Companion companion;
+    if(!party_can_dismiss(member) || !companion_find(member.id, companion))
+        return false;
+    // The equipment returns to the party, so the maximums are the bare ones from now on.
+    for(uint8_t& stored : member.equipment)
+        stored = 0;
+    uint8_t const hp = party_max_hp(member), ap = party_max_ap(member);
+    if(member.hp > hp)
+        member.hp = hp;
+    if(member.ap > ap)
+        member.ap = ap;
+    // The record is plain bits of the flag set, which no quest watches.
+    game.flags.write_bits(
+        companion.record, 16,
+        (uint16_t)(member.level | member.experience << 4 | member.perk_ranks << 10));
+    game.flags.write_bits((uint16_t)(companion.record + 16), 8,
+                          (uint16_t)(member.hp | member.ap << 5));
+    --game.party.count;
+    for(uint8_t i = index; i < game.party.count; ++i)
+        game.party.members[i] = game.party.members[i + 1];
+    game.party.members[game.party.count] = {};
+    return true;
+}
+
+namespace {
+// Fills the next party slot with a companion who is away and clears their record. Their record was
+// checked when the game was saved or loaded, or is empty. Out of line, so that its locals have left
+// the stack before the announcement draws.
+RPG_NOINLINE bool companion_enlist(NPC_ID id) {
+    Companion companion;
+    if(game.party.count >= PARTY_CAPACITY || party_contains(id) || !companion_find(id, companion))
+        return false;
+    game.party.members[game.party.count++] = companion_member(companion);
+    npc_recruit(id);
+    game.flags.write_bits(companion.record, 16, 0);
+    game.flags.write_bits((uint16_t)(companion.record + 16), 8, 0);
+    return true;
+}
+} // namespace
+
+bool party_recruit(NPC_ID id) {
+    if(!companion_enlist(id))
+        return false;
+    party_joined(id);
+    return true;
+}
+
+bool companion_records_valid() {
+    for(auto const& entry : COMPANIONS) {
+        Companion companion;
+        memcpy_P(&companion, &entry, sizeof(companion));
+        PartyMember member = companion_member(companion);
+        uint16_t progress = game.flags.read_bits(companion.record, 16);
+        // An empty record has every bit clear, and a party member keeps none.
+        if(!(progress & 0x0f)) {
+            if(progress || game.flags.read_bits((uint16_t)(companion.record + 16), 8))
+                return false;
+            continue;
+        }
+        if(party_contains(companion.id) || !party_progress_valid(member) ||
+           member.hp > party_max_hp(member) || member.ap > party_max_ap(member))
+            return false;
+    }
+    return true;
+}
+
 bool shop_requested;
 
 void game_start() {

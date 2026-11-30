@@ -42,3 +42,5 @@ template <> struct NpcPolicy<NPC_HAMLIN> : AtOneOf<NO_LOCATION> {};
 template <> struct NpcPolicy<NPC_PETRA> : AtOneOf<NO_LOCATION> {};
 
 template <> struct NpcPolicy<NPC_ABANDONED_HOUSE_DRESSER> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_GARRICK> : AtOneOf<NO_LOCATION> {};

@@ -16,6 +16,7 @@ the canonical quest specifications and reward contracts.
 | `src/quest_dispatch.h` | Compile-time validation, subscription traits and the per-ID operation tables. |
 | `src/quest_registry.h` | The shipping catalog: includes each quest header. |
 | `src/quests/<quest>.h` | The quest's definition: status, Journal text and map marker. It declares the quest's story functions. |
+| `src/quests/quest_markers.h` | Shared helpers: a marker that follows an actor, and the flag-order check. |
 | `src/quests/<quest>.cpp` | The quest's story: triggers, conversations and rewards, in plain C++. |
 | `assets/dialog/<quest>.md` | The words, which the build turns into `dialog::<quest>` functions. See [writing dialog](content_authoring.md#writing-dialog). |
 | `src/quest_runtime.cpp` | Generated dispatch, pending evaluation, selection and the public API. |
@@ -225,7 +226,8 @@ A quest's story is plain C++ in its source file. `story.cpp` calls into the ques
 
 - **Each frame.** `story_update` calls the quests' update functions in story order. One that
   moved the story on, such as `go_home_update`, returns true, and the later quests wait for the
-  next frame, so that a quest panel appears first.
+  next frame, so that a quest panel appears first. Quests whose moments cannot fall in the same
+  frame, because each waits on the one before, need no such result.
 - **Conversations.** An NPC's `talk()` calls `story_talk(id)`, which asks the quests in priority
   order. A function such as `giant_rat_talk(id)` returns whether the quest had something to say.
   When an NPC serves several quests, chain these calls and put any small talk last.
@@ -250,7 +252,9 @@ Content can call `quest_award_reward(quest, experience, gold)` after a confirmed
 completion. The runtime credits gold up to the wallet cap, queues a Quest Complete
 panel that names the quest and shows party XP and credited gold, and records
 level-ups from awarding party XP. Exploration presents quest panels in transition
-order after dialog closes, followed by any level-up notice.
+order after dialog closes, followed by any level-up notice. A conversation in which a character
+hands over the reward calls `story_show_rewards()` right after the award, which closes the dialog
+and shows the waiting panels before the next line. Put the lines that follow in a beat of their own.
 
 Three panels (`QUEST_NOTICE_CAPACITY`) can wait at once. A start or completion beyond that is
 not announced; the quest still changes and its reward still applies, and level-ups are always

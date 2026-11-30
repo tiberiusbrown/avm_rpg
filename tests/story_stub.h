@@ -20,6 +20,8 @@ inline constexpr unsigned STORY_LOG_CAPACITY = 32;
 void story_stub_reset(BATTLE_RESULT result);
 void story_stub_set_result(BATTLE_RESULT result);
 void story_stub_set_choice(uint8_t choice);
+// What a test does when the game shows the waiting quest panels in the middle of a conversation.
+void story_stub_set_panel_hook(void (*hook)());
 void story_stub_record_dialog(char const* text);
 
 // Host records of sound requests, in order. `ambient` marks a sfx_ambient request, which the

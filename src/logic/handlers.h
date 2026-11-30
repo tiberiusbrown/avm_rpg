@@ -5,6 +5,7 @@
 // environments register their tables with it.
 #include "mechanisms.h"
 #include "area_village.h"
+#include "south_road.h"
 #include "area_ritual.h"
 #include "area_village_caves.h"
 #include "area_laser_vault.h"

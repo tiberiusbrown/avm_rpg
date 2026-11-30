@@ -173,9 +173,9 @@ inline constexpr uint8_t TILE_ATLAS_A7 = 167;
 inline constexpr uint8_t TILE_FENCE_BOTTOM_LEFT = 168;
 inline constexpr uint8_t TILE_FENCE_BOTTOM_RIGHT = 169;
 inline constexpr uint8_t TILE_ATLAS_AA = 170;
-inline constexpr uint8_t TILE_ATLAS_AB = 171;
-inline constexpr uint8_t TILE_ATLAS_AC = 172;
-inline constexpr uint8_t TILE_ATLAS_AD = 173;
+inline constexpr uint8_t TILE_TOWER_TOP_LEFT = 171;
+inline constexpr uint8_t TILE_TOWER_TOP = 172;
+inline constexpr uint8_t TILE_TOWER_TOP_RIGHT = 173;
 inline constexpr uint8_t TILE_ATLAS_AE = 174;
 inline constexpr uint8_t TILE_ATLAS_AF = 175;
 inline constexpr uint8_t TILE_ATLAS_B0 = 176;
@@ -189,9 +189,9 @@ inline constexpr uint8_t TILE_ATLAS_B7 = 183;
 inline constexpr uint8_t TILE_ATLAS_B8 = 184;
 inline constexpr uint8_t TILE_ATLAS_B9 = 185;
 inline constexpr uint8_t TILE_ATLAS_BA = 186;
-inline constexpr uint8_t TILE_ATLAS_BB = 187;
-inline constexpr uint8_t TILE_ATLAS_BC = 188;
-inline constexpr uint8_t TILE_ATLAS_BD = 189;
+inline constexpr uint8_t TILE_TOWER_WALL_LEFT = 187;
+inline constexpr uint8_t TILE_TOWER_SLIT = 188;
+inline constexpr uint8_t TILE_TOWER_WALL_RIGHT = 189;
 inline constexpr uint8_t TILE_ATLAS_BE = 190;
 inline constexpr uint8_t TILE_ATLAS_BF = 191;
 inline constexpr uint8_t TILE_ATLAS_C0 = 192;
@@ -205,22 +205,22 @@ inline constexpr uint8_t TILE_ATLAS_C7 = 199;
 inline constexpr uint8_t TILE_ATLAS_C8 = 200;
 inline constexpr uint8_t TILE_ATLAS_C9 = 201;
 inline constexpr uint8_t TILE_ATLAS_CA = 202;
-inline constexpr uint8_t TILE_ATLAS_CB = 203;
-inline constexpr uint8_t TILE_ATLAS_CC = 204;
-inline constexpr uint8_t TILE_ATLAS_CD = 205;
+inline constexpr uint8_t TILE_TOWER_BASE_LEFT = 203;
+inline constexpr uint8_t TILE_TOWER_DOOR = 204;
+inline constexpr uint8_t TILE_TOWER_BASE_RIGHT = 205;
 inline constexpr uint8_t TILE_ATLAS_CE = 206;
 inline constexpr uint8_t TILE_ATLAS_CF = 207;
 inline constexpr uint8_t TILE_VILLAGE_LANTERN_DARK = 208;
 inline constexpr uint8_t TILE_VILLAGE_LANTERN_MODERN = 209;
 inline constexpr uint8_t TILE_VILLAGE_LANTERN_ANCIENT = 210;
-inline constexpr uint8_t TILE_ATLAS_D3 = 211;
-inline constexpr uint8_t TILE_ATLAS_D4 = 212;
-inline constexpr uint8_t TILE_ATLAS_D5 = 213;
-inline constexpr uint8_t TILE_ATLAS_D6 = 214;
-inline constexpr uint8_t TILE_ATLAS_D7 = 215;
-inline constexpr uint8_t TILE_ATLAS_D8 = 216;
-inline constexpr uint8_t TILE_ATLAS_D9 = 217;
-inline constexpr uint8_t TILE_ATLAS_DA = 218;
+inline constexpr uint8_t TILE_SCORCH_NORTH_WEST = 211;
+inline constexpr uint8_t TILE_SCORCH_NORTH_EAST = 212;
+inline constexpr uint8_t TILE_SCORCH_SOUTH_WEST = 213;
+inline constexpr uint8_t TILE_SCORCH_SOUTH_EAST = 214;
+inline constexpr uint8_t TILE_RUIN_PILLAR = 215;
+inline constexpr uint8_t TILE_RUIN_PILLAR_BROKEN = 216;
+inline constexpr uint8_t TILE_RUIN_WALL = 217;
+inline constexpr uint8_t TILE_RUIN_BLOCK = 218;
 inline constexpr uint8_t TILE_ATLAS_DB = 219;
 inline constexpr uint8_t TILE_ATLAS_DC = 220;
 inline constexpr uint8_t TILE_ATLAS_DD = 221;
@@ -260,7 +260,7 @@ inline constexpr uint8_t TILE_ATLAS_FE = 254;
 inline constexpr uint8_t TILE_COUNT = 255;
 // The atlas frames in the tileset's sprite sheets. The sheets stop after the highest
 // tile that has art or is painted on a map, and a wind block follows them.
-inline constexpr uint16_t TILE_SPRITE_COUNT = 211;
+inline constexpr uint16_t TILE_SPRITE_COUNT = 219;
 inline constexpr uint8_t CAVE_TILE_EMPTY = 0;
 inline constexpr uint8_t CAVE_TILE_EDGE_TOP = 1;
 inline constexpr uint8_t CAVE_TILE_EDGE_LEFT = 2;
@@ -1040,7 +1040,7 @@ inline constexpr uint8_t HOUSE_TILE_COUNT = 255;
 inline constexpr uint16_t HOUSE_TILE_SPRITE_COUNT = 126;
 inline constexpr uint8_t TILESET_BLOCKED[] = {
     63, 240, 63, 255, 63, 255, 255, 255, 14, 255, 0, 253, 8, 255, 8, 248,
-    255, 191, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
+    255, 191, 255, 255, 255, 255, 255, 255, 255, 255, 135, 255, 255, 255, 255, 255,
     255, 223, 255, 243, 0, 16, 255, 255, 191, 228, 255, 255, 7, 254, 255, 255,
     255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
     255, 223, 255, 119, 8, 34, 255, 255, 255, 171, 192, 255, 248, 255, 248, 255,
