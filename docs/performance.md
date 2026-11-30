@@ -1415,6 +1415,20 @@ to 279,544 cycles. The standard-start guest used 92 fewer bytes of code and kept
 total static RAM from 709 to 708 bytes.
 
 A trial that selected the phase sheet from a program-memory pointer table reduced code size but
-was slightly slower on the overworld replays. Collision still averages about 93,300 cycles on
-the east gate slope. Its leading-edge check can read the same tile's collision mask twice when
-the edge crosses between two quadrants of that tile.
+was slightly slower on the overworld replays.
+
+## Step-edge collision (2026-11-30)
+
+An eight-pixel leading edge can span two quadrants. The row and column paths reuse one collision
+mask when both quadrants are in the same tile and read the neighboring tile only when the edge
+crosses a tile boundary. An empty tile in the near half can answer immediately.
+
+| Gate-slope replay | Average frame cycles before | Average frame cycles after | Worst frame cycles before | Worst frame cycles after |
+|---|---:|---:|---:|---:|
+| East | 295,955 | 295,033 | 301,993 | 301,079 |
+| South | 222,160 | 221,861 | 225,682 | 225,440 |
+| North | 280,943 | 278,642 | 286,576 | 283,528 |
+
+Compared with `268cf5b` on both interpreters, 516 matched gate-replay frames per interpreter had
+identical OLED pixels. The shipping guest gained 160 bytes of code with standard startup and kept
+its 708 bytes of static RAM and complete 249-byte stack bound.

@@ -349,43 +349,61 @@ RPG_NOINLINE static bool foot_hits_mask(uint16_t mask, uint16_t left, uint16_t t
     return (mask & FOOT_TRIANGLES.mask[(uint16_t)yi * FOOT_X_SPANS + xi]) != 0;
 }
 
-// Bit i is set when terrain fills pixel i of one quadrant's line from (px, py) onward: down the
-// rest of the pixel's column, or along the rest of its row. Inline, as player_step_edge calls it on
-// every walking frame beside shaped terrain, where a call costs thousands of cycles.
-static inline __attribute__((always_inline)) uint8_t quadrant_line(uint16_t px, uint16_t py,
+static inline __attribute__((always_inline)) uint16_t step_tile_mask(uint8_t tx, uint8_t ty) {
+    return tile_collision(cached_tile({game.area, tx, ty}));
+}
+
+// Bit i is set when terrain fills pixel i of a row or column in this quadrant.
+static inline __attribute__((always_inline)) uint8_t quadrant_line(uint8_t nibble, uint8_t line,
                                                                    bool column) {
-    uint16_t mask = tile_collision(
-        cached_tile({game.area, (uint8_t)(px >> TILE_SHIFT), (uint8_t)(py >> TILE_SHIFT)}));
-    uint8_t nibble = (uint8_t)((mask >> (uint8_t)((py & 8) | ((px & 8) >> 1))) & 0xF);
     if(!nibble)
         return 0;
-    uint8_t line = 0xFF;
-    if(nibble != 0xF) {
-        uint8_t const PROGMEM* lines =
-            column ? reinterpret_cast<uint8_t const PROGMEM*>(&QUADRANT_COLUMNS)
-                   : reinterpret_cast<uint8_t const PROGMEM*>(&QUADRANT_ROWS);
-        line = lines[nibble * 8 + ((column ? px : py) & 7)];
+    if(nibble == 0xF)
+        return 0xFF;
+    uint8_t const PROGMEM* lines =
+        column ? reinterpret_cast<uint8_t const PROGMEM*>(&QUADRANT_COLUMNS)
+               : reinterpret_cast<uint8_t const PROGMEM*>(&QUADRANT_ROWS);
+    return lines[nibble * 8 + line];
+}
+
+// `across` selects the row or column, and `along` locates its first pixel.
+template <bool Column>
+static inline __attribute__((always_inline)) uint8_t step_edge(uint16_t across, uint16_t along) {
+    static_assert(TILE == 16 && FOOT_WIDTH == 8 && FOOT_HEIGHT == 8,
+                  "an eight-pixel edge crosses at most two quadrants of 16-pixel tiles");
+    uint8_t across_tile = (uint8_t)(across >> TILE_SHIFT);
+    uint8_t along_tile = (uint8_t)(along >> TILE_SHIFT);
+    uint8_t start = (uint8_t)(along & 7), line = (uint8_t)(across & 7);
+    uint8_t quadrant = (uint8_t)(Column ? ((across & 8) >> 1) | (along & 8)
+                                        : (across & 8) | ((along & 8) >> 1));
+    uint16_t mask = Column ? step_tile_mask(across_tile, along_tile)
+                           : step_tile_mask(along_tile, across_tile);
+    // From the near half, the entire edge stays inside this tile.
+    if(!mask && !(along & 8))
+        return 0;
+    uint8_t nibble = (uint8_t)((mask >> quadrant) & 0xF);
+    uint8_t bits = (uint8_t)(quadrant_line(nibble, line, Column) >> start);
+    if(start) {
+        // Crossing to the next quadrant flips the corresponding bit in the nibble shift.
+        // Only an edge starting in the far half also crosses into a different tile.
+        constexpr uint8_t stride = Column ? 8 : 4;
+        if(along & 8) {
+            ++along_tile;
+            mask = Column ? step_tile_mask(across_tile, along_tile)
+                          : step_tile_mask(along_tile, across_tile);
+        }
+        uint8_t next = (uint8_t)((mask >> (quadrant ^ stride)) & 0xF);
+        bits |= (uint8_t)(quadrant_line(next, line, Column) << (8 - start));
     }
-    return (uint8_t)(line >> ((column ? py : px) & 7));
+    return bits;
 }
 
 __attribute__((noinline)) uint8_t player_step_edge(uint16_t x, uint16_t y, DIRECTION dir) {
-    static_assert(FOOT_WIDTH == 8 && FOOT_HEIGHT == 8, "a line of the foot box is one byte");
-    bool column = dir == EAST || dir == WEST;
-    // The first pixel of the line: the top of the leading column, or the left of the leading row.
-    uint16_t px = (uint16_t)(x + (dir == EAST ? FOOT_RIGHT : FOOT_LEFT));
-    uint16_t py = (uint16_t)(y + (dir == SOUTH ? FOOT_BOTTOM : FOOT_TOP));
-    // Eight pixels cross at most two quadrants. A quadrant's bits past its end are clear.
-    uint8_t bits = quadrant_line(px, py, column);
-    uint8_t first = (uint8_t)(8 - ((column ? py : px) & 7));
-    if(first < 8) {
-        if(column)
-            py = (uint16_t)(py + first);
-        else
-            px = (uint16_t)(px + first);
-        bits |= (uint8_t)(quadrant_line(px, py, column) << first);
-    }
-    return bits;
+    if(dir == EAST || dir == WEST)
+        return step_edge<true>((uint16_t)(x + (dir == EAST ? FOOT_RIGHT : FOOT_LEFT)),
+                               (uint16_t)(y + FOOT_TOP));
+    return step_edge<false>((uint16_t)(y + (dir == SOUTH ? FOOT_BOTTOM : FOOT_TOP)),
+                            (uint16_t)(x + FOOT_LEFT));
 }
 
 // The player's foot box checked pixel by pixel against each tile's collision mask.
