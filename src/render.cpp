@@ -386,12 +386,12 @@ RPG_NOINLINE static void draw_birds(Camera camera) {
 
 // The terrain. Each phase of the tile cycle has its own sheet, so every animated tile shows its
 // current frame at the cost of selecting that sheet.
-RPG_NOINLINE static void draw_tiles(Camera camera, uint8_t height) {
+RPG_NOINLINE static void draw_tiles(Camera camera, uint8_t height, bool clear_outside) {
     static_assert(TILE_OUTSIDE == UINT8_MAX);
     View view = world_view(camera);
     uint8_t rows = (uint8_t)((height - view.top + TILE - 1) >> TILE_SHIFT);
     // The outside sentinel is skipped, so a map with unpainted cells starts from black.
-    if(tileset_has_outside(cache.tileset))
+    if(clear_outside && tileset_has_outside(cache.tileset))
         avm_draw_filled_rect_black(0, 0, DISPLAY_WIDTH, height);
     avm_set_sprite(tileset_phase_sprites(cache.tileset, tile_phase(game.ticks)));
     avm_draw_tilemap_u8_overwrite_skip(
@@ -431,8 +431,9 @@ RPG_NOINLINE static void draw_actors(Camera c) {
 }
 
 // The terrain and the effects that lie on it. Inline, so the world renderer pays no extra call.
-static inline __attribute__((always_inline)) void draw_terrain(Camera shown, uint8_t height) {
-    draw_tiles(shown, height);
+static inline __attribute__((always_inline)) void draw_terrain(Camera shown, uint8_t height,
+                                                               bool clear_outside) {
+    draw_tiles(shown, height, clear_outside);
     if(tileset_has_ambient(cache.tileset)) {
         // Most frames have no gust in view, and that test needs only the camera's tile.
         if(gust_in_view(gust_origin(shown)))
@@ -441,8 +442,13 @@ static inline __attribute__((always_inline)) void draw_terrain(Camera shown, uin
     }
 }
 
+// Only an exploration present guarantees a clear buffer for the next exploration draw.
+// Dialog, notices, menus and fades can redraw the terrain between exploration frames.
+static bool exploration_buffer_clear;
+
 void rpg_render_terrain(Camera camera, uint8_t height) {
-    draw_terrain(camera, height);
+    exploration_buffer_clear = false;
+    draw_terrain(camera, height, true);
 }
 
 void rpg_render_sky(Camera camera) {
@@ -452,10 +458,10 @@ void rpg_render_sky(Camera camera) {
 
 // Terrain, the effects that lie on it, the overlay, the actors, and then the birds above them. Each
 // pass is out of line, so only one pass's locals are on the stack at a time.
-void rpg_render_world(uint8_t covered) {
+RPG_NOINLINE static void draw_world(uint8_t covered, bool clear_outside) {
     uint8_t height = 64 - covered;
     Camera shown = covered ? game_camera(height) : camera;
-    draw_terrain(shown, height);
+    draw_terrain(shown, height, clear_outside);
     if(tile_overlay.used)
         draw_tile_overlay(shown);
     uint8_t tileset = cache.tileset;
@@ -465,6 +471,17 @@ void rpg_render_world(uint8_t covered) {
 
     if(!covered && quest_selected() != QUEST_NONE)
         draw_quest_arrow();
+}
+
+void rpg_render_world(uint8_t covered) {
+    exploration_buffer_clear = false;
+    draw_world(covered, true);
+}
+
+void rpg_present_exploration() {
+    draw_world(0, !exploration_buffer_clear);
+    avm_display(true);
+    exploration_buffer_clear = true;
 }
 
 // Rebuild the outgoing image: exploration and dialog normally clear the framebuffer after

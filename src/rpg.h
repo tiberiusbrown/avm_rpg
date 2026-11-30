@@ -596,6 +596,8 @@ bool save_valid();
 bool save_restore();
 // Rendering may shrink the world viewport without changing Game or reloading tiles.
 void rpg_render_world(uint8_t covered = 0);
+// Draws and presents exploration, clearing the buffer for the next frame.
+void rpg_present_exploration();
 // The terrain of the area in game.area with the effects that lie on it, from the tile window, for
 // a view `height` rows tall; and the birds that fly over an outdoor area. Cutscenes draw their
 // scenes with these and add their own actors in between.

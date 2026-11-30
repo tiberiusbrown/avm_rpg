@@ -124,7 +124,10 @@ image byte with its mask. `avm_draw_filled_rect_white/black` accept signed x/y a
 Exploration draws the strided viewport directly from its 77-byte live cache (11x7
 tiles) with `avm_draw_tilemap_u8_overwrite_skip`. The draw uses the current
 animation sheet, skips outside-map entries (255), and limits the rows to those
-that start above the dialog panel when it covers part of the screen. Battle
+that start above the dialog panel when it covers part of the screen. Exploration
+reuses the clear from its previous `avm_display(true)` when there has been no
+intervening world or cutscene terrain redraw. Other terrain draws clear the
+viewport for tilesets with unpainted cells. Battle
 draws its full 8x4 terrain grid with `avm_draw_tilemap_u8_overwrite` after copying
 the board tile IDs from program memory into a 32-byte RAM buffer with `memcpy_P`.
 

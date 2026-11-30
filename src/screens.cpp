@@ -786,8 +786,7 @@ __attribute__((noinline)) void explore() {
             sfx_ambient(ambient_sound_now());
         dialog_close();
         RPG_QA_MARK(rpg_render_begin());
-        rpg_render_world();
-        avm_display(true);
+        rpg_present_exploration();
         RPG_QA_MARK(rpg_render_end());
         // The frame shows the strike that defeated the traveler, and nothing more happens in it.
         if(player_defeated()) {
