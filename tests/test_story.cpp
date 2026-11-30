@@ -2200,6 +2200,36 @@ static void signs() {
     }
 }
 
+// The faced tile answers before a character past it, and a character short of it answers first.
+static void faced_tile_first() {
+    TilePos const sign = positions::ElizaSign;
+    settled_game();
+    for(auto flag : {FLAG_HOME_REACHED, FLAG_ELIZA_GREETED, FLAG_RAT_ACCEPTED, FLAG_RAT_DEFEATED,
+                     FLAG_RAT_REPORTED, FLAG_MENU_SUPPLIES})
+        game.set_flag(flag);
+    uint16_t const x = (uint16_t)((sign.x - 1) * TILE), y = (uint16_t)(sign.y * TILE);
+
+    // Beside the sign and a little low, within a character's reach of the player.
+    stand({sign.area, (uint8_t)(sign.x - 1), sign.y}, EAST);
+    Npc* eliza = npc_find(NPC_ELIZA);
+    CHECK(eliza);
+    eliza->actor = {(uint16_t)(x + TILE + 8), (uint16_t)(y + 8), SOUTH, 0};
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(line_count == 1 && said(0, NPC_NONE, "Eliza's home."));
+    CHECK(npc_find(NPC_ELIZA)->actor.facing == SOUTH);
+
+    // Between the player and the sign.
+    world_enter(sign.area, (uint16_t)(x - 8), y, EAST);
+    eliza = npc_find(NPC_ELIZA);
+    CHECK(eliza);
+    eliza->actor = {(uint16_t)(x + 4), y, SOUTH, 0};
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(spoke(dialog::giant_rat::grateful));
+    CHECK(npc_find(NPC_ELIZA)->actor.facing == WEST);
+}
+
 int main() {
     story_stub_set_panel_hook(show_panels);
     object_blocks_player();
@@ -2223,5 +2253,6 @@ int main() {
     debug_starts();
     quest_debug_starts();
     signs();
+    faced_tile_first();
     printf("PASS story: %u checks\n", checks);
 }

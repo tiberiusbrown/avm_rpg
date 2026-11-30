@@ -75,7 +75,7 @@ static void interaction_geometry() {
                         }
                         game.can_interact = false;
                         frame_pressed = BTN_A;
-                        npc_interact();
+                        npc_interact_beyond(npc_interact());
                         CHECK(game.can_interact == (expected != NPC_NONE));
                         CHECK(frame_pressed == (expected ? 0 : BTN_A));
                         for(uint8_t slot = 0; slot < 2; ++slot) {

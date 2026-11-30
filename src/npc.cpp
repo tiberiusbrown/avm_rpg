@@ -1092,11 +1092,21 @@ bool npc_player_clear(uint16_t x, uint16_t y, DIRECTION dir, bool actual_step) {
     return clear;
 }
 
+static void answer(Npc& n) {
+    frame_pressed &= (uint8_t)~BTN_A;
+    if(!(n.policy_pending & NPC_FLAG_STATIC))
+        n.actor.facing = (DIRECTION)((game.player.facing + 2) & 3);
+    npc_talk(n.id);
+}
+
+// Ranks every character in or beyond the faced tile after everything that answers at once.
+static constexpr uint16_t BEYOND = 0x8000;
+
 // Out of line, which keeps its locals out of the frame that updates every NPC.
-RPG_NOINLINE void npc_interact() {
+RPG_NOINLINE NPC_ID npc_interact() {
     DIRECTION facing = game.player.facing;
     if(facing > WEST)
-        return;
+        return NPC_NONE;
     bool horizontal = facing == EAST || facing == WEST;
     bool reverse = facing == NORTH || facing == WEST;
     // The tile that the player faces, where static objects answer from. Found once for all.
@@ -1125,18 +1135,33 @@ RPG_NOINLINE void npc_interact() {
         if(!npc_definition(n.id)->talkable)
             continue;
         uint16_t distance = (uint16_t)forward * TILE + (uint16_t)(side < 0 ? -side : side);
+        if(!(n.policy_pending & NPC_FLAG_STATIC)) {
+            uint16_t center = horizontal ? (uint16_t)(n.actor.x + FOOT_CENTER_X)
+                                         : (uint16_t)(n.actor.y + FOOT_CENTER_Y);
+            uint8_t tile = (uint8_t)(center >> TILE_SHIFT);
+            if(reverse ? tile <= ahead : tile >= ahead)
+                distance |= BEYOND;
+        }
         if(distance < nearest || (distance == nearest && best && n.id < best->id)) {
             best = &n;
             nearest = distance;
         }
     }
     if(!best)
-        return;
+        return NPC_NONE;
     game.can_interact = true;
-    if(frame_pressed & BTN_A) {
-        frame_pressed &= (uint8_t)~BTN_A;
-        if(!(best->policy_pending & NPC_FLAG_STATIC))
-            best->actor.facing = (DIRECTION)((game.player.facing + 2) & 3);
-        npc_talk(best->id);
-    }
+    if(!(frame_pressed & BTN_A))
+        return NPC_NONE;
+    if(nearest & BEYOND)
+        return best->id;
+    answer(*best);
+    return NPC_NONE;
+}
+
+void npc_interact_beyond(NPC_ID id) {
+    if(!id || !(frame_pressed & BTN_A))
+        return;
+    // A dialog may have moved the actors between slots.
+    if(Npc* n = npc_find(id))
+        answer(*n);
 }

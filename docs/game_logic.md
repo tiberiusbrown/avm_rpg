@@ -398,6 +398,12 @@ the ruin waits for the traveler out of sight.
 
 Every character that stands on a map answers when spoken to.
 
+One press of A reaches one thing. Doors that open or are entered, levers, turning mirrors, seals and
+the hidden wall act before any character. Next, an object on the faced tile, or a character whose
+foot center is short of that tile, answers. Otherwise whatever else the faced tile does (a sign,
+counter, chest, bed and so on) takes the press, and a character in or past that tile answers only if
+the tile does nothing.
+
 ## 4. Items, inventory, services and rewards
 
 ### 4.1 Equipment item catalog

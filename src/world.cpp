@@ -597,10 +597,12 @@ bool update_visible_world(uint8_t pressed, bool simulate) {
     if(!teleported) {
         if(simulate && !(pressed & BTN_A))
             npc_update();
-        npc_interact();
+        NPC_ID beyond = npc_interact();
         // Blocking work sees the complete cache. Flag changes wait for the next tiles pass.
         RPG_PHASE(5);
         process_all_chunks<STAGE_DIALOG>();
+        // A character past the faced tile answers only a press that the tile left unused.
+        npc_interact_beyond(beyond);
         npc_dialog();
         // The story judges only simulated frames, never a scene being prepared.
         if(simulate && !teleported)

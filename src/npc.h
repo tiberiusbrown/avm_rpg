@@ -99,7 +99,11 @@ bool npc_saved_state_valid(MapDimensions dimensions);
 void npc_resume();
 void npc_begin_frame();
 void npc_update();
-void npc_interact();
+// Finds what the player faces among the actors, and lets A reach it at once if it is an object on
+// the faced tile or a character short of that tile. A press for a character in or past the tile is
+// returned instead, for npc_interact_beyond once the tile has had its turn.
+NPC_ID npc_interact();
+void npc_interact_beyond(NPC_ID id);
 void npc_player_begin(DIRECTION dir);
 // Whether the NPCs let the player take a one-pixel step in dir to (x, y), after a step check has
 // found it clear of terrain. A character in the way is pushed.
