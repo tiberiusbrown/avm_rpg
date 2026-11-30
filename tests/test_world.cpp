@@ -200,10 +200,12 @@ static void player_shapes() {
         }
     }
 
-    // Walking east into the slope slides up one pixel per step, along the edge.
+    // Holding east climbs the slope one orthogonal pixel at a time.
     game.player.x = field_x(100);
     game.player.y = field_y(32);
-    static uint16_t const UP_SLIDE[][2] = {{101, 31}, {102, 30}, {103, 29}, {104, 28}};
+    static uint16_t const UP_SLIDE[][2] = {
+        {100, 31}, {101, 31}, {101, 30}, {102, 30}, {102, 29}, {103, 29}, {103, 28}, {104, 28},
+    };
     for(auto const& p : UP_SLIDE) {
         CHECK(actor_move(&game.player, EAST, 1));
         CHECK(game.player.x == field_x(p[0]) && game.player.y == field_y(p[1]));
@@ -211,12 +213,14 @@ static void player_shapes() {
     CHECK(player_terrain_clear(game.player.x, game.player.y));
     // The climb continues across the tile without stalling on any step.
     for(unsigned step = 0; step < 36; ++step) {
-        uint16_t x = game.player.x;
-        CHECK(actor_move(&game.player, EAST, 1) && game.player.x == x + 1);
+        uint16_t x = game.player.x, y = game.player.y;
+        CHECK(actor_move(&game.player, EAST, 1));
+        CHECK((game.player.x == x + 1 && game.player.y == y) ||
+              (game.player.x == x && game.player.y == y - 1));
     }
     CHECK(game.player.y < field_y(28) && player_terrain_clear(game.player.x, game.player.y));
 
-    // The mirrored slope slides down, and every step moves east with at most one pixel down.
+    // The mirrored slope alternates eastward steps with steps down.
     tile_collision_override(SLOPE_TILE, 0x30F3);
     game.player.x = field_x(100);
     game.player.y = field_y(32);
@@ -224,7 +228,8 @@ static void player_shapes() {
     for(unsigned step = 0; step < 16; ++step) {
         uint16_t x = game.player.x, y = game.player.y;
         CHECK(actor_move(&game.player, EAST, 1));
-        CHECK(game.player.x == x + 1 && (game.player.y == y || game.player.y == y + 1));
+        CHECK((game.player.x == x + 1 && game.player.y == y) ||
+              (game.player.x == x && game.player.y == y + 1));
         slides += game.player.y == y + 1;
     }
     CHECK(slides > 0 && player_terrain_clear(game.player.x, game.player.y));
@@ -237,7 +242,8 @@ static void player_shapes() {
     for(unsigned step = 0; step < 16; ++step) {
         uint16_t x = game.player.x, y = game.player.y;
         CHECK(actor_move(&game.player, SOUTH, 1));
-        CHECK(game.player.y == y + 1 && (game.player.x == x || game.player.x == x - 1));
+        CHECK((game.player.x == x && game.player.y == y + 1) ||
+              (game.player.x == x - 1 && game.player.y == y));
         slides += game.player.x == x - 1;
     }
     CHECK(slides > 0 && player_terrain_clear(game.player.x, game.player.y));
@@ -266,6 +272,8 @@ static void corner_assist() {
     game.player.x = field_x(100);
     game.player.y = field_y(18);
     CHECK(actor_move(&game.player, EAST, 2));
+    CHECK(game.player.x == field_x(100) && game.player.y == field_y(16));
+    CHECK(actor_move(&game.player, EAST, 1));
     CHECK(game.player.x == field_x(101) && game.player.y == field_y(16));
 
     // One pixel of walking near the corner is one pixel of sidestep, with no jump and
@@ -279,6 +287,8 @@ static void corner_assist() {
     game.player.x = field_x(100);
     game.player.y = field_y(38);
     CHECK(actor_move(&game.player, EAST, 2));
+    CHECK(game.player.x == field_x(100) && game.player.y == field_y(40));
+    CHECK(actor_move(&game.player, EAST, 1));
     CHECK(game.player.x == field_x(101) && game.player.y == field_y(40));
 
     // One pixel more overlap than the assist can clear, so the step stays blocked. The wall's
@@ -426,7 +436,6 @@ static bool box_sidestep(DIRECTION dir) {
             }
             game.player.x = x;
             game.player.y = y;
-            box_walk(dir);
             return true;
         }
     }

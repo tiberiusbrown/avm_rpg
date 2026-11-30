@@ -1432,3 +1432,38 @@ crosses a tile boundary. An empty tile in the near half can answer immediately.
 Compared with `268cf5b` on both interpreters, 516 matched gate-replay frames per interpreter had
 identical OLED pixels. The shipping guest gained 160 bytes of code with standard startup and kept
 its 708 bytes of static RAM and complete 249-byte stack bound.
+
+## Direct sidestep selection (2026-11-30)
+
+The first and last blocked pixels give the smallest possible shift in each direction. A
+512-byte program-memory table stores those shifts in the order in which the corner assist tries
+them, including the north or west tie preference. A single blocked pixel at either end gives
+the one-pixel sidestep directly, without a table read.
+
+| Gate-slope replay | Average frame cycles before | Average frame cycles after | Worst frame cycles before | Worst frame cycles after |
+|---|---:|---:|---:|---:|
+| East | 295,033 | 292,735 | 301,079 | 300,727 |
+| South | 221,861 | 221,861 | 225,440 | 225,440 |
+| North | 278,642 | 278,059 | 283,528 | 283,462 |
+
+Compared with `abd394c`, both interpreters gave the same timings and identical OLED pixels on
+516 matched gate-replay frames each. The standard-start guest used 104 fewer bytes of code, for
+a net increase of 408 bytes of program space including the table. Static RAM is 708 bytes and
+the complete stack bound is 249 bytes.
+
+## One pixel per exploration frame (2026-11-30)
+
+A sidestep spends the frame's movement pixel. The next frame tries the held direction again.
+This removes the immediate forward NPC check and position update after a successful sidestep.
+
+| Gate-slope replay | Average frame cycles before | Average frame cycles after | Worst frame cycles before | Worst frame cycles after |
+|---|---:|---:|---:|---:|
+| East | 292,735 | 289,910 | 300,727 | 290,700 |
+| South | 221,861 | 221,717 | 225,440 | 225,321 |
+| North | 278,059 | 267,705 | 283,462 | 274,101 |
+
+Both interpreters give the same timings. Each replay uses the same starting position and input;
+the player takes a different path once the former simultaneous sidestep and forward step splits
+across frames. On the east slope's first such frame, the movement and collision phase uses
+11,270 fewer cycles from the same starting position. The standard-start guest uses 139 fewer
+code bytes, with 708 bytes of static RAM and a complete 248-byte stack bound.

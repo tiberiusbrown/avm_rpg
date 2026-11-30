@@ -228,16 +228,33 @@ static void place_checked(uint16_t x, uint16_t y) {
     player_remember_clear();
 }
 
-static_assert(CORNER_ASSIST_PIXELS < FOOT_WIDTH, "sidestep shifts stay within the line");
+static_assert(FOOT_WIDTH == 8 && FOOT_HEIGHT == 8 && CORNER_ASSIST_PIXELS < FOOT_WIDTH,
+              "sidestep shifts stay within the eight-pixel edge");
 
-// A sidestep of `shift` pixels toward side 0 (north or west) keeps the part of the forward line
-// before the shift from its end, which therefore must be clear. Side 1 (south or east) keeps the
-// part past the shift.
-static bool sidestep_admissible(uint8_t ahead, uint8_t shift, uint8_t side) {
-    if(side == 0)
-        return (ahead & ((1u << (FOOT_WIDTH - shift)) - 1)) == 0;
-    return (ahead >> shift) == 0;
-}
+// For each blocked edge, the first and last blocked pixels determine the minimum shifts
+// toward the start and end. Store the shortest valid shift in the low byte, with north or
+// west first on a tie. The high byte holds the other shift. Zero means no candidate.
+static constexpr auto SIDESTEP_OFFSETS PROGMEM = [] {
+    struct Offsets {
+        uint16_t by_edge[1u << FOOT_WIDTH];
+    } offsets{};
+    for(uint16_t edge = 1; edge < (1u << FOOT_WIDTH); ++edge) {
+        uint8_t toward_start = 0, toward_end = 0;
+        for(uint8_t pixel = 0; pixel < FOOT_WIDTH; ++pixel) {
+            if(!(edge & (1u << pixel)))
+                continue;
+            if(!toward_end)
+                toward_start = FOOT_WIDTH - pixel;
+            toward_end = pixel + 1;
+        }
+        uint8_t start = toward_start <= CORNER_ASSIST_PIXELS ? (uint8_t)-toward_start : 0;
+        uint8_t end = toward_end <= CORNER_ASSIST_PIXELS ? toward_end : 0;
+        uint8_t first = toward_start <= toward_end ? start : end;
+        uint8_t second = toward_start <= toward_end ? end : start;
+        offsets.by_edge[edge] = (uint16_t)((uint16_t)second << 8 | first);
+    }
+    return offsets;
+}();
 
 // A step that terrain blocks sidesteps by up to CORNER_ASSIST_PIXELS toward a clear position, as
 // a one-pixel move in that direction. Walking on from there takes it past a corner a few pixels
@@ -245,36 +262,29 @@ static bool sidestep_admissible(uint8_t ahead, uint8_t shift, uint8_t side) {
 //
 // `ahead` is the blocked line of the forward step to (x, y). The position `shift` pixels aside of
 // that one covers everything that a smaller shift newly covers aside, so each side needs only its
-// smallest admissible shift checked: if that fails, every larger one does. `ahead_clear` reports
-// whether the forward step is open from where the sidestep leaves the player.
+// smallest admissible shift checked: if that fails, every larger one does.
 __attribute__((noinline)) static bool sidestep_corner(DIRECTION dir, uint16_t x, uint16_t y,
-                                                      uint8_t ahead, bool& ahead_clear) {
+                                                      uint8_t ahead) {
     // Every pixel ahead is blocked, so no sidestep up to the assist distance clears it.
     if(ahead == 0xFF)
         return false;
     bool horizontal = dir == EAST || dir == WEST;
-    bool tried[2] = {false, false};
-    for(uint8_t shift = 1; shift <= CORNER_ASSIST_PIXELS; ++shift) {
-        for(uint8_t side = 0; side < 2; ++side) {
-            if(tried[side] || !sidestep_admissible(ahead, shift, side))
-                continue;
-            tried[side] = true;
-            int16_t offset = side ? shift : -shift;
-            if(!player_terrain_clear(horizontal ? x : (uint16_t)(x + offset),
-                                     horizontal ? (uint16_t)(y + offset) : y))
-                continue;
-            DIRECTION sidestep = horizontal ? (side ? SOUTH : NORTH) : (side ? EAST : WEST);
-            uint16_t sx, sy;
-            if(!next_pixel(game.player.x, game.player.y, sidestep, sx, sy) ||
-               player_blocked_line(sx, sy, sidestep, true) ||
-               !npc_player_clear(sx, sy, sidestep, false))
-                continue;
-            // The forward step from here goes one pixel aside of (x, y). The checks above covered
-            // what the box newly covers aside; the rest of that position is level with `ahead`.
-            ahead_clear = sidestep_admissible(ahead, 1, side);
-            place_checked(sx, sy);
-            return true;
-        }
+    // A single blocked pixel at either end needs only the signed offset +1 or -1.
+    uint16_t offsets =
+        ahead == 1 ? 1 : ahead == 0x80 ? UINT8_MAX : SIDESTEP_OFFSETS.by_edge[ahead];
+    for(; offsets; offsets >>= 8) {
+        int16_t offset = (int8_t)offsets;
+        if(!player_terrain_clear(horizontal ? x : (uint16_t)(x + offset),
+                                 horizontal ? (uint16_t)(y + offset) : y))
+            continue;
+        DIRECTION sidestep = horizontal ? (offset > 0 ? SOUTH : NORTH) : (offset > 0 ? EAST : WEST);
+        uint16_t sx, sy;
+        if(!next_pixel(game.player.x, game.player.y, sidestep, sx, sy) ||
+           player_blocked_line(sx, sy, sidestep, true) ||
+           !npc_player_clear(sx, sy, sidestep, false))
+            continue;
+        place_checked(sx, sy);
+        return true;
     }
     // The checks above remembered other positions; the player still stands clear where they were.
     player_remember_clear();
@@ -293,15 +303,8 @@ static bool player_move(DIRECTION dir, uint8_t pixels) {
             if(!npc_player_clear(x, y, dir))
                 break;
             place_checked(x, y);
-        } else {
-            bool ahead_clear;
-            if(!sidestep_corner(dir, x, y, ahead, ahead_clear))
-                break;
-            // The sidestep uses this pixel, and the forward pixel is taken if it is now clear.
-            if(ahead_clear && next_pixel(game.player.x, game.player.y, dir, x, y) &&
-               npc_player_clear(x, y, dir))
-                place_checked(x, y);
-        }
+        } else if(!sidestep_corner(dir, x, y, ahead))
+            break;
         moved = from_clear = true;
     }
     return moved;

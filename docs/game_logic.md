@@ -43,6 +43,11 @@ lights-out cave is a room of `AREA_VILLAGE_CAVES`
 (`handler_impl::CAVE_LINKS`). Only trivial interiors, such as the village houses, share a map.
 Cave and dungeon battlefields wait for authored encounters.
 
+In exploration, a movement frame gives the player one orthogonal pixel. If terrain blocks the
+forward step and the corner assist finds a way around, the player spends that pixel on a sidestep.
+Holding the direction makes the next frame try forward again. The player keeps facing the held
+direction through the sidestep.
+
 House doors and exits are paired by `handler_impl::HOUSE_LINKS` in
 `src/logic/area_village.h`: `Alden`, `Eliza`, `Shop`, `Inn`, `AbandonedHouse`, `Garrick`,
 `Watchtower` (`<Name>Door` ↔ `<Name>Exit`, with `<Name>RoomsRegion` as the floor). Facing a door

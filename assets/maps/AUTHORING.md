@@ -985,11 +985,10 @@ Check a cell before you rely on it. A cell with no entry here is solid by defaul
   - Check the red area in `tiles16_collision.png` against the art after you set a mask.
 - **Pixel rule.** A pixel is solid when its center lies in a solid triangle. A center on a
   quadrant diagonal lies on the edge of two triangles, and it is solid when either one is.
-- **Corners slide.** When terrain blocks the player's next pixel, the player takes one pixel
-  sideways toward a position that clears the step, then keeps walking. The sidestep is a
-  normal one-pixel move, so a corner a few pixels deep no longer stops smooth movement,
-  and a slope's edge is followed the same way. Facing does not change. A deeper overlap
-  stays blocked, and NPCs never sidestep.
+- **Corners slide.** When terrain blocks the player's next pixel, the player can spend that
+  frame's move on one sideways pixel toward a position that clears the step. The next frame
+  tries forward again. The same rule lets the player follow the edge of a slope. Facing stays
+  in the input direction. Deeper overlaps stay blocked, and NPCs never sidestep.
 - **Unpainted cells are outside, not ground.** An empty CSV cell (GID `0`) becomes the
   sentinel, which is not walkable. Paint every cell that should be playable.
 - **Interactive tiles block.** Pots, chests and levers take the shapes above, and
