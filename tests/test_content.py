@@ -349,13 +349,19 @@ def check_ground(area, origin):
                     assert (x, y) not in seen, f"walled-off ground near {first}"
                     outline.add((x, y))
                     queue.append((x, y))
-    # Cliffs and water make the barriers. Trees and rocks are scenery, never packed into a mass.
+    # Open ground stays between the barriers' trees and rocks.
     scenery = {index for index, tile in tiles.items()
                if tile["symbol"].startswith(("TREE", "ROCK", "BOULDER"))}
-    for top in range(area.height - 3):
-        for left in range(area.width - 3):
-            count = sum(at(left + x, top + y) in scenery for x in range(4) for y in range(4))
-            assert count <= 8, f"trees and rocks crowd the 4x4 block at {(left, top)}: {count}"
+    for top in range(area.height - 7):
+        for left in range(area.width - 7):
+            count = sum(at(left + x, top + y) in scenery for x in range(8) for y in range(8))
+            assert count <= 40, f"trees and rocks crowd the 8x8 block at {(left, top)}: {count}"
+    # Stands of trees take natural shapes: lone four-tree clumps never repeat close together.
+    clumps = [(x, y) for y in range(area.height - 1) for x in range(area.width - 1)
+              if (at(x, y), at(x + 1, y), at(x, y + 1), at(x + 1, y + 1)) == (0x03, 0x04, 0x13, 0x14)]
+    for i, (x, y) in enumerate(clumps):
+        for u, v in clumps[i + 1:]:
+            assert max(abs(u - x), abs(v - y)) > 6, f"repeated tree clumps at {(x, y)} and {(u, v)}"
     return seen
 
 

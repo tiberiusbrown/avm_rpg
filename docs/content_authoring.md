@@ -25,9 +25,9 @@ Treat all these distances as heuristics.
 A map should not look generated. Cliffs, rivers and shores step in
 and out, houses sit at their own depths, and fences stand only where nothing
 else closes the way. Spend space on ground the player can walk: a thick mass of
-water and cliff that nobody can enter is wasted. Barriers are clean cliff lines with sparse
-scenery, never dense bands of trees and rocks. Decide how areas connect
-before drawing them, and give each its own way from where the story sends the
+water and cliff that nobody can enter is wasted. Barriers change between clean
+cliff lines, water and irregular stands of trees, never a long mixture of trees and
+rocks. Decide how areas connect before drawing them, and give each its own way from where the story sends the
 player, unless the story chains them.
 
 ## Settlements

@@ -853,8 +853,8 @@ and four boulders are the only barrier between the clearing and the village.
 
 ### 7.2 Barriers and clearings
 
-Stepped cliffs and water surround the clearings and the village. The only exit from the
-village is the bridge south, which Bram holds until Trouble Close to Home is complete. The road
+Stepped cliffs, water and stands of trees surround the clearings and the village. The only
+exit from the village is the bridge south, which Bram holds until Trouble Close to Home is complete. The road
 runs on from it into the countryside, the lower half of the same map (§7.9).
 
 Each clearing has its own way to the village, and neither leads to the other. The starting
@@ -1133,8 +1133,8 @@ vents remain implemented in `src/logic/mechanisms.h` for later areas.
 
 ### 7.9 The south road and the watchtower
 
-The countryside is rows 32 to 63 of `AREA_OUTDOOR`; the river and the heights west of it separate it
-from the village, with the bridge as the only way across. Its content and Garrick's are in
+The countryside is rows 32 to 63 of `AREA_OUTDOOR`; the river, and the lake and heights west
+of it, separate it from the village, with the bridge as the only way across. Its content and Garrick's are in
 `src/logic/south_road.h`, and its signs and chest are rows of the outdoor tables in
 `src/logic/area_village.h`. It shares the outdoor song, which also plays in `AREA_WATCHTOWER`.
 Saving is allowed in both areas. The Map screen scrolls over the whole outdoor map.

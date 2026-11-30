@@ -162,10 +162,14 @@ Rules for tiled trees:
 - Around a block of `0x11` cells, each cell beside one or two of them takes the piece whose
   seams face those cells: `0x21` below, `0x01` above, `0x12` to the right, `0x10` to the left,
   and the clump pieces at its corners. A cell beside three `0x11` cells has no piece.
-- **Never pack trees and rocks into a mass.** A dense band of them reads as noise. Cliffs and
-  water close ground off, and trees are scenery on open grass: single round trees with ground
-  between them, and now and then a 2x2 clump or a diagonal string of singles. The content test
-  rejects any 4x4 block of an outdoor map that holds more than eight tree and rock pieces.
+- **Grow stands in natural shapes.** A stand is a large, irregular mass of crowns that join
+  across cell edges, ragged and diagonal at its rim, with open grass around it and a few single
+  trees stepping off it. Choose which sides of the cells carry a tree, never three sides of
+  one cell, and give each cell the piece with those seams. Vary the outline of every stand.
+- **Never repeat one clump.** The 2x2 clump of four trees, stamped again and again, reads as a
+  pattern. The content test rejects two lone ones within six cells of each other.
+- **Do not mix trees and rocks into a mass.** It reads as noise. The content test rejects any
+  8x8 block of an outdoor map that holds more than forty tree and rock pieces.
 - Never place `TREE_ROUND` next to a piece whose side facing it is a seam. Two
   `TREE_ROUND` tiles never touch orthogonally.
 
@@ -972,11 +976,11 @@ author a map by hand.
   crenellations.
 - **No dead space.** Barriers are a few cells deep. Do not fill a region of the map with
   water and cliffs that nobody can enter; open it as ground to walk.
-- **Cliffs make the barriers.** Close the map border, and divide one area from another, with
-  raised ground. Its one clean outline shows where the way stops. See
-  [Building a map](#building-a-map).
-- **Quiet heights.** A raised barrier is sparse grass with single trees well apart, an
-  occasional clump and a rare large boulder. Leave the outline itself clear.
+- **Mix the barriers.** Close the map border, and divide one area from another, with stretches
+  of cliff, water and stands of trees, changing every ten or twenty cells. Cliffs carry most of
+  it. See [Building a map](#building-a-map).
+- **Quiet heights.** Raised ground is sparse grass with single trees well apart, a few stands
+  and a rare large boulder. Leave the outline itself clear.
 - **Calm and busy ground.** Open ground is mostly sparse grass. Use dense grass in small
   drifts, and keep it away from cliffs.
 - **Water with room.** Lakes and rivers are at least two tiles wide everywhere. Rivers wind
@@ -1003,10 +1007,15 @@ author a map by hand.
 - Floors use the eight grass cells in a mix of sparse and dense. Add flowers sparingly,
   about one floor cell in eight, and never fill a room with them.
 - Lay roads with the road pieces in [Roads](#roads), not with grass cells.
-- **The border keeps the player off the map edge.** Close the perimeter with raised ground
-  that runs off the map, two or more cells deep (see [Raised areas](#raised-areas)). Water
-  that runs off the map, a river or a lake, closes it too.
-- **One cliff line is enough.** The same raised ground divides one area from another. Where it
+- **The border keeps the player off the map edge.** Close every cell of the perimeter with
+  one of these, and change between them along the edge:
+  - Cliffs: a raised area that runs off the map, two or more cells deep. See
+    [Raised areas](#raised-areas).
+  - Water: a lake or a river bay that runs off the map.
+  - Trees: a stand two or more cells deep that runs off the map. Close any cell that no crown
+    reaches with a pine or a full rock, and check that no half-solid rim leaves a walkable
+    sliver.
+- **One barrier line is enough.** The same three divide one area from another. Where a cliff
   takes in an entrance, make sure no walk leads through the entrance onto heights that reach
   elsewhere; a boulder on the cell above the door closes it.
 - **Tiling terrain continues beyond the map.** Forest, water and raised ground behave as
@@ -1116,7 +1125,8 @@ Place objects in the Logic group, with Locations and Routes as the other allowed
 - Every bridge spans its river from bank to bank, over straight water, with a road at
   each end.
 - No cell on the map edge can be reached from the spawn.
-- No 4x4 block of an outdoor map holds more than eight tree and rock pieces.
+- No 8x8 block of an outdoor map holds more than forty tree and rock pieces, and no two lone
+  four-tree clumps stand within six cells of each other.
 - Every house door has a `<House>Door` point with `enter_house`, a matching `<House>Exit`
   in `village_interiors.tmx`, an entry in `HOUSE_LINKS`, and a walkable cell below it.
 - Single trees never touch another tree, and loose trees sit near roads.
