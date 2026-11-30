@@ -1889,15 +1889,9 @@ void battle_apply(BattleState& state, BattleAction action) {
     battle_act(state, action, false);
 }
 
-bool battle_special_legal(BattleState const& state, BattleAction action,
-                          BATTLE_ATTACK_CHOICE choice) {
-    if(choice != BATTLE_STARTER && choice != BATTLE_SIGNATURE)
-        return false;
-    if(state.ended || action.unit_index >= state.unit_count || action.destination >= BATTLE_CELLS)
-        return false;
-    BattleUnit const& actor = state.units[action.unit_index];
-    if(!actor.hp || actor.team != state.turn)
-        return false;
+// Checks the additional requirements shared by the offer and full special validation.
+static bool battle_attack_choice_available(BattleState const& state, BattleUnit const& actor,
+                                           uint8_t destination, BATTLE_ATTACK_CHOICE choice) {
     uint8_t attack = battle_attack_class(actor.id);
     if(actor.id & BATTLE_PARTY_SOURCE) {
         uint8_t level = game.party.members[actor.id & ~BATTLE_PARTY_SOURCE].level;
@@ -1907,15 +1901,36 @@ bool battle_special_legal(BattleState const& state, BattleAction action,
     if(battle_ap(actor) < (choice == BATTLE_SIGNATURE ? BATTLE_SIGNATURE_AP : SPECIAL_INFO[attack].ap))
         return false;
     if(choice == BATTLE_SIGNATURE) {
-        if(attack == ATTACK_REACH && !at_range(actor.cell, action.destination, 2))
+        if(attack == ATTACK_REACH && !at_range(actor.cell, destination, 2))
             return false;
         if(attack == ATTACK_IMPACT) {
             uint8_t behind;
-            if(battle_neighbor(action.destination, battle_direction(actor.cell, action.destination),
+            if(battle_neighbor(destination, battle_direction(actor.cell, destination),
                                behind) && !battle_blocked(state.field, behind))
                 return false;
         }
     }
+    return true;
+}
+
+uint8_t battle_legal_attack_offer_rows(BattleState const& state, BattleAction action) {
+    BattleUnit const& actor = state.units[action.unit_index];
+    if(!battle_attack_choice_available(state, actor, action.destination, BATTLE_STARTER))
+        return 0;
+    return battle_attack_choice_available(state, actor, action.destination, BATTLE_SIGNATURE) ? 3 : 2;
+}
+
+bool battle_special_legal(BattleState const& state, BattleAction action,
+                          BATTLE_ATTACK_CHOICE choice) {
+    if(choice != BATTLE_STARTER && choice != BATTLE_SIGNATURE)
+        return false;
+    if(state.ended || action.unit_index >= state.unit_count || action.destination >= BATTLE_CELLS)
+        return false;
+    BattleUnit const& actor = state.units[action.unit_index];
+    if(!actor.hp || actor.team != state.turn)
+        return false;
+    if(!battle_attack_choice_available(state, actor, action.destination, choice))
+        return false;
     uint8_t victim = battle_unit_at(state, action.destination);
     return victim != BATTLE_NO_UNIT && battle_can_attack(state, action.unit_index, victim);
 }

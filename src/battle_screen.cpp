@@ -908,9 +908,11 @@ RPG_NOINLINE static BattleAction press_a(BattleScreen& screen, uint8_t& selected
         if(selected != BATTLE_NO_UNIT) {
             BattleAction action{selected, cell};
             if(battle_legal(state, action)) {
-                // A special can reach this enemy too, so the offer decides between the attacks.
-                if(battle_special_legal(state, action)) {
-                    screen.offer_rows = battle_special_legal(state, action, BATTLE_SIGNATURE) ? 3 : 2;
+                // An occupied legal destination is an attack, so its geometry is already checked.
+                uint8_t rows =
+                    unit == BATTLE_NO_UNIT ? 0 : battle_legal_attack_offer_rows(state, action);
+                if(rows) {
+                    screen.offer_rows = rows;
                     screen.offer_cell = cell;
                     screen.offer_choice = 0;
                     sfx_play(SFX_SELECT);

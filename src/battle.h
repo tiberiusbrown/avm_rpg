@@ -618,6 +618,10 @@ constexpr bool battle_cells_adjacent(uint8_t a, uint8_t b) {
 // BATTLE_NO_UNIT applies a team-wide pass instead of a unit action.
 void battle_apply(BattleState& state, BattleAction action);
 
+// After a legal attack has been established for this state, returns the offer's row count.
+// Zero means the attack can proceed directly. Two adds the starter, and three adds the signature.
+uint8_t battle_legal_attack_offer_rows(BattleState const& state, BattleAction action);
+
 // The actor needs enough AP and a legal target. Party sources also need the unlock level.
 bool battle_special_legal(BattleState const& state, BattleAction action,
                           BATTLE_ATTACK_CHOICE choice = BATTLE_STARTER);

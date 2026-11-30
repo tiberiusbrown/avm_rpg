@@ -1145,10 +1145,19 @@ their own, so an attack's animation starts one frame later. Worst frames of the 
 
 A typical animation frame takes 88,000 to 138,000 cycles: about 49,000 in audio interrupts, 28,000
 drawing the terrain, 18,500 transferring the display, and the rest drawing actors, effects and the
-banner. The longest battle frames are the party's selection frames with their destination markers
-and the attack offer, up to about 246,000 cycles.
-These shares come from a profile that charged the cycles of several instructions to the first of
-them, so treat them as approximate. The frame totals are exact.
+banner. These shares come from a profile that charged the cycles of several instructions to the
+first of them. The frame totals are exact.
+
+Opening the attack offer combined three checks of attack legality with drawing the board,
+destination markers, and offer. The offer now reuses the successful legality check and evaluates
+only the extra requirements for each special. The FX and FX-C `battle-classes` runs recorded
+identical cycle counts.
+
+| Attack offer | Before | After |
+|---|---:|---:|
+| Driving Thrust | 320,664 | 266,995 |
+| Detonation | 316,273 | 268,857 |
+| Split Shot | 311,448 | 276,378 |
 
 ## Boulder-gate collision (2026-11-28)
 
