@@ -21,6 +21,8 @@ static constexpr int16_t UTILITY_STRIKE_LATER = 60;
 
 // Windows start beyond every score the search produces.
 static constexpr int16_t SCORE_INFINITE = 32000;
+static_assert(BATTLE_SCORE_PARTY_WIN + BATTLE_UNIT_CAPACITY * BATTLE_MAX_HP <
+              BATTLE_SCORE_WIN - BATTLE_AI_DEPTH);
 
 // Greedy values: a win above everything and a losing sacrifice below everything; otherwise a net
 // exchange of units and HP, from which a move then subtracts its attack gap to the nearest opponent
@@ -358,6 +360,15 @@ RPG_NOINLINE static int16_t extended_threats(BattleState const& state, uint8_t e
     return utility;
 }
 
+// The enemy prefers to leave the party with less HP when it cannot prevent their victory.
+RPG_NOINLINE static int16_t party_win_score(BattleState const& state) {
+    int16_t score = BATTLE_SCORE_PARTY_WIN;
+    for(uint8_t i = 0; i < state.unit_count; ++i)
+        if(state.units[i].team == BATTLE_PARTY)
+            score += state.units[i].hp;
+    return score;
+}
+
 int16_t battle_score(BattleState const& state, BATTLE_TEAM side, uint8_t ply) {
     if(!state.ended) {
         uint8_t party_mask = 0, extended = 0;
@@ -378,7 +389,8 @@ int16_t battle_score(BattleState const& state, BATTLE_TEAM side, uint8_t ply) {
     // The result names the winner. state.turn is not used, because a battle-ending action leaves it
     // where it was.
     BATTLE_TEAM winner = state.result == BATTLE_VICTORY ? BATTLE_PARTY : BATTLE_ENEMY;
-    int16_t magnitude = (int16_t)(BATTLE_SCORE_WIN - ply);
+    int16_t magnitude = winner == BATTLE_PARTY ? party_win_score(state)
+                                              : (int16_t)(BATTLE_SCORE_WIN - ply);
     return winner == side ? magnitude : (int16_t)-magnitude;
 }
 
@@ -686,6 +698,7 @@ static bool absorb(SearchPly& node, int16_t score, uint8_t ply) {
         node.next = node.end;
         return true;
     }
+    // Only an immediate enemy win reaches this upper bound.
     if(score >= (int16_t)(BATTLE_SCORE_WIN - ply - 1))
         node.next = node.end;
     return false;
@@ -820,10 +833,11 @@ static uint8_t clamp_depth(uint8_t depth) {
     return depth > BATTLE_AI_DEPTH ? BATTLE_AI_DEPTH : depth;
 }
 
-// A score that only a terminal position reaches. Deeper search cannot change it: the win or loss it
-// names is already within the horizon.
-static bool decided(int16_t score) {
-    return score > BATTLE_SCORE_WIN - 100 || score < -(BATTLE_SCORE_WIN - 100);
+// Once the fastest forced enemy win is found, deeper search cannot beat it. Keep deepening on
+// party wins, where the best amount of damage can depend on longer lines.
+static bool enemy_win_decided(int16_t score) {
+    constexpr int16_t earliest_win_score = BATTLE_SCORE_WIN - BATTLE_AI_DEPTH;
+    return score >= earliest_win_score || score <= -earliest_win_score;
 }
 
 // Iterative deepening from `shallowest` to `deepest` under a node budget, as battle_think
@@ -871,7 +885,7 @@ RPG_NOINLINE static BattleSearchResult deepen(BattleState const& state, uint8_t 
         last = nodes;
         first = found.action.unit_index == BATTLE_NO_UNIT ? battle_pass_marker(state)
                                                           : battle_pack(found.action);
-        if(decided(found.score))
+        if(enemy_win_decided(found.score))
             break;
     }
     return result;

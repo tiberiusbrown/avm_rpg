@@ -19,9 +19,10 @@ inline constexpr uint16_t BATTLE_AI_NODE_BUDGET = 480;
 // positions, about five times a second on the AVM, through battle_think_progress.
 inline constexpr uint8_t BATTLE_AI_PROGRESS_STEPS = 10;
 
-// A win or loss scores this much, less the plies it takes. Static utilities stay far below it, so a
-// terminal result always outweighs material, HP, and position.
+// Enemy wins score BATTLE_SCORE_WIN less the plies they take. Party wins score
+// BATTLE_SCORE_PARTY_WIN plus the party's remaining HP. Both magnitudes exceed any static utility.
 inline constexpr int16_t BATTLE_SCORE_WIN = 30000;
+inline constexpr int16_t BATTLE_SCORE_PARTY_WIN = 25000;
 
 // Move-ordering priorities, searched from the lowest value up. A win is a kill of the last living
 // opponent, so wins and other kills never occur together. An approach move brings its unit closer
@@ -105,10 +106,9 @@ uint8_t battle_order_actions(BattleState const& state, uint8_t* actions, uint8_t
 // The ordering priority of one legal action.
 BATTLE_SEARCH_PRIORITY battle_search_priority(BattleState const& state, BattleAction action);
 
-// The score of a position from one side's perspective. A terminal position scores by its winner and
-// its ply. Any other position scores by the enemy's utility, negated for the party. Terminal
-// positions name the winner from `result`, since a battle-ending action leaves state.turn where it
-// was.
+// The score of a position from one side's perspective. Terminal positions use the score for their
+// winner, negated for the loser. Other positions use the enemy's utility, negated for the party.
+// A battle-ending action leaves state.turn where it was, so `result` names the winner.
 int16_t battle_score(BattleState const& state, BATTLE_TEAM side, uint8_t ply);
 
 // Cells a unit of `type` must still travel before it can attack a unit that is dx columns and dy

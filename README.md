@@ -501,8 +501,10 @@ and house tilesets. See the [battlefield authoring guide](docs/essential_npcs.md
   uses the deepest completed search. It assumes the heroes reply with their best action. It scores a
   position by the damage it deals and the heroes it removes, which count for more than its own losses,
   plus terms for the attacks each side can make and for how far each enemy still is from an attack
-  position. Moves that damage or defeat enemies are searched alongside attacks. The search runs
-  synchronously. The [AVM timings](docs/performance.md#combat-class-measurements) include four units
+  position. When every line leads to a party victory within the search depth against the party's
+  best reply, the enemy chooses the line that leaves the party with the fewest total HP. Moves that
+  damage or defeat enemies are searched alongside attacks. The search runs synchronously. The
+  [AVM timings](docs/performance.md#combat-class-measurements) include four units
   a side. While it runs, a small box at the
   center of the screen shows three dots that fill in about five times a second; each update redraws
   only that box and pushes the display without clearing it.

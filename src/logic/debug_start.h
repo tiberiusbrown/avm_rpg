@@ -41,7 +41,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // The one setting: where the title starts, or DEBUG_START_NONE for the normal game.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_GUARDIAN_EVEN;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_NONE;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

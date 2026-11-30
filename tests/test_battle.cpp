@@ -1081,7 +1081,7 @@ static void sacrifices_and_outcomes() {
     CHECK(party_win.units[1].hp == 0 && party_win.activations == 1);
     CHECK(battle_living(party_win, BATTLE_PARTY) == 1 &&
           battle_living(party_win, BATTLE_ENEMY) == 0);
-    CHECK(battle_score(party_win, BATTLE_PARTY, 1) == BATTLE_SCORE_WIN - 1);
+    CHECK(battle_score(party_win, BATTLE_PARTY, 1) == BATTLE_SCORE_PARTY_WIN + 1);
     // ...and the enemy's last wolf runs beside the party's last archer.
     BattleState enemy_win = board(BATTLE_ENEMY, {{2, 1, BATTLE_TEST_ARCHER, BATTLE_PARTY, 1},
                                                  {5, 1, ENEMY_WOLF, BATTLE_ENEMY, 1}});
@@ -1573,7 +1573,7 @@ static void terminal_scores() {
         if(magnitude > largest)
             largest = magnitude;
     }
-    CHECK(largest > 0 && largest < BATTLE_SCORE_WIN - BATTLE_AI_DEPTH);
+    CHECK(largest > 0 && largest < BATTLE_SCORE_PARTY_WIN);
     // The extremes at the HP limit: four full-health units against one 1 HP unit, each way round,
     // in contact and far apart. Every static score stays far inside int16_t and below any terminal
     // score.
@@ -1593,7 +1593,7 @@ static void terminal_scores() {
                 CHECK(score > -20000 && score < 20000);
             }
         }
-    CHECK(BATTLE_SCORE_WIN - BATTLE_AI_DEPTH > (int16_t)largest);
+    CHECK(BATTLE_SCORE_PARTY_WIN > (int16_t)largest);
 }
 
 static void attack_gaps() {
@@ -1772,9 +1772,7 @@ static void search_simulates_mechanics() {
     BattleState shot = board(BATTLE_PARTY, {{0, 1, BATTLE_TEST_ARCHER, BATTLE_PARTY, 4},
                                             {4, 1, ENEMY_WOLF, BATTLE_ENEMY, 2}});
     BattleSearchResult won = battle_search(shot, BATTLE_AI_DEPTH);
-    CHECK(same_action(won.action, act(0, 4, 1)) && won.score == BATTLE_SCORE_WIN - 1);
-    // The win ends the root's search at its first child.
-    CHECK(battle_search_stats().nodes == 1);
+    CHECK(same_action(won.action, act(0, 4, 1)) && won.score == BATTLE_SCORE_PARTY_WIN + 4);
 
     // A wolf sprint and a knight leap reach the last enemy for a kill on the next turn.
     BattleState sprint = board(BATTLE_ENEMY, {{2, 1, BATTLE_TEST_ARCHER, BATTLE_PARTY, 2},
@@ -1803,7 +1801,7 @@ static void search_simulates_mechanics() {
     contrived.units[WOLF].hp = 0;
     contrived.units[BRUTE].hp = 0;
     BattleSearchResult lost = battle_search(contrived, BATTLE_AI_DEPTH);
-    CHECK(lost.action.unit_index == BATTLE_NO_UNIT && lost.score == -(BATTLE_SCORE_WIN - 1));
+    CHECK(lost.action.unit_index == BATTLE_NO_UNIT && lost.score == -(BATTLE_SCORE_PARTY_WIN + 19));
     CHECK(battle_search_stats().nodes == 1 && battle_search_stats().leaves == 1);
 }
 
@@ -1837,10 +1835,11 @@ static void sacrifice_search() {
     BattleState doomed = board(BATTLE_ENEMY, {{0, 0, BATTLE_TEST_FIGHTER, BATTLE_PARTY, 10},
                                               {0, 3, BATTLE_TEST_ARCHER, BATTLE_PARTY, 9},
                                               {7, 3, ENEMY_WOLF, BATTLE_ENEMY, 1}});
-    CHECK(battle_search(doomed, BATTLE_AI_DEPTH).score == -(BATTLE_SCORE_WIN - 1));
+    int16_t loss = battle_search(doomed, BATTLE_AI_DEPTH).score;
+    CHECK(loss == -(BATTLE_SCORE_PARTY_WIN + 19));
     BattleState healthier = doomed;
     healthier.units[2].hp = 2;
-    CHECK(battle_search(healthier, BATTLE_AI_DEPTH).score > -(BATTLE_SCORE_WIN - 1));
+    CHECK(battle_search(healthier, BATTLE_AI_DEPTH).score > loss);
 
     // Self-elimination is avoided: the 1 HP wolf would fall if it moved, so the healthy brute acts.
     BattleState choice = board(BATTLE_ENEMY, {{0, 0, BATTLE_TEST_FIGHTER, BATTLE_PARTY, 10},
@@ -1869,7 +1868,7 @@ static void sacrifice_search() {
                                                    {5, 2, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 1}});
     CHECK(battle_legal(double_kill, act(0, 4, 2)));
     BattleSearchResult both = battle_search(double_kill, 2);
-    CHECK(same_action(both.action, act(0, 4, 2)) && both.score == BATTLE_SCORE_WIN - 1);
+    CHECK(same_action(both.action, act(0, 4, 2)) && both.score == BATTLE_SCORE_PARTY_WIN + 1);
     CHECK(battle_search_priority(double_kill, act(0, 4, 2)) == BATTLE_PRIORITY_WIN);
     CHECK(same_action(battle_greedy_action(double_kill), act(0, 4, 2)));
 
@@ -2140,6 +2139,37 @@ static void enemy_behavior() {
           attack_gap_to_party(far, advance.unit_index, far.units[advance.unit_index].cell));
 }
 
+static void losing_enemy_deals_damage() {
+    BattleState s = board(BATTLE_ENEMY, {{1, 0, BATTLE_TEST_FIGHTER, BATTLE_PARTY, 10},
+                                         {0, 0, ENEMY_WOLF, BATTLE_ENEMY, 2}});
+    BattleAction strike = act(1, 1, 0);
+    BattleAction retreat = act(1, 0, 2);
+    CHECK(battle_legal(s, strike) && battle_legal(s, retreat));
+
+    // Striking costs the fighter 2 HP, but the wolf can delay its defeat by retreating.
+    BattleState after = s;
+    battle_simulate_action(after, strike);
+    CHECK(after.units[0].hp == 8);
+    battle_simulate_action(after, act(0, 0, 0));
+    CHECK(after.ended && after.result == BATTLE_VICTORY);
+    CHECK(battle_score(after, BATTLE_ENEMY, 2) == -(BATTLE_SCORE_PARTY_WIN + 8));
+    CHECK(battle_score(after, BATTLE_PARTY, 4) == BATTLE_SCORE_PARTY_WIN + 8);
+    after = s;
+    battle_simulate_action(after, retreat);
+    CHECK(!after.ended && after.units[0].hp == 10);
+    CHECK(!battle_can_attack(after, 0, 1));
+
+    CHECK(reference_action_value(s, retreat, BATTLE_AI_DEPTH) == -(BATTLE_SCORE_PARTY_WIN + 9));
+    CHECK(same_action(battle_enemy_action(s), strike));
+    expect_same_as_reference(s, BATTLE_AI_DEPTH);
+
+    // A finishing strike still wins if the fighter has too little HP to retaliate.
+    s.units[0].hp = 2;
+    CHECK(same_action(battle_enemy_action(s), strike));
+    battle_simulate_action(s, strike);
+    CHECK(s.ended && s.result == BATTLE_DEFEAT);
+}
+
 static void party_search_uses_leaps() {
     // Rogue leap: the 2 HP enemy brute stands at (0,1). The party rogue at (2,1) reaches the corner
     // beside it, (0,0), only by a knight leap: one orthogonal path to it passes the brute and the
@@ -2154,9 +2184,9 @@ static void party_search_uses_leaps() {
           battle_unit_at(wall, cell(0, 1)) == 2);
     BattleSearchResult leap = battle_search(wall, 3);
     CHECK(same_action(leap.action, act(0, 0, 0)));
-    CHECK(leap.score >= BATTLE_SCORE_WIN - 3);
+    CHECK(leap.score >= BATTLE_SCORE_PARTY_WIN);
     // Two plies cannot see the win, so the leap is found by searching through the brute's reply.
-    CHECK(battle_search(wall, 2).score < BATTLE_SCORE_WIN - 3);
+    CHECK(battle_search(wall, 2).score < BATTLE_SCORE_PARTY_WIN);
 }
 
 // --- Three and four units a side -----------------------------------------------------------
@@ -4590,6 +4620,7 @@ int main() {
     search_bounds();
     budget_boundaries();
     enemy_behavior();
+    losing_enemy_deals_damage();
     party_search_uses_leaps();
     four_a_side();
     cursor_easing();

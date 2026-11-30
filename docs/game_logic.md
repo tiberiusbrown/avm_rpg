@@ -785,6 +785,9 @@ The choice count is derived from level and learned ranks. Learned movement rank 
   for a starter or signature. The banner fits the measured text and uses the edge with fewer units
   involved in the action, favoring the edge farther from the target when both are equally clear.
 - **Pass:** every living unit on that side loses **1 HP**, then battle checks for defeat. Passing is not a free defensive action.
+- When the enemy search predicts a party victory within its search depth regardless of its move,
+  it chooses the line that leaves the party with the fewest total HP against the party's best
+  reply. The number of turns until defeat carries no weight in that comparison.
 - Hovering over a living unit shows its movement and attack class names above its current and
   maximum HP. Ranks 1–4 follow the class name, as in `Step 2 / Strike 3`. Rank 0 uses the name
   alone. Enemy panels show AP while the unit has AP remaining. Party panels show AP from level 3,
