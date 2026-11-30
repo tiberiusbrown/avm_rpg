@@ -32,7 +32,9 @@ width and destination stride equal to CACHE_WIDTH. All consumers read through
 1. Reset fresh input, teleport state and interaction hint. Expose the previous
    movement's tile-entry information.
 2. Enumerate live chunks in row-major order and finish STAGE_GAMEPLAY. Native
-   handlers perform nonblocking changes.
+   handlers perform nonblocking changes, and obstacles judge the player
+   ([environmental defeat](game_logic.md#77-environmental-defeat)). A simulated frame that
+   defeated the player runs the tile pass and ends there: the world freezes as it struck.
 3. Recompute the camera and reload all 77 cache entries.
 4. Empty the [overlay](#overlay), then finish STAGE_TILES over all live chunks, clipping tile
    overrides to the cache and overlay frames to the view.
@@ -79,6 +81,8 @@ collision, cached tiles, NPC clearance, saves and rules never read it.
   `overlay_copy(region, frames, stride)` copies a rectangle from a picture in program memory in one
   row copy per view row, much cheaper than a call for each tile. Both ignore other areas and clip
   to the view.
+- The crystal cave copies the picture of the wave abroad, or of the motes that foretell one, onto
+  the overlay the same way; its picture of each ring also tells which tiles the wave strikes.
 - A picture larger than a chunk needs a handler in every chunk that it crosses, because only the
   chunks of the tile window run. `overlay_first_in(region, part)` picks one of them each frame: the
   one whose part holds the region's first tile in view. The laser vault puts one handler on its

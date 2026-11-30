@@ -116,16 +116,16 @@
   <tile id="14">
     <properties>
       <property name="runtime_id" type="int" value="14" />
-      <property name="symbol" type="string" value="EDGE_LEFT_EXIT" />
-      <property name="collision" type="int" value="0" />
+      <property name="symbol" type="string" value="ATLAS_0E" />
+      <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="15">
     <properties>
       <property name="runtime_id" type="int" value="15" />
-      <property name="symbol" type="string" value="EDGE_RIGHT_EXIT" />
-      <property name="collision" type="int" value="0" />
+      <property name="symbol" type="string" value="ATLAS_0F" />
+      <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
@@ -229,8 +229,8 @@
   <tile id="28">
     <properties>
       <property name="runtime_id" type="int" value="28" />
-      <property name="symbol" type="string" value="EDGE_LEFT_RIGHT_EXIT" />
-      <property name="collision" type="int" value="0" />
+      <property name="symbol" type="string" value="ATLAS_1C" />
+      <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>

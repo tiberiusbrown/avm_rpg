@@ -97,9 +97,10 @@ the exit in the south wall.
 
 **Every north side shows a wall.** A floor or furniture cell has another room cell or a wall
 row cell directly above it, never an edge cell or the void. So a hallway that runs east and west
-is at least two tiles tall: its upper row is a wall row. A side passage through a one-cell wall
-follows the same rule; only the exit in a south wall is an edge that the player walks onto. The
-content test checks this.
+is at least two tiles tall: its upper row is a wall row. A passage through a wall between two
+rooms side by side is a floor cell with a wall face above it. No piece opens an east or west
+wall: only the exit in a south wall is an edge that the player walks onto. The content test
+checks this.
 
 **Keep every floor cell reachable.** Furniture blocks most of its cell, so a floor cell with
 furniture or walls on all four sides cannot be reached. Keep furniture out of doorways and
@@ -134,9 +135,13 @@ the bands of each edge cell:
 | `0x0C` | `EDGE_RIGHT_DOT_LEFT` | right, top-left dot | West wall of one room and outer corner of another. |
 
 An edge cell with no band and no dot is void. These twelve pieces cover every room shape,
-including walls one cell thick. A wall row cell needs no edge cell above it, because the
-wall face carries its own top band. A wall one cell thick between a room above and a room
-below is a row of wall faces: their top band is the south wall of the upper room.
+including walls one cell thick. A wall one cell thick between a room above and a room
+below is a row of wall faces with no edge cell above them: their top band is the south wall of
+the upper room. **Such a wall runs into more wall at both ends.** Where a wall face has floor
+above it, the cells on its left and right are never room cells, or the wall has no top. A passage
+one cell wide that steps sideways makes this fault unless two rows separate the step from the
+floor above: run the passage straight, or give the wall an edge cell above it. The content test
+checks the rule.
 
 ## Wall faces
 
@@ -158,15 +163,15 @@ pieces have no end pieces, so they cannot stand next to a room cell.
 
 ## Exits
 
-An exit replaces an edge cell and is fully walkable. These have the same names and IDs in
-all three tilesets.
+An exit replaces an edge cell and is fully walkable. It has the same name and ID in all three
+tilesets.
 
 | Hex | Symbol | Replaces | Meaning |
 | --- | --- | --- | --- |
 | `0x0D` | `EDGE_TOP_EXIT` | `EDGE_TOP` | Way out through the south wall. The usual exit of a room. |
-| `0x0E` | `EDGE_LEFT_EXIT` | `EDGE_LEFT` | Way out through the east wall of the room on its left. |
-| `0x0F` | `EDGE_RIGHT_EXIT` | `EDGE_RIGHT` | Way out through the west wall of the room on its right. |
-| `0x1C` | `EDGE_LEFT_RIGHT_EXIT` | `EDGE_LEFT_RIGHT` | Open passage through a wall one cell thick, between two rooms side by side. |
+
+There is no exit through an east or west wall: it would lack the wall face that the view needs
+on its north side. Join rooms side by side with floor under a wall face.
 
 Each tileset adds doorways of its own in the wall row and the floor. These rules apply to
 all of them:
@@ -176,8 +181,8 @@ all of them:
   `portal`. See the entrance rules in [AUTHORING.md](AUTHORING.md#entrances).
 - **Give every walkable exit a handler that teleports.** The cells have no collision.
   Without a handler the player walks onto the cell and stops in the wall.
-- **`EDGE_LEFT_RIGHT_EXIT` and `ARCHWAY` need no handler.** They join two rooms of the same
-  map, and the player walks through.
+- **`ARCHWAY` needs no handler.** It joins two rooms of the same map, and the player walks
+  through.
 - **The player leaves by walking.** Walking onto an exit leaves the room with no button
   press. Entering from outdoors is the opposite: the player activates a door.
 - Keep the floor cell in front of every exit clear of furniture.
@@ -473,8 +478,8 @@ phase layer atlases and the ambient classes. The house tileset's layers are
   the cells of their family. A tile floor uses one tile cell throughout.
 - No chair, stool, plant, vase or other piece that leaves its cell partly empty stands
   on `FLOOR_CHECKER`.
-- Every walkable exit has a handler point that teleports, except `ARCHWAY` and
-  `EDGE_LEFT_RIGHT_EXIT`. The floor cell in front of every exit is clear.
+- Every walkable exit has a handler point that teleports, except `ARCHWAY`. The floor cell in
+  front of every exit is clear.
 - Every house room has a `<House>Exit` point with `leave_house`, a matching `<House>Door`
   outdoors, and an entry in `HOUSE_LINKS`.
 - No other room is on screen from any cell the player can stand on.

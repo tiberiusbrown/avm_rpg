@@ -1,7 +1,8 @@
 """Content checks: the village and forest clearing, the house interiors with the shop, the inn
 and the abandoned house, the boulder gate, the cave under the clearing, the laser vault, the
-inscription shrine, the ritual chamber and the tile semantics that assets/maps/AUTHORING.md,
-AUTHORING_INTERIOR.md and AUTHORING_DUNGEON.md describe."""
+inscription shrine, the crystal cave, the ritual chamber and the tile semantics that
+assets/maps/AUTHORING.md, AUTHORING_INTERIOR.md, AUTHORING_CAVE.md and AUTHORING_DUNGEON.md
+describe."""
 
 import re
 import sys
@@ -19,7 +20,7 @@ maps, tiles, names = load_world(ROOT)
 by_symbol = {m.symbol: m for m in maps}
 assert set(by_symbol) == {
     "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "LASER_VAULT",
-    "INSCRIPTION_SHRINE"}
+    "INSCRIPTION_SHRINE", "CRYSTAL_CAVE"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -284,7 +285,11 @@ assert {o["handler"] for o in interiors.objects if o["handler"]} == {
 # the open southern clearing included.
 south = cells_of("SouthClearing")
 outdoors = Ground(m)
-walked = outdoors.walk(start)
+# A cave mouth or a mine door takes the player away as they step onto it, so no walk goes through
+# one to the raised ground behind it.
+passages = {position(name) for name, o in names.items()
+            if o["area"] == m.area and o["handler"] == "take_passage"}
+walked = outdoors.walk(start, avoid=passages)
 assert not any(
     x <= 0 or y <= 0 or x >= outdoors.width - 16 or y >= outdoors.height - 16 for x, y in walked
 ), "the player can reach the edge of the map"
@@ -301,7 +306,7 @@ cliff_outline = {
 }
 unreached = {
     (x, y) for y in range(m.height) for x in range(m.width)
-    if tiles[at(x, y)]["collision"] == 0 and (x, y) not in seen
+    if tiles[at(x, y)]["collision"] == 0 and (x, y) not in seen | passages
 }
 while unreached:
     first = unreached.pop()
@@ -317,7 +322,8 @@ while unreached:
     outline, queue = set(pocket), deque(pocket)
     while queue:
         for x, y in adjacent(queue.popleft()):
-            if 0 <= x < m.width and 0 <= y < m.height and (x, y) not in outline and at(x, y) not in cliff_outline:
+            if (0 <= x < m.width and 0 <= y < m.height and (x, y) not in outline
+                    and (x, y) not in passages and at(x, y) not in cliff_outline):
                 assert (x, y) not in seen, f"walled-off ground near {first}"
                 outline.add((x, y))
                 queue.append((x, y))
@@ -833,13 +839,14 @@ WALL_ROWS = {
     "cave": set(range(0x10, 0x20)),
     "dungeon": (set(range(0x10, 0x24)) | set(range(0x40, 0x4A))) - {0x1C, 0x44},
 }
-EDGE_CELLS = set(range(0x01, 0x10)) | {0x1C}
+EDGE_CELLS = set(range(0x01, 0x0E))
 
 
 def check_north_walls(area):
     """In the 3/4 view the north side of every floor shows a wall. A floor or furniture cell has
-    another one above it or a wall row cell, never an edge or the void. This holds for the side
-    passages too; only the exit in a south wall is an edge that the player walks onto."""
+    another one above it or a wall row cell, never an edge or the void. This holds for passages
+    that run east and west too; only the exit in a south wall is an edge that the player walks
+    onto."""
     walls = WALL_ROWS[area.tileset]
 
     def cell(x, y):
@@ -851,8 +858,7 @@ def check_north_walls(area):
     for y in range(area.height):
         for x in range(area.width):
             value = cell(x, y)
-            walked_edge = value in EDGE_CELLS and area.tiles[value]["collision"] == 0
-            if not room(value) and not (walked_edge and area.tiles[value]["symbol"] != "EDGE_TOP_EXIT"):
+            if not room(value):
                 continue
             above = cell(x, y - 1)
             assert room(above) or above in walls, (
@@ -860,9 +866,31 @@ def check_north_walls(area):
             )
 
 
+def check_wall_tops(area):
+    """A wall face with floor directly above it has no top of its own. That reads only as a wall
+    between two rooms, which runs into more wall at both ends. Where an end of it stands open to
+    floor, as at a one-cell jog in a passage, it is a wall with no top."""
+    walls = WALL_ROWS[area.tileset]
+
+    def cell(x, y):
+        return area.data[y * area.width + x] if 0 <= x < area.width and y >= 0 else 0
+
+    def room(value):
+        return value != 0 and value not in walls and value not in EDGE_CELLS
+
+    for y in range(1, area.height):
+        for x in range(area.width):
+            if cell(x, y) not in walls or not room(cell(x, y - 1)):
+                continue
+            assert not room(cell(x - 1, y)) and not room(cell(x + 1, y)), (
+                f"{area.symbol}: the wall at {(x, y)} has no top: floor lies above it and beside it"
+            )
+
+
 for area in maps:
     if area.tileset in WALL_ROWS:
         check_north_walls(area)
+        check_wall_tops(area)
     check_rugs(area)
 assert any(tile["symbol"].startswith("RUG_") for tile in (house[v] for v in interiors.data))
 
@@ -927,10 +955,10 @@ for chimney, roof in (("ROOF_FLAT_CHIMNEY", 0xB5), ("ROOF_SLOPE_CHIMNEY", 0x92))
 # AUTHORING_DUNGEON.md. The three tilesets share their room pieces, cell for cell.
 INTERIOR_TILESETS = {
     "house": {
-        "named": 118,
+        "named": 115,
         "walkable": {
-            "ARCHWAY", "DEBRIS", "FLOOR_SCRATCHES", "DOORMAT", "DOOR_OPEN", "EDGE_LEFT_EXIT",
-            "EDGE_LEFT_RIGHT_EXIT", "EDGE_RIGHT_EXIT", "EDGE_TOP_EXIT", "FLOOR_CHECKER",
+            "ARCHWAY", "DEBRIS", "FLOOR_SCRATCHES", "DOORMAT", "DOOR_OPEN", "EDGE_TOP_EXIT",
+            "FLOOR_CHECKER",
             "FLOOR_PLAIN_A", "FLOOR_PLAIN_B", "FLOOR_STONE_A", "FLOOR_STONE_B",
             "FLOOR_TILE_A", "FLOOR_TILE_B", "FLOOR_WOOD_A", "FLOOR_WOOD_B",
             "FLOOR_WOOD_C", "FLOOR_WOOD_D", "LADDER_UP", "RUG_BOTTOM",
@@ -941,25 +969,24 @@ INTERIOR_TILESETS = {
         },
     },
     "cave": {
-        "named": 98,
+        "named": 106,
         "walkable": {
-            "BONES", "BRIDGE_HORIZONTAL", "BRIDGE_VERTICAL", "EDGE_LEFT_EXIT",
-            "EDGE_LEFT_RIGHT_EXIT", "EDGE_RIGHT_EXIT", "EDGE_TOP_EXIT", "FLOOR_A",
+            "BONES", "BRIDGE_HORIZONTAL", "BRIDGE_VERTICAL", "EDGE_TOP_EXIT", "FLOOR_A",
             "FLOOR_B", "FLOOR_C", "FLOOR_MOSS", "GATE_FRONT_OPEN",
             "GATE_SIDE_OPEN", "LADDER_DOWN", "LADDER_UP", "PRESSURE_PLATE",
             "PRESSURE_PLATE_DOWN", "PUDDLE", "RAIL_EAST_NORTH", "RAIL_EAST_SOUTH",
             "RAIL_HORIZONTAL", "RAIL_VERTICAL", "RAIL_WEST_NORTH", "RAIL_WEST_SOUTH",
-            "TUNNEL", "VENT",
+            "SPIKES_DOWN", "SPIKES_UP", "SPIKES_WARNING", "STONE_CRACKING", "STONE_FIXED",
+            "STONE_PHASING", "TUNNEL", "VENT",
         },
     },
     "dungeon": {
-        "named": 143,
+        "named": 140,
         "walkable": {
             "ARCHWAY", "BARS_DOOR_OPEN", "BLOCK_LOWERED", "BONES",
             "CARPET_BOTTOM", "CARPET_BOTTOM_LEFT", "CARPET_BOTTOM_RIGHT", "CARPET_CENTER",
             "CARPET_LEFT", "CARPET_RIGHT", "CARPET_TOP", "CARPET_TOP_LEFT",
-            "CARPET_TOP_RIGHT", "DUNGEON_DOOR_OPEN", "EDGE_LEFT_EXIT", "EDGE_LEFT_RIGHT_EXIT",
-            "EDGE_RIGHT_EXIT", "EDGE_TOP_EXIT", "FLOOR_A", "FLOOR_B",
+            "CARPET_TOP_RIGHT", "DUNGEON_DOOR_OPEN", "EDGE_TOP_EXIT", "FLOOR_A", "FLOOR_B",
             "FLOOR_CRACKED", "FLOOR_GRATE", "GATE_FRONT_OPEN", "GATE_SIDE_OPEN",
             "LADDER_UP", "PRESSURE_PLATE", "PRESSURE_PLATE_DOWN", "PUDDLE",
             "RUNE", "RUNE_LIT", "SPIKES_DOWN", "STAIRS_DOWN",
@@ -973,10 +1000,11 @@ INTERIOR_TILESETS = {
 SHARED = [
     "EDGE_TOP", "EDGE_LEFT", "EDGE_RIGHT", "EDGE_TOP_LEFT", "EDGE_TOP_RIGHT", "EDGE_LEFT_RIGHT",
     "EDGE_TOP_LEFT_RIGHT", "EDGE_DOT_LEFT", "EDGE_DOT_RIGHT", "EDGE_DOT_BOTH", "EDGE_LEFT_DOT_RIGHT",
-    "EDGE_RIGHT_DOT_LEFT", "EDGE_TOP_EXIT", "EDGE_LEFT_EXIT", "EDGE_RIGHT_EXIT",
+    "EDGE_RIGHT_DOT_LEFT", "EDGE_TOP_EXIT",
     "WALL", "WALL_END_LEFT", "WALL_END_RIGHT", "WALL_PILLAR",
 ]
-EXITS = {"EDGE_TOP_EXIT", "EDGE_LEFT_EXIT", "EDGE_RIGHT_EXIT", "EDGE_LEFT_RIGHT_EXIT"}
+# The one walkable edge: the way out through a south wall.
+EXITS = {"EDGE_TOP_EXIT"}
 interior_records = {}
 for name, expected in INTERIOR_TILESETS.items():
     records = tileset(ROOT / f"assets/tilesets/{name}.tsx")
@@ -985,8 +1013,10 @@ for name, expected in INTERIOR_TILESETS.items():
     assert records[0]["symbol"] == "EMPTY" and records[0]["collision"] == 0xFFFF
     masks = {tile["symbol"]: tile["collision"] for tile in records.values()}
     index_of = {tile["symbol"]: index for index, tile in records.items()}
-    assert [index_of[piece] for piece in SHARED] == list(range(0x01, 0x14)), name
-    assert index_of["EDGE_LEFT_RIGHT_EXIT"] == 0x1C
+    assert [index_of[piece] for piece in SHARED] == [*range(0x01, 0x0E), *range(0x10, 0x14)], name
+    # A side opening would lack the wall face that the 3/4 view needs on its north side, so no
+    # piece opens an east or west wall. A passage that way is floor under a wall face.
+    assert not any(s.startswith("EDGE_") and s.endswith("_EXIT") and s not in EXITS for s in masks), name
     assert {s for s, mask in masks.items() if mask == 0} == expected["walkable"], name
     # The room's structure blocks its whole cell. Everything that stands on the floor blocks
     # where its art is, and it always blocks somewhere.
@@ -1033,6 +1063,9 @@ ALIKE = (
     ("ROCK_SMALL", "ROCK_FLAT"), ("TORCH_POST", "FLAG"),
     ("PRESSURE_PLATE", "PRESSURE_PLATE_DOWN"),
     ("MIRROR_SLASH", "MIRROR_BACKSLASH"),
+    ("SPIKES_DOWN", "SPIKES_WARNING", "SPIKES_UP"),
+    ("PULSE_CRYSTAL", "PULSE_CRYSTAL_CHARGING"),
+    ("STONE_FIXED", "STONE_PHASING", "STONE_CRACKING"),
 )
 shared_masks = {}
 for name, records in {**interior_records, "world": world_records}.items():
@@ -1470,6 +1503,166 @@ for x, y in everywhere:
         for cy in range(chunk_y, chunk_y + CHUNK_HEIGHT)
     ), f"no ambient tile in the chunk of {(x, y)}"
 
+# The crystal cave, behind a cave mouth in the cliffs north of Eliza's house.
+mouth_cell = position("CrystalCaveEntrance")
+assert tiles[at(*mouth_cell)]["symbol"] == "CLIFF_CAVE"
+assert names["CrystalCaveEntrance"]["handler"] == "take_passage"
+eliza_door = position("ElizaDoor")
+assert abs(mouth_cell[0] - eliza_door[0]) <= 2 and mouth_cell[1] < eliza_door[1] - 3
+below_mouth = mouth_cell[0], mouth_cell[1] + 1
+assert below_mouth in seen & standing_tiles(Ground(m, blocked=gate).walk(village_side))
+assert mouth_cell in standing_tiles(Ground(m).walk(below_mouth))
+
+cave = by_symbol["CRYSTAL_CAVE"]
+assert cave.tileset == "cave" and 255 not in cave.data
+assert {o["handler"] for o in cave.objects if o["handler"]} == {
+    "crystal_cave_pulse_crystal", "crystal_cave_shockwaves", "crystal_cave_spikes",
+    "crystal_cave_stone", "open_chest", "press_plate", "show_state", "take_passage"}
+cave_logic = " ".join((ROOT / "src/logic/area_crystal_cave.h").read_text().split())
+assert "{positions::CrystalCaveEntrance, positions::CrystalCaveExit, -1}" in cave_logic
+assert "{positions::CrystalCaveExit, positions::CrystalCaveRoomsRegion}" in cave_logic
+for kind, marker in (("PLATE", "Plate"), ("GATE", "Shortcut"), ("CHEST", "Chest")):
+    assert f"{{MECHANISM_{kind}, one_cell(positions::CrystalCave{marker})," in cave_logic, marker
+rules = (ROOT / "src/logic/crystal_cave.h").read_text()
+
+
+def crystal_tile(x, y):
+    if not (0 <= x < cave.width and 0 <= y < cave.height):
+        return None
+    return cave.tiles[cave.data[y * cave.width + x]]
+
+
+def listed(name):
+    """The markers that an array of crystal_cave.h lists, in its order."""
+    body = re.search(rf"{name}\[\] = \{{(.*?)\}};", rules, re.DOTALL).group(1)
+    return [marker.removesuffix("Region") for marker in re.findall(r"positions::(\w+)", body)]
+
+
+def handled(handler):
+    return {n for n, o in names.items() if o["area"] == cave.area and o["handler"] == handler}
+
+
+# The cave has one way in and out, and nothing else looks like another.
+way_out = position("CrystalCaveExit")
+assert handled("take_passage") == {"CrystalCaveExit"}
+placed = [crystal_tile(x, y)["symbol"] for y in range(cave.height) for x in range(cave.width)]
+assert placed.count("EDGE_TOP_EXIT") == 1 and crystal_tile(*way_out)["symbol"] == "EDGE_TOP_EXIT"
+assert not {"TUNNEL", "TUNNEL_BARRED", "LADDER_UP", "LADDER_DOWN"} & set(placed)
+arrival = way_out[0], way_out[1] - 1
+marked = {position(n) for n, o in names.items() if o["handler"] and o["area"] == cave.area
+          and len(o["points"]) == 1}
+assert arrival not in marked
+
+# The vault's chest, and the shortcut: a gate that fills a short passage, with its plate between it
+# and the vault.
+chest, plate = position("CrystalCaveChest"), position("CrystalCavePlate")
+gate_cell = position("CrystalCaveShortcut")
+assert handled("open_chest") == {"CrystalCaveChest"} and handled("press_plate") == {"CrystalCavePlate"}
+assert handled("show_state") == {"CrystalCaveShortcut"}
+for cell, symbol_name in ((chest, "CHEST_CLOSED"), (plate, "PRESSURE_PLATE"),
+                          (gate_cell, "GATE_FRONT")):
+    assert crystal_tile(*cell)["symbol"] == symbol_name, (cell, symbol_name)
+assert plate == (gate_cell[0], gate_cell[1] - 1)
+assert all(crystal_tile(gate_cell[0] + side, gate_cell[1])["collision"] == 0xFFFF
+           for side in (-1, 1))
+
+# Every obstacle that the rules name is on the map with its handler, and no other is.
+fields = listed("SPIKE_FIELDS")
+assert set(fields) == handled("crystal_cave_spikes") and len(fields) == 4
+crystals = listed("PULSE_CRYSTALS")
+assert set(crystals) == handled("crystal_cave_pulse_crystal") and len(crystals) == 2
+stones = listed("STEPPING_STONES")
+assert set(stones) == handled("crystal_cave_stone") and len(stones) == 12
+assert handled("crystal_cave_shockwaves") == {"CrystalCaveShockwaves"}
+
+# Each spike field is a band across the whole gallery, so no way leads round it, and at least two
+# columns of safe floor lie between one field and the next.
+columns = []
+for name in fields:
+    cells = cells_of(name)
+    assert all(crystal_tile(*cell)["symbol"] == "SPIKES_DOWN" for cell in cells), name
+    left, right = min(x for x, _ in cells), max(x for x, _ in cells)
+    top, bottom = min(y for _, y in cells), max(y for _, y in cells)
+    assert cells == {(x, y) for x in range(left, right + 1) for y in range(top, bottom + 1)}
+    for x in range(left, right + 1):
+        assert crystal_tile(x, top - 1)["collision"] and crystal_tile(x, bottom + 1)["collision"], name
+    columns.append((left, right))
+assert all(b[0] - a[1] - 1 >= 2 for a, b in zip(columns, columns[1:])), "fields too close"
+
+# The grotto's rock and crystals are exactly what stops a wave: every other cell of its floor is
+# open ground.
+grotto = cells_of("CrystalCaveShockwaves")
+rock_names = listed("SHOCKWAVE_ROCKS")
+rock_cells = set().union(*(cells_of(name) for name in rock_names))
+assert all(n in names for n in rock_names) and len(rock_names) == len(
+    [n for n in names if re.fullmatch(r"CrystalCaveRock[A-Z]", n)])
+crystal_cells = {position(name) for name in crystals}
+assert rock_cells | crystal_cells <= grotto and not rock_cells & crystal_cells
+for cell in grotto:
+    tile = crystal_tile(*cell)
+    assert (tile["collision"] != 0) == (cell in rock_cells or cell in crystal_cells), cell
+assert all(crystal_tile(*cell)["symbol"] == "PULSE_CRYSTAL" for cell in crystal_cells)
+
+# The chasm: the map shows no phasing stone, and the way over runs from the east bank, stone by
+# stone in the rules' order, with a permanent stone between each group of three and the next.
+stone_cells = [position(name) for name in stones]
+for cell in stone_cells:
+    assert crystal_tile(*cell)["symbol"].startswith("CHASM"), cell
+fixed = {(x, y) for y in range(cave.height) for x in range(cave.width)
+         if crystal_tile(x, y)["symbol"] == "STONE_FIXED"}
+assert len(fixed) == 3
+crossing = []
+rests = []
+for group in range(4):
+    chain = stone_cells[group * 3:group * 3 + 3]
+    assert all(b in adjacent(a) for a, b in zip(chain, chain[1:])), group
+    crossing += chain
+    if group < 3:
+        rest = [cell for cell in fixed if cell in adjacent(chain[-1])
+                and cell in adjacent(stone_cells[group * 3 + 3])]
+        assert len(rest) == 1, group
+        rests += rest
+        crossing += rest
+assert set(rests) == fixed
+bank = crossing[0][0] + 1, crossing[0][1]
+far_bank = crossing[-1][0] - 1, crossing[-1][1]
+assert all(crystal_tile(*cell)["symbol"].startswith("FLOOR_") for cell in (bank, far_bank))
+# No cell of the way touches another except the one before and after it, so the order holds.
+for i, a in enumerate(crossing):
+    for j, b in enumerate(crossing):
+        assert (b in adjacent(a)) == (abs(i - j) == 1), (i, j)
+
+# With the shortcut shut, the vault lies beyond the chasm alone. Over the stones the traveler
+# reaches the chest and the plate, and the open shortcut then leads straight between the vault and
+# the first chamber.
+front = chest[0], chest[1] + 1
+shut = standing_tiles(Ground(cave).walk(arrival))
+standing = standing_tiles(Ground(cave, opened=set(stone_cells)).walk(arrival))
+assert bank in shut and far_bank not in shut, "the chasm can be crossed without the stones"
+assert not {front, plate} & shut, "the vault can be entered without the obstacles"
+assert {far_bank, front, plate} <= standing, "the vault cannot be reached"
+shortcut = standing_tiles(Ground(cave, opened={gate_cell}).walk(arrival))
+assert {front, plate, far_bank} <= shortcut and bank in shortcut
+without = standing_tiles(Ground(cave, opened={gate_cell}, blocked={bank}).walk(arrival))
+assert front in without, "the shortcut does not lead to the vault"
+everywhere_below = standing_tiles(Ground(cave, opened=set(stone_cells) | {gate_cell}).walk(arrival))
+rooms = cells_of("CrystalCaveRooms")
+assert everywhere_below - {way_out} <= rooms, "CrystalCaveRooms does not cover the cave"
+for cell in rooms:
+    if crystal_tile(*cell)["collision"] == 0 and cell != gate_cell:
+        assert cell in everywhere_below, f"the cave floor at {cell} is walled off"
+for x, y in everywhere_below:
+    assert any(
+        (tile := crystal_tile(x + dx, y + dy)) and any(rows is not None for rows in tile["phases"])
+        for dx in range(-5, 6) for dy in range(-3, 4)
+    ), f"nothing moves in sight of {(x, y)}"
+    chunk_x, chunk_y = x // CHUNK_WIDTH * CHUNK_WIDTH, y // CHUNK_HEIGHT * CHUNK_HEIGHT
+    assert any(
+        (tile := crystal_tile(cx, cy)) and tile["ambient"] != "none"
+        for cx in range(chunk_x, chunk_x + CHUNK_WIDTH)
+        for cy in range(chunk_y, chunk_y + CHUNK_HEIGHT)
+    ), f"no ambient tile in the chunk of {(x, y)}"
+
 # The overlay's turned mirrors are the dungeon tiles themselves in every phase.
 overlay_names = re.search(r"enum OVERLAY_FRAME : uint8_t \{(.*?)\};",
                           (ROOT / "src/overlay.h").read_text(), re.DOTALL).group(1)
@@ -1527,6 +1720,6 @@ for script, beats in load_scripts(ROOT):
 print(
     "PASS village and clearings, trap-free boulder gate, sealed border and open southern clearing, "
     "linked houses, roof and rug joins, the shop, the inn, the abandoned house, the lights-out "
-    "cave, the laser vault, the inscription shrine, tile semantics, no guest allocations and only "
-    "played sound effects and spoken dialog"
+    "cave, the laser vault, the inscription shrine, the crystal cave, tile semantics, no guest "
+    "allocations and only played sound effects and spoken dialog"
 )

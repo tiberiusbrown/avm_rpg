@@ -78,6 +78,8 @@ struct ExplorationWorkspace {
     // The area whose tiles the window holds, or 0 when the window must be loaded. The window is
     // exactly the assets' tiles at its origin, until a tile edit or a battle changes it.
     uint8_t tile_area;
+    // Whether the latest world update ended in the traveler's defeat; see hazard.h.
+    bool defeat_struck;
     // The overlay of the latest tile pass.
     TileOverlay overlay;
     QuestWorkspace quest;
@@ -120,6 +122,7 @@ inline constexpr uint8_t& candidate_count = runtime_workspace.explore.candidate_
 inline constexpr FootCache& foot_cache = runtime_workspace.explore.foot;
 inline constexpr ChunkPlan& chunk_plan = runtime_workspace.explore.plan;
 inline constexpr uint8_t& tile_area = runtime_workspace.explore.tile_area;
+inline constexpr bool& defeat_struck = runtime_workspace.explore.defeat_struck;
 inline constexpr TileOverlay& tile_overlay = runtime_workspace.explore.overlay;
 inline constexpr QuestWorkspace& quest_workspace = runtime_workspace.explore.quest;
 inline constexpr BattleState (&ply_state)[BATTLE_AI_DEPTH] = runtime_workspace.battle.ply_state;
@@ -136,8 +139,9 @@ static_assert(offsetof(CutsceneStage, cache) ==
 static_assert(sizeof(ChunkPlan) == 8 + 4 * (1 + CHUNK_PLAN_CAPACITY), "byte-sized plan entries");
 static_assert(sizeof(QuestWorkspace) == 3 * 7 + 1 + 2 + QUEST_BYTES + 3, "byte-sized quest state");
 static_assert(sizeof(ExplorationWorkspace) ==
-                  132 + sizeof(ChunkPlan) + 1 + sizeof(TileOverlay) + sizeof(QuestWorkspace),
-              "tile window, camera, admission, foot cache, chunk plan, overlay and quest state");
+                  132 + sizeof(ChunkPlan) + 2 + sizeof(TileOverlay) + sizeof(QuestWorkspace),
+              "tile window, camera, admission, foot cache, chunk plan, defeat, overlay and quest "
+              "state");
 static_assert(sizeof(ExplorationWorkspace) <= sizeof(BattleWorkspace),
               "exploration must fit in the share that the battle search sizes");
 static_assert(sizeof(CutsceneStage) <= sizeof(BattleWorkspace),

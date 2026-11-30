@@ -32,7 +32,7 @@ WATCH_FRACTION = 0.8
 # scenario that watches the opening cutscene; the others start past it.
 CASES = [
     ("rpg_qa", "", "battle-classes"),  # Battle entry and every attack animation.
-    ("rpg_qa", "", "battle"),  # A battle to victory, the battle menu, Resign and Game Over.
+    ("rpg_qa", "", "battle"),  # Victory, the battle menu, Resign, Game Over and an obstacle's.
     ("rpg_qa", "", "boot"),  # Title, audio and every frame of the opening.
     ("rpg_qa", "", "gate"),  # The longest exploration frames.
     ("rpg_qa", "", "smoke"),  # Input, menus, save and restart.

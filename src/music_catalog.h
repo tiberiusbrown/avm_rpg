@@ -13,6 +13,8 @@ constexpr MUSIC_TRACK area_music(uint8_t area) {
             return MUSIC_CAVE;
         case AREA_INSCRIPTION_SHRINE:
             return MUSIC_CAVE;
+        case AREA_CRYSTAL_CAVE:
+            return MUSIC_CAVE;
         default: return MUSIC_DEFAULT;
     }
 }

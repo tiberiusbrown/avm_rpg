@@ -211,8 +211,39 @@ one. Put rewards where a person might have left them. Use sightlines and
 nearby clues to show the relationship between a mechanism and its effect.
 Players should be able to reason through it from observation. Walk every
 relevant configuration, including dead ends, reverse entry, changing a
-lever twice, returning through a hazard, and reloading on either side of a
-barrier. Preserve a way out.
+lever twice, returning through a hazard, and loading a save after leaving.
+Preserve a way out.
+
+A puzzle dungeon allows [no saving](game_logic.md#16-pause-menu-unlocks):
+leave its area out of `area_allows_saving` (`src/save_areas.h`), where only the
+outdoors and friendly interiors are listed. Where the way to the far end is
+long or dangerous, open a way back from there, such as a passage that a plate or
+lever unlocks, so that nothing has to be crossed twice, and keep one way in and
+out.
+
+### Obstacles that kill
+
+An obstacle that can end the game, such as the crystal cave's spikes, waves and stepping stones,
+uses the shared [environmental defeat](game_logic.md#77-environmental-defeat) (`src/hazard.h`)
+and these rules:
+
+- **Keep time with the shared obstacle clock** (`src/logic/obstacle_clock.h`), whose header says
+  how to use it. It reads `game.ticks` and keeps no state, so every attempt meets the same rhythm,
+  and a cycle of any rate runs on without a skip when the counter wraps. Give obstacles with
+  different periods their own rates, and start their sounds with `obstacle_clock_reaches()`.
+- **Judge in the gameplay stage** and call `player_defeat()`. It runs before the tile reload and
+  the overlap repair. Show the obstacle in the tile pass from the same rules, so what strikes is
+  what is on screen. Ground that comes and goes is a real tile substitution, never an overlay,
+  so collision follows it.
+- **Warn before striking**, on screen and in sound: a tell on the thing itself, and one on the
+  ground it will strike when the thing may be off screen.
+- **Allow no saving** in its area. Every attempt then starts from a save made outside, and no
+  obstacle has to be eased for a load.
+- **Give safe ground between obstacles**, and windows long enough to react: a second or more in
+  which setting out gets across without stopping.
+- **Prove it natively.** Search the positions and ticks to show that every course can be crossed
+  both ways from any tick, that none can be walked around, and replay the routes through the
+  engine, as `tests/test_crystal_cave.cpp` does.
 
 ### Debug starts
 
@@ -252,9 +283,10 @@ challenge and explain their presence through the setting.
 Teach mechanics through early choices and clear landmarks. Signal danger
 before contact, keep early battles manageable (the first need not be impossible
 to lose, only easy), and put recovery and saving
-within reach. A defeat returns the player to the title screen. Use existing
-art, animation, audio, services, and mechanisms before adding new systems.
-Keep return walks short and let players decide what to pursue next.
+within reach. A defeat, in battle or by an obstacle, returns the player to the
+title screen. Use existing art, animation, audio, services, and mechanisms
+before adding new systems. Keep return walks short and let players decide what
+to pursue next.
 
 Read the [outdoor guide](../assets/maps/AUTHORING.md) and the relevant
 [interior](../assets/maps/AUTHORING_INTERIOR.md),
@@ -274,6 +306,7 @@ owning area's code.
 - [ ] Check navigation, doors, portal arrivals, NPC approaches, and actor retirement.
 - [ ] Try alternate orders, cancellation, repeat interactions, save/load, and post-quest reactions.
 - [ ] Try puzzle branches and returns, including saving on either side of a mechanism.
+- [ ] For obstacles that kill, check the traversal windows, the warnings, saves and retries.
 - [ ] Check warnings, recovery, readable dialog, and one-time rewards.
 - [ ] Give a new puzzle area its [debug start](#debug-starts), and leave `DEBUG_START` at
       `DEBUG_START_NONE`.

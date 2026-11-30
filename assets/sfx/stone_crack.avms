@@ -1,0 +1,16 @@
+// A stepping stone cracks under the traveler: grit breaking loose over a low creak.
+sfx
+volume max
+automation 8ms
+instrument grit {
+    wave noise volume 11
+    noise_retrigger { every 24ms seed 5 }
+    volume_slide { to 0 over 280ms }
+}
+instrument creak {
+    wave pulse duty 12.5% volume 8
+    frequency_slide { delta -700cents over 200ms }
+    volume_slide { to 0 over 240ms }
+}
+channel 1 creak octave 3 { a:240ms }
+channel 3 grit octave 3 { c:280ms }

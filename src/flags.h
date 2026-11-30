@@ -42,6 +42,9 @@ enum FLAG : uint16_t {
     // The inscription shrine.
     FLAG_INSCRIPTION_SHRINE_SOLVED, // The four seals were lit in order: the gates stay open.
     FLAG_INSCRIPTION_SHRINE_LOOTED, // The chest of the sealed chamber was opened.
+    // The crystal cave.
+    FLAG_CRYSTAL_CAVE_SHORTCUT, // The plate by the vault was pressed: the shortcut stays open.
+    FLAG_CRYSTAL_CAVE_LOOTED,   // The chest of the vault was opened.
     FLAG_COUNT
 };
 

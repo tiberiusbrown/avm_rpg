@@ -43,6 +43,12 @@ inline constexpr uint8_t INSCRIPTION_SHRINE_CHUNK_COLUMNS = 3;
 inline constexpr uint8_t INSCRIPTION_SHRINE_CHUNK_ROWS = 4;
 extern uint8_t const PROGMEM INSCRIPTION_SHRINE_TILES[];
 extern Area const PROGMEM INSCRIPTION_SHRINE_AREA;
+inline constexpr uint8_t CRYSTAL_CAVE_WIDTH = 45;
+inline constexpr uint8_t CRYSTAL_CAVE_HEIGHT = 27;
+inline constexpr uint8_t CRYSTAL_CAVE_CHUNK_COLUMNS = 6;
+inline constexpr uint8_t CRYSTAL_CAVE_CHUNK_ROWS = 7;
+extern uint8_t const PROGMEM CRYSTAL_CAVE_TILES[];
+extern Area const PROGMEM CRYSTAL_CAVE_AREA;
 // Pixels per tile of WORLD_MAP_SPRITE.
 inline constexpr uint8_t WORLD_MAP_SCALE = 2;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
@@ -53,4 +59,5 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {4, 10, 9, 2, 3},
     {5, 19, 11, 3, 3},
     {6, 21, 14, 3, 4},
+    {7, 45, 27, 6, 7},
 };

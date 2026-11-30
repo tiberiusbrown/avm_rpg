@@ -1,5 +1,6 @@
 #include "encounter.h"
 #include "chunk.h"
+#include "hazard.h"
 #include "logic/npc_logic.h"
 #include "quest.h"
 #include "world_assets.h"
@@ -8,6 +9,36 @@
 
 uint8_t frame_pressed;
 bool teleported;
+
+void player_defeat() {
+    defeat_struck = true;
+}
+
+bool player_defeated() {
+    return defeat_struck;
+}
+
+bool player_foot_overlaps(TileRegion region) {
+    if(region.origin.area != game.area)
+        return false;
+    uint16_t const left = region.origin.x * TILE, top = region.origin.y * TILE;
+    return (uint16_t)(game.player.x + FOOT_RIGHT) >= left &&
+           (uint16_t)(game.player.x + FOOT_LEFT) < (uint16_t)(left + region.width * TILE) &&
+           (uint16_t)(game.player.y + FOOT_BOTTOM) >= top &&
+           (uint16_t)(game.player.y + FOOT_TOP) < (uint16_t)(top + region.height * TILE);
+}
+
+bool player_foot_first_in(TileRegion region, TileRegion part) {
+    if(!player_foot_overlaps(region))
+        return false;
+    uint8_t x = (uint8_t)((game.player.x + FOOT_LEFT) >> TILE_SHIFT),
+            y = (uint8_t)((game.player.y + FOOT_TOP) >> TILE_SHIFT);
+    if(x < region.origin.x)
+        x = region.origin.x;
+    if(y < region.origin.y)
+        y = region.origin.y;
+    return part.contains({game.area, x, y});
+}
 
 // The foot position last known to be clear of terrain (foot_cache) answers for the area, the
 // position, and the terrain. Terrain changes only through tile edits and reloads that discard them,
@@ -232,6 +263,7 @@ void world_reclaim_workspace() {
     tile_area = 0;
     foot_cache.known = false;
     foot_cache.tiles_edited = false;
+    defeat_struck = false;
     overlay_invalidate();
     npc_feet_unknown();
     // The reload rebuilds the window from the world assets, and the tile pass reapplies every
@@ -526,9 +558,22 @@ static void repair_player_overlap() {
     }
 }
 
+// A gameplay handler struck the player. A simulated frame freezes the world as it struck, with its
+// tiles showing what struck; a prepared scene is never judged, as it never advances the story
+// either. Out of line, as no other frame comes here.
+RPG_NOINLINE static bool freeze_defeat(bool simulate) {
+    if(!simulate) {
+        defeat_struck = false;
+        return false;
+    }
+    refresh_tile_cache();
+    return true;
+}
+
 bool update_visible_world(uint8_t pressed, bool simulate) {
     frame_pressed = pressed;
     teleported = false;
+    defeat_struck = false;
     game.can_interact = false;
     npc_begin_frame();
 #ifndef RPG_AVM
@@ -538,6 +583,10 @@ bool update_visible_world(uint8_t pressed, bool simulate) {
     // Complete gameplay, then every tile update, before allowing blocking dialog.
     RPG_PHASE(5);
     process_all_chunks<STAGE_GAMEPLAY>();
+    // Nothing after a defeat acts, least of all the repair that would move the player off ground
+    // that vanished beneath them.
+    if(defeat_struck && freeze_defeat(simulate))
+        return false;
     // Teleports abandon outgoing gameplay. Only tiles run at the destination.
     refresh_tile_cache();
     RPG_PHASE(6);
@@ -587,6 +636,7 @@ static bool world_begin(uint8_t area, uint16_t x, uint16_t y, DIRECTION facing) 
     chunk_plan.area = 0;
     tile_area = 0;
     foot_cache.known = false;
+    defeat_struck = false;
     overlay_invalidate();
     game.area = area;
     encounter_restore();

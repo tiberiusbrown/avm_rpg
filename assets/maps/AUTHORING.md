@@ -13,9 +13,9 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 
 - `assets/maps/*.tmx`: one finite orthogonal Tiled map per area. `outdoor.tmx` is the
   forest clearings and the village. `village_interiors.tmx` holds the inside of every house,
-  `village_caves.tmx` the lights-out cave, `laser_vault.tmx` and `inscription_shrine.tmx` the two
-  dungeons, and `ritual.tmx` the ritual chamber. Each area with logic of its own has a map of its
-  own; only trivial interiors, such as the houses, share one.
+  `village_caves.tmx` the lights-out cave, `crystal_cave.tmx` the crystal cave, `laser_vault.tmx`
+  and `inscription_shrine.tmx` the two dungeons, and `ritual.tmx` the ritual chamber. Each area
+  with logic of its own has a map of its own; only trivial interiors, such as the houses, share one.
 - **Each map uses exactly one tileset**, and the game draws and collides each area with
   the tileset of its map. Outdoor maps use `world.tsx`. Tile IDs belong to a tileset, so
   the same ID is a different tile in another tileset.
@@ -733,7 +733,8 @@ gust bends it and no rabbit sits in it.
 ### Overlay art
 
 The overlay is a transparent layer that content places over the terrain and under the actors, such
-as the laser vault's beam ([chunk world](../../docs/chunk_world.md#overlay)). Its frames are
+as the laser vault's beam and the crystal cave's shockwaves
+([chunk world](../../docs/chunk_world.md#overlay)). Its frames are
 16x16 plus-mask frames in `assets/images/overlay16.png`, in rows of eight, in the order that
 `OVERLAY_FRAME` in `src/overlay.h` names them. `overlay16_phase1.png` to `_phase3.png` animate
 them in the same four phases as tiles, 160 ms each.

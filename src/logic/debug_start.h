@@ -20,6 +20,7 @@ enum DEBUG_START_AREA : uint8_t {
     DEBUG_START_LIGHTS_OUT_CAVE,
     DEBUG_START_LASER_VAULT,
     DEBUG_START_INSCRIPTION_SHRINE,
+    DEBUG_START_CRYSTAL_CAVE,
 };
 
 // The one setting: the area that the title starts in, or DEBUG_START_NONE for the normal game.
@@ -30,6 +31,7 @@ inline constexpr DEBUG_START_AREA DEBUG_START = DEBUG_START_NONE;
 void debug_start_lights_out_cave();
 void debug_start_laser_vault();
 void debug_start_inscription_shrine();
+void debug_start_crystal_cave();
 // The debug start of `area`. DEBUG_START_NONE does nothing.
 void debug_start(DEBUG_START_AREA area);
 

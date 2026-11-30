@@ -1,6 +1,6 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 29`
+**Save format:** `SAVE_VERSION = 30`
 
 **Implemented quests:** Go Home and Eliza's Giant Rat.
 
@@ -33,10 +33,12 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | `AREA_VILLAGE_CAVES` | 4 | Cave | The caves near the village, one cave to a room: the lights-out cave (10x9) |
 | `AREA_LASER_VAULT` | 5 | Dungeon | The laser vault (19x11) |
 | `AREA_INSCRIPTION_SHRINE` | 6 | Dungeon | The Forgotten Inscription (21x14) |
+| `AREA_CRYSTAL_CAVE` | 7 | Cave | The crystal cave: three obstacle chambers, a vault and a shortcut (45x27) |
 
-Each dungeon is an area of its own, with its map, area header and passage table, and lists its way
-out in a `DungeonLink` table that quest guidance reads (`handler_impl::LASER_VAULT_LINKS`,
-`INSCRIPTION_SHRINE_LINKS`). The lights-out cave is a room of `AREA_VILLAGE_CAVES`
+Each dungeon, and the crystal cave, is an area of its own, with its map, area header and passage
+table, and lists its way out in a `DungeonLink` table that quest guidance reads
+(`handler_impl::LASER_VAULT_LINKS`, `INSCRIPTION_SHRINE_LINKS`, `CRYSTAL_CAVE_LINKS`). The
+lights-out cave is a room of `AREA_VILLAGE_CAVES`
 (`handler_impl::CAVE_LINKS`). Only trivial interiors, such as the village houses, share a map.
 Cave and dungeon battlefields wait for authored encounters.
 
@@ -101,7 +103,7 @@ frame casts at most one actor, only off screen.
 
 ### 1.4 Persistent flag ledger
 
-All indices refer to save format 29.
+All indices refer to save format 30.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -129,9 +131,11 @@ All indices refer to save format 29.
 | 69 | `FLAG_INN_ROOM_RESERVED` | Paying Corwin for a room; cleared by sleeping in the free room's bed | The bed rests the party (§4.4) |
 | 70 | `FLAG_INSCRIPTION_SHRINE_SOLVED` | Lighting the shrine's fourth seal in order | Opens both gates and holds the lantern, the wall, the seals and the dresser aside (§7.5) |
 | 71 | `FLAG_INSCRIPTION_SHRINE_LOOTED` | Opening the shrine's chest | The chest stays open and empty |
+| 72 | `FLAG_CRYSTAL_CAVE_SHORTCUT` | Stepping on the crystal cave's plate beside its vault | The plate stays down and the shortcut's gate open (§7.6) |
+| 73 | `FLAG_CRYSTAL_CAVE_LOOTED` | Opening the crystal cave's chest | The chest stays open and empty |
 
-`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, and `FLAG_COUNT = 72`. The flag set occupies
-nine bytes.
+`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, and `FLAG_COUNT = 74`. The flag set occupies
+ten bytes.
 
 ### 1.5 Saved fields and transient state
 
@@ -143,13 +147,13 @@ nine bytes.
 - **Transient bits:** `transient_bits` is a `FlagSet` of 64 bits (`RPG_TRANSIENT_BITS`) for the
   state of one visit to an interior, with bit, run and byte access. Every teleport and new game
   clears it; a teleport does so only after the outgoing world has faded to black. A save keeps it,
-  so a load resumes the visit. Battles, menus, dialog and cutscenes leave it alone. The logic of
+  so a load resumes a visit to a friendly interior; a puzzle dungeon allows no saving (§1.6). Battles, menus, dialog and cutscenes leave it alone. The logic of
   the interior that the player is in decides what the bits mean: the lights-out cave bits 0–8
   (§7.3), the laser vault bits 0–3 (§7.4), the shrine bits 0–4 and the abandoned house bit 8
   (§7.5). A fact that must outlast the visit takes a world flag.
-- **Rebuilt/transient:** tile cache, overlay, camera and workspaces, the tick counter, dialog and
-  menu navigation, pending quest evaluations and notices, battle state, cutscene scenes and
-  pending contacts.
+- **Rebuilt/transient:** tile cache, overlay, camera and workspaces, dialog and
+  menu navigation, pending quest evaluations and notices, battle state, cutscene scenes,
+  pending contacts and whether the latest update ended in an obstacle's defeat (§7.7).
   Loading validates IDs, party data, flags, positions, quest invariants and the NPC pool, then
   rebuilds the view.
 - **NPC pool:** a load keeps every actor as saved: identity, position, behavior, movement
@@ -165,7 +169,8 @@ nine bytes.
 - **Exploration guidance:** the tracked quest's objective, or the local exit toward it (a house's
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
-- **Save compatibility:** version 29 adds the NPC identities 10–20, which moves every enemy
+- **Save compatibility:** version 30 adds the crystal cave's two world flags, which widen the
+  flag set to ten bytes, and a load now resumes the saved tick counter. Version 29 added the NPC identities 10–20, which moves every enemy
   identity up by eleven, and three world flags; it splits the dungeons' shared area into
   `AREA_LASER_VAULT` (5) and `AREA_INSCRIPTION_SHRINE` (6), widens the village interiors and moves
   the shop counter and the inn. Version 28 added `NPC_LIGHTS_OUT_CAVE_BOULDER`, three world flags,
@@ -181,12 +186,18 @@ nine bytes.
 | Item | Available |
 |---|---|
 | Resume, Audio | Always |
-| Save | Outside battle |
+| Save | Outside battle, in `AREA_OUTDOOR` and `AREA_VILLAGE_INTERIORS` |
 | Map | Outdoors, outside battle |
 | Load | When a valid save exists, outside battle |
 | Journal | After `FLAG_MENU_JOURNAL` |
 | Party | After `FLAG_MENU_PARTY` |
 | Supplies | After `FLAG_MENU_SUPPLIES` |
+
+**Where the game can be saved.** Outdoors and in friendly interiors (`area_allows_saving`,
+`src/save_areas.h`). Every other area, and so every puzzle dungeon (the village caves, the laser
+vault, the inscription shrine and the crystal cave), has no Save row in its menu: an attempt at one
+starts from a save made outside it. Load stays available everywhere outside battle. A new area
+allows no saving until `area_allows_saving` lists it.
 
 ## 2. Implemented quests and story
 
@@ -321,8 +332,8 @@ simulation copy has its own bits. Previews leave the bits untouched.
 
 All 34 entries below have engine support. New games start with no equipment owned.
 The lights-out cave's chest grants `ITEM_LEATHER_JERKIN` (§7.3), the laser vault's chest grants
-`ITEM_MOON_SHARD` (§7.4) and the shrine's chest grants `ITEM_ASH_CLOAK` (§7.5); nothing else grants
-an entry yet.
+`ITEM_MOON_SHARD` (§7.4), the shrine's chest grants `ITEM_ASH_CLOAK` (§7.5) and the crystal cave's
+chest grants `ITEM_SCOUT_SANDALS` (§7.6); nothing else grants an entry yet.
 
 | `ITEM_ID` | ID | Slot | Implemented effect |
 |---|---:|---|---|
@@ -415,6 +426,7 @@ sells all four (§4.4), and what is bought before then waits until the menu open
 | Lights-out cave chest | 20 G and `ITEM_LEATHER_JERKIN` | Once |
 | Laser vault chest | 25 G and `ITEM_MOON_SHARD` | Once |
 | Inscription shrine chest | 30 G and `ITEM_ASH_CLOAK` | Once |
+| Crystal cave chest | 35 G and `ITEM_SCOUT_SANDALS` | Once |
 
 Gold credits up to the wallet limit. The Quest Complete panel names the quest and reports party
 XP and gold after the completing dialog, before any level-up notice. Quest Start, Quest
@@ -422,7 +434,7 @@ Complete and level-up notices each play their own sound effect; the level-up sou
 for a level earned in battle. At most three quest panels wait at once. Further starts and
 completions are not announced, but they happen and reward as usual. A new player who finishes both quests holds
 10 XP, which reaches level 2, 13 G and one Potion, plus 20 G from the cave chest, 25 G from the
-vault chest and 30 G from the shrine chest. Gold is spent only at the shop and the inn.
+vault chest, 30 G from the shrine chest and 35 G from the crystal cave chest. Gold is spent only at the shop and the inn.
 
 ### 4.4 Services
 
@@ -740,6 +752,9 @@ village to the southern clearing (`SouthClearingRegion`), which is open. A low o
 holds a mine door (`LaserVaultEntrance`) between two torches, the way into the laser vault
 (§7.4). No quest or flag is needed.
 
+In the northeast of the village, the cliffs behind Eliza's house hold a cave mouth
+(`CrystalCaveEntrance`), the way into the crystal cave (§7.6). No quest or flag is needed.
+
 ### 7.3 Lights-out cave
 
 An optional cave off the starting clearing, in `AREA_VILLAGE_CAVES` to the song `MUSIC_CAVE`,
@@ -767,7 +782,7 @@ south. Plate `i`, counted row by row from the northwest, is transient bit `i`, s
   side with it, and plays the sound of the stepped plate sinking or rising.
 - All nine plates down at once sets `FLAG_LIGHTS_OUT_CAVE_SOLVED`: the plate is heard, then the
   gate grinding open. A solved board is locked: every plate shows down and steps do nothing.
-- An unsolved board starts with every plate up on each visit. A save keeps the visit's plates.
+- An unsolved board starts with every plate up on each visit.
 - No arrangement is a dead end. Walking out the way one came in toggles the earlier plates again,
   which leaves only the farthest plate's step, so every press of ordinary Lights Out can be walked.
   From all plates up, the four corners and the center solve it; the shortest walk steps onto plates
@@ -806,8 +821,8 @@ player walks through it.
 
 **Turning.** Facing a turning mirror and pressing A turns it to the other facing, with the lever
 sound (`SFX_LEVER_ON` for a turn from rest, `SFX_LEVER_OFF` back to rest). Mirror `i` of A–D is
-transient bit `i`, set while it stands turned. Every visit starts at rest, a save keeps the
-visit's bits, and a second turn undoes the first, so no arrangement can be lost or trap anyone.
+transient bit `i`, set while it stands turned. Every visit starts at rest, and a second turn
+undoes the first, so no arrangement can be lost or trap anyone.
 
 **Solution.** Exactly one of the 16 arrangements leads the beam into the receptor
 (`LaserVaultReceptor`): A, B and D turned, C at rest. Followed from rest, each correct turn leads
@@ -849,7 +864,7 @@ floor cell (`AbandonedHouseDresserAside`).
   below the trapdoor, facing south.
 
 **Visit state.** Until the shrine is solved, everything the player does there lasts one visit, in
-transient bits; leaving puts it all back, and a save keeps it.
+transient bits; leaving puts it all back.
 
 | Bit | Meaning |
 |---:|---|
@@ -899,14 +914,111 @@ that passes by the cursed floor. Plaques (`InscriptionShrineEntrancePlaque`,
 `InscriptionShrineSealPlaque`) hint that some words show only by their own light, and that the
 seals wake in a written order.
 
-Every part can be tried again without limit: after a mistake, after leaving, and after saving and
-loading.
+Every part can be tried again without limit: after a mistake, after leaving, and after loading a
+save.
 
-### 7.6 Mechanism support
+### 7.6 Crystal cave
 
-The lights-out cave, the laser vault and the shrine use gates, chests and passages. Levers,
-latching pressure plates, doors, orbs and steam vents remain implemented in
-`src/logic/mechanisms.h` for later areas.
+An optional cave of reflexes and timing in `AREA_CRYSTAL_CAVE`, to the song `MUSIC_CAVE`, with no
+encounters, prerequisite or transient bits. Its logic is in `src/logic/area_crystal_cave.h`,
+`src/logic/crystal_cave.h` and `src/logic/crystal_cave.cpp`.
+
+**Entrance.** Walking north into `CrystalCaveEntrance` enters the cave on the floor above
+`CrystalCaveExit`, facing north. Walking south onto the exit returns the player to the cell below
+the cave mouth, facing south. It is the cave's only way in and out.
+
+**Way through.** The cave is a loop. From the antechamber a winding way leads east and down, past
+a small cavern, into the spike gallery; a passage leads north into the grotto of pulse crystals,
+walked westward; another leads north to the east bank of a chasm, crossed westward; and past its
+west bank lies the vault, above the antechamber. A short passage joins the vault to the
+antechamber.
+
+**Vault and shortcut.** The chest `CrystalCaveChest` gives **35 G** and the **Scout Sandals** once
+(`FLAG_CRYSTAL_CAVE_LOOTED`). In the passage, the gate `CrystalCaveShortcut` is shut until the
+plate `CrystalCavePlate`, on the vault's side of it, is stepped on. The step sets
+`FLAG_CRYSTAL_CAVE_SHORTCUT`: the plate is heard to sink and the gate to grind open, and both stay
+so for good. The shortcut can then be walked either way, past every obstacle.
+
+**Clock.** Every obstacle runs on the shared obstacle clock (§7.7) at rate 256: a cycle of 256
+ticks (5.12 s) of `game.ticks`, whose clock is `(uint8_t)(game.ticks - delay)`.
+
+**Spike fields.** `CrystalCaveSpikesA`–`D`, west to east, each 2x3 tiles across the whole gallery
+with at least two safe columns between neighbors, with delays 0, 128, 64 and 192.
+
+| Clock | State | Tile | Effect |
+|---|---|---|---|
+| 0–95 | Raised | `SPIKES_UP`; `spike_thrust` at 0 | Defeats a player whose foot box overlaps the field |
+| 96–207 | Resting | `SPIKES_DOWN`, as painted | Safe |
+| 208–255 | Warning | `SPIKES_WARNING`; `spike_rattle` at 208 | Safe |
+
+The spikes are walkable in every state. Their sounds play for a player within 5 columns and 4 rows
+of the field's northwest tile.
+
+**Pulse crystals.** `CrystalCavePulseA` (delay 0) and `CrystalCavePulseB` (delay 128) stand in
+the 20x6 floor `CrystalCaveShockwaves`. The two never charge or pulse at once.
+
+| Clock | State | Picture and sound | Effect |
+|---|---|---|---|
+| 208–255 | Charging | The crystal flashes, motes rise from every tile that its wave will cross; `crystal_charge` at 208 | Safe |
+| 0–47 | Wave | Ring `clock / 8 + 1` of 1–6 on the overlay; `crystal_pulse` at 0 | Defeats a player whose foot box overlaps a tile of the ring |
+| 48–207 | Quiet | — | Safe |
+
+A tile is in ring *k* when its distance from the crystal, in tiles, rounds to *k*. A wave passes
+over it only when no rock (`CrystalCaveRockA`–`N`: formations and the places where the grotto's
+walls step in) and no crystal lies between the centers of the crystal and the tile: the line
+between them must not cross the inside of such a cell, though it may graze a corner. Sheltered
+tiles and ground beyond six tiles are never struck. Sounds play for a player within 8 columns and 6
+rows of the crystal.
+
+**Stepping stones.** `CrystalCaveStoneA`–`L` cross the chasm from east to west in four groups of
+three, with a permanent stone (`STONE_FIXED`, always walkable) between one group and the next.
+Stone *i*, counted from 0, has delay `(i / 3) * 64 + (i % 3) * 24`.
+
+| Clock | State | Tile | Terrain |
+|---|---|---|---|
+| 0–127 | Standing | `STONE_PHASING` | Walkable |
+| 128–175 | Cracking | `STONE_CRACKING`; `stone_crack` at 128 under the player | Walkable |
+| 176–223 | Gone | The chasm that the map paints | Solid |
+| 224–255 | Forming | `STONE_FORMING` | Solid |
+
+A stone is real terrain, laid by the tile pass, so ordinary collision applies. A player whose foot
+center lies on a stone that is gone or forming is defeated. A foot box that only overlaps a
+vanished stone, with the center elsewhere, is moved off it by the ordinary overlap repair.
+
+**Passage.** Every obstacle can be crossed in either direction. From safe ground the next safe
+ground can be reached whatever the tick, and each crossing leaves a window of at least 56 ticks
+(1.1 s) in which setting out gets across without waiting on the way. `rpg_crystal_cave_tests`
+checks both, that no obstacle can be walked around, and that only the opened shortcut leads past
+them.
+
+### 7.7 Environmental defeat
+
+Shared by every area with obstacles that kill (`src/hazard.h`); the crystal cave is the first.
+
+- **Judgment.** An obstacle judges the player in its gameplay handler, from `game.ticks` and the
+  player's position, and calls `player_defeat()`. The gameplay stage precedes the tile reload and
+  the overlap repair, so ground that vanishes beneath the player is judged where they stood. A
+  scene that is only prepared, after a load or a teleport, is never judged.
+- **Timing.** The obstacle clock (`src/logic/obstacle_clock.h`) turns `game.ticks` into a cycle of
+  256 steps that lasts 65536 / rate ticks, offset by a delay in steps. It also tells the one tick of
+  each cycle on which a mark is reached, which starts a sound, and the steps that a length in ticks
+  needs. It keeps no state and skips nothing when the tick counter wraps. The ticks stand still in
+  menus and dialog, so the obstacles do too.
+- **Freeze.** The update that defeats the player runs the tile pass and nothing after it: no
+  overlap repair, NPC, dialog or story stage, no step and no tick.
+- **Sequence.** The frame shows the strike. For 90 frames (1.8 s) the player then blinks five
+  times, 6 frames shown and 6 hidden, and stays gone, while `perish` plays. The game then ends as a
+  lost battle does: the Defeat panel with `defeat`, A to continue, a fade to black and the title.
+  The title continues the last save or starts a new game. A defeat changes no save and no
+  persistent state, so every obstacle can be tried again without limit.
+- **Saving.** No area with obstacles allows saving (§1.6), so every attempt starts from a save
+  made outside it, and a defeat loses whatever the attempt gained since then.
+
+### 7.8 Mechanism support
+
+The lights-out cave, the laser vault and the shrine use gates, chests and passages, and the
+crystal cave a latching pressure plate with its gate and chest. Levers, doors, orbs and steam
+vents remain implemented in `src/logic/mechanisms.h` for later areas.
 
 ## 8. Global invariants and design extension checklist
 
@@ -922,6 +1034,9 @@ latching pressure plates, doors, orbs and steam vents remain implemented in
    **Shrine:** the dresser can always be moved off the trapdoor and never covers the player's way
    up; the safe path crosses the cursed floor; every seal order can be retried; a solved shrine
    stays solved.
+   **Crystal cave:** every obstacle can be crossed both ways from safe ground at any tick, the
+   shortcut opens only from the vault and stays open, and the obstacles keep no state.
+   **Saving:** no puzzle dungeon allows it, so no save can hold the player inside one.
 3. **Enemy flags:** defeat flag meaning follows spawn-index order; the rat never returns.
 4. **Equipment:** an owned item has at most one wearer; changing equipment requires conscious
    wearers and clamps current HP/AP.
@@ -929,7 +1044,8 @@ latching pressure plates, doors, orbs and steam vents remain implemented in
    current HP/AP ≤ derived maxima.
 6. **Quests:** status, objectives and markers are read-only derivations; loads never replay
    rewards.
-7. **Defeat:** the player returns to the title screen; a lost battle grants nothing.
+7. **Defeat:** the player returns to the title screen; a lost battle or an obstacle's strike grants
+   nothing and changes no save.
 
 ### 8.2 Future content entry template
 
@@ -971,6 +1087,10 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | Mechanisms and chest policy | [`src/logic/mechanisms.h`](../src/logic/mechanisms.h), [`src/logic/container_rewards.h`](../src/logic/container_rewards.h) |
 | Village caves and the lights-out board | [`src/logic/area_village_caves.h`](../src/logic/area_village_caves.h), [`src/logic/lights_out_cave.h`](../src/logic/lights_out_cave.h), [`src/logic/lights_out_cave.cpp`](../src/logic/lights_out_cave.cpp) |
 | Laser vault | [`src/logic/area_laser_vault.h`](../src/logic/area_laser_vault.h), [`src/logic/laser_vault.h`](../src/logic/laser_vault.h), [`src/logic/laser_vault.cpp`](../src/logic/laser_vault.cpp) |
+| Crystal cave | [`src/logic/area_crystal_cave.h`](../src/logic/area_crystal_cave.h), [`src/logic/crystal_cave.h`](../src/logic/crystal_cave.h), [`src/logic/crystal_cave.cpp`](../src/logic/crystal_cave.cpp) |
+| Environmental defeat | [`src/hazard.h`](../src/hazard.h), [`src/world.cpp`](../src/world.cpp), [`src/screens.cpp`](../src/screens.cpp) |
+| Obstacle clock | [`src/logic/obstacle_clock.h`](../src/logic/obstacle_clock.h) |
+| Where saving is allowed | [`src/save_areas.h`](../src/save_areas.h), [`src/screens.cpp`](../src/screens.cpp) |
 | Abandoned house and inscription shrine | [`src/logic/area_inscription_shrine.h`](../src/logic/area_inscription_shrine.h), [`src/logic/inscription_shrine.h`](../src/logic/inscription_shrine.h), [`src/logic/inscription_shrine.cpp`](../src/logic/inscription_shrine.cpp) |
 | Shop, inn and villagers' lines | [`src/logic/village_services.h`](../src/logic/village_services.h), [`src/logic/village_services.cpp`](../src/logic/village_services.cpp), [`src/shop.cpp`](../src/shop.cpp), [`src/shop_ui.cpp`](../src/shop_ui.cpp) |
 | Debug starts | [`src/logic/debug_start.h`](../src/logic/debug_start.h), [`src/logic/debug_start.cpp`](../src/logic/debug_start.cpp) |

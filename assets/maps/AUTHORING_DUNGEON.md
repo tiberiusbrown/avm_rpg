@@ -307,7 +307,8 @@ A dungeon joins the outdoor map through passages.
 ## Rules for dungeons
 
 - **Rooms and corridors.** Dungeon rooms are rectangles joined by corridors one or two cells
-  wide. `ARCHWAY` and `EDGE_LEFT_RIGHT_EXIT` join rooms through walls one cell thick.
+  wide. `ARCHWAY` joins a room to the one above it, and floor under a wall face joins two rooms
+  side by side through a wall one cell thick.
 - **Mix the plain faces.** Paint about one `WALL` in four as `WALL_ALT` or `WALL_MOSS`.
 - **Light the rooms.** Put a `TORCH` every three to five cells of wall, or a `BRAZIER` on the
   floor.

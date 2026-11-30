@@ -132,28 +132,12 @@ template <TilePos POS> void inscription_shrine_hidden_wall(Tiles<POS>) {
         set_overlay(POS, OVERLAY_RUNE_PASSAGE);
 }
 
-// The part of the cursed floor that lies in the chunk of a tile.
-constexpr TileRegion shrine_floor_part(TilePos pos) {
-    constexpr TileRegion floor = SHRINE_CURSED_FLOOR;
-    uint8_t left = (uint8_t)(pos.x / CHUNK_WIDTH * CHUNK_WIDTH);
-    uint8_t top = (uint8_t)(pos.y / CHUNK_HEIGHT * CHUNK_HEIGHT);
-    uint8_t right = (uint8_t)(left + CHUNK_WIDTH), bottom = (uint8_t)(top + CHUNK_HEIGHT);
-    if(left < floor.origin.x)
-        left = floor.origin.x;
-    if(top < floor.origin.y)
-        top = floor.origin.y;
-    if(right > floor.origin.x + floor.width)
-        right = (uint8_t)(floor.origin.x + floor.width);
-    if(bottom > floor.origin.y + floor.height)
-        bottom = (uint8_t)(floor.origin.y + floor.height);
-    return {{pos.area, left, top}, (uint8_t)(right - left), (uint8_t)(bottom - top)};
-}
-
 // The map puts this handler on the whole cursed floor, and it runs once for each chunk's part.
 template <TilePos POS>
-    requires(shrine_floor_part(POS).origin == POS)
+    requires(chunk_part(SHRINE_CURSED_FLOOR, POS).origin == POS)
 void inscription_shrine_cursed_floor(Dialog<POS>) {
-    shrine_floor_step(shrine_floor_part(POS));
+    constexpr TileRegion part = chunk_part(SHRINE_CURSED_FLOOR, POS);
+    shrine_floor_step(part);
 }
 
 // A seal lights when it is touched in its turn. A lit seal takes no more touches.

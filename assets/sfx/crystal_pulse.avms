@@ -1,0 +1,13 @@
+// The wave bursts from a crystal: a deep thump under a bright note that rings away downward.
+sfx
+volume max
+automation 8ms
+instrument thump { wave noise volume 12 volume_slide { to 0 over 240ms } }
+instrument ring {
+    wave pulse duty 50% volume 11
+    frequency_slide { delta -1700cents over 360ms }
+    lfo { target pitch depth 30cents period 50ms }
+    volume_slide { to 0 over 400ms }
+}
+channel 1 ring octave 5 { b:400ms }
+channel 3 thump octave 3 { c:240ms }

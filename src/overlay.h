@@ -27,6 +27,10 @@ inline constexpr uint8_t OVERLAY_EMPTY = 0xFF;
 // The inscription shrine's frames are the markings that its lantern reveals, in the order of
 // SHRINE_SEAL for the symbols and counting up for the numbers, and the flame that stands over a
 // lit seal.
+//
+// The crystal cave's frames are the crest of a shockwave as it passes over a tile, bowing away
+// from its crystal in eight directions clockwise from north, and the motes that rise from a tile
+// that the next wave will cross.
 enum OVERLAY_FRAME : uint8_t {
     OVERLAY_BEAM_HORIZONTAL,
     OVERLAY_BEAM_VERTICAL,
@@ -64,6 +68,15 @@ enum OVERLAY_FRAME : uint8_t {
     OVERLAY_RUNE_THREE,
     OVERLAY_RUNE_FOUR,
     OVERLAY_SEAL_LIT,
+    OVERLAY_WAVE_NORTH,
+    OVERLAY_WAVE_NORTH_EAST,
+    OVERLAY_WAVE_EAST,
+    OVERLAY_WAVE_SOUTH_EAST,
+    OVERLAY_WAVE_SOUTH,
+    OVERLAY_WAVE_SOUTH_WEST,
+    OVERLAY_WAVE_WEST,
+    OVERLAY_WAVE_NORTH_WEST,
+    OVERLAY_WAVE_OMEN,
     OVERLAY_FRAME_COUNT
 };
 

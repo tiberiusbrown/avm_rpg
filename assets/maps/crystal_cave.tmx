@@ -1,0 +1,208 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="45" height="27" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="40">
+  <properties>
+    <property name="area_id" type="int" value="7" />
+    <property name="symbol" type="string" value="CRYSTAL_CAVE" />
+    <property name="spawn" type="string" value="CrystalCaveSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/cave.tsx" />
+  <layer id="1" name="Ground" width="45" height="27">
+    <data encoding="csv">
+1,1,4,21,23,17,23,17,3,4,17,26,21,31,17,31,22,17,21,31,17,23,17,17,21,17,17,23,17,26,17,3,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,4,19,64,59,64,34,53,18,19,53,35,35,35,91,79,79,79,79,79,103,79,79,79,79,79,96,35,33,54,64,3,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,4,53,33,35,33,34,34,35,33,33,35,34,35,91,79,79,103,79,79,79,79,79,103,79,92,34,33,35,35,33,3,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,4,64,46,33,33,42,33,35,33,33,34,34,33,91,79,79,79,79,79,79,79,79,79,79,92,35,33,35,35,33,3,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,10,6,34,46,33,34,34,53,8,33,33,35,93,79,79,79,79,79,79,79,79,79,79,79,92,33,34,33,35,35,3,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,4,34,34,33,33,53,5,13,50,33,33,91,79,79,79,79,79,79,79,79,79,79,79,92,42,33,34,35,51,3,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,10,2,6,47,5,2,9,10,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,6,34,34,5,2,9,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,4,70,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,35,5,9,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,4,26,19,35,18,26,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,17,19,35,18,3,4,23,17,26,17,21,17,17,23,17,17,17,17,17,3,
+1,1,4,34,35,35,35,86,18,3,1,1,1,1,1,1,1,1,1,1,1,1,1,4,19,33,35,35,34,18,19,35,33,33,33,34,34,35,49,34,35,35,34,110,3,
+1,4,19,51,34,33,35,34,35,18,3,1,1,1,1,1,1,1,1,1,1,1,1,4,33,35,33,109,49,34,34,35,109,34,35,110,34,34,109,34,35,33,33,109,3,
+1,4,35,33,33,33,33,33,34,35,18,3,1,1,1,1,1,1,1,1,1,1,1,4,33,33,33,35,35,35,33,34,34,33,33,34,107,35,35,33,34,35,35,35,3,
+1,4,33,35,34,34,34,34,34,33,33,18,31,3,1,1,1,1,1,1,1,1,1,4,35,33,35,33,35,107,35,35,33,34,35,33,33,35,35,109,110,35,35,34,3,
+1,4,53,33,35,34,34,34,33,34,34,35,33,18,3,1,1,1,1,1,1,1,1,4,49,33,35,34,35,35,34,34,49,109,34,34,35,33,33,109,35,34,42,35,3,
+1,10,6,42,46,34,33,54,5,2,2,6,34,33,3,1,1,1,1,1,1,1,1,4,109,34,5,6,34,33,33,34,34,35,34,33,5,2,6,35,35,35,35,5,9,
+1,1,10,2,2,14,2,2,9,1,1,4,33,35,3,1,1,1,1,1,1,1,1,10,2,2,9,10,2,2,2,2,2,2,2,2,9,1,10,2,6,33,5,9,1,
+1,1,1,1,1,1,1,1,1,1,1,4,34,34,18,17,26,17,31,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,33,3,1,1,
+1,1,1,1,1,1,1,1,1,1,1,10,6,34,33,33,90,33,52,18,22,31,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,35,18,3,1,
+1,1,1,1,1,1,1,1,1,1,1,1,4,34,42,33,33,35,35,35,34,33,18,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,4,33,34,3,1,
+1,1,1,1,1,1,1,1,1,1,1,1,4,54,35,33,35,43,35,5,6,35,33,3,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,10,6,34,3,1,
+1,1,1,1,1,1,1,1,1,1,1,1,10,2,6,35,54,5,2,9,4,33,33,3,1,4,31,17,31,23,31,17,21,17,26,31,31,17,22,17,17,19,33,18,3,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,10,2,2,9,1,1,4,34,34,18,26,19,50,90,100,100,33,35,100,100,34,33,100,100,35,34,100,100,42,33,3,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,10,6,34,34,33,35,34,35,100,100,34,35,100,100,34,35,100,100,33,33,100,100,33,34,3,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,10,2,2,2,6,34,43,100,100,34,33,100,100,34,33,100,100,34,33,100,100,33,52,3,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,10,2,2,2,6,42,53,5,2,2,2,2,6,54,46,5,2,2,2,9,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,10,2,2,9,1,1,1,1,10,2,2,9,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1
+</data>
+  </layer>
+  <objectgroup id="2" name="Logic">
+    <object id="1" name="CrystalCaveExit" x="88" y="248">
+      <properties>
+        <property name="handler" value="take_passage" />
+      </properties>
+      <point />
+    </object>
+    <object id="2" name="CrystalCaveSpawn" x="104" y="216">
+      <point />
+    </object>
+    <object id="3" name="CrystalCaveChest" x="72" y="24">
+      <properties>
+        <property name="handler" value="open_chest" />
+      </properties>
+      <point />
+    </object>
+    <object id="4" name="CrystalCavePlate" x="88" y="104">
+      <properties>
+        <property name="handler" value="press_plate" />
+      </properties>
+      <point />
+    </object>
+    <object id="5" name="CrystalCaveShortcut" x="88" y="120">
+      <properties>
+        <property name="handler" value="show_state" />
+      </properties>
+      <point />
+    </object>
+    <object id="6" name="CrystalCaveSpikesA" x="448" y="336" width="32" height="48">
+      <properties>
+        <property name="handler" value="crystal_cave_spikes" />
+      </properties>
+    </object>
+    <object id="7" name="CrystalCaveSpikesB" x="512" y="336" width="32" height="48">
+      <properties>
+        <property name="handler" value="crystal_cave_spikes" />
+      </properties>
+    </object>
+    <object id="8" name="CrystalCaveSpikesC" x="576" y="336" width="32" height="48">
+      <properties>
+        <property name="handler" value="crystal_cave_spikes" />
+      </properties>
+    </object>
+    <object id="9" name="CrystalCaveSpikesD" x="640" y="336" width="32" height="48">
+      <properties>
+        <property name="handler" value="crystal_cave_spikes" />
+      </properties>
+    </object>
+    <object id="10" name="CrystalCaveShockwaves" x="384" y="144" width="320" height="96">
+      <properties>
+        <property name="handler" value="crystal_cave_shockwaves" />
+      </properties>
+    </object>
+    <object id="11" name="CrystalCavePulseA" x="584" y="184">
+      <properties>
+        <property name="handler" value="crystal_cave_pulse_crystal" />
+      </properties>
+      <point />
+    </object>
+    <object id="12" name="CrystalCavePulseB" x="472" y="200">
+      <properties>
+        <property name="handler" value="crystal_cave_pulse_crystal" />
+      </properties>
+      <point />
+    </object>
+    <object id="13" name="CrystalCaveRockA" x="624" y="192" width="32" height="16">
+    </object>
+    <object id="14" name="CrystalCaveRockB" x="608" y="144" width="16" height="32">
+    </object>
+    <object id="15" name="CrystalCaveRockC" x="512" y="160" width="16" height="16">
+    </object>
+    <object id="16" name="CrystalCaveRockD" x="560" y="160" width="16" height="16">
+    </object>
+    <object id="17" name="CrystalCaveRockE" x="512" y="208" width="32" height="16">
+    </object>
+    <object id="18" name="CrystalCaveRockF" x="432" y="160" width="32" height="16">
+    </object>
+    <object id="19" name="CrystalCaveRockG" x="688" y="144" width="16" height="32">
+    </object>
+    <object id="20" name="CrystalCaveRockH" x="384" y="208" width="16" height="32">
+    </object>
+    <object id="21" name="CrystalCaveRockI" x="384" y="144" width="16" height="16">
+    </object>
+    <object id="22" name="CrystalCaveRockJ" x="464" y="144" width="32" height="16">
+    </object>
+    <object id="23" name="CrystalCaveRockK" x="576" y="224" width="48" height="16">
+    </object>
+    <object id="24" name="CrystalCaveRockL" x="416" y="224" width="32" height="16">
+    </object>
+    <object id="25" name="CrystalCaveRockM" x="688" y="224" width="16" height="16">
+    </object>
+    <object id="26" name="CrystalCaveRockN" x="624" y="208" width="16" height="16">
+    </object>
+    <object id="27" name="CrystalCaveStoneA" x="408" y="56">
+      <properties>
+        <property name="handler" value="crystal_cave_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="28" name="CrystalCaveStoneB" x="392" y="56">
+      <properties>
+        <property name="handler" value="crystal_cave_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="29" name="CrystalCaveStoneC" x="392" y="40">
+      <properties>
+        <property name="handler" value="crystal_cave_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="30" name="CrystalCaveStoneD" x="360" y="40">
+      <properties>
+        <property name="handler" value="crystal_cave_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="31" name="CrystalCaveStoneE" x="360" y="24">
+      <properties>
+        <property name="handler" value="crystal_cave_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="32" name="CrystalCaveStoneF" x="344" y="24">
+      <properties>
+        <property name="handler" value="crystal_cave_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="33" name="CrystalCaveStoneG" x="312" y="24">
+      <properties>
+        <property name="handler" value="crystal_cave_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="34" name="CrystalCaveStoneH" x="312" y="40">
+      <properties>
+        <property name="handler" value="crystal_cave_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="35" name="CrystalCaveStoneI" x="296" y="40">
+      <properties>
+        <property name="handler" value="crystal_cave_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="36" name="CrystalCaveStoneJ" x="264" y="40">
+      <properties>
+        <property name="handler" value="crystal_cave_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="37" name="CrystalCaveStoneK" x="248" y="40">
+      <properties>
+        <property name="handler" value="crystal_cave_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="38" name="CrystalCaveStoneL" x="232" y="40">
+      <properties>
+        <property name="handler" value="crystal_cave_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="39" name="CrystalCaveRooms" x="32" y="16" width="672" height="384">
+    </object>
+  </objectgroup>
+</map>

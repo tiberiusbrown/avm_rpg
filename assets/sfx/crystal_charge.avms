@@ -1,0 +1,11 @@
+// A pulse crystal gathers its wave: a shimmering tone that climbs while it charges.
+sfx
+volume max
+automation 8ms
+instrument gather {
+    wave pulse duty 25% volume 3
+    frequency_slide { delta 1200cents over 880ms }
+    volume_slide { to 11 over 880ms }
+    lfo { target pitch depth 45cents period 70ms }
+}
+channel 1 gather octave 4 { e:880ms }

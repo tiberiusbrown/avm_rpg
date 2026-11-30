@@ -1,4 +1,5 @@
 #include "rpg.h"
+#include "hazard.h"
 #include "map_positions.h"
 #include "npc.h"
 #include "quest.h"
@@ -250,6 +251,9 @@ Camera game_camera(uint8_t view_height) {
 
 bool game_update(uint8_t held, uint8_t pressed) {
     bool did_teleport = update_visible_world(pressed);
+    // A defeated traveler takes no step, and the clock holds the hazard that took them.
+    if(player_defeated())
+        return false;
     // A runs ordinary chunk logic, including blocking dialog, with movement paused.
     if(pressed & BTN_A)
         return did_teleport;

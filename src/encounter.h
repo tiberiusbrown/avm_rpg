@@ -17,6 +17,9 @@ EnemyPursuit enemy_pursuit(NPC_ID id);
 void encounter_contact(NPC_ID id);
 void encounter_restore();
 bool encounter_run(); // Returns false on Game Over.
+// Drops what a game that ends in defeat leaves pending. Every Game Over calls it, whether a battle
+// or a map obstacle ended the game; the title's load or new game comes next.
+void defeat_reset();
 bool remember_tick(); // Once per exploration frame, after modal work.
 void remember_reset();
 bool encounter_save_valid();

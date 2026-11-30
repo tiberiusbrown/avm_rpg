@@ -7,6 +7,7 @@
 #include "npc.h"
 #include "story_stub.h"
 #include "logic/enemy_catalog.h"
+#include "logic/obstacle_clock.h"
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -459,13 +460,13 @@ static void saves() {
     CHECK(save_restore());
     CHECK(game.gold == 37 && game.get_flag(FLAG_RESERVED));
     CHECK(!memcmp(&game.supplies, &saved.supplies, sizeof(Supplies)));
-    CHECK(!game.ticks && !game.player.walking);
+    CHECK(game.ticks == 100 && !game.player.walking);
     CHECK(game.flags.get_flag(TEST_FLAG_A) == saved.flags.get_flag(TEST_FLAG_A));
     update_visible_world(0, false);
     CHECK(game.dimensions.width_tiles == OUTDOOR_WIDTH);
     CHECK(cached_tile(sites::SIGN) == TILE_SIGN);
 
-    static_assert(SAVE_VERSION == 29 && sizeof(PartyMember) == 11);
+    static_assert(SAVE_VERSION == 30 && sizeof(PartyMember) == 11);
     static_assert(MOVEMENT_STEP == 0 && MOVEMENT_LEAP == 1 && MOVEMENT_CHARGE == 2);
     static_assert(ATTACK_STRIKE == 0 && ATTACK_SHOOT == 1 && ATTACK_REACH == 2 &&
                   ATTACK_IMPACT == 3 && ATTACK_REND == 4);
@@ -759,6 +760,86 @@ static void equipment_saves() {
     CHECK(leader.hp == 13 && leader.ap == 2 && party_max_hp(leader) == 13);
 }
 
+// The shortest time that a state of `length` clock steps from `mark` lasts, over two rounds of the
+// tick counter.
+static uint32_t shortest_state(uint16_t rate, uint8_t delay, uint8_t mark, uint8_t length) {
+    uint32_t run = 0, shortest = UINT32_MAX;
+    bool whole = false;
+    for(uint32_t tick = 0; tick < 2 * 0x10000; ++tick) {
+        if((uint8_t)(obstacle_clock((uint16_t)tick, rate, delay) - mark) < length) {
+            ++run;
+            continue;
+        }
+        // A run that was under way at the first tick is not counted.
+        if(run && whole && run < shortest)
+            shortest = run;
+        whole = true;
+        run = 0;
+    }
+    return shortest;
+}
+
+// The shared clock of timed obstacles, over every value of the tick counter and across its wrap.
+static void obstacle_clocks() {
+    // At a rate of 256 the clock is the tick itself, less the delay.
+    for(uint32_t tick = 0; tick < 0x10000; ++tick) {
+        CHECK(obstacle_clock((uint16_t)tick, 256, 24) == (uint8_t)(tick - 24));
+        CHECK(obstacle_clock_reaches((uint16_t)tick, 256, 24, 100) == ((uint8_t)tick == 124));
+    }
+    for(uint16_t rate : {64, 192, 256, 320, 333, 384, 512, 1024}) {
+        uint8_t const step = (uint8_t)(rate / 256);
+        for(uint8_t delay : {0, 24, 255}) {
+            // A tick advances the clock by the rate's share of a cycle, at the wrap too.
+            for(uint32_t tick = 0; tick < 0x10000; ++tick) {
+                uint8_t const moved = (uint8_t)(obstacle_clock((uint16_t)(tick + 1), rate, delay) -
+                                                obstacle_clock((uint16_t)tick, rate, delay));
+                CHECK(moved == step || (rate % 256 && moved == step + 1));
+            }
+            // A mark is reached once in each cycle, on the first tick at which the clock stands on
+            // it or has passed it.
+            for(uint8_t mark : {0, 1, 100, 208}) {
+                uint32_t reached = 0;
+                for(uint32_t tick = 0; tick < 0x10000; ++tick) {
+                    if(!obstacle_clock_reaches((uint16_t)tick, rate, delay, mark))
+                        continue;
+                    ++reached;
+                    CHECK((uint8_t)(obstacle_clock((uint16_t)tick, rate, delay) - mark) <= step);
+                    CHECK((uint8_t)(obstacle_clock((uint16_t)(tick - 1), rate, delay) - mark) >
+                          127);
+                }
+                // Over a round of the counter there are as many cycles as the rate.
+                CHECK(reached == rate);
+            }
+        }
+    }
+
+    // The steps for a length in ticks make a state that long in every cycle, and a step fewer would
+    // not.
+    struct Length {
+        uint16_t rate, ticks;
+        uint8_t steps;
+    };
+
+    static constexpr Length LENGTHS[] = {
+        {64, 160, obstacle_steps(64, 160)},  {192, 40, obstacle_steps(192, 40)},
+        {256, 48, obstacle_steps(256, 48)},  {320, 41, obstacle_steps(320, 41)},
+        {333, 40, obstacle_steps(333, 40)},  {512, 25, obstacle_steps(512, 25)},
+        {1024, 13, obstacle_steps(1024, 13)}};
+    static_assert(obstacle_steps(256, 40) == 40 && obstacle_steps(320, 40) == 50);
+    for(Length const& length : LENGTHS) {
+        uint32_t fewer = UINT32_MAX;
+        for(uint8_t delay : {0, 255}) {
+            for(uint8_t mark : {0, 1, 100, 208}) {
+                CHECK(shortest_state(length.rate, delay, mark, length.steps) >= length.ticks);
+                uint32_t const cut =
+                    shortest_state(length.rate, delay, mark, (uint8_t)(length.steps - 1));
+                fewer = cut < fewer ? cut : fewer;
+            }
+        }
+        CHECK(fewer < length.ticks);
+    }
+}
+
 int main() {
     dialog_camera_bounds();
     animate();
@@ -772,5 +853,6 @@ int main() {
     permanent_perks();
     equipment_operations();
     equipment_saves();
+    obstacle_clocks();
     printf("PASS 16x16 core: %u checks\n", checks);
 }

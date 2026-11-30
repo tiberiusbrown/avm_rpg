@@ -1,0 +1,14 @@
+// A map obstacle strikes the traveler down: a hard blow, then a wavering tone that falls away
+// as the traveler blinks out of sight.
+sfx
+volume max
+automation 8ms
+instrument blow { wave noise volume 14 volume_slide { to 0 over 160ms } }
+instrument fade {
+    wave pulse duty 50% volume 12
+    frequency_slide { delta -2400cents over 1200ms }
+    lfo { target pitch depth 70cents period 100ms }
+    volume_slide { to 0 over 1280ms }
+}
+channel 3 blow octave 3 { c:160ms }
+channel 1 fade octave 5 { r:80ms c:1280ms }

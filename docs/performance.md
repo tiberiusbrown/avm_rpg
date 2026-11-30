@@ -1287,3 +1287,51 @@ The added static byte is `shop_requested`, which full LTO removed while nothing 
 code, the shrine's chunk handlers take about 6.5 kB, since each marked cell has its own, the
 village interiors' handlers 4.4 kB, and the shop screen, now reachable, 2.5 kB. `.rodata` shrinks
 because the house tileset now exports 126 tiles rather than 210.
+
+## Crystal cave and environmental defeat (2026-11-29)
+
+The crystal cave's waves and charge motes are pictures of its grotto compiled into program memory
+and copied onto the [overlay](chunk_world.md#overlay), as the laser vault's beam is. The same
+pictures tell which tiles a wave strikes, so judging the player costs a few program-memory reads.
+
+A one-off device probe on the QA packages, not part of `rpg_integration`, walked the whole cave out
+and back on routes that the native test's search found, and stood on safe ground through a cycle in
+each chamber. Every frame is far under the budget, so the suite watches none of them; its `battle`
+scenario runs an obstacle's defeat through Game Over.
+
+| Frames, in cycles (both interpreters alike) | Worst |
+|---|---:|
+| The route to the vault and back through the obstacles, 4,443 frames | 274,749 |
+| Standing in the spike gallery | 237,612 |
+| Standing in the shockwave grotto | 236,013 |
+| Standing on the chasm's stones | 222,409 |
+| Walking the shortcut from the vault and out | 213,400 |
+| The defeat's blink, 95 frames | 197,671 |
+
+Exploration elsewhere pays about 650 to 900 more cycles a frame on average, and up to 1,100 on the
+worst frame of a workload, measured against an unchanged build of the previous revision. The
+boulder-gate slope's worst frame goes from 299,705 to 300,409 cycles, and the opening cutscene's is
+unchanged. Part is one test of the defeat flag in each update and frame. A test of the player's
+hidden state in the actor renderer had cost about 450 cycles a frame, so the defeat sequence
+draws the unseen player below the view instead. An update's rare defeat branch is out of line:
+inline, it grew `update_visible_world`'s stack frame by 6 bytes and cost about 1,500 cycles a
+frame.
+
+The [obstacle clock](../src/logic/obstacle_clock.h) costs by its rate. At 256, the crystal cave's,
+it compiles for AVM to the plain subtraction, and the cave's frames and code size are the same as
+with a clock of its own. A power of two costs at most an addition or a shift more. Any other rate
+adds `ldi16`, `mul16` and `lsr16i` to each read, about 143 cycles by
+`bench/reference/cycles_instruction.txt`, and roughly 150 to each test of a mark.
+
+| Resource (`rpg`) | Before | After |
+|---|---:|---:|
+| Static RAM, bytes | 703 | 704 |
+| Stack bound, bytes | 240 | 240 |
+| `.text`, bytes | 145,025 | 151,120 |
+| `.rodata`, bytes | 327,086 | 340,012 |
+
+The added byte of static RAM is the saved flag set's, which the cave's two flags widen to ten
+bytes. The defeat flag is one byte of the exploration share of the runtime workspace. Of the added
+read-only data, the overlay's nine new frames take 2,304 bytes in four phases, the six sound
+effects 1,816, the grotto's wave, mote and reach tables 1,800, the eleven new cave tiles 1,408 and
+the cave's map 1,215. The rest is mostly the new area's dispatch tables.

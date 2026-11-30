@@ -1,6 +1,8 @@
 #include "encounter.h"
+#include "hazard.h"
 #include "logic/debug_start.h"
 #include "rpg.h"
+#include "save_areas.h"
 #include "battle_cursor.h"
 #include "journal.h"
 #include "class_choice.h"
@@ -378,7 +380,7 @@ __attribute__((noinline)) void map_screen() {
 
 __attribute__((noinline)) MENU_EXIT menu_screen(BattleScreen const* battle, PAUSE_ITEM initial) {
     PauseMenuView view = pause_open(initial, save_exists, battle != nullptr,
-                                    game.area == AREA_OUTDOOR, story_locked_menu_items());
+                                    game.area == AREA_OUTDOOR, hidden_menu_items());
     uint8_t width = menu_width(view);
     int16_t revealed = 0;
     bool closing = false;
@@ -438,7 +440,7 @@ __attribute__((noinline)) MENU_EXIT menu_screen(BattleScreen const* battle, PAUS
                     input_wait_frame();
                     game_save();
                     view = pause_open(PAUSE_SAVE, save_exists, false, game.area == AREA_OUTDOOR,
-                                      story_locked_menu_items());
+                                      hidden_menu_items());
                     width = menu_width(view);
                     feedback = F("Saved");
                     break;
@@ -657,6 +659,38 @@ static RPG_NOINLINE void world_remembers() {
     fade_world_in();
 }
 
+// The defeated traveler blinks this many times, DEFEAT_BLINK_FRAMES shown and then hidden, and
+// stays gone until the sequence ends: 1.8 seconds in all.
+static constexpr uint8_t DEFEAT_BLINK_FRAMES = 6, DEFEAT_BLINKS = 5, DEFEAT_FRAMES = 90;
+
+// A map obstacle struck the traveler (hazard.h). The world stands as it struck, with no update,
+// while the traveler blinks and is gone. The game then ends as a lost battle does, with the same
+// Game Over panel and sound, and the title comes next.
+static RPG_NOINLINE void environment_defeat() {
+    dialog_close();
+    sfx_play(SFX_PERISH);
+    uint16_t const y = game.player.y;
+    for(uint8_t frame = 0; frame < DEFEAT_FRAMES; ++frame) {
+        input_wait_frame();
+        bool const shown =
+            frame < 2 * DEFEAT_BLINKS * DEFEAT_BLINK_FRAMES && !(frame / DEFEAT_BLINK_FRAMES & 1);
+        // An unseen traveler stands a screen's height lower, below the view, which the frozen
+        // camera holds still. Hiding them so costs the renderer of every other frame nothing.
+        game.player.y = shown ? y : (uint16_t)(y + 64);
+        rpg_render_world();
+        // The last frame stays in the buffer for the panel to lie over.
+        avm_display(frame + 1 < DEFEAT_FRAMES);
+    }
+    game.player.y = y;
+    input_wait_frame();
+    render_battle_result(false, 0);
+    avm_display(false);
+    sfx_play(SFX_DEFEAT);
+    input_wait_press(BTN_A);
+    fade_to_black();
+    defeat_reset();
+}
+
 __attribute__((noinline)) void reveal_exploration() {
     // Preparing the revealed world takes more than one frame's work.
     RPG_QA_MARK(rpg_qa_frame_transition());
@@ -719,6 +753,10 @@ __attribute__((noinline)) void explore() {
             // A teleport takes the player to an area with its own song.
             if(game_update(0, pressed))
                 music_play_area();
+            if(player_defeated()) {
+                environment_defeat();
+                return;
+            }
             if(shop_requested) {
                 shop_requested = false;
                 dialog_close();
@@ -740,6 +778,12 @@ __attribute__((noinline)) void explore() {
         rpg_render_world();
         avm_display(true);
         RPG_QA_MARK(rpg_render_end());
+        // The frame shows the strike that defeated the traveler, and nothing more happens in it.
+        if(player_defeated()) {
+            RPG_QA_MARK(rpg_frame_end());
+            environment_defeat();
+            return;
+        }
         bool remember = remember_tick();
         RPG_QA_MARK(rpg_frame_end());
         if(!encounter_run())

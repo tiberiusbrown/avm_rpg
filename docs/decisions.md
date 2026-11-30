@@ -771,3 +771,60 @@ took up to 730,000 cycles in a frame on outdoor ground.
 Alternatives considered: saved positions or flags for the lantern, wall and seals, which the
 puzzle does not need once solved; and a cheaper yield search in the NPC engine, which is engine
 work outside this content change.
+
+## Environmental defeat and the crystal cave (2026-11-29)
+
+Choice. A map obstacle judges the player in its gameplay handler from `game.ticks` and the player's
+position, and calls `player_defeat()`. A simulated frame that struck the player runs the tile pass
+and nothing after it, and the exploration loop ends the game as a lost battle does. The flag lives
+in the exploration share of the runtime workspace, so static RAM is unchanged. The blink hides the
+player by drawing them a screen's height below the frozen view. The obstacles keep no state. Their
+pictures and reach (waves, charge motes) are compiled into program memory, and the picture of a
+wave is also its rule for what it strikes.
+
+Why. The gameplay stage precedes the tile reload and the overlap repair, so a stone that vanishes
+beneath the player is judged before the repair could move them to safety. A test of the player's
+hidden state in the actor renderer cost about 450 cycles in every exploration frame, and the
+displaced drawing costs nothing outside the defeat.
+
+Alternative considered: judging in the tile pass, which also runs in prepared scenes and after
+battles.
+
+## Saving by area (2026-11-29)
+
+Choice. The pause menu offers Save outdoors and in friendly interiors only
+(`area_allows_saving`, `src/save_areas.h`). Every other area, so every puzzle dungeon, has no Save
+row. A new area allows no saving until it is listed. A load resumes the saved tick counter.
+
+Why. The owner would not make a dungeon easier so that it could be saved in. A save made as an
+obstacle was about to strike would defeat the player on every load.
+
+Alternatives considered: answering "Unsafe" wherever an obstacle can strike; resuming the clock and
+moving it on when a load would resume into a strike, which needed a rest of 96 ticks after every
+such load and so eased the cave; and moving a loaded player to a checkpoint, which needs saved
+state. A TMX map property for the rule was passed over: it would add a field to the area catalog
+for what two areas need.
+
+## No side exit pieces (2026-11-29)
+
+Choice. The interior tilesets have no `EDGE_LEFT_EXIT`, `EDGE_RIGHT_EXIT` or
+`EDGE_LEFT_RIGHT_EXIT`. A passage through an east or west wall is floor with a wall face above it.
+
+Why. The owner found that an opening drawn into a side wall breaks the 3/4 view, which shows a wall
+face on the north side of every floor.
+
+## Obstacle clock (2026-11-29)
+
+Choice. Timed obstacles share `src/logic/obstacle_clock.h`. A cycle's phase is `game.ticks * rate`
+in 16 bits, its clock the high byte less a delay, so a cycle lasts 65536 / rate ticks. A mark is
+reached on the one tick whose phase lies less than one advance past it.
+
+Why. It gives each obstacle its own period with no state and nothing saved, so the handlers of every
+stage and chunk agree. The product is periodic over the tick counter's 65536 values at any rate, so
+no cycle skips at the wrap. At rate 256, the crystal cave's, it compiles to the plain subtraction
+and comparison that the cave used before.
+
+Alternatives considered: `ticks % period`, which allows any whole period but costs a 120 to 250
+cycle remainder and skips at the wrap unless the period divides 65536; powers of two only, too
+coarse a choice of periods; and a counter for each obstacle, which takes RAM and has to advance
+exactly once a frame.

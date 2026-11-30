@@ -82,6 +82,24 @@ constexpr TileRegion one_cell(TilePos pos) {
     return {pos, 1, 1};
 }
 
+// The part of `region` that lies in the chunk of `pos`, one of its tiles. A handler on a whole
+// region that a `requires` clause keeps for the first tile of each part runs once for each chunk
+// that the region crosses, with that chunk's part.
+constexpr TileRegion chunk_part(TileRegion region, TilePos pos) {
+    uint8_t left = (uint8_t)(pos.x / CHUNK_WIDTH * CHUNK_WIDTH);
+    uint8_t top = (uint8_t)(pos.y / CHUNK_HEIGHT * CHUNK_HEIGHT);
+    uint8_t right = (uint8_t)(left + CHUNK_WIDTH), bottom = (uint8_t)(top + CHUNK_HEIGHT);
+    if(left < region.origin.x)
+        left = region.origin.x;
+    if(top < region.origin.y)
+        top = region.origin.y;
+    if(right > region.origin.x + region.width)
+        right = (uint8_t)(region.origin.x + region.width);
+    if(bottom > region.origin.y + region.height)
+        bottom = (uint8_t)(region.origin.y + region.height);
+    return {{pos.area, left, top}, (uint8_t)(right - left), (uint8_t)(bottom - top)};
+}
+
 // The mechanisms of one area. The header of the environment that owns the area specializes this
 // with `static constexpr Mechanism TABLE[]`. Every cell has its row in the table of its own area.
 template <uint8_t AREA> struct AreaMechanisms;

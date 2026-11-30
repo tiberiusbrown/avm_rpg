@@ -1625,6 +1625,48 @@ static void verify_battle_resign(Device& d, fs::path const& out) {
     verify_game_over_title(d, out, serial, save);
 }
 
+// A map obstacle's defeat: the crystal cave's spikes rise beneath the traveler, the world stands
+// still while they blink away, and Game Over leads to the title as a lost battle's does. The
+// native tests cover the obstacles' rules.
+static void verify_obstacle_defeat(Device& d, fs::path const& out) {
+    TilePos const spikes = positions::CrystalCaveSpikesA_0;
+    d.frame();
+    Game g = d.state();
+    g.area = AREA_CRYSTAL_CAVE;
+    g.dimensions = {CRYSTAL_CAVE_WIDTH, CRYSTAL_CAVE_HEIGHT};
+    g.player = {(uint16_t)(spikes.x * TILE), (uint16_t)(spikes.y * TILE + TILE / 2), SOUTH, 0};
+    // The first field rises as its cycle starts.
+    g.ticks = 254;
+    memset(&g.npcs, 0, sizeof(g.npcs));
+    g.npcs.entering = 1;
+    d.set_state(g);
+    d.prepare_next = true;
+    d.frame();
+    d.frame();
+    require(d.state().ticks == 256, "the spikes struck before they rose");
+    auto const save = d.sector();
+    d.frame();
+    unsigned const serial = d.serial();
+    Game const struck = d.state();
+    require(struck.ticks == 256, "the defeat did not hold the clock");
+    // The blink takes 90 frames of 20 ms, and the panel follows it.
+    d.advance(0, 100 * 320000);
+    Game const held = d.state();
+    require(d.serial() == serial && held.ticks == struck.ticks &&
+                held.player.x == struck.player.x && held.player.y == struck.player.y,
+            "the defeated world moved");
+    d.capture(out / "obstacle-defeat.pgm");
+    d.advance(BTN_A, 4000000);
+    d.advance(0, 4000000);
+    require(d.serial() == serial, "the defeat panel did not lead to the title");
+    d.capture(out / "obstacle-defeat-title.pgm");
+    d.advance(0, 1600000);
+    require(d.sector() == save, "an obstacle's Game Over changed the stored save");
+    // No save is stored in this scenario, so the title starts a new game.
+    start_new_game(d);
+    require(d.serial() != serial, "the title did not resume after the defeat");
+}
+
 static void verify_house_fades(Device& d) {
     Game original = d.state();
     place_player(
@@ -2746,8 +2788,8 @@ static void verify_transitions(Device& d) {
 }
 
 // A battle fought to victory against the enemy's search, with its rewards, level up and fade back
-// into exploration; then the battle menu with its confirmations and enemy passes, and a Resign
-// through Game Over.
+// into exploration; then the battle menu with its confirmations and enemy passes, a Resign through
+// Game Over, and a map obstacle's defeat.
 static void verify_battle(Device& d, fs::path const& out) {
     start_rat_contact(d);
     auto level_up_capture = out / "victory-level-up.pgm";
@@ -2755,8 +2797,9 @@ static void verify_battle(Device& d, fs::path const& out) {
     start_rat_contact(d);
     verify_battle_menu(d, out);
     verify_battle_resign(d, out);
-    std::cout << "{\"result\":\"PASS\",\"scenario\":\"victory, battle menu, Resign and Game "
-                 "Over\"}\n";
+    verify_obstacle_defeat(d, out);
+    std::cout << "{\"result\":\"PASS\",\"scenario\":\"victory, battle menu, Resign, Game Over "
+                 "and an obstacle's defeat\"}\n";
 }
 
 int main(int argc, char** argv) try {

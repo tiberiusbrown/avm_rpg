@@ -19,6 +19,7 @@
 #include "pause_menu.h"
 #include "quest.h"
 #include "runtime_workspace.h"
+#include "save_areas.h"
 #include "sfx.h"
 #include "story_stub.h"
 #include "tile_ids.h"
@@ -1606,6 +1607,22 @@ static void inscription_shrine() {
 
 // Each debug start begins a game that the story leaves alone, standing just inside its area with
 // the puzzle untouched, and walking back the way it came leaves the area.
+// The pause menu offers Save outdoors and in friendly interiors, and in no puzzle dungeon.
+static void saving_areas() {
+    game_new();
+    for(uint8_t area = 1; area <= NUM_AREAS; ++area) {
+        bool const friendly = area == AREA_OUTDOOR || area == AREA_VILLAGE_INTERIORS;
+        game.area = area;
+        CHECK(area_allows_saving(area) == friendly);
+        PauseMenuView const menu =
+            pause_open(PAUSE_RESUME, true, false, area == AREA_OUTDOOR, hidden_menu_items());
+        CHECK(((menu.visible & 1u << PAUSE_SAVE) != 0) == friendly);
+        // Loading, and everything that the story has unlocked, stays on offer.
+        CHECK(menu.visible & 1u << PAUSE_LOAD);
+        CHECK((hidden_menu_items() & ~(1u << PAUSE_SAVE)) == story_locked_menu_items());
+    }
+}
+
 static void debug_starts() {
     struct Start {
         DEBUG_START_AREA start;
@@ -1613,10 +1630,10 @@ static void debug_starts() {
         uint8_t way_out;
     };
 
-    for(Start const& at :
-        {Start{DEBUG_START_LIGHTS_OUT_CAVE, AREA_VILLAGE_CAVES, BTN_UP},
-         Start{DEBUG_START_LASER_VAULT, AREA_LASER_VAULT, BTN_DOWN},
-         Start{DEBUG_START_INSCRIPTION_SHRINE, AREA_INSCRIPTION_SHRINE, BTN_UP}}) {
+    for(Start const& at : {Start{DEBUG_START_LIGHTS_OUT_CAVE, AREA_VILLAGE_CAVES, BTN_UP},
+                           Start{DEBUG_START_LASER_VAULT, AREA_LASER_VAULT, BTN_DOWN},
+                           Start{DEBUG_START_INSCRIPTION_SHRINE, AREA_INSCRIPTION_SHRINE, BTN_UP},
+                           Start{DEBUG_START_CRYSTAL_CAVE, AREA_CRYSTAL_CAVE, BTN_DOWN}}) {
         // Whatever came before is gone.
         unsigned const told = notices;
         game_new();
@@ -1687,6 +1704,7 @@ int main() {
     shop();
     inn();
     inscription_shrine();
+    saving_areas();
     debug_starts();
     signs();
     printf("PASS story: %u checks\n", checks);

@@ -73,6 +73,11 @@ void remember_reset() {
     remember_due = false;
 }
 
+void defeat_reset() {
+    shop_requested = false;
+    encounter_restore();
+}
+
 RPG_NOINLINE bool encounter_run() {
     NPC_ID id = pending_enemy;
     pending_enemy = NPC_NONE;
@@ -93,8 +98,7 @@ RPG_NOINLINE bool encounter_run() {
     }
 
     if(battle_show(battle) == BATTLE_DEFEAT) {
-        shop_requested = false;
-        encounter_restore();
+        defeat_reset();
         return false;
     }
 

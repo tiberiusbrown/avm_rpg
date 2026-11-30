@@ -46,10 +46,9 @@ bool save_restore() {
     if(!save_valid())
         return false;
 
-    // The entire pointer-free Game is saved in place, the NPC pool included. Rebuild what it
-    // derives from the world before resuming, including overlap repair in the caller's first cache
-    // refresh.
-    game.ticks = 0;
+    // The entire pointer-free Game is saved in place, the NPC pool and the clock included.
+    // Rebuild what it derives from the world before resuming, including overlap repair in the
+    // caller's first cache refresh.
     game.can_interact = false;
     // A loaded save resumes with no pending evaluation. A stale tracked quest is dropped.
     quest_restore();

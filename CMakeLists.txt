@@ -43,7 +43,8 @@ file(GLOB_RECURSE LOGIC_HEADERS CONFIGURE_DEPENDS src/logic/*.h src/logic/*.inc)
 file(GLOB_RECURSE QUEST_HEADERS CONFIGURE_DEPENDS src/quest*.h src/quests/*.h)
 set(RULES src/encounter.cpp src/equipment.cpp src/supplies.cpp src/shop.cpp src/game.cpp src/party_progress.cpp src/runtime_workspace.cpp src/world.cpp src/save.cpp src/npc.cpp src/soundscape.cpp src/logic/npc_logic.cpp src/logic/npc_appearance.cpp src/logic/story.cpp
     src/logic/lights_out_cave.cpp src/logic/laser_vault.cpp src/logic/inscription_shrine.cpp
-    src/logic/village_services.cpp src/logic/debug_start.cpp src/overlay.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp generated/dialog.cpp src/cutscene_stage.cpp src/battle.cpp src/battle_enemies.cpp src/battlefields.cpp src/battle_ai.cpp src/rng.cpp generated/map_assets.cpp src/chunk_dispatch.cpp generated/npc_routes.cpp
+    src/logic/village_services.cpp src/logic/debug_start.cpp src/logic/crystal_cave.cpp
+    src/overlay.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp generated/dialog.cpp src/cutscene_stage.cpp src/battle.cpp src/battle_enemies.cpp src/battlefields.cpp src/battle_ai.cpp src/rng.cpp generated/map_assets.cpp src/chunk_dispatch.cpp generated/npc_routes.cpp
     src/quest_runtime.cpp)
 add_library(rpg_rules STATIC ${RULES})
 target_compile_features(rpg_rules PUBLIC cxx_std_20)
@@ -162,6 +163,13 @@ target_link_libraries(rpg_soundscape_tests PRIVATE rpg_rules rpg_story_stubs)
 target_include_directories(rpg_soundscape_tests PRIVATE generated)
 add_test(NAME soundscape COMMAND rpg_soundscape_tests)
 
+# The crystal cave's obstacles, their traversal and the environmental defeat.
+add_executable(rpg_crystal_cave_tests tests/test_crystal_cave.cpp)
+target_link_libraries(rpg_crystal_cave_tests PRIVATE rpg_rules rpg_story_stubs)
+target_include_directories(rpg_crystal_cave_tests PRIVATE generated)
+add_dependencies(rpg_crystal_cave_tests rpg_assets)
+add_test(NAME crystal_cave COMMAND rpg_crystal_cave_tests)
+
 # Synthetic boards exercise classes beyond the authored encounters.
 add_library(rpg_battle_fixture_enemies OBJECT src/battle_enemies.cpp)
 target_include_directories(rpg_battle_fixture_enemies PRIVATE src generated)
@@ -231,6 +239,7 @@ add_custom_command(OUTPUT ${MUSIC_CATALOG_OUTPUTS}
 add_custom_target(rpg_music_catalog ALL DEPENDS ${MUSIC_CATALOG_OUTPUTS})
 add_dependencies(rpg_world_tests rpg_music_catalog)
 add_dependencies(rpg_story_tests rpg_music_catalog)
+add_dependencies(rpg_crystal_cave_tests rpg_music_catalog)
 
 # Compile exported dispatch with new, unimplemented named/unnamed handlers.
 # Keep the fixture unlinked so its generated Handler definition is independent.
@@ -362,7 +371,7 @@ if(RPG_BUILD_GUEST)
                 COMMAND "${AVM_CLANG}" -std=c++20 -O2 -g -flto=full -fno-discard-value-names -Wall -Wextra -Werror
                     ${defines} -I "${CMAKE_CURRENT_SOURCE_DIR}/src" -I "${CMAKE_CURRENT_SOURCE_DIR}/generated"
                     -c "${CMAKE_CURRENT_SOURCE_DIR}/${source}" -o "${object}"
-                DEPENDS "${source}" src/rpg.h src/perks.def src/world_map.h src/ambient.h src/sfx.h src/soundscape.h ${SFX_OUTPUTS} src/title.h src/class_choice.h src/flags.h src/world_types.h src/static_chunk_dispatch.h src/npc_policy.h src/encounter.h src/chunk.h src/npc.h src/npc_types.h src/actor_draw_order.h src/battle.h src/battle_ai.h src/battle_motion.h src/battle_cursor.h src/journal.h src/text_wrap.h src/party_ui.h src/equipment.h src/equipment_ids.h src/supplies.h src/supplies_ui.h src/shop.h src/shop_ui.h src/pause_menu.h src/cutscene.h src/cutscene_stage.h src/runtime_workspace.h src/overlay.h src/quest_arrow.h src/music_catalog.h ${LOGIC_HEADERS} ${QUEST_HEADERS} tests/npc_scenarios.h tests/world_scenarios.h tests/battle_fixtures.h ${ASSET_OUTPUTS} ${source_dependencies} ${SDK_DEPS} "${AVM_CLANG}"
+                DEPENDS "${source}" src/rpg.h src/perks.def src/world_map.h src/ambient.h src/sfx.h src/soundscape.h ${SFX_OUTPUTS} src/title.h src/class_choice.h src/flags.h src/world_types.h src/static_chunk_dispatch.h src/npc_policy.h src/encounter.h src/chunk.h src/npc.h src/npc_types.h src/actor_draw_order.h src/battle.h src/battle_ai.h src/battle_motion.h src/battle_cursor.h src/journal.h src/text_wrap.h src/party_ui.h src/equipment.h src/equipment_ids.h src/supplies.h src/supplies_ui.h src/shop.h src/shop_ui.h src/pause_menu.h src/cutscene.h src/cutscene_stage.h src/runtime_workspace.h src/overlay.h src/hazard.h src/save_areas.h src/quest_arrow.h src/music_catalog.h ${LOGIC_HEADERS} ${QUEST_HEADERS} tests/npc_scenarios.h tests/world_scenarios.h tests/battle_fixtures.h ${ASSET_OUTPUTS} ${source_dependencies} ${SDK_DEPS} "${AVM_CLANG}"
                 VERBATIM)
             list(APPEND objects "${object}")
         endforeach()
@@ -405,7 +414,7 @@ if(RPG_BUILD_GUEST)
                 -DRPG_AVM=1 -DRPG_NPC_ID_LIMIT=65 -DRPG_DISABLE_ENEMY_SPAWNS
                 -I "${CMAKE_CURRENT_SOURCE_DIR}/src" -I "${CMAKE_CURRENT_SOURCE_DIR}/generated"
                 -c "${CMAKE_CURRENT_SOURCE_DIR}/${source}" -o "${object}"
-            DEPENDS "${source}" src/rpg.h src/flags.h src/cutscene_stage.h src/overlay.h src/perks.def src/npc.h src/npc_types.h src/npc_ids.h src/journal.h src/text_wrap.h src/party_ui.h src/equipment.h src/equipment_ids.h src/supplies.h src/supplies_ui.h src/shop.h src/shop_ui.h src/pause_menu.h ${QUEST_HEADERS}
+            DEPENDS "${source}" src/rpg.h src/flags.h src/cutscene_stage.h src/overlay.h src/hazard.h src/perks.def src/npc.h src/npc_types.h src/npc_ids.h src/journal.h src/text_wrap.h src/party_ui.h src/equipment.h src/equipment_ids.h src/supplies.h src/supplies_ui.h src/shop.h src/shop_ui.h src/pause_menu.h ${QUEST_HEADERS}
                 ${ASSET_OUTPUTS} ${MUSIC_OUTPUTS} ${SDK_DEPS} "${AVM_CLANG}"
             VERBATIM)
         list(APPEND SCALING_UI_OBJECTS "${object}")

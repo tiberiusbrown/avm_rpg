@@ -13,8 +13,9 @@ objects and handlers. This guide covers what is particular to caves.
 - `assets/images/tiles16_cave_phase1.png` to `tiles16_cave_phase3.png`: the animation layers.
 - `assets/images/tiles16_cave_collision.png`: the atlas with solid pixels tinted red. The
   generator writes it on every run.
-- `assets/maps/village_caves.tmx`: the lights-out cave. See [Cave maps](#cave-maps). The cave
-  battlefields already use this tileset.
+- `assets/maps/village_caves.tmx`: the lights-out cave, and `crystal_cave.tmx`: the crystal cave
+  and its [obstacles](#obstacles-that-kill). See [Cave maps](#cave-maps). The cave battlefields
+  use this tileset too.
 - The generator emits `CAVE_TILE_<symbol>` constants.
 
 ## Cave maps
@@ -239,6 +240,8 @@ of one thing take the same shape. See [AUTHORING.md](AUTHORING.md#what-solidity-
 | Hex | Symbol | Passable | Meaning |
 | --- | --- | --- | --- |
 | `0x30` | `BOULDER` | no | Boulder. |
+| `0x6C` | `ROCK_CRAG` | no | Craggy rock mass that fills its cell. Cluster it with boulders into formations. |
+| `0x6D` | `ROCK_SPIRE` | no | Two tall columns of rock that fill their cell. |
 | `0x31` | `RUBBLE` | partly | Pile of small rocks. |
 | `0x32` | `STALAGMITE` | partly | One tall stalagmite. |
 | `0x33` | `STALAGMITES` | partly | Two stalagmites. |
@@ -262,6 +265,42 @@ of one thing take the same shape. See [AUTHORING.md](AUTHORING.md#what-solidity-
 | `0x3D` | `CRATE` | no | Crate. |
 | `0x3E` | `SACK` | partly | Sack. |
 
+## Obstacles that kill
+
+These pieces belong to the crystal cave's obstacles
+([game logic](../../docs/game_logic.md#76-crystal-cave)). Their handlers show the changing states
+from the game clock and judge the player; see
+[obstacles that kill](../../docs/content_authoring.md#obstacles-that-kill).
+
+| Hex | Symbol | Passable | Meaning |
+| --- | --- | --- | --- |
+| `0x63` | `SPIKES_DOWN` | yes | Four holes in the floor. Paint it on every spike cell. |
+| `0x64` | `SPIKES_WARNING` | yes | Tips rattling out of the holes. Shown by the handler. |
+| `0x65` | `SPIKES_UP` | yes | Raised spikes. They strike the player who touches them. Shown by the handler. |
+| `0x66` | `STONE_FIXED` | yes | Permanent stepping stone over a chasm. Paint it on a chasm cell. |
+| `0x67` | `STONE_PHASING` | yes | Magical stepping stone, standing. Shown by the handler over a chasm cell. |
+| `0x68` | `STONE_CRACKING` | yes | The stone cracking and shaking before it goes. |
+| `0x69` | `STONE_FORMING` | no | The broken outline of a stone about to return. |
+| `0x6A` | `PULSE_CRYSTAL` | no | Great crystal that sends out shockwaves. |
+| `0x6B` | `PULSE_CRYSTAL_CHARGING` | no | The crystal flashing as it gathers its wave. Shown by the handler. |
+
+| Handler | On | What it does |
+| --- | --- | --- |
+| `crystal_cave_spikes` | a rectangle of `SPIKES_DOWN` across a whole passage | One spike field, raised, resting and warning on its own delay. Name it in `SPIKE_FIELDS`. |
+| `crystal_cave_shockwaves` | the rectangle of the grotto's floor | Judges and draws the waves. Name every rock cell inside it, wall steps included, with rectangles listed in `SHOCKWAVE_ROCKS`. |
+| `crystal_cave_pulse_crystal` | a `PULSE_CRYSTAL` | One crystal on its own delay, listed in `PULSE_CRYSTALS`. |
+| `crystal_cave_stone` | a chasm cell | One phasing stone, listed in crossing order in `STEPPING_STONES`. |
+
+- **Leave safe ground between spike fields**, at least two columns, and let each field span its
+  passage from wall to wall.
+- **Shelter the route.** Rock casts a shadow that no wave strikes. Give the grotto sheltered
+  pockets close enough together to reach one between two waves, one at each way in.
+- **Cross a chasm in order.** Each stone touches only the one before and after it, and permanent
+  stones lie between groups. Keep the phasing stones off the chasm's top row where its far wall
+  shows a face.
+- The content test checks these layouts, and `test_crystal_cave.cpp` that every course can be
+  crossed.
+
 ## Animation
 
 Something moves on every screen of a cave. Animated tiles cost nothing per tile, and the
@@ -269,7 +308,8 @@ ambient effects keep no state. [AUTHORING.md](AUTHORING.md#animation) explains b
 
 - **Animated tiles.** `WALL_TORCH`, `CAMPFIRE` and `LANTERN` flicker. The nine pool cells
   ripple very slightly, and `PUDDLE` shimmers. `WALL_WATERFALL` runs. `CRYSTALS`, `CRYSTAL_TALL`, `WALL_CRYSTAL`,
-  `WALL_ORE` and `ORE_PILE` glint. `MUSHROOMS` shed spores, and `VENT_ACTIVE` blows.
+  `WALL_ORE`, `ORE_PILE` and the pulse crystals glint. `MUSHROOMS` shed spores, `VENT_ACTIVE`
+  blows, the spikes rattle and gleam, and the stepping stones shimmer, crack and form.
 - **Ambient classes.** The `ambient` property of a tile decides what may appear on it.
 
   | Class | Tiles | What appears |
@@ -277,7 +317,7 @@ ambient effects keep no state. [AUTHORING.md](AUTHORING.md#animation) explains b
   | `cave` | the three floor cells and `FLOOR_MOSS` | A bat that wheels about the chamber, or a drop of water that falls and rings |
   | `drip` | `PUDDLE` | A drop of water that falls and rings |
   | `pool` | the nine pool cells | A ripple ring or a glint |
-  | `crystal` | the crystals and the ore | A glint on a facet |
+  | `crystal` | the crystals, the pulse crystals and the ore | A glint on a facet |
   | `ember` | `WALL_TORCH`, `CAMPFIRE`, `LANTERN` | A spark that rises from the flame |
   | `steam` | `VENT_ACTIVE` | A puff of steam |
 

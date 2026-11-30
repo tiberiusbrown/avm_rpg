@@ -275,8 +275,8 @@ inline constexpr uint8_t CAVE_TILE_EDGE_DOT_BOTH = 10;
 inline constexpr uint8_t CAVE_TILE_EDGE_LEFT_DOT_RIGHT = 11;
 inline constexpr uint8_t CAVE_TILE_EDGE_RIGHT_DOT_LEFT = 12;
 inline constexpr uint8_t CAVE_TILE_EDGE_TOP_EXIT = 13;
-inline constexpr uint8_t CAVE_TILE_EDGE_LEFT_EXIT = 14;
-inline constexpr uint8_t CAVE_TILE_EDGE_RIGHT_EXIT = 15;
+inline constexpr uint8_t CAVE_TILE_ATLAS_0E = 14;
+inline constexpr uint8_t CAVE_TILE_ATLAS_0F = 15;
 inline constexpr uint8_t CAVE_TILE_WALL = 16;
 inline constexpr uint8_t CAVE_TILE_WALL_END_LEFT = 17;
 inline constexpr uint8_t CAVE_TILE_WALL_END_RIGHT = 18;
@@ -289,7 +289,7 @@ inline constexpr uint8_t CAVE_TILE_WALL_TIMBER = 24;
 inline constexpr uint8_t CAVE_TILE_WALL_TORCH = 25;
 inline constexpr uint8_t CAVE_TILE_TUNNEL = 26;
 inline constexpr uint8_t CAVE_TILE_LADDER_UP = 27;
-inline constexpr uint8_t CAVE_TILE_EDGE_LEFT_RIGHT_EXIT = 28;
+inline constexpr uint8_t CAVE_TILE_ATLAS_1C = 28;
 inline constexpr uint8_t CAVE_TILE_WALL_WATERFALL = 29;
 inline constexpr uint8_t CAVE_TILE_WALL_MOSS = 30;
 inline constexpr uint8_t CAVE_TILE_TUNNEL_BARRED = 31;
@@ -360,17 +360,17 @@ inline constexpr uint8_t CAVE_TILE_CHASM_RIM_RIGHT = 95;
 inline constexpr uint8_t CAVE_TILE_POOL_BOTTOM_LEFT = 96;
 inline constexpr uint8_t CAVE_TILE_POOL_BOTTOM = 97;
 inline constexpr uint8_t CAVE_TILE_POOL_BOTTOM_RIGHT = 98;
-inline constexpr uint8_t CAVE_TILE_ATLAS_63 = 99;
-inline constexpr uint8_t CAVE_TILE_ATLAS_64 = 100;
-inline constexpr uint8_t CAVE_TILE_ATLAS_65 = 101;
-inline constexpr uint8_t CAVE_TILE_ATLAS_66 = 102;
-inline constexpr uint8_t CAVE_TILE_ATLAS_67 = 103;
-inline constexpr uint8_t CAVE_TILE_ATLAS_68 = 104;
-inline constexpr uint8_t CAVE_TILE_ATLAS_69 = 105;
-inline constexpr uint8_t CAVE_TILE_ATLAS_6A = 106;
-inline constexpr uint8_t CAVE_TILE_ATLAS_6B = 107;
-inline constexpr uint8_t CAVE_TILE_ATLAS_6C = 108;
-inline constexpr uint8_t CAVE_TILE_ATLAS_6D = 109;
+inline constexpr uint8_t CAVE_TILE_SPIKES_DOWN = 99;
+inline constexpr uint8_t CAVE_TILE_SPIKES_WARNING = 100;
+inline constexpr uint8_t CAVE_TILE_SPIKES_UP = 101;
+inline constexpr uint8_t CAVE_TILE_STONE_FIXED = 102;
+inline constexpr uint8_t CAVE_TILE_STONE_PHASING = 103;
+inline constexpr uint8_t CAVE_TILE_STONE_CRACKING = 104;
+inline constexpr uint8_t CAVE_TILE_STONE_FORMING = 105;
+inline constexpr uint8_t CAVE_TILE_PULSE_CRYSTAL = 106;
+inline constexpr uint8_t CAVE_TILE_PULSE_CRYSTAL_CHARGING = 107;
+inline constexpr uint8_t CAVE_TILE_ROCK_CRAG = 108;
+inline constexpr uint8_t CAVE_TILE_ROCK_SPIRE = 109;
 inline constexpr uint8_t CAVE_TILE_ATLAS_6E = 110;
 inline constexpr uint8_t CAVE_TILE_ATLAS_6F = 111;
 inline constexpr uint8_t CAVE_TILE_ATLAS_70 = 112;
@@ -519,7 +519,7 @@ inline constexpr uint8_t CAVE_TILE_ATLAS_FE = 254;
 inline constexpr uint8_t CAVE_TILE_COUNT = 255;
 // The atlas frames in the tileset's sprite sheets. The sheets stop after the highest
 // tile that has art or is painted on a map, and a wind block follows them.
-inline constexpr uint16_t CAVE_TILE_SPRITE_COUNT = 99;
+inline constexpr uint16_t CAVE_TILE_SPRITE_COUNT = 110;
 inline constexpr uint8_t DUNGEON_TILE_EMPTY = 0;
 inline constexpr uint8_t DUNGEON_TILE_EDGE_TOP = 1;
 inline constexpr uint8_t DUNGEON_TILE_EDGE_LEFT = 2;
@@ -534,8 +534,8 @@ inline constexpr uint8_t DUNGEON_TILE_EDGE_DOT_BOTH = 10;
 inline constexpr uint8_t DUNGEON_TILE_EDGE_LEFT_DOT_RIGHT = 11;
 inline constexpr uint8_t DUNGEON_TILE_EDGE_RIGHT_DOT_LEFT = 12;
 inline constexpr uint8_t DUNGEON_TILE_EDGE_TOP_EXIT = 13;
-inline constexpr uint8_t DUNGEON_TILE_EDGE_LEFT_EXIT = 14;
-inline constexpr uint8_t DUNGEON_TILE_EDGE_RIGHT_EXIT = 15;
+inline constexpr uint8_t DUNGEON_TILE_ATLAS_0E = 14;
+inline constexpr uint8_t DUNGEON_TILE_ATLAS_0F = 15;
 inline constexpr uint8_t DUNGEON_TILE_WALL = 16;
 inline constexpr uint8_t DUNGEON_TILE_WALL_END_LEFT = 17;
 inline constexpr uint8_t DUNGEON_TILE_WALL_END_RIGHT = 18;
@@ -548,7 +548,7 @@ inline constexpr uint8_t DUNGEON_TILE_BANNER = 24;
 inline constexpr uint8_t DUNGEON_TILE_BARS = 25;
 inline constexpr uint8_t DUNGEON_TILE_BARS_DOOR = 26;
 inline constexpr uint8_t DUNGEON_TILE_BARS_DOOR_OPEN = 27;
-inline constexpr uint8_t DUNGEON_TILE_EDGE_LEFT_RIGHT_EXIT = 28;
+inline constexpr uint8_t DUNGEON_TILE_ATLAS_1C = 28;
 inline constexpr uint8_t DUNGEON_TILE_DUNGEON_DOOR = 29;
 inline constexpr uint8_t DUNGEON_TILE_DUNGEON_DOOR_LOCKED = 30;
 inline constexpr uint8_t DUNGEON_TILE_DUNGEON_DOOR_OPEN = 31;
@@ -793,8 +793,8 @@ inline constexpr uint8_t HOUSE_TILE_EDGE_DOT_BOTH = 10;
 inline constexpr uint8_t HOUSE_TILE_EDGE_LEFT_DOT_RIGHT = 11;
 inline constexpr uint8_t HOUSE_TILE_EDGE_RIGHT_DOT_LEFT = 12;
 inline constexpr uint8_t HOUSE_TILE_EDGE_TOP_EXIT = 13;
-inline constexpr uint8_t HOUSE_TILE_EDGE_LEFT_EXIT = 14;
-inline constexpr uint8_t HOUSE_TILE_EDGE_RIGHT_EXIT = 15;
+inline constexpr uint8_t HOUSE_TILE_ATLAS_0E = 14;
+inline constexpr uint8_t HOUSE_TILE_ATLAS_0F = 15;
 inline constexpr uint8_t HOUSE_TILE_WALL = 16;
 inline constexpr uint8_t HOUSE_TILE_WALL_END_LEFT = 17;
 inline constexpr uint8_t HOUSE_TILE_WALL_END_RIGHT = 18;
@@ -807,7 +807,7 @@ inline constexpr uint8_t HOUSE_TILE_WALL_STONE = 24;
 inline constexpr uint8_t HOUSE_TILE_WALL_STONE_END_LEFT = 25;
 inline constexpr uint8_t HOUSE_TILE_WALL_STONE_END_RIGHT = 26;
 inline constexpr uint8_t HOUSE_TILE_WALL_STONE_PILLAR = 27;
-inline constexpr uint8_t HOUSE_TILE_EDGE_LEFT_RIGHT_EXIT = 28;
+inline constexpr uint8_t HOUSE_TILE_ATLAS_1C = 28;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_1D = 29;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_1E = 30;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_1F = 31;
@@ -1041,11 +1041,11 @@ inline constexpr uint16_t HOUSE_TILE_SPRITE_COUNT = 126;
 inline constexpr uint8_t TILESET_BLOCKED[] = {
     63, 240, 63, 255, 63, 255, 255, 255, 14, 255, 0, 253, 8, 255, 8, 248,
     255, 191, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
-    255, 31, 255, 227, 0, 16, 255, 255, 191, 228, 255, 255, 255, 255, 255, 255,
+    255, 223, 255, 243, 0, 16, 255, 255, 191, 228, 255, 255, 7, 254, 255, 255,
     255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
-    255, 31, 255, 103, 8, 34, 255, 255, 255, 171, 192, 255, 248, 255, 248, 255,
+    255, 223, 255, 119, 8, 34, 255, 255, 255, 171, 192, 255, 248, 255, 248, 255,
     193, 255, 128, 255, 128, 255, 128, 255, 193, 255, 255, 255, 255, 255, 255, 255,
-    255, 31, 255, 239, 255, 255, 225, 255, 0, 0, 240, 255, 240, 255, 248, 255,
+    255, 223, 255, 255, 255, 255, 225, 255, 0, 0, 240, 255, 240, 255, 248, 255,
     255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
 };
 // The images of npc_static.png, which static NPCs name as their sprite_row.

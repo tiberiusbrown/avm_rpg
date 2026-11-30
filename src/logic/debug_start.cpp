@@ -37,6 +37,11 @@ void debug_start_inscription_shrine() {
     arrive<positions::AbandonedHouseTrapdoor>();
 }
 
+void debug_start_crystal_cave() {
+    start_after_story();
+    arrive<positions::CrystalCaveEntrance>();
+}
+
 void debug_start(DEBUG_START_AREA area) {
     switch(area) {
         case DEBUG_START_LIGHTS_OUT_CAVE:
@@ -47,6 +52,9 @@ void debug_start(DEBUG_START_AREA area) {
             break;
         case DEBUG_START_INSCRIPTION_SHRINE:
             debug_start_inscription_shrine();
+            break;
+        case DEBUG_START_CRYSTAL_CAVE:
+            debug_start_crystal_cave();
             break;
         default:
             break;

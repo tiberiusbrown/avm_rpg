@@ -3,6 +3,34 @@
 #pragma once
 #include "logic/handlers.h"
 #include "static_chunk_dispatch.h"
+struct MapOperation_crystal_cave_pulse_crystal {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_crystal_cave_pulse_crystal<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.crystal_cave_pulse_crystal();
+    }
+};
+struct MapOperation_crystal_cave_shockwaves {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_crystal_cave_shockwaves<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.crystal_cave_shockwaves();
+    }
+};
+struct MapOperation_crystal_cave_spikes {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_crystal_cave_spikes<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.crystal_cave_spikes();
+    }
+};
+struct MapOperation_crystal_cave_stone {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_crystal_cave_stone<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.crystal_cave_stone();
+    }
+};
 struct MapOperation_enter_house {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_enter_house<POS, STAGE>();
@@ -115,6 +143,13 @@ struct MapOperation_open_chest {
         Handler<POS, STAGE>{}.open_chest();
     }
 };
+struct MapOperation_press_plate {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_press_plate<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.press_plate();
+    }
+};
 struct MapOperation_shop_counter {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_shop_counter<POS, STAGE>();
@@ -153,6 +188,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::BarnSign, MapOperation_show_message>,
     MapSite<positions::BramDoor, MapOperation_show_message>,
     MapSite<positions::BramSign, MapOperation_show_message>,
+    MapSite<positions::CrystalCaveEntrance, MapOperation_take_passage>,
     MapSite<positions::ElizaDoor, MapOperation_enter_house>,
     MapSite<positions::ElizaSign, MapOperation_show_message>,
     MapSite<positions::InnDoor, MapOperation_enter_house>,
@@ -411,5 +447,171 @@ template <> struct MapHandlers<6> {
     MapSite<positions::InscriptionShrineTriangleClue_1, MapOperation_inscription_shrine_rune>,
     MapSite<positions::InscriptionShrineTriangleSeal, MapOperation_inscription_shrine_seal>,
     MapSite<positions::InscriptionShrineVaultGate, MapOperation_show_state>
+>;
+};
+template <> struct MapHandlers<7> {
+    using type = TypeList<
+    MapSite<positions::CrystalCaveChest, MapOperation_open_chest>,
+    MapSite<positions::CrystalCaveExit, MapOperation_take_passage>,
+    MapSite<positions::CrystalCavePlate, MapOperation_press_plate>,
+    MapSite<positions::CrystalCavePulseA, MapOperation_crystal_cave_pulse_crystal>,
+    MapSite<positions::CrystalCavePulseB, MapOperation_crystal_cave_pulse_crystal>,
+    MapSite<positions::CrystalCaveShockwaves_0, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_1, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_2, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_3, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_4, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_5, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_6, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_7, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_8, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_9, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_10, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_11, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_12, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_13, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_14, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_15, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_16, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_17, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_18, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_19, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_20, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_21, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_22, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_23, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_24, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_25, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_26, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_27, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_28, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_29, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_30, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_31, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_32, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_33, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_34, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_35, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_36, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_37, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_38, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_39, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_40, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_41, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_42, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_43, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_44, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_45, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_46, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_47, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_48, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_49, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_50, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_51, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_52, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_53, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_54, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_55, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_56, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_57, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_58, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_59, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_60, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_61, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_62, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_63, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_64, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_65, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_66, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_67, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_68, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_69, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_70, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_71, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_72, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_73, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_74, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_75, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_76, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_77, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_78, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_79, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_80, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_81, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_82, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_83, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_84, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_85, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_86, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_87, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_88, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_89, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_90, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_91, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_92, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_93, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_94, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_95, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_96, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_97, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_98, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_99, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_100, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_101, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_102, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_103, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_104, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_105, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_106, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_107, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_108, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_109, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_110, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_111, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_112, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_113, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_114, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_115, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_116, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_117, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_118, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShockwaves_119, MapOperation_crystal_cave_shockwaves>,
+    MapSite<positions::CrystalCaveShortcut, MapOperation_show_state>,
+    MapSite<positions::CrystalCaveSpikesA_0, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesA_1, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesA_2, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesA_3, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesA_4, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesA_5, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesB_0, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesB_1, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesB_2, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesB_3, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesB_4, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesB_5, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesC_0, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesC_1, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesC_2, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesC_3, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesC_4, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesC_5, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesD_0, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesD_1, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesD_2, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesD_3, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesD_4, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveSpikesD_5, MapOperation_crystal_cave_spikes>,
+    MapSite<positions::CrystalCaveStoneA, MapOperation_crystal_cave_stone>,
+    MapSite<positions::CrystalCaveStoneB, MapOperation_crystal_cave_stone>,
+    MapSite<positions::CrystalCaveStoneC, MapOperation_crystal_cave_stone>,
+    MapSite<positions::CrystalCaveStoneD, MapOperation_crystal_cave_stone>,
+    MapSite<positions::CrystalCaveStoneE, MapOperation_crystal_cave_stone>,
+    MapSite<positions::CrystalCaveStoneF, MapOperation_crystal_cave_stone>,
+    MapSite<positions::CrystalCaveStoneG, MapOperation_crystal_cave_stone>,
+    MapSite<positions::CrystalCaveStoneH, MapOperation_crystal_cave_stone>,
+    MapSite<positions::CrystalCaveStoneI, MapOperation_crystal_cave_stone>,
+    MapSite<positions::CrystalCaveStoneJ, MapOperation_crystal_cave_stone>,
+    MapSite<positions::CrystalCaveStoneK, MapOperation_crystal_cave_stone>,
+    MapSite<positions::CrystalCaveStoneL, MapOperation_crystal_cave_stone>
 >;
 };

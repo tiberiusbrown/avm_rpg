@@ -27,6 +27,15 @@ in which four seals, marked with a diamond, a circle, a triangle and a square, m
 step on the cursed floor only carries the traveler back to where it begins. Behind the sealed gate
 lies a chest.
 
+## The crystal cave
+
+In the cliffs at the northeast of the village, behind Eliza's house, a cave mouth opens into a
+natural cave of rock, narrow ways and crystals. Rows of spikes still rise from the floor of its
+long gallery, great crystals gather light and send out rings of force that rock can shelter from,
+and a chasm is crossed on stones that fade and return. All of it keeps one slow, unchanging
+rhythm. Past the chasm lies a small vault of crystals with a chest, and a plate there opens a
+short passage back down to the way in.
+
 ## The forest clearings
 
 Two clearings lie a short walk west of the village, walled by forest, rock, cliff and water. Each
@@ -82,3 +91,4 @@ friends, warriors and servants. He is known only as the Hooded Figure.
 - Who built the mirror vault below the southern clearing, what feeds its light, and who left the
   chest there.
 - Who built the plate floor in the cave below the northern clearing, and who left the chest.
+- What drives the crystal cave's rhythm, and who set spikes in its floor.

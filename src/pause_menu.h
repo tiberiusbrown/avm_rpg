@@ -57,7 +57,8 @@ constexpr void pause_reconcile(PauseMenuView& view) {
         view.first = view.selected - PAUSE_ROWS + 1;
 }
 
-// `locked` holds one bit per PAUSE_ITEM that the story has not unlocked yet.
+// `locked` holds one bit per PAUSE_ITEM that is not offered, such as those the story has not
+// unlocked yet.
 constexpr PauseMenuView pause_open(PAUSE_ITEM initial, bool can_load, bool in_battle, bool outdoors,
                                    uint16_t locked = 0) {
     PauseMenuView view{};

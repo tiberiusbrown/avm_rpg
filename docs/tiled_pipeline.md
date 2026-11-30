@@ -30,8 +30,9 @@ layer atlases instead; see [Animation](#animation).
 **Each map uses exactly one tileset, and the game selects the tileset by area.** A map
 with two tileset references is rejected. Outdoor maps use `world.tsx` with
 `tiles16.png`, `village_interiors.tmx` uses `house.tsx` with `tiles16_house.png`,
-`village_caves.tmx` uses `cave.tsx` with `tiles16_cave.png`, and `ritual.tmx`,
-`laser_vault.tmx` and `inscription_shrine.tmx` use `dungeon.tsx` with `tiles16_dungeon.png`. The
+`village_caves.tmx` and `crystal_cave.tmx` use `cave.tsx` with `tiles16_cave.png`, and
+`ritual.tmx`, `laser_vault.tmx` and `inscription_shrine.tmx` use `dungeon.tsx` with
+`tiles16_dungeon.png`. The
 TSX `name` attribute names the tileset in generated code and must be a lower-case identifier.
 
 Every atlas is opaque monochrome, 256x256, with 16 columns and 16 rows. Runtime

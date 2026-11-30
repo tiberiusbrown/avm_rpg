@@ -1,0 +1,8 @@
+// Spikes stir under the floor: three dry clicks and a thin ping, the warning before they rise.
+sfx
+volume max
+automation 8ms
+instrument click { wave noise volume 9 volume_slide { to 0 over 40ms } }
+instrument ping { wave pulse duty 12.5% volume 6 volume_slide { to 0 over 70ms } }
+channel 3 click octave 5 { c:48ms r:32ms c:48ms r:32ms c:56ms }
+channel 1 ping octave 6 { r:160ms e:80ms }

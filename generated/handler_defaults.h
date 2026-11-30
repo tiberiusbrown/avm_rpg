@@ -12,6 +12,14 @@ template <TilePos POS> using Gameplay = Tag<POS, STAGE_GAMEPLAY>;
 template <TilePos POS> using Tiles = Tag<POS, STAGE_TILES>;
 template <TilePos POS> using Dialog = Tag<POS, STAGE_DIALOG>;
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler crystal_cave_pulse_crystal(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler crystal_cave_shockwaves(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler crystal_cave_spikes(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler crystal_cave_stone(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler enter_house(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler inn_bed(Tag<POS, STAGE>) { return {}; }
@@ -44,6 +52,8 @@ EmptyHandler lights_out_cave_plate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler open_chest(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler press_plate(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler shop_counter(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler show_message(Tag<POS, STAGE>) { return {}; }
@@ -51,6 +61,38 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler show_state(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler take_passage(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_crystal_cave_pulse_crystal() {
+    return authored_handler<decltype(crystal_cave_pulse_crystal(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_crystal_cave_pulse_crystal() {
+    crystal_cave_pulse_crystal(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_crystal_cave_shockwaves() {
+    return authored_handler<decltype(crystal_cave_shockwaves(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_crystal_cave_shockwaves() {
+    crystal_cave_shockwaves(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_crystal_cave_spikes() {
+    return authored_handler<decltype(crystal_cave_spikes(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_crystal_cave_spikes() {
+    crystal_cave_spikes(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_crystal_cave_stone() {
+    return authored_handler<decltype(crystal_cave_stone(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_crystal_cave_stone() {
+    crystal_cave_stone(Tag<POS, STAGE>{});
+}
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_enter_house() {
     return authored_handler<decltype(enter_house(Tag<POS, STAGE>{}))>;
@@ -180,6 +222,14 @@ void dispatch_open_chest() {
     open_chest(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_press_plate() {
+    return authored_handler<decltype(press_plate(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_press_plate() {
+    press_plate(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_shop_counter() {
     return authored_handler<decltype(shop_counter(Tag<POS, STAGE>{}))>;
 }
@@ -214,6 +264,18 @@ void dispatch_take_passage() {
 }
 template <TilePos POS, HandlerStage STAGE>
 struct Handler {
+    void crystal_cave_pulse_crystal() {
+        handler_impl::dispatch_crystal_cave_pulse_crystal<POS, STAGE>();
+    }
+    void crystal_cave_shockwaves() {
+        handler_impl::dispatch_crystal_cave_shockwaves<POS, STAGE>();
+    }
+    void crystal_cave_spikes() {
+        handler_impl::dispatch_crystal_cave_spikes<POS, STAGE>();
+    }
+    void crystal_cave_stone() {
+        handler_impl::dispatch_crystal_cave_stone<POS, STAGE>();
+    }
     void enter_house() {
         handler_impl::dispatch_enter_house<POS, STAGE>();
     }
@@ -261,6 +323,9 @@ struct Handler {
     }
     void open_chest() {
         handler_impl::dispatch_open_chest<POS, STAGE>();
+    }
+    void press_plate() {
+        handler_impl::dispatch_press_plate<POS, STAGE>();
     }
     void shop_counter() {
         handler_impl::dispatch_shop_counter<POS, STAGE>();

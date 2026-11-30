@@ -15,10 +15,13 @@ with a floor puzzle and a chest, and a mine door in the southern clearing leads 
 [vault](docs/game_logic.md#74-laser-vault) where turning mirrors lead a beam of light. In the
 village, a dresser in an abandoned house hides a way down into
 [a shrine](docs/game_logic.md#75-the-abandoned-house-and-the-forgotten-inscription) whose lantern
-shows hidden markings. The shop sells supplies, the inn lets a room to rest in for 10 gold, and
-the villagers have a few words for a passer-by. The [world bible](docs/world_bible.md) describes
-the village, its residents and the story so far, and the [game logic canon](docs/game_logic.md)
-details the shipped quests.
+shows hidden markings. A cave mouth in the northern cliffs behind Eliza's house opens into an
+optional [crystal cave](docs/game_logic.md#76-crystal-cave) that tests timing: fields of spikes,
+crystals that send out shockwaves and a chasm of stones that come and go, to a vault with a chest
+and a shortcut back. Being struck there [ends the game](docs/game_logic.md#77-environmental-defeat). The shop sells supplies, the inn lets
+a room to rest in for 10 gold, and the villagers have a few words for a passer-by. The
+[world bible](docs/world_bible.md) describes the village, its residents and the story so far, and
+the [game logic canon](docs/game_logic.md) details the shipped quests.
 
 Teleports, including entering and leaving buildings, use the same 320 ms dither fade through
 black as battles. The destination's camera, tile cache and actors are prepared while the screen
@@ -31,7 +34,9 @@ reverse animation. The compact black panel has a white border and black outer ed
 The story unlocks **Journal**, **Party** and **Supplies**, the last with a potion from Eliza once the
 giant rat is gone. A new game has no supplies.
 Map appears only in the overworld, and Load appears only when the save flag is set, including
-immediately after saving. Seven rows fit in the pause panel. When more entries are visible,
+immediately after saving. Save appears only outdoors and in friendly interiors: a puzzle dungeon's
+menu has none.
+Seven rows fit in the pause panel. When more entries are visible,
 the list follows the inverted selection bar and arrow sprites show entries above or below.
 Up/down still wraps between the first and last available actions.
 
@@ -208,6 +213,10 @@ surroundings never cut off a sound that answers the player.
 | `door_unlock`, `orb_light`, `chest_open` | A barred door is forced, the orb wakes, a chest opens |
 | `boulder_roll` | A pushed boulder rolls one tile and settles, for as long as the slide lasts |
 | `grind_open`, `grind_close` | A gate, archway or block of stone slides open or shut |
+| `spike_rattle`, `spike_thrust` | Near a spike field of the crystal cave, its tips rattle out, and it strikes |
+| `crystal_charge`, `crystal_pulse` | Near a pulse crystal, it charges, and its wave bursts out |
+| `stone_crack` | A stepping stone starts to crack beneath the player |
+| `perish` | A map obstacle strikes the player down, as they blink away before Game Over |
 | `scrape_open`, `scrape_close` | Spikes sink into the floor, or thrust up out of it |
 | `bridge_extend`, `bridge_retract` | A bridge runs out over a chasm, or folds away |
 | `door_open`, `door_close` | The player enters a house, and leaves it |
@@ -295,14 +304,14 @@ with the mine door of the laser vault, and the village with its river and bridge
 cliffs, water, forest and rocks. The village houses stand at uneven distances along winding
 streets with signs by their doors. Alden's home, Eliza's home, the Shop, the Inn and an abandoned
 house share the village interiors map: face a door and press A to enter, and walk out through the
-exit at the bottom of the room to leave. The lights-out cave, the laser vault and the shrine each
-have a floor of their own, the dungeons each on a map of their own.
+exit at the bottom of the room to leave. The lights-out cave, the crystal cave, the laser vault
+and the shrine each have a floor of their own, all but the first on a map of their own.
 
 **Static objects**, such as the boulders, are kinematic NPCs drawn from their own image sheet.
 The player collides with their 16x16 square, and puzzle logic moves them tile by tile. See
 [static objects](docs/essential_npcs.md#static-objects).
 
-**This development build requires save version 29.** The traveler's saved party identity is
+**This development build requires save version 30.** The traveler's saved party identity is
 `NPC_ALDEN`, so earlier development saves are rejected. The live, pointer-free
 `Game` struct is saved directly from AVM's `.saved` prefix, including 16 defeated-enemy
 bits, the shared two-byte respawn countdown and the 64 transient bits of the current visit to an
@@ -327,11 +336,12 @@ reports are verified by the full-LTO guest link.
   the ambient creatures. See [Environment animation](#environment-animation).
 - `assets/maps/village_interiors.tmx`: the inside of every house, entered through the house doors.
 - `assets/maps/village_caves.tmx`: the lights-out cave, entered through a passage.
-  `laser_vault.tmx` and `inscription_shrine.tmx` are the dungeons near the village, one map to
-  each. Only trivial interiors, such as the village houses, share a map.
+  `crystal_cave.tmx` is the crystal cave, and `laser_vault.tmx` and `inscription_shrine.tmx` are
+  the dungeons near the village, one map to each. Only trivial interiors, such as the village
+  houses, share a map.
 - `assets/images/overlay16.png` and `overlay16_phase*.png`: the frames of the
-  [overlay](docs/chunk_world.md#overlay), such as the laser vault's beam and the shrine's hidden
-  markings.
+  [overlay](docs/chunk_world.md#overlay), such as the laser vault's beam, the shrine's hidden
+  markings and the crystal cave's shockwaves.
 - `assets/tilesets/house.tsx`, `cave.tsx` and `dungeon.tsx`, with `tiles16_house.png`,
   `tiles16_cave.png` and `tiles16_dungeon.png`: the interior tilesets. Each map uses one
   tileset, and the game draws each area with its own. Battlefields use all of them. See
@@ -352,9 +362,10 @@ reports are verified by the full-LTO guest link.
   definitions, separate from generic mechanics. `handlers.h` only includes the others.
   `mechanisms.h` holds what the environments share: flag-driven cells (levers, plates, doors,
   chests), each with a mechanism kind that decides how it is worked and how it sounds, messages
-  that only show words, and passages between areas. `area_village.h` has the villagers, the
-  boulders, the enemy catalog, the signs and the houses, and `village_services.*` the shop, the
-  inn and the villagers' words. Each dungeon has an area header and sources of its own.
+  that only show words, and passages between areas. `obstacle_clock.h` keeps the rhythm of timed
+  obstacles. `area_village.h` has the villagers, the boulders, the enemy catalog, the signs and
+  the houses, and `village_services.*` the shop, the inn and the villagers' words. Each dungeon and
+  the crystal cave has an area header and sources of its own.
   `story.cpp` calls into each quest's story, and each `cutscene_*.cpp` stages a cutscene.
 - `assets/dialog/*.md`: the spoken words, one script per quest or scene. `tools/compile_dialog.py`
   turns each heading into a C++ function in `generated/dialog.h`. See
@@ -408,7 +419,8 @@ stay defeated. Remembered creatures become eligible for ordinary offscreen admis
 the countdown and defeat flags are saved. See the authoring examples in the
 [NPC architecture guide](docs/essential_npcs.md#enemy-encounters).
 
-Defeat and confirmed Resign show **Game Over**, then return to the title after acknowledgment.
+Defeat, whether in battle or by a map obstacle, and confirmed Resign show **Game Over**, then
+return to the title after acknowledgment.
 Press A again to load your last valid save or start a new game. The game saves only when you
 choose Save.
 
@@ -525,7 +537,7 @@ scenario but `boot` starts past the opening cutscene.
 | `smoke` (both interpreters) | Input, supplies, a level, a perk, equipment, save, restart and an invalid save |
 | `gate` | The longest exploration frames: the boulder gate walked, pushed open and approached again |
 | `transitions` | House fades, pause open, close and load, and the Journal |
-| `battle` | A battle to victory and its fade, the battle menu and passes, Resign and Game Over |
+| `battle` | A battle to victory and its fade, the battle menu and passes, Resign and Game Over, and a map obstacle's defeat |
 | `battle-classes` | Battle entry and every movement and attack animation |
 | `proof` | The M0 proof guest |
 

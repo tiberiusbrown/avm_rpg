@@ -167,9 +167,9 @@ can answer with a different position for each area, and may follow an actor: Eli
 points at the rat or at Eliza while indoors.
 
 The exploration arrow uses the tracked quest's marker. It points toward the
-current room's exit (a house's exit, a cave's ladder or a dungeon's exit, from the link tables
-that pair each room with its way out) when the marker is in another room or outdoors. Its eight
-bearings use `assets/images/quest_arrows9.png`.
+current room's exit (a house's exit, a cave's ladder or way out, or a dungeon's exit, from the
+link tables that pair each room with its way out) when the marker is in another room or
+outdoors. Its eight bearings use `assets/images/quest_arrows9.png`.
 A visible target has a bobbing down arrow above its tile. For an offscreen target,
 the player's bearing intersects an inset screen rectangle to place the arrow.
 The inset animates the bob. Sprite selection still uses the eight bearings

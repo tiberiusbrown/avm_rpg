@@ -1,0 +1,12 @@
+// Spikes thrust out of the floor: a quick rising stab and a snap.
+sfx
+volume max
+automation 8ms
+instrument stab {
+    wave pulse duty 12.5% volume 8
+    frequency_slide { delta 1500cents over 80ms }
+    volume_slide { to 0 over 150ms }
+}
+instrument snap { wave noise volume 11 volume_slide { to 0 over 90ms } }
+channel 1 stab octave 4 { g:152ms }
+channel 3 snap octave 5 { c:96ms }

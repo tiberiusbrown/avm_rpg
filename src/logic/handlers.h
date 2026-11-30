@@ -9,5 +9,6 @@
 #include "area_village_caves.h"
 #include "area_laser_vault.h"
 #include "area_inscription_shrine.h"
+#include "area_crystal_cave.h"
 
 #endif
