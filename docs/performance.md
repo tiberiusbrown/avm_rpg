@@ -1396,3 +1396,25 @@ cycles a frame.
 The added read-only data is mostly the map's second 2,048 bytes, the world map overview's growth
 from 2,048 to 3,072 bytes, the chunk tables for the new rows and the five tile frames by which each
 world sprite sheet grew. The 31 new tiles fill the free cells below atlas row `E`.
+
+## Terrain and ambient drawing (2026-11-30)
+
+The existing tileset test keeps framebuffer tracking out of the fully painted overworld's terrain
+draw. The AVM disassembly branches past the helper that reads the flag. Column-aligned views
+submit eight terrain columns, skipping the ninth column that lies entirely off-screen. Ambient
+effects reuse a single view origin and select their sprite sheet only when drawing an effect.
+Tilesets without wind frames bypass gust calculations, and the gust draw reuses the view's
+offset from the gust front.
+
+Against `1cf715d`, 790 matched exploration frames in `gate`, `transitions`, and `smoke` had
+identical OLED pixels. The gate replay saved an average of 4,239 render and display cycles on
+380 matched frames. The 13 house frames saved 4,867 cycles each on average. The worst east slope
+frame fell from 306,643 to 301,993 cycles, and the worst west laser vault frame fell from 285,024
+to 279,544 cycles. The standard-start guest used 92 fewer bytes of code and kept its complete
+249-byte stack bound. Moving the framebuffer flag into the 270-byte runtime workspace brought
+total static RAM from 709 to 708 bytes.
+
+A trial that selected the phase sheet from a program-memory pointer table reduced code size but
+was slightly slower on the overworld replays. Collision still averages about 93,300 cycles on
+the east gate slope. Its leading-edge check can read the same tile's collision mask twice when
+the edge crosses between two quadrants of that tile.

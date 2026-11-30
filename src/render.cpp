@@ -272,19 +272,16 @@ static constexpr auto GUST_PLANS PROGMEM = [] {
     return plans;
 }();
 
-// Redraws the grass under a passing gust with its wind frame.
 // How far the view's top-left tile lies behind the gust front.
 static uint8_t gust_origin(Camera camera) {
     return gust_distance(gust_front(game.ticks), (uint8_t)(camera.x >> TILE_SHIFT),
                          (uint8_t)(camera.y >> TILE_SHIFT));
 }
 
-RPG_NOINLINE static void draw_gusts(Camera camera, uint8_t height) {
+// Redraws the grass under a passing gust with its wind frame.
+RPG_NOINLINE static void draw_gusts(Camera camera, uint8_t height, uint8_t origin) {
     uint8_t tileset = cache.tileset;
     TileFrames wind = tile_wind_frames(tileset);
-    if(!wind.count)
-        return;
-    uint8_t origin = gust_origin(camera);
     // The wind frames follow the atlas frames in the tileset's first sheet.
     avm_set_sprite(tileset_sprites(tileset));
     // The tileset's ambient classes, resolved once rather than per gust tile.
@@ -301,15 +298,14 @@ RPG_NOINLINE static void draw_gusts(Camera camera, uint8_t height) {
             continue;
         if(row + line.count > rows)
             line.count = rows - row;
-        uint8_t const* tiles = view.tiles + row * CACHE_WIDTH + column;
+        uint8_t tile_offset = row * CACHE_WIDTH + column;
         int16_t x = view.left + column * TILE, y = view.top + row * TILE;
         for(uint8_t count = line.count; count; --count) {
-            uint8_t tile = *tiles;
+            uint8_t tile = view.tiles[tile_offset];
             uint8_t ambient = classes[tile];
             if(ambient == AMBIENT_GRASS || ambient == AMBIENT_FLOWERS)
                 avm_draw_overwrite(x, y, (uint16_t)(wind.base + (uint8_t)(tile - wind.first)));
-            if(count > 1)
-                tiles += CACHE_WIDTH - 1;
+            tile_offset += CACHE_WIDTH - 1;
             x -= TILE;
             y += TILE;
         }
@@ -319,52 +315,47 @@ RPG_NOINLINE static void draw_gusts(Camera camera, uint8_t height) {
 // One slot whose tile is in view, at a column and row of the view packed into one byte: looks up
 // the tile's class and draws what the slot shows there. Out of line and with few arguments, so
 // that little is on the stack unless a slot's tile is in view.
-RPG_NOINLINE static void draw_ambient_effect(Camera camera, uint8_t position, uint16_t seed,
+RPG_NOINLINE static void draw_ambient_effect(View const& view, uint8_t position, uint16_t seed,
                                              uint16_t pick) {
     uint8_t column = position & 15, row = position >> 4;
-    // The cache trails the view by its margin, so the view starts inside the window.
-    uint8_t tile =
-        cache.tiles[(uint8_t)((uint8_t)(camera.y >> TILE_SHIFT) - cache.origin_ty + row) *
-                        CACHE_WIDTH +
-                    (uint8_t)((uint8_t)(camera.x >> TILE_SHIFT) - cache.origin_tx + column)];
-    uint8_t ambient_class = tile_ambient(tile);
+    uint8_t ambient_class = tile_ambient(view.tiles[row * CACHE_WIDTH + column]);
     if(ambient_class == AMBIENT_NONE)
         return;
     AmbientSprite sprite =
         ambient_sprite(ambient_class, ambient_slot_of(seed, pick, game.ticks), game.ticks);
     if(sprite.visible)
-        avm_draw_plus_mask(column * TILE - (int16_t)(camera.x & (TILE - 1)) + sprite.dx,
-                           row * TILE - (int16_t)(camera.y & (TILE - 1)) + sprite.dy, sprite.frame);
+        avm_draw_sprite_plus_mask(view.left + column * TILE + sprite.dx,
+                                  view.top + row * TILE + sprite.dy, AMBIENT_SPRITES,
+                                  sprite.frame);
 }
 
 // A creature or a small effect on the tile that the slot of each chunk in view picked. The loop
-// only finds the picked tile; a chunk whose tile is out of view costs nothing more. Selects the
-// ambient sheet.
+// only finds the picked tile; a chunk whose tile is out of view costs nothing more.
 RPG_NOINLINE static void draw_ambient_tiles(Camera camera, uint8_t height) {
-    avm_set_sprite(AMBIENT_SPRITES);
-    uint8_t rows = (uint8_t)((height + (camera.y & (TILE - 1)) + TILE - 1) >> TILE_SHIFT);
-    uint8_t view_tx = (uint8_t)(camera.x >> TILE_SHIFT);
-    uint8_t view_ty = (uint8_t)(camera.y >> TILE_SHIFT);
-    uint8_t chunk_x = view_tx / CHUNK_WIDTH, chunk_y = view_ty / CHUNK_HEIGHT;
+    View view = world_view(camera);
+    uint8_t rows = (uint8_t)((height - view.top + TILE - 1) >> TILE_SHIFT);
+    uint8_t chunk_x = view.tx / CHUNK_WIDTH, chunk_y = view.ty / CHUNK_HEIGHT;
     // The first chunk's first tile, as a column and row of the view: zero or negative.
-    uint8_t first_column = (uint8_t)(chunk_x * CHUNK_WIDTH - view_tx);
-    uint8_t row = (uint8_t)(chunk_y * CHUNK_HEIGHT - view_ty);
+    uint8_t first_column = (uint8_t)(chunk_x * CHUNK_WIDTH - view.tx);
+    uint8_t row = (uint8_t)(chunk_y * CHUNK_HEIGHT - view.ty);
     uint16_t row_seed = ambient_seed(chunk_x, chunk_y);
-    // At most two chunks each way: the view is no larger than a chunk plus one tile.
-    static_assert(VIEW_SPAN_WIDTH <= CHUNK_WIDTH + 1 && VIEW_SPAN_HEIGHT <= CHUNK_HEIGHT + 1);
-    for(; row < rows || row >= (uint8_t)-CHUNK_HEIGHT; row += CHUNK_HEIGHT) {
+    // The ambient span is always two chunks wide, with a second row only if visible.
+    static_assert(VIEW_SPAN_WIDTH == CHUNK_WIDTH + 1 && VIEW_SPAN_HEIGHT <= CHUNK_HEIGHT + 1);
+    do {
         uint16_t seed = row_seed;
-        for(uint8_t column = first_column;
-            column < VIEW_SPAN_WIDTH || column >= (uint8_t)-CHUNK_WIDTH; column += CHUNK_WIDTH) {
+        uint8_t column = first_column;
+        for(uint8_t chunk = 0; chunk < 2; ++chunk) {
             uint16_t pick = ambient_pick(seed, game.ticks);
             uint8_t tile_column = (uint8_t)(column + (pick & (CHUNK_WIDTH - 1)));
             uint8_t tile_row = (uint8_t)(row + ((pick >> 3) & (CHUNK_HEIGHT - 1)));
             if(tile_column < VIEW_SPAN_WIDTH && tile_row < rows)
-                draw_ambient_effect(camera, (uint8_t)(tile_row << 4 | tile_column), seed, pick);
+                draw_ambient_effect(view, (uint8_t)(tile_row << 4 | tile_column), seed, pick);
             seed += AMBIENT_SEED_X;
+            column += CHUNK_WIDTH;
         }
         row_seed += AMBIENT_SEED_Y;
-    }
+        row += CHUNK_HEIGHT;
+    } while(row < rows);
 }
 
 // Birds fly over everything, actors included. Only one lane can show in the view, and its test
@@ -384,18 +375,21 @@ RPG_NOINLINE static void draw_birds(Camera camera) {
     }
 }
 
+// Keep the framebuffer read in the path for tilesets with unpainted cells.
+RPG_NOINLINE static void clear_unpainted_tiles(uint8_t height) {
+    if(!exploration_buffer_clear)
+        avm_draw_filled_rect_black(0, 0, DISPLAY_WIDTH, height);
+}
+
 // The terrain. Each phase of the tile cycle has its own sheet, so every animated tile shows its
 // current frame at the cost of selecting that sheet.
-RPG_NOINLINE static void draw_tiles(Camera camera, uint8_t height, bool clear_outside) {
+RPG_NOINLINE static void draw_tiles(Camera camera, uint8_t height) {
     static_assert(TILE_OUTSIDE == UINT8_MAX);
     View view = world_view(camera);
     uint8_t rows = (uint8_t)((height - view.top + TILE - 1) >> TILE_SHIFT);
-    // The outside sentinel is skipped, so a map with unpainted cells starts from black.
-    if(clear_outside && tileset_has_outside(cache.tileset))
-        avm_draw_filled_rect_black(0, 0, DISPLAY_WIDTH, height);
     avm_set_sprite(tileset_phase_sprites(cache.tileset, tile_phase(game.ticks)));
-    avm_draw_tilemap_u8_overwrite_skip(
-        view.left, view.top, view.tiles, VIEW_SPAN_WIDTH, rows, CACHE_WIDTH);
+    uint8_t columns = DISPLAY_TILE_WIDTH + (view.left != 0);
+    avm_draw_tilemap_u8_overwrite_skip(view.left, view.top, view.tiles, columns, rows, CACHE_WIDTH);
 }
 
 // The overlay of the tile pass, drawn at its tiles' places in this view, which dialog may have
@@ -431,24 +425,23 @@ RPG_NOINLINE static void draw_actors(Camera c) {
 }
 
 // The terrain and the effects that lie on it. Inline, so the world renderer pays no extra call.
-static inline __attribute__((always_inline)) void draw_terrain(Camera shown, uint8_t height,
-                                                               bool clear_outside) {
-    draw_tiles(shown, height, clear_outside);
-    if(tileset_has_ambient(cache.tileset)) {
-        // Most frames have no gust in view, and that test needs only the camera's tile.
-        if(gust_in_view(gust_origin(shown)))
-            draw_gusts(shown, height);
-        draw_ambient_tiles(shown, height);
+static inline __attribute__((always_inline)) void draw_terrain(Camera shown, uint8_t height) {
+    draw_tiles(shown, height);
+    uint8_t tileset = cache.tileset;
+    if(tile_wind_frames(tileset).count) {
+        uint8_t origin = gust_origin(shown);
+        if(gust_in_view(origin))
+            draw_gusts(shown, height, origin);
     }
+    if(tileset_has_ambient(tileset))
+        draw_ambient_tiles(shown, height);
 }
 
-// Only an exploration present guarantees a clear buffer for the next exploration draw.
-// Dialog, notices, menus and fades can redraw the terrain between exploration frames.
-static bool exploration_buffer_clear;
-
 void rpg_render_terrain(Camera camera, uint8_t height) {
-    exploration_buffer_clear = false;
-    draw_terrain(camera, height, true);
+    // The cutscene owns the workspace, so clear unpainted terrain independently of exploration.
+    if(tileset_has_outside(cache.tileset))
+        avm_draw_filled_rect_black(0, 0, DISPLAY_WIDTH, height);
+    draw_terrain(camera, height);
 }
 
 void rpg_render_sky(Camera camera) {
@@ -458,10 +451,12 @@ void rpg_render_sky(Camera camera) {
 
 // Terrain, the effects that lie on it, the overlay, the actors, and then the birds above them. Each
 // pass is out of line, so only one pass's locals are on the stack at a time.
-RPG_NOINLINE static void draw_world(uint8_t covered, bool clear_outside) {
+RPG_NOINLINE static void draw_world(uint8_t covered) {
     uint8_t height = 64 - covered;
     Camera shown = covered ? game_camera(height) : camera;
-    draw_terrain(shown, height, clear_outside);
+    if(tileset_has_outside(cache.tileset))
+        clear_unpainted_tiles(height);
+    draw_terrain(shown, height);
     if(tile_overlay.used)
         draw_tile_overlay(shown);
     uint8_t tileset = cache.tileset;
@@ -475,11 +470,11 @@ RPG_NOINLINE static void draw_world(uint8_t covered, bool clear_outside) {
 
 void rpg_render_world(uint8_t covered) {
     exploration_buffer_clear = false;
-    draw_world(covered, true);
+    draw_world(covered);
 }
 
 void rpg_present_exploration() {
-    draw_world(0, !exploration_buffer_clear);
+    draw_world(0);
     avm_display(true);
     exploration_buffer_clear = true;
 }

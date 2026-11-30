@@ -264,6 +264,7 @@ void world_reclaim_workspace() {
     foot_cache.known = false;
     foot_cache.tiles_edited = false;
     defeat_struck = false;
+    exploration_buffer_clear = false;
     overlay_invalidate();
     npc_feet_unknown();
     // The reload rebuilds the window from the world assets, and the tile pass reapplies every
@@ -639,6 +640,7 @@ static bool world_begin(uint8_t area, uint16_t x, uint16_t y, DIRECTION facing) 
     tile_area = 0;
     foot_cache.known = false;
     defeat_struck = false;
+    exploration_buffer_clear = false;
     overlay_invalidate();
     game.area = area;
     encounter_restore();

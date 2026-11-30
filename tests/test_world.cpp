@@ -558,8 +558,9 @@ static void battle_reclaim() {
     world_reclaim_workspace();
     CHECK(!memcmp(&cache, &view, sizeof(view)));
     CHECK(camera.x == shown.x && camera.y == shown.y);
-    // Only the cached foot answers must be gone.
+    // The reclaimed view has no cached collision or framebuffer state.
     CHECK(!foot_cache.known);
+    CHECK(!exploration_buffer_clear);
     CHECK(game.npcs.terrain_dirty);
 
     // The next frame rebuilds the same view, so the reclaimed workspace matches an unbroken one.
@@ -572,7 +573,9 @@ static void battle_reclaim() {
 static void window_tileset() {
     game_new();
     for(uint8_t area = 1; area <= NUM_AREAS; ++area) {
+        exploration_buffer_clear = true;
         CHECK(world_place(area, 0, 0, SOUTH));
+        CHECK(!exploration_buffer_clear);
         refresh_tile_cache();
         CHECK(cache.tileset == area_tileset(area));
         uint8_t const next = (uint8_t)(area % NUM_AREAS + 1);
