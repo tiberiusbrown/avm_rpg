@@ -296,8 +296,8 @@ def wet(x, y):
 
 def check_ground(area, origin):
     """The rules of an outdoor map's ground: every cell painted, the player kept off the edge, every
-    marker reached, no walled-off ground, a mixed border and broken-up forests. Returns the tiles
-    that the player can stand on."""
+    marker reached, no walled-off ground and uncrowded scenery. Returns the tiles that the player
+    can stand on."""
     def at(x, y):
         return area.data[y * area.width + x]
 
@@ -349,21 +349,13 @@ def check_ground(area, origin):
                     assert (x, y) not in seen, f"walled-off ground near {first}"
                     outline.add((x, y))
                     queue.append((x, y))
-    # The border uses several kinds of barrier.
-    ring = {at(x, y) for x in range(area.width) for y in (0, area.height - 1)} | {
-        at(x, y) for y in range(area.height) for x in (0, area.width - 1)
-    }
-    ring_symbols = {tiles[index]["symbol"] for index in ring}
-    for prefix in ("WATER", "CLIFF_", "TREE", "ROCK"):
-        assert any(name.startswith(prefix) for name in ring_symbols), (
-            f"no {prefix} barrier on the border of {area.symbol}")
-    # Forests are broken up: no 4x4 block holds only tree pieces.
-    trees = {index for index, tile in tiles.items() if tile["symbol"].startswith("TREE")}
+    # Cliffs and water make the barriers. Trees and rocks are scenery, never packed into a mass.
+    scenery = {index for index, tile in tiles.items()
+               if tile["symbol"].startswith(("TREE", "ROCK", "BOULDER"))}
     for top in range(area.height - 3):
         for left in range(area.width - 3):
-            assert not all(at(left + x, top + y) in trees for x in range(4) for y in range(4)), (
-                f"solid block of trees at {(left, top)}"
-            )
+            count = sum(at(left + x, top + y) in scenery for x in range(4) for y in range(4))
+            assert count <= 8, f"trees and rocks crowd the 4x4 block at {(left, top)}: {count}"
     return seen
 
 

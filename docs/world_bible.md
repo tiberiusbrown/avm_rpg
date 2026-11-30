@@ -7,9 +7,9 @@ revision should update the affected conversations, maps, quests, and this guide.
 
 A small village of a few homes and buildings, set at uneven distances along winding roads and
 marked with signs: Alden's home, Eliza's home, Bram's home (locked), Garrick's home, a shop, an
-inn, an abandoned house, and a few other buildings whose purposes are still open. Cliffs, a river,
-forest and rocks surround it. The only way out is the bridge south, and at the start of the story
-the watchman keeps it closed: strange and violent creatures have appeared beyond the river. Once
+inn, an abandoned house, and a few other buildings whose purposes are still open. Cliffs and a
+river surround it. The only way out is the bridge south, and at the start of the story the
+watchman keeps it closed: strange and violent creatures have appeared beyond the river. Once
 Alden has proven capable of handling them, Bram opens the bridge and keeps watch beside it.
 Eliza's home is in the northeast of the village, across it from Alden's. The village keeps a watch,
 and Bram and Garrick belong to it.
@@ -40,11 +40,11 @@ short passage back down to the way in.
 
 ## The forest clearings
 
-Two clearings lie a short walk west of the village, walled by forest, rock, cliff and water. Each
+Two clearings lie a short walk west of the village, walled by cliffs and water. Each
 opens only toward the village.
 
 - The northern clearing is where the story begins. While Alden slept there, boulders rolled into
-  its opening. At its north edge a boulder in a niche of the woods hides a way down into a cave,
+  its opening. At its north edge a boulder in a niche of the cliffs hides a way down into a cave,
   where a floor of nine stone plates holds a gate shut over an old chest.
 - The southern clearing is reached by a path along the lake. In a low outcrop at its far end, a
   mine door lit by two torches leads down to a vault where a beam of light, turned by old mirrors,

@@ -13,7 +13,7 @@ problem: a giant rat in her bedroom, in the house across the village. Dealing wi
 the watchman on the village's only bridge: creatures have gathered by the old mine, and once they
 are driven off Bram opens the bridge to the [south road](docs/game_logic.md#79-the-south-road-and-the-watchtower)
 and asks the traveler to find Garrick, a watchman who never came back from the old watchtower.
-Garrick, once rescued, can join the party. A boulder in the woods at
+Garrick, once rescued, can join the party. A boulder in the cliffs at
 the north edge of the first clearing hides an optional [cave](docs/game_logic.md#73-lights-out-cave)
 with a floor puzzle and a chest, and a mine door in the southern clearing leads to an optional
 [vault](docs/game_logic.md#74-laser-vault) where turning mirrors lead a beam of light. In the
@@ -309,7 +309,7 @@ player hears: see the environment sounds under the music section above.
 
 The outdoor map is 64x64 tiles. Its upper half holds the starting clearing, the boulder gate, a
 southern clearing with the mine door of the laser vault, and the village with its river and bridge,
-walled by cliffs, water, forest and rocks. Across the bridge, the lower half is open country with
+walled by cliffs and water. Across the bridge, the lower half is open country with
 the road, the watchtower, a ruin, a pond and an old camp. The village houses stand at uneven
 distances along winding streets with signs by their doors. Alden's home, Eliza's home, Garrick's
 home, the Shop, the Inn and an abandoned house share the village interiors map: face a door and

@@ -114,7 +114,7 @@ vary how busy the ground looks:
 
 - Open meadow, plateau floors and the ground beside water, cliffs and fences are mostly
   sparse, with a dense cell here and there.
-- Overgrown ground, such as forest edges and the gaps between trees, is mostly dense.
+- Dense cells gather in small drifts on the open ground. Raised barriers take sparse cells.
 - Every area mixes several cells, because a run of one cell repeats visibly.
 
 Choose among them when you paint, because the game does not randomize at runtime and the
@@ -162,10 +162,10 @@ Rules for tiled trees:
 - Around a block of `0x11` cells, each cell beside one or two of them takes the piece whose
   seams face those cells: `0x21` below, `0x01` above, `0x12` to the right, `0x10` to the left,
   and the clump pieces at its corners. A cell beside three `0x11` cells has no piece.
-- **Never paint a large solid block of trees.** Build a forest as a mosaic of pines, single
-  round trees, clumps, short runs and a few rocks, with small grass gaps and islets. The
-  content test rejects any 4x4 block that holds only tree pieces. A gap must not open a way
-  through a barrier.
+- **Never pack trees and rocks into a mass.** A dense band of them reads as noise. Cliffs and
+  water close ground off, and trees are scenery on open grass: single round trees with ground
+  between them, and now and then a 2x2 clump or a diagonal string of singles. The content test
+  rejects any 4x4 block of an outdoor map that holds more than eight tree and rock pieces.
 - Never place `TREE_ROUND` next to a piece whose side facing it is a seam. Two
   `TREE_ROUND` tiles never touch orthogonally.
 
@@ -394,14 +394,14 @@ A bridge over a river three cells wide, as runtime IDs, with the road on both si
 
 ## Rocks
 
-Rocks and boulders stand on grass. Use them as obstacles, as scenery beside roads and
-water, and as barriers along the map border.
+Rocks and boulders stand on grass. Use them as scenery beside roads and water, as landmarks
+on open ground, and to fill a short gap in a barrier, such as a rockfall in a pass.
 
 A rock is drawn as a solid seen from above and in front: an outline, a ridge line between
 its top and its front, and a second line inside the rim on its right and lower side, away
 from the light. The outline is lumpy, never straight: it is the union of a few overlapping
 rounded lumps. A few short strokes that run down to the left mark the front. The large
-boulders reach the edges of their cells, so a band of them reads as one mass of rock.
+boulders reach the edges of their cells, so a few of them together read as one mass of rock.
 
 | Hex | Symbol | Passable | Meaning |
 | --- | --- | --- | --- |
@@ -965,17 +965,20 @@ author a map by hand.
   bridge where a street meets it, and let it continue to the sea or the map edge.
 - **Trees around roads.** Scatter single trees and small clumps near roads, two to four
   tiles away, thinning with distance. A single tree never touches another tree.
-- **Nothing natural runs straight.** Step cliff walls, river banks and lake shores up or down
-  every few cells, and keep forest edges ragged. A long straight edge or a straight block of
-  trees reads as built.
-- **No dead space.** Barriers are a few cells deep. Do not fill a region of the map with trees,
+- **Nothing natural runs straight.** Step cliffs, river banks and lake shores up or down
+  every few cells. A long straight edge reads as built.
+- **Step cliffs as staircases.** Let several steps climb the same way before the edge turns
+  back, with runs of two to eight cells. Single bumps that go out and back in turn read as
+  crenellations.
+- **No dead space.** Barriers are a few cells deep. Do not fill a region of the map with
   water and cliffs that nobody can enter; open it as ground to walk.
-- **Soft forest edges.** Forest edges are not hard lines. Vary the depth of a forest from
-  cell to cell, and put loose trees near it.
-- **A varied border.** The map border changes its barrier every few dozen cells: forest,
-  cliffs, water and rocks. See [Building a map](#building-a-map).
-- **Calm and busy ground.** Vary the grass density from place to place. Open ground is
-  mostly sparse grass, and overgrown ground is mostly dense grass.
+- **Cliffs make the barriers.** Close the map border, and divide one area from another, with
+  raised ground. Its one clean outline shows where the way stops. See
+  [Building a map](#building-a-map).
+- **Quiet heights.** A raised barrier is sparse grass with single trees well apart, an
+  occasional clump and a rare large boulder. Leave the outline itself clear.
+- **Calm and busy ground.** Open ground is mostly sparse grass. Use dense grass in small
+  drifts, and keep it away from cliffs.
 - **Water with room.** Lakes and rivers are at least two tiles wide everywhere. Rivers wind
   as roads do. Where a river divides the walkable ground, a bridge joins the two sides.
 - **Cliffs close ground off.** A raised area with no ramp is a natural barrier. Use it in
@@ -1000,20 +1003,19 @@ author a map by hand.
 - Floors use the eight grass cells in a mix of sparse and dense. Add flowers sparingly,
   about one floor cell in eight, and never fill a room with them.
 - Lay roads with the road pieces in [Roads](#roads), not with grass cells.
-- **The border keeps the player off the map edge.** Close every cell of the perimeter
-  with a barrier, and use several kinds around one map:
-  - Forest: a mosaic two or more cells deep, with the fringe pieces of
-    [Round trees](#round-trees). Check that no half-solid fringe leaves a walkable sliver.
-  - Cliffs: a raised area that runs off the map. See [Raised areas](#raised-areas).
-  - Water: a sea or lake two or more cells deep, or a river that runs off the map.
-  - Rocks: a band of fully solid rocks and boulders two or more cells deep.
+- **The border keeps the player off the map edge.** Close the perimeter with raised ground
+  that runs off the map, two or more cells deep (see [Raised areas](#raised-areas)). Water
+  that runs off the map, a river or a lake, closes it too.
+- **One cliff line is enough.** The same raised ground divides one area from another. Where it
+  takes in an entrance, make sure no walk leads through the entrance onto heights that reach
+  elsewhere; a boulder on the cell above the door closes it.
 - **Tiling terrain continues beyond the map.** Forest, water and raised ground behave as
   if there were more of the same outside. The map edge counts as water for water pieces,
   as raised for cliff pieces, and as a matching seam for tree pieces. Place half a tree at
   the edge, run a river off it, and leave a plateau open toward it.
-- **Change barriers with an overlap.** Where one kind of barrier ends and the next begins,
-  put fully solid rocks between them, so no walkable gap reaches the edge. The content
-  test floods from the spawn and fails if any edge cell can be reached.
+- **Close gaps with full rocks.** Where a barrier breaks, as at a cave in a cleft or a
+  rockfall across a road, put fully solid rocks in the gap, so no walkable sliver leads
+  through. The content test floods from the spawn and fails if any edge cell can be reached.
 - Outside the settled area the map may stay open grass. Mix sparse and dense grass in
   drifts so large meadows do not look uniform.
 
@@ -1113,8 +1115,8 @@ Place objects in the Logic group, with Locations and Routes as the other allowed
 - Every east-to-west bridge has its row of `WATER_PILES` cells directly below it.
 - Every bridge spans its river from bank to bank, over straight water, with a road at
   each end.
-- No cell on the map edge can be reached from the spawn, and the border uses several kinds
-  of barrier.
+- No cell on the map edge can be reached from the spawn.
+- No 4x4 block of an outdoor map holds more than eight tree and rock pieces.
 - Every house door has a `<House>Door` point with `enter_house`, a matching `<House>Exit`
   in `village_interiors.tmx`, an entry in `HOUSE_LINKS`, and a walkable cell below it.
 - Single trees never touch another tree, and loose trees sit near roads.
