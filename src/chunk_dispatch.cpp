@@ -76,7 +76,8 @@ template <unsigned A, unsigned INDEX, HandlerStage STAGE> struct StaticChunk {
     using Work = ChunkSites<area.id, INDEX % area.columns, INDEX / area.columns, STAGE, Sites>;
 
     static RPG_NOINLINE void run() {
-        Work::run();
+        using Calls = typename Work::Calls;
+        Calls::run();
     }
 
     static constexpr ChunkFunction function() {

@@ -78,6 +78,20 @@ struct StageSites<AREA, STAGE, TypeList<SITES...>> {
     template <unsigned I> using Site = std::tuple_element_t<I, std::tuple<SITES...>>;
 };
 
+// The emitted call helpers are specialized on this chunk's selected sites.
+template <HandlerStage STAGE, typename... SITES> struct ChunkCalls {
+    template <typename SITE> static void one() {
+        if constexpr(STAGE == STAGE_GAMEPLAY || STAGE == STAGE_DIALOG)
+            if(teleported)
+                return;
+        SITE::template run<STAGE>();
+    }
+
+    static void run() {
+        (one<SITES>(), ...);
+    }
+};
+
 template <uint8_t AREA, uint8_t X, uint8_t Y, HandlerStage STAGE, typename LIST> struct ChunkSites;
 
 template <uint8_t AREA, uint8_t X, uint8_t Y, HandlerStage STAGE, typename... SITES>
@@ -87,20 +101,11 @@ struct ChunkSites<AREA, X, Y, STAGE, TypeList<SITES...>> {
     static constexpr unsigned FIRST = Sites::by_chunk.first[CHUNK];
     static constexpr unsigned COUNT = Sites::by_chunk.first[CHUNK + 1] - FIRST;
 
-    template <typename SITE> static void one() {
-        if constexpr(STAGE == STAGE_GAMEPLAY || STAGE == STAGE_DIALOG)
-            if(teleported)
-                return;
-        SITE::template run<STAGE>();
-    }
+    template <std::size_t... I>
+    static auto calls(std::index_sequence<I...>)
+        -> ChunkCalls<STAGE, typename Sites::template Site<Sites::by_chunk.sites[FIRST + I]>...>;
 
-    template <std::size_t... I> static void run(std::index_sequence<I...>) {
-        (one<typename Sites::template Site<Sites::by_chunk.sites[FIRST + I]>>(), ...);
-    }
-
-    static void run() {
-        run(std::make_index_sequence<COUNT>{});
-    }
+    using Calls = decltype(calls(std::make_index_sequence<COUNT>{}));
 };
 
 #endif
