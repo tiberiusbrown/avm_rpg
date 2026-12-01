@@ -53,14 +53,15 @@ opens only toward the village.
 ## The south road
 
 Beyond the river the road runs on south across open meadow into country of scattered woods, a
-pond and an old camp, where creatures roam. The road once went on to other settlements, but fallen rock now buries it. West of
+pond and an old camp, where creatures roam. The road once went on to other settlements, but the
+sleeping Stone Guardian lies across it in the shape of a landslide. West of
 the fork stands an old stone watchtower, with a cot inside for the watch. East of the tower lies a
 ruin, a broken ring of weathered stones, one of many old monuments scattered across the region.
 Someone in a neighboring settlement may know more about such monuments.
 
 ## The abandoned quarry
 
-A stone quarry lies just west of the landslide, and a way through it leads round to the road beyond.
+A stone quarry lies west of the road beyond the landslide.
 Work stopped there long ago: weeds have broken up the paving, carts stand on torn track, dressed
 blocks lie where they were left, and a hoist and a shut equipment shed remain.
 

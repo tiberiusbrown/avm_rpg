@@ -379,7 +379,7 @@ def check_ground(area, origin):
 QUARTERS = ("north_west", "north_east", "south_west", "south_east")
 RAIL_DECOR = ("rail_end_north", "rail_end_south", "rail_end_east", "rail_end_west", "rail_east_north")
 assert {o["handler"] for o in m.objects if o["handler"]} == {
-    "enter_house", "garrick_door", "landslide", "landslide_sign", "lights_out_cave_entrance",
+    "enter_house", "garrick_door", "landslide", "lights_out_cave_entrance",
     "open_chest", "show_message", "take_passage"} | {
     f"decor_{name}" for name in RAIL_DECOR} | {
     f"{kind}_{quarter}" for kind in ("decor_scorch", "mine_mark") for quarter in QUARTERS}
@@ -1929,7 +1929,6 @@ assert slide_south not in seen and not any(y >= SOUTHLANDS for _, y in seen), (
 for y in range(slide_north[1], slide_south[1] + 1):
     cell = open_road.data[y * m.width + slide_left]
     assert tiles[cell]["symbol"] == "ROAD_NS" and (slide_left, y) in opened_seen, (slide_left, y)
-assert at(*position("SouthRoadSouthSign")) == symbol_index["SIGN"]
 # The working yard is a whole chunk of open floor, where a puzzle's objects could unload together.
 yard = cells_of("QuarryWorkYard")
 yard_left, yard_top = min(yard)

@@ -747,14 +747,6 @@ static void stone_guardian() {
     stand(north, SOUTH);
     frame();
     CHECK(landslide_open() && press_rocks() && story_stub_battles() == 1);
-    // The sign tells what became of the rocks.
-    stand({positions::SouthRoadSouthSign.area, (uint8_t)(positions::SouthRoadSouthSign.x - 1),
-           positions::SouthRoadSouthSign.y},
-          EAST);
-    frame();
-    line_count = 0;
-    game_update(0, BTN_A);
-    CHECK(said(0, NPC_NONE, "The road south is open."));
 }
 
 // Nothing of the first of Bram's quests shows before it starts; its creatures fight as one group,

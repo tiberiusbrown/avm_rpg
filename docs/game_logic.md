@@ -393,7 +393,7 @@ the ruin waits for the traveler out of sight.
 | Corwin, the inn counter, the inn's beds | The inn (§4.4) |
 | Isolde, Fenn, Odile | A few words each (`dialog::inn::<name>`); no state changes. Odile speaks of a shrine near the village whose writing ordinary light would not show. Isolde speaks of the open bridge after `TROUBLE_REPORTED` |
 | Tilda, Rook, Willa, Hamlin, Petra | A few words each (`dialog::village::<name>`); no state changes. Petra speaks of something heavy scraping inside the abandoned house. Rook answers the bat's hunt from `TROUBLE_STARTED` and its end from `TROUBLE_REPORTED`; Willa speaks of prowlers by the mine while the clearing's creatures live; Hamlin speaks of the open bridge after `TROUBLE_REPORTED` |
-| Boulders | §7.1; the cave's boulder, §7.3 |
+| Boulders | §7.1; the cave's boulder, §7.3; the Stone Guardian, §7.10 |
 | The laser vault's plaque and fixed mirror | §7.4 |
 | The abandoned house's dresser; the shrine's pedestal and plaques | §7.5 |
 | `AldenSign`, `ElizaSign`, `BramSign`, `ShopSign`, `InnSign` | Name the building |
@@ -402,7 +402,7 @@ the ruin waits for the traveler out of sight.
 | `BarnSign` | A storehouse |
 | `BramDoor` | Locked |
 | `GarrickDoor` (before `WATCHMAN_REPORTED`), `BarnDoor` | No answer |
-| `SouthRoadForkSign`, `SouthRoadSouthSign`, `WatchtowerSign`, `CampRemains`, `RuinPillar` | Countryside signs and remarks (§7.9) |
+| `SouthRoadForkSign`, `WatchtowerSign`, `CampRemains`, `RuinPillar` | Countryside signs and remarks (§7.9) |
 
 Every character that stands on a map answers when spoken to.
 
@@ -1166,8 +1166,7 @@ of it, separate it from the village, with the bridge as the only way across. Its
 Saving is allowed in both areas. The Map screen scrolls over the whole outdoor map.
 
 **Countryside.** The road forks (`SouthRoadForkSign`) west to the watchtower and east to the pond; a
-third branch runs south to `SouthRoadSouthSign`, where fallen rock closes it; the way round it
-leaves the road just north of the sign (§7.10). An old camp
+third branch runs south to the landslide (§7.10). An old camp
 (`CampRemains`) lies northwest, and a path leads east from the tower clearing to the ruin, a broken
 ring of stones around a permanent copy of the mark (`RuinsMark`, `RuinPillar`). The content test
 checks that a traveler can reach the tower's door without coming within reach of any creature, that
@@ -1182,14 +1181,15 @@ cost, any number of times.
 
 ### 7.10 The abandoned quarry and the southern lowlands
 
-Geography only: no quest, NPC, creature, item, sign, handler, interior or flag. Everything here is
-open as soon as the countryside is, with no further predicate, and saving is allowed as elsewhere
-outdoors.
+The landslide gates access to the quarry and lowlands. Saving follows the usual outdoor rules.
 
-**Landslide.** The old road still ends against the fallen rock (`LandslideNorth`, rows 61–66), and
-shows again below it (`LandslideSouth`). Nothing opens it yet.
+**Landslide.** The old road ends against the fallen rock at `LandslideNorth`. Pressing A while
+facing either tile on the north face (row 61) wakes the Stone Guardian (`ENEMY_GOLEM`) and starts
+battle. Victory sets `FLAG_STONE_GUARDIAN_DEFEATED` and permanently clears the road through rows
+61–66 to `LandslideSouth`. Defeat ends the game, and loading a pre-battle save finds the guardian
+asleep.
 
-**Quarry bypass** (about columns 6–32, rows 61–79). A branch of road leaves the south road westward
+**Quarry** (about columns 6–32, rows 61–79). A branch of road below the landslide leads west
 and becomes overgrown paving, which runs down a cutting into the quarry and out east to the road
 below the landslide. The quarry has stepped faces, a recessed working yard (`QuarryWorkYard`, one
 8x4 chunk of walkable floor, left for a later puzzle), mine track with carts, a hoist, dressed stone, a
@@ -1202,9 +1202,9 @@ crosses the stream by an east-west bridge and joins that branch, so either bridg
 the far bank. East of the road a clearing holds a great oak; in the south-west a nook lies under a
 crag, and open meadow lies between it and the road.
 
-The map markers `LandslideNorth`, `LandslideSouth` and `QuarryWorkYard` carry no handler, and no
-game code reads them yet. The content test proves that the old road cannot be passed except through
-the quarry, that the yard is open, that each stream bridge suffices alone, and that the track joins.
+The content test verifies that the landslide blocks access to the south until the guardian falls,
+that the yard is reachable once the road opens, that either stream bridge suffices, and that the
+track joins.
 
 ## 8. Global invariants and design extension checklist
 

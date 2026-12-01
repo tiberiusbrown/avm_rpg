@@ -118,13 +118,6 @@ void landslide(Dialog<POS>) {
     encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + STONE_GUARDIAN_SPAWN));
 }
 
-// The sign at the landslide tells what became of it.
-template <TilePos POS> void landslide_sign(Dialog<POS>) {
-    if(player_just_interacted<POS>())
-        dialog_show(stone_guardian_fallen() ? F("The road south is open.")
-                                            : F("The road south is buried under fallen rock."));
-}
-
 } // namespace handler_impl
 
 #endif

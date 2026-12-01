@@ -4,18 +4,18 @@
 #include "chunk.h"
 #include "map_positions.h"
 namespace {
-inline constexpr TilePos GENERATED_TILE_1_71_0{1, 32, 52};
-inline constexpr TilePos GENERATED_TILE_1_72_0{1, 31, 53};
-inline constexpr TilePos GENERATED_TILE_1_73_0{1, 32, 53};
-inline constexpr TilePos GENERATED_TILE_1_74_0{1, 19, 68};
-inline constexpr TilePos GENERATED_TILE_1_75_0{1, 28, 69};
-inline constexpr TilePos GENERATED_TILE_1_76_0{1, 28, 71};
-inline constexpr TilePos GENERATED_TILE_1_77_0{1, 14, 73};
-inline constexpr TilePos GENERATED_TILE_1_78_0{1, 17, 73};
-inline constexpr TilePos GENERATED_TILE_1_79_0{1, 19, 73};
-inline constexpr TilePos GENERATED_TILE_1_80_0{1, 26, 73};
-inline constexpr TilePos GENERATED_TILE_1_81_0{1, 8, 76};
-inline constexpr TilePos GENERATED_TILE_1_82_0{1, 14, 76};
+inline constexpr TilePos GENERATED_TILE_1_70_0{1, 32, 52};
+inline constexpr TilePos GENERATED_TILE_1_71_0{1, 31, 53};
+inline constexpr TilePos GENERATED_TILE_1_72_0{1, 32, 53};
+inline constexpr TilePos GENERATED_TILE_1_73_0{1, 19, 68};
+inline constexpr TilePos GENERATED_TILE_1_74_0{1, 28, 69};
+inline constexpr TilePos GENERATED_TILE_1_75_0{1, 28, 71};
+inline constexpr TilePos GENERATED_TILE_1_76_0{1, 14, 73};
+inline constexpr TilePos GENERATED_TILE_1_77_0{1, 17, 73};
+inline constexpr TilePos GENERATED_TILE_1_78_0{1, 19, 73};
+inline constexpr TilePos GENERATED_TILE_1_79_0{1, 26, 73};
+inline constexpr TilePos GENERATED_TILE_1_80_0{1, 8, 76};
+inline constexpr TilePos GENERATED_TILE_1_81_0{1, 14, 76};
 }
 namespace handler_impl {
 struct EmptyHandler {};
@@ -75,8 +75,6 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler inscription_shrine_seal(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler landslide(Tag<POS, STAGE>) { return {}; }
-template <TilePos POS, HandlerStage STAGE>
-EmptyHandler landslide_sign(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler laser_vault_beam(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -310,14 +308,6 @@ void dispatch_landslide() {
     landslide(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
-constexpr bool implemented_landslide_sign() {
-    return authored_handler<decltype(landslide_sign(Tag<POS, STAGE>{}))>;
-}
-template <TilePos POS, HandlerStage STAGE>
-void dispatch_landslide_sign() {
-    landslide_sign(Tag<POS, STAGE>{});
-}
-template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_laser_vault_beam() {
     return authored_handler<decltype(laser_vault_beam(Tag<POS, STAGE>{}))>;
 }
@@ -522,9 +512,6 @@ struct Handler {
     }
     void landslide() {
         handler_impl::dispatch_landslide<POS, STAGE>();
-    }
-    void landslide_sign() {
-        handler_impl::dispatch_landslide_sign<POS, STAGE>();
     }
     void laser_vault_beam() {
         handler_impl::dispatch_laser_vault_beam<POS, STAGE>();

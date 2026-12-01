@@ -2745,7 +2745,6 @@ inline constexpr TilePos SouthClearing_170{1, 21, 28};
 inline constexpr TileRegion SouthClearingRegion{{1, 3, 20}, 19, 9};
 inline constexpr TilePos SouthRoadChest{1, 58, 44};
 inline constexpr TilePos SouthRoadForkSign{1, 30, 39};
-inline constexpr TilePos SouthRoadSouthSign{1, 37, 59};
 inline constexpr TilePos StoneGuardian{1, 36, 61};
 inline constexpr TilePos TildaSquare{1, 44, 12};
 inline constexpr TilePos TowerBat{1, 17, 48};
