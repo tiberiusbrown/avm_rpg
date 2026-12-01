@@ -115,9 +115,8 @@ __attribute__((noinline)) static void draw_face(NPC_ID id, bool open, uint8_t of
 
 // What typing keeps on its caller's stack. last_right is where the last line stops, which leaves
 // room for the prompt. While a speaker with a portrait types, the mouth flips between open and
-// closed every few letters; the caller starts it closed. The mouth never moves without text
-// arriving, so a caller closes it before the panel waits for input. That call sits beside
-// wait_for_input, not inside it, to stay off the deepest call chain. Easing in and out always
+// closed every few letters. The caller closes the mouth before waiting for input and tells
+// wait_for_input whether the portrait needs to be displayed again. Easing in and out always
 // draws the mouth closed.
 struct Typing {
     bool face;
@@ -126,11 +125,12 @@ struct Typing {
     uint8_t last_right;
 };
 
-__attribute__((noinline)) static void set_mouth(Typing& typing, bool open) {
+__attribute__((noinline)) static bool set_mouth(Typing& typing, bool open) {
     if(!typing.face || open == typing.mouth_open)
-        return;
+        return false;
     typing.mouth_open = open;
     draw_face(dialog_page.speaker, open);
+    return true;
 }
 
 __attribute__((noinline)) static void tick_mouth(Typing& typing) {
@@ -215,14 +215,14 @@ __attribute__((noinline)) static void draw_prompt(DIALOG_PROMPT prompt, uint8_t 
                               (prompt == DIALOG_MORE ? 2 : 0) + phase);
 }
 
-static bool wait_for_input(DIALOG_PROMPT prompt) {
+static bool wait_for_input(DIALOG_PROMPT prompt, bool portrait_changed = false) {
     dialog_page.prompt = prompt;
     bool indicator = prompt != DIALOG_CHOICE;
-    // Answer buttons are there at once. An indicator appears when A starts to work.
-    if(!indicator) {
+    // Show the closed mouth as soon as typing stops, even during the advance guard.
+    if(!indicator)
         draw_prompt(prompt);
+    if(!indicator || portrait_changed)
         avm_display(false);
-    }
     dialog_prompt = prompt;
 
     input_wait_release(BTN_A | BTN_B);
@@ -262,8 +262,7 @@ static bool next_line(Typing& typing) {
         return true;
     }
 
-    set_mouth(typing, false);
-    if(!wait_for_input(DIALOG_MORE))
+    if(!wait_for_input(DIALOG_MORE, set_mouth(typing, false)))
         return false;
     clear_overlay();
     // The first letter of the next page opens the mouth.
@@ -492,10 +491,8 @@ bool dialog_show(NPC_ID id, char const PROGMEM* words) {
     // The mouth starts closed, and the first letter opens it.
     Typing typing = {has_face(id), false, MOUTH_LETTERS - 1, PROMPT_TEXT_RIGHT};
     bool accepted = false;
-    if(stream_text(words, true, typing)) {
-        set_mouth(typing, false);
-        accepted = wait_for_input(DIALOG_DONE);
-    }
+    if(stream_text(words, true, typing))
+        accepted = wait_for_input(DIALOG_DONE, set_mouth(typing, false));
     return accepted;
 }
 
@@ -510,8 +507,7 @@ bool dialog_ask(NPC_ID id, char const PROGMEM* question) {
                      (uint8_t)(dialog_answers_left() - PROMPT_GAP)};
     if(question && !stream_text(question, true, typing))
         return false;
-    set_mouth(typing, false);
-    return wait_for_input(DIALOG_CHOICE);
+    return wait_for_input(DIALOG_CHOICE, set_mouth(typing, false));
 }
 
 // Keep menu row storage off the stack while opening or animating the overlay.

@@ -774,7 +774,19 @@ static void watch_opening(Device& d, fs::path const& captures = {}, uint64_t lin
             break;
         require(d.serial() == serial, "exploration advanced during the opening cutscene");
         require(d.music_enabled(), "the opening cutscene has no music");
-        d.wait_for_prompt();
+        d.wait_for_typing();
+        // The closed portrait must reach the OLED while the advance indicator is still delayed.
+        auto const& display = d.ab->peripherals.display;
+        unsigned const width = FACE_SPRITES[0], pages = FACE_SPRITES[1] / 8;
+        auto const* closed_face = FACE_SPRITES + 2 + NPC_HOODED_FIGURE * 2 * width * pages;
+        for(unsigned page = 0; page < pages; ++page) {
+            for(unsigned x = 0; x < width; ++x) {
+                unsigned const column = display.segment_remap ? 127 - x : x;
+                require(display.ram[page * 128 + column] == closed_face[page * width + x],
+                        "the speaker's mouth did not close before the advance indicator");
+            }
+        }
+        d.advance(0, 8000000);
         if(!captures.empty())
             capture("line-" + std::to_string(lines + 1));
         ++lines;
