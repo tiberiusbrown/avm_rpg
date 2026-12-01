@@ -106,13 +106,16 @@ template <TilePos POS> void landslide(Tiles<POS>) {
     }
 }
 
-// The row at the north end of the landslide is the approach to the sleeping guardian.
+// The guardian wakes when the player's feet come within two pixels of the rocks' north face.
 // Queue the encounter so the rise plays only when this battle is selected.
 template <TilePos POS>
     requires(POS == positions::StoneGuardian)
 void landslide(Dialog<POS>) {
     constexpr TileRegion approach{LANDSLIDE.origin, LANDSLIDE.width, 1};
-    if(!game.player_is_in_region(approach) || stone_guardian_fallen() || stone_guardian_awake())
+    constexpr uint8_t wake_distance = 2;
+    constexpr uint16_t wake_y = POS.y * TILE - (FOOT_BOTTOM + 1) - wake_distance;
+    if(game.player.y < wake_y || !game.player_is_in_region(approach) || stone_guardian_fallen() ||
+       stone_guardian_awake())
         return;
     encounter_contact(STONE_GUARDIAN_ID);
 }

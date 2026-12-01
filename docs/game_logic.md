@@ -1192,9 +1192,9 @@ cost, any number of times.
 The landslide gates access to the quarry and lowlands. Saving follows the usual outdoor rules.
 
 **Landslide.** The old road ends against the fallen rock at `LandslideNorth`. The Stone Guardian
-(`ENEMY_GOLEM`) wakes and starts battle when the player steps onto either of the two tiles
-directly north of the boulder. Victory sets
-`FLAG_STONE_GUARDIAN_DEFEATED` and permanently clears the road through rows
+(`ENEMY_GOLEM`) wakes and starts battle when the south edge of the player's foot box is within
+2 pixels of the rock face, with the foot center in either of the two tiles directly north of the
+boulder. Victory sets `FLAG_STONE_GUARDIAN_DEFEATED` and permanently clears the road through rows
 61–66 to `LandslideSouth`. The active encounter keeps the guardian visible through the victory
 scene, in the column where the player approached. Defeat ends the game, and loading a pre-battle
 save finds the guardian asleep.

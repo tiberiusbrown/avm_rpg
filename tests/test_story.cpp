@@ -696,20 +696,25 @@ static bool landslide_open() {
 static void stone_guardian() {
     constexpr TilePos north = positions::LandslideNorth;
     constexpr TilePos rock = positions::StoneGuardian;
-    constexpr uint16_t wake_y = north.y * TILE - FOOT_CENTER_Y;
+    constexpr uint16_t wake_y = rock.y * TILE - (FOOT_BOTTOM + 1) - 2;
     constexpr uint8_t outdoor_state = 0xA5;
     settled_game();
-    world_enter(rock.area, rock.x * TILE, wake_y - 1, SOUTH);
+    world_enter(rock.area, rock.x * TILE, north.y * TILE - FOOT_CENTER_Y, SOUTH);
     game.transient_bits.write_byte(0, outdoor_state);
+    story_stub_reset(BATTLE_DEFEAT);
     frame();
     CHECK(cached_tile(rock) == TILE_BOULDER_BIG_TOP_LEFT && !landslide_open());
-
-    // The previous row is safe, even when pressing A while facing the rock.
-    story_stub_reset(BATTLE_DEFEAT);
-    game_update(0, BTN_A);
     CHECK(encounter_run() && !story_stub_battles() && !stone_guardian_awake());
 
-    // Stepping onto the approach wakes it automatically. Losing keeps the rocks and ends the game.
+    // The guardian stays asleep even three pixels from the rocks, including when pressing A.
+    for(uint16_t y = game.player.y; y < wake_y - 1; ++y) {
+        game_update(BTN_DOWN);
+        CHECK(game.player.y == y + 1 && encounter_run() && !story_stub_battles());
+    }
+    game_update(0, BTN_A);
+    CHECK(encounter_run() && !story_stub_battles());
+
+    // Coming within two pixels wakes it automatically. Losing keeps the rocks and ends the game.
     Game const saved = game;
     game_update(BTN_DOWN);
     CHECK(game.player.y == wake_y);
