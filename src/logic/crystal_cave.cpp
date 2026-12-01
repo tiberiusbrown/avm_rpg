@@ -2,6 +2,7 @@
 
 #include "chunk.h"
 #include "hazard.h"
+#include "logic/shockwave.h"
 #include "overlay.h"
 #include "sfx.h"
 #include "tile_ids.h"
@@ -9,172 +10,11 @@
 namespace {
 
 constexpr TileRegion FLOOR = SHOCKWAVE_FLOOR;
-constexpr uint16_t FLOOR_CELLS = FLOOR.width * FLOOR.height;
+using GrottoShockwave = Shockwave<FLOOR, WAVE_RADIUS, PULSE_CRYSTALS, SHOCKWAVE_ROCKS>;
 
-// Rock and crystals stop a wave.
-constexpr bool wave_blocker(TilePos pos) {
-    for(TileRegion rock : SHOCKWAVE_ROCKS)
-        if(rock.contains(pos))
-            return true;
-    for(TilePos crystal : PULSE_CRYSTALS)
-        if(crystal == pos)
-            return true;
-    return false;
-}
-
-// Whether the segment between the centers of two tiles passes through the inside of a third
-// tile's square. A segment that only grazes a corner passes by.
-constexpr bool crosses(TilePos from, TilePos to, TilePos square) {
-    int const run[2] = {to.x - from.x, to.y - from.y};
-    int const at[2] = {square.x - from.x, square.y - from.y};
-    // The part of the segment inside both the square's column and its row, as fractions of it.
-    int low = 0, low_over = 1, high = 1, high_over = 1;
-    for(uint8_t axis = 0; axis < 2; ++axis) {
-        if(!run[axis]) {
-            if(at[axis])
-                return false;
-            continue;
-        }
-        // The segment lies between the square's two edges from (2 at - 1) / 2 run to
-        // (2 at + 1) / 2 run, in the order that its direction gives them.
-        int const sign = run[axis] < 0 ? -1 : 1;
-        int const middle = 2 * sign * at[axis], over = 2 * sign * run[axis];
-        if((middle - 1) * low_over > low * over) {
-            low = middle - 1;
-            low_over = over;
-        }
-        if((middle + 1) * high_over < high * over) {
-            high = middle + 1;
-            high_over = over;
-        }
-    }
-    return low * high_over < high * low_over;
-}
-
-// Whether a wave from a crystal passes over a floor tile: nothing that stops a wave lies between.
-constexpr bool in_sight(TilePos crystal, TilePos tile) {
-    for(uint8_t y = 0; y < FLOOR.height; ++y) {
-        for(uint8_t x = 0; x < FLOOR.width; ++x) {
-            TilePos const other{FLOOR.origin.area, (uint8_t)(FLOOR.origin.x + x),
-                                (uint8_t)(FLOOR.origin.y + y)};
-            if(other != crystal && other != tile && wave_blocker(other) &&
-               crosses(crystal, tile, other))
-                return false;
-        }
-    }
-    return true;
-}
-
-// The ring of a tile about a crystal: its distance rounded to a whole number of tiles.
-constexpr uint8_t ring_of(TilePos crystal, TilePos tile) {
-    int const dx = tile.x - crystal.x, dy = tile.y - crystal.y;
-    int const squared = 4 * (dx * dx + dy * dy);
-    for(int ring = 1; ring <= WAVE_RADIUS; ++ring)
-        if(squared >= (2 * ring - 1) * (2 * ring - 1) && squared < (2 * ring + 1) * (2 * ring + 1))
-            return (uint8_t)ring;
-    return 0;
-}
-
-// The crest that bows away from the crystal, in eight directions clockwise from north.
-constexpr uint8_t crest_frame(TilePos crystal, TilePos tile) {
-    int const dx = tile.x - crystal.x, dy = tile.y - crystal.y;
-    int const across = dx < 0 ? -dx : dx, along = dy < 0 ? -dy : dy;
-    uint8_t octant = 0;
-    if(2 * across < along)
-        octant = dy < 0 ? 0 : 4;
-    else if(2 * along < across)
-        octant = dx > 0 ? 2 : 6;
-    else if(dy < 0)
-        octant = dx > 0 ? 1 : 7;
-    else
-        octant = dx > 0 ? 3 : 5;
-    return (uint8_t)(OVERLAY_WAVE_NORTH + octant);
-}
-
-static_assert(OVERLAY_WAVE_NORTH_WEST == OVERLAY_WAVE_NORTH + 7 &&
-                  OVERLAY_WAVE_EAST == OVERLAY_WAVE_NORTH + 2,
-              "the crest frames follow the eight directions");
-
-// The picture of the grotto for each ring of each crystal's wave.
-struct WavePictures {
-    uint8_t frames[PULSE_CRYSTAL_COUNT][WAVE_RADIUS][FLOOR_CELLS];
-};
-
-constexpr WavePictures make_waves() {
-    WavePictures waves{};
-    for(auto& crystal : waves.frames)
-        for(auto& picture : crystal)
-            for(uint8_t& frame : picture)
-                frame = OVERLAY_EMPTY;
-    for(uint8_t crystal = 0; crystal < PULSE_CRYSTAL_COUNT; ++crystal) {
-        TilePos const source = PULSE_CRYSTALS[crystal];
-        for(uint16_t cell = 0; cell < FLOOR_CELLS; ++cell) {
-            TilePos const tile{FLOOR.origin.area, (uint8_t)(FLOOR.origin.x + cell % FLOOR.width),
-                               (uint8_t)(FLOOR.origin.y + cell / FLOOR.width)};
-            uint8_t const ring = ring_of(source, tile);
-            if(ring && !wave_blocker(tile) && in_sight(source, tile))
-                waves.frames[crystal][ring - 1][cell] = crest_frame(source, tile);
-        }
-    }
-    return waves;
-}
-
-// What the grotto shows while each crystal charges: motes on every tile that its wave will cross.
-struct OmenPictures {
-    uint8_t frames[PULSE_CRYSTAL_COUNT][FLOOR_CELLS];
-};
-
-constexpr OmenPictures make_omens() {
-    WavePictures const waves = make_waves();
-    OmenPictures omens{};
-    for(uint8_t crystal = 0; crystal < PULSE_CRYSTAL_COUNT; ++crystal)
-        for(uint16_t cell = 0; cell < FLOOR_CELLS; ++cell) {
-            omens.frames[crystal][cell] = OVERLAY_EMPTY;
-            for(auto const& picture : waves.frames[crystal])
-                if(picture[cell] != OVERLAY_EMPTY)
-                    omens.frames[crystal][cell] = OVERLAY_WAVE_OMEN;
-        }
-    return omens;
-}
-
-struct WaveReach {
-    bool cells[FLOOR_CELLS];
-};
-
-constexpr WaveReach make_reach() {
-    WavePictures const waves = make_waves();
-    WaveReach reach{};
-    for(auto const& crystal : waves.frames)
-        for(auto const& picture : crystal)
-            for(uint16_t cell = 0; cell < FLOOR_CELLS; ++cell)
-                reach.cells[cell] = reach.cells[cell] || picture[cell] != OVERLAY_EMPTY;
-    return reach;
-}
-
-static_assert(
-    [] {
-        for(TilePos crystal : PULSE_CRYSTALS)
-            if(!FLOOR.contains(crystal))
-                return false;
-        for(TileRegion rock : SHOCKWAVE_ROCKS)
-            if(!FLOOR.contains(rock.origin) ||
-               !FLOOR.contains({rock.origin.area, (uint8_t)(rock.origin.x + rock.width - 1),
-                                (uint8_t)(rock.origin.y + rock.height - 1)}))
-                return false;
-        return true;
-    }(),
-    "the crystals and the rock of the grotto lie on its floor");
-
-// Every picture of the grotto, in program memory.
-constexpr WavePictures PROGMEM WAVES = make_waves();
-constexpr OmenPictures PROGMEM OMENS = make_omens();
-constexpr WaveReach PROGMEM REACH = make_reach();
-
-// A tile's entry in a picture of the floor.
-uint16_t floor_cell(TilePos tile) {
-    return (uint16_t)((uint16_t)(uint8_t)(tile.y - FLOOR.origin.y) * FLOOR.width +
-                      (uint8_t)(tile.x - FLOOR.origin.x));
-}
+constexpr auto PROGMEM WAVES = GrottoShockwave::make_waves();
+constexpr auto PROGMEM OMENS = GrottoShockwave::make_omens(WAVES);
+constexpr auto PROGMEM REACH = GrottoShockwave::make_reach(WAVES);
 
 // Finds the wave that is abroad, if any.
 bool wave_abroad(uint8_t& crystal, uint8_t& ring) {
@@ -217,13 +57,11 @@ bool cue(uint8_t delay, uint8_t mark) {
 } // namespace
 
 uint8_t shockwave_frame(uint8_t crystal, uint8_t ring, TilePos tile) {
-    if(!FLOOR.contains(tile) || crystal >= PULSE_CRYSTAL_COUNT || !ring || ring > WAVE_RADIUS)
-        return OVERLAY_EMPTY;
-    return WAVES.frames[crystal][ring - 1][floor_cell(tile)];
+    return GrottoShockwave::frame_at(WAVES, crystal, ring, tile);
 }
 
 bool shockwave_reaches(TilePos tile) {
-    return FLOOR.contains(tile) && REACH.cells[floor_cell(tile)];
+    return GrottoShockwave::reaches(REACH, tile);
 }
 
 // Out of line, as the other steps below: the handlers of several tiles and chunks share each.

@@ -13,6 +13,7 @@
 #include "hazard.h"
 #include "logic/crystal_cave.h"
 #include "logic/debug_start.h"
+#include "logic/shockwave.h"
 #include "map_positions.h"
 #include "overlay.h"
 #include "quest.h"
@@ -28,6 +29,31 @@
 #include <string.h>
 
 #include <vector>
+
+namespace {
+
+// A second layout with a different area, stride, ring count and crystal count.
+constexpr TileRegion TEST_FLOOR{{AREA_VILLAGE_CAVES, 8, 16}, 5, 4};
+constexpr TilePos TEST_CRYSTALS[] = {{AREA_VILLAGE_CAVES, 8, 16}};
+constexpr TileRegion TEST_ROCKS[] = {{{AREA_VILLAGE_CAVES, 9, 16}, 1, 1}};
+using TestShockwave = Shockwave<TEST_FLOOR, 2, TEST_CRYSTALS, TEST_ROCKS>;
+constexpr auto TEST_WAVES = TestShockwave::make_waves();
+constexpr auto TEST_OMENS = TestShockwave::make_omens(TEST_WAVES);
+constexpr auto TEST_REACH = TestShockwave::make_reach(TEST_WAVES);
+constexpr TilePos DIAGONAL{AREA_VILLAGE_CAVES, 9, 17};
+constexpr TilePos SHADOW{AREA_VILLAGE_CAVES, 10, 16};
+
+static_assert(sizeof(TEST_WAVES) == 40 && sizeof(TEST_OMENS) == 20 && sizeof(TEST_REACH) == 20);
+static_assert(TestShockwave::frame_at(TEST_WAVES, 0, 1, DIAGONAL) == OVERLAY_WAVE_SOUTH_EAST);
+static_assert(TestShockwave::frame_at(TEST_WAVES, 0, 2, SHADOW) == OVERLAY_EMPTY);
+static_assert(TestShockwave::frame_at(TEST_WAVES, 0, 1, {AREA_CRYSTAL_CAVE, 9, 17}) ==
+              OVERLAY_EMPTY);
+static_assert(TEST_OMENS.frames[0][6] == OVERLAY_WAVE_OMEN &&
+              TEST_OMENS.frames[0][2] == OVERLAY_EMPTY);
+static_assert(TestShockwave::reaches(TEST_REACH, DIAGONAL) &&
+              !TestShockwave::reaches(TEST_REACH, SHADOW));
+
+} // namespace
 
 static unsigned checks;
 #define CHECK(value)                                                                               \

@@ -1111,6 +1111,10 @@ between them must not cross the inside of such a cell, though it may graze a cor
 tiles and ground beyond six tiles are never struck. Sounds play for a player within 8 columns and 6
 rows of the crystal.
 
+The shared shockwave generator takes the floor region, number of rings, crystal positions and rock
+regions from each area. It builds row-major wave and omen pictures and a reach table for program
+memory. Area handlers set the timing and apply the pictures and effects. [Generator](../src/logic/shockwave.h)
+
 **Stepping stones.** `CrystalCaveStoneA`–`L` cross the chasm from east to west in four groups of
 three, with a permanent stone (`STONE_FIXED`, always walkable) between one group and the next.
 Stone *i*, counted from 0, has delay `(i / 3) * 64 + (i % 3) * 24`.
