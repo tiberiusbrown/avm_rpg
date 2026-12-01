@@ -1,6 +1,6 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 32`
+**Save format:** `SAVE_VERSION = 33`
 
 **Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home and The Missing Watchman.
 
@@ -114,7 +114,7 @@ frame casts at most one actor, only off screen.
 
 ### 1.4 Persistent flag ledger
 
-All indices refer to save format 32.
+All indices refer to save format 33.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -168,6 +168,8 @@ group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
   party (identities, classes, current HP/AP, member level, XP, perk ranks and equipment
   references), supplies, area dimensions, previous tile, interaction readiness, NPC pool,
   audio settings, `selected_quest` and `transient_bits`.
+- A valid format-32 save loads with its party class IDs translated to the order in §5.2 and §5.3.
+  Progress and perk ranks follow each member's original classes. The next save uses format 33.
 - **Transient bits:** `transient_bits` is a `FlagSet` of 64 bits (`RPG_TRANSIENT_BITS`) for the
   state of one visit to an interior, with bit, run and byte access. Every teleport and new game
   clears it; a teleport does so only after the outgoing world has faded to black. A save keeps it,
@@ -577,6 +579,9 @@ A reservation is saved and lasts until the party sleeps. The next night must be 
 
 - New game: Alden alone, `MOVEMENT_STEP` / `ATTACK_STRIKE` until the class choice, **level 1**,
   **12/12 HP**, **4/4 AP**, no owned equipment, **0 G**, and no supplies.
+- The chooser lists each track from simpler to more demanding in class ID order. Its descriptions
+  explain the base action and where the class shines. Step, Strike, and Reach are marked
+  `[Easy]`. Leap, Arc, and Flank are marked `[Hard]`.
 - Party capacity: **4**. Identities are unique. A recruit begins at full derived HP/AP and level 1.
 - **Companions** (`src/game.cpp`): Garrick, `MOVEMENT_CHARGE` / `ATTACK_REACH`.
 - **Dismissal** (Party panel, never for Alden; `party_dismiss`): removes the member, returns their
@@ -602,29 +607,32 @@ A reservation is saved and lasts until the party sleeps. The next night must be 
 | Movement class | Code | Base move geometry | Mechanical distinctions |
 |---|---|---|---|
 | `MOVEMENT_STEP` | 0 | Orthogonal, **1 cell** | Must pass through/land on empty nonblocking cell |
-| `MOVEMENT_LEAP` | 1 | Knight leap: **2 cells on one axis + 1 perpendicular** | Can pass over units/obstacles, but landing cell must be free |
-| `MOVEMENT_CHARGE` | 2 | Orthogonal, **1–2 cells** | Every traversed cell and the destination must be clear |
-| `MOVEMENT_VAULT` | 3 | Orthogonal, **exactly 2 cells** | The landing must be open. The intermediate cell can hold terrain or a unit |
-| `MOVEMENT_GLIDE` | 4 | Diagonal, **1–2 cells** | Both axes move the same distance. The diagonal path and landing must be open, regardless of the two orthogonal corner cells |
+| `MOVEMENT_CHARGE` | 1 | Orthogonal, **1–2 cells** | Every traversed cell and the destination must be clear |
+| `MOVEMENT_VAULT` | 2 | Orthogonal, **exactly 2 cells** | The landing must be open. The intermediate cell can hold terrain or a unit |
+| `MOVEMENT_GLIDE` | 3 | Diagonal, **1–2 cells** | Both axes move the same distance. The diagonal path and landing must be open, regardless of the two orthogonal corner cells |
+| `MOVEMENT_LEAP` | 4 | Knight leap: **2 cells on one axis + 1 perpendicular** | Can pass over units/obstacles, but landing cell must be free |
 
 ### 5.3 Battle attack classes (normal actions)
 
-Each attack selects one living enemy. The table shows base attack geometry. Rank 4 targeting changes are listed under implemented perks. Orthogonal attacks follow a shared row or column, with
+Each attack selects one living enemy. The table shows base attack geometry. Perk changes to targeting
+are listed under implemented perks. Orthogonal attacks follow a shared row or column, with
 intervening living units and blocked terrain screening longer-range attacks. Reach's Through the
-Ranks allows a range-2 hit through a living ally. Arc reaches only an adjacent diagonal. Normal attacks cost **0 AP** and take one team turn.
+Ranks allows a range-2 hit through a living ally. Arc normally reaches an adjacent diagonal. Open
+Angle adds a weaker orthogonal normal attack, and Crosscut reaches two cells along a clear diagonal.
+Normal attacks cost **0 AP** and take one team turn.
 
 | Attack class | Code | Base geometry | Base primary damage | Extra effect |
 |---|---:|---|---:|---|
 | `ATTACK_STRIKE` | 0 | Orthogonal 1 | 3 | |
-| `ATTACK_SHOOT` | 1 | Orthogonal 2–4 | 3 | |
-| `ATTACK_REACH` | 2 | Orthogonal 1–2 | 3 | |
-| `ATTACK_IMPACT` | 3 | Orthogonal 1 | 2 | Push a surviving target one open cell directly away |
-| `ATTACK_REND` | 4 | Orthogonal 1 | 2, or 4 if target HP is below half its maximum | |
-| `ATTACK_ARC` | 5 | Diagonal 1 on each axis | 3 | |
-| `ATTACK_DRAIN` | 6 | Orthogonal 1 | 2 | Restore up to 1 HP to the attacker, including on a killing blow |
-| `ATTACK_RECOIL` | 7 | Orthogonal 1 | 3 | Retreat one open cell directly away from the target after damage, even on a kill. If the retreat is blocked, remain in place |
-| `ATTACK_FLANK` | 8 | Orthogonal 1 | 2, or 4 with allied support | Support requires another living ally of the attacker orthogonally adjacent to the target immediately before the hit |
-| `ATTACK_BLAST` | 9 | Orthogonal 2–3 | 2 | Deal 1 splash damage to each other living enemy orthogonally adjacent to the primary target's original cell, even on a primary kill |
+| `ATTACK_REACH` | 1 | Orthogonal 1–2 | 3 | |
+| `ATTACK_DRAIN` | 2 | Orthogonal 1 | 2 | Restore up to 1 HP to the attacker, including on a killing blow |
+| `ATTACK_REND` | 3 | Orthogonal 1 | 2, or 4 if target HP is below half its maximum | |
+| `ATTACK_IMPACT` | 4 | Orthogonal 1 | 2 | Push a surviving target one open cell directly away |
+| `ATTACK_SHOOT` | 5 | Orthogonal 2–4 | 3 | |
+| `ATTACK_RECOIL` | 6 | Orthogonal 1 | 3 | Retreat one open cell directly away from the target after damage, even on a kill. If the retreat is blocked, remain in place |
+| `ATTACK_BLAST` | 7 | Orthogonal 2–3 | 2 | Deal 1 splash damage to each other living enemy orthogonally adjacent to the primary target's original cell, even on a primary kill |
+| `ATTACK_ARC` | 8 | Diagonal 1 on each axis | 3 | |
+| `ATTACK_FLANK` | 9 | Orthogonal 1 | 2, or 4 with allied support | Support requires another living ally of the attacker orthogonally adjacent to the target immediately before the hit |
 
 Apply direct attack perk bonuses to the selected base primary damage for both sides. Party members
 also receive their level and weapon bonuses. Secondary damage from Blast, Piercing Shot, and
@@ -654,13 +662,13 @@ on whether the primary target is at full HP or below full HP.
 |---|---|---:|---:|---:|---|
 | **Power Strike** | `ATTACK_STRIKE` | 2 | +3 | +3 | None |
 | **Opening Shot** | `ATTACK_SHOOT` | 2 | +4 | +1 | None |
-| **Driving Thrust** | `ATTACK_REACH` | 2 | +2 | +2 | Knockback surviving target one open cell |
-| **Crushing Bash** | `ATTACK_IMPACT` | 2 | +3 | +3 | Knockback (also provided by normal Impact) |
+| **Driving Thrust** | `ATTACK_REACH` | 2 | +1 | +1 | Knockback surviving target one open cell |
+| **Crushing Bash** | `ATTACK_IMPACT` | 2 | +2 | +2 | Knockback (also provided by normal Impact) |
 | **Wound Hunter** | `ATTACK_REND` | 2 | +1 | +3 | None |
-| **Crescent Cut** | `ATTACK_ARC` | 2 | +2 | +2 | Diagonal target |
+| **Crescent Cut** | `ATTACK_ARC` | 2 | +4 | +4 | Diagonal target |
 | **Siphon** | `ATTACK_DRAIN` | 2 | +3 | +3 | Retains healing |
-| **Spring Blow** | `ATTACK_RECOIL` | 2 | +3 | +3 | Retains retreat |
-| **Pincer Strike** | `ATTACK_FLANK` | 2 | +2 | +2 | Retains conditional base damage |
+| **Spring Blow** | `ATTACK_RECOIL` | 2 | +2 | +2 | Retains retreat |
+| **Pincer Strike** | `ATTACK_FLANK` | 2 | +1 | +1 | Retains conditional base damage |
 | **Detonation** | `ATTACK_BLAST` | 2 | +2 | +2 | Retains splash at the normal amount |
 
 #### Signature specials
@@ -676,13 +684,13 @@ Apply the whole attack before deciding victory or defeat.
 | **Breach Cut** | `ATTACK_STRIKE` | +2 primary damage. Occupy the target's original cell. If it survives, move it into the attacker's vacated cell. |
 | **Split Shot** | `ATTACK_SHOOT` | Deal full damage to each enemy in the two lateral cells beside the selected target, perpendicular to the firing line. Piercing Shot and Throughshot still follow that line. |
 | **Hooking Thrust** | `ATTACK_REACH` | Requires range 2. +2 primary damage. Pull the survivor into the middle cell. If Through the Ranks let the hit pass through a living ally, swap that ally and the target. |
-| **Wall Slam** | `ATTACK_IMPACT` | Requires blocked terrain or the board edge immediately behind the target along the attack line. Deal full damage to each enemy in the two lateral cells beside the target. |
-| **Feeding Frenzy** | `ATTACK_REND` | Each other enemy strictly below half maximum HP that the attacker can legally attack takes its own normal Rend damage. |
-| **Whirlwind** | `ATTACK_ARC` | Every other diagonally adjacent enemy takes its own normal Arc damage. Corner Sweep applies at the selected target only. |
+| **Wall Slam** | `ATTACK_IMPACT` | +3 primary damage. Requires blocked terrain, the board edge, or a living enemy immediately behind the target along the attack line. Deal full damage to each enemy in the two lateral cells beside the target. |
+| **Feeding Frenzy** | `ATTACK_REND` | +1 primary damage. Each other wounded, orthogonally adjacent enemy takes its own normal Rend damage. At Blood Hunt rank, other enemies strictly below half maximum HP also qualify at orthogonal range 2 with an open middle cell. |
+| **Whirlwind** | `ATTACK_ARC` | +2 primary damage. Every other diagonally adjacent enemy takes its own normal Arc damage. With Open Angle, every other orthogonally adjacent enemy takes normal Arc graze damage. The selected target must still be diagonal. Corner Sweep at the selected target can also damage enemies hit by a graze. |
 | **Life Channel** | `ATTACK_DRAIN` | +2 primary damage. Heal each other living ally for the actual HP the primary target lost, reduced by 1 if it survives. On a kill with Soul Dividend, each other living ally instead heals up to 5 HP. Healing caps at each recipient's maximum HP. |
-| **Backsweep** | `ATTACK_RECOIL` | Each other enemy orthogonally adjacent to any cell entered during the retreat takes full damage once. Dragback still applies to the surviving primary target. |
-| **Combined Arms** | `ATTACK_FLANK` | Each other living ally orthogonally adjacent to the target who can legally attack it adds their own normal primary attack damage, with level, gear, and perk bonuses, before target defenses are applied to the combined hit. |
-| **Implosion** | `ATTACK_BLAST` | Enemies exactly two cells away along the target's row or column take full damage. Each survivor moves one cell toward the primary target if that cell was open before the hit. The usual local splash retains its damage and Concussion rules. |
+| **Backsweep** | `ATTACK_RECOIL` | +2 primary damage. If the attacker retreats, each other enemy orthogonally adjacent to the attacker's original cell or any cell entered during the retreat takes full damage once. Dragback still applies to the surviving primary target. |
+| **Combined Arms** | `ATTACK_FLANK` | Each other living ally who can legally attack the target adds their own normal primary attack damage, with level, gear, and perk bonuses. Each other living ally orthogonally adjacent to the target who cannot attack it adds 2 damage. Apply target defenses to the combined hit. |
+| **Implosion** | `ATTACK_BLAST` | +2 primary damage. Enemies exactly two cells away along the target's row or column take full damage. Each survivor moves one cell toward the primary target if that cell was open before the hit. The usual local splash retains its damage and Concussion rules. |
 
 ### 5.5 Implemented perks
 
@@ -700,7 +708,7 @@ resolved from the current board and the original target or destination, using th
 | `MOVEMENT_STEP` | 4 | `SHIELD_REBOUND` | When orthogonally adjacent to at least one living ally, reflect half the incoming direct damage rounded down to the attacker as secondary damage. Apply Shield Wall to the remainder. Reflected damage applies as part of the same hit. |
 | `MOVEMENT_LEAP` | 1 | `LANDING_STRIKE` | +1 engagement damage to the enemy when the Leap lands orthogonally adjacent to exactly one living enemy. |
 | `MOVEMENT_LEAP` | 2 | `WIDE_LANDING` | +1 engagement damage to each enemy when the Leap lands orthogonally adjacent to exactly two living enemies. |
-| `MOVEMENT_LEAP` | 3 | `SKYFALL` | +1 engagement damage to every orthogonally adjacent enemy on landing. Total damage per enemy is 3 with one or two such enemies and 2 with three or more. |
+| `MOVEMENT_LEAP` | 3 | `SKYFALL` | +1 engagement damage to each orthogonally adjacent enemy when at least two are beside the landing. Total damage per enemy is 3 with exactly two and 2 with one, three or four. |
 | `MOVEMENT_LEAP` | 4 | `SKYHOOK` | If exactly one living enemy is orthogonally adjacent to the landing before engagement, pull it onto the vacated takeoff cell if it survives the hit. |
 | `MOVEMENT_CHARGE` | 1 | `SPEARHEAD` | On a one- or two-cell Charge, deal +1 engagement damage to the living enemy one cell directly ahead of the landing, in the direction traveled. |
 | `MOVEMENT_CHARGE` | 2 | `MOMENTUM` | +1 engagement damage to every adjacent enemy after a two-cell Charge. A forward enemy takes 3 total engagement damage from both ranks. |
@@ -734,8 +742,8 @@ resolved from the current board and the original target or destination, using th
 | `ATTACK_REND` | 2 | `BLOOD_SENSE` | +1 direct damage against an enemy below full HP before the hit. |
 | `ATTACK_REND` | 3 | `BLOOD_RUSH` | +2 direct damage while the attacker is at or below half their own maximum HP. |
 | `ATTACK_REND` | 4 | `BLOOD_HUNT` | Rend and Wound Hunter can hit an enemy strictly below half its maximum HP from range 2 along a clear row or column. The attacker stays in place. |
-| `ATTACK_ARC` | 1 | `OPEN_ANGLE` | +1 direct damage if the two orthogonal corner cells between attacker and target are both unblocked and free of living units. |
-| `ATTACK_ARC` | 2 | `CROSSCUT` | +1 direct damage on every hit. |
+| `ATTACK_ARC` | 1 | `OPEN_ANGLE` | +2 direct damage on a normal attack or special against a diagonally adjacent target when both orthogonal corner cells are unblocked and free of living units. A normal attack can also graze an orthogonally adjacent target for 2 base damage plus level and equipment bonuses. The graze uses no Arc damage or splash perks. |
+| `ATTACK_ARC` | 2 | `CROSSCUT` | +1 direct damage on every diagonal hit. Normal attacks and specials can target an enemy two cells along a diagonal when the middle cell is empty and unblocked. The Open Angle damage bonus, Inside Angle, and Corner Sweep require a diagonally adjacent primary target. |
 | `ATTACK_ARC` | 3 | `INSIDE_ANGLE` | +2 direct damage if either orthogonal corner cell contains a living enemy. |
 | `ATTACK_ARC` | 4 | `CORNER_SWEEP` | Any enemies in the two orthogonal corner cells take the primary hit's pre-mitigation damage as secondary damage. |
 | `ATTACK_DRAIN` | 1 | `LIFE_TAP` | Raises healing from up to 1 HP to up to 2 HP. The surviving-target and maximum-HP caps still apply. Weapon and level damage bonuses can increase the surviving-target cap. |

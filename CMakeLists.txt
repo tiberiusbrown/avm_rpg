@@ -137,8 +137,8 @@ add_executable(rpg_world_map_tests tests/test_world_map.cpp)
 target_include_directories(rpg_world_map_tests PRIVATE src generated)
 add_dependencies(rpg_world_map_tests rpg_assets)
 add_test(NAME world_map COMMAND rpg_world_map_tests)
-# Test Party navigation and its equipment requests without the AVM runtime.
-add_executable(rpg_party_ui_tests tests/test_party_ui.cpp src/party_ui.cpp)
+# Test Party navigation, equipment requests, and the class chooser without the AVM runtime.
+add_executable(rpg_party_ui_tests tests/test_party_ui.cpp src/party_ui.cpp src/class_choice.cpp)
 target_link_libraries(rpg_party_ui_tests PRIVATE rpg_rules rpg_story_stubs)
 target_compile_features(rpg_party_ui_tests PRIVATE cxx_std_20)
 target_include_directories(rpg_party_ui_tests PRIVATE src generated)

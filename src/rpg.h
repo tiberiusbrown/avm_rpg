@@ -49,7 +49,7 @@ extern "C" void rpg_qa_frame_transition();
 #define RPG_QA_MARK(call) ((void)0)
 #endif
 
-inline constexpr uint8_t SAVE_VERSION = 32;
+inline constexpr uint8_t SAVE_VERSION = 33;
 
 enum {
     BTN_B = 4,
@@ -109,26 +109,27 @@ static_assert(sizeof(AudioOptions) == 2);
 
 inline constexpr uint8_t PARTY_CAPACITY = 4;
 
+// Class IDs also give the chooser's order, from simpler to more demanding.
 enum MOVEMENT_CLASS : uint8_t {
     MOVEMENT_STEP,
-    MOVEMENT_LEAP,
     MOVEMENT_CHARGE,
     MOVEMENT_VAULT,
     MOVEMENT_GLIDE,
+    MOVEMENT_LEAP,
     MOVEMENT_CLASS_COUNT
 };
 
 enum ATTACK_CLASS : uint8_t {
     ATTACK_STRIKE,
-    ATTACK_SHOOT,
     ATTACK_REACH,
-    ATTACK_IMPACT,
-    ATTACK_REND,
-    ATTACK_ARC,
     ATTACK_DRAIN,
+    ATTACK_REND,
+    ATTACK_IMPACT,
+    ATTACK_SHOOT,
     ATTACK_RECOIL,
-    ATTACK_FLANK,
     ATTACK_BLAST,
+    ATTACK_ARC,
+    ATTACK_FLANK,
     ATTACK_CLASS_COUNT
 };
 
@@ -594,7 +595,7 @@ void render_dialog_answers(int16_t baseline);
 uint8_t dialog_answers_left();
 // Validate the loaded live object before using saved world or quest state.
 bool save_valid();
-// Validate and place the loaded player, rebuilding transient state. The caller refreshes the world.
+// Validate the save, migrate older class IDs, and rebuild the player's transient state.
 bool save_restore();
 // Rendering may shrink the world viewport without changing Game or reloading tiles.
 void rpg_render_world(uint8_t covered = 0);

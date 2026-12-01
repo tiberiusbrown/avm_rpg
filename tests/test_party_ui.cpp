@@ -1,5 +1,6 @@
 #include "party_ui.h"
 #include "battle.h"
+#include "class_choice.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -253,8 +254,8 @@ static void test_list_bounds_and_wrap() {
 
 static void test_specials_for_each_attack_class() {
     static char const* const NAMES[ATTACK_CLASS_COUNT] = {
-        "Power Strike", "Opening Shot", "Driving Thrust", "Crushing Bash", "Wound Hunter",
-        "Crescent Cut", "Siphon",       "Spring Blow",    "Pincer Strike", "Detonation",
+        "Power Strike", "Driving Thrust", "Siphon",     "Wound Hunter", "Crushing Bash",
+        "Opening Shot", "Spring Blow",    "Detonation", "Crescent Cut", "Pincer Strike",
     };
     for(uint8_t attack = 0; attack < ATTACK_CLASS_COUNT; ++attack) {
         Party party = make_party(1);
@@ -562,9 +563,6 @@ static void test_perk_descriptions() {
         {{"Hold Together", "1 less direct damage"},
          {"Footwork", "costs 0 HP"},
          {"Shield Wall", "reduce direct damage by 2"}},
-        {{"Landing Strike", "exactly one enemy"},
-         {"Wide Landing", "exactly two enemies"},
-         {"Skyfall", "every enemy beside the landing"}},
         {{"Spearhead", "directly ahead"},
          {"Momentum", "two-cell move"},
          {"Overrun", "push the surviving enemy"}},
@@ -574,41 +572,44 @@ static void test_perk_descriptions() {
         {{"Cutback", "exactly one enemy"},
          {"Slipstream", "two-cell diagonal move"},
          {"Passing Cut", "beside takeoff or midpoint"}},
+        {{"Landing Strike", "exactly one enemy"},
+         {"Wide Landing", "exactly two enemies"},
+         {"Skyfall", "two or more enemies"}},
         {{"Keen Edge", "at full HP"},
          {"Sword Mastery", "Strike attacks deal 1 extra"},
          {"Duelist", "no living ally"}},
-        {{"Longshot", "at range 4"},
-         {"Sharpshooter", "at every legal range"},
-         {"Piercing Shot", "directly behind the target"}},
         {{"Lunge", "at range 2"},
          {"Short Grip", "2 extra damage at range 1"},
          {"Through the Ranks", "through a living ally"}},
-        {{"Body Check", "occupies the push cell"},
-         {"Heavy Blow", "deal 1 extra damage"},
-         {"Collision", "Deal 3 damage"}},
-        {{"Bloodletting", "below three quarters"},
-         {"Blood Sense", "below full HP"},
-         {"Blood Rush", "half of your own maximum HP"}},
-        {{"Open Angle", "both orthogonal corner cells"},
-         {"Crosscut", "Arc attacks deal 1 extra damage"},
-         {"Inside Angle", "either orthogonal corner"}},
         {{"Life Tap", "can heal 2 HP"},
          {"Deep Cut", "1 extra direct damage"},
          {"Deep Siphon", "can heal 3 HP"}},
+        {{"Bloodletting", "below three quarters"},
+         {"Blood Sense", "below full HP"},
+         {"Blood Rush", "half of your own maximum HP"}},
+        {{"Body Check", "occupies the push cell"},
+         {"Heavy Blow", "deal 1 extra damage"},
+         {"Collision", "Deal 3 damage"}},
+        {{"Longshot", "at range 4"},
+         {"Sharpshooter", "at every legal range"},
+         {"Piercing Shot", "directly behind the target"}},
         {{"Parting Blow", "retreat succeeds"},
          {"Counterforce", "Recoil attacks deal 1 extra damage"},
          {"Springback", "up to two open cells"}},
-        {{"Encircle", "another ally"},
-         {"Tactical Edge", "on every hit"},
-         {"Converging Blades", "per ally supporting"}},
         {{"Cluster Burst", "at least two enemies"},
          {"Shrapnel", "2 damage to each secondary enemy"},
          {"Shockwave", "diagonally beside the target"}},
+        {{"Open Angle", "graze a side neighbor"},
+         {"Crosscut", "through a clear midpoint"},
+         {"Inside Angle", "either orthogonal corner"}},
+        {{"Encircle", "another ally"},
+         {"Tactical Edge", "on every hit"},
+         {"Converging Blades", "per ally supporting"}},
     };
     static constexpr char const* CAPSTONES[] = {
-        "Shield Rebound", "Skyhook", "Trample", "High Vault", "Diamond Wake",
-        "Blade Lock", "Throughshot", "Pike Fence", "Wrecking Line", "Blood Hunt",
-        "Corner Sweep", "Soul Dividend", "Dragback", "Blind Side", "Concussion",
+        "Shield Rebound", "Trample", "High Vault", "Diamond Wake", "Skyhook",
+        "Blade Lock", "Pike Fence", "Soul Dividend", "Blood Hunt", "Wrecking Line",
+        "Throughshot", "Dragback", "Concussion", "Corner Sweep", "Blind Side",
     };
     for(uint8_t track = 0; track < PARTY_PERK_TRACK_COUNT; ++track) {
         for(uint8_t rank = 0; rank < PERK_TRACK_RANKS; ++rank) {
@@ -683,6 +684,44 @@ static void test_descriptions_wrap() {
         check_wrap(party_special_text(attack, 1));
         CHECK(strlen(party_special_name(attack, 1)) * 6 <= ROW_TEXT_ROOM);
     }
+}
+
+static void test_class_choice_order_and_descriptions() {
+    game.party = make_party(1);
+    ClassChoiceUi ui{};
+    class_choice_open(ui);
+    CHECK(ui.page == CLASS_PAGE_MOVEMENT);
+
+    auto check_description = [&](char const* difficulty) {
+        CHECK(class_choice_press(ui, BTN_A) == CLASS_CHOICE_SELECT);
+        char const* text = class_choice_text(ui);
+        CHECK(text && *text);
+        if(difficulty)
+            CHECK(strncmp(text, difficulty, strlen(difficulty)) == 0);
+        else
+            CHECK(*text != '[');
+        class_choice_wrap(ui, SixPixels{});
+        CHECK(ui.line_count && ui.starts[ui.line_count] == strlen(text));
+        CHECK(class_choice_press(ui, BTN_B) == CLASS_CHOICE_CANCEL);
+        CHECK(class_choice_press(ui, BTN_DOWN) == CLASS_CHOICE_TICK);
+    };
+    for(auto movement : {MOVEMENT_STEP, MOVEMENT_CHARGE, MOVEMENT_VAULT, MOVEMENT_GLIDE,
+                         MOVEMENT_LEAP}) {
+        CHECK(class_choice_movement(ui) == movement);
+        check_description(movement == MOVEMENT_STEP ? "[Easy]" :
+                          movement == MOVEMENT_LEAP ? "[Hard]" : nullptr);
+    }
+    CHECK(class_choice_movement(ui) == MOVEMENT_STEP);
+    CHECK(class_choice_press(ui, BTN_A) == CLASS_CHOICE_SELECT);
+    CHECK(class_choice_press(ui, BTN_A) == CLASS_CHOICE_SELECT);
+    CHECK(ui.page == CLASS_PAGE_ATTACK);
+    for(auto attack : {ATTACK_STRIKE, ATTACK_REACH, ATTACK_DRAIN, ATTACK_REND, ATTACK_IMPACT,
+                       ATTACK_SHOOT, ATTACK_RECOIL, ATTACK_BLAST, ATTACK_ARC, ATTACK_FLANK}) {
+        CHECK(class_choice_attack(ui) == attack);
+        check_description(attack <= ATTACK_REACH ? "[Easy]" :
+                          attack >= ATTACK_ARC ? "[Hard]" : nullptr);
+    }
+    CHECK(class_choice_attack(ui) == ATTACK_STRIKE);
 }
 
 // Navigation emits requests and leaves the party unchanged.
@@ -760,6 +799,7 @@ int main() {
     test_perk_descriptions();
     test_consecutive_rank_selection();
     test_descriptions_wrap();
+    test_class_choice_order_and_descriptions();
     test_navigation_leaves_party_unchanged();
     test_random_presses_stay_in_bounds();
     printf("party_ui: %u checks passed\n", checks);

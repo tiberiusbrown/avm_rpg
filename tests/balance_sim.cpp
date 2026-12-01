@@ -7,7 +7,8 @@
 //                   [--member garrick:level=1] [--fields grove+meadow+riverbank] [--games 20]
 //                   [--nodes 60000] [--pairs 0-49] [--seed 1000]
 //
-// The traveler's class pair is movement * 10 + attack. Each pair prints one line:
+// The traveler's class pair is movement * 10 + attack in the simulator's original class order.
+// Each pair prints one line:
 // "movement attack wins games perks", where perks are the movement ranks of each member in the
 // best way of spending the choices that their levels earn. Only the wins of that way are shown.
 #include "battle.h"
@@ -15,13 +16,26 @@
 #include "equipment.h"
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
+#include <iostream>
 #include <string>
 #include <vector>
 
 namespace {
+
+// Keep simulator pair numbers stable for replaying earlier studies.
+constexpr MOVEMENT_CLASS SIM_MOVEMENTS[] = {
+    MOVEMENT_STEP, MOVEMENT_LEAP, MOVEMENT_CHARGE, MOVEMENT_VAULT, MOVEMENT_GLIDE,
+};
+constexpr ATTACK_CLASS SIM_ATTACKS[] = {
+    ATTACK_STRIKE, ATTACK_SHOOT, ATTACK_REACH, ATTACK_IMPACT, ATTACK_REND,
+    ATTACK_ARC, ATTACK_DRAIN, ATTACK_RECOIL, ATTACK_FLANK, ATTACK_BLAST,
+};
+static_assert(std::size(SIM_MOVEMENTS) == MOVEMENT_CLASS_COUNT);
+static_assert(std::size(SIM_ATTACKS) == ATTACK_CLASS_COUNT);
 
 constexpr char const* ENEMY_NAMES[] = {
     "wolf",  "brute", "giant_bat",    "giant_spider", "skeleton", "floating_eye",
@@ -91,7 +105,9 @@ struct Choice {
     BATTLE_ATTACK_CHOICE kind;
 };
 
-constexpr int CHOICE_CAPACITY = 3 * BATTLE_ACTION_CAPACITY;
+constexpr int CHOICE_CAPACITY = 3 * BATTLE_ACTION_CAPACITY + 1;
+constexpr uint8_t WITHOUT_FOCAL_STARTER = 3, WITHOUT_FOCAL_SIGNATURE = 4;
+constexpr unsigned TRACE_PERKS = 1, TRACE_ABILITIES = 2;
 
 // How the party judges a position that its search does not play out. A person plays in more than
 // one way, so each class pair is played in every style, and the best one counts.
@@ -100,13 +116,14 @@ enum STYLE { STYLE_AS_THE_ENEMY, STYLE_BALANCED, STYLE_BOLD, STYLE_COUNT };
 struct Search {
     uint32_t nodes = 0, budget = 0;
     STYLE style = STYLE_BALANCED;
+    uint8_t specials = BATTLE_SIGNATURE;
 
     bool spent() const {
         return nodes > budget;
     }
 };
 
-int list_choices(BattleState const& state, Choice* out) {
+int list_choices(BattleState const& state, Choice* out, uint8_t specials) {
     uint8_t packed[BATTLE_ACTION_CAPACITY], attacks = 0;
     uint8_t count = battle_actions(state, packed, attacks);
     int n = 0;
@@ -118,9 +135,13 @@ int list_choices(BattleState const& state, Choice* out) {
             continue;
         }
         if(i < attacks) {
-            if(battle_special_legal(state, action, BATTLE_SIGNATURE))
+            bool focal = state.units[action.unit_index].id == battle_party_id(0);
+            if(specials >= BATTLE_SIGNATURE &&
+               !(focal && specials == WITHOUT_FOCAL_SIGNATURE) &&
+               battle_special_legal(state, action, BATTLE_SIGNATURE))
                 out[n++] = {action, BATTLE_SIGNATURE};
-            if(battle_special_legal(state, action, BATTLE_STARTER))
+            if(specials >= BATTLE_STARTER && !(focal && specials == WITHOUT_FOCAL_STARTER) &&
+               battle_special_legal(state, action, BATTLE_STARTER))
                 out[n++] = {action, BATTLE_STARTER};
         }
         out[n++] = {action, BATTLE_NORMAL};
@@ -207,7 +228,7 @@ int negamax(Search& search, BattleState const& state, int depth, int alpha, int 
     if(depth <= 0)
         return evaluate(search, state, ply);
     Choice choices[CHOICE_CAPACITY];
-    int const count = list_choices(state, choices);
+    int const count = list_choices(state, choices, search.specials);
     int best = -BATTLE_SCORE_WIN - 1;
     for(int i = 0; i < count && !search.spent(); ++i) {
         int score = score_choice(search, state, choices[i], depth, alpha, beta, ply);
@@ -220,12 +241,46 @@ int negamax(Search& search, BattleState const& state, int depth, int alpha, int 
 }
 
 // Iterative deepening within the node budget. The result is that of the deepest finished depth.
-Choice player_choice(BattleState const& state, uint32_t budget, STYLE style) {
+struct AbilityTurns {
+    unsigned eligible = 0, in_range = 0;
+};
+
+AbilityTurns focal_abilities(BattleState const& state, Choice const* choices, int count) {
+    AbilityTurns turns;
+    auto& ap = game.party.members[0].ap;
+    uint8_t existing = ap;
+    ap = party_max_ap(game.party.members[0]);
+    for(int i = 0; i < count; ++i) {
+        auto const& choice = choices[i];
+        uint8_t unit = choice.action.unit_index;
+        if(unit == BATTLE_NO_UNIT || state.units[unit].id != battle_party_id(0))
+            continue;
+        turns.eligible |= 1u << choice.kind;
+        if(choice.kind == BATTLE_NORMAL &&
+           battle_unit_at(state, choice.action.destination) != BATTLE_NO_UNIT) {
+            if(battle_special_legal(state, choice.action, BATTLE_STARTER))
+                turns.in_range |= 1u << BATTLE_STARTER;
+            if(battle_special_legal(state, choice.action, BATTLE_SIGNATURE))
+                turns.in_range |= 1u << BATTLE_SIGNATURE;
+        }
+    }
+    ap = existing;
+    return turns;
+}
+
+Choice player_choice(BattleState const& state, uint32_t budget, STYLE style,
+                     uint8_t specials = BATTLE_SIGNATURE, int max_depth = 16,
+                     unsigned* opportunities = nullptr, AbilityTurns* focal = nullptr) {
     Choice choices[CHOICE_CAPACITY];
-    int const count = list_choices(state, choices);
+    int const count = list_choices(state, choices, specials);
+    if(opportunities)
+        for(int i = 0; i < count; ++i)
+            *opportunities |= 1u << choices[i].kind;
+    if(focal)
+        *focal = focal_abilities(state, choices, count);
     Choice best = choices[count - 1];
-    Search search{0, budget, style};
-    for(int depth = 1; depth <= 16; ++depth) {
+    Search search{0, budget, style, specials};
+    for(int depth = 1; depth <= max_depth; ++depth) {
         int alpha = -BATTLE_SCORE_WIN - 1, pick = 0;
         for(int i = 0; i < count && !search.spent(); ++i) {
             int score = score_choice(search, state, choices[i], depth, alpha,
@@ -248,7 +303,8 @@ Choice player_choice(BattleState const& state, uint32_t budget, STYLE style) {
 
 // The player arranges the formation before the first turn: every way of placing the party on its
 // starting cells, judged by a shallow search.
-void arrange(BattleState& state, STYLE style) {
+void arrange(BattleState& state, STYLE style, uint8_t specials = BATTLE_SIGNATURE,
+             int depth = 4) {
     auto const area = BATTLEFIELDS[state.field].party_area;
     BattleState best = state;
     int best_score = -BATTLE_SCORE_WIN - 1;
@@ -267,8 +323,8 @@ void arrange(BattleState& state, STYLE style) {
                 if(there != BATTLE_NO_UNIT && there != unit)
                     trial.units[there].cell = trial.units[unit].cell;
                 trial.units[unit].cell = cell;
-                Search search{0, 2000000, style};
-                int score = negamax(search, trial, 4, -BATTLE_SCORE_WIN - 1, BATTLE_SCORE_WIN + 1, 0);
+                Search search{0, 2000000, style, specials};
+                int score = negamax(search, trial, depth, -BATTLE_SCORE_WIN - 1, BATTLE_SCORE_WIN + 1, 0);
                 if(score > best_score) {
                     best_score = score;
                     best = trial;
@@ -280,14 +336,20 @@ void arrange(BattleState& state, STYLE style) {
 
 // ---- Playing --------------------------------------------------------------------------------
 
+void equip(uint8_t slot, int item) {
+    game.flags.set_flag((FLAG)(FLAG_ITEM_FIRST + item));
+    if(!equipment_equip(slot, (ITEM_ID)item))
+        fail(std::string("cannot equip ") + ITEM_NAMES[item]);
+}
+
 void prepare_party(Setup const& setup, int pair, std::vector<int> const& movement_ranks) {
     memset(&game, 0, sizeof(game));
     for(size_t i = 0; i < setup.members.size(); ++i) {
         Member const& wanted = setup.members[i];
         if(wanted.traveler) {
             game.party.members[0] =
-                party_new_member(NPC_ALDEN, (MOVEMENT_CLASS)(pair / ATTACK_CLASS_COUNT),
-                                 (ATTACK_CLASS)(pair % ATTACK_CLASS_COUNT));
+                party_new_member(NPC_ALDEN, SIM_MOVEMENTS[pair / ATTACK_CLASS_COUNT],
+                                 SIM_ATTACKS[pair % ATTACK_CLASS_COUNT]);
             game.party.count = 1;
         } else if(!party_recruit(NPC_GARRICK)) {
             fail("cannot recruit the companion");
@@ -296,11 +358,10 @@ void prepare_party(Setup const& setup, int pair, std::vector<int> const& movemen
         member.level = (uint8_t)wanted.level;
         int const choices = wanted.level / 2;
         member.perk_ranks = (uint8_t)(movement_ranks[i] | (choices - movement_ranks[i]) << 3);
-        for(int item : wanted.items) {
-            game.flags.set_flag((FLAG)(FLAG_ITEM_FIRST + item));
-            if(!equipment_equip((uint8_t)i, (ITEM_ID)item))
-                fail(std::string("cannot equip ") + ITEM_NAMES[item]);
-        }
+        if(!party_progress_valid(member))
+            fail("invalid progression");
+        for(int item : wanted.items)
+            equip((uint8_t)i, item);
         member.hp = party_max_hp(member);
         member.ap = party_max_ap(member);
     }
@@ -323,6 +384,245 @@ bool play(Setup const& setup, int pair, std::vector<int> const& movement_ranks, 
         }
     }
     return state.result == BATTLE_VICTORY;
+}
+
+struct StudyMember {
+    int pair, level, movement_rank, attack_rank;
+    std::array<int, SLOT_COUNT> items;
+};
+
+struct StudyBattle {
+    uint32_t id, seed, nodes;
+    int field, party_size, enemy_size, party_hp, enemy_hp, ap, style, specials, depth, formation;
+    unsigned telemetry;
+    std::array<StudyMember, PARTY_CAPACITY> members;
+    std::array<int, BATTLE_SIDE_CAPACITY> enemies;
+};
+
+int scaled_hp(int hp, int percent) {
+    return std::max(1, (hp * percent + 50) / 100);
+}
+
+void deploy(StudyBattle const& trial, BattleState& state) {
+    static constexpr NPC_ID identities[] = {NPC_ALDEN, NPC_GARRICK, NPC_ELIZA, NPC_BRAM};
+    game = {};
+    game.party.count = (uint8_t)trial.party_size;
+    game.rng = (uint16_t)((trial.seed * 2654435761u) >> 8) | 1;
+    for(int i = 0; i < trial.party_size; ++i) {
+        auto const& spec = trial.members[i];
+        auto& member = game.party.members[i];
+        if(spec.pair < 0 || spec.pair >= BATTLE_RULE_COUNT ||
+           spec.level < 1 || spec.level > PARTY_MAX_LEVEL ||
+           spec.movement_rank < 0 || spec.movement_rank > PERK_TRACK_RANKS ||
+           spec.attack_rank < 0 || spec.attack_rank > PERK_TRACK_RANKS)
+            fail("class study member out of range");
+        member = party_new_member(identities[i], SIM_MOVEMENTS[spec.pair / ATTACK_CLASS_COUNT],
+                                  SIM_ATTACKS[spec.pair % ATTACK_CLASS_COUNT]);
+        member.level = (uint8_t)spec.level;
+        member.perk_ranks = (uint8_t)(spec.movement_rank | (spec.attack_rank << 3));
+        if(!party_progress_valid(member))
+            fail("class study perk ranks exceed the level budget");
+        for(int item : spec.items) {
+            if(item < -1 || item >= ITEM_DEFINED_COUNT)
+                fail("class study item out of range");
+            if(item >= 0)
+                equip((uint8_t)i, item);
+        }
+        member.hp = (uint8_t)scaled_hp(party_max_hp(member), trial.party_hp);
+        int maximum = party_max_ap(member);
+        member.ap = (uint8_t)(trial.ap < 0 ? maximum : std::min(trial.ap, maximum));
+    }
+    BattleEncounter encounter{battlefield_bit((uint8_t)trial.field), (uint8_t)trial.enemy_size, {}};
+    for(int i = 0; i < trial.enemy_size; ++i) {
+        if(trial.enemies[i] < 0 || trial.enemies[i] >= ENEMY_COUNT)
+            fail("class study enemy out of range");
+        encounter.enemies[i] = (uint8_t)trial.enemies[i];
+    }
+    battle_begin(state, &encounter);
+    if(state.ended)
+        fail("invalid class study encounter");
+    for(uint8_t i = 0; i < state.unit_count; ++i)
+        if(state.units[i].team == BATTLE_ENEMY)
+            state.units[i].hp = (uint8_t)scaled_hp(state.units[i].hp, trial.enemy_hp);
+    if(trial.formation) {
+        // Ablations start from the same formation as the complete build.
+        uint8_t specials = trial.specials > BATTLE_SIGNATURE ? BATTLE_SIGNATURE
+                                                            : (uint8_t)trial.specials;
+        arrange(state, (STYLE)trial.style, specials, trial.formation);
+    }
+}
+
+struct StudyMetrics {
+    int party_damage = 0, starter_turns = 0, signature_turns = 0, starters = 0, signatures = 0;
+    int attacks = 0, engagements = 0, perk_moves = 0, perk_attacks = 0;
+    std::array<int, PARTY_CAPACITY> actions{};
+};
+
+struct AbilityMetrics {
+    unsigned starter_in_range = 0, starter_eligible = 0, starter_used = 0;
+    unsigned signature_in_range = 0, signature_eligible = 0, signature_used = 0;
+
+    void record(BattleState const& state, AbilityTurns turns, Choice choice) {
+        starter_in_range += (turns.in_range & (1u << BATTLE_STARTER)) != 0;
+        signature_in_range += (turns.in_range & (1u << BATTLE_SIGNATURE)) != 0;
+        starter_eligible += (turns.eligible & (1u << BATTLE_STARTER)) != 0;
+        signature_eligible += (turns.eligible & (1u << BATTLE_SIGNATURE)) != 0;
+        uint8_t unit = choice.action.unit_index;
+        if(unit != BATTLE_NO_UNIT && state.units[unit].id == battle_party_id(0)) {
+            starter_used += choice.kind == BATTLE_STARTER;
+            signature_used += choice.kind == BATTLE_SIGNATURE;
+        }
+    }
+};
+
+int team_hp(BattleState const& state, BATTLE_TEAM team) {
+    int hp = 0;
+    for(uint8_t i = 0; i < state.unit_count; ++i)
+        if(state.units[i].team == team)
+            hp += state.units[i].hp;
+    return hp;
+}
+
+int party_ap() {
+    int ap = 0;
+    for(uint8_t i = 0; i < game.party.count; ++i)
+        ap += game.party.members[i].ap;
+    return ap;
+}
+
+bool perk_changed_action(BattleState const& before, BattleState const& after, Choice choice) {
+    if(choice.action.unit_index != BATTLE_NO_UNIT &&
+       !(choice.kind == BATTLE_NORMAL ? battle_legal(before, choice.action)
+                                      : battle_special_legal(before, choice.action, choice.kind)))
+        return true;
+    BattleState replay = before;
+    apply(replay, choice);
+    for(uint8_t i = 0; i < after.unit_count; ++i) {
+        auto const& actual = after.units[i];
+        auto const& without = replay.units[i];
+        if(actual.cell != without.cell || actual.hp != without.hp || actual.ap != without.ap)
+            return true;
+    }
+    return false;
+}
+
+// Compare the chosen action at successive ranks. This counts direct effects of perks, including
+// passive defenses on enemy turns. Win-rate ablations also capture changes in what the AI chose.
+void trace_perks(BattleState const& before, BattleState const& after,
+                 std::array<uint8_t, PARTY_CAPACITY> const& before_ap,
+                 Choice choice, StudyMetrics& metrics) {
+    PartyPoints const restore;
+    for(uint8_t slot = 0; slot < game.party.count; ++slot) {
+        auto& member = game.party.members[slot];
+        uint8_t ranks = member.perk_ranks;
+        auto changed = [&](uint8_t decrement) {
+            for(uint8_t i = 0; i < game.party.count; ++i)
+                game.party.members[i].ap = before_ap[i];
+            member.perk_ranks = (uint8_t)(ranks - decrement);
+            bool effect = perk_changed_action(before, after, choice);
+            member.perk_ranks = ranks;
+            return effect;
+        };
+        if(party_movement_perk_rank(member))
+            metrics.perk_moves += changed(1);
+        if(party_attack_perk_rank(member))
+            metrics.perk_attacks += changed(8);
+        member.perk_ranks = ranks;
+    }
+}
+
+void study_play(StudyBattle const& trial) {
+    BattleState state;
+    deploy(trial, state);
+    StudyMetrics metrics;
+    AbilityMetrics abilities;
+    int initial_hp = team_hp(state, BATTLE_PARTY), initial_ap = party_ap();
+    while(!state.ended && state.activations < 256) {
+        Choice choice{{BATTLE_NO_UNIT, 0}, BATTLE_NORMAL};
+        if(state.turn == BATTLE_PARTY) {
+            unsigned opportunities = 0;
+            AbilityTurns focal;
+            choice = player_choice(state, trial.nodes, (STYLE)trial.style,
+                                   (uint8_t)trial.specials, trial.depth, &opportunities,
+                                   trial.telemetry & TRACE_ABILITIES ? &focal : nullptr);
+            if(trial.telemetry & TRACE_ABILITIES)
+                abilities.record(state, focal, choice);
+            metrics.starter_turns += (opportunities & (1u << BATTLE_STARTER)) != 0;
+            metrics.signature_turns += (opportunities & (1u << BATTLE_SIGNATURE)) != 0;
+            metrics.starters += choice.kind == BATTLE_STARTER;
+            metrics.signatures += choice.kind == BATTLE_SIGNATURE;
+        } else {
+            choice.action = battle_enemy_action(state);
+            choice.kind = battle_enemy_attack_choice(state, choice.action);
+        }
+
+        BattleState before = state;
+        // Preserve the AP before the real action for the rank comparisons, then retain its
+        // actual cost once the comparison is finished.
+        std::array<uint8_t, PARTY_CAPACITY> before_ap{};
+        if(trial.telemetry & TRACE_PERKS)
+            for(uint8_t slot = 0; slot < game.party.count; ++slot)
+                before_ap[slot] = game.party.members[slot].ap;
+        apply(state, choice);
+        if(trial.telemetry & TRACE_PERKS)
+            trace_perks(before, state, before_ap, choice, metrics);
+
+        if(before.turn == BATTLE_PARTY && choice.action.unit_index != BATTLE_NO_UNIT) {
+            auto const& actor = before.units[choice.action.unit_index];
+            ++metrics.actions[actor.id & ~BATTLE_PARTY_SOURCE];
+            bool attack = battle_unit_at(before, choice.action.destination) != BATTLE_NO_UNIT;
+            int dealt = team_hp(before, BATTLE_ENEMY) - team_hp(state, BATTLE_ENEMY);
+            metrics.party_damage += dealt;
+            metrics.attacks += attack;
+            metrics.engagements += !attack && dealt > 0;
+        }
+    }
+    printf("%u %u %d %u %d %d %d %u %d %d %d %d %d %d %d %d %d %d %d %d %d %d", trial.id,
+           trial.seed, state.ended && state.result == BATTLE_VICTORY, (unsigned)state.activations,
+           initial_hp, team_hp(state, BATTLE_PARTY), team_hp(state, BATTLE_ENEMY),
+           (unsigned)battle_living(state, BATTLE_PARTY), initial_ap - party_ap(), metrics.party_damage,
+           metrics.attacks, metrics.engagements, metrics.starter_turns, metrics.signature_turns,
+           metrics.starters, metrics.signatures, metrics.perk_moves, metrics.perk_attacks,
+           metrics.actions[0], metrics.actions[1], metrics.actions[2], metrics.actions[3]);
+    if(trial.telemetry & TRACE_ABILITIES)
+        printf(" %u %u %u %u %u %u", abilities.starter_in_range, abilities.starter_eligible,
+               abilities.starter_used, abilities.signature_in_range, abilities.signature_eligible,
+               abilities.signature_used);
+    putchar('\n');
+    if(!state.ended)
+        fail("unfinished class study battle");
+}
+
+void study() {
+    StudyBattle trial{};
+    while(std::cin >> trial.id) {
+        if(!(std::cin >> trial.seed >> trial.field >> trial.party_size >> trial.enemy_size >>
+             trial.party_hp >> trial.enemy_hp >> trial.ap >> trial.style >> trial.specials >>
+             trial.depth >> trial.formation >> trial.nodes >> trial.telemetry) ||
+           trial.field < 0 || trial.field >= BATTLEFIELD_COUNT ||
+           trial.party_size <= 0 || trial.party_size > PARTY_CAPACITY ||
+           trial.enemy_size <= 0 || trial.enemy_size > BATTLE_SIDE_CAPACITY ||
+           trial.party_hp < 1 || trial.party_hp > 100 || trial.enemy_hp < 1 || trial.enemy_hp > 100 ||
+           trial.ap < -1 || trial.ap > 5 || trial.style < 0 || trial.style >= STYLE_COUNT ||
+           trial.specials < BATTLE_NORMAL || trial.specials > WITHOUT_FOCAL_SIGNATURE ||
+           trial.depth < 1 || trial.depth > 16 || trial.formation < 0 || trial.formation > 4 ||
+           !trial.nodes || trial.telemetry > (TRACE_PERKS | TRACE_ABILITIES))
+            fail("invalid class study input");
+        for(int i = 0; i < trial.enemy_size; ++i)
+            if(!(std::cin >> trial.enemies[i]))
+                fail("missing class study opponent");
+        for(int i = 0; i < trial.party_size; ++i) {
+            auto& member = trial.members[i];
+            if(!(std::cin >> member.pair >> member.level >> member.movement_rank >> member.attack_rank))
+                fail("incomplete class study member");
+            for(auto& item : member.items)
+                if(!(std::cin >> item))
+                    fail("missing class study equipment slot");
+        }
+        study_play(trial);
+    }
+    if(!std::cin.eof())
+        fail("invalid class study row");
 }
 
 Member parse_member(std::string const& text) {
@@ -352,6 +652,10 @@ Member parse_member(std::string const& text) {
 } // namespace
 
 int main(int argc, char** argv) {
+    if(argc == 2 && !std::strcmp(argv[1], "--study")) {
+        study();
+        return 0;
+    }
     Setup setup;
     setup.encounter.fields = BATTLEFIELDS_WORLD;
     int first = 0, last = (int)MOVEMENT_CLASS_COUNT * (int)ATTACK_CLASS_COUNT - 1;
@@ -388,11 +692,17 @@ int main(int argc, char** argv) {
     }
     if(!setup.encounter.enemy_count || setup.members.empty() || !setup.members[0].traveler)
         fail("give --enemies, and --member alden first");
+    if(setup.members.size() > PARTY_CAPACITY || setup.games < 1 || !setup.nodes ||
+       first < 0 || first > last || last >= BATTLE_RULE_COUNT)
+        fail("invalid encounter sweep");
+    std::vector<int> minimum_ranks;
+    for(auto const& member : setup.members)
+        minimum_ranks.push_back(std::max(0, member.level / 2 - (int)PERK_TRACK_RANKS));
 
     for(int pair = first; pair <= last; ++pair) {
         // Try every way of spending each member's perk choices in every style, and report the
         // best.
-        std::vector<int> ranks(setup.members.size(), 0), best_ranks = ranks;
+        std::vector<int> ranks = minimum_ranks, best_ranks = ranks;
         int best = -1;
         for(;;) {
             for(int style = 0; style < STYLE_COUNT && best < setup.games; ++style) {
@@ -406,8 +716,10 @@ int main(int argc, char** argv) {
             }
             size_t at = 0;
             while(at < ranks.size() &&
-                  ranks[at] == std::min(setup.members[at].level / 2, (int)PERK_TRACK_RANKS))
-                ranks[at++] = 0;
+                  ranks[at] == std::min(setup.members[at].level / 2, (int)PERK_TRACK_RANKS)) {
+                ranks[at] = minimum_ranks[at];
+                ++at;
+            }
             if(at == ranks.size() || best == setup.games)
                 break;
             ++ranks[at];

@@ -17,6 +17,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# The simulator keeps historical pair numbers for archived results.
 MOVEMENTS = ("step", "leap", "charge", "vault", "glide")
 ATTACKS = ("strike", "shoot", "reach", "impact", "rend", "arc", "drain", "recoil", "flank", "blast")
 

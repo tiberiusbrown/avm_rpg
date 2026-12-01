@@ -1636,3 +1636,91 @@ The new policy gained 34 wins in the original suite. In that suite, it gained 34
 the uneven fights and lost four among fights starting with three or four units a side. The
 two generated holdouts gained eight wins combined among fights starting that large. Across
 the four suites, the new policy caused 277 additional party knockouts.
+
+## Class progression and party balance (2026-12-01)
+
+The native class study ran 343,716 battles per version with the live enemy AI.
+It covered all 50 movement and attack pairs at levels 1–10 across 4,400 legal
+perk allocations, including banked points. It replayed starter and signature
+unlocks at the same level, with additional equipment and AP comparisons. Each
+case used the same field, deployment seed, enemies, and HP adjustments for every
+build in its group. Synthetic groups used a fixed HP calibration from separate
+pilot seeds. Campaign encounters used their normal enemy presets.
+
+Party tests covered all 50 builds with Garrick at levels 3, 5, and 8, every
+ordered duo at those levels, and triple and quadruple rosters covering
+every unordered pair. Fresh seeds and a larger 640-node party budget tested
+solo milestones, fixed encounters across all ten levels, and shortlisted
+parties. The shortlist included mid-table rosters and every class. Two party
+policies played each case. Four-way swaps measured interactions under fixed
+slot ranks and both policies.
+
+| Fresh synthetic solo sample | Before | After |
+|---|---:|---:|
+| Arc win rate at level 3 | 46.6% | 49.4% |
+| Arc win rate at level 5 | 11.3% | 15.9% |
+| Arc win rate at level 8 | 24.1% | 32.2% |
+| Arc win rate at level 10 | 25.9% | 40.3% |
+| Arc direct attacks per battle at level 10 | 0.14 | 0.62 |
+| Level 10 duel win rate with Leap rank 3 or 4 and another attack class | 47.2% | 41.7% |
+
+With fully spent ranks in the fresh solo sample, the equal-level average
+across the five milestones ranged from 42.9% to 62.1% for movement classes
+and from 38.3% to 61.7% for attack classes. Arc gains strength with perk
+investment and remains sensitive to positioning. Step's defensive perks have
+more opportunity with allies. Shoot and Blast improve their relative position
+in the four-member sample. Party swap effects can vary by policy. For example,
+the level 8 Glide/Blast and Charge/Impact swap returned a -25.0 percentage-point
+interaction under the live score weights and +20.8 under the HP/AP weights,
+with 24 paired battles per policy.
+
+Build `rpg_balance_sim` in RelWithDebInfo. From the RPG root, direct the output
+inside the AVM build directory. The report keeps individual class pairs, level
+profiles, matchup rates, paired perk and ability differences, and duo interactions.
+
+```sh
+python tools/study_class_balance.py --build ../../build/avm_rpg_native \
+    --output ../../build/class-balance/current --phase solo --trace-perks
+python tools/report_class_balance.py ../../build/class-balance/current/solo.csv.gz \
+    ../../build/class-balance/current/solo
+```
+
+Use `--phase parties --replicas 2` for the full party sweep. To reproduce the
+deeper milestone run, use `--phase confirm --seed 720000 --nodes 640 --depth 5
+--replicas 4`. The `anchors` and `shortlist` phases used seed 830000 and six
+replicates. Supply the party sweep's `build-rates.csv` with `--shortlist-from`
+to replay its finalists. Reuse the reference `calibration.csv` with
+`--calibration` when comparing two versions and pass the reference raw results
+to the report tool with `--reference`.
+
+### Ability survey
+
+The initial ability survey ran 50,400 battles per ruleset across all 50 class
+pairs at levels 3, 5, 8, and 10. It covered solo, duo, and trio play. A separate
+67,200-battle replay per ruleset used fresh seeds and added four-member parties.
+Each case compared a complete build against the same member with one ability
+disabled, keeping the other ability, teammates, initial formation, and the
+enemy AI. Reports count battles with a legal target at full AP, battles where
+the ability was affordable, chosen uses, and paired changes in wins. The party
+policies sometimes spend AP on an equivalent winning move. This can register a
+selection of Combined Arms in a solo fight where it adds no damage.
+
+In the fresh synthetic battles, Wall Slam use rose from 2.4% to 11.1%,
+Whirlwind from 6.1% to 19.5%, and Implosion from 7.3% to 24.0%. Removing
+Crushing Bash after tuning cost 6.0 percentage points of wins, down from 10.4
+before tuning. Pincer Strike dropped from 8.8 to 4.9 and Spring Blow from 8.6
+to 3.8. Combined Arms remained situational, with 15.2% use in the mixed duo and
+trio sample. The fresh synthetic class rates ranged from 56.6% to 67.2%. The
+deeper equal-level solo benchmark ranged from 38.9% to 59.3% across attack
+classes. Authored battles used stock enemy HP and had higher party win rates,
+especially with larger rosters.
+
+To repeat the survey, reuse the reference HP calibration from the class study.
+The command below reproduces the fresh replay.
+
+```sh
+python tools/study_abilities.py --binary ../../build/avm_rpg_native/rpg_balance_sim \
+    --output ../../build/ability-balance/current \
+    --calibration ../../build/class-balance/baseline/calibration.csv \
+    --seed 1040017 --sizes 1 2 3 4
+```

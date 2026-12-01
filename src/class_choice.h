@@ -58,7 +58,7 @@ constexpr ATTACK_CLASS class_choice_attack(ClassChoiceUi const& ui) {
     return (ATTACK_CLASS)ui.attack;
 }
 
-// A class's mechanics and the direction its perks take.
+// A class's mechanics and where it shines.
 char const PROGMEM* class_movement_text(uint8_t movement);
 char const PROGMEM* class_attack_text(uint8_t attack);
 // The description of a detail page, or null for any other page.

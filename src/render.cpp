@@ -1312,6 +1312,8 @@ static void render_party_special_details(int16_t x, PartyUi const& ui) {
         avm_draw_text((int16_t)(x + 64), PARTY_ROW_SUBTITLE, F("Range 1-2"));
     else if(attack == BLIND_SIDE_CLASS && rank >= BLIND_SIDE_RANK)
         avm_draw_text((int16_t)(x + 64), PARTY_ROW_SUBTITLE, F("Blind Side"));
+    else if(attack == CROSSCUT_CLASS && rank >= CROSSCUT_RANK)
+        avm_draw_text((int16_t)(x + 64), PARTY_ROW_SUBTITLE, F("Diagonal 1-2"));
     else if(normal.geometry == BATTLE_ATTACK_DIAGONAL)
         avm_draw_text((int16_t)(x + 64), PARTY_ROW_SUBTITLE, F("Diagonal 1"));
     else if(normal.attack_min == normal.attack_max)

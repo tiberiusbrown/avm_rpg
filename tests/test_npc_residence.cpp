@@ -102,8 +102,8 @@ static void test_save_round_trip_and_rejection() {
     CHECK(save_restore());
     CHECK(npc_location(NPC_VILLAGER) == before);
 
-    // Invalid destinations are rejected before any loaded NPC state is used.
-    game.save_version = SAVE_VERSION - 1;
+    // Unsupported formats are rejected before any loaded NPC state is used.
+    game.save_version = SAVE_VERSION + 1;
     CHECK(!save_restore());
 }
 

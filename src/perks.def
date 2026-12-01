@@ -13,7 +13,7 @@ MOVEMENT_PERK(MOVEMENT_LEAP, 1, LANDING_STRIKE, 1, 0, "Landing Strike",
 MOVEMENT_PERK(MOVEMENT_LEAP, 2, WIDE_LANDING, 1, 0, "Wide Landing",
               "Landing next to exactly two enemies deals 1 extra engagement damage to each.")
 MOVEMENT_PERK(MOVEMENT_LEAP, 3, SKYFALL, 1, 0, "Skyfall",
-            "Deal 1 extra engagement damage to every enemy beside the landing.")
+            "When landing beside two or more enemies, deal 1 extra engagement damage to each.")
 MOVEMENT_PERK(MOVEMENT_LEAP, 4, SKYHOOK, 0, 0, "Skyhook",
               "Land beside exactly one enemy. If it survives engagement, pull it onto your takeoff cell.")
 MOVEMENT_PERK(MOVEMENT_CHARGE, 1, SPEARHEAD, 1, 0, "Spearhead",
@@ -80,14 +80,14 @@ ATTACK_PERK(ATTACK_REND, 3, BLOOD_RUSH, 2, 0, "Blood Rush",
             "Deal 2 extra direct damage at half of your own maximum HP or below.")
 ATTACK_PERK(ATTACK_REND, 4, BLOOD_HUNT, 0, 2, "Blood Hunt",
             "Rend and Wound Hunter can hit from two cells away along a clear line if the target is below half HP.")
-ATTACK_PERK(ATTACK_ARC, 1, OPEN_ANGLE, 1, 0, "Open Angle",
-            "Arc and Crescent Cut deal 1 extra damage when both orthogonal corner cells are open.")
-ATTACK_PERK(ATTACK_ARC, 2, CROSSCUT, 1, 0, "Crosscut",
-            "Normal and special Arc attacks deal 1 extra damage.")
+ATTACK_PERK(ATTACK_ARC, 1, OPEN_ANGLE, 2, 0, "Open Angle",
+            "An adjacent diagonal hit adds 2 damage with both corner cells open. A normal attack can graze a side neighbor for 2 base damage.")
+ATTACK_PERK(ATTACK_ARC, 2, CROSSCUT, 1, 2, "Crosscut",
+            "Diagonal hits add 1 damage. Attacks and specials can reach two cells diagonally through a clear midpoint.")
 ATTACK_PERK(ATTACK_ARC, 3, INSIDE_ANGLE, 2, 0, "Inside Angle",
-            "Deal 2 extra direct damage when an enemy occupies either orthogonal corner cell.")
+            "An adjacent diagonal hit adds 2 damage when an enemy occupies either orthogonal corner cell.")
 ATTACK_PERK(ATTACK_ARC, 4, CORNER_SWEEP, 0, 0, "Corner Sweep",
-            "Also hit enemies in both orthogonal corner cells for the primary hit's damage before defense.")
+            "An adjacent diagonal hit also damages enemies in both corner cells for the primary hit's damage before defense.")
 ATTACK_PERK(ATTACK_DRAIN, 1, LIFE_TAP, 1, 0, "Life Tap",
             "Drain can heal 2 HP. On a surviving target, healing is capped at 1 less than HP lost.")
 ATTACK_PERK(ATTACK_DRAIN, 2, DEEP_CUT, 1, 0, "Deep Cut",

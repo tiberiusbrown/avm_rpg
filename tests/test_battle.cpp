@@ -282,11 +282,11 @@ static bool oracle_legal(BattleState const& s, uint8_t unit, uint8_t destination
                                     ? &game.party.members[actor.id & ~BATTLE_PARTY_SOURCE]
                                     : nullptr;
     static constexpr OracleType ATTACKS[] = {
-        {0, 1, 1, 3, 3, false}, {0, 2, 4, 3, 3, false},
-        {0, 1, 2, 3, 3, false}, {0, 1, 1, 2, 2, true},
-        {0, 1, 1, 2, 4, false}, {0, 1, 1, 3, 3, false, true},
-        {0, 1, 1, 2, 2, false}, {0, 1, 1, 3, 3, false},
-        {0, 1, 1, 2, 2, false}, {0, 2, 3, 2, 2, false},
+        {0, 1, 1, 3, 3, false}, {0, 1, 2, 3, 3, false},
+        {0, 1, 1, 2, 2, false}, {0, 1, 1, 2, 4, false},
+        {0, 1, 1, 2, 2, true},  {0, 2, 4, 3, 3, false},
+        {0, 1, 1, 3, 3, false}, {0, 2, 3, 2, 2, false},
+        {0, 1, 1, 3, 3, false, true}, {0, 1, 1, 2, 2, false},
     };
     static_assert(sizeof(ATTACKS) / sizeof(*ATTACKS) == ATTACK_CLASS_COUNT);
     OracleType rules = member ? ATTACKS[member->attack_class] : oracle_type(actor.id);
@@ -299,8 +299,8 @@ static bool oracle_legal(BattleState const& s, uint8_t unit, uint8_t destination
             return false;
         if(member) {
             static constexpr BATTLE_MOVEMENT_TYPE MOVES[MOVEMENT_CLASS_COUNT] = {
-                BATTLE_MOVEMENT_ORTHOGONAL, BATTLE_MOVEMENT_LEAP, BATTLE_MOVEMENT_ORTHOGONAL,
-                BATTLE_MOVEMENT_VAULT, BATTLE_MOVEMENT_GLIDE,
+                BATTLE_MOVEMENT_ORTHOGONAL, BATTLE_MOVEMENT_ORTHOGONAL, BATTLE_MOVEMENT_VAULT,
+                BATTLE_MOVEMENT_GLIDE, BATTLE_MOVEMENT_LEAP,
             };
             rules.movement = MOVES[member->movement_class];
             rules.move_range = member->movement_class == MOVEMENT_STEP ? 1 : 2;
@@ -316,8 +316,11 @@ static bool oracle_legal(BattleState const& s, uint8_t unit, uint8_t destination
     }
     if(s.units[occupant].team == actor.team)
         return false;
-    if(rules.diagonal)
-        return abs(dx) == 1 && abs(dy) == 1;
+    if(rules.diagonal) {
+        unsigned rank = member ? party_attack_perk_rank(*member) : 0;
+        return (abs(dx) == 1 && abs(dy) == 1) || (rank >= 1 && distance == 1) ||
+               (rank >= 2 && abs(dx) == 2 && abs(dy) == 2 && oracle_clear(s, x, y, dx, dy));
+    }
     int attack_max = actor.id == ENEMY_HOODED_CULTIST ? BATTLE_COLUMNS - 1 : rules.attack_max;
     if(!straight || distance < rules.attack_min || distance > attack_max)
         return false;
@@ -430,7 +433,7 @@ static void enemy_ranks_and_ap() {
     CHECK(battle_enemy_attack_choice(state, target) == BATTLE_SIGNATURE);
     battle_apply_special(state, target, BATTLE_SIGNATURE);
     CHECK(battle_ap(state.units[0]) == 0 && state.turn == BATTLE_PARTY);
-    CHECK(state.units[1].hp == 8 && state.units[2].hp == 8 && state.units[2].cell == cell(5, 2));
+    CHECK(state.units[1].hp == 6 && state.units[2].hp == 8 && state.units[2].cell == cell(5, 2));
     CHECK(memcmp(&party, &game.party, sizeof(Party)) == 0);
 }
 
@@ -2883,15 +2886,15 @@ static void special_attacks() {
 
     static constexpr Expected EXPECTED[ATTACK_CLASS_COUNT] = {
         {6, 6, 6}, // Strike: Power Strike
-        {7, 4, 4}, // Shoot: Opening Shot
-        {5, 5, 5}, // Reach: Driving Thrust
-        {5, 5, 5}, // Impact: Crushing Bash
-        {3, 5, 7}, // Rend: Wound Hunter
-        {5, 5, 5}, // Arc: Crescent Cut
+        {4, 4, 4}, // Reach: Driving Thrust
         {5, 5, 5}, // Drain: Siphon
-        {6, 6, 6}, // Recoil: Spring Blow
-        {4, 4, 4}, // Flank: Pincer Strike without support
+        {3, 5, 7}, // Rend: Wound Hunter
+        {4, 4, 4}, // Impact: Crushing Bash
+        {7, 4, 4}, // Shoot: Opening Shot
+        {5, 5, 5}, // Recoil: Spring Blow
         {4, 4, 4}, // Blast: Detonation
+        {7, 7, 7}, // Arc: Crescent Cut
+        {3, 3, 3}, // Flank: Pincer Strike without support
     };
     BattleUnit attacker{cell(3, 1), 20, battle_party_id(0), BATTLE_PARTY};
     BattleUnit victim{cell(4, 1), 10, BATTLE_TEST_FIGHTER, BATTLE_ENEMY};
@@ -2917,7 +2920,7 @@ static void special_attacks() {
     BattleState thrust = board(
         BATTLE_PARTY, {{2, 1, member, BATTLE_PARTY, 20}, {3, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
     battle_apply_special(thrust, act(0, 3, 1));
-    CHECK(thrust.units[1].cell == cell(4, 1) && thrust.units[1].hp == 5);
+    CHECK(thrust.units[1].cell == cell(4, 1) && thrust.units[1].hp == 6);
     CHECK(game.party.members[0].ap == 2);
 }
 
@@ -2988,19 +2991,31 @@ static void signature_attacks() {
                                            {1, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10},
                                            {3, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
     CHECK(!battle_special_legal(slam, act(0, 2, 1), BATTLE_SIGNATURE));
+    BattleState collision = board(BATTLE_PARTY, {{2, 0, hero, BATTLE_PARTY, 16},
+                                                {2, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10},
+                                                {2, 2, ally, BATTLE_PARTY, 10}});
+    CHECK(!battle_special_legal(collision, act(0, 2, 1), BATTLE_SIGNATURE));
+    collision.units[2] = slam.units[1];
+    collision.units[2].cell = cell(2, 2);
+    member.perk_ranks = COLLISION_RANK << 3;
+    use_signature(collision, 2, 1);
+    CHECK(collision.units[1].hp == 2 && collision.units[1].cell == cell(2, 1));
+    CHECK(collision.units[2].hp == 7);
+    member.perk_ranks = WRECKING_LINE_RANK << 3;
     slam.field = BATTLEFIELD_MEADOW;
     use_signature(slam, 2, 1);
-    CHECK(slam.units[1].hp == 6 && slam.units[2].hp == 6 && slam.units[3].hp == 6);
+    CHECK(slam.units[1].hp == 3 && slam.units[2].hp == 6 && slam.units[3].hp == 6);
 
     member.attack_class = ATTACK_REND;
     BattleState frenzy = board(BATTLE_PARTY, {{2, 1, hero, BATTLE_PARTY, 16},
                                              {3, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10},
                                              {0, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 4},
                                              {3, 2, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 4},
-                                             {2, 2, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 5}});
+                                             {2, 2, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 9},
+                                             {2, 0, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
     use_signature(frenzy, 3, 1);
-    CHECK(frenzy.units[1].hp == 7 && !frenzy.units[2].hp);
-    CHECK(frenzy.units[3].hp == 4 && frenzy.units[4].hp == 5);
+    CHECK(frenzy.units[1].hp == 6 && !frenzy.units[2].hp);
+    CHECK(frenzy.units[3].hp == 4 && frenzy.units[4].hp == 5 && frenzy.units[5].hp == 10);
 
     member.attack_class = ATTACK_ARC;
     BattleState whirlwind = board(BATTLE_PARTY, {{3, 1, hero, BATTLE_PARTY, 16},
@@ -3010,8 +3025,18 @@ static void signature_attacks() {
                                                 {2, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
     uint8_t arc = battle_attack_damage(whirlwind, 0, 1);
     uint8_t diagonal = battle_attack_damage(whirlwind, 0, 2);
+    uint8_t graze = battle_attack_damage(whirlwind, 0, 4);
+    BattleState unlearned = whirlwind;
+    member.perk_ranks = 0;
+    use_signature(unlearned, 2, 0);
+    CHECK(unlearned.units[4].hp == 10);
+    BattleState graze_only = whirlwind;
+    member.perk_ranks = INSIDE_ANGLE_RANK << 3;
+    use_signature(graze_only, 2, 0);
+    CHECK(graze_only.units[4].hp == 10 - graze);
+    member.perk_ranks = CORNER_SWEEP_RANK << 3;
     use_signature(whirlwind, 2, 0);
-    CHECK(whirlwind.units[1].hp == 10 - arc && whirlwind.units[4].hp == 10 - arc);
+    CHECK(whirlwind.units[1].hp == 8 - arc && whirlwind.units[4].hp == 0);
     CHECK(whirlwind.units[2].hp == 10 - diagonal && whirlwind.units[3].hp == 10 - arc);
 
     member.attack_class = ATTACK_DRAIN;
@@ -3032,10 +3057,16 @@ static void signature_attacks() {
     BattleState sweep = board(BATTLE_PARTY, {{3, 1, hero, BATTLE_PARTY, 16},
                                             {4, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10},
                                             {1, 2, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10},
-                                            {2, 2, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
+                                            {2, 2, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10},
+                                            {3, 0, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
+    BattleState pinned = sweep;
+    pinned.units[2].cell = cell(2, 1);
+    use_signature(pinned, 4, 1);
+    CHECK(pinned.units[0].cell == cell(3, 1) && pinned.units[4].hp == 10);
     use_signature(sweep, 4, 1);
     CHECK(sweep.units[0].cell == cell(1, 1) && sweep.units[1].cell == cell(3, 1));
-    CHECK(sweep.units[1].hp == 4 && sweep.units[2].hp == 4 && sweep.units[3].hp == 4);
+    CHECK(sweep.units[1].hp == 2 && sweep.units[2].hp == 4 && sweep.units[3].hp == 4 &&
+          sweep.units[4].hp == 4);
 
     member.attack_class = ATTACK_FLANK;
     game.party.members[1].level = 5;
@@ -3045,8 +3076,19 @@ static void signature_attacks() {
                                            {4, 1, other, BATTLE_PARTY, 10}});
     CHECK(!battle_can_attack(arms, 3, 1));
     use_signature(arms, 3, 1);
-    CHECK(arms.units[1].hp == 7 && arms.units[2].hp == 10 && arms.units[3].hp == 10);
+    CHECK(arms.units[1].hp == 5 && arms.units[2].hp == 10 && arms.units[3].hp == 10);
     CHECK(game.party.members[1].ap == 4 && game.party.members[2].ap == 4);
+    BattleState ranged_arms = board(BATTLE_PARTY, {{2, 1, hero, BATTLE_PARTY, 16},
+                                                  {3, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 20},
+                                                  {3, 2, ally, BATTLE_PARTY, 10},
+                                                  {5, 1, other, BATTLE_PARTY, 10}});
+    CHECK(battle_can_attack(ranged_arms, 3, 1));
+    uint8_t combined = battle_attack_damage(ranged_arms, 0, 1) +
+                       battle_attack_damage(ranged_arms, 2, 1) +
+                       battle_attack_damage(ranged_arms, 3, 1);
+    use_signature(ranged_arms, 3, 1);
+    CHECK(ranged_arms.units[1].hp == 20 - combined && ranged_arms.units[3].hp == 10);
+    CHECK(game.party.members[2].ap == 4);
 
     member.attack_class = ATTACK_BLAST;
     BattleState implosion = board(BATTLE_PARTY, {{1, 1, hero, BATTLE_PARTY, 16},
@@ -3055,7 +3097,7 @@ static void signature_attacks() {
                                                 {5, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10},
                                                 {3, 3, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
     use_signature(implosion, 3, 1);
-    CHECK(implosion.units[1].hp == 7 && !implosion.units[2].hp);
+    CHECK(implosion.units[1].hp == 5 && !implosion.units[2].hp);
     CHECK(implosion.units[3].hp == 7 && implosion.units[3].cell == cell(5, 1));
     CHECK(implosion.units[4].hp == 7 && implosion.units[4].cell == cell(3, 2));
 }
@@ -3365,7 +3407,7 @@ static void reach_and_impact_perks() {
             CHECK(s.units[1].hp == 10 - damage && s.units[1].cell == cell(x, 1));
             member.ap = 4;
             battle_apply_special(special, reach);
-            CHECK(special.units[1].hp == 8 - damage && special.units[1].cell == cell(x + 1, 1));
+            CHECK(special.units[1].hp == 9 - damage && special.units[1].cell == cell(x + 1, 1));
         }
     }
     BattleState blocked = board(
@@ -3402,7 +3444,7 @@ static void reach_and_impact_perks() {
                 }
                 uint8_t destination = s.units[1].cell;
                 uint8_t damage =
-                    2 + (rank == 2) + (obstruction == 0 || obstruction == 2) + (special ? 3 : 0);
+                    2 + (rank == 2) + (obstruction == 0 || obstruction == 2) + (special ? 2 : 0);
                 CHECK(battle_attack_damage(s, 0, 1, special) == damage);
                 member.ap = 4;
                 if(special)
@@ -3455,7 +3497,7 @@ static void new_combat_geometry() {
                     s.unit_count = 1;
                 }
             }
-            for(uint8_t attack = ATTACK_ARC; attack < ATTACK_CLASS_COUNT; ++attack) {
+            for(auto attack : {ATTACK_ARC, ATTACK_DRAIN, ATTACK_RECOIL, ATTACK_FLANK, ATTACK_BLAST}) {
                 member.attack_class = attack;
                 s.unit_count = 2;
                 for(uint8_t to = 0; to < BATTLE_CELLS; ++to) {
@@ -3589,8 +3631,8 @@ static void new_direct_attacks() {
     };
 
     static constexpr AttackCase CASES[] = {
-        {ATTACK_ARC, 4, 2, 3, 2, 1, 1},    {ATTACK_DRAIN, 4, 1, 2, 3, 0, 1},
-        {ATTACK_RECOIL, 4, 1, 3, 3, 1, 1}, {ATTACK_FLANK, 4, 1, 2, 2, 0, 1},
+        {ATTACK_ARC, 4, 2, 3, 4, 2, 1},    {ATTACK_DRAIN, 4, 1, 2, 3, 0, 1},
+        {ATTACK_RECOIL, 4, 1, 3, 2, 1, 1}, {ATTACK_FLANK, 4, 1, 2, 1, 0, 1},
         {ATTACK_BLAST, 5, 1, 2, 2, 0, 0},
     };
     for(auto const& test : CASES) {
@@ -3606,14 +3648,14 @@ static void new_direct_attacks() {
                 member.ap = 4;
                 BattleState s =
                     board(BATTLE_PARTY, {{3, 1, id, BATTLE_PARTY, 8},
-                                         {test.x, test.y, ENEMY_BRUTE, BATTLE_ENEMY, 12}});
+                                         {test.x, test.y, ENEMY_GOLEM, BATTLE_ENEMY, 16}});
                 BattleAction action = act(0, test.x, test.y);
                 CHECK(battle_legal(s, action) && battle_special_legal(s, action));
                 if(special)
                     battle_apply_special(s, action);
                 else
                     battle_apply(s, action);
-                CHECK(s.units[1].hp == 12 - test.base - (special ? test.bonus : 0) -
+                CHECK(s.units[1].hp == 16 - test.base - (special ? test.bonus : 0) -
                                            (rank ? 2 + test.rank_one : 0) -
                                            (rank == 2 ? test.rank_two : 0));
                 CHECK(s.units[1].cell == action.destination);
@@ -3702,7 +3744,7 @@ static void drain_and_recoil() {
                              {0, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
     battle_apply_special(s, act(0, 3, 1));
     CHECK(s.units[0].cell == cell(1, 1) && s.units[0].hp == 1);
-    CHECK(s.units[1].hp == 4 && s.units[2].hp == 10);
+    CHECK(s.units[1].hp == 5 && s.units[2].hp == 10);
     CHECK(s.activations == 1 && s.turn == BATTLE_ENEMY && member.ap == 2);
 
     CHECK(party_learn_perk(member, PERK_ATTACK));
@@ -3728,11 +3770,52 @@ static void arc_corner_perk() {
         CHECK(party_learn_perk(member, PERK_ATTACK));
         CHECK(battle_can_attack(terrain, 0, 1) && battle_can_attack(occupied, 0, 1));
         CHECK(battle_attack_damage(terrain, 0, 1) == 2 + rank);
-        CHECK(battle_attack_damage(occupied, 0, 1, true) == 4 + rank);
+        CHECK(battle_attack_damage(occupied, 0, 1, true) == 6 + rank);
         occupied.units[2].hp = 0;
-        CHECK(battle_attack_damage(occupied, 0, 1, true) == 5 + rank);
+        CHECK(battle_attack_damage(occupied, 0, 1, true) == 8 + rank);
         occupied.units[2].hp = 10;
     }
+
+    BattleState crosscut = board(BATTLE_PARTY, {{2, 0, id, BATTLE_PARTY, 14},
+                                                {4, 2, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10},
+                                                {3, 1, BATTLE_TEST_FIGHTER, BATTLE_PARTY, 0},
+                                                {2, 2, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
+    BattleAction target = act(0, 4, 2);
+    member.perk_ranks = OPEN_ANGLE_RANK << 3;
+    BattleAction graze = act(0, 2, 1);
+    BattleState adjacent = crosscut;
+    adjacent.units[1].cell = graze.destination;
+    CHECK(battle_legal(adjacent, graze));
+    CHECK(battle_legal_attack_offer_rows(adjacent, graze) == 0);
+    CHECK(!battle_special_legal(adjacent, graze, BATTLE_STARTER));
+    CHECK(battle_attack_damage(adjacent, 0, 1) == 2);
+    check_enumeration(adjacent, false);
+    adjacent.units[1].cell = cell(2, 3);
+    CHECK(!battle_can_attack(adjacent, 0, 1));
+    CHECK(!battle_legal(crosscut, target));
+    CHECK(party_learn_perk(member, PERK_ATTACK));
+    CHECK(battle_legal(crosscut, target));
+    CHECK(battle_special_legal(crosscut, target, BATTLE_STARTER));
+    CHECK(battle_attack_damage(crosscut, 0, 1) == 4);
+    check_enumeration(crosscut, false);
+
+    BattleState blocked = crosscut;
+    blocked.units[2].hp = 10;
+    CHECK(!battle_legal(blocked, target));
+    check_enumeration(blocked, false);
+    blocked = crosscut;
+    blocked.field = BATTLEFIELD_RIVERBANK;
+    CHECK(!battle_legal(blocked, target));
+    check_enumeration(blocked, false);
+
+    member.level = 8;
+    CHECK(party_learn_perk(member, PERK_ATTACK));
+    CHECK(party_learn_perk(member, PERK_ATTACK));
+    adjacent.units[1].cell = graze.destination;
+    CHECK(!battle_special_legal(adjacent, graze, BATTLE_SIGNATURE));
+    CHECK(battle_attack_damage(adjacent, 0, 1) == 3);
+    battle_apply(crosscut, target);
+    CHECK(crosscut.units[1].hp == 5 && crosscut.units[3].hp == 10);
 }
 
 static void flank_formation() {
@@ -3764,10 +3847,10 @@ static void flank_formation() {
         }
         bool supported = formation == 1 || formation == 2;
         CHECK(battle_attack_damage(s, 0, 1) == (supported ? 7 : 4));
-        CHECK(battle_attack_damage(s, 0, 1, true) == (supported ? 9 : 6));
+        CHECK(battle_attack_damage(s, 0, 1, true) == (supported ? 8 : 5));
         CHECK(party_learn_perk(member, PERK_ATTACK));
         CHECK(battle_attack_damage(s, 0, 1) == (supported ? 8 : 5));
-        CHECK(battle_attack_damage(s, 0, 1, true) == (supported ? 10 : 7));
+        CHECK(battle_attack_damage(s, 0, 1, true) == (supported ? 9 : 6));
         member.perk_ranks = 1 << 3;
         perk_winning_action(s, act(0, 3, 1), false);
         BattleState normal = s;
@@ -3775,7 +3858,7 @@ static void flank_formation() {
         CHECK(normal.units[1].hp == (supported ? 3 : 6));
         member.ap = 4;
         battle_apply_special(s, act(0, 3, 1));
-        CHECK(s.units[1].hp == (supported ? 1 : 4) && member.ap == 2);
+        CHECK(s.units[1].hp == (supported ? 2 : 5) && member.ap == 2);
     }
     member.perk_ranks = 0;
     member.level = 1;
@@ -3886,7 +3969,7 @@ static void third_rank_movement() {
         BattleState s = leap;
         s.unit_count = neighbors + 1;
         auto engagement = battle_engagement(s, 0, land.destination);
-        uint8_t damage = neighbors <= 2 ? 3 : 2;
+        uint8_t damage = neighbors == 2 ? 3 : 2;
         CHECK(engagement.hits == neighbors && engagement.damage == damage * neighbors);
         battle_apply(s, land);
         CHECK(s.units[0].hp == 9);
@@ -4035,7 +4118,7 @@ static void third_rank_attacks() {
             BATTLE_PARTY, {{2, 3, id, BATTLE_PARTY, 11}, {0, 3, BATTLE_TEST_ARCHER, BATTLE_ENEMY, 10}});
         CHECK(!battle_can_attack(rock, 0, 1));
         attack(reach, cell(3, 1));
-        CHECK(reach.units[1].hp == (special ? 3 : 5) &&
+        CHECK(reach.units[1].hp == (special ? 4 : 5) &&
               reach.units[1].cell == cell(special ? 4 : 3, 1));
 
         member.attack_class = ATTACK_IMPACT;
@@ -4049,7 +4132,7 @@ static void third_rank_attacks() {
         collision.ended = false;
         collision.units[1].hp = collision.units[2].hp = 10;
         attack(collision, cell(2, 1));
-        CHECK(collision.units[1].hp == (special ? 2 : 5) && collision.units[1].cell == cell(2, 1));
+        CHECK(collision.units[1].hp == (special ? 3 : 5) && collision.units[1].cell == cell(2, 1));
         CHECK(collision.units[2].hp == 7);
         collision.turn = BATTLE_PARTY;
         collision.units[1].hp = 10;
@@ -4072,13 +4155,13 @@ static void third_rank_attacks() {
                                                {2, 2, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10},
                                                {2, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10},
                                                {1, 2, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
-        CHECK(battle_attack_damage(arc, 0, 1, special) == (special ? 9 : 7));
+        CHECK(battle_attack_damage(arc, 0, 1, special) == (special ? 11 : 7));
         arc.units[3].team = BATTLE_PARTY;
-        CHECK(battle_attack_damage(arc, 0, 1, special) == (special ? 9 : 7));
+        CHECK(battle_attack_damage(arc, 0, 1, special) == (special ? 11 : 7));
         arc.units[2].hp = 0;
-        CHECK(battle_attack_damage(arc, 0, 1, special) == (special ? 7 : 5));
+        CHECK(battle_attack_damage(arc, 0, 1, special) == (special ? 9 : 5));
         arc.units[3].hp = 0;
-        CHECK(battle_attack_damage(arc, 0, 1, special) == (special ? 8 : 6));
+        CHECK(battle_attack_damage(arc, 0, 1, special) == (special ? 11 : 7));
 
         member.attack_class = ATTACK_DRAIN;
         BattleState drain = board(
@@ -4112,7 +4195,7 @@ static void third_rank_attacks() {
             }
             attack(recoil, cell(4, 1));
             CHECK(recoil.units[0].cell == cell(1 + obstruction, 1));
-            CHECK(recoil.units[1].hp == (special ? 1 : 4) + (obstruction == 2));
+            CHECK(recoil.units[1].hp == (special ? 2 : 4) + (obstruction == 2));
         }
 
         member.attack_class = ATTACK_FLANK;
@@ -4120,11 +4203,11 @@ static void third_rank_attacks() {
                                                  {2, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10},
                                                  {2, 2, BATTLE_TEST_FIGHTER, BATTLE_PARTY, 10},
                                                  {3, 1, BATTLE_TEST_FIGHTER, BATTLE_PARTY, 10}});
-        CHECK(battle_attack_damage(flank, 0, 1, special) == (special ? 11 : 9));
+        CHECK(battle_attack_damage(flank, 0, 1, special) == (special ? 10 : 9));
         flank.units[3].hp = 0;
-        CHECK(battle_attack_damage(flank, 0, 1, special) == (special ? 10 : 8));
+        CHECK(battle_attack_damage(flank, 0, 1, special) == (special ? 9 : 8));
         flank.units[2].hp = 0;
-        CHECK(battle_attack_damage(flank, 0, 1, special) == (special ? 6 : 4));
+        CHECK(battle_attack_damage(flank, 0, 1, special) == (special ? 5 : 4));
 
         member.attack_class = ATTACK_BLAST;
         BattleState blast = board(BATTLE_PARTY, {{2, 1, id, BATTLE_PARTY, 11},
@@ -4167,7 +4250,7 @@ static void fourth_rank_movement() {
     battle_apply(crowded, act(0, 3, 1));
     CHECK(crowded.units[1].cell == cell(2, 1) && crowded.units[2].cell == cell(4, 1));
     battle_apply(leap, act(0, 3, 1));
-    CHECK(leap.units[1].hp == 3 && leap.units[1].cell == cell(1, 0) && leap.units[0].hp == 9);
+    CHECK(leap.units[1].hp == 4 && leap.units[1].cell == cell(1, 0) && leap.units[0].hp == 9);
 
     member.movement_class = MOVEMENT_CHARGE;
     BattleState charge = board(BATTLE_PARTY, {{1, 1, hero, BATTLE_PARTY, 10},

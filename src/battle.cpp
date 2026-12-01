@@ -298,14 +298,19 @@ static uint8_t displacement_cell(BattleState const& state, uint8_t from, DIRECTI
     return BATTLE_CELLS;
 }
 
+static constexpr uint8_t ARC_GLANCING_DAMAGE = 2;
+
 static uint8_t arc_perk_bonus(BattleState const& state, uint8_t attacker, uint8_t victim,
                               uint8_t rank) {
     auto const& from = state.units[attacker];
     auto const& to = state.units[victim];
+    uint8_t bonus = rank >= CROSSCUT_RANK ? CROSSCUT_BONUS : 0;
+    uint8_t distance = diagonal_distance(from.cell, to.cell);
+    if(distance != 1)
+        return distance ? bonus : 0;
     uint8_t a = battle_cell(battle_column(from.cell), battle_row(to.cell));
     uint8_t b = battle_cell(battle_column(to.cell), battle_row(from.cell));
     uint8_t first = battle_unit_at(state, a), second = battle_unit_at(state, b);
-    uint8_t bonus = rank >= CROSSCUT_RANK ? CROSSCUT_BONUS : 0;
     if(first == BATTLE_NO_UNIT && second == BATTLE_NO_UNIT && !battle_blocked(state.field, a) &&
        !battle_blocked(state.field, b))
         bonus += OPEN_ANGLE_BONUS;
@@ -370,6 +375,9 @@ RPG_NOINLINE static uint8_t primary_damage(BattleState const& state, uint8_t att
     uint8_t rank = battle_attack_rank(attacker);
     AttackInfo const& rules = ATTACK_INFO[attack];
     uint8_t damage = rules.damage;
+    if(attack == ATTACK_ARC && rank >= OPEN_ANGLE_RANK &&
+       battle_cells_adjacent(attacker.cell, victim.cell))
+        damage = ARC_GLANCING_DAMAGE;
     if(rules.injured_damage != rules.damage) {
         uint8_t maximum = battle_max_hp(victim);
         // Round the fractional threshold up so an integer HP must be strictly below it.
@@ -732,7 +740,8 @@ RPG_NOINLINE static SecondaryDamage attack_splash(BattleState const& state, uint
         }
         if(attack == ATTACK_IMPACT)
             return attack_line(state, attacker, victim, false);
-        if(attack == ATTACK_ARC)
+        if(attack == ATTACK_ARC &&
+           diagonal_distance(actor.cell, state.units[victim].cell) == 1)
             return {corner_targets(state, attacker, victim), raw};
     }
     if((attack == ATTACK_SHOOT || attack == ATTACK_IMPACT) && position < BATTLE_NO_UNIT &&
@@ -987,6 +996,14 @@ bool battle_can_attack(BattleState const& state, uint8_t attacker, uint8_t victi
         return false;
     auto const& attack = ATTACK_INFO[battle_attack_class(actor.id)];
     uint8_t distance = attack_distance(attack.geometry, actor.cell, target.cell);
+    if(attack.geometry == BATTLE_ATTACK_DIAGONAL) {
+        if(!distance)
+            return battle_attack_rank(actor) >= OPEN_ANGLE_RANK &&
+                   battle_cells_adjacent(actor.cell, target.cell);
+        if(distance == CROSSCUT_RANGE)
+            return battle_attack_rank(actor) >= CROSSCUT_RANK &&
+                   battle_open_cell(state, (uint8_t)((actor.cell + target.cell) / 2));
+    }
     if(distance < attack.attack_min || distance > attack.attack_max) {
         if(battle_attack_rank(actor) < PERK_TRACK_RANKS)
             return false;
@@ -1162,14 +1179,25 @@ static uint8_t battle_enumerate(BattleState const& state, uint8_t first, uint8_t
             auto const& attack = ATTACK_INFO[battle_attack_class(actor.id)];
             uint8_t lo = attack.attack_min, hi = attack.attack_max;
             auto geometry = attack.geometry;
-            bool capstone = battle_attack_rank(actor) >= PERK_TRACK_RANKS;
+            uint8_t rank = battle_attack_rank(actor);
             for(uint8_t v = 0; v < state.unit_count; ++v) {
                 BattleUnit const& target = state.units[v];
                 if(!target.hp || target.team == actor.team)
                     continue;
                 uint8_t distance = attack_distance(geometry, actor.cell, target.cell);
                 if(distance < lo || distance > hi) {
-                    if(!capstone)
+                    if(geometry == BATTLE_ATTACK_DIAGONAL && !distance) {
+                        if(rank >= OPEN_ANGLE_RANK && battle_cells_adjacent(actor.cell, target.cell))
+                            out[count++] = (uint8_t)(a << 5 | target.cell);
+                        continue;
+                    }
+                    if(geometry == BATTLE_ATTACK_DIAGONAL && distance == CROSSCUT_RANGE) {
+                        uint8_t middle = (uint8_t)((actor.cell + target.cell) / 2);
+                        if(rank >= CROSSCUT_RANK && !battle_occupied(rows, middle))
+                            out[count++] = (uint8_t)(a << 5 | target.cell);
+                        continue;
+                    }
+                    if(rank < PERK_TRACK_RANKS)
                         continue;
                     distance = capstone_attack_range(state, a, v, distance);
                     if(!distance)
@@ -1289,7 +1317,7 @@ static EngagementDamage base_engagement_damage(BattleUnit const& actor, uint8_t 
                 damage.adjacent += LANDING_STRIKE_BONUS;
             else if(rank >= WIDE_LANDING_RANK && !(rest & (rest - 1)))
                 damage.adjacent += WIDE_LANDING_BONUS;
-            if(rank >= SKYFALL_RANK)
+            if(rest && rank >= SKYFALL_RANK)
                 damage.adjacent += SKYFALL_BONUS;
             break;
         }
@@ -1714,17 +1742,20 @@ RPG_NOINLINE static uint8_t signature_targets(BattleState const& state, uint8_t 
                 break;
             case ATTACK_REND:
                 // Blood Hunt is the only extended Rend geometry, with one open middle cell.
-                hit = below_half_hp(unit) &&
+                hit = unit.hp < battle_max_hp(unit) &&
                       (battle_cells_adjacent(actor.cell, cell) ||
                        (battle_attack_rank(actor) >= BLOOD_HUNT_RANK &&
-                        at_range(actor.cell, cell, BLOOD_HUNT_RANGE) &&
+                        below_half_hp(unit) && at_range(actor.cell, cell, BLOOD_HUNT_RANGE) &&
                         battle_open_cell(state, (uint8_t)((actor.cell + cell) / 2))));
                 break;
             case ATTACK_ARC:
-                hit = diagonal_distance(actor.cell, cell) == 1;
+                hit = diagonal_distance(actor.cell, cell) == 1 ||
+                      (battle_attack_rank(actor) >= OPEN_ANGLE_RANK &&
+                       battle_cells_adjacent(actor.cell, cell));
                 break;
             case ATTACK_RECOIL:
-                hit = battle_cells_adjacent(retreat, cell) ||
+                hit = battle_cells_adjacent(actor.cell, cell) ||
+                      battle_cells_adjacent(retreat, cell) ||
                       (middle < BATTLE_CELLS && battle_cells_adjacent(middle, cell));
                 break;
             case ATTACK_BLAST:
@@ -1744,14 +1775,15 @@ RPG_NOINLINE static uint8_t combined_arms_bonus(BattleState const& state, uint8_
     uint8_t damage = 0;
     for(uint8_t i = 0; i < state.unit_count; ++i) {
         auto const& ally = state.units[i];
-        if(i == attacker || !ally.hp || ally.team != actor.team ||
-           !battle_cells_adjacent(ally.cell, center))
+        if(i == attacker || !ally.hp || ally.team != actor.team)
             continue;
-        auto const& rules = battle_rules(ally.id);
-        if(rules.geometry != BATTLE_ATTACK_LINE || !battle_in_attack_range(rules, 1))
-            continue;
-        uint8_t attack = battle_attack_class(ally.id);
-        damage += primary_damage(state, i, victim, attack, attack_position(state, i, victim, attack));
+        if(battle_can_attack(state, i, victim)) {
+            uint8_t attack = battle_attack_class(ally.id);
+            damage +=
+                primary_damage(state, i, victim, attack, attack_position(state, i, victim, attack));
+        } else if(battle_cells_adjacent(ally.cell, center)) {
+            damage += 2;
+        }
     }
     return damage;
 }
@@ -1763,10 +1795,12 @@ RPG_NOINLINE static void plan_signature(BattleState const& state, uint8_t attack
         plan.bonus = 2;
         return;
     }
-    if(attack == ATTACK_FLANK) {
-        plan.bonus = combined_arms_bonus(state, attacker, victim);
-        return;
-    }
+    if(attack == ATTACK_IMPACT)
+        plan.bonus = 3;
+    else if(attack == ATTACK_ARC || attack == ATTACK_RECOIL || attack == ATTACK_BLAST)
+        plan.bonus = 2;
+    else if(attack == ATTACK_REND)
+        plan.bonus = 1;
 
     uint8_t targets = signature_targets(state, attacker, victim, attack);
     if(!targets)
@@ -1895,6 +1929,8 @@ void battle_apply(BattleState& state, BattleAction action) {
 static bool battle_attack_choice_available(BattleState const& state, BattleUnit const& actor,
                                            uint8_t destination, BATTLE_ATTACK_CHOICE choice) {
     uint8_t attack = battle_attack_class(actor.id);
+    if(attack == ATTACK_ARC && !diagonal_distance(actor.cell, destination))
+        return false;
     if(actor.id & BATTLE_PARTY_SOURCE) {
         uint8_t level = game.party.members[actor.id & ~BATTLE_PARTY_SOURCE].level;
         if(level < (choice == BATTLE_SIGNATURE ? BATTLE_SIGNATURE_LEVEL : BATTLE_STARTER_LEVEL))
@@ -1908,8 +1944,11 @@ static bool battle_attack_choice_available(BattleState const& state, BattleUnit 
         if(attack == ATTACK_IMPACT) {
             uint8_t behind;
             if(battle_neighbor(destination, battle_direction(actor.cell, destination),
-                               behind) && !battle_blocked(state.field, behind))
-                return false;
+                               behind) && !battle_blocked(state.field, behind)) {
+                uint8_t blocker = battle_unit_at(state, behind);
+                if(blocker == BATTLE_NO_UNIT || state.units[blocker].team == actor.team)
+                    return false;
+            }
         }
     }
     return true;
@@ -1947,7 +1986,11 @@ bool battle_special_legal(BattleState const& state, BattleAction action,
 RPG_NOINLINE static void battle_apply_signature(BattleState& state, uint8_t attacker,
                                                 uint8_t victim) {
     SignaturePlan plan;
-    plan_signature(state, attacker, victim, plan);
+    uint8_t attack = battle_attack_class(state.units[attacker].id);
+    if(attack == ATTACK_FLANK)
+        plan.bonus = combined_arms_bonus(state, attacker, victim);
+    else
+        plan_signature(state, attacker, victim, plan);
     ++state.activations;
     bool fell = battle_resolve_attack<true>(state, attacker, victim, false, plan.bonus);
     fell = apply_signature_effects(state, attacker, victim, plan) || fell;

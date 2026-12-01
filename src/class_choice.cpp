@@ -1,23 +1,23 @@
 #include "class_choice.h"
 
-// Each description gives the class's rules, then the direction its perks take. Native tests keep
-// them within CLASS_TEXT_LINES lines.
+// Each description gives the class's base movement or attack and where it shines.
 char const PROGMEM* class_movement_text(uint8_t movement) {
     switch(movement) {
         case MOVEMENT_STEP:
-            return F("Step one cell up, down or sideways. Perks: stand with allies to shield each "
-                     "other.");
-        case MOVEMENT_LEAP:
-            return F("Jump like a chess knight, over anything. Perks: strike hard where you land.");
+            return F("[Easy] Step one cell up, down, or sideways. A front-line defender for tight "
+                     "formations.");
         case MOVEMENT_CHARGE:
-            return F(
-                "Rush 1-2 cells in a clear line. Perks: slam, shove and trample what you charge.");
+            return F("Rush up to two cells in a clear row or column. Strong early pressure down "
+                     "open lanes.");
         case MOVEMENT_VAULT:
-            return F("Spring exactly 2 cells in a line, over anything. Perks: strike foes you "
-                     "cross and land by.");
+            return F("Vault two cells straight over units or terrain. A late-blooming brawler for "
+                     "crowded front lines.");
         case MOVEMENT_GLIDE:
-            return F(
-                "Slide 1-2 cells diagonally along a clear path. Perks: cut every foe you pass.");
+            return F("Glide up to two cells on a clear diagonal. A flanking skirmisher who learns "
+                     "to cut foes in passing.");
+        case MOVEMENT_LEAP:
+            return F("[Hard] Jump over obstacles in an L, two cells one way and one sideways. "
+                     "Strong early mobility and late crowd damage.");
         default:
             return F("");
     }
@@ -26,35 +26,35 @@ char const PROGMEM* class_movement_text(uint8_t movement) {
 char const PROGMEM* class_attack_text(uint8_t attack) {
     switch(attack) {
         case ATTACK_STRIKE:
-            return F(
-                "3 damage to a foe beside you. Perks: a duelist who punishes and pins lone foes.");
-        case ATTACK_SHOOT:
-            return F("3 damage 2-4 cells away in a line, never beside you. Perks: long, piercing "
-                     "shots.");
+            return F("[Easy] Hit a foe directly beside you. A steady duelist who excels against "
+                     "isolated foes.");
         case ATTACK_REACH:
-            return F(
-                "3 damage 1-2 cells away in a line. Perks: a pike wall that strikes past allies.");
-        case ATTACK_IMPACT:
-            return F(
-                "2 damage beside you, knocking the foe back. Perks: crash foes into one another.");
-        case ATTACK_REND:
-            return F(
-                "2 damage beside you, 4 to a foe below half HP. Perks: hunt down the wounded.");
-        case ATTACK_ARC:
-            return F(
-                "3 damage to a foe diagonal to you. Perks: sweep every foe around the corners.");
+            return F("[Easy] Hit a foe up to two cells away in a clear row or column. A flexible "
+                     "frontliner for chokepoints.");
         case ATTACK_DRAIN:
-            return F(
-                "2 damage beside you, healing 1 HP. Perks: heal more and share life with allies.");
+            return F("Hit a foe directly beside you and recover health. An endurance fighter who "
+                     "grows into a party healer.");
+        case ATTACK_REND:
+            return F("Hit a foe beside you, harder when it's badly wounded. A finisher for builds "
+                     "that wound foes on the move.");
+        case ATTACK_IMPACT:
+            return F("Hit a foe beside you and push it back if there's room. A brawler who breaks "
+                     "formations with collisions.");
+        case ATTACK_SHOOT:
+            return F("Shoot a foe two to four cells away in a clear row or column. A back-line "
+                     "sniper who shines with allies up front.");
         case ATTACK_RECOIL:
-            return F(
-                "3 damage beside you, then step back. Perks: hit and run, dragging foes along.");
-        case ATTACK_FLANK:
-            return F("2 damage beside you, 4 if an ally also stands by the foe. Perks: surround "
-                     "and strike.");
+            return F("Hit a foe beside you, then retreat if there's room. A hit-and-run duelist "
+                     "who learns to pull foes out of position.");
         case ATTACK_BLAST:
-            return F("2 damage 2-3 cells away, splashing 1 onto neighbors. Perks: bigger, shoving "
-                     "bursts.");
+            return F("Fire two or three cells along a clear row or column. Splash hits foes beside "
+                     "the target. Built for crowd control.");
+        case ATTACK_ARC:
+            return F("[Hard] Hit a foe one cell away diagonally. A late-blooming sweeper for "
+                     "mobile close-range builds.");
+        case ATTACK_FLANK:
+            return F("[Hard] Hit a foe beside you, harder if an ally is beside it too. "
+                     "A team striker for surrounding and quickly finishing one foe.");
         default:
             return F("");
     }

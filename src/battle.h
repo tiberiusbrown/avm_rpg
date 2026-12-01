@@ -174,15 +174,20 @@ struct AttackInfo {
 };
 
 inline constexpr MovementInfo MOVEMENT_INFO[MOVEMENT_CLASS_COUNT] = {
-    {BATTLE_MOVEMENT_ORTHOGONAL, 1}, {BATTLE_MOVEMENT_LEAP, 0},  {BATTLE_MOVEMENT_ORTHOGONAL, 2},
-    {BATTLE_MOVEMENT_VAULT, 2},      {BATTLE_MOVEMENT_GLIDE, 2},
+    {BATTLE_MOVEMENT_ORTHOGONAL, 1}, {BATTLE_MOVEMENT_ORTHOGONAL, 2},
+    {BATTLE_MOVEMENT_VAULT, 2},      {BATTLE_MOVEMENT_GLIDE, 2}, {BATTLE_MOVEMENT_LEAP, 0},
 };
 inline constexpr AttackInfo ATTACK_INFO[ATTACK_CLASS_COUNT] = {
-    {1, 1, 3, 3, BATTLE_EFFECT_NONE},  {2, 4, 3, 3, BATTLE_EFFECT_NONE},
-    {1, 2, 3, 3, BATTLE_EFFECT_NONE},  {1, 1, 2, 2, BATTLE_EFFECT_KNOCKBACK},
-    {1, 1, 2, 4, BATTLE_EFFECT_NONE},  {1, 1, 3, 3, BATTLE_EFFECT_NONE, BATTLE_ATTACK_DIAGONAL},
-    {1, 1, 2, 2, BATTLE_EFFECT_DRAIN}, {1, 1, 3, 3, BATTLE_EFFECT_RECOIL},
-    {1, 1, 2, 2, BATTLE_EFFECT_FLANK}, {2, 3, 2, 2, BATTLE_EFFECT_SPLASH},
+    {1, 1, 3, 3, BATTLE_EFFECT_NONE},                        // Strike
+    {1, 2, 3, 3, BATTLE_EFFECT_NONE},                        // Reach
+    {1, 1, 2, 2, BATTLE_EFFECT_DRAIN},                       // Drain
+    {1, 1, 2, 4, BATTLE_EFFECT_NONE},                        // Rend
+    {1, 1, 2, 2, BATTLE_EFFECT_KNOCKBACK},                   // Impact
+    {2, 4, 3, 3, BATTLE_EFFECT_NONE},                        // Shoot
+    {1, 1, 3, 3, BATTLE_EFFECT_RECOIL},                      // Recoil
+    {2, 3, 2, 2, BATTLE_EFFECT_SPLASH},                      // Blast
+    {1, 1, 3, 3, BATTLE_EFFECT_NONE, BATTLE_ATTACK_DIAGONAL}, // Arc
+    {1, 1, 2, 2, BATTLE_EFFECT_FLANK},                       // Flank
 };
 
 // Absolute coordinate differences are enough to test movement on an empty board.
@@ -211,29 +216,29 @@ struct SpecialInfo {
 
 inline constexpr SpecialInfo SPECIAL_INFO[ATTACK_CLASS_COUNT] = {
     {2, 3, 3, BATTLE_EFFECT_NONE},      // Strike: Power Strike
-    {2, 4, 1, BATTLE_EFFECT_NONE},      // Shoot: Opening Shot
-    {2, 2, 2, BATTLE_EFFECT_KNOCKBACK}, // Reach: Driving Thrust
-    {2, 3, 3, BATTLE_EFFECT_KNOCKBACK}, // Impact: Crushing Bash
-    {2, 1, 3, BATTLE_EFFECT_NONE},      // Rend: Wound Hunter
-    {2, 2, 2, BATTLE_EFFECT_NONE},      // Arc: Crescent Cut
+    {2, 1, 1, BATTLE_EFFECT_KNOCKBACK}, // Reach: Driving Thrust
     {2, 3, 3, BATTLE_EFFECT_NONE},      // Drain: Siphon
-    {2, 3, 3, BATTLE_EFFECT_NONE},      // Recoil: Spring Blow
-    {2, 2, 2, BATTLE_EFFECT_NONE},      // Flank: Pincer Strike
+    {2, 1, 3, BATTLE_EFFECT_NONE},      // Rend: Wound Hunter
+    {2, 2, 2, BATTLE_EFFECT_KNOCKBACK}, // Impact: Crushing Bash
+    {2, 4, 1, BATTLE_EFFECT_NONE},      // Shoot: Opening Shot
+    {2, 2, 2, BATTLE_EFFECT_NONE},      // Recoil: Spring Blow
     {2, 2, 2, BATTLE_EFFECT_NONE},      // Blast: Detonation
+    {2, 4, 4, BATTLE_EFFECT_NONE},      // Arc: Crescent Cut
+    {2, 1, 1, BATTLE_EFFECT_NONE},      // Flank: Pincer Strike
 };
 
 // The display names of the starting specials, indexed by attack class.
 inline constexpr char PROGMEM BATTLE_SPECIAL_NAMES[ATTACK_CLASS_COUNT][15] = {
-    "Power Strike", "Opening Shot", "Driving Thrust", "Crushing Bash", "Wound Hunter",
-    "Crescent Cut", "Siphon",       "Spring Blow",    "Pincer Strike", "Detonation",
+    "Power Strike", "Driving Thrust", "Siphon",     "Wound Hunter", "Crushing Bash",
+    "Opening Shot", "Spring Blow",    "Detonation", "Crescent Cut", "Pincer Strike",
 };
 
 inline constexpr uint8_t BATTLE_STARTER_LEVEL = 3;
 inline constexpr uint8_t BATTLE_SIGNATURE_LEVEL = 5;
 inline constexpr uint8_t BATTLE_SIGNATURE_AP = 3;
 inline constexpr char PROGMEM BATTLE_SIGNATURE_NAMES[ATTACK_CLASS_COUNT][15] = {
-    "Breach Cut", "Split Shot", "Hooking Thrust", "Wall Slam", "Feeding Frenzy",
-    "Whirlwind", "Life Channel", "Backsweep", "Combined Arms", "Implosion",
+    "Breach Cut", "Hooking Thrust", "Life Channel", "Feeding Frenzy", "Wall Slam",
+    "Split Shot", "Backsweep",      "Implosion",    "Whirlwind",      "Combined Arms",
 };
 
 enum BATTLE_ATTACK_CHOICE : uint8_t { BATTLE_NORMAL, BATTLE_STARTER, BATTLE_SIGNATURE };

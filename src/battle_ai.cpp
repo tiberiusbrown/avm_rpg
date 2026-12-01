@@ -128,6 +128,8 @@ static_assert(
     "leap movement is independent of attack class");
 
 static bool has_extended_attack(BattleUnit const& unit, uint8_t attack) {
+    if(attack == OPEN_ANGLE_CLASS)
+        return battle_attack_rank(unit) >= OPEN_ANGLE_RANK;
     return (attack == THROUGHSHOT_CLASS || attack == BLOOD_HUNT_CLASS ||
             attack == BLIND_SIDE_CLASS) &&
            battle_attack_rank(unit) >= PERK_TRACK_RANKS;
@@ -430,7 +432,7 @@ RPG_NOINLINE static int16_t position_utility(BattleState const& state, ScoreRule
     return utility;
 }
 
-// Rank 4 targeting uses the canonical legality check outside the base geometry scoring frame.
+// Extended targeting uses the canonical legality check outside the base geometry scoring frame.
 RPG_NOINLINE static void extended_threats(BattleState const& state, uint8_t extended,
                                           StrikeThreats& best) {
     for(uint8_t i = 0; extended; ++i, extended >>= 1) {

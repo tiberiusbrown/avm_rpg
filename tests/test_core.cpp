@@ -381,10 +381,12 @@ static void saves() {
         CHECK(!save_restore());
         CHECK(!memcmp(&game, &before, sizeof(Game)));
     };
-    for(uint8_t version = 0; version < SAVE_VERSION; ++version) {
+    for(uint8_t version = 0; version < 32; ++version) {
         game.save_version = version;
         reject();
     }
+    game.save_version = SAVE_VERSION + 1;
+    reject();
     game = saved;
     game.area = 255;
     reject();
@@ -466,26 +468,41 @@ static void saves() {
     CHECK(game.dimensions.width_tiles == OUTDOOR_WIDTH);
     CHECK(cached_tile(sites::SIGN) == TILE_SIGN);
 
-    static_assert(SAVE_VERSION == 32 && sizeof(PartyMember) == 11);
-    static_assert(MOVEMENT_STEP == 0 && MOVEMENT_LEAP == 1 && MOVEMENT_CHARGE == 2);
-    static_assert(ATTACK_STRIKE == 0 && ATTACK_SHOOT == 1 && ATTACK_REACH == 2 &&
-                  ATTACK_IMPACT == 3 && ATTACK_REND == 4);
-    for(uint8_t movement = MOVEMENT_VAULT; movement < MOVEMENT_CLASS_COUNT; ++movement) {
-        for(uint8_t attack = ATTACK_ARC; attack < ATTACK_CLASS_COUNT; ++attack) {
+    static_assert(SAVE_VERSION == 33 && sizeof(PartyMember) == 11);
+    static constexpr MOVEMENT_CLASS OLD_MOVEMENTS[] = {
+        MOVEMENT_STEP, MOVEMENT_LEAP, MOVEMENT_CHARGE, MOVEMENT_VAULT, MOVEMENT_GLIDE,
+    };
+    static constexpr ATTACK_CLASS OLD_ATTACKS[] = {
+        ATTACK_STRIKE, ATTACK_SHOOT, ATTACK_REACH, ATTACK_IMPACT, ATTACK_REND,
+        ATTACK_ARC, ATTACK_DRAIN, ATTACK_RECOIL, ATTACK_FLANK, ATTACK_BLAST,
+    };
+    for(uint8_t movement = 0; movement < MOVEMENT_CLASS_COUNT; ++movement) {
+        for(uint8_t attack = 0; attack < ATTACK_CLASS_COUNT; ++attack) {
             game = saved;
+            CHECK(party_add(party_new_member(NPC_GARRICK, MOVEMENT_CHARGE, ATTACK_REACH)));
+            game.party.members[1].movement_class = 2; // Version 32 Charge.
+            game.party.members[1].attack_class = 2;   // Version 32 Reach.
+            game.save_version = 32;
             PartyMember& member = game.party.members[0];
             member.movement_class = movement;
             member.attack_class = attack;
             member.level = 4;
-            CHECK(party_learn_perk(member, PERK_MOVEMENT));
-            CHECK(party_learn_perk(member, PERK_ATTACK));
-            CHECK(save_valid() && save_restore());
+            member.perk_ranks = 0x09;
+            CHECK(save_valid() && game.save_version == 32);
             CHECK(member.movement_class == movement && member.attack_class == attack);
+            CHECK(save_valid() && save_restore());
+            CHECK(game.save_version == SAVE_VERSION);
+            CHECK(member.movement_class == OLD_MOVEMENTS[movement]);
+            CHECK(member.attack_class == OLD_ATTACKS[attack]);
+            CHECK(game.party.members[1].movement_class == MOVEMENT_CHARGE);
+            CHECK(game.party.members[1].attack_class == ATTACK_REACH);
             CHECK(member.perk_ranks == 0x09);
             member.level = 8;
             CHECK(party_learn_perk(member, PERK_MOVEMENT));
             CHECK(party_learn_perk(member, PERK_ATTACK));
             CHECK(save_valid() && save_restore() && member.perk_ranks == 0x12);
+            CHECK(member.movement_class == OLD_MOVEMENTS[movement]);
+            CHECK(member.attack_class == OLD_ATTACKS[attack]);
             member.level = 6;
             CHECK(!save_valid());
             member.level = 10;
@@ -502,6 +519,10 @@ static void saves() {
     }
     game = saved;
     game.party.members[0].hp = party_max_hp(game.party.members[0]) + 1;
+    reject();
+    game = saved;
+    game.save_version = 32;
+    game.party.members[0].attack_class = ATTACK_CLASS_COUNT;
     reject();
 }
 

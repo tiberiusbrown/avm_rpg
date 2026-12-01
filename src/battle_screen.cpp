@@ -291,7 +291,7 @@ static uint8_t leap_lift(BattleScreen const& screen) {
 }
 
 static constexpr SCREEN_MOTION PROGMEM MOVE_MOTION[MOVEMENT_CLASS_COUNT] = {
-    MOTION_WALK, MOTION_LEAP, MOTION_CHARGE, MOTION_VAULT, MOTION_GLIDE,
+    MOTION_WALK, MOTION_CHARGE, MOTION_VAULT, MOTION_GLIDE, MOTION_LEAP,
 };
 
 static int16_t slide_pixel(int16_t from, int16_t to, uint8_t progress) {
@@ -512,6 +512,11 @@ static int8_t toward_zero(int8_t offset, int8_t amount) {
     return (int8_t)(offset < -amount ? offset + amount : 0);
 }
 
+// Contact glyphs follow the order of the frames in battle_effects8.png.
+static constexpr uint8_t PROGMEM CONTACT_GLYPH[ATTACK_CLASS_COUNT] = {
+    0, 2, 6, 4, 3, 1, 7, 9, 5, 8,
+};
+
 static void draw_fx(uint8_t frame, int16_t x, int16_t y);
 
 // Show damage to crossed enemies during the move. The board already supplies the HP changes,
@@ -528,7 +533,8 @@ RPG_NOINLINE static void draw_walk_contacts(BattleScreen const& screen) {
         uint8_t cell = screen.origin[i];
         int16_t dx = cell_x(cell) - x, dy = cell_y(cell) - y;
         if(dx >= -reach && dx <= reach && dy >= -reach && dy <= reach)
-            draw_fx(screen.motion == MOTION_VAULT ? ATTACK_IMPACT : ATTACK_STRIKE,
+            draw_fx(screen.motion == MOTION_VAULT ? CONTACT_GLYPH[ATTACK_IMPACT]
+                                                : CONTACT_GLYPH[ATTACK_STRIKE],
                     cell_x(cell) + 8, cell_y(cell) + 6);
     }
 }
@@ -622,8 +628,8 @@ static void draw_fx(uint8_t frame, int16_t x, int16_t y) {
 }
 
 static constexpr SFX PROGMEM ATTACK_CONTACT[ATTACK_CLASS_COUNT] = {
-    SFX_STRIKE, SFX_ARROW_HIT, SFX_THRUST, SFX_SMASH, SFX_BITE,
-    SFX_SWEEP, SFX_DRAIN, SFX_RECOIL, SFX_FLANK, SFX_BURST,
+    SFX_STRIKE, SFX_THRUST, SFX_DRAIN, SFX_BITE,  SFX_SMASH,
+    SFX_ARROW_HIT, SFX_RECOIL, SFX_BURST, SFX_SWEEP, SFX_FLANK,
 };
 
 // A moving dot between two cells. A phase of 0 starts at the source and 8 reaches the recipient.
@@ -652,7 +658,7 @@ RPG_NOINLINE static void draw_contact(BattleScreen const& screen) {
             uint8_t quarter = age / 4;
             int16_t x = cell_x(from) + 8 + 12 * direction_dx((DIRECTION)quarter);
             int16_t y = cell_y(from) + 8 + 12 * direction_dy((DIRECTION)quarter);
-            draw_fx(ATTACK_ARC, x, y);
+            draw_fx(CONTACT_GLYPH[ATTACK_ARC], x, y);
         }
         if(screen.flashing & (1 << actor))
             draw_link(to, from, age / 2); // Shield Rebound.
@@ -680,7 +686,7 @@ RPG_NOINLINE static void draw_contact(BattleScreen const& screen) {
         if(hit && (age < 12 || (age < 18 && (age & 2)))) {
             int16_t x = slide_pixel(cell_x(cell), cell_x(unit.cell), screen.slide) + 8;
             int16_t y = slide_pixel(cell_y(cell), cell_y(unit.cell), screen.slide) + 8;
-            uint8_t frame = attack;
+            uint8_t frame = CONTACT_GLYPH[attack];
             if(attack == ATTACK_BLAST && (age < 4 || age >= 12))
                 frame = screen.choice == BATTLE_SIGNATURE && age < 4 ? FX_ORB_CORE : FX_BLAST_RING;
             else if(screen.choice != BATTLE_NORMAL && age < 4)

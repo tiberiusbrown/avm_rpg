@@ -296,6 +296,8 @@ char const PROGMEM* party_ui_text(PartyUi const& ui, Party const& party) {
             if(member.attack_class == BLIND_SIDE_CLASS && rank >= BLIND_SIDE_RANK)
                 return F("Adds 2 damage. Can hit from two cells straight or one diagonally if "
                          "a living ally shares an edge with both you and the target.");
+            if(member.attack_class == CROSSCUT_CLASS && rank >= CROSSCUT_RANK)
+                return F("Adds 4 damage. Crosscut can reach two cells along a clear diagonal.");
             return party_special_text(member.attack_class);
         }
         case PARTY_PAGE_PERK_DETAILS:
@@ -313,15 +315,15 @@ char const PROGMEM* party_member_name(PartyMember const& member) {
 
 char const PROGMEM* party_movement_name(uint8_t movement) {
     static char const PROGMEM* const PROGMEM NAMES[MOVEMENT_CLASS_COUNT] = {
-        F("Step"), F("Leap"), F("Charge"), F("Vault"), F("Glide"),
+        F("Step"), F("Charge"), F("Vault"), F("Glide"), F("Leap"),
     };
     return NAMES[movement];
 }
 
 char const PROGMEM* party_attack_name(uint8_t attack) {
     static char const PROGMEM* const PROGMEM NAMES[ATTACK_CLASS_COUNT] = {
-        F("Strike"), F("Shoot"), F("Reach"),  F("Impact"), F("Rend"),
-        F("Arc"),    F("Drain"), F("Recoil"), F("Flank"),  F("Blast"),
+        F("Strike"), F("Reach"),  F("Drain"), F("Rend"), F("Impact"),
+        F("Shoot"),  F("Recoil"), F("Blast"), F("Arc"),  F("Flank"),
     };
     return NAMES[attack];
 }
@@ -337,46 +339,46 @@ char const PROGMEM* party_special_text(uint8_t attack, uint8_t entry) {
     if(entry) {
         static char const PROGMEM* const PROGMEM SIGNATURES[ATTACK_CLASS_COUNT] = {
             F("Adds 2 damage. Take the enemy's cell and move the survivor into your old cell."),
-            F("Also hit both enemies beside the target across the shot at full normal damage."),
             F("At range 2, adds 2 damage and pulls the survivor into the middle cell. If you hit "
               "through an ally, the target and ally swap."),
-            F("Target an enemy backed by a wall or board edge. Both enemies beside it across the "
-              "hit take full normal damage."),
-            F("Also hit every other enemy below half HP that you can reach. Each takes its own "
-              "normal Rend damage."),
-            F("Hit every diagonally adjacent enemy for its normal Arc damage. Corner Sweep "
-              "applies at the selected target."),
             F("Adds 2 damage. Other living allies heal HP lost, minus 1 if the target lives. "
               "Soul Dividend heals 5 on a kill."),
-            F("Retreat as usual and deal full normal damage once to each other enemy bordering "
-              "a retreat cell."),
-            F("Every supporting ally in range adds its normal attack damage, including gear and "
-              "perk bonuses, to your hit."),
-            F("Enemies two cells straight from the target also take full normal damage and are "
-              "pulled one cell inward if open."),
+            F("+1 damage. Also hit wounded enemies next to you. Blood Hunt reaches foes below "
+              "half HP two cells away."),
+            F("+3 damage. Target must face you with a wall, edge, or foe behind it. Foes to its "
+              "sides take full normal damage."),
+            F("Also hit both enemies beside the target across the shot at full normal damage."),
+            F("+2 damage. If you retreat, foes next to the start or retreat path take full "
+              "normal damage once."),
+            F("+2 damage. Foes two cells straight from the target take full normal damage and "
+              "are pulled one cell inward if open."),
+            F("+2 damage to the diagonal hit. Also hit other diagonal neighbors. Open Angle "
+              "grazes foes on straight edges."),
+            F("Allies who can hit the target add their normal damage. Other allies next to "
+              "the target add 2 damage."),
         };
         return SIGNATURES[attack];
     }
     static char const PROGMEM* const PROGMEM TEXTS[ATTACK_CLASS_COUNT] = {
         F("Targets an enemy in a straight line. Adds 3 damage to the normal attack against any "
           "enemy."),
-        F("Targets an enemy in a straight line. Adds 4 damage against an enemy at full HP, and 1 "
-          "otherwise."),
-        F("Straight-line target. Adds 2 damage, and knocks an enemy that survives back one cell if "
+        F("Straight-line target. Adds 1 damage, and knocks an enemy that survives back one cell if "
           "the cell behind it is empty."),
-        F("Straight-line target. Adds 3 damage, and knocks an enemy that survives back one cell if "
-          "the cell behind it is empty."),
-        F("Adds to Rend's normal attack, which deals 2 damage, or 4 below half HP. Adds 1 at full "
-          "HP, and 3 below full HP."),
-        F("Hits one diagonally adjacent enemy. Adds 2 damage to the normal Arc attack."),
         F("Hits an orthogonal neighbor. Adds 3 damage. Restores 1 HP on a kill or a hit of at "
           "least 2 HP."),
-        F("Hits an orthogonal neighbor. Adds 3 damage. The attacker retreats one open cell "
+        F("Adds to Rend's normal attack, which deals 2 damage, or 4 below half HP. Adds 1 at full "
+          "HP, and 3 below full HP."),
+        F("Straight-line target. Adds 2 damage, and knocks an enemy that survives back one cell if "
+          "the cell behind it is empty."),
+        F("Targets an enemy in a straight line. Adds 4 damage against an enemy at full HP, and 1 "
+          "otherwise."),
+        F("Hits an orthogonal neighbor. Adds 2 damage. The attacker retreats one open cell "
           "directly away."),
-        F("Adds 2 damage. Flank starts at 4 damage if another living ally shares a target edge, "
-          "or 2 otherwise. Hits an orthogonal neighbor."),
         F("Clear row or column, 2-3 cells. Adds 2 primary damage. Other enemies sharing a target "
           "edge take 1 splash damage."),
+        F("Hits one diagonally adjacent enemy. Adds 4 damage to the normal Arc attack."),
+        F("Adds 1 damage. Flank starts at 4 damage if another living ally shares a target edge, "
+          "or 2 otherwise. Hits an orthogonal neighbor."),
     };
     return TEXTS[attack];
 }
