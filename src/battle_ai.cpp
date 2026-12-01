@@ -32,6 +32,8 @@ static_assert(STRIKE_BOUND <= UINT8_MAX);
 
 // Windows start beyond every score the search produces.
 static constexpr int16_t SCORE_INFINITE = 32000;
+static constexpr int16_t POSITION_SCORE_LIMIT = 19999;
+static constexpr int16_t RETREAT_PENALTY = 60;
 static_assert(BATTLE_SCORE_PARTY_WIN + BATTLE_UNIT_CAPACITY * BATTLE_MAX_HP <
               BATTLE_SCORE_WIN - BATTLE_AI_DEPTH);
 
@@ -269,6 +271,11 @@ static constexpr uint8_t MAX_ATTACK_GAP = [] {
                 largest = gap;
     return largest;
 }();
+// The root's adjusted window must keep positional scores and terminal scores disjoint.
+static_assert(POSITION_SCORE_LIMIT + 2 * STRIKE_BOUND +
+                  2 * MAX_ATTACK_GAP * (BATTLE_SIDE_CAPACITY * UTILITY_GAP + UTILITY_NEAREST) +
+                  RETREAT_PENALTY <
+              BATTLE_SCORE_PARTY_WIN);
 
 RPG_NOINLINE static void score_rules(BattleState const& state, ScoreRules& rules) {
     rules.extended = 0;
@@ -343,7 +350,9 @@ RPG_NOINLINE static int16_t material_utility(BattleState const& state, uint8_t& 
     // 16-bit.
     health = health < -300 ? -300 : health > 300 ? 300 : health;
     material += health * UTILITY_ENEMY_HP;
-    return material < -19999 ? -19999 : material > 19999 ? 19999 : material;
+    return material < -POSITION_SCORE_LIMIT ? -POSITION_SCORE_LIMIT
+           : material > POSITION_SCORE_LIMIT ? POSITION_SCORE_LIMIT
+                                             : material;
 }
 
 RPG_NOINLINE static int16_t position_utility(BattleState const& state, ScoreRules const& rules,
@@ -477,7 +486,9 @@ RPG_NOINLINE static int16_t score_position(BattleState const& state, BATTLE_TEAM
         utility += 2 * best.enemy - best.party;
     else
         utility += best.enemy - 2 * best.party;
-    utility = utility < -19999 ? -19999 : utility > 19999 ? 19999 : utility;
+    utility = utility < -POSITION_SCORE_LIMIT ? -POSITION_SCORE_LIMIT
+              : utility > POSITION_SCORE_LIMIT ? POSITION_SCORE_LIMIT
+                                               : utility;
     return side == BATTLE_ENEMY ? utility : (int16_t)-utility;
 }
 
@@ -865,6 +876,38 @@ RPG_NOINLINE static uint8_t report_progress(uint16_t budget, uint16_t visited) {
     return interval;
 }
 
+// Compare the mover's attack gap to all living opponents at their original cells. The simulated
+// child already records damage from engagement and any movement perks.
+RPG_NOINLINE static bool is_quiet_retreat(BattleState const& root, BattleState const& child,
+                                          BattleAction action) {
+    auto const& actor = root.units[action.unit_index];
+    uint8_t const* gaps = ATTACK_GAPS.cells[battle_attack_class(actor.id)];
+    uint8_t from_x = battle_column(actor.cell), from_y = battle_row(actor.cell);
+    uint8_t to_x = battle_column(action.destination), to_y = battle_row(action.destination);
+    uint8_t before = UINT8_MAX, after = UINT8_MAX;
+    for(uint8_t i = 0; i < root.unit_count; ++i) {
+        auto const& foe = root.units[i];
+        if(!foe.hp || foe.team == actor.team)
+            continue;
+        if(foe.cell == action.destination || foe.hp != child.units[i].hp)
+            return false;
+        uint8_t x = battle_column(foe.cell), y = battle_row(foe.cell);
+        uint8_t from = table_gap(gaps, difference(from_x, x), difference(from_y, y));
+        uint8_t to = table_gap(gaps, difference(to_x, x), difference(to_y, y));
+        if(from < before)
+            before = from;
+        if(to < after)
+            after = to;
+    }
+    return after > before;
+}
+
+static int16_t shift_retreat_score(int16_t score, int16_t shift) {
+    if(score <= -BATTLE_SCORE_PARTY_WIN || score >= BATTLE_SCORE_PARTY_WIN)
+        return score;
+    return (int16_t)(score + shift);
+}
+
 // Negamax with alpha-beta pruning over an explicit stack, so the search never recurses. Each ply
 // expands its children in search order. A child that is terminal or at the depth limit is scored
 // where it was built and does not occupy a ply. The root keeps the first action that raises its
@@ -875,7 +918,7 @@ RPG_NOINLINE static uint8_t report_progress(uint16_t budget, uint16_t visited) {
 static inline __attribute__((always_inline)) uint16_t
 search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t first,
             BattleSearchResult& found, uint16_t whole_budget, uint16_t used, uint8_t& until,
-            ScoreRules const& rules) {
+            ScoreRules const& rules, bool penalize_retreats) {
     uint16_t nodes = 0;
     for(uint8_t i = 0; i < BATTLE_AI_DEPTH; ++i)
         killers[i] = 0; // No killer yet. A legal byte here only reorders, deterministically.
@@ -884,6 +927,7 @@ search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t fi
     start(0, root, 0, depth, first);
     uint8_t root_child = 0;
     uint8_t root_best = 0;
+    bool root_retreat = false;
 
     // `ply` is the node being expanded. Its children are built in ply_state[ply].
     uint8_t ply = 0;
@@ -905,8 +949,14 @@ search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t fi
             --ply;
             SearchPly& parent_node = plies[ply];
             uint8_t taken = parent_node.next;
-            if(ply == 0 && score > parent_node.alpha)
-                root_best = root_child;
+            if(ply == 0) {
+                if(root_retreat) {
+                    parent_node.alpha = shift_retreat_score(parent_node.alpha, -RETREAT_PENALTY);
+                    score = shift_retreat_score(score, -RETREAT_PENALTY);
+                }
+                if(score > parent_node.alpha)
+                    root_best = root_child;
+            }
             if(absorb(parent_node, score, ply) && !(taken & DEFERRED_ORDER))
                 note_cutoff(ply == 0 ? root : ply_state[ply - 1], ply,
                             battle_action_scratch[taken - 1]);
@@ -938,8 +988,6 @@ search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t fi
         uint8_t packed = battle_action_scratch[index];
         ++node.next;
         bool pass = packed == battle_pass_marker(parent);
-        if(ply == 0)
-            root_child = packed;
         if(COUNT_STATS && stats.deepest < ply + 1)
             stats.deepest = (uint8_t)(ply + 1);
         BattleState& child = ply_state[ply];
@@ -948,6 +996,16 @@ search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t fi
             battle_pass(child);
         else
             battle_simulate_action(child, battle_unpack(packed));
+
+        if(ply == 0) {
+            root_child = packed;
+            root_retreat = penalize_retreats && !pass && !child.ended &&
+                           is_quiet_retreat(root, child, battle_unpack(packed));
+            // Search this candidate against the unpenalized threshold needed to beat the best
+            // root score. Undo the shift when the candidate returns, retaining terminal scores.
+            if(root_retreat)
+                node.alpha = shift_retreat_score(node.alpha, RETREAT_PENALTY);
+        }
 
         if(ply + 1 < depth && !child.ended) {
             // Descend. The child's window is the parent's window negated and swapped: its alpha
@@ -967,8 +1025,14 @@ search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t fi
                                         : score_position<true>(child, side, rules, node.alpha,
                                                                ply ? (int16_t)-plies[ply - 1].alpha
                                                                    : SCORE_INFINITE);
-            if(ply == 0 && score > node.alpha)
-                root_best = packed;
+            if(ply == 0) {
+                if(root_retreat) {
+                    node.alpha = shift_retreat_score(node.alpha, -RETREAT_PENALTY);
+                    score = shift_retreat_score(score, -RETREAT_PENALTY);
+                }
+                if(score > node.alpha)
+                    root_best = packed;
+            }
             bool ordered = !(node.next & DEFERRED_ORDER);
             if(absorb(node, score, ply) && ordered && !pass)
                 note_cutoff(parent, ply, packed);
@@ -994,7 +1058,8 @@ static bool enemy_win_decided(int16_t score) {
 // the single iteration at its depth. Kept out of line, so the enemy turn's frame does not carry the
 // loop's values.
 RPG_NOINLINE static BattleSearchResult deepen(BattleState const& state, uint8_t shallowest,
-                                              uint8_t deepest, uint16_t budget) {
+                                              uint8_t deepest, uint16_t budget,
+                                              bool penalize_retreats = false) {
     if(COUNT_STATS)
         stats = BattleSearchStats{};
     BattleSearchResult result{PASS_ACTION, 0, 0};
@@ -1021,7 +1086,9 @@ RPG_NOINLINE static BattleSearchResult deepen(BattleState const& state, uint8_t 
                 break;
         }
         BattleSearchResult found{PASS_ACTION, 0, 0};
-        uint16_t nodes = search_tree(state, depth, left, first, found, budget, used, until, rules);
+        uint16_t nodes =
+            search_tree(state, depth, left, first, found, budget, used, until, rules,
+                        penalize_retreats);
         used = saturating_add(used, nodes);
         if(COUNT_STATS) {
             stats.iteration_nodes[depth - 1] = nodes;
@@ -1145,7 +1212,8 @@ RPG_NOINLINE uint16_t battle_ai_budget(BattleState const& state) {
 }
 
 BattleAction battle_enemy_action(BattleState const& state) {
-    BattleSearchResult result = battle_think(state, BATTLE_AI_DEPTH, battle_ai_budget(state));
+    BattleSearchResult result =
+        deepen(state, 1, BATTLE_AI_DEPTH, battle_ai_budget(state), state.turn == BATTLE_ENEMY);
     if(result.depth &&
        (result.action.unit_index == BATTLE_NO_UNIT || battle_legal(state, result.action)))
         return result.action;

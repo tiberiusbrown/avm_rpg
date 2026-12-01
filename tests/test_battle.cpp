@@ -2142,6 +2142,29 @@ static void enemy_behavior() {
           attack_gap_to_party(far, advance.unit_index, far.units[advance.unit_index].cell));
 }
 
+static void enemy_retreat_penalty() {
+    BattleState duel = board(BATTLE_ENEMY, {{6, 3, ENEMY_GIANT_RAT, BATTLE_PARTY, 5},
+                                           {2, 3, ENEMY_WOLF, BATTLE_ENEMY, 3}});
+    BattleAction advance = act(1, 3, 3), retreat = act(1, 2, 2);
+    CHECK(battle_legal(duel, retreat) && battle_legal(duel, advance));
+    CHECK(!battle_engagement(duel, retreat.unit_index, retreat.destination).hits);
+    const auto unpenalized = battle_think(duel, BATTLE_AI_DEPTH, battle_ai_budget(duel));
+    CHECK(same_action(unpenalized.action, retreat));
+    CHECK(reference_action_value(duel, advance, unpenalized.depth) < unpenalized.score);
+    CHECK(same_action(battle_enemy_action(duel), advance));
+
+    // The cultist moves inside its bow's minimum range, increasing its attack gap. The
+    // landing damages the wolf, so the move keeps its small lead over passing.
+    BattleState archer = board(BATTLE_ENEMY, {{2, 0, ENEMY_WOLF, BATTLE_PARTY, 9},
+                                             {5, 0, ENEMY_HOODED_CULTIST, BATTLE_ENEMY, 8}});
+    BattleAction engage = act(1, 3, 0);
+    CHECK(battle_legal(archer, engage));
+    CHECK(attack_gap_to_party(archer, 1, engage.destination) >
+          attack_gap_to_party(archer, 1, archer.units[1].cell));
+    CHECK(battle_engagement(archer, 1, engage.destination).hits == 1);
+    CHECK(same_action(battle_enemy_action(archer), engage));
+}
+
 static void losing_enemy_deals_damage() {
     BattleState s = board(BATTLE_ENEMY, {{1, 0, BATTLE_TEST_FIGHTER, BATTLE_PARTY, 10},
                                          {0, 0, ENEMY_WOLF, BATTLE_ENEMY, 2}});
@@ -4628,6 +4651,7 @@ int main() {
     search_bounds();
     budget_boundaries();
     enemy_behavior();
+    enemy_retreat_penalty();
     losing_enemy_deals_damage();
     party_search_uses_leaps();
     four_a_side();

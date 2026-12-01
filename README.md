@@ -499,13 +499,15 @@ and house tilesets. See the [battlefield authoring guide](docs/essential_npcs.md
   separate healing indicator on the attacker. Blast flashes each damaged enemy. The next turn
   begins after the reaction animation.
 - Each side moves in turn. The enemy deepens a negamax search with alpha-beta pruning one activation at
-  a time, up to four, within a budget of 480 positions (fewer with more than four living units), and
+  a time, up to four, within a base budget of 240 positions (fewer with more than four living units), and
   uses the deepest completed search. It assumes the heroes reply with their best action. It scores a
   position by the damage it deals and the heroes it removes, which count for more than its own losses,
   plus terms for the attacks each side can make and for how far each enemy still is from an attack
-  position. When every line leads to a party victory within the search depth against the party's
-  best reply, the enemy chooses the line that leaves the party with the fewest total HP. Moves that
-  damage or defeat enemies are searched alongside attacks. The search runs synchronously. The
+  position. The enemy applies a penalty to the nonterminal score of a move that deals no damage
+  and increases the mover's gap to attack range. When every line leads to a party victory within
+  the search depth against the party's best reply, the enemy chooses the line that leaves the party
+  with the fewest total HP. Moves that damage or defeat enemies are searched alongside attacks.
+  The search runs synchronously. The
   [AVM timings](docs/performance.md#combat-class-measurements) include four units
   a side. While it runs, a small box at the
   center of the screen shows three dots that fill in about five times a second; each update redraws

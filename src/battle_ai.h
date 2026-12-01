@@ -119,8 +119,9 @@ uint8_t battle_attack_gap(uint8_t id, uint8_t dx, uint8_t dy);
 // Duels use a slightly larger budget. Two enemies against one party member use a smaller budget.
 uint16_t battle_ai_budget(BattleState const& state);
 
-// The enemy's choice: battle_think at BATTLE_AI_DEPTH within battle_ai_budget. When no
-// iteration completes, or its non-pass action is not legal, the greedy choice is used instead.
+// The enemy's choice uses iterative deepening at BATTLE_AI_DEPTH within battle_ai_budget.
+// A non-damaging retreat on the current enemy turn incurs a penalty on its positional score.
+// An incomplete search with no result or an illegal choice falls back to the greedy action.
 BattleAction battle_enemy_action(BattleState const& state);
 
 // Predict the enemy's AP spending without writing to the saved party.
