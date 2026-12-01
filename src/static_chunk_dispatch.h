@@ -3,6 +3,8 @@
 
 #include "chunk.h"
 #include "world_assets.h"
+#include <array>
+#include <tuple>
 #include <utility>
 #include <type_traits>
 
@@ -35,30 +37,70 @@ constexpr bool valid_site(TilePos pos) {
     return false;
 }
 
-template <uint8_t AREA, uint8_t X, uint8_t Y, typename SITE>
-inline constexpr bool site_in_chunk =
-    SITE::position.area == AREA && SITE::position.x / CHUNK_WIDTH == X &&
-    SITE::position.y / CHUNK_HEIGHT == Y;
+template <uint8_t AREA, HandlerStage STAGE, typename LIST> struct StageSites;
+
+template <uint8_t AREA, HandlerStage STAGE, typename... SITES>
+struct StageSites<AREA, STAGE, TypeList<SITES...>> {
+    static constexpr auto area = STATIC_AREAS[AREA - 1];
+    static constexpr unsigned CHUNK_COUNT = (unsigned)area.columns * area.rows;
+
+    static_assert((valid_site(SITES::position) && ...), "site outside generated map dimensions");
+
+    static constexpr unsigned chunk(TilePos pos) {
+        return pos.area == AREA
+                   ? (unsigned)(pos.y / CHUNK_HEIGHT) * area.columns + pos.x / CHUNK_WIDTH
+                   : CHUNK_COUNT;
+    }
+
+    // Group the active site indices once per area and stage. Each chunk gets a slice in authored
+    // order, so choosing its handler types never revisits the other chunks' sites.
+    static constexpr auto by_chunk = [] {
+        constexpr std::array<unsigned, sizeof...(SITES)> chunks{
+            (SITES::template implemented<STAGE> ? chunk(SITES::position) : CHUNK_COUNT)...};
+        struct Index {
+            unsigned first[CHUNK_COUNT + 1];
+            std::array<unsigned, sizeof...(SITES)> sites;
+        } index{};
+        for(unsigned c : chunks)
+            if(c != CHUNK_COUNT)
+                ++index.first[c];
+        for(unsigned c = 0; c < CHUNK_COUNT; ++c)
+            index.first[c + 1] += index.first[c];
+        // Prefix sums give each chunk's end. Fill backward so each one keeps its site order.
+        for(unsigned i = chunks.size(); i != 0; --i) {
+            unsigned const c = chunks[i - 1];
+            if(c != CHUNK_COUNT)
+                index.sites[--index.first[c]] = i - 1;
+        }
+        return index;
+    }();
+
+    template <unsigned I> using Site = std::tuple_element_t<I, std::tuple<SITES...>>;
+};
 
 template <uint8_t AREA, uint8_t X, uint8_t Y, HandlerStage STAGE, typename LIST> struct ChunkSites;
 
 template <uint8_t AREA, uint8_t X, uint8_t Y, HandlerStage STAGE, typename... SITES>
 struct ChunkSites<AREA, X, Y, STAGE, TypeList<SITES...>> {
-    static constexpr bool occupied =
-        ((site_in_chunk<AREA, X, Y, SITES> && SITES::template implemented<STAGE>) || ...);
+    using Sites = StageSites<AREA, STAGE, TypeList<SITES...>>;
+    static constexpr unsigned CHUNK = (unsigned)Y * Sites::area.columns + X;
+    static constexpr unsigned FIRST = Sites::by_chunk.first[CHUNK];
+    static constexpr unsigned COUNT = Sites::by_chunk.first[CHUNK + 1] - FIRST;
+    static constexpr bool occupied = COUNT != 0;
 
     template <typename SITE> static void one() {
-        static_assert(valid_site(SITE::position), "site outside generated map dimensions");
-        if constexpr(site_in_chunk<AREA, X, Y, SITE> && SITE::template implemented<STAGE>) {
-            if constexpr(STAGE == STAGE_GAMEPLAY || STAGE == STAGE_DIALOG)
-                if(teleported)
-                    return;
-            SITE::template run<STAGE>();
-        }
+        if constexpr(STAGE == STAGE_GAMEPLAY || STAGE == STAGE_DIALOG)
+            if(teleported)
+                return;
+        SITE::template run<STAGE>();
+    }
+
+    template <std::size_t... I> static void run(std::index_sequence<I...>) {
+        (one<typename Sites::template Site<Sites::by_chunk.sites[FIRST + I]>>(), ...);
     }
 
     static void run() {
-        (one<SITES>(), ...);
+        run(std::make_index_sequence<COUNT>{});
     }
 };
 

@@ -443,9 +443,10 @@ constexpr uint8_t battle_moves_on_empty_board(MovementInfo const& move, int x, i
 
 inline constexpr uint8_t BATTLE_MOVE_LIMIT = [] {
     uint8_t most = 0;
+    // Reflecting across either board midline preserves the absolute distances to destinations.
     for(auto const& move : MOVEMENT_INFO)
-        for(int y = 0; y < BATTLE_ROWS; ++y)
-            for(int x = 0; x < BATTLE_COLUMNS; ++x) {
+        for(int y = 0; y < (BATTLE_ROWS + 1) / 2; ++y)
+            for(int x = 0; x < (BATTLE_COLUMNS + 1) / 2; ++x) {
                 uint8_t count = battle_moves_on_empty_board(move, x, y);
                 if(count > most)
                     most = count;

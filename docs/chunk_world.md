@@ -115,14 +115,14 @@ Game, no retained Game-reference helper arguments and no stored TilePos constant
 
 Python exports each area's map sites as `MapHandlers<area>` in `map_handler_catalog.h` and
 compile-time area dimensions in `world_assets.h`. `src/chunk_dispatch.cpp` combines these with
-the automatically enumerated NPC policies, filtered by area. C++20 folds filter an area's sites
-by chunk, so compile time grows with the areas rather than with the areas times their sites;
-`if constexpr` retains only occupied function specializations. Each stage has one dense immutable
-ROM function-pointer table for the chunks of every area, an area's chunks following those of the
-areas before it. A record per area gives its first chunk, grid and chunk lists, so selecting an
-area costs the same however many there are. Lookup validates the area and byte coordinates and
-uses a 16-bit flattened index. The link proves stack use through these tables however large they
-grow, since AVM's stack analysis takes a constant function table as a whole.
+the automatically enumerated NPC policies, filtered by area. At compile time, each area's active
+sites are grouped by chunk once per stage. An occupied chunk instantiates calls for its own sites
+in the original order. Each stage has one dense immutable ROM function-pointer table for the
+chunks of every area, an area's chunks following those of the areas before it. A record per area
+gives its first chunk, grid and chunk lists, so selecting an area costs the same however many
+there are. Lookup validates the area and byte coordinates and uses a 16-bit flattened index.
+The link proves stack use through these tables however large they grow, since AVM's stack analysis
+takes a constant function table as a whole.
 Generated fallback handlers return a marker, while authored overloads return void. Dependent
 call traits omit no-op stages without a separately authored stage mask. Authored ordering and
 teleport short-circuiting are preserved. Tile and NPC stages always finish destination work.
