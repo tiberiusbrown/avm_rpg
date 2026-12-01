@@ -4,9 +4,9 @@
 #include "chunk.h"
 #include "map_positions.h"
 namespace {
-inline constexpr TilePos GENERATED_TILE_1_70_0{1, 32, 52};
-inline constexpr TilePos GENERATED_TILE_1_71_0{1, 31, 53};
-inline constexpr TilePos GENERATED_TILE_1_72_0{1, 32, 53};
+inline constexpr TilePos GENERATED_TILE_1_70_0{1, 57, 51};
+inline constexpr TilePos GENERATED_TILE_1_71_0{1, 56, 52};
+inline constexpr TilePos GENERATED_TILE_1_72_0{1, 57, 52};
 inline constexpr TilePos GENERATED_TILE_1_73_0{1, 19, 68};
 inline constexpr TilePos GENERATED_TILE_1_74_0{1, 28, 69};
 inline constexpr TilePos GENERATED_TILE_1_75_0{1, 28, 71};

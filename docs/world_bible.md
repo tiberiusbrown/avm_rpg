@@ -53,17 +53,22 @@ opens only toward the village.
 ## The south road
 
 Beyond the river the road runs on south across open meadow into country of scattered woods, a
-pond and an old camp, where creatures roam. The road once went on to other settlements, but the
-sleeping Stone Guardian lies across it in the shape of a landslide. West of
-the fork stands an old stone watchtower, with a cot inside for the watch. East of the tower lies a
-ruin, a broken ring of weathered stones, one of many old monuments scattered across the region.
+pond and an old camp, where creatures roam. The road leads toward Stonehaven, but the sleeping
+Stone Guardian lies across it in the shape of a landslide. At the only fork, a branch runs west
+to an old stone watchtower with a cot for the watch. At the eastern edge of the countryside,
+a broken ring of weathered stones stands against the trees and cliffs. It is one of many old
+monuments scattered across the region.
 Someone in a neighboring settlement may know more about such monuments.
+Rats nose around the old camp and snakes keep to the grass near the fork. Wolves and giant
+spiders pursue travelers who stray too close. The road sees fewer creatures than the meadows
+and the ground around the pond.
 
 ## The abandoned quarry
 
 A stone quarry lies west of the road beyond the landslide.
 Work stopped there long ago: weeds have broken up the paving, carts stand on torn track, dressed
 blocks lie where they were left, and a hoist and a shut equipment shed remain.
+Beetles roam the old cutting, and bats and a ghost haunt the ground near the loading terrace.
 
 ## The southern lowlands
 
@@ -71,6 +76,8 @@ South of the quarry and the landslide the land opens out, unlike the walled vall
 village: meadows, scattered woods and a stream crossed by two bridges, a great old oak in a clearing
 of its own, and quiet nooks under low crags. The road goes on south, and a track runs east. Fallen
 boulders close both a little farther on.
+Mushrooms and slimes gather on the damp ground. Wolves range across the far meadow, and the
+ground beneath the crags harbors undead.
 
 ## The marks
 

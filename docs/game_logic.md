@@ -1,6 +1,6 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 31`
+**Save format:** `SAVE_VERSION = 32`
 
 **Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home and The Missing Watchman.
 
@@ -114,7 +114,7 @@ frame casts at most one actor, only off screen.
 
 ### 1.4 Persistent flag ledger
 
-All indices refer to save format 31.
+All indices refer to save format 32.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -133,7 +133,7 @@ All indices refer to save format 31.
 | 12 | `FLAG_MENU_PARTY` | The Party hint after the class choice | Unlocks Party; the rat then chases; requires `CLASSES_CHOSEN` |
 | 13 | `FLAG_MENU_SUPPLIES` | Eliza's potion, once she has heard that the rat is gone (§2.3) | Unlocks Supplies; requires `RAT_REPORTED` |
 | 14–47 | `FLAG_ITEM_FIRST + ITEM_ID` | Equipment acquisition | One ownership bit for each of the 34 items |
-| 48–63 | `FLAG_ENEMY_FIRST + spawn_index` | Victory against an authored map enemy | 16 defeat slots. `FLAG_RAT_DEFEATED` = 48; requires `RAT_ACCEPTED` |
+| 48–63 | `FLAG_ENEMY_FIRST` + 0–15 | Victory against an authored map enemy | Defeat slots for spawn indices 0–15. `FLAG_RAT_DEFEATED` = 48; requires `RAT_ACCEPTED` |
 | 64 | `FLAG_LIGHTS_OUT_CAVE_OPENED` | Pushing the boulder off the cave's entrance | Shows the hole and opens its passage; moves the boulder's site |
 | 65 | `FLAG_LIGHTS_OUT_CAVE_SOLVED` | All nine plates of the lights-out board down at once | Opens the gate and locks the board |
 | 66 | `FLAG_LIGHTS_OUT_CAVE_LOOTED` | Opening the chest behind the gate | The chest stays open and empty |
@@ -155,9 +155,11 @@ All indices refer to save format 31.
 | 82 | `FLAG_WATCHMAN_REPORTED` | Bram's conversation after the ruin | Completes the quest; Garrick goes home and may join; requires `RUINS_SEEN` |
 | 83 | `FLAG_SOUTH_ROAD_CHEST_LOOTED` | Opening the countryside's chest | The chest stays open and empty; requires `TROUBLE_REPORTED` |
 | 84–107 | `FLAG_GARRICK_RECORD_FIRST` + 0–23 | `party_dismiss`; cleared by `party_recruit` | Garrick's saved progress while out of the party (§5.1) |
+| 108–123 | `FLAG_ENEMY_EXTRA_FIRST` + 0–15 | Victory against an authored map enemy | Defeat slots for spawn indices 16–31, cleared by The World Remembers for repeatable encounters |
 
-`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, and `FLAG_COUNT = 108`. The flag set occupies
-fourteen bytes. Defeat bits 49–50 are the clearing's group and 51–52 the watchtower's (§6.3).
+`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, `FLAG_ENEMY_EXTRA_FIRST = 108`, and
+`FLAG_COUNT = 124`. The flag set occupies sixteen bytes. Defeat bits 49–50 are the clearing's
+group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
 
 ### 1.5 Saved fields and transient state
 
@@ -191,7 +193,10 @@ fourteen bytes. Defeat bits 49–50 are the clearing's group and 51–52 the wat
 - **Exploration guidance:** the tracked quest's objective, or the local exit toward it (a house's
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
-- **Save compatibility:** version 31 adds `NPC_GARRICK`, which moves every enemy identity up by
+- **Save compatibility.** Version 32 adds sixteen defeat bits after Garrick's record, preserving
+  earlier bit indices and NPC identities. It also moves the ruin and changes Garrick's outdoor
+  routes. Earlier saves are rejected. Version 31 adds
+  `NPC_GARRICK`, which moves every enemy identity up by
   one, ten world flags and Garrick's 24-bit record, which widen the flag set to fourteen bytes;
   it doubles the outdoor map's height, adds `AREA_WATCHTOWER`, widens the village interiors and
   appends eight enemy spawns. The quarry and southern lowlands extend the outdoor map to 96 rows
@@ -832,8 +837,9 @@ The choice count is derived from level and learned ranks. Learned movement rank 
 
 ### 6.3 Authored map encounters (catalog order is save-sensitive)
 
-The catalog is `VillageEnemies` followed by `SouthRoadEnemies`. List order defines each spawn's
-defeat flag.
+The catalog is `VillageEnemies`, `SouthRoadEnemies`, `StoneGuardianEnemies`, `CountrysideEnemies`
+and `LowlandEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
+Except where listed, battles use the world boards. Victory gives the ordinary rewards from §6.1.
 
 | Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
 |---|---|---|---|---|
@@ -842,14 +848,45 @@ defeat flag.
 | **2 / 24** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
 | **3 / 25** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
 | **4 / 26** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
-| **5 / 27** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_NEVER` |
-| **6 / 28** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_NEVER` |
-| **7 / 29** (giant spider) | `RoadSpider` | `TROUBLE_REPORTED`. Chases: detect 3, disengage 5, leash 6 tiles | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_NEVER` |
-| **8 / 30** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_NEVER` |
+| **5 / 27** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
+| **6 / 28** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
+| **7 / 29** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
+| **8 / 30** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
+| **9 / 31** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
+
+The following encounters are available with `FLAG_TROUBLE_REPORTED` north of the Stone Guardian
+and with `FLAG_STONE_GUARDIAN_DEFEATED` to the south. All use `RESPAWN_REMEMBER`. Each has one map
+actor, using the sprite of the first enemy listed. It moves at `SPEED_NORMAL` and wanders up to
+16 pixels on each axis with the default 48-frame pause and walk plus jitter. The chasing actors
+(`ENEMY_CHASE`) wander until detection at Manhattan distance 3 tiles, disengage at 5 tiles or a
+6-tile home leash, and then return home.
+
+| Spawn / NPC ID | Marker | Behavior | Battle |
+|---|---|---|---|
+| **10 / 32** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
+| **11 / 33** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
+| **12 / 34** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
+| **13 / 35** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
+| **14 / 36** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
+| **15 / 37** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
+| **16 / 38** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
+| **17 / 39** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
+| **18 / 40** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
+| **19 / 41** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
+| **20 / 42** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
+| **21 / 43** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
+| **22 / 44** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
+| **23 / 45** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
+| **24 / 46** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
+| **25 / 47** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
+| **26 / 48** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
+| **27 / 49** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
+| **28 / 50** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
+| **29 / 51** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
 
 A **group** fights as one battle whichever member is met: victory sets every member's defeat bit and
-removes all of them (`defeat_enemy_group`). Spawn 0 uses defeat bit 48 (`FLAG_RAT_DEFEATED`); a
-spawn's bit is 48 plus its index. The reserve holds 16 bits. A battle begins when
+removes all of them (`defeat_enemy_group`). The save reserves 32 defeat bits in the two ranges in
+§1.4. A battle begins when
 a hostile actor comes within a tile of the player: its position and the player's differ by at most
 16 pixels (`ENEMY_CONTACT_RANGE`) along both axes, whichever of the two moved. A solid tile between
 them keeps them farther apart than that. Overlap is also contact, and neither can walk into the
@@ -861,7 +898,8 @@ other.
   `game.remember_timer = REMEMBER_DELAY_FRAMES` (15,000 exploration frames, about five minutes).
 - When the countdown ends, the next safe opportunity runs the reset cutscene, which clears
   defeat bits of respawnable spawns only.
-- No authored enemy is respawnable yet.
+- All 24 wilderness encounters from §6.3 return. The giant rat quest, clearing and tower groups,
+  and Stone Guardian keep their defeat flags.
 
 ## 7. Environmental mechanics, puzzles and world objects
 
@@ -1173,12 +1211,15 @@ of it, separate it from the village, with the bridge as the only way across. Its
 `src/logic/area_village.h`. It shares the outdoor song, which also plays in `AREA_WATCHTOWER`.
 Saving is allowed in both areas. The Map screen scrolls over the whole outdoor map.
 
-**Countryside.** The road forks (`SouthRoadForkSign`) west to the watchtower and east to the pond; a
-third branch runs south to the landslide (§7.10). An old camp
-(`CampRemains`) lies northwest, and a path leads east from the tower clearing to the ruin, a broken
-ring of stones around a permanent copy of the mark (`RuinsMark`, `RuinPillar`). The content test
-checks that a traveler can reach the tower's door without coming within reach of any creature, that
-Garrick's route is open, and that the mark shows wherever the ruin scene can start.
+**Countryside.** The road runs from the village bridge to the landslide (§7.10). Its only branch
+leads west to the watchtower. `SouthRoadForkSign` stands beside the junction and directs travelers
+west to the watchtower, north to the village and south toward Stonehaven. An old camp
+(`CampRemains`) lies northwest. Garrick leads the traveler across the meadows to the eastern edge,
+where a broken ring of stones surrounds the mark (`RuinsMark`, `RuinPillar`). The content test
+checks that a traveler can reach the tower's door without coming within reach of any creature,
+that Garrick's route is open, and that the mark shows wherever the ruin scene can start.
+Twelve repeatable encounters occupy the surrounding ground. Most are single creatures or small
+groups suited to the level-3 traveler. `RidgeBrute` is a stronger optional encounter off the road.
 
 **Chest.** `SouthRoadChest`, past the pond: **15 G** and the **Hunter's Blade**, once
 (`FLAG_SOUTH_ROAD_CHEST_LOOTED`).
@@ -1211,6 +1252,9 @@ boulders near the south edge. A branch runs east to boulders at the east edge. A
 crosses the stream by an east-west bridge and joins that branch, so either bridge alone leads to
 the far bank. East of the road a clearing holds a great oak; in the south-west a nook lies under a
 crag, and open meadow lies between it and the road.
+Twelve repeatable encounters occupy the quarry and lowlands, mostly off the road. Their battles
+use two or three enemies. The crag and meadows south of the stream and the far east have the
+stronger optional groups. Bridge approaches and the quarry work yard stay clear of spawn sites.
 
 The content test verifies that the landslide blocks access to the south until the guardian falls,
 that the yard is reachable once the road opens, that either stream bridge suffices, and that the
@@ -1233,8 +1277,8 @@ track joins.
    **Crystal cave:** every obstacle can be crossed both ways from safe ground at any tick, the
    shortcut opens only from the vault and stays open, and the obstacles keep no state.
    **Saving:** no puzzle dungeon allows it, so no save can hold the player inside one.
-3. **Enemy flags:** defeat flag meaning follows spawn-index order; a group's bits are equal; no
-   authored enemy returns.
+3. **Enemy flags.** Defeat flag meaning follows spawn-index order. A quest group's bits are equal.
+   The World Remembers clears only the ordinary wilderness defeats.
 4. **Equipment:** an owned item has at most one wearer; changing equipment requires conscious
    wearers and clamps current HP/AP.
 5. **Party/perks:** no duplicate members; party size ≤ 4; ranks bounded by earned milestones;

@@ -3,8 +3,9 @@
 
 #include "equipment_ids.h"
 
-// Saved capacity stays fixed as the area catalogs grow.
-inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 16;
+// Keep the original range fixed so new defeat slots cannot renumber later world flags.
+inline constexpr uint8_t ENEMY_DEFEAT_FIRST_COUNT = 16;
+inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 32;
 
 // Stable bit indices, not masks. Append new flags before FLAG_COUNT.
 enum FLAG : uint16_t {
@@ -29,7 +30,7 @@ enum FLAG : uint16_t {
     FLAG_ITEM_FIRST,
     FLAG_ITEM_END = FLAG_ITEM_FIRST + ITEM_DEFINED_COUNT,
     FLAG_ENEMY_FIRST = FLAG_ITEM_END,
-    FLAG_ENEMY_END = FLAG_ENEMY_FIRST + ENEMY_DEFEAT_CAPACITY,
+    FLAG_ENEMY_END = FLAG_ENEMY_FIRST + ENEMY_DEFEAT_FIRST_COUNT,
     // The lights-out cave.
     FLAG_LIGHTS_OUT_CAVE_OPENED = FLAG_ENEMY_END, // The boulder was pushed off the hole.
     FLAG_LIGHTS_OUT_CAVE_SOLVED, // Every plate was down at once: the gate stays open.
@@ -59,13 +60,14 @@ enum FLAG : uint16_t {
     FLAG_SOUTH_ROAD_CHEST_LOOTED, // The traveler opened the chest left by the south road.
     // The progress that Garrick keeps while out of the party: see party_dismiss.
     FLAG_GARRICK_RECORD_FIRST,
-    FLAG_COUNT = FLAG_GARRICK_RECORD_FIRST + 24
+    FLAG_ENEMY_EXTRA_FIRST = FLAG_GARRICK_RECORD_FIRST + 24,
+    FLAG_COUNT = FLAG_ENEMY_EXTRA_FIRST + ENEMY_DEFEAT_CAPACITY - ENEMY_DEFEAT_FIRST_COUNT
 };
 
 // A dismissed companion's progress in 24 flag bits: bits 0-3 their level, 0 for no record, bits
 // 4-9 experience, bits 10-15 perk ranks, bits 16-20 HP and bits 21-23 AP.
 inline constexpr uint8_t COMPANION_RECORD_BITS = 24;
-static_assert(FLAG_COUNT - FLAG_GARRICK_RECORD_FIRST == COMPANION_RECORD_BITS);
+static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == COMPANION_RECORD_BITS);
 
 static_assert(FLAG_ITEM_END - FLAG_ITEM_FIRST == ITEM_DEFINED_COUNT);
 
@@ -79,7 +81,11 @@ inline constexpr FLAG FLAG_CLEARING_DEFEATED = (FLAG)(FLAG_ENEMY_FIRST + CLEARIN
 inline constexpr FLAG FLAG_TOWER_DEFEATED = (FLAG)(FLAG_ENEMY_FIRST + TOWER_SKELETON_SPAWN);
 
 constexpr FLAG enemy_defeated_flag_at(unsigned index) {
-    return index < ENEMY_DEFEAT_CAPACITY ? (FLAG)(FLAG_ENEMY_FIRST + index) : FLAG_COUNT;
+    if(index < ENEMY_DEFEAT_FIRST_COUNT)
+        return (FLAG)(FLAG_ENEMY_FIRST + index);
+    if(index < ENEMY_DEFEAT_CAPACITY)
+        return (FLAG)(FLAG_ENEMY_EXTRA_FIRST + index - ENEMY_DEFEAT_FIRST_COUNT);
+    return FLAG_COUNT;
 }
 
 constexpr FLAG equipment_flag(uint8_t item) {

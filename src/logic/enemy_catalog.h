@@ -14,8 +14,8 @@ using EnemyEntries = TypeList<>;
 #elif defined(RPG_ENEMY_CATALOG_HEADER)
 using EnemyEntries = FixtureEnemies;
 #else
-using EnemyEntries =
-    typename Join<VillageEnemies, SouthRoadEnemies, StoneGuardianEnemies>::type;
+using EnemyEntries = typename Join<VillageEnemies, SouthRoadEnemies, StoneGuardianEnemies,
+                                   CountrysideEnemies, LowlandEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;

@@ -1806,6 +1806,25 @@ SOUTHLANDS = 64  # The first row below the watchtower's countryside.
 assert m.height == 96 and COUNTRYSIDE < position("WatchtowerDoor")[1] < SOUTHLANDS
 assert not any(y >= COUNTRYSIDE for _, y in beyond), "the countryside opens before Bram stands aside"
 door = position("WatchtowerDoor")
+front = door[0], door[1] + 1
+# The paved network is a single connected road with one branch and three ends.
+paving = {(x, y) for y in range(bram[1] + 2, position("LandslideNorth")[1] + 1)
+          for x in range(m.width) if at(x, y) in ROADS}
+degrees = {cell: sum(step in paving for step in adjacent(cell)) for cell in paving}
+assert {cell for cell, degree in degrees.items() if degree == 1} == {
+    (bram[0], bram[1] + 2), front, position("LandslideNorth")}
+fork, = [cell for cell, degree in degrees.items() if degree == 3]
+assert all(1 <= degree <= 3 for degree in degrees.values()), degrees
+assert tiles[at(*fork)]["symbol"] == "ROAD_NSW"
+sign = position("SouthRoadForkSign")
+assert sign in adjacent(fork) and at(*sign) == symbol_index["SIGN"]
+paved_reached, queue = {fork}, deque([fork])
+while queue:
+    for step in adjacent(queue.popleft()):
+        if step in paving and step not in paved_reached:
+            paved_reached.add(step)
+            queue.append(step)
+assert paved_reached == paving, "unconnected paved road"
 # The tower is composed from the shared building pieces: a parapet, an upper floor with a slit and
 # a base with an arched door.
 TOWER = (("PARAPET_LEFT", "PARAPET", "PARAPET_RIGHT"),
@@ -1817,6 +1836,7 @@ for dy, row in enumerate(TOWER, -2):
 assert tiles[at(*position("SouthRoadChest"))]["symbol"] == "CHEST_CLOSED"
 ruin_marks = [cell for cell, handler in decor.items() if handler.startswith("decor_scorch_")]
 corner = position("RuinsMark")
+assert corner[0] >= m.width - 8, "the ruin belongs along the eastern edge"
 assert sorted((x - corner[0], y - corner[1], decor[x, y]) for x, y in ruin_marks) == sorted(
     (dx, dy, f"decor_scorch_{quarter}")
     for (dx, dy), quarter in zip(((0, 0), (1, 0), (0, 1), (1, 1)), QUARTERS))
@@ -1833,33 +1853,45 @@ assert marks_in_view(m, cells_of("RuinsSight"), ruin_marks)
 ROAD_SPAWNS = {"TowerSkeleton": (16, 8), "TowerBat": (16, 8), "RoadSnake": (32, 16),
                "RoadSlime": (32, 16), "RoadSpider": (48, 48), "RoadWolf": (48, 48)}
 logic_south = (ROOT / "src/logic/south_road.h").read_text()
+
+
+def wilderness_spawns(group):
+    entries = logic_south.split(f"using {group} = TypeList<", 1)[1].split(">;", 1)[0]
+    return {name: chase for name, chase in re.findall(
+        r"WildernessSpawn<positions::(\w+),\s*&\w+,\s*\d+,\s*\w+(,\s*ENEMY_CHASE)?", entries)}
+
+
+north_spawns = wilderness_spawns("CountrysideEnemies")
+south_spawns = wilderness_spawns("LowlandEnemies")
+assert north_spawns and south_spawns
+ROAD_SPAWNS.update({name: (48, 48) if chase else (16, 16)
+                    for name, chase in north_spawns.items()})
 for name, (reach_x, reach_y) in ROAD_SPAWNS.items():
     assert f"positions::{name}," in logic_south
     cell = position(name)
     assert cell in seen and tiles[at(*cell)]["collision"] == 0, name
 # Contact reaches 16 pixels beyond a wandering creature's range, and a hunter notices a traveler
 # within three tiles.
-front = door[0], door[1] + 1
-
-
-def clear_of_creatures(x, y):
-    for name, (reach_x, reach_y) in ROAD_SPAWNS.items():
-        sx, sy = (value * 16 for value in position(name))
-        if abs(x - sx) <= reach_x + 16 and abs(y - sy) <= reach_y + 16:
-            return False
-    return True
-
-
 safe = Ground(m)
+danger = bytearray(safe.width * safe.height)
+for name, (reach_x, reach_y) in ROAD_SPAWNS.items():
+    sx, sy = (value * 16 for value in position(name))
+    left, right = max(0, sx - reach_x - 16), min(safe.width, sx + reach_x + 17)
+    row = bytes([1]) * (right - left)
+    for y in range(sy - reach_y - 16, sy + reach_y + 17):
+        offset = y * safe.width
+        danger[offset + left:offset + right] = row
 reachable = {(south_bank[0] * 16, south_bank[1] * 16)}
 queue = deque(reachable)
 while queue:
     x, y = queue.popleft()
     for step in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-        if step not in reachable and safe.clear(*step) and clear_of_creatures(*step):
+        if step not in reachable and safe.clear(*step) and not danger[step[1] * safe.width + step[0]]:
             reachable.add(step)
             queue.append(step)
-assert front in standing_tiles(reachable), "no way to the watchtower avoids the creatures"
+safe_sites = standing_tiles(reachable)
+assert front in safe_sites, "no way to the watchtower avoids the creatures"
+assert position("LandslideNorth") in safe_sites, "no way to the landslide avoids the creatures"
 # Garrick's walk runs along open ground in straight legs from outside the tower to the ruin, and no
 # creature's range reaches it.
 route = next(r for r in m.routes if r["name"] == "GarrickToRuins")
@@ -1872,8 +1904,7 @@ for (x0, y0), (x1, y1) in zip(points, points[1:]):
                    for y in range(min(y0, y1), max(y0, y1) + 1)]
 for cell in walk_cells:
     assert tiles[at(*cell)]["collision"] == 0, f"Garrick's way is blocked at {cell}"
-    assert all(abs(cell[0] - position(n)[0]) > 2 or abs(cell[1] - position(n)[1]) > 1
-               for n in ROAD_SPAWNS if not n.startswith("Tower")), cell
+    assert not danger[(cell[1] * safe.width + cell[0]) * 16], cell
 
 # The other walks that stand in for a character appearing elsewhere. Each runs in straight legs
 # over open ground between the places the story names, clear of everyone who stands in the way.
@@ -1949,6 +1980,29 @@ while decks:
                 queue.append(step)
     crossings.append(crossing)
 assert len(crossings) == 2
+
+# Ordinary wilderness encounters favor the open ground off the roads. The quarry work yard and
+# both stream bridges lie outside the southern enemies' movement.
+south_paving = {(x, y) for y in range(SOUTHLANDS, m.height) for x in range(m.width)
+                if tiles[open_road.data[y * m.width + x]]["symbol"].startswith(("ROAD_", "BRIDGE_"))}
+
+
+def tile_distance(a, b):
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+
+for spawns, roads in ((north_spawns, paving), (south_spawns, south_paving)):
+    assert sum(min(tile_distance(position(name), road) for road in roads) >= 3
+               for name in spawns) * 4 >= len(spawns) * 3
+protected_cells = yard.union(*crossings)
+for name, chase in south_spawns.items():
+    cell = position(name)
+    assert cell in opened_seen - seen and tiles[at(*cell)]["collision"] == 0, name
+    for protected in protected_cells:
+        if chase:
+            assert tile_distance(cell, protected) > 6, (name, protected)
+        else:
+            assert tile_distance(cell, protected) > 2, (name, protected)
 
 
 opened_floor = {(x, y) for y in range(m.height) for x in range(m.width)

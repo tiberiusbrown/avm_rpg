@@ -309,10 +309,10 @@ player hears: see the environment sounds under the music section above.
 
 The outdoor map is 64x96 tiles. Its top third holds the starting clearing, the boulder gate, a
 southern clearing with the mine door of the laser vault, and the village with its river and bridge,
-walled by cliffs, water and woods. Across the bridge is open country with the road, the watchtower,
-a ruin, a pond and an old camp. Where a landslide buries the road, a way leads round it through an
-abandoned quarry into the southern lowlands, with a stream, two bridges, meadows, woods and a great
-oak. The village houses stand at uneven
+walled by cliffs, water and woods. Across the bridge the road runs south to the Stone Guardian's
+landslide, with a single branch west to the watchtower. The ruin stands at the eastern edge,
+past the pond. Defeating the guardian opens the road to the abandoned quarry and the southern
+lowlands, with a stream, two bridges, meadows, woods and a great oak. The village houses stand at uneven
 distances along winding streets with signs by their doors. Alden's home, Eliza's home, Garrick's
 home, the Shop, the Inn and an abandoned house share the village interiors map: face a door and
 press A to enter, and walk out through the exit at the bottom of the room to leave. The lights-out
@@ -323,9 +323,9 @@ their own, all but the first on a map of their own.
 The player collides with their 16x16 square, and puzzle logic moves them tile by tile. See
 [static objects](docs/essential_npcs.md#static-objects).
 
-**This development build requires save version 31.** The traveler's saved party identity is
-`NPC_ALDEN`, so earlier development saves are rejected. The live, pointer-free
-`Game` struct is saved directly from AVM's `.saved` prefix, including 16 defeated-enemy
+**This development build requires save version 32.** It expands the defeat flags and records
+Garrick's movement on the revised countryside routes. Earlier saves are rejected. The live, pointer-free
+`Game` struct is saved directly from AVM's `.saved` prefix, including 32 defeated-enemy
 bits, the shared two-byte respawn countdown and the 64 transient bits of the current visit to an
 interior. Validation checks the countdown,
 unused flag bits, equipment ownership, slot categories, unique wearers and adjusted HP/AP. Supply quantities are validated against the limit of 15.
@@ -425,11 +425,12 @@ reports are verified by the full-LTO guest link.
 ## Overworld encounters
 
 The giant rat in Eliza's bedroom holds still until Alden has chosen how to fight, then chases him.
-A giant bat and a giant rat gather by the old mine, a skeleton and a bat circle the watchtower, and a
-snake, a slime, a giant spider and a wolf roam the south road, all avoidable. Creatures that stand
-together fight as one battle. Victory pays the normal battle rewards and removes the defeated
-creatures before exploration reappears; if Alden fell during a won battle, he comes round with 1 HP.
-None of these creatures returns.
+A giant bat and a giant rat gather by the old mine, and a skeleton and a bat circle the watchtower.
+These quest enemies stay defeated. Ordinary creatures roam the countryside, quarry and lowlands,
+with more encounters off the roads. Some pursue the traveler for a short distance. Encounters
+south of the Stone Guardian usually bring larger groups. Victory pays normal battle rewards and
+removes the defeated creatures before exploration reappears. If Alden fell during a won battle,
+he comes round with 1 HP.
 
 A victory over a respawnable enemy starts or restarts a shared five-minute exploration
 countdown. Menus, dialog, battle and cutscenes pause it. When it expires, **The World

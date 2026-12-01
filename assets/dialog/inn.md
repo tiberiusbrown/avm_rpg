@@ -9,7 +9,7 @@ CORWIN?: A room for the night is 10 gold. Would you like one?
 CORWIN: Thank you kindly. Yours is the only free room: the last one down the hall, at the east end.
 
 ## declined
-CORWIN: Another time, then. The fire's warm whenever you want it.
+CORWIN: Another time, then.
 
 ## short_of_gold
 CORWIN: I'm afraid that isn't quite enough. A room is 10 gold.

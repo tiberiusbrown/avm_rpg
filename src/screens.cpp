@@ -723,6 +723,13 @@ static RPG_NOINLINE void play_cutscene_from_exploration(CUTSCENE scene) {
     reveal_exploration();
 }
 
+// Keep load and opening-cutscene preparation off the exploration and battle paths' stacks.
+static RPG_NOINLINE void load_from_exploration() {
+    game_load();
+    // A load that fails prepares a new game, which opens with its cutscene.
+    cutscene_play(story_cutscene_due());
+}
+
 __attribute__((noinline)) void explore() {
     input_sync();
 
@@ -746,9 +753,7 @@ __attribute__((noinline)) void explore() {
             else if(action == MENU_MAP)
                 map_screen();
             if(action == MENU_LOAD) {
-                game_load();
-                // A load that fails prepares a new game, which opens with its cutscene.
-                cutscene_play(story_cutscene_due());
+                load_from_exploration();
                 update_visible_world(0, false);
                 music_play_area();
                 // Keep the black load frame while rebuilding the saved world. Its first render

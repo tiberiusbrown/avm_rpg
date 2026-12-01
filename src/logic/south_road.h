@@ -9,13 +9,14 @@
 #include "npc_content.h"
 #include "npc_policy.h"
 #include "npc_routes.h"
+#include "stone_guardian.h"
 #include "story.h"
 #include "tile_ids.h"
 
 // The countryside south of the river, in the middle of the outdoor map, with the old
 // watchtower, a ruin and the one room of the watchtower. This header owns Garrick's policy and
-// content, the creatures that roam the countryside, and the handlers of the chest and the cot. The
-// outdoor area's tables are in area_village.h.
+// content, the creatures that roam on both sides of the landslide, and the handlers of the chest
+// and the cot. The outdoor area's tables are in area_village.h.
 
 // A skeleton and a giant bat circle the watchtower, and fight as one group.
 inline constexpr BattleEncounter PROGMEM BATTLE_WATCHTOWER =
@@ -103,13 +104,91 @@ using SouthRoadEnemies =
              EnemySpawn<positions::TowerBat, &BATTLE_WATCHTOWER, 18, ENEMY_WANDER, SPEED_NORMAL, 0,
                         RESPAWN_NEVER, TowerHooks, TOWER_SETTINGS>,
              EnemySpawn<positions::RoadSnake, &BATTLE_ROAD_SNAKE, 21, ENEMY_WANDER, SPEED_NORMAL, 0,
-                        RESPAWN_NEVER, RoadHooks, ROAD_WANDER_SETTINGS>,
+                        RESPAWN_REMEMBER, RoadHooks, ROAD_WANDER_SETTINGS>,
              EnemySpawn<positions::RoadSlime, &BATTLE_ROAD_SLIME, 22, ENEMY_WANDER, SPEED_NORMAL, 0,
-                        RESPAWN_NEVER, RoadHooks, ROAD_WANDER_SETTINGS>,
+                        RESPAWN_REMEMBER, RoadHooks, ROAD_WANDER_SETTINGS>,
              EnemySpawn<positions::RoadSpider, &BATTLE_ROAD_SPIDER, 19, ENEMY_CHASE, SPEED_NORMAL,
-                        0, RESPAWN_NEVER, RoadHooks, ROAD_HUNTER_SETTINGS>,
+                        0, RESPAWN_REMEMBER, RoadHooks, ROAD_HUNTER_SETTINGS>,
              EnemySpawn<positions::RoadWolf, &BATTLE_ROAD_WOLF, 17, ENEMY_CHASE, SPEED_NORMAL, 0,
-                        RESPAWN_NEVER, RoadHooks, ROAD_HUNTER_SETTINGS>>;
+                        RESPAWN_REMEMBER, RoadHooks, ROAD_HUNTER_SETTINGS>>;
+
+template <TilePos POS, BattleEncounter const PROGMEM* BATTLE, uint8_t ROW, typename Hooks,
+          ENEMY_BEHAVIOR MODE = ENEMY_WANDER>
+using WildernessSpawn = EnemySpawn<POS, BATTLE, ROW, MODE, SPEED_NORMAL, 0, RESPAWN_REMEMBER, Hooks>;
+
+// Most encounters between the bridge and the landslide are small wildlife groups.
+inline constexpr BattleEncounter PROGMEM BATTLE_MEADOW_BAT =
+    battle_encounter(ENEMY_GIANT_BAT);
+inline constexpr BattleEncounter PROGMEM BATTLE_EAST_MEADOW_BEETLE =
+    battle_encounter(ENEMY_GIANT_BEETLE);
+inline constexpr BattleEncounter PROGMEM BATTLE_CAMP_RATS =
+    battle_encounter(ENEMY_GIANT_RAT, ENEMY_GIANT_RAT);
+inline constexpr BattleEncounter PROGMEM BATTLE_FORK_SNAKES =
+    battle_encounter(ENEMY_SNAKE, ENEMY_SNAKE);
+inline constexpr BattleEncounter PROGMEM BATTLE_WEST_BANK_BAT =
+    battle_encounter(ENEMY_GIANT_BAT, ENEMY_GIANT_RAT);
+inline constexpr BattleEncounter PROGMEM BATTLE_HILLSIDE_SKELETON =
+    battle_encounter(ENEMY_SKELETON, ENEMY_GIANT_RAT);
+inline constexpr BattleEncounter PROGMEM BATTLE_POND_SPIDERS =
+    battle_encounter(ENEMY_GIANT_SPIDER, ENEMY_GIANT_BAT);
+inline constexpr BattleEncounter PROGMEM BATTLE_RIDGE_BRUTE =
+    battle_encounter(ENEMY_BRUTE, ENEMY_GIANT_BEETLE);
+
+using CountrysideEnemies = TypeList<
+    WildernessSpawn<positions::MeadowBat, &BATTLE_MEADOW_BAT, 18, RoadHooks>,
+    WildernessSpawn<positions::EastMeadowBeetle, &BATTLE_EAST_MEADOW_BEETLE, 20, RoadHooks, ENEMY_CHASE>,
+    WildernessSpawn<positions::CampRats, &BATTLE_CAMP_RATS, 16, RoadHooks>,
+    WildernessSpawn<positions::ForkSnakes, &BATTLE_FORK_SNAKES, 21, RoadHooks>,
+    WildernessSpawn<positions::WestBankBat, &BATTLE_WEST_BANK_BAT, 18, RoadHooks>,
+    WildernessSpawn<positions::HillsideSkeleton, &BATTLE_HILLSIDE_SKELETON, 23, RoadHooks>,
+    WildernessSpawn<positions::PondSpiders, &BATTLE_POND_SPIDERS, 19, RoadHooks, ENEMY_CHASE>,
+    WildernessSpawn<positions::RidgeBrute, &BATTLE_RIDGE_BRUTE, 25, RoadHooks>>;
+
+struct LowlandHooks : EnemyHooks {
+    static bool available() {
+        return stone_guardian_fallen();
+    }
+};
+
+// Larger groups roam the quarry and lowlands. The crag and far east have tougher optional fights.
+inline constexpr BattleEncounter PROGMEM BATTLE_QUARRY_BEETLES =
+    battle_encounter(ENEMY_GIANT_BEETLE, ENEMY_GIANT_BEETLE);
+inline constexpr BattleEncounter PROGMEM BATTLE_QUARRY_BRUTE =
+    battle_encounter(ENEMY_BRUTE, ENEMY_GOBLIN);
+inline constexpr BattleEncounter PROGMEM BATTLE_QUARRY_GHOST =
+    battle_encounter(ENEMY_GHOST, ENEMY_GIANT_BAT);
+inline constexpr BattleEncounter PROGMEM BATTLE_LOWLAND_MUSHROOM =
+    battle_encounter(ENEMY_MUSHROOM, ENEMY_SLIME);
+inline constexpr BattleEncounter PROGMEM BATTLE_OAK_SPIDERS =
+    battle_encounter(ENEMY_GIANT_SPIDER, ENEMY_SNAKE, ENEMY_GIANT_BAT);
+inline constexpr BattleEncounter PROGMEM BATTLE_STREAM_BEETLE =
+    battle_encounter(ENEMY_GIANT_BEETLE, ENEMY_MUSHROOM);
+inline constexpr BattleEncounter PROGMEM BATTLE_EAST_ROAD_GOBLIN =
+    battle_encounter(ENEMY_GOBLIN, ENEMY_ZOMBIE);
+inline constexpr BattleEncounter PROGMEM BATTLE_CRAG_SKELETON =
+    battle_encounter(ENEMY_SKELETON, ENEMY_ZOMBIE, ENEMY_GIANT_BAT);
+inline constexpr BattleEncounter PROGMEM BATTLE_WEST_MEADOW_WOLVES =
+    battle_encounter(ENEMY_WOLF, ENEMY_WOLF, ENEMY_GIANT_SPIDER);
+inline constexpr BattleEncounter PROGMEM BATTLE_SOUTH_MEADOW_WOLF =
+    battle_encounter(ENEMY_WOLF, ENEMY_GIANT_SPIDER);
+inline constexpr BattleEncounter PROGMEM BATTLE_FAR_BANK_MUSHROOM =
+    battle_encounter(ENEMY_MUSHROOM, ENEMY_SLIME, ENEMY_GIANT_RAT);
+inline constexpr BattleEncounter PROGMEM BATTLE_EAST_LOWLAND_BRUTE =
+    battle_encounter(ENEMY_BRUTE, ENEMY_GOBLIN, ENEMY_GIANT_BEETLE);
+
+using LowlandEnemies = TypeList<
+    WildernessSpawn<positions::QuarryBeetles, &BATTLE_QUARRY_BEETLES, 20, LowlandHooks>,
+    WildernessSpawn<positions::QuarryBrute, &BATTLE_QUARRY_BRUTE, 25, LowlandHooks>,
+    WildernessSpawn<positions::QuarryGhost, &BATTLE_QUARRY_GHOST, 27, LowlandHooks, ENEMY_CHASE>,
+    WildernessSpawn<positions::LowlandMushroom, &BATTLE_LOWLAND_MUSHROOM, 28, LowlandHooks>,
+    WildernessSpawn<positions::OakSpiders, &BATTLE_OAK_SPIDERS, 19, LowlandHooks, ENEMY_CHASE>,
+    WildernessSpawn<positions::StreamBeetle, &BATTLE_STREAM_BEETLE, 20, LowlandHooks>,
+    WildernessSpawn<positions::EastRoadGoblin, &BATTLE_EAST_ROAD_GOBLIN, 26, LowlandHooks>,
+    WildernessSpawn<positions::CragSkeleton, &BATTLE_CRAG_SKELETON, 23, LowlandHooks>,
+    WildernessSpawn<positions::WestMeadowWolves, &BATTLE_WEST_MEADOW_WOLVES, 17, LowlandHooks, ENEMY_CHASE>,
+    WildernessSpawn<positions::SouthMeadowWolf, &BATTLE_SOUTH_MEADOW_WOLF, 17, LowlandHooks, ENEMY_CHASE>,
+    WildernessSpawn<positions::FarBankMushroom, &BATTLE_FAR_BANK_MUSHROOM, 28, LowlandHooks>,
+    WildernessSpawn<positions::EastLowlandBrute, &BATTLE_EAST_LOWLAND_BRUTE, 25, LowlandHooks>>;
 
 namespace handler_impl {
 

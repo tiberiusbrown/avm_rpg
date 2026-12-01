@@ -329,9 +329,10 @@ every second frame, uses priority 2 and respawns at The World Remembers. Enemies
 priority as friendly actors.
 
 `src/logic/enemy_catalog.h` joins the area lists and derives `ENEMY_SPAWN_COUNT` at compile
-time. A spawn's NPC ID and defeat flag are `NPC_ENEMY_FIRST + index` and
-`FLAG_ENEMY_FIRST + index`, where the index is its position in the joined list.
-The save format reserves 16 defeat bits, independent of how many spawns are authored.
+time. A spawn's NPC ID is `NPC_ENEMY_FIRST + index` and its defeat flag is
+`enemy_defeated_flag_at(index)`, where the index is its position in the joined list.
+The save format reserves 32 defeat bits. The first 16 start at `FLAG_ENEMY_FIRST`;
+the next 16 start at `FLAG_ENEMY_EXTRA_FIRST` after Garrick's record.
 Unused defeat bits must be clear. Increasing that capacity or changing the saved layout
 requires a save-version bump.
 

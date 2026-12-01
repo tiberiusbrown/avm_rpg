@@ -8,14 +8,13 @@ static constexpr RoutePoint PROGMEM BramStepsAside_POINTS[] = {
 };
 static constexpr NpcRoute PROGMEM BramStepsAside_ROUTE{BramStepsAside_POINTS, 3, ROUTE_ONCE, 0, 1};
 static constexpr RoutePoint PROGMEM GarrickToBridge_POINTS[] = {
-    {29, 53},
-    {36, 53},
+    {55, 52},
+    {51, 52},
+    {51, 50},
+    {38, 50},
+    {36, 50},
     {36, 47},
-    {33, 47},
-    {33, 44},
-    {31, 44},
-    {31, 40},
-    {34, 40},
+    {34, 47},
     {34, 38},
     {40, 38},
     {40, 36},
@@ -23,18 +22,16 @@ static constexpr RoutePoint PROGMEM GarrickToBridge_POINTS[] = {
     {45, 30},
     {44, 30},
 };
-static constexpr NpcRoute PROGMEM GarrickToBridge_ROUTE{GarrickToBridge_POINTS, 14, ROUTE_ONCE, 0, 1};
+static constexpr NpcRoute PROGMEM GarrickToBridge_ROUTE{GarrickToBridge_POINTS, 13, ROUTE_ONCE, 0, 1};
 static constexpr RoutePoint PROGMEM GarrickToRuins_POINTS[] = {
     {12, 52},
-    {18, 52},
-    {18, 53},
-    {22, 53},
-    {22, 54},
-    {27, 54},
-    {27, 53},
-    {29, 53},
+    {38, 52},
+    {38, 50},
+    {51, 50},
+    {51, 52},
+    {55, 52},
 };
-static constexpr NpcRoute PROGMEM GarrickToRuins_ROUTE{GarrickToRuins_POINTS, 8, ROUTE_ONCE, 0, 1};
+static constexpr NpcRoute PROGMEM GarrickToRuins_ROUTE{GarrickToRuins_POINTS, 6, ROUTE_ONCE, 0, 1};
 static constexpr RoutePoint PROGMEM GarrickWalksHome_POINTS[] = {
     {44, 30},
     {45, 30},

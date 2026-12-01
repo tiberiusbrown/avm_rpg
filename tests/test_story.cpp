@@ -759,6 +759,44 @@ static void stone_guardian() {
     CHECK(landslide_open() && encounter_run() && story_stub_battles() == 1);
 }
 
+static void wilderness_encounters() {
+    constexpr uint8_t CAMP_RATS = 12, QUARRY_BEETLES = 18;
+    constexpr FLAG rats_defeated = enemy_defeated_flag_at(CAMP_RATS);
+    constexpr FLAG beetles_defeated = enemy_defeated_flag_at(QUARRY_BEETLES);
+    static_assert(rats_defeated < FLAG_ENEMY_END && beetles_defeated >= FLAG_ENEMY_EXTRA_FIRST);
+    constexpr TilePos camp = positions::CampRats, quarry = positions::QuarryBeetles;
+    constexpr TilePos beside_camp{camp.area, camp.x + 1, camp.y};
+    constexpr TilePos beside_quarry{quarry.area, quarry.x + 1, quarry.y};
+
+    settled_game();
+    CHECK(npc_location(enemy_id(CAMP_RATS)) == NO_LOCATION);
+    CHECK(npc_location(enemy_id(QUARRY_BEETLES)) == NO_LOCATION);
+
+    debug_start(DEBUG_START_WATCHMAN_BRIDGE);
+    story_stub_reset(BATTLE_VICTORY);
+    fight_beside(beside_camp, &BATTLE_CAMP_RATS);
+    CHECK(game.get_flag(rats_defeated) && !npc_find(enemy_id(CAMP_RATS)));
+    CHECK(game.remember_timer == REMEMBER_DELAY_FRAMES);
+    CHECK(npc_location(enemy_id(QUARRY_BEETLES)) == NO_LOCATION);
+
+    game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
+    fight_beside(beside_quarry, &BATTLE_QUARRY_BEETLES);
+    CHECK(game.get_flag(beetles_defeated) && !npc_find(enemy_id(QUARRY_BEETLES)));
+    reload();
+    CHECK(game.get_flag(rats_defeated) && game.get_flag(beetles_defeated));
+    CHECK(npc_location(enemy_id(QUARRY_BEETLES)) == NO_LOCATION);
+
+    game.remember_timer = 1;
+    CHECK(remember_tick());
+    remember_reset();
+    CHECK(!game.get_flag(rats_defeated) && !game.get_flag(beetles_defeated));
+    CHECK(stone_guardian_fallen() && game.get_flag(FLAG_RAT_DEFEATED));
+    stand(beside_quarry);
+    CHECK(at_site(enemy_id(QUARRY_BEETLES), quarry));
+    stand(beside_camp);
+    CHECK(at_site(enemy_id(CAMP_RATS), camp));
+}
+
 // Nothing of the first of Bram's quests shows before it starts; its creatures fight as one group,
 // the mark is noticed where it shows, and the report opens the bridge.
 static void trouble_close_to_home() {
@@ -2303,6 +2341,7 @@ static void signs() {
         {positions::BramSign, "Bram's home."},
         {positions::ShopSign, "Shop."},
         {positions::InnSign, "Inn."},
+        {positions::SouthRoadForkSign, "West: Watchtower.\nNorth: Village.\nSouth: Stonehaven."},
         {positions::GarrickSign, "Garrick's home."},
         {positions::AbandonedHouseSign, "An old house."},
         {positions::BarnSign, "A storehouse."},
@@ -2367,6 +2406,7 @@ int main() {
     missing_watchman();
     companions();
     stone_guardian();
+    wilderness_encounters();
     lights_out_cave();
     laser_vault();
     residents();
