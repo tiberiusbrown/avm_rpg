@@ -244,17 +244,29 @@ static constexpr AttackGaps ATTACK_GAPS = make_attack_gaps();
 struct ScoreRules {
     uint8_t units[BATTLE_UNIT_CAPACITY];
     uint8_t extended;
+    int16_t strike_bound, gap_bound;
 };
 
 static constexpr uint8_t SCORE_ATTACK_MASK = 0x0F, SCORE_SLOW = 0x10, SCORE_EXTENDED = 0x20;
 static_assert(ATTACK_CLASS_COUNT <= SCORE_ATTACK_MASK + 1);
 
+static constexpr uint8_t MAX_ATTACK_GAP = [] {
+    uint8_t largest = 0;
+    for(auto const& attack : ATTACK_GAPS.cells)
+        for(uint8_t gap : attack)
+            if(gap > largest)
+                largest = gap;
+    return largest;
+}();
+
 RPG_NOINLINE static void score_rules(BattleState const& state, ScoreRules& rules) {
     rules.extended = 0;
+    uint8_t party = 0, enemies = 0;
     for(uint8_t i = 0; i < state.unit_count; ++i) {
         auto const& unit = state.units[i];
         if(!unit.hp)
             continue;
+        ++(unit.team == BATTLE_PARTY ? party : enemies);
         uint8_t attack = battle_attack_class(unit.id);
         uint8_t flags = ATTACK_GAPS.slow[battle_movement_class(unit.id)] ? SCORE_SLOW : 0;
         if(has_extended_attack(unit, attack)) {
@@ -263,6 +275,10 @@ RPG_NOINLINE static void score_rules(BattleState const& state, ScoreRules& rules
         }
         rules.units[i] = (uint8_t)(attack | flags);
     }
+    // Descendants never gain units. Each pair contributes at most a 50% formation bonus to
+    // each strike, and the gap can be doubled for a slow mover.
+    rules.strike_bound = (int16_t)(party * enemies * (UTILITY_STRIKE_LATER * 3 / 2));
+    rules.gap_bound = (int16_t)(2 * MAX_ATTACK_GAP * (enemies * UTILITY_GAP + UTILITY_NEAREST));
 }
 
 static uint8_t table_gap(uint8_t const* gaps, uint8_t dx, uint8_t dy) {
@@ -398,10 +414,27 @@ RPG_NOINLINE static int16_t party_win_score(BattleState const& state) {
     return score;
 }
 
+template <bool bounded = false>
 RPG_NOINLINE static int16_t score_position(BattleState const& state, BATTLE_TEAM side,
-                                           ScoreRules const& rules) {
+                                           ScoreRules const& rules, int16_t alpha = -SCORE_INFINITE,
+                                           int16_t beta = SCORE_INFINITE) {
     uint8_t party_mask = 0, enemy_mask = 0;
     int16_t utility = material_utility(state, party_mask, enemy_mask);
+    if constexpr(bounded) {
+        // The other side acts next in a nonterminal leaf. Its strikes are worth twice as
+        // much. Gap penalties favor the party and hurt the enemy.
+        static_assert(UTILITY_STRIKE_NOW == 2 * UTILITY_STRIKE_LATER);
+        int16_t material = side == BATTLE_ENEMY ? utility : (int16_t)-utility;
+        int16_t strike = rules.strike_bound, gap = rules.gap_bound;
+        if(party_mask && enemy_mask) {
+            int16_t upper = (int16_t)(material + strike + (side == BATTLE_PARTY ? gap : 0));
+            // Keep the fail-low value in the positional range even if alpha is a win score.
+            if(upper <= alpha)
+                return upper;
+            if(material - 2 * strike - (side == BATTLE_ENEMY ? gap : 0) >= beta)
+                return beta;
+        }
+    }
     if(party_mask)
         utility = position_utility(state, rules, party_mask, enemy_mask, utility);
     uint8_t extended = (uint8_t)(rules.extended & (party_mask | enemy_mask));
@@ -687,10 +720,45 @@ static void promote(uint8_t* actions, uint8_t to, uint8_t count, uint8_t wanted)
     }
 }
 
-// Prepares a node for its children: its legal actions in search order from `base` in the action
-// stack followed by its pass candidate. The root moves `first` to the front; a deeper
-// ply moves its killer to the front of its moves. A node whose children are all leaves skips the
-// approach ordering of its moves, which costs more than the leaves it saves.
+// A bounded reply can try its strongest attack before ordering the remaining actions. The high
+// bit of `next` marks the deferred ordering, and the last slot temporarily holds the remaining
+// attack count. Restore Pass before trying the rest of the list.
+static constexpr uint8_t DEFERRED_ORDER = 0x80;
+static_assert(ACTION_STACK_CAPACITY < DEFERRED_ORDER);
+
+RPG_NOINLINE static void promote_best_attack(BattleState const& state, uint8_t* actions,
+                                             uint8_t attacks) {
+    uint8_t best = 0;
+    int16_t best_impact = INT16_MIN;
+    for(uint8_t i = 0; i < attacks; ++i) {
+        BattleAction action = battle_unpack(actions[i]);
+        uint8_t victim = battle_unit_at(state, action.destination);
+        BattleAttackImpact impact = battle_attack_impact(state, action.unit_index, victim);
+        // One kill outweighs the full range of net damage.
+        int16_t force = (int16_t)(512 * impact.kills + impact.damage - impact.reflected);
+        if(force > best_impact) {
+            best_impact = force;
+            best = i;
+        }
+    }
+    promote(actions, 0, attacks, actions[best]);
+}
+
+static inline __attribute__((always_inline)) void order_with_pass(BattleState const& state,
+                                                                  uint8_t* actions, uint8_t count,
+                                                                  uint8_t attacks, uint8_t ply,
+                                                                  bool approach, uint16_t first) {
+    uint8_t quiet = count ? order_actions(state, actions, count, attacks, approach) : 0;
+    uint8_t pass = battle_pass_marker(state);
+    actions[count++] = pass;
+    if(ply == 0 && first < 256)
+        promote(actions, 0, count, (uint8_t)first);
+    else if(ply && killers[ply] != pass)
+        promote(actions, quiet, count, killers[ply]);
+}
+
+// Legal actions from `base` in the action stack followed by Pass. A node whose children are all
+// leaves skips approach ordering, which costs more than the leaves it saves.
 static inline __attribute__((always_inline)) void start(uint8_t ply, BattleState const& state,
                                                         uint8_t base, uint8_t depth,
                                                         uint16_t first) {
@@ -698,16 +766,16 @@ static inline __attribute__((always_inline)) void start(uint8_t ply, BattleState
     uint8_t* actions = battle_action_scratch + base;
     uint8_t attacks = 0;
     uint8_t count = battle_actions(state, actions, attacks);
-    uint8_t quiet =
-        count ? order_actions(state, actions, count, attacks, ply + 1 < depth) : 0;
-    uint8_t pass = battle_pass_marker(state);
-    actions[count++] = pass;
-    if(ply == 0 && first < 256)
-        promote(actions, 0, count, (uint8_t)first);
-    else if(ply && killers[ply] != pass)
-        promote(actions, quiet, count, killers[ply]);
     node.next = base;
-    node.end = (uint8_t)(base + count);
+    node.end = (uint8_t)(base + count + 1);
+    if(ply && attacks && count > 1 && plies[ply - 1].alpha != -SCORE_INFINITE) {
+        if(attacks > 1)
+            promote_best_attack(state, actions, attacks);
+        actions[count] = (uint8_t)(attacks - 1);
+        node.next |= DEFERRED_ORDER;
+        return;
+    }
+    order_with_pass(state, actions, count, attacks, ply, ply + 1 < depth, first);
 }
 
 // Credits a child's score, already from this node's perspective. Once alpha reaches beta, or the
@@ -802,7 +870,7 @@ search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t fi
             uint8_t taken = parent_node.next;
             if(ply == 0 && score > parent_node.alpha)
                 root_best = root_child;
-            if(absorb(parent_node, score, ply) && taken <= parent_node.end)
+            if(absorb(parent_node, score, ply) && !(taken & DEFERRED_ORDER))
                 note_cutoff(ply == 0 ? root : ply_state[ply - 1], ply,
                             battle_action_scratch[taken - 1]);
             continue;
@@ -816,7 +884,18 @@ search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t fi
             until = report_progress(whole_budget, (uint16_t)(used + nodes));
 
         BattleState const& parent = ply == 0 ? root : ply_state[ply - 1];
-        uint8_t packed = battle_action_scratch[node.next++];
+        uint8_t index = node.next;
+        if(index & DEFERRED_ORDER) {
+            index ^= DEFERRED_ORDER;
+            if(index != plies[ply - 1].end) {
+                uint8_t* actions = battle_action_scratch + index;
+                uint8_t count = (uint8_t)(node.end - index - 1);
+                order_with_pass(parent, actions, count, actions[count], ply, ply + 1 < depth, 256);
+                node.next = index;
+            }
+        }
+        uint8_t packed = battle_action_scratch[index];
+        ++node.next;
         bool pass = packed == battle_pass_marker(parent);
         if(ply == 0)
             root_child = packed;
@@ -844,10 +923,13 @@ search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t fi
                 ++stats.leaves;
             BATTLE_TEAM side = side_at(root.turn, ply);
             int16_t score = child.ended ? terminal_score(child, side, ply + 1)
-                                        : score_position(child, side, rules);
+                                        : score_position<true>(child, side, rules, node.alpha,
+                                                               ply ? (int16_t)-plies[ply - 1].alpha
+                                                                   : SCORE_INFINITE);
             if(ply == 0 && score > node.alpha)
                 root_best = packed;
-            if(absorb(node, score, ply) && !pass)
+            bool ordered = !(node.next & DEFERRED_ORDER);
+            if(absorb(node, score, ply) && ordered && !pass)
                 note_cutoff(parent, ply, packed);
         }
     }

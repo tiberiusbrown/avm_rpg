@@ -426,6 +426,42 @@ capacity for those additions.
 
 ## Battle search
 
+### Attack ordering and bounded leaf scoring (2026-11-30)
+
+At a non-root node with a finite cutoff score and multiple unit actions, the search tries an
+attack before ordering the rest. It prefers more predicted kills, then higher net damage. The
+existing action list holds the remaining attack count in the Pass slot until Pass is restored.
+When the first attack cuts off the node, the rest of the ordering work is skipped.
+
+Leaf scoring uses the material score and conservative bounds on the remaining strike and gap
+terms. The root's living unit counts bound every descendant. When the bounds settle the
+alpha-beta comparison, the search skips the exact positional score. Comparing this change
+against attack ordering alone across 95,326 simulated enemy decisions gave identical actions,
+scores, completed depths and work counts.
+
+RelWithDebInfo with full LTO, measured across the same 17 AVM decision fixtures at 16 MHz.
+All 17 actions and completed depths matched across the three versions.
+
+| AVM probe metric | Before | Attack ordering | Both changes |
+|---|---:|---:|---:|
+| Mean decision | 0.882 s | 0.845 s | 0.796 s |
+| Opening | 0.832 s | 0.782 s | 0.770 s |
+| Three a side, the slowest fixture | 1.924 s | 1.897 s | 1.927 s |
+| Shipping static RAM | 708 B | 708 B | 708 B |
+
+The combined build has complete stack bounds of 245 bytes at the normal start and 253 bytes
+with Guardian Veteran selected.
+
+In 8,000 paired simulations, the combined changes won 2,108 battles against the baseline's
+2,110. Against the search-based party alone, the win count was 242 versus 243. The simulations
+used random, greedy and search-based party play with available specials.
+
+Two other ideas were tested in host prototypes. Adding one party special that improved the
+immediate score and changed a kill or enemy displacement won 2,139 of 8,000 battles, including
+245 against the search-based party. Selecting the extra reply required about eleven additional
+action simulations per enemy decision. Accepting a challenger from an unfinished deeper
+iteration won 2,097 battles, including 236 against the search-based party.
+
 ### Starting deeper iterations (2026-11-30)
 
 Each iteration starts when the remaining node budget covers twice the nodes used by the last
