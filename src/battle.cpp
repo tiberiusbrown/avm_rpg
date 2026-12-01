@@ -1131,10 +1131,10 @@ RPG_NOINLINE static uint8_t append_moves(MovementInfo const& move, uint8_t cell,
     return count;
 }
 
-// The enumeration behind battle_actions and battle_unit_actions, for units first to end - 1. The
-// row occupancy masks are four bytes on the stack, built once per call.
+// The row occupancy masks are four bytes on the stack, built once per call.
+template <bool moves_only = false>
 static uint8_t battle_enumerate(BattleState const& state, uint8_t first, uint8_t end, uint8_t* out,
-                                uint8_t& attacks) {
+                                uint8_t& attacks, bool defer_moves = false) {
     uint8_t count = 0;
     attacks = 0;
     if(state.ended)
@@ -1152,45 +1152,49 @@ static uint8_t battle_enumerate(BattleState const& state, uint8_t first, uint8_t
                 (uint8_t)(rows[battle_row(unit.cell)] | (1 << battle_column(unit.cell)));
     }
 
-    // Each acting unit checks the opponents in slot order. A shot longer than one cell usually
-    // needs every cell between to be empty.
-    for(uint8_t a = first; a < end; ++a) {
-        BattleUnit const& actor = state.units[a];
-        if(!actor.hp || actor.team != state.turn)
-            continue;
-        auto const& attack = ATTACK_INFO[battle_attack_class(actor.id)];
-        uint8_t lo = attack.attack_min, hi = attack.attack_max;
-        auto geometry = attack.geometry;
-        bool capstone = battle_attack_rank(actor) >= PERK_TRACK_RANKS;
-        for(uint8_t v = 0; v < state.unit_count; ++v) {
-            BattleUnit const& target = state.units[v];
-            if(!target.hp || target.team == actor.team)
+    if constexpr(!moves_only) {
+        // Each acting unit checks the opponents in slot order. A shot longer than one cell
+        // usually needs every cell between to be empty.
+        for(uint8_t a = first; a < end; ++a) {
+            BattleUnit const& actor = state.units[a];
+            if(!actor.hp || actor.team != state.turn)
                 continue;
-            uint8_t distance = attack_distance(geometry, actor.cell, target.cell);
-            if(distance < lo || distance > hi) {
-                if(!capstone)
+            auto const& attack = ATTACK_INFO[battle_attack_class(actor.id)];
+            uint8_t lo = attack.attack_min, hi = attack.attack_max;
+            auto geometry = attack.geometry;
+            bool capstone = battle_attack_rank(actor) >= PERK_TRACK_RANKS;
+            for(uint8_t v = 0; v < state.unit_count; ++v) {
+                BattleUnit const& target = state.units[v];
+                if(!target.hp || target.team == actor.team)
                     continue;
-                distance = capstone_attack_range(state, a, v, distance);
-                if(!distance)
-                    continue;
+                uint8_t distance = attack_distance(geometry, actor.cell, target.cell);
+                if(distance < lo || distance > hi) {
+                    if(!capstone)
+                        continue;
+                    distance = capstone_attack_range(state, a, v, distance);
+                    if(!distance)
+                        continue;
+                }
+                if(distance > 1) {
+                    int8_t delta = (int8_t)(battle_row(actor.cell) == battle_row(target.cell)
+                                                ? 1
+                                                : BATTLE_COLUMNS);
+                    if(target.cell < actor.cell)
+                        delta = (int8_t)-delta;
+                    uint8_t c = (uint8_t)(actor.cell + delta);
+                    while(c != target.cell && !battle_occupied(rows, c))
+                        c = (uint8_t)(c + delta);
+                    if(c != target.cell && (distance != THROUGH_THE_RANKS_RANGE ||
+                                            !battle_reach_through_ally(state, actor, target.cell)))
+                        continue;
+                }
+                out[count++] = (uint8_t)(a << 5 | target.cell);
             }
-            if(distance > 1) {
-                int8_t delta =
-                    (int8_t)(battle_row(actor.cell) == battle_row(target.cell) ? 1
-                                                                               : BATTLE_COLUMNS);
-                if(target.cell < actor.cell)
-                    delta = (int8_t)-delta;
-                uint8_t c = (uint8_t)(actor.cell + delta);
-                while(c != target.cell && !battle_occupied(rows, c))
-                    c = (uint8_t)(c + delta);
-                if(c != target.cell && (distance != THROUGH_THE_RANKS_RANGE ||
-                                        !battle_reach_through_ally(state, actor, target.cell)))
-                    continue;
-            }
-            out[count++] = (uint8_t)(a << 5 | target.cell);
         }
+        attacks = count;
+        if(defer_moves && attacks)
+            return attacks;
     }
-    attacks = count;
 
     uint8_t guards = movement_guards(state, state.turn);
     for(uint8_t a = first; a < end; ++a) {
@@ -1221,8 +1225,14 @@ static uint8_t battle_enumerate(BattleState const& state, uint8_t first, uint8_t
     return count;
 }
 
-uint8_t battle_actions(BattleState const& state, uint8_t* out, uint8_t& attacks) {
-    return battle_enumerate(state, 0, state.unit_count, out, attacks);
+RPG_NOINLINE uint8_t battle_actions(BattleState const& state, uint8_t* out, uint8_t& attacks,
+                                   bool defer_moves) {
+    return battle_enumerate(state, 0, state.unit_count, out, attacks, defer_moves);
+}
+
+RPG_NOINLINE uint8_t battle_moves(BattleState const& state, uint8_t* out) {
+    uint8_t attacks;
+    return battle_enumerate<true>(state, 0, state.unit_count, out, attacks);
 }
 
 uint8_t battle_unit_actions(BattleState const& state, uint8_t unit_index, uint8_t* out,

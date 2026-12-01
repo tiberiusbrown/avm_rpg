@@ -1640,15 +1640,24 @@ static void utility_weights() {
     wolf_closer.units[3].cell = cell(6, 3);
     CHECK(battle_score(wolf_closer, BATTLE_ENEMY, 0) - battle_score(wolves, BATTLE_ENEMY, 0) == 20);
 
-    // Strikes count by the real rules. A party archer and a party spearman in the same cell differ
-    // only in reach, so the scores differ only in strikes: with the enemy to act, an archer shot in
-    // reply at range three costs the enemy 60, and the spearman cannot reach.
+    // A party archer and spearman in the same cell differ only in reach. A shot in reply at range
+    // three costs the enemy 80 including the clear shot bonus, and the spearman cannot reach.
     BattleState archer = board(BATTLE_ENEMY, {{1, 1, BATTLE_TEST_ARCHER, BATTLE_PARTY, 4},
                                               {4, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 4},
                                               {0, 3, BATTLE_TEST_FIGHTER, BATTLE_PARTY, 4}});
     BattleState spearman = archer;
     spearman.units[0].id = BATTLE_TEST_SPEARMAN;
-    CHECK(battle_score(archer, BATTLE_ENEMY, 0) - battle_score(spearman, BATTLE_ENEMY, 0) == -60);
+    CHECK(battle_score(archer, BATTLE_ENEMY, 0) - battle_score(spearman, BATTLE_ENEMY, 0) == -80);
+    // Two equally good shots still leave the party one strike on its turn.
+    BattleState two_archers = archer;
+    two_archers.units[2].cell = cell(4, 3);
+    int16_t one_shot = battle_score(two_archers, BATTLE_ENEMY, 0);
+    two_archers.units[2].id = BATTLE_TEST_ARCHER;
+    CHECK(battle_score(two_archers, BATTLE_ENEMY, 0) == one_shot);
+    // Losing one HP also makes the archer's shot lethal at base damage.
+    BattleState killable = archer;
+    --killable.units[1].hp;
+    CHECK(battle_score(killable, BATTLE_ENEMY, 0) - battle_score(archer, BATTLE_ENEMY, 0) == -135);
     // A unit in the line blocks the shot, so the two score the same.
     BattleState archer_blocked = archer;
     archer_blocked.units[2].cell = cell(2, 1);
@@ -1961,12 +1970,13 @@ static void budget_boundaries() {
     battle_think(s, BATTLE_AI_DEPTH, (uint16_t)(n[0] - 1));
     CHECK(battle_search_stats().completed == 0 && battle_search_stats().exhausted);
 
-    // The opening cannot finish depth four within the game's budget. Stop at the last completed
+    // This budget finishes depth three but cannot finish depth four. Stop at the last completed
     // result without spending the remaining nodes on that iteration.
     uint16_t three = (uint16_t)(n[0] + n[1] + n[2]);
-    CHECK(three < BATTLE_AI_NODE_BUDGET && three + n[3] > BATTLE_AI_NODE_BUDGET);
+    constexpr uint16_t test_budget = 480;
+    CHECK(three < test_budget && three + n[3] > test_budget);
     BattleSearchResult third = battle_think(s, 3, 0);
-    BattleSearchResult cut = battle_think(s, BATTLE_AI_DEPTH, BATTLE_AI_NODE_BUDGET);
+    BattleSearchResult cut = battle_think(s, BATTLE_AI_DEPTH, test_budget);
     BattleSearchStats stopped = battle_search_stats();
     CHECK(stopped.completed == 3 && !stopped.exhausted && stopped.iteration_nodes[3] == 0);
     CHECK(stopped.nodes == three && same_state(s, untouched));
@@ -2287,11 +2297,16 @@ static void four_a_side() {
 
     // The enemy's budgeted choice on a full board is a completed iteration's, and legal.
     // The budget scales down with more living units.
-    CHECK(battle_ai_budget(fresh()) == BATTLE_AI_NODE_BUDGET && battle_ai_budget(enemy) == 240);
+    CHECK(battle_ai_budget(fresh()) == BATTLE_AI_NODE_BUDGET && battle_ai_budget(enemy) == 120);
+    BattleState duel = fresh();
+    duel.units[ARCHER].hp = 0;
+    CHECK(battle_ai_budget(duel) == 156);
+    duel.units[WOLF].hp = 0;
+    CHECK(battle_ai_budget(duel) == 264);
     BattleState six = enemy;
     six.units[0].hp = 0;
     six.units[4].hp = 0;
-    CHECK(battle_ai_budget(six) == 320);
+    CHECK(battle_ai_budget(six) == 160);
     BattleSearchResult think = battle_think(enemy, BATTLE_AI_DEPTH, battle_ai_budget(enemy));
     CHECK(think.depth >= 1 && battle_search_stats().nodes <= battle_ai_budget(enemy));
     CHECK(think.action.unit_index == BATTLE_NO_UNIT || battle_legal(enemy, think.action));

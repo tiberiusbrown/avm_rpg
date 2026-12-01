@@ -124,7 +124,7 @@ void directions() {
 }
 
 void declined() {
-    ::dialog_show(NPC_CORWIN, F("Another time, then. The fire's warm whenever you want it."));
+    ::dialog_show(NPC_CORWIN, F("Another time, then."));
 }
 
 void short_of_gold() {

@@ -1571,3 +1571,68 @@ the player takes a different path once the former simultaneous sidestep and forw
 across frames. On the east slope's first such frame, the movement and collision phase uses
 11,270 fewer cycles from the same starting position. The standard-start guest uses 139 fewer
 code bytes, with 708 bytes of static RAM and a complete 248-byte stack bound.
+
+## Deferred movement in battle search (2026-11-30)
+
+A bounded reply tries its strongest attack before generating moves. If the attack cuts off
+the node, the search skips movement generation. If the search continues, it appends the legal
+moves, then orders the remaining actions as before.
+
+| AVM battle probe, 17 decisions | `d5223d9` | Deferred movement |
+|---|---:|---:|
+| Mean decision time | 796.0 ms | 764.9 ms |
+| Slowest decision (three per side) | 1,927.3 ms | 1,889.1 ms |
+| Shipping static RAM | 708 bytes | 708 bytes |
+| Complete stack bound, standard start | 245 bytes | 247 bytes |
+| Complete stack bound, Guardian Veteran | 253 bytes | 255 bytes |
+
+The probe's actions, search scores, node and leaf counts, completed depths, and progress
+matched at both versions. The same values matched on 78,070 enemy decisions in 6,000 paired
+native battles. The shipping guest gained 559 bytes of code.
+
+Two search experiments stayed in the benchmark harness. A five-action shortlist from depth two,
+with Pass retained, won 641 of 6,000 paired native fights against 617 for full-width search.
+It took 1,318 ms per decision against 800 ms in the AVM probe. A shortlist ranked at depth one
+kept the full depth-two winner and Pass. At 65% of the node budget it averaged 556 ms and won
+600 fights. Full-width search at that budget averaged 623 ms and won 601. At 77% and 80% of the
+budget the shortlist averaged 859 and 888 ms and still won fewer fights than the original search.
+
+Searching the normal attack alongside the automatically selected special at the root won 1,002
+of 6,000 fights with AP-equipped enemies, compared with 995 for the existing search. The AP
+probe averaged 1,136 ms against 1,144 ms. Adding a score for unspent enemy AP returned the win
+count to 995 and increased the probe mean to 1,159 ms.
+
+## Enemy strength at half the node budget (2026-11-30)
+
+The baseline uses the deferred-movement search with 240 nodes before scaling for unit count.
+The new policy scores each side's strongest available attack with bonuses for estimated damage,
+lethality, formations, and clear ranged shots outside ordinary return range. It adds a step to
+the attack gap for a screened firing lane. The budget stays at 240 for most small fights, with
+264 for duels and 156 for two enemies facing one party member.
+
+| Workload | 240-node baseline | New policy |
+|---|---:|---:|
+| Enemy wins, original generated set (6,000) | 617 | 651 |
+| Enemy wins, authored encounter lineups (3,200) | 745 | 754 |
+| Enemy wins, generated holdout with two party policies (6,000) | 1,058 | 1,113 |
+| Enemy wins, second generated holdout (6,000) | 601 | 684 |
+| Mean AVM decision, original 17 positions | 298.7 ms | 299.4 ms |
+| Mean AVM decision, 48 generated and authored positions | 358.0 ms | 363.2 ms |
+
+Each strength comparison used the same battle seeds for both policies. The generated sets
+include all movement and attack classes on both sides. The authored set uses eight campaign
+encounter definitions with randomized deployments, all 50 party class pairs, and some injured
+or equipped parties. The original set, the second generated holdout, and the authored set use
+the party's 2,400-node search, with special attacks applied when available. The mixed-policy
+holdout alternates that search and greedy party play.
+
+In isolation, damage-weighted best-threat scoring won 615 original and 753 authored fights.
+Firing-lane scoring won 630 and 756. Cutting the node budget to 120 when two enemies faced one
+party member won 663 and 726, which showed the tradeoff between the generated and authored
+lineups. Using 156 for that matchup and 264 for duels won 649 and 747 with the baseline evaluator.
+Larger duel bonuses raised the 48-position timing above the 10% limit with the combined evaluator.
+
+The new policy gained 34 wins in the original suite. In that suite, it gained 34 wins across
+the uneven fights and lost four among fights starting with three or four units a side. The
+two generated holdouts gained eight wins combined among fights starting that large. Across
+the four suites, the new policy caused 277 additional party knockouts.

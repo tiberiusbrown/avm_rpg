@@ -541,7 +541,13 @@ bool battle_legal(BattleState const& state, BattleAction action);
 // directions clockwise from northeast (nearest first). It returns the count
 // and stores the number of leading attacks in `attacks`. Each legal action appears exactly once.
 // `out` must hold BATTLE_ACTION_CAPACITY actions.
-uint8_t battle_actions(BattleState const& state, uint8_t* out, uint8_t& attacks);
+// When deferring moves, returns the attack prefix if present. The search can append the moves
+// separately if its first attack does not cut off the node.
+uint8_t battle_actions(BattleState const& state, uint8_t* out, uint8_t& attacks,
+                       bool defer_moves = false);
+
+// Writes just the movement suffix in the same order as battle_actions.
+uint8_t battle_moves(BattleState const& state, uint8_t* out);
 
 // The same enumeration for one unit, in the same order. It is empty when the unit is not in the
 // battle or cannot act. `out` must hold BATTLE_UNIT_ACTION_CAPACITY actions.

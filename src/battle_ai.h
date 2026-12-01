@@ -11,7 +11,7 @@ inline constexpr uint8_t BATTLE_AI_DEPTH = 4;
 // deepening search, for a battle of four living units. A position costs more to search the more
 // units live, so a battle with more units gets proportionally fewer (battle_ai_budget). The cost
 // per position varies with the board and tactics. See docs/performance.md for AVM timings.
-inline constexpr uint16_t BATTLE_AI_NODE_BUDGET = 480;
+inline constexpr uint16_t BATTLE_AI_NODE_BUDGET = 240;
 
 // Progress steps over a spent budget. A budgeted search reports progress every budget / this many
 // positions through battle_think_progress.
@@ -115,8 +115,8 @@ int16_t battle_score(BattleState const& state, BATTLE_TEAM side, uint8_t ply);
 // between them are ignored, so it is an estimate.
 uint8_t battle_attack_gap(uint8_t id, uint8_t dx, uint8_t dy);
 
-// The enemy's node budget for a position: BATTLE_AI_NODE_BUDGET with up to four living units,
-// multiplied by four and divided by the living count beyond that (320 with six, 240 with eight).
+// The enemy's node budget, scaled by four over the number of living units on larger boards.
+// Duels use a slightly larger budget. Two enemies against one party member use a smaller budget.
 uint16_t battle_ai_budget(BattleState const& state);
 
 // The enemy's choice: battle_think at BATTLE_AI_DEPTH within battle_ai_budget. When no

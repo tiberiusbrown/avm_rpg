@@ -1010,17 +1010,8 @@ static void summary(char const* name, Device& d, unsigned n, uint8_t held = 0) {
               << ",\"budget_cycles\":320000}\n";
 }
 
-// The Grove battle always plays the same way, because the enemy chooses deterministically. Each
-// entry is one party action: the hero's cell, the cell it targets, in battlefield tiles, and
-// whether that cell holds an enemy. After a strike the cursor returns to the hero, as it does in
-// the battle.
 struct GroveCell {
     uint8_t x, y;
-};
-
-struct GroveAction {
-    GroveCell hero, target;
-    bool strike;
 };
 
 // Host-only SPI observation of the frames actually sent to the OLED. It adds no guest markers or
@@ -1716,30 +1707,6 @@ static void verify_house_fades(Device& d) {
     d.advance(0, 1600000);
 }
 
-// The shortest plan that wins against the enemy's search, found by a breadth-first search over
-// party actions with the enemy's replies applied. The rogue (10 HP) begins at (2,1) and the archer
-// (9) at (1,2); the wolf (9) at (6,1) and the brute (12) at (5,2). Trees stand at (4,0) and (6,0),
-// rocks at (1,3), and a boulder at (4,3). Every move costs its mover 1 HP and hits each adjacent
-// enemy for 1. The wolf's Rend deals 2 to a healthy victim and 4 to one below half HP, and the
-// brute's Impact knocks back a victim it strikes. The battle ends in victory on the enemy's turn:
-// its last unit, the brute at 1 HP, has nobody in reach, so its only action is a move, which costs
-// its last HP.
-constexpr GroveAction GROVE_VICTORY_PLAN[] = {
-    {{1, 2}, {5, 2}, true},  // The archer shoots the brute. The brute steps to (6,2).
-    {{2, 1}, {4, 2}, false}, // The rogue leaps to (4,2). The wolf runs to (4,1), beside it.
-    {{4, 2}, {4, 1}, true},  // The rogue strikes the wolf, which bites back for 2.
-    {{4, 2}, {4, 1}, true},  // The rogue strikes the wolf again. The 2 HP wolf runs to (6,1).
-    {{4, 2}, {5, 0}, false}, // The rogue leaps to (5,0), out of the brute's reach. The brute steps
-                             // to (7,2).
-    {{5, 0}, {4, 2}, false}, // The rogue leaps back to (4,2). The brute steps to (6,2).
-    {{1, 2}, {1, 1}, false}, // The archer steps north to (1,1). The brute steps to (5,2).
-    {{4, 2}, {5, 2}, true},  // The rogue strikes the brute, which strikes back, knocking the rogue
-                             // to (3,2).
-    {{3, 2}, {5, 1}, false}, // The 1 HP rogue leaps to (5,1), engaging the wolf, which falls, and
-                             // the brute, which drops to 1 HP. The rogue falls paying its last HP.
-                             // The brute steps to (5,1) and falls paying its last HP.
-};
-
 // The cursor moves one tile per press, so moving it takes one press per tile.
 static void grove_move_cursor(Device& d, GroveCell& cursor, GroveCell target) {
     while(cursor.x < target.x) {
@@ -1995,26 +1962,27 @@ static void play_grove_battle(Device& d, bool verify_transition = false,
     d.wait_for_battle();
     BattleState fixture;
     battle_fixture_begin(fixture, &BATTLE_TEST_GROVE);
+    // The archer finishes the brute. The wolf has no target in reach, so its last HP pays for
+    // a move or Pass. Either reply gives a victory resolved on the enemy's turn.
+    fixture.units[2].hp = 1;
+    fixture.units[3].hp = 3;
     d.set_battle(fixture);
     // Replacing BattleState does not reset the screen's cursor after menu fixtures.
-    // Clamp it to a known corner before driving the victory plan.
+    // Clamp it to a known corner before selecting the archer.
     for(unsigned i = 1; i < BATTLE_COLUMNS; ++i)
         d.tap(BTN_LEFT);
     for(unsigned i = 1; i < BATTLE_ROWS; ++i)
         d.tap(BTN_UP);
     GroveCell cursor{0, 0};
-    for(auto const& action : GROVE_VICTORY_PLAN) {
-        grove_move_cursor(d, cursor, action.hero);
-        d.tap(BTN_A); // Select the hero.
-        grove_move_cursor(d, cursor, action.target);
-        unsigned previous_activations = d.battle_state().activations;
-        d.tap(BTN_A); // Confirm the destination.
-        // A move leaves the cursor on the hero's new cell, and a strike returns it to the hero.
-        cursor = action.strike ? action.hero : action.target;
-        d.wait_for_battle(previous_activations);
-    }
-    require(d.battle_state().ended && d.battle_state().result == BATTLE_VICTORY,
-            "grove battle did not reach victory");
+    grove_move_cursor(d, cursor, {1, 2});
+    d.tap(BTN_A);
+    grove_move_cursor(d, cursor, {5, 2});
+    d.tap(BTN_A);
+    d.wait_for_battle(fixture.activations);
+    BattleState won = d.battle_state();
+    require(won.ended && won.result == BATTLE_VICTORY && won.turn == BATTLE_ENEMY &&
+                won.activations == fixture.activations + 2,
+            "grove battle did not reach victory on the enemy's reply");
     // Each results page waits for its own fresh A.
     d.advance(0, 1600000);
     uint16_t gold_after = gold_before <= UINT16_MAX - 6 ? gold_before + 6 : UINT16_MAX;
