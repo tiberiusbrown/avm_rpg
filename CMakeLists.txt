@@ -39,8 +39,6 @@ if(AVM_SOURCE_ROOT AND AVM_BUILD_ROOT)
 endif()
 set(AVM_SDK_ROOT "" CACHE PATH "Installed AVM SDK")
 option(RPG_BUILD_GUEST "Build guest programs using installed SDK" ON)
-file(GLOB_RECURSE LOGIC_HEADERS CONFIGURE_DEPENDS src/logic/*.h src/logic/*.inc)
-file(GLOB_RECURSE QUEST_HEADERS CONFIGURE_DEPENDS src/quest*.h src/quests/*.h)
 set(RULES src/encounter.cpp src/equipment.cpp src/supplies.cpp src/shop.cpp src/game.cpp src/party_progress.cpp src/runtime_workspace.cpp src/world.cpp src/save.cpp src/npc.cpp src/soundscape.cpp src/logic/npc_logic.cpp src/logic/npc_appearance.cpp src/logic/story.cpp
     src/logic/lights_out_cave.cpp src/logic/laser_vault.cpp src/logic/inscription_shrine.cpp
     src/logic/village_services.cpp src/logic/debug_start.cpp src/logic/crystal_cave.cpp
@@ -282,20 +280,22 @@ if(RPG_BUILD_GUEST)
         set(EXE .exe)
     endif()
     set(AVM_CLANG "${AVM_SDK_ROOT}/bin/avm-clang${EXE}")
+    set(AVM_LD "${AVM_SDK_ROOT}/bin/avm-ld${EXE}")
     set(AVM_IMAGE "${AVM_SDK_ROOT}/bin/avm-image${EXE}")
     set(AVM_LLDB "${AVM_SDK_ROOT}/bin/avm-lldb${EXE}")
     set(AVM_FXC_INTERPRETER "${AVM_SDK_ROOT}/bin/avm/interp.fxc.hex")
-    foreach(required IN ITEMS "${AVM_CLANG}" "${AVM_IMAGE}" "${AVM_SDK_ROOT}/sysroot/include/avm.h" "${AVM_SDK_ROOT}/bin/avm/interp.hex" "${AVM_FXC_INTERPRETER}")
+    foreach(required IN ITEMS "${AVM_CLANG}" "${AVM_LD}" "${AVM_IMAGE}"
+            "${AVM_SDK_ROOT}/sysroot/include/avm.h" "${AVM_SDK_ROOT}/bin/avm/interp.hex" "${AVM_FXC_INTERPRETER}")
         if(NOT EXISTS "${required}")
             message(FATAL_ERROR "Missing SDK prerequisite: ${required}")
         endif()
     endforeach()
-    file(GLOB_RECURSE SDK_DEPS CONFIGURE_DEPENDS "${AVM_SDK_ROOT}/sysroot/include/*" "${AVM_SDK_ROOT}/sysroot/lib/*")
+    file(GLOB_RECURSE SDK_LIBS CONFIGURE_DEPENDS "${AVM_SDK_ROOT}/sysroot/lib/*")
     set(RPG_MUSIC_COMPILER "${AVM_SDK_ROOT}/bin/avm_music.py")
     if(NOT EXISTS "${RPG_MUSIC_COMPILER}")
         set(RPG_MUSIC_COMPILER "${CMAKE_CURRENT_SOURCE_DIR}/../../tools/avm_music.py")
     endif()
-    set(MUSIC_OUTPUTS ${MUSIC_CATALOG_OUTPUTS})
+    set(MUSIC_OUTPUTS)
     foreach(score IN LISTS MUSIC_SCORES)
         get_filename_component(song "${score}" NAME_WLE)
         string(REGEX REPLACE "[^A-Za-z0-9_]" "_" symbol "${song}")
@@ -323,9 +323,9 @@ if(RPG_BUILD_GUEST)
             --output-dir "${CMAKE_CURRENT_SOURCE_DIR}/generated"
         DEPENDS tools/compile_sfx.py "${RPG_MUSIC_COMPILER}" "${SFX_MANIFEST}" ${SFX_SCORES}
         VERBATIM)
-    list(APPEND MUSIC_OUTPUTS ${SFX_OUTPUTS})
+    add_custom_target(rpg_sfx DEPENDS ${SFX_OUTPUTS})
     add_custom_target(rpg_music DEPENDS ${MUSIC_OUTPUTS})
-    add_dependencies(rpg_music rpg_music_catalog)
+    add_dependencies(rpg_music rpg_music_catalog rpg_sfx)
     if(TARGET rpg_device_tests)
         add_dependencies(rpg_device_tests rpg_music)
         add_dependencies(rpg_audio_timing_tests rpg_music)
@@ -341,7 +341,36 @@ if(RPG_BUILD_GUEST)
             RPG_QUEST_REGISTRY_HEADER="fixtures/quests.h")
         list(APPEND GUEST_FIXTURE_OPTIONS "-D${definition}")
     endforeach()
-    file(GLOB FIXTURE_HEADERS CONFIGURE_DEPENDS tests/fixtures/*.h)
+    if(CMAKE_GENERATOR MATCHES "Ninja|Makefiles" OR
+            (CMAKE_VERSION VERSION_GREATER_EQUAL 3.21 AND CMAKE_GENERATOR MATCHES "Visual Studio|Xcode"))
+        set(GUEST_DEPFILES ON)
+    else()
+        # Custom-command depfiles are unavailable with some generators in CMake 3.20.
+        file(GLOB_RECURSE GUEST_HEADERS CONFIGURE_DEPENDS src/*.h src/*.inc src/*.def tests/*.h)
+        file(GLOB_RECURSE SDK_HEADERS CONFIGURE_DEPENDS "${AVM_SDK_ROOT}/sysroot/include/*")
+        set(GUEST_FALLBACK_DEPS ${GUEST_HEADERS} ${SDK_HEADERS}
+            ${ASSET_OUTPUTS} ${MUSIC_CATALOG_OUTPUTS} ${SFX_OUTPUTS})
+    endif()
+
+    function(guest_compile source object)
+        set(input "${CMAKE_CURRENT_SOURCE_DIR}/${source}")
+        get_filename_component(object_dir "${object}" DIRECTORY)
+        if(GUEST_DEPFILES)
+            set(depfile_flags -MD -MF "${object}.d" -MQ "${object}")
+            set(depfile_option DEPFILE "${object}.d")
+        elseif(source STREQUAL "src/platform_avm.cpp")
+            list(APPEND GUEST_FALLBACK_DEPS ${MUSIC_OUTPUTS})
+        endif()
+        add_custom_command(OUTPUT "${object}"
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${object_dir}"
+            COMMAND "${AVM_CLANG}" -std=c++20 -O2 -g -flto=full -Wall -Wextra -Werror
+                ${ARGN} -I "${CMAKE_CURRENT_SOURCE_DIR}/src" -I "${CMAKE_CURRENT_SOURCE_DIR}/generated"
+                ${depfile_flags} -c "${input}" -o "${object}"
+            DEPENDS "${input}" "${AVM_CLANG}" ${GUEST_FALLBACK_DEPS}
+            ${depfile_option}
+            VERBATIM)
+    endfunction()
+
     function(guest_object name source object)
         set(defines -DRPG_AVM=1)
         if(name STREQUAL "rpg.debug")
@@ -358,27 +387,23 @@ if(RPG_BUILD_GUEST)
                 (name STREQUAL "m17_battle_probe" OR name STREQUAL "rpg_qa"))
             list(APPEND defines -DRPG_BATTLE_FIXTURES=1)
         endif()
-        set(source_dependencies)
         if(name IN_LIST FIXTURE_GUESTS)
             list(APPEND defines ${GUEST_FIXTURE_OPTIONS})
-            list(APPEND source_dependencies ${FIXTURE_HEADERS})
         endif()
-        if(source STREQUAL "src/platform_avm.cpp")
-            list(APPEND source_dependencies src/music.h src/music_catalog.h src/sfx.h ${MUSIC_OUTPUTS})
-        endif()
-        if(source STREQUAL "src/battle_screen.cpp" OR source STREQUAL "src/dialog_overlay.cpp"
-                OR source STREQUAL "src/cutscene.cpp" OR source STREQUAL "src/logic/cutscene_opening.cpp")
-            list(APPEND source_dependencies src/sfx.h ${SFX_OUTPUTS}
-                src/music_catalog.h ${MUSIC_CATALOG_OUTPUTS})
-        endif()
-        add_custom_command(OUTPUT "${object}"
-            COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/${name}"
-            COMMAND "${AVM_CLANG}" -std=c++20 -O2 -g -flto=full -fno-discard-value-names -Wall -Wextra -Werror
-                ${defines} -I "${CMAKE_CURRENT_SOURCE_DIR}/src" -I "${CMAKE_CURRENT_SOURCE_DIR}/generated"
-                -c "${CMAKE_CURRENT_SOURCE_DIR}/${source}" -o "${object}"
-            DEPENDS "${source}" src/rpg.h src/perks.def src/world_map.h src/ambient.h src/sfx.h src/soundscape.h ${SFX_OUTPUTS} src/title.h src/class_choice.h src/flags.h src/world_types.h src/static_chunk_dispatch.h src/npc_policy.h src/encounter.h src/chunk.h src/npc.h src/npc_types.h src/actor_draw_order.h src/battle.h src/battle_ai.h src/battle_motion.h src/battle_cursor.h src/journal.h src/text_wrap.h src/party_ui.h src/equipment.h src/equipment_ids.h src/supplies.h src/supplies_ui.h src/shop.h src/shop_ui.h src/pause_menu.h src/cutscene.h src/cutscene_stage.h src/runtime_workspace.h src/overlay.h src/hazard.h src/save_areas.h src/quest_arrow.h src/music_catalog.h ${LOGIC_HEADERS} ${QUEST_HEADERS} tests/npc_scenarios.h tests/world_scenarios.h tests/battle_fixtures.h ${ASSET_OUTPUTS} ${source_dependencies} ${SDK_DEPS} "${AVM_CLANG}"
-            VERBATIM)
+        guest_compile("${source}" "${object}" -fno-discard-value-names ${defines})
     endfunction()
+
+    # Dispatch is identical across shipping, debug, QA and battle guests. World and NPC probes
+    # share a second object compiled against the fixture policies and maps.
+    set(GUEST_DISPATCH_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/guest_dispatch/chunk_dispatch.o")
+    set(FIXTURE_DISPATCH_OBJECT "${CMAKE_CURRENT_BINARY_DIR}/guest_fixture_dispatch/chunk_dispatch.o")
+    guest_object(rpg src/chunk_dispatch.cpp "${GUEST_DISPATCH_OBJECT}")
+    guest_object(m15_probe src/chunk_dispatch.cpp "${FIXTURE_DISPATCH_OBJECT}")
+    add_custom_target(rpg_guest_dispatch DEPENDS "${GUEST_DISPATCH_OBJECT}")
+    add_custom_target(rpg_guest_fixture_dispatch DEPENDS "${FIXTURE_DISPATCH_OBJECT}")
+    set(GUEST_ASSET_TARGETS rpg_assets rpg_music_catalog rpg_sfx)
+    add_dependencies(rpg_guest_dispatch ${GUEST_ASSET_TARGETS})
+    add_dependencies(rpg_guest_fixture_dispatch ${GUEST_ASSET_TARGETS})
 
     function(guest_link name package fxc_package)
         set(elf "${CMAKE_CURRENT_BINARY_DIR}/artifacts/${name}.elf")
@@ -393,16 +418,29 @@ if(RPG_BUILD_GUEST)
             COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/artifacts"
             COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tools/link_guest.py"
                 --compiler "${AVM_CLANG}" --image "${AVM_IMAGE}" --output "${elf}" ${fxc_options} ${ARGN}
-            DEPENDS ${ARGN} tools/link_guest.py tools/resources.py tools/check_lto.py "${AVM_IMAGE}" "${AVM_SDK_ROOT}/bin/avm/interp.hex" ${fxc_dependencies}
+            DEPENDS ${ARGN} tools/link_guest.py tools/resources.py tools/check_lto.py
+                "${AVM_CLANG}" "${AVM_LD}" "${AVM_IMAGE}" "${AVM_SDK_ROOT}/bin/avm/interp.hex"
+                ${SDK_LIBS} ${fxc_dependencies}
             VERBATIM)
     endfunction()
 
     function(guest name)
         set(objects)
+        set(dispatch_target)
         foreach(source IN LISTS ARGN)
-            get_filename_component(stem "${source}" NAME_WE)
-            set(object "${CMAKE_CURRENT_BINARY_DIR}/${name}/${stem}.o")
-            guest_object("${name}" "${source}" "${object}")
+            if(source STREQUAL "src/chunk_dispatch.cpp")
+                if(name IN_LIST FIXTURE_GUESTS)
+                    set(object "${FIXTURE_DISPATCH_OBJECT}")
+                    set(dispatch_target rpg_guest_fixture_dispatch)
+                else()
+                    set(object "${GUEST_DISPATCH_OBJECT}")
+                    set(dispatch_target rpg_guest_dispatch)
+                endif()
+            else()
+                get_filename_component(stem "${source}" NAME_WE)
+                set(object "${CMAKE_CURRENT_BINARY_DIR}/${name}/${stem}.o")
+                guest_object("${name}" "${source}" "${object}")
+            endif()
             list(APPEND objects "${object}")
         endforeach()
 
@@ -434,26 +472,20 @@ if(RPG_BUILD_GUEST)
         else()
             add_custom_target(${name} ALL DEPENDS "${package}" ${fxc_package} "${artifacts}/${name}.elf.resources.json")
         endif()
-        add_dependencies(${name} rpg_assets)
+        # Generate headers before the first compile. Depfiles track subsequent changes to includes.
+        add_dependencies(${name} ${GUEST_ASSET_TARGETS} ${dispatch_target})
     endfunction()
     # Verify that identity growth needs neither portrait rows nor a Party name array.
     set(SCALING_UI_OBJECTS)
     foreach(source IN ITEMS src/render.cpp src/dialog_overlay.cpp generated/sprites.cpp)
         get_filename_component(stem "${source}" NAME_WE)
         set(object "${CMAKE_CURRENT_BINARY_DIR}/scaling-ui/${stem}.o")
-        add_custom_command(OUTPUT "${object}"
-            COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/scaling-ui"
-            COMMAND "${AVM_CLANG}" -std=c++20 -O2 -g -flto=full -Wall -Wextra -Werror
-                -DRPG_AVM=1 -DRPG_NPC_ID_LIMIT=65 -DRPG_DISABLE_ENEMY_SPAWNS
-                -I "${CMAKE_CURRENT_SOURCE_DIR}/src" -I "${CMAKE_CURRENT_SOURCE_DIR}/generated"
-                -c "${CMAKE_CURRENT_SOURCE_DIR}/${source}" -o "${object}"
-            DEPENDS "${source}" src/rpg.h src/flags.h src/cutscene_stage.h src/overlay.h src/hazard.h src/perks.def src/npc.h src/npc_types.h src/npc_ids.h src/journal.h src/text_wrap.h src/party_ui.h src/equipment.h src/equipment_ids.h src/supplies.h src/supplies_ui.h src/shop.h src/shop_ui.h src/pause_menu.h ${QUEST_HEADERS}
-                ${ASSET_OUTPUTS} ${MUSIC_OUTPUTS} ${SDK_DEPS} "${AVM_CLANG}"
-            VERBATIM)
+        guest_compile("${source}" "${object}"
+            -DRPG_AVM=1 -DRPG_NPC_ID_LIMIT=65 -DRPG_DISABLE_ENEMY_SPAWNS)
         list(APPEND SCALING_UI_OBJECTS "${object}")
     endforeach()
     add_custom_target(rpg_scaling_ui_fixture ALL DEPENDS ${SCALING_UI_OBJECTS})
-    add_dependencies(rpg_scaling_ui_fixture rpg_assets rpg_music)
+    add_dependencies(rpg_scaling_ui_fixture ${GUEST_ASSET_TARGETS})
 
     guest(m0_proof src/proof.cpp)
     guest(m15_probe ${GUEST_FIXTURE_RULES} tests/world_probe.cpp)

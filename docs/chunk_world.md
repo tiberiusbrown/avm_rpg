@@ -116,8 +116,9 @@ Game, no retained Game-reference helper arguments and no stored TilePos constant
 Python exports each area's map sites as `MapHandlers<area>` in `map_handler_catalog.h` and
 compile-time area dimensions in `world_assets.h`. `src/chunk_dispatch.cpp` combines these with
 the automatically enumerated NPC policies, filtered by area. At compile time, each area's active
-sites are grouped by chunk once per stage. An occupied chunk instantiates calls for its own sites
-in the original order. Each stage has one dense immutable ROM function-pointer table for the
+sites are grouped by chunk once per stage. Occupancy comes from those groups. Empty chunks
+contribute null pointers, and occupied chunks instantiate calls for their sites in the original
+order. Each stage has one dense immutable ROM function-pointer table for the
 chunks of every area, an area's chunks following those of the areas before it. A record per area
 gives its first chunk, grid and chunk lists, so selecting an area costs the same however many
 there are. Lookup validates the area and byte coordinates and uses a 16-bit flattened index.

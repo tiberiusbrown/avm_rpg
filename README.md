@@ -549,6 +549,10 @@ cmake --build build --config RelWithDebInfo --target rpg_audio_timing
 python tools/collect_evidence.py --sdk ../../build/avm-sdk-install --build build --write-docs
 ```
 
+The guest builds share one chunk dispatch object for the game maps and one for the fixture maps.
+When the generator supports compiler dependency files, guest objects rebuild on changes to the
+headers they include.
+
 `rpg_integration` is the one integration target. It must finish within 30 seconds, and takes about
 13 seconds on a 20-core machine and 15 on four cores. Its jobs run side by side: the guest rules
 probes, an input check through `avm-lldb`, and these device scenarios on the QA packages. Every

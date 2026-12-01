@@ -86,7 +86,6 @@ struct ChunkSites<AREA, X, Y, STAGE, TypeList<SITES...>> {
     static constexpr unsigned CHUNK = (unsigned)Y * Sites::area.columns + X;
     static constexpr unsigned FIRST = Sites::by_chunk.first[CHUNK];
     static constexpr unsigned COUNT = Sites::by_chunk.first[CHUNK + 1] - FIRST;
-    static constexpr bool occupied = COUNT != 0;
 
     template <typename SITE> static void one() {
         if constexpr(STAGE == STAGE_GAMEPLAY || STAGE == STAGE_DIALOG)

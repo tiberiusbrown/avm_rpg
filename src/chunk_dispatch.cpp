@@ -1,6 +1,7 @@
 #include "map_handler_catalog.h"
 #include "runtime_workspace.h"
 #include "logic/enemy_catalog.h"
+#include <array>
 #include <string.h>
 #ifdef RPG_NPC_POLICY_HEADER
 #include RPG_NPC_POLICY_HEADER
@@ -64,21 +65,43 @@ static constexpr unsigned area_of_chunk(unsigned chunk) {
     return a;
 }
 
+template <uint8_t AREA, HandlerStage STAGE>
+using AreaSites = typename std::conditional_t<STAGE == STAGE_NPCS, SitesInArea<AREA, AllNpcSites>,
+                                              MapHandlers<AREA>>::type;
+
 // One chunk of area number A + 1, at INDEX in the area's row-major chunk grid.
 template <unsigned A, unsigned INDEX, HandlerStage STAGE> struct StaticChunk {
     static constexpr auto area = STATIC_AREAS[A];
-    using Sites =
-        typename std::conditional_t<STAGE == STAGE_NPCS, SitesInArea<area.id, AllNpcSites>,
-                                    MapHandlers<area.id>>::type;
+    using Sites = AreaSites<area.id, STAGE>;
     using Work = ChunkSites<area.id, INDEX % area.columns, INDEX / area.columns, STAGE, Sites>;
 
     static RPG_NOINLINE void run() {
         Work::run();
     }
 
-    static consteval ChunkFunction function() {
-        if constexpr(Work::occupied)
-            return &run;
+    static constexpr ChunkFunction function() {
+        return &run;
+    }
+};
+
+// Read occupancy from the grouped site ranges before forming the handler specializations.
+template <HandlerStage STAGE, std::size_t... A>
+static constexpr auto stage_occupancy(std::index_sequence<A...>) {
+    std::array<bool, TOTAL_CHUNKS> bits{};
+    (
+        [&] {
+            constexpr uint8_t id = STATIC_AREAS[A].id;
+            using Group = StageSites<id, STAGE, AreaSites<id, STAGE>>;
+            auto const& first = Group::by_chunk.first;
+            for(unsigned i = 0; i < Group::CHUNK_COUNT; ++i)
+                bits[CHUNK_STARTS.first[A] + i] = first[i] != first[i + 1];
+        }(),
+        ...);
+    return bits;
+}
+
+struct EmptyChunk {
+    static constexpr ChunkFunction function() {
         return nullptr;
     }
 };
@@ -91,8 +114,10 @@ struct ChunkTable<STAGE, std::index_sequence<C...>> {
     using Chunk =
         StaticChunk<area_of_chunk(CHUNK), CHUNK - CHUNK_STARTS.first[area_of_chunk(CHUNK)], STAGE>;
 
-    static constexpr ChunkFunction PROGMEM functions[] = {Chunk<C>::function()...};
-    static constexpr bool PROGMEM occupied[] = {Chunk<C>::Work::occupied...};
+    static constexpr auto occupied = stage_occupancy<STAGE>(std::make_index_sequence<AREA_COUNT>{});
+
+    static constexpr ChunkFunction PROGMEM functions[] = {
+        std::conditional_t<occupied[C], Chunk<C>, EmptyChunk>::function()...};
 };
 
 template <HandlerStage STAGE>
@@ -108,9 +133,9 @@ struct ChunkOccupancy {
 };
 
 static constexpr ChunkOccupancy PROGMEM CHUNK_OCCUPANCY = [] {
-    bool const PROGMEM* has[4] = {
-        StageTable<STAGE_GAMEPLAY>::occupied, StageTable<STAGE_TILES>::occupied,
-        StageTable<STAGE_DIALOG>::occupied, StageTable<STAGE_NPCS>::occupied};
+    bool const* has[4] = {
+        StageTable<STAGE_GAMEPLAY>::occupied.data(), StageTable<STAGE_TILES>::occupied.data(),
+        StageTable<STAGE_DIALOG>::occupied.data(), StageTable<STAGE_NPCS>::occupied.data()};
     ChunkOccupancy table{};
     for(unsigned a = 0; a < AREA_COUNT; ++a) {
         auto const area = STATIC_AREAS[a];
