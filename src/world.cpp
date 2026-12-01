@@ -265,6 +265,7 @@ void world_reclaim_workspace() {
     foot_cache.tiles_edited = false;
     defeat_struck = false;
     exploration_buffer_clear = false;
+    camera_follow = {};
     overlay_invalidate();
     npc_feet_unknown();
     // The reload rebuilds the window from the world assets, and the tile pass reapplies every
@@ -572,6 +573,7 @@ static void repair_player_overlap() {
         game.player.y = a->spawn.y;
         game.player.walking = 0;
         game.can_interact = false;
+        camera_follow = {};
         refresh_tile_cache();
         RPG_PHASE(6);
     }
@@ -659,6 +661,7 @@ static bool world_begin(uint8_t area, uint16_t x, uint16_t y, DIRECTION facing) 
     foot_cache.known = false;
     defeat_struck = false;
     exploration_buffer_clear = false;
+    camera_follow = {};
     overlay_invalidate();
     game.area = area;
     encounter_restore();

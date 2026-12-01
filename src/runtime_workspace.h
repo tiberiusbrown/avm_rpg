@@ -65,6 +65,18 @@ struct ChunkPlan {
     ChunkStageList stage[4];
 };
 
+struct CameraAxis {
+    int16_t offset;
+    int8_t velocity;
+    uint8_t hold;
+};
+
+struct CameraFollow {
+    CameraAxis x, y;
+    DIRECTION direction;
+    uint8_t steps;
+};
+
 // Camera comes first, so every member starts at the same offset on the host and on the AVM. The
 // quest state comes last: its pointers are wider on the host, so a host copy of the workspace
 // differs from the guest's only there.
@@ -84,6 +96,7 @@ struct ExplorationWorkspace {
     TileOverlay overlay;
     // The last exploration present cleared the framebuffer, and no world redraw has followed.
     bool exploration_buffer_clear;
+    CameraFollow follow;
     QuestWorkspace quest;
 };
 
@@ -119,6 +132,7 @@ extern RuntimeWorkspace runtime_workspace;
 // no loads beyond the member's own.
 inline constexpr TileCache& cache = runtime_workspace.explore.cache;
 inline constexpr Camera& camera = runtime_workspace.explore.camera;
+inline constexpr CameraFollow& camera_follow = runtime_workspace.explore.follow;
 inline constexpr NpcCandidate (&candidates)[NPC_CAPACITY] = runtime_workspace.explore.candidates;
 inline constexpr uint8_t& candidate_count = runtime_workspace.explore.candidate_count;
 inline constexpr FootCache& foot_cache = runtime_workspace.explore.foot;
@@ -134,17 +148,18 @@ inline constexpr uint8_t (&killers)[BATTLE_AI_DEPTH] = runtime_workspace.battle.
 inline constexpr uint8_t (&battle_action_scratch)[BATTLE_ACTION_SCRATCH_CAPACITY] =
     runtime_workspace.battle.action_scratch;
 
-static_assert(sizeof(RuntimeWorkspace) == 270, "the battle search is the largest of the shares");
 static_assert(offsetof(CutsceneStage, cache) ==
                   offsetof(ExplorationWorkspace, cache),
               "the world renderer draws a cutscene from the same tile window");
 #ifdef RPG_AVM
+static_assert(sizeof(RuntimeWorkspace) == 270, "the battle search is the largest of the shares");
 static_assert(sizeof(ChunkPlan) == 8 + 4 * (1 + CHUNK_PLAN_CAPACITY), "byte-sized plan entries");
 static_assert(sizeof(QuestWorkspace) == 3 * 7 + 1 + 2 + QUEST_BYTES + 3, "byte-sized quest state");
 static_assert(sizeof(ExplorationWorkspace) ==
-                  132 + sizeof(ChunkPlan) + 3 + sizeof(TileOverlay) + sizeof(QuestWorkspace),
+                  132 + sizeof(ChunkPlan) + 3 + sizeof(TileOverlay) + sizeof(CameraFollow) +
+                      sizeof(QuestWorkspace),
               "tile window, camera, admission, foot cache, chunk plan, defeat, overlay, "
-              "framebuffer and quest state");
+              "framebuffer, follow offset and quest state");
 static_assert(sizeof(ExplorationWorkspace) <= sizeof(BattleWorkspace),
               "exploration must fit in the share that the battle search sizes");
 static_assert(sizeof(CutsceneStage) <= sizeof(BattleWorkspace),

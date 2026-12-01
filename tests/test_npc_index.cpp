@@ -8,6 +8,7 @@
 #include <string.h>
 
 static unsigned checks;
+static constexpr int VIEW_CLEARANCE = PLAYER_PIXELS_PER_FRAME + CAMERA_OFFSET_STEP;
 #define CHECK(value)                                                                               \
     do {                                                                                           \
         ++checks;                                                                                  \
@@ -105,6 +106,7 @@ static void test_casts_wait_for_spots_out_of_view() {
 // Real world refresh, NPC simulation, then player movement: admission must happen
 // before the next draw, even at every fractional camera phase and chunk crossing.
 static void test_four_direction_approaches() {
+    constexpr uint8_t BUTTONS[] = {BTN_UP, BTN_RIGHT, BTN_DOWN, BTN_LEFT};
     for(unsigned dir = 0; dir < 4; ++dir)
         for(unsigned phase = 0; phase < TILE; ++phase) {
             game_new();
@@ -122,28 +124,24 @@ static void test_four_direction_approaches() {
             bool activated = false, seen = false;
             for(int frame = 0; frame < distance - 32; ++frame) {
                 bool before = npc_find(NPC_WANDERER) != nullptr;
-                update_visible_world(0, false);
+                game_update(BUTTONS[dir]);
                 Npc* n = npc_find(NPC_WANDERER);
+                Camera c = camera;
                 if(n && !before) {
                     CHECK(!activated);
                     activated = true;
-                    Camera c = game_camera();
-                    CHECK(!(x < c.x + 129 && x + TILE > (int)c.x - 1 &&
-                            y < c.y + 65 && y + TILE > (int)c.y - 1));
+                    CHECK(!(x < c.x + 128 + VIEW_CLEARANCE && x + TILE > c.x - VIEW_CLEARANCE &&
+                            y < c.y + 64 + VIEW_CLEARANCE && y + TILE > c.y - VIEW_CLEARANCE));
                 }
                 if(activated)
                     CHECK(n);
-                npc_update();
-                npc_player_begin((DIRECTION)dir);
-                actor_move(&game.player, (DIRECTION)dir, PLAYER_PIXELS_PER_FRAME);
-                Camera c = game_camera();
+                c = game_camera();
                 bool visible = x < c.x + 128 && x + TILE > c.x &&
                                y < c.y + 64 && y + TILE > c.y;
                 if(visible) {
                     CHECK(n);
                     seen = true;
                 }
-                ++game.ticks;
             }
             CHECK(activated && seen);
             tile_collision_reset();
@@ -160,13 +158,13 @@ static void test_exact_clearance_and_clipped_retirement() {
             int x = site.x * TILE, y = site.y * TILE;
             int cx = x - 56, cy = y - 24;
             if(edge == 0)
-                cx = x - 129 + offset;
+                cx = x - 128 - VIEW_CLEARANCE + offset;
             if(edge == 1)
-                cx = x + TILE + 1 + offset;
+                cx = x + TILE + VIEW_CLEARANCE + offset;
             if(edge == 2)
-                cy = y - 65 + offset;
+                cy = y - 64 - VIEW_CLEARANCE + offset;
             if(edge == 3)
-                cy = y + TILE + 1 + offset;
+                cy = y + TILE + VIEW_CLEARANCE + offset;
             game.player.x = cx + 56;
             game.player.y = cy + 24;
             cache.origin_tx = site.x - 1;
@@ -176,8 +174,8 @@ static void test_exact_clearance_and_clipped_retirement() {
             npc_stage_begin();
             npc_offer_candidate(NPC_WANDERER, site);
             npc_stage_end();
-            bool guarded = x < cx + 129 && x + TILE > cx - 1 &&
-                           y < cy + 65 && y + TILE > cy - 1;
+            bool guarded = x < cx + 128 + VIEW_CLEARANCE && x + TILE > cx - VIEW_CLEARANCE &&
+                           y < cy + 64 + VIEW_CLEARANCE && y + TILE > cy - VIEW_CLEARANCE;
             CHECK((npc_find(NPC_WANDERER) != nullptr) == !guarded);
         }
     game_new();

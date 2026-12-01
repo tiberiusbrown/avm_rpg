@@ -137,9 +137,9 @@ conflicting candidates retry next frame.
 Scene entry permits activation throughout the whole stage, including after a teleport.
 Later activation tests the rendered 16x16 sprite at the actor origin, without the
 (4,8) collision-foot offset. A shared signed rectangle test protects the current
-`game_camera()` view plus `PLAYER_PIXELS_PER_FRAME` on each edge (currently one
-pixel). Player corner assistance moves at most one pixel per axis per movement
-iteration, so this also covers camera movement after the NPC stage and before drawing.
+`game_camera()` view plus two pixels on each edge. The player can move one pixel
+per axis in a frame, and the camera's look-ahead offset can change by one more.
+The clearance covers both changes before the next camera refresh.
 Exact edge contact is offscreen; intersecting even one protected pixel defers admission.
 The 11x7 cache has enough margin to cache the full 8x8 feet before this clearance
 is lost, including fractional camera phases. No extra tile of clearance is needed.

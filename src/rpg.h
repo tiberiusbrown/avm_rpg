@@ -517,7 +517,9 @@ bool actor_move(Actor* actor, DIRECTION dir, uint8_t pixels);
 inline constexpr uint8_t PLAYER_PIXELS_PER_FRAME = 1;
 // A blocked step is passed by sidestepping this many pixels or fewer.
 inline constexpr uint8_t CORNER_ASSIST_PIXELS = 6;
-// Center the player in the uncovered viewport, clamped to the map.
+// Maximum change in the rendered directional camera offset per axis in one exploration frame.
+inline constexpr int8_t CAMERA_OFFSET_STEP = 1;
+// Frame the player and the current look-ahead in the uncovered viewport, clamped to the map.
 Camera game_camera(uint8_t view_height = 64);
 void render_battle_result(bool victory, uint8_t gold_gained);
 void render_battle_offer(uint8_t attack, uint8_t rows, uint8_t choice, bool at_bottom);

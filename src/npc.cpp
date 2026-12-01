@@ -37,8 +37,8 @@ void npc_recruit(NPC_ID id) {
 }
 
 // draw_actors uses the 16x16 ACTOR_SPRITES at actor.x/y, without an offset.
-// A corner sidestep can move along both axes, each by at most this allowance.
-static constexpr uint8_t ADMISSION_CLEARANCE = PLAYER_PIXELS_PER_FRAME;
+// The next view can move with both the player and the look-ahead offset on each axis.
+static constexpr uint8_t ADMISSION_CLEARANCE = PLAYER_PIXELS_PER_FRAME + CAMERA_OFFSET_STEP;
 
 static bool sprite_intersects(uint16_t x, uint16_t y, Camera camera, uint8_t clearance) {
     // Map axes have at most 255 tiles (4080 pixels). Subtract signed coordinates

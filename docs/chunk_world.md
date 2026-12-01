@@ -21,9 +21,19 @@ atlas IDs are 0x00..0xFE; the final atlas cell is reserved and has no sprite fra
 
 `game.dimensions` caches the active logical width/height. Camera, movement, bounds,
 cache loading, tile setters and save validation use those dimensions.
-Camera centering accounts for a 16-pixel character. The loader fills the cache
-with the sentinel, then computes the clipped row count, byte count and starting
-pointers once. Each row uses one PROGMEM copy with source stride equal to map
+The camera frames the 16-pixel character with up to 16 pixels of horizontal look-ahead
+or 8 pixels of vertical look-ahead. Four consecutive forward steps establish the direction.
+The offset accelerates up to three eighths of a pixel per frame and slows as it approaches its
+target. When forward travel on an axis stops, that axis brakes and holds for 36 frames (720 ms)
+from the last step, then eases toward center at up to one quarter pixel per frame. Each axis
+times its own hold, so a right-angle turn can begin revealing the new direction before the old
+axis recenters. The camera rounds to a whole pixel when framing the view, so the displayed
+offset changes by at most one pixel per frame. Map bounds limit the view. Dialog keeps the
+current offset while framing the uncovered rows. Scene entry, loads, and workspace reclaim
+start from center.
+
+The loader fills the cache with the sentinel, then computes the clipped row count, byte count
+and starting pointers once. Each row uses one PROGMEM copy with source stride equal to map
 width and destination stride equal to CACHE_WIDTH. All consumers read through
 `cached_tile()`; there is no offscreen projection or arbitrary PROGMEM tile lookup API.
 
@@ -45,7 +55,8 @@ width and destination stride equal to CACHE_WIDTH. All consumers read through
    uses local screen loops. Flag changes affect the next tile pass unless a
    handler explicitly refreshes the cache.
 7. Move the player one pixel per update, checking every intermediate pixel
-   against terrain and NPCs. Fresh A or a teleport pauses movement/time.
+   against terrain and NPCs. Advance the look-ahead for the next view from the result of the step.
+   Fresh A or a teleport pauses movement/time.
 8. Advance the tick and render opaque terrain from the sheet of the current animation phase,
    then the wind gust and the ambient effects that lie on the terrain, then the overlay, then all
    alpha-masked actors in ascending foot Y, from the fixed camera/cache. Lower actors cover higher

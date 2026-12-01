@@ -53,9 +53,10 @@ static bool in_view(uint16_t x, uint16_t y, Camera c) {
 }
 
 static bool guarded(uint16_t x, uint16_t y, Camera c) {
+    constexpr int CLEARANCE = PLAYER_PIXELS_PER_FRAME + CAMERA_OFFSET_STEP;
     int32_t dx = (int32_t)x - c.x, dy = (int32_t)y - c.y;
-    return dx < 128 + PLAYER_PIXELS_PER_FRAME && dx + TILE > -PLAYER_PIXELS_PER_FRAME &&
-           dy < 64 + PLAYER_PIXELS_PER_FRAME && dy + TILE > -PLAYER_PIXELS_PER_FRAME;
+    return dx < 128 + CLEARANCE && dx + TILE > -CLEARANCE &&
+           dy < 64 + CLEARANCE && dy + TILE > -CLEARANCE;
 }
 
 struct Snapshot {

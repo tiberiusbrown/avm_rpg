@@ -3,6 +3,7 @@
 #include "map_positions.h"
 #include "npc.h"
 #include "quest.h"
+#include "runtime_workspace.h"
 
 #include <string.h>
 
@@ -335,9 +336,17 @@ bool actor_move(Actor* a, DIRECTION dir, uint8_t pixels) {
     return moved;
 }
 
+static constexpr uint8_t CAMERA_OFFSET_SHIFT = 6;
+static constexpr int16_t CAMERA_SUBPIXELS = 1 << CAMERA_OFFSET_SHIFT;
+
+static int16_t camera_pixels(int16_t offset) {
+    return (int16_t)((offset + CAMERA_SUBPIXELS / 2) >> CAMERA_OFFSET_SHIFT);
+}
+
 Camera game_camera(uint8_t view_height) {
-    int16_t x = (int16_t)game.player.x - (128 - TILE) / 2,
-            y = (int16_t)game.player.y - ((int16_t)view_height - TILE) / 2;
+    int16_t x = (int16_t)game.player.x - (128 - TILE) / 2 + camera_pixels(camera_follow.x.offset);
+    int16_t y = (int16_t)game.player.y - ((int16_t)view_height - TILE) / 2 +
+                camera_pixels(camera_follow.y.offset);
     int16_t mx = (int16_t)game.dimensions.width_tiles * TILE - 128;
     int16_t my = (int16_t)game.dimensions.height_tiles * TILE - view_height;
     Camera c;
@@ -362,6 +371,88 @@ Camera game_camera(uint8_t view_height) {
     return c;
 }
 
+static constexpr int16_t CAMERA_LEAD_X = TILE * CAMERA_SUBPIXELS;
+static constexpr int16_t CAMERA_LEAD_Y = (TILE / 2) * CAMERA_SUBPIXELS;
+static constexpr uint8_t CAMERA_CONFIRM_STEPS = 4, CAMERA_HOLD_FRAMES = 36;
+static constexpr int8_t CAMERA_LEAD_SPEED = 24, CAMERA_RETURN_SPEED = 16;
+static constexpr int8_t CAMERA_ACCELERATION = 3;
+static_assert(CAMERA_LEAD_SPEED <= CAMERA_OFFSET_STEP * CAMERA_SUBPIXELS);
+static_assert(CAMERA_HOLD_FRAMES * CAMERA_ACCELERATION >= CAMERA_LEAD_SPEED);
+
+// Offsets and velocities use 1/64-pixel units. Slow to one eighth of the remaining distance
+// near the target and round the speed away from zero so the offset settles exactly.
+static void ease_camera_offset(CameraAxis& axis, int16_t target, int8_t speed_limit) {
+    int16_t const remaining = target - axis.offset;
+    if(!remaining && !axis.velocity)
+        return;
+
+    int16_t desired = (remaining < 0 ? remaining : remaining + 7) >> 3;
+    if(desired > speed_limit)
+        desired = speed_limit;
+    else if(desired < -speed_limit)
+        desired = -speed_limit;
+
+    int8_t speed = axis.velocity;
+    if(desired > speed + CAMERA_ACCELERATION)
+        speed += CAMERA_ACCELERATION;
+    else if(desired < speed - CAMERA_ACCELERATION)
+        speed -= CAMERA_ACCELERATION;
+    else
+        speed = (int8_t)desired;
+
+    if((remaining >= 0 && speed >= remaining) || (remaining <= 0 && speed <= remaining)) {
+        axis.offset = target;
+        axis.velocity = 0;
+    } else {
+        axis.offset += speed;
+        axis.velocity = speed;
+    }
+}
+
+static void update_camera_axis(CameraAxis& axis, int16_t limit, int8_t direction, bool confirmed) {
+    if(direction) {
+        axis.hold = CAMERA_HOLD_FRAMES;
+        if(confirmed) {
+            ease_camera_offset(axis, direction > 0 ? limit : -limit, CAMERA_LEAD_SPEED);
+            return;
+        }
+    } else if(axis.hold) {
+        --axis.hold;
+    } else {
+        ease_camera_offset(axis, 0, CAMERA_RETURN_SPEED);
+        return;
+    }
+
+    // Brake the old pan while held or while a new direction is being confirmed.
+    if(axis.velocity)
+        ease_camera_offset(axis, axis.velocity > 0 ? limit : -limit, 0);
+}
+
+static void update_camera_follow(DIRECTION forward) {
+    if(forward != camera_follow.direction) {
+        camera_follow.direction = forward;
+        camera_follow.steps = 0;
+    }
+    if(forward != STILL && camera_follow.steps < CAMERA_CONFIRM_STEPS)
+        ++camera_follow.steps;
+
+    bool confirmed = camera_follow.steps == CAMERA_CONFIRM_STEPS;
+    int8_t x = (forward == EAST) - (forward == WEST);
+    int8_t y = (forward == SOUTH) - (forward == NORTH);
+    update_camera_axis(camera_follow.x, CAMERA_LEAD_X, x, confirmed);
+    update_camera_axis(camera_follow.y, CAMERA_LEAD_Y, y, confirmed);
+}
+
+RPG_NOINLINE static void move_player_frame(DIRECTION dir) {
+    npc_player_begin(dir);
+    bool horizontal = dir == EAST || dir == WEST;
+    uint16_t before = horizontal ? game.player.x : game.player.y;
+    bool moved = actor_move(&game.player, dir, PLAYER_PIXELS_PER_FRAME);
+    uint16_t after = horizontal ? game.player.x : game.player.y;
+    // Facing also changes at a wall, and the corner assist can spend the step sideways.
+    update_camera_follow(moved && before != after ? dir : STILL);
+}
+
 bool game_update(uint8_t held, uint8_t pressed) {
     bool did_teleport = update_visible_world(pressed);
     // A defeated traveler takes no step, and the clock holds the hazard that took them.
@@ -371,9 +462,11 @@ bool game_update(uint8_t held, uint8_t pressed) {
     if(pressed & BTN_A)
         return did_teleport;
     RPG_PHASE(6);
-    npc_player_begin(direction(held));
+    DIRECTION dir = direction(held);
     if(!did_teleport)
-        actor_move(&game.player, direction(held), PLAYER_PIXELS_PER_FRAME);
+        move_player_frame(dir);
+    else
+        npc_player_begin(dir);
     RPG_PHASE(0);
     ++game.ticks;
     return did_teleport;

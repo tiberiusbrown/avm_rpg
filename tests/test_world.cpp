@@ -731,6 +731,141 @@ static void overlay_layer() {
     CHECK(!tile_overlay.used && overlay_holds(no_frame));
 }
 
+static void camera_look_ahead() {
+    game_new();
+    uint16_t const start_x = (sites::FAR_ROOM.x + 4) * TILE;
+    uint16_t const start_y = sites::FAR_ROOM.y * TILE;
+    world_enter(AREA_VILLAGE_INTERIORS, start_x, start_y, EAST);
+    auto x_offset = [] { return (int)game_camera().x - game.player.x + 56; };
+
+    game_update(BTN_RIGHT);
+    CHECK(game.player.x == start_x + 1 && x_offset() == 0);
+    game_update(BTN_LEFT);
+    CHECK(game.player.x == start_x && x_offset() == 0);
+    game_update(0);
+
+    // Track the displayed camera, whose tile window is selected before movement.
+    int peak = 0;
+    bool braking = false, boosted_last_frame = false;
+    for(unsigned i = 0; i < 72; ++i) {
+        Camera before = camera;
+        int speed_before = camera_follow.x.velocity;
+        game_update(BTN_RIGHT);
+        CHECK(camera.x >= before.x && camera.x - before.x <= 2 && camera.y == before.y);
+        CHECK(cache.origin_tx == camera.x / TILE - CACHE_MARGIN);
+        bool boosted = camera.x - before.x == 2;
+        CHECK(!boosted || !boosted_last_frame);
+        boosted_last_frame = boosted;
+
+        int speed = camera_follow.x.velocity;
+        CHECK(speed >= 0 && abs(speed - speed_before) <= 3);
+        if(speed > peak)
+            peak = speed;
+        if(speed > 0 && speed < peak)
+            braking = true;
+        if(i < 3)
+            CHECK(x_offset() == 0);
+    }
+    CHECK(peak > 0 && peak <= 24 && braking);
+    CHECK(x_offset() == 16 && camera_follow.x.velocity == 0);
+    CHECK(game_camera(33).x == game_camera().x);
+
+    bool centered = false;
+    for(unsigned i = 0; i < 115; ++i) {
+        int before = x_offset();
+        int speed_before = camera_follow.x.velocity;
+        game_update(BTN_LEFT);
+        int now = x_offset();
+        CHECK(now <= before && before - now <= 1);
+        CHECK(abs(camera_follow.x.velocity - speed_before) <= 3);
+        centered |= now == 0;
+    }
+    CHECK(centered && x_offset() == -16);
+
+    for(unsigned i = 0; i < 36; ++i) {
+        game_update(0);
+        CHECK(x_offset() == -16);
+    }
+    for(unsigned i = 0; i < 96; ++i) {
+        int before = x_offset();
+        game_update(0);
+        int now = x_offset();
+        CHECK(now >= before && now - before <= 1);
+        CHECK(camera_follow.x.velocity >= 0 && camera_follow.x.velocity <= 16);
+    }
+    CHECK(camera_follow.x.offset == 0 && camera_follow.x.velocity == 0);
+
+    for(unsigned i = 0; i < 20; ++i)
+        game_update(BTN_RIGHT);
+    CHECK(camera_follow.x.velocity > 0);
+    for(unsigned i = 0; i < 16; ++i) {
+        int before = camera_follow.x.velocity;
+        game_update(BTN_LEFT);
+        CHECK(abs(camera_follow.x.velocity - before) <= 3);
+    }
+    CHECK(camera_follow.x.velocity < 0);
+
+    // Releasing the direction mid-pan brakes from the current speed.
+    for(unsigned i = 0; i < 18; ++i)
+        game_update(BTN_DOWN);
+    int speed = camera_follow.y.velocity;
+    CHECK(speed > 3);
+    for(unsigned i = 0; i < 8; ++i) {
+        game_update(0);
+        int next = camera_follow.y.velocity;
+        CHECK(next >= 0 && next <= speed && speed - next <= 3);
+        speed = next;
+    }
+    CHECK(speed == 0);
+
+    for(unsigned i = 0; i < 24; ++i)
+        game_update(BTN_DOWN);
+    Camera view = game_camera(), panel_view = game_camera(33);
+    CHECK(view.y == game.player.y - 24 + 8);
+    CHECK(panel_view.y <= game.player.y && game.player.y + TILE <= panel_view.y + 33);
+
+    // Reclaim after battle/cutscene, then enter at a map edge and hold into it.
+    world_reclaim_workspace();
+    CHECK(game_camera().y == game.player.y - 24);
+    world_enter(AREA_VILLAGE_INTERIORS, start_x, 2 * TILE, NORTH);
+    for(unsigned i = 0; i < 140; ++i) {
+        Camera before = camera;
+        game_update(BTN_UP);
+        CHECK(camera.y <= before.y && before.y - camera.y <= 2);
+    }
+    CHECK(game.player.y == 0 && camera.y == 0 && camera_follow.y.offset == 0);
+}
+
+static void camera_right_angle_turns() {
+    game_new();
+    world_enter(AREA_VILLAGE_INTERIORS, (sites::FAR_ROOM.x + 3) * TILE,
+                (sites::FAR_ROOM.y + 1) * TILE, EAST);
+    for(unsigned i = 0; i < 72; ++i)
+        game_update(BTN_RIGHT);
+
+    Camera const east = game_camera();
+    CHECK(east.x == game.player.x - 56 + 16);
+    for(unsigned i = 0; i < 36; ++i) {
+        game_update(BTN_UP);
+        CHECK(game_camera().x == east.x);
+    }
+    CHECK(game_camera().y == game.player.y - 24 - 8);
+    for(unsigned i = 0; i < 16; ++i)
+        game_update(BTN_UP);
+
+    Camera const north = game_camera();
+    int const north_x_offset = (int)north.x - game.player.x;
+    CHECK(north.x < east.x);
+    for(unsigned i = 0; i < 36; ++i) {
+        game_update(BTN_LEFT);
+        CHECK(game_camera().y == north.y);
+    }
+    CHECK((int)game_camera().x - game.player.x < north_x_offset);
+    for(unsigned i = 0; i < 16; ++i)
+        game_update(BTN_LEFT);
+    CHECK(game_camera().y > north.y);
+}
+
 int main() {
     run_world_scenarios();
     overlay_layer();
@@ -738,6 +873,8 @@ int main() {
     window_tileset();
     unknown_areas();
     window_edges();
+    camera_look_ahead();
+    camera_right_angle_turns();
     terrain_footprints();
     foot_triangle_windows();
     collision_triangles();
