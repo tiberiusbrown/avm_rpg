@@ -30,10 +30,10 @@ static_assert(BATTLE_SCORE_PARTY_WIN + BATTLE_UNIT_CAPACITY * BATTLE_MAX_HP <
 static constexpr int16_t GREEDY_WIN = 10000, GREEDY_LOSS = -10000;
 static constexpr int16_t GREEDY_KILL = 100, GREEDY_HP = 10;
 
-// An iteration is started only when the budget left is at least this many times the nodes of the
-// last completed iteration. A deeper iteration that cannot finish would only spend time and be
-// discarded.
-static constexpr uint8_t ITERATION_GROWTH = 2;
+// Nodes reserved per root action before attempting depth three or four. A move that stays best
+// across two depths is a better fallback, so require more budget before searching it again.
+static constexpr uint8_t SAME_MOVE_RESERVE = 20;
+static constexpr uint8_t CHANGED_MOVE_RESERVE = 5;
 
 static constexpr BattleAction PASS_ACTION{BATTLE_NO_UNIT, 0};
 
@@ -888,13 +888,13 @@ RPG_NOINLINE static BattleSearchResult deepen(BattleState const& state, uint8_t 
         shallowest = deepest;
     // The first progress step comes after one interval, so a quick decision reports none.
     uint8_t until = progress_interval(budget);
-    uint16_t used = 0, last = 0;
+    uint16_t used = 0, estimate = 0;
     uint16_t first = 256; // No preferred action before the first completed iteration.
     for(uint8_t depth = shallowest; depth <= deepest; ++depth) {
         uint16_t left = 0;
         if(budget) {
             left = (uint16_t)(budget - used);
-            if(!left || (uint32_t)last * ITERATION_GROWTH > left)
+            if(!left || estimate > left)
                 break;
         }
         BattleSearchResult found{PASS_ACTION, 0, 0};
@@ -910,11 +910,20 @@ RPG_NOINLINE static BattleSearchResult deepen(BattleState const& state, uint8_t 
         if(!found.depth)
             break;
         result = found;
-        last = nodes;
-        first = found.action.unit_index == BATTLE_NO_UNIT ? battle_pass_marker(state)
-                                                          : battle_pack(found.action);
         if(enemy_win_decided(found.score))
             break;
+        uint16_t preferred = found.action.unit_index == BATTLE_NO_UNIT ? battle_pass_marker(state)
+                                                                     : battle_pack(found.action);
+        if(budget) {
+            // Start with twice the previous work. The root's list starts at zero and its end
+            // includes Pass, so this also accounts for the width of the next iteration.
+            estimate = saturating_add(nodes, nodes);
+            if(depth >= 2) {
+                uint8_t per_action = preferred == first ? SAME_MOVE_RESERVE : CHANGED_MOVE_RESERVE;
+                estimate = saturating_add(estimate, (uint16_t)(plies[0].end * per_action));
+            }
+        }
+        first = preferred;
     }
     return result;
 }

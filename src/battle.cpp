@@ -1859,27 +1859,10 @@ RPG_NOINLINE static bool battle_resolve_move(BattleState& state, BattleUnit& act
     return battle_damage(actor, cost.hp) || fell;
 }
 
-// Resolves a unit's move or attack. A special attack, which the caller has checked and paid for,
-// uses the special's damage and effect against its victim.
-static void battle_act(BattleState& state, BattleAction action, bool special) {
-    BattleUnit& actor = state.units[action.unit_index];
-    BATTLE_TEAM acting = actor.team;
-    uint8_t destination = action.destination;
-    uint8_t occupant = battle_unit_at(state, destination);
-    // A running battle has living units on both sides, so only a defeat can end it: the sides are
-    // counted only when some unit fell.
-    bool fell = false;
-    ++state.activations;
-    if(occupant == BATTLE_NO_UNIT)
-        fell = battle_resolve_move(state, actor, destination);
-    else
-        fell = battle_resolve_attack(state, action.unit_index, occupant, special);
-
-    if(state.ended)
-        return;
-    if(fell && battle_check(state, acting))
-        return;
-    battle_next_turn(state);
+// Only a defeat can end a running battle, so count the sides only when a unit fell.
+static void battle_finish_action(BattleState& state, BATTLE_TEAM acting, bool fell) {
+    if(!state.ended && !(fell && battle_check(state, acting)))
+        battle_next_turn(state);
 }
 
 void battle_apply(BattleState& state, BattleAction action) {
@@ -1887,7 +1870,15 @@ void battle_apply(BattleState& state, BattleAction action) {
         battle_pass(state);
         return;
     }
-    battle_act(state, action, false);
+    BattleUnit& actor = state.units[action.unit_index];
+    BATTLE_TEAM acting = actor.team;
+    uint8_t destination = action.destination;
+    uint8_t occupant = battle_unit_at(state, destination);
+    ++state.activations;
+    bool fell = occupant == BATTLE_NO_UNIT
+                    ? battle_resolve_move(state, actor, destination)
+                    : battle_resolve_attack(state, action.unit_index, occupant, false);
+    battle_finish_action(state, acting, fell);
 }
 
 // Checks the additional requirements shared by the offer and full special validation.
@@ -1921,35 +1912,41 @@ uint8_t battle_legal_attack_offer_rows(BattleState const& state, BattleAction ac
     return battle_attack_choice_available(state, actor, action.destination, BATTLE_SIGNATURE) ? 3 : 2;
 }
 
-bool battle_special_legal(BattleState const& state, BattleAction action,
-                          BATTLE_ATTACK_CHOICE choice) {
+static uint8_t battle_special_target(BattleState const& state, BattleAction action,
+                                     BATTLE_ATTACK_CHOICE choice) {
     if(choice != BATTLE_STARTER && choice != BATTLE_SIGNATURE)
-        return false;
+        return BATTLE_NO_UNIT;
     if(state.ended || action.unit_index >= state.unit_count || action.destination >= BATTLE_CELLS)
-        return false;
+        return BATTLE_NO_UNIT;
     BattleUnit const& actor = state.units[action.unit_index];
     if(!actor.hp || actor.team != state.turn)
-        return false;
+        return BATTLE_NO_UNIT;
     if(!battle_attack_choice_available(state, actor, action.destination, choice))
-        return false;
+        return BATTLE_NO_UNIT;
     uint8_t victim = battle_unit_at(state, action.destination);
-    return victim != BATTLE_NO_UNIT && battle_can_attack(state, action.unit_index, victim);
+    return victim != BATTLE_NO_UNIT && battle_can_attack(state, action.unit_index, victim)
+               ? victim
+               : BATTLE_NO_UNIT;
 }
 
-RPG_NOINLINE static void battle_apply_signature(BattleState& state, BattleAction action) {
-    uint8_t attacker = action.unit_index;
-    uint8_t victim = battle_unit_at(state, action.destination);
+bool battle_special_legal(BattleState const& state, BattleAction action,
+                          BATTLE_ATTACK_CHOICE choice) {
+    return battle_special_target(state, action, choice) != BATTLE_NO_UNIT;
+}
+
+RPG_NOINLINE static void battle_apply_signature(BattleState& state, uint8_t attacker,
+                                                uint8_t victim) {
     SignaturePlan plan;
     plan_signature(state, attacker, victim, plan);
     ++state.activations;
     bool fell = battle_resolve_attack<true>(state, attacker, victim, false, plan.bonus);
     fell = apply_signature_effects(state, attacker, victim, plan) || fell;
-    if(!fell || !battle_check(state, state.turn))
-        battle_next_turn(state);
+    battle_finish_action(state, state.turn, fell);
 }
 
 void battle_apply_special(BattleState& state, BattleAction action, BATTLE_ATTACK_CHOICE choice) {
-    if(!battle_special_legal(state, action, choice))
+    uint8_t victim = battle_special_target(state, action, choice);
+    if(victim == BATTLE_NO_UNIT)
         return;
     auto& actor = state.units[action.unit_index];
     uint8_t cost = choice == BATTLE_SIGNATURE ? BATTLE_SIGNATURE_AP
@@ -1959,10 +1956,12 @@ void battle_apply_special(BattleState& state, BattleAction action, BATTLE_ATTACK
     else
         actor.ap -= cost;
     if(choice == BATTLE_SIGNATURE) {
-        battle_apply_signature(state, action);
-    } else {
-        battle_act(state, action, true);
+        battle_apply_signature(state, action.unit_index, victim);
+        return;
     }
+    ++state.activations;
+    bool fell = battle_resolve_attack(state, action.unit_index, victim, true);
+    battle_finish_action(state, state.turn, fell);
 }
 
 BATTLE_ATTACK_CHOICE battle_enemy_attack_choice(BattleState const& state, BattleAction action) {

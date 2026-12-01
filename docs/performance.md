@@ -426,6 +426,44 @@ capacity for those additions.
 
 ## Battle search
 
+### Starting deeper iterations (2026-11-30)
+
+Each iteration starts when the remaining node budget covers twice the nodes used by the last
+completed iteration. Starting depth three or four also requires a reserve per legal root action,
+including Pass. The reserve is five nodes per action, or twenty if the last two iterations picked
+the same action. A repeated choice is a stronger fallback. The root list already holds the action
+count, so the estimate uses no additional static RAM. The deepest completed iteration supplies the
+choice, and the hard node budget still bounds total work.
+
+Flat multipliers, previous growth and root action counts were compared on positions from 4,000
+generated battles. On 9,640 positions from 2,000 separate battles, the selected rule reduced
+visited nodes by 16.6% and changed 1.3% of choices. Paired simulations of the compiled policies
+used another 8,000 seeds against random, greedy and search-based party play, with the party
+using its available specials:
+
+| Paired simulation metric | Doubling rule | With reserve |
+|---|---:|---:|
+| Mean nodes per enemy decision | 225.7 | 185.0 |
+| Decisions that exhausted the budget | 12,042 / 95,288 | 6,042 / 95,163 |
+| Enemy wins | 2,206 / 8,000 | 2,183 / 8,000 |
+| Enemy wins against search-based party play | 272 / 2,668 | 257 / 2,668 |
+
+Across the 17 AVM timing fixtures, all chosen actions and completed depths matched. Six decisions
+previously exhausted the budget in an unfinished iteration. The reserve skipped all six attempts.
+
+| AVM probe metric | Doubling rule | With reserve |
+|---|---:|---:|
+| Mean enemy decision | 1.46 s | 0.88 s |
+| Slowest enemy decision | 2.63 s | 1.92 s |
+| Opening decision | 2.45 s | 0.83 s |
+| Shipping static RAM | 708 B | 708 B |
+| Shipping complete stack bound | 251 B | 253 B |
+
+With the Guardian Veteran debug start, the stack checker counted 261 bytes through a special
+attack's shared move-or-attack dispatcher. Passing the validated target directly to the attack
+resolver removes the movement edge. Both the shipping and QA guests have complete 252-byte
+bounds with the Veteran start selected and 244-byte bounds with the normal start.
+
 ### Enemy decision optimization (2026-11-30)
 
 The search reads each living unit's attack class, movement speed and extended attack eligibility
@@ -596,10 +634,11 @@ collision in the world tileset.
 * The search fails hard, so a ply keeps only its alpha and two indices: its beta is its parent's alpha
   negated, which cannot change while the ply is searched. An immediate win ends a node at once, and a
   decided score ends the deepening.
-* An iteration starts only when the budget left is at least twice the last completed iteration's nodes.
-  Predicting the next iteration from the growth of the last two instead stopped the three-a-side
-  position before its doomed third iteration, but it also gave up depth four in over half of the
-  random two-on-two positions that complete it, so the doubling rule stays.
+* The earlier measurements used twice the last completed iteration's nodes as the minimum budget
+  for starting the next one. Predicting from the growth of the last two instead gave up depth four
+  in over half of the random two-on-two positions where it would have finished. The current
+  [estimate](#starting-deeper-iterations-2026-11-30) also uses the root's action count and the last
+  two preferred actions.
 
 ### Evaluation
 

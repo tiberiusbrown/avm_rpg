@@ -1961,31 +1961,24 @@ static void budget_boundaries() {
     battle_think(s, BATTLE_AI_DEPTH, (uint16_t)(n[0] - 1));
     CHECK(battle_search_stats().completed == 0 && battle_search_stats().exhausted);
 
-    // Exactly the first three iterations completes three.
+    // The opening cannot finish depth four within the game's budget. Stop at the last completed
+    // result without spending the remaining nodes on that iteration.
     uint16_t three = (uint16_t)(n[0] + n[1] + n[2]);
-    BattleSearchResult third = battle_think(s, BATTLE_AI_DEPTH, three);
-    CHECK(battle_search_stats().completed == 3);
-    expect_completed(s, third);
+    CHECK(three < BATTLE_AI_NODE_BUDGET && three + n[3] > BATTLE_AI_NODE_BUDGET);
+    BattleSearchResult third = battle_think(s, 3, 0);
+    BattleSearchResult cut = battle_think(s, BATTLE_AI_DEPTH, BATTLE_AI_NODE_BUDGET);
+    BattleSearchStats stopped = battle_search_stats();
+    CHECK(stopped.completed == 3 && !stopped.exhausted && stopped.iteration_nodes[3] == 0);
+    CHECK(stopped.nodes == three && same_state(s, untouched));
+    CHECK(same_action(cut.action, third.action) && cut.score == third.score);
+    expect_completed(s, cut);
 
-    // Depth four is attempted only when the budget left covers the growth estimate. A budget that
-    // passes the estimate but runs out inside depth four discards it, at the last node and halfway.
-    uint16_t estimate = (uint16_t)(2 * n[2]);
-    CHECK(n[3] > estimate);
-    for(uint16_t extra : {(uint16_t)(n[3] - 1), estimate, (uint16_t)((estimate + n[3]) / 2)}) {
-        BattleSearchResult cut = battle_think(s, BATTLE_AI_DEPTH, (uint16_t)(three + extra));
-        BattleSearchStats stats = battle_search_stats();
-        CHECK(stats.completed == 3 && stats.exhausted && stats.iteration_nodes[3] == extra);
-        CHECK(stats.nodes == three + extra);
-        CHECK(same_action(cut.action, third.action) && cut.score == third.score);
-        CHECK(same_state(s, untouched));
-    }
-    // Below the estimate, depth four is never started.
-    battle_think(s, BATTLE_AI_DEPTH, (uint16_t)(three + estimate - 1));
-    CHECK(battle_search_stats().completed == 3 && !battle_search_stats().exhausted);
-    CHECK(battle_search_stats().iteration_nodes[3] == 0);
-    // Exhaustion inside depth two, partway through the root's children.
-    battle_think(s, BATTLE_AI_DEPTH, (uint16_t)(n[0] + n[1] - 1));
-    CHECK(battle_search_stats().completed == 1);
+    // The estimate can still be too low. Exhaustion inside depth two discards its partial result.
+    uint16_t almost_two = (uint16_t)(n[0] + n[1] - 1);
+    BattleSearchResult partial = battle_think(s, BATTLE_AI_DEPTH, almost_two);
+    BattleSearchStats spent = battle_search_stats();
+    CHECK(spent.completed == 1 && spent.exhausted && spent.nodes == almost_two);
+    CHECK(same_action(partial.action, one.action) && partial.score == one.score);
 
     // An immediate win stops the deepening at depth one.
     BattleState win = board(BATTLE_ENEMY, {{2, 1, BATTLE_TEST_ROGUE, BATTLE_PARTY, 2},

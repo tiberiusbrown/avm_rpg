@@ -159,7 +159,7 @@ static void stand_by(TilePos at, int8_t dx, int8_t dy, DIRECTION facing) {
     world_place(at.area, (at.x + dx) * TILE, (at.y + dy) * TILE, facing);
 }
 
-void debug_start(DEBUG_START_POINT point) {
+RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
     if(point >= DEBUG_START_GUARDIAN_UNPREPARED)
         start_at_guardian(point);
     else if(point >= DEBUG_START_TROUBLE_OFFER)

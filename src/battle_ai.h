@@ -70,10 +70,11 @@ BattleSearchResult battle_search(BattleState const& state, uint8_t depth);
 
 // Iterative deepening under a node budget: depth one, then two, and so on to `max_depth`, stopping
 // once `budget` positions have been visited in all. An iteration whose budget runs out is
-// discarded, and an iteration is not started when the budget left is below the growth estimate from
-// the last one. Each iteration tries the previous iteration's choice first. The result is that of
-// the deepest completed iteration. When none completed, its depth is zero and the action has no
-// unit. A budget of zero means no limit.
+// discarded. The estimate for starting a new iteration uses the last iteration's cost. At depth
+// three or more it also accounts for the root's action count and whether the preferred move held
+// across the last two depths. Each iteration tries the previous iteration's choice first. The
+// result is that of the deepest completed iteration. When none completed, its depth is zero and
+// the action has no unit. A budget of zero means no limit.
 // The deepest iteration is also limited by battle_search_depth_limit. With a budget, every
 // budget / BATTLE_AI_PROGRESS_STEPS positions across all iterations it calls battle_think_progress.
 BattleSearchResult battle_think(BattleState const& state, uint8_t max_depth, uint16_t budget);
