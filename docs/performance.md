@@ -426,6 +426,35 @@ capacity for those additions.
 
 ## Battle search
 
+### Enemy decision optimization (2026-11-30)
+
+The search reads each living unit's attack class, movement speed and extended attack eligibility
+once per decision. The material pass also identifies the living units for positional scoring.
+Approach ordering keeps each actor's original attack gap on the stack, and action enumeration
+reads only the movement or attack rules needed for each pass.
+
+RelWithDebInfo with full LTO. Timings cover the 17 decision fixtures in
+`tests/battle_probe.cpp`, measured with `avm time` between the paired probe marks at 16 MHz.
+The timings include the thinking indicator. The probe returned identical actions, work
+counters and progress steps, and its four fixed-depth searches returned identical scores.
+A native differential run over 1,200 randomized battle positions also matched scores, action
+ordering and search results.
+
+| Metric | Before | After |
+|---|---:|---:|
+| Mean enemy decision | 1.63 s | 1.46 s |
+| Slowest enemy decision | 2.90 s | 2.63 s |
+| Shipping static RAM | 708 B | 708 B |
+| Shipping complete stack bound | 244 B | 251 B |
+
+Sixteen decisions improved. The one-action winning sacrifice took 0.11 ms longer.
+
+Six probe decisions exhausted their budget and discarded the unfinished iteration.
+An opening decision spent 302 of its 480 nodes on the unfinished fourth iteration. Improving
+the estimate of the next iteration's cost could avoid much of that time, with a risk of skipping
+iterations that would have finished on other boards. The existing search budget and deepening
+criteria still apply.
+
 ### Combat class measurements
 
 RelWithDebInfo with full LTO. Both builds use the same 82-byte action scratch and

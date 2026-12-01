@@ -208,7 +208,7 @@ uint8_t battle_ap(BattleUnit const& unit) {
 uint8_t battle_unit_at(BattleState const& state, uint8_t cell) {
     for(uint8_t i = 0; i < state.unit_count; ++i) {
         BattleUnit const& unit = state.units[i];
-        if(unit.hp && unit.cell == cell)
+        if(unit.cell == cell && unit.hp)
             return i;
     }
     return BATTLE_NO_UNIT;
@@ -805,9 +805,9 @@ static uint8_t battle_line_distance(uint8_t a, uint8_t b) {
     return 0;
 }
 
-static uint8_t attack_distance(BattleUnitRules const& rules, uint8_t a, uint8_t b) {
-    return rules.geometry == BATTLE_ATTACK_DIAGONAL ? diagonal_distance(a, b)
-                                                    : battle_line_distance(a, b);
+static uint8_t attack_distance(BATTLE_ATTACK_GEOMETRY geometry, uint8_t a, uint8_t b) {
+    return geometry == BATTLE_ATTACK_DIAGONAL ? diagonal_distance(a, b)
+                                              : battle_line_distance(a, b);
 }
 
 RPG_NOINLINE static uint8_t capstone_attack_range(BattleState const& state, uint8_t attacker,
@@ -855,11 +855,11 @@ RPG_NOINLINE bool battle_line_blocked(BattleState const& state, uint8_t a, uint8
     for(uint8_t i = 0; i < state.unit_count; ++i) {
         BattleUnit const& unit = state.units[i];
         uint8_t c = unit.cell;
-        if(!unit.hp || c <= lo || c >= hi)
+        if(c <= lo || c >= hi)
             continue;
         // Between two cells of a row lies every cell with a larger index and a smaller one; on a
         // column only the cells of the same column count.
-        if(same_row || battle_column(c) == battle_column(a))
+        if((same_row || battle_column(c) == battle_column(a)) && unit.hp)
             return true;
     }
     return false;
@@ -985,9 +985,9 @@ bool battle_can_attack(BattleState const& state, uint8_t attacker, uint8_t victi
     BattleUnit const& target = state.units[victim];
     if(!actor.hp || !target.hp || actor.team == target.team)
         return false;
-    BattleUnitRules const& rules = battle_rules(actor.id);
-    uint8_t distance = attack_distance(rules, actor.cell, target.cell);
-    if(!battle_in_attack_range(rules, distance)) {
+    auto const& attack = ATTACK_INFO[battle_attack_class(actor.id)];
+    uint8_t distance = attack_distance(attack.geometry, actor.cell, target.cell);
+    if(distance < attack.attack_min || distance > attack.attack_max) {
         if(battle_attack_rank(actor) < PERK_TRACK_RANKS)
             return false;
         distance = capstone_attack_range(state, attacker, victim, distance);
@@ -999,7 +999,8 @@ bool battle_can_attack(BattleState const& state, uint8_t attacker, uint8_t victi
             battle_reach_through_ally(state, actor, target.cell));
 }
 
-bool battle_legal(BattleState const& state, BattleAction action) {
+// Keep the final legality check off the enemy turn's search frame.
+RPG_NOINLINE bool battle_legal(BattleState const& state, BattleAction action) {
     if(state.ended || action.unit_index >= state.unit_count || action.destination >= BATTLE_CELLS)
         return false;
     BattleUnit const& actor = state.units[action.unit_index];
@@ -1050,22 +1051,23 @@ static uint8_t smaller(uint8_t a, uint8_t b) {
     return a < b ? a : b;
 }
 
-RPG_NOINLINE static uint8_t battle_vault_or_glide(BattleUnitRules const& rules, uint8_t const* rows,
+RPG_NOINLINE static uint8_t battle_vault_or_glide(MovementInfo const& move, uint8_t const* rows,
                                                   uint8_t* out, uint8_t count, uint8_t unit_bits,
                                                   uint8_t cell) {
     uint8_t x = battle_column(cell), y = battle_row(cell);
-    if(rules.movement_type == BATTLE_MOVEMENT_VAULT) {
-        int8_t range = (int8_t)rules.move_range;
+    if(move.movement_type == BATTLE_MOVEMENT_VAULT) {
+        int8_t range = (int8_t)move.move_range;
         count = battle_jump(rows, out, count, unit_bits, x, y, 0, (int8_t)-range);
         count = battle_jump(rows, out, count, unit_bits, x, y, range, 0);
         count = battle_jump(rows, out, count, unit_bits, x, y, 0, range);
         return battle_jump(rows, out, count, unit_bits, x, y, (int8_t)-range, 0);
     }
 
-    uint8_t north = smaller(y, rules.move_range);
-    uint8_t east = smaller((uint8_t)(BATTLE_COLUMNS - 1 - x), rules.move_range);
-    uint8_t south = smaller((uint8_t)(BATTLE_ROWS - 1 - y), rules.move_range);
-    uint8_t west = smaller(x, rules.move_range);
+    uint8_t range = move.move_range;
+    uint8_t north = smaller(y, range);
+    uint8_t east = smaller((uint8_t)(BATTLE_COLUMNS - 1 - x), range);
+    uint8_t south = smaller((uint8_t)(BATTLE_ROWS - 1 - y), range);
+    uint8_t west = smaller(x, range);
     count = battle_ray(rows, out, count, unit_bits, cell, 1 - BATTLE_COLUMNS, smaller(north, east));
     count = battle_ray(rows, out, count, unit_bits, cell, 1 + BATTLE_COLUMNS, smaller(south, east));
     count =
@@ -1098,14 +1100,12 @@ RPG_NOINLINE static uint8_t capstone_ground_moves(BattleState const& state, uint
     return count;
 }
 
-RPG_NOINLINE static uint8_t append_moves(BattleState const& state, uint8_t a,
+RPG_NOINLINE static uint8_t append_moves(MovementInfo const& move, uint8_t cell, uint8_t a,
                                          uint8_t const* rows, uint8_t* out) {
-    auto const& actor = state.units[a];
     uint8_t count = 0;
-    uint8_t x = battle_column(actor.cell), y = battle_row(actor.cell);
+    uint8_t x = battle_column(cell), y = battle_row(cell);
     uint8_t unit_bits = (uint8_t)(a << 5);
-    BattleUnitRules const& rules = battle_rules(actor.id);
-    if(rules.movement_type == BATTLE_MOVEMENT_LEAP) {
+    if(move.movement_type == BATTLE_MOVEMENT_LEAP) {
         // Clockwise from north-north-east.
         count = battle_jump(rows, out, count, unit_bits, x, y, 1, -2);
         count = battle_jump(rows, out, count, unit_bits, x, y, 2, -1);
@@ -1115,18 +1115,18 @@ RPG_NOINLINE static uint8_t append_moves(BattleState const& state, uint8_t a,
         count = battle_jump(rows, out, count, unit_bits, x, y, -2, 1);
         count = battle_jump(rows, out, count, unit_bits, x, y, -2, -1);
         count = battle_jump(rows, out, count, unit_bits, x, y, -1, -2);
-    } else if(rules.movement_type != BATTLE_MOVEMENT_ORTHOGONAL) {
-        count = battle_vault_or_glide(rules, rows, out, count, unit_bits, actor.cell);
+    } else if(move.movement_type != BATTLE_MOVEMENT_ORTHOGONAL) {
+        count = battle_vault_or_glide(move, rows, out, count, unit_bits, cell);
     } else {
         // North, east, south, and west, as far as range and the board edge allow.
-        uint8_t range = rules.move_range;
-        count = battle_ray(rows, out, count, unit_bits, actor.cell, -(int8_t)BATTLE_COLUMNS,
+        uint8_t range = move.move_range;
+        count = battle_ray(rows, out, count, unit_bits, cell, -(int8_t)BATTLE_COLUMNS,
                            smaller(y, range));
-        count = battle_ray(rows, out, count, unit_bits, actor.cell, 1,
+        count = battle_ray(rows, out, count, unit_bits, cell, 1,
                            smaller((uint8_t)(BATTLE_COLUMNS - 1 - x), range));
-        count = battle_ray(rows, out, count, unit_bits, actor.cell, BATTLE_COLUMNS,
+        count = battle_ray(rows, out, count, unit_bits, cell, BATTLE_COLUMNS,
                            smaller((uint8_t)(BATTLE_ROWS - 1 - y), range));
-        count = battle_ray(rows, out, count, unit_bits, actor.cell, -1, smaller(x, range));
+        count = battle_ray(rows, out, count, unit_bits, cell, -1, smaller(x, range));
     }
     return count;
 }
@@ -1152,20 +1152,21 @@ static uint8_t battle_enumerate(BattleState const& state, uint8_t first, uint8_t
                 (uint8_t)(rows[battle_row(unit.cell)] | (1 << battle_column(unit.cell)));
     }
 
-    // Attacks pair each acting unit with each opponent, so there are at most four pair checks. A
-    // shot longer than one cell needs every cell between to be empty.
+    // Each acting unit checks the opponents in slot order. A shot longer than one cell usually
+    // needs every cell between to be empty.
     for(uint8_t a = first; a < end; ++a) {
         BattleUnit const& actor = state.units[a];
         if(!actor.hp || actor.team != state.turn)
             continue;
-        BattleUnitRules const& rules = battle_rules(actor.id);
-        uint8_t lo = rules.attack_min, hi = rules.attack_max;
+        auto const& attack = ATTACK_INFO[battle_attack_class(actor.id)];
+        uint8_t lo = attack.attack_min, hi = attack.attack_max;
+        auto geometry = attack.geometry;
         bool capstone = battle_attack_rank(actor) >= PERK_TRACK_RANKS;
         for(uint8_t v = 0; v < state.unit_count; ++v) {
             BattleUnit const& target = state.units[v];
             if(!target.hp || target.team == actor.team)
                 continue;
-            uint8_t distance = attack_distance(rules, actor.cell, target.cell);
+            uint8_t distance = attack_distance(geometry, actor.cell, target.cell);
             if(distance < lo || distance > hi) {
                 if(!capstone)
                     continue;
@@ -1202,13 +1203,13 @@ static uint8_t battle_enumerate(BattleState const& state, uint8_t first, uint8_t
         // The ordering scratch is idle until enumeration completes. Stage only fenced moves.
         static_assert(sizeof(runtime_workspace.battle.order_rows) >= BATTLE_MOVE_LIMIT);
         uint8_t* moves = fences ? runtime_workspace.battle.order_rows : out + count;
-        auto const& rules = battle_rules(actor.id);
-        bool vault = rules.movement_type == BATTLE_MOVEMENT_VAULT;
-        bool ground_perk = rules.move_range == 2 &&
-                           (vault || rules.movement_type == BATTLE_MOVEMENT_ORTHOGONAL) &&
+        auto const& move = MOVEMENT_INFO[battle_movement_class(actor.id)];
+        bool vault = move.movement_type == BATTLE_MOVEMENT_VAULT;
+        bool ground_perk = move.move_range == 2 &&
+                           (vault || move.movement_type == BATTLE_MOVEMENT_ORTHOGONAL) &&
                            battle_movement_rank(actor) >= PERK_TRACK_RANKS;
         uint8_t size = ground_perk ? capstone_ground_moves(state, a, rows, moves, vault)
-                                   : append_moves(state, a, rows, moves);
+                                   : append_moves(move, actor.cell, a, rows, moves);
         if(!fences) {
             count += size;
             continue;

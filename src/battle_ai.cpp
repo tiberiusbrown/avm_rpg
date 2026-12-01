@@ -114,11 +114,10 @@ static_assert(
     UNIT_LIMITS.classes[(uint8_t)MOVEMENT_LEAP * ATTACK_CLASS_COUNT + ATTACK_SHOOT].moves == 6,
     "leap movement is independent of attack class");
 
-static bool has_extended_attack(BattleUnit const& unit) {
-    if(battle_attack_rank(unit) < PERK_TRACK_RANKS)
-        return false;
-    uint8_t attack = battle_attack_class(unit.id);
-    return attack == THROUGHSHOT_CLASS || attack == BLOOD_HUNT_CLASS || attack == BLIND_SIDE_CLASS;
+static bool has_extended_attack(BattleUnit const& unit, uint8_t attack) {
+    return (attack == THROUGHSHOT_CLASS || attack == BLOOD_HUNT_CLASS ||
+            attack == BLIND_SIDE_CLASS) &&
+           battle_attack_rank(unit) >= PERK_TRACK_RANKS;
 }
 
 // The most actions one side can list: each living unit's limit, with its attacks capped by the
@@ -133,8 +132,9 @@ static uint8_t side_actions(BattleState const& state, BATTLE_TEAM team, uint8_t 
         uint8_t most = (uint8_t)(limit.moves + opponents);
         uint8_t actions = limit.actions;
         // Extended attacks and Trample can share a ray with moves past their usual limits.
-        if(has_extended_attack(unit) || (battle_movement_rank(unit) >= TRAMPLE_RANK &&
-                                         battle_movement_class(unit.id) == TRAMPLE_CLASS))
+        if(has_extended_attack(unit, battle_attack_class(unit.id)) ||
+           (battle_movement_class(unit.id) == TRAMPLE_CLASS &&
+            battle_movement_rank(unit) >= TRAMPLE_RANK))
             actions = most;
         total = (uint8_t)(total + (actions < most ? actions : most));
     }
@@ -239,6 +239,32 @@ static constexpr AttackGaps make_attack_gaps() {
 
 static constexpr AttackGaps ATTACK_GAPS = make_attack_gaps();
 
+// Classes and perk ranks cannot change during search. Each slot's attack class and two evaluation
+// flags fit in a byte. The mask lets the evaluator skip extended threats when none are alive.
+struct ScoreRules {
+    uint8_t units[BATTLE_UNIT_CAPACITY];
+    uint8_t extended;
+};
+
+static constexpr uint8_t SCORE_ATTACK_MASK = 0x0F, SCORE_SLOW = 0x10, SCORE_EXTENDED = 0x20;
+static_assert(ATTACK_CLASS_COUNT <= SCORE_ATTACK_MASK + 1);
+
+RPG_NOINLINE static void score_rules(BattleState const& state, ScoreRules& rules) {
+    rules.extended = 0;
+    for(uint8_t i = 0; i < state.unit_count; ++i) {
+        auto const& unit = state.units[i];
+        if(!unit.hp)
+            continue;
+        uint8_t attack = battle_attack_class(unit.id);
+        uint8_t flags = ATTACK_GAPS.slow[battle_movement_class(unit.id)] ? SCORE_SLOW : 0;
+        if(has_extended_attack(unit, attack)) {
+            flags |= SCORE_EXTENDED;
+            rules.extended |= (uint8_t)(1 << i);
+        }
+        rules.units[i] = (uint8_t)(attack | flags);
+    }
+}
+
 static uint8_t table_gap(uint8_t const* gaps, uint8_t dx, uint8_t dy) {
     return gaps[battle_cell(dx, dy)];
 }
@@ -260,17 +286,20 @@ static int16_t strike_value(BattleState const& state, uint8_t attack, uint8_t ac
 
 // Full-byte HP can exceed the search's signed score range. Accumulate material separately and
 // saturate below terminal scores, keeping the hot positional evaluation in 16-bit arithmetic.
-RPG_NOINLINE static int16_t material_utility(BattleState const& state) {
+RPG_NOINLINE static int16_t material_utility(BattleState const& state, uint8_t& party_mask,
+                                             uint8_t& enemy_mask) {
     static_assert(UTILITY_PARTY_HP == 2 * UTILITY_ENEMY_HP);
     int16_t health = 0, material = 0;
-    for(uint8_t i = 0; i < state.unit_count; ++i) {
+    for(uint8_t i = 0, bit = 1; i < state.unit_count; ++i, bit <<= 1) {
         BattleUnit const& unit = state.units[i];
         if(!unit.hp)
             continue;
         if(unit.team == BATTLE_PARTY) {
+            party_mask |= bit;
             health -= (int16_t)(2 * (uint16_t)unit.hp);
             material -= UTILITY_PARTY_UNIT;
         } else {
+            enemy_mask |= bit;
             health += unit.hp;
             material += UTILITY_ENEMY_UNIT;
         }
@@ -283,21 +312,19 @@ RPG_NOINLINE static int16_t material_utility(BattleState const& state) {
     return material < -19999 ? -19999 : material > 19999 ? 19999 : material;
 }
 
-RPG_NOINLINE static int16_t enemy_utility(BattleState const& state, uint8_t party_mask,
-                                          uint8_t extended) {
-    int16_t utility = material_utility(state);
-    if(!party_mask)
-        return utility;
-
+RPG_NOINLINE static int16_t position_utility(BattleState const& state, ScoreRules const& rules,
+                                             uint8_t party_mask, uint8_t enemy_mask,
+                                             int16_t utility) {
     // Every term is added to the utility as soon as it is known, so the loop keeps one sum and the
     // nearest gap live rather than a counter per term. A strike the side to act makes next is worth
     // more than one the other side makes later.
     uint8_t nearest = 0xFF;
-    for(uint8_t e = 0; e < state.unit_count; ++e) {
-        BattleUnit const& enemy = state.units[e];
-        if(!enemy.hp || enemy.team != BATTLE_ENEMY)
+    for(uint8_t e = 0; enemy_mask; ++e, enemy_mask >>= 1) {
+        if(!(enemy_mask & 1))
             continue;
-        uint8_t attack = battle_attack_class(enemy.id);
+        BattleUnit const& enemy = state.units[e];
+        uint8_t enemy_rule = rules.units[e];
+        uint8_t attack = (uint8_t)(enemy_rule & SCORE_ATTACK_MASK);
         uint8_t const* out = ATTACK_GAPS.cells[attack];
         uint8_t ex = battle_column(enemy.cell), ey = battle_row(enemy.cell);
         uint8_t reach = 0xFF;
@@ -314,10 +341,11 @@ RPG_NOINLINE static int16_t enemy_utility(BattleState const& state, uint8_t part
             // An off-axis pair can threaten only from adjacent diagonals.
             if(dx && dy && (dx != 1 || dy != 1))
                 continue;
-            uint8_t hero_attack = battle_attack_class(hero.id);
-            bool enemy_hits = !(extended & (1 << e)) && !gap;
-            bool hero_hits = !(extended & (1 << k)) &&
-                             !table_gap(ATTACK_GAPS.cells[hero_attack], dx, dy);
+            uint8_t hero_rule = rules.units[k];
+            uint8_t hero_attack = (uint8_t)(hero_rule & SCORE_ATTACK_MASK);
+            bool enemy_hits = !(enemy_rule & SCORE_EXTENDED) && !gap;
+            bool hero_hits =
+                !(hero_rule & SCORE_EXTENDED) && !table_gap(ATTACK_GAPS.cells[hero_attack], dx, dy);
             if(!enemy_hits && !hero_hits)
                 continue;
             uint8_t distance = (uint8_t)(dx | dy);
@@ -333,7 +361,8 @@ RPG_NOINLINE static int16_t enemy_utility(BattleState const& state, uint8_t part
                 utility -= strike_value(state, hero_attack, k, e, state.turn == BATTLE_PARTY);
         }
         // Half moves: a fast unit covers two cells a move, and any other unit one.
-        reach = (uint8_t)(reach << ATTACK_GAPS.slow[battle_movement_class(enemy.id)]);
+        if(enemy_rule & SCORE_SLOW)
+            reach = (uint8_t)(reach * 2);
         utility = (int16_t)(utility - UTILITY_GAP * reach);
         if(reach < nearest)
             nearest = reach;
@@ -369,23 +398,19 @@ RPG_NOINLINE static int16_t party_win_score(BattleState const& state) {
     return score;
 }
 
-int16_t battle_score(BattleState const& state, BATTLE_TEAM side, uint8_t ply) {
-    if(!state.ended) {
-        uint8_t party_mask = 0, extended = 0;
-        for(uint8_t i = 0; i < state.unit_count; ++i) {
-            auto const& unit = state.units[i];
-            if(!unit.hp)
-                continue;
-            if(unit.team == BATTLE_PARTY)
-                party_mask |= (uint8_t)(1 << i);
-            if(has_extended_attack(unit))
-                extended |= (uint8_t)(1 << i);
-        }
-        int16_t utility = enemy_utility(state, party_mask, extended);
-        if(extended)
-            utility += extended_threats(state, extended);
-        return side == BATTLE_ENEMY ? utility : (int16_t)-utility;
-    }
+RPG_NOINLINE static int16_t score_position(BattleState const& state, BATTLE_TEAM side,
+                                           ScoreRules const& rules) {
+    uint8_t party_mask = 0, enemy_mask = 0;
+    int16_t utility = material_utility(state, party_mask, enemy_mask);
+    if(party_mask)
+        utility = position_utility(state, rules, party_mask, enemy_mask, utility);
+    uint8_t extended = (uint8_t)(rules.extended & (party_mask | enemy_mask));
+    if(extended)
+        utility += extended_threats(state, extended);
+    return side == BATTLE_ENEMY ? utility : (int16_t)-utility;
+}
+
+static int16_t terminal_score(BattleState const& state, BATTLE_TEAM side, uint8_t ply) {
     // The result names the winner. state.turn is not used, because a battle-ending action leaves it
     // where it was.
     BATTLE_TEAM winner = state.result == BATTLE_VICTORY ? BATTLE_PARTY : BATTLE_ENEMY;
@@ -394,71 +419,52 @@ int16_t battle_score(BattleState const& state, BATTLE_TEAM side, uint8_t ply) {
     return winner == side ? magnitude : (int16_t)-magnitude;
 }
 
-// The smallest attack gap from a cell to any opponent of `team`.
-static uint8_t nearest_gap(BattleState const& state, BATTLE_TEAM team, uint8_t const* out,
-                           uint8_t cell) {
+int16_t battle_score(BattleState const& state, BATTLE_TEAM side, uint8_t ply) {
+    if(state.ended)
+        return terminal_score(state, side, ply);
+    ScoreRules rules;
+    score_rules(state, rules);
+    return score_position(state, side, rules);
+}
+
+struct Approach {
+    uint8_t target, gap, attack;
+};
+
+// Ties keep the first opponent in slot order. Each move only needs its new gap to that opponent.
+static Approach find_approach(BattleState const& state, BATTLE_TEAM team, uint8_t attack,
+                              uint8_t cell) {
+    Approach approach{cell, 0xFF, attack};
+    uint8_t const* out = ATTACK_GAPS.cells[attack];
     uint8_t x = battle_column(cell), y = battle_row(cell);
-    uint8_t nearest = 0xFF;
     for(uint8_t i = 0; i < state.unit_count; ++i) {
         BattleUnit const& foe = state.units[i];
         if(!foe.hp || foe.team == team)
             continue;
         uint8_t gap = table_gap(out, difference(x, battle_column(foe.cell)),
                                 difference(y, battle_row(foe.cell)));
-        if(gap < nearest)
-            nearest = gap;
-    }
-    return nearest;
-}
-
-// Each acting unit's approach target, set once per ordering on the ordering's own frame: the cell
-// of the opponent it is closest to attacking. A move approaches when it leaves a smaller gap to
-// that opponent than the unit has now, so a move costs two gaps rather than one per opponent.
-static void set_targets(BattleState const& state, uint8_t* targets) {
-    for(uint8_t u = 0; u < state.unit_count; ++u) {
-        BattleUnit const& unit = state.units[u];
-        if(!unit.hp || unit.team != state.turn)
+        if(gap >= approach.gap)
             continue;
-        uint8_t const* out = ATTACK_GAPS.cells[battle_attack_class(unit.id)];
-        uint8_t nearest = 0xFF;
-        uint8_t ux = battle_column(unit.cell), uy = battle_row(unit.cell);
-        for(uint8_t i = 0; i < state.unit_count; ++i) {
-            BattleUnit const& foe = state.units[i];
-            if(!foe.hp || foe.team == unit.team)
-                continue;
-            uint8_t gap = table_gap(out, difference(ux, battle_column(foe.cell)),
-                                    difference(uy, battle_row(foe.cell)));
-            if(gap < nearest) {
-                nearest = gap;
-                targets[u] = foe.cell;
-            }
-        }
+        approach.target = foe.cell;
+        approach.gap = gap;
+        if(!gap)
+            break;
     }
+    return approach;
 }
 
-// The attack gap from one cell to another for a unit's attack range.
-static uint8_t gap_between(uint8_t const* out, uint8_t from, uint8_t to) {
-    return table_gap(out, difference(battle_column(from), battle_column(to)),
-                     difference(battle_row(from), battle_row(to)));
-}
-
-// Whether a packed move approaches its unit's target. set_targets must have run for this position.
-static bool approaches(BattleState const& state, uint8_t const* targets, uint8_t packed) {
-    uint8_t u = (uint8_t)(packed >> 5);
-    BattleUnit const& unit = state.units[u];
-    uint8_t const* out = ATTACK_GAPS.cells[battle_attack_class(unit.id)];
-    uint8_t target = targets[u];
-    return gap_between(out, (uint8_t)(packed & (BATTLE_CELLS - 1)), target) <
-           gap_between(out, unit.cell, target);
+static bool approaches(Approach const& approach, uint8_t destination) {
+    if(!approach.gap || approach.gap == 0xFF)
+        return false;
+    uint8_t dx = difference(battle_column(destination), battle_column(approach.target));
+    uint8_t dy = difference(battle_row(destination), battle_row(approach.target));
+    return table_gap(ATTACK_GAPS.cells[approach.attack], dx, dy) < approach.gap;
 }
 
 // Only actions already known to defeat at least one opponent are checked for a win.
-static bool wins(BattleState const& state, uint8_t packed) {
+static bool wins(BattleState const& state, uint8_t packed, uint8_t opponents) {
     BattleAction action = battle_unpack(packed);
     uint8_t victim = battle_unit_at(state, action.destination);
-    uint8_t opponents = battle_living(state, opponent(state.turn));
-    if(opponents == 1)
-        return true;
     if(victim != BATTLE_NO_UNIT) {
         uint8_t attack = battle_attack_class(state.units[action.unit_index].id);
         return (attack == ATTACK_BLAST || attack == ATTACK_SHOOT || attack == ATTACK_IMPACT ||
@@ -515,6 +521,20 @@ static uint8_t partition(uint8_t* actions, uint8_t begin, uint8_t end, PREDICATE
     return begin;
 }
 
+RPG_NOINLINE static void order_approaches(BattleState const& state, uint8_t* actions, uint8_t quiet,
+                                          uint8_t count) {
+    Approach targets[BATTLE_UNIT_CAPACITY];
+    for(uint8_t i = 0; i < state.unit_count; ++i) {
+        auto const& unit = state.units[i];
+        if(unit.hp && unit.team == state.turn)
+            targets[i] = find_approach(state, unit.team, battle_attack_class(unit.id), unit.cell);
+    }
+    partition(actions, quiet, count, [&](uint8_t packed) {
+        BattleAction action = battle_unpack(packed);
+        return approaches(targets[action.unit_index], action.destination);
+    });
+}
+
 RPG_NOINLINE static uint8_t order_attack_kills(BattleState const& state, uint8_t* actions,
                                                uint8_t attacks) {
     return partition(actions, 0, attacks, [&](uint8_t packed) {
@@ -532,8 +552,9 @@ struct MovementOrder {
 RPG_NOINLINE static MovementOrder order_movement(BattleState const& state, uint8_t* actions,
                                                  uint8_t count, uint8_t attacks,
                                                  uint8_t attack_kills, bool approach) {
-    // These masks share the battle workspace with the action lists. The same bytes hold
-    // the approach targets once the damaging moves have been brought to the front.
+    if(attacks == count)
+        return {attack_kills, count};
+    // These masks share the battle workspace with the action lists.
     uint8_t* rows = runtime_workspace.battle.order_rows;
     for(uint8_t i = 0; i < 3 * BATTLE_ROWS; ++i)
         rows[i] = 0;
@@ -551,7 +572,8 @@ RPG_NOINLINE static MovementOrder order_movement(BattleState const& state, uint8
         BattleUnit const& unit = state.units[i];
         if(!unit.hp || unit.team == state.turn)
             continue;
-        mark_neighbors(rows, unit.cell);
+        if(approach)
+            mark_neighbors(rows, unit.cell);
         if(unit.hp <= BATTLE_ENGAGEMENT_DAMAGE) {
             mark_neighbors(rows + BATTLE_ROWS, unit.cell);
             fragile = true;
@@ -606,24 +628,25 @@ RPG_NOINLINE static MovementOrder order_movement(BattleState const& state, uint8
         return battle_extra_engagement(state, state.units[action.unit_index], action.destination) !=
                0;
     });
-    if(quiet != count) {
-        set_targets(state, rows);
-        partition(actions, quiet, count,
-                  [&](uint8_t packed) { return approaches(state, rows, packed); });
-    }
+    if(quiet != count)
+        order_approaches(state, actions, quiet, count);
     return {kills, quiet};
 }
 
 RPG_NOINLINE static void order_wins(BattleState const& state, uint8_t* actions, uint8_t kills) {
-    partition(actions, 0, kills, [&](uint8_t packed) { return wins(state, packed); });
+    uint8_t opponents = battle_living(state, opponent(state.turn));
+    if(opponents == 1)
+        return;
+    partition(actions, 0, kills, [&](uint8_t packed) { return wins(state, packed, opponents); });
 }
 
 // Keep the three passes alongside each other in the search's frame.
 static inline __attribute__((always_inline)) uint8_t order_actions(
     BattleState const& state, uint8_t* actions, uint8_t count, uint8_t attacks, bool approach) {
-    uint8_t attack_kills = order_attack_kills(state, actions, attacks);
+    uint8_t attack_kills = attacks ? order_attack_kills(state, actions, attacks) : 0;
     MovementOrder order = order_movement(state, actions, count, attacks, attack_kills, approach);
-    order_wins(state, actions, order.kills);
+    if(order.kills > 1)
+        order_wins(state, actions, order.kills);
     return order.quiet;
 }
 
@@ -645,10 +668,10 @@ BATTLE_SEARCH_PRIORITY battle_search_priority(BattleState const& state, BattleAc
         default:
             break;
     }
-    uint8_t targets[BATTLE_UNIT_CAPACITY];
-    set_targets(state, targets);
-    return approaches(state, targets, battle_pack(action)) ? BATTLE_PRIORITY_APPROACH
-                                                           : BATTLE_PRIORITY_OTHER;
+    auto const& unit = state.units[action.unit_index];
+    Approach approach = find_approach(state, unit.team, battle_attack_class(unit.id), unit.cell);
+    return approaches(approach, action.destination) ? BATTLE_PRIORITY_APPROACH
+                                                    : BATTLE_PRIORITY_OTHER;
 }
 
 // Moves `wanted` to index `to` when it appears at or after `to + 1` in the list, keeping the order
@@ -746,7 +769,8 @@ RPG_NOINLINE static uint8_t report_progress(uint16_t budget, uint16_t visited) {
 // only caller, deepen, so the guest stack carries one frame for both.
 static inline __attribute__((always_inline)) uint16_t
 search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t first,
-            BattleSearchResult& found, uint16_t whole_budget, uint16_t used, uint8_t& until) {
+            BattleSearchResult& found, uint16_t whole_budget, uint16_t used, uint8_t& until,
+            ScoreRules const& rules) {
     uint16_t nodes = 0;
     for(uint8_t i = 0; i < BATTLE_AI_DEPTH; ++i)
         killers[i] = 0; // No killer yet. A legal byte here only reorders, deterministically.
@@ -818,7 +842,9 @@ search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t fi
             // Score the leaf from the child's side, and credit the node with the negation.
             if(COUNT_STATS && stats.leaves != 0xFFFF)
                 ++stats.leaves;
-            int16_t score = (int16_t)-battle_score(child, side_at(root.turn, ply + 1), ply + 1);
+            BATTLE_TEAM side = side_at(root.turn, ply);
+            int16_t score = child.ended ? terminal_score(child, side, ply + 1)
+                                        : score_position(child, side, rules);
             if(ply == 0 && score > node.alpha)
                 root_best = packed;
             if(absorb(node, score, ply) && !pass)
@@ -850,9 +876,11 @@ RPG_NOINLINE static BattleSearchResult deepen(BattleState const& state, uint8_t 
         stats = BattleSearchStats{};
     BattleSearchResult result{PASS_ACTION, 0, 0};
     if(state.ended) {
-        result.score = battle_score(state, state.turn, 0);
+        result.score = terminal_score(state, state.turn, 0);
         return result;
     }
+    ScoreRules rules;
+    score_rules(state, rules);
     uint8_t limit = battle_search_depth_limit(state);
     if(deepest > limit)
         deepest = limit;
@@ -870,7 +898,7 @@ RPG_NOINLINE static BattleSearchResult deepen(BattleState const& state, uint8_t 
                 break;
         }
         BattleSearchResult found{PASS_ACTION, 0, 0};
-        uint16_t nodes = search_tree(state, depth, left, first, found, budget, used, until);
+        uint16_t nodes = search_tree(state, depth, left, first, found, budget, used, until, rules);
         used = saturating_add(used, nodes);
         if(COUNT_STATS) {
             stats.iteration_nodes[depth - 1] = nodes;
@@ -938,9 +966,9 @@ int16_t battle_greedy_score(BattleState const& state, BattleAction action) {
         return GREEDY_LOSS; // The side's last unit would fall without winning.
     int16_t value = (int16_t)(GREEDY_KILL * engagement.kills +
                               GREEDY_HP * (engagement.damage - cost) - (falls ? GREEDY_KILL : 0));
-    return (int16_t)(value - nearest_gap(state, actor.team,
-                                         ATTACK_GAPS.cells[battle_attack_class(actor.id)],
-                                         action.destination));
+    Approach approach =
+        find_approach(state, actor.team, battle_attack_class(actor.id), action.destination);
+    return (int16_t)(value - approach.gap);
 }
 
 // Kept out of line, so the enemy turn's frame does not carry the greedy fallback's values.
