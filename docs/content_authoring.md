@@ -248,8 +248,7 @@ and these rules:
 
 ### Debug starts
 
-A debug start begins a new game just inside one puzzle area, so that its puzzle can be tried
-without playing the game up to it, or partway through a quest. Set `DEBUG_START` in
+A debug start begins a new game at a puzzle, quest step, encounter or timed event. Set `DEBUG_START` in
 [`src/logic/debug_start.h`](../src/logic/debug_start.h), build the `rpg` target, and press A at the
 title in `rpg.debug.arduboy`. The standard FX and FX-C packages always use the normal title flow.
 Set `DEBUG_START` to `DEBUG_START_NONE` to use that flow in the debug package too.
@@ -287,6 +286,10 @@ done, the menus open and the party rested. The win rates are those of a careful 
 | `GUARDIAN_EVEN` | Alden 4, Charge / Strike, Hunter's Blade and Leather Jerkin | 52% |
 | `GUARDIAN_VETERAN` | Alden 4, Charge / Reach, Hunter's Blade, Leather Jerkin and Moon Shard | 95% |
 | `GUARDIAN_COMPANION` | Alden 3, Glide / Arc, nothing equipped, with Garrick at level 1 | 89% |
+
+**`DEBUG_START_WORLD_REMEMBERS`** starts northeast of the camp with the bridge open and the camp rats
+already defeated. Wait five seconds in exploration for the cutscene, press A when prompted, then
+head toward the camp to find the rats again.
 
 **Every puzzle interior area has a debug start.** With each new area:
 

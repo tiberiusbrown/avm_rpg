@@ -1,3 +1,4 @@
+#include "cutscene.h"
 #include "encounter.h"
 #include "hazard.h"
 #ifdef RPG_ENABLE_DEBUG_START
@@ -642,28 +643,43 @@ void show_quest_updates() {
 }
 
 static RPG_NOINLINE void world_remembers() {
+    constexpr uint8_t MESSAGE_FRAME = 70;
     fade_world_out();
     avm_audio_pause();
     avm_audio_stop_sfx();
     avm_set_sprite(ACTOR_SPRITES);
-    for(uint8_t frame = 0; frame < 126; ++frame) {
+    for(uint8_t frame = 0; frame <= MESSAGE_FRAME; ++frame) {
         input_wait_frame();
         avm_draw_filled_rect_black(0, 0, 128, 64);
         for(uint8_t echo = 0; echo < 3; ++echo) {
-            if(frame >= 70 || ((frame + echo * 7) & 15) < (frame >> 3)) {
+            if(frame == MESSAGE_FRAME || ((frame + echo * 7) & 15) < (frame >> 3)) {
                 Actor impression{0, 0, SOUTH, 0};
-                uint8_t drift = frame < 70 ? ((frame + echo * 9) & 15) / 4 : 0;
+                uint8_t drift = frame == MESSAGE_FRAME ? 0 : ((frame + echo * 9) & 15) / 4;
                 avm_draw_plus_mask(24 + echo * 32, 20 - drift,
                                    actor_frame(impression, echo == 1 ? 25 : 17, 0));
             }
         }
-        if(frame == 70)
+        if(frame == MESSAGE_FRAME) {
             sfx_play(SFX_ORB_LIGHT);
-        if(frame >= 70) {
             auto message = F("The world remembers.");
             avm_draw_text((128 - avm_text_width(message)) / 2, 50, message);
+            cutscene_draw_prompt(0);
         }
         avm_display(false);
+    }
+
+    input_sync();
+    uint8_t blink = 0, prompt_frame = 0;
+    for(;;) {
+        input_wait_frame();
+        if(input_pressed() & BTN_A)
+            break;
+        if(++blink == PROMPT_BLINK_FRAMES) {
+            blink = 0;
+            prompt_frame ^= 1;
+            cutscene_draw_prompt(prompt_frame);
+            avm_display(false);
+        }
     }
     fade_to_black();
     remember_reset();

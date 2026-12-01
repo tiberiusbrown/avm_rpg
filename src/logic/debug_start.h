@@ -3,8 +3,7 @@
 
 #include <stdint.h>
 
-// Debug starts: a new game that begins just inside one puzzle area, so that its puzzle can be tried
-// without playing the game up to it, or partway through a quest.
+// Debug starts begin a new game at a puzzle, quest step, encounter or timed event.
 //
 // To use one, set DEBUG_START below, build the rpg target, and press A at the title in
 // rpg.debug.arduboy. The standard packages always use the normal title flow.
@@ -20,6 +19,7 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_LASER_VAULT,
     DEBUG_START_INSCRIPTION_SHRINE,
     DEBUG_START_CRYSTAL_CAVE,
+    DEBUG_START_WORLD_REMEMBERS, // Near the defeated camp rats, five seconds before the reset.
     // Points in Trouble Close to Home and The Missing Watchman, in story order: each start has
     // everything that happened before it.
     DEBUG_START_TROUBLE_OFFER,    // Facing Bram on the bridge, with the rat dealt with.
@@ -40,7 +40,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_GUARDIAN_VETERAN;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_TROUBLE_OFFER;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.
@@ -48,7 +48,7 @@ void debug_start_lights_out_cave();
 void debug_start_laser_vault();
 void debug_start_inscription_shrine();
 void debug_start_crystal_cave();
-// The debug start `point`, of an area or in a quest. DEBUG_START_NONE does nothing.
+// Begin at the chosen debug start. DEBUG_START_NONE does nothing.
 void debug_start(DEBUG_START_POINT point);
 
 #endif

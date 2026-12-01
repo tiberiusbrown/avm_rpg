@@ -29,6 +29,11 @@ using AuthoredEnemies = CatalogFor<EnemyEntries>::type;
 static_assert(CatalogFor<typename Join<VillageEnemies, SouthRoadEnemies>::type>::type::count ==
                   STONE_GUARDIAN_SPAWN,
               "the stone guardian's catalog place");
+static_assert(AuthoredEnemies::positions[CAMP_RATS_SPAWN].area == positions::CampRats.area &&
+                  AuthoredEnemies::positions[CAMP_RATS_SPAWN].x == positions::CampRats.x &&
+                  AuthoredEnemies::positions[CAMP_RATS_SPAWN].y == positions::CampRats.y &&
+                  AuthoredEnemies::remembers[CAMP_RATS_SPAWN],
+              "the camp rats' respawnable catalog place");
 #endif
 
 inline constexpr unsigned ENEMY_SPAWN_COUNT = AuthoredEnemies::count;

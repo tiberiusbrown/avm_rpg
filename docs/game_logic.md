@@ -904,8 +904,9 @@ other.
 
 - A victory against an enemy marked `RESPAWN_REMEMBER` sets its defeat bit and
   `game.remember_timer = REMEMBER_DELAY_FRAMES` (15,000 exploration frames, about five minutes).
-- When the countdown ends, the next safe opportunity runs the reset cutscene, which clears
-  defeat bits of respawnable spawns only.
+- When the countdown ends, the next safe opportunity runs the reset cutscene. Its message
+  appears with a blinking A button in the bottom right. Pressing A clears the defeat bits of
+  respawnable spawns and returns to exploration.
 - All 24 wilderness encounters from §6.3 return. The giant rat quest, clearing and tower groups,
   and Stone Guardian keep their defeat flags.
 

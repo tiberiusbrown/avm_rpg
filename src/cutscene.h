@@ -64,6 +64,8 @@ void cutscene_stop_effect(uint8_t effect);
 // `step_frames` frames.
 void cutscene_fade_in(uint8_t step_frames);
 void cutscene_fade_out(uint8_t step_frames);
+// Draws the filled or outlined A button over a cutscene's bottom right corner.
+void cutscene_draw_prompt(uint8_t sprite_frame);
 // Shows the blinking A button of dialog in the bottom right corner, over a scene that goes on
 // running, until the player presses A. A script loops over short waits meanwhile.
 void cutscene_show_prompt();

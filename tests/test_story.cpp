@@ -760,8 +760,8 @@ static void stone_guardian() {
 }
 
 static void wilderness_encounters() {
-    constexpr uint8_t CAMP_RATS = 12, QUARRY_BEETLES = 18;
-    constexpr FLAG rats_defeated = enemy_defeated_flag_at(CAMP_RATS);
+    constexpr uint8_t QUARRY_BEETLES = 18;
+    constexpr FLAG rats_defeated = enemy_defeated_flag_at(CAMP_RATS_SPAWN);
     constexpr FLAG beetles_defeated = enemy_defeated_flag_at(QUARRY_BEETLES);
     static_assert(rats_defeated < FLAG_ENEMY_END && beetles_defeated >= FLAG_ENEMY_EXTRA_FIRST);
     constexpr TilePos camp = positions::CampRats, quarry = positions::QuarryBeetles;
@@ -769,13 +769,13 @@ static void wilderness_encounters() {
     constexpr TilePos beside_quarry{quarry.area, quarry.x + 1, quarry.y};
 
     settled_game();
-    CHECK(npc_location(enemy_id(CAMP_RATS)) == NO_LOCATION);
+    CHECK(npc_location(enemy_id(CAMP_RATS_SPAWN)) == NO_LOCATION);
     CHECK(npc_location(enemy_id(QUARRY_BEETLES)) == NO_LOCATION);
 
     debug_start(DEBUG_START_WATCHMAN_BRIDGE);
     story_stub_reset(BATTLE_VICTORY);
     fight_beside(beside_camp, &BATTLE_CAMP_RATS);
-    CHECK(game.get_flag(rats_defeated) && !npc_find(enemy_id(CAMP_RATS)));
+    CHECK(game.get_flag(rats_defeated) && !npc_find(enemy_id(CAMP_RATS_SPAWN)));
     CHECK(game.remember_timer == REMEMBER_DELAY_FRAMES);
     CHECK(npc_location(enemy_id(QUARRY_BEETLES)) == NO_LOCATION);
 
@@ -794,7 +794,28 @@ static void wilderness_encounters() {
     stand(beside_quarry);
     CHECK(at_site(enemy_id(QUARRY_BEETLES), quarry));
     stand(beside_camp);
-    CHECK(at_site(enemy_id(CAMP_RATS), camp));
+    CHECK(at_site(enemy_id(CAMP_RATS_SPAWN), camp));
+}
+
+static void world_remembers_debug_start() {
+    constexpr NPC_ID rats = enemy_id(CAMP_RATS_SPAWN);
+    story_stub_reset(BATTLE_VICTORY);
+    line_count = 0;
+    debug_start(DEBUG_START_WORLD_REMEMBERS);
+    update_visible_world(0, false);
+    CHECK(save_valid() && story_cutscene_due() == CUTSCENE_NONE);
+    CHECK(game.area == AREA_OUTDOOR && player_terrain_clear(game.player.x, game.player.y));
+    CHECK(game.remember_timer == 250 && npc_location(rats) == NO_LOCATION);
+    for(unsigned i = 0; i < 250; ++i) {
+        frame();
+        CHECK(remember_tick() == (i == 249));
+        CHECK(encounter_run());
+    }
+    CHECK(!line_count && !story_stub_battles());
+    remember_reset();
+    frame();
+    CHECK(npc_find(rats) && npc_location(rats) == positions::CampRats);
+    CHECK(game.get_flag(FLAG_RAT_DEFEATED));
 }
 
 // Nothing of the first of Bram's quests shows before it starts; its creatures fight as one group,
@@ -2407,6 +2428,7 @@ int main() {
     companions();
     stone_guardian();
     wilderness_encounters();
+    world_remembers_debug_start();
     lights_out_cave();
     laser_vault();
     residents();

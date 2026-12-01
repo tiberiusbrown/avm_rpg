@@ -16,8 +16,8 @@ char const PROGMEM* class_movement_text(uint8_t movement) {
             return F("Glide up to two cells on a clear diagonal. A flanking skirmisher who learns "
                      "to cut foes in passing.");
         case MOVEMENT_LEAP:
-            return F("[Hard] Jump over obstacles in an L, two cells one way and one sideways. "
-                     "Strong early mobility and late crowd damage.");
+            return F("[Hard] Jump over obstacles like a chess knight, two cells one way and one "
+                     "sideways. Strong early mobility and late crowd damage.");
         default:
             return F("");
     }

@@ -117,6 +117,7 @@ template <TilePos POS, BattleEncounter const PROGMEM* BATTLE, uint8_t ROW, typen
 using WildernessSpawn = EnemySpawn<POS, BATTLE, ROW, MODE, SPEED_NORMAL, 0, RESPAWN_REMEMBER, Hooks>;
 
 // Most encounters between the bridge and the landslide are small wildlife groups.
+inline constexpr uint8_t CAMP_RATS_SPAWN = 12;
 inline constexpr BattleEncounter PROGMEM BATTLE_MEADOW_BAT =
     battle_encounter(ENEMY_GIANT_BAT);
 inline constexpr BattleEncounter PROGMEM BATTLE_EAST_MEADOW_BEETLE =

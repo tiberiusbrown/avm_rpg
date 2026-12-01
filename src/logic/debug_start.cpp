@@ -177,6 +177,13 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
         case DEBUG_START_CRYSTAL_CAVE:
             debug_start_crystal_cave();
             break;
+        case DEBUG_START_WORLD_REMEMBERS:
+            start_in_quests(DEBUG_START_WATCHMAN_BRIDGE);
+            game.set_flag(enemy_defeated_flag_at(CAMP_RATS_SPAWN));
+            game.remember_timer = 250; // Five seconds at 50 exploration frames per second.
+            // Keep the camp outside the view so the rats can return as soon as it resets.
+            stand_by(positions::CampRats, 4, -3, SOUTH);
+            break;
         case DEBUG_START_TROUBLE_OFFER:
         case DEBUG_START_TROUBLE_REPORT:
         case DEBUG_START_WATCHMAN_BRIDGE:
