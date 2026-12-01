@@ -15,6 +15,8 @@ struct EnemyPursuit {
 
 EnemyPursuit enemy_pursuit(NPC_ID id);
 void encounter_contact(NPC_ID id);
+// The enemy whose battle or return-to-world scene is in progress.
+NPC_ID encounter_active_enemy();
 void encounter_restore();
 bool encounter_run(); // Returns false on Game Over.
 // Drops what a game that ends in defeat leaves pending. Every Game Over calls it, whether a battle

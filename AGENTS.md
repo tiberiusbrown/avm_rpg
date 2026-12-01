@@ -33,8 +33,8 @@ implemented).
 - Give each non-trivial area its own Tiled map, area header and logic source. Only trivial
   interiors, such as the village houses, share a map.
 - Every puzzle interior area has a debug start in `src/logic/debug_start.h` and `debug_start.cpp`,
-  which begins a new game just inside its entrance; add one with each new area. The one setting,
-  `DEBUG_START`, is committed as `DEBUG_START_NONE`. See
+  which begins a new game just inside its entrance; add one with each new area. The
+  `DEBUG_START` setting applies only to the ignored `rpg.debug.arduboy` package. See
   [debug starts](docs/content_authoring.md#debug-starts).
 - Keep tilesets compact: put new tiles in free slots beside the ones in use, because every atlas row
   up to the highest used tile is exported.

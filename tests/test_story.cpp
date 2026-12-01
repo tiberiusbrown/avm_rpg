@@ -691,47 +691,52 @@ static bool landslide_open() {
     return true;
 }
 
-// Faces the rocks from the road and presses A, as the exploration loop does.
-static bool press_rocks() {
-    game_update(0, BTN_A);
-    return encounter_run();
-}
-
 // The stone guardian: the fallen rock wakes into a battle, its defeat of the party ends the game,
 // and beating it opens the road for good.
 static void stone_guardian() {
     constexpr TilePos north = positions::LandslideNorth;
     constexpr TilePos rock = positions::StoneGuardian;
-    NPC_ID const guardian = (NPC_ID)(NPC_ENEMY_FIRST + STONE_GUARDIAN_SPAWN);
+    constexpr uint16_t wake_y = north.y * TILE - FOOT_CENTER_Y;
+    constexpr uint8_t outdoor_state = 0xA5;
     settled_game();
-    stand(north, SOUTH);
+    world_enter(rock.area, rock.x * TILE, wake_y - 1, SOUTH);
+    game.transient_bits.write_byte(0, outdoor_state);
     frame();
     CHECK(cached_tile(rock) == TILE_BOULDER_BIG_TOP_LEFT && !landslide_open());
-    // Walking into the rocks and standing by them wakes nothing.
-    story_stub_reset(BATTLE_DEFEAT);
-    for(unsigned i = 0; i < 2 * TILE; ++i)
-        game_update(BTN_DOWN);
-    CHECK(encounter_run() && !story_stub_battles() && !stone_guardian_awake());
-    CHECK(game.player.y == north.y * TILE);
 
-    // A wakes the guardian, which fights at once. Losing ends the game and keeps the rocks.
+    // The previous row is safe, even when pressing A while facing the rock.
+    story_stub_reset(BATTLE_DEFEAT);
+    game_update(0, BTN_A);
+    CHECK(encounter_run() && !story_stub_battles() && !stone_guardian_awake());
+
+    // Stepping onto the approach wakes it automatically. Losing keeps the rocks and ends the game.
     Game const saved = game;
-    CHECK(!press_rocks());
+    game_update(BTN_DOWN);
+    CHECK(game.player.y == wake_y);
+    frame();
+    CHECK(!encounter_run());
     CHECK(story_stub_battles() == 1 && story_stub_event(0).kind == STORY_EVENT_BATTLE &&
           story_stub_event(0).encounter == &BATTLE_STONE_GUARDIAN);
-    CHECK(!stone_guardian_fallen() && !npc_find(guardian));
+    CHECK(!stone_guardian_fallen() && !stone_guardian_awake() && !npc_find(STONE_GUARDIAN_ID));
+    CHECK(game.transient_bits.read_byte(0) == outdoor_state);
     // A load finds it asleep.
     game = saved;
     reload();
     CHECK(!stone_guardian_awake() && !landslide_open());
 
-    // Garrick is not needed: the traveler alone can wake it and win.
+    // The east half also triggers the battle, regardless of facing or party size.
     CHECK(game.party.count == 1);
     story_stub_reset(BATTLE_VICTORY);
-    CHECK(press_rocks());
-    CHECK(story_stub_battles() == 1 && stone_guardian_fallen() && !stone_guardian_awake());
+    world_enter(rock.area, (rock.x + 1) * TILE, wake_y, EAST);
+    game.transient_bits.write_byte(0, outdoor_state);
+    CHECK(!stone_guardian_awake() && !story_stub_battles());
     frame();
-    CHECK(landslide_open() && !npc_find(guardian));
+    CHECK(encounter_run());
+    CHECK(story_stub_battles() == 1 && stone_guardian_fallen() && !stone_guardian_awake());
+    CHECK(game.transient_bits.read_byte(0) == outdoor_state);
+    stand(north, SOUTH);
+    frame();
+    CHECK(landslide_open() && !npc_find(STONE_GUARDIAN_ID));
 
     // The road is open to walk, past the old rocks to the ground below them.
     for(unsigned i = 0; i < 9 * TILE; ++i) {
@@ -740,13 +745,13 @@ static void stone_guardian() {
     }
     CHECK(game.player.y > positions::LandslideSouth.y * TILE);
 
-    // The fall is permanent: a load, the world's remembering and another press bring nothing back.
+    // The fall is permanent: a load, the world's remembering and another approach bring nothing back.
     reload();
     remember_reset();
     CHECK(stone_guardian_fallen());
     stand(north, SOUTH);
     frame();
-    CHECK(landslide_open() && press_rocks() && story_stub_battles() == 1);
+    CHECK(landslide_open() && encounter_run() && story_stub_battles() == 1);
 }
 
 // Nothing of the first of Bram's quests shows before it starts; its creatures fight as one group,
@@ -2244,7 +2249,7 @@ static void quest_debug_starts() {
 }
 
 // Each start at the stone guardian begins a step short of the rocks with its own party, and from
-// there walking up and pressing A wakes them.
+// there walking up wakes them.
 static void guardian_debug_starts() {
     struct Start {
         DEBUG_START_POINT start;
@@ -2274,9 +2279,11 @@ static void guardian_debug_starts() {
         CHECK(!stone_guardian_fallen() && quest_selected() == QUEST_NONE);
         quiet_frames(100);
         CHECK(!line_count && !story_stub_battles());
-        for(unsigned i = 0; i < TILE; ++i)
+        for(unsigned i = 0; i < TILE && !stone_guardian_fallen(); ++i) {
             game_update(BTN_DOWN);
-        CHECK(press_rocks() && story_stub_battles() == 1 && stone_guardian_fallen());
+            CHECK(encounter_run());
+        }
+        CHECK(story_stub_battles() == 1 && stone_guardian_fallen());
     }
 }
 

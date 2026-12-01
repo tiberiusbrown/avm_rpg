@@ -416,6 +416,8 @@ reports are verified by the full-LTO guest link.
 - `rpg.arduboy`: Arduboy FX package, refreshed by the default build.
 - `rpg.fxc.arduboy`: Arduboy FX-C package, built from the same game with FX-C
   interpreter firmware (flash chip select on HWB/PE2), also refreshed by default.
+- `rpg.debug.arduboy`: ignored Arduboy FX package built by the `rpg` target. Its title uses the
+  debug start selected in `src/logic/debug_start.h`.
 - `build/artifacts/rpg_qa.arduboy` and `rpg_qa.fxc.arduboy`: the same game with
   device-QA frame markers. Device tests and QA scripts read these; the root packages
   carry no markers.

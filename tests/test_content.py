@@ -2022,10 +2022,6 @@ for row in range(faces.height // 32):
             assert closed.crop(box).tobytes() == talking.crop(box).tobytes(), (
                 f"the shoulders move in portrait row {row}, pair {pair}")
 
-# A debug start is a developer's setting: what is committed starts the game as it ships.
-assert "DEBUG_START = DEBUG_START_NONE;" in (ROOT / "src/logic/debug_start.h").read_text(), (
-    "src/logic/debug_start.h names a debug start: set DEBUG_START back to DEBUG_START_NONE")
-
 for path in (ROOT / "assets/maps").glob("*.tmx"):
     node = ET.parse(path).getroot()
     ids = [int(o.get("id")) for o in node.findall(".//object")]

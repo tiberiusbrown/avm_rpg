@@ -6,9 +6,8 @@
 // Debug starts: a new game that begins just inside one puzzle area, so that its puzzle can be tried
 // without playing the game up to it, or partway through a quest.
 //
-// To use one, set DEBUG_START below, build the rpg target, and press A at the title. Set it back to
-// DEBUG_START_NONE afterwards, which leaves the game as it ships; the content test fails while it
-// names a start, so that such a build is not committed.
+// To use one, set DEBUG_START below, build the rpg target, and press A at the title in
+// rpg.debug.arduboy. The standard packages always use the normal title flow.
 //
 // A debug start takes the place of the saved game, whatever save there is, and every press of A at
 // the title starts it afresh. The story is told as far as the start needs and every menu unlocked,
@@ -40,8 +39,8 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_GUARDIAN_COMPANION,  // Level 3, Glide and Arc, bare, with Garrick along.
 };
 
-// The one setting: where the title starts, or DEBUG_START_NONE for the normal game.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_NONE;
+// Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_GUARDIAN_VETERAN;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

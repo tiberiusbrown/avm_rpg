@@ -9,8 +9,8 @@
 #include "tile_ids.h"
 
 // The Stone Guardian: the fallen rock across the road south of the countryside is a golem asleep.
-// Facing its north face and pressing A wakes it; the rocks shake and gather into the guardian, and
-// the battle follows at once. Its fall leaves the road open for good. Everything about it is here
+// Approaching its north face wakes it; the rocks shake and gather into the guardian, and the
+// battle follows at once. Its fall leaves the road open for good. Everything about it is here
 // and in stone_guardian_scene.cpp, which animates it.
 //
 // The guardian takes a place in the enemy catalog for its defeat flag and its battle, but it never
@@ -18,19 +18,15 @@
 
 // Where the guardian's spawn stands in the enemy catalog, which fixes its saved defeat flag.
 inline constexpr uint8_t STONE_GUARDIAN_SPAWN = 9;
+inline constexpr NPC_ID STONE_GUARDIAN_ID = (NPC_ID)(NPC_ENEMY_FIRST + STONE_GUARDIAN_SPAWN);
 inline constexpr FLAG FLAG_STONE_GUARDIAN_DEFEATED = enemy_defeated_flag_at(STONE_GUARDIAN_SPAWN);
-
-// The transient byte that holds an awake guardian: zero while it sleeps, and otherwise one more
-// than the column of the landslide that it gathered in. It stays set through the battle, until the
-// guardian has crumbled. A save is never made between, so a load finds it asleep.
-inline constexpr uint8_t STONE_GUARDIAN_BYTE = 0;
 
 inline bool stone_guardian_fallen() {
     return game.get_flag(FLAG_STONE_GUARDIAN_DEFEATED);
 }
 
 inline bool stone_guardian_awake() {
-    return game.transient_bits.read_byte(STONE_GUARDIAN_BYTE) != 0;
+    return encounter_active_enemy() == STONE_GUARDIAN_ID;
 }
 
 // The landslide is two tiles wide. Its first and last rows are the ends of the road above and below
@@ -60,12 +56,12 @@ void stone_guardian_rise(TilePos at);
 // The beaten guardian shakes and falls to rubble where it stood.
 void stone_guardian_crumble(TilePos at);
 
-// The cell that an awake guardian stands on: the first row of rock.
+// The guardian rises in the column the player approached. Exploration stays in place through
+// the battle, so the return to the world and the crumble can use that same column.
 inline TilePos stone_guardian_cell() {
-    return {LANDSLIDE.origin.area,
-            (uint8_t)(LANDSLIDE.origin.x +
-                      game.transient_bits.read_byte(STONE_GUARDIAN_BYTE) - 1),
-            (uint8_t)(LANDSLIDE.origin.y + 1)};
+    constexpr TilePos west = positions::StoneGuardian;
+    uint8_t const column = game.player.x + FOOT_CENTER_X >= (west.x + 1) * TILE;
+    return {west.area, (uint8_t)(west.x + column), west.y};
 }
 
 // ---- The encounter ----
@@ -79,10 +75,15 @@ struct StoneGuardianHooks : EnemyHooks {
         return false;
     }
 
+    // The encounter won the frame's contact checks, and the exploration view is ready to animate.
+    static RPG_NOINLINE bool before_battle() {
+        stone_guardian_rise(stone_guardian_cell());
+        return true;
+    }
+
     // The world has faded back in on the guardian, which the tile pass still shows.
     static void after_victory() {
         stone_guardian_crumble(stone_guardian_cell());
-        game.transient_bits.write_byte(STONE_GUARDIAN_BYTE, 0);
     }
 };
 
@@ -105,17 +106,15 @@ template <TilePos POS> void landslide(Tiles<POS>) {
     }
 }
 
-// Only the north face can be reached while the rocks lie there.
+// The row at the north end of the landslide is the approach to the sleeping guardian.
+// Queue the encounter so the rise plays only when this battle is selected.
 template <TilePos POS>
-    requires(POS.y == LANDSLIDE.origin.y + 1)
+    requires(POS == positions::StoneGuardian)
 void landslide(Dialog<POS>) {
-    if(stone_guardian_fallen() || stone_guardian_awake() || !player_just_interacted<POS>())
+    constexpr TileRegion approach{LANDSLIDE.origin, LANDSLIDE.width, 1};
+    if(!game.player_is_in_region(approach) || stone_guardian_fallen() || stone_guardian_awake())
         return;
-    stone_guardian_rise(POS);
-    game.transient_bits.write_byte(STONE_GUARDIAN_BYTE,
-                                   (uint8_t)(POS.x - LANDSLIDE.origin.x + 1));
-    // The exploration loop answers the challenge as soon as this update ends.
-    encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + STONE_GUARDIAN_SPAWN));
+    encounter_contact(STONE_GUARDIAN_ID);
 }
 
 } // namespace handler_impl

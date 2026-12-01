@@ -1,6 +1,8 @@
 #include "encounter.h"
 #include "hazard.h"
+#ifdef RPG_ENABLE_DEBUG_START
 #include "logic/debug_start.h"
+#endif
 #include "rpg.h"
 #include "save_areas.h"
 #include "battle_cursor.h"
@@ -66,11 +68,13 @@ __attribute__((noinline)) void title_screen() {
 
     fade_to_black();
 
+#ifdef RPG_ENABLE_DEBUG_START
     // A debug start takes the place of the saved game; see logic/debug_start.h.
     if constexpr(DEBUG_START != DEBUG_START_NONE) {
         debug_start(DEBUG_START);
         return;
     }
+#endif
 
     // A load that fails prepares a new game itself.
     if(save_exists)

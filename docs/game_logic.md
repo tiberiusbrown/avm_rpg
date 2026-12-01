@@ -393,7 +393,7 @@ the ruin waits for the traveler out of sight.
 | Corwin, the inn counter, the inn's beds | The inn (§4.4) |
 | Isolde, Fenn, Odile | A few words each (`dialog::inn::<name>`); no state changes. Odile speaks of a shrine near the village whose writing ordinary light would not show. Isolde speaks of the open bridge after `TROUBLE_REPORTED` |
 | Tilda, Rook, Willa, Hamlin, Petra | A few words each (`dialog::village::<name>`); no state changes. Petra speaks of something heavy scraping inside the abandoned house. Rook answers the bat's hunt from `TROUBLE_STARTED` and its end from `TROUBLE_REPORTED`; Willa speaks of prowlers by the mine while the clearing's creatures live; Hamlin speaks of the open bridge after `TROUBLE_REPORTED` |
-| Boulders | §7.1; the cave's boulder, §7.3; the Stone Guardian, §7.10 |
+| Boulders | §7.1; the cave's boulder, §7.3 |
 | The laser vault's plaque and fixed mirror | §7.4 |
 | The abandoned house's dresser; the shrine's pedestal and plaques | §7.5 |
 | `AldenSign`, `ElizaSign`, `BramSign`, `ShopSign`, `InnSign` | Name the building |
@@ -1183,11 +1183,13 @@ cost, any number of times.
 
 The landslide gates access to the quarry and lowlands. Saving follows the usual outdoor rules.
 
-**Landslide.** The old road ends against the fallen rock at `LandslideNorth`. Pressing A while
-facing either tile on the north face (row 61) wakes the Stone Guardian (`ENEMY_GOLEM`) and starts
-battle. Victory sets `FLAG_STONE_GUARDIAN_DEFEATED` and permanently clears the road through rows
-61–66 to `LandslideSouth`. Defeat ends the game, and loading a pre-battle save finds the guardian
-asleep.
+**Landslide.** The old road ends against the fallen rock at `LandslideNorth`. The Stone Guardian
+(`ENEMY_GOLEM`) wakes and starts battle when the player steps onto either of the two tiles
+directly north of the boulder. Victory sets
+`FLAG_STONE_GUARDIAN_DEFEATED` and permanently clears the road through rows
+61–66 to `LandslideSouth`. The active encounter keeps the guardian visible through the victory
+scene, in the column where the player approached. Defeat ends the game, and loading a pre-battle
+save finds the guardian asleep.
 
 **Quarry** (about columns 6–32, rows 61–79). A branch of road below the landslide leads west
 and becomes overgrown paving, which runs down a cutting into the quarry and out east to the road

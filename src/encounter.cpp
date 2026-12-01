@@ -4,6 +4,7 @@
 
 namespace {
 NPC_ID pending_enemy;
+NPC_ID active_enemy;
 bool remember_due;
 
 bool defeated_respawnable() {
@@ -54,8 +55,13 @@ void encounter_contact(NPC_ID id) {
         pending_enemy = id;
 }
 
+NPC_ID encounter_active_enemy() {
+    return active_enemy;
+}
+
 void encounter_restore() {
     pending_enemy = NPC_NONE;
+    active_enemy = NPC_NONE;
     remember_due = !game.remember_timer && defeated_respawnable();
 }
 
@@ -106,6 +112,7 @@ RPG_NOINLINE bool encounter_run() {
         return true;
     }
 
+    active_enemy = id;
     if(battle_show(battle) == BATTLE_DEFEAT) {
         defeat_reset();
         return false;
@@ -121,5 +128,6 @@ RPG_NOINLINE bool encounter_run() {
     world_reclaim_workspace();
     fade_world_in();
     Hooks::after(id);
+    active_enemy = NPC_NONE;
     return true;
 }

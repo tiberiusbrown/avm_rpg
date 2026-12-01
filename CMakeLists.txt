@@ -342,70 +342,97 @@ if(RPG_BUILD_GUEST)
         list(APPEND GUEST_FIXTURE_OPTIONS "-D${definition}")
     endforeach()
     file(GLOB FIXTURE_HEADERS CONFIGURE_DEPENDS tests/fixtures/*.h)
+    function(guest_object name source object)
+        set(defines -DRPG_AVM=1)
+        if(name STREQUAL "rpg.debug")
+            list(APPEND defines -DRPG_ENABLE_DEBUG_START=1)
+        endif()
+        if(name STREQUAL "rpg_qa")
+            list(APPEND defines -DRPG_DEVICE_QA=1)
+        endif()
+        # The battle probe reads the search's work counters; other guests compile them out.
+        if(name STREQUAL "m17_battle_probe")
+            list(APPEND defines -DRPG_BATTLE_STATS=1)
+        endif()
+        if(source STREQUAL "src/battle_enemies.cpp" AND
+                (name STREQUAL "m17_battle_probe" OR name STREQUAL "rpg_qa"))
+            list(APPEND defines -DRPG_BATTLE_FIXTURES=1)
+        endif()
+        set(source_dependencies)
+        if(name IN_LIST FIXTURE_GUESTS)
+            list(APPEND defines ${GUEST_FIXTURE_OPTIONS})
+            list(APPEND source_dependencies ${FIXTURE_HEADERS})
+        endif()
+        if(source STREQUAL "src/platform_avm.cpp")
+            list(APPEND source_dependencies src/music.h src/music_catalog.h src/sfx.h ${MUSIC_OUTPUTS})
+        endif()
+        if(source STREQUAL "src/battle_screen.cpp" OR source STREQUAL "src/dialog_overlay.cpp"
+                OR source STREQUAL "src/cutscene.cpp" OR source STREQUAL "src/logic/cutscene_opening.cpp")
+            list(APPEND source_dependencies src/sfx.h ${SFX_OUTPUTS}
+                src/music_catalog.h ${MUSIC_CATALOG_OUTPUTS})
+        endif()
+        add_custom_command(OUTPUT "${object}"
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/${name}"
+            COMMAND "${AVM_CLANG}" -std=c++20 -O2 -g -flto=full -fno-discard-value-names -Wall -Wextra -Werror
+                ${defines} -I "${CMAKE_CURRENT_SOURCE_DIR}/src" -I "${CMAKE_CURRENT_SOURCE_DIR}/generated"
+                -c "${CMAKE_CURRENT_SOURCE_DIR}/${source}" -o "${object}"
+            DEPENDS "${source}" src/rpg.h src/perks.def src/world_map.h src/ambient.h src/sfx.h src/soundscape.h ${SFX_OUTPUTS} src/title.h src/class_choice.h src/flags.h src/world_types.h src/static_chunk_dispatch.h src/npc_policy.h src/encounter.h src/chunk.h src/npc.h src/npc_types.h src/actor_draw_order.h src/battle.h src/battle_ai.h src/battle_motion.h src/battle_cursor.h src/journal.h src/text_wrap.h src/party_ui.h src/equipment.h src/equipment_ids.h src/supplies.h src/supplies_ui.h src/shop.h src/shop_ui.h src/pause_menu.h src/cutscene.h src/cutscene_stage.h src/runtime_workspace.h src/overlay.h src/hazard.h src/save_areas.h src/quest_arrow.h src/music_catalog.h ${LOGIC_HEADERS} ${QUEST_HEADERS} tests/npc_scenarios.h tests/world_scenarios.h tests/battle_fixtures.h ${ASSET_OUTPUTS} ${source_dependencies} ${SDK_DEPS} "${AVM_CLANG}"
+            VERBATIM)
+    endfunction()
+
+    function(guest_link name package fxc_package)
+        set(elf "${CMAKE_CURRENT_BINARY_DIR}/artifacts/${name}.elf")
+        set(bin "${CMAKE_CURRENT_BINARY_DIR}/artifacts/${name}.bin")
+        set(fxc_options)
+        set(fxc_dependencies)
+        if(fxc_package)
+            set(fxc_options --fxc-interpreter "${AVM_FXC_INTERPRETER}")
+            set(fxc_dependencies "${AVM_FXC_INTERPRETER}")
+        endif()
+        add_custom_command(OUTPUT "${elf}" "${bin}" "${package}" ${fxc_package} "${elf}.resources.json" "${elf}.lto.json"
+            COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/artifacts"
+            COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tools/link_guest.py"
+                --compiler "${AVM_CLANG}" --image "${AVM_IMAGE}" --output "${elf}" ${fxc_options} ${ARGN}
+            DEPENDS ${ARGN} tools/link_guest.py tools/resources.py tools/check_lto.py "${AVM_IMAGE}" "${AVM_SDK_ROOT}/bin/avm/interp.hex" ${fxc_dependencies}
+            VERBATIM)
+    endfunction()
+
     function(guest name)
         set(objects)
         foreach(source IN LISTS ARGN)
             get_filename_component(stem "${source}" NAME_WE)
             set(object "${CMAKE_CURRENT_BINARY_DIR}/${name}/${stem}.o")
-            set(defines -DRPG_AVM=1)
-            if(name STREQUAL "rpg_qa")
-                list(APPEND defines -DRPG_DEVICE_QA=1)
-            endif()
-            # The battle probe reads the search's work counters; other guests compile them out.
-            if(name STREQUAL "m17_battle_probe")
-                list(APPEND defines -DRPG_BATTLE_STATS=1)
-            endif()
-            if(source STREQUAL "src/battle_enemies.cpp" AND
-                    (name STREQUAL "m17_battle_probe" OR name STREQUAL "rpg_qa"))
-                list(APPEND defines -DRPG_BATTLE_FIXTURES=1)
-            endif()
-            set(source_dependencies)
-            if(name IN_LIST FIXTURE_GUESTS)
-                list(APPEND defines ${GUEST_FIXTURE_OPTIONS})
-                list(APPEND source_dependencies ${FIXTURE_HEADERS})
-            endif()
-            if(source STREQUAL "src/platform_avm.cpp")
-                list(APPEND source_dependencies src/music.h src/music_catalog.h src/sfx.h ${MUSIC_OUTPUTS})
-            endif()
-            if(source STREQUAL "src/battle_screen.cpp" OR source STREQUAL "src/dialog_overlay.cpp"
-                    OR source STREQUAL "src/cutscene.cpp" OR source STREQUAL "src/logic/cutscene_opening.cpp")
-                list(APPEND source_dependencies src/sfx.h ${SFX_OUTPUTS}
-                    src/music_catalog.h ${MUSIC_CATALOG_OUTPUTS})
-            endif()
-            add_custom_command(OUTPUT "${object}"
-                COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/${name}"
-                COMMAND "${AVM_CLANG}" -std=c++20 -O2 -g -flto=full -fno-discard-value-names -Wall -Wextra -Werror
-                    ${defines} -I "${CMAKE_CURRENT_SOURCE_DIR}/src" -I "${CMAKE_CURRENT_SOURCE_DIR}/generated"
-                    -c "${CMAKE_CURRENT_SOURCE_DIR}/${source}" -o "${object}"
-                DEPENDS "${source}" src/rpg.h src/perks.def src/world_map.h src/ambient.h src/sfx.h src/soundscape.h ${SFX_OUTPUTS} src/title.h src/class_choice.h src/flags.h src/world_types.h src/static_chunk_dispatch.h src/npc_policy.h src/encounter.h src/chunk.h src/npc.h src/npc_types.h src/actor_draw_order.h src/battle.h src/battle_ai.h src/battle_motion.h src/battle_cursor.h src/journal.h src/text_wrap.h src/party_ui.h src/equipment.h src/equipment_ids.h src/supplies.h src/supplies_ui.h src/shop.h src/shop_ui.h src/pause_menu.h src/cutscene.h src/cutscene_stage.h src/runtime_workspace.h src/overlay.h src/hazard.h src/save_areas.h src/quest_arrow.h src/music_catalog.h ${LOGIC_HEADERS} ${QUEST_HEADERS} tests/npc_scenarios.h tests/world_scenarios.h tests/battle_fixtures.h ${ASSET_OUTPUTS} ${source_dependencies} ${SDK_DEPS} "${AVM_CLANG}"
-                VERBATIM)
+            guest_object("${name}" "${source}" "${object}")
             list(APPEND objects "${object}")
         endforeach()
-        set(elf "${CMAKE_CURRENT_BINARY_DIR}/artifacts/${name}.elf")
-        set(bin "${CMAKE_CURRENT_BINARY_DIR}/artifacts/${name}.bin")
-        set(package "${CMAKE_CURRENT_BINARY_DIR}/artifacts/${name}.arduboy")
-        set(fxc_options)
-        set(fxc_outputs)
-        set(fxc_dependencies)
+
+        set(artifacts "${CMAKE_CURRENT_BINARY_DIR}/artifacts")
+        set(package "${artifacts}/${name}.arduboy")
+        set(fxc_package)
         if(name STREQUAL "rpg" OR name STREQUAL "rpg_qa")
-            set(fxc_outputs "${CMAKE_CURRENT_BINARY_DIR}/artifacts/${name}.fxc.arduboy")
-            set(fxc_options --fxc-interpreter "${AVM_FXC_INTERPRETER}")
-            set(fxc_dependencies "${AVM_FXC_INTERPRETER}")
+            set(fxc_package "${artifacts}/${name}.fxc.arduboy")
         endif()
-        add_custom_command(OUTPUT "${elf}" "${bin}" "${package}" ${fxc_outputs} "${elf}.resources.json" "${elf}.lto.json"
-            COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/artifacts"
-            COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tools/link_guest.py"
-                --compiler "${AVM_CLANG}" --image "${AVM_IMAGE}" --output "${elf}" ${fxc_options} ${objects}
-            DEPENDS ${objects} tools/link_guest.py tools/resources.py tools/check_lto.py "${AVM_IMAGE}" "${AVM_SDK_ROOT}/bin/avm/interp.hex" ${fxc_dependencies}
-            VERBATIM)
+        guest_link("${name}" "${package}" "${fxc_package}" ${objects})
+
         if(name STREQUAL "rpg")
-            # Copy rather than declare an output: CMake clean preserves the playable package.
+            # Only the title screen needs a different object for the debug start.
+            set(debug_objects ${objects})
+            list(REMOVE_ITEM debug_objects "${CMAKE_CURRENT_BINARY_DIR}/rpg/screens.o")
+            set(debug_screen "${CMAKE_CURRENT_BINARY_DIR}/rpg.debug/screens.o")
+            guest_object(rpg.debug src/screens.cpp "${debug_screen}")
+            set(debug_package "${artifacts}/rpg.debug.arduboy")
+            guest_link(rpg.debug "${debug_package}" "" ${debug_objects} "${debug_screen}")
+
+            # Copy rather than declare outputs: CMake clean preserves the playable packages.
             add_custom_target(${name} ALL
                 COMMAND ${CMAKE_COMMAND} -E copy_if_different "${package}" "${CMAKE_CURRENT_SOURCE_DIR}/rpg.arduboy"
-                COMMAND ${CMAKE_COMMAND} -E copy_if_different "${fxc_outputs}" "${CMAKE_CURRENT_SOURCE_DIR}/rpg.fxc.arduboy"
-                DEPENDS "${package}" ${fxc_outputs} "${elf}.resources.json" VERBATIM)
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different "${fxc_package}" "${CMAKE_CURRENT_SOURCE_DIR}/rpg.fxc.arduboy"
+                COMMAND ${CMAKE_COMMAND} -E copy_if_different "${debug_package}" "${CMAKE_CURRENT_SOURCE_DIR}/rpg.debug.arduboy"
+                DEPENDS "${package}" "${fxc_package}" "${debug_package}"
+                    "${artifacts}/rpg.elf.resources.json" "${artifacts}/rpg.debug.elf.resources.json"
+                VERBATIM)
         else()
-            add_custom_target(${name} ALL DEPENDS "${package}" ${fxc_outputs} "${elf}.resources.json")
+            add_custom_target(${name} ALL DEPENDS "${package}" ${fxc_package} "${artifacts}/${name}.elf.resources.json")
         endif()
         add_dependencies(${name} rpg_assets)
     endfunction()

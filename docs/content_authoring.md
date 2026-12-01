@@ -250,9 +250,9 @@ and these rules:
 
 A debug start begins a new game just inside one puzzle area, so that its puzzle can be tried
 without playing the game up to it, or partway through a quest. Set `DEBUG_START` in
-[`src/logic/debug_start.h`](../src/logic/debug_start.h), build, and press A at the title; set it
-back to `DEBUG_START_NONE` afterwards, which leaves the game as it ships. The content test fails
-while it names a start, so that such a build is not committed.
+[`src/logic/debug_start.h`](../src/logic/debug_start.h), build the `rpg` target, and press A at the
+title in `rpg.debug.arduboy`. The standard FX and FX-C packages always use the normal title flow.
+Set `DEBUG_START` to `DEBUG_START_NONE` to use that flow in the debug package too.
 
 A debug start takes the place of the saved game, whatever save there is, and every press of A at
 the title starts it afresh. The story is told as far as the start needs and the menus unlocked, and
@@ -344,6 +344,5 @@ owning area's code.
 - [ ] Try puzzle branches and returns, including saving on either side of a mechanism.
 - [ ] For obstacles that kill, check the traversal windows, the warnings, saves and retries.
 - [ ] Check warnings, recovery, readable dialog, and one-time rewards.
-- [ ] Give a new puzzle area its [debug start](#debug-starts), and leave `DEBUG_START` at
-      `DEBUG_START_NONE`.
+- [ ] Give a new puzzle area its [debug start](#debug-starts).
 - [ ] Update the world bible and run asset, native, and guest validation.

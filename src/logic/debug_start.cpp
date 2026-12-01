@@ -205,7 +205,7 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
         case DEBUG_START_GUARDIAN_EVEN:
         case DEBUG_START_GUARDIAN_VETERAN:
         case DEBUG_START_GUARDIAN_COMPANION:
-            // A step short of the rocks, beside their sign, so that A does not wake them at once.
+            // Start outside the guardian's wake-up range so the party can prepare before approaching.
             stand_by(positions::LandslideNorth, 0, -1, SOUTH);
             break;
         default:
