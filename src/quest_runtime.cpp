@@ -289,13 +289,24 @@ uint8_t quest_journal_count() {
 }
 
 QUEST_ID quest_journal_entry(uint8_t index) {
-    uint8_t seen = 0;
-    for(uint8_t id = 1; id < QUEST_ID_LIMIT; ++id) {
-        if(!quest_listed((QUEST_ID)id))
-            continue;
-        if(seen == index)
-            return (QUEST_ID)id;
-        ++seen;
+    QUEST_ID tracked = quest_selected();
+    if(quest_status(tracked) == QUEST_ACTIVE) {
+        if(index == 0)
+            return tracked;
+        --index;
+    } else {
+        tracked = QUEST_NONE;
+    }
+
+    // The listed statuses are consecutive and already in Journal order.
+    for(uint8_t status = QUEST_ACTIVE; status <= QUEST_FAILED; ++status) {
+        for(uint8_t id = QUEST_ID_LIMIT - 1; id > QUEST_NONE; --id) {
+            if(id == tracked || quest_status((QUEST_ID)id) != status)
+                continue;
+            if(index == 0)
+                return (QUEST_ID)id;
+            --index;
+        }
     }
     return QUEST_NONE;
 }

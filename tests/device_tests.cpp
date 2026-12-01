@@ -2768,8 +2768,13 @@ static void verify_transitions(Device& d) {
         d.tap(BTN_DOWN);
     {
         Interaction timing(d);
+        auto& cpu = d.ab->core_state.cpu;
+        // Match the Ardens GUI's RAM-bounds check while drawing the populated Journal.
+        cpu.autobreaks.reset(absim::AB_OOB_DEREF);
+        cpu.enabled_autobreaks.set(absim::AB_OOB_DEREF);
         d.tap(BTN_A);
         d.advance(0, 3200000);
+        cpu.enabled_autobreaks.reset(absim::AB_OOB_DEREF);
         timing.verify("journal_open");
     }
     std::cout << "{\"result\":\"PASS\",\"scenario\":\"transitions near the frame budget\"}\n";

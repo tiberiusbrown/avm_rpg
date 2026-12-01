@@ -299,10 +299,21 @@ static void journal_track(JournalView& view) {
         return;
     }
     sfx_play(SFX_SELECT);
-    if(quest_selected() == view.open)
-        quest_deselect();
-    else
+    if(quest_selected() != view.open) {
         quest_select(view.open);
+        view.selection = 0;
+        return;
+    }
+
+    quest_deselect();
+    // Keep the open quest highlighted when it moves back into the active group.
+    uint8_t count = quest_journal_count();
+    for(uint8_t row = 0; row < count; ++row) {
+        if(quest_journal_entry(row) == view.open) {
+            view.selection = row;
+            break;
+        }
+    }
 }
 
 // The list highlights and opens quests. The detail view tracks, scrolls and goes back. The world

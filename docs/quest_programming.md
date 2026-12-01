@@ -133,17 +133,20 @@ Tracking is separate from status and from the Journal's highlight.
 
 ## Journal
 
-`journal_screen()` opens from the pause menu like Party and Audio. It shows the listed quests, which
-are those that are not "not started". The list is found by scanning the ID range on each query,
-so the Journal stores no list. The cursor is a row index, and it is transient.
+`journal_screen()` opens from the pause menu like Party and Audio. It lists the tracked quest
+first, then the other active quests, completed quests, and failed quests. Each group is ordered
+by decreasing quest ID. The Journal scans the catalog on each query and stores only a transient
+row index for the cursor.
 
 - Up and Down move the highlight. A opens the highlighted quest. B closes the Journal.
 - In the detail view, A tracks or untracks an active quest, and Up and Down scroll the summary.
-  B returns to the list. A completed or failed quest answers A with the cursor-edge sound.
+  B returns to the list with the same quest highlighted at its current position. A completed or
+  failed quest answers A with the cursor-edge sound.
 
-The list highlights the selected quest and right-aligns its status. The detail view keeps the
-tracking action near the status and the current goal below the summary. Chevron icons appear
-when more entries or summary lines are available.
+The list highlights the selected quest and right-aligns its status. The detail view shows the
+current goal beneath the quest title. Its footer shows the tracking action when available, the
+centered quest status, and Back, in that order. Chevron icons appear when more entries or summary
+lines are available.
 
 The summary is wrapped once, when the quest opens. The wrap records line offsets into the summary
 in program memory, and it keeps at most `JOURNAL_SUMMARY_LINES` lines. Nothing is copied, so the

@@ -124,8 +124,8 @@ bool quest_map_marker(uint8_t area, TilePos& out);
 // The tracked quest's local objective, or the exit toward an objective in another area.
 bool quest_exploration_marker(TilePos& out);
 
-// Journal entries are quests that have started. They are listed in ID order, and a scan answers
-// each lookup, so no list is stored.
+// The Journal lists the tracked quest first, then active, completed and failed quests. Each group
+// is in descending ID order. Lookups scan the catalog, so no list is stored.
 bool quest_listed(QUEST_ID id);
 uint8_t quest_journal_count();
 QUEST_ID quest_journal_entry(uint8_t index);

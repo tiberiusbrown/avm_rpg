@@ -110,7 +110,8 @@ frame casts at most one actor, only off screen.
 | `QUEST_TROUBLE_CLOSE_TO_HOME` | 3 | `src/quests/trouble_close_to_home.h` | `FLAG_TROUBLE_REPORTED` |
 | `QUEST_MISSING_WATCHMAN` | 4 | `src/quests/missing_watchman.h` | `FLAG_WATCHMAN_REPORTED` |
 
-`QUEST_ID_LIMIT = 5`. The Journal lists started and completed quests from this registry.
+`QUEST_ID_LIMIT = 5`. The Journal lists the tracked quest first, then the other active quests,
+then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
 

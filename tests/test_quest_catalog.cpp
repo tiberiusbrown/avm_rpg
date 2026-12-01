@@ -169,25 +169,39 @@ static void starts() {
 
 static void long_journal() {
     fresh();
-    // Quests 2 to 39 take each status in turn, so listings and tracking cover every state.
-    QUEST_ID expected[QUEST_ID_LIMIT];
-    unsigned listed = 0;
-    for(uint8_t id = 2; id < QUEST_ID_LIMIT; ++id) {
+    CHECK(quest_journal_count() == 0 && quest_journal_entry(0) == QUEST_NONE);
+    for(uint8_t id = 2; id < QUEST_ID_LIMIT; ++id)
         test_status[id] = (QUEST_STATUS)(id % 4);
-        if(test_status[id] != QUEST_NOT_STARTED)
-            expected[listed++] = Q(id);
-    }
-    CHECK(quest_journal_count() == listed);
-    for(unsigned i = 0; i < listed; ++i)
-        CHECK(quest_journal_entry((uint8_t)i) == expected[i]);
-    CHECK(quest_journal_entry((uint8_t)listed) == QUEST_NONE);
+
+    constexpr uint8_t expected[] = {
+        37, 33, 29, 25, 21, 17, 13, 9, 5,    // Active
+        38, 34, 30, 26, 22, 18, 14, 10, 6, 2, // Completed
+        39, 35, 31, 27, 23, 19, 15, 11, 7, 3, // Failed
+    };
+    auto check_order = [&](QUEST_ID tracked) {
+        CHECK(quest_journal_count() == sizeof(expected));
+        uint8_t row = 0;
+        if(tracked != QUEST_NONE)
+            CHECK(quest_journal_entry(row++) == tracked);
+        for(uint8_t id : expected)
+            if(Q(id) != tracked)
+                CHECK(quest_journal_entry(row++) == Q(id));
+        CHECK(quest_journal_entry(row) == QUEST_NONE);
+    };
+
     // Go Home is not started, so it is hidden from the Journal.
     CHECK(!quest_listed(QUEST_GO_HOME));
+    check_order(QUEST_NONE);
 
     // A tracked quest replaces the previous one, and only active quests can be tracked.
     CHECK(quest_select(Q(9)) && quest_selected() == Q(9));
     CHECK(!quest_select(Q(10)) && !quest_select(Q(11)));
     CHECK(quest_selected() == Q(9));
+    check_order(Q(9));
+    CHECK(quest_select(Q(5)));
+    check_order(Q(5));
+    quest_deselect();
+    check_order(QUEST_NONE);
 }
 
 static void markers() {

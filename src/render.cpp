@@ -994,29 +994,28 @@ static void render_journal_list(int16_t x, JournalView const& view) {
 }
 
 static void render_journal_detail(int16_t x, JournalView const& view) {
+    constexpr int16_t WIDTH = MENU_RIGHT_EDGE - MENU_LEFT_EDGE;
+    constexpr int16_t SUBTITLE = 18;
+    int16_t left = x + MENU_LEFT_EDGE;
     QUEST_ID id = view.open;
-    avm_draw_sprite_self_masked(x + 5, 4, MENU_ICONS, MENU_BOOK);
     char const PROGMEM* title = quest_title(id);
     avm_set_text_font(AVM_FONT_PIXELOIDSANSBOLD);
-    if(avm_text_width(title) > 110 && title[0] == 'T' && title[1] == 'h' &&
+    if(avm_text_width(title) > WIDTH && title[0] == 'T' && title[1] == 'h' &&
        title[2] == 'e' && title[3] == ' ')
         title += 4;
     // A title too wide for the title font is set whole in the row font instead of being clipped.
-    if(avm_text_width(title) <= 110) {
-        draw_menu_title(x + 14, title, 110);
+    if(avm_text_width(title) <= WIDTH) {
+        draw_menu_title(left, title, WIDTH);
     } else {
         avm_set_text_font(AVM_FONT_BR5D);
-        avm_draw_text(x + 14, 10, title);
+        avm_draw_text(left, 10, title);
+    }
+
+    if(auto objective = quest_objective(id)) {
+        int16_t end = avm_draw_text(left, SUBTITLE, F("Goal: ")).x;
+        text_draw_clipped(end, SUBTITLE, objective, left + WIDTH - end);
     }
     draw_menu_rule(x, 21);
-
-    bool tracked = quest_selected() == id;
-    avm_draw_text(x + 4, 18, tracked ? F("Tracked") : journal_status_label(id));
-    if(quest_status(id) == QUEST_ACTIVE) {
-        char const PROGMEM* action = tracked ? F("Untrack") : F("Track");
-        draw_menu_button(x + MENU_RIGHT_EDGE - MENU_BUTTON_LABEL_OFFSET - avm_text_width(action),
-                         18, MENU_BUTTON_A, action);
-    }
 
     char const PROGMEM* summary = quest_summary(id);
     for(uint8_t row = 0; row < JOURNAL_DETAIL_LINES && view.scroll + row < view.line_count; ++row) {
@@ -1029,11 +1028,13 @@ static void render_journal_detail(int16_t x, JournalView const& view) {
     draw_menu_scroll(x, 28, 49, view.scroll,
                      view.scroll + JOURNAL_DETAIL_LINES < view.line_count);
 
-    draw_menu_footer(x, nullptr);
-    if(auto objective = quest_objective(id)) {
-        int16_t end = avm_draw_text(x + 4, MENU_FOOTER, F("Goal: ")).x;
-        text_draw_clipped(end, MENU_FOOTER, objective, x + 88 - end);
-    }
+    bool tracked = quest_selected() == id;
+    char const PROGMEM* action = nullptr;
+    if(quest_status(id) == QUEST_ACTIVE)
+        action = tracked ? F("Untrack") : F("Track");
+    draw_menu_footer(x, action);
+    char const PROGMEM* status = tracked ? F("Tracked") : journal_status_label(id);
+    avm_draw_text(left + (WIDTH - avm_text_width(status)) / 2, MENU_FOOTER, status);
 }
 
 // The panel's frame and contents, with its left edge at x.
