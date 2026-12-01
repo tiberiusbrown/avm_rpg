@@ -2780,6 +2780,73 @@ static void verify_transitions(Device& d) {
     std::cout << "{\"result\":\"PASS\",\"scenario\":\"transitions near the frame budget\"}\n";
 }
 
+static void open_journal_probe(Device& d, bool sparse) {
+    d.tap(BTN_B);
+    d.advance(0, 1600000);
+    for(unsigned row = 0; row < PAUSE_JOURNAL - PAUSE_RESUME; ++row)
+        d.tap(BTN_DOWN);
+    Game paused = d.state();
+    paused.flags.set_flag(FLAG_TROUBLE_STARTED);
+    paused.flags.set_flag(FLAG_WATCHMAN_STARTED);
+    if(sparse)
+        paused.flags.set_flag(FLAG_LASER_VAULT_SOLVED);
+    d.set_state(paused);
+
+    auto& cpu = d.ab->core_state.cpu;
+    cpu.autobreaks.reset(absim::AB_OOB_DEREF);
+    cpu.enabled_autobreaks.set(absim::AB_OOB_DEREF);
+    Interaction timing(d);
+    d.tap(BTN_A);
+    d.advance(0, 3200000);
+    timing.verify(sparse ? "journal_sparse_open" : "journal_200_open");
+}
+
+static void verify_journal_scaling(Device& d) {
+    open_journal_probe(d, false);
+    {
+        Interaction timing(d);
+        d.tap(BTN_UP);
+        d.tap(BTN_UP);
+        d.tap(BTN_UP); // Wrap past the two completed quests to the final active quest.
+        d.tap(BTN_A);
+        timing.verify("journal_200_scroll_and_detail");
+    }
+    {
+        Interaction timing(d);
+        d.tap(BTN_A);
+        require(d.state().selected_quest == QUEST_TROUBLE_CLOSE_TO_HOME,
+                "the last active quest was not tracked");
+        d.tap(BTN_B);
+        d.tap(BTN_A);
+        d.tap(BTN_A);
+        require(d.state().selected_quest == QUEST_NONE, "the tracked first row did not open");
+        timing.verify("journal_200_track_and_untrack");
+    }
+    d.ab->core_state.cpu.enabled_autobreaks.reset(absim::AB_OOB_DEREF);
+    d.tap(BTN_B);
+    d.tap(BTN_B);
+    d.advance(0, 3200000);
+
+    open_journal_probe(d, true);
+    {
+        Interaction timing(d);
+        // Wrap across the failed and completed groups to the lowest active ID.
+        for(unsigned row = 0; row < 4; ++row)
+            d.tap(BTN_UP);
+        timing.verify("journal_sparse_scroll");
+    }
+    {
+        Interaction timing(d);
+        d.tap(BTN_A);
+        d.tap(BTN_A);
+        require(d.state().selected_quest == QUEST_TROUBLE_CLOSE_TO_HOME,
+                "the sparse Journal did not reach the last active quest");
+        d.tap(BTN_A);
+        d.tap(BTN_B);
+        timing.verify("journal_sparse_detail_and_tracking");
+    }
+}
+
 // A battle fought to victory against the enemy's search, with its rewards, level up and fade back
 // into exploration; then the battle menu with its confirmations and enemy passes, a Resign through
 // Game Over, and a map obstacle's defeat.
@@ -2800,7 +2867,7 @@ int main(int argc, char** argv) try {
             "device_tests package game_address marker_address serial_address "
             "output_directory "
             "boot|smoke|smoke-functional|gate|transitions|battle|battle-classes|proof|"
-            "normal|fxc|functional|sounds|sounds-functional|battle-recordings|idle-long "
+            "normal|fxc|functional|sounds|sounds-functional|battle-recordings|idle-long|journal-scaling "
             "dialog_address phase_address "
             "[battle_pointer_address [battle_ready_address [panel_address [workspace_address "
             "[frame_busy_address]]]]]");
@@ -2856,6 +2923,13 @@ int main(int argc, char** argv) try {
             skip_story(d);
             verify_transitions(d);
         }
+        return 0;
+    }
+    if(std::string(argv[6]) == "journal-scaling") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_journal_scaling(d);
         return 0;
     }
     if(std::string(argv[6]) == "battle") {

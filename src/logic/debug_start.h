@@ -40,7 +40,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_TROUBLE_OFFER;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_WORLD_REMEMBERS;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

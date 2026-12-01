@@ -280,35 +280,115 @@ bool quest_listed(QUEST_ID id) {
     return valid_quest(id) && quest_status(id) != QUEST_NOT_STARTED;
 }
 
-uint8_t quest_journal_count() {
-    uint8_t count = 0;
-    for(uint8_t id = 1; id < QUEST_ID_LIMIT; ++id)
-        if(quest_listed((QUEST_ID)id))
-            ++count;
-    return count;
+RPG_NOINLINE bool QuestJournal::Build::step(QuestJournal& journal) {
+    constexpr uint8_t BATCH = 40;
+    static_assert(QUEST_NOT_STARTED == 0 && QUEST_ACTIVE == 1 &&
+                  QUEST_COMPLETED == 2 && QUEST_FAILED == 3);
+    if(scanned == 0)
+        journal = {};
+
+    for(uint8_t left = BATCH; left && scanned < QUEST_ID_LIMIT - 1; --left, ++scanned) {
+        QUEST_STATUS state = quest_status((QUEST_ID)(scanned + 1));
+        if(state == QUEST_NOT_STARTED)
+            continue;
+        uint8_t bit = (uint8_t)(1u << (scanned & 7));
+        if(state & 1)
+            journal.low[scanned >> 3] |= bit;
+        if(state & 2)
+            journal.high[scanned >> 3] |= bit;
+        ++journal.counts[state];
+        ++journal.count;
+    }
+    return scanned == QUEST_ID_LIMIT - 1;
 }
 
-QUEST_ID quest_journal_entry(uint8_t index) {
-    QUEST_ID tracked = quest_selected();
-    if(quest_status(tracked) == QUEST_ACTIVE) {
-        if(index == 0)
-            return tracked;
-        --index;
-    } else {
-        tracked = QUEST_NONE;
-    }
+QUEST_STATUS QuestJournal::status(QUEST_ID id) const {
+    if(!valid_quest(id))
+        return QUEST_NOT_STARTED;
+    uint8_t index = id - 1;
+    uint8_t bit = (uint8_t)(1u << (index & 7));
+    return (QUEST_STATUS)((bool)(low[index >> 3] & bit) | ((bool)(high[index >> 3] & bit) << 1));
+}
 
-    // The listed statuses are consecutive and already in Journal order.
-    for(uint8_t status = QUEST_ACTIVE; status <= QUEST_FAILED; ++status) {
-        for(uint8_t id = QUEST_ID_LIMIT - 1; id > QUEST_NONE; --id) {
-            if(id == tracked || quest_status((QUEST_ID)id) != status)
-                continue;
-            if(index == 0)
-                return (QUEST_ID)id;
-            --index;
+uint8_t QuestJournal::group_bits(uint8_t group, uint8_t byte) const {
+    uint8_t lo = low[byte], hi = high[byte];
+    switch(group) {
+        case QUEST_ACTIVE:
+            return lo & ~hi;
+        case QUEST_COMPLETED:
+            return hi & ~lo;
+        default:
+            return lo & hi;
+    }
+}
+
+static uint8_t count_bits(uint8_t bits) {
+    bits -= (bits >> 1) & 0x55;
+    bits = (bits & 0x33) + ((bits >> 2) & 0x33);
+    return (bits + (bits >> 4)) & 0x0f;
+}
+
+RPG_NOINLINE void QuestJournal::rows(uint8_t first, QUEST_ID* output, uint8_t capacity) const {
+    QUEST_ID tracked = quest_selected();
+    bool has_tracked = status(tracked) == QUEST_ACTIVE;
+    if(has_tracked && capacity) {
+        if(first) {
+            --first;
+        } else {
+            *output++ = tracked;
+            --capacity;
         }
     }
-    return QUEST_NONE;
+    uint8_t tracked_index = (uint8_t)(tracked - 1);
+    for(uint8_t group = QUEST_ACTIVE; capacity && group <= QUEST_FAILED; ++group) {
+        bool omit_tracked = has_tracked && group == QUEST_ACTIVE;
+        uint8_t group_count = counts[group] - omit_tracked;
+        if(first >= group_count) {
+            first -= group_count;
+            continue;
+        }
+
+        for(uint8_t byte = STATUS_BYTES; capacity && byte;) {
+            --byte;
+            uint8_t bits = group_bits(group, byte);
+            if(omit_tracked && byte == tracked_index >> 3)
+                bits &= (uint8_t)~(1u << (tracked_index & 7));
+            if(!bits)
+                continue;
+            if(first) {
+                uint8_t matches = count_bits(bits);
+                if(first >= matches) {
+                    first -= matches;
+                    continue;
+                }
+            }
+            uint8_t index = byte * 8 + 7;
+            for(uint8_t bit = 0x80; capacity && bit; bit >>= 1, --index) {
+                if(!(bits & bit))
+                    continue;
+                if(first) {
+                    --first;
+                } else {
+                    *output++ = (QUEST_ID)(index + 1);
+                    --capacity;
+                }
+            }
+        }
+    }
+    while(capacity) {
+        *output++ = QUEST_NONE;
+        --capacity;
+    }
+}
+
+uint8_t QuestJournal::active_row(QUEST_ID id) const {
+    uint8_t index = id - 1;
+    uint8_t first_byte = index >> 3;
+    uint8_t row = count_bits(group_bits(QUEST_ACTIVE, first_byte) &
+                             (uint8_t)(0xfeu << (index & 7)));
+    for(uint8_t byte = first_byte + 1; byte < STATUS_BYTES; ++byte)
+        row += count_bits(group_bits(QUEST_ACTIVE, byte));
+    return row;
 }
 
 void quest_flag_changed(FLAG flag) {
@@ -324,7 +404,8 @@ void quest_npc_talked(NPC_ID id) {
     validate_selection();
 }
 
-void quest_settle() {
+// Keep the catalog-sized pending snapshot out of the world frame that also runs dialog.
+RPG_NOINLINE void quest_settle() {
     for(uint8_t pass = 0; pass < SETTLE_PASSES && pending_any(); ++pass) {
         // Notifications raised while a pass runs belong to the next pass, so the snapshot is taken
         // and cleared first.

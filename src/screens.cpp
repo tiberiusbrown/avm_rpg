@@ -294,7 +294,7 @@ RPG_NOINLINE static void shop_screen() {
 // Tracking A toggles the open quest. Only an active quest can be tracked, so any other quest
 // answers with the cursor-edge sound instead.
 static void journal_track(JournalView& view) {
-    if(quest_status(view.open) != QUEST_ACTIVE) {
+    if(view.quests.status(view.open) != QUEST_ACTIVE) {
         sfx_play(SFX_CURSOR_EDGE);
         return;
     }
@@ -306,20 +306,28 @@ static void journal_track(JournalView& view) {
     }
 
     quest_deselect();
-    // Keep the open quest highlighted when it moves back into the active group.
-    uint8_t count = quest_journal_count();
-    for(uint8_t row = 0; row < count; ++row) {
-        if(quest_journal_entry(row) == view.open) {
-            view.selection = row;
-            break;
-        }
-    }
+    view.selection = view.quests.active_row(view.open);
+}
+
+RPG_NOINLINE static void prepare_journal(QuestJournal& quests) {
+    QuestJournal::Build build;
+    while(!build.step(quests))
+        input_wait_frame();
+}
+
+static void refresh_journal_window(JournalView& view) {
+    view.first = view.selection >= JOURNAL_ROWS ? view.selection - (JOURNAL_ROWS - 1) : 0;
+    view.quests.rows(view.first, view.visible, JOURNAL_ROWS);
 }
 
 // The list highlights and opens quests. The detail view tracks, scrolls and goes back. The world
 // does not simulate while the Journal is open, and the view lives only in this frame.
 __attribute__((noinline)) void journal_screen() {
-    JournalView view{};
+    // Menus do not nest. Keep the catalog-sized status cache out of the guest stack.
+    static QuestJournal quests;
+    prepare_journal(quests);
+    JournalView view{quests};
+    refresh_journal_window(view);
     int16_t revealed = 0;
     bool closing = false;
     // Only a changed panel is drawn and presented. While it slides, and after input changes the
@@ -344,7 +352,7 @@ __attribute__((noinline)) void journal_screen() {
         }
         uint8_t pressed = input_pressed();
         if(view.open == QUEST_NONE) {
-            uint8_t count = quest_journal_count();
+            uint8_t count = view.quests.count;
             if(pressed & BTN_B) {
                 sfx_play(SFX_CANCEL);
                 closing = true;
@@ -352,15 +360,17 @@ __attribute__((noinline)) void journal_screen() {
                 sfx_menu_tick();
                 view.selection =
                     (uint8_t)((view.selection + (pressed & BTN_DOWN ? 1 : count - 1)) % count);
+                refresh_journal_window(view);
                 redraw = true;
             } else if(count && (pressed & BTN_A)) {
                 sfx_play(SFX_SELECT);
-                journal_open(view, quest_journal_entry(view.selection));
+                journal_open(view, view.visible[view.selection - view.first]);
                 redraw = true;
             }
         } else if(pressed & BTN_B) {
             sfx_play(SFX_CANCEL);
             view.open = QUEST_NONE;
+            refresh_journal_window(view);
             redraw = true;
         } else if(pressed & BTN_A) {
             journal_track(view);

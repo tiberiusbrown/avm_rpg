@@ -135,8 +135,10 @@ Tracking is separate from status and from the Journal's highlight.
 
 `journal_screen()` opens from the pause menu like Party and Audio. It lists the tracked quest
 first, then the other active quests, completed quests, and failed quests. Each group is ordered
-by decreasing quest ID. The Journal scans the catalog on each query and stores only a transient
-row index for the cursor.
+by decreasing quest ID. On opening, the Journal caches the two status bits for each quest in
+two bitsets, with one status query per quest. It spreads that work across frames for large
+catalogs. The scroll window caches its four quest IDs and skips empty bytes in each status group.
+Tracking changes reuse the cached statuses. The world stays paused while the Journal is open.
 
 - Up and Down move the highlight. A opens the highlighted quest. B closes the Journal.
 - In the detail view, A tracks or untracks an active quest, and Up and Down scroll the summary.
@@ -154,7 +156,8 @@ Journal has no text buffer. Measurement and drawing use small chunks on the stac
 The native tests check the wrap with a fixed-width stand-in font, which
 confirms that lines fit their width and that no text is lost. The device suite opens the Journal
 with a listed quest, opens its detail view, captures it for review, and checks that the view
-leaves the game state unchanged. It does not assert the rendered pixels. The world does not simulate while the Journal is open.
+leaves the game state unchanged. A 200-quest guest also checks the frame budget while opening,
+scrolling, opening details, tracking, and untracking with dense and sparse lists.
 
 ## Map markers
 
@@ -201,7 +204,7 @@ The compiler enforces:
 Runtime tests cover the rest: `tests/test_story.cpp` plays the shipped quests, and
 `tests/test_quest_catalog.cpp` checks selection and tracking rules, marker filtering, the
 Journal listing, bounded settling, flag and conversation selectivity, cascades and the behavior
-of 40 quests.
+of 200 quests.
 
 The compiler does not check quest semantics. A quest that sets its completion flag from the wrong
 place is caught only by a behavioral test.
@@ -272,7 +275,7 @@ level-up notice plays `level_up`. Earned perk choices remain available in Party.
 - Summaries and objectives are fixed PROGMEM strings, chosen by status. Formatted or streamed
   summaries are not implemented. The interface can add them without changing the registry.
 - Static, declared map markers are not implemented. A marker is computed by the quest.
-- `FlagChanged` is exercised only by the 40-ID test catalog. The shipping catalog has no flag
+- `FlagChanged` is exercised only by the 200-quest test catalog. The shipping catalog has no flag
   subscriptions, so no shipping evaluation runs.
 - `QUEST_FAILED` is part of the derived model and the Journal, but no quest produces it yet.
 - The event types cover flag changes and NPC conversations. The synthetic catalog exercises both.

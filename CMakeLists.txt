@@ -123,10 +123,10 @@ target_link_libraries(rpg_story_tests PRIVATE rpg_rules rpg_story_stubs)
 target_include_directories(rpg_story_tests PRIVATE generated)
 add_dependencies(rpg_story_tests rpg_assets)
 add_test(NAME story COMMAND rpg_story_tests)
-# The same runtime compiled against a forty-ID catalog with synthetic probe quests, so table sizes,
-# flag bitsets, Journal scans and bounded settling are exercised at scale.
+# The same runtime compiled against a 200-quest catalog to exercise dispatch, flag bitsets,
+# Journal ordering and bounded settling at scale.
 fixture_rules(rpg_quest_catalog_rules ${FIXTURE_DEFINITIONS} RPG_NPC_POLICY_HEADER="fixtures/policies.h"
-    RPG_QUEST_ID_LIMIT=40 RPG_QUEST_REGISTRY_HEADER="quest_catalog_registry.h")
+    RPG_QUEST_ID_LIMIT=201 RPG_QUEST_REGISTRY_HEADER="quest_catalog_registry.h")
 add_executable(rpg_quest_catalog_tests tests/test_quest_catalog.cpp tests/fixtures/field.cpp tests/fixtures/stubs.cpp)
 target_link_libraries(rpg_quest_catalog_tests PRIVATE rpg_quest_catalog_rules rpg_story_stubs)
 target_include_directories(rpg_quest_catalog_tests PRIVATE generated tests)
@@ -373,6 +373,11 @@ if(RPG_BUILD_GUEST)
 
     function(guest_object name source object)
         set(defines -DRPG_AVM=1)
+        if(name STREQUAL "rpg_journal_probe")
+            list(APPEND defines -DRPG_DEVICE_QA=1 -DRPG_QUEST_ID_LIMIT=201
+                -I "${CMAKE_CURRENT_SOURCE_DIR}/tests"
+                -DRPG_QUEST_REGISTRY_HEADER=\"journal_probe_registry.h\")
+        endif()
         if(name STREQUAL "rpg.debug")
             list(APPEND defines -DRPG_ENABLE_DEBUG_START=1)
         endif()
@@ -428,7 +433,7 @@ if(RPG_BUILD_GUEST)
         set(objects)
         set(dispatch_target)
         foreach(source IN LISTS ARGN)
-            if(source STREQUAL "src/chunk_dispatch.cpp")
+            if(source STREQUAL "src/chunk_dispatch.cpp" AND NOT name STREQUAL "rpg_journal_probe")
                 if(name IN_LIST FIXTURE_GUESTS)
                     set(object "${FIXTURE_DISPATCH_OBJECT}")
                     set(dispatch_target rpg_guest_fixture_dispatch)
@@ -447,7 +452,7 @@ if(RPG_BUILD_GUEST)
         set(artifacts "${CMAKE_CURRENT_BINARY_DIR}/artifacts")
         set(package "${artifacts}/${name}.arduboy")
         set(fxc_package)
-        if(name STREQUAL "rpg" OR name STREQUAL "rpg_qa")
+        if(name STREQUAL "rpg" OR name STREQUAL "rpg_qa" OR name STREQUAL "rpg_journal_probe")
             set(fxc_package "${artifacts}/${name}.fxc.arduboy")
         endif()
         guest_link("${name}" "${package}" "${fxc_package}" ${objects})
@@ -497,6 +502,10 @@ if(RPG_BUILD_GUEST)
     # The shipping guest has no markers. Device QA reads this same logic with markers enabled.
     guest(rpg_qa ${RULES} ${PLATFORM})
     add_dependencies(rpg_qa rpg_music)
+    if(TARGET rpg_device_tests)
+        guest(rpg_journal_probe ${RULES} ${PLATFORM})
+        add_dependencies(rpg_journal_probe rpg_music)
+    endif()
     if(TARGET rpg_audio_timing_tests)
         add_custom_target(rpg_audio_timing
             COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tools/measure_audio_timing.py"
@@ -513,7 +522,7 @@ if(RPG_BUILD_GUEST)
                 --sdk "${AVM_SDK_ROOT}" --build "${CMAKE_CURRENT_BINARY_DIR}"
             DEPENDS rpg rpg_qa m0_proof m15_probe m16_probe USES_TERMINAL VERBATIM)
         if(TARGET rpg_device_tests)
-            add_dependencies(rpg_integration rpg_device_tests)
+            add_dependencies(rpg_integration rpg_device_tests rpg_journal_probe)
         endif()
     endif()
 endif()

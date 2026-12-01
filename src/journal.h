@@ -2,6 +2,7 @@
 #define JOURNAL_H
 
 #include "rpg.h"
+#include "quest.h"
 #include "text_wrap.h"
 
 // The Journal is one full-width panel. Its list has JOURNAL_ROWS entries, and its detail view shows
@@ -14,11 +15,14 @@ inline constexpr uint8_t JOURNAL_TEXT_WIDTH = 110;
 inline constexpr uint8_t JOURNAL_SUMMARY_LINES = 10;
 
 struct JournalView {
-    uint8_t selection; // highlighted row among listed quests
-    QUEST_ID open;     // QUEST_NONE while the list is shown
-    uint8_t scroll;    // first visible summary line
-    uint8_t line_count;
-    uint8_t starts[JOURNAL_SUMMARY_LINES + 1];
+    QuestJournal& quests;
+    uint8_t selection = 0; // highlighted row among listed quests
+    uint8_t first = 0;     // first visible quest row
+    QUEST_ID visible[JOURNAL_ROWS]{};
+    QUEST_ID open = QUEST_NONE;
+    uint8_t scroll = 0; // first visible summary line
+    uint8_t line_count = 0;
+    uint8_t starts[JOURNAL_SUMMARY_LINES + 1]{};
 };
 
 // The Journal's summaries wrap at JOURNAL_TEXT_WIDTH. See text_wrap.

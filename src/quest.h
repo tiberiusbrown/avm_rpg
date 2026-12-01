@@ -124,11 +124,32 @@ bool quest_map_marker(uint8_t area, TilePos& out);
 // The tracked quest's local objective, or the exit toward an objective in another area.
 bool quest_exploration_marker(TilePos& out);
 
-// The Journal lists the tracked quest first, then active, completed and failed quests. Each group
-// is in descending ID order. Lookups scan the catalog, so no list is stored.
 bool quest_listed(QUEST_ID id);
-uint8_t quest_journal_count();
-QUEST_ID quest_journal_entry(uint8_t index);
+
+// Two status bits per quest for the paused Journal, with the tracked quest promoted at lookup.
+struct QuestJournal {
+    uint8_t count;
+
+    struct Build {
+        // Returns true when all quest statuses have been cached.
+        bool step(QuestJournal& journal);
+
+    private:
+        uint8_t scanned = 0;
+    };
+
+    QUEST_STATUS status(QUEST_ID id) const;
+    void rows(uint8_t first, QUEST_ID* output, uint8_t capacity) const;
+    uint8_t active_row(QUEST_ID id) const;
+
+private:
+    static constexpr uint8_t STATUS_BYTES = (QUEST_ID_LIMIT - 1 + 7) / 8;
+    uint8_t low[STATUS_BYTES];
+    uint8_t high[STATUS_BYTES];
+    uint8_t counts[4];
+
+    uint8_t group_bits(uint8_t group, uint8_t byte) const;
+};
 
 // Records that a flag's value changed. Called by Game when a mutation changes a flag. Evaluation
 // waits for quest_settle.

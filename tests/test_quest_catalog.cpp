@@ -1,4 +1,4 @@
-// Runtime checks of the quest machinery against a 40-ID catalog: flag subscriptions, cascades,
+// Runtime checks of the quest machinery against a 200-quest catalog: flag subscriptions, cascades,
 // bounded settling, conversation delivery, tracking, markers, consistency and a long Journal. The
 // synthetic quests live in quest_catalog_registry.h, and this file reads their probe arrays.
 #include "rpg.h"
@@ -57,7 +57,7 @@ static void fresh() {
 }
 
 static void catalog_shape() {
-    static_assert(QUEST_ID_LIMIT == 40, "this build registers forty quests");
+    static_assert(QUEST_ID_LIMIT == 201, "this build registers two hundred quests");
     CHECK(quest_status(QUEST_NONE) == QUEST_NOT_STARTED);
     CHECK(quest_status(Q(QUEST_ID_LIMIT)) == QUEST_NOT_STARTED);
     CHECK(!quest_start(Q(QUEST_ID_LIMIT)) && !quest_select(Q(200)));
@@ -169,39 +169,74 @@ static void starts() {
 
 static void long_journal() {
     fresh();
-    CHECK(quest_journal_count() == 0 && quest_journal_entry(0) == QUEST_NONE);
+    QuestJournal journal;
+    auto refresh = [&] {
+        QuestJournal::Build build;
+        while(!build.step(journal)) {
+        }
+    };
+    auto entry = [&](uint8_t row) {
+        QUEST_ID id;
+        journal.rows(row, &id, 1);
+        return id;
+    };
+    refresh();
+    CHECK(journal.count == 0 && entry(0) == QUEST_NONE);
+
     for(uint8_t id = 2; id < QUEST_ID_LIMIT; ++id)
         test_status[id] = (QUEST_STATUS)(id % 4);
+    CHECK(!quest_listed(QUEST_GO_HOME));
 
-    constexpr uint8_t expected[] = {
-        37, 33, 29, 25, 21, 17, 13, 9, 5,    // Active
-        38, 34, 30, 26, 22, 18, 14, 10, 6, 2, // Completed
-        39, 35, 31, 27, 23, 19, 15, 11, 7, 3, // Failed
-    };
     auto check_order = [&](QUEST_ID tracked) {
-        CHECK(quest_journal_count() == sizeof(expected));
         uint8_t row = 0;
         if(tracked != QUEST_NONE)
-            CHECK(quest_journal_entry(row++) == tracked);
-        for(uint8_t id : expected)
-            if(Q(id) != tracked)
-                CHECK(quest_journal_entry(row++) == Q(id));
-        CHECK(quest_journal_entry(row) == QUEST_NONE);
+            CHECK(entry(row++) == tracked);
+        for(uint8_t status = QUEST_ACTIVE; status <= QUEST_FAILED; ++status) {
+            for(uint8_t id = QUEST_ID_LIMIT - 1; id > QUEST_NONE; --id) {
+                if(Q(id) != tracked && quest_status(Q(id)) == status)
+                    CHECK(entry(row++) == Q(id));
+            }
+        }
+        CHECK(journal.count == row && entry(row) == QUEST_NONE);
     };
 
-    // Go Home is not started, so it is hidden from the Journal.
-    CHECK(!quest_listed(QUEST_GO_HOME));
+    refresh();
     check_order(QUEST_NONE);
-
-    // A tracked quest replaces the previous one, and only active quests can be tracked.
     CHECK(quest_select(Q(9)) && quest_selected() == Q(9));
     CHECK(!quest_select(Q(10)) && !quest_select(Q(11)));
-    CHECK(quest_selected() == Q(9));
+    refresh();
     check_order(Q(9));
+
+    // Replace the tracked quest and restore the selected quest to its ordered row.
     CHECK(quest_select(Q(5)));
     check_order(Q(5));
     quest_deselect();
+    CHECK(entry(journal.active_row(Q(5))) == Q(5));
     check_order(QUEST_NONE);
+
+    // The last row works with all 200 quests listed and can be promoted without copying rows.
+    CHECK(quest_start(QUEST_GO_HOME));
+    for(uint8_t id = 2; id < QUEST_ID_LIMIT; ++id)
+        test_status[id] = QUEST_ACTIVE;
+    refresh();
+    CHECK(journal.count == 200 && entry(199) == QUEST_GO_HOME);
+    check_order(QUEST_NONE);
+    CHECK(quest_select(QUEST_GO_HOME));
+    check_order(QUEST_GO_HOME);
+
+    // A rebuilt sparse window crosses both group boundaries and skips long gaps in the bitsets.
+    fresh();
+    test_status[200] = test_status[6] = QUEST_ACTIVE;
+    test_status[130] = QUEST_COMPLETED;
+    test_status[5] = QUEST_FAILED;
+    refresh();
+    CHECK(journal.count == 4 && journal.active_row(Q(6)) == 1);
+    QUEST_ID visible[4];
+    journal.rows(1, visible, 4);
+    CHECK(visible[0] == Q(6) && visible[1] == Q(130) && visible[2] == Q(5) &&
+          visible[3] == QUEST_NONE);
+    CHECK(journal.status(Q(200)) == QUEST_ACTIVE && journal.status(Q(130)) == QUEST_COMPLETED &&
+          journal.status(Q(5)) == QUEST_FAILED && journal.status(Q(199)) == QUEST_NOT_STARTED);
 }
 
 static void markers() {

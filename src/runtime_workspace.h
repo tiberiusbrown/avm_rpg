@@ -152,7 +152,7 @@ static_assert(offsetof(CutsceneStage, cache) ==
                   offsetof(ExplorationWorkspace, cache),
               "the world renderer draws a cutscene from the same tile window");
 #ifdef RPG_AVM
-static_assert(sizeof(RuntimeWorkspace) == 270, "the battle search is the largest of the shares");
+static_assert(sizeof(BattleWorkspace) == 270, "the battle search has a fixed capacity");
 static_assert(sizeof(ChunkPlan) == 8 + 4 * (1 + CHUNK_PLAN_CAPACITY), "byte-sized plan entries");
 static_assert(sizeof(QuestWorkspace) == 3 * 7 + 1 + 2 + QUEST_BYTES + 3, "byte-sized quest state");
 static_assert(sizeof(ExplorationWorkspace) ==
@@ -160,8 +160,6 @@ static_assert(sizeof(ExplorationWorkspace) ==
                       sizeof(QuestWorkspace),
               "tile window, camera, admission, foot cache, chunk plan, defeat, overlay, "
               "framebuffer, follow offset and quest state");
-static_assert(sizeof(ExplorationWorkspace) <= sizeof(BattleWorkspace),
-              "exploration must fit in the share that the battle search sizes");
 static_assert(sizeof(CutsceneStage) <= sizeof(BattleWorkspace),
               "a cutscene must fit in the share that the battle search sizes");
 #endif

@@ -950,8 +950,8 @@ void journal_open(JournalView& view, QUEST_ID id) {
         journal_wrap(quest_summary(id), TextRangeWidth{}, view.starts, JOURNAL_SUMMARY_LINES);
 }
 
-static char const PROGMEM* journal_status_label(QUEST_ID id, bool compact = false) {
-    switch(quest_status(id)) {
+static char const PROGMEM* journal_status_label(QUEST_STATUS status, bool compact = false) {
+    switch(status) {
         case QUEST_ACTIVE:
             return F("Active");
         case QUEST_COMPLETED:
@@ -968,7 +968,7 @@ static void render_journal_list(int16_t x, JournalView const& view) {
     draw_menu_title(x + 14, F("Journal"), 100);
     draw_menu_rule(x, 12);
 
-    uint8_t count = quest_journal_count();
+    uint8_t count = view.quests.count;
     draw_menu_footer(x, count ? F("Open") : nullptr);
     if(!count) {
         char const PROGMEM* empty = F("No quests yet");
@@ -976,14 +976,14 @@ static void render_journal_list(int16_t x, JournalView const& view) {
         return;
     }
 
-    // Keep the selection visible once the list scrolls.
-    uint8_t first = view.selection >= JOURNAL_ROWS ? view.selection - (JOURNAL_ROWS - 1) : 0;
+    uint8_t first = view.first;
+    QUEST_ID tracked = quest_selected();
     for(uint8_t row = 0; row < JOURNAL_ROWS && first + row < count; ++row) {
         uint8_t index = first + row;
-        QUEST_ID id = quest_journal_entry(index);
+        QUEST_ID id = view.visible[row];
         int16_t y = 20 + row * 9;
         char const PROGMEM* state =
-            quest_selected() == id ? F("Tracked") : journal_status_label(id, true);
+            tracked == id ? F("Tracked") : journal_status_label(view.quests.status(id), true);
         int16_t state_x = 113 - avm_text_width(state);
         begin_menu_row(x, y, index == view.selection, 112);
         text_draw_clipped(x + 7, y, quest_title(id), state_x - 10);
@@ -1029,11 +1029,12 @@ static void render_journal_detail(int16_t x, JournalView const& view) {
                      view.scroll + JOURNAL_DETAIL_LINES < view.line_count);
 
     bool tracked = quest_selected() == id;
+    QUEST_STATUS state = view.quests.status(id);
     char const PROGMEM* action = nullptr;
-    if(quest_status(id) == QUEST_ACTIVE)
+    if(state == QUEST_ACTIVE)
         action = tracked ? F("Untrack") : F("Track");
     draw_menu_footer(x, action);
-    char const PROGMEM* status = tracked ? F("Tracked") : journal_status_label(id);
+    char const PROGMEM* status = tracked ? F("Tracked") : journal_status_label(state);
     avm_draw_text(left + (WIDTH - avm_text_width(status)) / 2, MENU_FOOTER, status);
 }
 

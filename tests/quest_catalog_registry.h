@@ -1,9 +1,8 @@
 #ifndef QUEST_CATALOG_REGISTRY_H
 #define QUEST_CATALOG_REGISTRY_H
 
-// Registry for the catalog test build, which sets RPG_QUEST_ID_LIMIT to 40. Quest 1 is the
-// shipping Go Home. Quests 2 to 39 are synthetic probes whose state lives in test arrays, because
-// 40 quests cannot each own flags. They cover flag subscriptions, cascades, an evaluation cycle,
+// Registry for the catalog test build, which sets RPG_QUEST_ID_LIMIT to 201. Quest 1 is the
+// shipping Go Home. Quests 2 to 200 are synthetic probes whose state lives in test arrays. They cover flag subscriptions, cascades, an evaluation cycle,
 // conversation delivery, starts, markers, consistency and a long Journal.
 #include "quests/go_home.h"
 #include "cast.h"
@@ -143,42 +142,11 @@ template <> struct Quest<(QUEST_ID)12> {
 };
 
 // Synthetic quests with only a status: they fill the Journal and the scaling checks.
-#define RPG_TEST_PLAIN_QUEST(N)                                                                    \
-    template <> struct Quest<(QUEST_ID)N> {                                                        \
-        static QUEST_STATUS status() { return test_status[N]; }                                    \
-        static char const PROGMEM* title() { return F("Catalog Quest"); }                          \
-        static char const PROGMEM* summary() { return F("A synthetic quest."); }                   \
-    };
-
-RPG_TEST_PLAIN_QUEST(7)
-RPG_TEST_PLAIN_QUEST(13)
-RPG_TEST_PLAIN_QUEST(14)
-RPG_TEST_PLAIN_QUEST(15)
-RPG_TEST_PLAIN_QUEST(16)
-RPG_TEST_PLAIN_QUEST(17)
-RPG_TEST_PLAIN_QUEST(18)
-RPG_TEST_PLAIN_QUEST(19)
-RPG_TEST_PLAIN_QUEST(20)
-RPG_TEST_PLAIN_QUEST(21)
-RPG_TEST_PLAIN_QUEST(22)
-RPG_TEST_PLAIN_QUEST(23)
-RPG_TEST_PLAIN_QUEST(24)
-RPG_TEST_PLAIN_QUEST(25)
-RPG_TEST_PLAIN_QUEST(26)
-RPG_TEST_PLAIN_QUEST(27)
-RPG_TEST_PLAIN_QUEST(28)
-RPG_TEST_PLAIN_QUEST(29)
-RPG_TEST_PLAIN_QUEST(30)
-RPG_TEST_PLAIN_QUEST(31)
-RPG_TEST_PLAIN_QUEST(32)
-RPG_TEST_PLAIN_QUEST(33)
-RPG_TEST_PLAIN_QUEST(34)
-RPG_TEST_PLAIN_QUEST(35)
-RPG_TEST_PLAIN_QUEST(36)
-RPG_TEST_PLAIN_QUEST(37)
-RPG_TEST_PLAIN_QUEST(38)
-RPG_TEST_PLAIN_QUEST(39)
-
-#undef RPG_TEST_PLAIN_QUEST
+template <QUEST_ID ID> requires (ID == (QUEST_ID)7 || ID >= (QUEST_ID)13)
+struct Quest<ID> {
+    static QUEST_STATUS status() { return test_status[ID]; }
+    static char const PROGMEM* title() { return F("Catalog Quest"); }
+    static char const PROGMEM* summary() { return F("A synthetic quest."); }
+};
 
 #endif
