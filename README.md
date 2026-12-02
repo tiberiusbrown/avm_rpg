@@ -307,12 +307,13 @@ dialog. Animated tiles cost nothing per tile: each of the four phases has its ow
 sheet. The tile and map rules are in `assets/maps/AUTHORING.md`. The same tiles decide what the
 player hears: see the environment sounds under the music section above.
 
-The outdoor map is 64x96 tiles. Its top third holds the starting clearing, the boulder gate, a
+The outdoor map is 128x128 tiles. Its northwest holds the starting clearing, the boulder gate, a
 southern clearing with the mine door of the laser vault, and the village with its river and bridge,
 walled by cliffs, water and woods. Across the bridge the road runs south to the Stone Guardian's
 landslide, with a single branch west to the watchtower. The ruin stands at the eastern edge,
 past the pond. Defeating the guardian opens the road to the abandoned quarry and the southern
-lowlands, with a stream, two bridges, meadows, woods and a great oak. The village houses stand at uneven
+lowlands, with a stream, two bridges, meadows, woods and a great oak. The eastern branch
+continues to a riverside settlement around a four-towered fortress. The village houses stand at uneven
 distances along winding streets with signs by their doors. Alden's home, Eliza's home, Garrick's
 home, the Shop, the Inn and an abandoned house share the village interiors map: face a door and
 press A to enter, and walk out through the exit at the bottom of the room to leave. The lights-out

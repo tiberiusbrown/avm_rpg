@@ -13,7 +13,7 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 
 - `assets/maps/*.tmx`: one finite orthogonal Tiled map per area. `outdoor.tmx` is the
   whole overworld: the forest clearings, the village and, south of the river, the countryside with
-  the abandoned quarry and the southern lowlands below it. `village_interiors.tmx` holds the inside of every village house,
+  the abandoned quarry, southern lowlands and southeastern fortress settlement. `village_interiors.tmx` holds the inside of every village house,
   `watchtower.tmx` the watchtower's room, `village_caves.tmx` the lights-out cave,
   `crystal_cave.tmx` the crystal cave, `laser_vault.tmx` and `inscription_shrine.tmx` the two
   dungeons, and `ritual.tmx` the ritual chamber. Each area with logic of its own has a map of its
@@ -41,7 +41,7 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
   GID `1` is runtime ID `0x00`, and GID `66` is `SIGN` (`0x41`).
 - `0x00` is an ordinary cell, like any other. It is blank and free in every tileset.
 - **Unpainted cells are outside.** An empty CSV cell (GID `0`) becomes the sentinel `0xFF`.
-  Outdoors every cell is painted; an interior leaves its void unpainted.
+  Leave unfinished outdoor terrain and interior void unpainted.
 - Cell `0xFF` (255) is reserved as the outside sentinel. It is never drawn and never
   walkable. Do not paint it as art.
 - Named cells use their symbol. Unnamed cells are `ATLAS_XX`, with two hex digits,
@@ -1227,11 +1227,10 @@ Place objects in the Logic group, with Locations and Routes as the other allowed
 - No cell on the map edge can be reached from the spawn.
 - No 8x8 block of an outdoor map holds more than forty tree and rock pieces, and no two lone
   four-tree clumps stand within six cells of each other.
-- Every house door has a `<House>Door` point with `enter_house`, a matching `<House>Exit`
+- Every enterable house has a `<House>Door` point with `enter_house`, a matching `<House>Exit`
   in `village_interiors.tmx`, an entry in `HOUSE_LINKS`, and a walkable cell below it.
 - Single trees never touch another tree, and loose trees sit near roads.
-- No cell of an outdoor map is unpainted or blank, and the floor mixes sparse and dense grass
-  cells.
+- Use unpainted cells for the unfinished outskirts. Mix sparse and dense grass on playable ground.
 - The spawn is passable, and every named point and route is reachable from the spawn
   over passable tiles.
 - Every fully walkable cell is reachable from the spawn once listed fences are open, except

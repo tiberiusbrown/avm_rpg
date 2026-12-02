@@ -28,11 +28,10 @@ assert set(by_symbol) == {
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
-# An interior's unpainted cells are the outside sentinel: solid, black and still.
+# Unpainted cells are the outside sentinel in every area.
 for area in maps:
-    if area.tileset != "world":
-        area.tiles.setdefault(255, {"symbol": "OUTSIDE", "collision": 0xFFFF, "ambient": "none",
-                                    "phases": [None, None, None]})
+    area.tiles.setdefault(255, {"symbol": "OUTSIDE", "collision": 0xFFFF, "ambient": "none",
+                                "phases": [None, None, None]})
 start = names[m.spawn]["tx"], names[m.spawn]["ty"]
 symbol = {tile["symbol"]: index for index, tile in tiles.items()}
 symbol_index = dict(symbol)
@@ -193,7 +192,7 @@ for index, name, mask in (
 ):
     assert tiles[index]["symbol"] == name and tiles[index]["collision"] == mask, name
     assert not tiles[index]["portal"]
-assert sum(not t["symbol"].startswith("ATLAS_") for t in tiles.values()) == 155
+assert sum(not t["symbol"].startswith("ATLAS_") for index, t in tiles.items() if index != 255) == 155
 # Unnamed cells are solid, except the shaped roof pieces.
 SHAPED_UNNAMED = {0x81: 0xC600, 0x90: 0xF660, 0x92: 0xCF0C}
 for index, tile in tiles.items():
@@ -294,7 +293,7 @@ def check_terrain(area):
             value = at(x, y)
             for side, (dx, dy) in SIDES.items():
                 nx, ny = x + dx, y + dy
-                if not (0 <= nx < m.width and 0 <= ny < m.height):
+                if not (0 <= nx < m.width and 0 <= ny < m.height) or 255 in (value, at(nx, ny)):
                     continue
                 assert seam(value, side) == seam(at(nx, ny), OPPOSITE[side]), (
                     f"tree seam mismatch at {(x, y)} side {side}"
@@ -311,7 +310,7 @@ def wet(x, y):
 
 
 def check_ground(area, origin):
-    """The rules of an outdoor map's ground: every cell painted, the player kept off the edge, every
+    """The rules of an outdoor map's ground: the player kept off the edge, every
     marker reached, no walled-off ground and uncrowded scenery. Returns the tiles that the player
     can stand on."""
     def at(x, y):
@@ -320,7 +319,7 @@ def check_ground(area, origin):
     assert {0x06, 0x07, 0x16, 0x17} <= set(area.data), "outdoor floors vary across grass"
     assert {0x08, 0x09, 0x0A, 0x59} <= set(area.data), "outdoor floors use sparse grass too"
     assert 0 not in area.data, "0x00 is a blank solid cell here, and no map paints it"
-    assert 255 not in area.data, "every outdoor cell is painted"
+    assert 255 in area.data, "unfinished outdoor ground uses the outside sentinel"
 
     # The player cannot reach the edge of the map, and every marker and walkable cell is reachable.
     ground = Ground(area)
@@ -342,9 +341,10 @@ def check_ground(area, origin):
     cliff_outline = {
         index for index, tile in tiles.items() if tile["symbol"].startswith("CLIFF_") and tile["collision"]
     }
+    accessible = seen | passages
     unreached = {
         (x, y) for y in range(area.height) for x in range(area.width)
-        if tiles[at(x, y)]["collision"] == 0 and (x, y) not in seen | passages
+        if tiles[at(x, y)]["collision"] == 0 and (x, y) not in accessible
     }
     while unreached:
         first = unreached.pop()
@@ -361,7 +361,7 @@ def check_ground(area, origin):
         while queue:
             for x, y in adjacent(queue.popleft()):
                 if (0 <= x < area.width and 0 <= y < area.height and (x, y) not in outline
-                        and (x, y) not in passages and at(x, y) not in cliff_outline):
+                        and (x, y) not in passages and at(x, y) != 255 and at(x, y) not in cliff_outline):
                     assert (x, y) not in seen, f"walled-off ground near {first}"
                     outline.add((x, y))
                     queue.append((x, y))
@@ -1830,7 +1830,7 @@ for cell in mine_creatures:
 # keeps the traveler out of all of it.
 COUNTRYSIDE = 32  # The first row below the village's.
 SOUTHLANDS = 64  # The first row below the watchtower's countryside.
-assert m.height == 96 and COUNTRYSIDE < position("WatchtowerDoor")[1] < SOUTHLANDS
+assert (m.width, m.height) == (128, 128) and COUNTRYSIDE < position("WatchtowerDoor")[1] < SOUTHLANDS
 assert not any(y >= COUNTRYSIDE for _, y in beyond), "the countryside opens before Bram stands aside"
 door = position("WatchtowerDoor")
 front = door[0], door[1] + 1
@@ -1866,7 +1866,8 @@ assert any(at(*cell) in (0xA4, 0xA5, 0xA6) for cell in tower), "tower has no roo
 assert tiles[at(*position("SouthRoadChest"))]["symbol"] == "CHEST_CLOSED"
 ruin_marks = [cell for cell, handler in decor.items() if handler.startswith("decor_scorch_")]
 corner = position("RuinsMark")
-assert corner[0] >= m.width - 8, "the ruin belongs along the eastern edge"
+assert not any(at(x, corner[1]) != 255 for x in range(corner[0] + 8, m.width)), (
+    "the ruin belongs at the eastern edge of the old countryside")
 assert sorted((x - corner[0], y - corner[1], decor[x, y]) for x, y in ruin_marks) == sorted(
     (dx, dy, f"decor_scorch_{quarter}")
     for (dx, dy), quarter in zip(((0, 0), (1, 0), (0, 1), (1, 1)), QUARTERS))
@@ -1995,8 +1996,26 @@ yard_left, yard_top = min(yard)
 assert yard_left % CHUNK_WIDTH == 0 and yard_top % CHUNK_HEIGHT == 0
 assert len(yard) == CHUNK_WIDTH * CHUNK_HEIGHT and yard <= opened_seen
 assert all(tiles[at(*cell)]["collision"] == 0 for cell in yard)
+# Walk the paved route from the old lowland road end to every southeast doorstep.
+east_road = (61, 79)
+assert at(*east_road) == symbol_index["ROAD_EW"] and east_road in opened_seen
+streets, queue = {east_road}, deque([east_road])
+while queue:
+    for x, y in adjacent(queue.popleft()):
+        if (0 <= x < m.width and 0 <= y < m.height and (x, y) not in streets
+                and at(x, y) in ROADS | BRIDGES):
+            streets.add((x, y))
+            queue.append((x, y))
+southeast_doors = {(x, y) for y in range(m.height // 2, m.height)
+                   for x in range(m.width // 2, m.width) if at(x, y) in door_tiles}
+assert len(southeast_doors) > len(buildings)
+for x, y in southeast_doors:
+    assert at(x, y + 1) == symbol_index["ROAD_S"] and (x, y + 1) in streets, (
+        f"missing paved approach at {(x, y)}"
+    )
+
 # The lowland stream has two bridges, and either one alone leads across it.
-decks = {(x, y) for y in range(SOUTHLANDS, m.height) for x in range(m.width) if at(x, y) in BRIDGES}
+decks = {(x, y) for y in range(SOUTHLANDS, 96) for x in range(64) if at(x, y) in BRIDGES}
 crossings = []
 while decks:
     first = decks.pop()

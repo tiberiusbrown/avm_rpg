@@ -27,7 +27,7 @@ content, persistent state, and dependencies. It contains no dialog prose.
 
 | Area | ID | Tileset | Implemented use |
 |---|---:|---|---|
-| `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, the southern clearing with the mine door of the laser vault, the village with its river bridge and, south of the river, the countryside with the watchtower, a ruin, a pond, an old camp and a chest (§7.9), then the abandoned quarry and the southern lowlands (§7.10; 64x96) |
+| `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, the southern clearing with the mine door of the laser vault, the village with its river bridge and, south of the river, the countryside with the watchtower, a ruin, a pond, an old camp and a chest (§7.9), then the abandoned quarry, southern lowlands and southeastern fortress settlement (§7.10; 128x128) |
 | `AREA_VILLAGE_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop, the Inn, the abandoned house and Garrick's home (112x11) |
 | `AREA_RITUAL` | 3 | Dungeon | The ritual chamber of the opening cutscene (30x14). No door, passage, actor or handler leads there, and the player never enters it |
 | `AREA_VILLAGE_CAVES` | 4 | Cave | The caves near the village, one cave to a room: the lights-out cave (10x9) |
@@ -1258,7 +1258,8 @@ shut equipment shed and a loading terrace with a ramp. A second path leaves it s
 meadow. None of these objects responds to A.
 
 **Southern lowlands** (rows 64–95). The road runs south over a bridge across a stream and ends at
-boulders near the south edge. A branch runs east to boulders at the east edge. A second path
+boulders south of the quarry. The eastern branch continues to a riverside settlement with
+two bridges and a central fortress. Its buildings are exteriors. A second path
 crosses the stream by an east-west bridge and joins that branch, so either bridge alone leads to
 the far bank. East of the road a clearing holds a great oak; in the south-west a nook lies under a
 crag, and open meadow lies between it and the road.

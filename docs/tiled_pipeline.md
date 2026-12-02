@@ -12,8 +12,8 @@ The map screen scrolls over an overview taller than the display. Region patterns
 checkerboard water, solid roads and bridges, dashed broken paving, building silhouettes (houses, the watchtower and the quarry shed) with door notches, and
 sparse rock and cliff marks. Grass and minor objects are omitted. The same image is packed
 as `WORLD_MAP_SPRITE` in `sprites.cpp`, with two dimension bytes followed by page-major
-bitmap bytes; only the last eight-pixel page needs padding. The current 64x96 map is drawn
-at scale 2, 3,072 bitmap bytes, clipped directly from program memory by the sprite renderer.
+bitmap bytes; only the last eight-pixel page needs padding. The current 128x128 map is drawn
+at scale 1, using 2,048 bitmap bytes, clipped directly from program memory by the sprite renderer.
 For tile meanings and map design rules, see `assets/maps/AUTHORING.md`, and
 `AUTHORING_INTERIOR.md`, `AUTHORING_CAVE.md` and `AUTHORING_DUNGEON.md` beside it.
 

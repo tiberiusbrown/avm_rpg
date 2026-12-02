@@ -5,14 +5,27 @@
 #include "tile_ids.h"
 #include "world_assets.h"
 
-// The field is as wide as the outdoor map and no taller, so that its chunks are numbered the same
-// way and fit the outdoor area's chunk tables.
-static_assert(OUTDOOR_WIDTH == 64 && OUTDOOR_HEIGHT >= 32);
-
 namespace {
 
 constexpr uint8_t FIELD_HEIGHT = 32, FIELD_CHUNK_ROWS = 8;
+constexpr unsigned FIELD_WIDTH = sizeof(FIXTURE_FIELD_TILES) / FIELD_HEIGHT;
+static_assert(FIELD_WIDTH <= OUTDOOR_WIDTH && FIELD_HEIGHT <= OUTDOOR_HEIGHT);
 static_assert(FIELD_CHUNK_ROWS <= OUTDOOR_CHUNK_ROWS);
+
+// Keep the fixture's authored coordinates and the generated outdoor chunk stride.
+struct FixtureField {
+    uint8_t tiles[OUTDOOR_WIDTH * FIELD_HEIGHT];
+};
+
+constexpr FixtureField PROGMEM FIELD = [] {
+    FixtureField field{};
+    for(uint8_t& tile : field.tiles)
+        tile = TILE_GRASS_06;
+    for(unsigned y = 0; y < FIELD_HEIGHT; ++y)
+        for(unsigned x = 0; x < FIELD_WIDTH; ++x)
+            field.tiles[y * OUTDOOR_WIDTH + x] = FIXTURE_FIELD_TILES[y * FIELD_WIDTH + x];
+    return field;
+}();
 
 struct OpenFloor {
     uint8_t tiles[VILLAGE_INTERIORS_WIDTH * VILLAGE_INTERIORS_HEIGHT];
@@ -30,7 +43,7 @@ constexpr OpenFloor PROGMEM FLOOR = open_floor();
 constexpr Area PROGMEM OUTDOOR{
     OUTDOOR_WIDTH,         FIELD_HEIGHT,
     OUTDOOR_CHUNK_COLUMNS, FIELD_CHUNK_ROWS,
-    FIXTURE_FIELD_TILES,   {(sites::PLAYER_START.x) * TILE, (sites::PLAYER_START.y) * TILE}};
+    FIELD.tiles,           {(sites::PLAYER_START.x) * TILE, (sites::PLAYER_START.y) * TILE}};
 
 constexpr Area PROGMEM VILLAGE_INTERIORS{VILLAGE_INTERIORS_WIDTH,
                                          VILLAGE_INTERIORS_HEIGHT,
