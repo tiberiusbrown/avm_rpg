@@ -426,6 +426,49 @@ capacity for those additions.
 
 ## Battle search
 
+### Head-to-head tactical search (2026-12-02)
+
+The replay used the existing 10,000 seeds, team sizes, equipment and HP handicaps from
+the calibrated retreat study. It preserved the original class draws after the class ID
+reorder. Each deployment ran twice, switching the candidate between party and enemy.
+Both sides used the same action policy for their role, including the party's automatic
+special spending in the harness. The original party-policy strata supplied the starting
+handicaps. Both sides searched in every replay. The frozen control against itself split
+every pair, with 6,364 wins for the party side and 3,636 for the enemy side.
+
+| Candidate against the frozen control | Wins out of 20,000 | Win rate |
+|---|---:|---:|
+| Finish depth two after the normal ordering pass | 10,002 | 50.01% |
+| Start at depth two | 10,099 | 50.50% |
+| Static exchange estimate from normal-attack impact and return damage | 10,122 | 50.61% |
+| One reply at critical leaves | 10,140 | 50.70% |
+| Finish depth two and raise the enemy HP weight from 90 to 150 | 10,195 | 50.98% |
+| **Shipped combination with critical replies** | **10,546** | **52.73%** |
+
+The shipped search visits at most one extra child at a critical leaf. The reply must
+target the last attacker or take a shot newly opened by the last move. A position must
+beat the current threshold before trying the reply, which can only lower its score.
+The reply consumes one position from the existing budget and reuses the leaf's state
+slot. The regular depth-two iteration can exceed the normal budget. This happened on
+122 of 344,297 candidate turns in the original replay. Every candidate decision
+completed depth two. Static exchange inside the full positional evaluator exceeded the
+256-byte AVM stack limit.
+
+The shipped candidate won 3,811 battles on the enemy side and 6,735 on the party side.
+Average battle length fell from 35.62 to 34.43 activations, and the candidate's
+non-damaging retreats on the enemy side fell from 12.78% to 12.06% of enemy turns.
+A second 20,000-battle replay used fresh deployment seeds with the same strata and
+handicaps. The shipped candidate won 10,558 battles, or 52.79%.
+
+Across 17 AVM decision fixtures, mean decision time increased from 0.312 to 0.358 s
+at 16 MHz. The slowest measured decision increased from 0.800 to 1.051 s. The
+shipping guest has a complete 255-byte stack bound and 719 bytes of static RAM.
+
+The build workspace keeps the fixture manifest, frozen control, comparison harness,
+and per-battle CSVs under `build/ai-strength/`. Run
+`python3 build/ai-strength/run.py stock production` after building the harness
+targets. Add `--seed-offset 4000` for the fresh replay.
+
 ### Attack ordering and bounded leaf scoring (2026-11-30)
 
 At a non-root node with a finite cutoff score and multiple unit actions, the search tries an

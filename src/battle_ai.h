@@ -7,10 +7,9 @@
 // share of the runtime workspace is sized for this depth.
 inline constexpr uint8_t BATTLE_AI_DEPTH = 4;
 
-// Positions the enemy may visit while it chooses an action, summed over every iteration of the
-// deepening search, for a battle of four living units. A position costs more to search the more
-// units live, so a battle with more units gets proportionally fewer (battle_ai_budget). The cost
-// per position varies with the board and tactics. See docs/performance.md for AVM timings.
+// Target positions per decision with four living units. A position costs more to search the more
+// units live, so larger battles get proportionally fewer positions (battle_ai_budget). The
+// regular depth-two iteration can finish beyond this target.
 inline constexpr uint16_t BATTLE_AI_NODE_BUDGET = 240;
 
 // Progress steps over a spent budget. A budgeted search reports progress every budget / this many
@@ -50,7 +49,7 @@ struct BattleSearchResult {
 struct BattleSearchStats {
     uint16_t nodes;    // Positions reached by one action or pass, in every iteration.
     uint16_t leaves;   // Positions scored without expanding: terminal ones and depth-limit ones.
-    uint8_t deepest;   // Greatest ply reached.
+    uint8_t deepest;   // Greatest ply reached, including a single tactical reply beyond depth.
     uint8_t completed; // Deepest iteration searched to the end. Its result is the one returned.
     bool exhausted;    // An iteration ran out of budget, and its partial result was discarded.
     uint16_t iteration_nodes[BATTLE_AI_DEPTH]; // Nodes of each iteration, partial ones included.
@@ -119,7 +118,8 @@ uint8_t battle_attack_gap(uint8_t id, uint8_t dx, uint8_t dy);
 // Duels use a slightly larger budget. Two enemies against one party member use a smaller budget.
 uint16_t battle_ai_budget(BattleState const& state);
 
-// The enemy's choice uses iterative deepening at BATTLE_AI_DEPTH within battle_ai_budget.
+// The enemy deepens to at least two plies and up to BATTLE_AI_DEPTH. Within battle_ai_budget it
+// may probe one attack in reply to a critical leaf.
 // A non-damaging retreat on the current enemy turn incurs a penalty on its positional score.
 // An incomplete search with no result or an illegal choice falls back to the greedy action.
 BattleAction battle_enemy_action(BattleState const& state);

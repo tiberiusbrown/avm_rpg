@@ -7,7 +7,8 @@
 static constexpr int16_t UTILITY_ENEMY_UNIT = 550;
 static constexpr int16_t UTILITY_PARTY_UNIT = 600;
 static constexpr int16_t UTILITY_PARTY_HP = 180;
-static constexpr int16_t UTILITY_ENEMY_HP = 90;
+static constexpr int16_t UTILITY_ENEMY_HP = 150;
+static constexpr int16_t UTILITY_HP_SCALE = 30;
 // Per half move each enemy still needs before it can attack its nearest party member, and again for
 // the enemy closest to attacking. A unit that covers two cells in one move needs one half move per
 // cell, and any other unit needs two, so a cell is worth 20 to a stepping unit.
@@ -331,7 +332,6 @@ static void record_threat(uint8_t& best, uint8_t value) {
 // saturate below terminal scores, keeping the hot positional evaluation in 16-bit arithmetic.
 RPG_NOINLINE static int16_t material_utility(BattleState const& state, uint8_t& party_mask,
                                              uint8_t& enemy_mask) {
-    static_assert(UTILITY_PARTY_HP == 2 * UTILITY_ENEMY_HP);
     int16_t health = 0, material = 0;
     for(uint8_t i = 0, bit = 1; i < state.unit_count; ++i, bit <<= 1) {
         BattleUnit const& unit = state.units[i];
@@ -339,19 +339,19 @@ RPG_NOINLINE static int16_t material_utility(BattleState const& state, uint8_t& 
             continue;
         if(unit.team == BATTLE_PARTY) {
             party_mask |= bit;
-            health -= (int16_t)(2 * (uint16_t)unit.hp);
+            health -= (int16_t)((UTILITY_PARTY_HP / UTILITY_HP_SCALE) * (uint16_t)unit.hp);
             material -= UTILITY_PARTY_UNIT;
         } else {
             enemy_mask |= bit;
-            health += unit.hp;
+            health += (int16_t)((UTILITY_ENEMY_HP / UTILITY_HP_SCALE) * (uint16_t)unit.hp);
             material += UTILITY_ENEMY_UNIT;
         }
     }
-    // Beyond 300 health points, even all eight unit bonuses cannot bring the final value back
-    // below the saturation threshold. Clamp before multiplication to keep every intermediate
-    // 16-bit.
-    health = health < -300 ? -300 : health > 300 ? 300 : health;
-    material += health * UTILITY_ENEMY_HP;
+    // Beyond 27,000 utility from health, the living-unit bonuses cannot bring the final value
+    // below saturation. Clamp before multiplication to keep every intermediate 16-bit.
+    constexpr int16_t health_limit = 27000 / UTILITY_HP_SCALE;
+    health = health < -health_limit ? -health_limit : health > health_limit ? health_limit : health;
+    material += health * UTILITY_HP_SCALE;
     return material < -POSITION_SCORE_LIMIT ? -POSITION_SCORE_LIMIT
            : material > POSITION_SCORE_LIMIT ? POSITION_SCORE_LIMIT
                                              : material;
@@ -910,6 +910,30 @@ static int16_t shift_retreat_score(int16_t score, int16_t shift) {
     return (int16_t)(score + shift);
 }
 
+// Look for a reply against the last unit to act. A reply to a move only qualifies if that move
+// opened the attack. Order by predicted normal-attack impact and simulate just the best reply.
+RPG_NOINLINE static uint8_t critical_reply(BattleState const& parent, BattleState const& child,
+                                           BattleAction last) {
+    uint8_t victim = last.unit_index;
+    if(!child.units[victim].hp)
+        return BATTLE_NO_UNIT;
+    bool attacked = battle_unit_at(parent, last.destination) != BATTLE_NO_UNIT;
+    uint8_t reply = BATTLE_NO_UNIT;
+    int16_t best = 0;
+    for(uint8_t i = 0; i < child.unit_count; ++i) {
+        if(!battle_can_attack(child, i, victim) ||
+           (!attacked && battle_can_attack(parent, i, victim)))
+            continue;
+        auto impact = battle_attack_impact(child, i, victim);
+        int16_t value = (int16_t)(64 * impact.kills + impact.damage - impact.reflected);
+        if(value > best) {
+            best = value;
+            reply = i;
+        }
+    }
+    return reply;
+}
+
 // Negamax with alpha-beta pruning over an explicit stack, so the search never recurses. Each ply
 // expands its children in search order. A child that is terminal or at the depth limit is scored
 // where it was built and does not occupy a ply. The root keeps the first action that raises its
@@ -920,7 +944,8 @@ static int16_t shift_retreat_score(int16_t score, int16_t shift) {
 static inline __attribute__((always_inline)) uint16_t
 search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t first,
             BattleSearchResult& found, uint16_t whole_budget, uint16_t used, uint8_t& until,
-            ScoreRules const& rules, bool penalize_retreats) {
+            ScoreRules const& rules, bool tactical) {
+    bool penalize_retreats = tactical && root.turn == BATTLE_ENEMY;
     uint16_t nodes = 0;
     for(uint8_t i = 0; i < BATTLE_AI_DEPTH; ++i)
         killers[i] = 0; // No killer yet. A legal byte here only reorders, deterministically.
@@ -970,7 +995,9 @@ search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t fi
         }
         ++nodes;
         if(until && !--until)
-            until = report_progress(whole_budget, (uint16_t)(used + nodes));
+            until = used + nodes <= whole_budget
+                        ? report_progress(whole_budget, (uint16_t)(used + nodes))
+                        : 0;
 
         BattleState const& parent = ply == 0 ? root : ply_state[ply - 1];
         uint8_t index = node.next;
@@ -1027,6 +1054,25 @@ search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t fi
                                         : score_position<true>(child, side, rules, node.alpha,
                                                                ply ? (int16_t)-plies[ply - 1].alpha
                                                                    : SCORE_INFINITE);
+            // The reply can only lower this action's score. Skip it on a fail-low, and
+            // keep it inside the normal budget even while completing the depth-two search.
+            if(tactical && !pass && !child.ended && score > node.alpha &&
+               (!budget || nodes < budget) && used + nodes < whole_budget) {
+                BattleAction last = battle_unpack(packed);
+                uint8_t responder = critical_reply(parent, child, last);
+                if(responder != BATTLE_NO_UNIT) {
+                    ++nodes;
+                    if(until && !--until)
+                        until = report_progress(whole_budget, (uint16_t)(used + nodes));
+                    if(COUNT_STATS && stats.deepest < ply + 2)
+                        stats.deepest = (uint8_t)(ply + 2);
+                    battle_simulate_action(child, {responder, child.units[last.unit_index].cell});
+                    int16_t reply = child.ended ? terminal_score(child, side, ply + 2)
+                                                : score_position(child, side, rules);
+                    if(reply < score)
+                        score = reply;
+                }
+            }
             if(ply == 0) {
                 if(root_retreat) {
                     node.alpha = shift_retreat_score(node.alpha, -RETREAT_PENALTY);
@@ -1061,7 +1107,7 @@ static bool enemy_win_decided(int16_t score) {
 // loop's values.
 RPG_NOINLINE static BattleSearchResult deepen(BattleState const& state, uint8_t shallowest,
                                               uint8_t deepest, uint16_t budget,
-                                              bool penalize_retreats = false) {
+                                              bool tactical = false) {
     if(COUNT_STATS)
         stats = BattleSearchStats{};
     BattleSearchResult result{PASS_ACTION, 0, 0};
@@ -1082,15 +1128,18 @@ RPG_NOINLINE static BattleSearchResult deepen(BattleState const& state, uint8_t 
     uint16_t first = 256; // No preferred action before the first completed iteration.
     for(uint8_t depth = shallowest; depth <= deepest; ++depth) {
         uint16_t left = 0;
-        if(budget) {
+        // The enemy always gets a regular two-ply result, including on wide boards.
+        if(budget && !(tactical && depth == 2)) {
+            if(used >= budget)
+                break;
             left = (uint16_t)(budget - used);
-            if(!left || estimate > left)
+            if(estimate > left)
                 break;
         }
         BattleSearchResult found{PASS_ACTION, 0, 0};
         uint16_t nodes =
             search_tree(state, depth, left, first, found, budget, used, until, rules,
-                        penalize_retreats);
+                        tactical);
         used = saturating_add(used, nodes);
         if(COUNT_STATS) {
             stats.iteration_nodes[depth - 1] = nodes;
@@ -1102,7 +1151,7 @@ RPG_NOINLINE static BattleSearchResult deepen(BattleState const& state, uint8_t 
         if(!found.depth)
             break;
         result = found;
-        if(enemy_win_decided(found.score))
+        if(enemy_win_decided(found.score) && (!tactical || depth >= 2))
             break;
         uint16_t preferred = found.action.unit_index == BATTLE_NO_UNIT ? battle_pass_marker(state)
                                                                      : battle_pack(found.action);
@@ -1215,7 +1264,7 @@ RPG_NOINLINE uint16_t battle_ai_budget(BattleState const& state) {
 
 BattleAction battle_enemy_action(BattleState const& state) {
     BattleSearchResult result =
-        deepen(state, 1, BATTLE_AI_DEPTH, battle_ai_budget(state), state.turn == BATTLE_ENEMY);
+        deepen(state, 1, BATTLE_AI_DEPTH, battle_ai_budget(state), true);
     if(result.depth &&
        (result.action.unit_index == BATTLE_NO_UNIT || battle_legal(state, result.action)))
         return result.action;

@@ -799,12 +799,19 @@ The choice count is derived from level and learned ranks. Learned movement rank 
   for a starter or signature. The banner fits the measured text and uses the edge with fewer units
   involved in the action, favoring the edge farther from the target when both are equally clear.
 - **Pass:** every living unit on that side loses **1 HP**, then battle checks for defeat. Passing is not a free defensive action.
-- The enemy searches up to four activations ahead and uses the deepest completed iteration. Its
-  budget is 240 positions with four or fewer living units, scaled by `4 / living` on larger
-  boards. A duel gets 264 positions. Two enemies against one party member get 156. From depth
-  three onward, starting an iteration requires more budget when more actions are available or
-  when the last two depths favored the same action.
-- The position score uses the best immediate strike available to each side. Base damage,
+- The enemy uses the deepest completed iteration up to four activations ahead. A one-ply pass
+  orders the search, and the two-ply iteration finishes even if it exceeds the normal budget.
+  The budget is 240 positions with four or fewer living units, scaled by `4 / living` on
+  larger boards. A duel gets 264 positions. Two enemies against one party member get 156.
+  From depth three onward, starting an iteration requires more budget when more actions are
+  available or when the last two depths favored the same action.
+- At a position that could improve the current search result, the enemy checks up to one
+  counterattack against the last unit to act. The unit must have attacked or moved into a
+  newly legal attack from the responder. It orders these replies by estimated kills, HP
+  damage, and reflected damage, then resolves the best one using the ordinary search rules.
+  The reply counts against the normal budget and can lower the position score.
+- The position score values surviving units and remaining HP on both sides and uses the best
+  immediate strike available to each side. Base damage,
   likely kills, formation bonuses, and clear ranged attacks outside ordinary return range count
   toward the threat. A blocked firing lane counts as additional distance to an attack.
 - The enemy applies a penalty to a prospective move's nonterminal search score when the move

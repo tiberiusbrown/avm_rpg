@@ -1628,7 +1628,7 @@ static void utility_weights() {
     CHECK(battle_score(hurt, BATTLE_ENEMY, 0) - start == 360);
     BattleState weakened = base;
     weakened.units[2].hp = 2;
-    CHECK(battle_score(weakened, BATTLE_ENEMY, 0) - start == -180);
+    CHECK(battle_score(weakened, BATTLE_ENEMY, 0) - start == -300);
     // A stepping enemy one cell closer to attacking gains 20 for the gap sum and 20 more when it is
     // the nearest enemy. The fighter at (6,1) is four cells from (0,3)'s line, not nearer than
     // (7,3).
@@ -1660,7 +1660,7 @@ static void utility_weights() {
     // Losing one HP also makes the archer's shot lethal at base damage.
     BattleState killable = archer;
     --killable.units[1].hp;
-    CHECK(battle_score(killable, BATTLE_ENEMY, 0) - battle_score(archer, BATTLE_ENEMY, 0) == -135);
+    CHECK(battle_score(killable, BATTLE_ENEMY, 0) - battle_score(archer, BATTLE_ENEMY, 0) == -195);
     // A unit in the line blocks the shot, so the two score the same.
     BattleState archer_blocked = archer;
     archer_blocked.units[2].cell = cell(2, 1);
@@ -2001,6 +2001,7 @@ static void budget_boundaries() {
     CHECK(same_action(quick.action, act(1, 2, 1)) && quick.score == BATTLE_SCORE_WIN - 1);
     CHECK(battle_search_stats().completed == 1 && battle_search_stats().nodes == 1);
     CHECK(same_action(battle_enemy_action(win), act(1, 2, 1)));
+    CHECK(battle_search_stats().completed == 2);
 
     // No legal action: the result is a pass, from a completed iteration.
     BattleState cornered = board(BATTLE_ENEMY, {{1, 0, BATTLE_TEST_FIGHTER, BATTLE_PARTY, 5},
@@ -2311,6 +2312,24 @@ static void four_a_side() {
     expect_same_as_reference(enemy, 2);
     expect_same_as_reference(rogues4, 3);
     CHECK(battle_search_stats().completed == 2);
+
+    // This lineup fits only two action lists. At contact the enemy can still price in a single
+    // counterattack beyond the second ply, without adding a regular third iteration.
+    BattleState contact = board(BATTLE_ENEMY, {{1, 0, BATTLE_TEST_ROGUE, BATTLE_PARTY, 8},
+                                               {2, 1, BATTLE_TEST_ROGUE, BATTLE_PARTY, 8},
+                                               {1, 2, BATTLE_TEST_ROGUE, BATTLE_PARTY, 8},
+                                               {2, 3, BATTLE_TEST_ROGUE, BATTLE_PARTY, 8},
+                                               {2, 0, BATTLE_TEST_ROGUE, BATTLE_ENEMY, 8},
+                                               {3, 1, BATTLE_TEST_ROGUE, BATTLE_ENEMY, 8},
+                                               {3, 2, BATTLE_TEST_ROGUE, BATTLE_ENEMY, 8},
+                                               {3, 3, BATTLE_TEST_ROGUE, BATTLE_ENEMY, 8}});
+    CHECK(battle_search_depth_limit(contact) == 2);
+    BattleState before = contact;
+    BattleAction reply = battle_enemy_action(contact);
+    BattleSearchStats work = battle_search_stats();
+    CHECK(work.completed == 2 && work.deepest == 3 && !work.iteration_nodes[2]);
+    CHECK(reply.unit_index == BATTLE_NO_UNIT || battle_legal(contact, reply));
+    CHECK(same_state(contact, before));
     for(unsigned seed = 0; seed < 60; ++seed) {
         BattleState r = random_board();
         if(r.unit_count < 6)
