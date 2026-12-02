@@ -87,6 +87,7 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 | `0x42` | 66 | `CHEST_CLOSED` | partly | Closed chest with a lit lid and a lock. Collectible. Blocks its cell without the top corners. |
 | `0x43` | 67 | `CHEST_OPEN` | partly | Opened chest with its lid raised. The collected state of `CHEST_CLOSED`. |
 | `0x59` | 89 | `GRASS_59` | yes | Sparse grass floor with two tufts. It sits in the center of the cliff block. |
+| `0x82–0x83`, `0x95–0x96` | | `ROOF_SLOPE_FILL_*`, `ROOF_RAKE_*` | no | Interior shingles and diagonal gable edges for wider [slanted roofs](#slanted-roofs). |
 | `0xAB–0xAD`, `0xBC`, `0xCC` | | `PARAPET_*`, `WALL_SLIT`, `DOOR_ARCHED` | no | Shared building pieces. See [Composing buildings](#composing-buildings). |
 | `0xD7–0xDA` | 215–218 | `RUIN_PILLAR`, `RUIN_PILLAR_BROKEN`, `RUIN_WALL`, `RUIN_BLOCK` | partly | Weathered ruins. `RUIN_WALL` is solid. |
 | `0xDD`, `0xDE`, `0xCE` | 221, 222, 206 | `STONE_FLOOR_A`, `STONE_FLOOR_B`, `PATH_BROKEN` | yes | Quarry floor and overgrown paving. See [The quarry](#the-quarry). |
@@ -661,16 +662,38 @@ at the same or different y-levels, and one building can mix roof types.
 | Part | Pieces | Use |
 | --- | --- | --- |
 | Base ends and middle | `0xc0`, `0xc1`, `0xc2` | The walls of every building, two or more wide. `0xc3` is one wide |
-| Window | `0x94` | An interior base wall with a window |
+| Windows | `0x94`, `WALL_SLIT` (`0xbc`) | Window bays on either story |
 | Doors | `0x84`, `0x85`, `DOOR_ARCHED` (`0xcc`) | An interior base wall with a door |
 | Upper wall | `0xc0`, `0xc1`, `0xc2`, `WALL_SLIT` (`0xbc`) | Stacked on a base for a taller building; each row keeps its lit foot as a floor line |
-| Crown | `PARAPET_LEFT`, `PARAPET`, `PARAPET_RIGHT` (`0xab` to `0xad`) | Battlements over any wall two or more wide |
+| Crown | `PARAPET_LEFT`, `PARAPET`, `PARAPET_RIGHT` (`0xab` to `0xad`) | Battlements along the front of any flat deck two or more tiles wide |
 | Roofs | slanted, flat and one-wide | Described below |
 
-The watchtower is three wide: its parapet, a row `0xc0`, `WALL_SLIT`, `0xc2`, and a base
-`0xc0`, `DOOR_ARCHED`, `0xc2`. Every piece is solid. Its door is entered like a house door: a point
-with the handler `enter_house` on it, paired in `HOUSE_LINKS`, so the player faces it and presses A
-from below.
+The watchtower uses the same slab deck and wall ends as the houses. Its dark roof surface
+sits between a low rear rim and raised battlements along the front. The upper story has a
+slit window, and the ground story has an arched door. The inn uses the same arched door
+and battlement ends under its sloping roof wings.
+
+Open [the building stamp palette](../tilesets/building_stamps.tmx) in Tiled and right-drag
+over a roof, facade or whole building with the Stamp Brush. The upper row runs from a
+one-wide wing to a six-wide flat-topped roof. The lower row includes the watchtower, a
+flat-roofed house, a garrison hall and a keep with two towers.
+
+The diagrams use hexadecimal runtime IDs, with the far side at the top. The five-wide
+garrison adds a row of deck and uses ordinary house windows. For a longer curtain wall,
+repeat the middle bay of each row. Place taller towers at its ends by stacking more wall
+rows under their decks. A door uses the usual `enter_house` point and `HOUSE_LINKS` entry.
+
+```text
+Watchtower    Garrison
+A4 A5 A6      A4 A5 A5 A5 A6     rear rim and roof surface
+AB AC AD      B4 B5 B5 B5 B6     optional deck depth on the garrison
+C0 BC C2      AB AC AC AC AD     garrison battlements
+C0 CC C2      C0 94 CC 94 C2     garrison facade
+```
+
+To redraw the shared rear rim, battlements and interior slope pieces, run
+`python tools/draw_building_tiles.py` in the RPG directory, then export as usual. The
+script updates those atlas cells in place. Tiled stamps and maps reference the finished cells.
 
 ### Base walls
 
@@ -688,7 +711,7 @@ from below.
 
 ### Slanted roofs
 
-Slanted roofs are only for 3-wide base walls, `0xc0` to `0xc2`. The house shows its gable.
+A pitched roof shows its gable above the front wall.
 A ridge runs from the back peak down to the gable's peak, with a slope on each side of it,
 and the wall shows below the gable's two rakes.
 
@@ -708,23 +731,34 @@ a second line runs inside its east rim and its back edge.
   lower than its west side, on a line that runs parallel to the rake. On a flat roof its foot
   is level.
 
-The short and deep layouts use these rows, from the back peak down to the wall.
-Dashes mark terrain around the roof.
+Build the back diagonal with `90` and `92`. Build the front diagonal (the rake)
+with `95` and `96`, finishing the lower ends with `B0` and `B2`. Between the two
+diagonals, `82` and `83` carry the shingles across each slope. Use `A0` and `A2`
+at the outside edges. Fill the gable face below with `B1`, or `80` for a window.
 
 ```text
-Short gable   Deep gable
--- 81 --      -- 81 --
-90 A1 92      90 91 92
-B0 B1 B2      A0 A1 A2
-C0 DD C2      B0 B1 B2
-              C0 DD C2
+Narrow    Three wide    Five wide         Six wide with a flat top
+81        -- 81 --      -- -- 81 -- --    90 A4 A5 A5 A6 92
+A3        90 A1 92      -- 90 91 92 --    A0 B4 4E B5 B6 A2
+B3        B0 B1 B2      90 82 A1 83 92    A0 AB C5 C5 AD A2
+C3        C0 84 C2      A0 95 B1 96 A2    B0 B1 80 B1 B1 B2
+                        B0 B1 80 B1 B2    C0 94 CC 94 94 C2
+                        C0 94 85 94 C2
 ```
 
-`DD` is the door. Tile `0xa1` joins the front rake to the center ridge.
-The deeper roof inserts `0x91` between that junction and the back peak.
-
-- `0x80` is an alternative to `0xb1` that adds a window to the gable. Use it on some houses for
-  variety.
+- **For a two-wide wing**, pair `90 92` at the back, `A0 A2` down the depth and `B0 B2`
+  at the front. The pitches meet on a tile boundary. Wider even spans use the same join
+  with `95 96` at the front peak and the eaves farther out.
+- **Widen a peaked roof** by stepping both diagonals one more tile outward and down on
+  each side. Fill the space between them with shingles. The peak `81` and the ridge-to-gable
+  junction `A1` stay centered over the roof. The door can occupy any interior wall bay.
+- **Deepen a roof** by moving the whole front gable toward the viewer. Repeat the exposed
+  side edges, shingle fields and ridge (`91`) down the gap. On a one-wide wing, repeat `A3`.
+- **Flatten the top** by placing a rectangular slab deck between the pitches. The upper tips
+  of the rear diagonals meet its two back corners. The upper tips of the front rakes meet
+  its two front corners one row down and one tile outward. Repeat center bays across the
+  deck to widen it independently of the pitches. The inn combines a flat-deck chimney,
+  plain coping and two battlement ends this way.
 
 ### Flat roofs
 
@@ -734,6 +768,9 @@ set from `0xa4` to `0xc6`:
 - Corners: `0xa4` top-left, `0xa6` top-right, `0xc4` bottom-left, and `0xc6` bottom-right.
 - Edges: `0xa5` top, `0xb4` left, `0xb6` right, and `0xc5` bottom.
 - Center: `0xb5`, which has no outline.
+
+For a fortified edge, use `AB`, `AC` or `AD` in place of `C4`, `C5` or `C6`, respectively.
+Each raised block joins the plain cornice at the same height, so one roof can mix both.
 
 The outline sits on the outside of the roof, so choose each tile by the sides that face
 outside the roof, as for roads.
@@ -882,7 +919,7 @@ Check a cell before you rely on it. A cell with no entry here is solid by defaul
 - `0x9D` to `0x9F`, `0xAE`, `0xAF`, `0xBA`, `0xBF`, `0xCA`, `0xCE`, `0xDB` to `0xDE`: the quarry.
   See [The quarry](#the-quarry).
 - **Free cells**, blank and solid: `0x00`, `0x05`, `0x0F`, `0x15`, `0x22`, `0x25`, `0x30`, `0x31`,
-  `0x40`, `0x4D`, `0x5B`, `0x5C`, `0x5E`, `0x5F`, `0x70`, `0x72`, `0x82`, `0x83`, `0x93`, `0x95` to
+  `0x40`, `0x4D`, `0x5B`, `0x5C`, `0x5E`, `0x5F`, `0x70`, `0x72`, `0x93`,
   `0x97`, `0xA7`, `0xAA`, `0xB7` to `0xB9`, `0xBB`, `0xBD`, `0xBE`, `0xC7` to `0xC9`, `0xCB`,
   `0xCD`, `0xCF`, `0xD0` to `0xD6` and `0xDF` to `0xFE`. Draw new art there, after checking that no
   existing terrain or [ground decoration](#ground-decorations) serves.

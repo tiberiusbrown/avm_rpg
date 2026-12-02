@@ -1126,7 +1126,7 @@
   <tile id="130">
     <properties>
       <property name="runtime_id" type="int" value="130" />
-      <property name="symbol" type="string" value="ATLAS_82" />
+      <property name="symbol" type="string" value="ROOF_SLOPE_FILL_LEFT" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1134,7 +1134,7 @@
   <tile id="131">
     <properties>
       <property name="runtime_id" type="int" value="131" />
-      <property name="symbol" type="string" value="ATLAS_83" />
+      <property name="symbol" type="string" value="ROOF_SLOPE_FILL_RIGHT" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1279,7 +1279,7 @@
   <tile id="149">
     <properties>
       <property name="runtime_id" type="int" value="149" />
-      <property name="symbol" type="string" value="ATLAS_95" />
+      <property name="symbol" type="string" value="ROOF_RAKE_LEFT" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1287,7 +1287,7 @@
   <tile id="150">
     <properties>
       <property name="runtime_id" type="int" value="150" />
-      <property name="symbol" type="string" value="ATLAS_96" />
+      <property name="symbol" type="string" value="ROOF_RAKE_RIGHT" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>

@@ -11,9 +11,12 @@ import xml.etree.ElementTree as ET
 from collections import deque
 from pathlib import Path
 
+from PIL import Image
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 from compile_dialog import load_scripts
+from draw_building_tiles import draw_building_tiles
 from generate_assets import (CHUNK_HEIGHT, CHUNK_WIDTH, collision_pixel_solid, load_world,
                              tileset, world_map_image)
 
@@ -170,6 +173,8 @@ for index, name, mask in (
     (0x99, "FENCE_TOP_RIGHT", 0x0F00), (0xA8, "FENCE_BOTTOM_LEFT", 0xFF0F),
     (0xA9, "FENCE_BOTTOM_RIGHT", 0x0F0F), (0xAB, "PARAPET_LEFT", 0xFFFF),
     (0xAC, "PARAPET", 0xFFFF), (0xAD, "PARAPET_RIGHT", 0xFFFF),
+    (0x82, "ROOF_SLOPE_FILL_LEFT", 0xFFFF), (0x83, "ROOF_SLOPE_FILL_RIGHT", 0xFFFF),
+    (0x95, "ROOF_RAKE_LEFT", 0xFFFF), (0x96, "ROOF_RAKE_RIGHT", 0xFFFF),
     (0xBC, "WALL_SLIT", 0xFFFF),
     (0xCC, "DOOR_ARCHED", 0xFFFF),
     (0xD7, "RUIN_PILLAR", 0xFFC6), (0xD8, "RUIN_PILLAR_BROKEN", 0xFF00),
@@ -188,7 +193,7 @@ for index, name, mask in (
 ):
     assert tiles[index]["symbol"] == name and tiles[index]["collision"] == mask, name
     assert not tiles[index]["portal"]
-assert sum(not t["symbol"].startswith("ATLAS_") for t in tiles.values()) == 151
+assert sum(not t["symbol"].startswith("ATLAS_") for t in tiles.values()) == 155
 # Unnamed cells are solid, except the shaped roof pieces.
 SHAPED_UNNAMED = {0x81: 0xC600, 0x90: 0xF660, 0x92: 0xCF0C}
 for index, tile in tiles.items():
@@ -605,9 +610,10 @@ assert seen - passed <= {position("BramBesideBridge"), position("GarrickBesideBr
 
 # Every building has a sign beside its door.
 buildings = ("Alden", "Eliza", "Bram", "Shop", "Inn", "Garrick", "AbandonedHouse", "Barn")
+door_tiles = {0x84, 0x85, symbol["DOOR_ARCHED"]}
 for name in buildings:
     door, sign = position(f"{name}Door"), position(f"{name}Sign")
-    assert at(*door) in (0x84, 0x85), f"{name}Door is not on a door tile"
+    assert at(*door) in door_tiles, f"{name}Door is not on a door tile"
     assert at(*sign) == symbol["SIGN"] and names[f"{name}Sign"]["handler"] == "show_message"
     assert abs(door[0] - sign[0]) <= 1 and sign[1] - door[1] == 1, f"{name}Sign is not by the door"
     assert (door[0], door[1] + 1) in seen, f"the ground in front of {name}Door is not reachable"
@@ -620,38 +626,6 @@ house_symbol = {tile["symbol"]: index for index, tile in house.items()}
 
 def inside(x, y):
     return interiors.data[y * interiors.width + x]
-
-
-def roof_at(x, y):
-    return at(x, y) if 0 <= x < m.width and 0 <= y < m.height else None
-
-
-def check_gable(name, x, y):
-    # Use any surviving front edge or ridge junction to recognize a gable.
-    front = ((0xB0,), (0xB1, 0x80), (0xB2,))
-    if roof_at(x, y - 2) != 0xA1 and not any(
-        roof_at(x + dx, y - 1) in variants for dx, variants in enumerate(front, -1)
-    ):
-        return
-
-    left_slope, right_slope = (0xA0, 0x82), (0xA2, 0x83)
-    deep = (
-        roof_at(x - 1, y - 2) in left_slope
-        or roof_at(x + 1, y - 2) in right_slope
-        or roof_at(x, y - 3) == 0x91
-    )
-    peak = ((), (0x81,), ())
-    if deep:
-        rows = (front, (left_slope, (0xA1,), right_slope), ((0x90,), (0x91,), (0x92, 0x4F)), peak)
-    else:
-        rows = (front, ((0x90,), (0xA1,), (0x92, 0x4F)), peak)
-
-    for dy, row in enumerate(rows, 1):
-        for dx, variants in enumerate(row, -1):
-            if variants:
-                cell = (x + dx, y - dy)
-                expected = "/".join(f"0x{tile:02X}" for tile in variants)
-                assert roof_at(*cell) in variants, f"{name} gable at {cell} needs {expected}"
 
 
 # Flat roof pieces have an open seam on each side that continues over the next tile.
@@ -667,20 +641,70 @@ flat_seams = {
     for col in range(3)
 }
 flat_seams[0x4E] = flat_seams[0xB5]
-for index, tile in enumerate(m.data):
-    if tile not in flat_seams:
-        continue
-    y, x = divmod(index, m.width)
-    for side, profile in enumerate(flat_seams[tile]):
-        if profile is None:
-            continue
-        dx, dy = SIDES[side]
-        neighbor = x + dx, y + dy
-        other = flat_seams.get(roof_at(*neighbor))
-        assert other is not None and other[OPPOSITE[side]] == profile, (
-            f"Flat roof at {(x, y)} has a broken join toward {neighbor}"
-        )
+for col in range(3):
+    flat_seams[0xAB + col] = flat_seams[0xC4 + col]
 
+
+# A slope's cross section is the same at every width. Back edge, optional rows
+# of shingles, then the front rake. The outermost column carries the verge.
+roof_below = {0x81: (0x91, 0xA1, 0xA3, 0xB3), 0x91: (0x91, 0xA1), 0xA3: (0xA3, 0xB3)}
+up_diagonal = {}
+down_diagonal = {0xA1: ((-1, (0x95, 0xB0)), (1, (0x96, 0xB2)))}
+for inward, back, fill, verge, rake, eave, deck_back, deck_front in (
+    (1, (0x90,), 0x82, 0xA0, 0x95, 0xB0, 0xA4, (0xC4, 0xAB)),
+    (-1, (0x92, 0x4F), 0x83, 0xA2, 0x96, 0xB2, 0xA6, (0xC6, 0xAD)),
+):
+    # Even spans join the opposite pitch on the same row. A flat-topped span
+    # meets the deck's back corner on this row and its front corner one row up.
+    opposite_back = (0x92, 0x4F) if inward == 1 else (0x90,)
+    opposite_rake = (0x96, 0xB2) if inward == 1 else (0x95, 0xB0)
+    for piece in back:
+        roof_below[piece] = (fill, verge, rake, eave)
+        up_diagonal[piece] = (inward, (*back, 0x81), (*opposite_back, deck_back))
+    roof_below[fill] = (fill, rake)
+    roof_below[verge] = (verge, eave)
+    up_diagonal[rake] = up_diagonal[eave] = (inward, (rake, 0xA1, *deck_front), opposite_rake)
+    down_diagonal[rake] = ((-inward, (rake, eave)),)
+roof_above = {}
+for upper, choices in roof_below.items():
+    for lower in choices:
+        roof_above.setdefault(lower, set()).add(upper)
+
+
+def check_roof_joins(data, width, height):
+    def cell(x, y):
+        return data[y * width + x] if 0 <= x < width and 0 <= y < height else None
+
+    assert len(data) == width * height
+    for index, tile in enumerate(data):
+        y, x = divmod(index, width)
+        if tile in roof_below:
+            assert cell(x, y + 1) in roof_below[tile], f"unfinished roof at {(x, y)}"
+        if tile in roof_above:
+            assert cell(x, y - 1) in roof_above[tile], f"missing roof above {(x, y)}"
+        if tile in up_diagonal:
+            dx, higher, level = up_diagonal[tile]
+            assert cell(x + dx, y - 1) in higher or cell(x + dx, y) in level, (
+                f"open diagonal above {(x, y)}"
+            )
+        for dx, choices in down_diagonal.get(tile, ()):
+            assert cell(x + dx, y + 1) in choices, f"broken gable edge below {(x, y)}"
+        if tile == 0xA1:
+            assert cell(x, y + 1) in (0x80, 0xB1), f"missing gable face at {(x, y)}"
+        for side, profile in enumerate(flat_seams.get(tile, ())):
+            if profile is not None:
+                dx, dy = SIDES[side]
+                other = flat_seams.get(cell(x + dx, y + dy))
+                assert other is not None and other[OPPOSITE[side]] == profile, (
+                    f"broken flat roof join at {(x, y)} toward {(dx, dy)}"
+                )
+
+
+check_roof_joins(m.data, m.width, m.height)
+stamps = ET.parse(ROOT / "assets/tilesets/building_stamps.tmx").getroot()
+assert stamps.find("tileset").get("source") == "world.tsx" and stamps.find("tileset").get("firstgid") == "1"
+stamp_cells = [int(gid) - 1 for gid in stamps.findtext("layer/data").split(",")]
+check_roof_joins(stamp_cells, int(stamps.get("width")), int(stamps.get("height")))
 
 assert 0 not in interiors.data, "interior void is left unpainted, as the outside sentinel"
 houses = sorted(name for name in buildings
@@ -691,7 +715,6 @@ assert houses == exits, (houses, exits)
 # With each run of white space as one space, so a row may wrap.
 logic = " ".join((ROOT / "src/logic/area_village.h").read_text().split())
 for name in buildings:
-    check_gable(name, *position(f"{name}Door"))
     if name not in houses:
         assert names[f"{name}Door"]["handler"] == "show_message"
         assert f"positions::{name}Door" in logic
@@ -1170,10 +1193,14 @@ for name, records in interior_records.items():
     for member in ("POT", "POT_BROKEN", "CHEST_CLOSED", "SWITCH_LEFT", "STOOL", "PLANT", "LANTERN", "BRAZIER", "URN"):
         assert masks.get(member, 1) != 0xFFFF, (name, member)
 
+with Image.open(ROOT / "assets/images/tiles16.png") as art:
+    roof_atlas = art.convert("RGBA")
+    authored_pixels = roof_atlas.tobytes()
+    draw_building_tiles(roof_atlas)
+    assert roof_atlas.tobytes() == authored_pixels, "run tools/draw_building_tiles.py"
+
 # No tile holds a block of checkerboard stipple, in any frame: it flickers when the view scrolls
 # one pixel at a time. Shade is a second line inside a rim or a few hatch strokes.
-from PIL import Image
-
 for path in sorted((ROOT / "assets/images").glob("*.png")):
     if not path.name.startswith(("tiles16", "ambient16", "overlay16")) or "collision" in path.name:
         continue
@@ -1825,14 +1852,17 @@ while queue:
             paved_reached.add(step)
             queue.append(step)
 assert paved_reached == paving, "unconnected paved road"
-# The tower is composed from the shared building pieces: a parapet, an upper floor with a slit and
-# a base with an arched door.
-TOWER = (("PARAPET_LEFT", "PARAPET", "PARAPET_RIGHT"),
-         ("ATLAS_C0", "WALL_SLIT", "ATLAS_C2"),
-         ("ATLAS_C0", "DOOR_ARCHED", "ATLAS_C2"))
-for dy, row in enumerate(TOWER, -2):
-    for dx, name in enumerate(row, -1):
-        assert tiles[at(door[0] + dx, door[1] + dy)]["symbol"] == name, (dx, dy)
+# Trace the tower from its working door across the wall and flat roof modules.
+tower_tiles = set(flat_seams) | door_tiles | {0xC0, 0xC1, 0xC2, 0x94, 0xBC}
+assert at(*door) in door_tiles
+tower, queue = {door}, deque([door])
+while queue:
+    for cell in adjacent(queue.popleft()):
+        if cell not in tower and at(*cell) in tower_tiles:
+            tower.add(cell)
+            queue.append(cell)
+assert any(at(*cell) in (0xAB, 0xAC, 0xAD) for cell in tower), "tower has no battlements"
+assert any(at(*cell) in (0xA4, 0xA5, 0xA6) for cell in tower), "tower has no roof deck"
 assert tiles[at(*position("SouthRoadChest"))]["symbol"] == "CHEST_CLOSED"
 ruin_marks = [cell for cell, handler in decor.items() if handler.startswith("decor_scorch_")]
 corner = position("RuinsMark")
@@ -1843,10 +1873,9 @@ assert sorted((x - corner[0], y - corner[1], decor[x, y]) for x, y in ruin_marks
 # The world map shows the watchtower as a building: white, with a notch at its door.
 overview = world_map_image(ROOT)
 scale = overview.width // m.width
-for dx in range(-1, 2):
-    for dy in range(-2, 1):
-        pixel = overview.getpixel(((door[0] + dx) * scale, (door[1] + dy) * scale))
-        assert bool(pixel) == ((dx, dy) != (0, 0)), (dx, dy)
+for x, y in tower:
+    pixel = overview.getpixel((x * scale, y * scale))
+    assert bool(pixel) == (at(x, y) not in door_tiles), (x, y)
 assert marks_in_view(m, cells_of("RuinsSight"), ruin_marks)
 # The creatures stand on open ground. The traveler can reach the tower's door without coming
 # within reach of any of them, so every fight on the way there can be avoided.
