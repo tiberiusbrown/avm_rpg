@@ -84,9 +84,12 @@ and crosses the river upstream. Four towers enclose the courtyard of the central
 Mushrooms and slimes gather on the damp ground. Wolves range across the far meadow, and the
 ground beneath the crags harbors undead.
 
-Beyond the upstream crossing, open grassland stretches northeast to a spired fortress.
-Two dark pools flank the last stretch of road. A pair of torches marks the gap between
-the gate towers, and the barred door of the keep faces the road across a stone court.
+Beyond the upstream crossing, the meadow gives way to the northeastern sea. A spired
+fortress stands on an island just offshore. A lone tree grows on the islet beyond its
+northern shore. A timber bridge crosses the narrow channel from the mainland to a pair
+of torches at the west gate. A grassy islet sits in each cove beside the bridge, and
+another lies off the fortress's southeastern shore. Across the stone court, the keep's
+barred door faces south.
 
 ## The marks
 

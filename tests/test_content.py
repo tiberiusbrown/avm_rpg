@@ -309,6 +309,29 @@ def wet(x, y):
     return not (0 <= x < m.width and 0 <= y < m.height) or at(x, y) in WATER | BRIDGES
 
 
+def connected_tiles(origin, allowed):
+    """All tiles connected to the origin through the given terrain types."""
+    assert at(*origin) in allowed
+    reached, queue = {origin}, deque([origin])
+    while queue:
+        for x, y in adjacent(queue.popleft()):
+            if (0 <= x < m.width and 0 <= y < m.height and (x, y) not in reached
+                    and at(x, y) in allowed):
+                reached.add((x, y))
+                queue.append((x, y))
+    return reached
+
+
+def perimeter(cells):
+    return {step for cell in cells for step in adjacent(cell) if step not in cells}
+
+
+sea = connected_tiles((m.width - 1, 0), WATER | BRIDGES)
+open_sea = {cell for cell in sea if at(*cell) in WATER}
+islet_tiles = {index for index, tile in tiles.items() if tile["symbol"].startswith("GRASS_")}
+islet_tiles.add(symbol["TREE_ROUND"])
+
+
 def check_ground(area, origin):
     """The rules of an outdoor map's ground: the player kept off the edge, every
     marker reached, no walled-off ground and uncrowded scenery. Returns the tiles that the player
@@ -336,8 +359,7 @@ def check_ground(area, origin):
         if o["area"] == area.area and len(o["points"]) == 1:
             cell = position(name)
             assert cell in seen or any(step in seen for step in adjacent(cell)), f"{name} cannot be reached"
-    # Walkable ground that the player cannot reach is either a plateau sealed behind cliff pieces
-    # or a small gap inside a forest.
+    # Unreachable floor belongs to an enclosed plateau, a tiny forest gap or a grassy sea islet.
     cliff_outline = {
         index for index, tile in tiles.items() if tile["symbol"].startswith("CLIFF_") and tile["collision"]
     }
@@ -357,6 +379,10 @@ def check_ground(area, origin):
                     queue.append(step)
         if len(pocket) <= 2:
             continue
+        if at(*first) in islet_tiles and perimeter(pocket) & open_sea:
+            islet = connected_tiles(first, islet_tiles)
+            if len(islet) <= CHUNK_WIDTH * CHUNK_HEIGHT and perimeter(islet) <= open_sea:
+                continue
         outline, queue = set(pocket), deque(pocket)
         while queue:
             for x, y in adjacent(queue.popleft()):
@@ -1996,25 +2022,46 @@ yard_left, yard_top = min(yard)
 assert yard_left % CHUNK_WIDTH == 0 and yard_top % CHUNK_HEIGHT == 0
 assert len(yard) == CHUNK_WIDTH * CHUNK_HEIGHT and yard <= opened_seen
 assert all(tiles[at(*cell)]["collision"] == 0 for cell in yard)
-# Follow the paving from the lowland road to the settlement and the fortress beyond the river.
+
+
+# Follow the paving from the lowland road into the settlement.
 east_road = (61, 79)
 assert at(*east_road) == symbol_index["ROAD_EW"] and east_road in opened_seen
-streets, queue = {east_road}, deque([east_road])
-while queue:
-    for x, y in adjacent(queue.popleft()):
-        if (0 <= x < m.width and 0 <= y < m.height and (x, y) not in streets
-                and at(x, y) in ROADS | BRIDGES):
-            streets.add((x, y))
-            queue.append((x, y))
+streets = connected_tiles(east_road, ROADS | BRIDGES)
 southeast_doors = {(x, y) for y in range(m.height // 2, m.height)
                    for x in range(m.width // 2, m.width) if at(x, y) in door_tiles}
 assert len(southeast_doors) > len(buildings)
 northeast_doors = {(x, y) for y in range(m.height // 2)
                    for x in range(m.width // 2, m.width) if at(x, y) in door_tiles}
 assert northeast_doors, "the northeast fortress has no entrance"
+
+# Sea surrounds the fortress even if every building and cliff is treated as dry ground.
+island = connected_tiles(min(northeast_doors), set(m.data) - WATER - BRIDGES)
+shore = perimeter(island)
+assert shore <= sea, "the fortress island must be surrounded by the northeastern sea"
+landings = {cell for cell in shore if at(*cell) in BRIDGES}
+assert len(landings) == 1, "the island must have one bridge landing"
+landing, = landings
+assert at(*landing) == symbol_index["BRIDGE_EAST"] and (landing[0] + 1, landing[1]) in island
+fortress_bridge = connected_tiles(landing, BRIDGES)
+assert all(y == landing[1] for _, y in fortress_bridge)
+west_x, west_y = min(fortress_bridge)
+assert at(west_x, west_y) == symbol_index["BRIDGE_WEST"] and at(west_x - 1, west_y) in ROADS
+
+
+def wider_than_bridge(y):
+    span = {(x, y) for x, _ in fortress_bridge}
+    return span <= sea and ((west_x - 1, y) in sea or (landing[0] + 1, y) in sea)
+
+
+# The water widens into a cove on either side of the crossing.
+for direction in (-1, 1):
+    assert any(wider_than_bridge(west_y + direction * step) for step in range(1, CHUNK_HEIGHT + 1))
+fortress_road = connected_tiles((west_x - 1, west_y), ROADS | BRIDGES)
 for x, y in southeast_doors | northeast_doors:
     doorstep = (x, y + 1)
-    assert at(*doorstep) == symbol_index["ROAD_S"] and doorstep in streets and doorstep in opened_seen, (
+    approach = fortress_road if (x, y) in northeast_doors else streets
+    assert at(*doorstep) == symbol_index["ROAD_S"] and doorstep in approach and doorstep in opened_seen, (
         f"missing paved approach at {(x, y)}"
     )
 
@@ -2022,14 +2069,8 @@ for x, y in southeast_doors | northeast_doors:
 assert any(x < 64 and y >= 96 for x, y in streets & opened_seen), "the south road stops before the meadow"
 
 # Follow the water under Bram's bridge, the settlement bridges and the upstream road crossing.
-river, queue = {bram}, deque([bram])
-while queue:
-    for x, y in adjacent(queue.popleft()):
-        if (0 <= x < m.width and 0 <= y < m.height and (x, y) not in river
-                and at(x, y) in WATER | BRIDGES):
-            river.add((x, y))
-            queue.append((x, y))
-town_decks = {cell for cell in streets if cell[0] >= 64 and at(*cell) in BRIDGES}
+river = connected_tiles(bram, WATER | BRIDGES)
+town_decks = {cell for cell in streets - fortress_bridge if cell[0] >= 64 and at(*cell) in BRIDGES}
 assert any(y < SOUTHLANDS for _, y in town_decks), "the north road must reach the upstream crossing"
 assert town_decks <= river, "the settlement bridges must span the village river"
 assert any(x >= 64 and y == m.height - 1 for x, y in river), "the village river has no southern outlet"

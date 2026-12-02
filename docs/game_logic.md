@@ -1269,10 +1269,11 @@ ends. The western entrance serves the lowland road. The northern branch crosses 
 upstream, giving access to the meadow outside the east bank fence. The settlement buildings
 are exteriors.
 
-**Northeastern fortress.** Beyond the upstream crossing, the north road bends through open
-grassland and turns onto a narrow strip of land between two pools. It passes between the
-gate towers, crosses the paved court and ends at the arched door of the keep. The fortress
-is an exterior. Cliffs and inlets bound the meadow to the north and east.
+**Northeastern fortress.** The spired keep stands on an island in the far northeast, with
+open sea beyond its northern and eastern shores. A separate road begins in the western
+meadow and crosses a six-tile timber bridge where the channel narrows between two coves.
+Inside the west gate, the paving turns north across the court to the arched door. The bridge is the
+island's only crossing. The fortress is an exterior.
 
 Twelve repeatable encounters occupy the quarry and lowlands, mostly off the road. Their battles
 use two or three enemies. The crag and meadows south of the stream and the far east have the

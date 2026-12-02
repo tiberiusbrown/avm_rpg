@@ -14,7 +14,8 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 - `assets/maps/*.tmx`: one finite orthogonal Tiled map per area. `outdoor.tmx` is the
   whole overworld: the forest clearings, the village and, south of the river, the countryside with
   the abandoned quarry, southern lowlands and southeastern fortress settlement. Across the river
-  to the northeast are open meadows and a spired fortress. `village_interiors.tmx` holds the inside of every village house,
+  to the northeast are open meadows and an island fortress reached by a bridge from the west.
+  `village_interiors.tmx` holds the inside of every village house,
   `watchtower.tmx` the watchtower's room, `village_caves.tmx` the lights-out cave,
   `crystal_cave.tmx` the crystal cave, `laser_vault.tmx` and `inscription_shrine.tmx` the two
   dungeons, and `ritual.tmx` the ritual chamber. Each area with logic of its own has a map of its
@@ -335,9 +336,9 @@ Rules for water:
   `WATER_CALM`, so wide water does not repeat.
 - The edge of the map counts as water, so a river can run off the map without a bank.
 - Rivers are two or three tiles wide. They wind as roads do.
-- Water blocks the player and NPCs. A [bridge](#bridges) is the only way across. Water
-  must not cut walkable ground off from the spawn: an island or a far bank with fully
-  walkable cells and no bridge fails the content test.
+- Water blocks the player and NPCs. Use a [bridge](#bridges) to reach an island or a far
+  bank on a playable route. Small grassy islets in the northeastern sea can stand apart
+  as scenery, like the one with a lone tree north of the fortress.
 
 ## Bridges
 
@@ -1232,8 +1233,8 @@ Place objects in the Logic group, with Locations and Routes as the other allowed
 - Use unpainted cells for the unfinished outskirts. Mix sparse and dense grass on playable ground.
 - The spawn is passable, and every named point and route is reachable from the spawn
   over passable tiles.
-- Every fully walkable cell is reachable from the spawn once listed fences are open, except
-  floor that an unbroken outline of cliff pieces seals off.
+- Check that the player can reach open ground from the spawn once listed fences open.
+  An enclosed clifftop, a small forest gap or a grassy offshore islet may be inaccessible.
 - Every water cell is part of a 2x2 block of water and uses the piece that its sides and
   inner corners select in [Water](#water).
 - Every raised cell is part of a 2x2 block of raised cells and uses the piece that
