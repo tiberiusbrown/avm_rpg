@@ -78,7 +78,9 @@ of its own, and quiet nooks under low crags. The south road crosses the stream a
 to broken paving in a wildflower meadow. Low ridges, wooded hollows and stretches of water
 shelter its southern edge. The eastern branch reaches a fortress settlement on the river
 that flows past the village. Two bridges link its streets, and the river winds south beyond
-the last houses. Four towers enclose the courtyard of the central fortress.
+the last houses. A timber fence follows the outer yards until it meets the water or the cliffs.
+The old road enters from the west. A lane north of the fortress leaves through the other opening
+and crosses the river upstream. Four towers enclose the courtyard of the central fortress.
 Mushrooms and slimes gather on the damp ground. Wolves range across the far meadow, and the
 ground beneath the crags harbors undead.
 

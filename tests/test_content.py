@@ -1834,9 +1834,9 @@ assert (m.width, m.height) == (128, 128) and COUNTRYSIDE < position("WatchtowerD
 assert not any(y >= COUNTRYSIDE for _, y in beyond), "the countryside opens before Bram stands aside"
 door = position("WatchtowerDoor")
 front = door[0], door[1] + 1
-# The paved network is a single connected road with one branch and three ends.
+# The western countryside road has one branch and three ends between Bram and the landslide.
 paving = {(x, y) for y in range(bram[1] + 2, position("LandslideNorth")[1] + 1)
-          for x in range(m.width) if at(x, y) in ROADS}
+          for x in range(m.width // 2) if at(x, y) in ROADS}
 degrees = {cell: sum(step in paving for step in adjacent(cell)) for cell in paving}
 assert {cell for cell, degree in degrees.items() if degree == 1} == {
     (bram[0], bram[1] + 2), front, position("LandslideNorth")}
@@ -2018,7 +2018,7 @@ for x, y in southeast_doors:
 assert any(x < 64 and y >= 96 for x, y in streets & opened_seen), "the south road stops before the meadow"
 assert all(at(x, y) != 255 for y in range(96, m.height) for x in range(64)), "unfinished southwest meadow"
 
-# Follow the actual water under Bram's bridge, both settlement crossings, and out of the map.
+# Follow the water under Bram's bridge, the settlement bridges and the upstream road crossing.
 river, queue = {bram}, deque([bram])
 while queue:
     for x, y in adjacent(queue.popleft()):
@@ -2027,7 +2027,8 @@ while queue:
             river.add((x, y))
             queue.append((x, y))
 town_decks = {cell for cell in streets if cell[0] >= 64 and at(*cell) in BRIDGES}
-assert town_decks and town_decks <= river, "the settlement bridges must span the village river"
+assert any(y < SOUTHLANDS for _, y in town_decks), "the north road must reach the upstream crossing"
+assert town_decks <= river, "the settlement bridges must span the village river"
 assert any(x >= 64 and y == m.height - 1 for x, y in river), "the village river has no southern outlet"
 
 # The lowland stream has two bridges, and either one alone leads across it.

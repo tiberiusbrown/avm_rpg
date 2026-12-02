@@ -1263,7 +1263,11 @@ crosses the same stream by an east-west bridge and joins the eastern road. Eithe
 leads to the far bank. East of the road a clearing holds a great oak. Low crags, stands
 of round trees and small coves border the meadow. The eastern road reaches the fortress
 settlement on the river from the village. That river passes under both settlement bridges
-and leaves the map to the south. The settlement buildings are exteriors.
+and leaves the map to the south. A fence encloses the outer streets where the river, coves
+and cliffs leave approaches open. Each road entrance has three clear tiles between the fence
+ends. The western entrance serves the lowland road. The northern branch crosses the river
+upstream, giving access to the meadow outside the east bank fence. The settlement buildings
+are exteriors.
 Twelve repeatable encounters occupy the quarry and lowlands, mostly off the road. Their battles
 use two or three enemies. The crag and meadows south of the stream and the far east have the
 stronger optional groups. Bridge approaches and the quarry work yard stay clear of spawn sites.
