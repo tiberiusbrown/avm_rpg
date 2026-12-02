@@ -10,6 +10,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--compiler", required=True)
 parser.add_argument("--image", required=True)
 parser.add_argument("--output", required=True)
+parser.add_argument("--screenshot", required=True)
 parser.add_argument("--fxc-interpreter", type=Path)
 parser.add_argument("objects", nargs="+")
 args = parser.parse_args()
@@ -53,6 +54,8 @@ for package, interpreter_options in packages:
             "-o",
             str(package),
             *interpreter_options,
+            "--screenshot",
+            args.screenshot,
             "--title",
             "Venlor " + elf.stem,
             "--author",

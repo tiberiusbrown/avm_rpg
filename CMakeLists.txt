@@ -284,6 +284,7 @@ if(RPG_BUILD_GUEST)
     set(AVM_IMAGE "${AVM_SDK_ROOT}/bin/avm-image${EXE}")
     set(AVM_LLDB "${AVM_SDK_ROOT}/bin/avm-lldb${EXE}")
     set(AVM_FXC_INTERPRETER "${AVM_SDK_ROOT}/bin/avm/interp.fxc.hex")
+    set(RPG_SCREENSHOT "${CMAKE_CURRENT_SOURCE_DIR}/assets/images/screenshot.png")
     foreach(required IN ITEMS "${AVM_CLANG}" "${AVM_LD}" "${AVM_IMAGE}"
             "${AVM_SDK_ROOT}/sysroot/include/avm.h" "${AVM_SDK_ROOT}/bin/avm/interp.hex" "${AVM_FXC_INTERPRETER}")
         if(NOT EXISTS "${required}")
@@ -422,10 +423,11 @@ if(RPG_BUILD_GUEST)
         add_custom_command(OUTPUT "${elf}" "${bin}" "${package}" ${fxc_package} "${elf}.resources.json" "${elf}.lto.json"
             COMMAND ${CMAKE_COMMAND} -E make_directory "${CMAKE_CURRENT_BINARY_DIR}/artifacts"
             COMMAND ${Python3_EXECUTABLE} "${CMAKE_CURRENT_SOURCE_DIR}/tools/link_guest.py"
-                --compiler "${AVM_CLANG}" --image "${AVM_IMAGE}" --output "${elf}" ${fxc_options} ${ARGN}
+                --compiler "${AVM_CLANG}" --image "${AVM_IMAGE}" --output "${elf}"
+                --screenshot "${RPG_SCREENSHOT}" ${fxc_options} ${ARGN}
             DEPENDS ${ARGN} tools/link_guest.py tools/resources.py tools/check_lto.py
                 "${AVM_CLANG}" "${AVM_LD}" "${AVM_IMAGE}" "${AVM_SDK_ROOT}/bin/avm/interp.hex"
-                ${SDK_LIBS} ${fxc_dependencies}
+                "${RPG_SCREENSHOT}" ${SDK_LIBS} ${fxc_dependencies}
             VERBATIM)
     endfunction()
 

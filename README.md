@@ -413,7 +413,8 @@ reports are verified by the full-LTO guest link.
   one score per effect. `src/soundscape.h` and `src/soundscape.cpp` choose the environment sounds.
 - `assets/music/imported/`: FamiTracker reference files, retained for provenance.
 - `generated/`: deterministic program-memory assets and compile-time map-handler catalogs.
-- `rpg.arduboy`: Arduboy FX package, refreshed by the default build.
+- `rpg.arduboy`: Arduboy FX package, refreshed by the default build. The
+  build embeds `assets/images/screenshot.png` in the FX and FX-C packages.
 - `rpg.fxc.arduboy`: Arduboy FX-C package, built from the same game with FX-C
   interpreter firmware (flash chip select on HWB/PE2), also refreshed by default.
 - `rpg.debug.arduboy`: ignored Arduboy FX package built by the `rpg` target. Its title uses the
