@@ -13,7 +13,8 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 
 - `assets/maps/*.tmx`: one finite orthogonal Tiled map per area. `outdoor.tmx` is the
   whole overworld: the forest clearings, the village and, south of the river, the countryside with
-  the abandoned quarry, southern lowlands and southeastern fortress settlement. `village_interiors.tmx` holds the inside of every village house,
+  the abandoned quarry, southern lowlands and southeastern fortress settlement. Across the river
+  to the northeast are open meadows and a spired fortress. `village_interiors.tmx` holds the inside of every village house,
   `watchtower.tmx` the watchtower's room, `village_caves.tmx` the lights-out cave,
   `crystal_cave.tmx` the crystal cave, `laser_vault.tmx` and `inscription_shrine.tmx` the two
   dungeons, and `ritual.tmx` the ritual chamber. Each area with logic of its own has a map of its

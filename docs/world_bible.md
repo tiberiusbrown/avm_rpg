@@ -84,6 +84,10 @@ and crosses the river upstream. Four towers enclose the courtyard of the central
 Mushrooms and slimes gather on the damp ground. Wolves range across the far meadow, and the
 ground beneath the crags harbors undead.
 
+Beyond the upstream crossing, open grassland stretches northeast to a spired fortress.
+Two dark pools flank the last stretch of road. A pair of torches marks the gap between
+the gate towers, and the barred door of the keep faces the road across a stone court.
+
 ## The marks
 
 Where creatures have appeared from nowhere, a mark is burned into the ground: rings, a pointed

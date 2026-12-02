@@ -319,7 +319,7 @@ def check_ground(area, origin):
     assert {0x06, 0x07, 0x16, 0x17} <= set(area.data), "outdoor floors vary across grass"
     assert {0x08, 0x09, 0x0A, 0x59} <= set(area.data), "outdoor floors use sparse grass too"
     assert 0 not in area.data, "0x00 is a blank solid cell here, and no map paints it"
-    assert 255 in area.data, "unfinished outdoor ground uses the outside sentinel"
+    assert 255 not in area.data, "the outdoor map has unpainted ground"
 
     # The player cannot reach the edge of the map, and every marker and walkable cell is reachable.
     ground = Ground(area)
@@ -1996,7 +1996,7 @@ yard_left, yard_top = min(yard)
 assert yard_left % CHUNK_WIDTH == 0 and yard_top % CHUNK_HEIGHT == 0
 assert len(yard) == CHUNK_WIDTH * CHUNK_HEIGHT and yard <= opened_seen
 assert all(tiles[at(*cell)]["collision"] == 0 for cell in yard)
-# Walk the paved route from the old lowland road end to every southeast doorstep.
+# Follow the paving from the lowland road to the settlement and the fortress beyond the river.
 east_road = (61, 79)
 assert at(*east_road) == symbol_index["ROAD_EW"] and east_road in opened_seen
 streets, queue = {east_road}, deque([east_road])
@@ -2009,14 +2009,17 @@ while queue:
 southeast_doors = {(x, y) for y in range(m.height // 2, m.height)
                    for x in range(m.width // 2, m.width) if at(x, y) in door_tiles}
 assert len(southeast_doors) > len(buildings)
-for x, y in southeast_doors:
-    assert at(x, y + 1) == symbol_index["ROAD_S"] and (x, y + 1) in streets, (
+northeast_doors = {(x, y) for y in range(m.height // 2)
+                   for x in range(m.width // 2, m.width) if at(x, y) in door_tiles}
+assert northeast_doors, "the northeast fortress has no entrance"
+for x, y in southeast_doors | northeast_doors:
+    doorstep = (x, y + 1)
+    assert at(*doorstep) == symbol_index["ROAD_S"] and doorstep in streets and doorstep in opened_seen, (
         f"missing paved approach at {(x, y)}"
     )
 
 # The south road continues past the old rockfall into the open southwestern meadow.
 assert any(x < 64 and y >= 96 for x, y in streets & opened_seen), "the south road stops before the meadow"
-assert all(at(x, y) != 255 for y in range(96, m.height) for x in range(64)), "unfinished southwest meadow"
 
 # Follow the water under Bram's bridge, the settlement bridges and the upstream road crossing.
 river, queue = {bram}, deque([bram])

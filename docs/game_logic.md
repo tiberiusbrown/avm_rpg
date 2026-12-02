@@ -27,7 +27,7 @@ content, persistent state, and dependencies. It contains no dialog prose.
 
 | Area | ID | Tileset | Implemented use |
 |---|---:|---|---|
-| `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, the southern clearing with the mine door of the laser vault, the village with its river bridge and, south of the river, the countryside with the watchtower, a ruin, a pond, an old camp and a chest (§7.9), then the abandoned quarry, southern lowlands and southeastern fortress settlement (§7.10; 128x128) |
+| `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, the southern clearing with the mine door of the laser vault, the village with its river bridge and, south of the river, the countryside with the watchtower, a ruin, a pond, an old camp and a chest (§7.9), then the abandoned quarry, southern lowlands, southeastern settlement and northeastern fortress (§7.10; 128x128) |
 | `AREA_VILLAGE_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop, the Inn, the abandoned house and Garrick's home (112x11) |
 | `AREA_RITUAL` | 3 | Dungeon | The ritual chamber of the opening cutscene (30x14). No door, passage, actor or handler leads there, and the player never enters it |
 | `AREA_VILLAGE_CAVES` | 4 | Cave | The caves near the village, one cave to a room: the lights-out cave (10x9) |
@@ -1268,6 +1268,12 @@ and cliffs leave approaches open. Each road entrance has three clear tiles betwe
 ends. The western entrance serves the lowland road. The northern branch crosses the river
 upstream, giving access to the meadow outside the east bank fence. The settlement buildings
 are exteriors.
+
+**Northeastern fortress.** Beyond the upstream crossing, the north road bends through open
+grassland and turns onto a narrow strip of land between two pools. It passes between the
+gate towers, crosses the paved court and ends at the arched door of the keep. The fortress
+is an exterior. Cliffs and inlets bound the meadow to the north and east.
+
 Twelve repeatable encounters occupy the quarry and lowlands, mostly off the road. Their battles
 use two or three enemies. The crag and meadows south of the stream and the far east have the
 stronger optional groups. Bridge approaches and the quarry work yard stay clear of spawn sites.

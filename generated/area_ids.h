@@ -72,7 +72,7 @@ constexpr bool tileset_has_ambient(uint8_t tileset) {
 }
 // True for a tileset with a map that leaves cells unpainted, which show black.
 constexpr bool tileset_has_outside(uint8_t tileset) {
-    return tileset == TILESET_WORLD || tileset == TILESET_CAVE || tileset == TILESET_DUNGEON || tileset == TILESET_HOUSE;
+    return tileset == TILESET_CAVE || tileset == TILESET_DUNGEON || tileset == TILESET_HOUSE;
 }
 // True for an outdoor tileset, where birds fly overhead.
 constexpr bool tileset_has_sky(uint8_t tileset) {

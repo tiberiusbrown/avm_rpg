@@ -314,7 +314,8 @@ landslide, with a single branch west to the watchtower. The ruin stands at the e
 past the pond. Defeating the guardian opens the road to the abandoned quarry and the southern
 lowlands. The south road crosses a stream and runs into a wildflower meadow. The eastern
 branch reaches a four-towered fortress where two bridges cross the river from the village.
-The river continues south past the settlement. The village houses stand at uneven
+The river continues south past the settlement. The settlement's north road crosses it upstream
+and winds through open meadow to a spired fortress between two pools. The village houses stand at uneven
 distances along winding streets with signs by their doors. Alden's home, Eliza's home, Garrick's
 home, the Shop, the Inn and an abandoned house share the village interiors map: face a door and
 press A to enter, and walk out through the exit at the bottom of the room to leave. The lights-out
