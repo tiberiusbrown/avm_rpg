@@ -312,8 +312,9 @@ southern clearing with the mine door of the laser vault, and the village with it
 walled by cliffs, water and woods. Across the bridge the road runs south to the Stone Guardian's
 landslide, with a single branch west to the watchtower. The ruin stands at the eastern edge,
 past the pond. Defeating the guardian opens the road to the abandoned quarry and the southern
-lowlands, with a stream, two bridges, meadows, woods and a great oak. The eastern branch
-continues to a riverside settlement around a four-towered fortress. The village houses stand at uneven
+lowlands. The south road crosses a stream and runs into a wildflower meadow. The eastern
+branch reaches a four-towered fortress where two bridges cross the river from the village.
+The river continues south past the settlement. The village houses stand at uneven
 distances along winding streets with signs by their doors. Alden's home, Eliza's home, Garrick's
 home, the Shop, the Inn and an abandoned house share the village interiors map: face a door and
 press A to enter, and walk out through the exit at the bottom of the room to leave. The lights-out

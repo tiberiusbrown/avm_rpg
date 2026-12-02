@@ -1257,12 +1257,13 @@ below the landslide. The quarry has stepped faces, a recessed working yard (`Qua
 shut equipment shed and a loading terrace with a ramp. A second path leaves it south to the
 meadow. None of these objects responds to A.
 
-**Southern lowlands** (rows 64–95). The road runs south over a bridge across a stream and ends at
-boulders south of the quarry. The eastern branch continues to a riverside settlement with
-two bridges and a central fortress. Its buildings are exteriors. A second path
-crosses the stream by an east-west bridge and joins that branch, so either bridge alone leads to
-the far bank. East of the road a clearing holds a great oak; in the south-west a nook lies under a
-crag, and open meadow lies between it and the road.
+**Southern lowlands** (rows 64–127). The road crosses a stream below the quarry and runs south
+into the southwestern meadow, where its paving gives way to grass and flowers. A second path
+crosses the same stream by an east-west bridge and joins the eastern road. Either crossing
+leads to the far bank. East of the road a clearing holds a great oak. Low crags, stands
+of round trees and small coves border the meadow. The eastern road reaches the fortress
+settlement on the river from the village. That river passes under both settlement bridges
+and leaves the map to the south. The settlement buildings are exteriors.
 Twelve repeatable encounters occupy the quarry and lowlands, mostly off the road. Their battles
 use two or three enemies. The crag and meadows south of the stream and the far east have the
 stronger optional groups. Bridge approaches and the quarry work yard stay clear of spawn sites.

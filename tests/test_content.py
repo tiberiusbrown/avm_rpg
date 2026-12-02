@@ -1866,8 +1866,8 @@ assert any(at(*cell) in (0xA4, 0xA5, 0xA6) for cell in tower), "tower has no roo
 assert tiles[at(*position("SouthRoadChest"))]["symbol"] == "CHEST_CLOSED"
 ruin_marks = [cell for cell, handler in decor.items() if handler.startswith("decor_scorch_")]
 corner = position("RuinsMark")
-assert not any(at(x, corner[1]) != 255 for x in range(corner[0] + 8, m.width)), (
-    "the ruin belongs at the eastern edge of the old countryside")
+assert any(tiles[at(x, corner[1])]["symbol"].startswith(("TREE", "CLIFF_"))
+           for x in range(corner[0] + 2, corner[0] + 9)), "the ruin should back onto the wooded ridge"
 assert sorted((x - corner[0], y - corner[1], decor[x, y]) for x, y in ruin_marks) == sorted(
     (dx, dy, f"decor_scorch_{quarter}")
     for (dx, dy), quarter in zip(((0, 0), (1, 0), (0, 1), (1, 1)), QUARTERS))
@@ -2013,6 +2013,22 @@ for x, y in southeast_doors:
     assert at(x, y + 1) == symbol_index["ROAD_S"] and (x, y + 1) in streets, (
         f"missing paved approach at {(x, y)}"
     )
+
+# The south road continues past the old rockfall into the open southwestern meadow.
+assert any(x < 64 and y >= 96 for x, y in streets & opened_seen), "the south road stops before the meadow"
+assert all(at(x, y) != 255 for y in range(96, m.height) for x in range(64)), "unfinished southwest meadow"
+
+# Follow the actual water under Bram's bridge, both settlement crossings, and out of the map.
+river, queue = {bram}, deque([bram])
+while queue:
+    for x, y in adjacent(queue.popleft()):
+        if (0 <= x < m.width and 0 <= y < m.height and (x, y) not in river
+                and at(x, y) in WATER | BRIDGES):
+            river.add((x, y))
+            queue.append((x, y))
+town_decks = {cell for cell in streets if cell[0] >= 64 and at(*cell) in BRIDGES}
+assert town_decks and town_decks <= river, "the settlement bridges must span the village river"
+assert any(x >= 64 and y == m.height - 1 for x, y in river), "the village river has no southern outlet"
 
 # The lowland stream has two bridges, and either one alone leads across it.
 decks = {(x, y) for y in range(SOUTHLANDS, 96) for x in range(64) if at(x, y) in BRIDGES}

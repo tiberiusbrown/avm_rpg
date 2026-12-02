@@ -74,8 +74,11 @@ Beetles roam the old cutting, and bats and a ghost haunt the ground near the loa
 
 South of the quarry and the landslide the land opens out, unlike the walled valley around the
 village: meadows, scattered woods and a stream crossed by two bridges, a great old oak in a clearing
-of its own, and quiet nooks under low crags. The road goes on south, to a rockfall. The eastern branch reaches a riverside settlement
-where two bridges link the streets on both banks. Four towers enclose the courtyard of the central fortress.
+of its own, and quiet nooks under low crags. The south road crosses the stream and dwindles
+to broken paving in a wildflower meadow. Low ridges, wooded hollows and stretches of water
+shelter its southern edge. The eastern branch reaches a fortress settlement on the river
+that flows past the village. Two bridges link its streets, and the river winds south beyond
+the last houses. Four towers enclose the courtyard of the central fortress.
 Mushrooms and slimes gather on the damp ground. Wolves range across the far meadow, and the
 ground beneath the crags harbors undead.
 
