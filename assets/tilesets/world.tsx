@@ -1192,7 +1192,7 @@
     <properties>
       <property name="runtime_id" type="int" value="138" />
       <property name="symbol" type="string" value="FENCE_END_WEST" />
-      <property name="collision" type="int" value="61440" />
+      <property name="collision" type="int" value="65280" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>

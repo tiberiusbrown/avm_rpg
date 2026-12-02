@@ -604,7 +604,7 @@ that half is solid. In a vertical run each post overlaps the post behind it.
 | --- | --- | --- | --- |
 | `0x88` | `FENCE_HORIZONTAL` | west, east | bottom half |
 | `0x89` | `FENCE_VERTICAL` | north, south | left half |
-| `0x8A` | `FENCE_END_WEST` | east | bottom-right quadrant |
+| `0x8A` | `FENCE_END_WEST` | east | bottom half |
 | `0x8B` | `FENCE_END_EAST` | west | bottom half |
 | `0x8C` | `FENCE_END_NORTH` | south | bottom-left quadrant |
 | `0x8D` | `FENCE_END_SOUTH` | north | left half |
@@ -620,8 +620,8 @@ Rules for fences:
   shows as a cut rail or a cut post.
 - **Runs end in an end piece.** A horizontal run goes `FENCE_END_WEST`, `FENCE_HORIZONTAL`
   cells, `FENCE_END_EAST`. A vertical run goes `FENCE_END_NORTH`, `FENCE_VERTICAL` cells,
-  `FENCE_END_SOUTH`. `FENCE_END_WEST` and `FENCE_END_NORTH` hold one post, so those ends
-  start half a tile into the cell.
+  `FENCE_END_SOUTH`. The west end post starts two pixels from the left edge, aligned with
+  the posts of a horizontal run. The bottom half is solid across the full tile width.
 - **Corners turn a run.** The four corner pieces are named for their place in a
   rectangular pen. There are no pieces for three-way or four-way junctions.
 - **Fences are half a cell deep.** The top half of a horizontal piece and the right half
@@ -632,9 +632,8 @@ Rules for fences:
   water, forest, rocks or a wall. No fence runs more than two cells with a solid cell along one
   side. The exception is a vertical run west of a barrier: it stands on the left of its cells, so
   ground shows between them. The content test rejects the rest.
-- **An end piece leaves half a cell open.** The top half of `FENCE_END_NORTH` and the left
-  half of `FENCE_END_WEST` are walkable. Where a fence closes a path, put a rock or other full
-  cell beside that half, and check that nothing slips past.
+- **The north end starts half a tile down.** The top half of `FENCE_END_NORTH` is walkable.
+  Where this end closes a path, check that the adjoining barrier covers the gap.
 - **A locked area is listed.** Ground that a fence closes off until later takes a region for the
   area and one for the fence, so that the content test can check both the shut and the opened
   state.
@@ -980,10 +979,9 @@ Check a cell before you rely on it. A cell with no entry here is solid by defaul
   - `0x90`: ramp, solid below the diagonal from bottom-left to top-right (`0xF660`).
   - `0x92`: ramp, solid below the diagonal from top-left to bottom-right (`0xCF0C`).
   - `0x49`: solid on the top half (`0x00FF`).
-  - `0x88`, `0x8B` and `0x98`: solid on the bottom half (`0xFF00`).
+  - `0x88`, `0x8A`, `0x8B` and `0x98`: solid on the bottom half (`0xFF00`).
   - `0x58`, `0x89`, `0x8D` and `0xA9`: solid on the left half (`0x0F0F`).
   - `0x8C` and `0x99`: solid on the bottom-left quadrant (`0x0F00`).
-  - `0x8A`: solid on the bottom-right quadrant (`0xF000`).
   - `0xA8`: top-right quadrant open (`0xFF0F`).
   - `0x5A`: solid on the right half (`0xF0F0`).
   - `0x48`: bottom-right quadrant open (`0x0FFF`).
