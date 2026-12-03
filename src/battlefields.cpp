@@ -2,6 +2,8 @@
 
 #include "tile_ids.h"
 
+#include <cstdlib>
+#include <initializer_list>
 #include <utility>
 
 namespace {
@@ -60,11 +62,12 @@ constexpr uint32_t terrain_hash(uint32_t key) {
     return key ^ (key >> 16);
 }
 
-// Author only floor ('.') and obstacle ('#') cells. The board ID gives each layout its own palette
-// rolls. Hashing coarse patches biases nearby grass cells toward the same density.
+// '.' and '#' pick from the tileset palette. Letters place specific tiles from features in order.
+// The board ID seeds palette rolls. Hashing coarse patches gives nearby grass similar density.
 consteval Terrain terrain(uint8_t tileset, BATTLEFIELD_ID id,
                           char const (&top)[9], char const (&upper)[9],
-                          char const (&lower)[9], char const (&bottom)[9]) {
+                          char const (&lower)[9], char const (&bottom)[9],
+                          std::initializer_list<uint8_t> features = {}) {
     char const* rows[] = {top, upper, lower, bottom};
     auto const& palette = PALETTES[tileset];
     uint32_t seed = ((uint32_t)id + 1) << 8;
@@ -73,8 +76,16 @@ consteval Terrain terrain(uint8_t tileset, BATTLEFIELD_ID id,
     for(uint8_t y = 0; y < BATTLE_ROWS; ++y)
         for(uint8_t x = 0; x < BATTLE_COLUMNS; ++x) {
             uint8_t cell = battle_cell(x, y);
+            char glyph = rows[y][x];
+            if(glyph != '.' && glyph != '#') {
+                if(glyph < 'A' || (unsigned)(glyph - 'A') >= features.size() ||
+                   features.begin()[glyph - 'A'] == TILE_OUTSIDE)
+                    std::abort();
+                result.tiles[cell] = features.begin()[glyph - 'A'];
+                continue;
+            }
             uint32_t roll = terrain_hash(seed + cell);
-            if(rows[y][x] == '#') {
+            if(glyph == '#') {
                 uint8_t tile = palette.obstacle[roll & 3];
                 if(tileset == TILESET_WORLD && tile == TILE_TREE_ROUND &&
                    ((x && rows[y][x - 1] == '#') || (x + 1 < BATTLE_COLUMNS && rows[y][x + 1] == '#') ||
@@ -179,7 +190,7 @@ constexpr Battlefield PROGMEM BATTLEFIELDS[BATTLEFIELD_COUNT] = {
         "........"), NORTH_WEST, SOUTH_EAST>(),
     battlefield<terrain(TILESET_WORLD, BATTLEFIELD_RIVERBANK,
         "........",
-        "...##...",
+        "...#....",
         "........",
         "....#..."), SOUTH_WEST, NORTH_EAST>(),
 
@@ -207,7 +218,7 @@ constexpr Battlefield PROGMEM BATTLEFIELDS[BATTLEFIELD_COUNT] = {
     battlefield<terrain(TILESET_DUNGEON, BATTLEFIELD_VAULT_CRYPT,
         "....#...",
         "........",
-        "....#...",
+        ".....#..",
         "#......."), NORTH_WEST, SOUTH_EAST>(),
     battlefield<terrain(TILESET_DUNGEON, BATTLEFIELD_VAULT_COURT,
         ".......#",
@@ -224,10 +235,88 @@ constexpr Battlefield PROGMEM BATTLEFIELDS[BATTLEFIELD_COUNT] = {
         "........",
         "...#..#.",
         "........",
-        "....#..."), NORTH_WEST, SOUTH_EAST>(),
+        "........"), NORTH_WEST, SOUTH_EAST>(),
     battlefield<terrain(TILESET_HOUSE, BATTLEFIELD_HOUSE_HALL,
         "........",
         "...##...",
         "........",
         "........"), SOUTH_WEST, NORTH_EAST>(),
+
+    battlefield<terrain(TILESET_WORLD, BATTLEFIELD_WOODLAND_PATH,
+        ".A....A.",
+        "...BBBBB",
+        "BBBB....",
+        "..A..A..", {TILE_TREE, TILE_PATH_BROKEN}), WEST_WING, EAST_WING>(),
+    battlefield<terrain(TILESET_WORLD, BATTLEFIELD_QUARRY,
+        "....BAA.",
+        "..AAAB..",
+        ".AABAA..",
+        "AA..C.D.", {TILE_STONE_FLOOR_A, TILE_CUT_BLOCK, TILE_CUT_BLOCKS, TILE_ROCK_PILE}),
+        WEST_WING, NORTH_EAST>(),
+    battlefield<terrain(TILESET_WORLD, BATTLEFIELD_RUINED_WALL,
+        "........",
+        "A..B.A..",
+        "...B....",
+        "..CB...C", {TILE_RUIN_WALL, TILE_PATH_BROKEN, TILE_RUIN_PILLAR}), NORTH_WEST, SOUTH_EAST>(),
+
+    battlefield<terrain(TILESET_CAVE, BATTLEFIELD_CAVE_ROCKFALL,
+        "...ABC..",
+        "..E.DE..",
+        "....H.GF",
+        "........", {CAVE_TILE_WALL_END_LEFT, CAVE_TILE_WALL_CRACKED, CAVE_TILE_WALL_END_RIGHT,
+                     CAVE_TILE_BOULDER, CAVE_TILE_RUBBLE, CAVE_TILE_STALAGMITES,
+                     CAVE_TILE_PUDDLE, CAVE_TILE_FLOOR_MOSS}), WEST_WING, SOUTH_EAST>(),
+    battlefield<terrain(TILESET_CAVE, BATTLEFIELD_MINE_TRACKS,
+        "..#.....",
+        "AAAABAAA",
+        "........",
+        ".#......", {CAVE_TILE_RAIL_HORIZONTAL, CAVE_TILE_MINECART}), NORTH_WEST, SOUTH_EAST>(),
+    battlefield<terrain(TILESET_CAVE, BATTLEFIELD_CRYSTAL_POOL,
+        ".E.AB.E.",
+        "...CD...",
+        "........",
+        "........", {CAVE_TILE_POOL_TOP_LEFT, CAVE_TILE_POOL_TOP_RIGHT,
+                     CAVE_TILE_POOL_BOTTOM_LEFT, CAVE_TILE_POOL_BOTTOM_RIGHT, CAVE_TILE_CRYSTAL_TALL}),
+        SOUTH_WEST, EAST_WING>(),
+
+    // The middle row is the walking lane. Staggered recesses give Glide room to zigzag.
+    battlefield<terrain(TILESET_DUNGEON, BATTLEFIELD_VAULT_PASSAGE,
+        "..A.A...",
+        "........",
+        "...B.B..",
+        "..CDDE..", {DUNGEON_TILE_WALL_PILLAR, DUNGEON_TILE_EDGE_TOP_LEFT_RIGHT,
+                     DUNGEON_TILE_WALL_END_LEFT, DUNGEON_TILE_WALL, DUNGEON_TILE_WALL_END_RIGHT}),
+        WEST_WING, EAST_WING>(),
+    battlefield<terrain(TILESET_DUNGEON, BATTLEFIELD_VAULT_SHRINE,
+        "...ABA..",
+        "..C...C.",
+        "........",
+        "........", {DUNGEON_TILE_BRAZIER, DUNGEON_TILE_ALTAR, DUNGEON_TILE_STATUE}),
+        NORTH_WEST, SOUTH_EAST>(),
+    battlefield<terrain(TILESET_DUNGEON, BATTLEFIELD_VAULT_TOMBS,
+        "..A..A..",
+        "..B..B..",
+        "........",
+        ".C.D..C.", {DUNGEON_TILE_TOMB_HEAD, DUNGEON_TILE_TOMB_FOOT, DUNGEON_TILE_URN, DUNGEON_TILE_BONES}),
+        WEST_WING, NORTH_EAST>(),
+
+    battlefield<terrain(TILESET_HOUSE, BATTLEFIELD_HOUSE_DINING_ROOM,
+        "...ABC..",
+        "...D.D..",
+        "........",
+        "........", {HOUSE_TILE_TABLE_LEFT, HOUSE_TILE_TABLE_MIDDLE, HOUSE_TILE_TABLE_RIGHT,
+                     HOUSE_TILE_CHAIR_NORTH}), WEST_WING, EAST_WING>(),
+    battlefield<terrain(TILESET_HOUSE, BATTLEFIELD_HOUSE_KITCHEN,
+        ".ABC.D..",
+        "........",
+        "........",
+        "..E..F..", {HOUSE_TILE_COUNTER_LEFT, HOUSE_TILE_COUNTER_SINK, HOUSE_TILE_COUNTER_RIGHT,
+                     HOUSE_TILE_STOVE, HOUSE_TILE_TABLE, HOUSE_TILE_BARREL}),
+        SOUTH_WEST, NORTH_EAST>(),
+    battlefield<terrain(TILESET_HOUSE, BATTLEFIELD_HOUSE_LIBRARY,
+        ".AB...B.",
+        ".....C..",
+        "....ED..",
+        "........", {HOUSE_TILE_BOOKCASE, HOUSE_TILE_BOOKCASE_SPARSE, HOUSE_TILE_TABLE_CANDLE,
+                     HOUSE_TILE_CHAIR_NORTH, HOUSE_TILE_RUG_SMALL}), SOUTH_WEST, EAST_WING>(),
 };

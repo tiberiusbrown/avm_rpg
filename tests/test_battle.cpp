@@ -2510,6 +2510,45 @@ static void target_frames() {
     }
 }
 
+static void check_battlefield_routes(uint8_t field, uint32_t open_cells,
+                                     uint32_t party_cells, uint32_t enemy_cells) {
+    game = {};
+    game.party.count = 1;
+    game.party.members[0] = party_new_member(NPC_ALDEN, MOVEMENT_STEP, ATTACK_STRIKE);
+    BattleState state{};
+    state.field = field;
+    state.unit_count = 1;
+    state.units[0] = {0, 10, battle_party_id(0), BATTLE_PARTY};
+
+    for(uint8_t movement = 0; movement < MOVEMENT_CLASS_COUNT; ++movement) {
+        game.party.members[0].movement_class = (MOVEMENT_CLASS)movement;
+        uint32_t unvisited = open_cells;
+        for(uint8_t start = 0; start < BATTLE_CELLS; ++start) {
+            uint32_t reached = uint32_t(1) << start;
+            if(!(unvisited & reached))
+                continue;
+            uint8_t queue[BATTLE_CELLS] = {start};
+            uint8_t queued = 1;
+            for(uint8_t next = 0; next < queued; ++next) {
+                state.units[0].cell = queue[next];
+                for(uint8_t dest = 0; dest < BATTLE_CELLS; ++dest) {
+                    uint32_t bit = uint32_t(1) << dest;
+                    if((unvisited & ~reached & bit) && battle_can_move_to(state, 0, dest)) {
+                        reached |= bit;
+                        queue[queued++] = dest;
+                    }
+                }
+            }
+            if(movement == MOVEMENT_STEP)
+                CHECK(reached == open_cells);
+            // Every legal starting cell has a route to the other side with this class.
+            if(reached & (party_cells | enemy_cells))
+                CHECK((reached & party_cells) && (reached & enemy_cells));
+            unvisited &= ~reached;
+        }
+    }
+}
+
 static void random_battle_deployment() {
     CHECK(battlefields_for_area(AREA_OUTDOOR) == BATTLEFIELDS_WORLD);
     CHECK(battlefields_for_tileset(TILESET_CAVE) == BATTLEFIELDS_CAVE);
@@ -2518,10 +2557,17 @@ static void random_battle_deployment() {
 
     bool obstacle_seen[TILESET_COUNT][256]{};
     uint8_t obstacle_types[TILESET_COUNT]{};
+    uint8_t field_counts[TILESET_COUNT]{};
     for(uint8_t field = 0; field < BATTLEFIELD_COUNT; ++field) {
         auto const& board = BATTLEFIELDS[field];
+        CHECK(board.tileset < TILESET_COUNT);
+        ++field_counts[board.tileset];
         CHECK(battlefields_for_tileset(board.tileset) & battlefields(field));
-        uint8_t party_cells = 0, enemy_cells = 0;
+        for(uint8_t prior = 0; prior < field; ++prior)
+            if(BATTLEFIELDS[prior].tileset == board.tileset)
+                CHECK(memcmp(BATTLEFIELDS[prior].blocked, board.blocked, sizeof(board.blocked)) != 0);
+        uint8_t party_count = 0, enemy_count = 0;
+        uint32_t open_cells = 0, party_cells = 0, enemy_cells = 0;
         uint8_t sparse = 0, dense = 0, flowers = 0;
         for(uint8_t cell = 0; cell < BATTLE_CELLS; ++cell) {
             uint8_t x = battle_column(cell), y = battle_row(cell);
@@ -2530,7 +2576,8 @@ static void random_battle_deployment() {
             CHECK(!party || !enemy);
             CHECK(battle_blocked(field, cell) == oracle_blocked(field, x, y));
             uint8_t tile = board.tiles[cell];
-            if(battle_blocked(field, cell)) {
+            bool blocked = battle_blocked(field, cell);
+            if(blocked) {
                 if(!obstacle_seen[board.tileset][tile]) {
                     obstacle_seen[board.tileset][tile] = true;
                     ++obstacle_types[board.tileset];
@@ -2542,8 +2589,18 @@ static void random_battle_deployment() {
                          tile == TILE_GRASS_16 || tile == TILE_GRASS_17;
                 flowers += tile == TILE_FLOWERS_26 || tile == TILE_FLOWERS_27;
             }
-            party_cells += party && !battle_blocked(field, cell);
-            enemy_cells += enemy && !battle_blocked(field, cell);
+            if(!blocked) {
+                uint32_t bit = uint32_t(1) << cell;
+                open_cells |= bit;
+                if(party) {
+                    ++party_count;
+                    party_cells |= bit;
+                }
+                if(enemy) {
+                    ++enemy_count;
+                    enemy_cells |= bit;
+                }
+            }
             for(uint8_t other = 0; other < BATTLE_CELLS; ++other) {
                 int step = 0;
                 if(cell != other && y == battle_row(other))
@@ -2558,17 +2615,23 @@ static void random_battle_deployment() {
                 CHECK(((board.screened[cell][other / 8] >> (other % 8)) & 1) == screened);
             }
         }
-        CHECK(party_cells >= BATTLE_SIDE_CAPACITY && enemy_cells >= BATTLE_SIDE_CAPACITY);
-        if(board.tileset == TILESET_WORLD)
-            CHECK(sparse && dense && flowers >= 3 && flowers <= 4);
+        CHECK(party_count >= BATTLE_SIDE_CAPACITY && enemy_count >= BATTLE_SIDE_CAPACITY);
+        check_battlefield_routes(field, open_cells, party_cells, enemy_cells);
+        if(board.tileset == TILESET_WORLD) {
+            unsigned grass_and_flowers = sparse + dense + flowers;
+            CHECK(sparse && dense && flowers >= grass_and_flowers / 8 &&
+                  flowers <= (grass_and_flowers + 7) / 8);
+        }
     }
     for(uint8_t count : obstacle_types)
         CHECK(count >= 2);
+    for(uint8_t count : field_counts)
+        CHECK(count >= 6);
 
-    constexpr auto selection =
-        battlefields(BATTLEFIELD_MEADOW, BATTLEFIELD_MINE_CROSSING, BATTLEFIELD_HOUSE_HALL);
-    constexpr BattleEncounter encounter =
-        battle_encounter(selection, ENEMY_WOLF, ENEMY_BRUTE, ENEMY_WOLF, ENEMY_BRUTE);
+    constexpr auto mixed =
+        battlefields(BATTLEFIELD_MEADOW, BATTLEFIELD_CAVE_ROCKFALL, BATTLEFIELD_HOUSE_LIBRARY);
+    BattleEncounter encounter =
+        battle_encounter(mixed, ENEMY_WOLF, ENEMY_BRUTE, ENEMY_WOLF, ENEMY_BRUTE);
     CHECK(battle_encounter_valid(&encounter));
     CHECK(!battle_encounter_valid(nullptr));
     for(auto fields : {BattlefieldSelection(0), battlefields(BATTLEFIELD_COUNT)}) {
@@ -2587,35 +2650,39 @@ static void random_battle_deployment() {
     game.party.count = PARTY_CAPACITY;
     for(auto& member : game.party.members)
         member.hp = 10;
-    BattlefieldSelection seen = 0;
-    uint32_t party_positions = 0, enemy_positions = 0;
-    for(uint16_t seed = 1; seed <= 256; ++seed) {
-        game.rng = seed;
-        BattleState state;
-        battle_begin(state, &encounter);
-        CHECK(state.unit_count == BATTLE_UNIT_CAPACITY);
-        CHECK(selection & battlefields(state.field));
-        seen |= battlefields(state.field);
-        uint32_t occupied = 0;
-        for(uint8_t i = 0; i < state.unit_count; ++i) {
-            auto const& unit = state.units[i];
-            auto const& board = BATTLEFIELDS[state.field];
-            auto const& area = unit.team == BATTLE_PARTY ? board.party_area : board.enemy_area;
-            uint32_t bit = uint32_t(1) << unit.cell;
-            CHECK(area.contains(battle_column(unit.cell), battle_row(unit.cell)));
-            CHECK(!battle_blocked(state.field, unit.cell) && !(occupied & bit));
-            occupied |= bit;
+    for(auto selection : {mixed, BATTLEFIELDS_ALL, BATTLEFIELDS_WORLD, BATTLEFIELDS_CAVE,
+                          BATTLEFIELDS_DUNGEON, BATTLEFIELDS_HOUSE}) {
+        encounter.fields = selection;
+        BattlefieldSelection seen = 0;
+        uint32_t party_positions = 0, enemy_positions = 0;
+        for(uint16_t seed = 1; seed <= 256; ++seed) {
+            game.rng = seed;
+            BattleState state;
+            battle_begin(state, &encounter);
+            CHECK(state.unit_count == BATTLE_UNIT_CAPACITY);
+            CHECK(selection & battlefields(state.field));
+            seen |= battlefields(state.field);
+            uint32_t occupied = 0;
+            for(uint8_t i = 0; i < state.unit_count; ++i) {
+                auto const& unit = state.units[i];
+                auto const& board = BATTLEFIELDS[state.field];
+                auto const& area = unit.team == BATTLE_PARTY ? board.party_area : board.enemy_area;
+                uint32_t bit = uint32_t(1) << unit.cell;
+                CHECK(area.contains(battle_column(unit.cell), battle_row(unit.cell)));
+                CHECK(!battle_blocked(state.field, unit.cell) && !(occupied & bit));
+                occupied |= bit;
+            }
+            party_positions |= uint32_t(1) << state.units[0].cell;
+            enemy_positions |= uint32_t(1) << state.units[BATTLE_SIDE_CAPACITY].cell;
+            CHECK(game.rng != seed);
+            game.rng = seed;
+            BattleState repeated;
+            battle_begin(repeated, &encounter);
+            CHECK(!memcmp(&state, &repeated, sizeof(state)));
         }
-        party_positions |= uint32_t(1) << state.units[0].cell;
-        enemy_positions |= uint32_t(1) << state.units[BATTLE_SIDE_CAPACITY].cell;
-        CHECK(game.rng != seed);
-        game.rng = seed;
-        BattleState repeated;
-        battle_begin(repeated, &encounter);
-        CHECK(!memcmp(&state, &repeated, sizeof(state)));
+        CHECK(seen == selection);
+        CHECK((party_positions & (party_positions - 1)) && (enemy_positions & (enemy_positions - 1)));
     }
-    CHECK(seen == selection);
-    CHECK((party_positions & (party_positions - 1)) && (enemy_positions & (enemy_positions - 1)));
 }
 
 static constexpr BattleEncounter MIXED_CAVE_FIXTURE =

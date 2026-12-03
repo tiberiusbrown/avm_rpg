@@ -842,7 +842,19 @@ The choice count is derived from level and learned ranks. Learned movement rank 
 - Zero-HP party members do not deploy in subsequent encounters until revived/rested. Battle outcome is victory/defeat, never a draw. Defeat returns to the title screen rather than applying quest rewards.
 - Victory writes surviving and fallen party HP back to saved members; grants each roster member (including those not deployed or at 0 HP) **2 XP** and victory AP recovery; credits **3 G for each deployed enemy** plus any equipment gold bonus, subject to wallet cap. Then, if Alden is at 0 HP, **Alden revives with 1 HP**; other fallen members stay down.
 
-**Battlefield IDs:** world (`BATTLEFIELD_GROVE`, `MEADOW`, `RIVERBANK`); cave (`MINE_GALLERY`, `MINE_CROSSING`, `MINE_CHAMBER`); dungeon (`VAULT_HALL`, `VAULT_CRYPT`, `VAULT_COURT`); house (`HOUSE_TAVERN`, `HOUSE_STORE`, `HOUSE_HALL`). Each tileset selects its three boards. No authored encounter uses the cave or dungeon boards. Geometry and obstacles reside in `src/battlefields.cpp`.
+Each tileset supplies six boards. Geometry and obstacles reside in `src/battlefields.cpp`.
+
+| Tileset | Battlefield IDs |
+|---|---|
+| World | `BATTLEFIELD_GROVE`, `BATTLEFIELD_MEADOW`, `BATTLEFIELD_RIVERBANK`, `BATTLEFIELD_WOODLAND_PATH`, `BATTLEFIELD_QUARRY`, `BATTLEFIELD_RUINED_WALL` |
+| Cave | `BATTLEFIELD_MINE_GALLERY`, `BATTLEFIELD_MINE_CROSSING`, `BATTLEFIELD_MINE_CHAMBER`, `BATTLEFIELD_CAVE_ROCKFALL`, `BATTLEFIELD_MINE_TRACKS`, `BATTLEFIELD_CRYSTAL_POOL` |
+| Dungeon | `BATTLEFIELD_VAULT_HALL`, `BATTLEFIELD_VAULT_CRYPT`, `BATTLEFIELD_VAULT_COURT`, `BATTLEFIELD_VAULT_PASSAGE`, `BATTLEFIELD_VAULT_SHRINE`, `BATTLEFIELD_VAULT_TOMBS` |
+| House | `BATTLEFIELD_HOUSE_TAVERN`, `BATTLEFIELD_HOUSE_STORE`, `BATTLEFIELD_HOUSE_HALL`, `BATTLEFIELD_HOUSE_DINING_ROOM`, `BATTLEFIELD_HOUSE_KITCHEN`, `BATTLEFIELD_HOUSE_LIBRARY` |
+
+Each board has two disjoint deployment rectangles with at least four open cells each. On empty
+terrain every legal starting cell has a route to the opposing deployment rectangle for each base
+movement class. Cave Rockfall uses a cracked wall, fallen rocks and stalagmites to break up
+firing lanes. Cave and dungeon boards await authored encounters.
 
 ### 6.2 Enemy type presets
 

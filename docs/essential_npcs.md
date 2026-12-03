@@ -431,19 +431,22 @@ selection pins the encounter to one board.
 
 Author new boards in `src/battlefields.cpp` and add their IDs and default groups in
 `src/battle.h`. Pass the tileset, board ID and four eight-character rows to `terrain()`.
-Use `.` for open ground and `#` for obstacles. The board ID seeds compile-time palette
-selection, giving outdoor boards patches of sparse and dense grass with roughly one
-flower tile per eight open cells. Each tileset supplies its own floor, accent and obstacle
-palette. The tile choices are stored in flash.
+Use `.` for open ground and `#` for obstacles from the tileset's palette. Use `A`, `B`, `C`
+and subsequent letters for tiles listed after the four rows, in order. These tiles take
+their collision from the tileset, so the same notation works for walkable features such as
+tracks and for obstacles such as furniture. Use matching pieces for features that occupy
+several tiles, and face chairs toward their table. The board ID seeds the compile-time palette
+rolls. Outdoor palette rolls mix patches of sparse and dense grass with occasional flowers.
+The resulting tile choices are stored in flash.
 
 Each board has separate party and enemy rectangles in zero-based `{x, y, width, height}`
 cell coordinates. They must fit the board, remain disjoint, and each contain at least four
-unobstructed cells. Compile-time checks use
-tileset collision metadata to validate both rectangles and generate the blocking and
-screening masks used by combat.
+unobstructed cells. Keep the floor connected for Step and give every starting cell a route
+to the opposite deployment area for each movement class on an empty board. Glide moves
+diagonally and stays on one checkerboard color. Vault moves two cells orthogonally, so it
+also needs routes from both row and column parities. Compile-time checks validate the deployment
+rectangles and generate the blocking and screening masks. The battle tests check the routes.
 
 On entry, the game selects one board uniformly and draws an open cell for each living
 unit from its side's rectangle, without replacement. Battlefield and deployment rolls use the
-game's shared RNG.
-The rectangle metadata also identifies the legal starting area for a future party placement
-screen.
+game's shared RNG. The party rectangle also defines the legal starting cells during Formation.

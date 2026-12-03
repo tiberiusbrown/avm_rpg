@@ -453,8 +453,10 @@ choose Save.
 
 Battles use an 8×4 battlefield distinct from the overworld. An encounter randomly chooses one
 board from its selection, then randomly deploys each side in its own rectangle. Living units
-start on distinct, unobstructed cells. There are three boards each for the world, cave, dungeon,
-and house tilesets. See the [battlefield authoring guide](docs/essential_npcs.md#battlefield-selection).
+start on distinct, unobstructed cells, with room for four per side on every board. There are six
+boards each for the world, cave, dungeon, and house tilesets. Layouts include a cave rockfall,
+a narrow stone passage, and furnished rooms. See the
+[battlefield authoring guide](docs/essential_npcs.md#battlefield-selection).
 
 - Entering and leaving battle fades through black with a fixed 4x4 ordered dither. Each half
   takes eight frames at 50 Hz (160 ms), with the world and battle state paused. The cursor appears
