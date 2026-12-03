@@ -1625,10 +1625,11 @@ static void utility_weights() {
     int16_t start = battle_score(base, BATTLE_ENEMY, 0);
     BattleState hurt = base;
     hurt.units[0].hp = 3;
-    CHECK(battle_score(hurt, BATTLE_ENEMY, 0) - start == 360);
+    // The normal health value now includes the discount for a unit left at 3 HP.
+    CHECK(battle_score(hurt, BATTLE_ENEMY, 0) - start == 450);
     BattleState weakened = base;
     weakened.units[2].hp = 2;
-    CHECK(battle_score(weakened, BATTLE_ENEMY, 0) - start == -300);
+    CHECK(battle_score(weakened, BATTLE_ENEMY, 0) - start == -480);
     // A stepping enemy one cell closer to attacking gains 20 for the gap sum and 20 more when it is
     // the nearest enemy. The fighter at (6,1) is four cells from (0,3)'s line, not nearer than
     // (7,3).
@@ -1651,6 +1652,10 @@ static void utility_weights() {
     BattleState spearman = archer;
     spearman.units[0].id = BATTLE_TEST_SPEARMAN;
     CHECK(battle_score(archer, BATTLE_ENEMY, 0) - battle_score(spearman, BATTLE_ENEMY, 0) == -80);
+    BattleState archer_turn = archer;
+    archer_turn.turn = BATTLE_PARTY;
+    CHECK(battle_score(archer_turn, BATTLE_ENEMY, 0) - battle_score(archer, BATTLE_ENEMY, 0) ==
+          -160);
     // Two equally good shots still leave the party one strike on its turn.
     BattleState two_archers = archer;
     two_archers.units[2].cell = cell(4, 3);
@@ -1660,7 +1665,7 @@ static void utility_weights() {
     // Losing one HP also makes the archer's shot lethal at base damage.
     BattleState killable = archer;
     --killable.units[1].hp;
-    CHECK(battle_score(killable, BATTLE_ENEMY, 0) - battle_score(archer, BATTLE_ENEMY, 0) == -195);
+    CHECK(battle_score(killable, BATTLE_ENEMY, 0) - battle_score(archer, BATTLE_ENEMY, 0) == -285);
     // A unit in the line blocks the shot, so the two score the same.
     BattleState archer_blocked = archer;
     archer_blocked.units[2].cell = cell(2, 1);

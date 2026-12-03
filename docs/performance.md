@@ -469,6 +469,38 @@ and per-battle CSVs under `build/ai-strength/`. Run
 `python3 build/ai-strength/run.py stock production` after building the harness
 targets. Add `--seed-offset 4000` for the fresh replay.
 
+### Low-HP valuation and initiative (2026-12-02)
+
+The follow-up froze the tactical-search commit (`b1a5210`) as its control. On the
+same 20,000 side-swapped battles, lowering a unit's survival bonus by 90 utility
+per HP below 4 increased the candidate's win rate to 51.97%. Tripling the strike
+weight for the side to act, up from doubling it, won 50.40% on its own. The two
+changes together won 10,478 battles (52.39%), including 3,750 on the enemy side
+against a control mirror of 3,481. A fresh 20,000-battle replay returned 52.48%.
+
+The pilot also screened stronger elimination bonuses, stored AP, attack damage
+estimates, approach weights, deepening reserves, and selective reply changes.
+Larger elimination bonuses lost strength. Smaller deepening reserves spent more
+nodes without a clear gain in the pilot. The follow-up reuses the root action's
+existing stack entry during reply unwinding, lowering the complete shipping stack
+bound from 255 to 251 bytes.
+
+AVM time at 16 MHz, including the thinking indicator
+
+| Decision fixtures | Measure | Control | Follow-up |
+|---|---|---:|---:|
+| Original 17 | Mean | 358 ms | 356 ms |
+| Original 17 | 95th percentile | 756 ms | 775 ms |
+| Original 17 | Slowest | 1,051 ms | 1,026 ms |
+| 80 fixed opening, mid-battle, and high-work positions | Mean | 572 ms | 546 ms |
+| 80 fixed positions | 95th percentile | 1,353 ms | 1,328 ms |
+| 80 fixed positions | Slowest | 1,469 ms | 1,466 ms |
+
+Five of the 80 individual positions took over 15% longer. A change to the
+position score can change which deepening iterations a given board finishes.
+The aggregate timings and fixed-position measurements are in
+`build/ai-strength-next/` with the original and fresh-seed battle results.
+
 ### Attack ordering and bounded leaf scoring (2026-11-30)
 
 At a non-root node with a finite cutoff score and multiple unit actions, the search tries an

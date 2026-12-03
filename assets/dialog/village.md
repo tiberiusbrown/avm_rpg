@@ -11,10 +11,10 @@ ROOK: The other night I could have sworn I saw a bat the size of a dog.
 ROOK: It went flapping over the rooftops, and I haven't slept right since.
 
 ## rook_hunt
-ROOK: Bram says you're going after that bat. See? I told everyone I wasn't dreaming!
+ROOK: Bram says you're going after that giant bat. See? I told everyone I wasn't dreaming!
 
 ## rook_relieved
-ROOK: So it was real, and now it's gone. I may finally get a night's sleep.
+ROOK: So the giant bat was real, and now it's gone. I may finally get a night's sleep.
 
 ## willa
 WILLA: Someone keeps the torches by that old mine burning, and it certainly isn't me.
@@ -29,6 +29,6 @@ HAMLIN: The river's running high. With nobody allowed over the bridge, the fish 
 HAMLIN: So Bram's opened the bridge. The fish were getting used to having the far bank to themselves.
 
 ## petra
-PETRA: Nobody has lived in that old house for years.
+PETRA: Nobody's lived in that old house for years.
 
 PETRA: Still, some nights I hear something heavy scraping across its floor.

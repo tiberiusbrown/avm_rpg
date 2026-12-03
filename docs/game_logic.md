@@ -810,10 +810,11 @@ The choice count is derived from level and learned ranks. Learned movement rank 
   newly legal attack from the responder. It orders these replies by estimated kills, HP
   damage, and reflected damage, then resolves the best one using the ordinary search rules.
   The reply counts against the normal budget and can lower the position score.
-- The position score values surviving units and remaining HP on both sides and uses the best
-  immediate strike available to each side. Base damage,
-  likely kills, formation bonuses, and clear ranged attacks outside ordinary return range count
-  toward the threat. A blocked firing lane counts as additional distance to an attack.
+- The position score values surviving units and remaining HP on both sides. A living unit below
+  4 HP loses part of its survival value for each HP below that threshold. The best immediate
+  strike is worth three times as much for the side that acts next. Base damage, likely kills,
+  formation bonuses, and clear ranged attacks outside ordinary return range count toward the
+  threat. A blocked firing lane counts as additional distance to an attack.
 - The enemy applies a penalty to a prospective move's nonterminal search score when the move
   deals no damage and increases the mover's minimum geometric attack gap to any living party
   member. The gap uses the mover's base attack class and the party's positions before the move.

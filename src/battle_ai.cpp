@@ -9,13 +9,17 @@ static constexpr int16_t UTILITY_PARTY_UNIT = 600;
 static constexpr int16_t UTILITY_PARTY_HP = 180;
 static constexpr int16_t UTILITY_ENEMY_HP = 150;
 static constexpr int16_t UTILITY_HP_SCALE = 30;
+// A survivor near defeat has fewer useful moves left, even before its side loses the unit.
+static constexpr uint8_t LOW_HP_THRESHOLD = 4;
+static constexpr int16_t UTILITY_LOW_HP = 90;
 // Per half move each enemy still needs before it can attack its nearest party member, and again for
 // the enemy closest to attacking. A unit that covers two cells in one move needs one half move per
 // cell, and any other unit needs two, so a cell is worth 20 to a stepping unit.
 static constexpr int16_t UTILITY_GAP = 10;
 static constexpr int16_t UTILITY_NEAREST = 10;
-// Each side can take one action per turn. Score its best available strike and double the
-// threat of the side that acts next. Damage and lethality use the class's base damage.
+// Each side can take one action per turn. Give the best available strike more weight for the
+// side that acts next. Damage and lethality use the class's base damage.
+static constexpr uint8_t UTILITY_TEMPO = 3;
 static constexpr uint8_t UTILITY_STRIKE = 30;
 static constexpr uint8_t UTILITY_STRIKE_DAMAGE = 10;
 static constexpr uint8_t UTILITY_STRIKE_KILL = 45;
@@ -275,7 +279,7 @@ static constexpr uint8_t MAX_ATTACK_GAP = [] {
     return largest;
 }();
 // The root's adjusted window must keep positional scores and terminal scores disjoint.
-static_assert(POSITION_SCORE_LIMIT + 2 * STRIKE_BOUND +
+static_assert(POSITION_SCORE_LIMIT + UTILITY_TEMPO * STRIKE_BOUND +
                   2 * MAX_ATTACK_GAP * (BATTLE_SIDE_CAPACITY * UTILITY_GAP + UTILITY_NEAREST) +
                   RETREAT_PENALTY <
               BATTLE_SCORE_PARTY_WIN);
@@ -337,14 +341,17 @@ RPG_NOINLINE static int16_t material_utility(BattleState const& state, uint8_t& 
         BattleUnit const& unit = state.units[i];
         if(!unit.hp)
             continue;
+        int16_t low_hp = unit.hp < LOW_HP_THRESHOLD
+                             ? (LOW_HP_THRESHOLD - unit.hp) * UTILITY_LOW_HP
+                             : 0;
         if(unit.team == BATTLE_PARTY) {
             party_mask |= bit;
             health -= (int16_t)((UTILITY_PARTY_HP / UTILITY_HP_SCALE) * (uint16_t)unit.hp);
-            material -= UTILITY_PARTY_UNIT;
+            material -= UTILITY_PARTY_UNIT - low_hp;
         } else {
             enemy_mask |= bit;
             health += (int16_t)((UTILITY_ENEMY_HP / UTILITY_HP_SCALE) * (uint16_t)unit.hp);
-            material += UTILITY_ENEMY_UNIT;
+            material += UTILITY_ENEMY_UNIT - low_hp;
         }
     }
     // Beyond 27,000 utility from health, the living-unit bonuses cannot bring the final value
@@ -465,8 +472,8 @@ RPG_NOINLINE static int16_t score_position(BattleState const& state, BATTLE_TEAM
     uint8_t party_mask = 0, enemy_mask = 0;
     int16_t utility = material_utility(state, party_mask, enemy_mask);
     if constexpr(bounded) {
-        // The other side acts next in a nonterminal leaf. Its strikes are worth twice as
-        // much. Gap penalties favor the party and hurt the enemy.
+        // The other side acts next in a nonterminal leaf and gets the extra strike weight.
+        // Gap penalties favor the party and hurt the enemy.
         int16_t material = side == BATTLE_ENEMY ? utility : (int16_t)-utility;
         int16_t gap = rules.gap_bound;
         if(party_mask && enemy_mask) {
@@ -474,7 +481,7 @@ RPG_NOINLINE static int16_t score_position(BattleState const& state, BATTLE_TEAM
             // Keep the fail-low value in the positional range even if alpha is a win score.
             if(upper <= alpha)
                 return upper;
-            if(material - 2 * STRIKE_BOUND - (side == BATTLE_ENEMY ? gap : 0) >= beta)
+            if(material - UTILITY_TEMPO * STRIKE_BOUND - (side == BATTLE_ENEMY ? gap : 0) >= beta)
                 return beta;
         }
     }
@@ -485,9 +492,9 @@ RPG_NOINLINE static int16_t score_position(BattleState const& state, BATTLE_TEAM
     if(extended)
         extended_threats(state, extended, best);
     if(state.turn == BATTLE_ENEMY)
-        utility += 2 * best.enemy - best.party;
+        utility += UTILITY_TEMPO * best.enemy - best.party;
     else
-        utility += best.enemy - 2 * best.party;
+        utility += best.enemy - UTILITY_TEMPO * best.party;
     utility = utility < -POSITION_SCORE_LIMIT ? -POSITION_SCORE_LIMIT
               : utility > POSITION_SCORE_LIMIT ? POSITION_SCORE_LIMIT
                                                : utility;
@@ -952,7 +959,6 @@ search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t fi
     SearchPly& top = plies[0];
     top.alpha = (int16_t)-SCORE_INFINITE;
     start(0, root, 0, depth, first);
-    uint8_t root_child = 0;
     uint8_t root_best = 0;
     bool root_retreat = false;
 
@@ -982,7 +988,7 @@ search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t fi
                     score = shift_retreat_score(score, -RETREAT_PENALTY);
                 }
                 if(score > parent_node.alpha)
-                    root_best = root_child;
+                    root_best = battle_action_scratch[taken - 1];
             }
             if(absorb(parent_node, score, ply) && !(taken & DEFERRED_ORDER))
                 note_cutoff(ply == 0 ? root : ply_state[ply - 1], ply,
@@ -1027,7 +1033,6 @@ search_tree(BattleState const& root, uint8_t depth, uint16_t budget, uint16_t fi
             battle_simulate_action(child, battle_unpack(packed));
 
         if(ply == 0) {
-            root_child = packed;
             root_retreat = penalize_retreats && !pass && !child.ended &&
                            is_quiet_retreat(root, child, battle_unpack(packed));
             // Search this candidate against the unpenalized threshold needed to beat the best

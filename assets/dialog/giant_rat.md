@@ -36,6 +36,6 @@ ELIZA: You should tell Bram about this. He's been fretting over strange creature
 SYSTEM: Press B to access the Supplies menu, where you can use potions and other items to restore your party.
 
 ## grateful
-ELIZA: Thank you again, Alden. My home is quiet at last, and I can tend my garden in peace.
+ELIZA: Thank you again, Alden. That giant rat was really scary, but now I can tend my garden in peace.
 
 ELIZA: If you're ever worn out, Corwin lets rooms at the inn. Don't push yourself too hard.

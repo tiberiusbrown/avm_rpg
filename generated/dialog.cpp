@@ -17,8 +17,8 @@ void stuck() {
 namespace bram {
 
 void blocked() {
-    ::dialog_show(NPC_BRAM, F("Sorry, I can't let you pass right now. Some strange creatures "
-                              "have appeared beyond the river, and they're rather violent."));
+    ::dialog_show(NPC_BRAM, F("Sorry, I can't let you pass right now. There's some strange "
+                              "creatures beyond the river... nasty kinds."));
 }
 
 void rat_reply() {
@@ -81,8 +81,8 @@ void supplies_hint() {
 }
 
 void grateful() {
-    ::dialog_show(NPC_ELIZA, F("Thank you again, Alden. My home is quiet at last, and I can tend "
-                               "my garden in peace."));
+    ::dialog_show(NPC_ELIZA, F("Thank you again, Alden. That giant rat was really scary, but now "
+                               "I can tend my garden in peace."));
     ::dialog_show(NPC_ELIZA, F("If you're ever worn out, Corwin lets rooms at the inn. Don't "
                                "push yourself too hard."));
 }
@@ -175,8 +175,8 @@ void odile() {
 namespace inscription_shrine {
 
 void lantern() {
-    ::dialog_show(NPC_ALDEN, F("An old lantern.... Where its pale light falls, marks appear on "
-                               "the stones!"));
+    ::dialog_show(NPC_ALDEN, F("A magic lantern.... Wait, what's happening?"));
+    ::dialog_show(NPC_NONE, F("Magical light swirls around you!"));
 }
 
 } // namespace inscription_shrine
@@ -184,17 +184,19 @@ void lantern() {
 namespace missing_watchman {
 
 void send() {
-    ::dialog_show(NPC_BRAM, F("I sent Garrick, one of our watch, to look into sightings like "
-                              "these near the old watchtower beyond the river."));
-    ::dialog_show(NPC_BRAM, F("He hasn't come back."));
-    ::dialog_show(NPC_BRAM, F("You can handle yourself, so I'm asking you. Please find Garrick. "
-                              "The bridge is yours to cross."));
+    ::dialog_show(NPC_BRAM, F("I sent Garrick the watchman to look into sightings like these."));
+    ::dialog_show(NPC_BRAM, F("He left for the old watchtower beyond the river, but he hasn't "
+                              "come back yet."));
+    ::dialog_show(NPC_BRAM, F("I see that you can handle yourself against these creatures, so "
+                              "I'm asking you: please find Garrick. I'll stand aside and let you "
+                              "cross."));
     ::dialog_show(NPC_ALDEN, F("I'll find him."));
 }
 
 void bridge_open() {
-    ::dialog_show(NPC_BRAM, F("Follow the south road. The old watchtower isn't far. If you've "
-                              "found any armor, wear it."));
+    ::dialog_show(NPC_BRAM, F("Follow the south road; the old watchtower isn't far."));
+    ::dialog_show(NPC_BRAM, F("We villagers aren't warriors, but if you've found any old armor "
+                              "or weapons, I suggest you use them."));
 }
 
 void waiting() {
@@ -204,19 +206,23 @@ void waiting() {
 
 void found() {
     ::dialog_show(NPC_GARRICK, F("Who's there? Oh, thank goodness. Did Bram send you?"));
-    ::dialog_show(NPC_ALDEN, F("He did. You're hurt!"));
-    ::dialog_show(NPC_GARRICK, F("Something clawed my leg. I came to look into the sightings, "
-                                 "and then they closed in around the tower."));
-    ::dialog_show(NPC_GARRICK, F("Whenever I try to slip away, they're on me. A walking "
-                                 "skeleton, Alden, and a bat as big as a hound."));
+    ::dialog_show(NPC_ALDEN, F("Yes, Bram sent me. My name's Alden. You must be Garrick; are you "
+                               "hurt?"));
+    ::dialog_show(NPC_GARRICK, F("Yeah, I got clawed up bad. I came to look into the sightings, "
+                                 "but... well, they're everywhere! They closed in around the "
+                                 "tower."));
+    ::dialog_show(NPC_GARRICK, F("Whenever I try to slip away, they're on me again. A walking "
+                                 "skeleton and a giant bat! What infernal magic is this?"));
     ::dialog_show(NPC_ALDEN, F("Stay here. I'll deal with them."));
 }
 
 void found_clear() {
-    ::dialog_show(NPC_GARRICK, F("Who's there? Was that you fighting outside?"));
-    ::dialog_show(NPC_ALDEN, F("Bram sent me. The creatures around the tower are gone."));
-    ::dialog_show(NPC_GARRICK, F("Then I owe you my life. With this leg, I couldn't get past "
-                                 "them."));
+    ::dialog_show(NPC_GARRICK, F("Who's there? Oh, thank goodness. Did Bram send you? Was that "
+                                 "you fighting outside?"));
+    ::dialog_show(NPC_ALDEN, F("Yes, Bram sent me. Those creatures around the tower are gone. My "
+                               "name's Alden. You must be Garrick; are you hurt?"));
+    ::dialog_show(NPC_GARRICK, F("Yeah, I got clawed up bad. I owe you my life, Alden. With my "
+                                 "injuries, I couldn't get past them."));
 }
 
 void still_there() {
@@ -235,10 +241,10 @@ void cleared_unmet() {
 }
 
 void lead() {
-    ::dialog_show(NPC_GARRICK, F("They're gone? Well done. Before we head home, there's "
-                                 "something you need to see."));
+    ::dialog_show(NPC_GARRICK, F("They're gone.... Well done. Before we head back to the "
+                                 "village, there's something you need to see."));
     ::dialog_show(NPC_GARRICK, F("East of here is a ruin. I saw those things appear there out of "
-                                 "thin air. Meet me outside."));
+                                 "thin air. Follow me and I'll show you."));
 }
 
 void walking() {
@@ -249,11 +255,11 @@ void ruins() {
     ::dialog_show(NPC_GARRICK, F("This is the place. A light flared among these stones, and then "
                                  "there they were."));
     ::dialog_show(NPC_ALDEN, F("Look, a mark is burned into the ground. It's just like the one "
-                               "in the clearing back home!"));
-    ::dialog_show(NPC_GARRICK, F("Then this is no accident. These stones look like other old "
-                                 "monuments I've seen around the region."));
-    ::dialog_show(NPC_GARRICK, F("Bram needs to hear this. I'll go on ahead. Meet me at the "
-                                 "bridge."));
+                               "in the clearing west of the village!"));
+    ::dialog_show(NPC_GARRICK, F("Then this is no accident. Some ancient magic is at work. And "
+                                 "these stones look like other old monuments I've seen around "
+                                 "the region."));
+    ::dialog_show(NPC_GARRICK, F("Bram needs to hear this. We need to go back now."));
 }
 
 void at_bridge() {
@@ -262,11 +268,11 @@ void at_bridge() {
 
 void report() {
     ::dialog_show(NPC_BRAM, F("Garrick told me what you found. Creatures stepping out of thin "
-                              "air, and marks burned into the ground."));
-    ::dialog_show(NPC_BRAM, F("These aren't just overgrown animals, are they? Something far "
-                              "worse is going on."));
+                              "air, and the same marks burned into the ground."));
+    ::dialog_show(NPC_BRAM, F("These aren't just overgrown animals, are they? Some far worse "
+                              "magic is involved."));
     ::dialog_show(NPC_GARRICK, F("There are monuments like that ruin all over, Bram. Someone in "
-                                 "a neighboring settlement may know more."));
+                                 "a neighboring settlement may know more. Perhaps Stonehaven?"));
     ::dialog_show(NPC_BRAM, F("Then that's where to look. For now, you've both earned a rest. "
                               "Take this, Alden."));
 }
@@ -304,7 +310,7 @@ void rest() {
 }
 
 void rested() {
-    ::dialog_show(NPC_ALDEN, F("Much better. We're all rested up."));
+    ::dialog_show(NPC_ALDEN, F("Much better. All rested up."));
 }
 
 } // namespace missing_watchman
@@ -355,16 +361,17 @@ void waiting() {
 
 void marking() {
     ::dialog_show(NPC_ALDEN, F("Huh? Something has scorched a mark into the ground here."));
-    ::dialog_show(NPC_ALDEN, F("Rings and strange little symbols.... I've never seen anything "
-                               "like it. Bram should hear about this."));
+    ::dialog_show(NPC_ALDEN, F("Rings and strange symbols.... I've never seen anything like it. "
+                               "Bram should hear about this."));
 }
 
 void report() {
     ::dialog_show(NPC_ALDEN, F("There was a giant bat by the old mine, Bram, and it wasn't "
                                "alone. They're gone now."));
-    ::dialog_show(NPC_ALDEN, F("There's something else. A mark is burned into the ground there, "
-                               "all rings and symbols."));
-    ::dialog_show(NPC_BRAM, F("A burned mark? That's no work of any animal."));
+    ::dialog_show(NPC_ALDEN, F("There's something else. Strange markings are burned into the "
+                               "ground there."));
+    ::dialog_show(NPC_BRAM, F("Burned markings? That's no work of any animal.... that sounds "
+                              "like old magic. Troubling."));
     ::dialog_show(NPC_BRAM, F("You handled yourself well, Alden. Here, you've earned this."));
 }
 
@@ -385,13 +392,13 @@ void rook() {
 }
 
 void rook_hunt() {
-    ::dialog_show(NPC_ROOK, F("Bram says you're going after that bat. See? I told everyone I "
-                              "wasn't dreaming!"));
+    ::dialog_show(NPC_ROOK, F("Bram says you're going after that giant bat. See? I told everyone "
+                              "I wasn't dreaming!"));
 }
 
 void rook_relieved() {
-    ::dialog_show(NPC_ROOK, F("So it was real, and now it's gone. I may finally get a night's "
-                              "sleep."));
+    ::dialog_show(NPC_ROOK, F("So the giant bat was real, and now it's gone. I may finally get a "
+                              "night's sleep."));
 }
 
 void willa() {
@@ -415,7 +422,7 @@ void hamlin_open() {
 }
 
 void petra() {
-    ::dialog_show(NPC_PETRA, F("Nobody has lived in that old house for years."));
+    ::dialog_show(NPC_PETRA, F("Nobody's lived in that old house for years."));
     ::dialog_show(NPC_PETRA, F("Still, some nights I hear something heavy scraping across its "
                                "floor."));
 }
