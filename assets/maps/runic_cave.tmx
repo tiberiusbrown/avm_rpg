@@ -21,7 +21,7 @@
 0,10,6,34,120,120,120,120,120,120,34,86,3,0,
 0,0,4,34,120,120,120,120,120,120,33,5,9,0,
 0,0,4,42,35,35,35,35,35,34,42,3,0,0,
-0,0,10,2,6,68,35,89,5,2,2,9,0,0,
+0,0,10,2,6,68,35,33,5,2,2,9,0,0,
 0,0,0,0,10,2,14,2,9,0,0,0,0,0
     </data>
   </layer>
@@ -53,12 +53,6 @@
       </properties>
       <point />
     </object>
-    <object id="6" name="RunicCaveInscription" x="120" y="216">
-      <properties>
-        <property name="handler" value="show_message" />
-      </properties>
-      <point />
-    </object>
     <object id="7" name="RunicCaveRooms" x="32" y="16" width="160" height="224" />
     <object id="19" name="RunicCaveBoardStages" x="32" y="16" width="160" height="192">
       <properties>
@@ -69,28 +63,28 @@
     <object id="9" name="RunicCaveBlockA" x="72" y="136">
       <point />
     </object>
-    <object id="10" name="RunicCaveBlockB" x="88" y="152">
+    <object id="10" name="RunicCaveBlockB" x="120" y="120">
       <point />
     </object>
-    <object id="11" name="RunicCaveBlockC" x="120" y="120">
+    <object id="11" name="RunicCaveBlockC" x="72" y="152">
       <point />
     </object>
-    <object id="12" name="RunicCaveBlockD" x="72" y="104">
+    <object id="12" name="RunicCaveBlockD" x="104" y="168">
       <point />
     </object>
-    <object id="13" name="RunicCaveBlockE" x="104" y="120">
+    <object id="13" name="RunicCaveBlockE" x="120" y="168">
       <point />
     </object>
-    <object id="14" name="RunicCaveBlockF" x="88" y="168">
+    <object id="14" name="RunicCaveBlockF" x="72" y="104">
       <point />
     </object>
-    <object id="15" name="RunicCaveBlockG" x="72" y="184">
+    <object id="15" name="RunicCaveBlockG" x="88" y="120">
       <point />
     </object>
-    <object id="16" name="RunicCaveBlockH" x="136" y="184">
+    <object id="16" name="RunicCaveBlockH" x="72" y="184">
       <point />
     </object>
-    <object id="17" name="RunicCaveBlockI" x="136" y="120">
+    <object id="17" name="RunicCaveBlockI" x="136" y="184">
       <point />
     </object>
     <object id="18" name="RunicCaveTarget" x="128" y="128" width="32" height="16" />

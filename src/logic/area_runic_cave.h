@@ -32,14 +32,6 @@ struct ChestReward<positions::RunicCaveChest> : ContainerReward<20, ItemReward{I
     static constexpr auto MESSAGE = F("You found 20 G and Stonebreaker!");
 };
 
-template <> struct AreaMessages<AREA_RUNIC_CAVE> {
-    static constexpr Message TABLE[] = {
-        {positions::RunicCaveInscription,
-         F("Face a carved end and press A to slide the stone toward that end. "
-           "Lay the royal stone over both diamonds. Use the lever to reset.")},
-    };
-};
-
 namespace runic_cave {
 
 constexpr SlidingBlock block(TilePos pos, bool vertical, uint8_t length, bool royal = false) {
@@ -62,10 +54,10 @@ inline constexpr auto BLOCK_DATA PROGMEM = [] {
     };
     return Definitions{{
         ROYAL_BLOCK,
-        block(positions::RunicCaveBlockB, false, 3),
-        block(positions::RunicCaveBlockC, true, 2),
-        block(positions::RunicCaveBlockD, false, 2),
-        block(positions::RunicCaveBlockE, true, 2),
+        block(positions::RunicCaveBlockB, true, 3),
+        block(positions::RunicCaveBlockC, false, 3),
+        block(positions::RunicCaveBlockD, true, 2),
+        block(positions::RunicCaveBlockE, false, 3),
         block(positions::RunicCaveBlockF, false, 3),
         block(positions::RunicCaveBlockG, false, 2),
         block(positions::RunicCaveBlockH, false, 2),
@@ -78,7 +70,7 @@ inline constexpr SlidingBlocks BOARD =
     sliding_blocks(0, DEFINITIONS, sizeof(BLOCK_DATA.blocks) / sizeof(SlidingBlock));
 inline constexpr uint16_t SOLVED_THIS_VISIT = BOARD.end_bit();
 inline constexpr uint8_t ROYAL = 0;
-inline constexpr int8_t SOLVED_OFFSETS[] PROGMEM = {4, 2, 3, 0, 1, -1, 1, 0, -2};
+inline constexpr int8_t SOLVED_OFFSETS[] PROGMEM = {4, 2, 0, -4, -3, 3, -1, 0, 0};
 static_assert(sliding_blocks_valid(BOARD) && SOLVED_THIS_VISIT < RPG_TRANSIENT_BITS);
 static_assert(sizeof(SOLVED_OFFSETS) == BOARD.count);
 static_assert(positions::RunicCaveTargetRegion.height == 1 &&

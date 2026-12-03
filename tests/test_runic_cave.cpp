@@ -153,6 +153,14 @@ static_assert(sliding_blocks_valid(LONG_BOARD));
 static_assert(!sliding_blocks_valid(sliding_blocks(63, LONG_BLOCKS, 1)));
 constexpr SlidingBlock LONG_BLOCK = LONG_BLOCKS[0];
 
+constexpr SlidingBlock PUSH_BLOCKS[] = {
+    {{AREA_RITUAL, 9, 8}, false, 2, 8, 10, DUNGEON_TILE_WALL, NPC_STATIC_SARCOPHAGUS_WEST},
+    {{AREA_RITUAL, 13, 8}, true, 3, 7, 9, DUNGEON_TILE_WALL, NPC_STATIC_SARCOPHAGUS_NORTH},
+    {{AREA_RITUAL, 12, 11}, false, 2, 12, 14, DUNGEON_TILE_WALL, NPC_STATIC_SARCOPHAGUS_WEST},
+};
+constexpr SlidingBlocks PUSH_BOARD = sliding_blocks(11, PUSH_BLOCKS, 3);
+constexpr TileRegion PUSH_FLOOR{{AREA_RITUAL, 8, 7}, 8, 5};
+
 void long_block() {
     constexpr uint8_t WIDTH = 36, HEIGHT = 14;
     static constexpr auto tiles = [] {
@@ -184,10 +192,7 @@ void long_block() {
     CHECK(frame_pressed == BTN_A && !game.can_interact);
     CHECK(LONG_BOARD.tick() == SlidingBlocks::NO_BLOCK && !sfx_stub_count());
 
-    // Activating from in front of the selected end would move into the player's foot box.
-    prepare(LONG_BLOCK.cell(11), WEST);
-    reject();
-    // The same rejection applies when the foot box only clips the entering cell.
+    // Reject the move even when the player's foot box only clips the entering cell.
     prepare(offset(LONG_BLOCK.cell(10), 0, -1), SOUTH);
     game.player.x = 11 * TILE - FOOT_RIGHT;
     game.player.y = 5 * TILE;
@@ -255,13 +260,49 @@ void long_block() {
     prepare(offset(LONG_BLOCK.cell(5), 0, -1), SOUTH);
     reject(); // Walkable, but outside the authored range.
     CHECK(game.transient_bits.get_flag(0) && game.transient_bits.get_flag(RPG_TRANSIENT_BITS - 1));
+
+    // The two ends of each orientation push away from the player.
+    world_enter(AREA_RITUAL, 8 * TILE, 8 * TILE, EAST);
+    auto push = [](uint8_t i, int8_t direction, bool allowed = true) {
+        auto const& block = PUSH_BLOCKS[i];
+        uint8_t start = PUSH_BOARD.axis(i, block);
+        TilePos touched = block.cell(start, direction > 0 ? 0 : block.length - 1);
+        if(block.vertical) {
+            stand(offset(touched, 0, -direction), direction > 0 ? SOUTH : NORTH);
+            TilePos entering = block.cell(start + direction, direction > 0 ? block.length - 1 : 0);
+            CHECK(cached_tile(entering) == TILE_OUTSIDE);
+        } else {
+            stand(offset(touched, -direction, 0), direction > 0 ? EAST : WEST);
+        }
+        show_sliding_blocks<PUSH_BOARD>();
+        frame_pressed = BTN_A;
+        sfx_stub_reset();
+        PUSH_BOARD.interact(PUSH_FLOOR);
+        CHECK(!frame_pressed);
+        if(!allowed) {
+            CHECK(PUSH_BOARD.tick() == SlidingBlocks::NO_BLOCK && !active_count());
+            CHECK(PUSH_BOARD.axis(i, block) == start);
+            sound(SFX_ERROR);
+            return;
+        }
+        for(uint8_t phase = 1; phase <= TILE; ++phase)
+            CHECK(PUSH_BOARD.tick() == (phase < TILE ? SlidingBlocks::NO_BLOCK : i));
+        CHECK(PUSH_BOARD.axis(i, block) == start + direction && !active_count());
+    };
+    push(0, 1);
+    push(0, -1);
+    push(1, 1, false); // The leading cell is outside the cache and the third stone occupies it.
+    push(2, 1);
+    push(2, 1);
+    push(1, 1);
+    push(1, -1);
     world_area_override(AREA_RITUAL, nullptr);
 }
 
 void rejection_and_reset() {
     fresh_cave();
-    // A's east end would move into E, even though a side stance can reach it.
-    stand(offset(RunicCaveBlockA, 1, -1), SOUTH);
+    // D's north end would move into C, even though a side stance can reach it.
+    stand(offset(RunicCaveBlockD, -1, 0), EAST);
     sfx_stub_reset();
     game_update(0, BTN_A);
     game_update(0);
@@ -269,28 +310,29 @@ void rejection_and_reset() {
     clear_bits();
     CHECK(!active_count());
 
-    auto start_e = [] {
-        stand(offset(RunicCaveBlockE, -1, 0), EAST);
+    auto start_f = [](TilePos end) {
+        stand(offset(end, 0, -1), SOUTH);
         game_update(0, BTN_A);
         CHECK(!active_count() && !BOARD.progress());
         for(uint8_t progress = 1; progress <= 4; ++progress) {
             game_update(0);
-            CHECK(active_count() == 2 && BOARD.progress() == progress);
+            CHECK(active_count() == 3 && BOARD.progress() == progress);
         }
     };
 
-    start_e();
+    TilePos east = offset(RunicCaveBlockF, 2, 0);
+    start_f(east);
     for(uint8_t phase = 4; phase < TILE; ++phase)
         game_update(0);
-    CHECK(BOARD.axis(4, DEFINITIONS[4]) == RunicCaveBlockE.y - 1 && !active_count());
-    start_e(); // The same stance now faces the opposite end.
+    CHECK(cached_tile(offset(east, 1, 0)) == CAVE_TILE_SARCOPHAGUS_EAST && !active_count());
+    start_f(offset(RunicCaveBlockF, 1, 0)); // Move the west end back toward its start.
     stand(RunicCaveSpawn, WEST);
     CHECK(BOARD.progress() == 4); // A scene preparation or reload does not advance a slide.
     CHECK(game_update(0, BTN_A));
     CHECK(game.player_is_on_tile(RunicCaveSpawn) && !active_count());
     clear_bits();
 
-    start_e();
+    start_f(east);
     stand(RunicCaveSpawn, SOUTH);
     take_passage(SOUTH, AREA_OUTDOOR);
     CHECK(!active_count() && !game.get_flag(FLAG_RUNIC_CAVE_SOLVED));
@@ -343,6 +385,8 @@ using Arrangement = std::array<uint8_t, BOARD.count>;
 struct Move {
     uint8_t block;
     int8_t direction;
+    TilePos stance, end;
+    bool push;
 };
 
 Cells footprint(SlidingBlock block, uint8_t axis) {
@@ -365,8 +409,10 @@ Cells occupied(Arrangement const& arrangement) {
 constexpr uint8_t TARGET = RunicCaveTargetRegion.origin.x;
 
 std::vector<Move> verify_search() {
-    for(unsigned tile = 0; tile < 64; ++tile)
-        CHECK(!tile_solid(authored_tile(map_cell(tile))));
+    for(unsigned i = 0; i < 64; ++i) {
+        uint8_t tile = authored_tile(map_cell(i));
+        CHECK(!tile_solid(tile) && !tile_portal(tile));
+    }
     CHECK(!tile_solid(authored_tile(RunicCaveSpawn)) && !tile_solid(authored_tile(RunicCaveExit)) &&
           (cell_bit(offset(RunicCaveSpawn, 0, -1)) & PERIMETER));
     CHECK(authored_tile(RunicCaveTargetRegion.origin) == CAVE_TILE_BURIAL_RUNE_WEST &&
@@ -416,17 +462,23 @@ std::vector<Move> verify_search() {
                 Cells others = used ^ footprint(block, current[i]);
                 if(next_block & others)
                     continue;
-                TilePos end = block.cell(current[i], direction > 0 ? block.length - 1 : 0);
-                Cells stances = neighbors(cell_bit(end)) & accessible & ~next_block;
-                if(!stances)
+                TilePos front = block.cell(current[i], direction > 0 ? block.length - 1 : 0);
+                TilePos back = block.cell(current[i], direction > 0 ? 0 : block.length - 1);
+                TilePos behind =
+                    block.vertical ? offset(back, 0, -direction) : offset(back, -direction, 0);
+                Cells side = neighbors(cell_bit(front)) & accessible & ~next_block;
+                Cells push = cell_bit(behind) & accessible;
+                if(!(side | push))
                     continue;
                 // The reserved cell plus the moving body cover the entire final footprint.
                 // During a slide the player can only walk within their final component.
-                CHECK(!(stances & ~reach(PERIMETER, ~(others | next_block))));
+                CHECK(!((side | push) & ~reach(PERIMETER, ~(others | next_block))));
                 Arrangement next = current;
                 next[i] = (uint8_t)axis;
-                if(seen.emplace(key(next), queue.size()).second)
-                    queue.push_back({next, at, {i, direction}});
+                if(seen.emplace(key(next), queue.size()).second) {
+                    TilePos stance = side ? map_cell(std::countr_zero(side)) : behind;
+                    queue.push_back({next, at, {i, direction, stance, side ? front : back, !side}});
+                }
             }
         }
     }
@@ -435,7 +487,7 @@ std::vector<Move> verify_search() {
     for(size_t at = first_solved; at; at = queue[at].parent)
         solution.push_back(queue[at].move);
     std::reverse(solution.begin(), solution.end());
-    CHECK(solution.size() == 22);
+    CHECK(solution.size() == 29);
     std::printf("RUNIC_CAVE shortest solution (%zu moves, %zu reachable arrangements):",
                 solution.size(), queue.size());
     for(Move move : solution)
@@ -475,21 +527,15 @@ void solve_and_loot() {
     for(uint8_t i = 0; i < current.size(); ++i)
         current[i] = DEFINITIONS[i].initial_axis();
     step_tile(NORTH);
-    bool vertical[2]{}, horizontal[2]{};
+    bool vertical[2]{}, horizontal[2]{}, approach[2]{};
     for(Move move : solution) {
         auto const& block = DEFINITIONS[move.block];
         uint8_t axis = current[move.block];
-        TilePos end = block.cell(axis, move.direction > 0 ? block.length - 1 : 0);
-        Cells free = ~occupied(current);
-        Cells stances = neighbors(cell_bit(end)) & reach(PERIMETER, free) &
-                        ~footprint(block, (uint8_t)(axis + move.direction));
-        CHECK(stances);
-        TilePos stance = map_cell(std::countr_zero(stances));
-        walk_on_board(stance, free);
-        game.player.facing = stance.x < end.x   ? EAST
-                             : stance.x > end.x ? WEST
-                             : stance.y < end.y ? SOUTH
-                                                : NORTH;
+        walk_on_board(move.stance, ~occupied(current));
+        game.player.facing = move.stance.x < move.end.x   ? EAST
+                             : move.stance.x > move.end.x ? WEST
+                             : move.stance.y < move.end.y ? SOUTH
+                                                          : NORTH;
         game_update(0, BTN_A);
         CHECK(!active_count() && !BOARD.progress());
         sfx_stub_reset();
@@ -511,8 +557,10 @@ void solve_and_loot() {
         current[move.block] += move.direction;
         CHECK(BOARD.axis(move.block, block) == current[move.block]);
         (block.vertical ? vertical : horizontal)[move.direction > 0] = true;
+        approach[move.push] = true;
     }
     CHECK(vertical[0] && vertical[1] && horizontal[0] && horizontal[1]);
+    CHECK(approach[0] && approach[1]);
     CHECK(game.get_flag(FLAG_RUNIC_CAVE_SOLVED));
     game_update(0, BTN_A);
     game_update(0);

@@ -231,16 +231,20 @@ Allocate a non-overlapping run of `game.transient_bits` and check `sliding_block
 at compile time. Every possible footprint must be on authored floor within the map. Use
 ordinary tile substitutions for stationary pieces and leave their underlying terrain in the map.
 
-Queue end interactions during Dialog. Call `tick` once per simulated frame in Gameplay,
-including when the active block is beyond the cache. Call `show_sliding_blocks` once after each
-cache reload in Tiles. The tile pass restores the board, while the moving block holds its collision and the newly
+Pressing A in line with a carved end pushes it away from the player. Pressing A from the side
+moves the stone toward the selected end. Queue end interactions during Dialog. Call `tick`
+once per simulated frame in Gameplay, including when the active block is beyond the cache.
+Pass a region of guaranteed walkable, portal-free floor to `interact` for pushes whose far end
+can reach beyond the cache. The mechanism checks the other blocks' positions there.
+Call `show_sliding_blocks` once after each cache reload in Tiles. The tile pass restores the
+board, while the moving block holds its collision and the newly
 entered cell with manually managed static NPCs. Handle completion after `tick` reports a
 committed slide. Keep gate flags, rewards, reset behavior and solved arrangements in the area.
 The runic cave resets with a same-area passage to a clear landing, which also clears any live
 animation.
 
 Keep a walkable perimeter and place the reset and exit outside the range of every block.
-Search reachable arrangements with every reachable activation stance, excluding the entering
+Search reachable arrangements with both kinds of activation stance, excluding the entering
 cell, and verify that the player can still walk to the perimeter after each move. Replay a
 solution through the engine. [Runic cave logic](game_logic.md#711-runic-cave)
 

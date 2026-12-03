@@ -63,8 +63,10 @@ struct SlidingBlocks {
     }
 
     uint8_t axis(uint8_t index, SlidingBlock const& block) const;
-    void interact() const; // Dialog stage. Queues an end interaction for gameplay.
-    uint8_t tick() const;  // Once per simulated frame before tiles. Returns the committed index.
+    // Dialog stage. Off-cache pushes can enter fixed_floor, where the owner guarantees
+    // that the base terrain is always walkable. Queues the move for gameplay.
+    void interact(TileRegion fixed_floor = {}) const;
+    uint8_t tick() const; // Gameplay stage. Returns the committed index.
 
     uint8_t moving() const;
     uint8_t progress() const;

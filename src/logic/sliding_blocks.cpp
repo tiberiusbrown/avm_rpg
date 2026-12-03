@@ -70,7 +70,34 @@ TilePos faced_cell() {
     return cell;
 }
 
-NPC_ID begin_move(SlidingBlock const& block, uint8_t start, int8_t direction) {
+bool in_cache(TilePos cell) {
+    return (uint8_t)(cell.x - cache.origin_tx) < CACHE_WIDTH &&
+           (uint8_t)(cell.y - cache.origin_ty) < CACHE_HEIGHT;
+}
+
+RPG_NOINLINE bool off_cache_destination_clear(SlidingBlocks const& board, TilePos entering,
+                                              TileRegion fixed_floor) {
+    if(!fixed_floor.contains(entering) || entering.x >= game.dimensions.width_tiles ||
+       entering.y >= game.dimensions.height_tiles || in_cache(entering))
+        return false;
+
+    // The owner knows the underlying terrain here. Check other blocks from their positions
+    // since the cached solid tile substitutions do not reach this cell.
+    for(uint8_t i = 0; i < board.count; ++i) {
+        auto const& block = board.definitions[i];
+        bool vertical = block.vertical;
+        if(vertical ? entering.x != block.initial.x : entering.y != block.initial.y)
+            continue;
+        uint8_t along = vertical ? entering.y : entering.x;
+        uint8_t first = position(board.first_bit + i * board.position_bits, board.position_bits,
+                                 vertical ? block.initial.y : block.initial.x, block.minimum);
+        if((uint8_t)(along - first) < block.length)
+            return false;
+    }
+    return true;
+}
+
+NPC_ID begin_move(SlidingBlock const& block, uint8_t start, int8_t direction, bool floor_checked) {
     uint8_t destination = (uint8_t)(start + direction);
     if(destination < block.minimum || destination > block.maximum)
         return NPC_NONE;
@@ -83,8 +110,9 @@ NPC_ID begin_move(SlidingBlock const& block, uint8_t start, int8_t direction) {
     // The overlap with the old footprint is already occupied by this block. Only the entering
     // cell can introduce new terrain or another actor; stationary blocks are solid terrain.
     uint8_t tile = cached_tile(entering);
-    if(tile_solid(tile) || tile_portal(tile) || player_foot_overlaps(footprint) ||
-       npc_square_occupied(reserved))
+    bool clear = tile == TILE_OUTSIDE ? floor_checked && !in_cache(entering)
+                                      : !tile_solid(tile) && !tile_portal(tile);
+    if(!clear || player_foot_overlaps(footprint) || npc_square_occupied(reserved))
         return NPC_NONE;
 
     StaticNpcSpawn spawns[NPC_CAPACITY];
@@ -112,7 +140,7 @@ uint8_t SlidingBlocks::moving() const {
     return move && progress() ? (uint8_t)((move - 1) / 2) : NO_BLOCK;
 }
 
-void SlidingBlocks::interact() const {
+void SlidingBlocks::interact(TileRegion fixed_floor) const {
     TilePos faced = faced_cell();
     uint8_t tile = cached_tile(faced);
     if(!tile_solid(tile))
@@ -123,17 +151,38 @@ void SlidingBlocks::interact() const {
             continue;
         SlidingBlock block = definition(*this, i);
         uint8_t start = axis(i, block);
-        bool positive = tile != first;
-        if(faced != block.cell(start, positive ? block.length - 1 : 0))
+        bool positive_end = tile != first;
+        if(faced != block.cell(start, positive_end ? block.length - 1 : 0))
             continue;
         game.can_interact = true;
-        if(frame_pressed & BTN_A) {
-            frame_pressed &= (uint8_t)~BTN_A;
-            if(read_state(move_bit(), move_bits))
-                sfx_play(SFX_ERROR);
-            else
-                write_state(move_bit(), move_bits, 1 + 2 * i + positive);
+        if(!(frame_pressed & BTN_A))
+            return;
+        frame_pressed &= (uint8_t)~BTN_A;
+        if(read_state(move_bit(), move_bits)) {
+            sfx_play(SFX_ERROR);
+            return;
         }
+
+        // An in-line approach pushes away from the selected end. A side approach
+        // slides toward the selected end.
+        bool facing_vertical = game.player.facing == NORTH || game.player.facing == SOUTH;
+        bool positive = positive_end != (facing_vertical == block.vertical);
+        uint8_t destination = (uint8_t)(start + (positive ? 1 : -1));
+        if(destination < block.minimum || destination > block.maximum) {
+            sfx_play(SFX_ERROR);
+            return;
+        }
+        TilePos entering = block.cell(destination, positive ? block.length - 1 : 0);
+        if(cached_tile(entering) == TILE_OUTSIDE) {
+            if(!off_cache_destination_clear(*this, entering, fixed_floor)) {
+                sfx_play(SFX_ERROR);
+                return;
+            }
+            // While queued, the group field records the off-cache floor check. No block
+            // can move until gameplay consumes the queue.
+            game.transient_bits.set_flag(group_bit());
+        }
+        write_state(move_bit(), move_bits, 1 + 2 * i + positive);
         return;
     }
 }
@@ -150,9 +199,10 @@ uint8_t SlidingBlocks::tick() const {
     uint8_t elapsed = progress();
     NPC_ID first;
     if(!elapsed) {
-        first = begin_move(block, start, direction);
+        first = begin_move(block, start, direction, game.transient_bits.get_flag(group_bit()));
         if(!first) {
             write_state(move_bit(), move_bits, 0);
+            game.transient_bits.clear_flag(group_bit());
             sfx_play(SFX_ERROR);
             return NO_BLOCK;
         }

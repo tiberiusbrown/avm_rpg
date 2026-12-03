@@ -915,7 +915,6 @@ template <> struct MapHandlers<9> {
     MapSite<positions::RunicCaveChest, MapOperation_open_chest>,
     MapSite<positions::RunicCaveExit, MapOperation_take_passage>,
     MapSite<positions::RunicCaveGate, MapOperation_show_state>,
-    MapSite<positions::RunicCaveInscription, MapOperation_show_message>,
     MapSite<positions::RunicCaveReset, MapOperation_runic_cave_reset>
 >;
 };

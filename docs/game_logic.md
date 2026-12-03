@@ -1310,10 +1310,11 @@ track joins.
   traveler at `RunicCaveSpawn`, one cell north of `RunicCaveExit`. Walking south onto the exit
   returns the traveler to the cell south of the mouth. There is no quest prerequisite or saving.
 - **Board.** `RunicCaveBoardRegion` is 6×6 with a continuous walkable perimeter. Nine
-  sarcophagi named A–I take up two or three cells each. Facing a carved end and pressing A
-  moves the whole stone one cell toward the selected end, regardless of facing. A middle
-  segment has no interaction. A blocked move plays `SFX_ERROR`. The player can walk while
-  one stone moves one pixel per frame for 16 simulated frames to `SFX_BOULDER_ROLL`.
+  sarcophagi named A–I take up two or three cells each. Press A in line with a carved end
+  to push the stone one cell away, or face the end from the side to slide the stone one cell
+  toward that end. A middle segment has no interaction. A blocked move plays `SFX_ERROR`.
+  The player can walk while one stone moves one pixel per frame for 16 simulated frames to
+  `SFX_BOULDER_ROLL`. The carved ends and diamond floor tiles provide the clues.
 - **Reset.** The lever at `RunicCaveReset` returns the player to the entrance landing and restores
   the initial arrangement, even during a slide. Leaving also discards the visit state.
 - **Completion.** When A, the royal stone, finishes its slide onto both cells of
@@ -1323,10 +1324,10 @@ track joins.
   with the gate open. The `RunicCaveChest` behind it grants 20 G and
   `ITEM_STONEBREAKER` once and sets `FLAG_RUNIC_CAVE_LOOTED`.
 - **Visit state.** Bits 0–26 encode block positions, 27–31 the queued or active block and direction,
-  32–35 animation progress, 36–40 the first temporary segment's identity relative to
-  `NPC_MANUAL_FIRST`, and 41 whether this visit produced the solved arrangement. The native
-  state-space search checks all reachable activation stances for access to the perimeter
-  after a move and replays a shortest solution of 22 single-tile movements.
+  32–35 animation progress, 36–40 the queued move's off-cache floor check or the first temporary
+  segment's identity relative to `NPC_MANUAL_FIRST`, and 41 whether this visit produced the solved
+  arrangement. The native state-space search checks all reachable activation stances for access to the perimeter
+  after a move and replays a shortest solution of 29 single-tile movements.
 
 ## 8. Global invariants and design extension checklist
 

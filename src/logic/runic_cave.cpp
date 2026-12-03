@@ -19,7 +19,7 @@ void show() {
 
 void interact() {
     if(!game.get_flag(FLAG_RUNIC_CAVE_SOLVED))
-        BOARD.interact();
+        BOARD.interact(positions::RunicCaveBoardRegion);
 }
 
 } // namespace handler_impl::runic_cave

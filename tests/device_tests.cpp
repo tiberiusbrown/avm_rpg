@@ -2788,20 +2788,20 @@ static void verify_runic_cave(Device& d, fs::path const& out) {
         d.frame(BTN_UP);
     require(d.state().area == AREA_RUNIC_CAVE, "the runic passage did not enter");
 
-    // Face the east end of the three-part block from below, then walk south during the slide.
+    // Face the east end of the three-part block from above, then walk east during the slide.
     TilePos block = positions::RunicCaveBlockF;
-    TilePos stance{block.area, (uint8_t)(block.x + 2), (uint8_t)(block.y + 1)};
-    place_player(d, stance, NORTH);
+    TilePos stance{block.area, (uint8_t)(block.x + 2), (uint8_t)(block.y - 1)};
+    place_player(d, stance, SOUTH);
     require(d.state().can_interact, "the runic end did not become interactive");
     d.capture(out / "runic-cave-before.pgm");
     d.measure_frames();
     d.frame(BTN_A);
     for(uint8_t i = 0; i < TILE / 2; ++i)
-        d.frame(BTN_DOWN);
+        d.frame(BTN_RIGHT);
     Snapshot moving = d.state();
     require(moving.npcs.actors[0].id >= NPC_MANUAL_FIRST &&
                 moving.npcs.actors[2].id >= NPC_MANUAL_FIRST &&
-                moving.player.y > stance.y * TILE,
+                moving.player.x > stance.x * TILE,
             "the three-part slide did not let the player walk");
     d.capture(out / "runic-cave-moving.pgm");
     for(uint8_t i = 0; i <= TILE / 2; ++i)
@@ -2812,32 +2812,43 @@ static void verify_runic_cave(Device& d, fs::path const& out) {
     d.capture(out / "runic-cave-after.pgm");
     report_frames("runic_cave_horizontal_slide", d);
 
-    // The north end of E is in the middle of the board, with both orientations in view.
-    block = positions::RunicCaveBlockE;
-    place_player(d, {block.area, (uint8_t)(block.x - 1), block.y}, EAST);
+    using namespace handler_impl::runic_cave;
+    auto set_arrangement = [&d](int8_t const (&offsets)[BOARD.count], bool before_final = false) {
+        auto g = d.state();
+        g.transient_bits.reset();
+        for(uint8_t i = 0; i < BOARD.count; ++i) {
+            auto const& definition = DEFINITIONS[i];
+            uint8_t initial = definition.initial_axis() - definition.minimum;
+            uint8_t at = (uint8_t)(initial + offsets[i] - (before_final && i == ROYAL));
+            g.transient_bits.write_bits(BOARD.first_bit + i * BOARD.position_bits,
+                                        BOARD.position_bits, initial ^ at);
+        }
+        d.set_state(g);
+    };
+
+    // Set up the first southward move of B after E leaves its lane. The player can push
+    // from the north while the entering cell is a row past the bottom of the cache.
+    constexpr int8_t BEFORE_B_PUSH[] = {0, 0, 0, -3, -3, 0, -1, 0, 0};
+    set_arrangement(BEFORE_B_PUSH);
+    block = positions::RunicCaveBlockB;
+    place_player(d, {block.area, block.x, (uint8_t)(block.y - 1)}, SOUTH);
     require(d.state().can_interact, "the vertical runic end did not become interactive");
+    require(block.y + 3 >= d.state().view.cache.origin_ty + CACHE_HEIGHT,
+            "the push destination was inside the cache");
     d.measure_frames();
     d.frame(BTN_A);
     for(uint8_t i = 0; i <= TILE; ++i)
-        d.frame(i < TILE / 2 ? BTN_LEFT : 0);
-    require(!d.state().npcs.actors[0].id &&
-                d.cached_tile(block.x, block.y - 1) == CAVE_TILE_SARCOPHAGUS_NORTH,
-            "the vertical slide did not return to terrain");
+        d.frame(i < TILE / 2 ? BTN_RIGHT : 0);
+    require(!d.state().npcs.actors[0].id, "the vertical slide did not retire");
     report_frames("runic_cave_vertical_slide", d);
+    place_player(d, block, SOUTH);
+    require(d.cached_tile(block.x, block.y + 3) == CAVE_TILE_SARCOPHAGUS_SOUTH,
+            "the vertical slide did not return to terrain");
 
     // Measure the final slide, where committing blocks and opening the gate share a frame.
-    using namespace handler_impl::runic_cave;
-    auto g = d.state();
-    for(uint8_t i = 0; i < BOARD.count; ++i) {
-        auto const& definition = DEFINITIONS[i];
-        uint8_t initial = definition.initial_axis() - definition.minimum;
-        uint8_t prior = (uint8_t)(initial + SOLVED_OFFSETS[i] - (i == ROYAL));
-        g.transient_bits.write_bits(BOARD.first_bit + i * BOARD.position_bits, BOARD.position_bits,
-                                    initial ^ prior);
-    }
-    d.set_state(g);
+    set_arrangement(SOLVED_OFFSETS, true);
     TilePos target = positions::RunicCaveTargetRegion.origin;
-    place_player(d, {target.area, target.x, (uint8_t)(target.y - 1)}, SOUTH);
+    place_player(d, {target.area, (uint8_t)(target.x - 2), target.y}, EAST);
     d.measure_frames();
     d.frame(BTN_A);
     for(uint8_t i = 0; i <= TILE; ++i)
