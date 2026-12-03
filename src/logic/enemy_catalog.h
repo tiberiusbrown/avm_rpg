@@ -38,7 +38,7 @@ static_assert(AuthoredEnemies::positions[CAMP_RATS_SPAWN].area == positions::Cam
 
 inline constexpr unsigned ENEMY_SPAWN_COUNT = AuthoredEnemies::count;
 inline constexpr unsigned NPC_ENEMY_END = NPC_ENEMY_FIRST + ENEMY_SPAWN_COUNT;
-static_assert(NPC_ENEMY_END <= 256, "enemy NPC identity range");
+static_assert(NPC_ENEMY_END <= NPC_MANUAL_FIRST, "enemy identities precede manual static NPCs");
 static_assert(ENEMY_SPAWN_COUNT <= ENEMY_DEFEAT_CAPACITY, "enemy defeat flags exceed saved capacity");
 
 constexpr bool npc_is_enemy(NPC_ID id) {

@@ -11,10 +11,22 @@ constexpr bool area_allows_saving(uint8_t area) {
     return area == AREA_OUTDOOR || area == AREA_VILLAGE_INTERIORS || area == AREA_WATCHTOWER;
 }
 
-// The pause items that are not offered where the player is: those that the story has yet to
-// unlock, and Save in an area without saving.
+// Manual actors exist only in live scenes. The save writes the live pool directly.
+inline bool scene_allows_saving() {
+    if(!area_allows_saving(game.area))
+        return false;
+    for(auto const& actor : game.npcs.actors) {
+        if(!actor.id)
+            break;
+        if(actor.id >= NPC_MANUAL_FIRST)
+            return false;
+    }
+    return true;
+}
+
+// Hide story-locked items and Save when the scene cannot be saved.
 inline uint16_t hidden_menu_items() {
-    uint16_t const save = area_allows_saving(game.area) ? 0 : 1u << PAUSE_SAVE;
+    uint16_t const save = scene_allows_saving() ? 0 : 1u << PAUSE_SAVE;
     return (uint16_t)(story_locked_menu_items() | save);
 }
 

@@ -14,8 +14,8 @@ objects and handlers. This guide covers what is particular to caves.
 - `assets/images/tiles16_cave_collision.png`: the atlas with solid pixels tinted red. The
   generator writes it on every run.
 - `assets/maps/village_caves.tmx`: the lights-out cave, and `crystal_cave.tmx`: the crystal cave
-  and its [obstacles](#obstacles-that-kill). See [Cave maps](#cave-maps). The cave battlefields
-  use this tileset too.
+  and its [obstacles](#obstacles-that-kill). `runic_cave.tmx` holds the
+  [burial chamber](#sliding-stone-pieces). The cave battlefields use this tileset too.
 - The generator emits `CAVE_TILE_<symbol>` constants.
 
 ## Cave maps
@@ -264,6 +264,21 @@ of one thing take the same shape. See [AUTHORING.md](AUTHORING.md#what-solidity-
 | `0x3C` | `BARREL` | no | Barrel. |
 | `0x3D` | `CRATE` | no | Crate. |
 | `0x3E` | `SACK` | partly | Sack. |
+
+## Sliding stone pieces
+
+Use `SARCOPHAGUS_WEST`, `SARCOPHAGUS_HORIZONTAL` and `SARCOPHAGUS_EAST` for
+horizontal stones and `SARCOPHAGUS_NORTH`, `SARCOPHAGUS_VERTICAL` and
+`SARCOPHAGUS_SOUTH` for vertical stones. The middle repeats as many times as the length
+requires, and the ends join directly on a two-cell stone. The horizontal royal pieces add the
+diamond motif. Every stone tile has full-cell collision. The matching frames in
+`npc_static.png` have opaque stone pixels and transparent margins.
+
+Paint `BURIAL_FLOOR` under the blocks' movement ranges and the two walkable
+`BURIAL_RUNE_WEST` and `BURIAL_RUNE_EAST` tiles at the royal stone's destination.
+The dark floor matches the transparent margins, and both glyphs fit under any aligned stone
+that covers their cell. This keeps the static art continuous when a stone changes between
+terrain and sprites. [Sliding-block board authoring](../../docs/content_authoring.md#sliding-block-boards)
 
 ## Obstacles that kill
 

@@ -371,18 +371,18 @@ inline constexpr uint8_t CAVE_TILE_PULSE_CRYSTAL = 106;
 inline constexpr uint8_t CAVE_TILE_PULSE_CRYSTAL_CHARGING = 107;
 inline constexpr uint8_t CAVE_TILE_ROCK_CRAG = 108;
 inline constexpr uint8_t CAVE_TILE_ROCK_SPIRE = 109;
-inline constexpr uint8_t CAVE_TILE_ATLAS_6E = 110;
-inline constexpr uint8_t CAVE_TILE_ATLAS_6F = 111;
-inline constexpr uint8_t CAVE_TILE_ATLAS_70 = 112;
-inline constexpr uint8_t CAVE_TILE_ATLAS_71 = 113;
-inline constexpr uint8_t CAVE_TILE_ATLAS_72 = 114;
-inline constexpr uint8_t CAVE_TILE_ATLAS_73 = 115;
-inline constexpr uint8_t CAVE_TILE_ATLAS_74 = 116;
-inline constexpr uint8_t CAVE_TILE_ATLAS_75 = 117;
-inline constexpr uint8_t CAVE_TILE_ATLAS_76 = 118;
-inline constexpr uint8_t CAVE_TILE_ATLAS_77 = 119;
-inline constexpr uint8_t CAVE_TILE_ATLAS_78 = 120;
-inline constexpr uint8_t CAVE_TILE_ATLAS_79 = 121;
+inline constexpr uint8_t CAVE_TILE_SARCOPHAGUS_WEST = 110;
+inline constexpr uint8_t CAVE_TILE_SARCOPHAGUS_HORIZONTAL = 111;
+inline constexpr uint8_t CAVE_TILE_SARCOPHAGUS_EAST = 112;
+inline constexpr uint8_t CAVE_TILE_SARCOPHAGUS_NORTH = 113;
+inline constexpr uint8_t CAVE_TILE_SARCOPHAGUS_VERTICAL = 114;
+inline constexpr uint8_t CAVE_TILE_SARCOPHAGUS_SOUTH = 115;
+inline constexpr uint8_t CAVE_TILE_ROYAL_SARCOPHAGUS_WEST = 116;
+inline constexpr uint8_t CAVE_TILE_ROYAL_SARCOPHAGUS_MIDDLE = 117;
+inline constexpr uint8_t CAVE_TILE_ROYAL_SARCOPHAGUS_EAST = 118;
+inline constexpr uint8_t CAVE_TILE_BURIAL_FLOOR = 119;
+inline constexpr uint8_t CAVE_TILE_BURIAL_RUNE_WEST = 120;
+inline constexpr uint8_t CAVE_TILE_BURIAL_RUNE_EAST = 121;
 inline constexpr uint8_t CAVE_TILE_ATLAS_7A = 122;
 inline constexpr uint8_t CAVE_TILE_ATLAS_7B = 123;
 inline constexpr uint8_t CAVE_TILE_ATLAS_7C = 124;
@@ -519,7 +519,7 @@ inline constexpr uint8_t CAVE_TILE_ATLAS_FE = 254;
 inline constexpr uint8_t CAVE_TILE_COUNT = 255;
 // The atlas frames in the tileset's sprite sheets. The sheets stop after the highest
 // tile that has art or is painted on a map, and a wind block follows them.
-inline constexpr uint16_t CAVE_TILE_SPRITE_COUNT = 110;
+inline constexpr uint16_t CAVE_TILE_SPRITE_COUNT = 122;
 inline constexpr uint8_t DUNGEON_TILE_ATLAS_00 = 0;
 inline constexpr uint8_t DUNGEON_TILE_EDGE_TOP = 1;
 inline constexpr uint8_t DUNGEON_TILE_EDGE_LEFT = 2;
@@ -1041,7 +1041,7 @@ inline constexpr uint16_t HOUSE_TILE_SPRITE_COUNT = 126;
 inline constexpr uint8_t TILESET_BLOCKED[] = {
     63, 240, 63, 255, 63, 255, 255, 255, 15, 255, 0, 253, 8, 255, 13, 248,
     255, 191, 255, 255, 255, 255, 255, 255, 255, 191, 255, 135, 255, 255, 255, 255,
-    255, 223, 255, 243, 0, 16, 255, 255, 191, 228, 255, 255, 7, 254, 255, 255,
+    255, 223, 255, 243, 0, 16, 255, 255, 191, 228, 255, 255, 7, 254, 127, 252,
     255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
     255, 223, 255, 119, 8, 34, 255, 255, 255, 171, 192, 255, 248, 255, 248, 255,
     193, 255, 128, 255, 128, 255, 128, 255, 193, 255, 255, 255, 255, 255, 255, 255,
@@ -1052,4 +1052,13 @@ inline constexpr uint8_t TILESET_BLOCKED[] = {
 inline constexpr uint8_t NPC_STATIC_BOULDER = 0;
 inline constexpr uint8_t NPC_STATIC_BOULDER_SPLIT = 1;
 inline constexpr uint8_t NPC_STATIC_DRESSER = 2;
-inline constexpr uint8_t NPC_STATIC_COUNT = 3;
+inline constexpr uint8_t NPC_STATIC_SARCOPHAGUS_WEST = 3;
+inline constexpr uint8_t NPC_STATIC_SARCOPHAGUS_HORIZONTAL = 4;
+inline constexpr uint8_t NPC_STATIC_SARCOPHAGUS_EAST = 5;
+inline constexpr uint8_t NPC_STATIC_SARCOPHAGUS_NORTH = 6;
+inline constexpr uint8_t NPC_STATIC_SARCOPHAGUS_VERTICAL = 7;
+inline constexpr uint8_t NPC_STATIC_SARCOPHAGUS_SOUTH = 8;
+inline constexpr uint8_t NPC_STATIC_ROYAL_SARCOPHAGUS_WEST = 9;
+inline constexpr uint8_t NPC_STATIC_ROYAL_SARCOPHAGUS_MIDDLE = 10;
+inline constexpr uint8_t NPC_STATIC_ROYAL_SARCOPHAGUS_EAST = 11;
+inline constexpr uint8_t NPC_STATIC_COUNT = 12;

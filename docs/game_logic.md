@@ -35,10 +35,12 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | `AREA_INSCRIPTION_SHRINE` | 6 | Dungeon | The Forgotten Inscription (21x14) |
 | `AREA_CRYSTAL_CAVE` | 7 | Cave | The crystal cave: three obstacle chambers, a vault and a shortcut (45x27) |
 | `AREA_WATCHTOWER` | 8 | House | The watchtower's one room, with Garrick's cot (10x9) |
+| `AREA_RUNIC_CAVE` | 9 | Cave | The runic burial chamber and its treasure vault (§7.11, 14x15) |
 
-Each dungeon, and the crystal cave, is an area of its own, with its map, area header and passage
+Each dungeon, the crystal cave and the runic cave have their own area, map, area header and passage
 table, and lists its way out in a `DungeonLink` table that quest guidance reads
-(`handler_impl::LASER_VAULT_LINKS`, `INSCRIPTION_SHRINE_LINKS`, `CRYSTAL_CAVE_LINKS`). The
+(`handler_impl::LASER_VAULT_LINKS`, `INSCRIPTION_SHRINE_LINKS`, `CRYSTAL_CAVE_LINKS`,
+`RUNIC_CAVE_LINKS`). The
 lights-out cave is a room of `AREA_VILLAGE_CAVES`
 (`handler_impl::CAVE_LINKS`). Only trivial interiors, such as the village houses, share a map.
 Cave and dungeon battlefields wait for authored encounters.
@@ -83,7 +85,8 @@ means no identity.
 | `NPC_ABANDONED_HOUSE_DRESSER` | 20 | Static object | `AbandonedHouseTrapdoor`, then `AbandonedHouseDresserAside` once aside (§7.5). Unnamed; pushed with A |
 | `NPC_GARRICK` | 21 | Fixed character, sprite row 5, step period 2 | The first companion. Absent until `FLAG_WATCHMAN_STARTED`; then the first of these whose condition holds: `GarrickHomeSite` (`WATCHMAN_REPORTED`), `GarrickBesideBridge` (`RUINS_SEEN`), `GarrickRuins` (`GARRICK_AT_RUINS`), `GarrickOutsideTower` (`GARRICK_LEADING`), `GarrickShelter` (`WATCHMAN_STARTED`). Walks between them where he can be seen (§2.6). Never cast while in the party |
 
-`NPC_ID_LIMIT = 22`. Enemy identities start at 22.
+`NPC_ID_LIMIT = 22`. Enemy identities start at 22. Identities 224–255 are reserved for manually
+managed static objects in the live pool.
 
 The keepers, guests and villagers are **fixed characters**: they never yield to the player. A
 villager's site and leash leave every way open, and a guest never leaves their room.
@@ -96,6 +99,11 @@ the 8x4 chunk of its site, keeps its place while the terrain cache reaches that 
 screen, and otherwise unloads with every other object of the chunk; it is later cast at its
 policy site again. Puzzles that push objects follow the
 [pushable-object constraints](content_authoring.md#pushable-objects).
+
+Manually managed static objects share the same sprite and collision rules. Area logic creates,
+positions and retires them directly, including on screen and across chunk boundaries. They
+occupy the same eight slots, have no policy site or dialog, and are discarded at scene reset.
+A load rejects a pool containing one.
 
 **Casting.** On scene entry every eligible actor may be cast, including on screen. After entry a
 frame casts at most one actor, only off screen.
@@ -157,9 +165,11 @@ All indices refer to save format 33.
 | 83 | `FLAG_SOUTH_ROAD_CHEST_LOOTED` | Opening the countryside's chest | The chest stays open and empty; requires `TROUBLE_REPORTED` |
 | 84–107 | `FLAG_GARRICK_RECORD_FIRST` + 0–23 | `party_dismiss`; cleared by `party_recruit` | Garrick's saved progress while out of the party (§5.1) |
 | 108–123 | `FLAG_ENEMY_EXTRA_FIRST` + 0–15 | Victory against an authored map enemy | Defeat slots for spawn indices 16–31, cleared by The World Remembers for repeatable encounters |
+| 124 | `FLAG_RUNIC_CAVE_SOLVED` | The royal sarcophagus finishes a slide over both destination runes | Locks the blocks and opens the treasure gate permanently |
+| 125 | `FLAG_RUNIC_CAVE_LOOTED` | Opening the runic cave chest | The chest stays open and empty |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, `FLAG_ENEMY_EXTRA_FIRST = 108`, and
-`FLAG_COUNT = 124`. The flag set occupies sixteen bytes. Defeat bits 49–50 are the clearing's
+`FLAG_COUNT = 126`. The flag set occupies sixteen bytes. Defeat bits 49–50 are the clearing's
 group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
 
 ### 1.5 Saved fields and transient state
@@ -177,7 +187,7 @@ group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
   so a load resumes a visit to a friendly interior; a puzzle dungeon allows no saving (§1.6). Battles, menus, dialog and cutscenes leave it alone. The logic of
   the interior that the player is in decides what the bits mean: the lights-out cave bits 0–8
   (§7.3), the laser vault bits 0–3 (§7.4), the shrine bits 0–4 and the abandoned house bit 8
-  (§7.5). A fact that must outlast the visit takes a world flag.
+  (§7.5), and the runic cave bits 0–41 (§7.11). A fact that must outlast the visit takes a world flag.
 - **Rebuilt/transient:** tile cache, overlay, camera and workspaces, dialog and
   menu navigation, pending quest evaluations and notices, battle state, cutscene scenes,
   pending contacts and whether the latest update ended in an obstacle's defeat (§7.7).
@@ -196,7 +206,9 @@ group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
 - **Exploration guidance:** the tracked quest's objective, or the local exit toward it (a house's
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
-- **Save compatibility.** Version 32 adds sixteen defeat bits after Garrick's record, preserving
+- **Save compatibility.** The runic cave uses two previously clear bits in the existing
+  sixteen-byte flag set. Save format 33 keeps its field sizes, offsets and existing identities.
+  Version 32 adds sixteen defeat bits after Garrick's record, preserving
   earlier bit indices and NPC identities. It also moves the ruin and changes Garrick's outdoor
   routes. Earlier saves are rejected. Version 31 adds
   `NPC_GARRICK`, which moves every enemy identity up by
@@ -538,6 +550,7 @@ sells all four (§4.4), and what is bought before then waits until the menu open
 | Laser vault chest | 25 G and `ITEM_MOON_SHARD` | Once |
 | Inscription shrine chest | 30 G and `ITEM_ASH_CLOAK` | Once |
 | Crystal cave chest | 35 G and `ITEM_SCOUT_SANDALS` | Once |
+| Runic cave chest | 20 G and `ITEM_STONEBREAKER` | Once |
 
 Gold credits up to the wallet limit. The Quest Complete panel names the quest and reports party
 XP and gold, before any level-up notice. Where a character hands over the reward (Eliza's potion
@@ -1291,6 +1304,30 @@ The content test verifies that the landslide blocks access to the south until th
 that the yard is reachable once the road opens, that either stream bridge suffices, and that the
 track joins.
 
+### 7.11 Runic cave
+
+- **Access.** Walk north into `RunicCaveEntrance` at outdoor tile (15, 6). The passage places the
+  traveler at `RunicCaveSpawn`, one cell north of `RunicCaveExit`. Walking south onto the exit
+  returns the traveler to the cell south of the mouth. There is no quest prerequisite or saving.
+- **Board.** `RunicCaveBoardRegion` is 6×6 with a continuous walkable perimeter. Nine
+  sarcophagi named A–I take up two or three cells each. Facing a carved end and pressing A
+  moves the whole stone one cell toward the selected end, regardless of facing. A middle
+  segment has no interaction. A blocked move plays `SFX_ERROR`. The player can walk while
+  one stone moves one pixel per frame for 16 simulated frames to `SFX_BOULDER_ROLL`.
+- **Reset.** The lever at `RunicCaveReset` returns the player to the entrance landing and restores
+  the initial arrangement, even during a slide. Leaving also discards the visit state.
+- **Completion.** When A, the royal stone, finishes its slide onto both cells of
+  `RunicCaveTargetRegion`, the cave sets `FLAG_RUNIC_CAVE_SOLVED`, then plays
+  `SFX_ORB_LIGHT` followed by `SFX_GRIND_OPEN`. `RunicCaveGate` opens in that tile pass.
+  The stones and reset lever lock for that visit. Later visits show `SOLVED_OFFSETS`
+  with the gate open. The `RunicCaveChest` behind it grants 20 G and
+  `ITEM_STONEBREAKER` once and sets `FLAG_RUNIC_CAVE_LOOTED`.
+- **Visit state.** Bits 0–26 encode block positions, 27–31 the queued or active block and direction,
+  32–35 animation progress, 36–40 the first temporary segment's identity relative to
+  `NPC_MANUAL_FIRST`, and 41 whether this visit produced the solved arrangement. The native
+  state-space search checks all reachable activation stances for access to the perimeter
+  after a move and replays a shortest solution of 22 single-tile movements.
+
 ## 8. Global invariants and design extension checklist
 
 ### 8.1 Logical invariants
@@ -1361,6 +1398,7 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | Village caves and the lights-out board | [`src/logic/area_village_caves.h`](../src/logic/area_village_caves.h), [`src/logic/lights_out_cave.h`](../src/logic/lights_out_cave.h), [`src/logic/lights_out_cave.cpp`](../src/logic/lights_out_cave.cpp) |
 | Laser vault | [`src/logic/area_laser_vault.h`](../src/logic/area_laser_vault.h), [`src/logic/laser_vault.h`](../src/logic/laser_vault.h), [`src/logic/laser_vault.cpp`](../src/logic/laser_vault.cpp) |
 | Crystal cave | [`src/logic/area_crystal_cave.h`](../src/logic/area_crystal_cave.h), [`src/logic/crystal_cave.h`](../src/logic/crystal_cave.h), [`src/logic/crystal_cave.cpp`](../src/logic/crystal_cave.cpp) |
+| Runic cave and sliding blocks | [`src/logic/area_runic_cave.h`](../src/logic/area_runic_cave.h), [`src/logic/runic_cave.cpp`](../src/logic/runic_cave.cpp), [`src/logic/sliding_blocks.h`](../src/logic/sliding_blocks.h) |
 | Environmental defeat | [`src/hazard.h`](../src/hazard.h), [`src/world.cpp`](../src/world.cpp), [`src/screens.cpp`](../src/screens.cpp) |
 | Obstacle clock | [`src/logic/obstacle_clock.h`](../src/logic/obstacle_clock.h) |
 | Where saving is allowed | [`src/save_areas.h`](../src/save_areas.h), [`src/screens.cpp`](../src/screens.cpp) |

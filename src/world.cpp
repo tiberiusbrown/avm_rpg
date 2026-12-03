@@ -8,6 +8,7 @@
 #include <string.h>
 
 uint8_t frame_pressed;
+bool frame_simulating;
 bool teleported;
 
 void player_defeat() {
@@ -593,6 +594,7 @@ RPG_NOINLINE static bool freeze_defeat(bool simulate) {
 
 bool update_visible_world(uint8_t pressed, bool simulate) {
     frame_pressed = pressed;
+    frame_simulating = simulate;
     teleported = false;
     defeat_struck = false;
     game.can_interact = false;

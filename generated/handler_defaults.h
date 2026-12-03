@@ -98,6 +98,10 @@ EmptyHandler open_chest(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler press_plate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler runic_cave_board(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler runic_cave_reset(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler shop_counter(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler show_message(Tag<POS, STAGE>) { return {}; }
@@ -396,6 +400,22 @@ void dispatch_press_plate() {
     press_plate(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_runic_cave_board() {
+    return authored_handler<decltype(runic_cave_board(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_runic_cave_board() {
+    runic_cave_board(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_runic_cave_reset() {
+    return authored_handler<decltype(runic_cave_reset(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_runic_cave_reset() {
+    runic_cave_reset(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_shop_counter() {
     return authored_handler<decltype(shop_counter(Tag<POS, STAGE>{}))>;
 }
@@ -545,6 +565,12 @@ struct Handler {
     }
     void press_plate() {
         handler_impl::dispatch_press_plate<POS, STAGE>();
+    }
+    void runic_cave_board() {
+        handler_impl::dispatch_runic_cave_board<POS, STAGE>();
+    }
+    void runic_cave_reset() {
+        handler_impl::dispatch_runic_cave_reset<POS, STAGE>();
     }
     void shop_counter() {
         handler_impl::dispatch_shop_counter<POS, STAGE>();

@@ -909,7 +909,7 @@
   <tile id="110">
     <properties>
       <property name="runtime_id" type="int" value="110" />
-      <property name="symbol" type="string" value="ATLAS_6E" />
+      <property name="symbol" type="string" value="SARCOPHAGUS_WEST" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -917,7 +917,7 @@
   <tile id="111">
     <properties>
       <property name="runtime_id" type="int" value="111" />
-      <property name="symbol" type="string" value="ATLAS_6F" />
+      <property name="symbol" type="string" value="SARCOPHAGUS_HORIZONTAL" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -925,7 +925,7 @@
   <tile id="112">
     <properties>
       <property name="runtime_id" type="int" value="112" />
-      <property name="symbol" type="string" value="ATLAS_70" />
+      <property name="symbol" type="string" value="SARCOPHAGUS_EAST" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -933,7 +933,7 @@
   <tile id="113">
     <properties>
       <property name="runtime_id" type="int" value="113" />
-      <property name="symbol" type="string" value="ATLAS_71" />
+      <property name="symbol" type="string" value="SARCOPHAGUS_NORTH" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -941,7 +941,7 @@
   <tile id="114">
     <properties>
       <property name="runtime_id" type="int" value="114" />
-      <property name="symbol" type="string" value="ATLAS_72" />
+      <property name="symbol" type="string" value="SARCOPHAGUS_VERTICAL" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -949,7 +949,7 @@
   <tile id="115">
     <properties>
       <property name="runtime_id" type="int" value="115" />
-      <property name="symbol" type="string" value="ATLAS_73" />
+      <property name="symbol" type="string" value="SARCOPHAGUS_SOUTH" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -957,7 +957,7 @@
   <tile id="116">
     <properties>
       <property name="runtime_id" type="int" value="116" />
-      <property name="symbol" type="string" value="ATLAS_74" />
+      <property name="symbol" type="string" value="ROYAL_SARCOPHAGUS_WEST" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -965,7 +965,7 @@
   <tile id="117">
     <properties>
       <property name="runtime_id" type="int" value="117" />
-      <property name="symbol" type="string" value="ATLAS_75" />
+      <property name="symbol" type="string" value="ROYAL_SARCOPHAGUS_MIDDLE" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -973,7 +973,7 @@
   <tile id="118">
     <properties>
       <property name="runtime_id" type="int" value="118" />
-      <property name="symbol" type="string" value="ATLAS_76" />
+      <property name="symbol" type="string" value="ROYAL_SARCOPHAGUS_EAST" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -981,24 +981,27 @@
   <tile id="119">
     <properties>
       <property name="runtime_id" type="int" value="119" />
-      <property name="symbol" type="string" value="ATLAS_77" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="BURIAL_FLOOR" />
+      <property name="collision" type="int" value="0" />
+      <property name="ambient" type="string" value="cave" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="120">
     <properties>
       <property name="runtime_id" type="int" value="120" />
-      <property name="symbol" type="string" value="ATLAS_78" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="BURIAL_RUNE_WEST" />
+      <property name="collision" type="int" value="0" />
+      <property name="ambient" type="string" value="cave" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="121">
     <properties>
       <property name="runtime_id" type="int" value="121" />
-      <property name="symbol" type="string" value="ATLAS_79" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="BURIAL_RUNE_EAST" />
+      <property name="collision" type="int" value="0" />
+      <property name="ambient" type="string" value="cave" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>

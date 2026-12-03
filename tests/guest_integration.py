@@ -38,6 +38,7 @@ CASES = [
     ("rpg_qa", "", "smoke"),  # Input, menus, save and restart.
     ("rpg_qa", ".fxc", "smoke"),  # The same on the FX-C chip and its interpreter.
     ("rpg_qa", "", "transitions"),  # Fades, pause, load and Journal, all near the budget.
+    ("rpg_qa", "", "runic-cave"),  # A three-part slide with simultaneous movement and scrolling.
     ("rpg_journal_probe", "", "journal-scaling"),  # Open, scroll and track with 200 listed quests.
     ("rpg_journal_probe", ".fxc", "journal-scaling"),
     ("m0_proof", "", "proof"),

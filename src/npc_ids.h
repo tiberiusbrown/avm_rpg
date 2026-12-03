@@ -40,4 +40,7 @@ inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 inline constexpr uint8_t NPC_ENEMY_FIRST = NPC_ID_LIMIT;
 static_assert(NPC_ENEMY_FIRST > NPC_GARRICK, "enemy NPC identity range");
 
+inline constexpr uint8_t NPC_MANUAL_FIRST = 224;
+inline constexpr unsigned NPC_MANUAL_END = 256;
+
 #endif

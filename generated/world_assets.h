@@ -55,6 +55,12 @@ inline constexpr uint8_t WATCHTOWER_CHUNK_COLUMNS = 2;
 inline constexpr uint8_t WATCHTOWER_CHUNK_ROWS = 3;
 extern uint8_t const PROGMEM WATCHTOWER_TILES[];
 extern Area const PROGMEM WATCHTOWER_AREA;
+inline constexpr uint8_t RUNIC_CAVE_WIDTH = 14;
+inline constexpr uint8_t RUNIC_CAVE_HEIGHT = 15;
+inline constexpr uint8_t RUNIC_CAVE_CHUNK_COLUMNS = 2;
+inline constexpr uint8_t RUNIC_CAVE_CHUNK_ROWS = 4;
+extern uint8_t const PROGMEM RUNIC_CAVE_TILES[];
+extern Area const PROGMEM RUNIC_CAVE_AREA;
 // Pixels per tile of WORLD_MAP_SPRITE.
 inline constexpr uint8_t WORLD_MAP_SCALE = 1;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
@@ -67,4 +73,5 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {6, 21, 14, 3, 4},
     {7, 45, 27, 6, 7},
     {8, 10, 9, 2, 3},
+    {9, 14, 15, 2, 4},
 };

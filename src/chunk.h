@@ -9,6 +9,7 @@ enum HandlerStage : uint8_t { STAGE_GAMEPLAY, STAGE_TILES, STAGE_DIALOG, STAGE_N
 
 // Frame events are shared by gameplay handlers and reset for each update.
 extern uint8_t frame_pressed;
+extern bool frame_simulating;
 extern bool teleported;
 
 void set_tile(TilePos pos, uint8_t tile);

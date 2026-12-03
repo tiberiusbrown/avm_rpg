@@ -42,6 +42,13 @@ inline constexpr uint8_t NPC_FLAG_CLEAR = 4;      // The position is known to be
 inline constexpr uint8_t NPC_FLAG_PURSUIT = 8;    // An enemy that chases the player.
 inline constexpr uint8_t NPC_FLAG_STATIC = 16;    // NPC_BODY_STATIC, cached from the definition.
 inline constexpr uint8_t NPC_FLAG_IMMOVABLE = 32; // NPC_BODY_FIXED or NPC_BODY_STATIC.
+inline constexpr uint8_t NPC_FLAG_MANUAL = 64;
+inline constexpr uint8_t NPC_FLAG_RESERVED_SQUARE = 128;
+
+struct StaticNpcSpawn {
+    PixelPos position;
+    uint8_t frame;
+};
 
 struct RoutePoint {
     uint8_t x, y;
@@ -59,6 +66,9 @@ struct NpcRoute {
 // Display name in program memory; unknown IDs have no name.
 char const PROGMEM* npc_name(NPC_ID id);
 NpcDefinition const PROGMEM* npc_definition(NPC_ID id);
+inline uint8_t npc_sprite_row(Npc const& npc) {
+    return npc.policy_pending & NPC_FLAG_MANUAL ? npc.waypoint : npc_definition(npc.id)->sprite_row;
+}
 NpcRoute const PROGMEM* npc_route(uint8_t id);
 #ifndef RPG_AVM
 extern unsigned npc_site_checks;
@@ -69,6 +79,18 @@ bool npc_location_is_fixed(NPC_ID id);
 void npc_stage_begin();
 void npc_stage_end();
 Npc* npc_find(NPC_ID id);
+
+// Manual bodies use the static sprite sheet and full-square collision, including on screen.
+// A group is allocated atomically and returns its first of count consecutive IDs, or NPC_NONE.
+NPC_ID npc_static_spawn(StaticNpcSpawn const* spawns, uint8_t count);
+inline NPC_ID npc_static_spawn(StaticNpcSpawn spawn) {
+    return npc_static_spawn(&spawn, 1);
+}
+bool npc_static_place(NPC_ID id, PixelPos position);
+bool npc_static_retire(NPC_ID id);
+// Reserve an additional 16x16 square without drawing anything there, until this body retires.
+bool npc_static_reserve(NPC_ID id, PixelPos position);
+bool npc_square_occupied(PixelPos position);
 
 namespace npc_detail {
 // Admission's slow path; the public front door has already checked these identities.

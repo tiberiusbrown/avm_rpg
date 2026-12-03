@@ -2217,7 +2217,8 @@ static void debug_starts() {
     for(Start const& at : {Start{DEBUG_START_LIGHTS_OUT_CAVE, AREA_VILLAGE_CAVES, BTN_UP},
                            Start{DEBUG_START_LASER_VAULT, AREA_LASER_VAULT, BTN_DOWN},
                            Start{DEBUG_START_INSCRIPTION_SHRINE, AREA_INSCRIPTION_SHRINE, BTN_UP},
-                           Start{DEBUG_START_CRYSTAL_CAVE, AREA_CRYSTAL_CAVE, BTN_DOWN}}) {
+                           Start{DEBUG_START_CRYSTAL_CAVE, AREA_CRYSTAL_CAVE, BTN_DOWN},
+                           Start{DEBUG_START_RUNIC_CAVE, AREA_RUNIC_CAVE, BTN_DOWN}}) {
         // Whatever came before is gone.
         unsigned const told = notices;
         game_new();
@@ -2228,7 +2229,8 @@ static void debug_starts() {
         CHECK(game.area == at.area && player_terrain_clear(game.player.x, game.player.y));
         CHECK(!game.gold && !game.get_flag(FLAG_LASER_VAULT_SOLVED) && !shrine_solved() &&
               !game.get_flag(FLAG_LIGHTS_OUT_CAVE_SOLVED));
-        CHECK(save_valid() && story_cutscene_due() == CUTSCENE_NONE && !story_locked_menu_items());
+        CHECK(save_valid() == (at.area != AREA_RUNIC_CAVE));
+        CHECK(story_cutscene_due() == CUTSCENE_NONE && !story_locked_menu_items());
         quiet_frames(5);
         CHECK(!line_count && notices == told && game.area == at.area);
         walk_out(at.way_out);

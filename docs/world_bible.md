@@ -45,7 +45,9 @@ opens only toward the village.
 
 - The northern clearing is where the story begins. While Alden slept there, boulders rolled into
   its opening. At its north edge a boulder in a niche of the cliffs hides a way down into a cave,
-  where a floor of nine stone plates holds a gate shut over an old chest.
+  where a floor of nine stone plates holds a gate shut over an old chest. A second mouth farther
+  east in the cliffs leads to a burial chamber. Its carven sarcophagi still slide over the stone
+  floor. A pair of diamond runes marks the resting place of the royal stone.
 - The southern clearing is reached by a path along the lake. In a low outcrop at its far end, a
   mine door lit by two torches leads down to a vault where a beam of light, turned by old mirrors,
   guards a small chest behind a gate.

@@ -3,6 +3,7 @@
 #include "encounter.h"
 #include "logic/enemy_catalog.h"
 #include "logic/npc_logic.h"
+#include "tile_ids.h"
 
 #include <string.h>
 
@@ -26,6 +27,8 @@ void npc_recruit(NPC_ID id) {
         return;
     auto& pool = game.npcs;
     if(Npc* actor = npc_find(id)) {
+        if(actor->policy_pending & NPC_FLAG_MANUAL)
+            return;
         npc_on_retire(*actor, NPC_RETIRED_PARTY);
         uint8_t slot = (uint8_t)(actor - pool.actors);
         while(slot + 1 < NPC_CAPACITY && pool.actors[slot + 1].id) {
@@ -100,12 +103,34 @@ static bool squares_overlap(uint16_t x, uint16_t y, uint16_t ox, uint16_t oy) {
 
 // Whether the NPC n fills any of the foot box at (x, y): its own foot box, or a static NPC's
 // whole square.
+static bool square_blocks_foot(uint16_t sx, uint16_t sy, uint16_t x, uint16_t y) {
+    // The offsets are unsigned, so a foot box left of or above the square wraps out of range.
+    return (uint16_t)(x + FOOT_RIGHT - sx) < TILE + FOOT_WIDTH - 1 &&
+           (uint16_t)(y + FOOT_BOTTOM - sy) < TILE + FOOT_HEIGHT - 1;
+}
+
 static bool npc_blocks_foot(Npc const& n, uint16_t x, uint16_t y) {
     if(!(n.policy_pending & NPC_FLAG_STATIC))
         return npc_overlap(x, y, n.actor.x, n.actor.y);
-    // The offsets are unsigned, so a foot box left of or above the square wraps out of range.
-    return (uint16_t)(x + FOOT_RIGHT - n.actor.x) < TILE + FOOT_WIDTH - 1 &&
-           (uint16_t)(y + FOOT_BOTTOM - n.actor.y) < TILE + FOOT_HEIGHT - 1;
+    return square_blocks_foot(n.actor.x, n.actor.y, x, y) ||
+           ((n.policy_pending & NPC_FLAG_RESERVED_SQUARE) &&
+            square_blocks_foot(n.target.x, n.target.y, x, y));
+}
+
+bool npc_square_occupied(PixelPos position) {
+    for(auto const& n : game.npcs.actors) {
+        if(!n.id)
+            break;
+        if(n.policy_pending & NPC_FLAG_STATIC) {
+            if(squares_overlap(position.x, position.y, n.actor.x, n.actor.y) ||
+               (((n.policy_pending & NPC_FLAG_RESERVED_SQUARE) || n.behavior == NPC_TARGET) &&
+                squares_overlap(position.x, position.y, n.target.x, n.target.y)))
+                return true;
+        } else if(square_blocks_foot(position.x, position.y, n.actor.x, n.actor.y)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 // Whether a character at (x, y) is free of the player and the other NPCs. Terrain is not checked.
@@ -277,7 +302,8 @@ static bool same_chunk(TilePos a, TilePos b) {
 namespace {
 void retire_slot(uint8_t index, NPC_RETIRE_REASON reason = NPC_RETIRED_UNLOADED) {
     auto& pool = game.npcs;
-    npc_on_retire(pool.actors[index], reason);
+    if(!(pool.actors[index].policy_pending & NPC_FLAG_MANUAL))
+        npc_on_retire(pool.actors[index], reason);
     while(index + 1 < NPC_CAPACITY && pool.actors[index + 1].id) {
         pool.actors[index] = pool.actors[index + 1];
         ++index;
@@ -285,6 +311,71 @@ void retire_slot(uint8_t index, NPC_RETIRE_REASON reason = NPC_RETIRED_UNLOADED)
     pool.actors[index] = {};
 }
 } // namespace
+
+NPC_ID npc_static_spawn(StaticNpcSpawn const* spawns, uint8_t count) {
+    auto& actors = game.npcs.actors;
+    uint8_t used = 0;
+    while(used < NPC_CAPACITY && actors[used].id)
+        ++used;
+    if(!count || count > NPC_CAPACITY - used)
+        return NPC_NONE;
+    for(uint8_t i = 0; i < count; ++i)
+        if(spawns[i].frame >= NPC_STATIC_COUNT)
+            return NPC_NONE;
+
+    // Choose a free run independently of actor slots, which may compact during the group's life.
+    unsigned first = NPC_MANUAL_FIRST;
+    for(uint8_t i = 0; i < used;) {
+        unsigned id = actors[i].id;
+        if(id >= first && id < first + count) {
+            first = id + 1;
+            i = 0;
+        } else {
+            ++i;
+        }
+    }
+    if(first + count > NPC_MANUAL_END)
+        return NPC_NONE;
+    for(uint8_t i = 0; i < count; ++i) {
+        Npc& n = actors[used + i];
+        n = {};
+        n.actor = {spawns[i].position.x, spawns[i].position.y, NORTH, 0};
+        n.id = (NPC_ID)(first + i);
+        n.waypoint = spawns[i].frame;
+        n.policy_pending = NPC_FLAG_STATIC | NPC_FLAG_IMMOVABLE | NPC_FLAG_MANUAL;
+    }
+    return (NPC_ID)first;
+}
+
+static Npc* manual_static(NPC_ID id) {
+    return id >= NPC_MANUAL_FIRST ? npc_find(id) : nullptr;
+}
+
+bool npc_static_place(NPC_ID id, PixelPos position) {
+    if(Npc* n = manual_static(id)) {
+        n->actor.x = position.x;
+        n->actor.y = position.y;
+        return true;
+    }
+    return false;
+}
+
+bool npc_static_retire(NPC_ID id) {
+    if(Npc* n = manual_static(id)) {
+        retire_slot((uint8_t)(n - game.npcs.actors));
+        return true;
+    }
+    return false;
+}
+
+bool npc_static_reserve(NPC_ID id, PixelPos position) {
+    if(Npc* n = manual_static(id)) {
+        n->target = position;
+        n->policy_pending |= NPC_FLAG_RESERVED_SQUARE;
+        return true;
+    }
+    return false;
+}
 
 void npc_retire_enemy(NPC_ID id) {
     if(npc_is_enemy(id))
@@ -320,6 +411,11 @@ RPG_NOINLINE void npc_stage_begin() {
     uint8_t i = 0;
     for(; i < NPC_CAPACITY && current->id;) {
         auto& n = *current;
+        if(n.policy_pending & NPC_FLAG_MANUAL) {
+            ++i;
+            ++current;
+            continue;
+        }
         if(npc_is_enemy(n.id)) {
             bool shown = protected_view(n.actor.x, n.actor.y);
             if(!shown && (npc_location(n.id) != n.assigned_site ||
@@ -442,7 +538,8 @@ void npc_reset() {
     for(auto const& n : game.npcs.actors) {
         if(!n.id)
             break;
-        npc_on_retire(n, NPC_RETIRED_RESET);
+        if(!(n.policy_pending & NPC_FLAG_MANUAL))
+            npc_on_retire(n, NPC_RETIRED_RESET);
     }
     memset(&game.npcs, 0, sizeof(game.npcs));
     candidate_count = 0;
@@ -465,7 +562,9 @@ bool npc_saved_state_valid(MapDimensions dimensions) {
         // party. Only an enemy has pursuit rules, and a facing or a yield names a direction.
         bool pursues = n.behavior == NPC_CHASE || n.behavior == NPC_RETURN ||
                        (n.policy_pending & NPC_FLAG_PURSUIT);
-        if(ended || !npc_definition(n.id) || party_contains(n.id) || npc_find(n.id) != &n ||
+        if(ended || n.id >= NPC_MANUAL_FIRST ||
+           (n.policy_pending & (NPC_FLAG_MANUAL | NPC_FLAG_RESERVED_SQUARE)) ||
+           !npc_definition(n.id) || party_contains(n.id) || npc_find(n.id) != &n ||
            n.behavior > NPC_RETURN || (pursues && !npc_is_enemy(n.id)) || n.actor.facing > WEST ||
            ((n.state & NPC_YIELDING) && (n.stuck >> 4) > WEST) ||
            !dimensions.pixel_bounds(n.actor.x, n.actor.y))
@@ -680,7 +779,7 @@ __attribute__((noinline)) static bool wander_walk(Npc& n, uint8_t period) {
 
 bool npc_move_to(NPC_ID id, uint16_t x, uint16_t y) {
     Npc* n = npc_find(id);
-    if(!n || !game.dimensions.pixel_bounds(x, y))
+    if(!n || (n->policy_pending & NPC_FLAG_MANUAL) || !game.dimensions.pixel_bounds(x, y))
         return false;
     n->policy_pending &= (uint8_t)~NPC_FLAG_CLEAR;
     n->target = {x, y};
@@ -695,7 +794,7 @@ bool npc_move_to(NPC_ID id, uint16_t x, uint16_t y) {
 bool npc_follow_route(NPC_ID id, uint8_t route) {
     Npc* n = npc_find(id);
     auto path = npc_route(route);
-    if(!n || !path || path->area != game.area)
+    if(!n || (n->policy_pending & NPC_FLAG_MANUAL) || !path || path->area != game.area)
         return false;
     n->policy_pending &= (uint8_t)~NPC_FLAG_CLEAR;
     n->route = route;
@@ -740,7 +839,8 @@ bool npc_start_pursuit(NPC_ID id) {
 
 bool npc_push(NPC_ID id, DIRECTION dir, TileRegion bounds) {
     Npc* n = npc_find(id);
-    if(!n || !(n->policy_pending & NPC_FLAG_STATIC) || n->behavior != NPC_STAND || dir > WEST ||
+    if(!n || !(n->policy_pending & NPC_FLAG_STATIC) || (n->policy_pending & NPC_FLAG_MANUAL) ||
+       n->behavior != NPC_STAND || dir > WEST ||
        (n->actor.x & (TILE - 1)) || (n->actor.y & (TILE - 1)))
         return false;
     int16_t tx = (int16_t)(n->actor.x >> TILE_SHIFT), ty = (int16_t)(n->actor.y >> TILE_SHIFT);
@@ -811,6 +911,8 @@ void npc_update() {
     for(auto& n : game.npcs.actors) {
         if(!n.id)
             break;
+        if(n.policy_pending & NPC_FLAG_MANUAL)
+            continue;
         // Check between actors as well: an event hook may edit terrain while
         // this update is in progress. Reloads also invalidate discarded edits.
         if(game.npcs.terrain_dirty) {
@@ -1119,6 +1221,8 @@ RPG_NOINLINE NPC_ID npc_interact() {
     for(auto& n : game.npcs.actors) {
         if(!n.id)
             break;
+        if(n.policy_pending & NPC_FLAG_MANUAL)
+            continue;
         int16_t dx = (int16_t)n.actor.x - (int16_t)game.player.x;
         int16_t dy = (int16_t)n.actor.y - (int16_t)game.player.y;
         int16_t forward = horizontal ? dx : dy;

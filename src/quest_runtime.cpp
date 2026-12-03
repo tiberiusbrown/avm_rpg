@@ -12,6 +12,7 @@
 #include "logic/area_laser_vault.h"
 #include "logic/area_inscription_shrine.h"
 #include "logic/area_crystal_cave.h"
+#include "logic/area_runic_cave.h"
 #include <string.h>
 
 #ifndef RPG_AVM
@@ -162,7 +163,8 @@ template <auto const&... LINKS> struct RoomTable {
 
 using Rooms =
     RoomTable<handler_impl::HOUSE_LINKS, handler_impl::CAVE_LINKS, handler_impl::LASER_VAULT_LINKS,
-              handler_impl::INSCRIPTION_SHRINE_LINKS, handler_impl::CRYSTAL_CAVE_LINKS>;
+              handler_impl::INSCRIPTION_SHRINE_LINKS, handler_impl::CRYSTAL_CAVE_LINKS,
+              handler_impl::RUNIC_CAVE_LINKS>;
 
 // Searches the rooms from `first` up to `end`. Out of line, so that an area without rooms, which
 // has no search to make, pays none of the loop's frame.

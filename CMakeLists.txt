@@ -42,6 +42,7 @@ option(RPG_BUILD_GUEST "Build guest programs using installed SDK" ON)
 set(RULES src/encounter.cpp src/equipment.cpp src/supplies.cpp src/shop.cpp src/game.cpp src/party_progress.cpp src/runtime_workspace.cpp src/world.cpp src/save.cpp src/npc.cpp src/soundscape.cpp src/logic/npc_logic.cpp src/logic/npc_appearance.cpp src/logic/story.cpp
     src/logic/lights_out_cave.cpp src/logic/laser_vault.cpp src/logic/inscription_shrine.cpp
     src/logic/village_services.cpp src/logic/debug_start.cpp src/logic/crystal_cave.cpp
+    src/logic/sliding_blocks.cpp src/logic/runic_cave.cpp
     src/overlay.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp src/quests/trouble_close_to_home.cpp
     src/quests/missing_watchman.cpp generated/dialog.cpp src/cutscene_stage.cpp src/battle.cpp src/battle_enemies.cpp src/battlefields.cpp src/battle_ai.cpp src/rng.cpp generated/map_assets.cpp src/chunk_dispatch.cpp generated/npc_routes.cpp
     src/quest_runtime.cpp)
@@ -168,6 +169,10 @@ target_link_libraries(rpg_crystal_cave_tests PRIVATE rpg_rules rpg_story_stubs)
 target_include_directories(rpg_crystal_cave_tests PRIVATE generated)
 add_dependencies(rpg_crystal_cave_tests rpg_assets)
 add_test(NAME crystal_cave COMMAND rpg_crystal_cave_tests)
+add_executable(rpg_runic_cave_tests tests/test_runic_cave.cpp)
+target_link_libraries(rpg_runic_cave_tests PRIVATE rpg_rules rpg_story_stubs)
+add_dependencies(rpg_runic_cave_tests rpg_assets)
+add_test(NAME runic_cave COMMAND rpg_runic_cave_tests)
 
 # Synthetic boards exercise classes beyond the authored encounters.
 add_library(rpg_battle_fixture_enemies OBJECT src/battle_enemies.cpp)

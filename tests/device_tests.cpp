@@ -16,6 +16,7 @@
 #include "battle.h"
 #include "runtime_workspace.h"
 #include "battle_fixtures.h"
+#include "logic/area_runic_cave.h"
 #include "logic/area_village.h"
 #include "music_catalog.h"
 
@@ -2780,6 +2781,71 @@ static void verify_transitions(Device& d) {
     std::cout << "{\"result\":\"PASS\",\"scenario\":\"transitions near the frame budget\"}\n";
 }
 
+static void verify_runic_cave(Device& d, fs::path const& out) {
+    TilePos mouth = positions::RunicCaveEntrance;
+    place_player(d, {mouth.area, mouth.x, (uint8_t)(mouth.y + 1)}, NORTH);
+    for(uint8_t i = 0; i <= TILE && d.state().area != AREA_RUNIC_CAVE; ++i)
+        d.frame(BTN_UP);
+    require(d.state().area == AREA_RUNIC_CAVE, "the runic passage did not enter");
+
+    // Face the east end of the three-part block from below, then walk south during the slide.
+    TilePos block = positions::RunicCaveBlockF;
+    TilePos stance{block.area, (uint8_t)(block.x + 2), (uint8_t)(block.y + 1)};
+    place_player(d, stance, NORTH);
+    require(d.state().can_interact, "the runic end did not become interactive");
+    d.capture(out / "runic-cave-before.pgm");
+    d.measure_frames();
+    d.frame(BTN_A);
+    for(uint8_t i = 0; i < TILE / 2; ++i)
+        d.frame(BTN_DOWN);
+    Snapshot moving = d.state();
+    require(moving.npcs.actors[0].id >= NPC_MANUAL_FIRST &&
+                moving.npcs.actors[2].id >= NPC_MANUAL_FIRST &&
+                moving.player.y > stance.y * TILE,
+            "the three-part slide did not let the player walk");
+    d.capture(out / "runic-cave-moving.pgm");
+    for(uint8_t i = 0; i <= TILE / 2; ++i)
+        d.frame();
+    require(!d.state().npcs.actors[0].id &&
+                d.cached_tile(block.x + 3, block.y) == CAVE_TILE_SARCOPHAGUS_EAST,
+            "the three-part slide did not return to terrain");
+    d.capture(out / "runic-cave-after.pgm");
+    report_frames("runic_cave_horizontal_slide", d);
+
+    // The north end of E is in the middle of the board, with both orientations in view.
+    block = positions::RunicCaveBlockE;
+    place_player(d, {block.area, (uint8_t)(block.x - 1), block.y}, EAST);
+    require(d.state().can_interact, "the vertical runic end did not become interactive");
+    d.measure_frames();
+    d.frame(BTN_A);
+    for(uint8_t i = 0; i <= TILE; ++i)
+        d.frame(i < TILE / 2 ? BTN_LEFT : 0);
+    require(!d.state().npcs.actors[0].id &&
+                d.cached_tile(block.x, block.y - 1) == CAVE_TILE_SARCOPHAGUS_NORTH,
+            "the vertical slide did not return to terrain");
+    report_frames("runic_cave_vertical_slide", d);
+
+    // Measure the final slide, where committing blocks and opening the gate share a frame.
+    using namespace handler_impl::runic_cave;
+    auto g = d.state();
+    for(uint8_t i = 0; i < BOARD.count; ++i) {
+        auto const& definition = DEFINITIONS[i];
+        uint8_t initial = definition.initial_axis() - definition.minimum;
+        uint8_t prior = (uint8_t)(initial + SOLVED_OFFSETS[i] - (i == ROYAL));
+        g.transient_bits.write_bits(BOARD.first_bit + i * BOARD.position_bits, BOARD.position_bits,
+                                    initial ^ prior);
+    }
+    d.set_state(g);
+    TilePos target = positions::RunicCaveTargetRegion.origin;
+    place_player(d, {target.area, target.x, (uint8_t)(target.y - 1)}, SOUTH);
+    d.measure_frames();
+    d.frame(BTN_A);
+    for(uint8_t i = 0; i <= TILE; ++i)
+        d.frame();
+    require(d.state().get_flag(FLAG_RUNIC_CAVE_SOLVED), "the final runic slide did not solve");
+    report_frames("runic_cave_final_slide", d);
+}
+
 static void open_journal_probe(Device& d, bool sparse) {
     d.tap(BTN_B);
     d.advance(0, 1600000);
@@ -2866,7 +2932,7 @@ int main(int argc, char** argv) try {
     require(argc >= 9 && argc <= 14,
             "device_tests package game_address marker_address serial_address "
             "output_directory "
-            "boot|smoke|smoke-functional|gate|transitions|battle|battle-classes|proof|"
+            "boot|smoke|smoke-functional|gate|transitions|runic-cave|battle|battle-classes|proof|"
             "normal|fxc|functional|sounds|sounds-functional|battle-recordings|idle-long|journal-scaling "
             "dialog_address phase_address "
             "[battle_pointer_address [battle_ready_address [panel_address [workspace_address "
@@ -2930,6 +2996,13 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_journal_scaling(d);
+        return 0;
+    }
+    if(std::string(argv[6]) == "runic-cave") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_runic_cave(d, out);
         return 0;
     }
     if(std::string(argv[6]) == "battle") {

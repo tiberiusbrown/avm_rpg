@@ -1,0 +1,98 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="14" height="15" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="20">
+  <properties>
+    <property name="area_id" type="int" value="9" />
+    <property name="symbol" type="string" value="RUNIC_CAVE" />
+    <property name="spawn" type="string" value="RunicCaveSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/cave.tsx" />
+  <layer id="1" name="Ground" width="14" height="15">
+    <data encoding="csv">
+0,0,0,0,4,17,21,26,17,21,3,0,0,0,
+0,0,0,0,4,34,33,59,35,43,3,0,0,0,
+0,0,0,0,4,33,33,34,34,34,3,0,0,0,
+0,0,0,0,10,2,6,70,5,2,9,0,0,0,
+0,0,4,17,26,17,19,35,18,26,21,3,0,0,
+0,0,4,33,33,35,35,34,34,33,34,3,0,0,
+0,4,19,34,120,120,120,120,120,120,35,3,0,0,
+0,4,43,33,120,120,120,120,120,120,35,18,3,0,
+0,4,42,35,120,120,120,120,121,122,34,43,3,0,
+0,4,33,33,120,120,120,120,120,120,33,35,3,0,
+0,10,6,34,120,120,120,120,120,120,34,86,3,0,
+0,0,4,34,120,120,120,120,120,120,33,5,9,0,
+0,0,4,42,35,35,35,35,35,34,42,3,0,0,
+0,0,10,2,6,68,35,89,5,2,2,9,0,0,
+0,0,0,0,10,2,14,2,9,0,0,0,0,0
+    </data>
+  </layer>
+  <objectgroup id="2" name="Logic">
+    <object id="1" name="RunicCaveExit" x="104" y="232">
+      <properties>
+        <property name="handler" value="take_passage" />
+      </properties>
+      <point />
+    </object>
+    <object id="2" name="RunicCaveSpawn" x="104" y="216">
+      <point />
+    </object>
+    <object id="3" name="RunicCaveGate" x="120" y="56">
+      <properties>
+        <property name="handler" value="show_state" />
+      </properties>
+      <point />
+    </object>
+    <object id="4" name="RunicCaveChest" x="120" y="24">
+      <properties>
+        <property name="handler" value="open_chest" />
+      </properties>
+      <point />
+    </object>
+    <object id="5" name="RunicCaveReset" x="88" y="216">
+      <properties>
+        <property name="handler" value="runic_cave_reset" />
+      </properties>
+      <point />
+    </object>
+    <object id="6" name="RunicCaveInscription" x="120" y="216">
+      <properties>
+        <property name="handler" value="show_message" />
+      </properties>
+      <point />
+    </object>
+    <object id="7" name="RunicCaveRooms" x="32" y="16" width="160" height="224" />
+    <object id="19" name="RunicCaveBoardStages" x="32" y="16" width="160" height="192">
+      <properties>
+        <property name="handler" value="runic_cave_board" />
+      </properties>
+    </object>
+    <object id="8" name="RunicCaveBoard" x="64" y="96" width="96" height="96" />
+    <object id="9" name="RunicCaveBlockA" x="72" y="136">
+      <point />
+    </object>
+    <object id="10" name="RunicCaveBlockB" x="88" y="152">
+      <point />
+    </object>
+    <object id="11" name="RunicCaveBlockC" x="120" y="120">
+      <point />
+    </object>
+    <object id="12" name="RunicCaveBlockD" x="72" y="104">
+      <point />
+    </object>
+    <object id="13" name="RunicCaveBlockE" x="104" y="120">
+      <point />
+    </object>
+    <object id="14" name="RunicCaveBlockF" x="88" y="168">
+      <point />
+    </object>
+    <object id="15" name="RunicCaveBlockG" x="72" y="184">
+      <point />
+    </object>
+    <object id="16" name="RunicCaveBlockH" x="136" y="184">
+      <point />
+    </object>
+    <object id="17" name="RunicCaveBlockI" x="136" y="120">
+      <point />
+    </object>
+    <object id="18" name="RunicCaveTarget" x="128" y="128" width="32" height="16" />
+  </objectgroup>
+</map>

@@ -61,7 +61,9 @@ enum FLAG : uint16_t {
     // The progress that Garrick keeps while out of the party: see party_dismiss.
     FLAG_GARRICK_RECORD_FIRST,
     FLAG_ENEMY_EXTRA_FIRST = FLAG_GARRICK_RECORD_FIRST + 24,
-    FLAG_COUNT = FLAG_ENEMY_EXTRA_FIRST + ENEMY_DEFEAT_CAPACITY - ENEMY_DEFEAT_FIRST_COUNT
+    FLAG_RUNIC_CAVE_SOLVED = FLAG_ENEMY_EXTRA_FIRST + ENEMY_DEFEAT_CAPACITY - ENEMY_DEFEAT_FIRST_COUNT,
+    FLAG_RUNIC_CAVE_LOOTED,
+    FLAG_COUNT
 };
 
 // A dismissed companion's progress in 24 flag bits: bits 0-3 their level, 0 for no record, bits

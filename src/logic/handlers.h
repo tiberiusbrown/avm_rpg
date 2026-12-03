@@ -13,5 +13,6 @@
 #include "area_laser_vault.h"
 #include "area_inscription_shrine.h"
 #include "area_crystal_cave.h"
+#include "area_runic_cave.h"
 
 #endif

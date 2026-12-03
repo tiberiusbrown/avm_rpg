@@ -24,7 +24,7 @@ maps, tiles, names = load_world(ROOT)
 by_symbol = {m.symbol: m for m in maps}
 assert set(by_symbol) == {
     "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "LASER_VAULT",
-    "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER"}
+    "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -1108,10 +1108,11 @@ INTERIOR_TILESETS = {
         },
     },
     "cave": {
-        "named": 106,
+        "named": 118,
         "walkable": {
             "BONES", "BRIDGE_HORIZONTAL", "BRIDGE_VERTICAL", "EDGE_TOP_EXIT", "FLOOR_A",
             "FLOOR_B", "FLOOR_C", "FLOOR_MOSS", "GATE_FRONT_OPEN",
+            "BURIAL_FLOOR", "BURIAL_RUNE_WEST", "BURIAL_RUNE_EAST",
             "GATE_SIDE_OPEN", "LADDER_DOWN", "LADDER_UP", "PRESSURE_PLATE",
             "PRESSURE_PLATE_DOWN", "PUDDLE", "RAIL_EAST_NORTH", "RAIL_EAST_SOUTH",
             "RAIL_HORIZONTAL", "RAIL_VERTICAL", "RAIL_WEST_NORTH", "RAIL_WEST_SOUTH",

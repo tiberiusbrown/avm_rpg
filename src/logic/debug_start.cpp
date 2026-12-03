@@ -45,6 +45,11 @@ void debug_start_crystal_cave() {
     arrive<positions::CrystalCaveEntrance>();
 }
 
+void debug_start_runic_cave() {
+    start_after_story();
+    arrive<positions::RunicCaveEntrance>();
+}
+
 static void earn(uint8_t experience) {
     for(uint8_t i = 0; i < game.party.count; ++i)
         party_gain_experience(game.party.members[i], experience);
@@ -176,6 +181,9 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
             break;
         case DEBUG_START_CRYSTAL_CAVE:
             debug_start_crystal_cave();
+            break;
+        case DEBUG_START_RUNIC_CAVE:
+            debug_start_runic_cave();
             break;
         case DEBUG_START_WORLD_REMEMBERS:
             start_in_quests(DEBUG_START_WATCHMAN_BRIDGE);

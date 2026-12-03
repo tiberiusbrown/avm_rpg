@@ -413,7 +413,7 @@ RPG_NOINLINE static void draw_actors(Camera c) {
         uint8_t row = 0;
         if(slot != PLAYER_DRAW_SLOT) {
             Npc const& npc = game.npcs.actors[slot];
-            row = npc_definition(npc.id)->sprite_row;
+            row = npc_sprite_row(npc);
             // A static object draws its own image, which leaves the selected sheet alone.
             if(npc.policy_pending & NPC_FLAG_STATIC) {
                 avm_draw_sprite_plus_mask(x, y, NPC_STATIC_SPRITES, row);

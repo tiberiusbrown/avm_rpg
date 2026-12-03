@@ -222,6 +222,28 @@ long or dangerous, open a way back from there, such as a passage that a plate or
 lever unlocks, so that nothing has to be crossed twice, and keep one way in and
 out.
 
+### Sliding-block boards
+
+Name the board, each block's initial west or north end, the reset, and any targets in the
+area's Logic layer. Give `SlidingBlocks` immutable definitions with each block's axis, length,
+inclusive range for its first tile, and three consecutive terrain and static sprite frames.
+Allocate a non-overlapping run of `game.transient_bits` and check `sliding_blocks_valid`
+at compile time. Every possible footprint must be on authored floor within the map. Use
+ordinary tile substitutions for stationary pieces and leave their underlying terrain in the map.
+
+Queue end interactions during Dialog. Call `tick` once per simulated frame in Gameplay,
+including when the active block is beyond the cache. Call `show_sliding_blocks` once after each
+cache reload in Tiles. The tile pass restores the board, while the moving block holds its collision and the newly
+entered cell with manually managed static NPCs. Handle completion after `tick` reports a
+committed slide. Keep gate flags, rewards, reset behavior and solved arrangements in the area.
+The runic cave resets with a same-area passage to a clear landing, which also clears any live
+animation.
+
+Keep a walkable perimeter and place the reset and exit outside the range of every block.
+Search reachable arrangements with every reachable activation stance, excluding the entering
+cell, and verify that the player can still walk to the perimeter after each move. Replay a
+solution through the engine. [Runic cave logic](game_logic.md#711-runic-cave)
+
 ### Obstacles that kill
 
 An obstacle that can end the game, such as the crystal cave's spikes, waves and stepping stones,
@@ -290,6 +312,9 @@ done, the menus open and the party rested. The win rates are those of a careful 
 **`DEBUG_START_WORLD_REMEMBERS`** starts northeast of the camp with the bridge open and the camp rats
 already defeated. Wait five seconds in exploration for the cutscene, press A when prompted, then
 head toward the camp to find the rats again.
+
+**`DEBUG_START_RUNIC_CAVE`** starts just inside the burial chamber with its original block
+arrangement and the treasure gate closed.
 
 **Every puzzle interior area has a debug start.** With each new area:
 

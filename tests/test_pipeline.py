@@ -57,6 +57,46 @@ def shipped():
 
 
 class Pipeline(unittest.TestCase):
+    def test_sliding_stones_keep_the_same_art_when_instantiated(self):
+        cave = load_tilesets(ROOT)["cave"]
+        ids = {tile["symbol"]: index for index, tile in cave.items()}
+        atlas = Image.open(ROOT / "assets/images/tiles16_cave.png").convert("RGB")
+        sprites = Image.open(ROOT / "assets/images/npc_static.png").convert("RGBA")
+        static_tiles = ET.parse(ROOT / "assets/tilesets/npc_static.tsx").findall("tile")
+        frames = {t.find("./properties/property[@name='symbol']").get("value"): int(t.get("id"))
+                  for t in static_tiles}
+
+        def tile(name):
+            index = ids[name]
+            x, y = index % 16 * 16, index // 16 * 16
+            return atlas.crop((x, y, x + 16, y + 16))
+
+        groups = (
+            ("SARCOPHAGUS_WEST", "SARCOPHAGUS_HORIZONTAL", "SARCOPHAGUS_EAST"),
+            ("SARCOPHAGUS_NORTH", "SARCOPHAGUS_VERTICAL", "SARCOPHAGUS_SOUTH"),
+            ("ROYAL_SARCOPHAGUS_WEST", "ROYAL_SARCOPHAGUS_MIDDLE", "ROYAL_SARCOPHAGUS_EAST"),
+        )
+        floors = [tile(name) for name in ("BURIAL_FLOOR", "BURIAL_RUNE_WEST", "BURIAL_RUNE_EAST")]
+        for group in groups:
+            pieces = []
+            for name in group:
+                source = frames[name] * 16
+                piece = sprites.crop((source, 0, source + 16, 16))
+                alpha = piece.getchannel("A")
+                self.assertEqual(set(alpha.getdata()), {0, 255}, name)
+                self.assertEqual(cave[ids[name]]["collision"], 0xffff, name)
+                for floor in floors:
+                    composed = floor.copy()
+                    composed.paste(piece.convert("RGB"), mask=alpha)
+                    self.assertEqual(composed.tobytes(), tile(name).tobytes(), name)
+                pieces.append(piece)
+            for a, b in ((0, 1), (0, 2), (1, 1), (1, 2)):
+                if group[0] == "SARCOPHAGUS_NORTH":
+                    end, start = (0, 15, 16, 16), (0, 0, 16, 1)
+                else:
+                    end, start = (15, 0, 16, 16), (0, 0, 1, 16)
+                self.assertEqual(pieces[a].crop(end).tobytes(), pieces[b].crop(start).tobytes())
+
     def test_world_map_size_and_binary_pixels(self):
         maps, _, _ = load_world(ROOT)
         outdoor = next(m for m in maps if m.symbol == "OUTDOOR")

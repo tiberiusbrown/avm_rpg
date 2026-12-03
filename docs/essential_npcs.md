@@ -89,6 +89,22 @@ the rest of the chunk's objects. A later cast returns it to its site, so a pushe
 resets as a whole, never in part. Saving and loading keeps the arrangement. An object whose policy site changes unloads once off screen
 and is cast afresh at the new site. A puzzle of objects should therefore lie inside one chunk.
 
+### Manually managed static objects
+
+`npc_static_spawn` places a static sprite at any map pixel position. Each instance owns an
+identity in 224–255, even when several instances share a frame. The group overload validates
+frames and available slots before appending the whole group and returns the first of its
+consecutive identities. It returns `NPC_NONE` if allocation fails. Use these identities
+with `npc_static_place` and `npc_static_retire`, since retirement can move occupied records.
+
+The objects appear and retire on screen. They use ordinary depth sorting and full-square
+collision. `npc_static_reserve` can add a second invisible collision square to the object while
+it moves. The owner decides when and where the object moves, and each instance holds its slot
+until retirement or scene reset. The existing `waypoint` byte stores the sprite frame,
+`target` stores an optional reservation, and two policy bits identify the object and its
+reservation. Manual actors have no policy, behavior updates, dialog, recruitment or encounters.
+The Save command stays hidden while one is live, and save validation rejects their identities.
+
 ## Declarative locations and presence
 
 Each owning area header specializes `NpcPolicy<ID>` and `NpcContent<ID>` for its essential
@@ -189,7 +205,7 @@ Party names come from `npc_name`.
 
 ## Motion
 
-Every simulated position change is one pixel.
+Ordinary NPC simulation changes positions one pixel at a time.
 Walking, targets, routes, yields and terrain escapes all go through `step()` or the escape
 step, and a frame moves an NPC at most once.
 
