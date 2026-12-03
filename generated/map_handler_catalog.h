@@ -336,6 +336,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::ShopSign, MapOperation_show_message>,
     MapSite<positions::SouthRoadChest, MapOperation_open_chest>,
     MapSite<positions::SouthRoadForkSign, MapOperation_show_message>,
+    MapSite<positions::SouthmostRoadForkSign, MapOperation_show_message>,
     MapSite<positions::WatchtowerDoor, MapOperation_enter_house>,
     MapSite<positions::WatchtowerSign, MapOperation_show_message>,
     MapSite<GENERATED_TILE_1_70_0, MapOperation_decor_scorch_north_east>,

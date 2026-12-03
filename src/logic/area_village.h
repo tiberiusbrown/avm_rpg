@@ -275,6 +275,8 @@ template <> struct AreaMessages<AREA_OUTDOOR> {
         {positions::WatchtowerSign, F("Village watchtower.")},
         {positions::CampRemains, F("An abandoned camp. A watchman's boot prints lead south.")},
         {positions::RuinPillar, F("Weathered carvings circle the old stone.")},
+        // Beyond the stone guardian.
+        {positions::SouthmostRoadForkSign, F("West: Old Mine.\nNorth: Village.\nEast: Stonehaven.\nSouth: Abbey.")},
     };
 };
 

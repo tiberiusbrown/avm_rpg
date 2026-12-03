@@ -2762,6 +2762,7 @@ inline constexpr TileRegion SouthClearingRegion{{1, 3, 20}, 19, 9};
 inline constexpr TilePos SouthMeadowWolf{1, 26, 87};
 inline constexpr TilePos SouthRoadChest{1, 58, 44};
 inline constexpr TilePos SouthRoadForkSign{1, 35, 40};
+inline constexpr TilePos SouthmostRoadForkSign{1, 37, 76};
 inline constexpr TilePos StoneGuardian{1, 36, 61};
 inline constexpr TilePos StreamBeetle{1, 44, 79};
 inline constexpr TilePos TildaSquare{1, 44, 12};
