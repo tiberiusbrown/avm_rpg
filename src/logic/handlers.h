@@ -14,5 +14,7 @@
 #include "area_inscription_shrine.h"
 #include "area_crystal_cave.h"
 #include "area_runic_cave.h"
+#include "area_barn.h"
+#include "area_barn_cellar.h"
 
 #endif

@@ -635,12 +635,12 @@ inline constexpr uint8_t DUNGEON_TILE_BRAZIER_COLD = 111;
 inline constexpr uint8_t DUNGEON_TILE_CARPET_BOTTOM_LEFT = 112;
 inline constexpr uint8_t DUNGEON_TILE_CARPET_BOTTOM = 113;
 inline constexpr uint8_t DUNGEON_TILE_CARPET_BOTTOM_RIGHT = 114;
-inline constexpr uint8_t DUNGEON_TILE_ATLAS_73 = 115;
-inline constexpr uint8_t DUNGEON_TILE_ATLAS_74 = 116;
-inline constexpr uint8_t DUNGEON_TILE_ATLAS_75 = 117;
-inline constexpr uint8_t DUNGEON_TILE_ATLAS_76 = 118;
-inline constexpr uint8_t DUNGEON_TILE_ATLAS_77 = 119;
-inline constexpr uint8_t DUNGEON_TILE_ATLAS_78 = 120;
+inline constexpr uint8_t DUNGEON_TILE_SAW_RAIL_WEST = 115;
+inline constexpr uint8_t DUNGEON_TILE_SAW_RAIL_HORIZONTAL = 116;
+inline constexpr uint8_t DUNGEON_TILE_SAW_RAIL_EAST = 117;
+inline constexpr uint8_t DUNGEON_TILE_SAW_RAIL_NORTH = 118;
+inline constexpr uint8_t DUNGEON_TILE_SAW_RAIL_VERTICAL = 119;
+inline constexpr uint8_t DUNGEON_TILE_SAW_RAIL_SOUTH = 120;
 inline constexpr uint8_t DUNGEON_TILE_ATLAS_79 = 121;
 inline constexpr uint8_t DUNGEON_TILE_ATLAS_7A = 122;
 inline constexpr uint8_t DUNGEON_TILE_ATLAS_7B = 123;
@@ -905,8 +905,8 @@ inline constexpr uint8_t HOUSE_TILE_CHEST_CLOSED = 122;
 inline constexpr uint8_t HOUSE_TILE_CHEST_OPEN = 123;
 inline constexpr uint8_t HOUSE_TILE_BUCKET = 124;
 inline constexpr uint8_t HOUSE_TILE_CAULDRON = 125;
-inline constexpr uint8_t HOUSE_TILE_ATLAS_7E = 126;
-inline constexpr uint8_t HOUSE_TILE_ATLAS_7F = 127;
+inline constexpr uint8_t HOUSE_TILE_CRATE_STACK = 126;
+inline constexpr uint8_t HOUSE_TILE_HOLE_LADDER = 127;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_80 = 128;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_81 = 129;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_82 = 130;
@@ -1037,15 +1037,15 @@ inline constexpr uint8_t HOUSE_TILE_ATLAS_FE = 254;
 inline constexpr uint8_t HOUSE_TILE_COUNT = 255;
 // The atlas frames in the tileset's sprite sheets. The sheets stop after the highest
 // tile that has art or is painted on a map, and a wind block follows them.
-inline constexpr uint16_t HOUSE_TILE_SPRITE_COUNT = 126;
+inline constexpr uint16_t HOUSE_TILE_SPRITE_COUNT = 128;
 inline constexpr uint8_t TILESET_BLOCKED[] = {
     63, 240, 63, 255, 63, 255, 255, 255, 15, 255, 0, 253, 8, 255, 13, 248,
     255, 191, 255, 255, 255, 255, 255, 255, 255, 191, 255, 135, 255, 255, 255, 255,
     255, 223, 255, 243, 0, 16, 255, 255, 191, 228, 255, 255, 7, 254, 127, 252,
     255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
-    255, 223, 255, 119, 8, 34, 255, 255, 255, 171, 192, 255, 248, 255, 248, 255,
+    255, 223, 255, 119, 8, 34, 255, 255, 255, 171, 192, 255, 248, 255, 0, 254,
     193, 255, 128, 255, 128, 255, 128, 255, 193, 255, 255, 255, 255, 255, 255, 255,
-    255, 223, 255, 255, 255, 255, 225, 255, 0, 0, 240, 255, 240, 255, 248, 255,
+    255, 223, 255, 255, 255, 255, 225, 255, 0, 0, 240, 255, 240, 255, 248, 127,
     255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
 };
 // The images of npc_static.png, which static NPCs name as their sprite_row.
@@ -1061,4 +1061,9 @@ inline constexpr uint8_t NPC_STATIC_SARCOPHAGUS_SOUTH = 8;
 inline constexpr uint8_t NPC_STATIC_ROYAL_SARCOPHAGUS_WEST = 9;
 inline constexpr uint8_t NPC_STATIC_ROYAL_SARCOPHAGUS_MIDDLE = 10;
 inline constexpr uint8_t NPC_STATIC_ROYAL_SARCOPHAGUS_EAST = 11;
-inline constexpr uint8_t NPC_STATIC_COUNT = 12;
+inline constexpr uint8_t NPC_STATIC_CRATE = 12;
+inline constexpr uint8_t NPC_STATIC_SAW_0 = 13;
+inline constexpr uint8_t NPC_STATIC_SAW_1 = 14;
+inline constexpr uint8_t NPC_STATIC_SAW_2 = 15;
+inline constexpr uint8_t NPC_STATIC_SAW_3 = 16;
+inline constexpr uint8_t NPC_STATIC_COUNT = 17;

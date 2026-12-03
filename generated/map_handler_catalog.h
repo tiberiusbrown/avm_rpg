@@ -3,6 +3,27 @@
 #pragma once
 #include "logic/handlers.h"
 #include "static_chunk_dispatch.h"
+struct MapOperation_barn_cellar_saw {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_barn_cellar_saw<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.barn_cellar_saw();
+    }
+};
+struct MapOperation_barn_crate_aside {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_barn_crate_aside<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.barn_crate_aside();
+    }
+};
+struct MapOperation_barn_hatch {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_barn_hatch<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.barn_hatch();
+    }
+};
 struct MapOperation_crystal_cave_pulse_crystal {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_crystal_cave_pulse_crystal<POS, STAGE>();
@@ -310,7 +331,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::AbandonedHouseSign, MapOperation_show_message>,
     MapSite<positions::AldenDoor, MapOperation_enter_house>,
     MapSite<positions::AldenSign, MapOperation_show_message>,
-    MapSite<positions::BarnDoor, MapOperation_show_message>,
+    MapSite<positions::BarnDoor, MapOperation_enter_house>,
     MapSite<positions::BarnSign, MapOperation_show_message>,
     MapSite<positions::BramDoor, MapOperation_show_message>,
     MapSite<positions::BramSign, MapOperation_show_message>,
@@ -916,5 +937,25 @@ template <> struct MapHandlers<9> {
     MapSite<positions::RunicCaveExit, MapOperation_take_passage>,
     MapSite<positions::RunicCaveGate, MapOperation_show_state>,
     MapSite<positions::RunicCaveReset, MapOperation_runic_cave_reset>
+>;
+};
+template <> struct MapHandlers<10> {
+    using type = TypeList<
+    MapSite<positions::BarnCrateAside, MapOperation_barn_crate_aside>,
+    MapSite<positions::BarnExit, MapOperation_leave_house>,
+    MapSite<positions::BarnHatch, MapOperation_barn_hatch>
+>;
+};
+template <> struct MapHandlers<11> {
+    using type = TypeList<
+    MapSite<positions::BarnCellarChest, MapOperation_open_chest>,
+    MapSite<positions::BarnCellarEastSaw, MapOperation_barn_cellar_saw>,
+    MapSite<positions::BarnCellarGate, MapOperation_show_state>,
+    MapSite<positions::BarnCellarLadder, MapOperation_take_passage>,
+    MapSite<positions::BarnCellarNeckSaw, MapOperation_barn_cellar_saw>,
+    MapSite<positions::BarnCellarNorthSaw, MapOperation_barn_cellar_saw>,
+    MapSite<positions::BarnCellarPlaque, MapOperation_show_message>,
+    MapSite<positions::BarnCellarPlate, MapOperation_press_plate>,
+    MapSite<positions::BarnCellarSouthSaw, MapOperation_barn_cellar_saw>
 >;
 };

@@ -61,6 +61,18 @@ inline constexpr uint8_t RUNIC_CAVE_CHUNK_COLUMNS = 2;
 inline constexpr uint8_t RUNIC_CAVE_CHUNK_ROWS = 4;
 extern uint8_t const PROGMEM RUNIC_CAVE_TILES[];
 extern Area const PROGMEM RUNIC_CAVE_AREA;
+inline constexpr uint8_t BARN_WIDTH = 22;
+inline constexpr uint8_t BARN_HEIGHT = 13;
+inline constexpr uint8_t BARN_CHUNK_COLUMNS = 3;
+inline constexpr uint8_t BARN_CHUNK_ROWS = 4;
+extern uint8_t const PROGMEM BARN_TILES[];
+extern Area const PROGMEM BARN_AREA;
+inline constexpr uint8_t BARN_CELLAR_WIDTH = 27;
+inline constexpr uint8_t BARN_CELLAR_HEIGHT = 19;
+inline constexpr uint8_t BARN_CELLAR_CHUNK_COLUMNS = 4;
+inline constexpr uint8_t BARN_CELLAR_CHUNK_ROWS = 5;
+extern uint8_t const PROGMEM BARN_CELLAR_TILES[];
+extern Area const PROGMEM BARN_CELLAR_AREA;
 // Pixels per tile of WORLD_MAP_SPRITE.
 inline constexpr uint8_t WORLD_MAP_SCALE = 1;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
@@ -74,4 +86,6 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {7, 45, 27, 6, 7},
     {8, 10, 9, 2, 3},
     {9, 14, 15, 2, 4},
+    {10, 22, 13, 3, 4},
+    {11, 27, 19, 4, 5},
 };

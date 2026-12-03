@@ -939,48 +939,48 @@
   <tile id="115">
     <properties>
       <property name="runtime_id" type="int" value="115" />
-      <property name="symbol" type="string" value="ATLAS_73" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="SAW_RAIL_WEST" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="116">
     <properties>
       <property name="runtime_id" type="int" value="116" />
-      <property name="symbol" type="string" value="ATLAS_74" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="SAW_RAIL_HORIZONTAL" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="117">
     <properties>
       <property name="runtime_id" type="int" value="117" />
-      <property name="symbol" type="string" value="ATLAS_75" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="SAW_RAIL_EAST" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="118">
     <properties>
       <property name="runtime_id" type="int" value="118" />
-      <property name="symbol" type="string" value="ATLAS_76" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="SAW_RAIL_NORTH" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="119">
     <properties>
       <property name="runtime_id" type="int" value="119" />
-      <property name="symbol" type="string" value="ATLAS_77" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="SAW_RAIL_VERTICAL" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="120">
     <properties>
       <property name="runtime_id" type="int" value="120" />
-      <property name="symbol" type="string" value="ATLAS_78" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="SAW_RAIL_SOUTH" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>

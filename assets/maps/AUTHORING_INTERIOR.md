@@ -10,9 +10,9 @@ guides, which build on this one.
 
 | Tileset | Atlas | For | Used by | Guide |
 | --- | --- | --- | --- | --- |
-| `house.tsx` | `tiles16_house.png` | Houses, shops and cellars | `village_interiors.tmx`, `watchtower.tmx` | this guide |
+| `house.tsx` | `tiles16_house.png` | Houses, shops and cellars | `village_interiors.tmx`, `watchtower.tmx`, `barn.tmx` | this guide |
 | `cave.tsx` | `tiles16_cave.png` | Caves and mines | `village_caves.tmx` (and battlefields) | [AUTHORING_CAVE.md](AUTHORING_CAVE.md) |
-| `dungeon.tsx` | `tiles16_dungeon.png` | Dungeons, crypts and halls | `laser_vault.tmx`, `inscription_shrine.tmx`, `ritual.tmx` | [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) |
+| `dungeon.tsx` | `tiles16_dungeon.png` | Dungeons, crypts and halls | `laser_vault.tmx`, `inscription_shrine.tmx`, `ritual.tmx`, `barn_cellar.tmx` | [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) |
 
 ## Files
 
@@ -187,6 +187,8 @@ all of them:
 - **The player leaves by walking.** Walking onto an exit leaves the room with no button
   press. Entering from outdoors is the opposite: the player activates a door.
 - Keep the floor cell in front of every exit clear of furniture.
+- Leave a full tile of wall top immediately north of a `LADDER_UP` wall face. Use a solid edge
+  tile where a room meets the top of the ladder wall. At an exterior boundary the cell can be void.
 
 ## The house map
 
@@ -266,6 +268,7 @@ Doors and stairs. All but `DOOR_CLOSED` are fully walkable exits.
 | `0x34` | `LADDER_UP` | yes | Ladder up through a hatch in the ceiling. |
 | `0x4A` | `STAIRS_DOWN` | yes | Stairwell down through the floor. |
 | `0x4B` | `TRAPDOOR` | yes | Trapdoor with a ring pull. |
+| `0x7F` | `HOLE_LADDER` | yes | Open hole with a ladder reaching down from the floorboards. |
 
 Floors. All are fully walkable.
 
@@ -341,7 +344,8 @@ Kitchen and stores:
 | `0x6B` | `COUNTER_RIGHT` | partly | Right end of a counter. |
 | `0x6C` | `COUNTER_SINK` | partly | Counter middle with a basin and a tap. |
 | `0x6D` | `BARREL` | partly | Barrel. |
-| `0x6E` | `CRATE` | partly | Crate. |
+| `0x6E` | `CRATE` | no | Crate. |
+| `0x7E` | `CRATE_STACK` | no | Two smaller crates stacked over a large crate. |
 | `0x6F` | `SACK` | partly | Sack. |
 | `0x7C` | `BUCKET` | partly | Open bucket with a handle. |
 | `0x7D` | `CAULDRON` | partly | Open cauldron on legs. Its brew bubbles. |

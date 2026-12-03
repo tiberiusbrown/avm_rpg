@@ -205,7 +205,7 @@
   </object>
   <object id="19" name="BarnDoor" x="856" y="328">
    <properties>
-    <property name="handler" value="show_message"/>
+    <property name="handler" value="enter_house"/>
    </properties>
    <point/>
   </object>

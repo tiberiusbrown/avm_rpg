@@ -50,6 +50,18 @@ void debug_start_runic_cave() {
     arrive<positions::RunicCaveEntrance>();
 }
 
+void debug_start_barn() {
+    start_after_story();
+    constexpr TilePos at = handler_impl::house_inside(positions::BarnDoor);
+    world_place(at.area, at.x * TILE, at.y * TILE, NORTH);
+}
+
+void debug_start_barn_cellar() {
+    start_after_story();
+    game.set_flag(FLAG_BARN_HATCH_REVEALED);
+    arrive<positions::BarnHatch>();
+}
+
 static void earn(uint8_t experience) {
     for(uint8_t i = 0; i < game.party.count; ++i)
         party_gain_experience(game.party.members[i], experience);
@@ -184,6 +196,12 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
             break;
         case DEBUG_START_RUNIC_CAVE:
             debug_start_runic_cave();
+            break;
+        case DEBUG_START_BARN:
+            debug_start_barn();
+            break;
+        case DEBUG_START_BARN_CELLAR:
+            debug_start_barn_cellar();
             break;
         case DEBUG_START_WORLD_REMEMBERS:
             start_in_quests(DEBUG_START_WATCHMAN_BRIDGE);

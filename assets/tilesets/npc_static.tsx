@@ -1,64 +1,89 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<tileset version="1.10" tiledversion="1.11.2" name="npc_static" tilewidth="16" tileheight="16" tilecount="12" columns="12">
- <image source="../images/npc_static.png" width="192" height="16"/>
+<?xml version='1.0' encoding='UTF-8'?>
+<tileset version="1.10" tiledversion="1.11.2" name="npc_static" tilewidth="16" tileheight="16" tilecount="17" columns="17">
+ <image source="../images/npc_static.png" width="272" height="16" />
  <tile id="0">
   <properties>
-   <property name="symbol" value="BOULDER"/>
+   <property name="symbol" value="BOULDER" />
   </properties>
  </tile>
  <tile id="1">
   <properties>
-   <property name="symbol" value="BOULDER_SPLIT"/>
+   <property name="symbol" value="BOULDER_SPLIT" />
   </properties>
  </tile>
  <tile id="2">
   <properties>
-   <property name="symbol" value="DRESSER"/>
+   <property name="symbol" value="DRESSER" />
   </properties>
  </tile>
  <tile id="3">
   <properties>
-   <property name="symbol" value="SARCOPHAGUS_WEST"/>
+   <property name="symbol" value="SARCOPHAGUS_WEST" />
   </properties>
  </tile>
  <tile id="4">
   <properties>
-   <property name="symbol" value="SARCOPHAGUS_HORIZONTAL"/>
+   <property name="symbol" value="SARCOPHAGUS_HORIZONTAL" />
   </properties>
  </tile>
  <tile id="5">
   <properties>
-   <property name="symbol" value="SARCOPHAGUS_EAST"/>
+   <property name="symbol" value="SARCOPHAGUS_EAST" />
   </properties>
  </tile>
  <tile id="6">
   <properties>
-   <property name="symbol" value="SARCOPHAGUS_NORTH"/>
+   <property name="symbol" value="SARCOPHAGUS_NORTH" />
   </properties>
  </tile>
  <tile id="7">
   <properties>
-   <property name="symbol" value="SARCOPHAGUS_VERTICAL"/>
+   <property name="symbol" value="SARCOPHAGUS_VERTICAL" />
   </properties>
  </tile>
  <tile id="8">
   <properties>
-   <property name="symbol" value="SARCOPHAGUS_SOUTH"/>
+   <property name="symbol" value="SARCOPHAGUS_SOUTH" />
   </properties>
  </tile>
  <tile id="9">
   <properties>
-   <property name="symbol" value="ROYAL_SARCOPHAGUS_WEST"/>
+   <property name="symbol" value="ROYAL_SARCOPHAGUS_WEST" />
   </properties>
  </tile>
  <tile id="10">
   <properties>
-   <property name="symbol" value="ROYAL_SARCOPHAGUS_MIDDLE"/>
+   <property name="symbol" value="ROYAL_SARCOPHAGUS_MIDDLE" />
   </properties>
  </tile>
  <tile id="11">
   <properties>
-   <property name="symbol" value="ROYAL_SARCOPHAGUS_EAST"/>
+   <property name="symbol" value="ROYAL_SARCOPHAGUS_EAST" />
+  </properties>
+ </tile>
+ <tile id="12">
+  <properties>
+   <property name="symbol" value="CRATE" />
+  </properties>
+ </tile>
+ <tile id="13">
+  <properties>
+   <property name="symbol" value="SAW_0" />
+  </properties>
+ </tile>
+ <tile id="14">
+  <properties>
+   <property name="symbol" value="SAW_1" />
+  </properties>
+ </tile>
+ <tile id="15">
+  <properties>
+   <property name="symbol" value="SAW_2" />
+  </properties>
+ </tile>
+ <tile id="16">
+  <properties>
+   <property name="symbol" value="SAW_3" />
   </properties>
  </tile>
 </tileset>

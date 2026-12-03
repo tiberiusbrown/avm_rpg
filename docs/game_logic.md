@@ -36,11 +36,13 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | `AREA_CRYSTAL_CAVE` | 7 | Cave | The crystal cave: three obstacle chambers, a vault and a shortcut (45x27) |
 | `AREA_WATCHTOWER` | 8 | House | The watchtower's one room, with Garrick's cot (10x9) |
 | `AREA_RUNIC_CAVE` | 9 | Cave | The runic burial chamber and its treasure vault (§7.11, 14x15) |
+| `AREA_BARN` | 10 | House | The village storehouse (§7.12, 22x13) |
+| `AREA_BARN_CELLAR` | 11 | Dungeon | The storehouse cellar and its saw galleries (§7.12, 27x19) |
 
 Each dungeon, the crystal cave and the runic cave have their own area, map, area header and passage
 table, and lists its way out in a `DungeonLink` table that quest guidance reads
 (`handler_impl::LASER_VAULT_LINKS`, `INSCRIPTION_SHRINE_LINKS`, `CRYSTAL_CAVE_LINKS`,
-`RUNIC_CAVE_LINKS`). The
+`RUNIC_CAVE_LINKS`, `BARN_CELLAR_LINKS`). The
 lights-out cave is a room of `AREA_VILLAGE_CAVES`
 (`handler_impl::CAVE_LINKS`). Only trivial interiors, such as the village houses, share a map.
 Cave and dungeon battlefields wait for authored encounters.
@@ -52,7 +54,7 @@ direction through the sidestep.
 
 House doors and exits are paired by `handler_impl::HOUSE_LINKS` in
 `src/logic/area_village.h`: `Alden`, `Eliza`, `Shop`, `Inn`, `AbandonedHouse`, `Garrick`,
-`Watchtower` (`<Name>Door` ↔ `<Name>Exit`, with `<Name>RoomsRegion` as the floor). Facing a door
+`Barn`, `Watchtower` (`<Name>Door` ↔ `<Name>Exit`, with `<Name>RoomsRegion` as the floor). Facing a door
 and pressing A enters; walking onto the exit leaves, in front of the door. `GarrickDoor` opens only
 after `FLAG_WATCHMAN_REPORTED`; before that A answers that no one is home. The watchtower's door is
 outdoors, south of the river, and its room in `AREA_WATCHTOWER`. `ElizaRoomsRegion` includes the bedroom,
@@ -103,7 +105,8 @@ policy site again. Puzzles that push objects follow the
 Manually managed static objects share the same sprite and collision rules. Area logic creates,
 positions and retires them directly, including on screen and across chunk boundaries. They
 occupy the same eight slots, have no policy site or dialog, and are discarded at scene reset.
-A load rejects a pool containing one.
+A load rejects a pool containing one. A barn crate uses one slot during its slide. The cellar's
+saws use up to seven slots until the player leaves.
 
 **Casting.** On scene entry every eligible actor may be cast, including on screen. After entry a
 frame casts at most one actor, only off screen.
@@ -167,9 +170,11 @@ All indices refer to save format 33.
 | 108–123 | `FLAG_ENEMY_EXTRA_FIRST` + 0–15 | Victory against an authored map enemy | Defeat slots for spawn indices 16–31, cleared by The World Remembers for repeatable encounters |
 | 124 | `FLAG_RUNIC_CAVE_SOLVED` | The royal sarcophagus finishes a slide over both destination runes | Locks the blocks and opens the treasure gate permanently |
 | 125 | `FLAG_RUNIC_CAVE_LOOTED` | Opening the runic cave chest | The chest stays open and empty |
+| 126 | `FLAG_BARN_HATCH_REVEALED` | The barn crate completes its slide | The crate stays aside and the way down stays open |
+| 127 | `FLAG_BARN_CELLAR_SHORTCUT` | Stepping on the cellar's plate | The plate stays down and the shortcut gate stays retracted |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, `FLAG_ENEMY_EXTRA_FIRST = 108`, and
-`FLAG_COUNT = 126`. The flag set occupies sixteen bytes. Defeat bits 49–50 are the clearing's
+`FLAG_COUNT = 128`. The flag set occupies sixteen bytes. Defeat bits 49–50 are the clearing's
 group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
 
 ### 1.5 Saved fields and transient state
@@ -187,7 +192,8 @@ group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
   so a load resumes a visit to a friendly interior; a puzzle dungeon allows no saving (§1.6). Battles, menus, dialog and cutscenes leave it alone. The logic of
   the interior that the player is in decides what the bits mean: the lights-out cave bits 0–8
   (§7.3), the laser vault bits 0–3 (§7.4), the shrine bits 0–4 and the abandoned house bit 8
-  (§7.5), and the runic cave bits 0–41 (§7.11). A fact that must outlast the visit takes a world flag.
+  (§7.5), the runic cave bits 0–41 (§7.11), and the barn and cellar their visit bytes (§7.12).
+  A fact that must outlast the visit takes a world flag.
 - **Rebuilt/transient:** tile cache, overlay, camera and workspaces, dialog and
   menu navigation, pending quest evaluations and notices, battle state, cutscene scenes,
   pending contacts and whether the latest update ended in an obstacle's defeat (§7.7).
@@ -206,7 +212,7 @@ group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
 - **Exploration guidance:** the tracked quest's objective, or the local exit toward it (a house's
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
-- **Save compatibility.** The runic cave uses two previously clear bits in the existing
+- **Save compatibility.** The runic cave, the barn and its cellar use the remaining four bits in the existing
   sixteen-byte flag set. Save format 33 keeps its field sizes, offsets and existing identities.
   Version 32 adds sixteen defeat bits after Garrick's record, preserving
   earlier bit indices and NPC identities. It also moves the ruin and changes Garrick's outdoor
@@ -234,7 +240,7 @@ group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
 | Item | Available |
 |---|---|
 | Resume, Audio | Always |
-| Save | Outside battle, in `AREA_OUTDOOR`, `AREA_VILLAGE_INTERIORS` and `AREA_WATCHTOWER` |
+| Save | Outside battle, in `AREA_OUTDOOR`, `AREA_VILLAGE_INTERIORS`, `AREA_WATCHTOWER` and `AREA_BARN` while the crate is stationary |
 | Map | Outdoors, outside battle |
 | Load | When a valid save exists, outside battle |
 | Journal | After `FLAG_MENU_JOURNAL` |
@@ -243,7 +249,7 @@ group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
 
 **Where the game can be saved.** Outdoors and in friendly interiors (`area_allows_saving`,
 `src/save_areas.h`). Every other area, and so every puzzle dungeon (the village caves, the laser
-vault, the inscription shrine and the crystal cave), has no Save row in its menu: an attempt at one
+vault, the inscription shrine, the crystal cave, the runic cave and the barn cellar), has no Save row in its menu: an attempt at one
 starts from a save made outside it. Load stays available everywhere outside battle. A new area
 allows no saving until `area_allows_saving` lists it.
 
@@ -421,7 +427,8 @@ the ruin waits for the traveler out of sight.
 | `AbandonedHouseSign` | An old house where no one lives |
 | `BarnSign` | A storehouse |
 | `BramDoor` | Locked |
-| `GarrickDoor` (before `WATCHMAN_REPORTED`), `BarnDoor` | No answer |
+| `GarrickDoor` (before `WATCHMAN_REPORTED`) | No answer |
+| `BarnCellarPlaque` | Advises the traveler to let the blades pass before crossing (§7.12) |
 | `SouthRoadForkSign`, `WatchtowerSign`, `CampRemains`, `RuinPillar` | Countryside signs and remarks (§7.9) |
 
 Every character that stands on a map answers when spoken to.
@@ -452,8 +459,9 @@ simulation copy has its own bits. Previews leave the bits untouched.
 All 34 entries below have engine support. New games start with no equipment owned.
 The lights-out cave's chest grants `ITEM_LEATHER_JERKIN` (§7.3), the laser vault's chest grants
 `ITEM_MOON_SHARD` (§7.4), the shrine's chest grants `ITEM_ASH_CLOAK` (§7.5) and the crystal cave's
-chest grants `ITEM_SCOUT_SANDALS` (§7.6) and the countryside's chest grants
-`ITEM_HUNTERS_BLADE` (§7.9); nothing else grants an entry yet.
+chest grants `ITEM_SCOUT_SANDALS` (§7.6), the countryside's chest grants
+`ITEM_HUNTERS_BLADE` (§7.9), the runic cave's chest grants `ITEM_STONEBREAKER` (§7.11)
+and the cellar's chest grants `ITEM_BARN_FORK` (§7.12).
 
 | `ITEM_ID` | ID | Slot | Implemented effect |
 |---|---:|---|---|
@@ -551,6 +559,7 @@ sells all four (§4.4), and what is bought before then waits until the menu open
 | Inscription shrine chest | 30 G and `ITEM_ASH_CLOAK` | Once |
 | Crystal cave chest | 35 G and `ITEM_SCOUT_SANDALS` | Once |
 | Runic cave chest | 20 G and `ITEM_STONEBREAKER` | Once |
+| Barn cellar chest | 15 G and `ITEM_BARN_FORK` | Once |
 
 Gold credits up to the wallet limit. The Quest Complete panel names the quest and reports party
 XP and gold, before any level-up notice. Where a character hands over the reward (Eliza's potion
@@ -561,7 +570,7 @@ for a level earned in battle. At most three quest panels wait at once. Further s
 completions are not announced, but they happen and reward as usual. Alden earns 10 XP (level 2)
 from Go Home, the rat's battle and Eliza's Giant Rat, and with the clearing's battle and Trouble
 Close to Home reaches level 3 before the countryside. The four quests pay 63 G with their battles'
-gold; the chests add 125 G. Gold is spent only at the shop and the inn.
+gold. Gold is spent only at the shop and the inn.
 
 ### 4.4 Services
 
@@ -1243,7 +1252,7 @@ Shared by every area with obstacles that kill (`src/hazard.h`); the crystal cave
 ### 7.8 Mechanism support
 
 The lights-out cave, the laser vault and the shrine use gates, chests and passages, and the
-crystal cave a latching pressure plate with its gate and chest. Levers, doors, orbs and steam
+crystal cave and barn cellar use latching pressure plates with their gates and chests. Levers, doors, orbs and steam
 vents remain implemented in `src/logic/mechanisms.h` for later areas.
 
 ### 7.9 The south road and the watchtower
@@ -1340,6 +1349,29 @@ track joins.
   segment's identity relative to `NPC_MANUAL_FIRST`, and 41 whether this visit produced the solved
   arrangement. The native state-space search checks all reachable activation stances for access to the perimeter
   after a move and replays a shortest solution of 29 single-tile movements.
+
+### 7.12 Barn and cellar
+
+- **Access.** Face `BarnDoor` and press A to enter the storehouse. Walking onto `BarnExit` goes
+  back to the village. Neither passage has a quest prerequisite.
+- **Crate.** Press A facing east from the freight aisle to push the crate at `BarnHatch` one tile
+  into the pocket at `BarnCrateAside`. The push requires a clear destination. The slide takes
+  16 simulation frames and uses byte 0 of the barn's visit state. Saving is available before
+  the push and after the slide. When the slide finishes, it sets `FLAG_BARN_HATCH_REVEALED`.
+  The hole and ladder stay exposed. On any simulated frame when the traveler's feet overlap the
+  exposed hatch, the cellar passage places them south of `BarnCellarLadder`. Climbing back up
+  lands south of the hatch.
+- **Saws.** Seven manual NPCs shuttle along four marked rails in the dungeon tileset. Each rail
+  runs between its named endpoints. The south crossing has one saw (128-tick cycle, delay 0).
+  The east ascent has two on its wide rail (256 ticks, delays 56 and 116), then two on the neck
+  rail (128 ticks, delays 12 and 24). The final crossing has two on the north rail (128 ticks,
+  delays 40 and 84), with the shortest shared opening. The four sprite frames advance every two ticks.
+  Feet touching a saw's 16x16 body trigger environmental defeat (§7.7). The cellar's visit bytes
+  0–3 hold the four rail groups' temporary NPC identities.
+- **Reward and return.** The chest in the last room grants 15 G and `ITEM_BARN_FORK` once.
+  That chest is the only source of the fork, and the fork's ownership bit records the claim.
+  Stepping on `BarnCellarPlate` after the saw galleries sets `FLAG_BARN_CELLAR_SHORTCUT`.
+  `BarnCellarGate` retracts into the floor permanently, opening a short path back to the ladder.
 
 ## 8. Global invariants and design extension checklist
 

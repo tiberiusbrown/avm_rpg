@@ -25,6 +25,7 @@
 #include "tile_ids.h"
 #include "world_assets.h"
 
+#include <array>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -1148,6 +1149,9 @@ static void walk_to(uint8_t tx, uint8_t ty) {
                     : game.player.x > x ? BTN_LEFT
                     : game.player.y < y ? BTN_DOWN
                                         : BTN_UP);
+    if(game.player.x != x || game.player.y != y)
+        fprintf(stderr, "Area %u: at (%u, %u), walking to (%u, %u), tick %u\n",
+                game.area, game.player.x, game.player.y, x, y, game.ticks);
     CHECK(game.player.x == x && game.player.y == y);
     frame();
 }
@@ -2188,6 +2192,138 @@ static void inscription_shrine() {
     CHECK(game.area == AREA_INSCRIPTION_SHRINE && shrine_seal_lit(SEAL_COUNT - 1));
 }
 
+static constexpr TilePos beside(TilePos pos, int8_t dx, int8_t dy) {
+    return {pos.area, (uint8_t)(pos.x + dx), (uint8_t)(pos.y + dy)};
+}
+
+struct BarnCrossing {
+    TilePos from, to;
+    uint8_t button;
+};
+
+// Use the real map, actor movement and hazard judgment to measure straight crossing windows.
+static std::array<bool, 256> barn_crossing_windows(BarnCrossing crossing) {
+    std::array<bool, 256> safe{};
+    uint16_t x = crossing.to.x * TILE, y = crossing.to.y * TILE;
+    for(unsigned tick = 0; tick < safe.size(); ++tick) {
+        game.ticks = (uint16_t)tick;
+        stand(crossing.from);
+        CHECK(!player_defeated());
+        for(unsigned step = 0; step <= 4 * TILE && !player_defeated(); ++step) {
+            if(game.player.x == x && game.player.y == y) {
+                frame();
+                safe[tick] = !player_defeated();
+                break;
+            }
+            game_update(crossing.button);
+        }
+    }
+    return safe;
+}
+
+static unsigned barn_longest_window(std::array<bool, 256> const& safe) {
+    unsigned longest = 0, run = 0;
+    for(unsigned i = 0; i < 2 * safe.size(); ++i) {
+        run = safe[i % safe.size()] ? run + 1 : 0;
+        if(run > longest)
+            longest = run;
+    }
+    return longest;
+}
+
+static void cross_barn_rail(BarnCrossing crossing, std::array<bool, 256> const& safe) {
+    CHECK(game.player.x == crossing.from.x * TILE && game.player.y == crossing.from.y * TILE);
+    unsigned wait = 0;
+    // Give the crossing at least three safe starting frames on either side of the chosen moment.
+    for(; wait < safe.size(); ++wait) {
+        unsigned tick = game.ticks + wait;
+        bool window = true;
+        for(unsigned i = tick + safe.size() - 3; i <= tick + safe.size() + 3; ++i)
+            window &= safe[i % safe.size()];
+        if(window)
+            break;
+    }
+    CHECK(wait < safe.size());
+    quiet_frames(wait);
+    CHECK(!player_defeated());
+    walk_to_tile(crossing.to);
+    CHECK(!player_defeated());
+}
+
+static void barn_cellar() {
+    using namespace positions;
+    constexpr BarnCrossing CROSSINGS[] = {
+        {beside(BarnCellarSouthSaw, -2, 0), beside(BarnCellarSouthSaw, 2, 0), BTN_RIGHT},
+        {beside(BarnCellarEastSaw, 0, 1), beside(BarnCellarEastSaw, 0, -2), BTN_UP},
+        {beside(BarnCellarNeckSaw, 0, 1), beside(BarnCellarNeckSaw, 0, -2), BTN_UP},
+        {beside(BarnCellarNorthSaw, 2, 1), beside(BarnCellarNorthSaw, -2, 1), BTN_LEFT},
+    };
+    std::array<bool, 256> windows[4];
+    debug_start_barn_cellar();
+    unsigned previous_window = 256;
+    for(unsigned i = 0; i < 4; ++i) {
+        windows[i] = barn_crossing_windows(CROSSINGS[i]);
+        unsigned widest = barn_longest_window(windows[i]);
+        CHECK(widest >= 7 && widest < previous_window);
+        previous_window = widest;
+        BarnCrossing const crossing = CROSSINGS[i];
+        uint8_t const reverse = crossing.button == BTN_UP   ? BTN_DOWN
+                                : crossing.button == BTN_LEFT ? BTN_RIGHT
+                                                              : BTN_LEFT;
+        CHECK(barn_longest_window(barn_crossing_windows({crossing.to, crossing.from, reverse})) >= 7);
+    }
+
+    // Play the loop continuously, starting from the village door.
+    settled_game();
+    stand(beside(BarnDoor, 0, 1), NORTH);
+    CHECK(game_update(0, BTN_A));
+    CHECK(game.area == AREA_BARN && scene_allows_saving());
+    TilePos const push_from = beside(BarnHatch, -1, 0);
+    walk_to(BarnSpawn.x, push_from.y);
+    walk_to_tile(push_from);
+    CHECK(cached_tile(BarnHatch) == HOUSE_TILE_CRATE);
+    game_update(BTN_RIGHT);
+    CHECK(game.player.facing == EAST);
+    game_update(0, BTN_A);
+    CHECK(!scene_allows_saving());
+    // Follow the crate while it slides. The hole must still take the player once it clears.
+    walk_out(BTN_RIGHT);
+    CHECK(game.get_flag(FLAG_BARN_HATCH_REVEALED));
+    CHECK(game.area == AREA_BARN_CELLAR && !scene_allows_saving() && !save_valid());
+    CHECK(cached_tile(BarnCellarGate) == DUNGEON_TILE_GATE_FRONT);
+    walk_to(BarnCellarSpawn.x, CROSSINGS[0].from.y);
+    for(unsigned i = 0; i < 4; ++i) {
+        walk_to_tile(CROSSINGS[i].from);
+        cross_barn_rail(CROSSINGS[i], windows[i]);
+    }
+
+    walk_to(BarnCellarChest.x, CROSSINGS[3].to.y);
+    game_update(BTN_UP);
+    game_update(0, BTN_A);
+    CHECK(equipment_owned(ITEM_BARN_FORK) && game.gold == 15);
+    game_update(0, BTN_A);
+    CHECK(game.gold == 15 && cached_tile(BarnCellarChest) == DUNGEON_TILE_CHEST_OPEN);
+
+    walk_to(BarnCellarPlate.x, CROSSINGS[3].to.y);
+    walk_to_tile(BarnCellarPlate);
+    CHECK(game.get_flag(FLAG_BARN_CELLAR_SHORTCUT) &&
+          cached_tile(BarnCellarGate) == DUNGEON_TILE_GATE_FRONT_OPEN);
+    walk_to(BarnCellarGate.x, BarnCellarSpawn.y);
+    walk_to_tile(BarnCellarSpawn);
+    walk_out(BTN_UP);
+    CHECK(game.area == AREA_BARN && scene_allows_saving());
+    CHECK(cached_tile(BarnHatch) == HOUSE_TILE_HOLE_LADDER &&
+          cached_tile(BarnCrateAside) == HOUSE_TILE_CRATE);
+    reload();
+    walk_out(BTN_UP);
+    CHECK(game.area == AREA_BARN_CELLAR &&
+          cached_tile(BarnCellarGate) == DUNGEON_TILE_GATE_FRONT_OPEN);
+
+    stand(BarnHatch);
+    CHECK(game.area == AREA_BARN && !game.player.walking);
+    CHECK(game_update(0) && game.area == AREA_BARN_CELLAR);
+}
+
 // Each debug start begins a game that the story leaves alone, standing just inside its area with
 // the puzzle untouched, and walking back the way it came leaves the area.
 // The pause menu offers Save outdoors and in friendly interiors, and in no puzzle dungeon.
@@ -2195,7 +2331,8 @@ static void saving_areas() {
     game_new();
     for(uint8_t area = 1; area <= NUM_AREAS; ++area) {
         bool const friendly =
-            area == AREA_OUTDOOR || area == AREA_VILLAGE_INTERIORS || area == AREA_WATCHTOWER;
+            area == AREA_OUTDOOR || area == AREA_VILLAGE_INTERIORS || area == AREA_WATCHTOWER ||
+            area == AREA_BARN;
         game.area = area;
         CHECK(area_allows_saving(area) == friendly);
         PauseMenuView const menu =
@@ -2218,7 +2355,9 @@ static void debug_starts() {
                            Start{DEBUG_START_LASER_VAULT, AREA_LASER_VAULT, BTN_DOWN},
                            Start{DEBUG_START_INSCRIPTION_SHRINE, AREA_INSCRIPTION_SHRINE, BTN_UP},
                            Start{DEBUG_START_CRYSTAL_CAVE, AREA_CRYSTAL_CAVE, BTN_DOWN},
-                           Start{DEBUG_START_RUNIC_CAVE, AREA_RUNIC_CAVE, BTN_DOWN}}) {
+                           Start{DEBUG_START_RUNIC_CAVE, AREA_RUNIC_CAVE, BTN_DOWN},
+                           Start{DEBUG_START_BARN, AREA_BARN, BTN_DOWN},
+                           Start{DEBUG_START_BARN_CELLAR, AREA_BARN_CELLAR, BTN_UP}}) {
         // Whatever came before is gone.
         unsigned const told = notices;
         game_new();
@@ -2229,7 +2368,7 @@ static void debug_starts() {
         CHECK(game.area == at.area && player_terrain_clear(game.player.x, game.player.y));
         CHECK(!game.gold && !game.get_flag(FLAG_LASER_VAULT_SOLVED) && !shrine_solved() &&
               !game.get_flag(FLAG_LIGHTS_OUT_CAVE_SOLVED));
-        CHECK(save_valid() == (at.area != AREA_RUNIC_CAVE));
+        CHECK(save_valid() == (at.area != AREA_RUNIC_CAVE && at.area != AREA_BARN_CELLAR));
         CHECK(story_cutscene_due() == CUTSCENE_NONE && !story_locked_menu_items());
         quiet_frames(5);
         CHECK(!line_count && notices == told && game.area == at.area);
@@ -2370,7 +2509,6 @@ static void signs() {
         {positions::BarnSign, "A storehouse."},
         {positions::BramDoor, "The door is locked."},
         {positions::GarrickDoor, "No one answers."},
-        {positions::BarnDoor, "No one answers."},
     };
 
     settled_game();
@@ -2437,6 +2575,7 @@ int main() {
     shop();
     inn();
     inscription_shrine();
+    barn_cellar();
     saving_areas();
     debug_starts();
     quest_debug_starts();

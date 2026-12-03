@@ -1027,7 +1027,7 @@
   <tile id="126">
     <properties>
       <property name="runtime_id" type="int" value="126" />
-      <property name="symbol" type="string" value="ATLAS_7E" />
+      <property name="symbol" type="string" value="CRATE_STACK" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1035,8 +1035,8 @@
   <tile id="127">
     <properties>
       <property name="runtime_id" type="int" value="127" />
-      <property name="symbol" type="string" value="ATLAS_7F" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="HOLE_LADDER" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>

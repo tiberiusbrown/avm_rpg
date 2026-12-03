@@ -20,6 +20,8 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_INSCRIPTION_SHRINE,
     DEBUG_START_CRYSTAL_CAVE,
     DEBUG_START_RUNIC_CAVE,
+    DEBUG_START_BARN,
+    DEBUG_START_BARN_CELLAR,
     DEBUG_START_WORLD_REMEMBERS, // Near the defeated camp rats, five seconds before the reset.
     // Points in Trouble Close to Home and The Missing Watchman, in story order: each start has
     // everything that happened before it.
@@ -41,7 +43,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_RUNIC_CAVE;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_BARN;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.
@@ -50,6 +52,8 @@ void debug_start_laser_vault();
 void debug_start_inscription_shrine();
 void debug_start_crystal_cave();
 void debug_start_runic_cave();
+void debug_start_barn();
+void debug_start_barn_cellar();
 // Begin at the chosen debug start. DEBUG_START_NONE does nothing.
 void debug_start(DEBUG_START_POINT point);
 

@@ -22,7 +22,9 @@ village, a dresser in an abandoned house hides a way down into
 shows hidden markings. A cave mouth in the northern cliffs behind Eliza's house opens into an
 optional [crystal cave](docs/game_logic.md#76-crystal-cave) that tests timing: fields of spikes,
 crystals that send out shockwaves and a chasm of stones that come and go, to a vault with a chest
-and a shortcut back. Being struck there [ends the game](docs/game_logic.md#77-environmental-defeat). The shop sells supplies, the inn lets
+and a shortcut back. The village [barn](docs/game_logic.md#712-barn-and-cellar) has a
+pushable crate over a ladder to a cellar with moving saw blades. Being struck by these hazards
+[ends the game](docs/game_logic.md#77-environmental-defeat). The shop sells supplies, the inn lets
 a room to rest in for 10 gold, and the villagers have a few words for a passer-by. The
 [world bible](docs/world_bible.md) describes the village, its residents and the story so far, and
 the [game logic canon](docs/game_logic.md) details the shipped quests.

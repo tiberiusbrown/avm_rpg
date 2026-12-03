@@ -1,0 +1,116 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="27" height="19" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="19">
+  <properties>
+    <property name="area_id" type="int" value="11" />
+    <property name="symbol" type="string" value="BARN_CELLAR" />
+    <property name="spawn" type="string" value="BarnCellarSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/dungeon.tsx" />
+  <layer id="1" name="Ground" width="27" height="19">
+    <data encoding="csv">
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,
+1,1,1,1,1,1,1,1,1,1,1,4,17,17,17,36,3,1,1,1,1,1,1,1,1,1,1,
+1,4,22,17,24,17,22,17,36,17,17,19,37,37,119,38,18,22,24,17,23,17,24,22,36,3,1,
+1,4,61,62,38,38,51,38,38,38,38,38,38,38,120,38,38,38,38,38,38,38,38,38,38,3,1,
+1,4,38,37,59,37,37,37,38,40,38,38,37,38,120,38,56,61,37,37,37,38,37,47,38,3,1,
+1,4,38,37,37,38,38,37,39,37,37,37,37,38,120,38,37,37,38,38,40,39,37,37,51,3,1,
+1,4,38,48,38,47,39,37,5,2,2,6,37,48,121,38,5,2,2,2,6,37,38,38,37,3,1,
+1,4,56,37,38,39,41,37,3,1,1,10,2,2,2,2,9,1,1,1,4,116,117,117,118,3,1,
+1,10,2,2,2,6,76,5,9,1,1,1,1,1,1,1,1,1,1,1,4,48,38,37,38,3,1,
+1,4,22,74,35,19,33,18,3,1,1,1,1,1,1,4,17,17,22,36,19,40,38,38,37,3,1,
+1,4,38,37,37,38,37,37,7,24,22,17,36,3,1,4,61,62,38,51,38,37,37,37,56,3,1,
+1,4,51,62,37,38,38,62,7,56,119,37,37,3,1,4,38,37,38,38,37,38,37,47,37,3,1,
+1,4,38,38,37,37,37,38,20,38,120,48,39,18,36,19,116,117,117,117,117,117,117,117,118,3,1,
+1,4,61,37,37,37,37,38,40,37,120,39,38,38,37,38,37,37,47,37,38,38,37,37,61,3,1,
+1,4,38,38,38,37,37,37,37,39,120,38,38,37,40,38,38,38,37,37,37,37,39,37,62,3,1,
+1,10,2,2,2,2,2,2,6,38,121,56,37,5,2,2,2,2,2,2,2,2,2,2,2,9,1,
+1,1,1,1,1,1,1,1,10,2,2,2,2,9,1,1,1,1,1,1,1,1,1,1,1,1,1
+</data>
+  </layer>
+  <objectgroup id="2" name="Logic">
+    <object id="1" name="BarnCellarSpawn" x="72" y="200">
+      <point />
+    </object>
+    <object id="2" name="BarnCellarLadder" x="72" y="184">
+      <properties>
+        <property name="handler" value="take_passage" />
+      </properties>
+      <point />
+    </object>
+    <object id="3" name="BarnCellarRooms" x="32" y="64" width="368" height="224" />
+    <object id="4" name="BarnCellarGate" x="104" y="168">
+      <properties>
+        <property name="handler" value="show_state" />
+      </properties>
+      <point />
+    </object>
+    <object id="5" name="BarnCellarPlate" x="104" y="152">
+      <properties>
+        <property name="handler" value="press_plate" />
+      </properties>
+      <point />
+    </object>
+    <object id="6" name="BarnCellarChest" x="72" y="104">
+      <properties>
+        <property name="handler" value="open_chest" />
+      </properties>
+      <point />
+    </object>
+    <object id="7" name="BarnCellarPlaque" x="56" y="184">
+      <properties>
+        <property name="handler" value="show_message" />
+      </properties>
+      <point />
+    </object>
+    <object id="8" name="BarnCellarSouthRailTop" x="168" y="216">
+      <point />
+    </object>
+    <object id="9" name="BarnCellarSouthRailBottom" x="168" y="280">
+      <point />
+    </object>
+    <object id="10" name="BarnCellarEastRailWest" x="264" y="232">
+      <point />
+    </object>
+    <object id="11" name="BarnCellarEastRailEast" x="392" y="232">
+      <point />
+    </object>
+    <object id="12" name="BarnCellarNeckRailWest" x="344" y="152">
+      <point />
+    </object>
+    <object id="13" name="BarnCellarNeckRailEast" x="392" y="152">
+      <point />
+    </object>
+    <object id="14" name="BarnCellarNorthRailTop" x="232" y="72">
+      <point />
+    </object>
+    <object id="15" name="BarnCellarNorthRailBottom" x="232" y="136">
+      <point />
+    </object>
+    <object id="15" name="BarnCellarSouthSaw" x="168" y="248">
+      <properties>
+        <property name="handler" value="barn_cellar_saw" />
+      </properties>
+      <point />
+    </object>
+    <object id="16" name="BarnCellarEastSaw" x="328" y="232">
+      <properties>
+        <property name="handler" value="barn_cellar_saw" />
+      </properties>
+      <point />
+    </object>
+    <object id="17" name="BarnCellarNeckSaw" x="360" y="152">
+      <properties>
+        <property name="handler" value="barn_cellar_saw" />
+      </properties>
+      <point />
+    </object>
+    <object id="18" name="BarnCellarNorthSaw" x="232" y="104">
+      <properties>
+        <property name="handler" value="barn_cellar_saw" />
+      </properties>
+      <point />
+    </object>
+  </objectgroup>
+</map>

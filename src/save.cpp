@@ -57,8 +57,8 @@ bool save_valid() {
     // Malformed quest IDs and impossible quest-specific states are rejected, not repaired.
     if(!quest_saved_state_valid() || !encounter_save_valid())
         return false;
-    // A runic cave visit can hold a live animation. Its state only exists until scene reset.
-    if(game.area == AREA_RUNIC_CAVE)
+    // These visits can hold manually managed actors whose state only lasts until scene reset.
+    if(game.area == AREA_RUNIC_CAVE || game.area == AREA_BARN_CELLAR)
         return false;
     Area const PROGMEM* area = world_area(game.area);
     if(!area)

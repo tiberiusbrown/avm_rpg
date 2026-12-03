@@ -20,6 +20,7 @@ collision masks, objects and handlers. This guide covers what is particular to d
   [debug start](../../docs/content_authoring.md#debug-starts). Its header lists its way out in a
   `DungeonLink` table, which the `Rooms` table of `src/quest_runtime.cpp` names for quest
   guidance.
+- `assets/maps/barn_cellar.tmx` is the saw cellar beneath the village storehouse.
 - `assets/maps/ritual.tmx`: the ritual chamber of the opening cutscene. Dungeon battlefields use
   this tileset too.
 - The generator emits `DUNGEON_TILE_<symbol>` constants.
@@ -110,6 +111,14 @@ place in the carpet. Carpets are fully walkable.
   `0x80 + 16 * row + col`. The four corner cells of the block hold no ring and have no piece, so
   paint floor there. The circle spans 108x62 pixels around the middle of its center cell, so one
   view shows all of it. Its ring of dashes creeps and its runes flare.
+
+## Saw rails
+
+These fully walkable dungeon tiles mark the routes of moving saw NPCs. A straight rail uses
+`SAW_RAIL_WEST`, `SAW_RAIL_HORIZONTAL` and `SAW_RAIL_EAST` (`0x73`–`0x75`), or
+`SAW_RAIL_NORTH`, `SAW_RAIL_VERTICAL` and `SAW_RAIL_SOUTH` (`0x76`–`0x78`).
+Give each rail named endpoints and put its saw handler in a central chunk that stays in the
+cache while the rail is on screen. Leave places to wait clear of the blade's entire travel.
 
 ## Mechanisms
 

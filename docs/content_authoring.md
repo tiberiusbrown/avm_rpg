@@ -320,6 +320,10 @@ head toward the camp to find the rats again.
 **`DEBUG_START_RUNIC_CAVE`** starts just inside the burial chamber with its original block
 arrangement and the treasure gate closed.
 
+**`DEBUG_START_BARN`** starts inside the village storehouse with the crate over the hatch.
+**`DEBUG_START_BARN_CELLAR`** starts at the bottom of the ladder with the saws running and the
+shortcut closed.
+
 **Every puzzle interior area has a debug start.** With each new area:
 
 1. Add a value to `DEBUG_START_POINT`, before the quest starts, and declare a

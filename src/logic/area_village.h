@@ -269,7 +269,6 @@ template <> struct AreaMessages<AREA_OUTDOOR> {
         {positions::AbandonedHouseSign, F("An old house. No one has lived here in years.")},
         {positions::BarnSign, F("A storehouse.")},
         {positions::BramDoor, F("The door is locked.")},
-        {positions::BarnDoor, F("No one answers.")},
         // South of the river.
         {positions::SouthRoadForkSign, F("West: Watchtower.\nNorth: Village.\nSouth: Stonehaven.")},
         {positions::WatchtowerSign, F("Village watchtower.")},
@@ -303,6 +302,7 @@ inline constexpr HouseLink HOUSE_LINKS[] = {
     {positions::AbandonedHouseDoor, positions::AbandonedHouseExit,
      positions::AbandonedHouseRoomsRegion},
     {positions::GarrickDoor, positions::GarrickExit, positions::GarrickRoomsRegion},
+    {positions::BarnDoor, positions::BarnExit, positions::BarnRoomsRegion},
     // The old watchtower beyond the river, whose interior is a map of its own.
     {positions::WatchtowerDoor, positions::WatchtowerExit, positions::WatchtowerRoomsRegion},
 };

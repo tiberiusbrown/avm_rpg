@@ -8,7 +8,8 @@
 // anywhere else, so an attempt at a puzzle dungeon always starts from a save made outside it. A new
 // area has no saving until it is listed here.
 constexpr bool area_allows_saving(uint8_t area) {
-    return area == AREA_OUTDOOR || area == AREA_VILLAGE_INTERIORS || area == AREA_WATCHTOWER;
+    return area == AREA_OUTDOOR || area == AREA_VILLAGE_INTERIORS || area == AREA_WATCHTOWER ||
+           area == AREA_BARN;
 }
 
 // Manual actors exist only in live scenes. The save writes the live pool directly.

@@ -1,0 +1,50 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="22" height="13" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="6">
+  <properties>
+    <property name="area_id" type="int" value="10" />
+    <property name="symbol" type="string" value="BARN" />
+    <property name="spawn" type="string" value="BarnSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/house.tsx" />
+  <layer id="1" name="Ground" width="22" height="13">
+    <data encoding="csv">
+4,45,56,33,58,41,41,37,21,21,21,33,21,21,21,37,41,58,33,56,37,3,
+4,127,79,112,112,127,111,110,111,110,125,66,86,87,88,110,79,111,110,127,111,3,
+4,79,65,66,67,79,65,66,67,79,65,66,67,79,65,66,67,79,65,66,67,3,
+4,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,3,
+4,110,127,111,111,112,127,111,110,79,67,66,65,79,112,66,127,111,110,111,127,3,
+4,66,79,66,79,66,79,66,79,66,79,66,65,67,66,110,111,66,79,110,111,3,
+4,79,65,66,67,79,65,66,67,79,65,66,67,79,65,66,67,79,100,111,100,3,
+4,125,110,112,127,111,111,110,127,66,66,66,66,66,66,66,66,127,66,66,110,3,
+4,79,67,66,65,79,67,66,65,79,67,66,65,79,110,66,127,110,111,66,125,3,
+4,66,79,66,79,66,79,66,79,66,79,66,79,66,79,66,79,112,79,79,111,3,
+4,111,110,66,67,79,65,66,67,79,65,66,67,79,65,66,67,79,112,66,110,3,
+4,66,66,112,111,66,66,66,66,66,66,77,66,66,66,66,125,66,66,66,66,3,
+10,2,2,2,2,2,2,2,2,2,2,14,2,2,2,2,2,2,2,2,2,9
+</data>
+  </layer>
+  <objectgroup id="2" name="Logic">
+    <object id="1" name="BarnSpawn" x="184" y="184">
+      <point />
+    </object>
+    <object id="2" name="BarnExit" x="184" y="200">
+      <properties>
+        <property name="handler" value="leave_house" />
+      </properties>
+      <point />
+    </object>
+    <object id="3" name="BarnRooms" x="16" y="16" width="320" height="176" />
+    <object id="4" name="BarnHatch" x="312" y="104">
+      <properties>
+        <property name="handler" value="barn_hatch" />
+      </properties>
+      <point />
+    </object>
+    <object id="5" name="BarnCrateAside" x="328" y="104">
+      <properties>
+        <property name="handler" value="barn_crate_aside" />
+      </properties>
+      <point />
+    </object>
+  </objectgroup>
+</map>

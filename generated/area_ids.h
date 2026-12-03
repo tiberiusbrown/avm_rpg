@@ -12,8 +12,10 @@ inline constexpr uint8_t AREA_INSCRIPTION_SHRINE = 6;
 inline constexpr uint8_t AREA_CRYSTAL_CAVE = 7;
 inline constexpr uint8_t AREA_WATCHTOWER = 8;
 inline constexpr uint8_t AREA_RUNIC_CAVE = 9;
+inline constexpr uint8_t AREA_BARN = 10;
+inline constexpr uint8_t AREA_BARN_CELLAR = 11;
 // Area IDs run from 1 to NUM_AREAS, with no gaps.
-inline constexpr uint8_t NUM_AREAS = 9;
+inline constexpr uint8_t NUM_AREAS = 11;
 inline constexpr uint8_t TILESET_WORLD = 0;
 inline constexpr uint8_t TILESET_CAVE = 1;
 inline constexpr uint8_t TILESET_DUNGEON = 2;
@@ -30,6 +32,8 @@ constexpr uint8_t area_tileset(uint8_t area) {
         case 7: return TILESET_CAVE;
         case 8: return TILESET_HOUSE;
         case 9: return TILESET_CAVE;
+        case 10: return TILESET_HOUSE;
+        case 11: return TILESET_DUNGEON;
         default: return TILESET_WORLD;
     }
 }

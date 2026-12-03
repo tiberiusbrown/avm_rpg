@@ -24,7 +24,7 @@ maps, tiles, names = load_world(ROOT)
 by_symbol = {m.symbol: m for m in maps}
 assert set(by_symbol) == {
     "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "LASER_VAULT",
-    "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE"}
+    "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE", "BARN", "BARN_CELLAR"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -106,6 +106,80 @@ def standing_tiles(positions):
     """The tiles that hold the player's foot center at some reachable position."""
     return {((x + 8) >> 4, (y + 12) >> 4) for x, y in positions}
 
+
+def check_ladder_wall_tops(area):
+    """Give a ladder on an interior wall a full cell above its opening for the wall top."""
+    for y in range(area.height):
+        for x in range(area.width):
+            if area.tiles[area.data[y * area.width + x]]["symbol"] != "LADDER_UP":
+                continue
+            assert y > 0, f"{area.symbol}: ladder at {(x, y)} has no wall top"
+            above = area.data[(y - 1) * area.width + x]
+            cap = area.tiles[above]
+            assert above in {0, 255} or (cap["symbol"].startswith("EDGE_") and cap["collision"] == 0xFFFF), (
+                f"{area.symbol}: ladder at {(x, y)} needs a one-cell wall top above it"
+            )
+
+
+for area in maps:
+    if area.tileset != "world":
+        check_ladder_wall_tops(area)
+
+
+def check_barn():
+    def tile_on(area, cell):
+        x, y = cell
+        return area.tiles[area.data[y * area.width + x]]
+
+    barn = by_symbol["BARN"]
+    cellar = by_symbol["BARN_CELLAR"]
+    assert barn.tileset == "house" and cellar.tileset == "dungeon"
+    assert names["BarnDoor"]["handler"] == "enter_house"
+    assert names["BarnExit"]["handler"] == "leave_house"
+    hatch, aside = position("BarnHatch"), position("BarnCrateAside")
+    push_from = (hatch[0] - 1, hatch[1])
+    assert aside == (hatch[0] + 1, hatch[1])
+    assert tile_on(barn, hatch)["symbol"] == "CRATE"
+    entered = standing_tiles(Ground(barn).walk(position("BarnSpawn")))
+    possible_pushes = {
+        (dx, dy) for dx, dy in ((0, -1), (1, 0), (0, 1), (-1, 0))
+        if tile_on(barn, (hatch[0] + dx, hatch[1] + dy))["collision"] == 0
+        and (hatch[0] - dx, hatch[1] - dy) in entered
+    }
+    # The east pocket has no entrance of its own, so it cannot be used to push west.
+    assert all(tile_on(barn, cell)["collision"] == 0xFFFF
+               for cell in adjacent(aside) if cell != hatch)
+    assert possible_pushes == {(1, 0)}
+    assert push_from in entered and aside not in entered
+    returned = (hatch[0], hatch[1] + 1)
+    revealed = standing_tiles(Ground(barn, opened={hatch}, blocked={aside}).walk(returned))
+    assert position("BarnExit") in revealed and hatch in revealed
+
+    gate, plate, chest = (position("BarnCellar" + name) for name in ("Gate", "Plate", "Chest"))
+    entrance = position("BarnCellarSpawn")
+    assert tile_on(cellar, gate)["symbol"] == "GATE_FRONT"
+    assert tile_on(cellar, plate)["symbol"] == "PRESSURE_PLATE"
+    assert plate == (gate[0], gate[1] - 1)
+    assert all(tile_on(cellar, (gate[0] + dx, gate[1]))["collision"] == 0xFFFF for dx in (-1, 1))
+    route = standing_tiles(Ground(cellar).walk(entrance))
+    assert plate in route and any(cell in route for cell in adjacent(chest))
+    # Every rail cuts all routes to the reward until the return gate opens.
+    rails = (("South", "Top", "Bottom"), ("East", "West", "East"),
+             ("Neck", "West", "East"), ("North", "Top", "Bottom"))
+    for name, start, end in rails:
+        x1, y1 = position(f"BarnCellar{name}Rail{start}")
+        x2, y2 = position(f"BarnCellar{name}Rail{end}")
+        track = {(x, y) for x in range(x1, x2 + 1) for y in range(y1, y2 + 1)}
+        assert all(tile_on(cellar, cell)["symbol"].startswith("SAW_RAIL_") for cell in track)
+        blocked = standing_tiles(Ground(cellar, blocked=track).walk(entrance))
+        assert plate not in blocked and not any(cell in blocked for cell in adjacent(chest))
+    all_tracks = {(x, y) for y in range(cellar.height) for x in range(cellar.width)
+                  if tile_on(cellar, (x, y))["symbol"].startswith("SAW_RAIL_")}
+    shortcut = standing_tiles(Ground(cellar, opened={gate}, blocked=all_tracks).walk(entrance))
+    assert plate in shortcut and any(cell in shortcut for cell in adjacent(chest))
+
+
+check_barn()
 
 # Every named world tile and its collision mask. Quadrant bits are TL 0-3, TR 4-7,
 # BL 8-11, BR 12-15.
@@ -734,14 +808,14 @@ check_roof_joins(stamp_cells, int(stamps.get("width")), int(stamps.get("height")
 
 assert 0 not in interiors.data, "interior void is left unpainted, as the outside sentinel"
 houses = sorted(name for name in buildings
-                if names[f"{name}Door"]["handler"] in ("enter_house", "garrick_door"))
+                if f"{name}Exit" in names and names[f"{name}Exit"]["area"] == interiors.area)
 assert houses == ["AbandonedHouse", "Alden", "Eliza", "Garrick", "Inn", "Shop"]
 exits = sorted(name[:-4] for name, o in names.items() if name.endswith("Exit") and o["area"] == interiors.area)
 assert houses == exits, (houses, exits)
 # With each run of white space as one space, so a row may wrap.
 logic = " ".join((ROOT / "src/logic/area_village.h").read_text().split())
 for name in buildings:
-    if name not in houses:
+    if name not in houses and f"{name}Exit" not in names:
         assert names[f"{name}Door"]["handler"] == "show_message"
         assert f"positions::{name}Door" in logic
 room_cells = {}
@@ -1094,13 +1168,13 @@ for chimney, roof in (("ROOF_FLAT_CHIMNEY", 0xB5), ("ROOF_SLOPE_CHIMNEY", 0x92))
 # AUTHORING_DUNGEON.md. The three tilesets share their room pieces, cell for cell.
 INTERIOR_TILESETS = {
     "house": {
-        "named": 115,
+        "named": 117,
         "walkable": {
             "ARCHWAY", "DEBRIS", "FLOOR_SCRATCHES", "DOORMAT", "DOOR_OPEN", "EDGE_TOP_EXIT",
             "FLOOR_CHECKER",
             "FLOOR_PLAIN_A", "FLOOR_PLAIN_B", "FLOOR_STONE_A", "FLOOR_STONE_B",
             "FLOOR_TILE_A", "FLOOR_TILE_B", "FLOOR_WOOD_A", "FLOOR_WOOD_B",
-            "FLOOR_WOOD_C", "FLOOR_WOOD_D", "LADDER_UP", "RUG_BOTTOM",
+            "FLOOR_WOOD_C", "FLOOR_WOOD_D", "HOLE_LADDER", "LADDER_UP", "RUG_BOTTOM",
             "RUG_BOTTOM_LEFT", "RUG_BOTTOM_RIGHT", "RUG_CENTER", "RUG_CENTER_PLAIN",
             "RUG_LEFT", "RUG_RIGHT", "RUG_SMALL", "RUG_TOP",
             "RUG_TOP_LEFT", "RUG_TOP_RIGHT", "STAIRS_DOWN", "STAIRS_UP",
@@ -1121,7 +1195,7 @@ INTERIOR_TILESETS = {
         },
     },
     "dungeon": {
-        "named": 140,
+        "named": 146,
         "walkable": {
             "ARCHWAY", "BARS_DOOR_OPEN", "BLOCK_LOWERED", "BONES",
             "CARPET_BOTTOM", "CARPET_BOTTOM_LEFT", "CARPET_BOTTOM_RIGHT", "CARPET_CENTER",
@@ -1129,7 +1203,8 @@ INTERIOR_TILESETS = {
             "CARPET_TOP_RIGHT", "DUNGEON_DOOR_OPEN", "EDGE_TOP_EXIT", "FLOOR_A", "FLOOR_B",
             "FLOOR_CRACKED", "FLOOR_GRATE", "GATE_FRONT_OPEN", "GATE_SIDE_OPEN",
             "LADDER_UP", "PRESSURE_PLATE", "PRESSURE_PLATE_DOWN", "PUDDLE",
-            "RUNE", "RUNE_LIT", "SPIKES_DOWN", "STAIRS_DOWN",
+            "RUNE", "RUNE_LIT", "SAW_RAIL_EAST", "SAW_RAIL_HORIZONTAL", "SAW_RAIL_NORTH",
+            "SAW_RAIL_SOUTH", "SAW_RAIL_VERTICAL", "SAW_RAIL_WEST", "SPIKES_DOWN", "STAIRS_DOWN",
             "STAIRS_UP", "TRAPDOOR",
         }
         # The ritual circle is flat paint on the floor. Its four corner cells are plain floor.

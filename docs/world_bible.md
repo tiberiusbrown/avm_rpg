@@ -20,6 +20,13 @@ and Bram and Garrick belong to it.
 - Nobody has lived in the abandoned house for years. Its furniture lies broken among cobwebs
   behind a boarded window. Under a dresser, a trapdoor leads down to an old shrine.
 
+## The barn
+
+The village stores its freight in a timber barn. An aisle runs between stacked crates, sacks
+and barrels. A crate in the east storage bay conceals a ladder into a stone cellar. Circular
+blades still shuttle along iron tracks below it. At the far end is a chest beside a plate that
+retracts the gate back to the ladder.
+
 ## The Forgotten Inscription
 
 Below the abandoned house lies a shrine to the study of old magic. A lantern on a pedestal throws

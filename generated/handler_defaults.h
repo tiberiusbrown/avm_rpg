@@ -26,6 +26,12 @@ template <TilePos POS> using Gameplay = Tag<POS, STAGE_GAMEPLAY>;
 template <TilePos POS> using Tiles = Tag<POS, STAGE_TILES>;
 template <TilePos POS> using Dialog = Tag<POS, STAGE_DIALOG>;
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler barn_cellar_saw(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler barn_crate_aside(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler barn_hatch(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler crystal_cave_pulse_crystal(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler crystal_cave_shockwaves(Tag<POS, STAGE>) { return {}; }
@@ -111,6 +117,30 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler take_passage(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler watchtower_cot(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_barn_cellar_saw() {
+    return authored_handler<decltype(barn_cellar_saw(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_barn_cellar_saw() {
+    barn_cellar_saw(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_barn_crate_aside() {
+    return authored_handler<decltype(barn_crate_aside(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_barn_crate_aside() {
+    barn_crate_aside(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_barn_hatch() {
+    return authored_handler<decltype(barn_hatch(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_barn_hatch() {
+    barn_hatch(Tag<POS, STAGE>{});
+}
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_crystal_cave_pulse_crystal() {
     return authored_handler<decltype(crystal_cave_pulse_crystal(Tag<POS, STAGE>{}))>;
@@ -458,6 +488,15 @@ void dispatch_watchtower_cot() {
 }
 template <TilePos POS, HandlerStage STAGE>
 struct Handler {
+    void barn_cellar_saw() {
+        handler_impl::dispatch_barn_cellar_saw<POS, STAGE>();
+    }
+    void barn_crate_aside() {
+        handler_impl::dispatch_barn_crate_aside<POS, STAGE>();
+    }
+    void barn_hatch() {
+        handler_impl::dispatch_barn_hatch<POS, STAGE>();
+    }
     void crystal_cave_pulse_crystal() {
         handler_impl::dispatch_crystal_cave_pulse_crystal<POS, STAGE>();
     }
