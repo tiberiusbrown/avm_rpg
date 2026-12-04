@@ -155,7 +155,7 @@ template <uint8_t LENGTH, bool VERTICAL> static constexpr auto MAP_FOG_BORDER PR
 }();
 
 // A configurable chunk can be bigger than a sprite. Split such chunks on a
-// pattern-aligned boundary, including the short pieces at the map's edges.
+// pattern-aligned boundary.
 template <int16_t WIDTH, int16_t HEIGHT>
 static void draw_map_fog_texture(int16_t x, int16_t y, uint8_t frame) {
     constexpr int16_t SIZE = WORLD_MAP_PANEL_SIZE;
@@ -186,59 +186,38 @@ static void draw_map_fog_border(int16_t x, int16_t y, uint8_t frame) {
 
 static constexpr int16_t FOG_WIDTH = EXPLORE_CHUNK_WIDTH * WORLD_MAP_SCALE;
 static constexpr int16_t FOG_HEIGHT = EXPLORE_CHUNK_HEIGHT * WORLD_MAP_SCALE;
-static constexpr int16_t LAST_FOG_WIDTH = WORLD_MAP_WIDTH - (EXPLORE_COLUMNS - 1) * FOG_WIDTH;
-static constexpr int16_t LAST_FOG_HEIGHT = WORLD_MAP_HEIGHT - (EXPLORE_ROWS - 1) * FOG_HEIGHT;
 
-template <int16_t WIDTH, int16_t HEIGHT>
 static void draw_map_fog_chunk(int16_t x, int16_t y, uint8_t column, uint8_t row, uint16_t index) {
     uint8_t phase_x = ((column * FOG_WIDTH) / 2) & 3;
     uint8_t phase_y = ((row * FOG_HEIGHT) / 2) & 3;
-    draw_map_fog_texture<WIDTH, HEIGHT>(x, y, (phase_x & 1) | ((phase_y & 1) * 2));
+    draw_map_fog_texture<FOG_WIDTH, FOG_HEIGHT>(x, y, (phase_x & 1) | ((phase_y & 1) * 2));
 
     if(column > 0 && game.explored.get_flag(index - 1))
-        draw_map_fog_border<HEIGHT, true>(x - 1, y, phase_y);
+        draw_map_fog_border<FOG_HEIGHT, true>(x - 1, y, phase_y);
     if(column + 1 < EXPLORE_COLUMNS && game.explored.get_flag(index + 1))
-        draw_map_fog_border<HEIGHT, true>(x + WIDTH - 2, y, phase_y);
+        draw_map_fog_border<FOG_HEIGHT, true>(x + FOG_WIDTH - 2, y, phase_y);
     if(row > 0 && game.explored.get_flag(index - EXPLORE_COLUMNS))
-        draw_map_fog_border<WIDTH, false>(x, y - 1, phase_x);
+        draw_map_fog_border<FOG_WIDTH, false>(x, y - 1, phase_x);
     if(row + 1 < EXPLORE_ROWS && game.explored.get_flag(index + EXPLORE_COLUMNS))
-        draw_map_fog_border<WIDTH, false>(x, y + HEIGHT - 2, phase_x);
-}
-
-template <int16_t HEIGHT>
-static void draw_map_fog_row(WorldMapView const& view, uint8_t row, int16_t y) {
-    // Include fog just offscreen when its one-pixel black outline can reach the view.
-    uint8_t first_column = (view.camera_x > 0 ? view.camera_x - 1 : 0) / FOG_WIDTH;
-    for(uint8_t column = first_column; column < EXPLORE_COLUMNS; ++column) {
-        int16_t x = column * FOG_WIDTH - view.camera_x;
-        if(x > MAP_DISPLAY_WIDTH)
-            break;
-        uint16_t index = explore_chunk_index(column, row);
-        if(game.explored.get_flag(index))
-            continue;
-        if constexpr(LAST_FOG_WIDTH != FOG_WIDTH) {
-            if(column == EXPLORE_COLUMNS - 1) {
-                draw_map_fog_chunk<LAST_FOG_WIDTH, HEIGHT>(x, y, column, row, index);
-                continue;
-            }
-        }
-        draw_map_fog_chunk<FOG_WIDTH, HEIGHT>(x, y, column, row, index);
-    }
+        draw_map_fog_border<FOG_WIDTH, false>(x, y + FOG_HEIGHT - 2, phase_x);
 }
 
 static void draw_map_fog(WorldMapView const& view) {
+    // Include fog just offscreen when its one-pixel black outline can reach the view.
+    uint8_t first_column = (view.camera_x > 0 ? view.camera_x - 1 : 0) / FOG_WIDTH;
     uint8_t first_row = (view.camera_y > 0 ? view.camera_y - 1 : 0) / FOG_HEIGHT;
     for(uint8_t row = first_row; row < EXPLORE_ROWS; ++row) {
         int16_t y = row * FOG_HEIGHT - view.camera_y;
         if(y > MAP_DISPLAY_HEIGHT)
             break;
-        if constexpr(LAST_FOG_HEIGHT != FOG_HEIGHT) {
-            if(row == EXPLORE_ROWS - 1) {
-                draw_map_fog_row<LAST_FOG_HEIGHT>(view, row, y);
-                continue;
-            }
+        for(uint8_t column = first_column; column < EXPLORE_COLUMNS; ++column) {
+            int16_t x = column * FOG_WIDTH - view.camera_x;
+            if(x > MAP_DISPLAY_WIDTH)
+                break;
+            uint16_t index = explore_chunk_index(column, row);
+            if(!game.explored.get_flag(index))
+                draw_map_fog_chunk(x, y, column, row, index);
         }
-        draw_map_fog_row<FOG_HEIGHT>(view, row, y);
     }
 }
 

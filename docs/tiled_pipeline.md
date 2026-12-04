@@ -11,8 +11,8 @@ connected building pieces into whole footprints and draws simplified outlines wi
 rough roof edges and gaps at doors. Complex footprints keep their wings and courtyards.
 Woodland uses a 50% checkerboard clipped to the tree pieces' occupied quadrants.
 Cliffs use a continuous one-pixel line along their rims and south faces, with gaps at ramps.
-Water uses a 25% dither inside a one-pixel shoreline. Roads and bridges are solid, and
-broken paving is dashed. Grass and minor objects are
+Water uses a 25% dither inside a one-pixel shoreline. Roads and bridges are solid,
+fences use one-pixel dots, and broken paving is dashed. Grass and minor objects are
 omitted. `WORLD_MAP_SPRITE` in `sprites.cpp`
 packs the overview as row-major 128×128-pixel sprite frames. Partial panels are padded
 with black. The current 128×128-tile map occupies four panels and 8,192 bitmap bytes.

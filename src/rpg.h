@@ -358,19 +358,20 @@ using TransientBits = FlagSet<RPG_TRANSIENT_BITS>;
 // The outdoor map's discovery grid is independent of terrain handler chunks. Changing its
 // dimensions or the outdoor map dimensions requires auditing the saved bit order and size.
 #ifndef RPG_EXPLORE_CHUNK_WIDTH
-#define RPG_EXPLORE_CHUNK_WIDTH 16
+#define RPG_EXPLORE_CHUNK_WIDTH 8
 #endif
 #ifndef RPG_EXPLORE_CHUNK_HEIGHT
-#define RPG_EXPLORE_CHUNK_HEIGHT 16
+#define RPG_EXPLORE_CHUNK_HEIGHT 8
 #endif
 static_assert(RPG_EXPLORE_CHUNK_WIDTH > 0 && RPG_EXPLORE_CHUNK_WIDTH <= UINT8_MAX &&
               RPG_EXPLORE_CHUNK_HEIGHT > 0 && RPG_EXPLORE_CHUNK_HEIGHT <= UINT8_MAX);
 inline constexpr uint8_t EXPLORE_CHUNK_WIDTH = RPG_EXPLORE_CHUNK_WIDTH;
 inline constexpr uint8_t EXPLORE_CHUNK_HEIGHT = RPG_EXPLORE_CHUNK_HEIGHT;
-inline constexpr uint8_t EXPLORE_COLUMNS =
-    (OUTDOOR_WIDTH + EXPLORE_CHUNK_WIDTH - 1) / EXPLORE_CHUNK_WIDTH;
-inline constexpr uint8_t EXPLORE_ROWS =
-    (OUTDOOR_HEIGHT + EXPLORE_CHUNK_HEIGHT - 1) / EXPLORE_CHUNK_HEIGHT;
+static_assert(OUTDOOR_WIDTH % EXPLORE_CHUNK_WIDTH == 0 &&
+              OUTDOOR_HEIGHT % EXPLORE_CHUNK_HEIGHT == 0,
+              "explore chunks must evenly divide the outdoor map");
+inline constexpr uint8_t EXPLORE_COLUMNS = OUTDOOR_WIDTH / EXPLORE_CHUNK_WIDTH;
+inline constexpr uint8_t EXPLORE_ROWS = OUTDOOR_HEIGHT / EXPLORE_CHUNK_HEIGHT;
 inline constexpr uint16_t EXPLORE_CHUNK_COUNT = (uint16_t)EXPLORE_COLUMNS * EXPLORE_ROWS;
 using ExploredChunks = FlagSet<EXPLORE_CHUNK_COUNT>;
 
@@ -429,14 +430,7 @@ struct Game {
 
     bool player_is_in_region(TileRegion region) const;
 
-    void discover_player_chunk() {
-        if(area != AREA_OUTDOOR)
-            return;
-        uint16_t x = (player.x + FOOT_CENTER_X) >> TILE_SHIFT;
-        uint16_t y = (player.y + FOOT_CENTER_Y) >> TILE_SHIFT;
-        if(x < OUTDOOR_WIDTH && y < OUTDOOR_HEIGHT)
-            explored.set_flag(explore_chunk_index(x / EXPLORE_CHUNK_WIDTH, y / EXPLORE_CHUNK_HEIGHT));
-    }
+    void discover_player_chunks();
 };
 
 extern Game game;

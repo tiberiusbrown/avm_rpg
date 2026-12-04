@@ -95,10 +95,12 @@ and skips ineligible members as you move the highlight. A uses the item and retu
 B goes back one page and closes the list to resume exploration.
 
 Map opens a scrollable monochrome exterior overview at two pixels per tile. Whole
-buildings have hollow silhouettes and simple roof outlines. Cliffs use a solid one-pixel line. A
-one-pixel shore surrounds water with a 25% dither fill. Trees use a fine 50% checkerboard.
+buildings have hollow silhouettes and simple roof outlines. Cliffs use a solid one-pixel
+line and fences use single-pixel dots. A one-pixel shore surrounds water with a 25% dither
+fill. Trees use a fine 50% checkerboard.
 Ordered dither covers uncharted terrain, with a black-outlined dashed line wherever it
-meets explored ground. Entering a 16×16-tile outdoor chunk reveals it, and saving keeps
+meets explored ground. The map checks four diagonal points eight tiles from the player's
+feet on each axis. Each point inside the map reveals its 16×16-tile chunk. Saving keeps
 those discoveries. The tracked quest's marker can appear over the fog.
 The view centers on the player as far as the map borders allow. The cursor starts at the
 player, and a separate blinking square marks the player after the cursor moves away.

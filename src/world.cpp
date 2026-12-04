@@ -510,6 +510,36 @@ bool terrain_step_clear(uint16_t x, uint16_t y, DIRECTION dir) {
     return true;
 }
 
+void Game::discover_player_chunks() {
+    if(area != AREA_OUTDOOR)
+        return;
+
+    constexpr int16_t WIDTH = EXPLORE_CHUNK_WIDTH * TILE;
+    constexpr int16_t HEIGHT = EXPLORE_CHUNK_HEIGHT * TILE;
+    uint16_t const map_width =
+        (dimensions.width_tiles < OUTDOOR_WIDTH ? dimensions.width_tiles : OUTDOOR_WIDTH) * TILE;
+    uint16_t const map_height =
+        (dimensions.height_tiles < OUTDOOR_HEIGHT ? dimensions.height_tiles : OUTDOOR_HEIGHT) * TILE;
+    int16_t const left = (int16_t)player.x + FOOT_CENTER_X - WIDTH / 2;
+    int16_t const right = left + WIDTH;
+    int16_t const top = (int16_t)player.y + FOOT_CENTER_Y - HEIGHT / 2;
+    int16_t const bottom = top + HEIGHT;
+
+    // Each corner is half a chunk from the feet on both axes. Converting to
+    // unsigned for the bounds check also rejects probes north or west of the map.
+    auto discover = [&](int16_t y) {
+        if((uint16_t)y >= map_height)
+            return;
+        uint8_t row = (uint16_t)y / HEIGHT;
+        if((uint16_t)left < map_width)
+            explored.set_flag(explore_chunk_index((uint16_t)left / WIDTH, row));
+        if((uint16_t)right < map_width)
+            explored.set_flag(explore_chunk_index((uint16_t)right / WIDTH, row));
+    };
+    discover(top);
+    discover(bottom);
+}
+
 bool Game::player_is_on_tile(TilePos tile) const {
     return tile.area == area && dimensions.pixel_bounds(player.x, player.y) &&
            (player.x + FOOT_CENTER_X) >> TILE_SHIFT == tile.x &&
@@ -646,7 +676,7 @@ bool update_visible_world(uint8_t pressed, bool simulate) {
     game.previous_player_tile = {game.area,
                                  (uint8_t)((game.player.x + FOOT_CENTER_X) >> TILE_SHIFT),
                                  (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT)};
-    game.discover_player_chunk();
+    game.discover_player_chunks();
     if(teleported)
         fade_world_in();
     return teleported;

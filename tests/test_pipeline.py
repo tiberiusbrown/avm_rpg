@@ -141,6 +141,15 @@ class Pipeline(unittest.TestCase):
         shore = image.crop((shore_x * 2, shore_y * 2, shore_x * 2 + 2, shore_y * 2 + 2))
         self.assertEqual(tuple(shore.getdata()), (255, 255, 0, 0))
 
+        # Placing one dot at the same rail junction in every fence piece keeps
+        # the spacing regular through straight runs and corners.
+        fences = {tile for tile, info in outdoor.tiles.items() if info["symbol"].startswith("FENCE_")}
+        for i, tile in enumerate(outdoor.data):
+            if tile in fences:
+                y, x = divmod(i, outdoor.width)
+                stamp = image.crop((x * 2, y * 2, x * 2 + 2, y * 2 + 2))
+                self.assertEqual(tuple(stamp.getdata()), (0, 0, 255, 0))
+
         # Adjacent wall variants are one continuous pixel row.
         wall_y, wall_x = next(
             divmod(i, outdoor.width) for i, tile in enumerate(outdoor.data)

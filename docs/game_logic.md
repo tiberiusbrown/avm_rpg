@@ -186,10 +186,12 @@ group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
   audio settings, `selected_quest`, `transient_bits` and `explored`.
 - **Outdoor discovery:** `explored` stores one bit per outdoor explore chunk in row-major
   order from the northwest corner. `RPG_EXPLORE_CHUNK_WIDTH` and `RPG_EXPLORE_CHUNK_HEIGHT`
-  both default to 16 tiles, so the 128×128 outdoor map uses 64 bits. A new game clears the
-  grid. Placing the player on the outdoor map or moving into a new chunk reveals the chunk
-  containing the center of their feet. Interior visits and panning the Map leave the grid
-  alone. A save keeps all discoveries.
+  both default to 16 tiles, so the 128×128 outdoor map uses 64 bits. The chunk dimensions
+  must evenly divide the map. A new game clears the grid. Outdoor placement and movement
+  check four points around the center of the player's feet, offset by half a chunk's width
+  and half its height in each diagonal direction. All four points are checked together.
+  Each point inside the map reveals its chunk. Interior visits and panning the Map leave
+  the grid alone. A save keeps all discoveries.
 - **Transient bits:** `transient_bits` is a `FlagSet` of 64 bits (`RPG_TRANSIENT_BITS`) for the
   state of one visit to an interior, with bit, run and byte access. Every teleport and new game
   clears it; a teleport does so only after the outgoing world has faded to black. A save keeps it,

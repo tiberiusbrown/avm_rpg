@@ -365,23 +365,46 @@ static void enemy_encounters() {
 
 static void exploration() {
     game_new();
-    uint16_t start_chunk = explore_chunk_index(sites::PLAYER_START.x / EXPLORE_CHUNK_WIDTH,
-                                              sites::PLAYER_START.y / EXPLORE_CHUNK_HEIGHT);
-    for(uint16_t i = 0; i < EXPLORE_CHUNK_COUNT; ++i)
-        CHECK(game.explored.get_flag(i) == (i == start_chunk));
+    ExploredChunks initial = game.explored;
+    auto expect_chunks = [](std::initializer_list<uint16_t> chunks) {
+        ExploredChunks expected{};
+        for(uint16_t chunk : chunks)
+            expected.set_flag(chunk);
+        CHECK(!memcmp(&game.explored, &expected, sizeof(expected)));
+    };
 
-    // Use the open fixture grass at the eastern side of the map. The feet are a pixel shy of
-    // the next column at first and cross into it with one step.
-    if constexpr(EXPLORE_COLUMNS > 1) {
-        constexpr uint8_t COLUMN = EXPLORE_COLUMNS - 1;
-        constexpr uint16_t X = COLUMN * EXPLORE_CHUNK_WIDTH * TILE - FOOT_CENTER_X - 1;
-        world_enter(AREA_OUTDOOR, X, TILE, EAST);
-        uint16_t previous = explore_chunk_index(COLUMN - 1, 1 / EXPLORE_CHUNK_HEIGHT);
-        uint16_t next = explore_chunk_index(COLUMN, 1 / EXPLORE_CHUNK_HEIGHT);
-        CHECK(game.explored.get_flag(previous));
-        CHECK(!game.explored.get_flag(next));
+    // Probes off the map at the northeast and southeast corners must not wrap.
+    uint8_t const width = game.dimensions.width_tiles, height = game.dimensions.height_tiles;
+    if(height % EXPLORE_CHUNK_HEIGHT == 0) {
+        uint16_t const east = (width - 1) * TILE;
+        game.explored.reset();
+        world_enter(AREA_OUTDOOR, east, 0, NORTH);
+        expect_chunks({explore_chunk_index(EXPLORE_COLUMNS - 1, 0)});
+
+        game.explored.reset();
+        world_enter(AREA_OUTDOOR, east, (height - 1) * TILE, SOUTH);
+        expect_chunks({explore_chunk_index(EXPLORE_COLUMNS - 1, height / EXPLORE_CHUNK_HEIGHT - 1)});
+    }
+
+    // On open grass, cross the eastern reveal threshold while staying in the
+    // same chunk. Both diagonals across the east border reveal a new chunk.
+    if(EXPLORE_COLUMNS > 2 && height >= 2 * EXPLORE_CHUNK_HEIGHT) {
+        constexpr uint8_t EAST_COLUMN = EXPLORE_COLUMNS - 1;
+        constexpr int16_t WIDTH = EXPLORE_CHUNK_WIDTH * TILE;
+        constexpr int16_t HEIGHT = EXPLORE_CHUNK_HEIGHT * TILE;
+        uint16_t const x = EAST_COLUMN * WIDTH - WIDTH / 2 - FOOT_CENTER_X - 1;
+        uint16_t const y = HEIGHT - FOOT_CENTER_Y - 1;
+        auto chunk = [](uint8_t column, uint8_t row) {
+            return explore_chunk_index(EAST_COLUMN - column, row);
+        };
+
+        game.explored.reset();
+        world_enter(AREA_OUTDOOR, x, y, EAST);
+        expect_chunks({chunk(2, 0), chunk(1, 0), chunk(2, 1), chunk(1, 1)});
         game_update(BTN_RIGHT);
-        CHECK(game.player.x == X + 1 && game.explored.get_flag(next));
+        CHECK(game.player.x == x + 1 && game.player.y == y);
+        expect_chunks({chunk(2, 0), chunk(1, 0), chunk(0, 0),
+                       chunk(2, 1), chunk(1, 1), chunk(0, 1)});
     }
 
     ExploredChunks visited = game.explored;
@@ -389,8 +412,7 @@ static void exploration() {
     CHECK(!memcmp(&game.explored, &visited, sizeof(visited)));
     Game saved = game;
     game_new();
-    for(uint16_t i = 0; i < EXPLORE_CHUNK_COUNT; ++i)
-        CHECK(game.explored.get_flag(i) == (i == start_chunk));
+    CHECK(!memcmp(&game.explored, &initial, sizeof(initial)));
     game = saved;
     CHECK(save_restore());
     CHECK(!memcmp(&game.explored, &visited, sizeof(visited)));

@@ -227,7 +227,7 @@ static void place_checked(uint16_t x, uint16_t y) {
     game.player.x = x;
     game.player.y = y;
     player_remember_clear();
-    game.discover_player_chunk();
+    game.discover_player_chunks();
 }
 
 static_assert(FOOT_WIDTH == 8 && FOOT_HEIGHT == 8 && CORNER_ASSIST_PIXELS < FOOT_WIDTH,

@@ -1037,6 +1037,10 @@ def world_map_image(root=ROOT):
             bottom = 0b11 if shore_at(x, y + 1) else sides
         elif name.startswith(("ROAD", "BRIDGE")):
             top, bottom = 0b11, 0b11
+        elif name.startswith("FENCE_"):
+            # Horizontal rails occupy the lower half and vertical rails the
+            # left half. One dot at their shared corner carries the line around bends.
+            top, bottom = 0, 0b01
         elif name.startswith("PATH_"):
             top, bottom = (0b11, 0) if (x + y) % 2 == 0 else (0, 0)
         elif name.startswith("CLIFF"):
