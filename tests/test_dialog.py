@@ -76,8 +76,8 @@ assert "DIALOG_BEAT void several();" in header and "DIALOG_BEAT bool question();
 assert "enum class TOPICS : uint8_t { RAT, VILLAGE, LEAVE, CANCEL = 255 };" in header
 assert "enum class FORCED : uint8_t { ONE, TWO };" in header
 assert "::dialog_show(NPC_NONE, " in source and "::dialog_ask(NPC_ELIZA, " in source
-# Backing out of a choice is possible unless the script requires an answer.
-assert "return TOPICS::CANCEL;" in source and "OPTIONS, 3, true)" in source
+# The text always leads to the options, which allow backing out unless an answer is required.
+assert "if(!::dialog_show" not in source and "OPTIONS, 3, true)" in source
 assert "FORCED::CANCEL" not in source and "dialog_options_ex(NPC_HOODED_FIGURE, OPTIONS, 2, false)" in source
 # A choice without words goes straight to its options.
 assert "dialog_show(NPC_ALDEN, F(\"\"))" not in source

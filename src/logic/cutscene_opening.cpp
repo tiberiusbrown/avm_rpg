@@ -63,24 +63,27 @@ uint16_t roll(uint16_t& seed) {
     return seed;
 }
 
-void call(uint8_t sprite_row, CUTSCENE_ARRIVAL arrival, Route const& route) {
+bool call(uint8_t sprite_row, CUTSCENE_ARRIVAL arrival, Route const& route) {
     uint8_t actor = cutscene_free_actor();
+    if(actor == CUTSCENE_ACTORS)
+        return false;
     cutscene_place(actor, sprite_row, beside(route.x, route.y), SOUTH, arrival);
     cutscene_walk(actor, beside(route.to_x, route.to_y), PACES[sprite_row - FIRST_CREATURE],
                   route.walk);
+    return true;
 }
 
 // The first to answer are skeletons, in bursts of light.
-RPG_NOINLINE void call_skeletons() {
+RPG_NOINLINE bool call_skeletons() {
     // The routes west, east, and down on either side of the figure.
     static constexpr uint8_t PROGMEM SKELETON_ROUTES[] = {0, 1, 12, 14};
     for(uint8_t i = 0; i < sizeof(SKELETON_ROUTES); ++i) {
         Route route;
         memcpy_P(&route, &ROUTES[SKELETON_ROUTES[i]], sizeof(route));
-        call(SKELETON, CUTSCENE_ARRIVE_FLASH, route);
-        cutscene_wait(22);
+        if(!call(SKELETON, CUTSCENE_ARRIVE_FLASH, route) || !cutscene_wait(22))
+            return false;
     }
-    cutscene_wait(40);
+    return cutscene_wait(40);
 }
 
 // A creature that has not come this round, in no fixed order. Every kind comes once before any
@@ -98,7 +101,7 @@ uint8_t next_creature(uint16_t& seed, uint16_t& called) {
 // Every other creature of the world follows, each in one of the magical ways, with bursts of
 // light between them. It goes on for as long as the player watches: A ends it once the button
 // shows.
-RPG_NOINLINE void summon_until_continued() {
+RPG_NOINLINE bool summon_until_continued() {
     uint16_t seed = (uint16_t)(avm_millis() | 1);
     // The skeletons have come already.
     uint16_t called = 1u << (SKELETON - FIRST_CREATURE);
@@ -117,7 +120,8 @@ RPG_NOINLINE void summon_until_continued() {
             // Another route is tried on the next frame while someone stands in this one's way in.
             if(cutscene_clear(beside(route.x, route.y))) {
                 auto arrival = (CUTSCENE_ARRIVAL)(1 + roll(seed) % (CUTSCENE_ARRIVAL_COUNT - 1));
-                call(next_creature(seed, called), arrival, route);
+                if(!call(next_creature(seed, called), arrival, route))
+                    return false;
                 creature_wait = (uint8_t)(20 + roll(seed) % 24);
             }
         }
@@ -133,71 +137,77 @@ RPG_NOINLINE void summon_until_continued() {
             burst_wait = (uint8_t)(25 + roll(seed) % 40);
         }
 
-        cutscene_wait(1);
+        if(!cutscene_wait(1))
+            return false;
     }
+    return true;
 }
 
-void burst(uint8_t effect, int8_t x, int8_t y) {
+bool burst(uint8_t effect, int8_t x, int8_t y) {
     cutscene_effect(effect, CUTSCENE_EFFECT_BURST, beside(x, y));
     sfx_play(SFX_ARCANE_SPARK);
-    cutscene_wait(16);
+    return cutscene_wait(16);
 }
 
 // Comets begin to circle the figure, sparks cascade and burst around, and the magic breaks loose.
-RPG_NOINLINE void gather_magic() {
+RPG_NOINLINE bool gather_magic() {
     cutscene_effect(SWIRL, CUTSCENE_EFFECT_SWIRL, CIRCLE);
     sfx_play(SFX_ARCANE_SWIRL);
-    cutscene_wait(60);
+    if(!cutscene_wait(60))
+        return false;
     cutscene_effect(CASCADE, CUTSCENE_EFFECT_CASCADE, CIRCLE);
     sfx_play(SFX_ARCANE_CASCADE);
-    cutscene_wait(75);
-    burst(BURST, -2, -1);
-    burst(BURST + 1, 2, 0);
-    burst(BURST + 2, 1, -1);
-    burst(BURST, -1, 1);
+    if(!cutscene_wait(75) || !burst(BURST, -2, -1) || !burst(BURST + 1, 2, 0) ||
+       !burst(BURST + 2, 1, -1) || !burst(BURST, -1, 1))
+        return false;
     sfx_play(SFX_ARCANE_CASCADE);
-    cutscene_wait(50);
+    if(!cutscene_wait(50))
+        return false;
 
     cutscene_effect(FLASH, CUTSCENE_EFFECT_FLASH, CIRCLE);
     sfx_play(SFX_ARCANE_SURGE);
-    cutscene_wait(4);
+    if(!cutscene_wait(4))
+        return false;
     cutscene_effect(BURST, CUTSCENE_EFFECT_BURST, beside(-2, 0));
     cutscene_effect(BURST + 1, CUTSCENE_EFFECT_BURST, beside(2, 0));
     cutscene_effect(BURST + 2, CUTSCENE_EFFECT_BURST, beside(0, -1));
-    cutscene_wait(45);
+    if(!cutscene_wait(45))
+        return false;
     sfx_play(SFX_ARCANE_CASCADE);
-    cutscene_wait(50);
+    return cutscene_wait(50);
 }
 
 } // namespace
 
-void cutscene_opening() {
+bool cutscene_opening() {
     cutscene_set_scene(positions::RitualPanStart);
     cutscene_place(FIGURE, FIGURE_ROW, CIRCLE, SOUTH);
     music_play(MUSIC_CREEPY);
-    cutscene_fade_in(6);
+    if(!cutscene_fade_in(6))
+        return false;
 
     // The camera drifts from among the tombs to the circle and the figure in it.
-    cutscene_wait(40);
+    if(!cutscene_wait(40))
+        return false;
     cutscene_pan(positions::RitualReveal, 320);
-    cutscene_wait_camera();
-    cutscene_wait(30);
+    if(!cutscene_wait_camera() || !cutscene_wait(30))
+        return false;
     dialog::opening::hour();
 
     // It goes on past the altar, and comes to rest on the figure.
     cutscene_pan(positions::RitualAltar, 150);
-    cutscene_wait_camera();
+    if(!cutscene_wait_camera())
+        return false;
     cutscene_pan(CIRCLE, 120);
-    cutscene_wait_camera();
-    cutscene_wait(20);
+    if(!cutscene_wait_camera() || !cutscene_wait(20))
+        return false;
     dialog::opening::come_forth();
 
-    gather_magic();
+    if(!gather_magic())
+        return false;
     dialog::opening::be_free();
-    cutscene_wait(20);
 
     // The comets and the cascade go on while the creatures come.
-    call_skeletons();
-    summon_until_continued();
-    cutscene_fade_out(10);
+    return cutscene_wait(20) && call_skeletons() && summon_until_continued() &&
+           cutscene_fade_out(10);
 }

@@ -797,6 +797,17 @@ static void draw_menu_button(int16_t x, int16_t y, MENU_BUTTON button,
     avm_draw_text(x + MENU_BUTTON_LABEL_OFFSET, y, action);
 }
 
+RPG_NOINLINE void render_cutscene_skip() {
+    constexpr int16_t X = 2, BASELINE = 61;
+    auto label = F("Skip");
+    avm_set_text_font(AVM_FONT_BR5D);
+    avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
+    // The final glyph has one column of trailing space. The descender reaches the baseline.
+    avm_draw_filled_rect_black(X + MENU_BUTTON_LABEL_OFFSET - 1, BASELINE - 6,
+                               avm_text_width(label) + 1, 8);
+    draw_menu_button(X, BASELINE, MENU_BUTTON_B, label);
+}
+
 static void draw_menu_footer(int16_t x, char const PROGMEM* action,
                              char const PROGMEM* back = F("Back")) {
     draw_menu_rule(x, 52);

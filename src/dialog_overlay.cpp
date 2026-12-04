@@ -46,9 +46,10 @@ static constexpr uint8_t PROMPT_TEXT_RIGHT = PROMPT_X - PROMPT_GAP;
 static constexpr uint8_t ANSWERS_BASELINE = DISPLAY_HEIGHT - 1;
 
 // Frames run at 50 Hz. Each letter appears on its own frame and blips for that frame.
-// A prompt ignores A for half a second so a press that finished typing cannot advance. Its
-// indicator appears when A starts to work.
+// A prompt ignores A and B for half a second so another press meant for typing cannot answer.
+// The text advance indicator appears when the guard ends.
 static constexpr uint8_t ADVANCE_GUARD_FRAMES = 25;
+static constexpr uint8_t FAST_LETTERS_PER_FRAME = 12;
 static constexpr uint8_t BLIP_AMPLITUDE = 15;
 static constexpr int8_t BLIP_OFFSET = -12;
 static uint8_t const PROGMEM BLIP_NOTES[8] = {
@@ -123,6 +124,7 @@ struct Typing {
     bool mouth_open;
     uint8_t mouth_letters;
     uint8_t last_right;
+    uint8_t fast_letters = 0;
 };
 
 __attribute__((noinline)) static bool set_mouth(Typing& typing, bool open) {
@@ -218,10 +220,10 @@ __attribute__((noinline)) static void draw_prompt(DIALOG_PROMPT prompt, uint8_t 
 static bool wait_for_input(DIALOG_PROMPT prompt, bool portrait_changed = false) {
     dialog_page.prompt = prompt;
     bool indicator = prompt != DIALOG_CHOICE;
-    // Show the closed mouth as soon as typing stops, even during the advance guard.
+    // Present any text filled in at once and the closed mouth before the advance guard.
     if(!indicator)
         draw_prompt(prompt);
-    if(!indicator || portrait_changed)
+    if(!indicator || portrait_changed || dialog_skip)
         avm_display(false);
     dialog_prompt = prompt;
 
@@ -231,12 +233,8 @@ static bool wait_for_input(DIALOG_PROMPT prompt, bool portrait_changed = false) 
     for(;;) {
         input_wait_frame();
         uint8_t pressed = input_pressed();
-        if(pressed & BTN_B) {
-            accepted = false;
-            break;
-        }
-        if((pressed & BTN_A) && !guard) {
-            accepted = true;
+        if(!guard && (pressed & (BTN_A | BTN_B))) {
+            accepted = indicator || !(pressed & BTN_B);
             break;
         }
         if(guard) {
@@ -255,19 +253,18 @@ static bool wait_for_input(DIALOG_PROMPT prompt, bool portrait_changed = false) 
     return accepted;
 }
 
-static bool next_line(Typing& typing) {
+static void next_line(Typing& typing) {
     if(dialog_y + LINE_HEIGHT <= LAST_LINE) {
         dialog_x = LEFT;
         dialog_y += LINE_HEIGHT;
-        return true;
+        return;
     }
 
-    if(!wait_for_input(DIALOG_MORE, set_mouth(typing, false)))
-        return false;
+    wait_for_input(DIALOG_MORE, set_mouth(typing, false));
     clear_overlay();
     // The first letter of the next page opens the mouth.
     typing.mouth_letters = MOUTH_LETTERS - 1;
-    return true;
+    typing.fast_letters = 0;
 }
 
 // Scratch belongs to shallow helpers and is gone before paging/input/redrawing.
@@ -289,21 +286,21 @@ __attribute__((noinline)) static uint8_t word_width(char const PROGMEM* word) {
     return (uint8_t)width;
 }
 
-// One typing frame. An A press here finishes the current page without blips.
+// One typing frame. A or B finishes the current page without blips.
 static void type_frame() {
     input_wait_frame();
-    if(input_pressed() & BTN_A)
+    if(input_pressed() & (BTN_A | BTN_B))
         dialog_skip = true;
 }
 
 // Draws one letter at the pen with its blip. A letter that would pass the right
 // edge starts a new line first, so oversized words still break at glyph boundaries.
-__attribute__((noinline)) static bool reveal_letter(char const PROGMEM* words, bool blips,
+__attribute__((noinline)) static void reveal_letter(char const PROGMEM* words, bool blips,
                                                     Typing& typing) {
     char c = *words;
     char letter[2] = {c, 0};
-    if(dialog_x + avm_text_width(letter) > right_edge(typing) && !next_line(typing))
-        return false;
+    if(dialog_x + avm_text_width(letter) > right_edge(typing))
+        next_line(typing);
 
     if(!dialog_page.first)
         dialog_page.first = words;
@@ -311,21 +308,25 @@ __attribute__((noinline)) static bool reveal_letter(char const PROGMEM* words, b
         dialog_page.lines[(dialog_y - FIRST_LINE) / LINE_HEIGHT - 1] = words;
     dialog_page.end = words + 1;
     dialog_x = (uint8_t)avm_draw_text(dialog_x, dialog_y, letter).x;
-    if(!dialog_skip)
-        tick_mouth(typing);
-    avm_display(false);
-    if(dialog_skip)
-        return true;
+    if(dialog_skip) {
+        // Keep a full page within the frame budget and present it together at the prompt.
+        if(++typing.fast_letters == FAST_LETTERS_PER_FRAME) {
+            input_wait_frame();
+            typing.fast_letters = 0;
+        }
+        return;
+    }
 
+    tick_mouth(typing);
+    avm_display(false);
     // Each letter blips for its own frame, with a pitch chosen from its character
     // code. Zero duration latches until the explicit stop after that frame.
     if(blips && (c & 1))
         avm_audio_tone(BLIP_NOTES[((uint8_t)c >> 1) & 7], BLIP_AMPLITUDE, 32);
     type_frame();
-    return true;
 }
 
-static bool stream_text(char const PROGMEM* words, bool blips, Typing& typing) {
+static void stream_text(char const PROGMEM* words, bool blips, Typing& typing) {
     if(dialog_page.first)
         dialog_page.second = words;
     while(*words) {
@@ -338,31 +339,24 @@ static bool stream_text(char const PROGMEM* words, bool blips, Typing& typing) {
                 while(separator(*next))
                     ++next;
                 if(!*next)
-                    return true;
-                if(!next_line(typing))
-                    return false;
+                    return;
+                next_line(typing);
             }
             continue;
         }
 
         if(dialog_x != LEFT) {
             uint8_t space = (uint8_t)avm_text_width(F(" "));
-            if(dialog_x + space + word_width(words) > right_edge(typing)) {
-                if(!next_line(typing))
-                    return false;
-            } else {
+            if(dialog_x + space + word_width(words) > right_edge(typing))
+                next_line(typing);
+            else
                 dialog_x += space;
-            }
         }
 
         // Word placement above has already decided this word's line.
-        while(*words && !separator(*words)) {
-            if(!reveal_letter(words++, blips, typing))
-                return false;
-        }
+        while(*words && !separator(*words))
+            reveal_letter(words++, blips, typing);
     }
-
-    return true;
 }
 
 // Draws one segment of the page with the line breaks that typing recorded, without measuring it
@@ -490,10 +484,8 @@ bool dialog_show(NPC_ID id, char const PROGMEM* words) {
     open_overlay(id);
     // The mouth starts closed, and the first letter opens it.
     Typing typing = {has_face(id), false, MOUTH_LETTERS - 1, PROMPT_TEXT_RIGHT};
-    bool accepted = false;
-    if(stream_text(words, true, typing))
-        accepted = wait_for_input(DIALOG_DONE, set_mouth(typing, false));
-    return accepted;
+    stream_text(words, true, typing);
+    return wait_for_input(DIALOG_DONE, set_mouth(typing, false));
 }
 
 bool dialog_ask(char const PROGMEM* question) {
@@ -505,16 +497,17 @@ bool dialog_ask(NPC_ID id, char const PROGMEM* question) {
     // The answer buttons reach into the last line, so the question stops short of them.
     Typing typing = {has_face(id), false, MOUTH_LETTERS - 1,
                      (uint8_t)(dialog_answers_left() - PROMPT_GAP)};
-    if(question && !stream_text(question, true, typing))
-        return false;
+    if(question)
+        stream_text(question, true, typing);
     return wait_for_input(DIALOG_CHOICE, set_mouth(typing, false));
 }
 
 // Keep menu row storage off the stack while opening or animating the overlay.
 static RPG_NOINLINE uint8_t choose_dialog_option(char const PROGMEM* const PROGMEM* options,
                                                  uint8_t count, bool allow_back) {
-    input_sync();
+    input_wait_release(BTN_A | BTN_B);
     dialog_prompt = DIALOG_OPTIONS;
+    uint8_t guard = ADVANCE_GUARD_FRAMES;
     uint8_t selected = 0, first = 0;
     for(;;) {
         char const PROGMEM* rows[DIALOG_OPTION_ROWS];
@@ -531,6 +524,10 @@ static RPG_NOINLINE uint8_t choose_dialog_option(char const PROGMEM* const PROGM
         for(;;) {
             input_wait_frame();
             uint8_t pressed = input_pressed();
+            if(guard) {
+                --guard;
+                pressed &= (uint8_t)~(BTN_A | BTN_B);
+            }
             if(allow_back && (pressed & BTN_B)) {
                 sfx_play(SFX_CANCEL);
                 dialog_prompt = DIALOG_CLOSED;
@@ -577,6 +574,7 @@ void party_joined(NPC_ID id) {
     sfx_play(SFX_PARTY_JOIN);
     // Typing blips share the jingle's voice, so let the jingle play uninterrupted.
     Typing typing = {false, false, 0, PROMPT_TEXT_RIGHT};
-    if(stream_text(name, false, typing) && stream_text(F("has joined the party!"), false, typing))
-        wait_for_input(DIALOG_DONE);
+    stream_text(name, false, typing);
+    stream_text(F("has joined the party!"), false, typing);
+    wait_for_input(DIALOG_DONE);
 }

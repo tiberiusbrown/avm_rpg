@@ -243,12 +243,7 @@ def definition(beat):
         box = beat.boxes[-1]
         choice = beat.name.upper()
         if box.text:
-            if box.must_choose:
-                lines.append(show("dialog_show", box, "    ") + ";")
-            else:
-                # B on the question backs out of the choice that follows it.
-                lines.append(show("dialog_show", box, "    if(!") + ")")
-                lines.append(f"        return {choice}::{CANCEL.upper()};")
+            lines.append(show("dialog_show", box, "    ") + ";")
         for name, label in box.options:
             declare = f"    static constexpr char PROGMEM {name.upper()}_LABEL[] = "
             lines.append(declare + literal(label, len(declare)) + ";")

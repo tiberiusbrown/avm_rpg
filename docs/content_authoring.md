@@ -107,6 +107,9 @@ ELIZA: It has teeth like nails.
   rejects a line without a speaker. Use your editor's soft wrap to read it.
 - A question ends its beat. Write the replies as further beats.
 - A box of any length pages itself, four lines at a time.
+- A or B finishes typing the current page. A fresh press of either advances it once the prompt
+  accepts input. Yes/no and multiple-choice answers require a release of both buttons and a
+  half-second guard before a fresh press can answer.
 - A choice without words, `ELIZA?:` followed by its options, shows the options at once.
   Otherwise the words come first, and the options follow under the same name and portrait.
 - Each option takes one row, and a label wider than the menu is cut off, so keep labels

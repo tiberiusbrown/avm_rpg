@@ -553,7 +553,7 @@ void render_battle_result(bool victory, uint8_t gold_gained);
 void render_battle_offer(uint8_t attack, uint8_t rows, uint8_t choice, bool at_bottom);
 void render_level_up_notice(char const PROGMEM* title, LevelUpNotice notice);
 
-// Block until acknowledged (true) or dismissed with B (false).
+// Block until acknowledged with A or B, then return true.
 bool dialog_show(char const PROGMEM* words);
 // Show the speaker's name in a left-aligned panel above the dialog. An ID with a portrait also
 // shows it in a tab above the panel's left end, with the name beside it.
@@ -706,6 +706,7 @@ uint8_t menu_width(PauseMenuView const& view);
 void render_menu(uint8_t revealed, uint8_t width, PauseMenuView const& view, MENU_EXIT action,
                  BattleScreen const* battle = nullptr);
 void render_confirmation(char const PROGMEM* title, bool can_cancel = true);
+void render_cutscene_skip();
 void render_formation_banner(int16_t x, bool at_bottom, char const PROGMEM* action, bool selected);
 void render_audio(uint8_t revealed, OPTION_ITEM selection, bool closing,
                   BattleScreen const* battle = nullptr);

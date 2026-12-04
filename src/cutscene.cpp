@@ -10,6 +10,9 @@
 // The stage owns the runtime workspace while a cutscene plays.
 static constexpr CutsceneStage& stage = runtime_workspace.cutscene;
 static bool cutscene_playing;
+static constexpr uint32_t SKIP_PROMPT_MS = 3000;
+static bool skip_prompt;
+static uint32_t skip_prompt_started;
 
 static constexpr SFX PROGMEM ARRIVAL_SOUNDS[] = {
     SFX_NONE,        SFX_SUMMON_FLASH, SFX_SUMMON_BLINK,
@@ -225,12 +228,20 @@ bool cutscene_render_background(uint8_t covered) {
 // ---- The script's calls ----
 
 // Advances and presents one frame under `fade` steps of black.
-RPG_NOINLINE static void run_frame(uint8_t fade) {
+RPG_NOINLINE static bool run_frame(uint8_t fade) {
     // Dialog that the script just showed slides away over the scene before it moves on.
     dialog_close();
     input_wait_frame();
-    // Every frame reads the buttons, so only a fresh press answers a button.
-    if(input_pressed() & BTN_A)
+    uint8_t const pressed = input_pressed();
+    if(skip_prompt && avm_millis32() - skip_prompt_started >= SKIP_PROMPT_MS)
+        skip_prompt = false;
+    if(pressed & BTN_B) {
+        if(skip_prompt)
+            return false;
+        skip_prompt = true;
+        skip_prompt_started = avm_millis32();
+    }
+    if(pressed & BTN_A)
         stage_press(stage);
     stage_step(stage);
     // The animation clock of tiles, ambient effects and walking poses.
@@ -239,7 +250,10 @@ RPG_NOINLINE static void run_frame(uint8_t fade) {
     if(stage.prompt)
         cutscene_draw_prompt(stage_prompt_frame(stage));
     draw_fade(fade);
+    if(skip_prompt && fade < FADE_STEPS)
+        render_cutscene_skip();
     avm_display(true);
+    return true;
 }
 
 void cutscene_set_scene(TilePos focus) {
@@ -249,19 +263,25 @@ void cutscene_set_scene(TilePos focus) {
     stage_reset(stage, stage_focus(game.dimensions, focus));
 }
 
-void cutscene_wait(uint16_t frames) {
+bool cutscene_wait(uint16_t frames) {
     while(frames--)
-        run_frame(0);
+        if(!run_frame(0))
+            return false;
+    return true;
 }
 
-void cutscene_wait_camera() {
+bool cutscene_wait_camera() {
     while(stage_panning(stage))
-        run_frame(0);
+        if(!run_frame(0))
+            return false;
+    return true;
 }
 
-void cutscene_wait_actors() {
+bool cutscene_wait_actors() {
     while(stage_busy(stage))
-        run_frame(0);
+        if(!run_frame(0))
+            return false;
+    return true;
 }
 
 void cutscene_pan(TilePos focus, uint16_t frames) {
@@ -271,7 +291,8 @@ void cutscene_pan(TilePos focus, uint16_t frames) {
 uint8_t cutscene_free_actor() {
     uint8_t slot;
     while((slot = stage_free_actor(stage)) == CUTSCENE_ACTORS)
-        run_frame(0);
+        if(!run_frame(0))
+            break;
     return slot;
 }
 
@@ -310,16 +331,20 @@ void cutscene_stop_effect(uint8_t effect) {
     stage.effects[effect].kind = CUTSCENE_EFFECT_NONE;
 }
 
-void cutscene_fade_in(uint8_t step_frames) {
+bool cutscene_fade_in(uint8_t step_frames) {
     for(uint8_t step = FADE_STEPS; step--;)
         for(uint8_t frame = 0; frame < step_frames; ++frame)
-            run_frame(step);
+            if(!run_frame(step))
+                return false;
+    return true;
 }
 
-void cutscene_fade_out(uint8_t step_frames) {
+bool cutscene_fade_out(uint8_t step_frames) {
     for(uint8_t step = 1; step <= FADE_STEPS; ++step)
         for(uint8_t frame = 0; frame < step_frames; ++frame)
-            run_frame(step);
+            if(!run_frame(step))
+                return false;
+    return true;
 }
 
 void cutscene_show_prompt() {
@@ -338,15 +363,24 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
     MapDimensions dimensions = game.dimensions;
     uint16_t ticks = game.ticks;
 
+    bool finished = true;
+    skip_prompt = false;
+    input_sync();
     cutscene_playing = true;
     switch(scene) {
         case CUTSCENE_OPENING:
-            cutscene_opening();
+            finished = cutscene_opening();
             break;
         default:
             break;
     }
     cutscene_playing = false;
+    if(!finished) {
+        sfx_play(SFX_NONE);
+        avm_audio_stop_sfx();
+        draw_fade(FADE_STEPS);
+        avm_display(true);
+    }
 
     game.area = area;
     game.dimensions = dimensions;

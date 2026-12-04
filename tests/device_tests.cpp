@@ -762,6 +762,7 @@ static void watch_opening(Device& d, fs::path const& captures = {}, uint64_t lin
                 continue;
             }
             require(pressed_early, "the A button showed at once");
+            d.tap(BTN_B); // Show the skip prompt over the fully active summoning scene.
             if(!captures.empty())
                 capture("button");
             if(linger)
@@ -2545,6 +2546,80 @@ static void verify_boot(Device& d, fs::path const& out) {
     std::cout << "{\"result\":\"PASS\",\"scenario\":\"boot, audio and the opening\"}\n";
 }
 
+static void verify_opening_skip(Device& d, fs::path const& out) {
+    d.open_title();
+    enter_opening_with_fade(d, BTN_A);
+    d.measure_frames();
+
+    d.advance(BTN_B, 3200000);
+    require(d.state().area == AREA_RITUAL && d.prompt() == DIALOG_CLOSED,
+            "holding the first B press skipped the scene");
+    d.capture(out / "opening-skip.pgm", true);
+    d.advance(0, 48000000);
+    d.capture(out / "opening-skip-expired.pgm", true);
+    d.tap(BTN_B);
+    require(d.state().area == AREA_RITUAL && d.prompt() == DIALOG_CLOSED,
+            "B skipped after the prompt expired");
+
+    // B fills the page during typing. Either button during the guard must leave it in place.
+    uint64_t const deadline = d.ab->core_state.cpu.cycle_count + 160000000;
+    while(d.prompt() == DIALOG_CLOSED) {
+        d.advance(0, 320000);
+        require(d.ab->core_state.cpu.cycle_count < deadline, "opening dialog did not start");
+    }
+    require(d.prompt() == DIALOG_TYPING, "opening dialog did not type its text");
+    d.advance(0, 3200000); // Allow the panel to slide in before pressing during typing.
+    require(d.prompt() == DIALOG_TYPING, "opening dialog typed out before the B press");
+    d.advance(BTN_B, 3200000);
+    require(d.prompt() == DIALOG_DONE, "B did not fill the current page");
+    d.tap(BTN_A);
+    d.tap(BTN_B);
+    require(d.prompt() == DIALOG_DONE, "a mistimed press advanced the text page");
+    d.wait_for_prompt();
+    d.advance(0, 48000000); // Give the skip prompt time to expire during dialog.
+    d.tap(BTN_B);
+    require(d.prompt() == DIALOG_CLOSED && d.state().area == AREA_RITUAL,
+            "B did not advance dialog and leave the scene playing");
+    d.advance(0, 4800000); // Let the panel close and the camera get under way.
+    d.tap(BTN_B);
+    require(d.state().area == AREA_RITUAL && d.prompt() == DIALOG_CLOSED,
+            "B skipped after the prompt expired during dialog");
+
+    d.advance(BTN_B, 16000000);
+    Snapshot after = d.state();
+    require(after.area == AREA_OUTDOOR && after.get_flag(FLAG_INTRO_SHOWN) &&
+                after.player.x == positions::PlayerStart.x * TILE &&
+                after.player.y == positions::PlayerStart.y * TILE,
+            "a fresh B press did not skip to the normal exploration start");
+    d.advance(0, 1600000);
+    require(d.prompt() == DIALOG_TYPING, "the skip press affected the waking dialog");
+    report_frames("opening_skip", d);
+}
+
+static void verify_dialog_answer_guard(Device& d) {
+    read_dialog(d);
+    skip_story(d);
+    enter_house(d, positions::InnDoor);
+    TilePos const counter = positions::InnCounter_1;
+    place_player(d, {counter.area, counter.x, (uint8_t)(counter.y + 1)}, NORTH);
+    d.advance(0, 1600000);
+    d.tap(BTN_A);
+    d.wait_for_prompt();
+    require(d.prompt() == DIALOG_DONE, "the innkeeper did not give his greeting");
+    d.tap(BTN_A);
+    require(d.prompt() == DIALOG_TYPING, "the innkeeper did not start typing the offer");
+
+    d.advance(BTN_B, 3200000);
+    require(d.prompt() == DIALOG_CHOICE, "B did not finish typing the yes/no question");
+    d.tap(BTN_B);
+    d.tap(BTN_A);
+    require(d.prompt() == DIALOG_CHOICE, "a mistimed press answered the yes/no question");
+    d.wait_for_prompt();
+    d.tap(BTN_B);
+    require(d.prompt() == DIALOG_TYPING && !d.state().get_flag(FLAG_INN_ROOM_RESERVED),
+            "B did not decline the offer after the guard");
+}
+
 // Movement, supplies, a level, a perk and equipment, then a save and a restart.
 // The laser vault, the dungeon's costliest scene: the last turn that lights the crystal, then a
 // walk through the room with the longest beam in view. The native tests cover its rules.
@@ -3058,6 +3133,9 @@ int main(int argc, char** argv) try {
 
     if(std::string(argv[6]) == "boot") {
         verify_boot(d, out);
+        Device skipped(package, g, m, s, q);
+        verify_opening_skip(skipped, out);
+        verify_dialog_answer_guard(skipped);
         return 0;
     }
     if(std::string(argv[6]) == "smoke" || std::string(argv[6]) == "smoke-functional") {

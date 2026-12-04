@@ -10,9 +10,11 @@
 //
 // Calls that take time run frames themselves, and everything else takes effect on the next frame,
 // so a script reads as its scene plays. While frames run, the camera pans, actors arrive and walk,
-// and effects animate. Input is ignored, except by dialog and by the A button that a script can
-// show. A script speaks by calling the beats of its dialog script (dialog.h). The scene stands
-// still while dialog waits for the player, and the panel closes before the next frame.
+// and effects animate. During the animation B shows the skip prompt, and a fresh B press skips
+// while that prompt is active.
+// A script returns false as soon as a timed call reports a skip. A script speaks by calling the
+// beats of its dialog script (dialog.h). The scene stands still while dialog waits for the player,
+// and the panel closes before the next frame.
 //
 // A script starts with a black screen and ends with one: it sets a scene, fades in, plays and
 // fades out. Positions are map markers, or offsets from them.
@@ -23,11 +25,11 @@ void cutscene_set_scene(TilePos focus);
 
 // ---- Time ----
 
-void cutscene_wait(uint16_t frames);
+[[nodiscard]] bool cutscene_wait(uint16_t frames);
 // Runs frames until the camera is at rest.
-void cutscene_wait_camera();
+[[nodiscard]] bool cutscene_wait_camera();
 // Runs frames until no actor is arriving or walking.
-void cutscene_wait_actors();
+[[nodiscard]] bool cutscene_wait_actors();
 
 // ---- Camera ----
 
@@ -36,8 +38,9 @@ void cutscene_pan(TilePos focus, uint16_t frames);
 
 // ---- Actors ----
 
-// A free actor slot. Runs frames until an actor leaves when every slot is taken.
-uint8_t cutscene_free_actor();
+// A free actor slot. Runs frames until an actor leaves when every slot is taken. A skip returns
+// CUTSCENE_ACTORS.
+[[nodiscard]] uint8_t cutscene_free_actor();
 // The actors in the scene.
 uint8_t cutscene_actor_count();
 // Whether no actor stands on a tile or overlaps it.
@@ -62,8 +65,8 @@ void cutscene_stop_effect(uint8_t effect);
 
 // Fades the running scene in or out through black, holding each of the eight steps for
 // `step_frames` frames.
-void cutscene_fade_in(uint8_t step_frames);
-void cutscene_fade_out(uint8_t step_frames);
+[[nodiscard]] bool cutscene_fade_in(uint8_t step_frames);
+[[nodiscard]] bool cutscene_fade_out(uint8_t step_frames);
 // Draws the filled or outlined A button over a cutscene's bottom right corner.
 void cutscene_draw_prompt(uint8_t sprite_frame);
 // Shows the blinking A button of dialog in the bottom right corner, over a scene that goes on

@@ -6,6 +6,6 @@
 
 // The opening of a new game, before the first exploration: a hooded figure calls creatures into
 // the world.
-void cutscene_opening();
+bool cutscene_opening();
 
 #endif

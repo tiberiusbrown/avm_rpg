@@ -299,7 +299,8 @@ A new game opens with `CUTSCENE_OPENING` (see [Cutscenes](#24-cutscenes)), which
 | 5 | Without end: creatures of actor rows 16–30 arrive on random routes in random magical ways and walk out of view, every kind once before any repeats, at most four at a time, while the magic goes on |
 | 6 | 400 frames into step 5 the blinking A button appears. A press of A fades the scene to black |
 
-Any dialog line goes on with A or B. A presses before the button appears do nothing. The
+Either button finishes typing the current page and advances it when the dialog prompt is ready.
+A presses before the cutscene's A button appears do nothing. The
 exploration scene then fades in. On its first simulated frame Alden, facing south at
 `PlayerStart`, speaks once (`FLAG_INTRO_SHOWN`).
 
@@ -358,6 +359,11 @@ during play shows any waiting quest panels, fades the world out, plays, and fade
 in. A cutscene's own scene never changes the saved game: the player's area, position and tick
 counter are as before, and it draws its own random numbers. A cutscene records nothing by
 itself, so each one's due predicate must become false by a story fact.
+
+During cutscene animation, B reveals the B button and **Skip** in the bottom-left corner for three
+seconds. Release B and press it again during that window to cut to black and resume with the normal
+exploration transition. After three seconds, B shows the prompt again. Dialog handles A and B
+itself, and the prompt stays hidden during dialog while its timer runs.
 
 | Cutscene | Due while | Script |
 |---|---|---|
