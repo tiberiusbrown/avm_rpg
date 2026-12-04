@@ -805,11 +805,8 @@ static void watch_opening(Device& d, fs::path const& captures = {}, uint64_t lin
     report_frames("opening_cutscene", d, ",\"seconds\":" + std::to_string(seconds));
 }
 
-// Starts exploring from the title of a game without a save, which opens with its cutscene and
-// then the traveler's waking line.
-// Starts a new game from the title without its opening cutscene, which takes most of a minute to
-// watch: the opening is marked as seen as soon as the new game has cleared the game state, before
-// the guest asks whether a cutscene is due. The boot scenario watches the opening.
+// Starts a game from the title or a confirmed menu. Mark the opening as seen when the new game
+// clears its state, before the guest asks whether the cutscene is due. The boot scenario watches it.
 static void start_new_game(Device& d) {
     auto& ram = d.ab->core_state.cpu.data;
     uint8_t const& version = ram[d.game_addr + offsetof(Game, save_version)];
@@ -818,13 +815,26 @@ static void start_new_game(Device& d) {
     // The new game clears the state, the version first, and then writes the version again.
     for(bool cleared = false; !(cleared && version == SAVE_VERSION); d.step()) {
         cleared = cleared || !version;
-        require(d.ab->core_state.cpu.cycle_count < deadline, "the title did not start a new game");
+        require(d.ab->core_state.cpu.cycle_count < deadline, "the game did not restart");
     }
     ram[d.game_addr + offsetof(Game, flags) + FLAG_INTRO_SHOWN / 8] |=
         (uint8_t)(1 << (FLAG_INTRO_SHOWN % 8));
     d.buttons = 0;
     d.frame();
     require(d.state().area == AREA_OUTDOOR, "the new game did not reach exploration");
+}
+
+static void verify_new_game_from_menu(Device& d, std::vector<uint8_t> const& save) {
+    d.tap(BTN_A);
+    d.advance(0, 4800000);
+    start_new_game(d);
+    Game fresh = d.state();
+    require(!d.battle_address() && fresh.player.x == positions::PlayerStart.x * TILE &&
+                fresh.player.y == positions::PlayerStart.y * TILE && fresh.gold == 0 &&
+                fresh.party.count == 1 && fresh.party.members[0].hp == PARTY_BASE_HP &&
+                !fresh.get_flag(FLAG_RAT_DEFEATED),
+            "New Game did not start with a fresh party and world");
+    require(d.sector() == save, "New Game changed the stored save");
 }
 
 // Records the whole story, with every menu unlocked, so that a scenario tests its menus and
@@ -1150,9 +1160,31 @@ static bool pause_row_visible(Device& d, unsigned row) {
     return false;
 }
 
+static bool confirmation_visible(Device& d) {
+    auto pixels = pause_frame(d).pixels;
+    auto pixel = [&](int x, int y) { return (pixels[y / 8 * 128 + x] >> (y % 8)) & 1; };
+    int left = 64, right = 64;
+    if(!pixel(64, 19))
+        return false;
+    while(left > 1 && pixel(left - 1, 19))
+        --left;
+    while(right < 126 && pixel(right + 1, 19))
+        ++right;
+    if(right - left < 60 || left + right < 126 || left + right > 127)
+        return false;
+    for(int x = left; x <= right; ++x)
+        if(pixel(x, 18) || !pixel(x, 44) || pixel(x, 45))
+            return false;
+    for(int y = 19; y <= 44; ++y)
+        if(pixel(left - 1, y) || !pixel(left, y) || !pixel(right, y) || pixel(right + 1, y))
+            return false;
+    return true;
+}
+
 static void open_audio(Device& d, bool can_load = false) {
     d.tap(BTN_B);
     d.advance(0, 1600000);
+    d.tap(BTN_UP);
     d.tap(BTN_UP);
     if(can_load)
         d.tap(BTN_UP);
@@ -1225,6 +1257,7 @@ static void verify_options(Device& d, fs::path const& out) {
     verify_audio_options(d, 255, 255);
     d.tap(BTN_B);
     d.advance(0, 1600000);
+    d.tap(BTN_UP);
     d.tap(BTN_UP);
     auto frozen = d.state();
     auto serial = d.serial();
@@ -1312,6 +1345,7 @@ static void verify_pause_party(Device& d, fs::path const& out) {
     unsigned serial = d.serial();
     d.tap(BTN_UP);
     d.tap(BTN_UP);
+    d.tap(BTN_UP);
     d.tap(BTN_A); // Map
     d.advance(0, 8000000);
     d.capture(out / "world-map.pgm");
@@ -1332,6 +1366,7 @@ static void verify_pause_party(Device& d, fs::path const& out) {
     d.tap(BTN_UP);
     d.tap(BTN_UP);
     d.tap(BTN_UP);
+    d.tap(BTN_UP);
     d.tap(BTN_A); // Journal
     d.advance(0, 8000000);
     Game journal = d.state();
@@ -1344,6 +1379,7 @@ static void verify_pause_party(Device& d, fs::path const& out) {
     d.advance(0, 1600000);
     frozen = d.state();
     serial = d.serial();
+    d.tap(BTN_UP);
     d.tap(BTN_UP);
     d.tap(BTN_UP);
     d.tap(BTN_UP);
@@ -1429,46 +1465,29 @@ static void verify_battle_menu(Device& d, fs::path const& out) {
     require(pause_row_visible(d, 3) && !pause_row_visible(d, 4) && !pause_row_visible(d, 5),
             "battle pause menu did not hide exploration items and unavailable Load");
     d.capture(out / "battle-menu.pgm");
-    auto confirmation_visible = [&] {
-        auto pixels = pause_frame(d).pixels;
-        auto pixel = [&](int x, int y) { return (pixels[y / 8 * 128 + x] >> (y % 8)) & 1; };
-        int left = 64, right = 64;
-        if(!pixel(64, 19))
-            return false;
-        while(left > 1 && pixel(left - 1, 19))
-            --left;
-        while(right < 126 && pixel(right + 1, 19))
-            ++right;
-        if(right - left < 60 || left + right != 127)
-            return false;
-        for(int x = left; x <= right; ++x)
-            if(pixel(x, 18) || !pixel(x, 44) || pixel(x, 45))
-                return false;
-        for(int y = 19; y <= 44; ++y)
-            if(pixel(left - 1, y) || !pixel(left, y) || !pixel(right, y) || pixel(right + 1, y))
-                return false;
-        return true;
-    };
     auto unchanged = [&] {
         BattleState paused = d.battle_state();
         return !memcmp(&initial, &paused, sizeof(initial)) && d.serial() == serial;
     };
-    // Resign is now second. Holding the opening A cannot accept, even past the guard.
-    d.tap(BTN_DOWN);
+    // A quick second press is consumed, even when held past the guard.
+    d.tap(BTN_UP); // New Game
+    d.advance(BTN_A, 320000);
+    d.advance(0, 320000);
     d.advance(BTN_A, 6400000);
-    require(unchanged() && confirmation_visible(),
-            "held opening A accepted Resign or its confirmation was not centered");
-    d.capture(out / "battle-resign-confirmation.pgm");
+    require(unchanged() && confirmation_visible(d),
+            "early A accepted New Game or its confirmation was not centered");
+    d.capture(out / "battle-new-game-confirmation.pgm");
     d.tap(BTN_B);
-    require(unchanged() && !confirmation_visible(),
-            "cancelled Resign changed the battle or left its panel open");
+    require(unchanged() && !confirmation_visible(d),
+            "cancelled New Game changed the battle or left its panel open");
     // B cancels immediately, including when pressed together with A during the guard.
     d.tap(BTN_A);
     d.advance(BTN_A | BTN_B, 320000);
     d.advance(0, 800000);
-    require(unchanged() && !confirmation_visible(), "B did not cancel Resign confirmation");
+    require(unchanged() && !confirmation_visible(d), "B did not cancel New Game confirmation");
     BattleState paused = d.battle_state();
-    d.tap(BTN_DOWN); // Audio remains third.
+    d.tap(BTN_DOWN); // Resume
+    d.tap(BTN_DOWN); // Audio
     d.tap(BTN_A);
     d.advance(0, 9600000);
     d.capture(out / "battle-audio.pgm");
@@ -1494,19 +1513,20 @@ static void verify_battle_menu(Device& d, fs::path const& out) {
     };
     d.tap(BTN_B);
     d.advance(0, 1600000);
-    d.tap(BTN_UP); // Pass is last, even with legal actions available.
+    d.tap(BTN_UP); // New Game
+    d.tap(BTN_UP); // Pass is available even with legal actions.
     d.advance(BTN_A, 320000);
     d.advance(0, 320000);
     // A fresh press inside the guard is consumed, never deferred until it expires.
     d.advance(BTN_A, 6400000);
-    require(unchanged() && confirmation_visible(), "early A accepted Pass confirmation");
+    require(unchanged() && confirmation_visible(d), "early A accepted Pass confirmation");
     d.capture(out / "battle-pass-confirmation.pgm");
     d.tap(BTN_B);
-    require(unchanged() && !confirmation_visible(), "cancelled Pass consumed an activation");
+    require(unchanged() && !confirmation_visible(d), "cancelled Pass consumed an activation");
     // Repeat and accept only with a fresh press after the guard.
     d.tap(BTN_A);
     d.advance(0, 4800000);
-    require(unchanged() && confirmation_visible(), "Pass ran before confirmation");
+    require(unchanged() && confirmation_visible(d), "Pass ran before confirmation");
     d.tap(BTN_A);
     BattleState passed = wait_activation();
     require(passed.activations == 1 && passed.turn == BATTLE_ENEMY,
@@ -1573,7 +1593,7 @@ static void verify_game_over_title(Device& d, fs::path const& out, unsigned seri
             "Game Over did not close the battle and dialog");
     d.advance(BTN_A, 4000000);
     require(d.serial() == serial, "defeat acknowledgment also dismissed the title");
-    d.capture(out / "battle-resigned-title.pgm");
+    d.capture(out / "battle-defeat-title.pgm");
     d.advance(0, 1600000);
     bool const stored = (save[0] | (uint16_t)save[1] << 8) == sizeof(Game) && save[2] == SAVE_VERSION;
     if(stored) {
@@ -1604,28 +1624,28 @@ static void verify_game_over_title(Device& d, fs::path const& out, unsigned seri
     }
 }
 
-static void verify_battle_resign(Device& d, fs::path const& out) {
+static void verify_battle_defeat(Device& d, fs::path const& out) {
     d.advance(0, 6400000);
-    BattleState expected = d.battle_state();
-    Game world = d.state();
+    BattleState low_hp = d.battle_state();
+    for(unsigned i = 0; i < low_hp.unit_count; ++i)
+        if(low_hp.units[i].team == BATTLE_PARTY && low_hp.units[i].hp)
+            low_hp.units[i].hp = BATTLE_MOVE_COST;
+    d.set_battle(low_hp);
     auto save = d.sector();
     unsigned serial = d.serial();
     d.tap(BTN_B);
     d.advance(0, 1600000);
-    d.tap(BTN_DOWN);
+    d.tap(BTN_UP); // New Game
+    d.tap(BTN_UP); // Pass spends the party's last HP.
     d.tap(BTN_A);
     d.advance(0, 4800000);
-    // Keep the accepting A held through menu exit: it must not dismiss the defeat screen.
-    d.advance(BTN_A, 8000000);
-    expected.ended = true;
-    expected.result = BATTLE_DEFEAT;
-    BattleState resigned = d.battle_state();
-    require(!memcmp(&expected, &resigned, sizeof(expected)),
-            "Resign did not end as defeat without consuming a turn or changing units");
-    Game paused = d.state();
-    require(d.serial() == serial && !memcmp(&world, &paused, sizeof(world)),
-            "Resign advanced exploration before dismissing the result");
-    d.capture(out / "battle-resigned.pgm");
+    d.tap(BTN_A);
+    d.wait_for_battle(low_hp.activations);
+    BattleState defeated = d.battle_state();
+    require(defeated.ended && defeated.result == BATTLE_DEFEAT &&
+                defeated.activations == low_hp.activations + 1 && d.serial() == serial,
+            "a fatal Pass did not end the battle in defeat");
+    d.capture(out / "battle-defeat.pgm");
     verify_game_over_title(d, out, serial, save);
 }
 
@@ -1697,7 +1717,7 @@ static void verify_house_fades(Device& d) {
             "house entry revealed the wrong destination or tile cache");
     d.tap(BTN_B);
     d.advance(0, 1600000);
-    require(pause_row_visible(d, 5) && !pause_row_visible(d, 6),
+    require(pause_row_visible(d, 6),
             "interior pause menu did not hide Map and Load");
     d.tap(BTN_B);
     d.frame();
@@ -2571,12 +2591,11 @@ static void verify_smoke(Device& d, fs::path const& package, fs::path const& out
     d.advance(0, 800000);
     require(d.serial() == serial, "smoke menu did not pause exploration");
     d.tap(BTN_DOWN); // Save, immediately below Resume.
-    d.tap(BTN_A);
     d.capture(out / "pause-top.pgm");
-    d.tap(BTN_UP); // Save to Resume.
-    d.tap(BTN_UP); // Wrap to Load and reveal the final row.
-    d.capture(out / "pause-scrolled.pgm");
-    d.tap(BTN_DOWN); // Wrap back to Resume.
+    d.advance(BTN_A, 6400000);
+    require(d.serial() == serial && confirmation_visible(d),
+            "Save did not keep the game paused with an acknowledgment panel");
+    d.capture(out / "game-saved.pgm");
     auto saved = d.state();
     auto sector = d.sector();
     constexpr uint16_t START_CHUNK = explore_chunk_index(
@@ -2585,6 +2604,14 @@ static void verify_smoke(Device& d, fs::path const& package, fs::path const& out
     require((sector[0] | (uint16_t)sector[1] << 8) == sizeof(Game) &&
                 sector[2] == SAVE_VERSION && !memcmp(sector.data() + 2, &saved, sizeof(Game)),
             "smoke save did not persist the live game");
+
+    d.tap(BTN_A); // Close the acknowledgment.
+    d.frame();
+    require(d.serial() != serial, "closing the save panel did not resume exploration");
+    d.tap(BTN_B);
+    d.tap(BTN_UP); // Wrap to New Game and reveal the final row.
+    d.capture(out / "pause-scrolled.pgm");
+    verify_new_game_from_menu(d, sector);
 
     Device restarted(package, d.game_addr, d.marker_addr, d.serial_addr, d.dialog_addr);
     restarted.phase_addr = d.phase_addr;
@@ -2757,11 +2784,12 @@ static void verify_transitions(Device& d) {
         Interaction timing(d);
         d.tap(BTN_B);
         d.frame();
-        timing.verify("pause_close");
+        timing.verify("save_panel_close");
     }
     d.tap(BTN_B);
     d.advance(0, 1600000);
-    d.tap(BTN_UP); // Load, the last row.
+    d.tap(BTN_UP); // New Game
+    d.tap(BTN_UP); // Load
     {
         Interaction timing(d);
         d.tap(BTN_A);
@@ -2929,19 +2957,59 @@ static void verify_journal_scaling(Device& d) {
     }
 }
 
-// A battle fought to victory against the enemy's search, with its rewards, level up and fade back
-// into exploration; then the battle menu with its confirmations and enemy passes, a Resign through
-// Game Over, and a map obstacle's defeat.
+static void verify_battle_load_and_new_game(Device& d) {
+    skip_story(d);
+    Game saved = d.state();
+    saved.gold = 42;
+    d.set_state(saved);
+    d.tap(BTN_B);
+    d.tap(BTN_DOWN); // Save
+    d.tap(BTN_A);
+    d.tap(BTN_B);
+    auto const save = d.sector();
+
+    auto verify_load = [&] {
+        d.tap(BTN_A);
+        d.frame();
+        Game loaded = d.state();
+        require(!d.battle_address() && loaded.area == saved.area &&
+                    loaded.player.x == saved.player.x && loaded.player.y == saved.player.y &&
+                    loaded.gold == saved.gold && !memcmp(&loaded.party, &saved.party, sizeof(Party)) &&
+                    loaded.get_flag(FLAG_RAT_DEFEATED),
+                "Load did not resume the saved world and party");
+        require(d.sector() == save, "Load changed the stored save");
+    };
+
+    start_rat_contact(d);
+    d.tap(BTN_B);
+    require(pause_row_visible(d, 4), "battle menu did not show Load with a save");
+    d.tap(BTN_UP); // New Game
+    d.tap(BTN_UP); // Load
+    verify_load();
+
+    start_rat_contact(d);
+    d.tap(BTN_B);
+    d.tap(BTN_UP); // New Game
+    verify_new_game_from_menu(d, save);
+
+    d.tap(BTN_B);
+    d.tap(BTN_UP); // New Game
+    d.tap(BTN_UP); // Load
+    verify_load();
+}
+
+// Victory and its rewards, the battle menu and passes, Game Over, and replacing play from battle.
 static void verify_battle(Device& d, fs::path const& out) {
     start_rat_contact(d);
     auto level_up_capture = out / "victory-level-up.pgm";
     play_grove_battle(d, true, &level_up_capture);
     start_rat_contact(d);
     verify_battle_menu(d, out);
-    verify_battle_resign(d, out);
+    verify_battle_defeat(d, out);
     verify_obstacle_defeat(d, out);
-    std::cout << "{\"result\":\"PASS\",\"scenario\":\"victory, battle menu, Resign, Game Over "
-                 "and an obstacle's defeat\"}\n";
+    verify_battle_load_and_new_game(d);
+    std::cout << "{\"result\":\"PASS\",\"scenario\":\"victory, battle menu, Game Over, "
+                 "Load and New Game\"}\n";
 }
 
 int main(int argc, char** argv) try {
@@ -3109,7 +3177,7 @@ int main(int argc, char** argv) try {
     auto level_up_capture = out / "victory-level-up.pgm";
     play_grove_battle(d, true, &level_up_capture);
     start_rat_contact(d);
-    verify_battle_resign(d, out);
+    verify_battle_defeat(d, out);
     d.set_state(before_rat);
     d.frame();
     verify_house_fades(d);
@@ -3140,8 +3208,9 @@ int main(int argc, char** argv) try {
     require(pause_row_visible(d, 6),
             "overworld menu did not show Map or hid an invalid save incorrectly");
 
-    // Up wraps to Audio. Map owns its loop and returns directly to gameplay.
-    d.tap(BTN_UP);
+    // Map owns its loop and returns directly to gameplay.
+    d.tap(BTN_UP); // New Game
+    d.tap(BTN_UP); // Audio
     d.tap(BTN_UP); // Map
     d.tap(BTN_A);
     d.advance(0, 8000000);
@@ -3158,6 +3227,7 @@ int main(int argc, char** argv) try {
     Game before_quest = d.state();
     menu_state = d.state();
     menu_serial = d.serial();
+    d.tap(BTN_UP);
     d.tap(BTN_UP);
     d.tap(BTN_UP);
     d.tap(BTN_UP); // Journal
@@ -3190,6 +3260,7 @@ int main(int argc, char** argv) try {
     d.tap(BTN_UP);
     d.tap(BTN_UP);
     d.tap(BTN_UP);
+    d.tap(BTN_UP);
     d.tap(BTN_UP); // Party
     d.tap(BTN_A);
     d.advance(0, 8000000);
@@ -3203,10 +3274,7 @@ int main(int argc, char** argv) try {
     menu_serial = d.serial();
     d.tap(BTN_DOWN); // Save
     d.tap(BTN_A);
-    d.tap(BTN_UP); // Resume
-    d.tap(BTN_UP); // Wrap to the newly visible Load row and scroll.
-    require(pause_row_visible(d, 6), "saved outdoor menu did not render its final row");
-    d.capture(out / "menu-saved.pgm");
+    require(confirmation_visible(d), "Save did not open the acknowledgment panel");
     auto saved = d.state();
     auto sector = d.sector();
     require((sector[0] | (uint16_t)sector[1] << 8) == sizeof(Game) && sector[2] == SAVE_VERSION &&
@@ -3223,6 +3291,10 @@ int main(int argc, char** argv) try {
     d.tap(BTN_B);
     d.advance(0, 1600000);
     menu_serial = d.serial();
+    d.tap(BTN_UP); // New Game
+    require(pause_row_visible(d, 6), "saved outdoor menu did not render its final row");
+    d.capture(out / "menu-saved.pgm");
+    d.tap(BTN_DOWN); // Wrap to Resume
     d.tap(BTN_A);
     d.frame();
     require(d.serial() != menu_serial, "Resume did not resume exploration");
@@ -3250,6 +3322,7 @@ int main(int argc, char** argv) try {
     d.advance(0, 1600000);
     require(pause_row_visible(d, 6),
             "interior menu did not show Load while hiding Map");
+    d.tap(BTN_UP); // New Game
     d.tap(BTN_UP); // Load
     {
         Interaction timing(d);
@@ -3317,7 +3390,8 @@ int main(int argc, char** argv) try {
     Game changed_continue = continued.state();
     changed_continue.gold = saved.gold + 123;
     continued.set_state(changed_continue);
-    continued.tap(BTN_UP); // Wrap to Load on the scrolled viewport.
+    continued.tap(BTN_UP); // New Game
+    continued.tap(BTN_UP); // Load
     continued.tap(BTN_A);
     continued.frame();
     require(continued.serial() != 0 && continued.state().gold == saved.gold,
@@ -3332,7 +3406,8 @@ int main(int argc, char** argv) try {
     start_new_game(corrupt);
     corrupt.tap(BTN_B);
     corrupt.advance(0, 1600000);
-    corrupt.tap(BTN_UP); // With Load hidden, the last action is Audio.
+    corrupt.tap(BTN_UP); // New Game
+    corrupt.tap(BTN_UP); // With Load hidden, Audio comes before New Game.
     unsigned corrupt_serial = corrupt.serial();
     corrupt.tap(BTN_A);
     corrupt.advance(0, 3200000);

@@ -876,7 +876,7 @@ void render_dialog_answers(int16_t baseline) {
 RPG_NOINLINE static char const PROGMEM* menu_label(PAUSE_ITEM item) {
     static char const PROGMEM* const PROGMEM LABELS[] = {
         F("Resume"), F("Save"), F("Party"), F("Supplies"), F("Journal"), F("Map"),
-        F("Resign"), F("Audio"), F("Pass"), F("Load"),
+        F("Audio"), F("Pass"), F("Load"), F("New Game"),
     };
     if(item == PAUSE_PARTY && party_has_unspent_perks(game.party))
         return F("Party !");
@@ -895,16 +895,18 @@ uint8_t menu_width(PauseMenuView const& view) {
     return (uint8_t)(width + (view.count > PAUSE_ROWS ? 6 : 0));
 }
 
-void render_menu(uint8_t revealed, uint8_t width, PauseMenuView const& view,
-                 char const PROGMEM* feedback, MENU_EXIT action, BattleScreen const* battle) {
+void render_menu(uint8_t revealed, uint8_t width, PauseMenuView const& view, MENU_EXIT action,
+                 BattleScreen const* battle) {
     if(battle)
         render_battle(*battle);
     else
         rpg_render_world();
     uint8_t fade = (uint8_t)((uint16_t)revealed * (FADE_STEPS / 2) / width);
-    draw_fade(menu_opens_screen(action) ? FADE_STEPS / 2
-              : action == MENU_LOAD     ? FADE_STEPS - fade
-                                        : fade);
+    if(menu_opens_screen(action))
+        fade = FADE_STEPS / 2;
+    else if(menu_play_exit(action) != PLAY_CONTINUE)
+        fade = FADE_STEPS - fade;
+    draw_fade(fade);
     if(!revealed)
         return;
 
@@ -925,16 +927,14 @@ void render_menu(uint8_t revealed, uint8_t width, PauseMenuView const& view,
     }
     constexpr int16_t LAST_BASELINE = PAUSE_FIRST_BASELINE + (PAUSE_ROWS - 1) * PAUSE_ROW_STEP;
     draw_menu_scroll(x, PAUSE_FIRST_BASELINE, LAST_BASELINE, view.first, end < view.count, width);
-    if(feedback && revealed == width)
-        avm_draw_text(width + 4, 58, feedback);
 }
 
-void render_confirmation(char const PROGMEM* title) {
-    char const PROGMEM* accept = F("Accept");
+void render_confirmation(char const PROGMEM* title, bool can_cancel) {
+    char const PROGMEM* accept = can_cancel ? F("Accept") : F("Close");
     char const PROGMEM* cancel = F("Cancel");
     int16_t accept_width = MENU_BUTTON_LABEL_OFFSET + avm_text_width(accept);
     int16_t cancel_width = MENU_BUTTON_LABEL_OFFSET + avm_text_width(cancel);
-    int16_t width = 12 + accept_width + 8 + cancel_width;
+    int16_t width = 12 + accept_width + (can_cancel ? 8 + cancel_width : 0);
     avm_set_text_font(AVM_FONT_PIXELOIDSANSBOLD);
     int16_t title_width = avm_text_width(title) + 12;
     if(title_width > width)
@@ -944,8 +944,10 @@ void render_confirmation(char const PROGMEM* title) {
     draw_menu_frame(x, Y, width, HEIGHT);
     draw_menu_title(x + 6, title, width - 12, Y + 10);
     draw_menu_rule(x, Y + 13, width);
-    draw_menu_button(x + 6, Y + 23, MENU_BUTTON_A, accept);
-    draw_menu_button(x + width - 6 - cancel_width, Y + 23, MENU_BUTTON_B, cancel);
+    draw_menu_button(can_cancel ? x + 6 : (DISPLAY_WIDTH - accept_width) / 2,
+                     Y + 23, MENU_BUTTON_A, accept);
+    if(can_cancel)
+        draw_menu_button(x + width - 6 - cancel_width, Y + 23, MENU_BUTTON_B, cancel);
 }
 
 void render_formation_banner(int16_t x, bool at_bottom, char const PROGMEM* action, bool selected) {

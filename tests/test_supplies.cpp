@@ -186,26 +186,34 @@ static void supplies_navigation() {
 }
 
 static void pause_navigation() {
-    auto battle = pause_open(PAUSE_SUPPLIES, true, true, true);
+    auto battle = pause_open(PAUSE_SUPPLIES, false, true, true);
     CHECK(battle.count == 4 && !battle.selected && !battle.first);
-    CHECK(pause_item(battle, 1) == PAUSE_RESIGN && pause_item(battle, 3) == PAUSE_PASS);
+    CHECK(pause_item(battle, 2) == PAUSE_PASS && pause_item(battle, 3) == PAUSE_NEW_GAME);
+    auto saved_battle = pause_open(PAUSE_LOAD, true, true, false);
+    CHECK(saved_battle.count == 5 && pause_item(saved_battle, saved_battle.selected) == PAUSE_LOAD);
+    CHECK(pause_item(saved_battle, 2) == PAUSE_PASS && pause_item(saved_battle, 3) == PAUSE_LOAD &&
+          pause_item(saved_battle, 4) == PAUSE_NEW_GAME);
     auto indoors = pause_open(PAUSE_RESUME, false, false, false);
-    CHECK(indoors.count == PAUSE_ROWS - 1);
-    CHECK(pause_item(indoors, indoors.count - 1) == PAUSE_AUDIO);
-    CHECK(pause_open(PAUSE_RESUME, true, false, false).count == PAUSE_ROWS);
-    CHECK(pause_open(PAUSE_RESUME, false, false, true).count == PAUSE_ROWS);
+    CHECK(indoors.count == PAUSE_ROWS);
+    CHECK(pause_item(indoors, indoors.count - 2) == PAUSE_AUDIO);
+    CHECK(pause_item(indoors, indoors.count - 1) == PAUSE_NEW_GAME);
+    CHECK(pause_open(PAUSE_RESUME, true, false, false).count == PAUSE_ROWS + 1);
+    CHECK(pause_open(PAUSE_RESUME, false, false, true).count == PAUSE_ROWS + 1);
+    auto dungeon = pause_open(PAUSE_LOAD, true, false, false, 1u << PAUSE_SAVE);
+    CHECK(dungeon.count == PAUSE_ROWS && pause_item(dungeon, dungeon.selected) == PAUSE_LOAD);
 
     auto outdoor = pause_open(PAUSE_RESUME, true, false, true);
-    CHECK(outdoor.count == PAUSE_ROWS + 1);
+    CHECK(outdoor.count == PAUSE_ROWS + 2);
     pause_move(outdoor, false);
-    CHECK(outdoor.first == 1 && pause_item(outdoor, outdoor.selected) == PAUSE_LOAD);
+    CHECK(outdoor.first == 2 && pause_item(outdoor, outdoor.selected) == PAUSE_NEW_GAME);
+    CHECK(pause_item(outdoor, outdoor.selected - 1) == PAUSE_LOAD);
     pause_move(outdoor, true);
     CHECK(!outdoor.first && pause_item(outdoor, outdoor.selected) == PAUSE_RESUME);
     for(uint8_t row = 1; row < outdoor.count; ++row) {
         pause_move(outdoor, true);
         CHECK(outdoor.selected == row && row >= outdoor.first && row < outdoor.first + PAUSE_ROWS);
     }
-    CHECK(outdoor.first == 1);
+    CHECK(outdoor.first == 2);
     for(uint8_t row = outdoor.count - 1; row; --row) {
         pause_move(outdoor, false);
         CHECK(outdoor.selected == row - 1 && outdoor.selected >= outdoor.first);

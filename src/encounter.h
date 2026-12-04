@@ -18,7 +18,7 @@ void encounter_contact(NPC_ID id);
 // The enemy whose battle or return-to-world scene is in progress.
 NPC_ID encounter_active_enemy();
 void encounter_restore();
-bool encounter_run(); // Returns false on Game Over.
+PLAY_EXIT encounter_run();
 // Drops what a game that ends in defeat leaves pending. Every Game Over calls it, whether a battle
 // or a map obstacle ended the game; the title's load or new game comes next.
 void defeat_reset();

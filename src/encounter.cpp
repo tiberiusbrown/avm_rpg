@@ -93,29 +93,30 @@ void defeat_reset() {
     encounter_restore();
 }
 
-RPG_NOINLINE bool encounter_run() {
+RPG_NOINLINE PLAY_EXIT encounter_run() {
     NPC_ID id = pending_enemy;
     pending_enemy = NPC_NONE;
     if(!id || !present(id))
-        return true;
+        return PLAY_CONTINUE;
 
     auto battle = Hooks::before(id);
     dialog_close();
     if(!battle) {
         npc_retire_enemy(id);
-        return true;
+        return PLAY_CONTINUE;
     }
     if(!present(id))
-        return true;
+        return PLAY_CONTINUE;
     if(!battle_encounter_valid(battle)) {
         npc_retire_enemy(id);
-        return true;
+        return PLAY_CONTINUE;
     }
 
     active_enemy = id;
-    if(battle_show(battle) == BATTLE_DEFEAT) {
-        defeat_reset();
-        return false;
+    if(PLAY_EXIT exit = battle_show(battle); exit != PLAY_CONTINUE) {
+        if(exit == PLAY_GAME_OVER)
+            defeat_reset();
+        return exit;
     }
 
     game.set_flag(enemy_defeated_flag(id));
@@ -129,5 +130,5 @@ RPG_NOINLINE bool encounter_run() {
     fade_world_in();
     Hooks::after(id);
     active_enemy = NPC_NONE;
-    return true;
+    return PLAY_CONTINUE;
 }

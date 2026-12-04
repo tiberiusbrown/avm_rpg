@@ -2914,7 +2914,7 @@ static void victory_gold() {
 
     CHECK(battle_finish(state).gold_gained == 0 && game.gold == 0);
     state.ended = true;
-    state.result = BATTLE_DEFEAT; // Includes the result set by resignation.
+    state.result = BATTLE_DEFEAT;
     CHECK(battle_finish(state).gold_gained == 0 && game.gold == 0);
     state.result = BATTLE_VICTORY;
     for(uint8_t enemies = 0; enemies <= 4; ++enemies) {

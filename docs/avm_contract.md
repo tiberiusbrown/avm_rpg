@@ -191,7 +191,8 @@ Startup calls `avm_load()` and validates the loaded version, area, pixel bounds,
 stats, defined flag bits, quest flags and the audio slider levels. The result initializes the ordinary global
 `save_exists` flag before new-game defaults are prepared for the title screen. Starting a
 new game preserves that flag and the current audio options. Save calls `avm_save()` and sets the flag to true, without
-readback or validation; the UI reports `Saved`. The title and pause menu use the cached
+readback or validation. The UI shows **Game saved** until A or B closes the pause menu.
+The title and pause menu use the cached
 flag without loading or checking storage again. On the title, A or B continues the saved game
 when the flag is set and starts a new game otherwise. Continuing and Load explicitly load and
 validate the object, NPC pool included, keep its tick counter, refresh the area cache and repair

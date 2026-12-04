@@ -248,13 +248,23 @@ group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
 
 | Item | Available |
 |---|---|
-| Resume, Audio | Always |
+| Resume, Audio, New Game | Whenever the pause menu is open |
+| Pass | During battle |
 | Save | Outside battle, in `AREA_OUTDOOR`, `AREA_VILLAGE_INTERIORS`, `AREA_WATCHTOWER` and `AREA_BARN` while the crate is stationary |
 | Map | Outdoors, outside battle |
-| Load | When a valid save exists, outside battle |
-| Journal | After `FLAG_MENU_JOURNAL` |
-| Party | After `FLAG_MENU_PARTY` |
-| Supplies | After `FLAG_MENU_SUPPLIES` |
+| Load | When a valid save exists, including during battle |
+| Journal | Outside battle, after `FLAG_MENU_JOURNAL` |
+| Party | Outside battle, after `FLAG_MENU_PARTY` |
+| Supplies | Outside battle, after `FLAG_MENU_SUPPLIES` |
+
+**Save.** After writing the save, the menu shows **Game saved**. A fresh press of A or B
+closes the panel and returns directly to exploration.
+
+**New Game.** The last row, immediately after Load when a save exists. A opens a confirmation panel.
+A fresh press after 12 frames (240 ms) confirms,
+and B cancels immediately. Confirmation discards current progress and starts with the opening
+cutscene. The existing save stays available through Load. In battle, either Load or New Game
+leaves the encounter without applying a battle result.
 
 **Outdoor Map.** The overview uses two pixels per tile. Ordered dither covers uncharted
 terrain, and a one-pixel dashed line with black on each side marks its shared edges with
@@ -265,7 +275,7 @@ borders allow, and the cursor starts at the player.
 **Where the game can be saved.** Outdoors and in friendly interiors (`area_allows_saving`,
 `src/save_areas.h`). Every other area, and so every puzzle dungeon (the village caves, the laser
 vault, the inscription shrine, the crystal cave, the runic cave and the barn cellar), has no Save row in its menu: an attempt at one
-starts from a save made outside it. Load stays available everywhere outside battle. A new area
+starts from a save made outside it. Load stays available there when a save exists. A new area
 allows no saving until `area_allows_saving` lists it.
 
 ## 2. Implemented quests and story

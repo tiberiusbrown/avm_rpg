@@ -196,8 +196,8 @@ static void contact_range() {
             game.ticks = 1;
             npc_update();
             bool const inside = dx >= -TILE && dx <= TILE && dy >= -TILE && dy <= TILE;
-            // The defeat that the stub returns ends the game, so a battle reports false.
-            CHECK(encounter_run() != inside);
+            // Contact starts the battle, and the stub ends it in defeat.
+            CHECK(encounter_run() == (inside ? PLAY_GAME_OVER : PLAY_CONTINUE));
             CHECK(story_stub_battles() == before + inside);
         }
 }
@@ -228,11 +228,11 @@ static void enemy_encounters() {
     CHECK(wolf && npc_location(WOLF) == sites::GROVE_WOLF);
     wolf->timer = 10;
     CHECK(!npc_player_clear(game.player.x - 1, game.player.y, WEST, false));
-    CHECK(encounter_run() && story_stub_battles() == 0);
+    CHECK(encounter_run() == PLAY_CONTINUE && story_stub_battles() == 0);
     CHECK(!actor_move(&game.player, WEST, 1));
     CHECK(!wolf->push && !(wolf->state & NPC_YIELDING));
     CHECK(story_stub_battles() == 0);
-    CHECK(encounter_run());
+    CHECK(encounter_run() == PLAY_CONTINUE);
     CHECK(story_stub_battles() == 1 && story_stub_event(0).encounter == &BATTLE_GROVE_WOLVES);
     CHECK(game.get_flag(enemy_defeated_flag(WOLF)) && !npc_find(WOLF));
     CHECK(game.remember_timer == REMEMBER_DELAY_FRAMES && save_valid());
@@ -286,7 +286,7 @@ static void enemy_encounters() {
     npc_update();
     CHECK(!npc_overlap(game.player.x, game.player.y, scout->actor.x, scout->actor.y));
     CHECK(story_stub_battles() == 1);
-    CHECK(encounter_run());
+    CHECK(encounter_run() == PLAY_CONTINUE);
     CHECK(story_stub_battles() == 2 && story_stub_event(1).encounter == &BATTLE_MINE_SCOUTS);
     CHECK(game.get_flag(enemy_defeated_flag(SCOUT)) && !npc_find(SCOUT));
     CHECK(game.remember_timer == REMEMBER_DELAY_FRAMES);
@@ -310,7 +310,7 @@ static void enemy_encounters() {
     unsigned before_questions = questions;
     CHECK(!actor_move(&game.player, WEST, 1));
     story_stub_set_result(BATTLE_DEFEAT);
-    CHECK(!encounter_run());
+    CHECK(encounter_run() == PLAY_GAME_OVER);
     CHECK(!game.get_flag(enemy_defeated_flag(GUARD)) && game.gold == gold &&
           game.remember_timer == timer);
     CHECK(story_stub_count() == 4 && story_stub_battles() == 3);
@@ -318,12 +318,12 @@ static void enemy_encounters() {
     CHECK(story_stub_event(3).encounter == &BATTLE_VAULT_GUARDS);
     CHECK(questions == before_questions);
     answer = true;
-    CHECK(encounter_run() && story_stub_battles() == 3);
+    CHECK(encounter_run() == PLAY_CONTINUE && story_stub_battles() == 3);
 
     story_stub_set_result(BATTLE_VICTORY);
     enter_enemy_site(sites::GUARD, FOOT_WIDTH);
     CHECK(npc_find(GUARD) && !actor_move(&game.player, WEST, 1));
-    CHECK(encounter_run());
+    CHECK(encounter_run() == PLAY_CONTINUE);
     CHECK(story_stub_battles() == 4 && story_stub_count() == 7);
     CHECK(strstr(story_stub_event(6).text, "falls still"));
     CHECK(game.get_flag(enemy_defeated_flag(GUARD)) && !npc_find(GUARD));

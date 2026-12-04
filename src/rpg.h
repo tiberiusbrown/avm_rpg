@@ -659,10 +659,10 @@ enum PAUSE_ITEM : uint8_t {
     PAUSE_SUPPLIES,
     PAUSE_JOURNAL,
     PAUSE_MAP,
-    PAUSE_RESIGN,
     PAUSE_AUDIO,
     PAUSE_PASS,
     PAUSE_LOAD,
+    PAUSE_NEW_GAME,
     PAUSE_ITEM_COUNT
 };
 
@@ -675,11 +675,24 @@ enum MENU_EXIT : uint8_t {
     MENU_JOURNAL,
     MENU_MAP,
     MENU_PASS,
-    MENU_RESIGN
+    MENU_NEW_GAME
 };
 
 constexpr bool menu_opens_screen(MENU_EXIT action) {
     return action >= MENU_AUDIO && action <= MENU_MAP;
+}
+
+enum PLAY_EXIT : uint8_t {
+    PLAY_CONTINUE,
+    PLAY_GAME_OVER,
+    PLAY_LOAD,
+    PLAY_NEW_GAME
+};
+
+constexpr PLAY_EXIT menu_play_exit(MENU_EXIT action) {
+    return action == MENU_LOAD       ? PLAY_LOAD
+           : action == MENU_NEW_GAME ? PLAY_NEW_GAME
+                                     : PLAY_CONTINUE;
 }
 
 enum OPTION_ITEM : uint8_t { OPTION_ENABLE, OPTION_MUSIC, OPTION_SFX, OPTION_ITEM_COUNT };
@@ -690,10 +703,9 @@ struct BattleScreen;
 void render_battle(BattleScreen const& screen);
 struct PauseMenuView;
 uint8_t menu_width(PauseMenuView const& view);
-void render_menu(uint8_t revealed, uint8_t width, PauseMenuView const& view,
-                 char const PROGMEM* feedback, MENU_EXIT action,
+void render_menu(uint8_t revealed, uint8_t width, PauseMenuView const& view, MENU_EXIT action,
                  BattleScreen const* battle = nullptr);
-void render_confirmation(char const PROGMEM* title);
+void render_confirmation(char const PROGMEM* title, bool can_cancel = true);
 void render_formation_banner(int16_t x, bool at_bottom, char const PROGMEM* action, bool selected);
 void render_audio(uint8_t revealed, OPTION_ITEM selection, bool closing,
                   BattleScreen const* battle = nullptr);
@@ -723,7 +735,7 @@ void input_wait_frame();
 
 void title_screen();
 void pre_title_screen();
-void explore();
+PLAY_EXIT explore();
 // Prepares the world behind a black screen and fades it in with the area's song.
 void reveal_exploration();
 // Return to the caller before opening Audio/Party or performing an action, keeping modal frames

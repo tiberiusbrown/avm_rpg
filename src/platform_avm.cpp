@@ -204,20 +204,31 @@ extern "C" void setup() {
     game_start();
 }
 
+static RPG_NOINLINE void prepare_play(PLAY_EXIT action) {
+    if(action == PLAY_LOAD)
+        game_load();
+    else if(action == PLAY_NEW_GAME)
+        game_start();
+    else {
+        music_play(MUSIC_TITLE);
+        title_screen();
+    }
+
+    cutscene_play(story_cutscene_due());
+    reveal_exploration();
+}
+
 extern "C" void loop() {
     pre_title_screen();
 
     avm_audio_rate(AVM_AUDIO_RATE_16KHZ);
     avm_audio_music_loop(1);
 
+    PLAY_EXIT action = PLAY_GAME_OVER;
     for(;;) {
-        music_play(MUSIC_TITLE);
-        title_screen();
-        // A new game opens with its cutscene, which leaves the screen black.
-        cutscene_play(story_cutscene_due());
-        reveal_exploration();
-
-        explore();
+        prepare_play(action);
+        action = explore();
+        RPG_QA_MARK(rpg_qa_frame_transition());
         sfx_waiting = 0;
         avm_audio_stop_sfx();
     }

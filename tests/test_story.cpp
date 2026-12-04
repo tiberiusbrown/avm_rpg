@@ -292,7 +292,7 @@ static void giant_rat() {
     // The rat now chases, and its battle ends the hunt.
     for(unsigned i = 0; i < 200 && !story_stub_battles(); ++i) {
         frame();
-        CHECK(encounter_run());
+        CHECK(encounter_run() == PLAY_CONTINUE);
     }
     CHECK(story_stub_battles() == 1 && game.get_flag(FLAG_RAT_DEFEATED));
     CHECK(!npc_find(NPC_GIANT_RAT));
@@ -662,7 +662,7 @@ static void fight_beside(TilePos from, BattleEncounter const* encounter) {
     line_count = 0;
     for(unsigned i = 0; i < 200 && story_stub_battles() == fought; ++i) {
         frame();
-        CHECK(encounter_run());
+        CHECK(encounter_run() == PLAY_CONTINUE);
     }
     CHECK(story_stub_battles() == fought + 1);
     CHECK(story_stub_event(logged).kind == STORY_EVENT_BATTLE &&
@@ -705,22 +705,22 @@ static void stone_guardian() {
     story_stub_reset(BATTLE_DEFEAT);
     frame();
     CHECK(cached_tile(rock) == TILE_BOULDER_BIG_TOP_LEFT && !landslide_open());
-    CHECK(encounter_run() && !story_stub_battles() && !stone_guardian_awake());
+    CHECK(encounter_run() == PLAY_CONTINUE && !story_stub_battles() && !stone_guardian_awake());
 
     // The guardian stays asleep even three pixels from the rocks, including when pressing A.
     for(uint16_t y = game.player.y; y < wake_y - 1; ++y) {
         game_update(BTN_DOWN);
-        CHECK(game.player.y == y + 1 && encounter_run() && !story_stub_battles());
+        CHECK(game.player.y == y + 1 && encounter_run() == PLAY_CONTINUE && !story_stub_battles());
     }
     game_update(0, BTN_A);
-    CHECK(encounter_run() && !story_stub_battles());
+    CHECK(encounter_run() == PLAY_CONTINUE && !story_stub_battles());
 
     // Coming within two pixels wakes it automatically. Losing keeps the rocks and ends the game.
     Game const saved = game;
     game_update(BTN_DOWN);
     CHECK(game.player.y == wake_y);
     frame();
-    CHECK(!encounter_run());
+    CHECK(encounter_run() == PLAY_GAME_OVER);
     CHECK(story_stub_battles() == 1 && story_stub_event(0).kind == STORY_EVENT_BATTLE &&
           story_stub_event(0).encounter == &BATTLE_STONE_GUARDIAN);
     CHECK(!stone_guardian_fallen() && !stone_guardian_awake() && !npc_find(STONE_GUARDIAN_ID));
@@ -737,7 +737,7 @@ static void stone_guardian() {
     game.transient_bits.write_byte(0, outdoor_state);
     CHECK(!stone_guardian_awake() && !story_stub_battles());
     frame();
-    CHECK(encounter_run());
+    CHECK(encounter_run() == PLAY_CONTINUE);
     CHECK(story_stub_battles() == 1 && stone_guardian_fallen() && !stone_guardian_awake());
     CHECK(game.transient_bits.read_byte(0) == outdoor_state);
     stand(north, SOUTH);
@@ -757,7 +757,7 @@ static void stone_guardian() {
     CHECK(stone_guardian_fallen());
     stand(north, SOUTH);
     frame();
-    CHECK(landslide_open() && encounter_run() && story_stub_battles() == 1);
+    CHECK(landslide_open() && encounter_run() == PLAY_CONTINUE && story_stub_battles() == 1);
 }
 
 static void wilderness_encounters() {
@@ -810,7 +810,7 @@ static void world_remembers_debug_start() {
     for(unsigned i = 0; i < 250; ++i) {
         frame();
         CHECK(remember_tick() == (i == 249));
-        CHECK(encounter_run());
+        CHECK(encounter_run() == PLAY_CONTINUE);
     }
     CHECK(!line_count && !story_stub_battles());
     remember_reset();
@@ -2486,7 +2486,7 @@ static void guardian_debug_starts() {
         CHECK(!line_count && !story_stub_battles());
         for(unsigned i = 0; i < TILE && !stone_guardian_fallen(); ++i) {
             game_update(BTN_DOWN);
-            CHECK(encounter_run());
+            CHECK(encounter_run() == PLAY_CONTINUE);
         }
         CHECK(story_stub_battles() == 1 && stone_guardian_fallen());
     }

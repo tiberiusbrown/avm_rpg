@@ -14,6 +14,7 @@ constexpr bool menu_item_visible(PAUSE_ITEM item, bool can_load, bool in_battle,
     switch(item) {
         case PAUSE_RESUME:
         case PAUSE_AUDIO:
+        case PAUSE_NEW_GAME:
             return true;
         case PAUSE_SAVE:
         case PAUSE_PARTY:
@@ -23,10 +24,9 @@ constexpr bool menu_item_visible(PAUSE_ITEM item, bool can_load, bool in_battle,
         case PAUSE_MAP:
             return !in_battle && outdoors;
         case PAUSE_PASS:
-        case PAUSE_RESIGN:
             return in_battle;
         case PAUSE_LOAD:
-            return !in_battle && can_load;
+            return can_load;
         default:
             return false;
     }

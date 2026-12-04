@@ -414,8 +414,7 @@ __attribute__((noinline)) MENU_EXIT menu_screen(BattleScreen const* battle, PAUS
     int16_t revealed = 0;
     bool closing = false;
     MENU_EXIT action = MENU_RESUME;
-    char const PROGMEM* feedback = nullptr;
-    // Zero is closed; one waits for a fresh A; larger values guard the first 240 ms.
+    // Zero is closed. One accepts a fresh press, and larger values guard the first 240 ms.
     uint8_t confirmation = 0;
     constexpr uint8_t CONFIRM_GUARD_FRAMES = 12;
     input_sync();
@@ -424,10 +423,14 @@ __attribute__((noinline)) MENU_EXIT menu_screen(BattleScreen const* battle, PAUS
     for(;;) {
         input_wait_frame();
         revealed = cursor_ease(revealed, closing ? 0 : cursor_subpixel(width));
-        render_menu((uint8_t)cursor_pixel(revealed), width, view, feedback, action, battle);
+        render_menu((uint8_t)cursor_pixel(revealed), width, view, action, battle);
         PAUSE_ITEM selection = pause_item(view, view.selected);
-        if(confirmation)
-            render_confirmation(selection == PAUSE_PASS ? F("Pass turn?") : F("Resign?"));
+        if(confirmation) {
+            if(selection == PAUSE_SAVE)
+                render_confirmation(F("Game saved"), false);
+            else
+                render_confirmation(selection == PAUSE_PASS ? F("Pass turn?") : F("New Game?"));
+        }
         avm_display(true);
         uint8_t pressed = input_pressed();
 
@@ -437,13 +440,19 @@ __attribute__((noinline)) MENU_EXIT menu_screen(BattleScreen const* battle, PAUS
             continue;
         }
         if(confirmation) {
-            if(pressed & BTN_B) {
+            if(selection == PAUSE_SAVE) {
+                if(pressed & (BTN_A | BTN_B)) {
+                    sfx_play(SFX_SELECT);
+                    confirmation = 0;
+                    closing = true;
+                }
+            } else if(pressed & BTN_B) {
                 sfx_play(SFX_CANCEL);
                 confirmation = 0;
             } else if(confirmation == 1 && (pressed & BTN_A)) {
                 sfx_play(SFX_SELECT);
                 confirmation = 0;
-                action = selection == PAUSE_PASS ? MENU_PASS : MENU_RESIGN;
+                action = selection == PAUSE_PASS ? MENU_PASS : MENU_NEW_GAME;
                 closing = true;
             } else if(confirmation > 1)
                 --confirmation;
@@ -452,61 +461,49 @@ __attribute__((noinline)) MENU_EXIT menu_screen(BattleScreen const* battle, PAUS
         if(pressed & BTN_B) {
             sfx_play(SFX_CANCEL);
             closing = true;
-            feedback = nullptr;
         } else if(pressed & (BTN_DOWN | BTN_UP)) {
             sfx_menu_tick();
             pause_move(view, pressed & BTN_DOWN);
-            feedback = nullptr;
         } else if(pressed & BTN_A) {
             sfx_play(SFX_SELECT);
             switch(selection) {
                 case PAUSE_RESUME:
                     closing = true;
-                    feedback = nullptr;
                     break;
                 case PAUSE_SAVE:
                     // This frame has drawn the menu, so the save gets the next.
                     input_wait_frame();
                     game_save();
-                    view = pause_open(PAUSE_SAVE, save_exists, false, game.area == AREA_OUTDOOR,
-                                      hidden_menu_items());
-                    width = menu_width(view);
-                    feedback = F("Saved");
+                    input_sync();
+                    confirmation = 1;
                     break;
                 case PAUSE_PARTY:
                     action = MENU_PARTY;
                     closing = true;
-                    feedback = nullptr;
                     break;
                 case PAUSE_SUPPLIES:
                     action = MENU_SUPPLIES;
                     closing = true;
-                    feedback = nullptr;
                     break;
                 case PAUSE_JOURNAL:
                     action = MENU_JOURNAL;
                     closing = true;
-                    feedback = nullptr;
                     break;
                 case PAUSE_MAP:
                     action = MENU_MAP;
                     closing = true;
-                    feedback = nullptr;
                     break;
                 case PAUSE_PASS:
-                case PAUSE_RESIGN:
+                case PAUSE_NEW_GAME:
                     confirmation = CONFIRM_GUARD_FRAMES + 1;
-                    feedback = nullptr;
                     break;
                 case PAUSE_LOAD:
                     action = MENU_LOAD;
                     closing = true;
-                    feedback = nullptr;
                     break;
                 case PAUSE_AUDIO:
                     action = MENU_AUDIO;
                     closing = true;
-                    feedback = nullptr;
                     break;
                 default:
                     break;
@@ -755,14 +752,7 @@ static RPG_NOINLINE void play_cutscene_from_exploration(CUTSCENE scene) {
     reveal_exploration();
 }
 
-// Keep load and opening-cutscene preparation off the exploration and battle paths' stacks.
-static RPG_NOINLINE void load_from_exploration() {
-    game_load();
-    // A load that fails prepares a new game, which opens with its cutscene.
-    cutscene_play(story_cutscene_due());
-}
-
-__attribute__((noinline)) void explore() {
+__attribute__((noinline)) PLAY_EXIT explore() {
     input_sync();
 
     for(;;) {
@@ -784,17 +774,10 @@ __attribute__((noinline)) void explore() {
                 journal_screen();
             else if(action == MENU_MAP)
                 map_screen();
-            if(action == MENU_LOAD) {
-                load_from_exploration();
-                update_visible_world(0, false);
-                music_play_area();
-                // Keep the black load frame while rebuilding the saved world. Its first render
-                // starts a fresh frame, so validation/casting and drawing do not share a budget.
-                input_wait_frame();
-                avm_display(true);
-                fade_world_in();
-            } else if(action == MENU_AUDIO)
+            else if(action == MENU_AUDIO)
                 audio_screen();
+            else if(PLAY_EXIT exit = menu_play_exit(action); exit != PLAY_CONTINUE)
+                return exit;
             input_sync();
             continue;
         }
@@ -804,7 +787,7 @@ __attribute__((noinline)) void explore() {
                 music_play_area();
             if(player_defeated()) {
                 environment_defeat();
-                return;
+                return PLAY_GAME_OVER;
             }
             if(shop_requested) {
                 shop_requested = false;
@@ -812,8 +795,8 @@ __attribute__((noinline)) void explore() {
                 shop_screen();
             }
             // A battle that a handler started is fought before another frame shows.
-            if(!encounter_run())
-                return;
+            if(PLAY_EXIT exit = encounter_run(); exit != PLAY_CONTINUE)
+                return exit;
             input_sync();
             continue;
         }
@@ -833,12 +816,12 @@ __attribute__((noinline)) void explore() {
         if(player_defeated()) {
             RPG_QA_MARK(rpg_frame_end());
             environment_defeat();
-            return;
+            return PLAY_GAME_OVER;
         }
         bool remember = remember_tick();
         RPG_QA_MARK(rpg_frame_end());
-        if(!encounter_run())
-            return;
+        if(PLAY_EXIT exit = encounter_run(); exit != PLAY_CONTINUE)
+            return exit;
         if(remember && !game.remember_timer)
             world_remembers();
         if(CUTSCENE scene = story_cutscene_due())

@@ -1032,7 +1032,13 @@ RPG_NOINLINE static BattleAction enemy_turn(BattleScreen const& screen) {
     return action;
 }
 
-RPG_NOINLINE static BATTLE_RESULT show_battle_result(BattleScreen const& screen) {
+static void close_battle() {
+    battle_running = false;
+    RPG_QA_MARK(battle_qa_ready = BATTLE_QA_BUSY);
+    RPG_QA_MARK(battle_qa_state = nullptr);
+}
+
+RPG_NOINLINE static PLAY_EXIT show_battle_result(BattleScreen const& screen) {
     auto const& state = screen.state;
     BattleRewards rewards = battle_finish(state);
     draw_board<false>(screen, BATTLE_NO_UNIT, SOUTH);
@@ -1051,19 +1057,17 @@ RPG_NOINLINE static BATTLE_RESULT show_battle_result(BattleScreen const& screen)
     // Dialog still open from the battle closes over the board, before the world takes its place.
     dialog_close();
     fade_to_black();
-    battle_running = false;
+    close_battle();
     // The battle is done with the workspace. The caller's victory code may update quests.
     quest_resume_after_battle();
     if(result == BATTLE_VICTORY)
         music_play_area();
     // Synchronize so that no button state carries into the dialog or exploration that follows.
     input_sync();
-    RPG_QA_MARK(battle_qa_ready = BATTLE_QA_BUSY);
-    RPG_QA_MARK(battle_qa_state = nullptr);
-    return result;
+    return result == BATTLE_VICTORY ? PLAY_CONTINUE : PLAY_GAME_OVER;
 }
 
-BATTLE_RESULT battle_show(BattleEncounter const PROGMEM* encounter) {
+PLAY_EXIT battle_show(BattleEncounter const PROGMEM* encounter) {
     // Waiting quest panels show now: the battle takes over the workspace that holds them.
     show_quest_updates();
 
@@ -1110,15 +1114,14 @@ BATTLE_RESULT battle_show(BattleEncounter const PROGMEM* encounter) {
             BattleAction action = party_turn(screen, choice);
             if(action.unit_index == BATTLE_NO_UNIT && action.destination == BATTLE_CELLS) {
                 MENU_EXIT selected = menu_screen(&screen);
+                if(PLAY_EXIT exit = menu_play_exit(selected); exit != PLAY_CONTINUE) {
+                    close_battle();
+                    return exit;
+                }
                 if(selected == MENU_AUDIO)
                     audio_screen(&screen);
                 // The menu has drawn this frame, so the battle goes on in the next.
                 input_wait_frame();
-                if(selected == MENU_RESIGN) {
-                    state.ended = true;
-                    state.result = BATTLE_DEFEAT;
-                    break;
-                }
                 if(selected != MENU_PASS)
                     continue;
                 action = BattleAction{BATTLE_NO_UNIT, 0};

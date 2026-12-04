@@ -89,10 +89,10 @@ void story_stub_record_dialog(char const* text) {
 }
 
 // Records the call and returns the configured result at once. It never runs a display loop.
-BATTLE_RESULT battle_show(BattleEncounter const PROGMEM* encounter) {
+PLAY_EXIT battle_show(BattleEncounter const PROGMEM* encounter) {
     ++battle_count;
     record({STORY_EVENT_BATTLE, nullptr, encounter});
-    return next_result;
+    return next_result == BATTLE_VICTORY ? PLAY_CONTINUE : PLAY_GAME_OVER;
 }
 
 unsigned story_stub_count() {

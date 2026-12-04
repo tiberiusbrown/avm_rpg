@@ -42,7 +42,7 @@ constexpr uint8_t battle_max_engagement_damage() {
 
 enum BATTLE_TEAM : uint8_t { BATTLE_PARTY, BATTLE_ENEMY };
 
-// Valid once a battle has ended, through team elimination or the party's resignation.
+// Valid once a battle has ended through team elimination.
 enum BATTLE_RESULT : uint8_t { BATTLE_VICTORY, BATTLE_DEFEAT };
 
 // Marker values used only by the instrumented device-QA guest.
@@ -664,9 +664,8 @@ uint16_t battle_settle(BattleState& state);
 
 uint8_t battle_living(BattleState const& state, BATTLE_TEAM team);
 
-// Blocks until the battle is won or lost and its result is acknowledged with A, then returns that
-// result. Story code calls it like dialog_show. The AVM screen is in battle_screen.cpp, and host
-// tests substitute their own definition.
-BATTLE_RESULT battle_show(BattleEncounter const PROGMEM* encounter);
+// Runs the battle until its result is acknowledged or the pause menu exits to Load or New Game.
+// PLAY_CONTINUE signals a victory. PLAY_GAME_OVER signals a defeat.
+PLAY_EXIT battle_show(BattleEncounter const PROGMEM* encounter);
 
 #endif

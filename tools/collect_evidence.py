@@ -200,7 +200,7 @@ def main():
         "Device QA covers the title and opening with their songs, input, supplies, equipment,",
         "perks, a physical save and restart on both interpreters with rejection of an invalid",
         "save, fades and pause screens, the boulder gate, and battle entry, a battle to victory,",
-        "the battle menu, Resign and every movement and attack animation.",
+        "the battle menu, Load and New Game, and every movement and attack animation.",
         "A read-only SPI observer rejects ignored writes and nonzero data at the cycle-17",
         "boundary. Intentional dummy writes at 17 preserve the hardware WCOL flag and advance",
         "the stream. Timing, status flags, transmitted bytes and received bytes use upstream",

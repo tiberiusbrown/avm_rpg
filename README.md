@@ -35,13 +35,16 @@ is black. The shared fade adds no static RAM.
 
 The pause menu slides in from the left, easing halfway to its target each frame while the
 world fades to 50% black. Up/down selects **Resume**, **Save**, **Party**, **Supplies**, **Journal**,
-**Map**, **Audio**, or **Load**; A activates the selection, and B resumes with the
+**Map**, **Audio**, **Load**, or **New Game**. A activates the selection, and B resumes with the
 reverse animation. The compact black panel has a white border and black outer edge.
 The story unlocks **Journal**, **Party** and **Supplies**, the last with a potion from Eliza once the
 giant rat is gone. A new game has no supplies.
-Map appears only outdoors, where it scrolls over the whole overworld, and Load appears only when
-the save flag is set, including immediately after saving. Save appears only outdoors and in
-friendly interiors: a puzzle dungeon's menu has none.
+Map appears only outdoors, where it scrolls over the whole overworld. Load appears in
+exploration and battle when a valid save exists, including immediately after saving. Save appears
+outdoors and in friendly interiors. After saving, a **Game saved** panel stays open until A
+or B closes it and resumes play. New Game opens a centered confirmation panel. A fresh A
+press after 240 ms starts the game from the opening cutscene, keeping your existing save
+available through Load. B cancels immediately.
 Seven rows fit in the pause panel. When more entries are visible,
 the list follows the inverted selection bar and arrow sprites show entries above or below.
 Up/down still wraps between the first and last available actions.
@@ -452,7 +455,7 @@ stay defeated. Remembered creatures become eligible for ordinary offscreen admis
 the countdown and defeat flags are saved. See the authoring examples in the
 [NPC architecture guide](docs/essential_npcs.md#enemy-encounters).
 
-Defeat, whether in battle or by a map obstacle, and confirmed Resign show **Game Over**, then
+Defeat, whether in battle or by a map obstacle, shows **Game Over**, then
 return to the title after acknowledgment.
 Press A again to load your last valid save or start a new game. The game saves only when you
 choose Save.
@@ -497,11 +500,9 @@ a narrow stone passage, and furnished rooms. See the
   Leap and Vault jump over terrain and units to an open landing. Glide follows a clear diagonal
   path. The [class catalog](docs/game_logic.md#52-battle-movement-classes) lists each geometry.
 - During a player turn, B opens the shared pause menu when no unit is selected; otherwise it
-  cancels the selected unit. The battle menu contains **Resume**, **Resign**, **Audio**, and
-  **Pass**. Pass and Resign open centered confirmation panels: A accepts after a 240 ms guard
-  and a fresh press; B cancels immediately. Confirmed Resign ends the battle as a defeat,
-  with the normal result screen and defeat outcome for the caller.
-  Exploration items, including Load, are hidden in battle.
+  cancels the selected unit. The battle menu contains **Resume**, **Audio**, **Pass**,
+  **Load** when a save exists, and **New Game**. Pass uses the same confirmation controls as New Game.
+  Load and confirmed New Game leave the battle without applying a result.
   Resume or B returns to the same battle, and Audio uses the same sliders and transition as
   exploration, with the frozen board behind it. Confirmed Pass voluntarily consumes the party's
   turn. The AI considers Pass for either side at every search depth, alongside moves and attacks.
@@ -529,8 +530,8 @@ a narrow stone passage, and furnished rooms. See the
   center of the screen shows three dots that fill in about five times a second; each update redraws
   only that box and pushes the display without clearing it.
 - At the result overlay, final ally HP is copied back into the saved party, including move/pass
-  costs and defeated members at zero HP. MHP, classes and membership are preserved. Resigning
-  ends the live run with its remaining battle HP. A press of A confirms VICTORY or DEFEAT. Battles
+  costs and defeated members at zero HP. MHP, classes and membership are preserved.
+  A press of A confirms VICTORY or DEFEAT. Battles
   grant no victory HP recovery. Entering with no living party members immediately results in defeat.
   A victory also restores 1 AP to every saved member, including one that fell, up to its maximum. A
   defeat restores none. During a battle, AP changes only when a special is used, which spends it at
@@ -580,7 +581,7 @@ scenario but `boot` starts past the opening cutscene.
 | `smoke` (both interpreters) | Input, supplies, a level, a perk, equipment, save, restart and an invalid save |
 | `gate` | The longest exploration frames: the boulder gate walked, pushed open and approached again |
 | `transitions` | House fades, pause open, close and load, and the Journal |
-| `battle` | A battle to victory and its fade, the battle menu and passes, Resign and Game Over, and a map obstacle's defeat |
+| `battle` | Victory and its fade, the battle menu and passes, Game Over, Load and New Game |
 | `battle-classes` | Battle entry and every movement and attack animation |
 | `proof` | The M0 proof guest |
 

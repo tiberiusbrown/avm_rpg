@@ -56,8 +56,8 @@ bool dialog_ask(NPC_ID id, char const PROGMEM* question) {
 }
 
 // The probes do not run the battle screen. Every battle is a win.
-BATTLE_RESULT battle_show(BattleEncounter const PROGMEM*) {
-    return BATTLE_VICTORY;
+PLAY_EXIT battle_show(BattleEncounter const PROGMEM*) {
+    return PLAY_CONTINUE;
 }
 
 extern "C" RPG_NOINLINE void probe_done() {
