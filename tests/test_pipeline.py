@@ -25,6 +25,7 @@ from generate_assets import (
     OUTSIDE_PREVIEW_GRAY,
     collision_overlay,
     collision_pixel_solid,
+    draw_world_map_buildings,
     export_world,
     generate,
     load_tilesets,
@@ -42,8 +43,8 @@ from generate_assets import (
     tile_wind_block,
     tileset_overlays,
     TILE_PHASES,
+    WORLD_MAP_PANEL_SIZE,
     world_map_image,
-    world_map_scale,
     world_map_sprite,
 )
 
@@ -100,29 +101,93 @@ class Pipeline(unittest.TestCase):
     def test_world_map_size_and_binary_pixels(self):
         maps, _, _ = load_world(ROOT)
         outdoor = next(m for m in maps if m.symbol == "OUTDOOR")
-        scale = world_map_scale(outdoor.width, outdoor.height)
-        width, height = outdoor.width * scale, outdoor.height * scale
+        width, height = outdoor.width * 2, outdoor.height * 2
         image = world_map_image(ROOT)
         self.assertEqual(image.size, (width, height))
         self.assertEqual(image.mode, "1")
         packed = world_map_sprite(image)
-        self.assertEqual(packed[:2], [width, height])
-        self.assertEqual(len(packed), 2 + width * ((height + 7) // 8))
+        size = WORLD_MAP_PANEL_SIZE
+        columns, rows = (width + size - 1) // size, (height + size - 1) // size
+        frame_size = size * (size // 8)
+        self.assertEqual(packed[:2], [size, size])
+        self.assertEqual(len(packed), 2 + columns * rows * frame_size)
         for y in range(height):
+            row, py = divmod(y, size)
             for x in range(width):
-                byte = packed[2 + (y // 8) * width + x]
-                self.assertEqual(bool(byte & (1 << (y % 8))), bool(image.getpixel((x, y))))
+                column, px = divmod(x, size)
+                frame = row * columns + column
+                byte = packed[2 + frame * frame_size + (py // 8) * size + px]
+                self.assertEqual(bool(byte & (1 << (py % 8))), bool(image.getpixel((x, y))))
 
-    def test_world_map_scale_keeps_the_map_within_the_display_width(self):
-        self.assertEqual(world_map_scale(64, 32), 2)
-        self.assertEqual(world_map_scale(64, 127), 2)
-        self.assertEqual(world_map_scale(65, 32), 1)
-        self.assertEqual(world_map_scale(64, 128), 1)
-        self.assertEqual(world_map_scale(MAX_WIDTH, MAX_HEIGHT), 1)
+        tree_y, tree_x = divmod(outdoor.data.index(0x02), outdoor.width)
+        tree = image.crop((tree_x * 2, tree_y * 2, tree_x * 2 + 2, tree_y * 2 + 2))
+        self.assertEqual(sum(bool(pixel) for pixel in tree.getdata()), 2)
+        crown_y, crown_x = divmod(outdoor.data.index(0x01), outdoor.width)
+        crown = image.crop((crown_x * 2, crown_y * 2, crown_x * 2 + 2, crown_y * 2 + 2))
+        self.assertIsNone(crown.crop((0, 0, 2, 1)).getbbox())
+        self.assertEqual(sum(bool(pixel) for pixel in crown.getdata()), 1)
 
-    def test_world_map_partial_page_padding(self):
-        image = Image.new("1", (3, 9), 1)
-        self.assertEqual(world_map_sprite(image), [3, 9, 255, 255, 255, 1, 1, 1])
+        # Open water has one lit pixel in four. A bridge does not add a bank to
+        # the water beneath its middle. At a dry shore the line is one row wide.
+        for tile in (0x29, 0x9B):
+            y, x = divmod(outdoor.data.index(tile), outdoor.width)
+            water = image.crop((x * 2, y * 2, x * 2 + 2, y * 2 + 2))
+            self.assertEqual(sum(bool(pixel) for pixel in water.getdata()), 1)
+        shore_y, shore_x = next(
+            divmod(i, outdoor.width) for i, tile in enumerate(outdoor.data)
+            if tile == 0x19 and i >= outdoor.width
+            and outdoor.tiles[outdoor.data[i - outdoor.width]]["symbol"].startswith("GRASS")
+        )
+        shore = image.crop((shore_x * 2, shore_y * 2, shore_x * 2 + 2, shore_y * 2 + 2))
+        self.assertEqual(tuple(shore.getdata()), (255, 255, 0, 0))
+
+        # Adjacent wall variants are one continuous pixel row.
+        wall_y, wall_x = next(
+            divmod(i, outdoor.width) for i, tile in enumerate(outdoor.data)
+            if tile == 0x69 and i % outdoor.width < outdoor.width - 1
+            and outdoor.data[i + 1] == 0x6B
+        )
+        wall = image.crop((wall_x * 2, wall_y * 2, wall_x * 2 + 4, wall_y * 2 + 2))
+        self.assertIsNone(wall.crop((0, 0, 4, 1)).getbbox())
+        self.assertEqual(tuple(wall.crop((0, 1, 4, 2)).getdata()), (255,) * 4)
+
+        ramp_y, ramp_x = divmod(outdoor.data.index(0x78), outdoor.width)
+        ramp = image.crop((ramp_x * 2, ramp_y * 2, ramp_x * 2 + 2, ramp_y * 2 + 2))
+        self.assertIsNone(ramp.getbbox())
+
+    def test_world_map_building_profiles(self):
+        house = {
+            (x, y): 0x81
+            for y, width in enumerate((1, 3, 5, 5, 5))
+            for x in range((5 - width) // 2, (5 + width) // 2)
+        }
+        house[2, 4] = 0x84
+        outline = Image.new("1", (10, 10))
+        draw_world_map_buildings(outline, house)
+        self.assertEqual(outline.crop((0, 0, 10, 1)).getbbox(), (4, 0, 6, 1))
+        self.assertTrue(all(outline.crop((0, 4, 10, 5)).getdata()))
+        self.assertIsNone(outline.crop((4, 7, 6, 10)).getbbox())
+        retiled = Image.new("1", outline.size)
+        draw_world_map_buildings(
+            retiled, {cell: 0x91 if tile == 0x81 else tile for cell, tile in house.items()}
+        )
+        self.assertEqual(retiled.tobytes(), outline.tobytes())
+
+        keep = {(x, y): 0xC1 for y in range(5) for x in range(7)
+                if y < 2 or x in (0, 1, 5, 6)}
+        outline = Image.new("1", (14, 10))
+        draw_world_map_buildings(outline, keep)
+        self.assertIsNone(outline.crop((5, 5, 9, 10)).getbbox())
+        self.assertTrue(outline.getpixel((0, 6)))
+        self.assertTrue(outline.getpixel((13, 6)))
+
+    def test_world_map_partial_panel_padding(self):
+        size = WORLD_MAP_PANEL_SIZE
+        image = Image.new("1", (size + 1, 3), 1)
+        packed = world_map_sprite(image)
+        last_frame = packed[2 + size * (size // 8):]
+        self.assertEqual(last_frame[0], 0b111)
+        self.assertFalse(any(last_frame[1:]))
 
     def setUp(self):
         self.layers = {}

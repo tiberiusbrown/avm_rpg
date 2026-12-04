@@ -49,7 +49,7 @@ extern "C" void rpg_qa_frame_transition();
 #define RPG_QA_MARK(call) ((void)0)
 #endif
 
-inline constexpr uint8_t SAVE_VERSION = 33;
+inline constexpr uint8_t SAVE_VERSION = 34;
 
 enum {
     BTN_B = 4,
@@ -355,6 +355,29 @@ void quest_flag_changed(FLAG flag);
 #endif
 using TransientBits = FlagSet<RPG_TRANSIENT_BITS>;
 
+// The outdoor map's discovery grid is independent of terrain handler chunks. Changing its
+// dimensions or the outdoor map dimensions requires auditing the saved bit order and size.
+#ifndef RPG_EXPLORE_CHUNK_WIDTH
+#define RPG_EXPLORE_CHUNK_WIDTH 16
+#endif
+#ifndef RPG_EXPLORE_CHUNK_HEIGHT
+#define RPG_EXPLORE_CHUNK_HEIGHT 16
+#endif
+static_assert(RPG_EXPLORE_CHUNK_WIDTH > 0 && RPG_EXPLORE_CHUNK_WIDTH <= UINT8_MAX &&
+              RPG_EXPLORE_CHUNK_HEIGHT > 0 && RPG_EXPLORE_CHUNK_HEIGHT <= UINT8_MAX);
+inline constexpr uint8_t EXPLORE_CHUNK_WIDTH = RPG_EXPLORE_CHUNK_WIDTH;
+inline constexpr uint8_t EXPLORE_CHUNK_HEIGHT = RPG_EXPLORE_CHUNK_HEIGHT;
+inline constexpr uint8_t EXPLORE_COLUMNS =
+    (OUTDOOR_WIDTH + EXPLORE_CHUNK_WIDTH - 1) / EXPLORE_CHUNK_WIDTH;
+inline constexpr uint8_t EXPLORE_ROWS =
+    (OUTDOOR_HEIGHT + EXPLORE_CHUNK_HEIGHT - 1) / EXPLORE_CHUNK_HEIGHT;
+inline constexpr uint16_t EXPLORE_CHUNK_COUNT = (uint16_t)EXPLORE_COLUMNS * EXPLORE_ROWS;
+using ExploredChunks = FlagSet<EXPLORE_CHUNK_COUNT>;
+
+constexpr uint16_t explore_chunk_index(uint8_t column, uint8_t row) {
+    return (uint16_t)row * EXPLORE_COLUMNS + column;
+}
+
 struct Game {
     // The live object is AVM's saved prefix. Bump the version when its byte layout changes.
     uint8_t save_version;
@@ -374,6 +397,7 @@ struct Game {
     QUEST_ID selected_quest;
     // The state of the current visit to an interior; see TransientBits.
     TransientBits transient_bits;
+    ExploredChunks explored;
 
     bool get_flag(FLAG flag) const {
         return flags.get_flag(flag);
@@ -404,6 +428,15 @@ struct Game {
     }
 
     bool player_is_in_region(TileRegion region) const;
+
+    void discover_player_chunk() {
+        if(area != AREA_OUTDOOR)
+            return;
+        uint16_t x = (player.x + FOOT_CENTER_X) >> TILE_SHIFT;
+        uint16_t y = (player.y + FOOT_CENTER_Y) >> TILE_SHIFT;
+        if(x < OUTDOOR_WIDTH && y < OUTDOOR_HEIGHT)
+            explored.set_flag(explore_chunk_index(x / EXPLORE_CHUNK_WIDTH, y / EXPLORE_CHUNK_HEIGHT));
+    }
 };
 
 extern Game game;

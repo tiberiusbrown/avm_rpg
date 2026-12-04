@@ -84,3 +84,5 @@ constexpr bool tileset_has_outside(uint8_t tileset) {
 constexpr bool tileset_has_sky(uint8_t tileset) {
     return tileset == TILESET_WORLD;
 }
+inline constexpr uint8_t OUTDOOR_WIDTH = 128;
+inline constexpr uint8_t OUTDOOR_HEIGHT = 128;

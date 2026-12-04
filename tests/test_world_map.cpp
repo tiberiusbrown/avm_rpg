@@ -12,6 +12,18 @@
     } while(0)
 
 int main() {
+    auto centered = open_world_map(170, 160, 256, 256);
+    CHECK(map_pixel(centered.x) - centered.camera_x == 64);
+    CHECK(map_pixel(centered.y) - centered.camera_y == 32);
+    update_world_map(centered, 0, 256, 256);
+    CHECK(centered.camera_x == 106 && centered.camera_y == 128);
+    auto top_left = open_world_map(3, 4, 256, 256);
+    CHECK(top_left.camera_x == 0 && top_left.camera_y == 0);
+    auto bottom_right = open_world_map(250, 242, 256, 256);
+    CHECK(bottom_right.camera_x == 128 && bottom_right.camera_y == 192);
+    auto small = open_world_map(8, 4, 16, 8);
+    CHECK(small.camera_x == 0 && small.camera_y == 0);
+
     WorldMapView view{{100 * MAP_SUBPIXELS}, {100 * MAP_SUBPIXELS}, 36, 68};
     update_world_map(view, BTN_RIGHT, 240, 248);
     CHECK(map_pixel(view.x) == 101);
@@ -53,15 +65,15 @@ int main() {
 
     for(int i = 0; i < 1000; ++i) {
         int16_t x = view.x.position, y = view.y.position;
-        update_world_map(view, BTN_RIGHT | BTN_DOWN, 240, 248);
+        update_world_map(view, BTN_RIGHT | BTN_DOWN, 256, 256);
         int16_t dx = view.x.position - x, dy = view.y.position - y;
         CHECK(dx >= 0 && dx <= MAP_SUBPIXELS);
         CHECK(dy >= 0 && dy <= MAP_SUBPIXELS);
     }
-    CHECK(map_pixel(view.x) == 239 && map_pixel(view.y) == 247);
-    CHECK(view.camera_x == 112 && view.camera_y == 184);
+    CHECK(map_pixel(view.x) == 255 && map_pixel(view.y) == 255);
+    CHECK(view.camera_x == 128 && view.camera_y == 192);
     for(int i = 0; i < 1000; ++i)
-        update_world_map(view, BTN_LEFT | BTN_UP, 240, 248);
+        update_world_map(view, BTN_LEFT | BTN_UP, 256, 256);
     CHECK(map_pixel(view.x) == 0 && map_pixel(view.y) == 0);
     CHECK(view.camera_x == 0 && view.camera_y == 0);
     CHECK(map_follow(0, 115, 240, 128) == 0);

@@ -448,6 +448,7 @@ static void box_move(DIRECTION dir, unsigned pixels) {
     while(pixels--) {
         if(!box_walk(dir) && !box_sidestep(dir))
             break;
+        game.discover_player_chunk();
         moved = true;
     }
     game.player.walking = moved;

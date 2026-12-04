@@ -111,8 +111,157 @@ static void draw_quest_marker(int16_t x, int16_t y) {
     }
 }
 
+// A 4x4 ordered dither at a fixed density. The phases keep it continuous even when
+// neighboring chunks start at different offsets in the pattern.
+template <uint8_t WIDTH, uint8_t HEIGHT> static constexpr auto MAP_FOG PROGMEM = [] {
+    struct Sprite {
+        uint8_t width, height;
+        uint8_t frames[4][WIDTH * ((HEIGHT + 7) / 8)];
+    } sprite{WIDTH, HEIGHT, {}};
+    constexpr uint8_t DITHER[] = {0b0101, 0, 0b0100, 0};
+    for(uint8_t frame = 0; frame < 4; ++frame) {
+        uint8_t phase_x = (frame & 1) * 2, phase_y = frame & 2;
+        for(uint8_t y = 0; y < HEIGHT; ++y) {
+            uint8_t pattern = DITHER[(y + phase_y) & 3];
+            for(uint8_t x = 0; x < WIDTH; ++x) {
+                if(pattern & (1u << ((x + phase_x) & 3)))
+                    sprite.frames[frame][(y / 8) * WIDTH + x] |= (uint8_t)(1u << (y % 8));
+            }
+        }
+    }
+    return sprite;
+}();
+
+// Opaque three-pixel stripe. The middle carries the white dashes, with a black
+// pixel on each side and along the gaps.
+template <uint8_t LENGTH, bool VERTICAL> static constexpr auto MAP_FOG_BORDER PROGMEM = [] {
+    constexpr uint8_t WIDTH = VERTICAL ? 3 : LENGTH;
+    constexpr uint8_t HEIGHT = VERTICAL ? LENGTH : 3;
+    struct Sprite {
+        uint8_t width, height;
+        uint8_t frames[4][WIDTH * ((HEIGHT + 7) / 8)];
+    } sprite{WIDTH, HEIGHT, {}};
+    for(uint8_t frame = 0; frame < 4; ++frame) {
+        for(uint8_t i = 0; i < LENGTH; ++i) {
+            uint8_t phase = (i + 2 * frame) & 7;
+            if(phase >= 2 && phase < 6) {
+                uint8_t x = VERTICAL ? 1 : i;
+                uint8_t y = VERTICAL ? i : 1;
+                sprite.frames[frame][(y / 8) * WIDTH + x] |= (uint8_t)(1u << (y % 8));
+            }
+        }
+    }
+    return sprite;
+}();
+
+// A configurable chunk can be bigger than a sprite. Split such chunks on a
+// pattern-aligned boundary, including the short pieces at the map's edges.
+template <int16_t WIDTH, int16_t HEIGHT>
+static void draw_map_fog_texture(int16_t x, int16_t y, uint8_t frame) {
+    constexpr int16_t SIZE = WORLD_MAP_PANEL_SIZE;
+    if(x >= MAP_DISPLAY_WIDTH || x + WIDTH <= 0 || y >= MAP_DISPLAY_HEIGHT || y + HEIGHT <= 0)
+        return;
+    if constexpr(WIDTH > SIZE) {
+        draw_map_fog_texture<SIZE, HEIGHT>(x, y, frame);
+        draw_map_fog_texture<WIDTH - SIZE, HEIGHT>(x + SIZE, y, frame);
+    } else if constexpr(HEIGHT > SIZE) {
+        draw_map_fog_texture<WIDTH, SIZE>(x, y, frame);
+        draw_map_fog_texture<WIDTH, HEIGHT - SIZE>(x, y + SIZE, frame);
+    } else {
+        avm_draw_sprite_overwrite(x, y, &MAP_FOG<WIDTH, HEIGHT>, frame);
+    }
+}
+
+template <int16_t LENGTH, bool VERTICAL>
+static void draw_map_fog_border(int16_t x, int16_t y, uint8_t frame) {
+    constexpr int16_t SIZE = WORLD_MAP_PANEL_SIZE;
+    if constexpr(LENGTH > SIZE) {
+        draw_map_fog_border<SIZE, VERTICAL>(x, y, frame);
+        draw_map_fog_border<LENGTH - SIZE, VERTICAL>(x + (VERTICAL ? 0 : SIZE),
+                                                   y + (VERTICAL ? SIZE : 0), frame);
+    } else {
+        avm_draw_sprite_overwrite(x, y, &MAP_FOG_BORDER<LENGTH, VERTICAL>, frame);
+    }
+}
+
+static constexpr int16_t FOG_WIDTH = EXPLORE_CHUNK_WIDTH * WORLD_MAP_SCALE;
+static constexpr int16_t FOG_HEIGHT = EXPLORE_CHUNK_HEIGHT * WORLD_MAP_SCALE;
+static constexpr int16_t LAST_FOG_WIDTH = WORLD_MAP_WIDTH - (EXPLORE_COLUMNS - 1) * FOG_WIDTH;
+static constexpr int16_t LAST_FOG_HEIGHT = WORLD_MAP_HEIGHT - (EXPLORE_ROWS - 1) * FOG_HEIGHT;
+
+template <int16_t WIDTH, int16_t HEIGHT>
+static void draw_map_fog_chunk(int16_t x, int16_t y, uint8_t column, uint8_t row, uint16_t index) {
+    uint8_t phase_x = ((column * FOG_WIDTH) / 2) & 3;
+    uint8_t phase_y = ((row * FOG_HEIGHT) / 2) & 3;
+    draw_map_fog_texture<WIDTH, HEIGHT>(x, y, (phase_x & 1) | ((phase_y & 1) * 2));
+
+    if(column > 0 && game.explored.get_flag(index - 1))
+        draw_map_fog_border<HEIGHT, true>(x - 1, y, phase_y);
+    if(column + 1 < EXPLORE_COLUMNS && game.explored.get_flag(index + 1))
+        draw_map_fog_border<HEIGHT, true>(x + WIDTH - 2, y, phase_y);
+    if(row > 0 && game.explored.get_flag(index - EXPLORE_COLUMNS))
+        draw_map_fog_border<WIDTH, false>(x, y - 1, phase_x);
+    if(row + 1 < EXPLORE_ROWS && game.explored.get_flag(index + EXPLORE_COLUMNS))
+        draw_map_fog_border<WIDTH, false>(x, y + HEIGHT - 2, phase_x);
+}
+
+template <int16_t HEIGHT>
+static void draw_map_fog_row(WorldMapView const& view, uint8_t row, int16_t y) {
+    // Include fog just offscreen when its one-pixel black outline can reach the view.
+    uint8_t first_column = (view.camera_x > 0 ? view.camera_x - 1 : 0) / FOG_WIDTH;
+    for(uint8_t column = first_column; column < EXPLORE_COLUMNS; ++column) {
+        int16_t x = column * FOG_WIDTH - view.camera_x;
+        if(x > MAP_DISPLAY_WIDTH)
+            break;
+        uint16_t index = explore_chunk_index(column, row);
+        if(game.explored.get_flag(index))
+            continue;
+        if constexpr(LAST_FOG_WIDTH != FOG_WIDTH) {
+            if(column == EXPLORE_COLUMNS - 1) {
+                draw_map_fog_chunk<LAST_FOG_WIDTH, HEIGHT>(x, y, column, row, index);
+                continue;
+            }
+        }
+        draw_map_fog_chunk<FOG_WIDTH, HEIGHT>(x, y, column, row, index);
+    }
+}
+
+static void draw_map_fog(WorldMapView const& view) {
+    uint8_t first_row = (view.camera_y > 0 ? view.camera_y - 1 : 0) / FOG_HEIGHT;
+    for(uint8_t row = first_row; row < EXPLORE_ROWS; ++row) {
+        int16_t y = row * FOG_HEIGHT - view.camera_y;
+        if(y > MAP_DISPLAY_HEIGHT)
+            break;
+        if constexpr(LAST_FOG_HEIGHT != FOG_HEIGHT) {
+            if(row == EXPLORE_ROWS - 1) {
+                draw_map_fog_row<LAST_FOG_HEIGHT>(view, row, y);
+                continue;
+            }
+        }
+        draw_map_fog_row<FOG_HEIGHT>(view, row, y);
+    }
+}
+
+static void draw_world_map_terrain(WorldMapView const& view) {
+    constexpr int16_t SIZE = WORLD_MAP_PANEL_SIZE;
+    constexpr uint8_t COLUMNS = (WORLD_MAP_WIDTH + SIZE - 1) / SIZE;
+    constexpr uint8_t ROWS = (WORLD_MAP_HEIGHT + SIZE - 1) / SIZE;
+    for(uint8_t row = view.camera_y / SIZE; row < ROWS; ++row) {
+        int16_t y = row * SIZE - view.camera_y;
+        if(y >= MAP_DISPLAY_HEIGHT)
+            break;
+        for(uint8_t column = view.camera_x / SIZE; column < COLUMNS; ++column) {
+            int16_t x = column * SIZE - view.camera_x;
+            if(x >= MAP_DISPLAY_WIDTH)
+                break;
+            avm_draw_sprite_overwrite(x, y, WORLD_MAP_SPRITE, row * COLUMNS + column);
+        }
+    }
+}
+
 void render_world_map(WorldMapView const& view, uint8_t ticks, bool markers) {
-    avm_draw_sprite_overwrite(-view.camera_x, -view.camera_y, WORLD_MAP_SPRITE, 0);
+    draw_world_map_terrain(view);
+    draw_map_fog(view);
     if(!markers)
         return;
     int16_t player_x = world_map_pixel((game.player.x + FOOT_CENTER_X) / TILE) - view.camera_x;

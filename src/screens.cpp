@@ -388,14 +388,9 @@ __attribute__((noinline)) void journal_screen() {
 }
 
 __attribute__((noinline)) void map_screen() {
-    constexpr uint8_t WIDTH = OUTDOOR_WIDTH * WORLD_MAP_SCALE;
-    constexpr uint8_t HEIGHT = OUTDOOR_HEIGHT * WORLD_MAP_SCALE;
     int16_t x = world_map_pixel((game.player.x + FOOT_CENTER_X) / TILE);
     int16_t y = world_map_pixel((game.player.y + FOOT_CENTER_Y) / TILE);
-    WorldMapView view{{(int16_t)(map_clamp(x, WIDTH - 1) * MAP_SUBPIXELS)},
-                      {(int16_t)(map_clamp(y, HEIGHT - 1) * MAP_SUBPIXELS)},
-                      map_clamp(x - 64, WIDTH > 128 ? WIDTH - 128 : 0),
-                      map_clamp(y - 32, HEIGHT > 64 ? HEIGHT - 64 : 0)};
+    WorldMapView view = open_world_map(x, y, WORLD_MAP_WIDTH, WORLD_MAP_HEIGHT);
     uint8_t ticks = 0;
     transition_world_map(view, ticks, false);
     input_sync();
@@ -406,7 +401,7 @@ __attribute__((noinline)) void map_screen() {
             transition_world_map(view, (uint8_t)(ticks - 1), true);
             return;
         }
-        update_world_map(view, input_held(), WIDTH, HEIGHT);
+        update_world_map(view, input_held(), WORLD_MAP_WIDTH, WORLD_MAP_HEIGHT);
         render_world_map(view, ticks++);
         avm_display(true);
     }

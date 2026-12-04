@@ -94,11 +94,15 @@ A inspects it, then opens a target list or Elixir confirmation. The target list 
 and skips ineligible members as you move the highlight. A uses the item and returns to its stack.
 B goes back one page and closes the list to resume exploration.
 
-Map opens a scrollable monochrome exterior overview, at two pixels per tile while the whole
-map fits the display. Roads and
-building silhouettes are solid white, woodland is dotted, and water uses a checkerboard
-pattern. The cursor starts at the player; a separate blinking square marks the player
-after the cursor moves away. The crosshair gently expands and contracts, with an opaque
+Map opens a scrollable monochrome exterior overview at two pixels per tile. Whole
+buildings have hollow silhouettes and simple roof outlines. Cliffs use a solid one-pixel line. A
+one-pixel shore surrounds water with a 25% dither fill. Trees use a fine 50% checkerboard.
+Ordered dither covers uncharted terrain, with a black-outlined dashed line wherever it
+meets explored ground. Entering a 16×16-tile outdoor chunk reveals it, and saving keeps
+those discoveries. The tracked quest's marker can appear over the fog.
+The view centers on the player as far as the map borders allow. The cursor starts at the
+player, and a separate blinking square marks the player after the cursor moves away.
+The crosshair gently expands and contracts, with an opaque
 black outline around its arms and an open center. D-pad taps adjust its position precisely;
 holding accelerates over sixteen frames independently to one pixel per frame on each axis,
 so diagonal movement is faster. Scrolling starts within twelve pixels of a screen edge.
@@ -106,7 +110,7 @@ B returns directly to gameplay. After the pause panel slides out, a 240 ms dithe
 through black reveals the map. Exiting uses a 320 ms dither through black to restore
 the fully visible world. The map cursor and player marker appear when the entry
 reveal finishes. Gameplay stays frozen throughout each transition and music continues.
-The map reveals the whole exterior; A is reserved for future marker and travel actions.
+A is reserved for future marker and travel actions.
 Save writes the existing single save slot and immediately sets the save flag, without readback. Selecting Load eases the panel out
 while fading the world completely to black, restores the saved world while hidden, then
 fades it completely back in before play resumes.
@@ -329,9 +333,9 @@ their own, all but the first on a map of their own.
 The player collides with their 16x16 square, and puzzle logic moves them tile by tile. See
 [static objects](docs/essential_npcs.md#static-objects).
 
-**This development build requires save version 32.** It expands the defeat flags and records
-Garrick's movement on the revised countryside routes. Earlier saves are rejected. The live, pointer-free
-`Game` struct is saved directly from AVM's `.saved` prefix, including 32 defeated-enemy
+**This development build requires save version 34.** Outdoor discoveries add eight bytes
+to the save record. AVM loads records of the current size, so earlier saves cannot be loaded.
+The live, pointer-free `Game` struct is saved directly from AVM's `.saved` prefix, including 32 defeated-enemy
 bits, the shared two-byte respawn countdown and the 64 transient bits of the current visit to an
 interior. Validation checks the countdown,
 unused flag bits, equipment ownership, slot categories, unique wearers and adjusted HP/AP. Supply quantities are validated against the limit of 15.

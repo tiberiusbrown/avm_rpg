@@ -6,14 +6,17 @@ Pillow suffice for regeneration. Run `python tools/generate_assets.py`, or use
 generator also writes `assets/images/<SYMBOL>_preview.png`, a 1x preview of each map with
 every tile drawn from its atlas cell at 16x16 pixels; unpainted outside cells are gray.
 It also writes `assets/images/OUTDOOR_world_map.png`, the monochrome exterior overview.
-It uses two pixels per tile while the map is no wider than the 128x64 display and its height still
-fits a sprite, and one pixel per tile otherwise (`world_map_scale`, exported as `WORLD_MAP_SCALE`).
-The map screen scrolls over an overview taller than the display. Region patterns are anchored in map coordinates: dotted woodland,
-checkerboard water, solid roads and bridges, dashed broken paving, building silhouettes (houses, the watchtower and the quarry shed) with door notches, and
-sparse rock and cliff marks. Grass and minor objects are omitted. The same image is packed
-as `WORLD_MAP_SPRITE` in `sprites.cpp`, with two dimension bytes followed by page-major
-bitmap bytes; only the last eight-pixel page needs padding. The current 128x128 map is drawn
-at scale 1, using 2,048 bitmap bytes, clipped directly from program memory by the sprite renderer.
+The generator draws two pixels per tile on each axis (`WORLD_MAP_SCALE`). It groups
+connected building pieces into whole footprints and draws simplified outlines with
+rough roof edges and gaps at doors. Complex footprints keep their wings and courtyards.
+Woodland uses a 50% checkerboard clipped to the tree pieces' occupied quadrants.
+Cliffs use a continuous one-pixel line along their rims and south faces, with gaps at ramps.
+Water uses a 25% dither inside a one-pixel shoreline. Roads and bridges are solid, and
+broken paving is dashed. Grass and minor objects are
+omitted. `WORLD_MAP_SPRITE` in `sprites.cpp`
+packs the overview as row-major 128×128-pixel sprite frames. Partial panels are padded
+with black. The current 128×128-tile map occupies four panels and 8,192 bitmap bytes.
+The map screen draws the panels that intersect its scrolling view.
 For tile meanings and map design rules, see `assets/maps/AUTHORING.md`, and
 `AUTHORING_INTERIOR.md`, `AUTHORING_CAVE.md` and `AUTHORING_DUNGEON.md` beside it.
 

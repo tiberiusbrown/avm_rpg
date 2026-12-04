@@ -363,6 +363,39 @@ static void enemy_encounters() {
     }
 }
 
+static void exploration() {
+    game_new();
+    uint16_t start_chunk = explore_chunk_index(sites::PLAYER_START.x / EXPLORE_CHUNK_WIDTH,
+                                              sites::PLAYER_START.y / EXPLORE_CHUNK_HEIGHT);
+    for(uint16_t i = 0; i < EXPLORE_CHUNK_COUNT; ++i)
+        CHECK(game.explored.get_flag(i) == (i == start_chunk));
+
+    // Use the open fixture grass at the eastern side of the map. The feet are a pixel shy of
+    // the next column at first and cross into it with one step.
+    if constexpr(EXPLORE_COLUMNS > 1) {
+        constexpr uint8_t COLUMN = EXPLORE_COLUMNS - 1;
+        constexpr uint16_t X = COLUMN * EXPLORE_CHUNK_WIDTH * TILE - FOOT_CENTER_X - 1;
+        world_enter(AREA_OUTDOOR, X, TILE, EAST);
+        uint16_t previous = explore_chunk_index(COLUMN - 1, 1 / EXPLORE_CHUNK_HEIGHT);
+        uint16_t next = explore_chunk_index(COLUMN, 1 / EXPLORE_CHUNK_HEIGHT);
+        CHECK(game.explored.get_flag(previous));
+        CHECK(!game.explored.get_flag(next));
+        game_update(BTN_RIGHT);
+        CHECK(game.player.x == X + 1 && game.explored.get_flag(next));
+    }
+
+    ExploredChunks visited = game.explored;
+    world_enter(AREA_VILLAGE_INTERIORS, TILE, TILE, SOUTH);
+    CHECK(!memcmp(&game.explored, &visited, sizeof(visited)));
+    Game saved = game;
+    game_new();
+    for(uint16_t i = 0; i < EXPLORE_CHUNK_COUNT; ++i)
+        CHECK(game.explored.get_flag(i) == (i == start_chunk));
+    game = saved;
+    CHECK(save_restore());
+    CHECK(!memcmp(&game.explored, &visited, sizeof(visited)));
+}
+
 static void saves() {
     game_new();
     // A new game has no supplies.
@@ -381,7 +414,7 @@ static void saves() {
         CHECK(!save_restore());
         CHECK(!memcmp(&game, &before, sizeof(Game)));
     };
-    for(uint8_t version = 0; version < 32; ++version) {
+    for(uint8_t version = 0; version < SAVE_VERSION; ++version) {
         game.save_version = version;
         reject();
     }
@@ -467,63 +500,6 @@ static void saves() {
     update_visible_world(0, false);
     CHECK(game.dimensions.width_tiles == OUTDOOR_WIDTH);
     CHECK(cached_tile(sites::SIGN) == TILE_SIGN);
-
-    static_assert(SAVE_VERSION == 33 && sizeof(PartyMember) == 11);
-    static constexpr MOVEMENT_CLASS OLD_MOVEMENTS[] = {
-        MOVEMENT_STEP, MOVEMENT_LEAP, MOVEMENT_CHARGE, MOVEMENT_VAULT, MOVEMENT_GLIDE,
-    };
-    static constexpr ATTACK_CLASS OLD_ATTACKS[] = {
-        ATTACK_STRIKE, ATTACK_SHOOT, ATTACK_REACH, ATTACK_IMPACT, ATTACK_REND,
-        ATTACK_ARC, ATTACK_DRAIN, ATTACK_RECOIL, ATTACK_FLANK, ATTACK_BLAST,
-    };
-    for(uint8_t movement = 0; movement < MOVEMENT_CLASS_COUNT; ++movement) {
-        for(uint8_t attack = 0; attack < ATTACK_CLASS_COUNT; ++attack) {
-            game = saved;
-            CHECK(party_add(party_new_member(NPC_GARRICK, MOVEMENT_CHARGE, ATTACK_REACH)));
-            game.party.members[1].movement_class = 2; // Version 32 Charge.
-            game.party.members[1].attack_class = 2;   // Version 32 Reach.
-            game.save_version = 32;
-            PartyMember& member = game.party.members[0];
-            member.movement_class = movement;
-            member.attack_class = attack;
-            member.level = 4;
-            member.perk_ranks = 0x09;
-            CHECK(save_valid() && game.save_version == 32);
-            CHECK(member.movement_class == movement && member.attack_class == attack);
-            CHECK(save_valid() && save_restore());
-            CHECK(game.save_version == SAVE_VERSION);
-            CHECK(member.movement_class == OLD_MOVEMENTS[movement]);
-            CHECK(member.attack_class == OLD_ATTACKS[attack]);
-            CHECK(game.party.members[1].movement_class == MOVEMENT_CHARGE);
-            CHECK(game.party.members[1].attack_class == ATTACK_REACH);
-            CHECK(member.perk_ranks == 0x09);
-            member.level = 8;
-            CHECK(party_learn_perk(member, PERK_MOVEMENT));
-            CHECK(party_learn_perk(member, PERK_ATTACK));
-            CHECK(save_valid() && save_restore() && member.perk_ranks == 0x12);
-            CHECK(member.movement_class == OLD_MOVEMENTS[movement]);
-            CHECK(member.attack_class == OLD_ATTACKS[attack]);
-            member.level = 6;
-            CHECK(!save_valid());
-            member.level = 10;
-            CHECK(party_learn_perk(member, PERK_MOVEMENT));
-            CHECK(save_valid() && save_restore() && member.perk_ranks == 0x13);
-            member.level = 8;
-            CHECK(!save_valid());
-            member.level = 10;
-            member.perk_ranks = 4;
-            CHECK(save_valid() && save_restore() && member.perk_ranks == 4);
-            member.perk_ranks = 5;
-            CHECK(!save_valid());
-        }
-    }
-    game = saved;
-    game.party.members[0].hp = party_max_hp(game.party.members[0]) + 1;
-    reject();
-    game = saved;
-    game.save_version = 32;
-    game.party.members[0].attack_class = ATTACK_CLASS_COUNT;
-    reject();
 }
 
 // Every uncovered view must fit the original cache, including pixel phases and map edges.
@@ -868,6 +844,7 @@ int main() {
     hostile_patrol_unloads();
     contact_range();
     enemy_encounters();
+    exploration();
     saves();
     party_statistics();
     party_progression();

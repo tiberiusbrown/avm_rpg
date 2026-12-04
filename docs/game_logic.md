@@ -1,6 +1,6 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 33`
+**Save format:** `SAVE_VERSION = 34`
 
 **Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home and The Missing Watchman.
 
@@ -126,7 +126,7 @@ then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
 
-All indices refer to save format 33.
+All indices refer to save format 34.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -183,9 +183,13 @@ group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
   65,535), world tick counter, world flags, World Remembers timer, current area, level field,
   party (identities, classes, current HP/AP, member level, XP, perk ranks and equipment
   references), supplies, area dimensions, previous tile, interaction readiness, NPC pool,
-  audio settings, `selected_quest` and `transient_bits`.
-- A valid format-32 save loads with its party class IDs translated to the order in §5.2 and §5.3.
-  Progress and perk ranks follow each member's original classes. The next save uses format 33.
+  audio settings, `selected_quest`, `transient_bits` and `explored`.
+- **Outdoor discovery:** `explored` stores one bit per outdoor explore chunk in row-major
+  order from the northwest corner. `RPG_EXPLORE_CHUNK_WIDTH` and `RPG_EXPLORE_CHUNK_HEIGHT`
+  both default to 16 tiles, so the 128×128 outdoor map uses 64 bits. A new game clears the
+  grid. Placing the player on the outdoor map or moving into a new chunk reveals the chunk
+  containing the center of their feet. Interior visits and panning the Map leave the grid
+  alone. A save keeps all discoveries.
 - **Transient bits:** `transient_bits` is a `FlagSet` of 64 bits (`RPG_TRANSIENT_BITS`) for the
   state of one visit to an interior, with bit, run and byte access. Every teleport and new game
   clears it; a teleport does so only after the outgoing world has faded to black. A save keeps it,
@@ -212,8 +216,11 @@ group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
 - **Exploration guidance:** the tracked quest's objective, or the local exit toward it (a house's
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
-- **Save compatibility.** The runic cave, the barn and its cellar use the remaining four bits in the existing
-  sixteen-byte flag set. Save format 33 keeps its field sizes, offsets and existing identities.
+- **Save compatibility.** Format 34 appends the discovery grid to the live save record.
+  AVM matches records by the saved byte count, so earlier formats cannot be loaded.
+  Changing the explore chunk dimensions or the outdoor map can change the saved bit layout
+  and requires a save compatibility review. The runic cave, barn and cellar in format 33
+  used the remaining four bits in the existing sixteen-byte flag set.
   Version 32 adds sixteen defeat bits after Garrick's record, preserving
   earlier bit indices and NPC identities. It also moves the ruin and changes Garrick's outdoor
   routes. Earlier saves are rejected. Version 31 adds
@@ -246,6 +253,12 @@ group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
 | Journal | After `FLAG_MENU_JOURNAL` |
 | Party | After `FLAG_MENU_PARTY` |
 | Supplies | After `FLAG_MENU_SUPPLIES` |
+
+**Outdoor Map.** The overview uses two pixels per tile. Ordered dither covers uncharted
+terrain, and a one-pixel dashed line with black on each side marks its shared edges with
+explored chunks. The player's position and the tracked quest marker are drawn above the
+map and fog. On opening, the map centers on the player on both axes as far as the map
+borders allow, and the cursor starts at the player.
 
 **Where the game can be saved.** Outdoors and in friendly interiors (`area_allows_saving`,
 `src/save_areas.h`). Every other area, and so every puzzle dungeon (the village caves, the laser
@@ -1261,7 +1274,7 @@ The countryside is rows 32 to 63 of `AREA_OUTDOOR`; the river, and the lake and 
 of it, separate it from the village, with the bridge as the only way across. Its content and Garrick's are in
 `src/logic/south_road.h`, and its signs and chest are rows of the outdoor tables in
 `src/logic/area_village.h`. It shares the outdoor song, which also plays in `AREA_WATCHTOWER`.
-Saving is allowed in both areas. The Map screen scrolls over the whole outdoor map.
+Saving is allowed in both areas. The Map screen scrolls over the outdoor map (§1.6).
 
 **Countryside.** The road runs from the village bridge to the landslide (§7.10). Its only branch
 leads west to the watchtower. `SouthRoadForkSign` stands beside the junction and directs travelers

@@ -180,7 +180,8 @@ erased, and blocks on flash page programming. LOAD scans matching-size records;
 SAVE_EXISTS only checks the first size word. Changing `.saved` length changes physical
 compatibility. Equal-length new versions still require application validation.
 
-RPG save version 9 stores the complete 267-byte `Game` object directly in `.saved`.
+RPG save version 34 stores the complete 287-byte `Game` object directly in `.saved`
+with the default 16×16-tile outdoor discovery grid.
 It contains no pointers and uses the AVM byte-aligned struct layout; changing that layout
 requires a version bump. There is no separate static save buffer, encoder, decoder or
 checksum. The version byte is the first payload byte. The native host's `sizeof(Game)`
@@ -199,7 +200,7 @@ enabled with native Music and SFX attenuation values of 255. Later loads retain
 the current options instead of replacing them with the record's values. A rejected load clears the flag and prepares new-game defaults.
 The absence of a checksum means corruption that passes these field checks is not detected.
 
-Version-1–6 records are incompatible with the new saved size and layout. Full-device QA
+Earlier records are incompatible with version 34's saved size and layout. Full-device QA
 checks that the physical payload equals the live `Game`, that a fresh restart restores
 progress, and that an invalid version is rejected during startup.
 

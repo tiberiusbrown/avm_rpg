@@ -9,7 +9,7 @@ from dataclasses import dataclass
 from decimal import ROUND_CEILING, Decimal, InvalidOperation
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
 TILE_SIZE = 16
@@ -852,9 +852,8 @@ def overlay_png(atlas_path, metadata, scale=3):
 
 
 MAP_PREVIEW_DIR = "assets/images"
-# The world map screen draws the outdoor map at two pixels per tile while it fits the display's
-# width, and scrolls over it.
-DISPLAY_WIDTH, DISPLAY_HEIGHT = 128, 64
+WORLD_MAP_SCALE = 2
+WORLD_MAP_PANEL_SIZE = 128
 OUTSIDE_PREVIEW_GRAY = 128
 
 
@@ -862,72 +861,207 @@ def map_preview_path(symbol):
     return f"{MAP_PREVIEW_DIR}/{symbol}_preview.png"
 
 
-def world_map_scale(width, height):
-    """Pixels per tile of the world map overview: two while the map is no wider than the display
-    and its height still fits a sprite."""
-    return 2 if 2 * width <= DISPLAY_WIDTH and 2 * height <= 255 else 1
+def world_map_footprint(rows, width, height):
+    """Outline an irregular building and keep its wings and open courtyards."""
+    scale = WORLD_MAP_SCALE
+    mask = Image.new("L", (width + 2, height + 2))
+    draw = ImageDraw.Draw(mask)
+    for y, row in enumerate(rows):
+        for x in row:
+            draw.rectangle(
+                (x * scale + 1, y * scale + 1, (x + 1) * scale, (y + 1) * scale),
+                fill=255,
+            )
+    # Round the step corners before outlining the whole shape.
+    mask = mask.filter(ImageFilter.MedianFilter(3)).convert("1")
+    footprint = mask.crop((1, 1, width + 1, height + 1))
+    inside = footprint
+    for x, y in ((0, 1), (2, 1), (1, 0), (1, 2)):
+        inside = ImageChops.logical_and(inside, mask.crop((x, y, x + width, y + height)))
+    return ImageChops.logical_xor(footprint, inside)
+
+
+def draw_world_map_wing_eaves(draw, rows, tiles, left, top, columns):
+    # Trace long roof-to-wall joins across complex buildings. Short fragments
+    # add noise at this scale, and open courtyards never join a span.
+    walls = {0x84, 0x85, 0x94, 0xBC, 0xCC, *range(0xC0, 0xC4)}
+    scale = WORLD_MAP_SCALE
+    for y, row in enumerate(rows[1:], 1):
+        start = 0
+        for x in range(columns + 1):
+            if x in row and x in rows[y - 1]:
+                facade = tiles[left + x, top + y] in walls
+                roof = tiles[left + x, top + y - 1] not in walls
+                if facade and roof:
+                    continue
+            if x - start >= 3:
+                py = y * scale - 1
+                draw.line((start * scale, py, x * scale - 1, py), fill=255)
+            start = x + 1
+
+
+def draw_world_map_building(image, building, tiles):
+    scale = WORLD_MAP_SCALE
+    left, top = min(x for x, _ in building), min(y for _, y in building)
+    columns = max(x for x, _ in building) - left + 1
+    rows = [set() for _ in range(max(y for _, y in building) - top + 1)]
+    for x, y in building:
+        rows[y - top].add(x - left)
+    width, height = columns * scale, len(rows) * scale
+    right, bottom = width - 1, height - 1
+    outline = Image.new("1", (width, height))
+    draw = ImageDraw.Draw(outline)
+
+    widths = [len(row) for row in rows]
+    eaves = None
+    if len(building) == columns * len(rows):
+        battlements = any(tiles[cell] in (0xAB, 0xAC, 0xAD) for cell in building)
+        if width >= 6 and height >= 4 and battlements:
+            # A stepped cap represents the whole battlement.
+            draw.polygon(
+                ((0, bottom), (0, 0), (1, 0), (1, 1), (right - 1, 1), (right - 1, 0),
+                 (right, 0), (right, bottom)),
+                outline=255,
+            )
+        elif width >= 4 and height >= 4:
+            draw.polygon(
+                ((0, 1), (1, 0), (right - 1, 0), (right, 1), (right, bottom), (0, bottom)),
+                outline=255,
+            )
+        else:
+            draw.rectangle((0, 0, right, bottom), outline=255)
+        eaves = max(2, bottom // 2)
+    elif widths[-1] == columns and widths == sorted(widths) and all(
+        min(row) + max(row) == columns - 1 and max(row) - min(row) + 1 == len(row)
+        for row in rows
+    ):
+        # Symmetric rows that widen toward the walls form one gable.
+        eaves = widths.index(columns) * scale
+        peak = right // 2
+        draw.polygon(
+            ((0, eaves), (peak, 0), (peak + 1, 0), (right, eaves), (right, bottom), (0, bottom)),
+            outline=255,
+        )
+    else:
+        outline = world_map_footprint(rows, width, height)
+        draw = ImageDraw.Draw(outline)
+        draw_world_map_wing_eaves(draw, rows, tiles, left, top, columns)
+
+    if eaves is not None and width >= 6 and bottom - eaves >= 3:
+        draw.line((1, eaves, right - 1, eaves), fill=255)
+
+    for x, y in building:
+        if tiles[x, y] in (0x84, 0x85, 0xCC):
+            px, py = (x - left) * scale, (y - top + 1) * scale - 1
+            draw.line((px, py, px + scale - 1, py), fill=0)
+    image.paste(255, (left * scale, top * scale), outline)
+
+
+def draw_world_map_buildings(image, tiles):
+    """Group connected building pieces and draw each building as one shape."""
+    remaining = set(tiles)
+    while remaining:
+        building = [remaining.pop()]
+        for x, y in building:
+            for neighbor in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                if neighbor in remaining:
+                    remaining.remove(neighbor)
+                    building.append(neighbor)
+        draw_world_map_building(image, building, tiles)
+
+
+def world_map_cliff(name):
+    """Trace the rim or foot of a cliff with a single connected stroke."""
+    lines = {
+        "CLIFF_TOP_LEFT": (0b11, 0b01),
+        "CLIFF_TOP": (0b11, 0),
+        "CLIFF_TOP_RIGHT": (0b11, 0b10),
+        "CLIFF_INNER_TOP_LEFT": (0b01, 0),
+        "CLIFF_INNER_TOP_RIGHT": (0b10, 0),
+        "CLIFF_LEFT": (0b01, 0b01),
+        "CLIFF_RIGHT": (0b10, 0b10),
+        "CLIFF_WALL_LEFT": (0b01, 0b11),
+        "CLIFF_WALL": (0, 0b11),
+        "CLIFF_WALL_RIGHT": (0b10, 0b11),
+        "CLIFF_WALL_ALT": (0, 0b11),
+        "CLIFF_RAMP": (0, 0),
+        "CLIFF_CAVE": (0b11, 0),
+        "CLIFF_MINE": (0b11, 0),
+    }
+    return lines.get(name, (0b11, 0))
 
 
 def world_map_image(root=ROOT):
-    """Cartographic overview at world_map_scale pixels per tile; patterns use world
-    coordinates."""
+    """Cartographic overview of the outdoor map at two pixels per tile."""
     maps, _, _ = load_world(root)
     outdoor = next(m for m in maps if m.symbol == "OUTDOOR")
-    image = Image.new("1", (outdoor.width, outdoor.height))
-    buildings = {
+    image = Image.new("1", (outdoor.width * WORLD_MAP_SCALE, outdoor.height * WORLD_MAP_SCALE))
+    pixels = image.load()
+    building_tiles = {
         78, 79, *range(128, 134), *range(144, 152),
         *range(160, 168), *range(176, 184), *range(192, 200),
     }
+    water_tiles = {
+        tile for tile, metadata in outdoor.tiles.items()
+        if metadata["symbol"].startswith("WATER") or metadata["symbol"] == "REEDS"
+    }
+    wet_tiles = water_tiles | {
+        tile for tile, metadata in outdoor.tiles.items() if metadata["symbol"].startswith("BRIDGE")
+    }
 
-    def symbol_at(x, y):
-        if not (0 <= x < outdoor.width and 0 <= y < outdoor.height):
-            return ""
-        tile = outdoor.data[y * outdoor.width + x]
-        return outdoor.tiles.get(tile, {}).get("symbol", "")
+    def shore_at(x, y):
+        # Bridge decks interrupt the water's fill, not its shoreline. Water may
+        # also run off the map, which does not have a bank.
+        return (0 <= x < outdoor.width and 0 <= y < outdoor.height
+                and outdoor.data[y * outdoor.width + x] not in wet_tiles)
 
-    def water_at(x, y):
-        name = symbol_at(x, y)
-        return name.startswith("WATER") or name == "REEDS"
-
+    buildings = {}
     for index, tile in enumerate(outdoor.data):
         if tile == 255:
             continue
         x, y = index % outdoor.width, index // outdoor.width
-        name = outdoor.tiles[tile]["symbol"]
-        if name.startswith("TREE"):
-            lit = x % 2 == 0 and y % 2 == 0
-        elif name.startswith("WATER") or name == "REEDS":
-            lit = (x + y) % 2 == 0
-            # Keep thin channels visible regardless of their checkerboard phase.
-            lit |= not water_at(x - 1, y) and not water_at(x + 1, y)
-            lit |= not water_at(x, y - 1) and not water_at(x, y + 1)
+        metadata = outdoor.tiles[tile]
+        name = metadata["symbol"]
+        px, py = x * WORLD_MAP_SCALE, y * WORLD_MAP_SCALE
+        if tile in building_tiles or name.startswith(("PARAPET", "WALL_SLIT", "DOOR_ARCHED")):
+            buildings[x, y] = tile
+            continue
+        elif name.startswith("TREE"):
+            # One map pixel per tile quadrant. The checkerboard lights the
+            # northwest and southeast quadrants wherever the tree occupies them.
+            top = 0b01 if metadata["collision"] & 0x000F else 0
+            bottom = 0b10 if metadata["collision"] & 0xF000 else 0
+        elif tile in water_tiles:
+            sides = int(shore_at(x - 1, y)) | (int(shore_at(x + 1, y)) << 1)
+            top = 0b11 if shore_at(x, y - 1) else sides | 0b01
+            bottom = 0b11 if shore_at(x, y + 1) else sides
         elif name.startswith(("ROAD", "BRIDGE")):
-            lit = True
+            top, bottom = 0b11, 0b11
         elif name.startswith("PATH_"):
-            lit = (x + y) % 2 == 0
-        elif tile in buildings or name.startswith(("PARAPET", "WALL_SLIT", "DOOR_ARCHED")):
-            # Door notch in the building silhouette.
-            lit = tile not in (132, 133) and name != "DOOR_ARCHED"
+            top, bottom = (0b11, 0) if (x + y) % 2 == 0 else (0, 0)
         elif name.startswith("CLIFF"):
-            edge = any(
-                not symbol_at(x + dx, y + dy).startswith("CLIFF")
-                for dx, dy in ((-1, 0), (1, 0), (0, -1), (0, 1))
-            )
-            lit = edge and (x + y) % 3 != 0
+            top, bottom = world_map_cliff(name)
         elif name.startswith(("ROCK", "BOULDER")):
-            lit = (x + y) % 3 == 0
+            top, bottom = (0, 0b01) if (x + y) % 2 == 0 else (0, 0b10)
         else:
-            lit = False
-        image.putpixel((x, y), 255 if lit else 0)
-    scale = world_map_scale(outdoor.width, outdoor.height)
-    return image.resize((outdoor.width * scale, outdoor.height * scale), Image.NEAREST)
+            continue
+        pixels[px, py] = 255 if top & 1 else 0
+        pixels[px + 1, py] = 255 if top & 2 else 0
+        pixels[px, py + 1] = 255 if bottom & 1 else 0
+        pixels[px + 1, py + 1] = 255 if bottom & 2 else 0
+    draw_world_map_buildings(image, buildings)
+    return image
 
 
 def world_map_sprite(image):
-    """AVM page-major sprite, padded only to the last eight-pixel page."""
-    width, height = image.size
-    rows = ink_rows(image.convert("L"))
-    return [width, height] + frame_bytes(rows, height, width)
+    """Pack the overview into row-major panels, one AVM sprite frame per panel."""
+    size = WORLD_MAP_PANEL_SIZE
+    band = image.convert("L")
+    packed = [size, size]
+    for y in range(0, band.height, size):
+        for x in range(0, band.width, size):
+            packed.extend(frame_bytes(ink_rows(band, x, y, size, size), size))
+    return packed
 
 
 # A map point whose handler starts with this lays the overlay frame named by the rest of it,
@@ -1250,7 +1384,8 @@ def export_world(root=ROOT):
             ("CHUNK_COLUMNS", m.columns),
             ("CHUNK_ROWS", m.rows),
         ):
-            header.append(f"inline constexpr uint8_t {prefix}_{field} = {value};")
+            destination = areas if prefix == "OUTDOOR" and field in ("WIDTH", "HEIGHT") else header
+            destination.append(f"inline constexpr uint8_t {prefix}_{field} = {value};")
         header += [
             f"extern uint8_t const PROGMEM {prefix}_TILES[];",
             f"extern Area const PROGMEM {prefix}_AREA;",
@@ -1409,13 +1544,11 @@ def export_world(root=ROOT):
         if sites:
             catalog += [f"template <> struct MapHandlers<{m.area}> {{",
                         "    using type = TypeList<", ",\n".join(sites), ">;", "};"]
-    outdoor = next((m for m in maps if m.symbol == "OUTDOOR"), None)
-    if outdoor:
-        header.append("// Pixels per tile of WORLD_MAP_SPRITE.")
-        header.append(
-            "inline constexpr uint8_t WORLD_MAP_SCALE = "
-            f"{world_map_scale(outdoor.width, outdoor.height)};"
-        )
+    if any(m.symbol == "OUTDOOR" for m in maps):
+        header += [
+            f"inline constexpr uint8_t WORLD_MAP_SCALE = {WORLD_MAP_SCALE};",
+            f"inline constexpr uint8_t WORLD_MAP_PANEL_SIZE = {WORLD_MAP_PANEL_SIZE};",
+        ]
     header += ["struct StaticArea { uint8_t id, width, height, columns, rows; };",
                "inline constexpr StaticArea STATIC_AREAS[] = {"]
     header += [f"    {{{m.area}, {m.width}, {m.height}, {m.columns}, {m.rows}}}," for m in maps]

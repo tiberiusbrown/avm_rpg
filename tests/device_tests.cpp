@@ -39,7 +39,7 @@ static bool check_timing = std::getenv("RPG_NO_TIMING_CHECK") == nullptr;
 
 static_assert(sizeof(Game) == 23 + sizeof(Party) + sizeof(Supplies) + WorldFlags::BYTE_COUNT +
                                   sizeof(NpcPool) + sizeof(AudioOptions) + sizeof(QUEST_ID) +
-                                  sizeof(TransientBits),
+                                  sizeof(TransientBits) + sizeof(ExploredChunks),
               "update QA reader if the guest state layout changes");
 
 static void require(bool ok, char const* message) {
@@ -2579,6 +2579,9 @@ static void verify_smoke(Device& d, fs::path const& package, fs::path const& out
     d.tap(BTN_DOWN); // Wrap back to Resume.
     auto saved = d.state();
     auto sector = d.sector();
+    constexpr uint16_t START_CHUNK = explore_chunk_index(
+        positions::PlayerStart.x / EXPLORE_CHUNK_WIDTH, positions::PlayerStart.y / EXPLORE_CHUNK_HEIGHT);
+    require(saved.explored.get_flag(START_CHUNK), "smoke save missed the starting chunk");
     require((sector[0] | (uint16_t)sector[1] << 8) == sizeof(Game) &&
                 sector[2] == SAVE_VERSION && !memcmp(sector.data() + 2, &saved, sizeof(Game)),
             "smoke save did not persist the live game");
@@ -2593,6 +2596,8 @@ static void verify_smoke(Device& d, fs::path const& package, fs::path const& out
     require(restarted.serial() != 0 && loaded.area == saved.area && loaded.gold == saved.gold &&
                 loaded.player.x == saved.player.x && loaded.player.y == saved.player.y,
             "smoke restart did not restore the save");
+    require(!memcmp(&loaded.explored, &saved.explored, sizeof(ExploredChunks)),
+            "smoke restart lost outdoor discoveries");
     require(loaded.supplies.quantity[SUPPLY_POTION] == 1 &&
                 loaded.supplies.quantity[SUPPLY_ELIXIR] == 0,
             "smoke restart did not restore used supplies");

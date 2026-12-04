@@ -1978,12 +1978,16 @@ assert any(tiles[at(x, corner[1])]["symbol"].startswith(("TREE", "CLIFF_"))
 assert sorted((x - corner[0], y - corner[1], decor[x, y]) for x, y in ruin_marks) == sorted(
     (dx, dy, f"decor_scorch_{quarter}")
     for (dx, dy), quarter in zip(((0, 0), (1, 0), (0, 1), (1, 1)), QUARTERS))
-# The world map shows the watchtower as a building: white, with a notch at its door.
+# The world map outlines the whole watchtower with a gap at its entrance.
 overview = world_map_image(ROOT)
 scale = overview.width // m.width
-for x, y in tower:
-    pixel = overview.getpixel((x * scale, y * scale))
-    assert bool(pixel) == (at(x, y) not in door_tiles), (x, y)
+door_x, door_y = (tile * scale for tile in door)
+for x in range(door_x, door_x + scale):
+    assert not overview.getpixel((x, door_y + scale - 1))
+wall_y = door_y - scale
+assert overview.getpixel((min(x for x, _ in tower) * scale, wall_y))
+assert overview.getpixel(((max(x for x, _ in tower) + 1) * scale - 1, wall_y))
+assert not overview.getpixel((door_x, wall_y)), "the tower interior should read as hollow"
 assert marks_in_view(m, cells_of("RuinsSight"), ruin_marks)
 # The creatures stand on open ground. The traveler can reach the tower's door without coming
 # within reach of any of them, so every fight on the way there can be avoided.
