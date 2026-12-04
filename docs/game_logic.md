@@ -1282,7 +1282,8 @@ cost, any number of times.
 
 ### 7.10 The abandoned quarry and the southern lowlands
 
-The landslide gates access to the quarry and lowlands. Saving follows the usual outdoor rules.
+The landslide blocks the paved road to the quarry and lowlands. A hidden route reaches the lowlands
+before the road opens. Saving follows the usual outdoor rules.
 
 **Landslide.** The old road ends against the fallen rock at `LandslideNorth`. The Stone Guardian
 (`ENEMY_GOLEM`) wakes and starts battle when the south edge of the player's foot box is within
@@ -1300,10 +1301,9 @@ shut equipment shed and a loading terrace with a ramp. A second path leaves it s
 meadow. None of these objects responds to A.
 
 **Southern lowlands** (rows 64–127). The road crosses a stream below the quarry and runs south
-into the southwestern meadow, where its paving gives way to grass and flowers. A second path
-crosses the same stream by an east-west bridge and joins the eastern road. Either crossing
-leads to the far bank. East of the road a clearing holds a great oak. Low crags, stands
-of round trees and small coves border the meadow. The eastern road reaches the fortress
+into the southwestern meadow, where its paving gives way to grass and flowers. East of the road
+a clearing holds a great oak. Low crags, stands of round trees and small coves border the meadow.
+The eastern road reaches the fortress
 settlement on the river from the village. That river passes under both settlement bridges
 and leaves the map to the south. A fence encloses the outer streets where the river, coves
 and cliffs leave approaches open. Each road entrance has three clear tiles between the fence
@@ -1317,13 +1317,13 @@ meadow and crosses a six-tile timber bridge where the channel narrows between tw
 Inside the west gate, the paving turns north across the court to the arched door. The bridge is the
 island's only crossing. The fortress is an exterior.
 
-Twelve repeatable encounters occupy the quarry and lowlands, mostly off the road. Their battles
-use two or three enemies. The crag and meadows south of the stream and the far east have the
-stronger optional groups. Bridge approaches and the quarry work yard stay clear of spawn sites.
+After the guardian falls, twelve repeatable encounters spawn in the quarry and lowlands, mostly
+off the road. Their battles use two or three enemies. The crag and meadows south of the stream
+and the far east have the stronger optional groups. Bridge approaches and the quarry work yard
+stay clear of spawn sites.
 
-The content test verifies that the landslide blocks access to the south until the guardian falls,
-that the yard is reachable once the road opens, that either stream bridge suffices, and that the
-track joins.
+The content test verifies that the bypass reaches the far side while the landslide blocks the road,
+that the road and the yard can be reached after victory, and that the track joins.
 
 ### 7.11 Runic cave
 

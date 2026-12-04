@@ -408,7 +408,7 @@ islet_tiles.add(symbol["TREE_ROUND"])
 
 def check_ground(area, origin):
     """The rules of an outdoor map's ground: the player kept off the edge, every
-    marker reached, no walled-off ground and uncrowded scenery. Returns the tiles that the player
+    marker reached, no walled-off play space and uncrowded scenery. Returns the tiles that the player
     can stand on."""
     def at(x, y):
         return area.data[y * area.width + x]
@@ -418,7 +418,7 @@ def check_ground(area, origin):
     assert 0 not in area.data, "0x00 is a blank solid cell here, and no map paints it"
     assert 255 not in area.data, "the outdoor map has unpainted ground"
 
-    # The player cannot reach the edge of the map, and every marker and walkable cell is reachable.
+    # The player cannot reach the edge of the map, and every marker is reachable.
     ground = Ground(area)
     # A cave mouth or a mine door takes the player away as they step onto it, so no walk goes
     # through one to the raised ground behind it.
@@ -433,7 +433,7 @@ def check_ground(area, origin):
         if o["area"] == area.area and len(o["points"]) == 1:
             cell = position(name)
             assert cell in seen or any(step in seen for step in adjacent(cell)), f"{name} cannot be reached"
-    # Unreachable floor belongs to an enclosed plateau, a tiny forest gap or a grassy sea islet.
+    # Unreachable floor can be part of a plateau, a tiny forest gap or a grassy sea islet.
     cliff_outline = {
         index for index, tile in tiles.items() if tile["symbol"].startswith("CLIFF_") and tile["collision"]
     }
@@ -453,7 +453,12 @@ def check_ground(area, origin):
                     queue.append(step)
         if len(pocket) <= 2:
             continue
-        if at(*first) in islet_tiles and perimeter(pocket) & open_sea:
+        rim = perimeter(pocket)
+        map_rim = {(x, y) for x, y in rim if 0 <= x < area.width and 0 <= y < area.height}
+        # Raised ground behind a border cliff can continue off the map.
+        if rim - map_rim and any(at(*cell) in cliff_outline for cell in map_rim):
+            continue
+        if at(*first) in islet_tiles and rim & open_sea:
             islet = connected_tiles(first, islet_tiles)
             if len(islet) <= CHUNK_WIDTH * CHUNK_HEIGHT and perimeter(islet) <= open_sea:
                 continue
@@ -1067,7 +1072,7 @@ def check_north_walls(area):
         return area.data[y * area.width + x] if y >= 0 else 0
 
     def room(value):
-        return value != 255 and value not in walls and value not in EDGE_CELLS
+        return value not in (0, 255) and value not in walls and value not in EDGE_CELLS
 
     for y in range(area.height):
         for x in range(area.width):
@@ -1090,7 +1095,7 @@ def check_wall_tops(area):
         return area.data[y * area.width + x] if 0 <= x < area.width and y >= 0 else 0
 
     def room(value):
-        return value != 255 and value not in walls and value not in EDGE_CELLS
+        return value not in (0, 255) and value not in walls and value not in EDGE_CELLS
 
     for y in range(1, area.height):
         for x in range(area.width):
@@ -2078,7 +2083,7 @@ assert [watchtower.tiles[watchtower.data[y * watchtower.width + x]]["symbol"]
 assert any(step in beside_garrick for cell in cot for step in adjacent(cell)), "the cot cannot be faced"
 assert any(step in beside_garrick for step in adjacent(position("GarrickShelter")))
 
-# The landslide closes the only way south until the guardian falls, and the road then runs through.
+# The rocks close the paved road until the guardian falls. The hidden bypass reaches its far side.
 slide_left, slide_top = landslide[0]
 slide_north, slide_south = (slide_left, slide_top), (slide_left, slide_top + 7)
 assert slide_south[1] > SOUTHLANDS > slide_north[1]
@@ -2087,8 +2092,12 @@ rocks = [cell for cell in landslide if slide_top < cell[1] < slide_south[1]]
 assert all(tiles[at(*cell)]["collision"] for cell in rocks)
 assert all(tiles[at(slide_left + dx, slide_top)]["collision"] == 0 and (slide_left + dx, slide_top) in seen
            for dx in range(2)), "the rocks cannot be faced from the north"
-assert slide_south not in seen and not any(y >= SOUTHLANDS for _, y in seen), (
-    "the south can be reached while the guardian lies there")
+road_edges = perimeter(set(landslide))
+closed_road = standing_tiles(Ground(m).walk(slide_north, avoid=road_edges))
+assert slide_south not in closed_road, "the landslide can be crossed on the road before victory"
+assert slide_south in seen, "the hidden bypass does not reach the south side of the landslide"
+clear_road = standing_tiles(Ground(open_road).walk(slide_north, avoid=road_edges))
+assert slide_south in clear_road, "the road through the landslide is still blocked after victory"
 for y in range(slide_north[1], slide_south[1] + 1):
     cell = open_road.data[y * m.width + slide_left]
     assert tiles[cell]["symbol"] == "ROAD_NS" and (slide_left, y) in opened_seen, (slide_left, y)
@@ -2151,23 +2160,9 @@ assert any(y < SOUTHLANDS for _, y in town_decks), "the north road must reach th
 assert town_decks <= river, "the settlement bridges must span the village river"
 assert any(x >= 64 and y == m.height - 1 for x, y in river), "the village river has no southern outlet"
 
-# The lowland stream has two bridges, and either one alone leads across it.
-decks = {(x, y) for y in range(SOUTHLANDS, 96) for x in range(64) if at(x, y) in BRIDGES}
-crossings = []
-while decks:
-    first = decks.pop()
-    crossing, queue = {first}, deque([first])
-    while queue:
-        for step in adjacent(queue.popleft()):
-            if step in decks:
-                decks.remove(step)
-                crossing.add(step)
-                queue.append(step)
-    crossings.append(crossing)
-assert len(crossings) == 2
-
 # Ordinary wilderness encounters favor the open ground off the roads. The quarry work yard and
-# both stream bridges lie outside the southern enemies' movement.
+# the southwestern stream's bridge decks lie outside the southern enemies' movement.
+stream_decks = {(x, y) for y in range(SOUTHLANDS, 96) for x in range(64) if at(x, y) in BRIDGES}
 south_paving = {(x, y) for y in range(SOUTHLANDS, m.height) for x in range(m.width)
                 if tiles[open_road.data[y * m.width + x]]["symbol"].startswith(("ROAD_", "BRIDGE_"))}
 
@@ -2179,38 +2174,16 @@ def tile_distance(a, b):
 for spawns, roads in ((north_spawns, paving), (south_spawns, south_paving)):
     assert sum(min(tile_distance(position(name), road) for road in roads) >= 3
                for name in spawns) * 4 >= len(spawns) * 3
-protected_cells = yard.union(*crossings)
+protected_cells = yard | stream_decks
 for name, chase in south_spawns.items():
     cell = position(name)
-    assert cell in opened_seen - seen and tiles[at(*cell)]["collision"] == 0, name
+    assert cell in opened_seen and tiles[at(*cell)]["collision"] == 0, name
     for protected in protected_cells:
         if chase:
             assert tile_distance(cell, protected) > 6, (name, protected)
         else:
             assert tile_distance(cell, protected) > 2, (name, protected)
 
-
-opened_floor = {(x, y) for y in range(m.height) for x in range(m.width)
-                if tiles[open_road.data[y * m.width + x]]["collision"] == 0}
-
-
-def flood(blocked):
-    """The fully walkable tiles joined to the spawn once the road is open. Tile floods keep these
-    checks quick."""
-    reached, queue = {start}, deque([start])
-    while queue:
-        for step in adjacent(queue.popleft()):
-            if step in opened_floor and step not in blocked and step not in reached:
-                reached.add(step)
-                queue.append(step)
-    return reached
-
-
-across = flood(set()) - flood(crossings[0] | crossings[1])
-assert len(across) > 150, "the stream divides no ground"
-for crossing in crossings:
-    assert across - crossing <= flood(crossing), (
-        f"one bridge alone does not lead across the stream: {sorted(crossing)}")
 
 # Track joins: every arm of a rail meets an arm in the next cell. A cart stands on east-west track.
 RAIL_ARMS = {

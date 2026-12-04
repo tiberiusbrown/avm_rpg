@@ -63,8 +63,9 @@ opens only toward the village.
 
 Beyond the river the road runs on south across open meadow into country of scattered woods, a
 pond and an old camp, where creatures roam. The road leads toward Stonehaven, but the sleeping
-Stone Guardian lies across it in the shape of a landslide. At the only fork, a branch runs west
-to an old stone watchtower with a cot for the watch. At the eastern edge of the countryside,
+Stone Guardian lies across it in the shape of a landslide. A hidden route leads around it into
+the lowlands. At the only fork in the paved road, a branch runs west to an old stone watchtower
+with a cot for the watch. At the eastern edge of the countryside,
 a broken ring of weathered stones stands against the trees and cliffs. It is one of many old
 monuments scattered across the region.
 Someone in a neighboring settlement may know more about such monuments.
@@ -82,7 +83,7 @@ Beetles roam the old cutting, and bats and a ghost haunt the ground near the loa
 ## The southern lowlands
 
 South of the quarry and the landslide the land opens out, unlike the walled valley around the
-village: meadows, scattered woods and a stream crossed by two bridges, a great old oak in a clearing
+village: meadows, scattered woods and a stream crossed by a bridge, a great old oak in a clearing
 of its own, and quiet nooks under low crags. The south road crosses the stream and dwindles
 to broken paving in a wildflower meadow. Low ridges, wooded hollows and stretches of water
 shelter its southern edge. The eastern branch reaches a fortress settlement on the river

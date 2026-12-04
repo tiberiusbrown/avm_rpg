@@ -1123,6 +1123,8 @@ author a map by hand.
   if there were more of the same outside. The map edge counts as water for water pieces,
   as raised for cliff pieces, and as a matching seam for tree pieces. Place half a tree at
   the edge, run a river off it, and leave a plateau open toward it.
+  The content test allows unreachable ground that touches both the map edge and a cliff
+  piece with collision. Reachable ground must still stop short of the map edge.
 - **Close gaps with full rocks.** Where a barrier breaks, as at a cave in a cleft or a
   rockfall across a road, put fully solid rocks in the gap, so no walkable sliver leads
   through. The content test floods from the spawn and fails if any edge cell can be reached.
