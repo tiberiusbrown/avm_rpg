@@ -39,9 +39,11 @@ Eliza wanders where her policy places her, and Bram holds the bridge. Every resi
 is delivered through `npc_dialog` after `npc_talk`.
 
 A recruit joins the four-member party through `party_add` at full HP and AP
-(`party_new_member`); recruitment retires its map actor immediately, and party membership
-prevents it from being cast again, including after an area change or save restoration. No
-authored character is a recruit yet. Maximum HP is derived by `party_max_hp` from the base of
+(`party_new_member`), or through `party_recruit` for Garrick, which can restore his progress.
+Recruitment retires the resident immediately and starts a follower at its last position.
+Party membership keeps the resident out of the eight-slot pool, including after an area
+change or save restoration. Followers are drawn separately and their positions are transient.
+Maximum HP is derived by `party_max_hp` from the base of
 12, level bonuses and equipped bonuses. Maximum AP is 4. Saves validate the party count, unique
 NPC identities, statistics and both perk ranks. The pause menu's Party panel shows one page per
 member, turned with left and right, and freezes world simulation while it eases in and out.

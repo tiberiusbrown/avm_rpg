@@ -50,6 +50,11 @@ struct TileRegion {
     TilePos origin;
     uint8_t width, height;
 
+    // Zero-based offsets inside the region.
+    constexpr TilePos tile_at(uint8_t dx, uint8_t dy) const {
+        return {origin.area, (uint8_t)(origin.x + dx), (uint8_t)(origin.y + dy)};
+    }
+
     constexpr bool contains(TilePos tile) const {
         return tile.area == origin.area && tile.x >= origin.x && tile.y >= origin.y &&
                (uint16_t)tile.x < (uint16_t)origin.x + width &&

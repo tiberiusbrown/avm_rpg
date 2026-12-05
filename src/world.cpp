@@ -1,5 +1,6 @@
 #include "encounter.h"
 #include "chunk.h"
+#include "companions.h"
 #include "hazard.h"
 #include "logic/npc_logic.h"
 #include "quest.h"
@@ -673,12 +674,16 @@ bool update_visible_world(uint8_t pressed, bool simulate) {
     // never runs inside a stage, so it cannot reenter the world update.
     quest_settle();
     RPG_PHASE(6);
+    if(simulate && !teleported && !(pressed & BTN_A))
+        companions_update();
     game.previous_player_tile = {game.area,
                                  (uint8_t)((game.player.x + FOOT_CENTER_X) >> TILE_SHIFT),
                                  (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT)};
     game.discover_player_chunks();
-    if(teleported)
+    if(teleported) {
+        companions_regroup();
         fade_world_in();
+    }
     return teleported;
 }
 
@@ -700,6 +705,7 @@ static bool world_begin(uint8_t area, uint16_t x, uint16_t y, DIRECTION facing) 
     encounter_restore();
     game.dimensions = {a->width, a->height};
     game.player = {x, y, facing, 0};
+    companions_regroup();
     game.previous_player_tile = {area, (uint8_t)((x + FOOT_CENTER_X) >> TILE_SHIFT),
                                  (uint8_t)((y + FOOT_CENTER_Y) >> TILE_SHIFT)};
     return true;

@@ -275,6 +275,7 @@ class Map:
     objects: list
     spawn: str
     routes: list
+    companion_exclusions: list
     tileset: str = "world"
     tiles: dict = None
 
@@ -428,6 +429,7 @@ def load_world(root):
         for local, tile in records.items():
             gids[first + local] = tile["runtime"]
         data, objects, routes, layers = [255] * (w * h), [], [], 0
+        companion_exclusions = []
         for child in node:
             require(
                 child.tag in ("properties", "tileset", "layer", "objectgroup"),
@@ -495,10 +497,11 @@ def load_world(root):
                 layers += 1
                 continue
             require(
-                child.get("name") in ("Logic", "Locations", "Routes"),
+                child.get("name") in ("Logic", "Locations", "Routes", "Companion Exclusions"),
                 path,
-                "name object layers Logic, Locations or Routes",
+                "name object layers Logic, Locations, Routes or Companion Exclusions",
             )
+            exclusion_layer = child.get("name") == "Companion Exclusions"
             for obj in child.findall("object"):
                 if child.get("name") == "Routes":
                     where = f"{path}:{obj.get('name')}"
@@ -623,6 +626,18 @@ def load_world(root):
                     "feature footprint extends outside the logical map",
                 )
                 props = properties(obj, where)
+                if exclusion_layer:
+                    require(
+                        name is None
+                        and not props
+                        and len(obj) == 0
+                        and ow > 0
+                        and all(v % TILE_SIZE == 0 for v in (x, y, ow, oh)),
+                        where,
+                        "companion exclusions must be unnamed tile-aligned rectangles without properties",
+                    )
+                    companion_exclusions.append(tuple(int(v // TILE_SIZE) for v in (x, y, ow, oh)))
+                    continue
                 require(
                     set(props) <= {"handler"},
                     where,
@@ -667,28 +682,18 @@ def load_world(root):
                     else ty + 1
                 )
                 rw, rh = right - tx, bottom - ty
-                cells = [
-                    (cx, cy) for cy in range(ty, bottom) for cx in range(tx, right)
-                ]
+                if name:
+                    location_symbol = name + "Region" if ow else name
+                elif ow:
+                    location_symbol = f"GENERATED_REGION_{area}_{len(objects)}"
+                else:
+                    location_symbol = f"GENERATED_TILE_{area}_{len(objects)}_0"
                 points = [
-                    dict(
-                        name=(name if len(cells) == 1 else f"{name}_{i}")
-                        if name
-                        else None,
-                        symbol=(
-                            f"positions::{name}"
-                            if len(cells) == 1
-                            else f"positions::{name}_{i}"
-                        )
-                        if name
-                        else f"GENERATED_TILE_{area}_{len(objects)}_{i}",
-                        tx=cx,
-                        ty=cy,
-                    )
-                    for i, (cx, cy) in enumerate(cells)
+                    dict(tx=cx, ty=cy) for cy in range(ty, bottom) for cx in range(tx, right)
                 ]
                 record = dict(
                     name=name,
+                    symbol=location_symbol,
                     index=len(objects),
                     tx=tx,
                     ty=ty,
@@ -719,6 +724,7 @@ def load_world(root):
                 ),
                 p.get("spawn"),
                 sorted(routes, key=lambda r: r["name"]),
+                companion_exclusions,
                 tileset_name,
                 metadata,
             )
@@ -739,16 +745,13 @@ def load_world(root):
         )
     symbols = set()
     for o in names.values():
-        emitted = [point["name"] for point in o["points"]]
-        if o["rectangle"]:
-            emitted.append(o["name"] + "Region")
-        for symbol in emitted:
-            require(
-                symbol not in symbols,
-                o["where"],
-                f"duplicate generated identifier {symbol}",
-            )
-            symbols.add(symbol)
+        symbol = o["symbol"]
+        require(
+            symbol not in symbols,
+            o["where"],
+            f"duplicate generated identifier {symbol}",
+        )
+        symbols.add(symbol)
     for m in maps:
         tile_owners = {}
         for o in m.objects:
@@ -1202,6 +1205,25 @@ def tile_phase_sheets(metadata, exported=None):
     ]
 
 
+def location_definition(obj):
+    origin = f"{{{obj['area']}, {obj['tx']}, {obj['ty']}}}"
+    if obj["rectangle"]:
+        return (
+            f"inline constexpr TileRegion {obj['symbol']}"
+            f"{{{origin}, {obj['rw']}, {obj['rh']}}};"
+        )
+    return f"inline constexpr TilePos {obj['symbol']}{origin};"
+
+
+def handler_position(obj, point):
+    symbol = obj["symbol"]
+    if obj["name"]:
+        symbol = f"positions::{symbol}"
+    if obj["rectangle"]:
+        return f"{symbol}.tile_at({point['tx'] - obj['tx']}, {point['ty'] - obj['ty']})"
+    return symbol
+
+
 def export_world(root=ROOT):
     maps, metadata, names = load_world(root)
     prologue = "/* Generated from TMX/TSX; do not edit. */\n"
@@ -1307,20 +1329,7 @@ def export_world(root=ROOT):
         '#include "world_types.h"',
         "namespace positions {",
     ]
-    for name, o in sorted(names.items()):
-        for point in o["points"]:
-            positions.append(
-                f"inline constexpr TilePos {point['name']}{{{o['area']}, {point['tx']}, {point['ty']}}};"
-            )
-        if o["rectangle"]:
-            positions.append(
-                f"inline constexpr TileRegion {name}Region"
-                + "{{"
-                + f"{o['area']}, {o['tx']}, {o['ty']}"
-                + "}, "
-                + f"{o['rw']}, {o['rh']}"
-                + "};"
-            )
+    positions.extend(location_definition(o) for _, o in sorted(names.items()))
     positions.append("}")
     route_header = [prologue, "#pragma once", '#include "npc.h"', "namespace routes {"]
     route_source = [prologue, '#include "npc_routes.h"']
@@ -1379,7 +1388,7 @@ def export_world(root=ROOT):
         "// One AMBIENT_CLASS per tile, in 256-entry blocks like TILE_COLLISION.",
         "extern uint8_t const PROGMEM TILE_AMBIENT[];",
     ]
-    assets = [prologue, '#include "world_assets.h"', '#include "chunk.h"']
+    assets = [prologue, '#include "world_assets.h"', '#include "chunk.h"', '#include "companions.h"']
     for m in maps:
         prefix = m.symbol
         for field, value in (
@@ -1458,6 +1467,23 @@ def export_world(root=ROOT):
     ]
     assets += [f"        case {m.area}: return &{m.symbol}_AREA;" for m in maps]
     assets += ["        default: return nullptr;", "    }", "}"]
+    assets += ["bool companion_excluded(TilePos tile) {"]
+    exclusions = [m for m in maps if m.companion_exclusions]
+    if exclusions:
+        assets += ["    switch(tile.area) {"]
+        for m in exclusions:
+            bounds = [
+                f"((uint8_t)(tile.x - {x}) < {w} && (uint8_t)(tile.y - {y}) < {h})"
+                for x, y, w, h in sorted(set(m.companion_exclusions))
+            ]
+            assets += [
+                f"        case {m.area}:",
+                "            return " + " ||\n                   ".join(bounds) + ";",
+            ]
+        assets += ["        default: return false;", "    }"]
+    else:
+        assets += ["    (void)tile;", "    return false;"]
+    assets += ["}"]
 
     def entries(m, cx, cy):
         return [
@@ -1474,19 +1500,10 @@ def export_world(root=ROOT):
         '#include "chunk.h"',
         '#include "map_positions.h"',
     ]
-    private_points = [
-        (o, point)
-        for m in maps
-        for o in m.objects
-        if o["handler"] and not o["name"]
-        for point in o["points"]
-    ]
-    if private_points:
+    private_locations = [o for m in maps for o in m.objects if o["handler"] and not o["name"]]
+    if private_locations:
         defaults.append("namespace {")
-        for o, point in private_points:
-            defaults.append(
-                f"inline constexpr TilePos {point['symbol']}{{{o['area']}, {point['tx']}, {point['ty']}}};"
-            )
+        defaults.extend(location_definition(o) for o in private_locations)
         defaults.append("}")
     handler_names = sorted(
         {o["handler"] for m in maps for o in m.objects if o["handler"]}
@@ -1540,7 +1557,7 @@ def export_world(root=ROOT):
     # grows with the areas rather than with the areas times the sites.
     for m in maps:
         sites = [
-            f"    MapSite<{point['symbol']}, MapOperation_{o['handler']}>"
+            f"    MapSite<{handler_position(o, point)}, MapOperation_{o['handler']}>"
             for o in m.objects
             if o["handler"]
             for point in o["points"]

@@ -17,9 +17,9 @@ collision masks, objects and handlers. This guide covers what is particular to d
 - `assets/maps/laser_vault.tmx` and `inscription_shrine.tmx`: the village's two dungeons. Each
   dungeon is a map of its own, an area with its own header and sources under `src/logic/`
   (`area_laser_vault.h`, `area_inscription_shrine.h`), and a
-  [debug start](../../docs/content_authoring.md#debug-starts). Its header lists its way out in a
-  `DungeonLink` table, which the `Rooms` table of `src/quest_runtime.cpp` names for quest
-  guidance.
+  [debug start](../../docs/content_authoring.md#debug-starts). Its header declares
+  `handler_impl::AREA_EXIT<AREA>` with the inside exit marker for quest guidance throughout
+  the area.
 - `assets/maps/barn_cellar.tmx` is the saw cellar beneath the village storehouse.
 - `assets/maps/ritual.tmx`: the ritual chamber of the opening cutscene. Dungeon battlefields use
   this tileset too.

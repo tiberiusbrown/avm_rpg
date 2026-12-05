@@ -8,6 +8,7 @@
 // at many sampled positions, and every route it finds is walked by the engine.
 #include "rpg.h"
 #include "chunk.h"
+#include "companions.h"
 #include "dialog.h"
 #include "equipment.h"
 #include "hazard.h"
@@ -15,6 +16,7 @@
 #include "logic/debug_start.h"
 #include "logic/shockwave.h"
 #include "map_positions.h"
+#include "npc.h"
 #include "overlay.h"
 #include "quest.h"
 #include "runtime_workspace.h"
@@ -460,7 +462,7 @@ static void model_matches_engine() {
 
 static void spikes() {
     // A field's tiles follow its clock: standing, at rest and rattling.
-    TilePos const field_tile = positions::CrystalCaveSpikesA_0;
+    TilePos const field_tile = positions::CrystalCaveSpikesARegion.tile_at(0, 0);
     Spot const strip = on_tile(26, 22);
     stand_at(strip, 0);
     CHECK(cached_tile(field_tile) == CAVE_TILE_SPIKES_UP);
@@ -737,11 +739,40 @@ static void courses() {
 
 // The engine walks each route that the searches find, the whole way to the vault and back again
 // through the obstacles, from several moments, and never takes the traveler.
-static void walk_through(uint16_t start) {
+static void check_follower_distance(int tiles) {
+    for(uint8_t i = 0; i < companion_count(); ++i) {
+        Actor const& follower = companion_actor(i);
+        int const distance = abs((int)game.player.x - follower.x) +
+                             abs((int)game.player.y - follower.y);
+        if(distance > tiles * TILE)
+            fprintf(stderr, "slot %u at %u,%u, player at %u,%u\n", i, follower.x, follower.y,
+                    game.player.x, game.player.y);
+        CHECK(distance <= tiles * TILE);
+    }
+}
+
+static bool check_follower_step(Actor const& before, uint8_t index) {
+    Actor const& after = companion_actor(index);
+    unsigned const distance = abs((int)after.x - before.x) + abs((int)after.y - before.y);
+    if(distance > PLAYER_PIXELS_PER_FRAME) {
+        CHECK(!after.walking && !npc_visible(before.x, before.y) && !npc_visible(after.x, after.y));
+        return true;
+    }
+    return false;
+}
+
+static void walk_through(uint16_t start, bool with_party = false) {
     debug_start_crystal_cave();
     update_visible_world(0, false);
     CHECK(player_at(WAY[0]));
+    if(with_party) {
+        CHECK(party_recruit(NPC_GARRICK));
+        // Garrick is the only authored recruit. Fill the other two slots to test the formation.
+        CHECK(party_add(party_new_member(NPC_ELIZA, MOVEMENT_STEP, ATTACK_STRIKE)));
+        CHECK(party_add(party_new_member(NPC_BRAM, MOVEMENT_STEP, ATTACK_STRIKE)));
+    }
     game.ticks = start;
+    unsigned arrivals = 0;
     Spot at = WAY[0];
     for(unsigned step = 1; step < 2 * WAY_SPOTS - 1; ++step) {
         unsigned const target = step < WAY_SPOTS ? step : 2 * WAY_SPOTS - 2 - step;
@@ -750,12 +781,115 @@ static void walk_through(uint16_t start) {
         Spot reached{};
         CHECK(search(rhythm, at, game.ticks, WAY[target], 1024, &route, &reached) >= 0);
         for(uint8_t held : route) {
+            Actor before[COMPANION_CAPACITY];
+            for(uint8_t i = 0; i < companion_count(); ++i)
+                before[i] = companion_actor(i);
             game_update(held);
             CHECK(!player_defeated());
+            if(with_party)
+                for(uint8_t i = 0; i < companion_count(); ++i) {
+                    arrivals += check_follower_step(before[i], i);
+                    Actor const& follower = companion_actor(i);
+                    TilePos const foot{CAVE, (uint8_t)((follower.x + FOOT_CENTER_X) >> TILE_SHIFT),
+                                       (uint8_t)((follower.y + FOOT_CENTER_Y) >> TILE_SHIFT)};
+                    CHECK(!companion_excluded(foot));
+                }
         }
         CHECK(player_at(reached) && game.area == CAVE);
         at = reached;
     }
+    if(with_party)
+        CHECK(arrivals >= COMPANION_CAPACITY);
+}
+
+static void recruiting_and_dismissing() {
+    debug_start(DEBUG_START_GARRICK_HOME);
+    update_visible_world(0, false);
+    Npc const* resident = npc_find(NPC_GARRICK);
+    CHECK(resident && game.party.count == 1);
+    Actor const before = resident->actor;
+    CHECK(party_recruit(NPC_GARRICK));
+    CHECK(!npc_find(NPC_GARRICK) && game.party.count == 2);
+    CHECK(companion_actor(0).x == before.x && companion_actor(0).y == before.y);
+
+    CHECK(party_dismiss(1) && game.party.count == 1);
+    world_enter(positions::GarrickHomeSite.area, game.player.x, game.player.y, NORTH);
+    CHECK(npc_find(NPC_GARRICK));
+}
+
+static void open_formation() {
+    debug_start_crystal_cave();
+    CHECK(party_recruit(NPC_GARRICK));
+    CHECK(party_add(party_new_member(NPC_ELIZA, MOVEMENT_STEP, ATTACK_STRIKE)));
+    CHECK(party_add(party_new_member(NPC_BRAM, MOVEMENT_STEP, ATTACK_STRIKE)));
+    TilePos const chest = positions::CrystalCaveChest;
+    world_enter(CAVE, (chest.x + 6) * TILE, (chest.y + 1) * TILE, EAST);
+    for(uint8_t i = 0; i < 2 * TILE; ++i)
+        game_update(BTN_RIGHT);
+    for(uint8_t i = 0; i < 3 * TILE; ++i)
+        game_update(0);
+    CHECK(companion_count() == 3);
+    CHECK(companion_actor(0).y < game.player.y && companion_actor(1).y > game.player.y);
+    CHECK(companion_actor(2).x < companion_actor(0).x &&
+          companion_actor(2).x < companion_actor(1).x);
+    check_follower_distance(3);
+
+    unsigned walking_frames = 0;
+    for(unsigned frame = 0; frame < 400; ++frame) {
+        game_update(0);
+        bool walking = false;
+        for(uint8_t i = 0; i < companion_count(); ++i) {
+            Actor const& actor = companion_actor(i);
+            walking |= actor.walking;
+            for(uint8_t j = 0; j < i; ++j) {
+                Actor const& other = companion_actor(j);
+                CHECK(!npc_overlap(actor.x, actor.y, other.x, other.y));
+            }
+        }
+        walking_frames += walking;
+    }
+    CHECK(walking_frames > 0 && walking_frames < 100);
+}
+
+static void offscreen_arrival_and_vault_idle() {
+    debug_start_crystal_cave();
+    CHECK(party_recruit(NPC_GARRICK));
+    TilePos const chest = positions::CrystalCaveChest;
+    world_enter(CAVE, (chest.x + 9) * TILE, (chest.y + 1) * TILE, WEST);
+    // Leave Garrick east of the cache without entering a passage or finishing a crossing.
+    game.player.x = (chest.x + 1) * TILE;
+    bool arrived = false, visible_after_arrival = false;
+    for(uint8_t frame = 0; frame < 4 * TILE; ++frame) {
+        Actor const before = companion_actor(0);
+        game_update(0);
+        Actor const& after = companion_actor(0);
+        if(check_follower_step(before, 0)) {
+            CHECK(!arrived && after.x < before.x);
+            CHECK(after.x >= camera.x + DISPLAY_TILE_WIDTH * TILE);
+            arrived = true;
+        }
+        visible_after_arrival |= arrived && npc_visible(after.x, after.y);
+    }
+    CHECK(arrived && visible_after_arrival);
+
+    // Alden stops below the vault chest, with Garrick initially on the lower right.
+    world_enter(CAVE, (chest.x + 3) * TILE, (chest.y + 2) * TILE, NORTH);
+    game.player.x = (chest.x + 1) * TILE;
+    game.player.y = chest.y * TILE + TILE / 2;
+    int previous_direction = 0;
+    unsigned reversals = 0;
+    for(unsigned frame = 0; frame < 12 * TILE; ++frame) {
+        uint16_t const y = companion_actor(0).y;
+        game_update(0);
+        uint16_t const next = companion_actor(0).y;
+        if(next == y)
+            continue;
+        int const direction = next > y ? 1 : -1;
+        if(frame >= 4 * TILE && previous_direction && direction != previous_direction)
+            ++reversals;
+        previous_direction = direction;
+    }
+    CHECK(reversals <= 2);
 }
 
 // Walks one way until the traveler stops, or passes into another area.
@@ -887,6 +1021,10 @@ int main() {
     courses();
     for(uint16_t start : {0, 64, 150, 201})
         walk_through(start);
+    walk_through(64, true);
+    recruiting_and_dismissing();
+    open_formation();
+    offscreen_arrival_and_vault_idle();
     passages();
     vault_and_shortcut();
     attempts();

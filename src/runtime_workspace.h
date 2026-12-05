@@ -77,6 +77,8 @@ struct CameraFollow {
     uint8_t steps;
 };
 
+inline constexpr uint8_t CAMERA_CONFIRM_STEPS = 4;
+
 // Camera comes first, so every member starts at the same offset on the host and on the AVM. The
 // quest state comes last: its pointers are wider on the host, so a host copy of the workspace
 // differs from the guest's only there.
@@ -154,7 +156,7 @@ static_assert(offsetof(CutsceneStage, cache) ==
 #ifdef RPG_AVM
 static_assert(sizeof(BattleWorkspace) == 270, "the battle search has a fixed capacity");
 static_assert(sizeof(ChunkPlan) == 8 + 4 * (1 + CHUNK_PLAN_CAPACITY), "byte-sized plan entries");
-static_assert(sizeof(QuestWorkspace) == 3 * 7 + 1 + 2 + QUEST_BYTES + 3, "byte-sized quest state");
+static_assert(sizeof(QuestWorkspace) == 3 * 7 + 1 + 2 + QUEST_BYTES + 6, "byte-sized quest state");
 static_assert(sizeof(ExplorationWorkspace) ==
                   132 + sizeof(ChunkPlan) + 3 + sizeof(TileOverlay) + sizeof(CameraFollow) +
                       sizeof(QuestWorkspace),

@@ -15,9 +15,7 @@ template <> struct AreaPassages<AREA_BARN_CELLAR> {
     };
 };
 
-inline constexpr DungeonLink BARN_CELLAR_LINKS[] = {
-    {positions::BarnCellarLadder, positions::BarnCellarRoomsRegion},
-};
+template <> inline constexpr TilePos AREA_EXIT<AREA_BARN_CELLAR> = positions::BarnCellarLadder;
 
 template <> struct AreaMessages<AREA_BARN_CELLAR> {
     static constexpr Message TABLE[] = {

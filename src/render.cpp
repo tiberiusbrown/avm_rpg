@@ -532,14 +532,14 @@ RPG_NOINLINE static void draw_tile_overlay(Camera shown) {
 // Actors in ascending foot order, so a lower actor covers a higher one.
 RPG_NOINLINE static void draw_actors(Camera c) {
     avm_set_sprite(ACTOR_SPRITES);
-    uint8_t order[NPC_CAPACITY + 1];
+    uint8_t order[ACTOR_DRAW_CAPACITY];
     uint8_t count = actor_draw_order(order);
     for(uint8_t i = 0; i < count; ++i) {
         uint8_t slot = order[i];
         Actor const& actor = actor_in_draw_slot(slot);
         int16_t x = (int16_t)actor.x - (int16_t)c.x, y = (int16_t)actor.y - (int16_t)c.y;
         uint8_t row = 0;
-        if(slot != PLAYER_DRAW_SLOT) {
+        if(slot < PLAYER_DRAW_SLOT) {
             Npc const& npc = game.npcs.actors[slot];
             row = npc_sprite_row(npc);
             // A static object draws its own image, which leaves the selected sheet alone.
@@ -547,6 +547,8 @@ RPG_NOINLINE static void draw_actors(Camera c) {
                 avm_draw_sprite_plus_mask(x, y, NPC_STATIC_SPRITES, row);
                 continue;
             }
+        } else if(slot > PLAYER_DRAW_SLOT) {
+            row = npc_definition(companion_id(slot - FIRST_COMPANION_DRAW_SLOT))->sprite_row;
         }
         avm_draw_plus_mask(x, y, actor_frame(actor, row, game.ticks));
     }

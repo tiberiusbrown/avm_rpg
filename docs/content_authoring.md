@@ -245,6 +245,9 @@ relevant configuration, including dead ends, reverse entry, changing a
 lever twice, returning through a hazard, and loading a save after leaving.
 Preserve a way out.
 
+For an interior that occupies a whole area, declare `handler_impl::AREA_EXIT<AREA>` with its inside
+exit marker. Use a room region for quest guidance when multiple interiors share an area.
+
 A puzzle dungeon allows [no saving](game_logic.md#16-pause-menu-unlocks):
 leave its area out of `area_allows_saving` (`src/save_areas.h`), where only the
 outdoors and friendly interiors are listed. Where the way to the far end is
@@ -301,6 +304,9 @@ and these rules:
 - **Prove it natively.** Search the positions and ticks to show that every course can be crossed
   both ways from any tick, that none can be walked around, and replay the routes through the
   engine, as `tests/test_crystal_cave.cpp` does.
+- **Mark ground companions should avoid.** Draw unnamed, tile-aligned rectangles on the
+  `Companion Exclusions` object layer. Cover the whole area a hazard can strike and leave
+  approach tiles outside the rectangles.
 
 ### Debug starts
 
@@ -349,6 +355,10 @@ head toward the camp to find the rats again.
 
 **`DEBUG_START_RUNIC_CAVE`** starts just inside the burial chamber with its original block
 arrangement and the treasure gate closed.
+
+**`DEBUG_START_CRYSTAL_CAVE_PARTY`** starts one tile south of the cave entrance, facing north with
+Garrick, Eliza, and Brenna in the party. The cave begins with its chest unopened and its shortcut
+closed.
 
 **`DEBUG_START_SOUTHERN_MINE`** starts just inside the southern mine, in the skeleton's gallery, with
 both gates shut and no creature defeated. Every quest is done and the stone guardian has fallen. The

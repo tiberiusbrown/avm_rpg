@@ -21,7 +21,7 @@
 0,0,0,0,0,0,10,2,2,14,2,9,0,0,0,0,0,0,0
 </data>
   </layer>
-  <objectgroup id="2" name="Logic">
+  <objectgroup id="2" name="Logic" color="#0080ff">
     <object id="1" name="LaserVaultExit" x="152" y="168">
       <properties>
         <property name="handler" value="take_passage" />
@@ -94,8 +94,6 @@
       </properties>
     </object>
     <object id="15" name="LaserVaultFloor" x="16" y="16" width="224" height="96">
-    </object>
-    <object id="16" name="LaserVaultRooms" x="16" y="16" width="272" height="144">
     </object>
     <object id="17" name="LaserVaultSpawn" x="120" y="152">
       <point />

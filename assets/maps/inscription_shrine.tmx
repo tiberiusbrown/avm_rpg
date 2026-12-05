@@ -24,14 +24,12 @@
 10,2,2,2,2,2,2,2,2,2,2,9,0,0,0,0,0,0,0,0,0
 </data>
   </layer>
-  <objectgroup id="2" name="Logic">
+  <objectgroup id="2" name="Logic" color="#0080ff">
     <object id="1" name="InscriptionShrineLadder" x="120" y="136">
       <properties>
         <property name="handler" value="inscription_shrine_ladder" />
       </properties>
       <point />
-    </object>
-    <object id="2" name="InscriptionShrineRooms" x="16" y="16" width="304" height="192">
     </object>
     <object id="3" name="InscriptionShrineEntrancePlaque" x="40" y="136">
       <properties>

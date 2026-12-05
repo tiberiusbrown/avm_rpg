@@ -1,4 +1,5 @@
 #include "encounter.h"
+#include "companions.h"
 
 #include "logic/enemy_catalog.h"
 
@@ -127,6 +128,7 @@ RPG_NOINLINE PLAY_EXIT encounter_run() {
     npc_retire_enemy(id);
     Hooks::victory(id);
     world_reclaim_workspace();
+    companions_regroup();
     fade_world_in();
     Hooks::after(id);
     active_enemy = NPC_NONE;

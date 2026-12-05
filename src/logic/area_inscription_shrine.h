@@ -15,9 +15,7 @@
 
 namespace handler_impl {
 
-inline constexpr DungeonLink INSCRIPTION_SHRINE_LINKS[] = {
-    {positions::InscriptionShrineLadder, positions::InscriptionShrineRoomsRegion},
-};
+template <> inline constexpr TilePos AREA_EXIT<AREA_INSCRIPTION_SHRINE> = positions::InscriptionShrineLadder;
 
 // The way in is the trapdoor of the abandoned house, which its dresser covers.
 template <> struct AreaPassages<AREA_INSCRIPTION_SHRINE> {

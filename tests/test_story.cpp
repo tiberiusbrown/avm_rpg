@@ -529,7 +529,7 @@ static void houses() {
         CHECK(game.area == link.exit.area);
         CHECK(sfx_stub_count() && sfx_stub_record(0).effect == SFX_DOOR_OPEN);
         CHECK(game.player.x == link.exit.x * TILE && game.player.y == (link.exit.y - 1) * TILE);
-        CHECK(game.player_is_in_region(link.rooms) &&
+        CHECK((!link.rooms.origin.area || game.player_is_in_region(link.rooms)) &&
               player_terrain_clear(game.player.x, game.player.y));
         for(unsigned i = 0; i < 2 * TILE && game.area == link.exit.area; ++i)
             game_update(BTN_DOWN);
@@ -559,18 +559,21 @@ static void ways_out() {
     };
     for(unsigned pass = 0; pass < 2; ++pass) {
         for(auto const& link : handler_impl::HOUSE_LINKS)
-            leads_out(link.rooms, link.exit);
+            if(link.rooms.origin.area)
+                leads_out(link.rooms, link.exit);
         stand_in(positions::PlayerStart);
         CHECK(quest_exploration_marker(marker) && marker == objective);
         for(auto const& link : handler_impl::CAVE_LINKS)
             leads_out(link.rooms, link.exit);
-        for(auto const& link : handler_impl::LASER_VAULT_LINKS)
-            leads_out(link.rooms, link.exit);
-        for(auto const& link : handler_impl::INSCRIPTION_SHRINE_LINKS)
-            leads_out(link.rooms, link.exit);
-        for(auto const& link : handler_impl::SOUTHERN_MINE_LINKS)
-            leads_out(link.rooms, link.exit);
-        // A battle or a cutscene overwrites the room range that the workspace keeps.
+        for(TilePos exit : {positions::BarnExit, positions::WatchtowerExit, positions::LaserVaultExit,
+                            positions::InscriptionShrineLadder, positions::CrystalCaveExit,
+                            positions::RunicCaveExit, positions::BarnCellarLadder,
+                            positions::SouthernMineExit}) {
+            Area const* area = world_area(exit.area);
+            // The cave floors start inside their map boundaries. Guidance applies to the whole area.
+            leads_out({{exit.area, 0, 0}, area->width, area->height}, exit);
+        }
+        // A battle or a cutscene overwrites the cached exit lookup.
         memset(&runtime_workspace, 0xA5, sizeof(runtime_workspace));
         quest_resume_after_battle();
         world_reclaim_workspace();
@@ -957,9 +960,8 @@ static void missing_watchman() {
     quiet_frames(2);
     CHECK(at_site(NPC_GARRICK, positions::GarrickShelter));
     game.party.members[0].hp = 1;
-    stand({positions::WatchtowerCot_0.area, (uint8_t)(positions::WatchtowerCot_0.x + 1),
-           positions::WatchtowerCot_0.y},
-          WEST);
+    constexpr TilePos cot = positions::WatchtowerCotRegion.origin;
+    stand({cot.area, (uint8_t)(cot.x + 1), cot.y}, WEST);
     frame();
     line_count = 0;
     game_update(0, BTN_A);
@@ -1746,7 +1748,7 @@ static void inn() {
     constexpr TileRegion counter = positions::InnCounterRegion;
     constexpr TilePos lobby{counter.origin.area, positions::InnkeeperPost.x,
                             (uint8_t)(counter.origin.y + 1)};
-    constexpr TilePos bed = positions::InnBed_1;
+    constexpr TilePos bed = positions::InnBedRegion.tile_at(0, 1);
     constexpr TilePos beside{bed.area, (uint8_t)(bed.x - 1), bed.y};
 
     // Turning the offer down, and offering too little, reserve nothing.
@@ -1772,7 +1774,9 @@ static void inn() {
         DIRECTION facing;
     };
 
-    constexpr TilePos a = positions::InnBedA_1, b = positions::InnBedB_1, c = positions::InnBedC_1;
+    constexpr TilePos a = positions::InnBedARegion.tile_at(0, 1),
+                      b = positions::InnBedBRegion.tile_at(0, 1),
+                      c = positions::InnBedCRegion.tile_at(0, 1);
     for(Approach const& taken : {Approach{{a.area, a.x, (uint8_t)(a.y + 1)}, NORTH},
                                  Approach{{b.area, (uint8_t)(b.x - 1), b.y}, EAST},
                                  Approach{{c.area, c.x, (uint8_t)(c.y + 1)}, NORTH}}) {
@@ -1869,10 +1873,10 @@ static unsigned shrine_markings(Marking (&out)[32]) {
         SHRINE_SEAL seal;
     };
 
-    for(Clue clue : {Clue{positions::InscriptionShrineDiamondClue_0, SEAL_DIAMOND},
-                     Clue{positions::InscriptionShrineCircleClue_0, SEAL_CIRCLE},
-                     Clue{positions::InscriptionShrineTriangleClue_0, SEAL_TRIANGLE},
-                     Clue{positions::InscriptionShrineSquareClue_0, SEAL_SQUARE}}) {
+    for(Clue clue : {Clue{positions::InscriptionShrineDiamondClueRegion.tile_at(0, 0), SEAL_DIAMOND},
+                     Clue{positions::InscriptionShrineCircleClueRegion.tile_at(0, 0), SEAL_CIRCLE},
+                     Clue{positions::InscriptionShrineTriangleClueRegion.tile_at(0, 0), SEAL_TRIANGLE},
+                     Clue{positions::InscriptionShrineSquareClueRegion.tile_at(0, 0), SEAL_SQUARE}}) {
         out[count++] = {clue.symbol, (uint8_t)(OVERLAY_RUNE_DIAMOND + (uint8_t)clue.seal)};
         out[count++] = {{clue.symbol.area, (uint8_t)(clue.symbol.x + 1), clue.symbol.y},
                         (uint8_t)(OVERLAY_RUNE_ONE + shrine_seal_place(clue.seal))};
@@ -1955,7 +1959,7 @@ static void touch(uint8_t tx, uint8_t ty, DIRECTION facing) {
 // The hall of seals: its north row, its row between the pairs of seals, and the column west of
 // its shortcut, which the passage from the cursed floor leads into.
 static constexpr uint8_t HALL_NORTH = positions::InscriptionShrineTriangleSeal.y - 1;
-static constexpr uint8_t HALL_MIDDLE = positions::InscriptionShrineCircleClue_0.y;
+static constexpr uint8_t HALL_MIDDLE = positions::InscriptionShrineCircleClueRegion.origin.y;
 static constexpr uint8_t HALL_ENTRY = positions::InscriptionShrineShortcut.x - 1;
 static constexpr uint8_t HALL_AISLE = positions::InscriptionShrineTriangleSeal.x + 1;
 
@@ -2603,6 +2607,18 @@ static void debug_starts() {
         quiet_frames(5);
         CHECK(!line_count);
     }
+
+    debug_start(DEBUG_START_CRYSTAL_CAVE_PARTY);
+    update_visible_world(0, false);
+    constexpr TilePos entrance = positions::CrystalCaveEntrance;
+    CHECK(game.area == entrance.area && game.player.x == entrance.x * TILE &&
+          game.player.y == (entrance.y + 1) * TILE && game.player.facing == NORTH);
+    CHECK(save_valid() && game.party.count == PARTY_CAPACITY);
+    CHECK(game.party.members[1].id == NPC_GARRICK && game.party.members[2].id == NPC_ELIZA &&
+          game.party.members[3].id == NPC_BRENNA);
+    walk_out(BTN_UP);
+    CHECK(game.area == AREA_CRYSTAL_CAVE && game.party.count == PARTY_CAPACITY);
+
     // No start leaves the game alone.
     game_new();
     Game const before = game;

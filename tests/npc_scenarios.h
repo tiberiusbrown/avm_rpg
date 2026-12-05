@@ -26,7 +26,7 @@ __attribute__((noinline)) static void npc_test_draw_order() {
     npc_reset();
     camera = {scene_x(0), scene_y(0)};
     game.player = {scene_x(48), scene_y(0), SOUTH, 0};
-    uint8_t order[NPC_CAPACITY + 1];
+    uint8_t order[ACTOR_DRAW_CAPACITY];
     CHECK(actor_draw_order(order) == 1 && order[0] == PLAYER_DRAW_SLOT);
     for(uint8_t i = 0; i < NPC_CAPACITY; ++i) {
         game.npcs.actors[i].id = NPC_VILLAGER;

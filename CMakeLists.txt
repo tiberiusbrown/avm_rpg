@@ -39,7 +39,7 @@ if(AVM_SOURCE_ROOT AND AVM_BUILD_ROOT)
 endif()
 set(AVM_SDK_ROOT "" CACHE PATH "Installed AVM SDK")
 option(RPG_BUILD_GUEST "Build guest programs using installed SDK" ON)
-set(RULES src/encounter.cpp src/equipment.cpp src/supplies.cpp src/shop.cpp src/game.cpp src/party_progress.cpp src/runtime_workspace.cpp src/world.cpp src/save.cpp src/npc.cpp src/soundscape.cpp src/logic/npc_logic.cpp src/logic/npc_appearance.cpp src/logic/story.cpp
+set(RULES src/encounter.cpp src/equipment.cpp src/supplies.cpp src/shop.cpp src/game.cpp src/companions.cpp src/party_progress.cpp src/runtime_workspace.cpp src/world.cpp src/save.cpp src/npc.cpp src/soundscape.cpp src/logic/npc_logic.cpp src/logic/npc_appearance.cpp src/logic/story.cpp
     src/logic/lights_out_cave.cpp src/logic/laser_vault.cpp src/logic/inscription_shrine.cpp
     src/logic/village_services.cpp src/logic/debug_start.cpp src/logic/crystal_cave.cpp
     src/logic/sliding_blocks.cpp src/logic/runic_cave.cpp

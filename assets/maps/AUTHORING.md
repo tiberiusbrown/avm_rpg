@@ -795,17 +795,19 @@ Walls, doors and roofs are solid, except the shaped top-edge pieces `0x81`, `0x9
 
 ### Doors and interiors
 
-The player enters a house by standing in front of its door, facing it, and pressing A. The
-inside of every house is a room in `village_interiors.tmx`. Walking onto the room's exit returns
+The player enters a house by standing in front of its door, facing it, and pressing A. Village
+houses share `village_interiors.tmx`. The barn and watchtower have their own maps.
+Walking onto the room's exit returns
 the player to the cell in front of the door. See
 [AUTHORING_INTERIOR.md](AUTHORING_INTERIOR.md#the-house-map).
 
 - Put a point named `<House>Door` on the door tile, with the handler `enter_house`.
-- Put a point named `<House>Exit` on the room's exit cell in `village_interiors.tmx`, with the
+- Put a point named `<House>Exit` on the room's exit cell in its map, with the
   handler `leave_house`.
-- Name the interior's floor with a rectangle `<House>Rooms`, and add
-  `{door, exit, <House>RoomsRegion}` to `HOUSE_LINKS` in `src/logic/area_village.h`. A door or
-  exit that is missing from the table fails to compile.
+- Add the door and exit to `HOUSE_LINKS` in `src/logic/area_village.h`. If the house shares an
+  area, draw a rectangle named `<House>Rooms` over its floor and include `<House>RoomsRegion`
+  in the link. If it has its own area, declare `handler_impl::AREA_EXIT<AREA>` with the inside exit.
+  A door or exit missing from `HOUSE_LINKS` fails to compile.
 - The cell below the door is where the player returns. Keep it fully walkable.
 
 ## Animation
@@ -1133,14 +1135,27 @@ author a map by hand.
 
 ## Objects
 
-Place objects in the Logic group, with Locations and Routes as the other allowed groups.
+Place gameplay objects in Logic or Locations and patrol paths in Routes. Use the optional
+`Companion Exclusions` object layer for unnamed, tile-aligned rectangles where companions
+should wait outside.
+
+Stack the Tiled layers in this order, from bottom to top. Omit optional layers the map does
+not use.
+
+| Layer | Editor color |
+| --- | --- |
+| Ground | Default |
+| Companion Exclusions | Bright red (`#ff0000`) |
+| Logic | Bright blue (`#0080ff`) |
+| Routes | Bright pink (`#ff80ff`) |
 
 - **Points sit on tile centers.** Use pixel coordinates `(16*tx + 8, 16*ty + 8)`.
 - **Names are game contracts.** A named point becomes `positions::Name`. Game code
   must refer to positions through these constants and must not hardcode coordinates.
   See the rule in `AGENTS.md`.
-- **Rectangles** cover every tile they overlap. They generate `positions::Name_0`,
-  `positions::Name_1` and so on, plus a `NameRegion` query.
+- **Rectangles** cover every tile they overlap. A named rectangle generates
+  `positions::NameRegion`. Use `tile_at(dx, dy)` on the region for a tile at a zero-based offset
+  from its top-left corner.
 - **Handler points** name a native handler in the `handler` property. The handler's
   tile should show what it does. A sign message belongs on a `SIGN` tile, and an
   interactive or collectible tile takes its handler the same way. A handler point must

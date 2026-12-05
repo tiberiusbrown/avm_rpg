@@ -314,12 +314,15 @@ template <> struct AreaMechanisms<AREA_OUTDOOR> {
     };
 };
 
-// A house pairs its outdoor door with the exit of its interior, and names the interior's floor.
-// All three are map markers.
+// A house pairs its outdoor door with its inside exit. Houses that share an area also name
+// their floor for quest guidance.
 struct HouseLink {
     TilePos door, exit;
-    TileRegion rooms;
+    TileRegion rooms{};
 };
+
+template <> inline constexpr TilePos AREA_EXIT<AREA_BARN> = positions::BarnExit;
+template <> inline constexpr TilePos AREA_EXIT<AREA_WATCHTOWER> = positions::WatchtowerExit;
 
 inline constexpr HouseLink HOUSE_LINKS[] = {
     {positions::AldenDoor, positions::AldenExit, positions::AldenRoomsRegion},
@@ -329,9 +332,9 @@ inline constexpr HouseLink HOUSE_LINKS[] = {
     {positions::AbandonedHouseDoor, positions::AbandonedHouseExit,
      positions::AbandonedHouseRoomsRegion},
     {positions::GarrickDoor, positions::GarrickExit, positions::GarrickRoomsRegion},
-    {positions::BarnDoor, positions::BarnExit, positions::BarnRoomsRegion},
+    {positions::BarnDoor, positions::BarnExit},
     // The old watchtower beyond the river, whose interior is a map of its own.
-    {positions::WatchtowerDoor, positions::WatchtowerExit, positions::WatchtowerRoomsRegion},
+    {positions::WatchtowerDoor, positions::WatchtowerExit},
     // The miners' dwelling by the southern mine.
     {positions::MinerDwellingDoor, positions::MinerDwellingExit,
      positions::MinerDwellingRoomsRegion},

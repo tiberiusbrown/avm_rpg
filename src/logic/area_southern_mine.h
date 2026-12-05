@@ -57,9 +57,7 @@ template <> struct AreaPassages<AREA_SOUTHERN_MINE> {
     };
 };
 
-inline constexpr DungeonLink SOUTHERN_MINE_LINKS[] = {
-    {positions::SouthernMineExit, positions::SouthernMineRoomsRegion},
-};
+template <> inline constexpr TilePos AREA_EXIT<AREA_SOUTHERN_MINE> = positions::SouthernMineExit;
 
 template <> struct AreaMechanisms<AREA_SOUTHERN_MINE> {
     static constexpr Mechanism TABLE[] = {

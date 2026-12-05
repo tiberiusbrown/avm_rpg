@@ -40,12 +40,10 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | `AREA_BARN_CELLAR` | 11 | Dungeon | The storehouse cellar and its saw galleries (§7.12, 27x19) |
 | `AREA_SOUTHERN_MINE` | 12 | Cave | The southern mine: four chambers, two gates and two chests (§7.13, 46x26) |
 
-Each dungeon, the crystal cave and the runic cave have their own area, map, area header and passage
-table, and lists its way out in a `DungeonLink` table that quest guidance reads
-(`handler_impl::LASER_VAULT_LINKS`, `INSCRIPTION_SHRINE_LINKS`, `CRYSTAL_CAVE_LINKS`,
-`RUNIC_CAVE_LINKS`, `BARN_CELLAR_LINKS`, `SOUTHERN_MINE_LINKS`). The
-lights-out cave is a room of `AREA_VILLAGE_CAVES`
-(`handler_impl::CAVE_LINKS`). Only trivial interiors, such as the village houses, share a map.
+Each dungeon, the crystal cave, and the runic cave have their own area, map, area header, and passage
+table. A dedicated interior declares `handler_impl::AREA_EXIT<AREA>` for quest guidance across its
+whole area. The lights-out cave in `AREA_VILLAGE_CAVES` and the houses in
+`AREA_VILLAGE_INTERIORS` use regional links in `CAVE_LINKS` and `HOUSE_LINKS`.
 Cave and dungeon battlefields wait for authored encounters.
 
 In exploration, a movement frame gives the player one orthogonal pixel. If terrain blocks the
@@ -53,9 +51,22 @@ forward step and the corner assist finds a way around, the player spends that pi
 Holding the direction makes the next frame try forward again. The player keeps facing the held
 direction through the sidestep.
 
+Up to three party companions appear in exploration. They aim for Alden's rear shoulders and a
+third spot farther behind, adjusting to reachable ground around walls and through corridors.
+Companions match Alden's one pixel per frame. They search the current terrain cache and follow a chosen
+detour around the obstacle. They prefer formation spots and steps clear of other companions.
+When Alden stands still, one companion at a time may walk a tile to an open spot, with roughly
+2.5 seconds between attempts. A companion left outside the cache can catch up from the screen edge
+toward their old position. Their old and new positions must both be offscreen, with a route from
+the new position to Alden through cached walkable tiles. Companions have no
+collision body of their own, and Alden alone triggers plates, passages, and encounters. Their
+positions are transient. They regroup at Alden after a passage, a load, or a victorious encounter.
+Combat deployment uses the party roster and the encounter's Formation screen.
+
 House doors and exits are paired by `handler_impl::HOUSE_LINKS` in
 `src/logic/area_village.h`: `Alden`, `Eliza`, `Shop`, `Inn`, `AbandonedHouse`, `Garrick`,
-`Barn`, `Watchtower`, `MinerDwelling` (`<Name>Door` ↔ `<Name>Exit`, with `<Name>RoomsRegion` as the floor). Facing a door
+`Barn`, `Watchtower`, `MinerDwelling` (`<Name>Door` ↔ `<Name>Exit`). Houses sharing a map use
+`<Name>RoomsRegion` as the floor. The barn and watchtower each use their area exit. Facing a door
 and pressing A enters; walking onto the exit leaves, in front of the door. `GarrickDoor` opens only
 after `FLAG_WATCHMAN_REPORTED`; before that A answers that no one is home. The watchtower's door is
 outdoors, south of the river, and its room in `AREA_WATCHTOWER`. The miners' dwelling's door is in the lowlands, and its one room holds Brenna. `ElizaRoomsRegion` includes the bedroom,
@@ -86,7 +97,7 @@ means no identity.
 | `NPC_HAMLIN` | 18 | Fixed character, standing | `HamlinBank` |
 | `NPC_PETRA` | 19 | Fixed character, standing | `PetraLane` |
 | `NPC_ABANDONED_HOUSE_DRESSER` | 20 | Static object | `AbandonedHouseTrapdoor`, then `AbandonedHouseDresserAside` once aside (§7.5). Unnamed; pushed with A |
-| `NPC_GARRICK` | 21 | Fixed character, sprite row 5, step period 2 | The first companion. Absent until `FLAG_WATCHMAN_STARTED`; then the first of these whose condition holds: `GarrickHomeSite` (`WATCHMAN_REPORTED`), `GarrickBesideBridge` (`RUINS_SEEN`), `GarrickRuins` (`GARRICK_AT_RUINS`), `GarrickOutsideTower` (`GARRICK_LEADING`), `GarrickShelter` (`WATCHMAN_STARTED`). Walks between them where he can be seen (§2.6). Never cast while in the party |
+| `NPC_GARRICK` | 21 | Fixed character, sprite row 5, step period 2 | The first companion. Absent until `FLAG_WATCHMAN_STARTED`; then the first of these whose condition holds: `GarrickHomeSite` (`WATCHMAN_REPORTED`), `GarrickBesideBridge` (`RUINS_SEEN`), `GarrickRuins` (`GARRICK_AT_RUINS`), `GarrickOutsideTower` (`GARRICK_LEADING`), `GarrickShelter` (`WATCHMAN_STARTED`). Walks between them where he can be seen (§2.6). Recruitment replaces the resident with a follower at the same position. Dismissal restores the residence policy |
 | `NPC_BRENNA` | 22 | Fixed character, standing, sprite row 9 | `BrennaPost`, at the table of the miners' dwelling. The foreman, who gives Clear the Mine (§2.7) |
 | `NPC_TOBIN` | 23 | Fixed character, wandering, sprite row 3 | `MinerTobinPost`, outside the miners' dwelling. Tells of the mine and sends the traveler to Brenna (§3) |
 | `NPC_HALE` | 24 | Fixed character, wandering, sprite row 6 | `MinerHalePost`, outside the miners' dwelling. As Tobin |
@@ -1264,6 +1275,11 @@ a small cavern, into the spike gallery; a passage leads north into the grotto of
 walked westward; another leads north to the east bank of a chasm, crossed westward; and past its
 west bank lies the vault, above the antechamber. A short passage joins the vault to the
 antechamber.
+
+**Companions.** The map's `Companion Exclusions` layer covers the spike gallery, shockwave grotto,
+and chasm. Companions wait outside those tiles while Alden crosses. Once Alden is back on ordinary
+ground, companions resume following. Those outside the terrain cache can walk in from offscreen,
+using Alden's exit tile to choose the approach.
 
 **Vault and shortcut.** The chest `CrystalCaveChest` gives **35 G** and the **Scout Sandals** once
 (`FLAG_CRYSTAL_CAVE_LOOTED`). In the passage, the gate `CrystalCaveShortcut` is shut until the

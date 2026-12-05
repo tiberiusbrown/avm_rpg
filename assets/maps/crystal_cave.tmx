@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="45" height="27" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="40">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="45" height="27" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="48">
   <properties>
     <property name="area_id" type="int" value="7" />
     <property name="symbol" type="string" value="CRYSTAL_CAVE" />
@@ -37,7 +37,12 @@
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
   </layer>
-  <objectgroup id="2" name="Logic">
+  <objectgroup id="3" name="Companion Exclusions" color="#ff0000">
+    <object id="40" x="448" y="336" width="224" height="64" />
+    <object id="41" x="384" y="144" width="320" height="96" />
+    <object id="45" x="224" y="16" width="192" height="48" />
+  </objectgroup>
+  <objectgroup id="2" name="Logic" color="#0080ff">
     <object id="1" name="CrystalCaveExit" x="88" y="248">
       <properties>
         <property name="handler" value="take_passage" />
@@ -201,8 +206,6 @@
         <property name="handler" value="crystal_cave_stone" />
       </properties>
       <point />
-    </object>
-    <object id="39" name="CrystalCaveRooms" x="32" y="16" width="672" height="384">
     </object>
   </objectgroup>
 </map>

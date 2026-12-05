@@ -1,4 +1,5 @@
 #include "rpg.h"
+#include "companions.h"
 #include "hazard.h"
 #include "map_positions.h"
 #include "npc.h"
@@ -32,6 +33,7 @@ bool party_add(PartyMember member) {
        member.ap > party_max_ap(member) || party_contains(member.id))
         return false;
     game.party.members[game.party.count++] = member;
+    companion_join();
     npc_recruit(member.id);
     if(member.id != NPC_ALDEN)
         party_joined(member.id);
@@ -99,6 +101,7 @@ RPG_NOINLINE bool party_dismiss(uint8_t index) {
         (uint16_t)(member.level | member.experience << 4 | member.perk_ranks << 10));
     game.flags.write_bits((uint16_t)(companion.record + 16), 8,
                           (uint16_t)(member.hp | member.ap << 5));
+    companion_remove((uint8_t)(index - 1));
     --game.party.count;
     for(uint8_t i = index; i < game.party.count; ++i)
         game.party.members[i] = game.party.members[i + 1];
@@ -115,6 +118,7 @@ RPG_NOINLINE bool companion_enlist(NPC_ID id) {
     if(game.party.count >= PARTY_CAPACITY || party_contains(id) || !companion_find(id, companion))
         return false;
     game.party.members[game.party.count++] = companion_member(companion);
+    companion_join();
     npc_recruit(id);
     game.flags.write_bits(companion.record, 16, 0);
     game.flags.write_bits((uint16_t)(companion.record + 16), 8, 0);
@@ -374,7 +378,7 @@ Camera game_camera(uint8_t view_height) {
 
 static constexpr int16_t CAMERA_LEAD_X = TILE * CAMERA_SUBPIXELS;
 static constexpr int16_t CAMERA_LEAD_Y = (TILE / 2) * CAMERA_SUBPIXELS;
-static constexpr uint8_t CAMERA_CONFIRM_STEPS = 4, CAMERA_HOLD_FRAMES = 36;
+static constexpr uint8_t CAMERA_HOLD_FRAMES = 36;
 static constexpr int8_t CAMERA_LEAD_SPEED = 24, CAMERA_RETURN_SPEED = 16;
 static constexpr int8_t CAMERA_ACCELERATION = 3;
 static_assert(CAMERA_LEAD_SPEED <= CAMERA_OFFSET_STEP * CAMERA_SUBPIXELS);

@@ -2,6 +2,7 @@
 
 #include "world_assets.h"
 #include "chunk.h"
+#include "companions.h"
 constexpr uint8_t PROGMEM OUTDOOR_TILES[] = {
     10, 9, 36, 36, 19, 18, 9, 10, 90, 106, 54, 104, 88, 10, 89, 2,
     89, 89, 89, 8, 89, 89, 89, 2, 89, 8, 8, 90, 56, 28, 41, 41,
@@ -1664,5 +1665,14 @@ Area const PROGMEM* world_area(uint8_t id) {
         case 11: return &BARN_CELLAR_AREA;
         case 12: return &SOUTHERN_MINE_AREA;
         default: return nullptr;
+    }
+}
+bool companion_excluded(TilePos tile) {
+    switch(tile.area) {
+        case 7:
+            return ((uint8_t)(tile.x - 14) < 12 && (uint8_t)(tile.y - 1) < 3) ||
+                   ((uint8_t)(tile.x - 24) < 20 && (uint8_t)(tile.y - 9) < 6) ||
+                   ((uint8_t)(tile.x - 28) < 14 && (uint8_t)(tile.y - 21) < 4);
+        default: return false;
     }
 }

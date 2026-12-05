@@ -221,9 +221,16 @@ cover every tile with positive-area overlap, with exclusive right/bottom edges.
 The name is optional and must be a unique C++ identifier when supplied. The only
 optional property is `handler`, naming a native function.
 
-Named single tiles generate `positions::Name`; rectangles generate row-major
-`positions::Name_0`, etc. Named rectangles additionally expose a `NameRegion`
-query value. Unnamed handlers use private constexpr positions. Each covered
+The optional `Companion Exclusions` object layer contains unnamed, tile-aligned rectangles
+without properties. Overlapping rectangles block companions across their combined footprint.
+These rectangles generate a companion walkability query without adding named positions or
+handlers. The layer affects companion movement only.
+
+Named points generate `positions::Name`. Named rectangles generate a single
+`positions::NameRegion` even when they cover one tile. Use `NameRegion.tile_at(dx, dy)`
+to get a tile at a zero-based offset inside it. The exporter uses the same method
+for per-tile handler dispatch in row-major order. Unnamed handlers use private
+constexpr positions or regions. Each covered
 tile dispatches exactly once from its own 8x4 chunk. Moving a point across a
 chunk boundary automatically relocates its generated call.
 

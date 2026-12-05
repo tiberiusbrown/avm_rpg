@@ -197,6 +197,15 @@ def standing_tiles(reach):
     return reach.tiles()
 
 
+def clear_tiles(area):
+    """The fully walkable tiles painted in a map."""
+    return {
+        (i % area.width, i // area.width)
+        for i, tile in enumerate(area.data)
+        if tile != 255 and area.tiles[tile]["collision"] == 0
+    }
+
+
 def check_ladder_wall_tops(area):
     """Give a ladder on an interior wall a full cell above its opening for the wall top."""
     for y in range(area.height):
@@ -1617,7 +1626,7 @@ mine_arrival = mine_exit[0], mine_exit[1] - 1
 shortcut_gate, shortcut_plate = position("SouthernMineShortcutGate"), position("SouthernMineShortcutPlate")
 lights_gate = position("SouthernMineLightsOutGate")
 goblin_chest, lights_chest = position("SouthernMineGoblinChest"), position("SouthernMineLightsOutChest")
-board, mine_rooms = cells_of("SouthernMineLightsOutPlates"), cells_of("SouthernMineRooms")
+board = cells_of("SouthernMineLightsOutPlates")
 assert mine_tile(*shortcut_gate)["symbol"] == "GATE_FRONT" and mine_tile(*lights_gate)["symbol"] == "GATE_SIDE"
 assert mine_tile(*shortcut_plate)["symbol"] == "PRESSURE_PLATE"
 assert mine_tile(*goblin_chest)["symbol"] == mine_tile(*lights_chest)["symbol"] == "CHEST_CLOSED"
@@ -1635,10 +1644,7 @@ assert shortcut_plate in shut_mine and board <= shut_mine
 assert any(step in shut_mine for step in adjacent(goblin_chest))
 assert not any(step in shut_mine for step in adjacent(lights_chest)), "the gate holds nothing shut"
 assert any(step in open_mine for step in adjacent(lights_chest)), "the second chest cannot be reached"
-assert open_mine - {mine_exit} <= mine_rooms, "SouthernMineRooms does not cover the mine"
-for cell in mine_rooms:
-    if mine_tile(*cell)["collision"] == 0:
-        assert cell in open_mine, f"the mine floor at {cell} is walled off"
+assert clear_tiles(southern_mine) <= open_mine, "the mine has walled-off floor"
 # Every creature stands on open floor, and the goblins hold the mouth of the chest's nook: with
 # their post blocked, nobody walks up to the chest.
 for post in ("MineSkeleton", "MineGoblins", "MineRats"):
@@ -1749,7 +1755,6 @@ for cells, symbol_name in ((fixed, "MIRROR_FIXED"), (blockers, "BRAZIER"), ([sou
     assert cells and all(dungeon_tile(*cell)["symbol"] == symbol_name for cell in cells), symbol_name
 
 floor_cells, beam_cells = cells_of("LaserVaultFloor"), cells_of("LaserVaultBeam")
-dungeon_rooms = cells_of("LaserVaultRooms")
 # Everything solid on the puzzle floor is something that the beam knows of, and nothing else is.
 objects_on_floor = {source, receptor, *mirrors, *fixed, *blockers}
 assert objects_on_floor <= floor_cells
@@ -1766,7 +1771,7 @@ assert names["LaserVaultExit"]["handler"] == "take_passage"
 # The mine door and the exit are the two ends of one passage, listed in the area's table.
 dungeon_logic = (ROOT / "src/logic/area_laser_vault.h").read_text()
 assert "{positions::LaserVaultEntrance, positions::LaserVaultExit, -1}" in dungeon_logic
-assert "{positions::LaserVaultExit, positions::LaserVaultRoomsRegion}" in dungeon_logic
+assert "AREA_EXIT<AREA_LASER_VAULT> = positions::LaserVaultExit;" in dungeon_logic
 
 arrival = vault_exit[0], vault_exit[1] - 1
 assert arrival not in {position(n) for n, o in names.items()
@@ -1775,10 +1780,7 @@ shut = standing_tiles(Ground(dungeons).walk(arrival))
 opened = standing_tiles(Ground(dungeons, opened={gate_cell}).walk(arrival))
 assert not any(step in shut for step in adjacent(chest)), "the gate holds nothing shut"
 assert any(step in opened for step in adjacent(chest)), "the chest cannot be reached"
-assert opened - {vault_exit} <= dungeon_rooms, "LaserVaultRooms does not cover the dungeon"
-for cell in dungeon_rooms:
-    if dungeon_tile(*cell)["collision"] == 0 and cell != gate_cell:
-        assert cell in opened, f"the vault floor at {cell} is walled off"
+assert clear_tiles(dungeons) <= opened, "the vault has walled-off floor"
 # Everything that is turned or read can be faced from a cell the player reaches while it matters.
 # Turning a mirror never changes the ground, so no arrangement can shut the player out of one.
 for cell in (*mirrors, *fixed, plaque):
@@ -1855,7 +1857,7 @@ assert {o["handler"] for o in shrine.objects if o["handler"]} == {
     "inscription_shrine_seal", "open_chest", "show_message", "show_state"}
 shrine_logic = " ".join((ROOT / "src/logic/area_inscription_shrine.h").read_text().split())
 assert "{positions::AbandonedHouseTrapdoor, positions::InscriptionShrineLadder, 1}" in shrine_logic
-assert "{positions::InscriptionShrineLadder, positions::InscriptionShrineRoomsRegion}" in shrine_logic
+assert "AREA_EXIT<AREA_INSCRIPTION_SHRINE> = positions::InscriptionShrineLadder;" in shrine_logic
 
 
 def shrine_tile(x, y):
@@ -1920,11 +1922,7 @@ solved = standing_tiles(Ground(shrine, opened={sealed_gate, shortcut}, blocked=c
 assert any(step in solved for step in adjacent(chest))
 assert all(any(step in solved for step in adjacent(part(f"{seal}Seal"))) for seal in SEALS)
 everywhere = standing_tiles(Ground(shrine, opened={hidden, sealed_gate, shortcut}).walk(arrival))
-shrine_rooms = cells_of("InscriptionShrineRooms")
-assert everywhere - {ladder} <= shrine_rooms, "InscriptionShrineRooms does not cover the shrine"
-for cell in shrine_rooms:
-    if shrine_tile(*cell)["collision"] == 0 and cell not in (sealed_gate, shortcut):
-        assert cell in everywhere, f"the shrine floor at {cell} is walled off"
+assert clear_tiles(shrine) <= everywhere, "the shrine has walled-off floor"
 for plaque in (part("EntrancePlaque"), part("SealPlaque")):
     assert (plaque[0], plaque[1] + 1) in everywhere, plaque
 
@@ -1978,7 +1976,7 @@ assert {o["handler"] for o in cave.objects if o["handler"]} == {
     "crystal_cave_stone", "open_chest", "press_plate", "show_state", "take_passage"}
 cave_logic = " ".join((ROOT / "src/logic/area_crystal_cave.h").read_text().split())
 assert "{positions::CrystalCaveEntrance, positions::CrystalCaveExit, -1}" in cave_logic
-assert "{positions::CrystalCaveExit, positions::CrystalCaveRoomsRegion}" in cave_logic
+assert "AREA_EXIT<AREA_CRYSTAL_CAVE> = positions::CrystalCaveExit;" in cave_logic
 for kind, marker in (("PLATE", "Plate"), ("GATE", "Shortcut"), ("CHEST", "Chest")):
     assert f"{{MECHANISM_{kind}, one_cell(positions::CrystalCave{marker})," in cave_logic, marker
 rules = (ROOT / "src/logic/crystal_cave.h").read_text()
@@ -2104,11 +2102,7 @@ assert {front, plate, far_bank} <= shortcut and bank in shortcut
 without = standing_tiles(Ground(cave, opened={gate_cell}, blocked={bank}).walk(arrival))
 assert front in without, "the shortcut does not lead to the vault"
 everywhere_below = standing_tiles(Ground(cave, opened=set(stone_cells) | {gate_cell}).walk(arrival))
-rooms = cells_of("CrystalCaveRooms")
-assert everywhere_below - {way_out} <= rooms, "CrystalCaveRooms does not cover the cave"
-for cell in rooms:
-    if crystal_tile(*cell)["collision"] == 0 and cell != gate_cell:
-        assert cell in everywhere_below, f"the cave floor at {cell} is walled off"
+assert clear_tiles(cave) <= everywhere_below, "the cave has walled-off floor"
 for x, y in everywhere_below:
     assert any(
         (tile := crystal_tile(x + dx, y + dy)) and any(rows is not None for rows in tile["phases"])
@@ -2303,7 +2297,7 @@ assert watchtower.tileset == "house" and 0 not in watchtower.data
 assert {o["handler"] for o in watchtower.objects if o["handler"]} == {"leave_house", "watchtower_cot"}
 exit_cell = position("WatchtowerExit")
 room = standing_tiles(Ground(watchtower).walk((exit_cell[0], exit_cell[1] - 1)))
-assert position("GarrickShelter") in room and room - {exit_cell} <= cells_of("WatchtowerRooms")
+assert position("GarrickShelter") in room and clear_tiles(watchtower) <= room
 shelter = Ground(watchtower, bodies=[position("GarrickShelter")])
 beside_garrick = standing_tiles(shelter.walk((exit_cell[0], exit_cell[1] - 1)))
 cot = cells_of("WatchtowerCot")

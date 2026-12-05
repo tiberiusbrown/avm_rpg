@@ -19,9 +19,7 @@
 
 namespace handler_impl {
 
-inline constexpr DungeonLink CRYSTAL_CAVE_LINKS[] = {
-    {positions::CrystalCaveExit, positions::CrystalCaveRoomsRegion},
-};
+template <> inline constexpr TilePos AREA_EXIT<AREA_CRYSTAL_CAVE> = positions::CrystalCaveExit;
 
 template <> struct AreaPassages<AREA_CRYSTAL_CAVE> {
     static constexpr Passage TABLE[] = {

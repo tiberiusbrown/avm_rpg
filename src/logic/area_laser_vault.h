@@ -15,9 +15,7 @@
 
 namespace handler_impl {
 
-inline constexpr DungeonLink LASER_VAULT_LINKS[] = {
-    {positions::LaserVaultExit, positions::LaserVaultRoomsRegion},
-};
+template <> inline constexpr TilePos AREA_EXIT<AREA_LASER_VAULT> = positions::LaserVaultExit;
 
 template <> struct AreaPassages<AREA_LASER_VAULT> {
     static constexpr Passage TABLE[] = {

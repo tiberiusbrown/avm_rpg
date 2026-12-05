@@ -45,6 +45,18 @@ void debug_start_crystal_cave() {
     arrive<positions::CrystalCaveEntrance>();
 }
 
+static void debug_start_crystal_cave_party() {
+    start_after_story();
+    // Preload the roster before placing the scene, without running recruitment dialog.
+    game.party.members[1] = party_new_member(NPC_GARRICK, MOVEMENT_CHARGE, ATTACK_REACH);
+    game.party.members[2] = party_new_member(NPC_ELIZA, MOVEMENT_STEP, ATTACK_SHOOT);
+    game.party.members[3] = party_new_member(NPC_BRENNA, MOVEMENT_VAULT, ATTACK_IMPACT);
+    game.party.count = PARTY_CAPACITY;
+
+    constexpr TilePos at = handler_impl::passage_arrival<positions::CrystalCaveExit>();
+    world_place(at.area, at.x * TILE, at.y * TILE, NORTH);
+}
+
 void debug_start_runic_cave() {
     start_after_story();
     arrive<positions::RunicCaveEntrance>();
@@ -221,6 +233,9 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
             break;
         case DEBUG_START_CRYSTAL_CAVE:
             debug_start_crystal_cave();
+            break;
+        case DEBUG_START_CRYSTAL_CAVE_PARTY:
+            debug_start_crystal_cave_party();
             break;
         case DEBUG_START_RUNIC_CAVE:
             debug_start_runic_cave();

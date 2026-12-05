@@ -23,7 +23,7 @@
 10,2,2,2,2,2,2,2,2,2,2,14,2,2,2,2,2,2,2,2,2,9
 </data>
   </layer>
-  <objectgroup id="2" name="Logic">
+  <objectgroup id="2" name="Logic" color="#0080ff">
     <object id="1" name="BarnSpawn" x="184" y="184">
       <point />
     </object>
@@ -33,7 +33,6 @@
       </properties>
       <point />
     </object>
-    <object id="3" name="BarnRooms" x="16" y="16" width="320" height="176" />
     <object id="4" name="BarnHatch" x="312" y="104">
       <properties>
         <property name="handler" value="barn_hatch" />

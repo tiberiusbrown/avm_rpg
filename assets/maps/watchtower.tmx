@@ -19,7 +19,7 @@
 0,0,0,0,0,0,0,0,0,0
 </data>
   </layer>
-  <objectgroup id="2" name="Logic">
+  <objectgroup id="2" name="Logic" color="#0080ff">
     <object id="1" name="WatchtowerSpawn" x="72" y="104">
       <point />
     </object>
@@ -28,8 +28,6 @@
         <property name="handler" value="leave_house" />
       </properties>
       <point />
-    </object>
-    <object id="3" name="WatchtowerRooms" x="32" y="48" width="96" height="64">
     </object>
     <object id="4" name="GarrickShelter" x="88" y="72">
       <point />
@@ -40,7 +38,7 @@
       </properties>
     </object>
   </objectgroup>
-  <objectgroup id="3" name="Routes">
+  <objectgroup id="3" name="Routes" color="#ff80ff">
     <object id="6" name="GarrickLeavesTower" x="88" y="72">
       <properties>
         <property name="mode" value="once" />

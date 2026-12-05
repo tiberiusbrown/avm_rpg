@@ -1654,7 +1654,7 @@ static void verify_battle_defeat(Device& d, fs::path const& out) {
 // still while they blink away, and Game Over leads to the title as a lost battle's does. The
 // native tests cover the obstacles' rules.
 static void verify_obstacle_defeat(Device& d, fs::path const& out) {
-    TilePos const spikes = positions::CrystalCaveSpikesA_0;
+    TilePos const spikes = positions::CrystalCaveSpikesARegion.tile_at(0, 0);
     d.frame();
     Game g = d.state();
     g.area = AREA_CRYSTAL_CAVE;
@@ -2600,7 +2600,7 @@ static void verify_dialog_answer_guard(Device& d) {
     read_dialog(d);
     skip_story(d);
     enter_house(d, positions::InnDoor);
-    TilePos const counter = positions::InnCounter_1;
+    TilePos const counter = positions::InnCounterRegion.tile_at(1, 0);
     place_player(d, {counter.area, counter.x, (uint8_t)(counter.y + 1)}, NORTH);
     d.advance(0, 1600000);
     d.tap(BTN_A);
@@ -2965,6 +2965,32 @@ static void verify_runic_cave(Device& d, fs::path const& out) {
     report_frames("runic_cave_final_slide", d);
 }
 
+static void verify_companions(Device& d) {
+    // Fill all three follower slots, then use the actual passage to put them in the cave.
+    Game party = d.state();
+    party.party.members[1] = {12, 4, MOVEMENT_CHARGE, ATTACK_REACH, NPC_GARRICK, 1, 0, 0, {}};
+    party.party.members[2] = {12, 4, MOVEMENT_STEP, ATTACK_STRIKE, NPC_ELIZA, 1, 0, 0, {}};
+    party.party.members[3] = {12, 4, MOVEMENT_STEP, ATTACK_STRIKE, NPC_BRAM, 1, 0, 0, {}};
+    party.party.count = PARTY_CAPACITY;
+    d.set_state(party);
+
+    TilePos const entrance = positions::CrystalCaveEntrance;
+    place_player(d, {entrance.area, entrance.x, (uint8_t)(entrance.y + 1)}, NORTH);
+    for(uint8_t frame = 0; frame <= TILE && d.state().area != AREA_CRYSTAL_CAVE; ++frame)
+        d.frame(BTN_UP);
+    require(d.state().area == AREA_CRYSTAL_CAVE, "the party did not enter the crystal cave");
+    d.measure_frames();
+    for(uint8_t frame = 0; frame < TILE; ++frame)
+        d.frame(BTN_UP);
+    for(uint8_t frame = 0; frame < 5 * TILE; ++frame)
+        d.frame(BTN_RIGHT);
+    // Hold still long enough for the group to attempt an idle reposition.
+    for(uint8_t frame = 0; frame < 9 * TILE; ++frame)
+        d.frame();
+    require(d.state().party.count == PARTY_CAPACITY, "exploration changed the party roster");
+    report_frames("exploration_with_three_companions", d);
+}
+
 static void open_journal_probe(Device& d, bool sparse) {
     d.tap(BTN_B);
     d.advance(0, 1600000);
@@ -3165,6 +3191,13 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_runic_cave(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "companions") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_companions(d);
         return 0;
     }
     if(std::string(argv[6]) == "battle") {

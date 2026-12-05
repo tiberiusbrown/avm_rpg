@@ -9,9 +9,7 @@
 
 namespace handler_impl {
 
-inline constexpr DungeonLink RUNIC_CAVE_LINKS[] = {
-    {positions::RunicCaveExit, positions::RunicCaveRoomsRegion},
-};
+template <> inline constexpr TilePos AREA_EXIT<AREA_RUNIC_CAVE> = positions::RunicCaveExit;
 
 template <> struct AreaPassages<AREA_RUNIC_CAVE> {
     static constexpr Passage TABLE[] = {

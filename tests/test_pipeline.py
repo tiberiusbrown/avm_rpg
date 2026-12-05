@@ -1000,13 +1000,30 @@ class Pipeline(unittest.TestCase):
         sign.set("y", str(16 * ry))
         sign.set("width", "32")
         sign.set("height", "32")
+        group = self.tree.find("objectgroup")
+        unnamed = ET.SubElement(group, "object", x="16", y="16", width="16", height="32")
+        ET.SubElement(ET.SubElement(unnamed, "properties"), "property",
+                      name="handler", value="fixture_sign")
+        private = f"GENERATED_REGION_1_{len(group.findall('object')) - 1}"
         self.write()
         result = export_world(self.root)
         self.assertIn(f"AldenSignRegion{{{{1, {rx}, {ry}}}, 2, 2}}", result["map_positions.h"])
-        for i, (dx, dy) in enumerate(((0, 0), (1, 0), (0, 1), (1, 1))):
-            self.assertIn(f"MapSite<positions::AldenSign_{i}, MapOperation_fixture_sign>",
-                          result["map_handler_catalog.h"])
-            self.assertIn(f"AldenSign_{i}{{1, {rx + dx}, {ry + dy}}}", result["map_positions.h"])
+        self.assertNotIn("TilePos AldenSign_", result["map_positions.h"])
+        self.assertNotIn("TilePos RunicCaveRooms_", result["map_positions.h"])
+        self.assertIn("TileRegion CrystalCaveRockCRegion", result["map_positions.h"])
+        self.assertNotIn("TilePos CrystalCaveRockC{", result["map_positions.h"])
+        catalog = result["map_handler_catalog.h"]
+        offsets = [
+            catalog.index(
+                f"MapSite<positions::AldenSignRegion.tile_at({dx}, {dy}), MapOperation_fixture_sign>"
+            )
+            for dx, dy in ((0, 0), (1, 0), (0, 1), (1, 1))
+        ]
+        self.assertEqual(offsets, sorted(offsets))
+        self.assertIn(f"TileRegion {private}{{{{1, 1, 1}}, 1, 2}}", result["handler_defaults.h"])
+        self.assertNotIn(private, result["map_positions.h"])
+        for dy in (0, 1):
+            self.assertIn(f"MapSite<{private}.tile_at(0, {dy}), MapOperation_fixture_sign>", catalog)
 
     def test_fractional_rectangle_edges(self):
         tx, ty = self.tile_of("AldenSign")
@@ -1021,6 +1038,18 @@ class Pipeline(unittest.TestCase):
             f"AldenSignRegion{{{{1, {rx}, {ry}}}, 2, 2}}",
             export_world(self.root)["map_positions.h"],
         )
+
+    def test_companion_exclusion_rectangles(self):
+        layer = ET.SubElement(self.tree.getroot(), "objectgroup", name="Companion Exclusions")
+        first = ET.SubElement(layer, "object", x="16", y="32", width="32", height="16")
+        ET.SubElement(layer, "object", x="32", y="32", width="16", height="32")
+        self.write()
+        maps, _, _ = load_world(self.root)
+        outdoor = next(m for m in maps if m.symbol == "OUTDOOR")
+        self.assertEqual(outdoor.companion_exclusions, [(1, 2, 2, 1), (2, 2, 1, 2)])
+        self.assertEqual(len(outdoor.objects), len(self.tree.find("objectgroup").findall("object")))
+        first.set("x", "17")
+        self.fails("companion exclusions must be unnamed tile-aligned rectangles")
 
     def test_safe_spawn_and_duplicate_names(self):
         self.tree.find("properties/property[@name='spawn']").set("value", "AldenSign")
