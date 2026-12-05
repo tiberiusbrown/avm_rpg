@@ -62,11 +62,6 @@ void debug_start_barn_cellar() {
     arrive<positions::BarnHatch>();
 }
 
-void debug_start_southern_mine() {
-    start_after_story();
-    arrive<positions::MineEntrance>();
-}
-
 static void earn(uint8_t experience) {
     for(uint8_t i = 0; i < game.party.count; ++i)
         party_gain_experience(game.party.members[i], experience);
@@ -124,9 +119,9 @@ static void start_in_quests(DEBUG_START_POINT point) {
     quest_select(QUEST_MISSING_WATCHMAN);
 }
 
-// The party that meets the stone guardian: the traveler's classes, level and perk ranks, what
+// A party for a start where the fights matter: the traveler's classes, level and perk ranks, what
 // they wear, and whether Garrick came along.
-struct GuardianParty {
+struct DebugParty {
     uint8_t level;
     MOVEMENT_CLASS movement;
     ATTACK_CLASS attack;
@@ -137,7 +132,7 @@ struct GuardianParty {
 
 // In the order of the guardian's starts. The perks are the better way of spending them in the
 // balance simulator (tools/simulate_balance.py).
-static constexpr GuardianParty PROGMEM GUARDIAN_PARTIES[] = {
+static constexpr DebugParty PROGMEM GUARDIAN_PARTIES[] = {
     {3, MOVEMENT_STEP, ATTACK_STRIKE, 0, 1, {ITEM_NONE, ITEM_NONE, ITEM_NONE}, false},
     {3, MOVEMENT_LEAP, ATTACK_REND, 0, 1, {ITEM_NONE, ITEM_LEATHER_JERKIN, ITEM_NONE}, false},
     {4, MOVEMENT_CHARGE, ATTACK_STRIKE, 1, 1,
@@ -150,12 +145,10 @@ static_assert(sizeof(GUARDIAN_PARTIES) / sizeof(*GUARDIAN_PARTIES) ==
                   DEBUG_START_GUARDIAN_COMPANION - DEBUG_START_GUARDIAN_UNPREPARED + 1,
               "a party for every start at the guardian");
 
-static void start_at_guardian(DEBUG_START_POINT point) {
-    GuardianParty wanted;
-    memcpy_P(&wanted, &GUARDIAN_PARTIES[point - DEBUG_START_GUARDIAN_UNPREPARED], sizeof(wanted));
+// Every quest done, with `wanted` for the party. The quests leave a jerkin; each party brings only
+// its own things, and the chests that held them are open.
+static void start_with_party(DebugParty const& wanted) {
     start_in_quests(DEBUG_START_GARRICK_HOME);
-    // The quests leave a jerkin; each of these parties brings only its own things. The chests that
-    // held them are open.
     equipment_unequip(0, SLOT_ARMOR);
     for(FLAG flag : {FLAG_LASER_VAULT_SOLVED, FLAG_LASER_VAULT_LOOTED,
                      FLAG_SOUTH_ROAD_CHEST_LOOTED})
@@ -174,6 +167,36 @@ static void start_at_guardian(DEBUG_START_POINT point) {
     if(wanted.companion)
         party_add(party_new_member(NPC_GARRICK, MOVEMENT_CHARGE, ATTACK_REACH));
     party_rest(game.party);
+}
+
+static void start_at_guardian(DEBUG_START_POINT point) {
+    DebugParty wanted;
+    memcpy_P(&wanted, &GUARDIAN_PARTIES[point - DEBUG_START_GUARDIAN_UNPREPARED], sizeof(wanted));
+    start_with_party(wanted);
+}
+
+// The southern mine lies past the guardian, and its three fights come one after another with no
+// place to rest. The traveler is the guardian's veteran a level on, who wins each in the balance
+// simulator (tools/simulate_balance.py with the cave boards), with supplies to heal between them.
+static constexpr DebugParty PROGMEM MINE_PARTY = {
+    5,
+    MOVEMENT_CHARGE,
+    ATTACK_REACH,
+    0,
+    2,
+    {ITEM_HUNTERS_BLADE, ITEM_LEATHER_JERKIN, ITEM_MOON_SHARD},
+    false};
+
+void debug_start_southern_mine() {
+    DebugParty wanted;
+    memcpy_P(&wanted, &MINE_PARTY, sizeof(wanted));
+    start_with_party(wanted);
+    game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
+    supplies_add(game.supplies, SUPPLY_POTION, 5);
+    supplies_add(game.supplies, SUPPLY_ELIXIR, 2);
+    supplies_add(game.supplies, SUPPLY_REVIVE, 1);
+    supplies_add(game.supplies, SUPPLY_ETHER, 2);
+    arrive<positions::MineEntrance>();
 }
 
 // Places the player `dx` and `dy` tiles from a map position.

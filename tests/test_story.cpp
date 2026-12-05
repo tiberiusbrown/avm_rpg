@@ -2584,8 +2584,7 @@ static void debug_starts() {
                            Start{DEBUG_START_CRYSTAL_CAVE, AREA_CRYSTAL_CAVE, BTN_DOWN},
                            Start{DEBUG_START_RUNIC_CAVE, AREA_RUNIC_CAVE, BTN_DOWN},
                            Start{DEBUG_START_BARN, AREA_BARN, BTN_DOWN},
-                           Start{DEBUG_START_BARN_CELLAR, AREA_BARN_CELLAR, BTN_UP},
-                           Start{DEBUG_START_SOUTHERN_MINE, AREA_SOUTHERN_MINE, BTN_DOWN}}) {
+                           Start{DEBUG_START_BARN_CELLAR, AREA_BARN_CELLAR, BTN_UP}}) {
         // Whatever came before is gone.
         unsigned const told = notices;
         game_new();
@@ -2720,6 +2719,43 @@ static void guardian_debug_starts() {
     }
 }
 
+// The southern mine's start brings a party that can clear its three fights without a rest: past the
+// guardian, in the veteran's gear a level on, with supplies to heal between the fights.
+static void mine_debug_start() {
+    game_new();
+    game.gold = 99;
+    game.set_flag(FLAG_MINE_SHORTCUT);
+    story_stub_reset(BATTLE_VICTORY);
+    line_count = 0;
+    unsigned const told = notices;
+    debug_start(DEBUG_START_SOUTHERN_MINE);
+    update_visible_world(0, false);
+    PartyMember const& traveler = game.party.members[0];
+    CHECK(game.area == AREA_SOUTHERN_MINE && player_terrain_clear(game.player.x, game.player.y));
+    CHECK(save_valid() && story_cutscene_due() == CUTSCENE_NONE && !story_locked_menu_items());
+    CHECK(game.party.count == 1 && traveler.level == 5 && traveler.hp == party_max_hp(traveler) &&
+          traveler.ap == party_max_ap(traveler));
+    CHECK(traveler.movement_class == MOVEMENT_CHARGE && traveler.attack_class == ATTACK_REACH &&
+          party_movement_perk_rank(traveler) + party_attack_perk_rank(traveler) ==
+              traveler.level / 2);
+    CHECK(equipment_get(traveler, SLOT_WEAPON) == ITEM_HUNTERS_BLADE &&
+          equipment_get(traveler, SLOT_ARMOR) == ITEM_LEATHER_JERKIN &&
+          equipment_get(traveler, SLOT_RELIC) == ITEM_MOON_SHARD);
+    // Enough to heal between the fights, and the world the quests left: the guardian fallen, the
+    // mine untouched and Brenna's request not yet made.
+    CHECK(supply_count(game.supplies, SUPPLY_POTION) >= 4 &&
+          supply_count(game.supplies, SUPPLY_ELIXIR) && supply_count(game.supplies, SUPPLY_REVIVE));
+    CHECK(game.get_flag(FLAG_STONE_GUARDIAN_DEFEATED) && !mine_cleared() &&
+          !game.get_flag(FLAG_MINE_QUEST_STARTED));
+    // Whatever came before is gone.
+    CHECK(game.gold != 99 && !game.get_flag(FLAG_MINE_SHORTCUT));
+    quiet_frames(5);
+    CHECK(!line_count && notices == told && game.area == AREA_SOUTHERN_MINE);
+    walk_out(BTN_DOWN);
+    quiet_frames(5);
+    CHECK(!line_count);
+}
+
 // Signs name their buildings, and the other doors only answer.
 static void signs() {
     constexpr struct {
@@ -2809,6 +2845,7 @@ int main() {
     debug_starts();
     quest_debug_starts();
     guardian_debug_starts();
+    mine_debug_start();
     signs();
     faced_tile_first();
     printf("PASS story: %u checks\n", checks);

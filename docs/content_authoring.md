@@ -351,7 +351,12 @@ head toward the camp to find the rats again.
 arrangement and the treasure gate closed.
 
 **`DEBUG_START_SOUTHERN_MINE`** starts just inside the southern mine, in the skeleton's gallery, with
-both gates shut and no creature defeated.
+both gates shut and no creature defeated. Every quest is done and the stone guardian has fallen. The
+mine's three fights come one after another with no place to save or rest, so Alden is the guardian's
+veteran a level on: level 5, Charge and Reach with two ranks of attack perks, the Hunter's Blade,
+Leather Jerkin and Moon Shard, and six Potions, two Elixirs, a Revive and two Ethers for healing
+between the fights. The balance simulator (`tools/simulate_balance.py --fields` with the cave boards)
+has this party winning the goblins and the rats every time.
 
 **`DEBUG_START_BARN`** starts inside the village storehouse with the crate over the hatch.
 **`DEBUG_START_BARN_CELLAR`** starts at the bottom of the ladder with the saws running and the

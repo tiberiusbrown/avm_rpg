@@ -22,7 +22,7 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_RUNIC_CAVE,
     DEBUG_START_BARN,
     DEBUG_START_BARN_CELLAR,
-    DEBUG_START_SOUTHERN_MINE,
+    DEBUG_START_SOUTHERN_MINE,   // Level 5 with supplies, to clear all three fights in one go.
     DEBUG_START_WORLD_REMEMBERS, // Near the defeated camp rats, five seconds before the reset.
     // Points in Trouble Close to Home and The Missing Watchman, in story order: each start has
     // everything that happened before it.
@@ -44,7 +44,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_BARN;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_SOUTHERN_MINE;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.
