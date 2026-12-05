@@ -1,6 +1,7 @@
 #ifndef QUEST_TROUBLE_CLOSE_TO_HOME_H
 #define QUEST_TROUBLE_CLOSE_TO_HOME_H
 
+#include "dialog.h"
 #include "map_positions.h"
 #include "quests/quest_markers.h"
 
@@ -22,29 +23,27 @@ template <> struct Quest<QUEST_TROUBLE_CLOSE_TO_HOME> {
     }
 
     static auto title() {
-        return F("Trouble Close to Home");
+        return dialog::trouble_close_to_home::title();
     }
 
     static auto summary() {
         if(game.get_flag(FLAG_TROUBLE_REPORTED))
-            return F("I drove off the creatures by the old mine and told Bram about the strange "
-                     "mark they left.");
+            return dialog::trouble_close_to_home::summary_done();
         if(game.get_flag(FLAG_MINE_MARKING_SEEN))
-            return F("There's a strange mark burned into the ground by the old mine. Bram should "
-                     "know.");
+            return dialog::trouble_close_to_home::summary_marking();
         if(game.get_flag(FLAG_CLEARING_DEFEATED))
-            return F("The creatures by the old mine are gone. I should look around the clearing.");
-        return F("Creatures were seen by the old mine, in the clearing southwest of the village. "
-                 "Bram asked me to look.");
+            return dialog::trouble_close_to_home::summary_defeated();
+        return dialog::trouble_close_to_home::summary_start();
     }
 
     static char const PROGMEM* objective() {
         if(status() != QUEST_ACTIVE)
             return nullptr;
         if(game.get_flag(FLAG_MINE_MARKING_SEEN))
-            return F("Report to Bram");
-        return game.get_flag(FLAG_CLEARING_DEFEATED) ? F("Search the clearing")
-                                                     : F("Search the old mine");
+            return dialog::trouble_close_to_home::objective_report();
+        return game.get_flag(FLAG_CLEARING_DEFEATED)
+                   ? dialog::trouble_close_to_home::objective_search_clearing()
+                   : dialog::trouble_close_to_home::objective_search_mine();
     }
 
     static bool marker(uint8_t area, TilePos& out) {

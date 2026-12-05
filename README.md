@@ -338,9 +338,9 @@ their own, all but the first on a map of their own.
 The player collides with their 16x16 square, and puzzle logic moves them tile by tile. See
 [static objects](docs/essential_npcs.md#static-objects).
 
-**This development build requires save version 34.** Outdoor discoveries add eight bytes
+**This development build requires save version 35.** Outdoor discoveries add eight bytes
 to the save record. AVM loads records of the current size, so earlier saves cannot be loaded.
-The live, pointer-free `Game` struct is saved directly from AVM's `.saved` prefix, including 32 defeated-enemy
+The live, pointer-free `Game` struct is saved directly from AVM's `.saved` prefix, including 40 defeated-enemy
 bits, the shared two-byte respawn countdown and the 64 transient bits of the current visit to an
 interior. Validation checks the countdown,
 unused flag bits, equipment ownership, slot categories, unique wearers and adjusted HP/AP. Supply quantities are validated against the limit of 15.
@@ -396,8 +396,9 @@ reports are verified by the full-LTO guest link.
   the crystal cave has an area header and sources of its own.
   `south_road.h` has Garrick and the creatures south of the river. `story.cpp` calls into each
   quest's story, and each `cutscene_*.cpp` stages a cutscene.
-- `assets/dialog/*.md`: the spoken words, one script per quest or scene. `tools/compile_dialog.py`
-  turns each heading into a C++ function in `generated/dialog.h`. See
+- `assets/dialog/*.md`: the spoken words, and the texts that an author may reword (Journal titles,
+  summaries and objectives, signs and chest messages), one script per quest or scene.
+  `tools/compile_dialog.py` turns each heading into a C++ function in `generated/dialog.h`. See
   [writing dialog](docs/content_authoring.md#writing-dialog). `tests/test_dialog.py` covers the
   format.
 - `src/battle.h` and `src/battle.cpp`: the portable battle rules, encounter and unit types,

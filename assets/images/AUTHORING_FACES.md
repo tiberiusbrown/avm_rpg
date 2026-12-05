@@ -77,6 +77,9 @@ put a new portrait in any free slot or in a new row, whatever sprite its speaker
 | 18 `NPC_HAMLIN` | Hamlin | 1 | Male. A swept black fringe. |
 | 19 `NPC_PETRA` | Petra | 13 | Female. Long uneven dark curls. |
 | 21 `NPC_GARRICK` | Garrick | 5 | Male. A white headband, short hatched hair, an oval jaw and a folded collar. |
+| 22 `NPC_BRENNA` | Brenna | 9 | Female. Long black hair with bangs and a centre parting. |
+| 23 `NPC_TOBIN` | Tobin | 3 | Male. A curved white hood and cowl with a diagonal chest strap. |
+| 24 `NPC_HALE` | Hale | 6 (pair 2) | Male. Dense short curls, a wide brow and top laces. |
 
 ## Portrait library
 

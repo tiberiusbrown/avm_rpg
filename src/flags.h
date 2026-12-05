@@ -5,7 +5,9 @@
 
 // Keep the original range fixed so new defeat slots cannot renumber later world flags.
 inline constexpr uint8_t ENEMY_DEFEAT_FIRST_COUNT = 16;
-inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 32;
+inline constexpr uint8_t ENEMY_DEFEAT_EXTRA_END = 32;
+// The slots from index 32 up sit at the end of the world flags, after the southern mine's flags.
+inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 40;
 
 // Stable bit indices, not masks. Append new flags before FLAG_COUNT.
 enum FLAG : uint16_t {
@@ -61,11 +63,21 @@ enum FLAG : uint16_t {
     // The progress that Garrick keeps while out of the party: see party_dismiss.
     FLAG_GARRICK_RECORD_FIRST,
     FLAG_ENEMY_EXTRA_FIRST = FLAG_GARRICK_RECORD_FIRST + 24,
-    FLAG_RUNIC_CAVE_SOLVED = FLAG_ENEMY_EXTRA_FIRST + ENEMY_DEFEAT_CAPACITY - ENEMY_DEFEAT_FIRST_COUNT,
+    FLAG_RUNIC_CAVE_SOLVED =
+        FLAG_ENEMY_EXTRA_FIRST + ENEMY_DEFEAT_EXTRA_END - ENEMY_DEFEAT_FIRST_COUNT,
     FLAG_RUNIC_CAVE_LOOTED,
     FLAG_BARN_HATCH_REVEALED,
     FLAG_BARN_CELLAR_SHORTCUT,
-    FLAG_COUNT
+    // Clear the Mine.
+    FLAG_MINE_QUEST_STARTED,  // The foreman asked the traveler to clear the southern mine.
+    FLAG_MINE_QUEST_REPORTED, // The foreman heard that the mine is clear: the quest is complete.
+    FLAG_MINE_GOBLIN_CHEST_LOOTED, // The chest behind the goblins was opened.
+    FLAG_MINE_LIGHTS_OUT_SOLVED,   // Every light of the side chamber was out: the gate stays open.
+    FLAG_MINE_LIGHTS_OUT_LOOTED,   // The chest behind the side gate was opened.
+    FLAG_MINE_SHORTCUT,            // The plate of the rat chamber was pressed: the gate stays open.
+    // Defeat slots for spawn indices 32-39.
+    FLAG_ENEMY_LATE_FIRST,
+    FLAG_COUNT = FLAG_ENEMY_LATE_FIRST + ENEMY_DEFEAT_CAPACITY - ENEMY_DEFEAT_EXTRA_END
 };
 
 // A dismissed companion's progress in 24 flag bits: bits 0-3 their level, 0 for no record, bits
@@ -84,11 +96,17 @@ inline constexpr uint8_t TOWER_SKELETON_SPAWN = 3, TOWER_BAT_SPAWN = 4;
 inline constexpr FLAG FLAG_CLEARING_DEFEATED = (FLAG)(FLAG_ENEMY_FIRST + CLEARING_BAT_SPAWN);
 inline constexpr FLAG FLAG_TOWER_DEFEATED = (FLAG)(FLAG_ENEMY_FIRST + TOWER_SKELETON_SPAWN);
 
+// The southern mine's three encounters, appended after the lowlands'. The rats' defeat bit lies in
+// the late range. area_southern_mine.h checks their catalog places.
+inline constexpr uint8_t MINE_SKELETON_SPAWN = 30, MINE_GOBLIN_SPAWN = 31, MINE_RATS_SPAWN = 32;
+
 constexpr FLAG enemy_defeated_flag_at(unsigned index) {
     if(index < ENEMY_DEFEAT_FIRST_COUNT)
         return (FLAG)(FLAG_ENEMY_FIRST + index);
-    if(index < ENEMY_DEFEAT_CAPACITY)
+    if(index < ENEMY_DEFEAT_EXTRA_END)
         return (FLAG)(FLAG_ENEMY_EXTRA_FIRST + index - ENEMY_DEFEAT_FIRST_COUNT);
+    if(index < ENEMY_DEFEAT_CAPACITY)
+        return (FLAG)(FLAG_ENEMY_LATE_FIRST + index - ENEMY_DEFEAT_EXTRA_END);
     return FLAG_COUNT;
 }
 

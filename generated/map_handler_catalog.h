@@ -234,6 +234,13 @@ struct MapOperation_lights_out_cave_plate {
         Handler<POS, STAGE>{}.lights_out_cave_plate();
     }
 };
+struct MapOperation_mine_lights_out_plate {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_lights_out_plate<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_lights_out_plate();
+    }
+};
 struct MapOperation_mine_mark_north_east {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_mine_mark_north_east<POS, STAGE>();
@@ -361,10 +368,12 @@ template <> struct MapHandlers<1> {
     MapSite<positions::Landslide_15, MapOperation_landslide>,
     MapSite<positions::LaserVaultEntrance, MapOperation_take_passage>,
     MapSite<positions::LightsOutCaveEntrance, MapOperation_lights_out_cave_entrance>,
+    MapSite<positions::MineEntrance, MapOperation_take_passage>,
     MapSite<positions::MineMarking, MapOperation_mine_mark_north_west>,
     MapSite<positions::MineMarkingNorthEast, MapOperation_mine_mark_north_east>,
     MapSite<positions::MineMarkingSouthEast, MapOperation_mine_mark_south_east>,
     MapSite<positions::MineMarkingSouthWest, MapOperation_mine_mark_south_west>,
+    MapSite<positions::MinerDwellingDoor, MapOperation_enter_house>,
     MapSite<positions::RuinPillar, MapOperation_show_message>,
     MapSite<positions::RuinsMark, MapOperation_decor_scorch_north_west>,
     MapSite<positions::RunicCaveEntrance, MapOperation_take_passage>,
@@ -409,6 +418,7 @@ template <> struct MapHandlers<2> {
     MapSite<positions::InnCounter_2, MapOperation_inn_counter>,
     MapSite<positions::InnCounter_3, MapOperation_inn_counter>,
     MapSite<positions::InnExit, MapOperation_leave_house>,
+    MapSite<positions::MinerDwellingExit, MapOperation_leave_house>,
     MapSite<positions::ShopCounter_0, MapOperation_shop_counter>,
     MapSite<positions::ShopCounter_1, MapOperation_shop_counter>,
     MapSite<positions::ShopCounter_2, MapOperation_shop_counter>,
@@ -957,5 +967,31 @@ template <> struct MapHandlers<11> {
     MapSite<positions::BarnCellarPlaque, MapOperation_show_message>,
     MapSite<positions::BarnCellarPlate, MapOperation_press_plate>,
     MapSite<positions::BarnCellarSouthSaw, MapOperation_barn_cellar_saw>
+>;
+};
+template <> struct MapHandlers<12> {
+    using type = TypeList<
+    MapSite<positions::SouthernMineExit, MapOperation_take_passage>,
+    MapSite<positions::SouthernMineGoblinChest, MapOperation_open_chest>,
+    MapSite<positions::SouthernMineLightsOutChest, MapOperation_open_chest>,
+    MapSite<positions::SouthernMineLightsOutGate, MapOperation_show_state>,
+    MapSite<positions::SouthernMineLightsOutPlates_0, MapOperation_mine_lights_out_plate>,
+    MapSite<positions::SouthernMineLightsOutPlates_1, MapOperation_mine_lights_out_plate>,
+    MapSite<positions::SouthernMineLightsOutPlates_2, MapOperation_mine_lights_out_plate>,
+    MapSite<positions::SouthernMineLightsOutPlates_3, MapOperation_mine_lights_out_plate>,
+    MapSite<positions::SouthernMineLightsOutPlates_4, MapOperation_mine_lights_out_plate>,
+    MapSite<positions::SouthernMineLightsOutPlates_5, MapOperation_mine_lights_out_plate>,
+    MapSite<positions::SouthernMineLightsOutPlates_6, MapOperation_mine_lights_out_plate>,
+    MapSite<positions::SouthernMineLightsOutPlates_7, MapOperation_mine_lights_out_plate>,
+    MapSite<positions::SouthernMineLightsOutPlates_8, MapOperation_mine_lights_out_plate>,
+    MapSite<positions::SouthernMineLightsOutPlates_9, MapOperation_mine_lights_out_plate>,
+    MapSite<positions::SouthernMineLightsOutPlates_10, MapOperation_mine_lights_out_plate>,
+    MapSite<positions::SouthernMineLightsOutPlates_11, MapOperation_mine_lights_out_plate>,
+    MapSite<positions::SouthernMineLightsOutPlates_12, MapOperation_mine_lights_out_plate>,
+    MapSite<positions::SouthernMineLightsOutPlates_13, MapOperation_mine_lights_out_plate>,
+    MapSite<positions::SouthernMineLightsOutPlates_14, MapOperation_mine_lights_out_plate>,
+    MapSite<positions::SouthernMineLightsOutPlates_15, MapOperation_mine_lights_out_plate>,
+    MapSite<positions::SouthernMineShortcutGate, MapOperation_show_state>,
+    MapSite<positions::SouthernMineShortcutPlate, MapOperation_press_plate>
 >;
 };

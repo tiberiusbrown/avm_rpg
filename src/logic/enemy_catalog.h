@@ -15,7 +15,7 @@ using EnemyEntries = TypeList<>;
 using EnemyEntries = FixtureEnemies;
 #else
 using EnemyEntries = typename Join<VillageEnemies, SouthRoadEnemies, StoneGuardianEnemies,
-                                   CountrysideEnemies, LowlandEnemies>::type;
+                                   CountrysideEnemies, LowlandEnemies, SouthernMineEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;

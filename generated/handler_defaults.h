@@ -92,6 +92,8 @@ EmptyHandler lights_out_cave_entrance(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler lights_out_cave_plate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_lights_out_plate(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_mark_north_east(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_mark_north_west(Tag<POS, STAGE>) { return {}; }
@@ -382,6 +384,14 @@ void dispatch_lights_out_cave_plate() {
     lights_out_cave_plate(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_lights_out_plate() {
+    return authored_handler<decltype(mine_lights_out_plate(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_lights_out_plate() {
+    mine_lights_out_plate(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_mine_mark_north_east() {
     return authored_handler<decltype(mine_mark_north_east(Tag<POS, STAGE>{}))>;
 }
@@ -586,6 +596,9 @@ struct Handler {
     }
     void lights_out_cave_plate() {
         handler_impl::dispatch_lights_out_cave_plate<POS, STAGE>();
+    }
+    void mine_lights_out_plate() {
+        handler_impl::dispatch_mine_lights_out_plate<POS, STAGE>();
     }
     void mine_mark_north_east() {
         handler_impl::dispatch_mine_mark_north_east<POS, STAGE>();

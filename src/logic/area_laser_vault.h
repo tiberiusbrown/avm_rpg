@@ -3,6 +3,7 @@
 
 #include "area_ids.h"
 #include "container_rewards.h"
+#include "dialog.h"
 #include "laser_vault.h"
 #include "mechanisms.h"
 #include "overlay.h"
@@ -37,13 +38,13 @@ template <> struct AreaMechanisms<AREA_LASER_VAULT> {
 
 template <>
 struct ChestReward<positions::LaserVaultChest> : ContainerReward<25, ItemReward{ITEM_MOON_SHARD}> {
-    static constexpr auto MESSAGE = F("You found 25 G and a Moon Shard!");
+    static constexpr auto MESSAGE = dialog::chests::laser_vault();
 };
 
 template <> struct AreaMessages<AREA_LASER_VAULT> {
     static constexpr Message TABLE[] = {
-        {positions::LaserVaultPlaque, F("Turn the mirrors until the light finds its crystal.")},
-        {positions::LaserVaultFixedMirror, F("This mirror is set fast in stone.")},
+        {positions::LaserVaultPlaque, dialog::signs::laser_vault_plaque()},
+        {positions::LaserVaultFixedMirror, dialog::signs::laser_vault_fixed_mirror()},
     };
 };
 

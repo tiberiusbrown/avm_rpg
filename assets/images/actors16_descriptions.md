@@ -56,13 +56,13 @@ south-facing idle frame (column 6).
 | 0 | male | medium brown, short, fringe | none | none | player (`NPC_ALDEN`) |
 | 1 | male | black, short, heavy fringe | none | none | Hamlin (`NPC_HAMLIN`) |
 | 2 | male | white, short | none | thick dark brows | Corwin (`NPC_CORWIN`) |
-| 3 | male | hidden by the hood | white pointed hood | strap or lacing marks | unused |
+| 3 | male | hidden by the hood | white pointed hood | strap or lacing marks | Tobin (`NPC_TOBIN`) |
 | 4 | male | black, short, heavy fringe | none | black eyepatch with strap; pin at the collar | Fenn (`NPC_FENN`) |
 | 5 | male | medium brown, short | white headband | none | Garrick (`NPC_GARRICK`) |
-| 6 | male | dark brown, short, ruffled | none | strap or lacing marks | Rook (`NPC_ROOK`) |
+| 6 | male | dark brown, short, ruffled | none | strap or lacing marks | Rook (`NPC_ROOK`), Hale (`NPC_HALE`) |
 | 7 | male | bald; black hair ring at the back | none | black moustache; wide dark sash | Bram (`NPC_BRAM`) |
 | 8 | female | medium brown, long, centre parting | none | none | Eliza (`NPC_ELIZA`) |
-| 9 | female | black, long, centre parting | none | none | unused |
+| 9 | female | black, long, centre parting | none | none | Brenna (`NPC_BRENNA`) |
 | 10 | female | pale blond, long (assigned) | none | thick dark brows | Tilda (`NPC_TILDA`) |
 | 11 | female | medium brown, long, straight strands | none | smile; collar and hip marks | Willa (`NPC_WILLA`) |
 | 12 | female | black, long | wide-brimmed hat | none | Isolde (`NPC_ISOLDE`) |
@@ -109,6 +109,8 @@ Used by Corwin (`NPC_CORWIN`).
 
 ### Row 3: hooded ranger
 
+Used by Tobin (`NPC_TOBIN`).
+
 - **Sex:** male.
 - **Hair:** hidden. The hood covers the whole head, so no hair colour is shown.
 - **Head covering:** a white hood with a pointed top. From behind it has a centre
@@ -150,7 +152,7 @@ Used by Garrick (`NPC_GARRICK`).
 
 ### Row 6: dark brown ruffled hair
 
-Used by Rook (`NPC_ROOK`).
+Used by Rook (`NPC_ROOK`) and Hale (`NPC_HALE`).
 
 - **Sex:** male.
 - **Hair:** dark brown, short, with a dense ruffled or slightly curly texture and a
@@ -186,6 +188,8 @@ Used by Eliza (`NPC_ELIZA`).
   parting pixel in the fringe line.
 
 ### Row 9: black, long, plain dress
+
+Used by Brenna (`NPC_BRENNA`).
 
 - **Sex:** female.
 - **Hair:** black, long to mid-back, with bangs and a centre parting.

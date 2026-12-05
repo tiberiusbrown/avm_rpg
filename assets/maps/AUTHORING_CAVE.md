@@ -15,7 +15,8 @@ objects and handlers. This guide covers what is particular to caves.
   generator writes it on every run.
 - `assets/maps/village_caves.tmx`: the lights-out cave, and `crystal_cave.tmx`: the crystal cave
   and its [obstacles](#obstacles-that-kill). `runic_cave.tmx` holds the
-  [burial chamber](#sliding-stone-pieces). The cave battlefields use this tileset too.
+  [burial chamber](#sliding-stone-pieces), and `southern_mine.tmx` the four chambers of the
+  southern mine. The cave battlefields use this tileset too.
 - The generator emits `CAVE_TILE_<symbol>` constants.
 
 ## Cave maps

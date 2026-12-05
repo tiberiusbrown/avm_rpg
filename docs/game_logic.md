@@ -27,8 +27,8 @@ content, persistent state, and dependencies. It contains no dialog prose.
 
 | Area | ID | Tileset | Implemented use |
 |---|---:|---|---|
-| `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, the southern clearing with the mine door of the laser vault, the village with its river bridge and, south of the river, the countryside with the watchtower, a ruin, a pond, an old camp and a chest (§7.9), then the abandoned quarry, southern lowlands, southeastern settlement and northeastern fortress (§7.10; 128x128) |
-| `AREA_VILLAGE_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop, the Inn, the abandoned house and Garrick's home (112x11) |
+| `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, the southern clearing with the mine door of the laser vault, the village with its river bridge and, south of the river, the countryside with the watchtower, a ruin, a pond, an old camp and a chest (§7.9), then the abandoned quarry, southern lowlands, southeastern settlement and northeastern fortress (§7.10; 128x128). The miners' dwelling and the entrance of the southern mine (§7.13) lie in the lowlands |
+| `AREA_VILLAGE_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop, the Inn, the abandoned house, Garrick's home and the miners' dwelling (124x11) |
 | `AREA_RITUAL` | 3 | Dungeon | The ritual chamber of the opening cutscene (30x14). No door, passage, actor or handler leads there, and the player never enters it |
 | `AREA_VILLAGE_CAVES` | 4 | Cave | The caves near the village, one cave to a room: the lights-out cave (10x9) |
 | `AREA_LASER_VAULT` | 5 | Dungeon | The laser vault (19x11) |
@@ -38,11 +38,12 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | `AREA_RUNIC_CAVE` | 9 | Cave | The runic burial chamber and its treasure vault (§7.11, 14x15) |
 | `AREA_BARN` | 10 | House | The village storehouse (§7.12, 22x13) |
 | `AREA_BARN_CELLAR` | 11 | Dungeon | The storehouse cellar and its saw galleries (§7.12, 27x19) |
+| `AREA_SOUTHERN_MINE` | 12 | Cave | The southern mine: four chambers, two gates and two chests (§7.13, 46x26) |
 
 Each dungeon, the crystal cave and the runic cave have their own area, map, area header and passage
 table, and lists its way out in a `DungeonLink` table that quest guidance reads
 (`handler_impl::LASER_VAULT_LINKS`, `INSCRIPTION_SHRINE_LINKS`, `CRYSTAL_CAVE_LINKS`,
-`RUNIC_CAVE_LINKS`, `BARN_CELLAR_LINKS`). The
+`RUNIC_CAVE_LINKS`, `BARN_CELLAR_LINKS`, `SOUTHERN_MINE_LINKS`). The
 lights-out cave is a room of `AREA_VILLAGE_CAVES`
 (`handler_impl::CAVE_LINKS`). Only trivial interiors, such as the village houses, share a map.
 Cave and dungeon battlefields wait for authored encounters.
@@ -54,10 +55,10 @@ direction through the sidestep.
 
 House doors and exits are paired by `handler_impl::HOUSE_LINKS` in
 `src/logic/area_village.h`: `Alden`, `Eliza`, `Shop`, `Inn`, `AbandonedHouse`, `Garrick`,
-`Barn`, `Watchtower` (`<Name>Door` ↔ `<Name>Exit`, with `<Name>RoomsRegion` as the floor). Facing a door
+`Barn`, `Watchtower`, `MinerDwelling` (`<Name>Door` ↔ `<Name>Exit`, with `<Name>RoomsRegion` as the floor). Facing a door
 and pressing A enters; walking onto the exit leaves, in front of the door. `GarrickDoor` opens only
 after `FLAG_WATCHMAN_REPORTED`; before that A answers that no one is home. The watchtower's door is
-outdoors, south of the river, and its room in `AREA_WATCHTOWER`. `ElizaRoomsRegion` includes the bedroom,
+outdoors, south of the river, and its room in `AREA_WATCHTOWER`. The miners' dwelling's door is in the lowlands, and its one room holds Brenna. `ElizaRoomsRegion` includes the bedroom,
 `ElizaBedroomRegion`, which a hallway joins to the living room. Eliza's home is the northeast
 house, across the village from Alden's, so her quest leads through it.
 
@@ -86,8 +87,11 @@ means no identity.
 | `NPC_PETRA` | 19 | Fixed character, standing | `PetraLane` |
 | `NPC_ABANDONED_HOUSE_DRESSER` | 20 | Static object | `AbandonedHouseTrapdoor`, then `AbandonedHouseDresserAside` once aside (§7.5). Unnamed; pushed with A |
 | `NPC_GARRICK` | 21 | Fixed character, sprite row 5, step period 2 | The first companion. Absent until `FLAG_WATCHMAN_STARTED`; then the first of these whose condition holds: `GarrickHomeSite` (`WATCHMAN_REPORTED`), `GarrickBesideBridge` (`RUINS_SEEN`), `GarrickRuins` (`GARRICK_AT_RUINS`), `GarrickOutsideTower` (`GARRICK_LEADING`), `GarrickShelter` (`WATCHMAN_STARTED`). Walks between them where he can be seen (§2.6). Never cast while in the party |
+| `NPC_BRENNA` | 22 | Fixed character, standing, sprite row 9 | `BrennaPost`, at the table of the miners' dwelling. The foreman, who gives Clear the Mine (§2.7) |
+| `NPC_TOBIN` | 23 | Fixed character, wandering, sprite row 3 | `MinerTobinPost`, outside the miners' dwelling. Tells of the mine and sends the traveler to Brenna (§3) |
+| `NPC_HALE` | 24 | Fixed character, wandering, sprite row 6 | `MinerHalePost`, outside the miners' dwelling. As Tobin |
 
-`NPC_ID_LIMIT = 22`. Enemy identities start at 22. Identities 224–255 are reserved for manually
+`NPC_ID_LIMIT = 25`. Enemy identities start at 25. Identities 224–255 are reserved for manually
 managed static objects in the live pool.
 
 The keepers, guests and villagers are **fixed characters**: they never yield to the player. A
@@ -120,13 +124,14 @@ frame casts at most one actor, only off screen.
 | `QUEST_GIANT_RAT` | 2 | `src/quests/giant_rat.h` | `FLAG_RAT_REPORTED` |
 | `QUEST_TROUBLE_CLOSE_TO_HOME` | 3 | `src/quests/trouble_close_to_home.h` | `FLAG_TROUBLE_REPORTED` |
 | `QUEST_MISSING_WATCHMAN` | 4 | `src/quests/missing_watchman.h` | `FLAG_WATCHMAN_REPORTED` |
+| `QUEST_CLEAR_THE_MINE` | 5 | `src/quests/clear_the_mine.h` | `FLAG_MINE_QUEST_REPORTED` |
 
-`QUEST_ID_LIMIT = 5`. The Journal lists the tracked quest first, then the other active quests,
+`QUEST_ID_LIMIT = 6`. The Journal lists the tracked quest first, then the other active quests,
 then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
 
-All indices refer to save format 34.
+All indices refer to save format 35.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -172,10 +177,18 @@ All indices refer to save format 34.
 | 125 | `FLAG_RUNIC_CAVE_LOOTED` | Opening the runic cave chest | The chest stays open and empty |
 | 126 | `FLAG_BARN_HATCH_REVEALED` | The barn crate completes its slide | The crate stays aside and the way down stays open |
 | 127 | `FLAG_BARN_CELLAR_SHORTCUT` | Stepping on the cellar's plate | The plate stays down and the shortcut gate stays retracted |
+| 128 | `FLAG_MINE_QUEST_STARTED` | Accepting Brenna's request (`quest_start`) | Clear the Mine active until `FLAG_MINE_QUEST_REPORTED` |
+| 129 | `FLAG_MINE_QUEST_REPORTED` | Telling Brenna that the mine is clear | Completes the quest; requires `MINE_QUEST_STARTED` |
+| 130 | `FLAG_MINE_GOBLIN_CHEST_LOOTED` | Opening the chest in the goblins' nook | The chest stays open and empty; opens only once the goblins' defeat flag is set |
+| 131 | `FLAG_MINE_LIGHTS_OUT_SOLVED` | All sixteen plates of the mine's lights-out board down at once | Opens the side gate and locks the board (§7.13) |
+| 132 | `FLAG_MINE_LIGHTS_OUT_LOOTED` | Opening the chest behind the side gate | The chest stays open and empty |
+| 133 | `FLAG_MINE_SHORTCUT` | Stepping on the plate of the rats' chamber | The plate stays down and the shortcut gate stays open |
+| 134–141 | `FLAG_ENEMY_LATE_FIRST` + 0–7 | Victory against an authored map enemy | Defeat slots for spawn indices 32–39, after the mine's flags. The rats' group is spawn 32 (bit 134) |
 
-`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, `FLAG_ENEMY_EXTRA_FIRST = 108`, and
-`FLAG_COUNT = 128`. The flag set occupies sixteen bytes. Defeat bits 49–50 are the clearing's
-group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
+`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, `FLAG_ENEMY_EXTRA_FIRST = 108`,
+`FLAG_ENEMY_LATE_FIRST = 134`, and `FLAG_COUNT = 142`. The flag set occupies eighteen bytes.
+The mine's skeleton, goblins and rats are spawns 30, 31 and 32 (bits 122, 123 and 134). Defeat
+bits 49–50 are the clearing's group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
 
 ### 1.5 Saved fields and transient state
 
@@ -198,7 +211,8 @@ group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
   so a load resumes a visit to a friendly interior; a puzzle dungeon allows no saving (§1.6). Battles, menus, dialog and cutscenes leave it alone. The logic of
   the interior that the player is in decides what the bits mean: the lights-out cave bits 0–8
   (§7.3), the laser vault bits 0–3 (§7.4), the shrine bits 0–4 and the abandoned house bit 8
-  (§7.5), the runic cave bits 0–41 (§7.11), and the barn and cellar their visit bytes (§7.12).
+  (§7.5), the runic cave bits 0–41 (§7.11), the barn and cellar their visit bytes (§7.12), and the
+  southern mine's board bits 0–15 (§7.13).
   A fact that must outlast the visit takes a world flag.
 - **Rebuilt/transient:** tile cache, overlay, camera and workspaces, dialog and
   menu navigation, pending quest evaluations and notices, battle state, cutscene scenes,
@@ -218,7 +232,11 @@ group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
 - **Exploration guidance:** the tracked quest's objective, or the local exit toward it (a house's
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
-- **Save compatibility.** Format 34 appends the discovery grid to the live save record.
+- **Save compatibility.** Format 35 adds `NPC_BRENNA`, `NPC_TOBIN` and `NPC_HALE`, which move every
+  enemy identity up by three, `QUEST_CLEAR_THE_MINE`, six world flags and eight late defeat bits,
+  which widen the flag set to eighteen bytes. It adds `AREA_SOUTHERN_MINE`, widens the village
+  interiors, rebuilds the mine's entrance in the outdoor map and appends three enemy spawns.
+  Format 34 appends the discovery grid to the live save record.
   AVM matches records by the saved byte count, so earlier formats cannot be loaded.
   Changing the explore chunk dimensions or the outdoor map can change the saved bit layout
   and requires a save compatibility review. The runic cave, barn and cellar in format 33
@@ -274,7 +292,7 @@ borders allow, and the cursor starts at the player.
 
 **Where the game can be saved.** Outdoors and in friendly interiors (`area_allows_saving`,
 `src/save_areas.h`). Every other area, and so every puzzle dungeon (the village caves, the laser
-vault, the inscription shrine, the crystal cave, the runic cave and the barn cellar), has no Save row in its menu: an attempt at one
+vault, the inscription shrine, the crystal cave, the runic cave, the barn cellar and the southern mine), has no Save row in its menu: an attempt at one
 starts from a save made outside it. Load stays available there when a save exists. A new area
 allows no saving until `area_allows_saving` lists it.
 
@@ -439,6 +457,35 @@ the ruin waits for the traveler out of sight.
   (GARRICK_FOUND` and tower defeated`) => WATCHMAN_STARTED => TROUBLE_REPORTED`; the tower's two
   defeat bits are equal.
 
+### 2.7 `QUEST_CLEAR_THE_MINE` — Clear the Mine
+
+Logic: `src/quests/clear_the_mine.cpp`; words: `assets/dialog/clear_the_mine.md`. Giver: Brenna,
+the foreman. No flag prerequisite: the miners' dwelling and the mine's entrance lie in the lowlands,
+past the Stone Guardian (§7.10).
+
+| State or transition | Requirements | Action / result |
+|---|---|---|
+| Offer | Talk to Brenna at `BrennaPost` before the quest starts and the mine is not clear | A yes or no question. No: a refusal, and she asks again later |
+| Start | Yes to the offer | Brenna explains; `quest_start` and `quest_select`; set `FLAG_MINE_QUEST_STARTED` |
+| Mine | Walk through `MineEntrance` | `AREA_SOUTHERN_MINE` (§7.13): the skeleton, the goblins and the rats, none of which respawn |
+| Reminder | Talk to Brenna after the start, while a creature remains | One line |
+| Report | Talk to Brenna after the start, once `mine_cleared()` | The report; set `FLAG_MINE_QUEST_REPORTED`; reward, whose panels show as soon as Brenna hands it over; then she gives the Lantern Wick |
+| Early report | Talk to Brenna before the start, with the mine already clear | A line about the work already done; the quest starts and completes in the same conversation |
+| After | Talk to Brenna | One line |
+
+`mine_cleared()` holds when the defeat bits of spawns 30, 31 and 32 are set. The miners outside
+(Tobin and Hale) have three lines each: before the start, while the quest is active and after it
+(`tobin`, `tobin_started`, `tobin_clear`, `hale`, `hale_started`, `hale_clear`). The first sends the
+traveler to the foreman.
+
+- **Objectives:** "Clear the southern mine", then "Report to Brenna".
+- **Markers:** outdoors, `MineEntrance`, then `MinerDwellingDoor` once the mine is clear. Indoors,
+  in the mine, the first creature that remains; in the dwelling, Brenna at `BrennaPost`.
+- **Reward:** 20 XP per party member and 40 G, once, and `ITEM_LANTERN_WICK` if it is not owned
+  already (a notice, "You received a Lantern Wick!", follows the panels).
+- **Invariants:** `MINE_QUEST_REPORTED => MINE_QUEST_STARTED`, and `MINE_QUEST_REPORTED =>
+  mine_cleared()`; a load rejects a save that violates either.
+
 ## 3. NPC conversations and signs
 
 | Target | Result |
@@ -446,6 +493,8 @@ the ruin waits for the traveler out of sight.
 | Eliza | §2.3 |
 | Bram | Until `FLAG_RAT_REPORTED`, says that he cannot let anyone pass (`bram::blocked`); after `FLAG_RAT_DEFEATED`, Alden answers that he has fought one of the creatures (`bram::rat_reply`). Then §2.5 and §2.6 |
 | Garrick | §2.6 |
+| Brenna | §2.7 |
+| Tobin, Hale | Three lines each, by the state of Clear the Mine (§2.7); no state changes |
 | Maren, the shop counter | The shop (§4.4) |
 | Corwin, the inn counter, the inn's beds | The inn (§4.4) |
 | Isolde, Fenn, Odile | A few words each (`dialog::inn::<name>`); no state changes. Odile speaks of a shrine near the village whose writing ordinary light would not show. Isolde speaks of the open bridge after `TROUBLE_REPORTED` |
@@ -461,6 +510,7 @@ the ruin waits for the traveler out of sight.
 | `GarrickDoor` (before `WATCHMAN_REPORTED`) | No answer |
 | `BarnCellarPlaque` | Advises the traveler to let the blades pass before crossing (§7.12) |
 | `SouthRoadForkSign`, `WatchtowerSign`, `CampRemains`, `RuinPillar` | Countryside signs and remarks (§7.9) |
+| The southern mine's chests | §7.13 |
 
 Every character that stands on a map answers when spoken to.
 
@@ -491,8 +541,10 @@ All 34 entries below have engine support. New games start with no equipment owne
 The lights-out cave's chest grants `ITEM_LEATHER_JERKIN` (§7.3), the laser vault's chest grants
 `ITEM_MOON_SHARD` (§7.4), the shrine's chest grants `ITEM_ASH_CLOAK` (§7.5) and the crystal cave's
 chest grants `ITEM_SCOUT_SANDALS` (§7.6), the countryside's chest grants
-`ITEM_HUNTERS_BLADE` (§7.9), the runic cave's chest grants `ITEM_STONEBREAKER` (§7.11)
-and the cellar's chest grants `ITEM_BARN_FORK` (§7.12).
+`ITEM_HUNTERS_BLADE` (§7.9), the runic cave's chest grants `ITEM_STONEBREAKER` (§7.11),
+the cellar's chest grants `ITEM_BARN_FORK` (§7.12), the mine's two chests grant `ITEM_MUD_SLING`
+and `ITEM_GUARD_VEST` (§7.13), and Foreman Brenna gives `ITEM_LANTERN_WICK` for Clear the Mine
+(§2.7).
 
 | `ITEM_ID` | ID | Slot | Implemented effect |
 |---|---:|---|---|
@@ -591,6 +643,9 @@ sells all four (§4.4), and what is bought before then waits until the menu open
 | Crystal cave chest | 35 G and `ITEM_SCOUT_SANDALS` | Once |
 | Runic cave chest | 20 G and `ITEM_STONEBREAKER` | Once |
 | Barn cellar chest | 15 G and `ITEM_BARN_FORK` | Once |
+| Clear the Mine | 20 XP per member, 40 G and `ITEM_LANTERN_WICK` | Once |
+| Southern mine, goblins' chest | 25 G and `ITEM_MUD_SLING` | Once |
+| Southern mine, side chest | 30 G and `ITEM_GUARD_VEST` | Once |
 
 Gold credits up to the wallet limit. The Quest Complete panel names the quest and reports party
 XP and gold, before any level-up notice. Where a character hands over the reward (Eliza's potion
@@ -600,7 +655,7 @@ Complete and level-up notices each play their own sound effect; the level-up sou
 for a level earned in battle. At most three quest panels wait at once. Further starts and
 completions are not announced, but they happen and reward as usual. Alden earns 10 XP (level 2)
 from Go Home, the rat's battle and Eliza's Giant Rat, and with the clearing's battle and Trouble
-Close to Home reaches level 3 before the countryside. The four quests pay 63 G with their battles'
+Close to Home reaches level 3 before the countryside. The first four quests pay 63 G with their battles'
 gold. Gold is spent only at the shop and the inn.
 
 ### 4.4 Services
@@ -919,22 +974,22 @@ firing lanes. Cave and dungeon boards await authored encounters.
 
 ### 6.3 Authored map encounters (catalog order is save-sensitive)
 
-The catalog is `VillageEnemies`, `SouthRoadEnemies`, `StoneGuardianEnemies`, `CountrysideEnemies`
-and `LowlandEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
+The catalog is `VillageEnemies`, `SouthRoadEnemies`, `StoneGuardianEnemies`, `CountrysideEnemies`,
+`LowlandEnemies` and `SouthernMineEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
 Except where listed, battles use the world boards. Victory gives the ordinary rewards from §6.1.
 
 | Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
 |---|---|---|---|---|
-| **0 / 22** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
-| **1 / 23** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
-| **2 / 24** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
-| **3 / 25** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
-| **4 / 26** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
-| **5 / 27** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
-| **6 / 28** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
-| **7 / 29** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
-| **8 / 30** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
-| **9 / 31** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
+| **0 / 25** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
+| **1 / 26** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
+| **2 / 27** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
+| **3 / 28** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
+| **4 / 29** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
+| **5 / 30** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
+| **6 / 31** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
+| **7 / 32** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
+| **8 / 33** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
+| **9 / 34** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
 
 The following encounters are available with `FLAG_TROUBLE_REPORTED` north of the Stone Guardian
 and with `FLAG_STONE_GUARDIAN_DEFEATED` to the south. All use `RESPAWN_REMEMBER`. Each has one map
@@ -945,29 +1000,44 @@ actor, using the sprite of the first enemy listed. It moves at `SPEED_NORMAL` an
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **10 / 32** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
-| **11 / 33** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
-| **12 / 34** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
-| **13 / 35** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
-| **14 / 36** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
-| **15 / 37** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
-| **16 / 38** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
-| **17 / 39** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
-| **18 / 40** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
-| **19 / 41** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
-| **20 / 42** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
-| **21 / 43** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
-| **22 / 44** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
-| **23 / 45** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
-| **24 / 46** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
-| **25 / 47** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
-| **26 / 48** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
-| **27 / 49** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
-| **28 / 50** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
-| **29 / 51** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
+| **10 / 35** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
+| **11 / 36** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
+| **12 / 37** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
+| **13 / 38** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
+| **14 / 39** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
+| **15 / 40** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
+| **16 / 41** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
+| **17 / 42** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
+| **18 / 43** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
+| **19 / 44** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
+| **20 / 45** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
+| **21 / 46** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
+| **22 / 47** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
+| **23 / 48** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
+| **24 / 49** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
+| **25 / 50** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
+| **26 / 51** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
+| **27 / 52** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
+| **28 / 53** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
+| **29 / 54** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
+
+The southern mine's three encounters (§7.13) are available from the start of the game, all with
+`RESPAWN_NEVER`, and use the cave boards (`BATTLEFIELDS_CAVE`). Each has one map actor.
+
+| Spawn / NPC ID | Marker | Behavior | Battle |
+|---|---|---|---|
+| **30 / 55** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
+| **31 / 56** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
+| **32 / 57** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
+
+Careful-player win rates for these fights on the cave boards, from `tools/simulate_balance.py
+--fields mine_gallery+mine_crossing+mine_chamber+cave_rockfall+mine_tracks+crystal_pool`, as a mean
+over every class pair of a lone Alden at level 4: with the Hunter's Blade and Leather Jerkin, the
+skeleton 100%, the goblins 93% and the rats 80%; with no equipment, 100%, 62% and 38%. With
+Garrick at level 1, every state wins every fight.
 
 A **group** fights as one battle whichever member is met: victory sets every member's defeat bit and
-removes all of them (`defeat_enemy_group`). The save reserves 32 defeat bits in the two ranges in
+removes all of them (`defeat_enemy_group`). The save reserves 40 defeat bits in the three ranges in
 §1.4. A battle begins when
 a hostile actor comes within a tile of the player: its position and the player's differ by at most
 16 pixels (`ENEMY_CONTACT_RANGE`) along both axes, whichever of the two moved. A solid tile between
@@ -982,7 +1052,7 @@ other.
   appears with a blinking A button in the bottom right. Pressing A clears the defeat bits of
   respawnable spawns and returns to exploration.
 - All 24 wilderness encounters from §6.3 return. The giant rat quest, clearing and tower groups,
-  and Stone Guardian keep their defeat flags.
+  the Stone Guardian and the southern mine's creatures keep their defeat flags.
 
 ## 7. Environmental mechanics, puzzles and world objects
 
@@ -1404,6 +1474,35 @@ that the road and the yard can be reached after victory, and that the track join
   Stepping on `BarnCellarPlate` after the saw galleries sets `FLAG_BARN_CELLAR_SHORTCUT`.
   `BarnCellarGate` retracts into the floor permanently, opening a short path back to the ladder.
 
+### 7.13 Southern mine
+
+- **Access.** Face `MineEntrance` (the cliff mouth in the lowlands, with torch posts and a boulder
+  beside it) and press A, or walk onto it. The passage leads to `SouthernMineSpawn`; walking onto
+  `SouthernMineExit` goes back out. `MinerDwellingDoor` is 6 tiles east of the entrance. No passage
+  has a quest prerequisite, but the creatures inside are the quest's task (§2.7). The game saves
+  nowhere in the mine.
+- **Chambers.** (1) The skeleton's gallery, below the entrance, with the rail along its north side.
+  (2) The goblins' chamber, with a nook north of it that holds `SouthernMineGoblinChest`, and a
+  passage east. (3) The lights-out chamber at the end of that passage. (4) The rats' chamber, north
+  of the goblins. The shortcut is a corridor from chamber 4 back to chamber 1, shut by
+  `SouthernMineShortcutGate`.
+- **Creatures.** The skeleton wanders in chamber 1. The goblins stand in the mouth of their nook
+  and chase from 4 tiles, so the chest is reached only through them. The rats wander in chamber 4,
+  and all four fight as one battle. None respawns (§6.3).
+- **Goblins' chest.** Grants 25 G and `ITEM_MUD_SLING` once. Until the goblins' defeat bit is set
+  it stays shut and says that it is guarded, however the traveler got past them.
+- **Lights-out board.** A 4x4 board of plates, `SouthernMineLightsOutPlatesRegion`, in chamber 3.
+  Walking onto a plate toggles it and its orthogonal neighbors, as in §7.3, with the numbering
+  left to right and top to bottom. The state is the sixteen transient bits 0–15. Every arrangement
+  can be solved. The turn that puts every plate down sets `FLAG_MINE_LIGHTS_OUT_SOLVED`, which
+  opens `SouthernMineLightsOutGate`, locks the board and keeps the plates down. The chest behind the
+  gate grants 30 G and `ITEM_GUARD_VEST` once and sets `FLAG_MINE_LIGHTS_OUT_LOOTED`.
+- **Shortcut.** `SouthernMineShortcutPlate` lies directly in front of `SouthernMineShortcutGate`.
+  Stepping on it sets `FLAG_MINE_SHORTCUT`: the plate stays down and the gate stays open, so the
+  way from chamber 4 to chamber 1 stays open for good.
+- **Reachability.** Every floor cell is reachable once the two gates are open, and the goblin nook
+  is reachable only past the goblins' post. No one-tile corridor holds an object.
+
 ## 8. Global invariants and design extension checklist
 
 ### 8.1 Logical invariants
@@ -1420,6 +1519,9 @@ that the road and the yard can be reached after victory, and that the track join
    stays solved.
    **Crystal cave:** every obstacle can be crossed both ways from safe ground at any tick, the
    shortcut opens only from the vault and stays open, and the obstacles keep no state.
+   **Southern mine:** every plate arrangement of its board can be solved, the goblins' chest
+   opens only after their defeat bit is set, and every floor cell is reachable once both gates are
+   open.
    **Saving:** no puzzle dungeon allows it, so no save can hold the player inside one.
 3. **Enemy flags.** Defeat flag meaning follows spawn-index order. A quest group's bits are equal.
    The World Remembers clears only the ordinary wilderness defeats.
@@ -1429,7 +1531,7 @@ that the road and the yard can be reached after victory, and that the track join
    current HP/AP ≤ derived maxima; Alden is always the first member and cannot be dismissed, and
    after a victory Alden has at least 1 HP; a companion record exists only for a member away.
 6. **Quests:** status, objectives and markers are read-only derivations; loads never replay
-   rewards.
+   rewards. Clear the Mine's completion requires every creature of the mine to be defeated.
 7. **Defeat:** the player returns to the title screen; a lost battle or an obstacle's strike grants
    nothing and changes no save.
 
@@ -1474,6 +1576,7 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | Village caves and the lights-out board | [`src/logic/area_village_caves.h`](../src/logic/area_village_caves.h), [`src/logic/lights_out_cave.h`](../src/logic/lights_out_cave.h), [`src/logic/lights_out_cave.cpp`](../src/logic/lights_out_cave.cpp) |
 | Laser vault | [`src/logic/area_laser_vault.h`](../src/logic/area_laser_vault.h), [`src/logic/laser_vault.h`](../src/logic/laser_vault.h), [`src/logic/laser_vault.cpp`](../src/logic/laser_vault.cpp) |
 | Crystal cave | [`src/logic/area_crystal_cave.h`](../src/logic/area_crystal_cave.h), [`src/logic/crystal_cave.h`](../src/logic/crystal_cave.h), [`src/logic/crystal_cave.cpp`](../src/logic/crystal_cave.cpp) |
+| Southern mine and its quest | [`src/logic/area_southern_mine.h`](../src/logic/area_southern_mine.h), [`src/quests/clear_the_mine.cpp`](../src/quests/clear_the_mine.cpp), [`src/logic/lights_out_cave.cpp`](../src/logic/lights_out_cave.cpp) |
 | Runic cave and sliding blocks | [`src/logic/area_runic_cave.h`](../src/logic/area_runic_cave.h), [`src/logic/runic_cave.cpp`](../src/logic/runic_cave.cpp), [`src/logic/sliding_blocks.h`](../src/logic/sliding_blocks.h) |
 | Environmental defeat | [`src/hazard.h`](../src/hazard.h), [`src/world.cpp`](../src/world.cpp), [`src/screens.cpp`](../src/screens.cpp) |
 | Obstacle clock | [`src/logic/obstacle_clock.h`](../src/logic/obstacle_clock.h) |

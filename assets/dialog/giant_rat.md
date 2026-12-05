@@ -1,4 +1,26 @@
-# Eliza's Giant Rat
+# title
+Eliza's Giant Rat
+
+# summary_done
+I got rid of the giant rat in Eliza's home.
+
+# summary_defeated
+The giant rat is gone. Eliza is waiting for me at my home.
+
+# summary_accepted
+There's a giant rat inside Eliza's home. She asked me to get rid of it.
+
+# summary_start
+Eliza has been looking for me. She needs my help.
+
+# objective_talk
+Talk to Eliza
+
+# objective_return
+Go back to Eliza
+
+# objective_home
+Go to Eliza's home
 
 ## greeting
 ELIZA: Alden! I've been looking for you everywhere! Please, I really need your help!

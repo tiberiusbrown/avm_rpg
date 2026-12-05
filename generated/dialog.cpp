@@ -28,6 +28,88 @@ void rat_reply() {
 
 } // namespace bram
 
+namespace clear_the_mine {
+
+bool offer() {
+    ::dialog_show(NPC_BRENNA, F("You're not one of my crew. Who sent you?"));
+    ::dialog_show(NPC_ALDEN, F("Nobody. I saw the dwelling and the new torches by the cliff. "
+                               "What's going on here?"));
+    ::dialog_show(NPC_BRENNA, F("We reopened the old mine in the cliff. Good ore, if we can get "
+                                "at it."));
+    ::dialog_show(NPC_BRENNA, F("But strange creatures came up from the deep galleries and drove "
+                                "us out. A skeleton, goblins, giant rats."));
+    return ::dialog_ask(NPC_BRENNA, F("You look like you can fight. Will you clear them out of "
+                                      "the mine?"));
+}
+
+void accept() {
+    ::dialog_show(NPC_ALDEN, F("I'll clear them out."));
+    ::dialog_show(NPC_BRENNA, F("Bless you. The entrance is in the cliff just west of here. Mind "
+                                "the goblins; they guard a chest down there."));
+}
+
+void decline() {
+    ::dialog_show(NPC_BRENNA, F("Then keep clear of the mine. Come back if you change your mind."));
+}
+
+void waiting() {
+    ::dialog_show(NPC_BRENNA, F("The mine is in the cliff just west of the dwelling. Our ore is "
+                                "still down there with the creatures."));
+}
+
+void already_clear() {
+    ::dialog_show(NPC_ALDEN, F("I've been in your mine already. The skeleton, the goblins and "
+                               "the rats are gone."));
+    ::dialog_show(NPC_BRENNA, F("All of them? Then my crew can go back to work!"));
+}
+
+void report() {
+    ::dialog_show(NPC_ALDEN, F("The mine is clear, Brenna. The skeleton, the goblins and the "
+                               "rats are all gone."));
+    ::dialog_show(NPC_BRENNA, F("Gone! Then my crew can go back to work. I can't thank you "
+                                "enough."));
+    ::dialog_show(NPC_BRENNA, F("Here, take something for your trouble."));
+}
+
+void wick() {
+    ::dialog_show(NPC_BRENNA, F("And this is the best I own. It's a lantern wick that burns slow "
+                                "and bright. Down a mine, it saves lives."));
+}
+
+void thanks() {
+    ::dialog_show(NPC_BRENNA, F("The crew is back in the galleries. Thank you again."));
+}
+
+void tobin() {
+    ::dialog_show(NPC_TOBIN, F("We can't work the seam with those things down there. The foreman "
+                               "is inside the dwelling. Talk to her."));
+}
+
+void tobin_started() {
+    ::dialog_show(NPC_TOBIN, F("So Foreman Brenna sent you. The entrance is in the cliff just "
+                               "west of us."));
+}
+
+void tobin_clear() {
+    ::dialog_show(NPC_TOBIN, F("Quiet again, down the mine. I'd forgotten how good that sounds."));
+}
+
+void hale() {
+    ::dialog_show(NPC_HALE, F("Mind the mine. Something's moving in the dark. The foreman is "
+                              "inside the dwelling; she'll want to hear from you."));
+}
+
+void hale_started() {
+    ::dialog_show(NPC_HALE, F("If you're going in, keep an eye out for goblins. They hoard "
+                              "anything shiny."));
+}
+
+void hale_clear() {
+    ::dialog_show(NPC_HALE, F("You cleared it? I'll be swinging a pick again by dawn."));
+}
+
+} // namespace clear_the_mine
+
 namespace giant_rat {
 
 void greeting() {

@@ -8,7 +8,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
-from compile_dialog import DialogError, generate, load_scripts
+from compile_dialog import Beat, DialogError, Text, generate, load_scripts
 
 compiler, build = sys.argv[1], Path(sys.argv[2])
 work = Path(tempfile.mkdtemp(prefix="dialog-", dir=build))
@@ -27,6 +27,12 @@ def script(text, name="fixture"):
 script("""# A title
 
 > A note, which is ignored.
+
+# plain
+A text   has extra spaces, “curly quotes” and… more.
+
+# two_lines
+West: Watchtower.\\nNorth: "Village".
 
 ## several
 ELIZA:   The first box   has extra spaces.
@@ -59,7 +65,14 @@ ALDEN?:
 - stay: Stay
 - go: Go
 """)
-((_, beats),) = load_scripts(work)
+((_, entries),) = load_scripts(work)
+beats = [entry for entry in entries if isinstance(entry, Beat)]
+assert [entry.name for entry in entries] == [
+    "plain", "two_lines", "several", "question", "topics", "forced", "bare"]
+texts = {entry.name: entry.text for entry in entries if isinstance(entry, Text)}
+# A text is one line of plain words, and a `\\n` in it breaks the line.
+assert texts == {"plain": 'A text has extra spaces, "curly quotes" and... more.',
+                 "two_lines": 'West: Watchtower.\nNorth: "Village".'}
 assert [beat.name for beat in beats] == ["several", "question", "topics", "forced", "bare"]
 assert [beat.kind for beat in beats] == ["say", "ask", "choose", "choose", "choose"]
 several = beats[0].boxes
@@ -73,6 +86,11 @@ files = generate(work)
 header, source = files["dialog.h"], files["dialog.cpp"]
 assert "namespace dialog {" in header and "namespace fixture {" in header
 assert "DIALOG_BEAT void several();" in header and "DIALOG_BEAT bool question();" in header
+# A text is a function in the header, so that a constant table can name it.
+assert "DIALOG_BEAT constexpr char const PROGMEM* plain() {" in header
+assert 'return F("A text has extra spaces, \\"curly quotes\\" and... more.");' in header
+assert 'return F("West: Watchtower.\\nNorth: \\"Village\\".");' in header
+assert "plain()" not in source
 assert "enum class TOPICS : uint8_t { RAT, VILLAGE, LEAVE, CANCEL = 255 };" in header
 assert "enum class FORCED : uint8_t { ONE, TWO };" in header
 assert "::dialog_show(NPC_NONE, " in source and "::dialog_ask(NPC_ELIZA, " in source
@@ -85,11 +103,14 @@ assert "dialog_show(NPC_ALDEN, F(\"\"))" not in source
 # The generated code compiles against the game's headers, and a caller can use each result.
 (work / "dialog.h").write_text(header, encoding="utf-8")
 (work / "dialog.cpp").write_text(source + """
+constexpr char const PROGMEM* kept = dialog::fixture::plain();
+
 int use() {
     dialog::fixture::several();
     bool yes = dialog::fixture::question();
     auto topic = dialog::fixture::topics();
-    return yes + (topic == dialog::fixture::TOPICS::CANCEL) +
+    return yes + (kept != nullptr) + (dialog::fixture::two_lines() != nullptr) +
+           (topic == dialog::fixture::TOPICS::CANCEL) +
            (dialog::fixture::forced() == dialog::fixture::FORCED::TWO) +
            (dialog::fixture::bare() == dialog::fixture::BARE::GO);
 }
@@ -126,7 +147,16 @@ MISTAKES = {
     "## a\nELIZA? (must choose): x\n": "only a choice between options",
     "## a\nELIZA (must choose): x\n": "? (must choose):",
     "## a\nELIZA: café\n": "cannot show",
-    "# Only a title\n": "no '## name' beat",
+    "# Only a title\n": "no '## name' beat or '# name' text",
+    "# a_text\nELIZA: x\n": "takes plain words",
+    "# a_text\n- one: One\n": "takes plain words",
+    "# a_text\nOne line.\nAnother line.\n": "a text takes one line",
+    "# a_text\n": "has no words",
+    "# a_text\ncafé\n": "cannot show",
+    "# delete\nWords.\n": "not a C++ keyword",
+    "# a_text\nWords.\n# a_text\nMore words.\n": "appears twice",
+    "# a\nWords.\n## a\nELIZA: x\n": "appears twice",
+    "# a_text\nWords.\n\nELIZA: x\n": "takes plain words",
 }
 for text, expected in MISTAKES.items():
     script(text)

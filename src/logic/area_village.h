@@ -1,6 +1,7 @@
 #ifndef LOGIC_AREA_VILLAGE_H
 #define LOGIC_AREA_VILLAGE_H
 
+#include "dialog.h"
 #include "enemy_spawn.h"
 #include "inscription_shrine.h"
 #include "npc_content.h"
@@ -72,6 +73,13 @@ template <> struct NpcPolicy<NPC_WILLA> : AtOneOf<positions::WillaPath> {};
 template <> struct NpcPolicy<NPC_HAMLIN> : AtOneOf<positions::HamlinBank> {};
 
 template <> struct NpcPolicy<NPC_PETRA> : AtOneOf<positions::PetraLane> {};
+
+// The crew of the southern mine: the foreman in the dwelling, and two miners outside it.
+template <> struct NpcPolicy<NPC_BRENNA> : AtOneOf<positions::BrennaPost> {};
+
+template <> struct NpcPolicy<NPC_TOBIN> : AtOneOf<positions::MinerTobinPost> {};
+
+template <> struct NpcPolicy<NPC_HALE> : AtOneOf<positions::MinerHalePost> {};
 
 // The dresser stands over the trapdoor until the traveler pushes it. It stays aside for the rest
 // of that visit and for the climb back up, and for good once the shrine below is solved.
@@ -189,6 +197,25 @@ template <> struct NpcContent<NPC_PETRA> : Resident<NPC_PETRA, 13> {
     static constexpr auto name = F("Petra");
 };
 
+// Brenna holds her post at the table, and turns to whoever speaks.
+template <> struct NpcContent<NPC_BRENNA> {
+    static constexpr auto name = F("Brenna");
+    static constexpr NpcDefinition PROGMEM definition{NPC_STAND, SOUTH, 1, 0, 0,    0,
+                                                      0,         4,     0, 9, true, NPC_BODY_FIXED};
+
+    static void talk() {
+        story_talk(NPC_BRENNA);
+    }
+};
+
+template <> struct NpcContent<NPC_TOBIN> : Resident<NPC_TOBIN, 3> {
+    static constexpr auto name = F("Tobin");
+};
+
+template <> struct NpcContent<NPC_HALE> : Resident<NPC_HALE, 6> {
+    static constexpr auto name = F("Hale");
+};
+
 // The dresser over the abandoned house's trapdoor, which one push from the west moves aside.
 template <> struct NpcContent<NPC_ABANDONED_HOUSE_DRESSER> {
     static constexpr char const PROGMEM* name = nullptr;
@@ -260,22 +287,22 @@ namespace handler_impl {
 
 template <> struct AreaMessages<AREA_OUTDOOR> {
     static constexpr Message TABLE[] = {
-        {positions::AldenSign, F("Alden's home.")},
-        {positions::ElizaSign, F("Eliza's home.")},
-        {positions::BramSign, F("Bram's home.")},
-        {positions::ShopSign, F("Shop.")},
-        {positions::InnSign, F("Inn.")},
-        {positions::GarrickSign, F("Garrick's home.")},
-        {positions::AbandonedHouseSign, F("An old house. No one has lived here in years.")},
-        {positions::BarnSign, F("A storehouse.")},
-        {positions::BramDoor, F("The door is locked.")},
+        {positions::AldenSign, dialog::signs::alden_home()},
+        {positions::ElizaSign, dialog::signs::eliza_home()},
+        {positions::BramSign, dialog::signs::bram_home()},
+        {positions::ShopSign, dialog::signs::shop()},
+        {positions::InnSign, dialog::signs::inn()},
+        {positions::GarrickSign, dialog::signs::garrick_home()},
+        {positions::AbandonedHouseSign, dialog::signs::abandoned_house()},
+        {positions::BarnSign, dialog::signs::storehouse()},
+        {positions::BramDoor, dialog::signs::locked_door()},
         // South of the river.
-        {positions::SouthRoadForkSign, F("West: Watchtower.\nNorth: Village.\nSouth: Stonehaven.")},
-        {positions::WatchtowerSign, F("Village watchtower.")},
-        {positions::CampRemains, F("An abandoned camp. A watchman's boot prints lead south.")},
-        {positions::RuinPillar, F("Weathered carvings circle the old stone.")},
+        {positions::SouthRoadForkSign, dialog::signs::south_road_fork()},
+        {positions::WatchtowerSign, dialog::signs::watchtower()},
+        {positions::CampRemains, dialog::signs::camp_remains()},
+        {positions::RuinPillar, dialog::signs::ruin_pillar()},
         // Beyond the stone guardian.
-        {positions::SouthmostRoadForkSign, F("West: Old Mine.\nNorth: Village.\nEast: Stonehaven.\nSouth: Abbey.")},
+        {positions::SouthmostRoadForkSign, dialog::signs::southmost_road_fork()},
     };
 };
 
@@ -305,6 +332,9 @@ inline constexpr HouseLink HOUSE_LINKS[] = {
     {positions::BarnDoor, positions::BarnExit, positions::BarnRoomsRegion},
     // The old watchtower beyond the river, whose interior is a map of its own.
     {positions::WatchtowerDoor, positions::WatchtowerExit, positions::WatchtowerRoomsRegion},
+    // The miners' dwelling by the southern mine.
+    {positions::MinerDwellingDoor, positions::MinerDwellingExit,
+     positions::MinerDwellingRoomsRegion},
 };
 
 // Declared and never defined. A door or exit that is missing from HOUSE_LINKS reaches this
@@ -369,7 +399,7 @@ template <TilePos POS> void garrick_door(Gameplay<POS>) {
 
 template <TilePos POS> void garrick_door(Dialog<POS>) {
     if(!game.get_flag(FLAG_WATCHMAN_REPORTED) && player_just_interacted<POS>())
-        dialog_show(F("No one answers."));
+        dialog_show(dialog::signs::no_answer());
 }
 
 // Facing a counter and pressing A asks its keeper to serve.

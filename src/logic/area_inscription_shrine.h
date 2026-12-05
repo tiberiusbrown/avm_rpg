@@ -3,6 +3,7 @@
 
 #include "area_ids.h"
 #include "container_rewards.h"
+#include "dialog.h"
 #include "inscription_shrine.h"
 #include "mechanisms.h"
 #include "overlay.h"
@@ -40,14 +41,13 @@ template <> struct AreaMechanisms<AREA_INSCRIPTION_SHRINE> {
 template <>
 struct ChestReward<positions::InscriptionShrineChest>
     : ContainerReward<30, ItemReward{ITEM_ASH_CLOAK}> {
-    static constexpr auto MESSAGE = F("You found 30 G and an Ash Cloak!");
+    static constexpr auto MESSAGE = dialog::chests::inscription_shrine();
 };
 
 template <> struct AreaMessages<AREA_INSCRIPTION_SHRINE> {
     static constexpr Message TABLE[] = {
-        {positions::InscriptionShrineEntrancePlaque, F("Some words show only by their own light.")},
-        {positions::InscriptionShrineSealPlaque,
-         F("Wake the four seals in the order that the old hand wrote.")},
+        {positions::InscriptionShrineEntrancePlaque, dialog::signs::shrine_entrance_plaque()},
+        {positions::InscriptionShrineSealPlaque, dialog::signs::shrine_seals_plaque()},
     };
 };
 
@@ -63,7 +63,7 @@ template <TilePos POS> void inscription_shrine_pedestal(Dialog<POS>) {
     if(!player_just_interacted<POS>())
         return;
     if(shrine_lantern_held()) {
-        dialog_show(F("The pedestal is empty."));
+        dialog_show(dialog::signs::shrine_pedestal_empty());
         return;
     }
     set_tile<POS>(DUNGEON_TILE_PEDESTAL);

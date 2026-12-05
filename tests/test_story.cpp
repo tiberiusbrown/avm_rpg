@@ -568,6 +568,8 @@ static void ways_out() {
             leads_out(link.rooms, link.exit);
         for(auto const& link : handler_impl::INSCRIPTION_SHRINE_LINKS)
             leads_out(link.rooms, link.exit);
+        for(auto const& link : handler_impl::SOUTHERN_MINE_LINKS)
+            leads_out(link.rooms, link.exit);
         // A battle or a cutscene overwrites the room range that the workspace keeps.
         memset(&runtime_workspace, 0xA5, sizeof(runtime_workspace));
         quest_resume_after_battle();
@@ -2324,6 +2326,231 @@ static void barn_cellar() {
     CHECK(game_update(0) && game.area == AREA_BARN_CELLAR);
 }
 
+// The 4x4 board of the southern mine: the plate's tile, and the plates lowered by its bits.
+static constexpr TileRegion MINE_BOARD = positions::SouthernMineLightsOutPlatesRegion;
+
+static TilePos mine_plate(uint8_t index) {
+    return {MINE_BOARD.origin.area, (uint8_t)(MINE_BOARD.origin.x + index % 4),
+            (uint8_t)(MINE_BOARD.origin.y + index / 4)};
+}
+
+// Whether the plates in sight of the traveler show exactly the plates of `down` lowered. The board
+// is four plates tall, which is the height of the view, so only some of it is on screen at a time.
+static bool mine_board_shows(uint16_t down) {
+    int const px = (game.player.x + 8) >> 4, py = (game.player.y + 8) >> 4;
+    unsigned seen = 0;
+    for(uint8_t i = 0; i < 16; ++i) {
+        TilePos const at = mine_plate(i);
+        if(abs(at.x - px) > 3 || abs(at.y - py) > 1)
+            continue;
+        ++seen;
+        if(cached_tile(at) !=
+           ((down >> i) & 1 ? CAVE_TILE_PRESSURE_PLATE_DOWN : CAVE_TILE_PRESSURE_PLATE))
+            return false;
+    }
+    return seen != 0;
+}
+
+// Clear the Mine: the foreman and her miners, the mine's four chambers with their creatures and
+// chests, the 4x4 board and the shortcut, and the report that pays the traveler.
+static void southern_mine() {
+    using namespace positions;
+    constexpr uint8_t mine = AREA_SOUTHERN_MINE;
+    static_assert(area_music(AREA_SOUTHERN_MINE) == MUSIC_CAVE);
+    static_assert(lights_out_toggles(0, 4) == 0x013 && lights_out_toggles(5, 4) == 0x272 &&
+                  lights_out_toggles(15, 4) == 0xC800);
+    static_assert(MINE_SKELETON_SPAWN == AuthoredEnemies::count - 3 &&
+                  enemy_defeated_flag_at(MINE_RATS_SPAWN) == FLAG_ENEMY_LATE_FIRST);
+    static_assert(AuthoredEnemies::positions[MINE_GOBLIN_SPAWN].x == MineGoblins.x &&
+                  AuthoredEnemies::positions[MINE_GOBLIN_SPAWN].area == mine);
+
+    // The miners outside send the traveler to the foreman inside the dwelling.
+    after_the_rat();
+    talk(NPC_TOBIN);
+    CHECK(spoke(dialog::clear_the_mine::tobin));
+    talk(NPC_HALE);
+    CHECK(spoke(dialog::clear_the_mine::hale));
+    CHECK(quest_status(QUEST_CLEAR_THE_MINE) == QUEST_NOT_STARTED);
+    stand(beside(MinerDwellingDoor, 0, 1), NORTH);
+    frame();
+    game_update(0, BTN_A);
+    CHECK(game.area == AREA_VILLAGE_INTERIORS &&
+          game.player_is_in_region(MinerDwellingRoomsRegion));
+    CHECK(at_site(NPC_BRENNA, BrennaPost));
+    stand(beside(BrennaPost, 0, 1), NORTH);
+    CHECK(at_site(NPC_BRENNA, BrennaPost));
+    CHECK(!npc_find(NPC_TOBIN) && !npc_find(NPC_HALE));
+
+    // She asks once the traveler is willing, and the traveler may refuse.
+    answer_yes = false;
+    talk(NPC_BRENNA);
+    CHECK(spoke(dialog::clear_the_mine::offer, dialog::clear_the_mine::decline));
+    CHECK(quest_status(QUEST_CLEAR_THE_MINE) == QUEST_NOT_STARTED);
+    answer_yes = true;
+    talk(NPC_BRENNA);
+    CHECK(spoke(dialog::clear_the_mine::offer, dialog::clear_the_mine::accept));
+    CHECK(quest_status(QUEST_CLEAR_THE_MINE) == QUEST_ACTIVE &&
+          quest_selected() == QUEST_CLEAR_THE_MINE && last_started == QUEST_CLEAR_THE_MINE);
+    CHECK(game.get_flag(FLAG_MINE_QUEST_STARTED));
+    CHECK(!strcmp(quest_objective(QUEST_CLEAR_THE_MINE), "Clear the southern mine"));
+    TilePos marker{};
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == MineEntrance);
+    CHECK(quest_map_marker(mine, marker) && marker == MineSkeleton);
+    talk(NPC_BRENNA);
+    CHECK(spoke(dialog::clear_the_mine::waiting));
+    stand(beside(MinerTobinPost, 0, 1), NORTH);
+    talk(NPC_TOBIN);
+    CHECK(spoke(dialog::clear_the_mine::tobin_started));
+    talk(NPC_HALE);
+    CHECK(spoke(dialog::clear_the_mine::hale_started));
+    CHECK(save_valid());
+
+    // The entrance leads in to the first chamber, facing north, and the exit leads back out.
+    stand(beside(MineEntrance, 0, 1), NORTH);
+    climb();
+    CHECK(game.area == mine && game.player.facing == NORTH && !scene_allows_saving());
+    CHECK(game.player.x == SouthernMineExit.x * TILE &&
+          game.player.y == (SouthernMineExit.y - 1) * TILE);
+    CHECK(quest_exploration_marker(marker) && marker == MineSkeleton);
+    walk_out(BTN_DOWN);
+    CHECK(game.area == AREA_OUTDOOR && game.player.facing == SOUTH &&
+          game.player.x == MineEntrance.x * TILE && game.player.y == (MineEntrance.y + 1) * TILE);
+
+    // The skeleton walks the first chamber alone, and one battle beats it.
+    stand(beside(MineSkeleton, 0, 3), NORTH);
+    quiet_frames(2);
+    CHECK(npc_find(enemy_id(MINE_SKELETON_SPAWN)) && !npc_find(enemy_id(MINE_GOBLIN_SPAWN)));
+    fight_beside(beside(MineSkeleton, 0, 1), &BATTLE_MINE_SKELETON);
+    CHECK(game.get_flag(enemy_defeated_flag_at(MINE_SKELETON_SPAWN)) && !mine_cleared());
+    CHECK(quest_map_marker(mine, marker) && marker == MineGoblins);
+
+    // The goblins' chest is shut until they are beaten, whichever way the traveler reached it.
+    uint16_t const gold = game.gold;
+    line_count = 0;
+    CHECK(!handler_impl::ChestReward<SouthernMineGoblinChest>::claim());
+    CHECK(line_count == 1 && said(0, NPC_NONE, "The goblins' chest is guarded.") &&
+          game.gold == gold && !equipment_owned(ITEM_MUD_SLING));
+    // They stand at the mouth of the nook and chase a traveler who comes near.
+    stand(beside(MineGoblins, 0, 3), NORTH);
+    quiet_frames(2);
+    CHECK(npc_find(enemy_id(MINE_GOBLIN_SPAWN)));
+    fight_beside(beside(MineGoblins, 0, 3), &BATTLE_MINE_GOBLINS);
+    CHECK(game.get_flag(enemy_defeated_flag_at(MINE_GOBLIN_SPAWN)));
+    CHECK(!npc_find(enemy_id(MINE_GOBLIN_SPAWN)));
+    stand(beside(SouthernMineGoblinChest, 0, 1), NORTH);
+    quiet_frames(2);
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(line_count == 1 && said(0, NPC_NONE, "You found 25 G"));
+    CHECK(game.gold == gold + 25 && equipment_owned(ITEM_MUD_SLING) &&
+          game.get_flag(FLAG_MINE_GOBLIN_CHEST_LOOTED));
+    frame();
+    CHECK(cached_tile(SouthernMineGoblinChest) == CAVE_TILE_CHEST_OPEN);
+    CHECK(quest_map_marker(mine, marker) && marker == MineRats);
+
+    // The 4x4 board: a step onto a plate toggles it and its neighbors, as on the cave's board.
+    constexpr uint8_t left = MINE_BOARD.origin.x, top = MINE_BOARD.origin.y;
+    stand(tile(mine, left, (uint8_t)(top - 1)), SOUTH);
+    quiet_frames(2);
+    CHECK(!game.transient_bits.read_bits(0, 16) && mine_board_shows(0));
+    CHECK(!player_terrain_clear(SouthernMineLightsOutGate.x * TILE,
+                                SouthernMineLightsOutGate.y * TILE));
+    walk_to(left, top);
+    CHECK(game.transient_bits.read_bits(0, 16) == lights_out_toggles(0, 4) &&
+          mine_board_shows(lights_out_toggles(0, 4)));
+    walk_to(left, (uint8_t)(top - 1));
+    CHECK(game.transient_bits.read_bits(0, 16) == lights_out_toggles(0, 4));
+    // The rest of the solution: every plate down at once opens the gate, and locks the board.
+    for(uint8_t plate_index : {1, 2, 3, 4, 7, 8, 9, 10, 11}) {
+        if(game.get_flag(FLAG_MINE_LIGHTS_OUT_SOLVED))
+            break;
+        lights_out_step_plate(plate_index, lights_out_toggles(plate_index, 4), 16,
+                              FLAG_MINE_LIGHTS_OUT_SOLVED);
+    }
+    CHECK(game.get_flag(FLAG_MINE_LIGHTS_OUT_SOLVED));
+    frame();
+    CHECK(mine_board_shows(0xFFFF) &&
+          cached_tile(SouthernMineLightsOutGate) == CAVE_TILE_GATE_SIDE_OPEN);
+    uint16_t const locked = game.transient_bits.read_bits(0, 16);
+    walk_to(left, top);
+    walk_to(left, (uint8_t)(top - 1));
+    CHECK(game.transient_bits.read_bits(0, 16) == locked && mine_board_shows(0xFFFF));
+    // The chest behind the gate pays once.
+    stand(beside(SouthernMineLightsOutChest, 0, 1), NORTH);
+    quiet_frames(2);
+    uint16_t const gold_before = game.gold;
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(line_count == 1 && said(0, NPC_NONE, "You found 30 G"));
+    CHECK(game.gold == gold_before + 30 && equipment_owned(ITEM_GUARD_VEST) &&
+          game.get_flag(FLAG_MINE_LIGHTS_OUT_LOOTED));
+
+    // The plate in front of the shortcut's gate opens it for good.
+    stand(beside(SouthernMineShortcutPlate, 0, -2), SOUTH);
+    quiet_frames(2);
+    CHECK(cached_tile(SouthernMineShortcutGate) == CAVE_TILE_GATE_FRONT &&
+          !player_terrain_clear(SouthernMineShortcutGate.x * TILE,
+                                SouthernMineShortcutGate.y * TILE));
+    sfx_stub_reset();
+    walk_to(SouthernMineShortcutPlate.x, SouthernMineShortcutPlate.y);
+    CHECK(game.get_flag(FLAG_MINE_SHORTCUT));
+    frame();
+    CHECK(cached_tile(SouthernMineShortcutGate) == CAVE_TILE_GATE_FRONT_OPEN &&
+          cached_tile(SouthernMineShortcutPlate) == CAVE_TILE_PRESSURE_PLATE_DOWN);
+    CHECK(
+        player_terrain_clear(SouthernMineShortcutGate.x * TILE, SouthernMineShortcutGate.y * TILE));
+
+    // The four rats are one battle, and the last creature clears the mine.
+    CHECK(!mine_cleared());
+    stand(beside(MineRats, 0, 3), NORTH);
+    quiet_frames(2);
+    CHECK(npc_find(enemy_id(MINE_RATS_SPAWN)));
+    fight_beside(beside(MineRats, 0, 1), &BATTLE_MINE_RATS);
+    CHECK(game.get_flag(enemy_defeated_flag_at(MINE_RATS_SPAWN)) && mine_cleared());
+    CHECK(!strcmp(quest_objective(QUEST_CLEAR_THE_MINE), "Report to Brenna"));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == MinerDwellingDoor);
+    CHECK(quest_map_marker(AREA_VILLAGE_INTERIORS, marker) && marker == BrennaPost);
+    CHECK(!scene_allows_saving());
+
+    // The report pays, and Brenna hands over the lantern wick.
+    stand(beside(BrennaPost, 0, 1), NORTH);
+    uint16_t const gold_report = game.gold;
+    CHECK(!equipment_owned(ITEM_LANTERN_WICK));
+    talk(NPC_BRENNA);
+    CHECK(said(line_count - 1, NPC_NONE, "You received a Lantern Wick!"));
+    --line_count;
+    CHECK(spoke(dialog::clear_the_mine::report, dialog::clear_the_mine::wick));
+    CHECK(quest_status(QUEST_CLEAR_THE_MINE) == QUEST_COMPLETED &&
+          last_completed == QUEST_CLEAR_THE_MINE && last_experience == 20 && last_gold == 40);
+    CHECK(game.gold == gold_report + 40 && equipment_owned(ITEM_LANTERN_WICK));
+    CHECK(game.get_flag(FLAG_MINE_QUEST_REPORTED) && save_valid());
+    talk(NPC_BRENNA);
+    CHECK(spoke(dialog::clear_the_mine::thanks));
+    talk(NPC_TOBIN);
+    CHECK(spoke(dialog::clear_the_mine::tobin_clear));
+    talk(NPC_HALE);
+    CHECK(spoke(dialog::clear_the_mine::hale_clear));
+    reload();
+
+    // A save cannot hold the report without the mine's creatures beaten.
+    game.clear_flag(enemy_defeated_flag_at(MINE_RATS_SPAWN));
+    CHECK(!save_valid());
+    game.set_flag(enemy_defeated_flag_at(MINE_RATS_SPAWN));
+    CHECK(save_valid());
+
+    // A traveler who cleared the mine before being asked is thanked at once, and paid.
+    after_the_rat();
+    for(uint8_t spawn : {MINE_SKELETON_SPAWN, MINE_GOBLIN_SPAWN, MINE_RATS_SPAWN})
+        game.set_flag(enemy_defeated_flag_at(spawn));
+    uint16_t const early = game.gold;
+    talk(NPC_BRENNA);
+    CHECK(said(line_count - 1, NPC_NONE, "You received a Lantern Wick!"));
+    --line_count;
+    CHECK(spoke(dialog::clear_the_mine::already_clear, dialog::clear_the_mine::wick));
+    CHECK(quest_status(QUEST_CLEAR_THE_MINE) == QUEST_COMPLETED && game.gold == early + 40);
+    CHECK(save_valid());
+}
+
 // Each debug start begins a game that the story leaves alone, standing just inside its area with
 // the puzzle untouched, and walking back the way it came leaves the area.
 // The pause menu offers Save outdoors and in friendly interiors, and in no puzzle dungeon.
@@ -2357,7 +2584,8 @@ static void debug_starts() {
                            Start{DEBUG_START_CRYSTAL_CAVE, AREA_CRYSTAL_CAVE, BTN_DOWN},
                            Start{DEBUG_START_RUNIC_CAVE, AREA_RUNIC_CAVE, BTN_DOWN},
                            Start{DEBUG_START_BARN, AREA_BARN, BTN_DOWN},
-                           Start{DEBUG_START_BARN_CELLAR, AREA_BARN_CELLAR, BTN_UP}}) {
+                           Start{DEBUG_START_BARN_CELLAR, AREA_BARN_CELLAR, BTN_UP},
+                           Start{DEBUG_START_SOUTHERN_MINE, AREA_SOUTHERN_MINE, BTN_DOWN}}) {
         // Whatever came before is gone.
         unsigned const told = notices;
         game_new();
@@ -2576,6 +2804,7 @@ int main() {
     inn();
     inscription_shrine();
     barn_cellar();
+    southern_mine();
     saving_areas();
     debug_starts();
     quest_debug_starts();

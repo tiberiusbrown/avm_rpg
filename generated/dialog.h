@@ -2,9 +2,11 @@
 #pragma once
 #include <stdint.h>
 
+#include "rpg.h"
+
 // Each function shows the boxes of one beat in order, and blocks until the player has read
 // them. A beat that ends in a yes or no question returns the answer, and one that ends in
-// options returns the choice.
+// options returns the choice. A text function returns its words, in program memory.
 
 // On the guest a beat is inlined into its caller, so it adds no call to the stack.
 #ifdef RPG_AVM
@@ -28,8 +30,109 @@ DIALOG_BEAT void rat_reply();
 
 } // namespace bram
 
+namespace chests {
+
+DIALOG_BEAT constexpr char const PROGMEM* barn_cellar() {
+    return F("You found 15 G and a Barn Fork!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* village_caves() {
+    return F("You found 20 G and a Leather Jerkin!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* runic_cave() {
+    return F("You found 20 G and Stonebreaker!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* crystal_cave() {
+    return F("You found 35 G and Scout Sandals!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* laser_vault() {
+    return F("You found 25 G and a Moon Shard!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* inscription_shrine() {
+    return F("You found 30 G and an Ash Cloak!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* south_road() {
+    return F("You found 15 G and a Hunter's Blade!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* mine_goblins() {
+    return F("You found 25 G and a Mud Sling!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* mine_goblins_guarded() {
+    return F("The goblins' chest is guarded.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* mine_lights_out() {
+    return F("You found 30 G and a Guard Vest!");
+}
+
+} // namespace chests
+
+namespace clear_the_mine {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("Clear the Mine");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("I cleared the southern mine of the skeleton, the goblins, and the giant rats. "
+             "Brenna's crew can work again.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_cleared() {
+    return F("The southern mine is clear. Foreman Brenna should hear of it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Foreman Brenna's crew reopened the southern mine, and strange creatures drove them "
+             "out. I said I would clear it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
+    return F("Report to Brenna");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_clear() {
+    return F("Clear the southern mine");
+}
+DIALOG_BEAT constexpr char const PROGMEM* lantern_wick() {
+    return F("You received a Lantern Wick!");
+}
+DIALOG_BEAT bool offer();
+DIALOG_BEAT void accept();
+DIALOG_BEAT void decline();
+DIALOG_BEAT void waiting();
+DIALOG_BEAT void already_clear();
+DIALOG_BEAT void report();
+DIALOG_BEAT void wick();
+DIALOG_BEAT void thanks();
+DIALOG_BEAT void tobin();
+DIALOG_BEAT void tobin_started();
+DIALOG_BEAT void tobin_clear();
+DIALOG_BEAT void hale();
+DIALOG_BEAT void hale_started();
+DIALOG_BEAT void hale_clear();
+
+} // namespace clear_the_mine
+
 namespace giant_rat {
 
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("Eliza's Giant Rat");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("I got rid of the giant rat in Eliza's home.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_defeated() {
+    return F("The giant rat is gone. Eliza is waiting for me at my home.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_accepted() {
+    return F("There's a giant rat inside Eliza's home. She asked me to get rid of it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Eliza has been looking for me. She needs my help.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_talk() {
+    return F("Talk to Eliza");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_return() {
+    return F("Go back to Eliza");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_home() {
+    return F("Go to Eliza's home");
+}
 DIALOG_BEAT void greeting();
 DIALOG_BEAT void plea();
 DIALOG_BEAT void thanks();
@@ -45,6 +148,31 @@ DIALOG_BEAT void grateful();
 
 namespace go_home {
 
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("Go Home");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("I made it home.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_left_clearing() {
+    return F("I'm out of the clearing. My home is in the village to the east.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_boulders() {
+    return F("Boulders rolled into the way out while I slept. I have to push them aside to make "
+             "an exit.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("I dozed off in the forest clearing west of the village. The way out is to the east.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_home() {
+    return F("Go to your home");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_boulders() {
+    return F("Push the boulders aside");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_leave() {
+    return F("Leave the clearing");
+}
 DIALOG_BEAT void waking();
 DIALOG_BEAT void which_way();
 DIALOG_BEAT void journal_hint();
@@ -77,6 +205,44 @@ DIALOG_BEAT void lantern();
 
 namespace missing_watchman {
 
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Missing Watchman");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("Garrick is safe. Monuments like the ruin stand across the region; someone in "
+             "Stonehaven may know more.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_ruin() {
+    return F("The ruin bears a mark like the one by the mine. Garrick went to Bram, and I should "
+             "join them.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_leading() {
+    return F("Garrick is showing me a ruin where he saw creatures appear out of thin air.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Garrick went to the old watchtower down the south road and hasn't come back.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_cleared() {
+    return F("The creatures around the watchtower are gone. I should tell Garrick.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_pinned() {
+    return F("Garrick is hurt in the watchtower, pinned down by the creatures around it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_return() {
+    return F("Return to Bram");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_follow() {
+    return F("Follow Garrick");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_find() {
+    return F("Find Garrick");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_tell() {
+    return F("Tell Garrick it's safe");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_drive_off() {
+    return F("Drive off the creatures");
+}
 DIALOG_BEAT void send();
 DIALOG_BEAT void bridge_open();
 DIALOG_BEAT void waiting();
@@ -115,8 +281,102 @@ DIALOG_BEAT void welcome();
 
 } // namespace shop
 
+namespace signs {
+
+DIALOG_BEAT constexpr char const PROGMEM* alden_home() {
+    return F("Alden's home.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* eliza_home() {
+    return F("Eliza's home.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* bram_home() {
+    return F("Bram's home.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* shop() {
+    return F("Shop.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* inn() {
+    return F("Inn.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* garrick_home() {
+    return F("Garrick's home.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* abandoned_house() {
+    return F("An old house. No one has lived here in years.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* storehouse() {
+    return F("A storehouse.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* locked_door() {
+    return F("The door is locked.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* no_answer() {
+    return F("No one answers.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* south_road_fork() {
+    return F("West: Watchtower.\nNorth: Village.\nSouth: Stonehaven.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* watchtower() {
+    return F("Village watchtower.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* camp_remains() {
+    return F("An abandoned camp. A watchman's boot prints lead south.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ruin_pillar() {
+    return F("Weathered carvings circle the old stone.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* southmost_road_fork() {
+    return F("West: Old Mine.\nNorth: Village.\nEast: Stonehaven.\nSouth: Abbey.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* barn_cellar_plaque() {
+    return F("Watch the tracks. Let the blades pass before you cross.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* laser_vault_plaque() {
+    return F("Turn the mirrors until the light finds its crystal.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* laser_vault_fixed_mirror() {
+    return F("This mirror is set fast in stone.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* shrine_entrance_plaque() {
+    return F("Some words show only by their own light.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* shrine_seals_plaque() {
+    return F("Wake the four seals in the order that the old hand wrote.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* shrine_pedestal_empty() {
+    return F("The pedestal is empty.");
+}
+
+} // namespace signs
+
 namespace trouble_close_to_home {
 
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("Trouble Close to Home");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("I drove off the creatures by the old mine and told Bram about the strange mark "
+             "they left.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_marking() {
+    return F("There's a strange mark burned into the ground by the old mine. Bram should know.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_defeated() {
+    return F("The creatures by the old mine are gone. I should look around the clearing.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Creatures were seen by the old mine, in the clearing southwest of the village. "
+             "Bram asked me to look.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
+    return F("Report to Bram");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_search_clearing() {
+    return F("Search the clearing");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_search_mine() {
+    return F("Search the old mine");
+}
 DIALOG_BEAT void report_rat();
 DIALOG_BEAT void waiting();
 DIALOG_BEAT void marking();

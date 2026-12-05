@@ -62,6 +62,11 @@ void debug_start_barn_cellar() {
     arrive<positions::BarnHatch>();
 }
 
+void debug_start_southern_mine() {
+    start_after_story();
+    arrive<positions::MineEntrance>();
+}
+
 static void earn(uint8_t experience) {
     for(uint8_t i = 0; i < game.party.count; ++i)
         party_gain_experience(game.party.members[i], experience);
@@ -199,6 +204,9 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
             break;
         case DEBUG_START_BARN:
             debug_start_barn();
+            break;
+        case DEBUG_START_SOUTHERN_MINE:
+            debug_start_southern_mine();
             break;
         case DEBUG_START_BARN_CELLAR:
             debug_start_barn_cellar();

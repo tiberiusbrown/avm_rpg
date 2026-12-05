@@ -66,13 +66,17 @@ event. Keep menu state transient.
 ### Writing dialog
 
 Spoken words live in dialog scripts, `assets/dialog/<script>.md`, one for each
-quest or scene. A script holds only words and choices. The quest logic that
-decides when to speak, and what follows an answer, is C++.
+quest or scene. A script holds only words and choices, and the plain texts that an
+author may want to reword: Journal titles, summaries and objectives, signs and chest
+messages. The quest logic that decides when to speak, and what follows an answer, is C++.
 
 ```markdown
 # Eliza's Giant Rat
 
 > A note. The build ignores lines that start with ">".
+
+# summary_start
+Eliza has been looking for me. She needs my help.
 
 ## plea
 ELIZA?: There's a giant rat inside my home! Will you please get rid of it?
@@ -95,13 +99,14 @@ ELIZA: It has teeth like nails.
 | In a script | Meaning |
 | --- | --- |
 | `## name` | A beat. Lower-case letters, digits and underscores |
+| `# name` and one line of words | A text, which is not spoken. The name is lower-case, like a beat's |
 | `SPEAKER: words` | A box, on one line. The speaker is an NPC identity without `NPC_`, such as `ELIZA` or `HOODED_FIGURE`, or `SYSTEM` for a box without a name |
 | Several boxes | Shown in order, under one heading |
 | `SPEAKER?:` | A yes or no question |
 | `SPEAKER?:` and `- name: Label` lines | A choice between two or more options. B backs out |
 | `SPEAKER? (must choose):` | A choice that B cannot leave |
 | `>` | A note |
-| `# Title` | A title for readers |
+| `# Title` | A title for readers. It has a capital letter or a space, so it is no name |
 
 - Never wrap a script by hand: a box stays on one line however long it is, and the build
   rejects a line without a speaker. Use your editor's soft wrap to read it.
@@ -134,11 +139,33 @@ switch(dialog::giant_rat::topics()) {
 }
 ```
 
-Rewording a line, or adding a box to a beat, needs only a rebuild of the `rpg` target. The
-build also picks up a new or removed script. Removing or renaming a beat that the code calls
-fails the build, and the content test rejects a beat that nothing calls. A test of the story
-checks which beats it speaks, not their words. Signs, chest messages and Journal text stay in
-C++.
+A text becomes the function `dialog::<script>::<name>()`, which returns its words in
+program memory. The function is `constexpr`, so a constant table such as a sign's
+`AreaMessages` can name it, and the Journal reads the quest texts the same way:
+
+```cpp
+static auto title() { return dialog::giant_rat::title(); }
+static auto summary() {
+    return game.get_flag(FLAG_RAT_DEFEATED) ? dialog::giant_rat::summary_defeated()
+                                            : dialog::giant_rat::summary_start();
+}
+```
+
+- A text takes exactly one line of words, never wrapped by hand, and has no speaker. A
+  `\n` in it breaks the line, as on a signpost: `West: Watchtower.\nNorth: Village.`
+- Name a quest's texts `title`, `summary_<state>` and `objective_<state>`, and put them at
+  the top of the quest's script. The code picks a text from the saved facts, so the
+  wording changes freely while the conditions stay in C++.
+- Signs and plaques are in `signs.md`, and chest messages are in `chests.md`. A chest
+  message names its reward, so reword it only along with the reward in the area header.
+- Engine feedback such as "The chest is empty." or "You cannot carry all the gold.", menus
+  and labels, and NPC names stay in C++, because they belong to the engine or to an
+  identity and not to one scene.
+
+Rewording a line, or adding a box to a beat or a text to a script, needs only a rebuild of
+the `rpg` target. The build also picks up a new or removed script. Removing or renaming a
+beat or text that the code calls fails the build, and the content test rejects one that
+nothing uses. A test of the story checks which beats it speaks, not their words.
 
 ## Quests
 
@@ -322,6 +349,9 @@ head toward the camp to find the rats again.
 
 **`DEBUG_START_RUNIC_CAVE`** starts just inside the burial chamber with its original block
 arrangement and the treasure gate closed.
+
+**`DEBUG_START_SOUTHERN_MINE`** starts just inside the southern mine, in the skeleton's gallery, with
+both gates shut and no creature defeated.
 
 **`DEBUG_START_BARN`** starts inside the village storehouse with the crate over the hatch.
 **`DEBUG_START_BARN_CELLAR`** starts at the bottom of the ladder with the saws running and the

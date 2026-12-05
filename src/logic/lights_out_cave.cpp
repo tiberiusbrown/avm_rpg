@@ -4,14 +4,16 @@
 #include "npc.h"
 #include "sfx.h"
 
-// Out of line: nine plates share it.
-RPG_NOINLINE void lights_out_cave_step_plate(uint8_t plate, uint16_t toggles) {
+// Out of line: every plate of both boards shares it.
+RPG_NOINLINE void lights_out_step_plate(uint8_t plate, uint16_t toggles, uint8_t count,
+                                        FLAG solved) {
     TransientBits& plates = game.transient_bits;
     plates.toggle_bits(0, toggles);
 
-    constexpr uint16_t ALL_DOWN = (uint16_t)((1u << LIGHTS_OUT_PLATE_COUNT) - 1);
-    if(plates.read_bits(0, LIGHTS_OUT_PLATE_COUNT) == ALL_DOWN) {
-        game.set_flag(FLAG_LIGHTS_OUT_CAVE_SOLVED);
+    // A full run of sixteen plates shifts to all ones without overflowing.
+    uint16_t all_down = (uint16_t)(0xFFFFu >> (16 - count));
+    if(plates.read_bits(0, count) == all_down) {
+        game.set_flag(solved);
         // The last plate is heard to sink, and then the gate to grind open.
         sfx_play(SFX_PLATE_DOWN, SFX_GRIND_OPEN);
         return;

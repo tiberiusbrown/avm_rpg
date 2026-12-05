@@ -28,6 +28,10 @@ implemented).
 - Spoken words go in `assets/dialog/<script>.md`, which holds only words and choices. The owner edits
   these by hand: one line per box, never hard-wrapped. Quest logic stays in C++, in
   `src/quests/<quest>.cpp`. See [writing dialog](docs/content_authoring.md#writing-dialog).
+- Any other text that an author may want to reword without touching code also goes in a script, as a
+  `# name` text: quest titles, summaries and objectives, signs, plaques and chest messages. Code
+  calls `dialog::<script>::<name>()`. Engine feedback, menus, names and other interface strings stay
+  in C++.
 - Name map positions as point objects in the Logic group and use the generated `positions::`
   constants, deriving nearby positions as offsets. Never hardcode coordinates.
 - Give each non-trivial area its own Tiled map, area header and logic source. Only trivial
@@ -48,6 +52,7 @@ implemented).
 - snake_case functions and variables, CamelCase structs, ALL_CAPS constants, macros, enum types and
   enum values.
 - Spell it "dialog" everywhere: identifiers, file names, comments and documents.
+- Always use the Oxford comma, in game text, comments and documents.
 - Use `PROGMEM` and `F()` for program data and text, with non-AVM definitions for native tests.
 - Call `avm_*` directly, without wrappers such as `text()` in `render.cpp`; use the C++ AVM
   overloads, not `_P` variants; declare generated assets `constexpr`.

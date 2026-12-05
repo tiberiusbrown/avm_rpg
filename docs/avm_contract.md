@@ -180,7 +180,7 @@ erased, and blocks on flash page programming. LOAD scans matching-size records;
 SAVE_EXISTS only checks the first size word. Changing `.saved` length changes physical
 compatibility. Equal-length new versions still require application validation.
 
-RPG save version 34 stores the complete 287-byte `Game` object directly in `.saved`
+RPG save version 35 stores the complete 313-byte `Game` object directly in `.saved`
 with the default 16×16-tile outdoor discovery grid.
 It contains no pointers and uses the AVM byte-aligned struct layout; changing that layout
 requires a version bump. There is no separate static save buffer, encoder, decoder or

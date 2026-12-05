@@ -24,7 +24,7 @@ maps, tiles, names = load_world(ROOT)
 by_symbol = {m.symbol: m for m in maps}
 assert set(by_symbol) == {
     "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "LASER_VAULT",
-    "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE", "BARN", "BARN_CELLAR"}
+    "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE", "BARN", "BARN_CELLAR", "SOUTHERN_MINE"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -54,12 +54,27 @@ def adjacent(cell):
     return ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1))
 
 
+def spread(seed, free, bits):
+    """`seed`, grown along every run of set bits of `free` that it touches, in both directions. Each
+    bit of an int is one pixel position of a row. The runs double in length with each step."""
+    up, down, rise, fall = seed, seed, free, free
+    shift = 1
+    while shift < bits:
+        up |= rise & (up << shift)
+        down |= fall & (down >> shift)
+        rise &= rise << shift
+        fall &= fall >> shift
+        shift <<= 1
+    return up | down
+
+
 class Ground:
-    """Pixel-level walking over one map with the player's 8x8 foot box at (4, 8)."""
+    """Pixel-level walking over one map with the player's 8x8 foot box at (4, 8). Each pixel row of
+    sprite positions is an int, one bit for each x, so that a walk fills whole runs at once."""
 
     def __init__(self, area, blocked=(), bodies=(), opened=()):
         self.width, self.height = area.width * 16, area.height * 16
-        self.solid = bytearray(self.width * self.height)
+        solid = bytearray(self.width * self.height)
         shapes = {}
         for ty in range(area.height):
             for tx in range(area.width):
@@ -74,37 +89,112 @@ class Ground:
                     ]
                 for y, row in enumerate(shapes[mask]):
                     offset = (ty * 16 + y) * self.width + tx * 16
-                    self.solid[offset:offset + 16] = row
+                    solid[offset:offset + 16] = row
+        # A position is clear when no solid pixel lies in columns 4 to 11 of rows 8 to 15 under it.
+        digits = bytes.maketrans(b"\x00\x01", b"01")
+        covered = []
+        for y in range(self.height):
+            row = int(solid[y * self.width:(y + 1) * self.width][::-1].translate(digits), 2)
+            row |= row >> 1
+            row |= row >> 2
+            row |= row >> 4
+            covered.append(row >> 4)
+        pairs = [covered[y] | covered[y + 1] for y in range(self.height - 1)]
+        quads = [pairs[y] | pairs[y + 2] for y in range(self.height - 3)]
+        octets = [quads[y] | quads[y + 4] for y in range(self.height - 7)]
+        columns = (1 << (self.width - 15)) - 1
+        self.free = [~octets[y + 8] & columns for y in range(self.height - 15)]
+        self.free += [0] * 15
         # Other actors, such as Bram, block with their own foot boxes at their sprite origins.
-        self.bodies = [(x * 16, y * 16) for x, y in bodies]
+        for bx, by in ((x * 16, y * 16) for x, y in bodies):
+            low = max(0, bx - 7)
+            footprint = ((1 << (bx + 8)) - 1) ^ ((1 << low) - 1)
+            for y in range(max(0, by - 7), min(self.height - 15, by + 8)):
+                self.free[y] &= ~footprint
 
-    def clear(self, x, y):
-        if not (0 <= x <= self.width - 16 and 0 <= y <= self.height - 16):
-            return False
-        for row in range(y + 8, y + 16):
-            if 1 in self.solid[row * self.width + x + 4:row * self.width + x + 12]:
-                return False
-        return all(not (x < bx + 8 and bx < x + 8 and y < by + 8 and by < y + 8) for bx, by in self.bodies)
-
-    def walk(self, cell, avoid=()):
+    def walk(self, cell, avoid=(), danger=None, check=True):
         """Every sprite position that the player can reach from standing on a tile, without the
-        foot center ever entering a tile of `avoid`."""
-        first = (cell[0] * 16, cell[1] * 16)
-        assert self.clear(*first), cell
-        seen, queue = {first}, deque([first])
-        while queue:
-            x, y = queue.popleft()
-            for step in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-                if (step not in seen and self.clear(*step)
-                        and ((step[0] + 8) >> 4, (step[1] + 12) >> 4) not in avoid):
-                    seen.add(step)
-                    queue.append(step)
-        return seen
+        foot center ever entering a tile of `avoid`, or a position of `danger`, which is an int
+        of x bits for each row. The start itself is never refused."""
+        fx, fy = cell[0] * 16, cell[1] * 16
+        assert not check or self.free[fy] >> fx & 1, cell
+        rows = list(self.free)
+        for ty, columns in foot_columns(avoid).items():
+            for y in range(max(0, ty * 16 - 12), min(self.height, ty * 16 + 4)):
+                rows[y] &= ~columns
+        for y, columns in (danger or {}).items():
+            rows[y] &= ~columns
+        rows[fy] |= 1 << fx
+        reach = [0] * self.height
+        reach[fy] = spread(1 << fx, rows[fy], self.width)
+        pending, queued = [fy], {fy}
+        while pending:
+            y = pending.pop()
+            queued.discard(y)
+            for ny in (y - 1, y + 1):
+                if 0 <= ny < self.height:
+                    entering = reach[y] & rows[ny]
+                    if entering & ~reach[ny]:
+                        reach[ny] = spread(reach[ny] | entering, rows[ny], self.width)
+                        if ny not in queued:
+                            queued.add(ny)
+                            pending.append(ny)
+        return Reach(reach, self.width)
 
 
-def standing_tiles(positions):
+def foot_columns(tiles):
+    """For each tile row, the x bits of the positions whose foot center lies in one of `tiles`."""
+    columns = {}
+    for tx, ty in tiles:
+        low = tx * 16 - 8
+        bits = 0xFFFF << low if low >= 0 else 0xFFFF >> -low
+        columns[ty] = columns.get(ty, 0) | bits
+    return columns
+
+
+class Reach:
+    """The sprite positions that a walk reaches: an int of x bits for each pixel row."""
+
+    def __init__(self, rows, width):
+        self.rows, self.width = rows, width
+
+    def tiles(self):
+        """The tiles that hold the player's foot center at some reachable position."""
+        by_row = {}
+        for y, row in enumerate(self.rows):
+            if row:
+                by_row[(y + 12) >> 4] = by_row.get((y + 12) >> 4, 0) | row
+        found = set()
+        for ty, row in by_row.items():
+            row <<= 8
+            row |= row >> 1
+            row |= row >> 2
+            row |= row >> 4
+            row |= row >> 8
+            found |= {(tx, ty) for tx in range((row.bit_length() + 15) // 16) if row >> (tx * 16) & 1}
+        return found
+
+    def within(self, tiles):
+        """The positions whose foot center lies in one of `tiles`."""
+        columns = foot_columns(tiles)
+        for y, row in enumerate(self.rows):
+            row &= columns.get((y + 12) >> 4, 0)
+            while row:
+                low = row & -row
+                yield low.bit_length() - 1, y
+                row ^= low
+
+    def reaches_edge(self, height):
+        """Whether the sprite can stand against an edge of a map `height` pixels tall."""
+        every = 0
+        for row in self.rows:
+            every |= row
+        return bool(every & 1 or every >> (self.width - 16) & 1 or self.rows[0] or self.rows[height - 16])
+
+
+def standing_tiles(reach):
     """The tiles that hold the player's foot center at some reachable position."""
-    return {((x + 8) >> 4, (y + 12) >> 4) for x, y in positions}
+    return reach.tiles()
 
 
 def check_ladder_wall_tops(area):
@@ -425,9 +515,7 @@ def check_ground(area, origin):
     passages = {position(name) for name, o in names.items()
                 if o["area"] == area.area and o["handler"] == "take_passage"}
     walked = ground.walk(origin, avoid=passages)
-    assert not any(
-        x <= 0 or y <= 0 or x >= ground.width - 16 or y >= ground.height - 16 for x, y in walked
-    ), "the player can reach the edge of the map"
+    assert not walked.reaches_edge(ground.height), "the player can reach the edge of the map"
     seen = standing_tiles(walked)
     for name, o in names.items():
         if o["area"] == area.area and len(o["points"]) == 1:
@@ -560,19 +648,57 @@ assert village_side not in standing_tiles(Ground(m, blocked=boulders).walk(start
 floor = {(x, y) for y in range(m.height) for x in range(m.width) if tiles[at(x, y)]["collision"] == 0}
 
 
-def region_from(cell, stones):
-    seen, queue = {cell}, deque([cell])
+# Only the boulders' gate changes as they are pushed. The floor outside it is searched a piece at a
+# time: each connected piece is one node, known by its number, beside the gate cells that touch it.
+piece_of, piece_low, piece_gates, gate_pieces = {}, [], [], {}
+for first in sorted(floor - gate):
+    if first in piece_of:
+        continue
+    piece_of[first] = len(piece_low)
+    piece_low.append(first)
+    piece_gates.append(set())
+    queue = deque([first])
     while queue:
         for step in adjacent(queue.popleft()):
-            if step in floor and step not in stones and step not in seen:
-                seen.add(step)
+            if step in gate and step in floor:
+                piece_gates[-1].add(step)
+                gate_pieces.setdefault(step, set()).add(piece_of[first])
+            elif step in floor and step not in piece_of:
+                piece_of[step] = piece_of[first]
                 queue.append(step)
+
+
+def region_from(cell, stones):
+    """The floor that the player reaches from `cell` around `stones`: the gate cells and the
+    numbers of the pieces of outside floor."""
+    assert cell in floor, cell
+    first = piece_of[cell] if cell in piece_of else cell
+    seen, stack = {first}, [first]
+    while stack:
+        node = stack.pop()
+        if isinstance(node, int):
+            links = piece_gates[node]
+        else:
+            links = gate_pieces.get(node, set()) | {step for step in adjacent(node) if step in gate and step in floor}
+        for link in links:
+            if link not in seen and link not in stones:
+                seen.add(link)
+                stack.append(link)
     return seen
+
+
+def region_holds(region, cell):
+    return (piece_of[cell] if cell in piece_of else cell) in region
+
+
+def region_low(region):
+    """The smallest cell of a region, which names it."""
+    return min(piece_low[node] if isinstance(node, int) else node for node in region)
 
 
 def push_states(cell, stones):
     """Every arrangement of boulders and player region reachable by pushing, as a graph."""
-    first = (stones, min(region_from(cell, stones)))
+    first = (stones, region_low(region_from(cell, stones)))
     index, states, edges, depth = {first: 0}, [first], [], [0]
     i = 0
     while i < len(states):
@@ -583,10 +709,10 @@ def push_states(cell, stones):
             for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
                 behind = (stone[0] - dx, stone[1] - dy)
                 ahead = (stone[0] + dx, stone[1] + dy)
-                if behind not in reach or ahead not in gate or ahead not in floor or ahead in stones:
+                if not region_holds(reach, behind) or ahead not in gate or ahead not in floor or ahead in stones:
                     continue
                 moved = (stones - {stone}) | {ahead}
-                key = (moved, min(region_from(stone, moved)))
+                key = (moved, region_low(region_from(stone, moved)))
                 if key not in index:
                     index[key] = len(states)
                     states.append(key)
@@ -600,7 +726,7 @@ def push_states(cell, stones):
 def every_state_escapes(cell):
     """Fewest pushes to the village side, asserting that no push can remove that way out."""
     states, edges, depth = push_states(cell, boulders)
-    goal = [village_side in region_from(anchor, stones) for stones, anchor in states]
+    goal = [region_holds(region_from(anchor, stones), village_side) for stones, anchor in states]
     back = [[] for _ in states]
     for i, out in enumerate(edges):
         for j in out:
@@ -624,7 +750,7 @@ assert 4 <= pushes <= 8 and states > 50, ("the puzzle should be simple but not t
 every_state_escapes(spawn_side)
 every_state_escapes(village_side)
 returning, _, _ = push_states(village_side, boulders)
-assert any(spawn_side in region_from(anchor, stones) for stones, anchor in returning), (
+assert any(region_holds(region_from(anchor, stones), spawn_side) for stones, anchor in returning), (
     "the clearing cannot be entered from the village side"
 )
 
@@ -635,9 +761,7 @@ assert any(spawn_side in region_from(anchor, stones) for stones, anchor in retur
 DIALOG_VIEW_HEIGHT = 64 - 31
 sight = cells_of("BoulderSight")
 fired = 0
-for x, y in Ground(m).walk(start):
-    if ((x + 8) >> 4, (y + 12) >> 4) not in sight:
-        continue
+for x, y in Ground(m).walk(start).within(sight):
     fired += 1
     left = min(max(x - (128 - 16) // 2, 0), m.width * 16 - 128)
     top = min(max(y - (DIALOG_VIEW_HEIGHT - 16) // 2, 0), m.height * 16 - DIALOG_VIEW_HEIGHT)
@@ -721,6 +845,13 @@ for name in buildings:
     assert at(*door) in door_tiles, f"{name}Door is not on a door tile"
     assert at(*sign) == symbol["SIGN"] and names[f"{name}Sign"]["handler"] == "show_message"
     assert abs(door[0] - sign[0]) <= 1 and sign[1] - door[1] == 1, f"{name}Sign is not by the door"
+    assert (door[0], door[1] + 1) in seen, f"the ground in front of {name}Door is not reachable"
+
+# The miners' dwelling is a plain door without a sign: the rails of the yard run past it.
+dwellings = ("MinerDwelling",)
+for name in dwellings:
+    door = position(f"{name}Door")
+    assert at(*door) in door_tiles, f"{name}Door is not on a door tile"
     assert (door[0], door[1] + 1) in seen, f"the ground in front of {name}Door is not reachable"
 
 # Houses. Each enterable door pairs with an interior exit of the same name. The player enters
@@ -812,9 +943,9 @@ stamp_cells = [int(gid) - 1 for gid in stamps.findtext("layer/data").split(",")]
 check_roof_joins(stamp_cells, int(stamps.get("width")), int(stamps.get("height")))
 
 assert 0 not in interiors.data, "interior void is left unpainted, as the outside sentinel"
-houses = sorted(name for name in buildings
+houses = sorted(name for name in buildings + dwellings
                 if f"{name}Exit" in names and names[f"{name}Exit"]["area"] == interiors.area)
-assert houses == ["AbandonedHouse", "Alden", "Eliza", "Garrick", "Inn", "Shop"]
+assert houses == ["AbandonedHouse", "Alden", "Eliza", "Garrick", "Inn", "MinerDwelling", "Shop"]
 exits = sorted(name[:-4] for name, o in names.items() if name.endswith("Exit") and o["area"] == interiors.area)
 assert houses == exits, (houses, exits)
 # With each run of white space as one space, so a row may wrap.
@@ -877,8 +1008,9 @@ assert house[inside(spawn["tx"], spawn["ty"])]["collision"] == 0
 garden = position("ElizaGarden")
 assert garden in seen and tiles[at(*garden)]["collision"] == 0
 # Villagers stand on open ground that the traveler reaches, clear of every door's way in.
-doorsteps = {(position(f"{name}Door")[0], position(f"{name}Door")[1] + 1) for name in buildings}
-for site in ("TildaSquare", "RookCorner", "WillaPath", "HamlinBank", "PetraLane"):
+doorsteps = {(position(f"{name}Door")[0], position(f"{name}Door")[1] + 1) for name in buildings + dwellings}
+for site in ("TildaSquare", "RookCorner", "WillaPath", "HamlinBank", "PetraLane",
+             "MinerTobinPost", "MinerHalePost"):
     cell = position(site)
     assert cell in seen and tiles[at(*cell)]["collision"] == 0 and cell not in doorsteps, site
 
@@ -886,7 +1018,8 @@ for site in ("TildaSquare", "RookCorner", "WillaPath", "HamlinBank", "PetraLane"
 # reaches blocked, the traveler still gets everywhere else.
 village_logic = " ".join((ROOT / "src/logic/area_village.h").read_text().split())
 VILLAGERS = {"TILDA": "TildaSquare", "ROOK": "RookCorner", "WILLA": "WillaPath",
-             "HAMLIN": "HamlinBank", "PETRA": "PetraLane"}
+             "HAMLIN": "HamlinBank", "PETRA": "PetraLane", "TOBIN": "MinerTobinPost",
+             "HALE": "MinerHalePost"}
 roamed = set()
 for villager, site in VILLAGERS.items():
     found = re.search(rf"Resident<NPC_{villager}, \d+(?:, NPC_WANDER, (\d+), (\d+))?>", village_logic)
@@ -1405,9 +1538,7 @@ for cell in rooms:
         assert cell in opened, f"the cave floor at {cell} is walled off"
 # The gate is on screen from anywhere on the board: its whole width, and at least three quarters
 # of its height.
-for x, y in Ground(caves).walk(arrival):
-    if ((x + 8) >> 4, (y + 12) >> 4) not in plates:
-        continue
+for x, y in Ground(caves).walk(arrival).within(plates):
     left = min(max(x - (128 - 16) // 2, 0), caves.width * 16 - 128)
     top = min(max(y - (64 - 16) // 2, 0), caves.height * 16 - 64)
     assert left <= gate[0] * 16 <= left + 128 - 16, (x, y)
@@ -1461,6 +1592,111 @@ for name, room in cave_rooms.items():
         if cave_tile(x, y)["collision"] == 0:
             seen_cells = {(x + dx, y + dy) for dx in range(-5, 6) for dy in range(-3, 4)}
             assert not any(seen_cells & other for key, other in cave_rooms.items() if key != name), (name, x, y)
+
+# The southern mine. Its entrance is in the quarry's cliff, flanked by torches and closed from the
+# north by a boulder, and its four chambers lie along one route.
+southern_mine = by_symbol["SOUTHERN_MINE"]
+assert southern_mine.tileset == "cave"
+assert {o["handler"] for o in southern_mine.objects if o["handler"]} == {
+    "mine_lights_out_plate", "open_chest", "press_plate", "show_state", "take_passage"}
+mine_entrance = position("MineEntrance")
+assert tiles[at(*mine_entrance)]["symbol"] == "CLIFF_MINE" and names["MineEntrance"]["handler"] == "take_passage"
+mine_mouth = mine_entrance[0], mine_entrance[1] + 1
+assert mine_mouth in seen
+assert [tiles[at(mine_entrance[0] + dx, mine_mouth[1])]["symbol"] for dx in (-1, 1)] == ["TORCH_POST"] * 2
+assert tiles[at(mine_entrance[0], mine_entrance[1] - 1)]["symbol"] == "BOULDER"
+
+
+def mine_tile(x, y):
+    return southern_mine.tiles[southern_mine.data[y * southern_mine.width + x]]
+
+
+mine_exit = position("SouthernMineExit")
+assert mine_tile(*mine_exit)["symbol"] == "EDGE_TOP_EXIT" and names["SouthernMineExit"]["handler"] == "take_passage"
+mine_arrival = mine_exit[0], mine_exit[1] - 1
+shortcut_gate, shortcut_plate = position("SouthernMineShortcutGate"), position("SouthernMineShortcutPlate")
+lights_gate = position("SouthernMineLightsOutGate")
+goblin_chest, lights_chest = position("SouthernMineGoblinChest"), position("SouthernMineLightsOutChest")
+board, mine_rooms = cells_of("SouthernMineLightsOutPlates"), cells_of("SouthernMineRooms")
+assert mine_tile(*shortcut_gate)["symbol"] == "GATE_FRONT" and mine_tile(*lights_gate)["symbol"] == "GATE_SIDE"
+assert mine_tile(*shortcut_plate)["symbol"] == "PRESSURE_PLATE"
+assert mine_tile(*goblin_chest)["symbol"] == mine_tile(*lights_chest)["symbol"] == "CHEST_CLOSED"
+assert all(mine_tile(*cell)["symbol"] == "PRESSURE_PLATE" for cell in board)
+# The plate lies right in front of its gate, on the side of the rats' chamber.
+assert shortcut_plate == (shortcut_gate[0], shortcut_gate[1] - 1)
+# A 4x4 board of touching plates, with the gate east of its rows.
+board_west, board_north = min(board)
+assert board == {(board_west + x, board_north + y) for x in range(4) for y in range(4)}
+assert board_north <= lights_gate[1] < board_north + 4 and lights_gate[0] > board_west + 3
+shut_mine = standing_tiles(Ground(southern_mine).walk(mine_arrival))
+shortcut_open = standing_tiles(Ground(southern_mine, opened={shortcut_gate}).walk(mine_arrival))
+open_mine = standing_tiles(Ground(southern_mine, opened={shortcut_gate, lights_gate}).walk(mine_arrival))
+assert shortcut_plate in shut_mine and board <= shut_mine
+assert any(step in shut_mine for step in adjacent(goblin_chest))
+assert not any(step in shut_mine for step in adjacent(lights_chest)), "the gate holds nothing shut"
+assert any(step in open_mine for step in adjacent(lights_chest)), "the second chest cannot be reached"
+assert open_mine - {mine_exit} <= mine_rooms, "SouthernMineRooms does not cover the mine"
+for cell in mine_rooms:
+    if mine_tile(*cell)["collision"] == 0:
+        assert cell in open_mine, f"the mine floor at {cell} is walled off"
+# Every creature stands on open floor, and the goblins hold the mouth of the chest's nook: with
+# their post blocked, nobody walks up to the chest.
+for post in ("MineSkeleton", "MineGoblins", "MineRats"):
+    assert position(post) in shut_mine and names[post]["handler"] is None, post
+nook = standing_tiles(Ground(southern_mine, bodies=[position("MineGoblins")]).walk(mine_arrival))
+assert not any(step in nook for step in adjacent(goblin_chest)), "the goblins do not guard the chest"
+# Lights Out, walked on this floor, as in the lights-out cave. No arrangement is a dead end.
+mine_bits = {cell: 1 << i for i, cell in enumerate(sorted(board, key=lambda c: (c[1], c[0])))}
+mine_toggles = {cell: mine_bits[cell] | sum(mine_bits.get(step, 0) for step in adjacent(cell)) for cell in board}
+mine_solved = sum(mine_bits.values())
+# Only the chamber of the board matters: the state is clear on every entry, and walking anywhere
+# else leaves it as it is. The walk starts where the passage meets the chamber.
+mine_chamber = {cell for cell in shortcut_open if board_west - 3 <= cell[0] < lights_gate[0]}
+mine_first = (board_west - 2, lights_gate[1]), 0
+assert mine_first[0] in mine_chamber
+mine_from, mine_queue = {mine_first: []}, deque([mine_first])
+while mine_queue:
+    cell, down = mine_queue.popleft()
+    if down == mine_solved:
+        continue
+    for step in adjacent(cell):
+        if step not in mine_chamber:
+            continue
+        state = step, down ^ mine_toggles.get(step, 0)
+        if state not in mine_from:
+            mine_from[state] = []
+            mine_queue.append(state)
+        mine_from[state].append((cell, down))
+mine_good = {state for state in mine_from if state[1] == mine_solved}
+assert mine_good, "the mine's plates cannot all be lowered"
+mine_queue = deque(mine_good)
+while mine_queue:
+    for state in mine_from[mine_queue.popleft()]:
+        if state not in mine_good:
+            mine_good.add(state)
+            mine_queue.append(state)
+assert len(mine_good) == len(mine_from), "the walker can reach an arrangement with no way to the solution"
+# Something moves in sight of every floor cell, and every chunk with floor has an ambient effect.
+for x, y in open_mine - {mine_exit}:
+    assert any(
+        any(rows is not None for rows in mine_tile(x + dx, y + dy)["phases"])
+        for dx in range(-5, 6) for dy in range(-3, 4)
+        if 0 <= x + dx < southern_mine.width and 0 <= y + dy < southern_mine.height
+    ), f"nothing moves in sight of {(x, y)}"
+    chunk_x, chunk_y = x // CHUNK_WIDTH * CHUNK_WIDTH, y // CHUNK_HEIGHT * CHUNK_HEIGHT
+    assert any(
+        mine_tile(cx, cy)["ambient"] != "none"
+        for cx in range(chunk_x, min(chunk_x + CHUNK_WIDTH, southern_mine.width))
+        for cy in range(chunk_y, min(chunk_y + CHUNK_HEIGHT, southern_mine.height))
+    ), f"no ambient tile in the chunk of {(x, y)}"
+# The miners' dwelling stands by the entrance, and its door leads to the foreman.
+dwelling_door = position("MinerDwellingDoor")
+assert names["MinerDwellingDoor"]["handler"] == "enter_house"
+for site in ("MinerTobinPost", "MinerHalePost"):
+    cell = position(site)
+    assert cell in seen and tiles[at(*cell)]["collision"] == 0, site
+    assert cell != (dwelling_door[0], dwelling_door[1] + 1)
+assert position("BrennaPost") in room_cells["MinerDwelling"]
 
 # The laser vault. The mine door in the southern clearing leads in, and from the clearing only.
 mine, vault_exit = position("LaserVaultEntrance"), position("LaserVaultExit")
@@ -1916,9 +2152,7 @@ def marks_in_view(area, sight, marks):
     """Every position inside `sight` from which dialog shows at least one marked tile clear of the
     portrait, with at least three quarters of its height showing. Returns how many were checked."""
     checked = 0
-    for x, y in Ground(area).walk(position(area.spawn)):
-        if ((x + 8) >> 4, (y + 12) >> 4) not in sight:
-            continue
+    for x, y in Ground(area).walk(position(area.spawn)).within(sight):
         checked += 1
         left = min(max(x - (128 - 16) // 2, 0), area.width * 16 - 128)
         top = min(max(y - (DIALOG_VIEW_HEIGHT - 16) // 2, 0), area.height * 16 - DIALOG_VIEW_HEIGHT)
@@ -2014,23 +2248,14 @@ for name, (reach_x, reach_y) in ROAD_SPAWNS.items():
 # Contact reaches 16 pixels beyond a wandering creature's range, and a hunter notices a traveler
 # within three tiles.
 safe = Ground(m)
-danger = bytearray(safe.width * safe.height)
+danger = {}  # For each row of positions, the x bits that a creature's range reaches.
 for name, (reach_x, reach_y) in ROAD_SPAWNS.items():
     sx, sy = (value * 16 for value in position(name))
     left, right = max(0, sx - reach_x - 16), min(safe.width, sx + reach_x + 17)
-    row = bytes([1]) * (right - left)
-    for y in range(sy - reach_y - 16, sy + reach_y + 17):
-        offset = y * safe.width
-        danger[offset + left:offset + right] = row
-reachable = {(south_bank[0] * 16, south_bank[1] * 16)}
-queue = deque(reachable)
-while queue:
-    x, y = queue.popleft()
-    for step in ((x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)):
-        if step not in reachable and safe.clear(*step) and not danger[step[1] * safe.width + step[0]]:
-            reachable.add(step)
-            queue.append(step)
-safe_sites = standing_tiles(reachable)
+    columns = ((1 << right) - 1) ^ ((1 << left) - 1)
+    for y in range(max(0, sy - reach_y - 16), min(safe.height, sy + reach_y + 17)):
+        danger[y] = danger.get(y, 0) | columns
+safe_sites = standing_tiles(safe.walk(south_bank, danger=danger, check=False))
 assert front in safe_sites, "no way to the watchtower avoids the creatures"
 assert position("LandslideNorth") in safe_sites, "no way to the landslide avoids the creatures"
 # Garrick's walk runs along open ground in straight legs from outside the tower to the ruin, and no
@@ -2045,7 +2270,7 @@ for (x0, y0), (x1, y1) in zip(points, points[1:]):
                    for y in range(min(y0, y1), max(y0, y1) + 1)]
 for cell in walk_cells:
     assert tiles[at(*cell)]["collision"] == 0, f"Garrick's way is blocked at {cell}"
-    assert not danger[(cell[1] * safe.width + cell[0]) * 16], cell
+    assert not danger.get(cell[1] * 16, 0) >> (cell[0] * 16) & 1, cell
 
 # The other walks that stand in for a character appearing elsewhere. Each runs in straight legs
 # over open ground between the places the story names, clear of everyone who stands in the way.
@@ -2265,12 +2490,12 @@ for path in scores:
     assert re.search(r"^sfx$", path.read_text(), re.MULTILINE), f"{path.name} lacks the sfx setting"
     symbol = "SFX_" + re.sub(r"[^A-Za-z0-9_]", "_", path.stem).upper()
     assert re.search(rf"\b{symbol}\b", code), f"{symbol} is never played"
-# Every beat of the dialog scripts is spoken. An unused one is dead weight in flash, and usually
-# a call that was forgotten or renamed.
-for script, beats in load_scripts(ROOT):
-    for beat in beats:
-        assert re.search(rf"\bdialog::{script}::{beat.name}\(\)", code), (
-            f"dialog::{script}::{beat.name} is never spoken"
+# Every beat and text of the dialog scripts is used. An unused one is dead weight in flash, and
+# usually a call that was forgotten or renamed.
+for script, entries in load_scripts(ROOT):
+    for entry in entries:
+        assert re.search(rf"\bdialog::{script}::{entry.name}\(\)", code), (
+            f"dialog::{script}::{entry.name} is never used"
         )
 print(
     "PASS village and clearings, trap-free boulder gate, sealed border and open southern clearing, "

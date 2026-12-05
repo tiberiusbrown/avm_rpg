@@ -22,6 +22,7 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_RUNIC_CAVE,
     DEBUG_START_BARN,
     DEBUG_START_BARN_CELLAR,
+    DEBUG_START_SOUTHERN_MINE,
     DEBUG_START_WORLD_REMEMBERS, // Near the defeated camp rats, five seconds before the reset.
     // Points in Trouble Close to Home and The Missing Watchman, in story order: each start has
     // everything that happened before it.
@@ -54,6 +55,7 @@ void debug_start_crystal_cave();
 void debug_start_runic_cave();
 void debug_start_barn();
 void debug_start_barn_cellar();
+void debug_start_southern_mine();
 // Begin at the chosen debug start. DEBUG_START_NONE does nothing.
 void debug_start(DEBUG_START_POINT point);
 

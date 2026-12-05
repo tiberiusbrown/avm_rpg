@@ -4,6 +4,7 @@
 #include "area_ids.h"
 #include "container_rewards.h"
 #include "crystal_cave.h"
+#include "dialog.h"
 #include "hazard.h"
 #include "mechanisms.h"
 #include "overlay.h"
@@ -43,7 +44,7 @@ template <> struct AreaMechanisms<AREA_CRYSTAL_CAVE> {
 template <>
 struct ChestReward<positions::CrystalCaveChest>
     : ContainerReward<35, ItemReward{ITEM_SCOUT_SANDALS}> {
-    static constexpr auto MESSAGE = F("You found 35 G and Scout Sandals!");
+    static constexpr auto MESSAGE = dialog::chests::crystal_cave();
 };
 
 // The spike field that holds a tile.

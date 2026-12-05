@@ -17,8 +17,8 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
   to the northeast are open meadows and an island fortress reached by a bridge from the west.
   `village_interiors.tmx` holds the inside of every village house,
   `watchtower.tmx` the watchtower's room, `village_caves.tmx` the lights-out cave,
-  `crystal_cave.tmx` the crystal cave, `laser_vault.tmx` and `inscription_shrine.tmx` the two
-  dungeons, and `ritual.tmx` the ritual chamber. `barn.tmx` is the village storehouse and
+  `crystal_cave.tmx` the crystal cave, `southern_mine.tmx` the southern mine, `laser_vault.tmx`
+  and `inscription_shrine.tmx` the two dungeons, and `ritual.tmx` the ritual chamber. `barn.tmx` is the village storehouse and
   `barn_cellar.tmx` is the saw cellar below it. Each area with logic of its own has a map of its
   own; only trivial interiors, such as the houses, share one.
 - **Each map uses exactly one tileset**, and the game draws and collides each area with

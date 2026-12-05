@@ -4,6 +4,7 @@
 #include "area_ids.h"
 #include "area_village.h" // The Boulder content.
 #include "container_rewards.h"
+#include "dialog.h"
 #include "lights_out_cave.h"
 #include "mechanisms.h"
 #include "npc_content.h"
@@ -67,7 +68,7 @@ template <> struct AreaMechanisms<AREA_VILLAGE_CAVES> {
 template <>
 struct ChestReward<positions::LightsOutCaveChest>
     : ContainerReward<20, ItemReward{ITEM_LEATHER_JERKIN}> {
-    static constexpr auto MESSAGE = F("You found 20 G and a Leather Jerkin!");
+    static constexpr auto MESSAGE = dialog::chests::village_caves();
 };
 
 // The hole under the boulder, which the map paints and the boulder hides. It leads down once the

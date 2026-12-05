@@ -26,3 +26,5 @@ template <>
 struct Quest<QUEST_TROUBLE_CLOSE_TO_HOME> : FixtureQuest<QUEST_TROUBLE_CLOSE_TO_HOME> {};
 
 template <> struct Quest<QUEST_MISSING_WATCHMAN> : FixtureQuest<QUEST_MISSING_WATCHMAN> {};
+
+template <> struct Quest<QUEST_CLEAR_THE_MINE> : FixtureQuest<QUEST_CLEAR_THE_MINE> {};

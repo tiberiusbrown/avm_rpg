@@ -77,8 +77,11 @@ and the ground around the pond.
 
 A stone quarry lies west of the road beyond the landslide.
 Work stopped there long ago: weeds have broken up the paving, carts stand on torn track, dressed
-blocks lie where they were left, and a hoist and a shut equipment shed remain.
-Beetles roam the old cutting, and bats and a ghost haunt the ground near the loading terrace.
+blocks lie where they were left, and a hoist stands over the cutting. A crew of miners, with
+Foreman Brenna at its head, has since reopened the old southern mine in the cliff, and lives in the
+quarry's former equipment shed. Torches burn beside the mine's timbered mouth, a boulder sits
+above it, and rails run from the door past the dwelling. Strange creatures drove the crew out of
+the workings soon after it began digging. Beetles roam the old cutting, and bats and a ghost haunt the ground near the loading terrace.
 
 ## The southern lowlands
 
@@ -126,6 +129,9 @@ light flare and the creatures step out of the air. Nobody in the village knows w
 | Willa | Wonders who keeps the torches by the old mine burning. |
 | Hamlin | Watches the high river, whose far bank only the fish can reach. |
 | Petra | Says nobody has lived in the old house for years, yet some nights hears something heavy scraping across its floor. |
+| Brenna | The foreman of the crew that reopened the southern mine. Keeps the table of the former equipment shed, and asks Alden to clear the mine of the creatures that drove her crew out. |
+| Tobin | A miner of Brenna's crew, who waits outside the dwelling. Heard the creatures in the mine before anyone saw them, and sends Alden to the foreman. |
+| Hale | A miner of Brenna's crew, who keeps watch outside the dwelling. Left the mine with a lantern still lit, and wants to know whether the work can start again. |
 
 ## Story so far
 
@@ -140,6 +146,11 @@ the watchtower, and Garrick leads him to the ruin with its matching mark before 
 who sees that the creatures are more than overgrown wildlife and that something far worse is going
 on. For quest mechanics and dependencies, see [game logic](game_logic.md).
 
+In the southern lowlands, below the old quarry, Foreman Brenna's crew has reopened a mine that
+creatures overran as soon as the lamps were lit. Alden clears four chambers of it, a skeleton, a pair
+of goblins who guard a chest, a board of plates that opens a second chest, and a nest of giant rats,
+and Brenna gives Alden a lantern wick in thanks.
+
 ## The hooded figure
 
 Somewhere, in a candlelit chamber of tombs and skulls, a necromancer in a white hood stands in a
@@ -150,6 +161,8 @@ friends, warriors and servants. He is known only as the Hooded Figure.
 ## Open questions
 
 - Who worked the quarry, and why they left it.
+- Who dug the southern mine, why creatures were waiting in it, and who set the board of plates
+  and the gates in its side chambers.
 - Who the hooded figure is, where the ritual chamber lies, and what had imprisoned the monsters.
 - Where the creatures that appear at the marks come from, who burns the marks, and how they relate
   to the Hooded Figure's circle.

@@ -1,8 +1,10 @@
 """Compile the dialog scripts in assets/dialog into C++.
 
 Each assets/dialog/<script>.md becomes the namespace dialog::<script>, with a function for every
-`## beat` heading that shows the beat's boxes in order. A script holds only words and choices; the
-quest logic that calls the functions is C++. docs/content_authoring.md describes the format.
+`## beat` heading that shows the beat's boxes in order. A `# name` heading with plain words under it
+is a text instead: a function that returns the words, for the Journal, signs and other text that
+is not spoken. A script holds only words and choices; the logic that calls the functions is C++.
+docs/content_authoring.md describes the format.
 """
 
 import argparse
@@ -61,6 +63,16 @@ class Box:
 
 
 @dataclass
+class Text:
+    """Plain words that a function returns, such as a quest's title or a sign's notice."""
+
+    name: str
+    line: int
+    text: str = ""
+    lines: int = 0
+
+
+@dataclass
 class Beat:
     name: str
     line: int
@@ -103,9 +115,16 @@ def check_name(name, what, where):
         )
 
 
+def text_words(text, where):
+    """The words of a text. A `\\n` in the script is a line break."""
+    return "\n".join(plain_text(part, where) for part in text.split("\\n"))
+
+
 def parse_script(path, known_speakers):
-    """The beats of one script, in order."""
+    """The beats and texts of one script, in order."""
     beats = []
+    entries = []
+    current = None
     for number, raw in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
         where = f"{path}:{number}"
         line = raw.strip()
@@ -114,14 +133,30 @@ def parse_script(path, known_speakers):
         if line.startswith("#"):
             level = len(line) - len(line.lstrip("#"))
             title = line[level:].strip()
-            if level == 1:
+            current = None
+            # A title for readers starts with a capital letter or has spaces, so it is no name.
+            if level == 1 and not NAME.fullmatch(title):
                 continue
-            if level != 2:
+            if level not in (1, 2):
                 raise DialogError(f"{where}: start a beat with '## name'")
-            check_name(title, "beat", where)
-            if any(beat.name == title for beat in beats):
-                raise DialogError(f"{where}: beat {title!r} appears twice")
-            beats.append(Beat(title, number))
+            check_name(title, "beat" if level == 2 else "text", where)
+            if any(entry.name == title for entry in entries):
+                raise DialogError(f"{where}: {title!r} appears twice")
+            if level == 1:
+                current = Text(title, number)
+                entries.append(current)
+            else:
+                beats.append(Beat(title, number))
+                entries.append(beats[-1])
+            continue
+        if current:
+            if SPEAKER.fullmatch(line) or OPTION.fullmatch(line):
+                raise DialogError(
+                    f"{where}: a '# name' text takes plain words; write dialog under '## name'"
+                )
+            if current.lines:
+                raise DialogError(f"{where}: a text takes one line")
+            current.text, current.lines = line, 1
             continue
         speaker = SPEAKER.fullmatch(line)
         option = OPTION.fullmatch(line)
@@ -162,6 +197,12 @@ def parse_script(path, known_speakers):
                 f"{where}: begin a box with its speaker, such as 'ELIZA:'; a box takes one line"
             )
 
+    for entry in entries:
+        if isinstance(entry, Text):
+            where = f"{path}:{entry.line}"
+            entry.text = text_words(entry.text, where)
+            if not entry.text:
+                raise DialogError(f"{where}: text {entry.name!r} has no words")
     for beat in beats:
         where = f"{path}:{beat.line}: beat {beat.name!r}"
         if not beat.boxes:
@@ -176,13 +217,13 @@ def parse_script(path, known_speakers):
             # A choice may stand alone, after the words of an earlier box or beat.
             if not box.text and not box.options:
                 raise DialogError(f"{at}: the box has no words")
-    if not beats:
-        raise DialogError(f"{path}: the script has no '## name' beat")
-    return beats
+    if not entries:
+        raise DialogError(f"{path}: the script has no '## name' beat or '# name' text")
+    return entries
 
 
 def load_scripts(root=ROOT):
-    """Every script as (name, beats), in name order."""
+    """Every script as (name, entries), in name order. An entry is a Beat or a Text."""
     known = speakers(root)
     scripts = []
     for path in sorted((root / "assets/dialog").glob("*.md")):
@@ -202,7 +243,10 @@ def literal(text, indent):
             piece = ""
         piece += word
     pieces.append(piece)
-    quoted = ['"' + p.replace("\\", "\\\\").replace('"', '\\"') + '"' for p in pieces]
+    quoted = [
+        '"' + p.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
+        for p in pieces
+    ]
     return ("\n" + " " * indent).join(quoted)
 
 
@@ -214,6 +258,16 @@ def show(function, box, prefix):
     """A statement that begins with `prefix` and shows a box with one of the dialog functions."""
     start = f"{prefix}::{function}({speaker_id(box.speaker)}, F("
     return start + literal(box.text, len(start)) + "))"
+
+
+def text_definition(entry):
+    """A text's function, in the header so that a constant table can name it."""
+    start = "    return F("
+    return [
+        f"DIALOG_BEAT constexpr char const PROGMEM* {entry.name}() {{",
+        start + literal(entry.text, len(start)) + ");",
+        "}",
+    ]
 
 
 def declaration(beat):
@@ -267,9 +321,11 @@ def generate(root=ROOT):
         "#pragma once",
         "#include <stdint.h>",
         "",
+        '#include "rpg.h"',
+        "",
         "// Each function shows the boxes of one beat in order, and blocks until the player has read",
         "// them. A beat that ends in a yes or no question returns the answer, and one that ends in",
-        "// options returns the choice.",
+        "// options returns the choice. A text function returns its words, in program memory.",
         "",
         "// On the guest a beat is inlined into its caller, so it adds no call to the stack.",
         "#ifdef RPG_AVM",
@@ -281,19 +337,21 @@ def generate(root=ROOT):
         "namespace dialog {",
     ]
     source = [banner, '#include "dialog.h"', "", '#include "rpg.h"', "", "namespace dialog {"]
-    for script, beats in load_scripts(root):
+    for script, entries in load_scripts(root):
         opening = ["", f"namespace {script} {{"]
         closing = ["", f"}} // namespace {script}"]
+        beats = [entry for entry in entries if isinstance(entry, Beat)]
         header += opening
         header.append("")
-        for beat in beats:
-            header += declaration(beat)
+        for entry in entries:
+            header += text_definition(entry) if isinstance(entry, Text) else declaration(entry)
         header += closing
-        source += opening
-        for beat in beats:
-            source.append("")
-            source += definition(beat)
-        source += closing
+        if beats:
+            source += opening
+            for beat in beats:
+                source.append("")
+                source += definition(beat)
+            source += closing
     header += ["", "} // namespace dialog"]
     source += ["", "} // namespace dialog"]
     return {"dialog.h": "\n".join(header) + "\n", "dialog.cpp": "\n".join(source) + "\n"}

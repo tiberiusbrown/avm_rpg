@@ -1,6 +1,7 @@
 #ifndef QUEST_GO_HOME_H
 #define QUEST_GO_HOME_H
 
+#include "dialog.h"
 #include "map_positions.h"
 #include "quest.h"
 
@@ -21,28 +22,26 @@ template <> struct Quest<QUEST_GO_HOME> {
     }
 
     static auto title() {
-        return F("Go Home");
+        return dialog::go_home::title();
     }
 
     static auto summary() {
         if(game.get_flag(FLAG_HOME_REACHED))
-            return F("I made it home.");
+            return dialog::go_home::summary_done();
         if(game.get_flag(FLAG_LEFT_CLEARING))
-            return F("I'm out of the clearing. My home is in the village to the east.");
+            return dialog::go_home::summary_left_clearing();
         if(game.get_flag(FLAG_BOULDERS_NOTICED))
-            return F("Boulders rolled into the way out while I slept. I have to push them aside to "
-                     "make an exit.");
-        return F(
-            "I dozed off in the forest clearing west of the village. The way out is to the east.");
+            return dialog::go_home::summary_boulders();
+        return dialog::go_home::summary_start();
     }
 
     static char const PROGMEM* objective() {
         if(status() != QUEST_ACTIVE)
             return nullptr;
         if(game.get_flag(FLAG_LEFT_CLEARING))
-            return F("Go to your home");
-        return game.get_flag(FLAG_BOULDERS_NOTICED) ? F("Push the boulders aside")
-                                                    : F("Leave the clearing");
+            return dialog::go_home::objective_home();
+        return game.get_flag(FLAG_BOULDERS_NOTICED) ? dialog::go_home::objective_boulders()
+                                                    : dialog::go_home::objective_leave();
     }
 
     static bool marker(uint8_t area, TilePos& out) {

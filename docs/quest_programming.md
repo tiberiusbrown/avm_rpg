@@ -56,6 +56,11 @@ Optional members are checked for their exact signature when they are declared. A
 wrong signature is a compile error, not an ignored member. Quests declare subscriptions with
 `using Watches = Watch<...>;`, and a quest without one receives no events.
 
+The `title`, `summary` and `objective` words are not written in the quest header. They are `# name` texts
+in the quest's dialog script, which the members only choose between from saved facts:
+`return dialog::go_home::summary_boulders();`. See
+[writing dialog](content_authoring.md#writing-dialog).
+
 Status, text and marker queries must not change game state. `start`, `evaluate`, event handlers, and explicit content interactions may set flags.
 
 ## Derived status and persistence

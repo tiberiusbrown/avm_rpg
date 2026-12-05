@@ -2,6 +2,7 @@
 #define LOGIC_AREA_RUNIC_CAVE_H
 
 #include "container_rewards.h"
+#include "dialog.h"
 #include "hazard.h"
 #include "mechanisms.h"
 #include "sliding_blocks.h"
@@ -29,7 +30,7 @@ template <> struct AreaMechanisms<AREA_RUNIC_CAVE> {
 
 template <>
 struct ChestReward<positions::RunicCaveChest> : ContainerReward<20, ItemReward{ITEM_STONEBREAKER}> {
-    static constexpr auto MESSAGE = F("You found 20 G and Stonebreaker!");
+    static constexpr auto MESSAGE = dialog::chests::runic_cave();
 };
 
 namespace runic_cave {

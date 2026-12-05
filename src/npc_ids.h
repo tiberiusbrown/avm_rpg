@@ -29,11 +29,15 @@ enum NPC_ID : uint8_t {
     NPC_HAMLIN,
     NPC_PETRA,
     NPC_ABANDONED_HOUSE_DRESSER, // A static object: the dresser over the old house's trapdoor.
-    NPC_GARRICK // The watchman who went to the old watchtower, and the first companion.
+    NPC_GARRICK, // The watchman who went to the old watchtower, and the first companion.
+    // The crew that reopened the southern mine.
+    NPC_BRENNA, // The foreman, inside the miners' dwelling.
+    NPC_TOBIN,  // A miner outside the dwelling.
+    NPC_HALE    // A miner outside the dwelling.
 };
 // One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
-#define RPG_NPC_ID_LIMIT 22
+#define RPG_NPC_ID_LIMIT 25
 #endif
 inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 

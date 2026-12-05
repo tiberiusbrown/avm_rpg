@@ -3,6 +3,7 @@
 #include "dialog.h"
 #include "lights_out_cave.h"
 #include "npc.h"
+#include "quests/clear_the_mine.h"
 #include "quests/giant_rat.h"
 #include "quests/go_home.h"
 #include "quests/missing_watchman.h"
@@ -55,7 +56,8 @@ RPG_NOINLINE static void talk_to_bram() {
 }
 
 void story_talk(NPC_ID id) {
-    if(!giant_rat_talk(id) && !trouble_talk(id) && !missing_watchman_talk(id) && id == NPC_BRAM)
+    if(!giant_rat_talk(id) && !trouble_talk(id) && !missing_watchman_talk(id) && !mine_talk(id) &&
+       id == NPC_BRAM)
         talk_to_bram();
 }
 

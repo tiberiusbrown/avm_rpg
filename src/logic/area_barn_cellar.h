@@ -2,6 +2,7 @@
 #define LOGIC_AREA_BARN_CELLAR_H
 
 #include "container_rewards.h"
+#include "dialog.h"
 #include "hazard.h"
 #include "map_positions.h"
 #include "mechanisms.h"
@@ -20,7 +21,7 @@ inline constexpr DungeonLink BARN_CELLAR_LINKS[] = {
 
 template <> struct AreaMessages<AREA_BARN_CELLAR> {
     static constexpr Message TABLE[] = {
-        {positions::BarnCellarPlaque, F("Watch the tracks. Let the blades pass before you cross.")},
+        {positions::BarnCellarPlaque, dialog::signs::barn_cellar_plaque()},
     };
 };
 
@@ -38,7 +39,7 @@ template <> struct AreaMechanisms<AREA_BARN_CELLAR> {
 
 template <>
 struct ChestReward<positions::BarnCellarChest> : ContainerReward<15, ItemReward{ITEM_BARN_FORK}> {
-    static constexpr auto MESSAGE = F("You found 15 G and a Barn Fork!");
+    static constexpr auto MESSAGE = dialog::chests::barn_cellar();
 };
 
 enum BARN_RAIL : uint8_t { BARN_RAIL_SOUTH, BARN_RAIL_EAST, BARN_RAIL_NECK, BARN_RAIL_NORTH };

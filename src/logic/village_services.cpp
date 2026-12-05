@@ -107,6 +107,22 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
         case NPC_PETRA:
             dialog::village::petra();
             break;
+        case NPC_TOBIN:
+            if(game.get_flag(FLAG_MINE_QUEST_REPORTED))
+                dialog::clear_the_mine::tobin_clear();
+            else if(game.get_flag(FLAG_MINE_QUEST_STARTED))
+                dialog::clear_the_mine::tobin_started();
+            else
+                dialog::clear_the_mine::tobin();
+            break;
+        case NPC_HALE:
+            if(game.get_flag(FLAG_MINE_QUEST_REPORTED))
+                dialog::clear_the_mine::hale_clear();
+            else if(game.get_flag(FLAG_MINE_QUEST_STARTED))
+                dialog::clear_the_mine::hale_started();
+            else
+                dialog::clear_the_mine::hale();
+            break;
         default:
             break;
     }

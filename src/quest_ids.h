@@ -10,12 +10,14 @@ enum QUEST_ID : uint8_t {
     QUEST_GO_HOME,
     QUEST_GIANT_RAT,
     QUEST_TROUBLE_CLOSE_TO_HOME,
-    QUEST_MISSING_WATCHMAN
+    QUEST_MISSING_WATCHMAN,
+    QUEST_CLEAR_THE_MINE,
+    NUM_QUESTS
 };
 
 // One past the largest stable identity. Test catalogs override it to build larger registries.
 #ifndef RPG_QUEST_ID_LIMIT
-#define RPG_QUEST_ID_LIMIT 5
+#define RPG_QUEST_ID_LIMIT NUM_QUESTS
 #endif
 inline constexpr uint8_t QUEST_ID_LIMIT = RPG_QUEST_ID_LIMIT;
 

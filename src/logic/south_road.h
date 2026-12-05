@@ -4,6 +4,7 @@
 #include "area_ids.h"
 #include "area_village.h" // The house links.
 #include "container_rewards.h"
+#include "dialog.h"
 #include "enemy_spawn.h"
 #include "mechanisms.h"
 #include "npc_content.h"
@@ -196,7 +197,7 @@ namespace handler_impl {
 template <>
 struct ChestReward<positions::SouthRoadChest>
     : ContainerReward<15, ItemReward{ITEM_HUNTERS_BLADE}> {
-    static constexpr auto MESSAGE = F("You found 15 G and a Hunter's Blade!");
+    static constexpr auto MESSAGE = dialog::chests::south_road();
 };
 
 // Facing the cot and pressing A rests the party.

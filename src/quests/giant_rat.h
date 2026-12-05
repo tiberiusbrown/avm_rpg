@@ -1,6 +1,7 @@
 #ifndef QUEST_GIANT_RAT_H
 #define QUEST_GIANT_RAT_H
 
+#include "dialog.h"
 #include "map_positions.h"
 #include "quests/quest_markers.h"
 
@@ -24,25 +25,26 @@ template <> struct Quest<QUEST_GIANT_RAT> {
     }
 
     static auto title() {
-        return F("Eliza's Giant Rat");
+        return dialog::giant_rat::title();
     }
 
     static auto summary() {
         if(game.get_flag(FLAG_RAT_REPORTED))
-            return F("I got rid of the giant rat in Eliza's home.");
+            return dialog::giant_rat::summary_done();
         if(game.get_flag(FLAG_RAT_DEFEATED))
-            return F("The giant rat is gone. Eliza is waiting for me at my home.");
+            return dialog::giant_rat::summary_defeated();
         if(game.get_flag(FLAG_RAT_ACCEPTED))
-            return F("There's a giant rat inside Eliza's home. She asked me to get rid of it.");
-        return F("Eliza has been looking for me. She needs my help.");
+            return dialog::giant_rat::summary_accepted();
+        return dialog::giant_rat::summary_start();
     }
 
     static char const PROGMEM* objective() {
         if(status() != QUEST_ACTIVE)
             return nullptr;
         if(!game.get_flag(FLAG_RAT_ACCEPTED))
-            return F("Talk to Eliza");
-        return game.get_flag(FLAG_RAT_DEFEATED) ? F("Go back to Eliza") : F("Go to Eliza's home");
+            return dialog::giant_rat::objective_talk();
+        return game.get_flag(FLAG_RAT_DEFEATED) ? dialog::giant_rat::objective_return()
+                                                : dialog::giant_rat::objective_home();
     }
 
     // Outdoors the marker names a house. Indoors it follows Eliza or the rat.

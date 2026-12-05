@@ -347,8 +347,9 @@ priority as friendly actors.
 `src/logic/enemy_catalog.h` joins the area lists and derives `ENEMY_SPAWN_COUNT` at compile
 time. A spawn's NPC ID is `NPC_ENEMY_FIRST + index` and its defeat flag is
 `enemy_defeated_flag_at(index)`, where the index is its position in the joined list.
-The save format reserves 32 defeat bits. The first 16 start at `FLAG_ENEMY_FIRST`;
-the next 16 start at `FLAG_ENEMY_EXTRA_FIRST` after Garrick's record.
+The save format reserves 40 defeat bits. The first 16 start at `FLAG_ENEMY_FIRST`;
+the next 16 start at `FLAG_ENEMY_EXTRA_FIRST` after Garrick's record, and the last 8 start at
+`FLAG_ENEMY_LATE_FIRST`, after the southern mine's flags.
 Unused defeat bits must be clear. Increasing that capacity or changing the saved layout
 requires a save-version bump.
 

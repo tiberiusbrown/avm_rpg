@@ -5,13 +5,14 @@
 
 // Fill the Journal while retaining the shipping quests and screen. These quests have live status
 // predicates so opening the list still exercises program-memory dispatch and saved flag reads.
-template <QUEST_ID ID> requires (ID > QUEST_MISSING_WATCHMAN)
+template <QUEST_ID ID>
+    requires(ID > QUEST_CLEAR_THE_MINE)
 struct Quest<ID> {
     static QUEST_STATUS status() {
         if(game.get_flag(FLAG_LASER_VAULT_SOLVED)) {
-            if(ID == (QUEST_ID)199 || ID == (QUEST_ID)6)
+            if(ID == (QUEST_ID)199 || ID == (QUEST_ID)7)
                 return QUEST_ACTIVE;
-            return ID == (QUEST_ID)5 ? QUEST_FAILED : QUEST_NOT_STARTED;
+            return ID == (QUEST_ID)6 ? QUEST_FAILED : QUEST_NOT_STARTED;
         }
         if(game.get_flag(FLAG_WATCHMAN_REPORTED) && ID % 4 == 0)
             return QUEST_FAILED;

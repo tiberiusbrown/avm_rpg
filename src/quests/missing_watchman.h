@@ -1,6 +1,7 @@
 #ifndef QUEST_MISSING_WATCHMAN_H
 #define QUEST_MISSING_WATCHMAN_H
 
+#include "dialog.h"
 #include "map_positions.h"
 #include "quests/quest_markers.h"
 
@@ -29,37 +30,34 @@ template <> struct Quest<QUEST_MISSING_WATCHMAN> {
     }
 
     static auto title() {
-        return F("The Missing Watchman");
+        return dialog::missing_watchman::title();
     }
 
     static auto summary() {
         if(game.get_flag(FLAG_WATCHMAN_REPORTED))
-            return F("Garrick is safe. Monuments like the ruin stand across the region; someone "
-                     "in a neighboring settlement may know more.");
+            return dialog::missing_watchman::summary_done();
         if(game.get_flag(FLAG_RUINS_SEEN))
-            return F("The ruin bears a mark like the one by the mine. Garrick went to Bram, and I "
-                     "should join them.");
+            return dialog::missing_watchman::summary_ruin();
         if(game.get_flag(FLAG_GARRICK_LEADING))
-            return F("Garrick is showing me a ruin where he saw creatures appear out of thin air.");
+            return dialog::missing_watchman::summary_leading();
         if(!game.get_flag(FLAG_GARRICK_FOUND))
-            return F(
-                "Garrick went to the old watchtower down the south road and hasn't come back.");
+            return dialog::missing_watchman::summary_start();
         if(game.get_flag(FLAG_TOWER_DEFEATED))
-            return F("The creatures around the watchtower are gone. I should tell Garrick.");
-        return F("Garrick is hurt in the watchtower, pinned down by the creatures around it.");
+            return dialog::missing_watchman::summary_cleared();
+        return dialog::missing_watchman::summary_pinned();
     }
 
     static char const PROGMEM* objective() {
         if(status() != QUEST_ACTIVE)
             return nullptr;
         if(game.get_flag(FLAG_RUINS_SEEN))
-            return F("Return to Bram");
+            return dialog::missing_watchman::objective_return();
         if(game.get_flag(FLAG_GARRICK_LEADING))
-            return F("Follow Garrick");
+            return dialog::missing_watchman::objective_follow();
         if(!game.get_flag(FLAG_GARRICK_FOUND))
-            return F("Find Garrick");
-        return game.get_flag(FLAG_TOWER_DEFEATED) ? F("Tell Garrick it's safe")
-                                                  : F("Drive off the creatures");
+            return dialog::missing_watchman::objective_find();
+        return game.get_flag(FLAG_TOWER_DEFEATED) ? dialog::missing_watchman::objective_tell()
+                                                  : dialog::missing_watchman::objective_drive_off();
     }
 
     static bool marker(uint8_t area, TilePos& out) {

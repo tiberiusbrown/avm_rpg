@@ -1,4 +1,38 @@
-# The Missing Watchman
+# title
+The Missing Watchman
+
+# summary_done
+Garrick is safe. Monuments like the ruin stand across the region; someone in Stonehaven may know more.
+
+# summary_ruin
+The ruin bears a mark like the one by the mine. Garrick went to Bram, and I should join them.
+
+# summary_leading
+Garrick is showing me a ruin where he saw creatures appear out of thin air.
+
+# summary_start
+Garrick went to the old watchtower down the south road and hasn't come back.
+
+# summary_cleared
+The creatures around the watchtower are gone. I should tell Garrick.
+
+# summary_pinned
+Garrick is hurt in the watchtower, pinned down by the creatures around it.
+
+# objective_return
+Return to Bram
+
+# objective_follow
+Follow Garrick
+
+# objective_find
+Find Garrick
+
+# objective_tell
+Tell Garrick it's safe
+
+# objective_drive_off
+Drive off the creatures
 
 ## send
 BRAM: I sent Garrick the watchman to look into sightings like these.

@@ -49,7 +49,7 @@ extern "C" void rpg_qa_frame_transition();
 #define RPG_QA_MARK(call) ((void)0)
 #endif
 
-inline constexpr uint8_t SAVE_VERSION = 34;
+inline constexpr uint8_t SAVE_VERSION = 35;
 
 enum {
     BTN_B = 4,

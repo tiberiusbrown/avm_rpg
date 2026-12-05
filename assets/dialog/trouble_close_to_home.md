@@ -1,4 +1,26 @@
-# Trouble Close to Home
+# title
+Trouble Close to Home
+
+# summary_done
+I drove off the creatures by the old mine and told Bram about the strange mark they left.
+
+# summary_marking
+There's a strange mark burned into the ground by the old mine. Bram should know.
+
+# summary_defeated
+The creatures by the old mine are gone. I should look around the clearing.
+
+# summary_start
+Creatures were seen by the old mine, in the clearing southwest of the village. Bram asked me to look.
+
+# objective_report
+Report to Bram
+
+# objective_search_clearing
+Search the clearing
+
+# objective_search_mine
+Search the old mine
 
 ## report_rat
 ALDEN: Bram, I just chased a giant rat out of Eliza's house. I'd never seen anything like it!
