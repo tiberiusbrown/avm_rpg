@@ -31,21 +31,21 @@ void rat_reply() {
 namespace clear_the_mine {
 
 bool offer() {
-    ::dialog_show(NPC_BRENNA, F("You're not one of my crew. Who sent you?"));
-    ::dialog_show(NPC_ALDEN, F("Nobody. I saw the dwelling and the new torches by the cliff. "
-                               "What's going on here?"));
-    ::dialog_show(NPC_BRENNA, F("We reopened the old mine in the cliff. Good ore, if we can get "
-                                "at it."));
-    ::dialog_show(NPC_BRENNA, F("But strange creatures came up from the deep galleries and drove "
-                                "us out. A skeleton, goblins, giant rats."));
+    ::dialog_show(NPC_BRENNA, F("Hey! You're not one of my crew. What are you doing here? Who "
+                                "sent you?"));
+    ::dialog_show(NPC_ALDEN, F("Nobody sent me! I just wanted to know what's going on here.... "
+                               "The miners outside seem restless."));
+    ::dialog_show(NPC_BRENNA, F("We've worked the old mine in the cliff for years. Good ore, if "
+                                "we can get at it."));
+    ::dialog_show(NPC_BRENNA, F("But recently, strange creatures have come up from the deep ores "
+                                "and driven us out. I've never seen the like."));
     return ::dialog_ask(NPC_BRENNA, F("You look like you can fight. Will you clear them out of "
                                       "the mine?"));
 }
 
 void accept() {
     ::dialog_show(NPC_ALDEN, F("I'll clear them out."));
-    ::dialog_show(NPC_BRENNA, F("Bless you. The entrance is in the cliff just west of here. Mind "
-                                "the goblins; they guard a chest down there."));
+    ::dialog_show(NPC_BRENNA, F("Bless you. The entrance is in the cliff just west of here."));
 }
 
 void decline() {
@@ -58,14 +58,13 @@ void waiting() {
 }
 
 void already_clear() {
-    ::dialog_show(NPC_ALDEN, F("I've been in your mine already. The skeleton, the goblins and "
-                               "the rats are gone."));
+    ::dialog_show(NPC_ALDEN, F("I've been in your mine already. I've defeated all of the "
+                               "creatures."));
     ::dialog_show(NPC_BRENNA, F("All of them? Then my crew can go back to work!"));
 }
 
 void report() {
-    ::dialog_show(NPC_ALDEN, F("The mine is clear, Brenna. The skeleton, the goblins and the "
-                               "rats are all gone."));
+    ::dialog_show(NPC_ALDEN, F("The mine is clear, Brenna. The creatures are all gone."));
     ::dialog_show(NPC_BRENNA, F("Gone! Then my crew can go back to work. I can't thank you "
                                 "enough."));
     ::dialog_show(NPC_BRENNA, F("Here, take something for your trouble."));
@@ -95,8 +94,8 @@ void tobin_clear() {
 }
 
 void hale() {
-    ::dialog_show(NPC_HALE, F("Mind the mine. Something's moving in the dark. The foreman is "
-                              "inside the dwelling; she'll want to hear from you."));
+    ::dialog_show(NPC_HALE, F("We can't go in the mine any more... something's came up out of "
+                              "nowhere. Talk to the foreman inside the dwelling if you want."));
 }
 
 void hale_started() {
