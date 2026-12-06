@@ -1385,6 +1385,7 @@ def export_world(root=ROOT):
         '#include "tile_ids.h"',
         "extern uint16_t const PROGMEM TILE_COLLISION[];",
         "extern uint8_t const PROGMEM TILE_PORTALS[];",
+        "extern uint8_t const PROGMEM TILE_COMPANION_BLOCKED[];",
         "// One AMBIENT_CLASS per tile, in 256-entry blocks like TILE_COLLISION.",
         "extern uint8_t const PROGMEM TILE_AMBIENT[];",
     ]
@@ -1436,6 +1437,10 @@ def export_world(root=ROOT):
     ids.append(f"inline constexpr uint8_t NPC_STATIC_COUNT = {len(static_symbols)};")
     assets += array_lines("constexpr uint16_t PROGMEM TILE_COLLISION[]", collision)
     assets += array_lines("constexpr uint8_t PROGMEM TILE_PORTALS[]", portals)
+    assets += array_lines(
+        "constexpr uint8_t PROGMEM TILE_COMPANION_BLOCKED[]",
+        [int(bool(mask or portal)) for mask, portal in zip(collision, portals)],
+    )
     assets += array_lines("constexpr uint8_t PROGMEM TILE_AMBIENT[]", ambient)
     if not any(portals):
         assets += ["bool tile_portal(uint8_t tile) {", "    (void)tile;", "    return false;", "}"]
@@ -1467,23 +1472,31 @@ def export_world(root=ROOT):
     ]
     assets += [f"        case {m.area}: return &{m.symbol}_AREA;" for m in maps]
     assets += ["        default: return nullptr;", "    }", "}"]
-    assets += ["bool companion_excluded(TilePos tile) {"]
-    exclusions = [m for m in maps if m.companion_exclusions]
-    if exclusions:
-        assets += ["    switch(tile.area) {"]
-        for m in exclusions:
-            bounds = [
-                f"((uint8_t)(tile.x - {x}) < {w} && (uint8_t)(tile.y - {y}) < {h})"
-                for x, y, w, h in sorted(set(m.companion_exclusions))
-            ]
-            assets += [
-                f"        case {m.area}:",
-                "            return " + " ||\n                   ".join(bounds) + ";",
-            ]
-        assets += ["        default: return false;", "    }"]
-    else:
-        assets += ["    (void)tile;", "    return false;"]
-    assets += ["}"]
+    # Flatten the union of each area's rectangles at export time. Trim each grid to the
+    # marked ground so a small puzzle does not need storage for an entire outdoor map.
+    exclusion_maps = ["{},"]
+    for m in sorted(maps, key=lambda m: m.area):
+        rectangles = m.companion_exclusions
+        if not rectangles:
+            exclusion_maps.append("{},")
+            continue
+        left = min(x for x, _, _, _ in rectangles)
+        top = min(y for _, y, _, _ in rectangles)
+        width = max(x + w for x, _, w, _ in rectangles) - left
+        height = max(y + h for _, y, _, h in rectangles) - top
+        cells = [0] * (width * height)
+        for x, y, w, h in rectangles:
+            for row in range(y - top, y - top + h):
+                offset = row * width + x - left
+                cells[offset : offset + w] = [1] * w
+        symbol = f"{m.symbol}_COMPANION_EXCLUSION_CELLS"
+        assets += array_lines(f"static constexpr uint8_t PROGMEM {symbol}[]", cells)
+        exclusion_maps.append(f"{{{left}, {top}, {width}, {height}, {symbol}}},")
+    assets += [
+        "constexpr CompanionExclusionMap PROGMEM COMPANION_EXCLUSIONS[] = {",
+        *(f"    {row}" for row in exclusion_maps),
+        "};",
+    ]
 
     def entries(m, cx, cy):
         return [

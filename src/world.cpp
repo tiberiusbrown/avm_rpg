@@ -12,6 +12,8 @@ uint8_t frame_pressed;
 bool frame_simulating;
 bool teleported;
 
+static PixelPos last_discovery;
+
 void player_defeat() {
     defeat_struck = true;
 }
@@ -288,12 +290,13 @@ void set_tile(TilePos pos, uint8_t tile) {
 }
 
 uint8_t cached_tile(TilePos pos) {
+    static_assert(MAX_MAP_WIDTH + CACHE_WIDTH <= 256 && MAX_MAP_HEIGHT + CACHE_HEIGHT <= 256);
     if(pos.area != game.area)
         return TILE_OUTSIDE;
-    int16_t x = (int16_t)pos.x - cache.origin_tx;
-    int16_t y = (int16_t)pos.y - cache.origin_ty;
-    if(x >= 0 && x < CACHE_WIDTH && y >= 0 && y < CACHE_HEIGHT)
-        return cache.tiles[(uint16_t)y * CACHE_WIDTH + x];
+    uint8_t const x = (uint8_t)(pos.x - cache.origin_tx);
+    uint8_t const y = (uint8_t)(pos.y - cache.origin_ty);
+    if(x < CACHE_WIDTH && y < CACHE_HEIGHT)
+        return cache.tiles[y * CACHE_WIDTH + x];
     return TILE_OUTSIDE;
 }
 
@@ -515,6 +518,7 @@ void Game::discover_player_chunks() {
     if(area != AREA_OUTDOOR)
         return;
 
+    last_discovery = {player.x, player.y};
     constexpr int16_t WIDTH = EXPLORE_CHUNK_WIDTH * TILE;
     constexpr int16_t HEIGHT = EXPLORE_CHUNK_HEIGHT * TILE;
     uint16_t const map_width =
@@ -528,17 +532,27 @@ void Game::discover_player_chunks() {
 
     // Each corner is half a chunk from the feet on both axes. Converting to
     // unsigned for the bounds check also rejects probes north or west of the map.
-    auto discover = [&](int16_t y) {
-        if((uint16_t)y >= map_height)
+    auto discover = [&](uint16_t x) {
+        if(x >= map_width)
             return;
-        uint8_t row = (uint16_t)y / HEIGHT;
-        if((uint16_t)left < map_width)
-            explored.set_flag(explore_chunk_index((uint16_t)left / WIDTH, row));
-        if((uint16_t)right < map_width)
-            explored.set_flag(explore_chunk_index((uint16_t)right / WIDTH, row));
+        uint8_t const column = x / WIDTH;
+        if constexpr(EXPLORE_COLUMNS % 8 == 0) {
+            // Byte-aligned rows reuse the column's byte offset and bit for both probes.
+            uint8_t const byte = column / 8;
+            uint8_t const bit = (uint8_t)(1u << (column % 8));
+            if((uint16_t)top < map_height)
+                explored.bytes[((uint16_t)top / HEIGHT) * (EXPLORE_COLUMNS / 8) + byte] |= bit;
+            if((uint16_t)bottom < map_height)
+                explored.bytes[((uint16_t)bottom / HEIGHT) * (EXPLORE_COLUMNS / 8) + byte] |= bit;
+        } else {
+            if((uint16_t)top < map_height)
+                explored.set_flag(explore_chunk_index(column, (uint16_t)top / HEIGHT));
+            if((uint16_t)bottom < map_height)
+                explored.set_flag(explore_chunk_index(column, (uint16_t)bottom / HEIGHT));
+        }
     };
-    discover(top);
-    discover(bottom);
+    discover((uint16_t)left);
+    discover((uint16_t)right);
 }
 
 bool Game::player_is_on_tile(TilePos tile) const {
@@ -679,7 +693,11 @@ bool update_visible_world(uint8_t pressed, bool simulate) {
     game.previous_player_tile = {game.area,
                                  (uint8_t)((game.player.x + FOOT_CENTER_X) >> TILE_SHIFT),
                                  (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT)};
-    game.discover_player_chunks();
+    // Successful walking steps have already marked their corners. Discover on entry or
+    // when this pass itself has moved the player through a script or a terrain repair.
+    if(game.area == AREA_OUTDOOR &&
+       (game.player.x != last_discovery.x || game.player.y != last_discovery.y))
+        game.discover_player_chunks();
     if(teleported) {
         companions_regroup();
         fade_world_in();
@@ -701,6 +719,7 @@ static bool world_begin(uint8_t area, uint16_t x, uint16_t y, DIRECTION facing) 
     exploration_buffer_clear = false;
     camera_follow = {};
     overlay_invalidate();
+    last_discovery.x = UINT16_MAX;
     game.area = area;
     encounter_restore();
     game.dimensions = {a->width, a->height};

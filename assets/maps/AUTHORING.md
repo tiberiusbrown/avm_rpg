@@ -1139,6 +1139,11 @@ Place gameplay objects in Logic or Locations and patrol paths in Routes. Use the
 `Companion Exclusions` object layer for unnamed, tile-aligned rectangles where companions
 should wait outside.
 
+Keep companions to the sides of puzzles the player needs to examine. Cover the board or the
+full travel of moving pieces, and keep clues such as inscriptions, marked tiles, and beam paths
+clear of companion sprites. Leave nearby approach tiles or a walkable perimeter where the party
+can wait while Alden works the puzzle.
+
 Stack the Tiled layers in this order, from bottom to top. Omit optional layers the map does
 not use.
 

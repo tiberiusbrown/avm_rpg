@@ -1,5 +1,55 @@
 # Performance evidence
 
+## Exploration with three companions
+
+The device replay uses Garrick, Eliza, and Brenna. It walks to the Crystal Cave
+vault and back, and separately walks and idles around Alden's house and the village
+market. The baseline is `fe90f0b`. Both builds were measured from each frame's
+clock tick to its next wait, with a 320,000-cycle budget.
+
+| Workload | Frames | Baseline peak | Optimized peak | Over budget, before → after |
+| --- | ---: | ---: | ---: | ---: |
+| Crystal Cave round trip, phase 64 | 4,419 | 365,558 | 314,526 | 72 → 0 |
+| Crystal Cave entrance | 240 | 260,776 | 241,267 | 0 → 0 |
+| Alden's house and surrounding paths | 320 | 349,542 | 272,304 | 1 → 0 |
+| Village market | 144 | 386,290 | 315,283 | 17 → 0 |
+
+Normal and FXC produced the same figures. Starting the cave round trip at phases
+0, 150, and 201 added 13,098 frames per emulator, all within budget. The highest
+of those frames took 314,421 cycles. The optimized shipping guest uses 936 bytes
+of static RAM, including 313 saved bytes, and has a complete 256-byte stack bound.
+The longest matched frame dropped by 71,007 cycles.
+
+Companions use cached terrain and exclusions for passability, with other sprites
+as a spacing preference. They wait during excluded crossings, then resume
+following or catch up from offscreen. One companion can choose a step per frame.
+The shared detour search uses the remaining turns and packs two cells per byte.
+Existing steps continue while the tile window scrolls. Outdoor discovery reuses
+the probes from the player's last successful step, and actor sorting reuses the
+depth of actors already in the draw list.
+
+Run from the workspace root with the RelWithDebInfo RPG guest and native
+test executables already built:
+
+```sh
+build/avm_rpg_native/rpg_crystal_cave_tests --companion-replay build/cave-replay.bin 64
+python3 projects/avm_rpg/tools/profile_frames.py \
+  --sdk build/avm-sdk-install --artifacts build/avm_rpg_native/artifacts \
+  --build build/avm_rpg_native --output build/companion-cave-normal \
+  --mode normal --strict --scenario companions --companion-replay build/cave-replay.bin
+```
+
+Use a fresh output directory on each run. Use `--mode fxc` for the second emulator
+and omit `--companion-replay` for the village, market, and cave entrance workloads.
+
+After adding puzzle exclusions, the asset exporter combines each area's rectangles
+into a tile grid cropped to their bounds. Exploration loads the area's grid metadata
+once and skips tile lookups when the cache window misses its bounds. Each tile check
+takes one lookup regardless of the rectangle count. The updated shipping guest uses
+944 bytes of static RAM and retains the 256-byte stack bound. The three-companion
+market peak is 315,325 cycles, and the four Crystal Cave replays peak at 317,093.
+Both emulators finish those workloads with zero over-budget frames.
+
 ## Millcross quest integration
 
 The RelWithDebInfo shipping guest uses 580 bytes of static RAM, including

@@ -53,8 +53,10 @@ direction through the sidestep.
 
 Up to three party companions appear in exploration. They aim for Alden's rear shoulders and a
 third spot farther behind, adjusting to reachable ground around walls and through corridors.
-Companions match Alden's one pixel per frame. They search the current terrain cache and follow a chosen
-detour around the obstacle. They prefer formation spots and steps clear of other companions.
+Companions match Alden's one pixel per frame. They search the current terrain cache for detours
+around terrain and exclusions. Formation and idle spots favor space around other companions and
+residents. When choosing between steps, companions favor tiles that other companions have left
+open. They can pass through other characters' sprites.
 When Alden stands still, one companion at a time may walk a tile to an open spot, with roughly
 2.5 seconds between attempts. A companion left outside the cache can catch up from the screen edge
 toward their old position. Their old and new positions must both be offscreen, with a route from
@@ -1066,6 +1068,12 @@ other.
   the Stone Guardian and the southern mine's creatures keep their defeat flags.
 
 ## 7. Environmental mechanics, puzzles and world objects
+
+The `Companion Exclusions` layers keep companions off the boulder gate, both Lights Out boards,
+the runic cave's sliding-stone board, and the laser vault floor. The inscription shrine also
+excludes the lantern trail, hidden wall, cursed floor, and seal hall. The dresser's slide, the
+barn crate and hatch, and the cellar's saw rails are kept clear so those mechanisms stay visible.
+Companions can follow Alden on the surrounding floor.
 
 ### 7.1 Boulder gate
 

@@ -203,6 +203,7 @@ static unsigned frame_busy_arg = 0;
 // Frames, each measured from the clock tick that starts it to its wait for the next.
 struct FrameStats {
     unsigned frames = 0;
+    unsigned over_budget = 0;
     uint64_t total = 0, worst = 0;
 };
 
@@ -433,6 +434,7 @@ struct Device {
         ++measured.frames;
         measured.total += cost;
         measured.worst = std::max(measured.worst, cost);
+        measured.over_budget += cost > 320000;
         if(check_timing && cost > 320000) {
             std::cerr << "Over-budget frame: " << cost << " cycles, serial=" << serial()
                       << " area=" << unsigned(state().area) << " player=" << state().player.x << ','
@@ -443,6 +445,13 @@ struct Device {
 
     void measure_frames() {
         measured = {};
+    }
+
+    void finish_current_frame() {
+        for(uint64_t deadline = ab->core_state.cpu.cycle_count + 32000000; previous_busy;) {
+            step();
+            require(ab->core_state.cpu.cycle_count < deadline, "the last frame did not end");
+        }
     }
 
     DIALOG_PROMPT prompt() const {
@@ -659,7 +668,8 @@ static void report_frames(char const* name, Device const& d, std::string const& 
     require(measured.frames != 0, "no frames to measure");
     std::cout << "{\"workload\":\"" << name << "\",\"frames\":" << measured.frames
               << ",\"average_cycles\":" << measured.total / measured.frames
-              << ",\"worst_cycles\":" << measured.worst << extra << ",\"budget_cycles\":320000}"
+              << ",\"worst_cycles\":" << measured.worst
+              << ",\"over_budget\":" << measured.over_budget << extra << ",\"budget_cycles\":320000}"
               << std::endl;
 }
 
@@ -1011,10 +1021,7 @@ static void summary(char const* name, Device& d, unsigned n, uint8_t held = 0) {
     }
 
     // The last frame ends at its wait.
-    for(uint64_t deadline = d.ab->core_state.cpu.cycle_count + 32000000; d.previous_busy;) {
-        d.step();
-        require(d.ab->core_state.cpu.cycle_count < deadline, "the last frame did not end");
-    }
+    d.finish_current_frame();
     uint64_t average = sum / n;
     if(d.busy_addr) {
         average = d.measured.total / d.measured.frames;
@@ -1031,6 +1038,7 @@ static void summary(char const* name, Device& d, unsigned n, uint8_t held = 0) {
               << ",\"worst_chunk_cycles\":" << chunks_worst
               << ",\"average_collision_cycles\":" << collision / n
               << ",\"worst_collision_cycles\":" << collision_worst
+              << ",\"over_budget\":" << d.measured.over_budget
               << ",\"budget_cycles\":320000}\n";
 }
 
@@ -2970,7 +2978,7 @@ static void verify_companions(Device& d) {
     Game party = d.state();
     party.party.members[1] = {12, 4, MOVEMENT_CHARGE, ATTACK_REACH, NPC_GARRICK, 1, 0, 0, {}};
     party.party.members[2] = {12, 4, MOVEMENT_STEP, ATTACK_STRIKE, NPC_ELIZA, 1, 0, 0, {}};
-    party.party.members[3] = {12, 4, MOVEMENT_STEP, ATTACK_STRIKE, NPC_BRAM, 1, 0, 0, {}};
+    party.party.members[3] = {12, 4, MOVEMENT_VAULT, ATTACK_IMPACT, NPC_BRENNA, 1, 0, 0, {}};
     party.party.count = PARTY_CAPACITY;
     d.set_state(party);
 
@@ -2979,6 +2987,31 @@ static void verify_companions(Device& d) {
     for(uint8_t frame = 0; frame <= TILE && d.state().area != AREA_CRYSTAL_CAVE; ++frame)
         d.frame(BTN_UP);
     require(d.state().area == AREA_CRYSTAL_CAVE, "the party did not enter the crystal cave");
+    if(auto const* path = std::getenv("RPG_COMPANION_REPLAY")) {
+        std::ifstream replay(path, std::ios::binary);
+        int const start = replay.get();
+        require(start != EOF, "missing crystal cave replay clock");
+        Game g = d.state();
+        require(g.player.x == positions::CrystalCaveExit.x * TILE &&
+                    g.player.y == (positions::CrystalCaveExit.y - 1) * TILE,
+                "the player did not start at the crystal cave arrival");
+        d.finish_current_frame();
+        g.ticks = (uint16_t)start;
+        d.set_state(g);
+        d.measure_frames();
+        unsigned frames = 0;
+        for(int key; (key = replay.get()) != EOF; ++frames)
+            d.frame((uint8_t)key);
+        d.finish_current_frame();
+        Game const end = d.state();
+        require(end.area == AREA_CRYSTAL_CAVE && !d.prompt() &&
+                    end.ticks == (uint16_t)(start + frames) &&
+                    std::abs((int)end.player.x - g.player.x) <= TILE / 4 &&
+                    std::abs((int)end.player.y - g.player.y) <= TILE / 4,
+                "the companion replay did not return to the cave entrance");
+        report_frames("crystal_cave_with_three_companions", d);
+        return;
+    }
     d.measure_frames();
     for(uint8_t frame = 0; frame < TILE; ++frame)
         d.frame(BTN_UP);
@@ -2989,6 +3022,23 @@ static void verify_companions(Device& d) {
         d.frame();
     require(d.state().party.count == PARTY_CAPACITY, "exploration changed the party roster");
     report_frames("exploration_with_three_companions", d);
+
+    // Return outdoors through a passage so catch-up runs with ordinary villagers in the cache.
+    TilePos const exit = positions::CrystalCaveExit;
+    place_player(d, {exit.area, exit.x, (uint8_t)(exit.y - 1)}, SOUTH);
+    for(uint8_t frame = 0; frame <= TILE && d.state().area == AREA_CRYSTAL_CAVE; ++frame)
+        d.frame(BTN_DOWN);
+    require(d.state().area == AREA_OUTDOOR, "the party did not leave the crystal cave");
+    enter_house(d, positions::AldenDoor);
+    leave_house(d, positions::AldenExit);
+    summary("village_with_three_companions_east", d, 7 * TILE, BTN_RIGHT);
+    summary("village_with_three_companions_south", d, 4 * TILE, BTN_DOWN);
+    summary("village_with_three_companions_idle", d, 9 * TILE);
+
+    enter_house(d, positions::ShopDoor);
+    leave_house(d, positions::ShopExit);
+    summary("market_with_three_companions_south", d, 4 * TILE, BTN_DOWN);
+    summary("market_with_three_companions_west", d, 5 * TILE, BTN_LEFT);
 }
 
 static void open_journal_probe(Device& d, bool sparse) {

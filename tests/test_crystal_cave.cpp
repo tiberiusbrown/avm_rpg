@@ -761,7 +761,7 @@ static bool check_follower_step(Actor const& before, uint8_t index) {
     return false;
 }
 
-static void walk_through(uint16_t start, bool with_party = false) {
+static void walk_through(uint16_t start, bool with_party = false, FILE* replay = nullptr) {
     debug_start_crystal_cave();
     update_visible_world(0, false);
     CHECK(player_at(WAY[0]));
@@ -781,6 +781,8 @@ static void walk_through(uint16_t start, bool with_party = false) {
         Spot reached{};
         CHECK(search(rhythm, at, game.ticks, WAY[target], 1024, &route, &reached) >= 0);
         for(uint8_t held : route) {
+            if(replay)
+                CHECK(fputc(held, replay) != EOF);
             Actor before[COMPANION_CAPACITY];
             for(uint8_t i = 0; i < companion_count(); ++i)
                 before[i] = companion_actor(i);
@@ -1012,8 +1014,23 @@ static void attempts() {
     }
 }
 
-int main() {
+int main(int argc, char** argv) {
     build_solid();
+    if((argc == 3 || argc == 4) && !strcmp(argv[1], "--companion-replay")) {
+        unsigned long start = 64;
+        if(argc == 4) {
+            char* end;
+            start = strtoul(argv[3], &end, 10);
+            CHECK(end != argv[3] && !*end && start <= UINT8_MAX);
+        }
+        FILE* replay = fopen(argv[2], "wb");
+        CHECK(replay);
+        CHECK(fputc((int)start, replay) != EOF);
+        walk_through((uint16_t)start, true, replay);
+        CHECK(fclose(replay) == 0);
+        return 0;
+    }
+    CHECK(argc == 1);
     model_matches_engine();
     spikes();
     stones();

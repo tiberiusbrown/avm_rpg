@@ -94,6 +94,24 @@ void defeat_reset() {
     encounter_restore();
 }
 
+// Keep the victory work out of the battle search's stack and read the identity back from
+// the active encounter once the battle screen has returned.
+RPG_NOINLINE static void finish_victory() {
+    NPC_ID const id = active_enemy;
+    game.set_flag(enemy_defeated_flag(id));
+    if(AuthoredEnemies::remembers[id - NPC_ENEMY_FIRST]) {
+        game.remember_timer = REMEMBER_DELAY_FRAMES;
+        remember_due = false;
+    }
+    npc_retire_enemy(id);
+    Hooks::victory(id);
+    world_reclaim_workspace();
+    companions_regroup();
+    fade_world_in();
+    Hooks::after(id);
+    active_enemy = NPC_NONE;
+}
+
 RPG_NOINLINE PLAY_EXIT encounter_run() {
     NPC_ID id = pending_enemy;
     pending_enemy = NPC_NONE;
@@ -120,17 +138,6 @@ RPG_NOINLINE PLAY_EXIT encounter_run() {
         return exit;
     }
 
-    game.set_flag(enemy_defeated_flag(id));
-    if(AuthoredEnemies::remembers[id - NPC_ENEMY_FIRST]) {
-        game.remember_timer = REMEMBER_DELAY_FRAMES;
-        remember_due = false;
-    }
-    npc_retire_enemy(id);
-    Hooks::victory(id);
-    world_reclaim_workspace();
-    companions_regroup();
-    fade_world_in();
-    Hooks::after(id);
-    active_enemy = NPC_NONE;
+    finish_victory();
     return PLAY_CONTINUE;
 }

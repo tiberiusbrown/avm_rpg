@@ -207,9 +207,11 @@ class Pipeline(unittest.TestCase):
         shutil.copytree(ROOT / "assets", self.root / "assets")
         self.path = self.root / "assets/maps/outdoor.tmx"
         self.tree = ET.parse(self.path)
-        # The authored routes are content, and tests that reshape the map have none.
-        for group in self.tree.getroot().findall("objectgroup[@name='Routes']"):
-            self.tree.getroot().remove(group)
+        # Tests that reshape the map use their own routes and exclusions.
+        for name in ("Routes", "Companion Exclusions"):
+            group = self.tree.find(f"objectgroup[@name='{name}']")
+            if group is not None:
+                self.tree.getroot().remove(group)
         self.sign().find("properties/property[@name='handler']").set("value", "fixture_sign")
         self.write()
 
@@ -1000,7 +1002,7 @@ class Pipeline(unittest.TestCase):
         sign.set("y", str(16 * ry))
         sign.set("width", "32")
         sign.set("height", "32")
-        group = self.tree.find("objectgroup")
+        group = self.tree.find("objectgroup[@name='Logic']")
         unnamed = ET.SubElement(group, "object", x="16", y="16", width="16", height="32")
         ET.SubElement(ET.SubElement(unnamed, "properties"), "property",
                       name="handler", value="fixture_sign")
@@ -1047,7 +1049,11 @@ class Pipeline(unittest.TestCase):
         maps, _, _ = load_world(self.root)
         outdoor = next(m for m in maps if m.symbol == "OUTDOOR")
         self.assertEqual(outdoor.companion_exclusions, [(1, 2, 2, 1), (2, 2, 1, 2)])
-        self.assertEqual(len(outdoor.objects), len(self.tree.find("objectgroup").findall("object")))
+        logic = self.tree.find("objectgroup[@name='Logic']")
+        self.assertEqual(len(outdoor.objects), len(logic.findall("object")))
+        output = export_world(self.root)["map_assets.cpp"]
+        self.assertIn("{1, 2, 2, 2, OUTDOOR_COMPANION_EXCLUSION_CELLS}", output)
+        self.assertIn("OUTDOOR_COMPANION_EXCLUSION_CELLS[] = {\n    1, 1, 0, 1,", output)
         first.set("x", "17")
         self.fails("companion exclusions must be unnamed tile-aligned rectangles")
 
@@ -1079,7 +1085,7 @@ class Pipeline(unittest.TestCase):
         self.fails("object types")
 
     def test_default_handlers_and_private_points(self):
-        group = self.tree.find("objectgroup")
+        group = self.tree.find("objectgroup[@name='Logic']")
         for name in ("Pending", None):
             attributes = dict(x="216", y="152")
             if name:
@@ -1143,7 +1149,7 @@ def write_handler_fixture(output):
         shutil.copytree(ROOT / "assets", root / "assets")
         path = root / "assets/maps/outdoor.tmx"
         tree = ET.parse(path)
-        group = tree.find("objectgroup")
+        group = tree.find("objectgroup[@name='Logic']")
         field = tree.find(".//object[@name='ElizaGarden']")
         fx, fy = int(float(field.get("x"))) // 16, int(float(field.get("y"))) // 16
         for name in ("Pending0", "Pending1", None):

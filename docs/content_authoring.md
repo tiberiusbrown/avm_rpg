@@ -207,6 +207,9 @@ A puzzle never traps the player: not after any order of moves, from either side,
 or across saving, loading and walking away. Keep its objects in one 8x4 chunk so
 that they reset together, and only when unloaded out of sight.
 
+When solving a puzzle depends on seeing its pieces or clues, use the
+[`Companion Exclusions` layer](../assets/maps/AUTHORING.md#objects) to keep companions to the sides.
+
 ### Pushable objects
 
 A pushable object, such as a boulder, is a [static NPC](essential_npcs.md#static-objects).

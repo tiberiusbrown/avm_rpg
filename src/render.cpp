@@ -548,7 +548,7 @@ RPG_NOINLINE static void draw_actors(Camera c) {
                 continue;
             }
         } else if(slot > PLAYER_DRAW_SLOT) {
-            row = npc_definition(companion_id(slot - FIRST_COMPANION_DRAW_SLOT))->sprite_row;
+            row = companion_sprite_row(slot - FIRST_COMPANION_DRAW_SLOT);
         }
         avm_draw_plus_mask(x, y, actor_frame(actor, row, game.ticks));
     }

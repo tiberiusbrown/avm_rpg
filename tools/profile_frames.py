@@ -28,11 +28,15 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--mode", choices=["normal", "fxc"], required=True)
     parser.add_argument("--strict", action="store_true")
-    parser.add_argument("--scenario", choices=["full", "sounds"], default="full")
+    parser.add_argument("--scenario", choices=["full", "sounds", "companions"], default="full")
+    parser.add_argument("--companion-replay", type=Path,
+                        help="Timed cave walk from rpg_crystal_cave_tests --companion-replay")
     parser.add_argument("--frame-only", action="store_true", help="Record markers/context with ordinary emulator stepping")
     parser.add_argument("--no-trace", action="store_true", help="Functional replay with ordinary emulator stepping")
     parser.add_argument("--dwarfdump", type=Path, help="Optional LLVM dwarfdump for inline region attribution")
     args = parser.parse_args()
+    if args.companion_replay and args.scenario != "companions":
+        parser.error("--companion-replay requires --scenario companions")
     out = args.output.resolve()
     out.mkdir(parents=True, exist_ok=False)
     sdk, artifacts = args.sdk.resolve(), args.artifacts.resolve()
@@ -79,6 +83,8 @@ def main():
     refs = symbols(elf)
     mode = ("sounds" if args.strict else "sounds-functional") if args.scenario == "sounds" else (
         args.mode if args.strict else "functional")
+    if args.scenario == "companions":
+        mode = "companions"
     command = [args.build.resolve() / "rpg_device_tests", package,
                *[refs[k]["address"] for k in ("game", "frame_marker", "frame_serial")],
                out / "captures", mode,
@@ -89,6 +95,8 @@ def main():
     env.pop("RPG_FRAME_TRACE", None)
     env.pop("RPG_FRAME_EVENTS", None)
     env.pop("RPG_FRAME_COARSE", None)
+    if args.companion_replay:
+        env["RPG_COMPANION_REPLAY"] = str(args.companion_replay.resolve())
     if not args.strict and not args.no_trace:
         env.update(RPG_FRAME_TRACE=str(out / "trace"), RPG_FRAME_EVENTS=str(event_file))
         if args.frame_only:
