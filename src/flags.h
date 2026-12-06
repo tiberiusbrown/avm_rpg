@@ -32,7 +32,7 @@ enum FLAG : uint16_t {
     FLAG_MENU_JOURNAL,
     FLAG_MENU_PARTY,
     FLAG_MENU_SUPPLIES,
-    // Expanding either saved range may require a save version bump.
+    // One contiguous ownership bit range, indexed by ITEM_ID.
     FLAG_ITEM_FIRST,
     FLAG_ITEM_END = FLAG_ITEM_FIRST + ITEM_DEFINED_COUNT,
     FLAG_ENEMY_FIRST = FLAG_ITEM_END,
@@ -86,8 +86,6 @@ enum FLAG : uint16_t {
 };
 
 static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 24);
-
-static_assert(FLAG_ITEM_END - FLAG_ITEM_FIRST == ITEM_DEFINED_COUNT);
 
 // The giant rat is entry 0 of the enemy catalog; area_village.h checks it.
 inline constexpr FLAG FLAG_RAT_DEFEATED = FLAG_ENEMY_FIRST;

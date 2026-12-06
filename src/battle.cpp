@@ -121,13 +121,15 @@ static void victory_heal(PartyMember& member, uint8_t amount) {
     member.hp = healed < maximum ? (uint8_t)healed : maximum;
 }
 
-RPG_NOINLINE static void ferry_bead_heal(BattleState const& state, BattleUnit const& wearer) {
+RPG_NOINLINE static void victory_heal_ally(BattleState const& state, BattleUnit const& wearer,
+                                          bool adjacent) {
     uint8_t target = PARTY_CAPACITY;
     uint8_t missing = 0;
     for(uint8_t i = 0; i < state.unit_count; ++i) {
         auto const& ally = state.units[i];
-        if(!ally.hp || ally.team != wearer.team || !(ally.id & BATTLE_PARTY_SOURCE) ||
-           !battle_cells_adjacent(ally.cell, wearer.cell))
+        if(&ally == &wearer || !ally.hp || ally.team != wearer.team ||
+           !(ally.id & BATTLE_PARTY_SOURCE) ||
+           (adjacent && !battle_cells_adjacent(ally.cell, wearer.cell)))
             continue;
         uint8_t slot = ally.id & ~BATTLE_PARTY_SOURCE;
         uint8_t maximum = party_max_hp(game.party.members[slot]);
@@ -138,7 +140,14 @@ RPG_NOINLINE static void ferry_bead_heal(BattleState const& state, BattleUnit co
         }
     }
     if(target < PARTY_CAPACITY)
-        victory_heal(game.party.members[target], 2);
+        victory_heal(game.party.members[target], adjacent ? 2 : 1);
+}
+
+static bool whole_party_survived(BattleState const& state) {
+    for(uint8_t i = 0; i < state.unit_count; ++i)
+        if(state.units[i].team == BATTLE_PARTY && !state.units[i].hp)
+            return false;
+    return true;
 }
 
 BattleRewards battle_finish(BattleState const& state) {
@@ -165,15 +174,28 @@ BattleRewards battle_finish(BattleState const& state) {
                 victory_heal(member, 1);
                 break;
             case ITEM_FERRY_BEAD:
-                ferry_bead_heal(state, unit);
+                victory_heal_ally(state, unit, true);
                 break;
             case ITEM_SPLIT_BUTTON:
                 if(unit.hp == 1)
                     victory_heal(member, 4);
                 break;
+            case ITEM_LUNAR_DIAL:
+                if(!member.ap)
+                    victory_heal(member, 2);
+                break;
+            case ITEM_HEARTH_EMBER:
+                if(whole_party_survived(state)) {
+                    victory_heal(member, 2);
+                    victory_heal_ally(state, unit, false);
+                }
+                break;
             default:
                 break;
         }
+        if(equipment_get(member, SLOT_ARMOR) == ITEM_FIELD_ROBE &&
+           unit.hp <= party_max_hp(member) / 2)
+            victory_heal(member, 2);
     }
     for(uint8_t i = 0; i < game.party.count; ++i)
         gold += equipment_get(game.party.members[i], SLOT_RELIC) == ITEM_SLUICE_TALLY;
@@ -183,7 +205,8 @@ BattleRewards battle_finish(BattleState const& state) {
     // Every member recovers and earns experience, including one that fell or did not deploy.
     for(uint8_t i = 0; i < game.party.count; ++i) {
         PartyMember& member = game.party.members[i];
-        uint16_t ap = member.ap + PARTY_VICTORY_AP;
+        uint16_t ap = member.ap + PARTY_VICTORY_AP +
+                      (equipment_get(member, SLOT_RELIC) == ITEM_DAWN_PENDANT);
         uint8_t maximum = party_max_ap(member);
         member.ap = ap < maximum ? (uint8_t)ap : maximum;
         rewards.levels.award(game.party, i, party_victory_experience(member));
@@ -259,6 +282,11 @@ static bool at_range(uint8_t from, uint8_t to, uint8_t distance) {
 
 static uint8_t difference(uint8_t a, uint8_t b) {
     return a > b ? (uint8_t)(a - b) : (uint8_t)(b - a);
+}
+
+static bool long_move(uint8_t from, uint8_t to) {
+    return difference(battle_column(from), battle_column(to)) >= 2 ||
+           difference(battle_row(from), battle_row(to)) >= 2;
 }
 
 static uint8_t diagonal_distance(uint8_t a, uint8_t b) {
@@ -523,11 +551,14 @@ struct WeaponHit {
 };
 
 RPG_NOINLINE static WeaponHit weapon_hit(BattleState const& state, uint8_t attacker,
-                                         uint8_t victim) {
+                                        uint8_t victim, bool normal = true) {
     auto const& actor = state.units[attacker];
+    ITEM_ID weapon = battle_equipment(actor, SLOT_WEAPON);
+    if(!normal)
+        return {(uint8_t)(weapon == ITEM_IRON_FANG)};
     auto const& target = state.units[victim];
     bool ready = !(actor.equipment_used() & slot_bit(SLOT_WEAPON));
-    switch(battle_equipment(actor, SLOT_WEAPON)) {
+    switch(weapon) {
         case ITEM_FIRSTSTRIKE_SWORD:
             return ready ? WeaponHit{2, true} : WeaponHit{};
         case ITEM_HUNTERS_BLADE:
@@ -553,9 +584,46 @@ RPG_NOINLINE static WeaponHit weapon_hit(BattleState const& state, uint8_t attac
                                   : 0)};
         case ITEM_BARN_FORK:
             return {(uint8_t)(actor.hp == battle_max_hp(actor))};
+        case ITEM_IRON_FANG:
+        case ITEM_MERCY_BLADE:
+            return {1};
+        case ITEM_DUELISTS_RAPIER:
+            return {adjacent_allies(state, victim, target.cell, true) ? uint8_t{0} : uint8_t{2}};
+        case ITEM_SIEGE_HAMMER:
+            return {beside_cover(state.field, target.cell) ? uint8_t{2} : uint8_t{0}};
+        case ITEM_CRAG_BOW:
+            return ready && cell_distance(actor.cell, target.cell) >= 3
+                       ? WeaponHit{3, true}
+                       : WeaponHit{};
+        case ITEM_SPARRING_MACE:
+            return {adjacent_allies(state, attacker, actor.cell, true) ? uint8_t{2} : uint8_t{0}};
+        case ITEM_RAGE_AXE:
+            return {at_half_hp(actor) ? uint8_t{2} : uint8_t{0}};
         default:
             return {};
     }
+}
+
+RPG_NOINLINE static WeaponHit relic_hit(BattleState const& state, uint8_t attacker,
+                                        uint8_t victim) {
+    auto const& actor = state.units[attacker];
+    switch(battle_equipment(actor, SLOT_RELIC)) {
+        case ITEM_BALANCED_HOURGLASS:
+            if(!(actor.equipment_used() & slot_bit(SLOT_RELIC)))
+                return {1, true};
+            break;
+        case ITEM_PACK_TOTEM:
+            if(adjacent_allies(state, attacker, state.units[victim].cell, false) >= 2)
+                return {4};
+            break;
+        case ITEM_HERMITS_COIN:
+            if(battle_living(state, actor.team) == 1)
+                return {2};
+            break;
+        default:
+            break;
+    }
+    return {};
 }
 
 static uint8_t grave_token_bonus(BattleUnit const& actor) {
@@ -563,7 +631,7 @@ static uint8_t grave_token_bonus(BattleUnit const& actor) {
 }
 
 struct ArmorGuard {
-    uint8_t reduction = 0;
+    int8_t reduction = 0;
     bool spend = false;
 };
 
@@ -571,13 +639,22 @@ BATTLE_ALWAYS_INLINE static inline ArmorGuard
 armor_guard(BattleState const& state, uint8_t attacker, uint8_t victim, uint8_t damage) {
     auto const& target = state.units[victim];
     ITEM_ID armor = battle_equipment(target, SLOT_ARMOR);
-    if(armor == ITEM_LEAD_BOOTS || (armor == ITEM_OAK_SHIELD && at_half_hp(target)))
+    if(armor == ITEM_LEAD_BOOTS || armor == ITEM_IRON_MAIL ||
+       (armor == ITEM_OAK_SHIELD && at_half_hp(target)) ||
+       (armor == ITEM_WALLGUARD_ARMOR && beside_cover(state.field, target.cell)))
         return {1};
+    if(armor == ITEM_RIVETED_APRON) {
+        if(!battle_cells_adjacent(state.units[attacker].cell, target.cell))
+            return {-1};
+        return target.equipment_used() & slot_bit(SLOT_ARMOR) ? ArmorGuard{} : ArmorGuard{2, true};
+    }
     if(target.equipment_used() & slot_bit(SLOT_ARMOR))
         return {};
     switch(armor) {
         case ITEM_GUARD_VEST:
             return {2, true};
+        case ITEM_GUARDIAN_CREST:
+            return {3, true};
         case ITEM_REED_ARMOR:
             if(damage >= 3 && !adjacent_allies(state, victim, target.cell, true))
                 return {2, true};
@@ -623,13 +700,20 @@ RPG_NOINLINE static HitGuard equipment_guard(BattleState const& state, uint8_t a
     HitGuard guard{damage};
     ArmorGuard armor = armor_guard(state, attacker, victim, damage);
     guard.spend_armor = armor.spend;
-    uint8_t reduction = armor.reduction;
+    int8_t reduction = armor.reduction;
     if(game.get_flag(equipment_flag(ITEM_LANTERN_WICK))) {
         guard.wick = lantern_wick(state, state.units[victim]);
         if(guard.wick < BATTLE_NO_UNIT)
             reduction += 2;
     }
-    guard.damage = guard.damage > reduction ? guard.damage - reduction : 1;
+    guard.damage = guard.damage > reduction ? (uint8_t)(guard.damage - reduction) : 1;
+    auto const& target = state.units[victim];
+    if(target.hp > guard.damage && !(target.equipment_used() & slot_bit(SLOT_ARMOR)) &&
+       battle_equipment(target, SLOT_ARMOR) == ITEM_THORNMAIL &&
+       battle_cells_adjacent(state.units[attacker].cell, target.cell)) {
+        guard.reflected = 3;
+        guard.spend_armor = true;
+    }
     return guard;
 }
 
@@ -640,7 +724,7 @@ BATTLE_ALWAYS_INLINE static inline HitGuard defend_hit(BattleState const& state,
     HitGuard guard = state.units[victim].id & BATTLE_PARTY_SOURCE && damage
                          ? equipment_guard(state, attacker, victim, damage)
                          : HitGuard{damage};
-    guard.reflected = reflected;
+    guard.reflected += reflected;
     return guard;
 }
 
@@ -649,8 +733,11 @@ uint8_t battle_attack_damage(BattleState const& state, uint8_t attacker, uint8_t
     uint8_t attack = battle_attack_class(state.units[attacker].id);
     uint8_t damage = raw_attack_damage(state, attacker, victim, attack,
                                        attack_position(state, attacker, victim, attack), special);
-    if(!special)
-        damage += weapon_hit(state, attacker, victim).bonus;
+    if(state.units[attacker].id & BATTLE_PARTY_SOURCE) {
+        damage += weapon_hit(state, attacker, victim, !special).bonus;
+        if(!special)
+            damage += relic_hit(state, attacker, victim).bonus;
+    }
     damage += grave_token_bonus(state.units[attacker]);
     return defend_hit(state, attacker, victim, damage).damage;
 }
@@ -703,8 +790,8 @@ BATTLE_ALWAYS_INLINE static inline SecondaryDamage attack_line(BattleState const
     return splash;
 }
 
-RPG_NOINLINE static uint8_t corner_targets(BattleState const& state, uint8_t attacker,
-                                            uint8_t victim) {
+BATTLE_ALWAYS_INLINE static inline uint8_t corner_targets(BattleState const& state, uint8_t attacker,
+                                                          uint8_t victim) {
     auto const& actor = state.units[attacker];
     uint8_t to = state.units[victim].cell;
     uint8_t first = battle_unit_at(state, battle_cell(battle_column(actor.cell), battle_row(to)));
@@ -769,24 +856,42 @@ static uint8_t splash_damage(BattleState const& state, SecondaryDamage const& sp
     return damage;
 }
 
+RPG_NOINLINE static uint8_t cleaver_targets(BattleState const& state, uint8_t victim) {
+    auto const& primary = state.units[victim];
+    uint8_t mask = 0;
+    for(uint8_t i = 0; i < state.unit_count; ++i) {
+        auto const& unit = state.units[i];
+        if(unit.hp && unit.team == primary.team && battle_cells_adjacent(primary.cell, unit.cell))
+            mask |= (uint8_t)(1 << i);
+    }
+    return mask;
+}
+
 RPG_NOINLINE BattleAttackImpact battle_attack_impact(BattleState const& state, uint8_t attacker,
                                                      uint8_t victim) {
     uint8_t attack = battle_attack_class(state.units[attacker].id);
     uint8_t secondary = attack_position(state, attacker, victim, attack);
     uint8_t raw = primary_damage(state, attacker, victim, attack, secondary);
     SecondaryDamage splash = attack_splash(state, attacker, victim, secondary, raw, false);
-    uint8_t relic = grave_token_bonus(state.units[attacker]);
-    HitGuard guard = defend_hit(state, attacker, victim,
-                                raw + weapon_hit(state, attacker, victim).bonus + relic);
+    auto const& actor = state.units[attacker];
+    uint8_t relic = grave_token_bonus(actor);
+    uint8_t cleave = 0;
+    if(actor.id & BATTLE_PARTY_SOURCE) {
+        raw += weapon_hit(state, attacker, victim).bonus + relic_hit(state, attacker, victim).bonus;
+        if(battle_equipment(actor, SLOT_WEAPON) == ITEM_CLEAVER_AXE)
+            cleave = cleaver_targets(state, victim);
+    }
+    HitGuard guard = defend_hit(state, attacker, victim, raw + relic);
     uint8_t damage = guard.damage;
     uint8_t hp = state.units[victim].hp;
     BattleAttackImpact impact{(uint8_t)(hp <= damage), hp < damage ? hp : damage, guard.reflected};
-    for(uint8_t i = 0; splash.targets; ++i, splash.targets >>= 1) {
-        if(splash.targets & 1) {
+    for(uint8_t i = 0; splash.targets | cleave; ++i, splash.targets >>= 1, cleave >>= 1) {
+        if((splash.targets | cleave) & 1) {
             hp = state.units[i].hp;
-            damage = splash_damage(state, splash, state.units[attacker].cell,
-                                   state.units[victim].cell, i) +
-                     relic;
+            damage = (cleave & 1) ? 1 + relic : 0;
+            if(splash.targets & 1)
+                damage += splash_damage(state, splash, actor.cell, state.units[victim].cell, i) +
+                          relic;
             impact.kills += hp <= damage;
             impact.damage += hp < damage ? hp : damage;
         }
@@ -934,6 +1039,11 @@ static bool trample_enemy(BattleState const& state, BattleUnit const& actor, uin
            !battle_blocked(state.field, cell);
 }
 
+static bool hare_boots_ready(BattleUnit const& actor) {
+    return !(actor.equipment_used() & slot_bit(SLOT_ARMOR)) &&
+           battle_equipment(actor, SLOT_ARMOR) == ITEM_HARE_BOOTS;
+}
+
 bool battle_can_move_to(BattleState const& state, uint8_t unit_index, uint8_t destination) {
     if(unit_index >= state.unit_count || destination >= BATTLE_CELLS)
         return false;
@@ -965,8 +1075,11 @@ bool battle_can_move_to(BattleState const& state, uint8_t unit_index, uint8_t de
                battle_unit_at(state, middle) == BATTLE_NO_UNIT;
     }
     uint8_t distance = battle_line_distance(actor.cell, destination);
-    if(!distance || distance > rules.move_range)
+    if(!distance)
         return false;
+    if(distance > rules.move_range)
+        return distance == rules.move_range + 1 && hare_boots_ready(actor) &&
+               !battle_line_blocked(state, actor.cell, destination);
     if(distance == TRAMPLE_RANGE && battle_movement_rank(actor) >= TRAMPLE_RANK) {
         uint8_t middle = (uint8_t)((actor.cell + destination) / 2);
         if(trample_enemy(state, actor, middle))
@@ -1093,7 +1206,8 @@ RPG_NOINLINE static uint8_t battle_vault_or_glide(MovementInfo const& move, uint
 }
 
 RPG_NOINLINE static uint8_t capstone_ground_moves(BattleState const& state, uint8_t actor,
-                                                  uint8_t const* rows, uint8_t* out, bool vault) {
+                                                  uint8_t const* rows, uint8_t* out, bool vault,
+                                                  bool extended) {
     uint8_t count = 0;
     constexpr DIRECTION directions[] = {NORTH, EAST, SOUTH, WEST};
     for(DIRECTION dir : directions) {
@@ -1101,8 +1215,9 @@ RPG_NOINLINE static uint8_t capstone_ground_moves(BattleState const& state, uint
         uint8_t first, landing;
         if(!battle_neighbor(unit.cell, dir, first))
             continue;
+        bool first_open = !battle_occupied(rows, first);
         if(!vault) {
-            if(!battle_occupied(rows, first))
+            if(first_open)
                 out[count++] = battle_pack({actor, first});
             else if(!trample_enemy(state, unit, first))
                 continue;
@@ -1111,14 +1226,18 @@ RPG_NOINLINE static uint8_t capstone_ground_moves(BattleState const& state, uint
             continue;
         if(battle_occupied(rows, landing) && (!vault || !battle_neighbor(landing, dir, landing)))
             continue;
-        if(!battle_occupied(rows, landing))
+        if(!battle_occupied(rows, landing)) {
             out[count++] = battle_pack({actor, landing});
+            if(extended && first_open && battle_neighbor(landing, dir, landing) &&
+               !battle_occupied(rows, landing))
+                out[count++] = battle_pack({actor, landing});
+        }
     }
     return count;
 }
 
 RPG_NOINLINE static uint8_t append_moves(MovementInfo const& move, uint8_t cell, uint8_t a,
-                                         uint8_t const* rows, uint8_t* out) {
+                                         uint8_t const* rows, uint8_t* out, bool extended) {
     uint8_t count = 0;
     uint8_t x = battle_column(cell), y = battle_row(cell);
     uint8_t unit_bits = (uint8_t)(a << 5);
@@ -1136,7 +1255,7 @@ RPG_NOINLINE static uint8_t append_moves(MovementInfo const& move, uint8_t cell,
         count = battle_vault_or_glide(move, rows, out, count, unit_bits, cell);
     } else {
         // North, east, south, and west, as far as range and the board edge allow.
-        uint8_t range = move.move_range;
+        uint8_t range = move.move_range + extended;
         count = battle_ray(rows, out, count, unit_bits, cell, -(int8_t)BATTLE_COLUMNS,
                            smaller(y, range));
         count = battle_ray(rows, out, count, unit_bits, cell, 1,
@@ -1240,8 +1359,9 @@ static uint8_t battle_enumerate(BattleState const& state, uint8_t first, uint8_t
         bool ground_perk = move.move_range == 2 &&
                            (vault || move.movement_type == BATTLE_MOVEMENT_ORTHOGONAL) &&
                            battle_movement_rank(actor) >= PERK_TRACK_RANKS;
-        uint8_t size = ground_perk ? capstone_ground_moves(state, a, rows, moves, vault)
-                                   : append_moves(move, actor.cell, a, rows, moves);
+        bool hare = move.movement_type == BATTLE_MOVEMENT_ORTHOGONAL && hare_boots_ready(actor);
+        uint8_t size = ground_perk ? capstone_ground_moves(state, a, rows, moves, vault, hare)
+                                   : append_moves(move, actor.cell, a, rows, moves, hare);
         if(!fences) {
             count += size;
             continue;
@@ -1290,9 +1410,10 @@ struct EngagementDamage {
     uint8_t extra = PASSING_CUT_BONUS;
     uint8_t item_cell = BATTLE_CELLS;
     uint8_t item_bonus = 0;
+    uint8_t injured_targets = 0;
     uint8_t spend = 0;
 
-    uint8_t at(uint8_t cell, bool beside_landing) const {
+    uint8_t at(uint8_t cell, bool beside_landing, uint8_t index) const {
         static_assert(SPEARHEAD_BONUS == VAULT_STRIKE_BONUS);
         static_assert(SHOCK_LANDING_BONUS == PASSING_CUT_BONUS &&
                       VAULT_STRIKE_BONUS == SHOCK_LANDING_BONUS);
@@ -1300,7 +1421,8 @@ struct EngagementDamage {
             return extra;
         return (uint8_t)(adjacent +
                          ((cell == bonus_cell || cell == crossed_cell) ? VAULT_STRIKE_BONUS : 0) +
-                         (cell == item_cell ? item_bonus : 0));
+                         (cell == item_cell ? item_bonus : 0) +
+                         ((injured_targets >> index) & 1));
     }
 };
 
@@ -1366,11 +1488,20 @@ RPG_NOINLINE static void engagement_equipment(EngagementDamage& damage, BattleSt
     }
 
     ITEM_ID weapon = battle_equipment(actor, SLOT_WEAPON);
+    if(weapon == ITEM_JAGGED_HALBERD) {
+        for(uint8_t i = 0, targets = engaged; targets; ++i, targets >>= 1)
+            if((targets & 1) && state.units[i].hp < battle_max_hp(state.units[i]))
+                damage.injured_targets |= (uint8_t)(1 << i);
+        return;
+    }
     if(weapon == ITEM_THORN_PIKE) {
         damage.item_bonus = 1;
     } else if(weapon == ITEM_PATHFINDERS_KNIFE && !(actor.equipment_used() & slot_bit(SLOT_WEAPON)) &&
               beside_cover(state.field, actor.cell) && !beside_cover(state.field, destination)) {
         damage.item_bonus = 2;
+        damage.spend |= slot_bit(SLOT_WEAPON);
+    } else if(weapon == ITEM_VANGUARD_LANCE && !(actor.equipment_used() & slot_bit(SLOT_WEAPON))) {
+        damage.item_bonus = 3;
         damage.spend |= slot_bit(SLOT_WEAPON);
     } else {
         return;
@@ -1390,22 +1521,26 @@ struct MoveCost {
     bool spend_armor = false;
 };
 
-static MoveCost move_cost(BattleUnit const& actor, bool engages) {
+static MoveCost move_cost(BattleUnit const& actor, bool engages, uint8_t destination) {
     uint8_t cost = engages && battle_movement_class(actor.id) == FOOTWORK_CLASS &&
                            battle_movement_rank(actor) >= FOOTWORK_RANK
                        ? FOOTWORK_BONUS
                        : BATTLE_MOVE_COST;
     ITEM_ID armor = battle_equipment(actor, SLOT_ARMOR);
-    if(armor == ITEM_LEAD_BOOTS)
+    if(armor == ITEM_LEAD_BOOTS ||
+       (armor == ITEM_IRON_MAIL && long_move(actor.cell, destination)))
         return {(uint8_t)(cost + 1)};
+    if(armor == ITEM_HARE_BOOTS && hare_boots_ready(actor) &&
+       battle_rules(actor.id).movement_type == BATTLE_MOVEMENT_ORTHOGONAL)
+        return {cost, true};
     if(cost && !(actor.equipment_used() & slot_bit(SLOT_ARMOR)) &&
        armor == (engages ? ITEM_SCOUT_SANDALS : ITEM_ASH_CLOAK))
         return {(uint8_t)(cost - 1), true};
     return {cost};
 }
 
-uint8_t battle_move_cost(BattleUnit const& actor, bool engages) {
-    return move_cost(actor, engages).hp;
+uint8_t battle_move_cost(BattleUnit const& actor, bool engages, uint8_t destination) {
+    return move_cost(actor, engages, destination == BATTLE_CELLS ? actor.cell : destination).hp;
 }
 
 uint8_t battle_engagement_equipment_bonus(BattleUnit const& actor) {
@@ -1414,10 +1549,12 @@ uint8_t battle_engagement_equipment_bonus(BattleUnit const& actor) {
        battle_equipment(actor, SLOT_RELIC) == ITEM_THORN_RING)
         ++bonus;
     ITEM_ID weapon = battle_equipment(actor, SLOT_WEAPON);
-    if(weapon == ITEM_THORN_PIKE)
+    if(weapon == ITEM_THORN_PIKE || weapon == ITEM_JAGGED_HALBERD)
         ++bonus;
     else if(weapon == ITEM_PATHFINDERS_KNIFE && !(actor.equipment_used() & slot_bit(SLOT_WEAPON)))
         bonus += 2;
+    else if(weapon == ITEM_VANGUARD_LANCE && !(actor.equipment_used() & slot_bit(SLOT_WEAPON)))
+        bonus += 3;
     return bonus;
 }
 
@@ -1479,7 +1616,7 @@ RPG_NOINLINE BattleEngagement battle_engagement(BattleState const& state, uint8_
         if(!((engaged | extra) & 1))
             continue;
         BattleUnit const& unit = state.units[i];
-        uint8_t amount = damage.at(unit.cell, engaged & 1);
+        uint8_t amount = damage.at(unit.cell, engaged & 1, i);
         ++engagement.hits;
         engagement.damage += unit.hp < amount ? unit.hp : amount;
         engagement.kills += unit.hp <= amount;
@@ -1552,6 +1689,15 @@ static bool battle_damage(BattleUnit& unit, uint8_t amount) {
     return !unit.hp;
 }
 
+static bool tether_resists(BattleUnit& unit, BATTLE_TEAM attacking_team) {
+    if(unit.team == attacking_team || !(unit.id & BATTLE_PARTY_SOURCE) ||
+       (unit.equipment_used() & slot_bit(SLOT_ARMOR)) ||
+       battle_equipment(unit, SLOT_ARMOR) != ITEM_TETHER_BELT)
+        return false;
+    unit.spend_equipment(slot_bit(SLOT_ARMOR));
+    return true;
+}
+
 static uint8_t concussion_landing(uint8_t center, uint8_t cell) {
     uint8_t x = (uint8_t)(2 * battle_column(cell) - battle_column(center));
     uint8_t y = (uint8_t)(2 * battle_row(cell) - battle_row(center));
@@ -1573,24 +1719,28 @@ RPG_NOINLINE static uint8_t concussion_targets(BattleState const& state, uint8_t
 
 RPG_NOINLINE static bool apply_secondary_damage(BattleState& state, uint8_t attacker,
                                                 SecondaryDamage const& splash, uint8_t center,
-                                                uint8_t push) {
+                                                uint8_t push, uint8_t cleave) {
     bool fell = false;
-    uint8_t relic = grave_token_bonus(state.units[attacker]);
-    for(uint8_t i = 0, targets = splash.targets; targets; ++i, targets >>= 1, push >>= 1) {
-        if(!(targets & 1))
+    auto const& actor = state.units[attacker];
+    uint8_t relic = grave_token_bonus(actor);
+    for(uint8_t i = 0, targets = splash.targets; targets | cleave;
+        ++i, targets >>= 1, push >>= 1, cleave >>= 1) {
+        if(!((targets | cleave) & 1))
             continue;
         auto& unit = state.units[i];
-        if(battle_damage(unit, splash_damage(state, splash, state.units[attacker].cell, center, i) +
-                                   relic))
+        uint8_t damage = (cleave & 1) ? 1 + relic : 0;
+        if(targets & 1)
+            damage += splash_damage(state, splash, actor.cell, center, i) + relic;
+        if(battle_damage(unit, damage))
             fell = true;
-        else if(push & 1)
+        else if((push & 1) && !tether_resists(unit, actor.team))
             unit.cell = concussion_landing(center, unit.cell);
     }
     return fell;
 }
 
 RPG_NOINLINE static void wrecking_push(BattleState& state, uint8_t origin, uint8_t end,
-                                       uint8_t targets) {
+                                       uint8_t targets, BATTLE_TEAM attacking_team) {
     // Damage affected only units inside the original line, whose end has already been recorded.
     DIRECTION direction = battle_direction(origin, end);
     uint8_t far = end, next;
@@ -1599,15 +1749,51 @@ RPG_NOINLINE static void wrecking_push(BattleState& state, uint8_t origin, uint8
     if(far == end)
         return;
     int8_t shift = (int8_t)(far - end);
-    for(uint8_t i = 0; targets; ++i, targets >>= 1)
-        if((targets & 1) && state.units[i].hp)
-            state.units[i].cell = (uint8_t)(state.units[i].cell + shift);
+    if(attacking_team == BATTLE_PARTY) {
+        for(uint8_t i = 0; targets; ++i, targets >>= 1)
+            if((targets & 1) && state.units[i].hp)
+                state.units[i].cell = (uint8_t)(state.units[i].cell + shift);
+        return;
+    }
+
+    // Work back toward the attacker so a unit that holds its ground blocks those behind it.
+    DIRECTION back = battle_direction(end, origin);
+    uint8_t distance = difference(battle_column(far), battle_column(end)) +
+                       difference(battle_row(far), battle_row(end));
+    for(uint8_t cell = end; cell != origin; battle_neighbor(cell, back, cell)) {
+        uint8_t i = battle_unit_at(state, cell);
+        if(i == BATTLE_NO_UNIT || !(targets & (1 << i)))
+            continue;
+        auto& unit = state.units[i];
+        if(displacement_cell(state, cell, direction) == BATTLE_CELLS ||
+           tether_resists(unit, attacking_team))
+            continue;
+        for(uint8_t n = 0; n < distance; ++n) {
+            uint8_t landing = displacement_cell(state, unit.cell, direction);
+            if(landing == BATTLE_CELLS)
+                break;
+            unit.cell = landing;
+        }
+    }
 }
 
 static void battle_heal(BattleUnit& unit, uint8_t amount) {
     uint16_t healed = (uint16_t)unit.hp + amount;
     uint8_t maximum = battle_max_hp(unit);
     unit.hp = healed < maximum ? (uint8_t)healed : maximum;
+}
+
+RPG_NOINLINE static void normal_kill_healing(BattleUnit& actor, uint8_t victim_hp) {
+    uint8_t used = actor.equipment_used();
+    if(!(used & slot_bit(SLOT_WEAPON)) && battle_equipment(actor, SLOT_WEAPON) == ITEM_MERCY_BLADE) {
+        battle_heal(actor, 2);
+        actor.spend_equipment(slot_bit(SLOT_WEAPON));
+    }
+    if(victim_hp >= 3 && !(used & slot_bit(SLOT_RELIC)) &&
+       battle_equipment(actor, SLOT_RELIC) == ITEM_SIPHON_TOOTH) {
+        battle_heal(actor, 3);
+        actor.spend_equipment(slot_bit(SLOT_RELIC));
+    }
 }
 
 RPG_NOINLINE static void drain_healing(BattleState& state, BattleUnit& actor, bool finished,
@@ -1651,15 +1837,27 @@ RPG_NOINLINE static bool battle_resolve_attack(BattleState& state, uint8_t attac
     uint8_t raw = raw_attack_damage(state, attacker, victim, attack, position, special);
     if constexpr(signature)
         raw += bonus;
-    WeaponHit weapon;
-    if constexpr(!signature) {
-        if(!special)
-            weapon = weapon_hit(state, attacker, victim);
+    uint8_t hit_bonus = 0;
+    uint8_t cleave = 0;
+    bool normal_gear = !signature && !special && (actor.id & BATTLE_PARTY_SOURCE);
+    if(actor.id & BATTLE_PARTY_SOURCE) {
+        WeaponHit weapon = weapon_hit(state, attacker, victim, normal_gear);
+        hit_bonus = weapon.bonus;
         if(weapon.spend)
             actor.spend_equipment(slot_bit(SLOT_WEAPON));
     }
+    if constexpr(!signature) {
+        if(normal_gear) {
+            WeaponHit relic = relic_hit(state, attacker, victim);
+            hit_bonus += relic.bonus;
+            if(relic.spend)
+                actor.spend_equipment(slot_bit(SLOT_RELIC));
+            if(battle_equipment(actor, SLOT_WEAPON) == ITEM_CLEAVER_AXE)
+                cleave = cleaver_targets(state, victim);
+        }
+    }
     HitGuard guard =
-        defend_hit(state, attacker, victim, raw + weapon.bonus + grave_token_bonus(actor));
+        defend_hit(state, attacker, victim, raw + hit_bonus + grave_token_bonus(actor));
     if(guard.spend_armor)
         target.spend_equipment(slot_bit(SLOT_ARMOR));
     if(guard.wick < BATTLE_NO_UNIT)
@@ -1668,10 +1866,11 @@ RPG_NOINLINE static bool battle_resolve_attack(BattleState& state, uint8_t attac
     SecondaryDamage splash = attack_splash(state, attacker, victim, position, raw, special);
     uint8_t push = attack == ATTACK_BLAST && rank >= CONCUSSION_RANK
                        ? concussion_targets(state, target.cell, splash.targets) : 0;
-    uint8_t hp_lost = target.hp < primary ? target.hp : primary;
+    uint8_t victim_hp = target.hp;
+    uint8_t hp_lost = victim_hp < primary ? victim_hp : primary;
     bool fell = battle_damage(target, primary);
-    if(splash.targets)
-        fell = apply_secondary_damage(state, attacker, splash, target.cell, push) || fell;
+    if(splash.targets | cleave)
+        fell = apply_secondary_damage(state, attacker, splash, target.cell, push, cleave) || fell;
     if(guard.reflected)
         fell = battle_damage(actor, guard.reflected) || fell;
 
@@ -1682,21 +1881,24 @@ RPG_NOINLINE static bool battle_resolve_attack(BattleState& state, uint8_t attac
         else
             drain_healing(state, actor, !target.hp, hp_lost, rank);
     }
+    if(normal_gear && actor.hp && !target.hp)
+        normal_kill_healing(actor, victim_hp);
     if(effect == BATTLE_EFFECT_RECOIL) {
         if(position < BATTLE_CELLS) {
-            if(target.hp && rank >= DRAGBACK_RANK)
+            if(target.hp && rank >= DRAGBACK_RANK && !tether_resists(target, actor.team))
                 target.cell = actor.cell;
             actor.cell = position;
         }
     } else if(attack == ATTACK_IMPACT && rank >= WRECKING_LINE_RANK) {
-        wrecking_push(state, actor.cell, splash.line_end, (uint8_t)(splash.targets | (1 << victim)));
+        wrecking_push(state, actor.cell, splash.line_end,
+                      (uint8_t)(splash.targets | (1 << victim)), actor.team);
     } else if(target.hp && (attack != ATTACK_IMPACT || position == BATTLE_NO_UNIT) &&
               (effect == BATTLE_EFFECT_KNOCKBACK ||
                (special && SPECIAL_INFO[attack].effect == BATTLE_EFFECT_KNOCKBACK))) {
         // An enemy hit by Collision occupies the push cell for this attack, even if it falls.
         uint8_t landing =
             displacement_cell(state, target.cell, battle_direction(actor.cell, target.cell));
-        if(landing < BATTLE_CELLS)
+        if(landing < BATTLE_CELLS && !tether_resists(target, actor.team))
             target.cell = landing;
     }
     return fell;
@@ -1828,12 +2030,12 @@ RPG_NOINLINE static bool apply_signature_effects(BattleState& state, uint8_t att
     auto& actor = state.units[attacker];
     auto& target = state.units[victim];
     uint8_t attack = battle_attack_class(actor.id);
-    if(attack == ATTACK_STRIKE) {
+    if(attack == ATTACK_STRIKE && (!target.hp || !tether_resists(target, actor.team))) {
         uint8_t origin = actor.cell;
         actor.cell = target.cell;
         if(target.hp)
             target.cell = origin;
-    } else if(attack == ATTACK_REACH && target.hp) {
+    } else if(attack == ATTACK_REACH && target.hp && !tether_resists(target, actor.team)) {
         uint8_t middle = (uint8_t)((actor.cell + target.cell) / 2);
         uint8_t ally = battle_unit_at(state, middle);
         if(ally != BATTLE_NO_UNIT)
@@ -1848,10 +2050,30 @@ RPG_NOINLINE static bool apply_signature_effects(BattleState& state, uint8_t att
             continue;
         if(battle_damage(unit, plan.damage[i]))
             fell = true;
-        else if(plan.pull & (1 << i))
+        else if((plan.pull & (1 << i)) && !tether_resists(unit, actor.team))
             unit.cell = (uint8_t)((target.cell + unit.cell) / 2);
     }
     return fell;
+}
+
+RPG_NOINLINE static void move_equipment_push(BattleState& state, BattleUnit& actor, uint8_t origin) {
+    bool winch = battle_equipment(actor, SLOT_WEAPON) == ITEM_WINCH_HOOK &&
+                 long_move(origin, actor.cell);
+    bool ram = !(actor.equipment_used() & slot_bit(SLOT_RELIC)) &&
+               battle_equipment(actor, SLOT_RELIC) == ITEM_RAM_HORN;
+    if(!winch && !ram)
+        return;
+    if(ram)
+        actor.spend_equipment(slot_bit(SLOT_RELIC));
+    uint8_t targets = landing_targets(state, actor, actor.cell);
+    for(uint8_t i = 0; targets; ++i, targets >>= 1) {
+        if(!(targets & 1))
+            continue;
+        auto& unit = state.units[i];
+        uint8_t landing = displacement_cell(state, unit.cell, battle_direction(actor.cell, unit.cell));
+        if(landing < BATTLE_CELLS)
+            unit.cell = landing;
+    }
 }
 
 RPG_NOINLINE static bool battle_resolve_move(BattleState& state, BattleUnit& actor,
@@ -1866,7 +2088,8 @@ RPG_NOINLINE static bool battle_resolve_move(BattleState& state, BattleUnit& act
             actor.spend_equipment(damage.spend);
         }
     }
-    MoveCost cost = move_cost(actor, (engaged | extra) != 0);
+    bool engages = (engaged | extra) != 0;
+    MoveCost cost = move_cost(actor, engages, destination);
     uint8_t origin = actor.cell;
     bool skyhook = engaged && !(engaged & (engaged - 1)) &&
                    battle_movement_rank(actor) >= SKYHOOK_RANK &&
@@ -1876,7 +2099,7 @@ RPG_NOINLINE static bool battle_resolve_move(BattleState& state, BattleUnit& act
     for(uint8_t i = 0; engaged | extra; ++i, engaged >>= 1, extra >>= 1) {
         if((engaged | extra) & 1) {
             auto& unit = state.units[i];
-            uint8_t amount = damage.at(unit.cell, engaged & 1);
+            uint8_t amount = damage.at(unit.cell, engaged & 1, i);
             if(battle_damage(unit, amount))
                 fell = true;
             else if(skyhook && (engaged & 1))
@@ -1894,6 +2117,9 @@ RPG_NOINLINE static bool battle_resolve_move(BattleState& state, BattleUnit& act
                 state.units[target].cell = landing;
         }
     }
+
+    if(engages && (actor.id & BATTLE_PARTY_SOURCE))
+        move_equipment_push(state, actor, origin);
 
     // Victory from engagement takes precedence over the movement cost.
     if(fell && battle_check(state, actor.team))

@@ -49,7 +49,8 @@ extern "C" void rpg_qa_frame_transition();
 #define RPG_QA_MARK(call) ((void)0)
 #endif
 
-inline constexpr uint8_t SAVE_VERSION = 37;
+// There are no released saves during development. Reject older save formats without migration.
+inline constexpr uint8_t SAVE_VERSION = 39;
 
 enum {
     BTN_B = 4,
@@ -276,7 +277,14 @@ constexpr uint8_t party_max_hp(PartyMember const& member) {
     uint8_t base = PARTY_BASE_HP;
     switch(equipment_get(member, SLOT_ARMOR)) {
         case ITEM_LEATHER_JERKIN:
+        case ITEM_RIVETED_APRON:
             base += 3;
+            break;
+        case ITEM_TRAVELERS_BOOTS:
+            base += 4;
+            break;
+        case ITEM_MOONWEAVE_ROBE:
+            base += 2;
             break;
         case ITEM_ASH_CLOAK:
         case ITEM_SCOUT_SANDALS:
@@ -290,6 +298,8 @@ constexpr uint8_t party_max_hp(PartyMember const& member) {
         base -= 3;
     if(equipment_get(member, SLOT_RELIC) == ITEM_TESSAS_ROSETTE)
         ++base;
+    if(equipment_get(member, SLOT_RELIC) == ITEM_VITAL_PENDANT)
+        base += 4;
     return (uint8_t)(base + (member.level >= 3 ? 2 : 0) + (member.level >= 7 ? 2 : 0));
 }
 
@@ -299,7 +309,9 @@ constexpr uint8_t party_attack_bonus(PartyMember const& member) {
 }
 
 constexpr uint8_t party_max_ap(PartyMember const& member) {
-    return PARTY_BASE_AP + (equipment_get(member, SLOT_RELIC) == ITEM_MOON_SHARD);
+    ITEM_ID relic = equipment_get(member, SLOT_RELIC);
+    return PARTY_BASE_AP + (relic == ITEM_MOON_SHARD || relic == ITEM_BALANCED_HOURGLASS) +
+           (equipment_get(member, SLOT_ARMOR) == ITEM_MOONWEAVE_ROBE);
 }
 
 // Base AP recovery after each victory, capped at the member's maximum.

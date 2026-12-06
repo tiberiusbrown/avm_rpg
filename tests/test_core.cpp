@@ -740,6 +740,7 @@ static void equipment_saves() {
     CHECK(equipment_acquire(ITEM_TESSAS_ROSETTE));
     CHECK(equipment_acquire(ITEM_FIRSTSTRIKE_SWORD));
     CHECK(equipment_equip(0, ITEM_TESSAS_ROSETTE) && equipment_equip(0, ITEM_FIRSTSTRIKE_SWORD));
+    CHECK(equipment_acquire(ITEM_TRAVELERS_BOOTS) && equipment_equip(1, ITEM_TRAVELERS_BOOTS));
     game.party.members[0].hp = 13;
     game.party.members[0].ap = 2;
     Game saved = game;
@@ -774,6 +775,8 @@ static void equipment_saves() {
     CHECK(save_restore());
     PartyMember const& leader = game.party.members[0];
     CHECK(equipment_owned(ITEM_FIRSTSTRIKE_SWORD) && equipment_owned(ITEM_TESSAS_ROSETTE));
+    CHECK(equipment_owned(ITEM_TRAVELERS_BOOTS));
+    CHECK(equipment_get(game.party.members[1], SLOT_ARMOR) == ITEM_TRAVELERS_BOOTS);
     CHECK(equipment_get(leader, SLOT_WEAPON) == ITEM_FIRSTSTRIKE_SWORD);
     CHECK(equipment_get(leader, SLOT_RELIC) == ITEM_TESSAS_ROSETTE);
     CHECK(leader.hp == 13 && leader.ap == 2 && party_max_hp(leader) == 13);

@@ -1,7 +1,7 @@
 # Venlor item catalog
 
-Early-game equipment has engine support. All of its discovery locations are proposals.
-Midgame through endgame equipment and the supply and key item candidates are ideas.
+Early-game and midgame equipment have engine support. The locations listed here are proposals.
+Late-game and endgame equipment and the supply and key item candidates are ideas.
 The [game logic canon](game_logic.md#41-equipment-item-catalog) records the implemented
 effects and item IDs.
 
@@ -103,7 +103,7 @@ offensive gear and a reason to switch between HP capacity and direct protection.
 
 ## Midgame
 
-**Equipment ideas.**
+**Implemented equipment.**
 
 Hollow Mine's winch and maintenance routes, plus the Old Vault approach. Let weapons reward
 deliberate positioning, armor offer clear tradeoffs, and relics change the cost of a longer
@@ -111,57 +111,47 @@ trip. Scatter finds across puzzles, local trades, and encounters.
 
 ### Weapons
 
-| Item | Proposed effect | Possible source |
+| Item | Implemented effect | Proposed source |
 |---|---|---|
-| Iron Fang | +1 direct attack damage. | Midgame smithy commission |
+| Iron Fang | Normal and special attacks deal +1 damage to their primary target. | Midgame smithy commission |
 | Duelist's Rapier | Normal hits deal +2 damage if the target has no adjacent enemy allies. | Vault approach side cache |
 | Jagged Halberd | Each move deals +1 engagement damage to every adjacent enemy that was already injured. | Winch room rack |
-| Vanguard Lance | The first move with engagement deals +3 damage to one adjacent enemy. | Old guard post |
-| Mercy Blade | Normal hits deal +1 damage. The first normal-hit kill each battle heals the wielder for 2 HP. | Side chapel |
-| Cleaver Axe | A normal hit also deals 1 damage to one other enemy adjacent to the target. The secondary hit uses the target's original position. | Vault kitchen |
-| Siege Hammer | Normal hits deal +3 damage to targets adjacent to a solid obstacle. Each voluntary move costs the wielder 1 extra HP. | Mine breaker room |
-| Hook Sword | The first normal hit from exactly two cells away pulls the surviving target one cell toward the wielder if that cell is open. | Maintenance ladder niche |
-| Crag Bow | The first normal hit from at least three cells away deals +3 damage. Later normal hits deal 1 less damage, to a minimum of 1. | Upper mine overlook |
-| Sparring Mace | Normal hits deal +2 damage if the wielder is adjacent to a living ally and the target has no adjacent enemy allies. | Guardroom weapons chest |
-| Signal Baton | The wielder's first normal hit against a target adjacent to another living party member gives that ally's next normal hit +2 damage. If several allies qualify, use party order. | Surveyor trade |
-| Winch Hook | After a move that covers at least two cells along either axis, push one surviving adjacent enemy one cell directly away if that cell is open. No extra hit on the pushed unit. | Winch tools |
-| Rage Axe | Normal hits deal +2 damage at or below half HP. While there, enemy hits against the wielder deal +1 damage. | Old Vault west corridor |
+| Vanguard Lance | The first move with an orthogonally adjacent enemy at the landing deals +3 engagement damage to one such enemy. | Old guard post |
+| Mercy Blade | Normal hits deal +1 damage. The first normal hit that defeats its primary target heals the surviving wielder for 2 HP. | Side chapel |
+| Cleaver Axe | A normal hit also deals 1 damage to every enemy adjacent to the target's original cell. | Vault kitchen |
+| Siege Hammer | Normal hits deal +2 damage to targets adjacent to a solid obstacle. | Mine breaker room |
+| Crag Bow | The first normal hit from at least three cells away deals +3 damage. | Upper mine overlook |
+| Sparring Mace | Normal hits deal +2 damage if the wielder is adjacent to a living ally. | Guardroom weapons chest |
+| Winch Hook | After a move that spans at least two cells along either axis, push each surviving enemy still adjacent to the landing one cell directly away if its landing cell is open. | Winch tools |
+| Rage Axe | Normal hits deal +2 damage at or below half HP. | Old Vault west corridor |
 
 ### Armor
 
-| Item | Proposed effect | Possible source |
+| Item | Implemented effect | Proposed source |
 |---|---|---|
-| Traveler's Boots | +2 maximum HP. | Supply cache near the Old Vault approach |
+| Traveler's Boots | +4 maximum HP. | Supply cache near the Old Vault approach |
 | Guardian Crest | Reduce the first enemy hit each battle by 3 damage. | Old guard post |
 | Iron Mail | Reduce enemy hits by 1 damage. Longer moves that span at least two cells along either axis cost 1 extra HP. | Vault smithing alcove |
-| Hare Boots | The first straight, orthogonal walking move each battle can go one extra cell if the whole path is clear. −2 maximum HP. **Extension** | Grotto ledge |
-| Rootweave Greaves | The first move ending next to a solid obstacle costs 1 less HP. If that landing is on the board edge, the move uses its normal cost. | Roots above the mine gallery |
-| Dancer's Shoes | Once per battle after an enemy hit, the wearer may take a one-cell diagonal move to an open cell at the usual HP cost. **Extension** | Weaver's challenge |
-| Thornmail | After the first hit from an adjacent enemy, deal 2 damage back to the attacker if the wearer survives. | Briar-choked shaft |
+| Hare Boots | The first straight orthogonal walk each battle may land one cell beyond its usual range if the entire path is clear. An ordinary first walk also spends the use. Leaps, vaults, and glides use their usual ranges. | Grotto ledge |
+| Thornmail | After the first hit from an adjacent enemy, deal 3 damage back to the attacker if the wearer survives. | Briar-choked shaft |
 | Moonweave Robe | +2 maximum HP and +1 maximum AP. | Vault study |
-| Wallguard Armor | Reduce enemy hits by 1 damage while next to a solid obstacle. The first hit taken away from cover deals +1 damage. | Mine barricade |
-| Briar Vest | Reduce enemy hits by 1 damage while at least two enemies are adjacent. | Overgrown sluice |
-| Tether Belt | Cancel the first forced displacement from an enemy hit. Damage still resolves. | Maintenance ladder kit |
+| Wallguard Armor | Reduce enemy hits by 1 damage while next to a solid obstacle. | Mine barricade |
+| Tether Belt | Cancel the first legal forced displacement of the wearer from an enemy attack. Damage still resolves. A canceled swap leaves both units in place. | Maintenance ladder kit |
 | Field Robe | After winning at or below half HP, the conscious wearer recovers 2 HP. | Abandoned mine infirmary |
 | Riveted Apron | +3 maximum HP. Reduce the first hit from an adjacent enemy by 2 damage. Hits from enemies two or more cells away deal +1 damage. | Winch workshop |
 
 ### Relics
 
-| Item | Proposed effect | Possible source |
+| Item | Implemented effect | Proposed source |
 |---|---|---|
 | Dawn Pendant | Recover 1 additional AP after each victory, up to maximum AP. | Old Vault cache |
-| Vital Pendant | +3 maximum HP. | Vault side room |
+| Vital Pendant | +4 maximum HP. | Vault side room |
 | Balanced Hourglass | +1 maximum AP. The first normal hit each battle deals +1 damage. | Old Vault timing mechanism |
-| Lunar Dial | If the wearer ends a victory at 0 AP, recover 1 additional AP. | Vault east wing |
-| Siphon Tooth | The first normal-hit kill each battle heals the wearer for 3 HP if the enemy had at least 3 HP before the attack. | Grotto pool cache |
-| Bloodstep Charm | At exactly 1 HP, deal +2 engagement damage to one adjacent enemy before paying movement HP. | West cell-block cache |
-| Ram Horn | On the first move that engages, push one surviving adjacent enemy one open cell directly away. Choose from enemies with a legal push, using their HP before damage. | Mine pressure-plate alcove |
-| Pack Totem | If two other living party members are adjacent to the target, the wearer's normal hit deals +3 damage. | Survey campsite |
-| Medic's Crest | A party Elixir heals each conscious member for up to 1 extra HP. | Old clinic drawer |
-| Hermit's Coin | While the wearer starts a normal attack with no adjacent ally, deal +2 damage. The wearer takes +1 from the next enemy hit before their next action. | Hut by the crossing road |
-| Merchant's Scale | Make a qualifying first-time discovery while wearing the scale to unlock one Elixir for 17 G from Ada. Hold up to one unclaimed discount. **Extension** | Provisions shop commission |
-| Scholar's Lens | Examining an authored mine or vault inscription reveals an additional clue while equipped. **Extension** | Surveyor's notes reward |
-| Silver Compass | Shows the direction to the current area's discovered exit nearest by distance along revealed walkable routes. **Extension** | Explorer's pack |
+| Lunar Dial | Restore 2 HP to the conscious wearer after victory if they finished the battle at 0 AP before victory recovery. | Vault east wing |
+| Siphon Tooth | Heal the surviving wearer for 3 HP the first time their normal hit defeats its primary target with at least 3 HP before damage. | Grotto pool cache |
+| Ram Horn | On the first move that deals engagement damage, push each surviving enemy still adjacent to the landing one cell directly away if its landing cell is open. | Mine pressure-plate alcove |
+| Pack Totem | If at least two other living party members are adjacent to the target, the wearer's normal hit deals +4 damage. | Survey campsite |
+| Hermit's Coin | Normal attacks deal +2 damage while the wearer is the only conscious party member on the battlefield. | Hut by the crossing road |
 | Hearth Ember | If the whole deployed party survives, the conscious wearer heals 2 HP and the conscious other member with the most missing HP heals 1 HP. Break ties by party order. | Lantern Inn keepsake |
 
 ## Late game

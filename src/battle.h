@@ -457,13 +457,16 @@ constexpr uint8_t battle_moves_on_empty_board(MovementInfo const& move, int x, i
 inline constexpr uint8_t BATTLE_MOVE_LIMIT = [] {
     uint8_t most = 0;
     // Reflecting across either board midline preserves the absolute distances to destinations.
-    for(auto const& move : MOVEMENT_INFO)
+    for(auto move : MOVEMENT_INFO) {
+        if(move.movement_type == BATTLE_MOVEMENT_ORTHOGONAL)
+            ++move.move_range; // Hare Boots can extend a walk by one cell.
         for(int y = 0; y < (BATTLE_ROWS + 1) / 2; ++y)
             for(int x = 0; x < (BATTLE_COLUMNS + 1) / 2; ++x) {
                 uint8_t count = battle_moves_on_empty_board(move, x, y);
                 if(count > most)
                     most = count;
             }
+    }
     return most;
 }();
 
@@ -591,7 +594,7 @@ enum BATTLE_ACTION_KIND : uint8_t {
 BATTLE_ACTION_KIND battle_action_kind(BattleState const& state, BattleAction action);
 
 // HP cost of a voluntary move if battle continues after engagement.
-uint8_t battle_move_cost(BattleUnit const& actor, bool engages);
+uint8_t battle_move_cost(BattleUnit const& actor, bool engages, uint8_t destination = BATTLE_CELLS);
 uint8_t battle_engagement_equipment_bonus(BattleUnit const& actor);
 
 // Unit bits for engagement away from the orthogonal landing neighbors.

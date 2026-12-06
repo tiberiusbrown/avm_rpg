@@ -180,11 +180,12 @@ erased, and blocks on flash page programming. LOAD scans matching-size records;
 SAVE_EXISTS only checks the first size word. Changing `.saved` length changes physical
 compatibility. Equal-length new versions still require application validation.
 
-RPG save version 37 stores the complete 313-byte `Game` object directly in `.saved`
+RPG save version 39 stores the complete 317-byte `Game` object directly in `.saved`
 with the default 16×16-tile outdoor discovery grid.
 It contains no pointers and uses the AVM byte-aligned struct layout; changing that layout
-requires a version bump. Save validation requires the current version even when a record's
-byte count matches. Dismissed companions' level and perk ranks are packed into 24 world flag bits.
+requires a version bump. Version 39 stores equipment ownership in one contiguous flag range.
+Development saves require the current format version. Dismissed companions' level and perk ranks are packed
+into 24 world flag bits.
 There is no separate static save buffer, encoder, decoder or checksum.
 The version byte is the first payload byte. The native host's `sizeof(Game)`
 is not the guest format; device QA reads the packed AVM layout.
@@ -203,7 +204,7 @@ enabled with native Music and SFX attenuation values of 255. Later loads retain
 the current options instead of replacing them with the record's values. A rejected load clears the flag and prepares new-game defaults.
 The absence of a checksum means corruption that passes these field checks is not detected.
 
-Earlier records are incompatible with version 34's saved size and layout. Full-device QA
+Versions before 39 are unsupported. Full-device QA
 checks that the physical payload equals the live `Game`, that a fresh restart restores
 progress, and that an invalid version is rejected during startup.
 

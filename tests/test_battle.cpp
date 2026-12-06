@@ -1416,7 +1416,7 @@ static void legal_action_enumeration() {
                                              {4, 1, BATTLE_TEST_ROGUE, BATTLE_PARTY, 5},
                                              {3, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 5}});
     check_enumeration(crowd);
-    CHECK(legal_set(crowd).count > 2 * BATTLE_MOVE_LIMIT);
+    CHECK(legal_set(crowd).count > 14);
     // Four units on one side, an unreachable shape in play, still fits the buffer.
     BattleState four = board(BATTLE_PARTY, {{1, 1, ENEMY_WOLF, BATTLE_PARTY, 4},
                                             {6, 1, ENEMY_WOLF, BATTLE_PARTY, 4},
@@ -1426,8 +1426,8 @@ static void legal_action_enumeration() {
 
     // The capacity is the largest total over every split of the eight slots, and each per-unit
     // bound holds for every archetype.
-    static_assert(BATTLE_ACTION_CAPACITY == 56, "eight units of seven moves");
-    static_assert(BATTLE_UNIT_ACTION_CAPACITY == 14, "seven moves and seven attacks");
+    static_assert(BATTLE_ACTION_CAPACITY == 72, "eight units of nine moves");
+    static_assert(BATTLE_UNIT_ACTION_CAPACITY == 16, "nine moves and seven attacks");
     for(uint8_t actors = 0; actors <= BATTLE_UNIT_CAPACITY; ++actors)
         CHECK(battle_action_bound(actors) <= BATTLE_ACTION_CAPACITY);
 
@@ -4768,10 +4768,265 @@ static void equipment_victory_rewards() {
     CHECK(battle_finish(victory).gold_gained == 1 && game.gold == UINT16_MAX);
 }
 
+static void midgame_attack_equipment() {
+    game = {};
+    game.party.count = 3;
+    auto& member = game.party.members[0];
+    member = party_new_member(NPC_ALDEN, MOVEMENT_STEP, ATTACK_STRIKE);
+    auto hero = (ENEMY_ID)battle_party_id(0);
+    auto original = board(BATTLE_PARTY, {
+        {3, 1, hero, BATTLE_PARTY, 6},
+        {4, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10},
+        {4, 2, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 6},
+        {5, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 6},
+        {3, 0, (ENEMY_ID)battle_party_id(1), BATTLE_PARTY, 10},
+        {3, 2, (ENEMY_ID)battle_party_id(2), BATTLE_PARTY, 10},
+    });
+    struct WeaponTest {
+        ITEM_ID item;
+        uint8_t damage;
+    };
+    for(auto test : {WeaponTest{ITEM_IRON_FANG, 4}, WeaponTest{ITEM_DUELISTS_RAPIER, 3},
+                     WeaponTest{ITEM_MERCY_BLADE, 4}, WeaponTest{ITEM_SIEGE_HAMMER, 5},
+                     WeaponTest{ITEM_SPARRING_MACE, 5}, WeaponTest{ITEM_RAGE_AXE, 5}}) {
+        auto state = original;
+        member.equipment[SLOT_WEAPON] = equipment_encode(test.item);
+        CHECK(battle_attack_damage(state, 0, 1) == test.damage);
+        battle_apply(state, act(0, 4, 1));
+        CHECK(state.units[1].hp == 10 - test.damage);
+    }
+
+    member.level = BATTLE_STARTER_LEVEL;
+    member.equipment[SLOT_WEAPON] = 0;
+    uint8_t special_damage = battle_attack_damage(original, 0, 1, true);
+    member.equipment[SLOT_WEAPON] = equipment_encode(ITEM_IRON_FANG);
+    auto starter = original;
+    CHECK(battle_attack_damage(starter, 0, 1, true) == special_damage + 1);
+    battle_apply_special(starter, act(0, 4, 1), BATTLE_STARTER);
+    CHECK(starter.units[1].hp == 9 - special_damage);
+    member.level = 1;
+
+    member.equipment[SLOT_WEAPON] = equipment_encode(ITEM_DUELISTS_RAPIER);
+    auto isolated = original;
+    isolated.units[2].hp = isolated.units[3].hp = 0;
+    CHECK(battle_attack_damage(isolated, 0, 1) == 5);
+
+    member.equipment[SLOT_WEAPON] = equipment_encode(ITEM_CLEAVER_AXE);
+    auto cleave = original;
+    CHECK(battle_attack_impact(cleave, 0, 1).damage == 5);
+    battle_apply(cleave, act(0, 4, 1));
+    CHECK(cleave.units[1].hp == 7 && cleave.units[2].hp == 5 && cleave.units[3].hp == 5);
+
+    member.attack_class = ATTACK_SHOOT;
+    member.equipment[SLOT_WEAPON] = equipment_encode(ITEM_CRAG_BOW);
+    auto bow = original;
+    place(bow, 0, 0, 1);
+    CHECK(battle_attack_damage(bow, 0, 1) == 6);
+    battle_apply(bow, act(0, 4, 1));
+    CHECK(bow.units[1].hp == 4 && battle_attack_damage(bow, 0, 1) == 3);
+
+    member.attack_class = ATTACK_STRIKE;
+    member.equipment[SLOT_WEAPON] = equipment_encode(ITEM_MERCY_BLADE);
+    member.equipment[SLOT_RELIC] = equipment_encode(ITEM_SIPHON_TOOTH);
+    auto kills = original;
+    kills.units[1].hp = 2;
+    battle_apply(kills, act(0, 4, 1));
+    CHECK(kills.units[0].hp == 8 && kills.units[0].equipment_used() == (1 << SLOT_WEAPON));
+    place(kills, 2, 4, 1);
+    kills.units[2].hp = 3;
+    kills.turn = BATTLE_PARTY;
+    battle_apply(kills, act(0, 4, 1));
+    CHECK(kills.units[0].hp == 11 && kills.units[0].equipment_used() == 5);
+
+    member.equipment[SLOT_WEAPON] = 0;
+    member.equipment[SLOT_RELIC] = equipment_encode(ITEM_PACK_TOTEM);
+    auto pack = original;
+    place(pack, 4, 5, 1);
+    place(pack, 5, 4, 2);
+    place(pack, 2, 6, 2);
+    place(pack, 3, 6, 1);
+    CHECK(battle_attack_damage(pack, 0, 1) == 7);
+    pack.units[4].hp = 0;
+    CHECK(battle_attack_damage(pack, 0, 1) == 3);
+
+    member.equipment[SLOT_RELIC] = equipment_encode(ITEM_HERMITS_COIN);
+    CHECK(battle_attack_damage(pack, 0, 1) == 3);
+    pack.units[5].hp = 0;
+    CHECK(battle_attack_damage(pack, 0, 1) == 5);
+
+    member.equipment[SLOT_RELIC] = equipment_encode(ITEM_BALANCED_HOURGLASS);
+    CHECK(party_max_ap(member) == PARTY_BASE_AP + 1);
+    CHECK(battle_attack_damage(pack, 0, 1) == 4);
+    battle_apply(pack, act(0, 4, 1));
+    CHECK(pack.units[1].hp == 6 && battle_attack_damage(pack, 0, 1) == 3);
+}
+
+static void midgame_movement_equipment() {
+    game = {};
+    game.party.count = 1;
+    auto& member = game.party.members[0];
+    member = party_new_member(NPC_ALDEN, MOVEMENT_CHARGE, ATTACK_STRIKE);
+    auto hero = (ENEMY_ID)battle_party_id(0);
+    auto original = board(BATTLE_PARTY, {
+        {1, 1, hero, BATTLE_PARTY, 12},
+        {3, 0, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10},
+        {3, 2, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 5},
+        {4, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 1},
+    });
+    const auto move = act(0, 3, 1);
+    member.equipment[SLOT_WEAPON] = equipment_encode(ITEM_JAGGED_HALBERD);
+    auto halberd = original;
+    CHECK(battle_engagement(halberd, 0, move.destination).damage == 4);
+    battle_apply(halberd, move);
+    CHECK(halberd.units[1].hp == 9 && halberd.units[2].hp == 3 && !halberd.units[3].hp);
+
+    member.equipment[SLOT_WEAPON] = equipment_encode(ITEM_VANGUARD_LANCE);
+    auto lance = original;
+    lance.units[3].hp = 5;
+    battle_apply(lance, move);
+    CHECK(lance.units[2].hp == 1 && lance.units[3].hp == 4);
+    CHECK(lance.units[0].equipment_used() == (1 << SLOT_WEAPON));
+
+    auto push = original;
+    place(push, 1, 2, 1);
+    place(push, 0, 0, 2);
+    place(push, 2, 3, 2);
+    place(push, 3, 2, 3);
+    const auto push_move = act(0, 2, 2);
+    member.equipment[SLOT_WEAPON] = equipment_encode(ITEM_WINCH_HOOK);
+    auto winch = push;
+    CHECK(battle_legal(winch, push_move));
+    battle_apply(winch, push_move);
+    CHECK(winch.units[1].hp == 9 && winch.units[1].cell == cell(2, 0));
+    CHECK(!winch.units[3].hp && winch.units[2].hp == 4 && winch.units[2].cell == cell(4, 2));
+
+    member.equipment[SLOT_WEAPON] = 0;
+    member.equipment[SLOT_RELIC] = equipment_encode(ITEM_RAM_HORN);
+    battle_apply(push, push_move);
+    CHECK(push.units[1].cell == cell(2, 0) && push.units[2].cell == cell(4, 2));
+    CHECK(push.units[0].equipment_used() == (1 << SLOT_RELIC));
+
+    member.equipment[SLOT_ARMOR] = equipment_encode(ITEM_IRON_MAIL);
+    CHECK(battle_move_cost(original.units[0], true, move.destination) == 2);
+    CHECK(battle_move_cost(original.units[0], false, cell(2, 1)) == 1);
+    auto iron = original;
+    battle_apply(iron, move);
+    CHECK(iron.units[0].hp == 10);
+
+    member.equipment[SLOT_RELIC] = 0;
+    member.equipment[SLOT_ARMOR] = equipment_encode(ITEM_HARE_BOOTS);
+    auto boots = original;
+    boots.units[3].hp = 0;
+    const auto extended = act(0, 4, 1);
+    CHECK(battle_legal(boots, extended));
+    auto blocked = boots;
+    place(blocked, 1, 2, 1);
+    CHECK(!battle_legal(blocked, extended));
+    auto ordinary = boots;
+    battle_apply(ordinary, act(0, 2, 1));
+    ordinary.turn = BATTLE_PARTY;
+    CHECK(!battle_legal(ordinary, act(0, 5, 1)));
+    check_enumeration(boots, false);
+    battle_apply(boots, extended);
+    CHECK(boots.units[0].hp == 11 && boots.units[0].equipment_used() == (1 << SLOT_ARMOR));
+    boots.turn = BATTLE_PARTY;
+    CHECK(!battle_legal(boots, act(0, 1, 1)));
+    check_enumeration(boots, false);
+}
+
+static void midgame_defense_equipment() {
+    game = {};
+    game.party.count = 1;
+    auto& member = game.party.members[0];
+    member = party_new_member(NPC_ALDEN, MOVEMENT_STEP, ATTACK_STRIKE);
+    auto hero = (ENEMY_ID)battle_party_id(0);
+    auto original = board(BATTLE_ENEMY, {
+        {4, 1, hero, BATTLE_PARTY, 12},
+        {3, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10},
+    });
+    for(ITEM_ID item : {ITEM_GUARDIAN_CREST, ITEM_IRON_MAIL, ITEM_WALLGUARD_ARMOR,
+                        ITEM_RIVETED_APRON}) {
+        auto guard = original;
+        member.equipment[SLOT_ARMOR] = equipment_encode(item);
+        uint8_t damage = item == ITEM_GUARDIAN_CREST || item == ITEM_RIVETED_APRON ? 1 : 2;
+        CHECK(battle_attack_damage(guard, 1, 0) == damage);
+        battle_apply(guard, act(1, 4, 1));
+        CHECK(guard.units[0].hp == 12 - damage);
+        CHECK(battle_attack_damage(guard, 1, 0) == (damage == 1 ? 3 : 2));
+    }
+    auto ranged = original;
+    ranged.units[1].id = BATTLE_TEST_ARCHER;
+    place(ranged, 1, 0, 1);
+    CHECK(battle_attack_damage(ranged, 1, 0) == 4);
+    CHECK(party_max_hp(member) == 15); // Riveted Apron.
+
+    member.equipment[SLOT_ARMOR] = equipment_encode(ITEM_THORNMAIL);
+    auto reflect = original;
+    CHECK(battle_attack_impact(reflect, 1, 0).reflected == 3);
+    battle_apply(reflect, act(1, 4, 1));
+    CHECK(reflect.units[0].hp == 9 && reflect.units[1].hp == 7);
+    CHECK(battle_attack_impact(reflect, 1, 0).reflected == 0);
+    reflect = original;
+    reflect.units[0].hp = 3;
+    CHECK(battle_attack_impact(reflect, 1, 0).reflected == 0);
+
+    member.equipment[SLOT_ARMOR] = equipment_encode(ITEM_TETHER_BELT);
+    auto tether = original;
+    tether.units[1].id = ENEMY_BRUTE;
+    battle_apply(tether, act(1, 4, 1));
+    CHECK(tether.units[0].hp == 10 && tether.units[0].cell == cell(4, 1));
+    CHECK(tether.units[0].equipment_used() == (1 << SLOT_ARMOR));
+    tether.turn = BATTLE_ENEMY;
+    battle_apply(tether, act(1, 4, 1));
+    CHECK(tether.units[0].hp == 8 && tether.units[0].cell == cell(5, 1));
+
+    member.equipment[SLOT_ARMOR] = equipment_encode(ITEM_TRAVELERS_BOOTS);
+    member.equipment[SLOT_RELIC] = equipment_encode(ITEM_VITAL_PENDANT);
+    CHECK(party_max_hp(member) == 20);
+    member.equipment[SLOT_ARMOR] = equipment_encode(ITEM_MOONWEAVE_ROBE);
+    member.equipment[SLOT_RELIC] = equipment_encode(ITEM_BALANCED_HOURGLASS);
+    CHECK(party_max_hp(member) == 14 && party_max_ap(member) == PARTY_BASE_AP + 2);
+}
+
+static void midgame_victory_equipment() {
+    game = {};
+    game.party.count = PARTY_CAPACITY;
+    for(auto& member : game.party.members)
+        member = party_new_member(NPC_ALDEN, MOVEMENT_STEP, ATTACK_STRIKE);
+    auto victory = board(BATTLE_PARTY, {
+        {1, 1, (ENEMY_ID)battle_party_id(0), BATTLE_PARTY, 6},
+        {2, 1, (ENEMY_ID)battle_party_id(1), BATTLE_PARTY, 3},
+        {3, 1, (ENEMY_ID)battle_party_id(2), BATTLE_PARTY, 5},
+        {4, 1, (ENEMY_ID)battle_party_id(3), BATTLE_PARTY, 5},
+        {5, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 0},
+    });
+    victory.ended = true;
+    victory.result = BATTLE_VICTORY;
+    auto& field = game.party.members[0];
+    auto& lunar = game.party.members[1];
+    auto& ember = game.party.members[2];
+    auto& dawn = game.party.members[3];
+    field.equipment[SLOT_ARMOR] = equipment_encode(ITEM_FIELD_ROBE);
+    lunar.equipment[SLOT_RELIC] = equipment_encode(ITEM_LUNAR_DIAL);
+    ember.equipment[SLOT_RELIC] = equipment_encode(ITEM_HEARTH_EMBER);
+    dawn.equipment[SLOT_RELIC] = equipment_encode(ITEM_DAWN_PENDANT);
+    lunar.ap = dawn.ap = 0;
+    battle_finish(victory);
+    CHECK(field.hp == 8 && lunar.hp == 6 && ember.hp == 7);
+    CHECK(lunar.ap == 1 && dawn.ap == 2);
+    victory.units[3].hp = 0;
+    battle_finish(victory);
+    CHECK(lunar.hp == 3 && ember.hp == 5 && dawn.hp == 0 && dawn.ap == 4);
+}
+
 int main() {
     equipment_attacks();
     equipment_moves_and_guards();
     equipment_victory_rewards();
+    midgame_attack_equipment();
+    midgame_movement_equipment();
+    midgame_defense_equipment();
+    midgame_victory_equipment();
     attack_perks();
     perk_victory_recovery();
     charge_perks();

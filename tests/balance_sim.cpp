@@ -62,6 +62,16 @@ constexpr char const* ITEM_NAMES[] = {
     "moon_shard",        "survivors_ribbon", "ferry_bead",     "thorn_ring",
     "grave_token",       "sluice_tally",     "shared_cup",     "lantern_wick",
     "tessas_rosette",    "split_button",
+    "iron_fang", "duelists_rapier", "jagged_halberd",
+    "vanguard_lance", "mercy_blade", "cleaver_axe",
+    "siege_hammer", "crag_bow", "sparring_mace",
+    "winch_hook", "rage_axe", "travelers_boots",
+    "guardian_crest", "iron_mail", "hare_boots",
+    "thornmail", "moonweave_robe", "wallguard_armor",
+    "tether_belt", "field_robe", "riveted_apron",
+    "dawn_pendant", "vital_pendant", "balanced_hourglass",
+    "lunar_dial", "siphon_tooth", "ram_horn",
+    "pack_totem", "hermits_coin", "hearth_ember",
 };
 static_assert(sizeof(ITEM_NAMES) / sizeof(*ITEM_NAMES) == ITEM_DEFINED_COUNT, "name every item");
 
@@ -339,7 +349,7 @@ void arrange(BattleState& state, STYLE style, uint8_t specials = BATTLE_SIGNATUR
 // ---- Playing --------------------------------------------------------------------------------
 
 void equip(uint8_t slot, int item) {
-    game.flags.set_flag((FLAG)(FLAG_ITEM_FIRST + item));
+    equipment_acquire((ITEM_ID)item);
     if(!equipment_equip(slot, (ITEM_ID)item))
         fail(std::string("cannot equip ") + ITEM_NAMES[item]);
 }

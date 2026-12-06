@@ -151,6 +151,14 @@ static uint8_t side_actions(BattleState const& state, BATTLE_TEAM team, uint8_t 
         UnitLimit const& limit = UNIT_LIMITS.classes[battle_rule_index(unit.id)];
         uint8_t most = (uint8_t)(limit.moves + opponents);
         uint8_t actions = limit.actions;
+        if((unit.id & BATTLE_PARTY_SOURCE) &&
+           !(unit.equipment_used() & (1 << SLOT_ARMOR)) &&
+           battle_rules(unit.id).movement_type == BATTLE_MOVEMENT_ORTHOGONAL &&
+           equipment_get(game.party.members[unit.id & ~BATTLE_PARTY_SOURCE], SLOT_ARMOR) ==
+               ITEM_HARE_BOOTS) {
+            total += BATTLE_MOVE_LIMIT + opponents;
+            continue;
+        }
         // Extended attacks and Trample can share a ray with moves past their usual limits.
         if(has_extended_attack(unit, battle_attack_class(unit.id)) ||
            (battle_movement_class(unit.id) == TRAMPLE_CLASS &&
@@ -1215,7 +1223,7 @@ int16_t battle_greedy_score(BattleState const& state, BattleAction action) {
     BattleEngagement engagement = battle_engagement(state, action.unit_index, action.destination);
     if(engagement.kills && engagement.kills == opponents)
         return GREEDY_WIN; // A winning sacrifice still wins.
-    uint8_t cost = battle_move_cost(actor, engagement.hits != 0);
+    uint8_t cost = battle_move_cost(actor, engagement.hits != 0, action.destination);
     bool falls = actor.hp <= cost;
     if(falls && battle_living(state, actor.team) == 1)
         return GREEDY_LOSS; // The side's last unit would fall without winning.

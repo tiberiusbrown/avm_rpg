@@ -1,6 +1,6 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 7`
+**Save format:** `SAVE_VERSION = 39`
 
 **Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home and The Missing Watchman.
 
@@ -144,7 +144,7 @@ then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
 
-The world flag indices are for save format 37.
+The world flag indices are for save format 39.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -162,47 +162,47 @@ The world flag indices are for save format 37.
 | 11 | `FLAG_MENU_JOURNAL` | The Journal hint, one frame after Go Home starts | Unlocks Journal; requires `HOME_STARTED` |
 | 12 | `FLAG_MENU_PARTY` | The Party hint after the class choice | Unlocks Party; the rat then chases; requires `CLASSES_CHOSEN` |
 | 13 | `FLAG_MENU_SUPPLIES` | Eliza's potion, once she has heard that the rat is gone (§2.3) | Unlocks Supplies; requires `RAT_REPORTED` |
-| 14–47 | `FLAG_ITEM_FIRST + ITEM_ID` | Equipment acquisition | One ownership bit for each of the 34 items |
-| 48–63 | `FLAG_ENEMY_FIRST` + 0–15 | Victory against an authored map enemy | Defeat slots for spawn indices 0–15. `FLAG_RAT_DEFEATED` = 48; requires `RAT_ACCEPTED` |
-| 64 | `FLAG_LIGHTS_OUT_CAVE_OPENED` | Pushing the boulder off the cave's entrance | Shows the hole and opens its passage; moves the boulder's site |
-| 65 | `FLAG_LIGHTS_OUT_CAVE_SOLVED` | All nine plates of the lights-out board down at once | Opens the gate and locks the board |
-| 66 | `FLAG_LIGHTS_OUT_CAVE_LOOTED` | Opening the chest behind the gate | The chest stays open and empty |
-| 67 | `FLAG_LASER_VAULT_SOLVED` | The turn that leads the beam into the receptor | Opens the vault gate, locks the mirrors and holds the solving arrangement (§7.4) |
-| 68 | `FLAG_LASER_VAULT_LOOTED` | Opening the vault's chest | The chest stays open and empty |
-| 69 | `FLAG_INN_ROOM_RESERVED` | Paying Corwin for a room; cleared by sleeping in the free room's bed | The bed rests the party (§4.4) |
-| 70 | `FLAG_INSCRIPTION_SHRINE_SOLVED` | Lighting the shrine's fourth seal in order | Opens both gates and holds the lantern, the wall, the seals and the dresser aside (§7.5) |
-| 71 | `FLAG_INSCRIPTION_SHRINE_LOOTED` | Opening the shrine's chest | The chest stays open and empty |
-| 72 | `FLAG_CRYSTAL_CAVE_SHORTCUT` | Stepping on the crystal cave's plate beside its vault | The plate stays down and the shortcut's gate open (§7.6) |
-| 73 | `FLAG_CRYSTAL_CAVE_LOOTED` | Opening the crystal cave's chest | The chest stays open and empty |
-| 74 | `FLAG_TROUBLE_STARTED` | Reporting the rat to Bram (`quest_start`) | Trouble Close to Home active; casts the clearing's creatures and shows its mark; requires `RAT_REPORTED` |
-| 75 | `FLAG_MINE_MARKING_SEEN` | Entering `MineMarkingSightRegion` after the creatures fall | Requires the clearing's defeat flags |
-| 76 | `FLAG_TROUBLE_REPORTED` | Telling Bram of the mark | Completes the quest; moves Bram aside; opens the countryside's creatures; requires `MINE_MARKING_SEEN` |
-| 77 | `FLAG_WATCHMAN_STARTED` | Bram's request in the same conversation (`quest_start`) | The Missing Watchman active; casts Garrick and the tower's creatures; requires `TROUBLE_REPORTED` |
-| 78 | `FLAG_GARRICK_FOUND` | First conversation with Garrick in the watchtower | Requires `WATCHMAN_STARTED` |
-| 79 | `FLAG_GARRICK_LEADING` | Garrick, after the tower is cleared | Garrick walks to the ruin; requires `GARRICK_FOUND` and the tower's defeat flags |
-| 80 | `FLAG_GARRICK_AT_RUINS` | Garrick's route `GarrickToRuins` completes | Requires `GARRICK_LEADING` |
-| 81 | `FLAG_RUINS_SEEN` | The scene at the ruin | Garrick moves beside the bridge; requires `GARRICK_AT_RUINS` |
-| 82 | `FLAG_WATCHMAN_REPORTED` | Bram's conversation after the ruin | Completes the quest; Garrick goes home and may join; requires `RUINS_SEEN` |
-| 83 | `FLAG_SOUTH_ROAD_CHEST_LOOTED` | Opening the countryside's chest | The chest stays open and empty; requires `TROUBLE_REPORTED` |
-| 84–95 | `FLAG_GARRICK_RECORD_FIRST` + 0–11 | `party_dismiss`; cleared by `party_recruit` | Garrick's level and perk ranks while out of the party (§5.1) |
-| 96–107 | `FLAG_BRENNA_RECORD_FIRST` + 0–11 | `party_dismiss`; cleared by `party_recruit` | Brenna's level and perk ranks while out of the party (§5.1) |
-| 108–123 | `FLAG_ENEMY_EXTRA_FIRST` + 0–15 | Victory against an authored map enemy | Defeat slots for spawn indices 16–31, cleared by The World Remembers for repeatable encounters |
-| 124 | `FLAG_RUNIC_CAVE_SOLVED` | The royal sarcophagus finishes a slide over both destination runes | Locks the blocks and opens the treasure gate permanently |
-| 125 | `FLAG_RUNIC_CAVE_LOOTED` | Opening the runic cave chest | The chest stays open and empty |
-| 126 | `FLAG_BARN_HATCH_REVEALED` | The barn crate completes its slide | The crate stays aside and the way down stays open |
-| 127 | `FLAG_BARN_CELLAR_SHORTCUT` | Stepping on the cellar's plate | The plate stays down and the shortcut gate stays retracted |
-| 128 | `FLAG_MINE_QUEST_STARTED` | Accepting Brenna's request (`quest_start`) | Clear the Mine active until `FLAG_MINE_QUEST_REPORTED` |
-| 129 | `FLAG_MINE_QUEST_REPORTED` | Telling Brenna that the mine is clear | Completes the quest; requires `MINE_QUEST_STARTED` |
-| 130 | `FLAG_MINE_GOBLIN_CHEST_LOOTED` | Opening the chest in the goblins' nook | The chest stays open and empty; opens only once the goblins' defeat flag is set |
-| 131 | `FLAG_MINE_LIGHTS_OUT_SOLVED` | All sixteen plates of the mine's lights-out board down at once | Opens the side gate and locks the board (§7.13) |
-| 132 | `FLAG_MINE_LIGHTS_OUT_LOOTED` | Opening the chest behind the side gate | The chest stays open and empty |
-| 133 | `FLAG_MINE_SHORTCUT` | Stepping on the plate of the rats' chamber | The plate stays down and the shortcut gate stays open |
-| 134–141 | `FLAG_ENEMY_LATE_FIRST` + 0–7 | Victory against an authored map enemy | Defeat slots for spawn indices 32–39, after the mine's flags. The rats' group is spawn 32 (bit 134) |
+| 14–77 | `FLAG_ITEM_FIRST + ITEM_ID` | Equipment acquisition | One ownership bit for each of the 64 items |
+| 78–93 | `FLAG_ENEMY_FIRST` + 0–15 | Victory against an authored map enemy | Defeat slots for spawn indices 0–15. `FLAG_RAT_DEFEATED` = 78; requires `RAT_ACCEPTED` |
+| 94 | `FLAG_LIGHTS_OUT_CAVE_OPENED` | Pushing the boulder off the cave's entrance | Shows the hole and opens its passage; moves the boulder's site |
+| 95 | `FLAG_LIGHTS_OUT_CAVE_SOLVED` | All nine plates of the lights-out board down at once | Opens the gate and locks the board |
+| 96 | `FLAG_LIGHTS_OUT_CAVE_LOOTED` | Opening the chest behind the gate | The chest stays open and empty |
+| 97 | `FLAG_LASER_VAULT_SOLVED` | The turn that leads the beam into the receptor | Opens the vault gate, locks the mirrors and holds the solving arrangement (§7.4) |
+| 98 | `FLAG_LASER_VAULT_LOOTED` | Opening the vault's chest | The chest stays open and empty |
+| 99 | `FLAG_INN_ROOM_RESERVED` | Paying Corwin for a room; cleared by sleeping in the free room's bed | The bed rests the party (§4.4) |
+| 100 | `FLAG_INSCRIPTION_SHRINE_SOLVED` | Lighting the shrine's fourth seal in order | Opens both gates and holds the lantern, the wall, the seals and the dresser aside (§7.5) |
+| 101 | `FLAG_INSCRIPTION_SHRINE_LOOTED` | Opening the shrine's chest | The chest stays open and empty |
+| 102 | `FLAG_CRYSTAL_CAVE_SHORTCUT` | Stepping on the crystal cave's plate beside its vault | The plate stays down and the shortcut's gate open (§7.6) |
+| 103 | `FLAG_CRYSTAL_CAVE_LOOTED` | Opening the crystal cave's chest | The chest stays open and empty |
+| 104 | `FLAG_TROUBLE_STARTED` | Reporting the rat to Bram (`quest_start`) | Trouble Close to Home active; casts the clearing's creatures and shows its mark; requires `RAT_REPORTED` |
+| 105 | `FLAG_MINE_MARKING_SEEN` | Entering `MineMarkingSightRegion` after the creatures fall | Requires the clearing's defeat flags |
+| 106 | `FLAG_TROUBLE_REPORTED` | Telling Bram of the mark | Completes the quest; moves Bram aside; opens the countryside's creatures; requires `MINE_MARKING_SEEN` |
+| 107 | `FLAG_WATCHMAN_STARTED` | Bram's request in the same conversation (`quest_start`) | The Missing Watchman active; casts Garrick and the tower's creatures; requires `TROUBLE_REPORTED` |
+| 108 | `FLAG_GARRICK_FOUND` | First conversation with Garrick in the watchtower | Requires `WATCHMAN_STARTED` |
+| 109 | `FLAG_GARRICK_LEADING` | Garrick, after the tower is cleared | Garrick walks to the ruin; requires `GARRICK_FOUND` and the tower's defeat flags |
+| 110 | `FLAG_GARRICK_AT_RUINS` | Garrick's route `GarrickToRuins` completes | Requires `GARRICK_LEADING` |
+| 111 | `FLAG_RUINS_SEEN` | The scene at the ruin | Garrick moves beside the bridge; requires `GARRICK_AT_RUINS` |
+| 112 | `FLAG_WATCHMAN_REPORTED` | Bram's conversation after the ruin | Completes the quest; Garrick goes home and may join; requires `RUINS_SEEN` |
+| 113 | `FLAG_SOUTH_ROAD_CHEST_LOOTED` | Opening the countryside's chest | The chest stays open and empty; requires `TROUBLE_REPORTED` |
+| 114–125 | `FLAG_GARRICK_RECORD_FIRST` + 0–11 | `party_dismiss`; cleared by `party_recruit` | Garrick's level and perk ranks while out of the party (§5.1) |
+| 126–137 | `FLAG_BRENNA_RECORD_FIRST` + 0–11 | `party_dismiss`; cleared by `party_recruit` | Brenna's level and perk ranks while out of the party (§5.1) |
+| 138–153 | `FLAG_ENEMY_EXTRA_FIRST` + 0–15 | Victory against an authored map enemy | Defeat slots for spawn indices 16–31, cleared by The World Remembers for repeatable encounters |
+| 154 | `FLAG_RUNIC_CAVE_SOLVED` | The royal sarcophagus finishes a slide over both destination runes | Locks the blocks and opens the treasure gate permanently |
+| 155 | `FLAG_RUNIC_CAVE_LOOTED` | Opening the runic cave chest | The chest stays open and empty |
+| 156 | `FLAG_BARN_HATCH_REVEALED` | The barn crate completes its slide | The crate stays aside and the way down stays open |
+| 157 | `FLAG_BARN_CELLAR_SHORTCUT` | Stepping on the cellar's plate | The plate stays down and the shortcut gate stays retracted |
+| 158 | `FLAG_MINE_QUEST_STARTED` | Accepting Brenna's request (`quest_start`) | Clear the Mine active until `FLAG_MINE_QUEST_REPORTED` |
+| 159 | `FLAG_MINE_QUEST_REPORTED` | Telling Brenna that the mine is clear | Completes the quest; requires `MINE_QUEST_STARTED` |
+| 160 | `FLAG_MINE_GOBLIN_CHEST_LOOTED` | Opening the chest in the goblins' nook | The chest stays open and empty; opens only once the goblins' defeat flag is set |
+| 161 | `FLAG_MINE_LIGHTS_OUT_SOLVED` | All sixteen plates of the mine's lights-out board down at once | Opens the side gate and locks the board (§7.13) |
+| 162 | `FLAG_MINE_LIGHTS_OUT_LOOTED` | Opening the chest behind the side gate | The chest stays open and empty |
+| 163 | `FLAG_MINE_SHORTCUT` | Stepping on the plate of the rats' chamber | The plate stays down and the shortcut gate stays open |
+| 164–171 | `FLAG_ENEMY_LATE_FIRST` + 0–7 | Victory against an authored map enemy | Defeat slots for spawn indices 32–39, after the mine's flags. The rats' group is spawn 32 (bit 164) |
 
-`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 48`, `FLAG_ENEMY_EXTRA_FIRST = 108`,
-`FLAG_ENEMY_LATE_FIRST = 134`, and `FLAG_COUNT = 142`. The flag set occupies eighteen bytes.
-The mine's skeleton, goblins and rats are spawns 30, 31 and 32 (bits 122, 123 and 134). Defeat
-bits 49–50 are the clearing's group, 51–52 the watchtower's, and 57 the Stone Guardian's (§6.3).
+`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 138`,
+`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 172`. The flag set occupies 22 bytes.
+The mine's skeleton, goblins, and rats are spawns 30, 31, and 32 (bits 152, 153, and 164).
+Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 the Stone Guardian's (§6.3).
 
 ### 1.5 Saved fields and transient state
 
@@ -248,7 +248,9 @@ bits 49–50 are the clearing's group, 51–52 the watchtower's, and 57 the Ston
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current format, 37. It uses 12 bits each for Garrick and Brenna's dismissal records.
+  current development format, 39. Format 39 groups all equipment ownership bits into one range
+  and shifts the flags that follow it. Format 38 adds 30 midgame ownership flags and grows the
+  world flag set by four bytes. Garrick and Brenna each use 12 bits for their dismissal records.
   Format 35 adds `NPC_BRENNA`, `NPC_TOBIN` and `NPC_HALE`, which move every
   enemy identity up by three, `QUEST_CLEAR_THE_MINE`, six world flags and eight late defeat bits,
   which widen the flag set to eighteen bytes. It adds `AREA_SOUTHERN_MINE`, widens the village
@@ -541,7 +543,7 @@ the tile does nothing.
 
 ### 4.1 Equipment item catalog
 
-Ownership is one persistent bit per `ITEM_ID` (`FLAG_ITEM_FIRST + ID`). Each member has
+Ownership is one persistent bit per `ITEM_ID` (`equipment_flag(ID)`). Each member has
 one weapon, armor, and relic slot. A slot stores zero for empty or the item ID plus one.
 Each owned item has at most one wearer. A transfer clears the previous wearer's slot.
 Both members must be conscious for a transfer. Equipping and unequipping also require a
@@ -600,7 +602,8 @@ and `ITEM_GUARD_VEST` (§7.13), and Foreman Brenna gives `ITEM_LANTERN_WICK` for
 | `ITEM_TESSAS_ROSETTE` | 32 | Relic | +1 maximum HP. A Revive used on the wearer returns them to up to 7 HP. |
 | `ITEM_SPLIT_BUTTON` | 33 | Relic | If the wearer finishes a victory at exactly 1 HP, restore 4 HP to them. |
 
-Normal weapon effects modify the selected normal attack target. Range for equipment checks
+Normal weapon damage bonuses modify the selected normal attack target unless the item names
+additional targets. Range for equipment checks
 counts orthogonal grid steps. Cover means sharing an edge with blocked terrain. For a
 single engagement target, use the lowest pre-hit HP among adjacent enemies, breaking ties by
 battle-unit index. Scout Sandals and Ash Cloak spend their activation only when the move
@@ -617,8 +620,47 @@ including on a fallen wearer, subject to wallet capacity.
 
 #### Midgame
 
-Ideas only. Iron Fang, Traveler's Boots, Dawn Pendant, and Vital Pendant are listed in the
-[midgame proposals](ideas_for_items_perks_abilities.md#midgame).
+All 30 entries have engine support. There are no acquisition sources for these items.
+
+| `ITEM_ID` | ID | Slot | Implemented effect |
+|---|---:|---|---|
+| `ITEM_IRON_FANG` | 34 | Weapon | Normal and special attacks deal +1 damage to their primary target. |
+| `ITEM_DUELISTS_RAPIER` | 35 | Weapon | Normal hits deal +2 damage if the target has no adjacent enemy allies. |
+| `ITEM_JAGGED_HALBERD` | 36 | Weapon | Each move deals +1 engagement damage to every adjacent enemy that was already injured. |
+| `ITEM_VANGUARD_LANCE` | 37 | Weapon | The first move with an orthogonally adjacent enemy at the landing deals +3 engagement damage to one such enemy. |
+| `ITEM_MERCY_BLADE` | 38 | Weapon | Normal hits deal +1 damage. The first normal hit that defeats its primary target heals the surviving wielder for 2 HP. |
+| `ITEM_CLEAVER_AXE` | 39 | Weapon | A normal hit also deals 1 damage to every enemy adjacent to the target's original cell. |
+| `ITEM_SIEGE_HAMMER` | 40 | Weapon | Normal hits deal +2 damage to targets adjacent to a solid obstacle. |
+| `ITEM_CRAG_BOW` | 41 | Weapon | The first normal hit from at least three cells away deals +3 damage. |
+| `ITEM_SPARRING_MACE` | 42 | Weapon | Normal hits deal +2 damage if the wielder is adjacent to a living ally. |
+| `ITEM_WINCH_HOOK` | 43 | Weapon | After a move that spans at least two cells along either axis, push each surviving enemy still adjacent to the landing one cell directly away if its landing cell is open. |
+| `ITEM_RAGE_AXE` | 44 | Weapon | Normal hits deal +2 damage at or below half HP. |
+| `ITEM_TRAVELERS_BOOTS` | 45 | Armor | +4 maximum HP. |
+| `ITEM_GUARDIAN_CREST` | 46 | Armor | Reduce the first enemy hit each battle by 3 damage. |
+| `ITEM_IRON_MAIL` | 47 | Armor | Reduce enemy hits by 1 damage. Longer moves that span at least two cells along either axis cost 1 extra HP. |
+| `ITEM_HARE_BOOTS` | 48 | Armor | The first straight orthogonal walk each battle may land one cell beyond its usual range if the entire path is clear. An ordinary first walk also spends the use. Leaps, vaults, and glides use their usual ranges. |
+| `ITEM_THORNMAIL` | 49 | Armor | After the first hit from an adjacent enemy, deal 3 damage back to the attacker if the wearer survives. |
+| `ITEM_MOONWEAVE_ROBE` | 50 | Armor | +2 maximum HP and +1 maximum AP. |
+| `ITEM_WALLGUARD_ARMOR` | 51 | Armor | Reduce enemy hits by 1 damage while next to a solid obstacle. |
+| `ITEM_TETHER_BELT` | 52 | Armor | Cancel the first legal forced displacement of the wearer from an enemy attack. Damage still resolves. A canceled swap leaves both units in place. |
+| `ITEM_FIELD_ROBE` | 53 | Armor | After winning at or below half HP, the conscious wearer recovers 2 HP. |
+| `ITEM_RIVETED_APRON` | 54 | Armor | +3 maximum HP. Reduce the first hit from an adjacent enemy by 2 damage. Hits from enemies two or more cells away deal +1 damage. |
+| `ITEM_DAWN_PENDANT` | 55 | Relic | Recover 1 additional AP after each victory, up to maximum AP. |
+| `ITEM_VITAL_PENDANT` | 56 | Relic | +4 maximum HP. |
+| `ITEM_BALANCED_HOURGLASS` | 57 | Relic | +1 maximum AP. The first normal hit each battle deals +1 damage. |
+| `ITEM_LUNAR_DIAL` | 58 | Relic | Restore 2 HP to the conscious wearer after victory if they finished the battle at 0 AP before victory recovery. |
+| `ITEM_SIPHON_TOOTH` | 59 | Relic | Heal the surviving wearer for 3 HP the first time their normal hit defeats its primary target with at least 3 HP before damage. |
+| `ITEM_RAM_HORN` | 60 | Relic | On the first move that deals engagement damage, push each surviving enemy still adjacent to the landing one cell directly away if its landing cell is open. |
+| `ITEM_PACK_TOTEM` | 61 | Relic | If at least two other living party members are adjacent to the target, the wearer's normal hit deals +4 damage. |
+| `ITEM_HERMITS_COIN` | 62 | Relic | Normal attacks deal +2 damage while the wearer is the only conscious party member on the battlefield. |
+| `ITEM_HEARTH_EMBER` | 63 | Relic | If the whole deployed party survives, the conscious wearer heals 2 HP and the conscious other member with the most missing HP heals 1 HP. Break ties by party order. |
+
+Direct-hit armor uses the primary hit. Thornmail reflects after primary damage if the
+wearer survives. Tether Belt also covers displacement attached to secondary attack hits.
+Winch Hook and Ram Horn resolve after engagement damage and movement perks. Each enemy can
+be pushed one cell by the equipment in a single move, even if both items activate. Recovery
+effects read the victory snapshot before AP recovery and XP awards. HP and AP recovery cap
+at the affected member's maximum.
 
 #### Late game
 
