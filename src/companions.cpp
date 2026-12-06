@@ -3,28 +3,45 @@
 #include "runtime_workspace.h"
 #include "world_assets.h"
 
+#include <bit>
 #include <string.h>
 
 namespace {
 
-constexpr uint8_t SEARCH_LIMIT = 28;
+struct TileCoordinates {
+    uint8_t x, y;
+
+    PixelPos pixels() const {
+        return {(uint16_t)(x * TILE), (uint16_t)(y * TILE)};
+    }
+
+    bool operator==(TileCoordinates const&) const = default;
+};
+
+TileCoordinates coordinates(TilePos tile) {
+    return {tile.x, tile.y};
+}
+
+// A planned step always ends on a tile origin. An interrupted step can stop anywhere.
+inline constexpr uint8_t NO_TARGET = UINT8_MAX;
+static_assert(MAX_MAP_WIDTH < NO_TARGET);
 
 struct Follower {
     Actor actor;
-    PixelPos next;
-    bool use_exit, idle_stay, settled;
-    uint8_t route_length, sprite_row;
-    uint8_t route[SEARCH_LIMIT / 4];
+    TileCoordinates next;
+    bool use_exit : 1;
+    bool idle_stay : 1;
+    bool settled : 1;
+    uint8_t sprite_row : std::bit_width(((unsigned)ACTOR_ROW_COUNT - 1) | 1u);
 };
 
 Follower followers[COMPANION_CAPACITY];
+constexpr CompanionRouting& routing = runtime_workspace.explore.companions;
+constexpr CompanionSearch& search = routing.search;
 DIRECTION formation_facing;
-PixelPos exclusion_entry, exclusion_exit;
+TileCoordinates exclusion_entry, exclusion_exit;
 constexpr uint8_t IDLE_PAUSE = 125;
 uint8_t idle_frames, idle_slot;
-uint8_t last_cache_x, last_cache_y;
-bool cache_has_exclusion;
-CompanionExclusionMap exclusions;
 
 TilePos feet(uint16_t x, uint16_t y) {
     return {game.area, (uint8_t)((x + FOOT_CENTER_X) >> TILE_SHIFT),
@@ -36,7 +53,7 @@ TilePos feet(Actor const& actor) {
 }
 
 PixelPos center(TilePos tile) {
-    return {(uint16_t)(tile.x * TILE), (uint16_t)(tile.y * TILE)};
+    return coordinates(tile).pixels();
 }
 
 inline __attribute__((always_inline)) TilePos adjacent(TilePos tile, uint8_t direction) {
@@ -62,7 +79,7 @@ bool walkable(TilePos tile) {
     if(terrain == TILE_OUTSIDE || tile_solid(terrain) || tile_portal(terrain))
         return false;
 #endif
-    return !cache_has_exclusion || !excluded_at(exclusions, tile);
+    return !routing.cache_has_exclusion || !excluded_at(routing.exclusions, tile);
 }
 
 bool in_cache(TilePos tile) {
@@ -84,8 +101,8 @@ bool feet_on(TilePos tile, uint16_t x, uint16_t y) {
 bool claimed(TilePos tile, uint8_t index) {
     for(uint8_t i = 0; i < companion_count(); ++i) {
         Follower const& other = followers[i];
-        if(i != index && (feet_on(tile, other.actor.x, other.actor.y) ||
-                          feet_on(tile, other.next.x, other.next.y)))
+        if(i != index && (other.next == coordinates(tile) ||
+                          feet_on(tile, other.actor.x, other.actor.y)))
             return true;
     }
     return false;
@@ -125,7 +142,7 @@ RPG_NOINLINE bool arrive(Follower& follower, TilePos player, uint8_t index) {
 
     PixelPos origin{follower.actor.x, follower.actor.y};
     if(follower.use_exit) {
-        origin = exclusion_exit;
+        origin = exclusion_exit.pixels();
         if(npc_visible(origin.x, origin.y))
             return false;
     }
@@ -168,9 +185,9 @@ RPG_NOINLINE bool arrive(Follower& follower, TilePos player, uint8_t index) {
     PixelPos const spot = center(landing);
     DIRECTION const inward = (DIRECTION)((side + 2) & 3);
     follower.actor = {spot.x, spot.y, inward, 0};
-    follower.next = center(adjacent(landing, inward));
+    follower.next = coordinates(adjacent(landing, inward));
     follower.use_exit = follower.idle_stay = follower.settled = false;
-    follower.route_length = 0;
+    routing.routes[index].length = 0;
     return true;
 }
 
@@ -209,33 +226,12 @@ constexpr uint8_t SEARCH_STEPS_PER_FRAME = 4;
 constexpr uint8_t NO_ROUTE = 5;
 // Pack the column in the low nibble so the incremental search can step between cells without
 // division or remainder. Unused columns let a horizontal step wrap safely into a rejected key.
-constexpr uint8_t SEARCH_STRIDE = 16;
+constexpr uint8_t SEARCH_STRIDE = COMPANION_SEARCH_STRIDE;
 constexpr int8_t SEARCH_DELTA[] PROGMEM = {-SEARCH_STRIDE, 1, SEARCH_STRIDE, -1};
 static_assert(CACHE_WIDTH < SEARCH_STRIDE && SEARCH_STRIDE * CACHE_HEIGHT < 256);
 
-// A single detour search is shared. The queue uses the window origin at the start of the search;
-// each discovered tile still has to be present and open in the current world window.
-struct Search {
-    TilePos want;
-    uint8_t slot, origin_x, origin_y;
-    uint8_t head, tail, direction, distance;
-    uint8_t routes[SEARCH_STRIDE * CACHE_HEIGHT / 2];
-    uint8_t queue[SEARCH_LIMIT];
-
-    uint8_t route_at(uint8_t key) const {
-        uint8_t const pair = routes[key >> 1];
-        return (key & 1) ? pair >> 4 : pair & 15;
-    }
-
-    void mark(uint8_t key, uint8_t route) {
-        // Each neighbor is marked once. The root marker, blocked marker, and four
-        // parent directions all fit in a nibble.
-        routes[key >> 1] |= (key & 1) ? (uint8_t)(route << 4) : route;
-    }
-};
-
-Search search;
-
+// The shared queue is relative to the window where the search started. Each discovered tile
+// still has to be present and open in the current world window.
 uint8_t search_key(TilePos tile) {
     uint8_t const x = (uint8_t)(tile.x - search.origin_x);
     uint8_t const y = (uint8_t)(tile.y - search.origin_y);
@@ -251,24 +247,26 @@ uint8_t tile_distance(TilePos from, TilePos to) {
 void aim(Follower& follower, TilePos start, TilePos next) {
     PixelPos const aligned = center(start);
     bool const centered = follower.actor.x == aligned.x && follower.actor.y == aligned.y;
-    follower.next = centered ? center(next) : aligned;
+    follower.next = coordinates(centered ? next : start);
 }
 
-RPG_NOINLINE void take_route_step(Follower& follower, TilePos start) {
-    uint8_t const step_index = (uint8_t)(follower.route_length - 1);
+RPG_NOINLINE void take_route_step(uint8_t index, TilePos start) {
+    auto& follower = followers[index];
+    auto& route = routing.routes[index];
+    uint8_t const step_index = (uint8_t)(route.length - 1);
     DIRECTION const step =
-        (DIRECTION)((follower.route[step_index >> 2] >> ((step_index & 3) * 2)) & 3);
+        (DIRECTION)((route.steps[step_index >> 2] >> ((step_index & 3) * 2)) & 3);
     TilePos const next = adjacent(start, step);
     if(!walkable(next)) {
-        follower.route_length = 0;
+        route.length = 0;
         return;
     }
     PixelPos const aligned = center(start);
     if(follower.actor.x == aligned.x && follower.actor.y == aligned.y) {
-        --follower.route_length;
-        follower.next = center(next);
+        --route.length;
+        follower.next = coordinates(next);
     } else {
-        follower.next = aligned;
+        follower.next = coordinates(start);
     }
 }
 
@@ -325,16 +323,16 @@ RPG_NOINLINE void plan_step(uint8_t index, TilePos start, TilePos want) {
     search.mark(key, NO_ROUTE);
 }
 
-RPG_NOINLINE void keep_route(Follower& follower, uint8_t key) {
+RPG_NOINLINE void keep_route(CompanionRoute& detour, uint8_t key) {
     // Store the walk backwards, two bits per step. Taking the whole detour avoids immediately
     // reversing its first step when that step temporarily takes us farther from Alden.
     for(uint8_t length = 0, route = search.route_at(key); route != NO_ROUTE;
         ++length, route = search.route_at(key)) {
         uint8_t const dir = (uint8_t)(route - 1);
         if(!(length & 3))
-            follower.route[length >> 2] = 0;
-        follower.route[length >> 2] |= (uint8_t)(dir << ((length & 3) * 2));
-        follower.route_length = (uint8_t)(length + 1);
+            detour.steps[length >> 2] = 0;
+        detour.steps[length >> 2] |= (uint8_t)(dir << ((length & 3) * 2));
+        detour.length = (uint8_t)(length + 1);
         key = (uint8_t)(key - SEARCH_DELTA[dir]);
     }
 }
@@ -353,7 +351,7 @@ RPG_NOINLINE void advance_search() {
             if(walkable(next)) {
                 search.mark(key, (uint8_t)(dir + 1));
                 if(tile_distance(next, search.want) < search.distance) {
-                    keep_route(followers[search.slot - 1], key);
+                    keep_route(routing.routes[search.slot - 1], key);
                     search.slot = 0;
                     return;
                 }
@@ -367,7 +365,7 @@ RPG_NOINLINE void advance_search() {
             search.direction = 0;
             ++search.head;
         }
-        if(search.head == search.tail || search.tail == SEARCH_LIMIT)
+        if(search.head == search.tail || search.tail == COMPANION_SEARCH_LIMIT)
             search.slot = 0;
         if(!probes)
             return;
@@ -397,23 +395,27 @@ bool foot_clear(PixelPos pos, DIRECTION direction) {
 }
 
 bool at_target(Follower const& follower) {
-    return follower.actor.x == follower.next.x && follower.actor.y == follower.next.y;
+    if(follower.next.x == NO_TARGET)
+        return true;
+    PixelPos const target = follower.next.pixels();
+    return follower.actor.x == target.x && follower.actor.y == target.y;
 }
 
-RPG_NOINLINE void advance(Follower& follower) {
+RPG_NOINLINE void advance(Follower& follower, CompanionRoute& route) {
     auto& actor = follower.actor;
+    PixelPos const target = follower.next.pixels();
     PixelPos step{actor.x, actor.y};
-    if(step.x != follower.next.x) {
-        actor.facing = step.x < follower.next.x ? EAST : WEST;
+    if(step.x != target.x) {
+        actor.facing = step.x < target.x ? EAST : WEST;
         step.x = (uint16_t)(step.x + (actor.facing == EAST ? 1 : -1));
     } else {
-        actor.facing = step.y < follower.next.y ? SOUTH : NORTH;
+        actor.facing = step.y < target.y ? SOUTH : NORTH;
         step.y = (uint16_t)(step.y + (actor.facing == SOUTH ? 1 : -1));
     }
     if(!foot_clear(step, actor.facing)) {
         actor.walking = 0;
-        follower.next = {actor.x, actor.y};
-        follower.route_length = 0;
+        follower.next.x = NO_TARGET;
+        route.length = 0;
         return;
     }
     actor.x = step.x;
@@ -424,7 +426,7 @@ RPG_NOINLINE void advance(Follower& follower) {
 RPG_NOINLINE void idle_step(Follower& follower, TilePos player, uint8_t index) {
     TilePos const start = feet(follower.actor);
     PixelPos const aligned = center(start);
-    if(follower.route_length || tile_distance(start, player) > 2 || follower.actor.x != aligned.x ||
+    if(routing.routes[index].length || tile_distance(start, player) > 2 || follower.actor.x != aligned.x ||
        follower.actor.y != aligned.y)
         return;
 
@@ -435,7 +437,7 @@ RPG_NOINLINE void idle_step(Follower& follower, TilePos player, uint8_t index) {
         TilePos const next = adjacent(start, dir);
         if(next != player && tile_distance(next, player) <= 2 && walkable(next) &&
            preferred(next, index)) {
-            follower.next = center(next);
+            follower.next = coordinates(next);
             follower.idle_stay = true;
             follower.settled = false;
             return;
@@ -447,9 +449,9 @@ void place(uint8_t index, Actor const& actor) {
     auto& follower = followers[index];
     follower.actor = actor;
     follower.actor.walking = 0;
-    follower.next = {actor.x, actor.y};
+    follower.next.x = NO_TARGET;
     follower.use_exit = follower.idle_stay = follower.settled = false;
-    follower.route_length = 0;
+    routing.routes[index].length = 0;
     follower.sprite_row = npc_definition(companion_id(index))->sprite_row;
 }
 
@@ -484,16 +486,17 @@ void companion_join() {
 
 void companion_remove(uint8_t index) {
     search.slot = 0;
-    for(uint8_t i = index; i + 1 < companion_count(); ++i)
+    for(uint8_t i = index; i + 1 < companion_count(); ++i) {
         followers[i] = followers[i + 1];
+        routing.routes[i] = routing.routes[i + 1];
+    }
 }
 
 void companions_regroup() {
     formation_facing = game.player.facing;
-    search.slot = 0;
-    exclusion_entry.x = UINT16_MAX;
+    routing.reset();
+    exclusion_entry.x = NO_TARGET;
     idle_frames = idle_slot = 0;
-    last_cache_x = last_cache_y = UINT8_MAX;
     for(uint8_t i = 0; i < companion_count(); ++i)
         place(i, game.player);
 }
@@ -504,35 +507,36 @@ RPG_NOINLINE void companions_update() {
         return;
 
     // The map is fixed per area. Empty windows skip the tile query during route and step checks.
-    bool const window_shifted = cache.origin_tx != last_cache_x || cache.origin_ty != last_cache_y;
+    bool const window_shifted = cache.origin_tx != routing.last_cache_x ||
+                                cache.origin_ty != routing.last_cache_y;
+    auto& exclusions = routing.exclusions;
     if(window_shifted) {
-        if(last_cache_x == UINT8_MAX)
+        if(routing.last_cache_x == UINT8_MAX)
             memcpy_P(&exclusions, &COMPANION_EXCLUSIONS[game.area], sizeof(exclusions));
-        last_cache_x = cache.origin_tx;
-        last_cache_y = cache.origin_ty;
-        cache_has_exclusion = exclusions.width && last_cache_x < exclusions.x + exclusions.width &&
-                              last_cache_y < exclusions.y + exclusions.height &&
-                              last_cache_x + CACHE_WIDTH > exclusions.x &&
-                              last_cache_y + CACHE_HEIGHT > exclusions.y;
+        routing.last_cache_x = cache.origin_tx;
+        routing.last_cache_y = cache.origin_ty;
+        routing.cache_has_exclusion = exclusions.width && cache.origin_tx < exclusions.x + exclusions.width &&
+                                      cache.origin_ty < exclusions.y + exclusions.height &&
+                                      cache.origin_tx + CACHE_WIDTH > exclusions.x &&
+                                      cache.origin_ty + CACHE_HEIGHT > exclusions.y;
     }
     TilePos const player = feet(game.player);
     bool const player_moved = player != game.previous_player_tile;
-    bool const excluded = cache_has_exclusion && excluded_at(exclusions, player);
+    bool const excluded = routing.cache_has_exclusion && excluded_at(exclusions, player);
     if(player_moved &&
        excluded != (game.previous_player_tile.area == game.area &&
                     excluded_at(exclusions, game.previous_player_tile))) {
         search.slot = 0;
         if(excluded)
-            exclusion_entry = center(game.previous_player_tile);
+            exclusion_entry = coordinates(game.previous_player_tile);
         else
-            exclusion_exit = center(player);
+            exclusion_exit = coordinates(player);
         for(uint8_t i = 0; i < count; ++i) {
             auto& follower = followers[i];
             if(!excluded)
-                follower.use_exit =
-                    exclusion_entry.x != exclusion_exit.x || exclusion_entry.y != exclusion_exit.y;
-            follower.route_length = 0;
-            follower.next = {follower.actor.x, follower.actor.y};
+                follower.use_exit = exclusion_entry != exclusion_exit;
+            routing.routes[i].length = 0;
+            follower.next.x = NO_TARGET;
             follower.actor.walking = 0;
         }
     }
@@ -564,6 +568,7 @@ RPG_NOINLINE void companions_update() {
     uint8_t const turn = game.ticks & 3;
     for(uint8_t i = 0; i < count; ++i) {
         auto& follower = followers[i];
+        auto& route = routing.routes[i];
         bool stopped = at_target(follower);
         if(stopped)
             follower.actor.walking = 0;
@@ -594,8 +599,8 @@ RPG_NOINLINE void companions_update() {
                 }
                 if(!follower.settled && !follower.idle_stay) {
                     planned = true;
-                    if(follower.route_length) {
-                        take_route_step(follower, start);
+                    if(route.length) {
+                        take_route_step(i, start);
                     } else {
                         plan_step(i, start, formation_spot(player, i));
                     }
@@ -604,7 +609,7 @@ RPG_NOINLINE void companions_update() {
             }
         }
         if(!stopped)
-            advance(follower);
+            advance(follower, route);
     }
     if(!window_shifted && !planned && search.slot)
         advance_search();

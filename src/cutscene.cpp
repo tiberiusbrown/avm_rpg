@@ -6,6 +6,7 @@
 #include "runtime_workspace.h"
 
 #include <avm.h>
+#include <new>
 
 // The stage owns the runtime workspace while a cutscene plays.
 static constexpr CutsceneStage& stage = runtime_workspace.cutscene;
@@ -366,6 +367,7 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
     bool finished = true;
     skip_prompt = false;
     input_sync();
+    ::new (&runtime_workspace.cutscene) CutsceneStage;
     cutscene_playing = true;
     switch(scene) {
         case CUTSCENE_OPENING:
@@ -386,6 +388,7 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
     game.dimensions = dimensions;
     game.ticks = ticks;
     // The stage overwrote the runtime workspace, as a battle does.
+    resume_exploration_workspace();
     quest_resume_after_battle();
     world_reclaim_workspace();
     input_sync();

@@ -8,6 +8,7 @@
 #include "sfx.h"
 
 #include <avm.h>
+#include <new>
 #include <stdio.h>
 #include <string.h>
 
@@ -43,53 +44,13 @@ static constexpr uint8_t CURSOR_MARGIN = 3;
 // Frames per dash-phase step.
 static constexpr uint8_t CURSOR_DASH_FRAMES = 6;
 
-// The logical cell is what input moves. The rendered origin eases toward that cell, so the two are
-// tracked independently. Rendered coordinates are in CURSOR_SUBPIXELS units.
-struct Cursor {
-    uint8_t cell;
-    int16_t x, y;
-    uint8_t phase;
-    uint8_t frames;
-};
+using Cursor = BattleScreen::Cursor;
 
 enum SCREEN_MOTION : uint8_t {
     MOTION_STILL, MOTION_WALK, MOTION_LEAP, MOTION_CHARGE, MOTION_VAULT, MOTION_GLIDE, MOTION_SHOT
 };
 
 static constexpr uint8_t SLIDE_FRAMES = 8;
-
-// One blocking battle owns this fixed screen. Keeping it off the call stack leaves room for
-// full-byte HP and the AI while staying within the guest's 256-byte stack budget.
-struct BattleScreen {
-    BattleState state;
-    Cursor cursor;
-    // The unit drawn at an offset from its cell: a walker, or an attacker lunging at its victim.
-    // BATTLE_NO_UNIT when none. Only one unit is offset at a time.
-    uint8_t mover;
-    // The mover's drawn offset from its destination for a move, or from its animated cell for a lunge.
-    int8_t mover_dx, mover_dy;
-    // During movement, a wind-up, or a projectile flight, units about to flash stay visible.
-    uint8_t motion; // SCREEN_MOTION
-    // Bit i is set for each unit flashing after damage.
-    uint8_t flashing;
-    // HP change by unit. An unflashed value records healing.
-    uint8_t damage[BATTLE_UNIT_CAPACITY];
-    // Presentation only. Keep the original cells visible until contact, then interpolate every
-    // forced displacement together. Formation moves and swaps also slide from these cells.
-    uint8_t origin[BATTLE_UNIT_CAPACITY];
-    uint8_t slide;
-    uint8_t actor, victim;
-    uint8_t attack;
-    BATTLE_ATTACK_CHOICE choice;
-    char attack_banner[40];
-    uint8_t banner_width, banner_y;
-    // Animation clock in frames. A walk advances it for the walking pose, and a flash counts it for
-    // the flash phase. A walk and a flash never run together, so one clock serves both. It wraps at
-    // 256, which keeps the pose cycle whole.
-    uint8_t ticks;
-    // The enemy and highlighted option of an attack offer. Zero rows means it is closed.
-    uint8_t offer_cell, offer_choice, offer_rows;
-};
 
 #ifdef RPG_DEVICE_QA
 extern "C" {
@@ -98,9 +59,8 @@ volatile BATTLE_QA_PHASE battle_qa_ready;
 }
 #endif
 
-// The screen stays outside the runtime workspace, so dialog can draw the board while the battle's
-// search owns that workspace. battle_running says whether a battle is in progress.
-static BattleScreen active_screen;
+// Dialog can draw the battle screen while the AI uses the rest of the battle workspace.
+static constexpr BattleScreen& active_screen = runtime_workspace.battle.screen;
 static bool battle_running;
 
 // A battle panel: a black interior inside a one-pixel white outline, with a one-pixel black outline
@@ -1036,6 +996,7 @@ static void close_battle() {
     battle_running = false;
     RPG_QA_MARK(battle_qa_ready = BATTLE_QA_BUSY);
     RPG_QA_MARK(battle_qa_state = nullptr);
+    resume_exploration_workspace();
 }
 
 RPG_NOINLINE static PLAY_EXIT show_battle_result(BattleScreen const& screen) {
@@ -1073,14 +1034,6 @@ PLAY_EXIT battle_show(BattleEncounter const PROGMEM* encounter) {
 
     // Deploying and fading out take more than one frame's work.
     RPG_QA_MARK(rpg_qa_frame_transition());
-    // Battles cannot nest; reuse the one fixed screen, clearing it on every entry.
-    BattleScreen& screen = active_screen;
-    screen = {};
-    screen.slide = SLIDE_FRAMES;
-    BattleState& state = screen.state;
-    battle_begin(state, encounter);
-    RPG_QA_MARK(battle_qa_ready = BATTLE_QA_BUSY);
-    RPG_QA_MARK(battle_qa_state = &state);
     // The platform sets these at startup, and dialog sets them to the same values.
     avm_set_text_font(AVM_FONT_BR5D);
     avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
@@ -1088,15 +1041,23 @@ PLAY_EXIT battle_show(BattleEncounter const PROGMEM* encounter) {
     input_wait_release(BTN_ALL);
     music_play(MUSIC_BATTLE);
 
+    // Draw the outgoing world before starting the battle member of the workspace.
+    fade_world_out();
+    ::new (&runtime_workspace.battle) BattleWorkspace;
+    BattleScreen& screen = active_screen;
+    screen = {};
+    screen.slide = SLIDE_FRAMES;
+    BattleState& state = screen.state;
+    battle_begin(state, encounter);
+    RPG_QA_MARK(battle_qa_ready = BATTLE_QA_BUSY);
+    RPG_QA_MARK(battle_qa_state = &state);
+
     // The cursor starts on the first hero, already settled there, so the battle does not open with
     // a sweep across the board.
     uint8_t first = state.units[0].cell;
     screen.cursor =
         Cursor{first, cursor_subpixel(cell_x(first)), cursor_subpixel(cell_y(first)), 0, 0};
     screen.mover = BATTLE_NO_UNIT;
-    // The world fades out while exploration still owns the runtime workspace. Once it is dark, the
-    // battle takes the workspace over, and dialog draws the board until the battle ends.
-    fade_world_out();
     battle_running = true;
     fade_battle_in(screen);
     if(!state.ended) {

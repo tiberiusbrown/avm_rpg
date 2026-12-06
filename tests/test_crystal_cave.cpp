@@ -30,6 +30,7 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include <new>
 #include <vector>
 
 namespace {
@@ -851,6 +852,28 @@ static void open_formation() {
         walking_frames += walking;
     }
     CHECK(walking_frames > 0 && walking_frames < 100);
+
+    Actor before[COMPANION_CAPACITY];
+    for(uint8_t i = 0; i < companion_count(); ++i)
+        before[i] = companion_actor(i);
+    // A cutscene reuses exploration RAM. Reclaiming it discards the old routing while preserving
+    // the followers drawn on either side of the fade.
+    auto& stage = *::new (&runtime_workspace.cutscene) CutsceneStage;
+    stage_reset(stage, {});
+    resume_exploration_workspace();
+    quest_resume_after_battle();
+    world_reclaim_workspace();
+    for(uint8_t i = 0; i < companion_count(); ++i) {
+        Actor const& after = companion_actor(i);
+        CHECK(after.x == before[i].x && after.y == before[i].y && after.facing == before[i].facing);
+    }
+    for(uint8_t frame = 0; frame < TILE; ++frame) {
+        for(uint8_t i = 0; i < companion_count(); ++i)
+            before[i] = companion_actor(i);
+        game_update(BTN_RIGHT);
+        for(uint8_t i = 0; i < companion_count(); ++i)
+            CHECK(!check_follower_step(before[i], i));
+    }
 }
 
 static void offscreen_arrival_and_vault_idle() {

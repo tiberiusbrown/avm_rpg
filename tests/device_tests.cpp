@@ -2973,15 +2973,18 @@ static void verify_runic_cave(Device& d, fs::path const& out) {
     report_frames("runic_cave_final_slide", d);
 }
 
-static void verify_companions(Device& d) {
-    // Fill all three follower slots, then use the actual passage to put them in the cave.
+static void add_companions(Device& d) {
     Game party = d.state();
     party.party.members[1] = {12, 4, MOVEMENT_CHARGE, ATTACK_REACH, NPC_GARRICK, 1, 0, 0, {}};
     party.party.members[2] = {12, 4, MOVEMENT_STEP, ATTACK_STRIKE, NPC_ELIZA, 1, 0, 0, {}};
     party.party.members[3] = {12, 4, MOVEMENT_VAULT, ATTACK_IMPACT, NPC_BRENNA, 1, 0, 0, {}};
     party.party.count = PARTY_CAPACITY;
     d.set_state(party);
+}
 
+static void verify_companions(Device& d) {
+    // Fill all three follower slots, then use the actual passage to put them in the cave.
+    add_companions(d);
     TilePos const entrance = positions::CrystalCaveEntrance;
     place_player(d, {entrance.area, entrance.x, (uint8_t)(entrance.y + 1)}, NORTH);
     for(uint8_t frame = 0; frame <= TILE && d.state().area != AREA_CRYSTAL_CAVE; ++frame)
@@ -3151,9 +3154,18 @@ static void verify_battle_load_and_new_game(Device& d) {
 
 // Victory and its rewards, the battle menu and passes, Game Over, and replacing play from battle.
 static void verify_battle(Device& d, fs::path const& out) {
+    // Enter and win while all three followers are active. Later cases use a solo party for defeat.
+    add_companions(d);
     start_rat_contact(d);
     auto level_up_capture = out / "victory-level-up.pgm";
     play_grove_battle(d, true, &level_up_capture);
+    Game resumed = d.state();
+    require(!d.battle_address() && resumed.party.count == PARTY_CAPACITY,
+            "the battle did not return all three companions to exploration");
+    for(uint8_t i = 1; i < PARTY_CAPACITY; ++i)
+        resumed.party.members[i] = {};
+    resumed.party.count = 1;
+    d.set_state(resumed);
     start_rat_contact(d);
     verify_battle_menu(d, out);
     verify_battle_defeat(d, out);

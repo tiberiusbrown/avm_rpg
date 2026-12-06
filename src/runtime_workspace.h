@@ -2,6 +2,7 @@
 #define RUNTIME_WORKSPACE_H
 
 #include "battle_ai.h"
+#include "companions.h"
 #include "cutscene_stage.h"
 #include "npc_types.h"
 #include "overlay.h"
@@ -12,12 +13,9 @@
 
 // One block of guest RAM serves exploration, battle and cutscenes, and only one of them is active
 // at a time.
-// Exploration owns it normally. A battle takes it after the world has faded out, and battle exit
-// gives it back: world_reclaim_workspace rebuilds the tile window, camera and overlay from the
-// world assets and the persistent flags, and invalidates every cached collision answer. Nothing
-// exploration keeps in this block survives a battle, so the saved Game holds none of it. The battle
-// screen shows waiting quest notices first, and quest_resume_after_battle rebuilds the quest state.
-// A cutscene takes the block the same way, and cutscene_play gives it back with the same two calls.
+// Exploration owns it normally. After the world fades out, battle takes it for its screen and AI.
+// On return, exploration rebuilds its caches, quest notices, and companion routes. Companion sprites
+// and their current steps live separately so they are available for fades and cutscene continuity.
 
 // One entry of an NPC stage's admission list: the identity, its home, and its priority.
 struct NpcCandidate {
@@ -79,9 +77,49 @@ struct CameraFollow {
 
 inline constexpr uint8_t CAMERA_CONFIRM_STEPS = 4;
 
-// Camera comes first, so every member starts at the same offset on the host and on the AVM. The
-// quest state comes last: its pointers are wider on the host, so a host copy of the workspace
-// differs from the guest's only there.
+inline constexpr uint8_t COMPANION_SEARCH_LIMIT = 28;
+inline constexpr uint8_t COMPANION_SEARCH_STRIDE = 16;
+
+struct CompanionSearch {
+    TilePos want;
+    uint8_t slot, origin_x, origin_y;
+    uint8_t head, tail, direction, distance;
+    uint8_t routes[COMPANION_SEARCH_STRIDE * CACHE_HEIGHT / 2];
+    uint8_t queue[COMPANION_SEARCH_LIMIT];
+
+    uint8_t route_at(uint8_t key) const {
+        uint8_t const pair = routes[key >> 1];
+        return (key & 1) ? pair >> 4 : pair & 15;
+    }
+
+    void mark(uint8_t key, uint8_t route) {
+        // Each cell is marked once. The root, blocked cells, and four directions fit in a nibble.
+        routes[key >> 1] |= (key & 1) ? (uint8_t)(route << 4) : route;
+    }
+};
+
+struct CompanionRoute {
+    uint8_t length;
+    uint8_t steps[COMPANION_SEARCH_LIMIT / 4];
+};
+
+struct CompanionRouting {
+    CompanionSearch search;
+    CompanionRoute routes[COMPANION_CAPACITY];
+    CompanionExclusionMap exclusions;
+    uint8_t last_cache_x, last_cache_y;
+    bool cache_has_exclusion;
+
+    void reset() {
+        search.slot = 0;
+        for(auto& route : routes)
+            route.length = 0;
+        last_cache_x = last_cache_y = UINT8_MAX;
+    }
+};
+
+// Camera and tile window come first for the renderer and device tests. The following quest and
+// companion caches use program pointers, which are wider on the host.
 struct ExplorationWorkspace {
     Camera camera;
     TileCache cache;
@@ -100,6 +138,7 @@ struct ExplorationWorkspace {
     bool exploration_buffer_clear;
     CameraFollow follow;
     QuestWorkspace quest;
+    CompanionRouting companions;
 };
 
 // Each ply keeps its alpha and the next and end indices of its ordered actions in the shared action
@@ -107,6 +146,32 @@ struct ExplorationWorkspace {
 struct SearchPly {
     int16_t alpha;
     uint8_t next, end;
+};
+
+struct BattleScreen {
+    struct Cursor {
+        uint8_t cell;
+        int16_t x, y; // Rendered cursor in subpixel units.
+        uint8_t phase, frames;
+    };
+
+    BattleState state;
+    Cursor cursor;
+    // One unit can draw at a pixel offset during a move or a lunge.
+    uint8_t mover;
+    int8_t mover_dx, mover_dy;
+    uint8_t motion;
+    uint8_t flashing; // One bit per unit.
+    uint8_t damage[BATTLE_UNIT_CAPACITY];
+    // The previous cells anchor the animation for forced movement and formation swaps.
+    uint8_t origin[BATTLE_UNIT_CAPACITY];
+    uint8_t slide;
+    uint8_t actor, victim, attack;
+    BATTLE_ATTACK_CHOICE choice;
+    char attack_banner[40];
+    uint8_t banner_width, banner_y;
+    uint8_t ticks; // Walk and flash animations take turns using this clock.
+    uint8_t offer_cell, offer_choice, offer_rows;
 };
 
 struct BattleWorkspace {
@@ -120,6 +185,7 @@ struct BattleWorkspace {
     // list actions here briefly. No list here survives a call into another of those users.
     uint8_t action_scratch[BATTLE_ACTION_SCRATCH_CAPACITY];
     uint8_t order_rows[3 * BATTLE_ROWS];
+    BattleScreen screen;
 };
 
 union RuntimeWorkspace {
@@ -129,6 +195,9 @@ union RuntimeWorkspace {
 };
 
 extern RuntimeWorkspace runtime_workspace;
+
+// Start the exploration member after another mode releases the union. Callers rebuild their caches.
+void resume_exploration_workspace();
 
 // Names for the members. A constexpr reference is an address constant, so each name costs no RAM and
 // no loads beyond the member's own.
@@ -154,14 +223,15 @@ static_assert(offsetof(CutsceneStage, cache) ==
                   offsetof(ExplorationWorkspace, cache),
               "the world renderer draws a cutscene from the same tile window");
 #ifdef RPG_AVM
-static_assert(sizeof(BattleWorkspace) == 270, "the battle search has a fixed capacity");
+static_assert(offsetof(BattleWorkspace, screen) == 270, "the battle search has a fixed capacity");
+static_assert(sizeof(BattleScreen) == 118, "byte-sized battle screen state");
 static_assert(sizeof(ChunkPlan) == 8 + 4 * (1 + CHUNK_PLAN_CAPACITY), "byte-sized plan entries");
 static_assert(sizeof(QuestWorkspace) == 3 * 7 + 1 + 2 + QUEST_BYTES + 6, "byte-sized quest state");
 static_assert(sizeof(ExplorationWorkspace) ==
                   132 + sizeof(ChunkPlan) + 3 + sizeof(TileOverlay) + sizeof(CameraFollow) +
-                      sizeof(QuestWorkspace),
+                      sizeof(QuestWorkspace) + sizeof(CompanionRouting),
               "tile window, camera, admission, foot cache, chunk plan, defeat, overlay, "
-              "framebuffer, follow offset and quest state");
+              "framebuffer, follow offset, quest state, and companion routing");
 static_assert(sizeof(CutsceneStage) <= sizeof(BattleWorkspace),
               "a cutscene must fit in the share that the battle search sizes");
 #endif

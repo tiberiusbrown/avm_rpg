@@ -1,5 +1,36 @@
 # Performance evidence
 
+## Shared companion and battle workspace
+
+The RelWithDebInfo guest shares 388 bytes between exploration and battle.
+Exploration uses 260 bytes for its existing workspace and 128 for companion
+routing. Battle uses 270 bytes for search and 118 for its screen. Both modes
+take ownership after the outgoing fade. Follower positions and their current
+step targets sit outside the workspace, so a cutscene can discard route plans
+and preserve the sprites shown on return.
+
+| Guest | Static RAM at `7224a06` | Static RAM after sharing and packing | Free of 1,024 B | Complete stack |
+| --- | ---: | ---: | ---: | ---: |
+| Shipping and debug | 944 B | 797 B | 227 B | 254 B |
+| Device QA | 952 B | 805 B | 219 B | 256 B |
+| Journal stress | 1,015 B | 878 B | 146 B | 256 B |
+
+Sharing accounts for 128 bytes in the shipping build. Tile coordinates save
+10 more bytes across follower targets and crossing positions. Packing each
+follower's sprite row and three flags into a byte saves another 9. Saved
+`Game` occupies 313 bytes.
+
+Normal and FXC each completed 18,221 three-companion exploration frames with
+zero overruns. The Crystal Cave peaks at 317,113 cycles across four starting
+phases. The village market peaks at 315,293 cycles. Device integration also
+checks victory with all three follower slots filled, and the native cave test
+checks that a cutscene handoff keeps the companions in place.
+
+The separate strict full-game replay stops at serial 82 in the opening outdoor
+area. This frame takes 329,109 cycles in the archived `7224a06` QA guest and
+329,102 cycles in the updated QA guest. The integration suite and the companion
+replays run independently of that failure.
+
 ## Exploration with three companions
 
 The device replay uses Garrick, Eliza, and Brenna. It walks to the Crystal Cave
