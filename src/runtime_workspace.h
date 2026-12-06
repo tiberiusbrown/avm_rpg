@@ -81,21 +81,27 @@ inline constexpr uint8_t COMPANION_SEARCH_LIMIT = 28;
 inline constexpr uint8_t COMPANION_SEARCH_STRIDE = 16;
 
 struct CompanionSearch {
+    struct Grid {
+        static constexpr uint8_t CELL_COUNT = CACHE_WIDTH * CACHE_HEIGHT;
+        // Mark blocked tiles as visited too. Only traversable tiles have parents.
+        FlagSet<CELL_COUNT> visited;
+        uint8_t parents[(CELL_COUNT + 3) / 4];
+
+        uint8_t parent_direction(uint8_t cell) const {
+            return (uint8_t)((parents[cell >> 2] >> ((cell & 3) * 2)) & 3);
+        }
+
+        void set_parent(uint8_t cell, uint8_t direction) {
+            // The grid starts clear, and the search reaches each tile only once.
+            parents[cell >> 2] |= (uint8_t)(direction << ((cell & 3) * 2));
+        }
+    };
+
     TilePos want;
     uint8_t slot, origin_x, origin_y;
     uint8_t head, tail, direction, distance;
-    uint8_t routes[COMPANION_SEARCH_STRIDE * CACHE_HEIGHT / 2];
+    Grid grid;
     uint8_t queue[COMPANION_SEARCH_LIMIT];
-
-    uint8_t route_at(uint8_t key) const {
-        uint8_t const pair = routes[key >> 1];
-        return (key & 1) ? pair >> 4 : pair & 15;
-    }
-
-    void mark(uint8_t key, uint8_t route) {
-        // Each cell is marked once. The root, blocked cells, and four directions fit in a nibble.
-        routes[key >> 1] |= (key & 1) ? (uint8_t)(route << 4) : route;
-    }
 };
 
 struct CompanionRoute {

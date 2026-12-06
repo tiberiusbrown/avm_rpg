@@ -31,6 +31,27 @@ area. This frame takes 329,109 cycles in the archived `7224a06` QA guest and
 329,102 cycles in the updated QA guest. The integration suite and the companion
 replays run independently of that failure.
 
+### Packed companion search
+
+The 77-cell search grid now uses 10 bytes for visited tiles and 20 bytes for
+parent directions, down from 56 bytes. `CompanionSearch` shrinks from 94 to
+68 bytes. The queue still holds 28 tile keys. Blocked tiles are marked visited,
+and backtracking ends at the first queued tile.
+
+Exploration uses 362 bytes in the shipping guest and 387 bytes in the Journal
+stress guest. The 388-byte battle workspace sets the union size in both builds.
+Shipping static RAM is 797 bytes. The Journal stress guest drops from 878 to
+853 bytes, with 171 bytes free.
+
+Normal and FXC each completed 18,221 three-companion frames with zero overruns.
+The peak across four Crystal Cave starting phases was 317,055 cycles, down from
+317,113 at `a51460f`. The busiest market frame rose from 315,293 to 315,372
+cycles. Both workloads fit the 320,000-cycle budget.
+
+Instruction traces of the phase-64 cave and village replays recorded 31 search
+slices and four backtracks in each build. Exclusive cycles in these two functions
+fell from 762,199 to 755,272 across those calls.
+
 ## Exploration with three companions
 
 The device replay uses Garrick, Eliza, and Brenna. It walks to the Crystal Cave

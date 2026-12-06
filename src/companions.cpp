@@ -223,7 +223,6 @@ uint8_t distance(uint8_t a, uint8_t b) {
 }
 
 constexpr uint8_t SEARCH_STEPS_PER_FRAME = 4;
-constexpr uint8_t NO_ROUTE = 5;
 // Pack the column in the low nibble so the incremental search can step between cells without
 // division or remainder. Unused columns let a horizontal step wrap safely into a rejected key.
 constexpr uint8_t SEARCH_STRIDE = COMPANION_SEARCH_STRIDE;
@@ -238,6 +237,11 @@ uint8_t search_key(TilePos tile) {
     if(x >= CACHE_WIDTH || y >= CACHE_HEIGHT)
         return UINT8_MAX;
     return (uint8_t)(y * SEARCH_STRIDE + x);
+}
+
+// Queue keys have a gap at the end of each row. The two grids pack only valid cells.
+uint8_t grid_cell(uint8_t key) {
+    return (uint8_t)((key / SEARCH_STRIDE) * CACHE_WIDTH + (key & (SEARCH_STRIDE - 1)));
 }
 
 uint8_t tile_distance(TilePos from, TilePos to) {
@@ -318,17 +322,17 @@ RPG_NOINLINE void plan_step(uint8_t index, TilePos start, TilePos want) {
     search.head = search.direction = 0;
     search.tail = 1;
     search.distance = separation;
-    memset(search.routes, 0, sizeof(search.routes));
+    search.grid = {};
     search.queue[0] = key;
-    search.mark(key, NO_ROUTE);
+    search.grid.visited.set_flag(grid_cell(key));
 }
 
 RPG_NOINLINE void keep_route(CompanionRoute& detour, uint8_t key) {
     // Store the walk backwards, two bits per step. Taking the whole detour avoids immediately
     // reversing its first step when that step temporarily takes us farther from Alden.
-    for(uint8_t length = 0, route = search.route_at(key); route != NO_ROUTE;
-        ++length, route = search.route_at(key)) {
-        uint8_t const dir = (uint8_t)(route - 1);
+    uint8_t const root = search.queue[0];
+    for(uint8_t length = 0; key != root; ++length) {
+        uint8_t const dir = search.grid.parent_direction(grid_cell(key));
         if(!(length & 3))
             detour.steps[length >> 2] = 0;
         detour.steps[length >> 2] |= (uint8_t)(dir << ((length & 3) * 2));
@@ -340,24 +344,23 @@ RPG_NOINLINE void keep_route(CompanionRoute& detour, uint8_t key) {
 RPG_NOINLINE void advance_search() {
     uint8_t probes = 3;
     for(uint8_t i = 0; i < SEARCH_STEPS_PER_FRAME && search.slot; ++i) {
-        uint8_t const cell = search.queue[search.head];
+        uint8_t const from = search.queue[search.head];
         uint8_t const dir = search.direction;
-        uint8_t const key = (uint8_t)(cell + SEARCH_DELTA[dir]);
+        uint8_t const key = (uint8_t)(from + SEARCH_DELTA[dir]);
+        uint8_t const cell = grid_cell(key);
         if((key & (SEARCH_STRIDE - 1)) < CACHE_WIDTH && key < SEARCH_STRIDE * CACHE_HEIGHT &&
-           !search.route_at(key)) {
+           search.grid.visited.set_flag(cell)) {
             --probes;
             TilePos const next{game.area, (uint8_t)(search.origin_x + (key & (SEARCH_STRIDE - 1))),
                                (uint8_t)(search.origin_y + key / SEARCH_STRIDE)};
             if(walkable(next)) {
-                search.mark(key, (uint8_t)(dir + 1));
+                search.grid.set_parent(cell, dir);
                 if(tile_distance(next, search.want) < search.distance) {
                     keep_route(routing.routes[search.slot - 1], key);
                     search.slot = 0;
                     return;
                 }
                 search.queue[search.tail++] = key;
-            } else {
-                search.mark(key, NO_ROUTE);
             }
         }
 
