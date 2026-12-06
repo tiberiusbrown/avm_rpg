@@ -59,6 +59,18 @@ BRENNA: And this is the best I own. It's a lantern wick that burns slow and brig
 ## thanks
 BRENNA: The crew is back in the galleries. Thank you again.
 
+## recruit_offer
+BRENNA?: My crew can mind the mine. I'd like to find out what drove those creatures up from below. Have you room for me?
+
+## recruit_full
+BRENNA: I'd like to travel with you, but you've a full crew. Come find me if a place opens.
+
+## recruit_join
+BRENNA: I'll fetch my pick. It's good for more than breaking rock.
+
+## recruit_decline
+BRENNA: Fair enough. I'll be here if you change your mind.
+
 ## tobin
 TOBIN: We can't work the seam with those things down there. The foreman is inside the dwelling. Talk to her.
 

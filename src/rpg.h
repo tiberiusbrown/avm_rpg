@@ -49,7 +49,7 @@ extern "C" void rpg_qa_frame_transition();
 #define RPG_QA_MARK(call) ((void)0)
 #endif
 
-inline constexpr uint8_t SAVE_VERSION = 35;
+inline constexpr uint8_t SAVE_VERSION = 37;
 
 enum {
     BTN_B = 4,
@@ -328,12 +328,12 @@ constexpr bool party_can_dismiss(PartyMember const& member) {
     return member.id != NPC_ALDEN;
 }
 
-// Removes a companion from the party and keeps their progress for when they join again. Their
+// Removes a companion from the party and keeps their level and perk ranks for when they rejoin. Their
 // equipment returns to the party. Returns false, changing nothing, for the traveler, for an unknown
 // companion and for an index past the party.
 bool party_dismiss(uint8_t index);
-// Adds a companion with the progress they left with, or as a new recruit, and announces it. Returns
-// false, changing nothing, for an unknown companion, one already in the party or a full party.
+// Adds a companion at full HP and AP with zero XP and any retained level and perks. Returns
+// false, changing nothing, if the companion cannot join or if the party is full.
 bool party_recruit(NPC_ID id);
 // Whether every companion's saved record is empty or describes a possible member who is away.
 bool companion_records_valid();
@@ -622,7 +622,7 @@ void render_dialog_answers(int16_t baseline);
 uint8_t dialog_answers_left();
 // Validate the loaded live object before using saved world or quest state.
 bool save_valid();
-// Validate the save, migrate older class IDs, and rebuild the player's transient state.
+// Validate the save and rebuild the player's transient state.
 bool save_restore();
 // Rendering may shrink the world viewport without changing Game or reloading tiles.
 void rpg_render_world(uint8_t covered = 0);

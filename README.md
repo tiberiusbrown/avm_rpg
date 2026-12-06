@@ -13,7 +13,8 @@ problem: a giant rat in her bedroom, in the house across the village. Dealing wi
 the watchman on the village's only bridge: creatures have gathered by the old mine, and once they
 are driven off Bram opens the bridge to the [south road](docs/game_logic.md#79-the-south-road-and-the-watchtower)
 and asks the traveler to find Garrick, a watchman who never came back from the old watchtower.
-Garrick, once rescued, can join the party. A boulder in the cliffs at
+Garrick, once rescued, can join the party. Brenna can join after Alden reports that the southern
+mine is clear. A boulder in the cliffs at
 the north edge of the first clearing hides an optional [cave](docs/game_logic.md#73-lights-out-cave)
 with a floor puzzle and a chest, and a mine door in the southern clearing leads to an optional
 [vault](docs/game_logic.md#74-laser-vault) where turning mirrors lead a beam of light. In the
@@ -57,9 +58,9 @@ is not drawn while the panel covers the screen.
 - The overview shows level, current/maximum HP and AP and XP on one line, then the movement and
   attack types, above the category list. For parties with more than one member, chevrons flank the
   member counter.
-- **Dismiss** appears for every member but Alden. After a confirmation the member leaves the party:
-  their equipment returns, they go home, and they rejoin later with the same level, XP, perks, HP
-  and AP. Garrick, the first companion, can be asked back at home.
+- **Dismiss** appears for every member but Alden. The companion returns their equipment and goes
+  home. They rejoin at the same level with their movement and attack perks, full HP and AP, and
+  zero XP toward the next level. Ask Garrick at his home or Brenna at the miners' dwelling to rejoin.
 - **Specials** lists the 2 AP starter from level 3 and the 3 AP signature from level 5. A opens
   the selected special's cost, range, and effect. Up and down scroll the description.
 - **Perks** shows two ordered tracks, one for the member's movement class and one for their attack
@@ -338,8 +339,8 @@ their own, all but the first on a map of their own.
 The player collides with their 16x16 square, and puzzle logic moves them tile by tile. See
 [static objects](docs/essential_npcs.md#static-objects).
 
-**This development build requires save version 35.** Outdoor discoveries add eight bytes
-to the save record. AVM loads records of the current size, so earlier saves cannot be loaded.
+**This development build requires save version 37.** Dismissed companions' records keep
+their level and perk ranks.
 The live, pointer-free `Game` struct is saved directly from AVM's `.saved` prefix, including 40 defeated-enemy
 bits, the shared two-byte respawn countdown and the 64 transient bits of the current visit to an
 interior. Validation checks the countdown,

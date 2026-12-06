@@ -1100,13 +1100,13 @@ static void missing_watchman() {
     reload();
 }
 
-// A dismissed companion goes home with their progress and returns their equipment; the traveler
-// never leaves.
+// Dismissal sends a companion home with their level and perks and returns their equipment.
 static void companions() {
     CHECK(game.party.count == 2);
     PartyMember& garrick = game.party.members[1];
-    party_gain_experience(garrick, 40);
-    CHECK(garrick.level >= 3);
+    party_gain_experience(garrick, 52);
+    CHECK(garrick.level == 4 && garrick.experience == 7);
+    CHECK(party_learn_perk(garrick, PERK_MOVEMENT));
     CHECK(party_learn_perk(garrick, PERK_ATTACK));
     garrick.hp = 5;
     garrick.ap = 1;
@@ -1129,18 +1129,21 @@ static void companions() {
     CHECK(game.party.count == 2);
     PartyMember const& back = game.party.members[1];
     CHECK(back.id == NPC_GARRICK && back.level == left.level &&
-          back.experience == left.experience && back.perk_ranks == left.perk_ranks &&
-          back.hp == 5 && back.ap == 1 && !back.equipment[SLOT_ARMOR]);
+          !back.experience && back.perk_ranks == left.perk_ranks &&
+          back.hp == party_max_hp(back) && back.ap == party_max_ap(back) &&
+          !back.equipment[SLOT_ARMOR]);
     CHECK(save_valid());
 
     // A record must describe a possible member who is away.
     CHECK(party_dismiss(1) && save_valid());
+    game.flags.set_flag(FLAG_GARRICK_RECORD_FIRST + 10);
+    CHECK(!save_valid());
+    game.flags.clear_flag(FLAG_GARRICK_RECORD_FIRST + 10);
     game.flags.write_bits(FLAG_GARRICK_RECORD_FIRST, 4, 15);
     CHECK(!save_valid());
     game.flags.write_bits(FLAG_GARRICK_RECORD_FIRST, 4, 0);
     CHECK(!save_valid()); // The other bits are left behind.
-    game.flags.write_bits(FLAG_GARRICK_RECORD_FIRST, 16, 0);
-    game.flags.write_bits((uint16_t)(FLAG_GARRICK_RECORD_FIRST + 16), 8, 0);
+    game.flags.write_bits(FLAG_GARRICK_RECORD_FIRST, COMPANION_RECORD_BITS, 0);
     CHECK(save_valid());
 }
 
@@ -2384,6 +2387,7 @@ static void southern_mine() {
     stand(beside(BrennaPost, 0, 1), NORTH);
     CHECK(at_site(NPC_BRENNA, BrennaPost));
     CHECK(!npc_find(NPC_TOBIN) && !npc_find(NPC_HALE));
+    CHECK(!party_recruit(NPC_BRENNA) && !party_contains(NPC_BRENNA));
 
     // She asks once the traveler is willing, and the traveler may refuse.
     answer_yes = false;
@@ -2520,6 +2524,7 @@ static void southern_mine() {
     stand(beside(BrennaPost, 0, 1), NORTH);
     uint16_t const gold_report = game.gold;
     CHECK(!equipment_owned(ITEM_LANTERN_WICK));
+    CHECK(!party_recruit(NPC_BRENNA)); // Clearing the mine still requires a report.
     talk(NPC_BRENNA);
     CHECK(said(line_count - 1, NPC_NONE, "You received a Lantern Wick!"));
     --line_count;
@@ -2528,8 +2533,12 @@ static void southern_mine() {
           last_completed == QUEST_CLEAR_THE_MINE && last_experience == 20 && last_gold == 40);
     CHECK(game.gold == gold_report + 40 && equipment_owned(ITEM_LANTERN_WICK));
     CHECK(game.get_flag(FLAG_MINE_QUEST_REPORTED) && save_valid());
+    answer_yes = false;
     talk(NPC_BRENNA);
-    CHECK(spoke(dialog::clear_the_mine::thanks));
+    CHECK(spoke(dialog::clear_the_mine::thanks, dialog::clear_the_mine::recruit_offer,
+                dialog::clear_the_mine::recruit_decline));
+    CHECK(!party_contains(NPC_BRENNA) && at_site(NPC_BRENNA, BrennaPost));
+    answer_yes = true;
     talk(NPC_TOBIN);
     CHECK(spoke(dialog::clear_the_mine::tobin_clear));
     talk(NPC_HALE);
@@ -2541,6 +2550,50 @@ static void southern_mine() {
     CHECK(!save_valid());
     game.set_flag(enemy_defeated_flag_at(MINE_RATS_SPAWN));
     CHECK(save_valid());
+
+    // If the party is full, Brenna waits for a place to open.
+    Game const after_report = game;
+    for(NPC_ID id : {NPC_GARRICK, NPC_TOBIN, NPC_HALE})
+        CHECK(party_add(party_new_member(id, MOVEMENT_STEP, ATTACK_STRIKE)));
+    talk(NPC_BRENNA);
+    CHECK(spoke(dialog::clear_the_mine::thanks, dialog::clear_the_mine::recruit_full));
+    CHECK(!party_recruit(NPC_BRENNA) && !party_contains(NPC_BRENNA));
+
+    // A save with the quest reported can load and recruit Brenna at her usual post.
+    game = after_report;
+    reload();
+    CHECK(at_site(NPC_BRENNA, BrennaPost));
+    unsigned const joins = story_stub_joins();
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(spoke(dialog::clear_the_mine::thanks, dialog::clear_the_mine::recruit_offer,
+                dialog::clear_the_mine::recruit_join));
+    CHECK(story_stub_joins() == joins + 1 && story_stub_last_join() == NPC_BRENNA);
+    CHECK(game.party.count == 2 && !npc_find(NPC_BRENNA) && !party_recruit(NPC_BRENNA));
+    PartyMember& brenna = game.party.members[1];
+    CHECK(brenna.id == NPC_BRENNA && brenna.level == 1 && brenna.movement_class == MOVEMENT_VAULT &&
+          brenna.attack_class == ATTACK_IMPACT && brenna.hp == party_max_hp(brenna) &&
+          brenna.ap == party_max_ap(brenna));
+    reload();
+    CHECK(!npc_find(NPC_BRENNA));
+    party_gain_experience(brenna, 28);
+    CHECK(party_learn_perk(brenna, PERK_ATTACK));
+    brenna.hp = 7;
+    brenna.ap = 2;
+    PartyMember const progress = brenna;
+    CHECK(party_dismiss(1) && !party_contains(NPC_BRENNA));
+    reload();
+    // The regular residency rules defer recasting at a visible post until a fresh entry.
+    stand(beside(MinerDwellingDoor, 0, 1), NORTH);
+    game_update(0, BTN_A);
+    CHECK(game.area == AREA_VILLAGE_INTERIORS);
+    stand(beside(BrennaPost, 0, 1), NORTH);
+    CHECK(at_site(NPC_BRENNA, BrennaPost));
+    talk(NPC_BRENNA);
+    CHECK(game.party.count == 2 && brenna.id == NPC_BRENNA && brenna.level == progress.level &&
+          !brenna.experience && brenna.perk_ranks == progress.perk_ranks &&
+          brenna.hp == party_max_hp(brenna) && brenna.ap == party_max_ap(brenna));
+    CHECK(!npc_find(NPC_BRENNA) && game.gold == gold_report + 40 && save_valid());
 
     // A traveler who cleared the mine before being asked is thanked at once, and paid.
     after_the_rat();

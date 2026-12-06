@@ -79,6 +79,24 @@ void thanks() {
     ::dialog_show(NPC_BRENNA, F("The crew is back in the galleries. Thank you again."));
 }
 
+bool recruit_offer() {
+    return ::dialog_ask(NPC_BRENNA, F("My crew can mind the mine. I'd like to find out what "
+                                      "drove those creatures up from below. Have you room for me?"));
+}
+
+void recruit_full() {
+    ::dialog_show(NPC_BRENNA, F("I'd like to travel with you, but you've a full crew. Come find "
+                                "me if a place opens."));
+}
+
+void recruit_join() {
+    ::dialog_show(NPC_BRENNA, F("I'll fetch my pick. It's good for more than breaking rock."));
+}
+
+void recruit_decline() {
+    ::dialog_show(NPC_BRENNA, F("Fair enough. I'll be here if you change your mind."));
+}
+
 void tobin() {
     ::dialog_show(NPC_TOBIN, F("We can't work the seam with those things down there. The foreman "
                                "is inside the dwelling. Talk to her."));

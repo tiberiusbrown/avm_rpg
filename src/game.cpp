@@ -41,8 +41,7 @@ bool party_add(PartyMember member) {
 }
 
 namespace {
-// The characters who can join the party and be dismissed from it, with their fixed classes and the
-// flag bits that keep their progress while they are away.
+// The characters who can join the party and be dismissed from it, with their fixed classes.
 struct Companion {
     NPC_ID id;
     MOVEMENT_CLASS movement;
@@ -52,6 +51,7 @@ struct Companion {
 
 constexpr Companion PROGMEM COMPANIONS[] = {
     {NPC_GARRICK, MOVEMENT_CHARGE, ATTACK_REACH, FLAG_GARRICK_RECORD_FIRST},
+    {NPC_BRENNA, MOVEMENT_VAULT, ATTACK_IMPACT, FLAG_BRENNA_RECORD_FIRST},
 };
 
 bool companion_find(NPC_ID id, Companion& out) {
@@ -63,18 +63,15 @@ bool companion_find(NPC_ID id, Companion& out) {
     return false;
 }
 
-// The member who is away, as their record has them, or a new recruit when there is no record.
-PartyMember companion_member(Companion const& companion) {
+constexpr uint8_t COMPANION_LEVEL_MASK = 0x0f;
+
+PartyMember companion_member(Companion const& companion, uint16_t record) {
     PartyMember member = party_new_member(companion.id, companion.movement, companion.attack);
-    uint16_t progress = game.flags.read_bits(companion.record, 16);
-    if(!(progress & 0x0f))
-        return member;
-    uint16_t pools = game.flags.read_bits((uint16_t)(companion.record + 16), 8);
-    member.level = (uint8_t)(progress & 0x0f);
-    member.experience = (uint8_t)((progress >> 4) & 0x3f);
-    member.perk_ranks = (uint8_t)(progress >> 10);
-    member.hp = (uint8_t)(pools & 0x1f);
-    member.ap = (uint8_t)(pools >> 5);
+    if(record) {
+        member.level = (uint8_t)(record & COMPANION_LEVEL_MASK);
+        member.perk_ranks = (uint8_t)(record >> 4);
+        member.hp = party_max_hp(member);
+    }
     return member;
 }
 } // namespace
@@ -83,24 +80,12 @@ PartyMember companion_member(Companion const& companion) {
 RPG_NOINLINE bool party_dismiss(uint8_t index) {
     if(index >= game.party.count)
         return false;
-    PartyMember member = game.party.members[index];
+    PartyMember const& member = game.party.members[index];
     Companion companion;
     if(!party_can_dismiss(member) || !companion_find(member.id, companion))
         return false;
-    // The equipment returns to the party, so the maximums are the bare ones from now on.
-    for(uint8_t& stored : member.equipment)
-        stored = 0;
-    uint8_t const hp = party_max_hp(member), ap = party_max_ap(member);
-    if(member.hp > hp)
-        member.hp = hp;
-    if(member.ap > ap)
-        member.ap = ap;
-    // The record is plain bits of the flag set, which no quest watches.
-    game.flags.write_bits(
-        companion.record, 16,
-        (uint16_t)(member.level | member.experience << 4 | member.perk_ranks << 10));
-    game.flags.write_bits((uint16_t)(companion.record + 16), 8,
-                          (uint16_t)(member.hp | member.ap << 5));
+    game.flags.write_bits(companion.record, COMPANION_RECORD_BITS,
+                          (uint16_t)(member.level | member.perk_ranks << 4));
     companion_remove((uint8_t)(index - 1));
     --game.party.count;
     for(uint8_t i = index; i < game.party.count; ++i)
@@ -115,13 +100,14 @@ namespace {
 // the stack before the announcement draws.
 RPG_NOINLINE bool companion_enlist(NPC_ID id) {
     Companion companion;
-    if(game.party.count >= PARTY_CAPACITY || party_contains(id) || !companion_find(id, companion))
+    if(game.party.count >= PARTY_CAPACITY || party_contains(id) || !companion_find(id, companion) ||
+       (id == NPC_BRENNA && !game.get_flag(FLAG_MINE_QUEST_REPORTED)))
         return false;
-    game.party.members[game.party.count++] = companion_member(companion);
+    game.party.members[game.party.count++] =
+        companion_member(companion, game.flags.read_bits(companion.record, COMPANION_RECORD_BITS));
     companion_join();
     npc_recruit(id);
-    game.flags.write_bits(companion.record, 16, 0);
-    game.flags.write_bits((uint16_t)(companion.record + 16), 8, 0);
+    game.flags.write_bits(companion.record, COMPANION_RECORD_BITS, 0);
     return true;
 }
 } // namespace
@@ -137,16 +123,10 @@ bool companion_records_valid() {
     for(auto const& entry : COMPANIONS) {
         Companion companion;
         memcpy_P(&companion, &entry, sizeof(companion));
-        PartyMember member = companion_member(companion);
-        uint16_t progress = game.flags.read_bits(companion.record, 16);
-        // An empty record has every bit clear, and a party member keeps none.
-        if(!(progress & 0x0f)) {
-            if(progress || game.flags.read_bits((uint16_t)(companion.record + 16), 8))
-                return false;
+        uint16_t const record = game.flags.read_bits(companion.record, COMPANION_RECORD_BITS);
+        if(!record)
             continue;
-        }
-        if(party_contains(companion.id) || !party_progress_valid(member) ||
-           member.hp > party_max_hp(member) || member.ap > party_max_ap(member))
+        if(party_contains(companion.id) || !party_progress_valid(companion_member(companion, record)))
             return false;
     }
     return true;

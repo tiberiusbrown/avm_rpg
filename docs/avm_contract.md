@@ -180,11 +180,13 @@ erased, and blocks on flash page programming. LOAD scans matching-size records;
 SAVE_EXISTS only checks the first size word. Changing `.saved` length changes physical
 compatibility. Equal-length new versions still require application validation.
 
-RPG save version 35 stores the complete 313-byte `Game` object directly in `.saved`
+RPG save version 37 stores the complete 313-byte `Game` object directly in `.saved`
 with the default 16×16-tile outdoor discovery grid.
 It contains no pointers and uses the AVM byte-aligned struct layout; changing that layout
-requires a version bump. There is no separate static save buffer, encoder, decoder or
-checksum. The version byte is the first payload byte. The native host's `sizeof(Game)`
+requires a version bump. Save validation requires the current version even when a record's
+byte count matches. Dismissed companions' level and perk ranks are packed into 24 world flag bits.
+There is no separate static save buffer, encoder, decoder or checksum.
+The version byte is the first payload byte. The native host's `sizeof(Game)`
 is not the guest format; device QA reads the packed AVM layout.
 
 Startup calls `avm_load()` and validates the loaded version, area, pixel bounds, facing,

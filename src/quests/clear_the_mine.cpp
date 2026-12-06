@@ -30,9 +30,21 @@ static void start_quest() {
     quest_select(QUEST_CLEAR_THE_MINE);
 }
 
+RPG_NOINLINE static void visit_brenna() {
+    dialog::clear_the_mine::thanks();
+    if(game.party.count >= PARTY_CAPACITY) {
+        dialog::clear_the_mine::recruit_full();
+    } else if(dialog::clear_the_mine::recruit_offer()) {
+        dialog::clear_the_mine::recruit_join();
+        party_recruit(NPC_BRENNA);
+    } else {
+        dialog::clear_the_mine::recruit_decline();
+    }
+}
+
 RPG_NOINLINE static void talk_to_brenna() {
     if(game.get_flag(FLAG_MINE_QUEST_REPORTED)) {
-        dialog::clear_the_mine::thanks();
+        visit_brenna();
     } else if(game.get_flag(FLAG_MINE_QUEST_STARTED)) {
         if(mine_cleared())
             complete(true);

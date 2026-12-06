@@ -9,6 +9,10 @@ inline constexpr uint8_t ENEMY_DEFEAT_EXTRA_END = 32;
 // The slots from index 32 up sit at the end of the world flags, after the southern mine's flags.
 inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 40;
 
+// A dismissed companion's 12-bit slot keeps their level in bits 0–3 and their perk ranks in
+// bits 4–9. Zero denotes an empty slot, and bits 10–11 are reserved.
+inline constexpr uint8_t COMPANION_RECORD_BITS = 12;
+
 // Stable bit indices, not masks. Append new flags before FLAG_COUNT.
 enum FLAG : uint16_t {
     FLAG_RESERVED = 0,
@@ -60,9 +64,10 @@ enum FLAG : uint16_t {
     FLAG_RUINS_SEEN,              // The traveler saw the ruin, and Garrick left for the village.
     FLAG_WATCHMAN_REPORTED,       // Bram heard of it: the quest is complete and Garrick is home.
     FLAG_SOUTH_ROAD_CHEST_LOOTED, // The traveler opened the chest left by the south road.
-    // The progress that Garrick keeps while out of the party: see party_dismiss.
+    // Dismissed companions share the 24 bits originally reserved for Garrick's progress.
     FLAG_GARRICK_RECORD_FIRST,
-    FLAG_ENEMY_EXTRA_FIRST = FLAG_GARRICK_RECORD_FIRST + 24,
+    FLAG_BRENNA_RECORD_FIRST = FLAG_GARRICK_RECORD_FIRST + COMPANION_RECORD_BITS,
+    FLAG_ENEMY_EXTRA_FIRST = FLAG_BRENNA_RECORD_FIRST + COMPANION_RECORD_BITS,
     FLAG_RUNIC_CAVE_SOLVED =
         FLAG_ENEMY_EXTRA_FIRST + ENEMY_DEFEAT_EXTRA_END - ENEMY_DEFEAT_FIRST_COUNT,
     FLAG_RUNIC_CAVE_LOOTED,
@@ -80,10 +85,7 @@ enum FLAG : uint16_t {
     FLAG_COUNT = FLAG_ENEMY_LATE_FIRST + ENEMY_DEFEAT_CAPACITY - ENEMY_DEFEAT_EXTRA_END
 };
 
-// A dismissed companion's progress in 24 flag bits: bits 0-3 their level, 0 for no record, bits
-// 4-9 experience, bits 10-15 perk ranks, bits 16-20 HP and bits 21-23 AP.
-inline constexpr uint8_t COMPANION_RECORD_BITS = 24;
-static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == COMPANION_RECORD_BITS);
+static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 24);
 
 static_assert(FLAG_ITEM_END - FLAG_ITEM_FIRST == ITEM_DEFINED_COUNT);
 

@@ -129,7 +129,7 @@ light flare and the creatures step out of the air. Nobody in the village knows w
 | Willa | Wonders who keeps the torches by the old mine burning. |
 | Hamlin | Watches the high river, whose far bank only the fish can reach. |
 | Petra | Says nobody has lived in the old house for years, yet some nights hears something heavy scraping across its floor. |
-| Brenna | The foreman of the crew that reopened the southern mine. Keeps the table of the former equipment shed, and asks Alden to clear the mine of the creatures that drove her crew out. |
+| Brenna | The foreman of the crew that reopened the southern mine. Keeps the table of the former equipment shed, and asks Alden to clear the mine of the creatures that drove her crew out. Once the crew is back at work, she offers to help Alden find out what drove the creatures up from below. She vaults obstacles and fights with the impact of her pick. |
 | Tobin | A miner of Brenna's crew, who waits outside the dwelling. Heard the creatures in the mine before anyone saw them, and sends Alden to the foreman. |
 | Hale | A miner of Brenna's crew, who keeps watch outside the dwelling. Left the mine with a lantern still lit, and wants to know whether the work can start again. |
 
@@ -149,7 +149,8 @@ on. For quest mechanics and dependencies, see [game logic](game_logic.md).
 In the southern lowlands, below the old quarry, Foreman Brenna's crew has reopened a mine that
 creatures overran as soon as the lamps were lit. Alden clears four chambers of it, a skeleton, a pair
 of goblins who guard a chest, a board of plates that opens a second chest, and a nest of giant rats,
-and Brenna gives Alden a lantern wick in thanks.
+and Brenna gives Alden a lantern wick in thanks. After the report, she can leave the crew in
+charge of the mine and join Alden.
 
 ## The hooded figure
 

@@ -1,6 +1,6 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 34`
+**Save format:** `SAVE_VERSION = 7`
 
 **Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home and The Missing Watchman.
 
@@ -100,7 +100,7 @@ means no identity.
 | `NPC_PETRA` | 19 | Fixed character, standing | `PetraLane` |
 | `NPC_ABANDONED_HOUSE_DRESSER` | 20 | Static object | `AbandonedHouseTrapdoor`, then `AbandonedHouseDresserAside` once aside (§7.5). Unnamed; pushed with A |
 | `NPC_GARRICK` | 21 | Fixed character, sprite row 5, step period 2 | The first companion. Absent until `FLAG_WATCHMAN_STARTED`; then the first of these whose condition holds: `GarrickHomeSite` (`WATCHMAN_REPORTED`), `GarrickBesideBridge` (`RUINS_SEEN`), `GarrickRuins` (`GARRICK_AT_RUINS`), `GarrickOutsideTower` (`GARRICK_LEADING`), `GarrickShelter` (`WATCHMAN_STARTED`). Walks between them where he can be seen (§2.6). Recruitment replaces the resident with a follower at the same position. Dismissal restores the residence policy |
-| `NPC_BRENNA` | 22 | Fixed character, standing, sprite row 9 | `BrennaPost`, at the table of the miners' dwelling. The foreman, who gives Clear the Mine (§2.7) |
+| `NPC_BRENNA` | 22 | Fixed character, standing, sprite row 9 | `BrennaPost`, at the table of the miners' dwelling. She gives Clear the Mine and can join after the report. She returns to her post after dismissal (§2.7) |
 | `NPC_TOBIN` | 23 | Fixed character, wandering, sprite row 3 | `MinerTobinPost`, outside the miners' dwelling. Tells of the mine and sends the traveler to Brenna (§3) |
 | `NPC_HALE` | 24 | Fixed character, wandering, sprite row 6 | `MinerHalePost`, outside the miners' dwelling. As Tobin |
 
@@ -144,7 +144,7 @@ then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
 
-All indices refer to save format 35.
+The world flag indices are for save format 37.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -184,7 +184,8 @@ All indices refer to save format 35.
 | 81 | `FLAG_RUINS_SEEN` | The scene at the ruin | Garrick moves beside the bridge; requires `GARRICK_AT_RUINS` |
 | 82 | `FLAG_WATCHMAN_REPORTED` | Bram's conversation after the ruin | Completes the quest; Garrick goes home and may join; requires `RUINS_SEEN` |
 | 83 | `FLAG_SOUTH_ROAD_CHEST_LOOTED` | Opening the countryside's chest | The chest stays open and empty; requires `TROUBLE_REPORTED` |
-| 84–107 | `FLAG_GARRICK_RECORD_FIRST` + 0–23 | `party_dismiss`; cleared by `party_recruit` | Garrick's saved progress while out of the party (§5.1) |
+| 84–95 | `FLAG_GARRICK_RECORD_FIRST` + 0–11 | `party_dismiss`; cleared by `party_recruit` | Garrick's level and perk ranks while out of the party (§5.1) |
+| 96–107 | `FLAG_BRENNA_RECORD_FIRST` + 0–11 | `party_dismiss`; cleared by `party_recruit` | Brenna's level and perk ranks while out of the party (§5.1) |
 | 108–123 | `FLAG_ENEMY_EXTRA_FIRST` + 0–15 | Victory against an authored map enemy | Defeat slots for spawn indices 16–31, cleared by The World Remembers for repeatable encounters |
 | 124 | `FLAG_RUNIC_CAVE_SOLVED` | The royal sarcophagus finishes a slide over both destination runes | Locks the blocks and opens the treasure gate permanently |
 | 125 | `FLAG_RUNIC_CAVE_LOOTED` | Opening the runic cave chest | The chest stays open and empty |
@@ -208,8 +209,9 @@ bits 49–50 are the clearing's group, 51–52 the watchtower's, and 57 the Ston
 - **Saved `Game`:** save version, player actor and position, RNG seed, gold (`uint16_t`, maximum
   65,535), world tick counter, world flags, World Remembers timer, current area, level field,
   party (identities, classes, current HP/AP, member level, XP, perk ranks and equipment
-  references), supplies, area dimensions, previous tile, interaction readiness, NPC pool,
-  audio settings, `selected_quest`, `transient_bits` and `explored`.
+  references), supplies, area dimensions, previous player tile, interaction readiness, NPC pool,
+  audio settings, `selected_quest`, `transient_bits` and `explored`. The previous player tile
+  is rebuilt on load from the player's position.
 - **Outdoor discovery:** `explored` stores one bit per outdoor explore chunk in row-major
   order from the northwest corner. `RPG_EXPLORE_CHUNK_WIDTH` and `RPG_EXPLORE_CHUNK_HEIGHT`
   both default to 16 tiles, so the 128×128 outdoor map uses 64 bits. The chunk dimensions
@@ -245,12 +247,13 @@ bits 49–50 are the clearing's group, 51–52 the watchtower's, and 57 the Ston
 - **Exploration guidance:** the tracked quest's objective, or the local exit toward it (a house's
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
-- **Save compatibility.** Format 35 adds `NPC_BRENNA`, `NPC_TOBIN` and `NPC_HALE`, which move every
+- **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
+  current format, 37. It uses 12 bits each for Garrick and Brenna's dismissal records.
+  Format 35 adds `NPC_BRENNA`, `NPC_TOBIN` and `NPC_HALE`, which move every
   enemy identity up by three, `QUEST_CLEAR_THE_MINE`, six world flags and eight late defeat bits,
   which widen the flag set to eighteen bytes. It adds `AREA_SOUTHERN_MINE`, widens the village
   interiors, rebuilds the mine's entrance in the outdoor map and appends three enemy spawns.
   Format 34 appends the discovery grid to the live save record.
-  AVM matches records by the saved byte count, so earlier formats cannot be loaded.
   Changing the explore chunk dimensions or the outdoor map can change the saved bit layout
   and requires a save compatibility review. The runic cave, barn and cellar in format 33
   used the remaining four bits in the existing sixteen-byte flag set.
@@ -484,7 +487,8 @@ past the Stone Guardian (§7.10).
 | Reminder | Talk to Brenna after the start, while a creature remains | One line |
 | Report | Talk to Brenna after the start, once `mine_cleared()` | The report; set `FLAG_MINE_QUEST_REPORTED`; reward, whose panels show as soon as Brenna hands it over; then she gives the Lantern Wick |
 | Early report | Talk to Brenna before the start, with the mine already clear | A line about the work already done; the quest starts and completes in the same conversation |
-| After | Talk to Brenna | One line |
+| Recruit | Talk to Brenna after the report when there is room in the party | She offers to travel with Alden. A recruits her and B leaves the offer open for later |
+| Party full | Talk to Brenna after the report with four party members | She stays at the miners' dwelling and offers to join when a place opens |
 
 `mine_cleared()` holds when the defeat bits of spawns 30, 31 and 32 are set. The miners outside
 (Tobin and Hale) have three lines each: before the start, while the quest is active and after it
@@ -705,13 +709,14 @@ A reservation is saved and lasts until the party sleeps. The next night must be 
   explain the base action and where the class shines. Step, Strike, and Reach are marked
   `[Easy]`. Leap, Arc, and Flank are marked `[Hard]`.
 - Party capacity: **4**. Identities are unique. A recruit begins at full derived HP/AP and level 1.
-- **Companions** (`src/game.cpp`): Garrick, `MOVEMENT_CHARGE` / `ATTACK_REACH`.
-- **Dismissal** (Party panel, never for Alden; `party_dismiss`): removes the member, returns their
-  equipment, clamps HP and AP to the bare maximums and keeps level, XP, perk ranks, HP and AP in
-  the 24 record bits (level 4 bits with 0 meaning no record, XP 6, perks 6, HP 5, AP 3). Rejoining
-  (`party_recruit`) restores them without equipment and clears the record. A load rejects a record
-  that is impossible, kept by a current member, or partly empty. A dismissed companion earns
-  nothing while away and is not healed.
+- **Companions** (`src/game.cpp`): Garrick, `MOVEMENT_CHARGE` / `ATTACK_REACH` and
+  Brenna, `MOVEMENT_VAULT` / `ATTACK_IMPACT`.
+- **Dismissal** (Party panel, only for companions, `party_dismiss`) sends the companion home and
+  returns their equipment to the party. Each 12-bit record holds the level (bits 0–3, zero for an
+  empty record) and the ranks for both perk tracks (bits 4–9). Bits 10–11 must stay clear.
+  Recruiting them again at home restores their level and ranks and clears the record. They join
+  with full unequipped HP and AP and zero XP toward the next level. A load rejects a record with
+  an invalid level or ranks, an invalid empty record, or a record for a current party member.
 - Party member levels: **1–10**. XP to the next level from level `L`: `5 × (L + 1)` (10 at level 1,
   15 at level 2). XP counts toward the next level, carries over, and is discarded at level 10.
 - Maximum HP: **12** for every member, **+2 at level 3**, **+2 more at level 7**, plus equipped HP
