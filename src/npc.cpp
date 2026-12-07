@@ -157,8 +157,8 @@ static bool position_clear(Npc const* self, uint16_t x, uint16_t y) {
 static bool step_clear(Npc const& n, uint16_t x, uint16_t y, DIRECTION dir) {
     if(n.policy_pending & NPC_FLAG_STATIC)
         return true;
-    bool terrain =
-        n.policy_pending & NPC_FLAG_CLEAR ? terrain_step_clear(x, y, dir) : terrain_clear(x, y);
+    bool const known = (n.policy_pending & NPC_FLAG_CLEAR) && !game.npcs.terrain_dirty;
+    bool terrain = known ? terrain_step_clear(x, y, dir) : terrain_clear(x, y);
     if(!terrain)
         return false;
     if(npc_is_enemy(n.id) && npc_overlap(x, y, game.player.x, game.player.y)) {

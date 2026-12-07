@@ -174,6 +174,8 @@ void show_beam();
 void turn_mirror(uint8_t mirror);
 
 bool plate_lit(uint8_t plate);
+// Tile pass: the lit plates show pressed.
+void show_plates();
 // Gameplay stage, while the traveler walks on the board: a step onto a plate of the shut cell
 // toggles it.
 void walk_plates();

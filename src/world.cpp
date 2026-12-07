@@ -69,10 +69,13 @@ static void npc_feet_unknown() {
     game.npcs.terrain_dirty = 1;
 }
 
+// Many tiles are edited on every frame in some rooms, so this only raises flags. While
+// terrain_dirty is up no NPC's known-clear feet count: npc_update drops them all before it acts,
+// and a step asks.
 void note_tile_edit() {
     foot_cache.known = false;
     foot_cache.tiles_edited = true;
-    npc_feet_unknown();
+    game.npcs.terrain_dirty = 1;
 }
 
 #ifndef RPG_AVM
@@ -287,6 +290,28 @@ void set_tile(TilePos pos, uint8_t tile) {
         note_tile_edit();
         cache.tiles[y * CACHE_WIDTH + x] = tile;
     }
+}
+
+void set_tiles(TileRegion region, uint16_t cells, uint8_t tile) {
+    if(region.origin.area != game.area)
+        return;
+    // A cell west or north of the window wraps past it.
+    uint8_t const left = (uint8_t)(region.origin.x - cache.origin_tx);
+    uint8_t y = (uint8_t)(region.origin.y - cache.origin_ty);
+    bool edited = false;
+    for(uint8_t rows = region.height; rows; --rows, ++y, cells >>= region.width) {
+        if(y >= CACHE_HEIGHT)
+            continue;
+        uint8_t* const line = &cache.tiles[(uint8_t)(y * CACHE_WIDTH)];
+        uint8_t bits = (uint8_t)cells;
+        for(uint8_t x = left, columns = region.width; columns; --columns, ++x, bits >>= 1)
+            if((bits & 1) && x < CACHE_WIDTH) {
+                line[x] = tile;
+                edited = true;
+            }
+    }
+    if(edited)
+        note_tile_edit();
 }
 
 uint8_t cached_tile(TilePos pos) {

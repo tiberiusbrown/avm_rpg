@@ -1909,17 +1909,29 @@ of the sunken hall, each puzzle unsolved and then solved.
 
 | Worst frame, in cycles | Alone | 1 companion | 3 companions |
 |---|---:|---:|---:|
-| Entrance and block chamber | 247,675 | 282,041 | 309,776 |
-| Spiders' chamber, cleared | 209,758 | 248,916 | 282,106 |
-| Web passage and light chamber | 289,801 | 304,712 | 313,890 |
-| Cell's hall and opened cell | 284,195 | 316,683 | 351,651 |
-| Way back | 219,815 | 262,194 | 301,548 |
+| Entrance and block chamber | 246,862 | 281,210 | 308,963 |
+| Spiders' chamber, cleared | 209,763 | 248,152 | 282,109 |
+| Web passage and light chamber | 288,407 | 302,089 | 312,851 |
+| Cell's hall and opened cell | 279,110 | 311,411 | 336,923 |
+| Way back | 208,654 | 255,807 | 294,733 |
 
 Alone and with one companion every frame is within the budget. The cell's hall is over it with two
-companions (18 frames of the tour) and three (48). A second probe sets the plates, turns Jory down,
-fetches the chest, and walks to the east end of the hall: no frame over alone or with one companion,
-3 with two, and 8 with three, up to 339,920. The approach to the living spiders with three companions
-peaks at 309,733.
+companions (3 frames of the tour, up to 325,629) and three (22), all while Jory stands there after a
+refusal. A second probe sets the plates, turns Jory down, fetches the chest, and walks to the east
+end of the hall: no frame over with up to three companions. The approach to the living spiders with
+three companions peaks at 308,296.
+
+Before the two changes below, two companions had 18 frames over and three had 48, up to 351,651.
+Both leave the game state, companions, and screen identical on every frame of runs of the hall and
+of the village market.
+
+- The nine plates were nine handlers, each writing a tile. `set_tiles` writes the lit ones in one
+  pass with one note of the edit, about 11,000 cycles less on the slowest frames.
+- `note_tile_edit` walked the NPC pool on every write to drop their known-clear feet. It now only
+  raises `terrain_dirty`, which `npc_update` already acts on and a step now asks, about 3,000 less.
+
+Tried and dropped: one-byte depths for the actors' draw order gained nothing, and noting the
+companions' foot tiles once for each planning turn cost more than it saved.
 
 **Standing the chambers apart is what did it.** With one cell of wall between them, the same probe
 had a frame over alone (321,934), 26 with one companion, and 61 with three, up to 394,866. Toward
@@ -1948,7 +1960,8 @@ Reading the numbers of the visible rows in one call saved 1,600 of the first ver
 
 Other things that keep the chambers within the budget:
 
-- The plates take one gameplay handler for each chunk's part of the board, not one for each plate.
+- The plates take one gameplay handler for each chunk's part of the board, and one tile handler,
+  not one for each plate.
 - The tile handlers ask `overlay_in_view` before `overlay_first_in`.
 - Solved blocks are mechanism cells, and the block handlers do nothing from then on.
 - The exploration loop asks the story whether to hold the player only after an inline flag test.
@@ -1960,7 +1973,7 @@ Other things that keep the chambers within the budget:
 | Saved bytes | 317 | 319 |
 | Static RAM, bytes | 801 | 806 |
 | Stack bound, bytes | 251 | 251 |
-| `.text`, bytes | 215,029 | 228,510 |
+| `.text`, bytes | 215,029 | 228,005 |
 | `.rodata`, bytes | 404,047 | 417,922 |
 
 Two bytes of static RAM are the saved flag set's. Three are the companions' sprite rows, which need

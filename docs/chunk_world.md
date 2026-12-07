@@ -135,7 +135,9 @@ call traits omit no-op stages without a separately authored stage mask. Authored
 teleport short-circuiting are preserved. Tile and NPC stages always finish destination work.
 
 Named rectangles additionally export query-only TileRegion metadata. `set_tile`
-validates logical area/bounds and clips against the resident cache. A scrolling
+validates logical area/bounds and clips against the resident cache. `set_tiles` writes a small
+rectangle's chosen cells in one pass with one note of the edit, far cheaper than a call for each
+cell. A scrolling
 viewport touches at most nine chunks. Gameplay derives its window from the current
 player camera. Tile, NPC, and dialog stages use the loaded cache origin. Teleports stop outgoing gameplay/dialog,
 clear the NPC pool and rebuild destination tiles and the full NPC stage; destination gameplay begins

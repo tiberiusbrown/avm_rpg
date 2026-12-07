@@ -223,14 +223,6 @@ template <TilePos POS> void sunken_mirror(Gameplay<POS>) {
         sunken_hall::turn_mirror(mirror);
 }
 
-template <TilePos POS> consteval uint8_t sunken_plate_number() {
-    constexpr TileRegion board = positions::SunkenPlatesRegion;
-    static_assert(board.width == sunken_hall::PLATE_SIDE &&
-                      board.height == sunken_hall::PLATE_SIDE && board.contains(POS),
-                  "sunken_plate belongs on the 3x3 board");
-    return sunken_hall::cell_in(board, POS);
-}
-
 // A plate toggles when it is stepped on, until the cell is open. Each chunk's part of the board
 // asks once whether the traveler walks on it: nine plates that each asked for themselves would cost
 // a walk beside the board too much of its frame.
@@ -244,9 +236,17 @@ void sunken_plate(Gameplay<POS>) {
         sunken_hall::walk_plates();
 }
 
-template <TilePos POS> void sunken_plate(Tiles<POS>) {
-    if(sunken_hall::plate_lit(sunken_plate_number<POS>()))
-        set_tile<POS>(DUNGEON_TILE_PRESSURE_PLATE_DOWN);
+// The board lies within one chunk, so its first cell's handler draws all of it.
+template <TilePos POS>
+    requires(POS == positions::SunkenPlatesRegion.origin)
+void sunken_plate(Tiles<POS>) {
+    constexpr TileRegion board = positions::SunkenPlatesRegion;
+    static_assert(board.width == sunken_hall::PLATE_SIDE &&
+                      board.height == sunken_hall::PLATE_SIDE &&
+                      chunk_part(board, POS).width == board.width &&
+                      chunk_part(board, POS).height == board.height,
+                  "sunken_plate belongs on a 3x3 board within one chunk");
+    sunken_hall::show_plates();
 }
 
 } // namespace handler_impl

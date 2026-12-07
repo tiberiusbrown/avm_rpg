@@ -464,6 +464,11 @@ void plates_and_bars() {
     stand(offset(middle, 0, -2), SOUTH);
     walk(SOUTH, offset(middle, 0, -1));
     CHECK(sunken_hall::plate_lit(1) && !sunken_hall::plate_lit(4));
+    // Each plate shows its state.
+    for(uint8_t plate = 0; plate < sunken_hall::PLATE_COUNT; ++plate)
+        CHECK(shown(sunken_hall::cell_at(SunkenPlatesRegion, plate)) ==
+              (sunken_hall::plate_lit(plate) ? DUNGEON_TILE_PRESSURE_PLATE_DOWN
+                                             : DUNGEON_TILE_PRESSURE_PLATE));
     frames(8);
     CHECK(sunken_hall::plate_lit(1));
     walk(NORTH, offset(middle, 0, -2));
@@ -477,6 +482,10 @@ void plates_and_bars() {
     CHECK(game.get_flag(FLAG_EXPLORER_FREED));
     for(uint8_t plate = 0; plate < sunken_hall::PLATE_COUNT; ++plate)
         CHECK(sunken_hall::plate_lit(plate) == (plate != 4));
+    stand(offset(SunkenPlatesRegion.origin, 4, 1), WEST);
+    for(uint8_t plate = 0; plate < sunken_hall::PLATE_COUNT; ++plate)
+        CHECK(shown(sunken_hall::cell_at(SunkenPlatesRegion, plate)) ==
+              (plate != 4 ? DUNGEON_TILE_PRESSURE_PLATE_DOWN : DUNGEON_TILE_PRESSURE_PLATE));
     stand(offset(SunkenCellGate, 1, 0), WEST);
     CHECK(shown(SunkenCellGate) == DUNGEON_TILE_GATE_SIDE_OPEN);
     stand(offset(SunkenReturnTopGate, 2, 0), WEST);

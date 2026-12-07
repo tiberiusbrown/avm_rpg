@@ -534,6 +534,16 @@ RPG_NOINLINE void turn_mirror(uint8_t mirror) {
                                                                                : SFX_LEVER_OFF);
 }
 
+// One pass over the board: a call and an edit for each plate cost the cell's hall too much.
+RPG_NOINLINE void show_plates() {
+    static_assert(PLATE_BIT == 55 && PLATE_COUNT == 9, "the plates end byte 6 and fill byte 7");
+    uint16_t const lit = game.get_flag(FLAG_EXPLORER_FREED)
+                             ? PLATE_PATTERN
+                             : (uint16_t)(state_byte(PLATE_BIT / 8) >> (PLATE_BIT % 8) |
+                                          state_byte(PLATE_BIT / 8 + 1) << 1);
+    set_tiles(positions::SunkenPlatesRegion, lit, DUNGEON_TILE_PRESSURE_PLATE_DOWN);
+}
+
 bool plate_lit(uint8_t plate) {
     if(game.get_flag(FLAG_EXPLORER_FREED))
         return (PLATE_PATTERN >> plate & 1) != 0;

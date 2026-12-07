@@ -13,6 +13,10 @@ extern bool frame_simulating;
 extern bool teleported;
 
 void set_tile(TilePos pos, uint8_t tile);
+// set_tile for a small rectangle at once: the cells whose bit is set in `cells`, counted row by
+// row from the north-west, take `tile`. One note of the edit serves them all, which costs far
+// less than a call for each cell. The region holds at most 16 cells, in rows of at most 8.
+void set_tiles(TileRegion region, uint16_t cells, uint8_t tile);
 // Records that the cache's tile data changed, so cached terrain answers no longer hold.
 void note_tile_edit();
 
