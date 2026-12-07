@@ -6,8 +6,8 @@ revision should update the affected conversations, maps, quests, and this guide.
 ## The village
 
 A small village of a few homes and buildings, set at uneven distances along winding roads and
-marked with signs: Alden's home, Eliza's home, Bram's home (locked), Garrick's home, a shop, an
-inn, an abandoned house, and a few other buildings whose purposes are still open. Cliffs,
+marked with signs: Alden's home, Eliza's home, Bram's home (locked), Garrick's home, Jory's house,
+a shop, an inn, an abandoned house, and a few other buildings whose purposes are still open. Cliffs,
 woods and a river surround it. The only way out is the bridge south, and at the start of the story the
 watchman keeps it closed: strange and violent creatures have appeared beyond the river. Once
 Alden has proven capable of handling them, Bram opens the bridge and keeps watch beside it.
@@ -73,6 +73,16 @@ Rats nose around the old camp and snakes keep to the grass near the fork. Wolves
 spiders pursue travelers who stray too close. The road sees fewer creatures than the meadows
 and the ground around the pond.
 
+## The sunken hall
+
+Among fallen stones south of the river, off the road to the watchtower, a ladder leads down to an
+old hall that Jory went to map. Stone blocks rest on its floor beside three seals, giant spiders
+have webbed over the way on, and a beam of light still runs between mirrors, a pane of smoked glass
+and two crystals. At the far end are nine plates, a wall inscribed "Surround the center," and a
+barred cell with a chest in it. Whoever sets the plates right also opens a way straight back to the
+foot of the ladder. The hole among the stones goes unnoticed until the traveler has reason to look
+for it.
+
 ## The abandoned quarry
 
 A stone quarry lies west of the road beyond the landslide.
@@ -132,6 +142,8 @@ light flare and the creatures step out of the air. Nobody in the village knows w
 | Brenna | The foreman of the crew that reopened the southern mine. Keeps the table of the former equipment shed, and asks Alden to clear the mine of the creatures that drove her crew out. Once the crew is back at work, she offers to help Alden find out what drove the creatures up from below. She vaults obstacles and fights with the impact of her pick. |
 | Tobin | A miner of Brenna's crew, who waits outside the dwelling. Heard the creatures in the mine before anyone saw them, and sends Alden to the foreman. |
 | Hale | A miner of Brenna's crew, who keeps watch outside the dwelling. Left the mine with a lantern still lit, and wants to know whether the work can start again. |
+| Nessa | Jory's friend, who paces outside the barn, unable to stand still until there is word of him. Once Alden has been south and back with Garrick, waits by the road to ask for help. |
+| Jory | An adventurer who is always off exploring around the village. He crossed the southern bridge before the creatures appeared, and the bars of a cell came down behind him in the sunken hall. Once out, he offers to travel with Alden, or goes home to his house. He is quick on his feet, leaps, and shoots a bow. |
 
 ## Story so far
 
@@ -152,6 +164,10 @@ of goblins who guard a chest, a board of plates that opens a second chest, and a
 and Brenna gives Alden a lantern wick in thanks. After the report, she can leave the crew in
 charge of the mine and join Alden.
 
+Jory crossed the southern bridge before the creatures appeared and never came back. At Nessa's
+asking, Alden finds the sunken hall, gets past its stones, its spiders, and its light, and opens
+the cell where Jory has been shut in.
+
 ## The hooded figure
 
 Somewhere, in a candlelit chamber of tombs and skulls, a necromancer in a white hood stands in a
@@ -169,6 +185,8 @@ friends, warriors and servants. He is known only as the Hooded Figure.
   to the Hooded Figure's circle.
 - Who raised the old monuments, which settlement knows of them, and what it is called.
 - Who will live in the other buildings, and who lived in the abandoned house.
+- Who built the sunken hall, what its gates and puzzles were meant to guard, and who left the chest
+  in the cell.
 - Who built the shrine below it, why its words show only by the lantern's light, and who set the
   curse on its floor and sealed its chest.
 - Who keeps the torches by the mine door burning.

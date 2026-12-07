@@ -828,3 +828,41 @@ Alternatives considered: `ticks % period`, which allows any whole period but cos
 cycle remainder and skips at the wrap unless the period divides 65536; powers of two only, too
 coarse a choice of periods; and a counter for each obstacle, which takes RAM and has to advance
 exactly once a frame.
+
+## Sunken hall: pieces, beams, and exclusions (2026-12-06)
+
+Choice. A pushed block, shutter or mirror is a tile at rest and a manual static NPC while it
+slides. The pictures of all 192 arrangements of the light chamber are compiled into program memory,
+as the laser vault's are, but stored as shared rows. Companions are excluded from the block board,
+the light floor, the web arch and the nine plates. Jory's cell lies a column away from the plates,
+and Jory never walks or stands on excluded floor, nor before the cell's door. A Jory who is turned
+down stays put until unseen. The chambers stand 4 to 8 cells apart.
+
+Why. A tile costs nothing to draw and collides by itself, and only the piece in motion needs an
+actor. Whole beam pictures took 24 KB, of which 88% was blank, with only 61 distinct rows. A
+companion cannot walk off an excluded tile on their own, so a character who can join must never stop
+on one. A character who stays put never yields, so they must not stop in a doorway either. Walking
+Jory home took frames that the cell's hall does not have. Chambers that stand against one another
+show each other past their walls and run each other's handlers.
+
+Cost. Shared rows take about 2,100 cycles more a frame to draw than whole pictures. With two or
+three companions the cell's hall still runs over the frame budget
+([performance](performance.md#sunken-hall-2026-12-06)).
+
+Alternatives considered: whole pictures, or each distinct picture once, at 24 KB and 9 KB;
+excluding the whole of the cell's hall, which stays within the budget but leaves Jory standing where
+he joins; and letting a companion walk out of an exclusion, a change to the exclusion rules.
+
+## Six chunks with handlers is the limit (2026-12-06)
+
+Choice. No block of three by three chunks of any map holds more than six chunks with handlers for
+one stage. `src/chunk_limit.h` pins `CHUNK_PLAN_CAPACITY` at six, the build names the map and block
+that break the limit, and the limit is never raised. Maps are authored around it
+([map performance](../assets/maps/AUTHORING.md#performance)).
+
+Why. Each chunk that a window collects costs about 1,500 cycles to call for each stage, besides its
+handlers' own work. The sunken hall's chambers first stood against one another, which filled all
+nine chunks of a window and put exploration frames over the budget.
+
+Alternatives considered: a capacity of nine, tried for that first hall and withdrawn, and a capacity
+for each area, which would let a map pass the limit unnoticed.

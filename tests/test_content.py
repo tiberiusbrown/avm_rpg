@@ -24,7 +24,8 @@ maps, tiles, names = load_world(ROOT)
 by_symbol = {m.symbol: m for m in maps}
 assert set(by_symbol) == {
     "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "LASER_VAULT",
-    "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE", "BARN", "BARN_CELLAR", "SOUTHERN_MINE"}
+    "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE", "BARN", "BARN_CELLAR", "SOUTHERN_MINE",
+    "SUNKEN_HALL"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -587,7 +588,7 @@ QUARTERS = ("north_west", "north_east", "south_west", "south_east")
 RAIL_DECOR = ("rail_end_north", "rail_end_south", "rail_end_east", "rail_end_west", "rail_east_north")
 assert {o["handler"] for o in m.objects if o["handler"]} == {
     "enter_house", "garrick_door", "landslide", "lights_out_cave_entrance",
-    "open_chest", "show_message", "take_passage"} | {
+    "open_chest", "show_message", "sunken_hall_entrance", "take_passage"} | {
     f"decor_{name}" for name in RAIL_DECOR} | {
     f"{kind}_{quarter}" for kind in ("decor_scorch", "mine_mark") for quarter in QUARTERS}
 # The cells that a handler lays an overlay decoration on, by handler.
@@ -847,7 +848,7 @@ assert seen - passed <= {position("BramBesideBridge"), position("GarrickBesideBr
     step for site in ("BramBesideBridge", "GarrickBesideBridge") for step in adjacent(position(site))}
 
 # Every building has a sign beside its door.
-buildings = ("Alden", "Eliza", "Bram", "Shop", "Inn", "Garrick", "AbandonedHouse", "Barn")
+buildings = ("Alden", "Eliza", "Bram", "Shop", "Inn", "Garrick", "AbandonedHouse", "Barn", "Jory")
 door_tiles = {0x84, 0x85, symbol["DOOR_ARCHED"]}
 for name in buildings:
     door, sign = position(f"{name}Door"), position(f"{name}Sign")
@@ -954,7 +955,8 @@ check_roof_joins(stamp_cells, int(stamps.get("width")), int(stamps.get("height")
 assert 0 not in interiors.data, "interior void is left unpainted, as the outside sentinel"
 houses = sorted(name for name in buildings + dwellings
                 if f"{name}Exit" in names and names[f"{name}Exit"]["area"] == interiors.area)
-assert houses == ["AbandonedHouse", "Alden", "Eliza", "Garrick", "Inn", "MinerDwelling", "Shop"]
+assert houses == ["AbandonedHouse", "Alden", "Eliza", "Garrick", "Inn", "Jory", "MinerDwelling",
+                  "Shop"]
 exits = sorted(name[:-4] for name, o in names.items() if name.endswith("Exit") and o["area"] == interiors.area)
 assert houses == exits, (houses, exits)
 # With each run of white space as one space, so a row may wrap.
@@ -1010,7 +1012,7 @@ for name, room in room_cells.items():
 bedroom = cells_of("ElizaBedroom")
 assert bedroom <= cells_of("ElizaRooms") and position("RatNest") in bedroom & room_cells["Eliza"]
 for person, room in (("ElizaAtAlden", "Alden"), ("RatNest", "Eliza"),
-                     ("GarrickHomeSite", "Garrick")):
+                     ("GarrickHomeSite", "Garrick"), ("JoryHomeSite", "Jory")):
     assert position(person) in room_cells[room] and house[inside(*position(person))]["collision"] == 0
 spawn = names[interiors.spawn]
 assert house[inside(spawn["tx"], spawn["ty"])]["collision"] == 0
@@ -1037,6 +1039,13 @@ for villager, site in VILLAGERS.items():
     x, y = position(site)
     roamed |= {((x * 16 + dx + 8) >> 4, (y * 16 + dy + 12) >> 4)
                for dx in range(-leash_x, leash_x + 1) for dy in range(-leash_y, leash_y + 1)}
+# Nessa holds their ground too, along the pace outside the barn and at the spot by the road.
+nessa = position("NessaPost")
+assert names["NessaCall"]["area"] == m.area
+for cell in [(nessa[0], nessa[1] + dy) for dy in (-1, 0, 1)] + [position("NessaByRoad")]:
+    assert tiles[at(*cell)]["collision"] == 0, f"Nessa stands in something at {cell}"
+    roamed.add(cell)
+assert position("NessaByRoad")[0] != bram[0], "Nessa waits beside the road, not on it"
 open_village = standing_tiles(Ground(m, blocked=gate).walk(village_side))
 beside_villagers = standing_tiles(Ground(m, blocked=gate | roamed).walk(village_side))
 lost = open_village - roamed - beside_villagers
@@ -1198,7 +1207,7 @@ def check_rugs(area):
 WALL_ROWS = {
     "house": set(range(0x10, 0x1C)) | set(range(0x20, 0x2E)) | set(range(0x30, 0x3B)),
     "cave": set(range(0x10, 0x20)),
-    "dungeon": (set(range(0x10, 0x24)) | set(range(0x40, 0x4A))) - {0x1C, 0x44},
+    "dungeon": (set(range(0x10, 0x24)) | set(range(0x40, 0x4A)) | {0x7B}) - {0x1C, 0x44},
 }
 EDGE_CELLS = set(range(0x01, 0x0E))
 
@@ -1342,7 +1351,7 @@ INTERIOR_TILESETS = {
         },
     },
     "dungeon": {
-        "named": 146,
+        "named": 151,
         "walkable": {
             "ARCHWAY", "BARS_DOOR_OPEN", "BLOCK_LOWERED", "BONES",
             "CARPET_BOTTOM", "CARPET_BOTTOM_LEFT", "CARPET_BOTTOM_RIGHT", "CARPET_CENTER",

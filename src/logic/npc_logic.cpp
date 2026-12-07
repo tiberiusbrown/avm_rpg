@@ -10,19 +10,26 @@
 
 using EssentialContent = NpcContentCatalog<std::make_index_sequence<NPC_ID_LIMIT - 1>>;
 
-// A rat that is cast again after the traveler has chosen how to fight resumes the chase, and
-// Garrick, cast on the way to the ruin, sets out for it again.
+// A rat that is cast again after the traveler has chosen how to fight resumes the chase, Garrick,
+// cast on the way to the ruin, sets out for it again, and Nessa, cast by the road, waits there.
 void npc_on_activate(Npc& npc) {
     if(npc.id == NPC_GIANT_RAT && game.get_flag(FLAG_MENU_PARTY))
         npc_start_pursuit(npc.id);
     if(npc.id == NPC_GARRICK && game.get_flag(FLAG_GARRICK_LEADING) &&
        !game.get_flag(FLAG_GARRICK_AT_RUINS))
         npc_follow_route(npc.id, routes::GarrickToRuins);
+    if(npc.id == NPC_NESSA && nessa_waiting_by_road()) {
+        npc.behavior = NPC_STAND;
+        npc.actor.facing = WEST;
+    }
 }
 
 // At the end of a walk Bram turns to the road and Garrick, back from the ruin, to Bram. Garrick's
-// arrival at the ruin goes to the story.
+// arrival at the ruin goes to the story. Nessa, back at the barn after asking by the road, takes up
+// pacing again.
 void npc_on_event(Npc& npc, NPC_EVENT event) {
+    if(npc.id == NPC_NESSA && event == NPC_EVENT_TARGET_REACHED && !nessa_waiting_by_road())
+        npc_follow_route(npc.id, routes::NessaPace);
     if(event != NPC_EVENT_ROUTE_COMPLETED)
         return;
     if(npc.route == routes::BramStepsAside)

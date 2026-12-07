@@ -12,9 +12,9 @@ inline constexpr uint8_t OUTDOOR_CHUNK_COLUMNS = 16;
 inline constexpr uint8_t OUTDOOR_CHUNK_ROWS = 32;
 extern uint8_t const PROGMEM OUTDOOR_TILES[];
 extern Area const PROGMEM OUTDOOR_AREA;
-inline constexpr uint8_t VILLAGE_INTERIORS_WIDTH = 124;
+inline constexpr uint8_t VILLAGE_INTERIORS_WIDTH = 137;
 inline constexpr uint8_t VILLAGE_INTERIORS_HEIGHT = 11;
-inline constexpr uint8_t VILLAGE_INTERIORS_CHUNK_COLUMNS = 16;
+inline constexpr uint8_t VILLAGE_INTERIORS_CHUNK_COLUMNS = 18;
 inline constexpr uint8_t VILLAGE_INTERIORS_CHUNK_ROWS = 3;
 extern uint8_t const PROGMEM VILLAGE_INTERIORS_TILES[];
 extern Area const PROGMEM VILLAGE_INTERIORS_AREA;
@@ -78,12 +78,18 @@ inline constexpr uint8_t SOUTHERN_MINE_CHUNK_COLUMNS = 6;
 inline constexpr uint8_t SOUTHERN_MINE_CHUNK_ROWS = 7;
 extern uint8_t const PROGMEM SOUTHERN_MINE_TILES[];
 extern Area const PROGMEM SOUTHERN_MINE_AREA;
+inline constexpr uint8_t SUNKEN_HALL_WIDTH = 41;
+inline constexpr uint8_t SUNKEN_HALL_HEIGHT = 29;
+inline constexpr uint8_t SUNKEN_HALL_CHUNK_COLUMNS = 6;
+inline constexpr uint8_t SUNKEN_HALL_CHUNK_ROWS = 8;
+extern uint8_t const PROGMEM SUNKEN_HALL_TILES[];
+extern Area const PROGMEM SUNKEN_HALL_AREA;
 inline constexpr uint8_t WORLD_MAP_SCALE = 2;
 inline constexpr uint8_t WORLD_MAP_PANEL_SIZE = 128;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
 inline constexpr StaticArea STATIC_AREAS[] = {
     {1, 128, 128, 16, 32},
-    {2, 124, 11, 16, 3},
+    {2, 137, 11, 18, 3},
     {3, 30, 14, 4, 4},
     {4, 10, 9, 2, 3},
     {5, 19, 11, 3, 3},
@@ -94,4 +100,5 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {10, 22, 13, 3, 4},
     {11, 27, 19, 4, 5},
     {12, 46, 26, 6, 7},
+    {13, 41, 29, 6, 8},
 };

@@ -471,6 +471,10 @@ phase layer atlases and the ambient classes. The house tileset's layers are
 - **Do not fill the room.** Leave at least half of the floor cells empty.
 - **One light source or more.** Every room has a window, a sconce, a torch, a lit
   fireplace, a brazier or a candelabra.
+- **No walk back.** An interior whose parts the player passes through in order before leaving
+  does not make them retrace the way. Design it so that finishing it unlocks quick access to the
+  entrance: a ring whose last gate opens beside the way in, or a shortcut that stays open from
+  then on.
 
 ## Before committing an interior map
 
@@ -491,6 +495,7 @@ phase layer atlases and the ambient classes. The house tileset's layers are
 - Rugs are at least 2x2. Beds, long tables and counters are complete, and chairs face their
   table.
 - No floor cell is boxed in by furniture and walls.
+- An interior that is passed through in order unlocks a quick way back to its entrance.
 - A cave or a dungeon also passes the checklist of its own guide.
 - Tiles that change state show their initial state, and content code records the change.
 - The spawn is on a floor cell with no handler.

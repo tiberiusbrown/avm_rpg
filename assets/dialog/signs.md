@@ -60,5 +60,17 @@ Some words show only by their own light.
 # shrine_seals_plaque
 Wake the four seals in the order that the old hand wrote.
 
+# jory_home
+Jory's house.
+
+# sunken_hall_plaque
+Set each stone upon a seal.
+
+# sunken_splitter
+A pane of smoked glass. Light both passes through it and glances off it.
+
+# sunken_inscription
+Surround the center.
+
 # shrine_pedestal_empty
 The pedestal is empty.

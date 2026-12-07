@@ -352,6 +352,18 @@ done, the menus open and the party rested. The win rates are those of a careful 
 | `GUARDIAN_VETERAN` | Alden 4, Charge / Reach, Hunter's Blade, Leather Jerkin and Moon Shard | 95% |
 | `GUARDIAN_COMPANION` | Alden 3, Glide / Arc, nothing equipped, with Garrick at level 1 | 89% |
 
+**The Lost Explorer starts** (each name begins `DEBUG_START_`), in story order:
+
+| Start | Where and when | Next step |
+| --- | --- | --- |
+| `EXPLORER_OFFER` | In the village, just south of Nessa, who paces outside the barn | Talk to Nessa |
+| `EXPLORER_RETURN` | South of the bridge into the village, back from the ruin with Bram's report made | Walk north; Nessa walks up and asks |
+| `EXPLORER_ENTRANCE` | Two tiles south of the way down to the sunken hall, with the quest taken | Walk north into the hall |
+| `SUNKEN_HALL` | Just inside the sunken hall, with the quest taken | Solve the block chamber |
+
+`EXPLORER_RETURN` has the traveler of `GARRICK_HOME`. The other three have the traveler of
+`WATCHMAN_BRIDGE`, the earliest who can reach the hall.
+
 **`DEBUG_START_WORLD_REMEMBERS`** starts northeast of the camp with the bridge open and the camp rats
 already defeated. Wait five seconds in exploration for the cutscene, press A when prompted, then
 head toward the camp to find the rats again.

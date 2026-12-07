@@ -1,6 +1,6 @@
 # actors16 people: physical descriptions
 
-Rows 0-15 of `actors16.png` are the people. This file describes each row so that
+Rows 0-15, 32 and 33 of `actors16.png` are the people. This file describes each row so that
 per-NPC face portraits (`dialog_show(NPC_ID, ...)`) can match the sprite in
 sex, hair colour and style, and head covering. Rows 16-31 are creatures and are
 not covered here, except row 31, the hooded figure at the end, who has a portrait.
@@ -44,8 +44,8 @@ south-facing idle frame (column 6).
   flared hem. Long hair falls past the shoulders to about mid-back, and it is
   visible from the back and side as texture that continues below the head.
   These two templates are what make rows 0-7 read as male and rows 8-15 as female.
-- **Head coverings:** row 3 a white pointed hood, row 5 a white headband, row 12 a
-  wide-brimmed hat and row 14 a polka-dot kerchief. Row 7 is bald.
+- **Head coverings:** row 3 a white pointed hood, rows 5 and 32 a white headband, rows 12
+  and 33 a wide-brimmed hat and row 14 a polka-dot kerchief. Row 7 is bald.
 - **Profiles:** west frames mirror east frames exactly, so an asymmetric feature
   such as the eyepatch on row 4 appears on the near eye in both profiles.
 
@@ -69,6 +69,8 @@ south-facing idle frame (column 6).
 | 13 | female | dark brown, long, ruffled | none | collar and hip marks | Petra (`NPC_PETRA`) |
 | 14 | female | medium brown, long | polka-dot kerchief | dark waist sash | Maren (`NPC_MAREN`) |
 | 15 | female | silver-gray, long, centre parting | none | no brows | Odile (`NPC_ODILE`) |
+| 32 | female | dark brown, long, ruffled | white headband | none | Nessa (`NPC_NESSA`) |
+| 33 | male | medium brown, short | wide-brimmed hat | satchel strap | Jory (`NPC_JORY`) |
 
 ## Rows
 
@@ -286,3 +288,25 @@ Used by the Hooded Figure (`NPC_HOODED_FIGURE`) in the opening cutscene.
 - **Clothing:** a long white robe with a dark mark on the chest.
 - **Basis:** S frame rows 0-3 form the pointed hood, rows 3-7 the black opening with two
   white pixels for eyes, and the rows below the robe.
+
+### Row 32: dark brown, long, headband
+
+Used by Nessa (`NPC_NESSA`).
+
+- **Sex:** female.
+- **Hair:** dark brown, long and ruffled, drawn as in row 13.
+- **Head covering:** a white headband at forehead height with a dark lower edge, as on
+  row 5, over the long hair.
+- **Clothing:** the dress of row 13.
+- **Basis:** row 13 with a white band on pixel row 3 and a dark edge on row 4.
+
+### Row 33: explorer's hat
+
+Used by Jory (`NPC_JORY`).
+
+- **Sex:** male.
+- **Hair:** medium brown, short; mostly hidden under the hat.
+- **Head covering:** a wide-brimmed hat, drawn as on row 12.
+- **Clothing:** the short belted tunic of row 0, with a satchel strap across the chest and
+  back.
+- **Basis:** the hat and brim of row 12 over the body of row 0.

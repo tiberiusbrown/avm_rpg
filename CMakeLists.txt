@@ -43,9 +43,10 @@ set(RULES src/encounter.cpp src/equipment.cpp src/supplies.cpp src/shop.cpp src/
     src/logic/lights_out_cave.cpp src/logic/laser_vault.cpp src/logic/inscription_shrine.cpp
     src/logic/village_services.cpp src/logic/debug_start.cpp src/logic/crystal_cave.cpp
     src/logic/sliding_blocks.cpp src/logic/runic_cave.cpp
-    src/logic/barn.cpp src/logic/barn_cellar.cpp
+    src/logic/barn.cpp src/logic/barn_cellar.cpp src/logic/sunken_hall.cpp
     src/overlay.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp src/quests/trouble_close_to_home.cpp
-    src/quests/missing_watchman.cpp src/quests/clear_the_mine.cpp generated/dialog.cpp src/cutscene_stage.cpp src/battle.cpp src/battle_enemies.cpp src/battlefields.cpp src/battle_ai.cpp src/rng.cpp generated/map_assets.cpp src/chunk_dispatch.cpp generated/npc_routes.cpp
+    src/quests/missing_watchman.cpp src/quests/clear_the_mine.cpp src/quests/lost_explorer.cpp
+    generated/dialog.cpp src/cutscene_stage.cpp src/battle.cpp src/battle_enemies.cpp src/battlefields.cpp src/battle_ai.cpp src/rng.cpp generated/map_assets.cpp src/chunk_dispatch.cpp generated/npc_routes.cpp
     src/quest_runtime.cpp)
 add_library(rpg_rules STATIC ${RULES})
 target_compile_features(rpg_rules PUBLIC cxx_std_20)
@@ -65,8 +66,8 @@ endif()
 set(FIXTURE_RULES ${RULES})
 list(REMOVE_ITEM FIXTURE_RULES src/logic/story.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp
     src/quests/trouble_close_to_home.cpp src/quests/missing_watchman.cpp src/quests/clear_the_mine.cpp
-    generated/npc_routes.cpp)
-set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=33 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
+    src/quests/lost_explorer.cpp generated/npc_routes.cpp)
+set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=35 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
     RPG_NPC_CONTENT_HEADER="fixtures/content.h")
 function(fixture_rules name)
     add_library(${name} STATIC ${FIXTURE_RULES} tests/fixtures/routes.cpp)
@@ -136,6 +137,9 @@ target_include_directories(rpg_quest_catalog_tests PRIVATE generated tests)
 add_test(NAME quest_catalog COMMAND rpg_quest_catalog_tests)
 add_test(NAME quest_validation COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_quest_validation.py
     ${CMAKE_CXX_COMPILER} ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR})
+add_test(NAME chunk_limit_validation COMMAND ${Python3_EXECUTABLE}
+    ${CMAKE_CURRENT_SOURCE_DIR}/tests/test_chunk_limit_validation.py
+    ${CMAKE_CXX_COMPILER} ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_BINARY_DIR})
 add_executable(rpg_world_map_tests tests/test_world_map.cpp)
 target_include_directories(rpg_world_map_tests PRIVATE src generated)
 add_dependencies(rpg_world_map_tests rpg_assets)
@@ -175,6 +179,10 @@ add_executable(rpg_runic_cave_tests tests/test_runic_cave.cpp)
 target_link_libraries(rpg_runic_cave_tests PRIVATE rpg_rules rpg_story_stubs)
 add_dependencies(rpg_runic_cave_tests rpg_assets)
 add_test(NAME runic_cave COMMAND rpg_runic_cave_tests)
+add_executable(rpg_sunken_hall_tests tests/test_sunken_hall.cpp)
+target_link_libraries(rpg_sunken_hall_tests PRIVATE rpg_rules rpg_story_stubs)
+add_dependencies(rpg_sunken_hall_tests rpg_assets)
+add_test(NAME sunken_hall COMMAND rpg_sunken_hall_tests)
 
 # Synthetic boards exercise classes beyond the authored encounters.
 add_library(rpg_battle_fixture_enemies OBJECT src/battle_enemies.cpp)

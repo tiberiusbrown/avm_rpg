@@ -62,6 +62,9 @@ DIALOG_BEAT constexpr char const PROGMEM* mine_goblins_guarded() {
 DIALOG_BEAT constexpr char const PROGMEM* mine_lights_out() {
     return F("You found 30 G and a Guard Vest!");
 }
+DIALOG_BEAT constexpr char const PROGMEM* sunken_cell() {
+    return F("You found 30 G and a Firststrike Sword!");
+}
 
 } // namespace chests
 
@@ -207,6 +210,53 @@ DIALOG_BEAT void lantern();
 
 } // namespace inscription_shrine
 
+namespace lost_explorer {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Lost Explorer");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Nessa's friend Jory crossed the southern bridge before the creatures appeared, and "
+             "never came back. He spoke of fallen stones south of the river.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_freed() {
+    return F("I opened the cell that Jory was shut in, under the fallen stones.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_found() {
+    return F("Jory is out of the cell and safe. Nessa should hear of it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("I found Jory shut in a cell under the fallen stones and let him out. Nessa knows "
+             "that he is safe.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_find() {
+    return F("Find Jory");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_speak() {
+    return F("Speak with Jory");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
+    return F("Tell Nessa");
+}
+DIALOG_BEAT void barn();
+DIALOG_BEAT void call();
+DIALOG_BEAT void returned();
+DIALOG_BEAT void request();
+DIALOG_BEAT void waiting();
+DIALOG_BEAT void report();
+DIALOG_BEAT void farewell();
+DIALOG_BEAT void bars();
+DIALOG_BEAT void freed();
+DIALOG_BEAT void thanks();
+DIALOG_BEAT bool offer();
+DIALOG_BEAT void full();
+DIALOG_BEAT void join();
+DIALOG_BEAT void decline();
+DIALOG_BEAT void leaving();
+DIALOG_BEAT void home();
+
+} // namespace lost_explorer
+
 namespace missing_watchman {
 
 DIALOG_BEAT constexpr char const PROGMEM* title() {
@@ -346,6 +396,18 @@ DIALOG_BEAT constexpr char const PROGMEM* shrine_entrance_plaque() {
 }
 DIALOG_BEAT constexpr char const PROGMEM* shrine_seals_plaque() {
     return F("Wake the four seals in the order that the old hand wrote.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* jory_home() {
+    return F("Jory's house.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* sunken_hall_plaque() {
+    return F("Set each stone upon a seal.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* sunken_splitter() {
+    return F("A pane of smoked glass. Light both passes through it and glances off it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* sunken_inscription() {
+    return F("Surround the center.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* shrine_pedestal_empty() {
     return F("The pedestal is empty.");

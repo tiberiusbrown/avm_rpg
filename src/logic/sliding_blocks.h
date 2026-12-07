@@ -26,6 +26,9 @@ struct SlidingBlock {
     }
 };
 
+// The cell that the traveler faces, one past the cell of their foot.
+TilePos faced_cell();
+
 struct SlidingBlocks {
     static constexpr uint8_t NO_BLOCK = UINT8_MAX;
 

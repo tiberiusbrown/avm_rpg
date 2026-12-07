@@ -14,6 +14,23 @@ void story_push_boulder(NPC_ID id);
 // A reward has just been handed over in a conversation: the dialog closes and the waiting quest
 // panels show at once, before anyone goes on talking.
 void story_show_rewards();
+
+// Nessa has a request for a traveler who has proved themself, and waits by the road to make it.
+inline bool nessa_waiting_by_road() {
+    return game.get_flag(FLAG_WATCHMAN_REPORTED) && !game.get_flag(FLAG_EXPLORER_STARTED);
+}
+
+// Jory's cell is open and Jory has not yet had their say.
+inline bool jory_to_thank() {
+    return game.get_flag(FLAG_EXPLORER_FREED) && !game.get_flag(FLAG_EXPLORER_THANKED);
+}
+
+// Whether a scene has someone to walk up to the traveler. The exploration loop tests this inline
+// and asks story_holds_player() only then, since a call costs it far more than these flags do.
+inline bool story_may_hold_player() {
+    return nessa_waiting_by_road() || jory_to_thank();
+}
+
 // The creatures around the watchtower are gone.
 void story_tower_cleared();
 // Garrick has walked to the end of his route.

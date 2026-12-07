@@ -23,8 +23,13 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_RUNIC_CAVE,
     DEBUG_START_BARN,
     DEBUG_START_BARN_CELLAR,
-    DEBUG_START_SOUTHERN_MINE,   // Level 5 with supplies, to clear all three fights in one go.
-    DEBUG_START_WORLD_REMEMBERS, // Near the defeated camp rats, five seconds before the reset.
+    DEBUG_START_SOUTHERN_MINE, // Level 5 with supplies, to clear all three fights in one go.
+    // Points in The Lost Explorer, in story order.
+    DEBUG_START_EXPLORER_OFFER,    // In the village near Nessa, who paces outside the barn.
+    DEBUG_START_EXPLORER_RETURN,   // South of the village, back from the ruin, as Nessa waits.
+    DEBUG_START_EXPLORER_ENTRANCE, // By the way down to the sunken hall, with the quest taken.
+    DEBUG_START_SUNKEN_HALL,       // Just inside the sunken hall.
+    DEBUG_START_WORLD_REMEMBERS,   // Near the defeated camp rats, five seconds before the reset.
     // Points in Trouble Close to Home and The Missing Watchman, in story order: each start has
     // everything that happened before it.
     DEBUG_START_TROUBLE_OFFER,    // Facing Bram on the bridge, with the rat dealt with.
@@ -45,7 +50,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_CRYSTAL_CAVE_PARTY;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_EXPLORER_ENTRANCE;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.
@@ -57,6 +62,7 @@ void debug_start_runic_cave();
 void debug_start_barn();
 void debug_start_barn_cellar();
 void debug_start_southern_mine();
+void debug_start_sunken_hall();
 // Begin at the chosen debug start. DEBUG_START_NONE does nothing.
 void debug_start(DEBUG_START_POINT point);
 

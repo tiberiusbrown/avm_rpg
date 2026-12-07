@@ -37,7 +37,7 @@ for input or eases in or out.
 | --- | --- |
 | Frame size | 32x32 |
 | Columns | Four pairs of 32-pixel columns. The left frame in each pair has the mouth closed and the right frame has it open. |
-| Rows | A row's position means nothing: `faces32.json` assigns each portrait. Add rows as needed. |
+| Rows | A row's position means nothing: `faces32.json` assigns each portrait. Keep the sheet compact: a new portrait takes the first empty pair, and a row is added only when none is left. |
 | Size | 256 pixels wide; 32 for each row |
 | Pixels | Opaque black or opaque white only |
 | Background | Opaque black everywhere. Never transparent. |
@@ -46,7 +46,8 @@ Use `null` for `NPC_NONE` and for any unused NPC IDs between assignments.
 Fill any unused slots on the sheet with opaque black.
 
 Rows 0-15 happen to follow the people in the same rows of `actors16.png`. That is not a rule:
-put a new portrait in any free slot or in a new row, whatever sprite its speaker wears.
+put a new portrait in the first free slot, whatever sprite its speaker wears, and never leave an
+empty pair between two portraits.
 
 ## Dialog assignments
 
@@ -80,6 +81,8 @@ put a new portrait in any free slot or in a new row, whatever sprite its speaker
 | 22 `NPC_BRENNA` | Brenna | 9 | Female. Long black hair with bangs and a centre parting. |
 | 23 `NPC_TOBIN` | Tobin | 3 | Male. A curved white hood and cowl with a diagonal chest strap. |
 | 24 `NPC_HALE` | Hale | 6 (pair 2) | Male. Dense short curls, a wide brow and top laces. |
+| 25 `NPC_NESSA` | Nessa | 16 (pair 1) | Female. Long dark curls tied with a white headband. Follows actor sprite row 32. |
+| 26 `NPC_JORY` | Jory | 16 (pair 2) | Male. A banded wide-brimmed hat, an angular face and a tied collar. Follows actor sprite row 33. |
 
 ## Portrait library
 
@@ -106,7 +109,7 @@ Coordinates start at zero. Pairs 0–3 use frame columns 0–1, 2–3, 4–5, an
 | 13 | Petra | Long tight waves, square face | Long corkscrew curls, tapered chin | Broad uneven waves, lined cheeks |
 | 14 | Maren | Polka-dot kerchief tied on the right, round chin | Snug polka-dot kerchief, cheek creases | Left-tied polka-dot kerchief, long face |
 | 15 | Odile | Long silver waves, long cheeks, folded collar | Long symmetric silver waves, round neckline | Long center-parted silver hair, angular jaw |
-| 16 | Hooded Figure | Empty | Empty | Empty |
+| 16 | Hooded Figure | Nessa | Jory | Empty |
 
 ## Art style
 

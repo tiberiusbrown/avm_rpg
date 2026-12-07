@@ -18,8 +18,9 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
   `village_interiors.tmx` holds the inside of every village house,
   `watchtower.tmx` the watchtower's room, `village_caves.tmx` the lights-out cave,
   `crystal_cave.tmx` the crystal cave, `southern_mine.tmx` the southern mine, `laser_vault.tmx`
-  and `inscription_shrine.tmx` the two dungeons, and `ritual.tmx` the ritual chamber. `barn.tmx` is the village storehouse and
-  `barn_cellar.tmx` is the saw cellar below it. Each area with logic of its own has a map of its
+  and `inscription_shrine.tmx` the two dungeons, `sunken_hall.tmx` the sunken hall, and `ritual.tmx`
+  the ritual chamber. `barn.tmx` is the village storehouse and `barn_cellar.tmx` is the saw cellar
+  below it. Each area with logic of its own has a map of its
   own; only trivial interiors, such as the houses, share one.
 - **Each map uses exactly one tileset**, and the game draws and collides each area with
   the tileset of its map. Outdoor maps use `world.tsx`. Tile IDs belong to a tileset, so
@@ -1095,6 +1096,22 @@ author a map by hand.
 - **Rocks break up open ground.** Scatter rocks of several kinds near water, cliffs and
   roads, and a boulder or two in a meadow.
 
+## Performance
+
+A frame runs the handlers of every 8x4 chunk that the 11x7 terrain window touches. A chunk with
+one row or column in the window runs all of its handlers, whether or not any of them is on screen,
+and a wall one cell thick shows the room beyond it.
+
+- **Stand complex mechanisms apart.** To improve performance when necessary, separate complex logic
+  mechanisms from one another, so that several complex handlers do not execute at once. Between
+  chambers, a passage of about five columns or three rows keeps the next one off screen. Where the
+  chambers fall on the chunk grid decides whether its handlers still run, so measure. The sunken
+  hall's chambers stand 4 to 8 cells apart.
+- **Six chunks is the limit, and it is never raised.** No block of three by three chunks (24x12
+  tiles) of any map may hold more than six chunks with handlers for one stage. A map that does
+  fails to build, and the error names the area, stage, block, and count (`src/chunk_limit.h`).
+  Author maps around the limit: move mechanisms apart, or shift them on the chunk grid.
+
 ## Building a map
 
 - Use one Ground tile layer that covers the whole map. Layers overwrite each other
@@ -1143,6 +1160,10 @@ Keep companions to the sides of puzzles the player needs to examine. Cover the b
 full travel of moving pieces, and keep clues such as inscriptions, marked tiles, and beam paths
 clear of companion sprites. Leave nearby approach tiles or a walkable perimeter where the party
 can wait while Alden works the puzzle.
+
+A companion cannot walk off an excluded tile on their own. Wherever a character can join the party,
+keep the character's site, the way they walk, and the spot where they stop clear of every
+exclusion.
 
 Stack the Tiled layers in this order, from bottom to top. Omit optional layers the map does
 not use.

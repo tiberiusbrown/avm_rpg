@@ -69,10 +69,17 @@ static uint8_t earlier(uint8_t a, uint8_t b) {
     return a < b ? a : b;
 }
 
-void overlay_copy(TileRegion region, uint8_t const PROGMEM* frames, uint8_t stride) {
+// The tiles that a region and the view share.
+struct SharedTiles {
+    uint8_t* entries;    // The layer's entry for the first of them.
+    uint8_t column, row; // Where that first tile lies in the region.
+    uint8_t width, height;
+    uint8_t view_x, view_y;
+};
+
+static inline bool shared_tiles(TileRegion region, SharedTiles& out) {
     if(region.origin.area != game.area)
-        return;
-    // The tiles that the region and the view share.
+        return false;
     uint8_t const view_x = view_left(), view_y = view_top();
     uint8_t const left = later(region.origin.x, view_x), top = later(region.origin.y, view_y),
                   right = earlier((uint8_t)(region.origin.x + region.width),
@@ -80,21 +87,54 @@ void overlay_copy(TileRegion region, uint8_t const PROGMEM* frames, uint8_t stri
                   bottom = earlier((uint8_t)(region.origin.y + region.height),
                                    (uint8_t)(view_y + VIEW_SPAN_HEIGHT));
     if(left >= right || top >= bottom)
+        return false;
+    out.entries = &tile_overlay.frames[(uint8_t)((uint8_t)(top - view_y) * VIEW_SPAN_WIDTH +
+                                                 (uint8_t)(left - view_x))];
+    out.column = (uint8_t)(left - region.origin.x);
+    out.row = (uint8_t)(top - region.origin.y);
+    out.width = (uint8_t)(right - left);
+    out.height = (uint8_t)(bottom - top);
+    out.view_x = view_x;
+    out.view_y = view_y;
+    return true;
+}
+
+// A layer that holds no frame is not drawn, and one comparison tells whether a copy left it so.
+static inline void show_copied(SharedTiles const& shared) {
+    if(!tile_overlay.used &&
+       memcmp_P(tile_overlay.frames, EMPTY_LAYER.frames, sizeof(tile_overlay.frames)) != 0)
+        show(shared.view_x, shared.view_y);
+}
+
+void overlay_copy(TileRegion region, uint8_t const PROGMEM* frames, uint8_t stride) {
+    SharedTiles shared;
+    if(!shared_tiles(region, shared))
         return;
-    frames +=
-        (uint16_t)(uint8_t)(top - region.origin.y) * stride + (uint8_t)(left - region.origin.x);
-    uint8_t* entries = &tile_overlay.frames[(uint8_t)((uint8_t)(top - view_y) * VIEW_SPAN_WIDTH +
-                                                      (uint8_t)(left - view_x))];
-    uint8_t const width = (uint8_t)(right - left);
-    for(uint8_t rows = (uint8_t)(bottom - top); rows; --rows) {
-        memcpy_P(entries, frames, width);
+    frames += (uint16_t)shared.row * stride + shared.column;
+    uint8_t* entries = shared.entries;
+    for(uint8_t rows = shared.height; rows; --rows) {
+        memcpy_P(entries, frames, shared.width);
         entries += VIEW_SPAN_WIDTH;
         frames += stride;
     }
-    // A layer that holds no frame is not drawn, and one comparison tells.
-    if(!tile_overlay.used &&
-       memcmp_P(tile_overlay.frames, EMPTY_LAYER.frames, sizeof(tile_overlay.frames)) != 0)
-        show(view_x, view_y);
+    show_copied(shared);
+}
+
+void overlay_copy_rows(TileRegion region, uint8_t const PROGMEM* order,
+                       uint8_t const PROGMEM* rows) {
+    SharedTiles shared;
+    if(!shared_tiles(region, shared))
+        return;
+    // The numbers of the rows in view, in one read: each read of program memory costs a seek.
+    uint8_t numbers[VIEW_SPAN_HEIGHT];
+    memcpy_P(numbers, order + shared.row, shared.height);
+    uint8_t* entries = shared.entries;
+    for(uint8_t i = 0; i < shared.height; ++i) {
+        memcpy_P(entries, rows + (uint16_t)(numbers[i] * region.width + shared.column),
+                 shared.width);
+        entries += VIEW_SPAN_WIDTH;
+    }
+    show_copied(shared);
 }
 
 bool overlay_first_in(TileRegion region, TileRegion part) {
@@ -102,4 +142,12 @@ bool overlay_first_in(TileRegion region, TileRegion part) {
         return false;
     uint8_t const x = later(region.origin.x, view_left()), y = later(region.origin.y, view_top());
     return (uint8_t)(x - part.origin.x) < part.width && (uint8_t)(y - part.origin.y) < part.height;
+}
+
+bool overlay_in_view(TileRegion region) {
+    uint8_t const x = view_left(), y = view_top();
+    return region.origin.area == game.area && region.origin.x < (uint8_t)(x + VIEW_SPAN_WIDTH) &&
+           x < (uint8_t)(region.origin.x + region.width) &&
+           region.origin.y < (uint8_t)(y + VIEW_SPAN_HEIGHT) &&
+           y < (uint8_t)(region.origin.y + region.height);
 }

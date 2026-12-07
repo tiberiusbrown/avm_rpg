@@ -6,6 +6,7 @@
 #include "quests/clear_the_mine.h"
 #include "quests/giant_rat.h"
 #include "quests/go_home.h"
+#include "quests/lost_explorer.h"
 #include "quests/missing_watchman.h"
 #include "quests/trouble_close_to_home.h"
 #include "sfx.h"
@@ -44,6 +45,7 @@ RPG_NOINLINE void story_update() {
     giant_rat_update();
     trouble_update();
     missing_watchman_update();
+    lost_explorer_update();
 }
 
 // Until the traveler has dealt with the rat, Bram turns them back, and hears of any fight with one
@@ -57,7 +59,7 @@ RPG_NOINLINE static void talk_to_bram() {
 
 void story_talk(NPC_ID id) {
     if(!giant_rat_talk(id) && !trouble_talk(id) && !missing_watchman_talk(id) && !mine_talk(id) &&
-       id == NPC_BRAM)
+       !lost_explorer_talk(id) && id == NPC_BRAM)
         talk_to_bram();
 }
 
@@ -84,6 +86,11 @@ RPG_NOINLINE void story_push_boulder(NPC_ID id) {
         lights_out_cave_push_boulder();
     else
         go_home_push_boulder(id);
+}
+
+// Out of line, so that the exploration loop's frame stays small.
+RPG_NOINLINE bool story_holds_player() {
+    return lost_explorer_holds_player();
 }
 
 // Out of line: the exploration loop asks every frame, and inlining would grow the frame that

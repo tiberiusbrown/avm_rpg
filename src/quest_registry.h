@@ -8,5 +8,6 @@
 #include "quests/trouble_close_to_home.h"
 #include "quests/missing_watchman.h"
 #include "quests/clear_the_mine.h"
+#include "quests/lost_explorer.h"
 
 #endif

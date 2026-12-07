@@ -2,6 +2,7 @@
 #define RUNTIME_WORKSPACE_H
 
 #include "battle_ai.h"
+#include "chunk_limit.h"
 #include "companions.h"
 #include "cutscene_stage.h"
 #include "npc_types.h"
@@ -36,10 +37,9 @@ struct FootCache {
 // A function that runs one chunk's handlers for one stage.
 using ChunkFunction = void (*)();
 
-// The most chunks with a handler for one stage that any cache window can intersect. The window is
-// 11x7 tiles and chunks are 8x4, so it touches at most nine chunks, and the authored handlers fill
-// at most five of them. chunk_dispatch.cpp checks that they never fill more than this.
-inline constexpr uint8_t CHUNK_PLAN_CAPACITY = 6;
+// A cache window is 11x7 tiles and a chunk 8x4, so a window touches up to nine chunks. Maps keep
+// those with a handler for one stage within CHUNK_PLAN_CAPACITY (chunk_limit.h): six, which is
+// never raised.
 
 // One stage's chunks within a window, in chunk order: each is the distance in the area's chunk
 // table from the window's first chunk.

@@ -48,28 +48,6 @@ uint8_t position(uint16_t bit, uint8_t width, uint8_t initial, uint8_t minimum) 
     return (uint8_t)(minimum + (read_state(bit, width) ^ (initial - minimum)));
 }
 
-TilePos faced_cell() {
-    TilePos cell{game.area, (uint8_t)((game.player.x + FOOT_CENTER_X) >> TILE_SHIFT),
-                 (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT)};
-    switch(game.player.facing) {
-        case NORTH:
-            --cell.y;
-            break;
-        case EAST:
-            ++cell.x;
-            break;
-        case SOUTH:
-            ++cell.y;
-            break;
-        case WEST:
-            --cell.x;
-            break;
-        default:
-            return {};
-    }
-    return cell;
-}
-
 bool in_cache(TilePos cell) {
     return (uint8_t)(cell.x - cache.origin_tx) < CACHE_WIDTH &&
            (uint8_t)(cell.y - cache.origin_ty) < CACHE_HEIGHT;
@@ -125,6 +103,28 @@ NPC_ID begin_move(SlidingBlock const& block, uint8_t start, int8_t direction, bo
 }
 
 } // namespace
+
+TilePos faced_cell() {
+    TilePos cell{game.area, (uint8_t)((game.player.x + FOOT_CENTER_X) >> TILE_SHIFT),
+                 (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT)};
+    switch(game.player.facing) {
+        case NORTH:
+            --cell.y;
+            break;
+        case EAST:
+            ++cell.x;
+            break;
+        case SOUTH:
+            ++cell.y;
+            break;
+        case WEST:
+            --cell.x;
+            break;
+        default:
+            return {};
+    }
+    return cell;
+}
 
 uint8_t SlidingBlocks::axis(uint8_t index, SlidingBlock const& block) const {
     return position(first_bit + index * position_bits, position_bits, block.initial_axis(),

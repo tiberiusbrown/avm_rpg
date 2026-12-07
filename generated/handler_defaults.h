@@ -116,6 +116,20 @@ EmptyHandler show_message(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler show_state(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler sunken_beam(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler sunken_blocks(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler sunken_hall_entrance(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler sunken_mirror(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler sunken_plate(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler sunken_sliders(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler sunken_web_arch(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler take_passage(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler watchtower_cot(Tag<POS, STAGE>) { return {}; }
@@ -480,6 +494,62 @@ void dispatch_show_state() {
     show_state(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_sunken_beam() {
+    return authored_handler<decltype(sunken_beam(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_sunken_beam() {
+    sunken_beam(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_sunken_blocks() {
+    return authored_handler<decltype(sunken_blocks(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_sunken_blocks() {
+    sunken_blocks(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_sunken_hall_entrance() {
+    return authored_handler<decltype(sunken_hall_entrance(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_sunken_hall_entrance() {
+    sunken_hall_entrance(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_sunken_mirror() {
+    return authored_handler<decltype(sunken_mirror(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_sunken_mirror() {
+    sunken_mirror(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_sunken_plate() {
+    return authored_handler<decltype(sunken_plate(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_sunken_plate() {
+    sunken_plate(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_sunken_sliders() {
+    return authored_handler<decltype(sunken_sliders(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_sunken_sliders() {
+    sunken_sliders(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_sunken_web_arch() {
+    return authored_handler<decltype(sunken_web_arch(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_sunken_web_arch() {
+    sunken_web_arch(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_take_passage() {
     return authored_handler<decltype(take_passage(Tag<POS, STAGE>{}))>;
 }
@@ -632,6 +702,27 @@ struct Handler {
     }
     void show_state() {
         handler_impl::dispatch_show_state<POS, STAGE>();
+    }
+    void sunken_beam() {
+        handler_impl::dispatch_sunken_beam<POS, STAGE>();
+    }
+    void sunken_blocks() {
+        handler_impl::dispatch_sunken_blocks<POS, STAGE>();
+    }
+    void sunken_hall_entrance() {
+        handler_impl::dispatch_sunken_hall_entrance<POS, STAGE>();
+    }
+    void sunken_mirror() {
+        handler_impl::dispatch_sunken_mirror<POS, STAGE>();
+    }
+    void sunken_plate() {
+        handler_impl::dispatch_sunken_plate<POS, STAGE>();
+    }
+    void sunken_sliders() {
+        handler_impl::dispatch_sunken_sliders<POS, STAGE>();
+    }
+    void sunken_web_arch() {
+        handler_impl::dispatch_sunken_web_arch<POS, STAGE>();
     }
     void take_passage() {
         handler_impl::dispatch_take_passage<POS, STAGE>();

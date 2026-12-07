@@ -50,7 +50,7 @@ extern "C" void rpg_qa_frame_transition();
 #endif
 
 // There are no released saves during development. Reject older save formats without migration.
-inline constexpr uint8_t SAVE_VERSION = 39;
+inline constexpr uint8_t SAVE_VERSION = 40;
 
 enum {
     BTN_B = 4,
@@ -86,7 +86,7 @@ struct Actor {
 inline constexpr uint16_t WALK_POSE_TICKS = 8;
 
 // Character rows in actors16.png; the generated sprite sheet asserts this count.
-inline constexpr uint8_t ACTOR_ROW_COUNT = 32;
+inline constexpr uint8_t ACTOR_ROW_COUNT = 34;
 
 constexpr uint16_t actor_frame(Actor const& actor, uint8_t sprite_row, uint16_t ticks) {
     uint8_t phase = (ticks / WALK_POSE_TICKS) & 3;
@@ -530,6 +530,8 @@ extern bool shop_requested;
 // Content hooks of the story, defined in src/logic/story.cpp.
 // Runs after the dialog stage of every simulated frame; it may show blocking dialog.
 void story_update();
+// The story has the player stand still, while someone walks up to them.
+bool story_holds_player();
 // The player must choose the traveler's classes before exploration continues.
 bool story_class_choice_due();
 void story_choose_classes(MOVEMENT_CLASS movement, ATTACK_CLASS attack);

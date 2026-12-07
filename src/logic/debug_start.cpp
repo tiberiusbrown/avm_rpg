@@ -211,6 +211,19 @@ void debug_start_southern_mine() {
     arrive<positions::MineEntrance>();
 }
 
+// Nessa has asked the traveler to look for Jory, as early as the bridge allows. This is the
+// traveler that the sunken hall's spiders are set against.
+static void start_with_explorer_quest() {
+    start_in_quests(DEBUG_START_WATCHMAN_BRIDGE);
+    game.set_flag(FLAG_EXPLORER_STARTED);
+    quest_select(QUEST_LOST_EXPLORER);
+}
+
+void debug_start_sunken_hall() {
+    start_with_explorer_quest();
+    arrive<positions::SunkenHallEntrance>();
+}
+
 // Places the player `dx` and `dy` tiles from a map position.
 static void stand_by(TilePos at, int8_t dx, int8_t dy, DIRECTION facing) {
     world_place(at.area, (at.x + dx) * TILE, (at.y + dy) * TILE, facing);
@@ -245,6 +258,22 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
             break;
         case DEBUG_START_SOUTHERN_MINE:
             debug_start_southern_mine();
+            break;
+        case DEBUG_START_SUNKEN_HALL:
+            debug_start_sunken_hall();
+            break;
+        case DEBUG_START_EXPLORER_OFFER:
+            start_in_quests(DEBUG_START_WATCHMAN_BRIDGE);
+            stand_by(positions::NessaPost, 0, 3, NORTH);
+            break;
+        case DEBUG_START_EXPLORER_RETURN:
+            // Bram has had the report. The way north over the bridge leads past Nessa.
+            start_in_quests(DEBUG_START_GARRICK_HOME);
+            stand_by(positions::BramPost, 0, 2, NORTH);
+            break;
+        case DEBUG_START_EXPLORER_ENTRANCE:
+            start_with_explorer_quest();
+            stand_by(positions::SunkenHallEntrance, 0, 2, NORTH);
             break;
         case DEBUG_START_BARN_CELLAR:
             debug_start_barn_cellar();

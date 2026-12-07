@@ -156,20 +156,25 @@ static constexpr ChunkOccupancy PROGMEM CHUNK_OCCUPANCY = [] {
     return table;
 }();
 
-// A cache window intersects at most the three-by-three block at its first chunk.
-static_assert(
-    [] {
-        for(unsigned chunk = 0; chunk < TOTAL_CHUNKS; ++chunk)
-            for(unsigned stage = 0; stage < 4; ++stage) {
-                unsigned count = 0;
-                for(unsigned bits = CHUNK_OCCUPANCY.block[chunk][stage]; bits; bits >>= 1)
-                    count += bits & 1;
-                if(count > CHUNK_PLAN_CAPACITY)
-                    return false;
-            }
-        return true;
-    }(),
-    "a window collects more handlers than the chunk plan holds");
+// A cache window intersects at most the three-by-three block at its first chunk, so every such
+// block of every map keeps to the limit in every stage (chunk_limit.h). A map that does not is to
+// be rearranged: the limit is never raised.
+template <unsigned A, HandlerStage STAGE> static consteval bool area_within_limit() {
+    constexpr CrowdedBlock block = crowded_block(
+        STATIC_AREAS[A].columns, STATIC_AREAS[A].rows, [](unsigned column, unsigned row) {
+            return StageTable<STAGE>::occupied[CHUNK_STARTS.first[A] +
+                                               row * STATIC_AREAS[A].columns + column];
+        });
+    return WithinChunkLimit<STATIC_AREAS[A].id, STAGE, block.column, block.row, block.count>::value;
+}
+
+template <std::size_t... A> static consteval bool areas_within_limit(std::index_sequence<A...>) {
+    return ((area_within_limit<A, STAGE_GAMEPLAY>() && area_within_limit<A, STAGE_TILES>() &&
+             area_within_limit<A, STAGE_DIALOG>() && area_within_limit<A, STAGE_NPCS>()) &&
+            ...);
+}
+
+static_assert(areas_within_limit(std::make_index_sequence<AREA_COUNT>{}));
 
 // Whether any chunk of area number A + 1 has a handler.
 static constexpr bool area_has_handlers(unsigned a) {
@@ -293,10 +298,15 @@ RPG_NOINLINE static void plan_window(uint8_t left, uint8_t top) {
         keep &= (uint16_t)~0x1C0; // The third row.
     uint16_t block[4];
     memcpy_P(block, &CHUNK_OCCUPANCY.block[plan.first], sizeof(block));
+    // A list is found by its byte offset, which 16 bits hold. Indexing the array itself takes a
+    // wide multiply on AVM, over a thousand cycles for each stage.
+    static_assert(512 * sizeof(ChunkStageList) <= UINT16_MAX, "16-bit list offsets");
+    auto const* const lists = reinterpret_cast<uint8_t const PROGMEM*>(record.lists);
     for(uint8_t stage = 0; stage < 4; ++stage) {
         uint16_t bits = block[stage] & keep;
         if(bits)
-            memcpy_P(&plan.stage[stage], &record.lists[bits], sizeof(ChunkStageList));
+            memcpy_P(&plan.stage[stage], lists + (uint16_t)(bits * sizeof(ChunkStageList)),
+                     sizeof(ChunkStageList));
         else
             plan.stage[stage].count = 0;
     }

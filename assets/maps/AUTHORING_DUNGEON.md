@@ -21,6 +21,8 @@ collision masks, objects and handlers. This guide covers what is particular to d
   `handler_impl::AREA_EXIT<AREA>` with the inside exit marker for quest guidance throughout
   the area.
 - `assets/maps/barn_cellar.tmx` is the saw cellar beneath the village storehouse.
+- `assets/maps/sunken_hall.tmx` is the ring of chambers under the fallen stones south of the river
+  (`area_sunken_hall.h`).
 - `assets/maps/ritual.tmx`: the ritual chamber of the opening cutscene. Dungeon battlefields use
   this tileset too.
 - The generator emits `DUNGEON_TILE_<symbol>` constants.
@@ -67,6 +69,7 @@ Each replaces a `WALL` face. A decorated piece cannot stand next to a room cell.
 | `0x20` | `ARCHWAY` | yes | Open passage through the north wall to the room directly above. It breaks the wall top band. |
 | `0x21` | `STAIRS_UP` | yes | Stairs that climb into the north wall. A doorway. |
 | `0x22` | `LADDER_UP` | yes | Ladder up through a hatch in the ceiling. A doorway. |
+| `0x7B` | `WEB_ARCH` | no | `ARCHWAY` shut by a spiders' web. It opens to `ARCHWAY`. |
 
 ## Floor pieces
 
@@ -187,6 +190,10 @@ swaps in.
   cell that moves next to it is what is heard. A kind that never switches back has no sound for
   switching back. A flag that a load sets changes the cells silently.
 
+- **A board of toggling plates** shows an unlit plate as `PRESSURE_PLATE` and a lit one as
+  `PRESSURE_PLATE_DOWN`. Put the plates in the
+  [`Companion Exclusions` layer](AUTHORING.md#objects), and keep every character who may join
+  there clear of them: a companion who starts on excluded floor cannot follow.
 - **A lever toggles. A plate, a door and an orb latch.** Use a lever where the player may need
   to close the way again, and the others where a step should stay solved.
 
@@ -202,6 +209,8 @@ Pieces of a beam of light that mirrors turn. The beam itself is drawn on the
 | `0x67` | `MIRROR_FIXED` | no | "/" mirror set fast in a stone frame. |
 | `0x68` | `LASER_SOURCE` | partly | Lens that casts a beam east. |
 | `0x69` | `RECEPTOR` | partly | Crystal that the beam is led into, dark. |
+| `0x7C` | `SPLITTER` | no | Pane of smoked glass that passes the beam on and also turns it. |
+| `0x7D` | `SLIDING_MIRROR` | no | "/" mirror on a sled, which content code places along a rail. |
 
 The laser vault is built from these. Its rules and compile-time geometry are in
 `src/logic/laser_vault.h`: the source casts east, and the beam of every mirror arrangement is
@@ -219,6 +228,29 @@ twice or runs along itself.
   further.
 - Turning mirrors take `laser_vault_mirror`. The mirrors' collision never changes, so no
   arrangement can shut the player out; keep every mirror reachable.
+
+The sunken hall adds a splitter, a sliding mirror and shutter stones (`src/logic/sunken_hall.h`).
+A tee is drawn where the beam splits. Its source casts east too, and the build rejects an
+arrangement whose beam leaves its region, overlaps itself or has too many branches, and a map
+without exactly one arrangement that lights both crystals.
+
+## Pushed pieces
+
+Pieces that content code moves a tile at a time. The map paints floor or rail under each one, and
+names where it starts with a marker.
+
+| Hex | Symbol | Passable | Meaning |
+| --- | --- | --- | --- |
+| `0x79` | `STONE_BLOCK` | no | Stone block at rest. A shutter stone in a light puzzle. |
+| `0x7A` | `STONE_BLOCK_SET` | no | The block at rest on its seal, a `RUNE`. |
+
+- **A piece at rest is a tile**, set by a tile handler. While it slides it is a manual static NPC
+  (`npc_static.png`, `STONE_BLOCK` or `SLIDING_MIRROR`), and no tile.
+- **A drain grate takes no block**, so a `FLOOR_GRATE` keeps a doorway clear.
+- **A solved board's pieces are mechanism cells** (`MECHANISM_BLOCKS`) where that is cheaper than
+  drawing them as pieces.
+- No arrangement may shut the player in. Prove it by searching every arrangement in the content or
+  native test.
 
 ## Hidden markings
 

@@ -14,8 +14,9 @@ using EnemyEntries = TypeList<>;
 #elif defined(RPG_ENEMY_CATALOG_HEADER)
 using EnemyEntries = FixtureEnemies;
 #else
-using EnemyEntries = typename Join<VillageEnemies, SouthRoadEnemies, StoneGuardianEnemies,
-                                   CountrysideEnemies, LowlandEnemies, SouthernMineEnemies>::type;
+using EnemyEntries =
+    typename Join<VillageEnemies, SouthRoadEnemies, StoneGuardianEnemies, CountrysideEnemies,
+                  LowlandEnemies, SouthernMineEnemies, SunkenHallEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;
@@ -34,6 +35,9 @@ static_assert(AuthoredEnemies::positions[CAMP_RATS_SPAWN].area == positions::Cam
                   AuthoredEnemies::positions[CAMP_RATS_SPAWN].y == positions::CampRats.y &&
                   AuthoredEnemies::remembers[CAMP_RATS_SPAWN],
               "the camp rats' respawnable catalog place");
+static_assert(AuthoredEnemies::positions[SUNKEN_SPIDER_WEST_SPAWN].area == AREA_SUNKEN_HALL &&
+                  AuthoredEnemies::positions[SUNKEN_SPIDER_EAST_SPAWN].area == AREA_SUNKEN_HALL,
+              "the sunken spiders' catalog places");
 #endif
 
 inline constexpr unsigned ENEMY_SPAWN_COUNT = AuthoredEnemies::count;

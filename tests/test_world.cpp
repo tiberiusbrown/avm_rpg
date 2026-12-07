@@ -694,6 +694,21 @@ static void overlay_layer() {
     overlay_copy({at(0, 0), 7, 5}, blank, STRIDE);
     CHECK(!tile_overlay.used && overlay_holds(no_frame));
 
+    // The same picture held as shared rows is clipped alike: each of the region's rows is the one
+    // that the order names, taken in step with the tiles past the view's north-west corner.
+    static constexpr uint8_t ORDER[] = {2, 0, 3, 0};
+    overlay_copy_rows({at(-2, -1), STRIDE, 4}, ORDER, picture);
+    CHECK(tile_overlay.used);
+    CHECK(overlay_holds([](unsigned column, unsigned row) -> uint8_t {
+        return column < STRIDE - 2 && row < 3 ? picture[ORDER[row + 1] * STRIDE + column + 2]
+                                              : OVERLAY_EMPTY;
+    }));
+    overlay_clear();
+    overlay_copy_rows({at(VIEW_SPAN_WIDTH, 0), STRIDE, 4}, ORDER, picture);
+    overlay_copy_rows({{(uint8_t)(AREA_OUTDOOR + 1), left, top}, STRIDE, 4}, ORDER, picture);
+    overlay_copy_rows({at(0, 0), STRIDE, 4}, ORDER, blank);
+    CHECK(!tile_overlay.used && overlay_holds(no_frame));
+
     // One part of a large region leads: the one that holds the region's first tile in view.
     TileRegion const region{at(-2, 1), 12, 8};
     CHECK(overlay_first_in(region, {at(-2, 1), 6, 4}));

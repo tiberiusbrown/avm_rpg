@@ -1901,3 +1901,67 @@ python tools/study_abilities.py --binary ../../build/avm_rpg_native/rpg_balance_
     --calibration ../../build/class-balance/baseline/calibration.csv \
     --seed 1040017 --sizes 1 2 3 4
 ```
+
+## Sunken hall (2026-12-06)
+
+A one-off tour on the QA packages, not part of `rpg_integration`, walked every chamber and passage
+of the sunken hall, each puzzle unsolved and then solved.
+
+| Worst frame, in cycles | Alone | 1 companion | 3 companions |
+|---|---:|---:|---:|
+| Entrance and block chamber | 247,675 | 282,041 | 309,776 |
+| Spiders' chamber, cleared | 209,758 | 248,916 | 282,106 |
+| Web passage and light chamber | 289,801 | 304,712 | 313,890 |
+| Cell's hall and opened cell | 284,195 | 316,683 | 351,651 |
+| Way back | 219,815 | 262,194 | 301,548 |
+
+Alone and with one companion every frame is within the budget. The cell's hall is over it with two
+companions (18 frames of the tour) and three (48). A second probe sets the plates, turns Jory down,
+fetches the chest, and walks to the east end of the hall: no frame over alone or with one companion,
+3 with two, and 8 with three, up to 339,920. The approach to the living spiders with three companions
+peaks at 309,733.
+
+**Standing the chambers apart is what did it.** With one cell of wall between them, the same probe
+had a frame over alone (321,934), 26 with one companion, and 61 with three, up to 394,866. Toward
+the east end of the cell's hall the light chamber showed past its wall, adding 34,000 profiler cycles
+for its beam, sliding pieces, and overlay, and the terrain window came to touch nine chunks instead
+of four. A chunk's handlers all run when any row or column of it is in the window: their code added
+23,000 and calling them 19,000, about 1,500 for each call. The chambers now stand 4 to 8 cells
+apart, placed on the chunk grid so that no block of three by three chunks holds more than six with
+handlers, and no chamber shows another. Only the spiders' chamber still loads the block chamber's
+handlers, which are idle once solved.
+
+Elsewhere in the cell's hall, what is left over the budget comes of Jory as a live NPC, about 20,000
+cycles standing and 35,000 to 60,000 more walking, and of companions, which are excluded there only
+from the plates so that Jory can follow from wherever he joins. A companion who joins on excluded
+floor cannot walk off it. Jory stays put after a refusal, since walking him home cost frames too.
+
+The light chamber's pictures are stored as shared rows (`overlay_copy_rows`):
+
+| Storage of the 192 pictures | Bytes | Drawing, mean cycles a frame |
+|---|---:|---:|
+| Whole | 24,192 | 11,398 |
+| Shared rows | 1,694 | 13,470 |
+
+Reading the numbers of the visible rows in one call saved 1,600 of the first version's cycles. All
+768 screens of a sweep over every arrangement from four places are identical between the two.
+
+Other things that keep the chambers within the budget:
+
+- The plates take one gameplay handler for each chunk's part of the board, not one for each plate.
+- The tile handlers ask `overlay_in_view` before `overlay_first_in`.
+- Solved blocks are mechanism cells, and the block handlers do nothing from then on.
+- The exploration loop asks the story whether to hold the player only after an inline flag test.
+- `plan_window` finds a chunk list by a 16-bit byte offset, which spares a wide multiply of over a
+  thousand cycles for each stage.
+
+| Resource (`rpg`) | Before | After |
+|---|---:|---:|
+| Saved bytes | 317 | 319 |
+| Static RAM, bytes | 801 | 806 |
+| Stack bound, bytes | 251 | 251 |
+| `.text`, bytes | 215,029 | 228,510 |
+| `.rodata`, bytes | 404,047 | 417,922 |
+
+Two bytes of static RAM are the saved flag set's. Three are the companions' sprite rows, which need
+six bits now that the actor sheet has 34 rows.

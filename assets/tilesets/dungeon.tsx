@@ -987,7 +987,7 @@
   <tile id="121">
     <properties>
       <property name="runtime_id" type="int" value="121" />
-      <property name="symbol" type="string" value="ATLAS_79" />
+      <property name="symbol" type="string" value="STONE_BLOCK" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -995,7 +995,7 @@
   <tile id="122">
     <properties>
       <property name="runtime_id" type="int" value="122" />
-      <property name="symbol" type="string" value="ATLAS_7A" />
+      <property name="symbol" type="string" value="STONE_BLOCK_SET" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1003,7 +1003,7 @@
   <tile id="123">
     <properties>
       <property name="runtime_id" type="int" value="123" />
-      <property name="symbol" type="string" value="ATLAS_7B" />
+      <property name="symbol" type="string" value="WEB_ARCH" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1011,7 +1011,7 @@
   <tile id="124">
     <properties>
       <property name="runtime_id" type="int" value="124" />
-      <property name="symbol" type="string" value="ATLAS_7C" />
+      <property name="symbol" type="string" value="SPLITTER" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1019,7 +1019,7 @@
   <tile id="125">
     <properties>
       <property name="runtime_id" type="int" value="125" />
-      <property name="symbol" type="string" value="ATLAS_7D" />
+      <property name="symbol" type="string" value="SLIDING_MIRROR" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>

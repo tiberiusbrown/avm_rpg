@@ -27,8 +27,8 @@ content, persistent state, and dependencies. It contains no dialog prose.
 
 | Area | ID | Tileset | Implemented use |
 |---|---:|---|---|
-| `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, the southern clearing with the mine door of the laser vault, the village with its river bridge and, south of the river, the countryside with the watchtower, a ruin, a pond, an old camp and a chest (§7.9), then the abandoned quarry, southern lowlands, southeastern settlement and northeastern fortress (§7.10; 128x128). The miners' dwelling and the entrance of the southern mine (§7.13) lie in the lowlands |
-| `AREA_VILLAGE_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop, the Inn, the abandoned house, Garrick's home and the miners' dwelling (124x11) |
+| `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, the southern clearing with the mine door of the laser vault, the village with its river bridge and, south of the river, the countryside with the watchtower, a ruin, a pond, an old camp, a chest (§7.9) and the fallen stones over the way into the sunken hall (§7.14), then the abandoned quarry, southern lowlands, southeastern settlement and northeastern fortress (§7.10; 128x128). The miners' dwelling and the entrance of the southern mine (§7.13) lie in the lowlands |
+| `AREA_VILLAGE_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop, the Inn, the abandoned house, Garrick's home, the miners' dwelling, and Jory's home (137x11) |
 | `AREA_RITUAL` | 3 | Dungeon | The ritual chamber of the opening cutscene (30x14). No door, passage, actor or handler leads there, and the player never enters it |
 | `AREA_VILLAGE_CAVES` | 4 | Cave | The caves near the village, one cave to a room: the lights-out cave (10x9) |
 | `AREA_LASER_VAULT` | 5 | Dungeon | The laser vault (19x11) |
@@ -39,12 +39,14 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | `AREA_BARN` | 10 | House | The village storehouse (§7.12, 22x13) |
 | `AREA_BARN_CELLAR` | 11 | Dungeon | The storehouse cellar and its saw galleries (§7.12, 27x19) |
 | `AREA_SOUTHERN_MINE` | 12 | Cave | The southern mine: four chambers, two gates and two chests (§7.13, 46x26) |
+| `AREA_SUNKEN_HALL` | 13 | Dungeon | The sunken hall: three puzzles, a spiders' chamber, and a cell (§7.14, 41x29) |
 
 Each dungeon, the crystal cave, and the runic cave have their own area, map, area header, and passage
 table. A dedicated interior declares `handler_impl::AREA_EXIT<AREA>` for quest guidance across its
 whole area. The lights-out cave in `AREA_VILLAGE_CAVES` and the houses in
 `AREA_VILLAGE_INTERIORS` use regional links in `CAVE_LINKS` and `HOUSE_LINKS`.
-Cave and dungeon battlefields wait for authored encounters.
+The southern mine's battles use the cave boards, and the sunken hall's use the dungeon boards
+(§6.3).
 
 In exploration, a movement frame gives the player one orthogonal pixel. If terrain blocks the
 forward step and the corner assist finds a way around, the player spends that pixel on a sidestep.
@@ -67,10 +69,11 @@ Combat deployment uses the party roster and the encounter's Formation screen.
 
 House doors and exits are paired by `handler_impl::HOUSE_LINKS` in
 `src/logic/area_village.h`: `Alden`, `Eliza`, `Shop`, `Inn`, `AbandonedHouse`, `Garrick`,
-`Barn`, `Watchtower`, `MinerDwelling` (`<Name>Door` ↔ `<Name>Exit`). Houses sharing a map use
+`Barn`, `Jory`, `Watchtower`, `MinerDwelling` (`<Name>Door` ↔ `<Name>Exit`). Houses sharing a map use
 `<Name>RoomsRegion` as the floor. The barn and watchtower each use their area exit. Facing a door
 and pressing A enters; walking onto the exit leaves, in front of the door. `GarrickDoor` opens only
-after `FLAG_WATCHMAN_REPORTED`; before that A answers that no one is home. The watchtower's door is
+after `FLAG_WATCHMAN_REPORTED`; before that A answers that no one is home. `JoryDoor` opens at any
+time, onto an empty room until Jory is home (§2.8). The watchtower's door is
 outdoors, south of the river, and its room in `AREA_WATCHTOWER`. The miners' dwelling's door is in the lowlands, and its one room holds Brenna. `ElizaRoomsRegion` includes the bedroom,
 `ElizaBedroomRegion`, which a hallway joins to the living room. Eliza's home is the northeast
 house, across the village from Alden's, so her quest leads through it.
@@ -103,8 +106,10 @@ means no identity.
 | `NPC_BRENNA` | 22 | Fixed character, standing, sprite row 9 | `BrennaPost`, at the table of the miners' dwelling. She gives Clear the Mine and can join after the report. She returns to her post after dismissal (§2.7) |
 | `NPC_TOBIN` | 23 | Fixed character, wandering, sprite row 3 | `MinerTobinPost`, outside the miners' dwelling. Tells of the mine and sends the traveler to Brenna (§3) |
 | `NPC_HALE` | 24 | Fixed character, wandering, sprite row 6 | `MinerHalePost`, outside the miners' dwelling. As Tobin |
+| `NPC_NESSA` | 25 | Fixed character, route `NessaPace`, sprite row 32, step period 2 | `NessaByRoad` while `FLAG_WATCHMAN_REPORTED && !FLAG_EXPLORER_STARTED`, standing and facing west; otherwise `NessaPost`, pacing outside the barn. Gives The Lost Explorer (§2.8) |
+| `NPC_JORY` | 26 | Fixed character, standing, sprite row 33, step period 2 | The explorer and third companion. `JoryCell`, in the sunken hall, until `FLAG_EXPLORER_THANKED`; then `JoryHomeSite`, in his own house. Recruitment and dismissal as Garrick's (§2.8) |
 
-`NPC_ID_LIMIT = 25`. Enemy identities start at 25. Identities 224–255 are reserved for manually
+`NPC_ID_LIMIT = 27`. Enemy identities start at 27. Identities 224–255 are reserved for manually
 managed static objects in the live pool.
 
 The keepers, guests and villagers are **fixed characters**: they never yield to the player. A
@@ -138,13 +143,14 @@ frame casts at most one actor, only off screen.
 | `QUEST_TROUBLE_CLOSE_TO_HOME` | 3 | `src/quests/trouble_close_to_home.h` | `FLAG_TROUBLE_REPORTED` |
 | `QUEST_MISSING_WATCHMAN` | 4 | `src/quests/missing_watchman.h` | `FLAG_WATCHMAN_REPORTED` |
 | `QUEST_CLEAR_THE_MINE` | 5 | `src/quests/clear_the_mine.h` | `FLAG_MINE_QUEST_REPORTED` |
+| `QUEST_LOST_EXPLORER` | 6 | `src/quests/lost_explorer.h` | `FLAG_EXPLORER_REPORTED` |
 
-`QUEST_ID_LIMIT = 6`. The Journal lists the tracked quest first, then the other active quests,
+`QUEST_ID_LIMIT = 7`. The Journal lists the tracked quest first, then the other active quests,
 then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
 
-The world flag indices are for save format 39.
+The world flag indices are for save format 40.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -197,10 +203,18 @@ The world flag indices are for save format 39.
 | 161 | `FLAG_MINE_LIGHTS_OUT_SOLVED` | All sixteen plates of the mine's lights-out board down at once | Opens the side gate and locks the board (§7.13) |
 | 162 | `FLAG_MINE_LIGHTS_OUT_LOOTED` | Opening the chest behind the side gate | The chest stays open and empty |
 | 163 | `FLAG_MINE_SHORTCUT` | Stepping on the plate of the rats' chamber | The plate stays down and the shortcut gate stays open |
-| 164–171 | `FLAG_ENEMY_LATE_FIRST` + 0–7 | Victory against an authored map enemy | Defeat slots for spawn indices 32–39, after the mine's flags. The rats' group is spawn 32 (bit 164) |
+| 164–171 | `FLAG_ENEMY_LATE_FIRST` + 0–7 | Victory against an authored map enemy | Defeat slots for spawn indices 32–39, after the mine's flags. The rats' group is spawn 32 (bit 164), and the sunken hall's spiders are spawns 33 and 34 (bits 165 and 166) |
+| 172 | `FLAG_EXPLORER_STARTED` | Nessa's request (`quest_start`) | The Lost Explorer active; shows and opens the way into the sunken hall; moves Nessa back to the barn |
+| 173 | `FLAG_SUNKEN_BLOCKS_SOLVED` | The push that sets the third block on a seal | Opens the block chamber's gate and holds the blocks on their seals; requires `EXPLORER_STARTED` |
+| 174 | `FLAG_SUNKEN_LIGHT_SOLVED` | The turn or push that lights both crystals | Opens the light chamber's gate and holds the mirrors and shutters; requires `SUNKEN_BLOCKS_SOLVED` |
+| 175 | `FLAG_EXPLORER_FREED` | The step that makes the plates' pattern | Opens the cell and both gates of the way back, and locks the plates; requires `SUNKEN_LIGHT_SOLVED` |
+| 176 | `FLAG_EXPLORER_THANKED` | Jory's thanks outside the cell | Moves Jory home; Jory may join; requires `EXPLORER_FREED` |
+| 177 | `FLAG_EXPLORER_REPORTED` | Telling Nessa that Jory is safe | Completes the quest; requires `EXPLORER_THANKED` |
+| 178 | `FLAG_SUNKEN_CHEST_LOOTED` | Opening the chest in the cell | The chest stays open and empty; requires `EXPLORER_FREED` |
+| 179–190 | `FLAG_JORY_RECORD_FIRST` + 0–11 | `party_dismiss`; cleared by `party_recruit` | Jory's level and perk ranks while out of the party (§5.1) |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 138`,
-`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 172`. The flag set occupies 22 bytes.
+`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 191`. The flag set occupies 24 bytes.
 The mine's skeleton, goblins, and rats are spawns 30, 31, and 32 (bits 152, 153, and 164).
 Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 the Stone Guardian's (§6.3).
 
@@ -226,8 +240,8 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   so a load resumes a visit to a friendly interior; a puzzle dungeon allows no saving (§1.6). Battles, menus, dialog and cutscenes leave it alone. The logic of
   the interior that the player is in decides what the bits mean: the lights-out cave bits 0–8
   (§7.3), the laser vault bits 0–3 (§7.4), the shrine bits 0–4 and the abandoned house bit 8
-  (§7.5), the runic cave bits 0–41 (§7.11), the barn and cellar their visit bytes (§7.12), and the
-  southern mine's board bits 0–15 (§7.13).
+  (§7.5), the runic cave bits 0–41 (§7.11), the barn and cellar their visit bytes (§7.12), the
+  southern mine's board bits 0–15 (§7.13), and the sunken hall bits 0–52 and 55–63 (§7.14).
   A fact that must outlast the visit takes a world flag.
 - **Rebuilt/transient:** tile cache, overlay, camera and workspaces, dialog and
   menu navigation, pending quest evaluations and notices, battle state, cutscene scenes,
@@ -248,7 +262,10 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current development format, 39. Format 39 groups all equipment ownership bits into one range
+  current development format, 40. Format 40 adds `NPC_NESSA` and `NPC_JORY`, which move every
+  enemy identity up by two, `QUEST_LOST_EXPLORER`, seven world flags and Jory's 12-bit record,
+  which widen the flag set to 24 bytes. It adds `AREA_SUNKEN_HALL`, widens the village interiors,
+  adds Jory's house to the outdoor map and appends two enemy spawns. Format 39 groups all equipment ownership bits into one range
   and shifts the flags that follow it. Format 38 adds 30 midgame ownership flags and grows the
   world flag set by four bytes. Garrick and Brenna each use 12 bits for their dismissal records.
   Format 35 adds `NPC_BRENNA`, `NPC_TOBIN` and `NPC_HALE`, which move every
@@ -310,7 +327,7 @@ borders allow, and the cursor starts at the player.
 
 **Where the game can be saved.** Outdoors and in friendly interiors (`area_allows_saving`,
 `src/save_areas.h`). Every other area, and so every puzzle dungeon (the village caves, the laser
-vault, the inscription shrine, the crystal cave, the runic cave, the barn cellar and the southern mine), has no Save row in its menu: an attempt at one
+vault, the inscription shrine, the crystal cave, the runic cave, the barn cellar, the southern mine and the sunken hall), has no Save row in its menu: an attempt at one
 starts from a save made outside it. Load stays available there when a save exists. A new area
 allows no saving until `area_allows_saving` lists it.
 
@@ -505,6 +522,44 @@ traveler to the foreman.
 - **Invariants:** `MINE_QUEST_REPORTED => MINE_QUEST_STARTED`, and `MINE_QUEST_REPORTED =>
   mine_cleared()`; a load rejects a save that violates either.
 
+### 2.8 `QUEST_LOST_EXPLORER` — The Lost Explorer
+
+Logic: `src/quests/lost_explorer.cpp`; words: `assets/dialog/lost_explorer.md`. Giver: Nessa. No
+flag prerequisite: Nessa can be asked at the barn from the start of the game. The way into the hall
+is south of the river, past the bridge that Bram holds until Trouble Close to Home is complete.
+
+| State or transition | Requirements | Action / result |
+|---|---|---|
+| Start at the barn | Talk to Nessa before `EXPLORER_STARTED` | One line (`barn`) and the request; `quest_start` and `quest_select`; set `FLAG_EXPLORER_STARTED`. There is no choice |
+| Waiting by the road | `WATCHMAN_REPORTED && !EXPLORER_STARTED` | Nessa belongs at `NessaByRoad`. One still pacing at the barn departs as soon as that is unseen (`npc_depart`), to be cast by the road |
+| Walk-up | Then, with Nessa standing in view and the traveler's foot in `NessaCallRegion` | Nessa walks to one tile beside the traveler, on the tile row of their feet, and calls (`call`). On arrival the two face one another and Nessa makes the request as above (`returned`, `request`). Talking to Nessa first does the same |
+| Held still | While Nessa is on the way or about to speak, and in view | The traveler cannot walk. Out of view nobody holds them |
+| The way down | `EXPLORER_STARTED` | `SunkenHallEntrance` shows a hole with a ladder and leads into the hall. Before that it is plain grass |
+| Reminder | Talk to Nessa after the start, before `EXPLORER_THANKED` | One line (`waiting`) |
+| Behind the bars | Talk to Jory before `EXPLORER_FREED` | Two lines (`bars`). No state changes |
+| Freed | The plates make the pattern (§7.14) | Once Jory is in view, he calls out (`freed`) and walks to the column between the cell door and the plates, one row above or below the door: on the traveler's side of it, or the other side if the traveler stands in that column. The traveler is held as above |
+| Thanks | Jory arrives, or the traveler talks to him after `EXPLORER_FREED` | The two face one another; `thanks`; set `FLAG_EXPLORER_THANKED`; Jory offers to join |
+| Join | Yes, with room in the party | `party_recruit(NPC_JORY)`: Jory follows from where he stands |
+| Decline or full | No, or four party members | One line (`decline` or `full`). He belongs at `JoryHomeSite` from the thanks on. In the hall he stays where he stands, clear of the door, and leaves the scene once he is out of sight and out of the terrain window |
+| Still in the hall | Talk to Jory in the hall after the offer | One line (`leaving`) |
+| At home | Talk to Jory outside the hall after the thanks | One line (`home`), then the same offer. It repeats after a dismissal |
+| Report | Talk to Nessa after `EXPLORER_THANKED` | `report`; set `FLAG_EXPLORER_REPORTED`; reward, whose panels show as soon as Nessa hands it over; `farewell` |
+| After | Talk to Nessa | `farewell`; no state changes |
+
+After the request by the road, Nessa walks back to `NessaPost` and takes up pacing again. Whether Jory is
+in the party does not change the report.
+
+- **Objectives:** "Find Jory", then "Speak with Jory" once freed, then "Tell Nessa" once thanked.
+- **Markers:** after the thanks, Nessa (from `NessaPost`). Before that, outside the hall,
+  `SunkenHallEntrance`. In the hall, the first of: `SunkenSealsRegion` until the blocks are solved,
+  the west spider until the spiders fall, `SunkenLightSource` until the light is solved,
+  `SunkenInscription` until Jory is freed, then Jory.
+- **Reward:** 20 XP per party member and 30 G, once; Jory as an optional companion. The chest in the
+  cell is separate (§7.14).
+- **Invariants:** `EXPLORER_REPORTED => EXPLORER_THANKED => EXPLORER_FREED => SUNKEN_LIGHT_SOLVED
+  => SUNKEN_BLOCKS_SOLVED => EXPLORER_STARTED`, and `SUNKEN_CHEST_LOOTED => EXPLORER_FREED`. A load
+  rejects a save that violates any of them.
+
 ## 3. NPC conversations and signs
 
 | Target | Result |
@@ -513,6 +568,7 @@ traveler to the foreman.
 | Bram | Until `FLAG_RAT_REPORTED`, says that he cannot let anyone pass (`bram::blocked`); after `FLAG_RAT_DEFEATED`, Alden answers that he has fought one of the creatures (`bram::rat_reply`). Then §2.5 and §2.6 |
 | Garrick | §2.6 |
 | Brenna | §2.7 |
+| Nessa, Jory | §2.8 |
 | Tobin, Hale | Three lines each, by the state of Clear the Mine (§2.7); no state changes |
 | Maren, the shop counter | The shop (§4.4) |
 | Corwin, the inn counter, the inn's beds | The inn (§4.4) |
@@ -523,6 +579,8 @@ traveler to the foreman.
 | The abandoned house's dresser; the shrine's pedestal and plaques | §7.5 |
 | `AldenSign`, `ElizaSign`, `BramSign`, `ShopSign`, `InnSign` | Name the building |
 | `GarrickSign` | Names Garrick's home |
+| `JorySign` | Names Jory's house |
+| `SunkenHallPlaque`, `SunkenSplitter`, `SunkenInscription` | The sunken hall's plaque, its splitter and the inscription "Surround the center." (§7.14) |
 | `AbandonedHouseSign` | An old house where no one lives |
 | `BarnSign` | A storehouse |
 | `BramDoor` | Locked |
@@ -562,8 +620,8 @@ The lights-out cave's chest grants `ITEM_LEATHER_JERKIN` (§7.3), the laser vaul
 chest grants `ITEM_SCOUT_SANDALS` (§7.6), the countryside's chest grants
 `ITEM_HUNTERS_BLADE` (§7.9), the runic cave's chest grants `ITEM_STONEBREAKER` (§7.11),
 the cellar's chest grants `ITEM_BARN_FORK` (§7.12), the mine's two chests grant `ITEM_MUD_SLING`
-and `ITEM_GUARD_VEST` (§7.13), and Foreman Brenna gives `ITEM_LANTERN_WICK` for Clear the Mine
-(§2.7).
+and `ITEM_GUARD_VEST` (§7.13), the sunken hall's chest grants `ITEM_FIRSTSTRIKE_SWORD` (§7.14), and
+Foreman Brenna gives `ITEM_LANTERN_WICK` for Clear the Mine (§2.7).
 
 | `ITEM_ID` | ID | Slot | Implemented effect |
 |---|---:|---|---|
@@ -705,10 +763,12 @@ sells all four (§4.4), and what is bought before then waits until the menu open
 | Clear the Mine | 20 XP per member, 40 G and `ITEM_LANTERN_WICK` | Once |
 | Southern mine, goblins' chest | 25 G and `ITEM_MUD_SLING` | Once |
 | Southern mine, side chest | 30 G and `ITEM_GUARD_VEST` | Once |
+| The Lost Explorer | 20 XP per member and 30 G | Once |
+| Sunken hall chest | 30 G and `ITEM_FIRSTSTRIKE_SWORD` | Once |
 
 Gold credits up to the wallet limit. The Quest Complete panel names the quest and reports party
-XP and gold, before any level-up notice. Where a character hands over the reward (Eliza's potion
-and Bram's two reports), the dialog closes for these panels at once and the conversation then goes
+XP and gold, before any level-up notice. Where a character hands over the reward (Eliza's potion,
+Bram's two reports, Brenna's report and Nessa's report), the dialog closes for these panels at once and the conversation then goes
 on (`story_show_rewards`); otherwise they follow the dialog. Quest Start, Quest
 Complete and level-up notices each play their own sound effect; the level-up sound also plays
 for a level earned in battle. At most three quest panels wait at once. Further starts and
@@ -751,8 +811,9 @@ A reservation is saved and lasts until the party sleeps. The next night must be 
   explain the base action and where the class shines. Step, Strike, and Reach are marked
   `[Easy]`. Leap, Arc, and Flank are marked `[Hard]`.
 - Party capacity: **4**. Identities are unique. A recruit begins at full derived HP/AP and level 1.
-- **Companions** (`src/game.cpp`): Garrick, `MOVEMENT_CHARGE` / `ATTACK_REACH` and
-  Brenna, `MOVEMENT_VAULT` / `ATTACK_IMPACT`.
+- **Companions** (`src/game.cpp`): Garrick, `MOVEMENT_CHARGE` / `ATTACK_REACH`;
+  Brenna, `MOVEMENT_VAULT` / `ATTACK_IMPACT`; and Jory, `MOVEMENT_LEAP` / `ATTACK_SHOOT`. Brenna can
+  join only after `FLAG_MINE_QUEST_REPORTED`, and Jory only after `FLAG_EXPLORER_THANKED`.
 - **Dismissal** (Party panel, only for companions, `party_dismiss`) sends the companion home and
   returns their equipment to the party. Each 12-bit record holds the level (bits 0–3, zero for an
   empty record) and the ranks for both perk tracks (bits 4–9). Bits 10–11 must stay clear.
@@ -1009,7 +1070,8 @@ Each tileset supplies six boards. Geometry and obstacles reside in `src/battlefi
 Each board has two disjoint deployment rectangles with at least four open cells each. On empty
 terrain every legal starting cell has a route to the opposing deployment rectangle for each base
 movement class. Cave Rockfall uses a cracked wall, fallen rocks and stalagmites to break up
-firing lanes. Cave and dungeon boards await authored encounters.
+firing lanes. The southern mine's encounters use the cave boards, and the sunken hall's the dungeon
+boards (§6.3).
 
 ### 6.2 Enemy type presets
 
@@ -1035,21 +1097,21 @@ firing lanes. Cave and dungeon boards await authored encounters.
 ### 6.3 Authored map encounters (catalog order is save-sensitive)
 
 The catalog is `VillageEnemies`, `SouthRoadEnemies`, `StoneGuardianEnemies`, `CountrysideEnemies`,
-`LowlandEnemies` and `SouthernMineEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
+`LowlandEnemies`, `SouthernMineEnemies` and `SunkenHallEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
 Except where listed, battles use the world boards. Victory gives the ordinary rewards from §6.1.
 
 | Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
 |---|---|---|---|---|
-| **0 / 25** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
-| **1 / 26** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
-| **2 / 27** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
-| **3 / 28** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
-| **4 / 29** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
-| **5 / 30** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
-| **6 / 31** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
-| **7 / 32** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
-| **8 / 33** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
-| **9 / 34** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
+| **0 / 27** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
+| **1 / 28** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
+| **2 / 29** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
+| **3 / 30** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
+| **4 / 31** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
+| **5 / 32** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
+| **6 / 33** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
+| **7 / 34** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
+| **8 / 35** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
+| **9 / 36** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
 
 The following encounters are available with `FLAG_TROUBLE_REPORTED` north of the Stone Guardian
 and with `FLAG_STONE_GUARDIAN_DEFEATED` to the south. All use `RESPAWN_REMEMBER`. Each has one map
@@ -1060,35 +1122,49 @@ actor, using the sprite of the first enemy listed. It moves at `SPEED_NORMAL` an
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **10 / 35** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
-| **11 / 36** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
-| **12 / 37** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
-| **13 / 38** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
-| **14 / 39** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
-| **15 / 40** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
-| **16 / 41** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
-| **17 / 42** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
-| **18 / 43** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
-| **19 / 44** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
-| **20 / 45** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
-| **21 / 46** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
-| **22 / 47** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
-| **23 / 48** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
-| **24 / 49** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
-| **25 / 50** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
-| **26 / 51** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
-| **27 / 52** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
-| **28 / 53** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
-| **29 / 54** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
+| **10 / 37** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
+| **11 / 38** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
+| **12 / 39** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
+| **13 / 40** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
+| **14 / 41** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
+| **15 / 42** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
+| **16 / 43** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
+| **17 / 44** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
+| **18 / 45** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
+| **19 / 46** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
+| **20 / 47** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
+| **21 / 48** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
+| **22 / 49** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
+| **23 / 50** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
+| **24 / 51** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
+| **25 / 52** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
+| **26 / 53** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
+| **27 / 54** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
+| **28 / 55** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
+| **29 / 56** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
 
 The southern mine's three encounters (§7.13) are available from the start of the game, all with
 `RESPAWN_NEVER`, and use the cave boards (`BATTLEFIELDS_CAVE`). Each has one map actor.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **30 / 55** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
-| **31 / 56** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
-| **32 / 57** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
+| **30 / 57** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
+| **31 / 58** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
+| **32 / 59** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
+
+The sunken hall's two spiders (§7.14) are one group: one battle against `ENEMY_GIANT_SPIDER` ×2 on
+the dungeon boards (`BATTLEFIELDS_DUNGEON`), `RESPAWN_NEVER`. Both actors chase.
+
+| Spawn / NPC ID | Marker | Behavior | Battle |
+|---|---|---|---|
+| **33 / 60** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
+| **34 / 61** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
+
+Careful-player win rates for the spiders on the dungeon boards, from `tools/simulate_balance.py
+--enemies giant_spider+giant_spider --fields
+vault_hall+vault_crypt+vault_court+vault_passage+vault_shrine+vault_tombs`, as a mean over every
+class pair of a lone Alden at level 3: 83% with no equipment, and 97% with the Hunter's Blade and
+Leather Jerkin. With Garrick at level 1, every class pair wins.
 
 Careful-player win rates for these fights on the cave boards, from `tools/simulate_balance.py
 --fields mine_gallery+mine_crossing+mine_chamber+cave_rockfall+mine_tracks+crystal_pool`, as a mean
@@ -1112,7 +1188,8 @@ other.
   appears with a blinking A button in the bottom right. Pressing A clears the defeat bits of
   respawnable spawns and returns to exploration.
 - All 24 wilderness encounters from §6.3 return. The giant rat quest, clearing and tower groups,
-  the Stone Guardian and the southern mine's creatures keep their defeat flags.
+  the Stone Guardian, the southern mine's creatures and the sunken hall's spiders keep their defeat
+  flags.
 
 ## 7. Environmental mechanics, puzzles and world objects
 
@@ -1120,6 +1197,8 @@ The `Companion Exclusions` layers keep companions off the boulder gate, both Lig
 the runic cave's sliding-stone board, and the laser vault floor. The inscription shrine also
 excludes the lantern trail, hidden wall, cursed floor, and seal hall. The dresser's slide, the
 barn crate and hatch, and the cellar's saw rails are kept clear so those mechanisms stay visible.
+The sunken hall excludes its block chamber, its light chamber, its nine plates and the web arch.
+Jory never walks or stands on any of them, so he can follow from wherever he joins.
 Companions can follow Alden on the surrounding floor.
 
 ### 7.1 Boulder gate
@@ -1574,6 +1653,64 @@ that the road and the yard can be reached after victory, and that the track join
 - **Reachability.** Every floor cell is reachable once the two gates are open, and the goblin nook
   is reachable only past the goblins' post. No one-tile corridor holds an object.
 
+### 7.14 Sunken hall
+
+A dungeon of The Lost Explorer (§2.8) in `AREA_SUNKEN_HALL` to the song `MUSIC_CAVE`. Its logic is
+in `src/logic/area_sunken_hall.h`, `src/logic/sunken_hall.h` and `src/logic/sunken_hall.cpp`. The
+game saves nowhere in it.
+
+- **Access.** `SunkenHallEntrance` is among the fallen stones south of the river, off the road to
+  the watchtower. With `FLAG_EXPLORER_STARTED` it shows a hole with a ladder, and walking onto it
+  leads to the entrance chamber. Walking onto `SunkenHallExit` goes back out. `SunkenHallPlaque`
+  reads "Set each stone upon a seal. The drains will not bear them."
+- **Ring.** Entrance chamber, block chamber, spiders' chamber, light chamber and the cell's hall, in
+  that order, then a hallway back down to the entrance chamber, shut by `SunkenReturnTopGate` and
+  `SunkenReturnGate` until `FLAG_EXPLORER_FREED`. Nobody has to walk back through the chambers.
+  Passages of 4 to 8 cells hold the chambers apart, so that none shows or runs another's puzzle.
+  The block gate, the web, and the light gate each stand at the end of their passage beside the
+  chamber that opens them.
+- **Pushing.** Facing a block, the sliding mirror or a shutter and pressing A slides it one tile
+  away at one pixel per frame, with the rolling sound. It plays the error tone and stays if a push
+  is already under way, or the cell ahead is outside the piece's board or rail, solid, a passage, a
+  drain grate, or taken by the traveler or an actor.
+- **Block chamber.** Three stone blocks (`SunkenBlockA`–`C`) on a 9x6 board
+  (`SunkenBlockBoardRegion`) among columns, barrels, a crate and two drain grates, and three seals
+  in a row (`SunkenSealsRegion`). The grates take no block, which keeps both doorways clear. Blocks on all three seals set `FLAG_SUNKEN_BLOCKS_SOLVED`, which opens
+  `SunkenBlockGate`. The shortest solution takes 23 pushes. An unsolved chamber starts afresh on
+  every visit, and there is no reset inside it: leaving the hall resets it. No arrangement of the
+  blocks can shut the traveler in.
+- **Spiders' chamber.** Two giant spiders (§6.3). `SunkenWebArch`, the way north, is shut by their
+  web until they are defeated.
+- **Light chamber.** `SunkenLightSource` casts a beam east, and both `SunkenCrystalNorth` and
+  `SunkenCrystalSouth` must hold it at once. It has:
+  - four mirrors that A turns (`SunkenMirrorA`–`D`), which rest as `\`, `/`, `/` and `\`;
+  - two fixed `/` mirrors (`SunkenFixedWest`, `SunkenFixedEast`);
+  - a fixed splitter (`SunkenSplitter`), which passes the beam on and also turns it as a `\` mirror
+    would, and says "A pane of smoked glass. Light passes through it, and glances off it too.";
+  - a sliding `/` mirror on a rail of three cells (`SunkenMirrorRailRegion`, starting in the
+    middle);
+  - two shutter stones on rails of two cells, which stop the beam: `SunkenShutterWest` slides east
+    and west (starting west), and `SunkenShutterNorth` slides north and south (starting north).
+
+  Exactly one of the 192 arrangements lights both crystals: all four mirrors turned, the sliding
+  mirror at the west end of its rail, the west shutter where it starts and the north shutter south.
+  Reaching it sets `FLAG_SUNKEN_LIGHT_SOLVED`, which opens `SunkenLightGate` and locks the mirrors
+  and pieces. An unsolved chamber starts afresh on every visit. No arrangement of the pieces cuts
+  the traveler off from either doorway.
+- **Plates.** A 3x3 board (`SunkenPlatesRegion`) in the cell's hall. Walking onto a plate (the foot
+  center entering its cell) toggles that plate alone, with the sound of a plate sinking or rising.
+  A lit plate shows pressed (`PRESSURE_PLATE_DOWN`).
+  The eight outer plates lit and the middle one dark sets `FLAG_EXPLORER_FREED`, which opens
+  `SunkenCellGate`, `SunkenReturnTopGate` and `SunkenReturnGate` and holds the pattern.
+  `SunkenInscription`, on the wall beside the board, reads "Surround the center." An unsolved board
+  starts dark on every visit.
+- **Cell.** Jory waits at `JoryCell` behind the bars of `SunkenCellGate`, and can be spoken to
+  through them. One column of ordinary floor lies between the door and the plates. `SunkenChest`, inside, grants 30 G and `ITEM_FIRSTSTRIKE_SWORD` once and sets
+  `FLAG_SUNKEN_CHEST_LOOTED`.
+- **Visit state.** Bits 0–3 the turned mirrors, 4–7 the cells of the sliding mirror and shutters,
+  8–31 the cells of the three blocks, 32–47 the push in progress and its frame, 48–52 its actor,
+  and 55–63 the plates (`src/logic/sunken_hall.h`). A piece in motion is one manual static NPC.
+
 ## 8. Global invariants and design extension checklist
 
 ### 8.1 Logical invariants
@@ -1593,6 +1730,9 @@ that the road and the yard can be reached after victory, and that the track join
    **Southern mine:** every plate arrangement of its board can be solved, the goblins' chest
    opens only after their defeat bit is set, and every floor cell is reachable once both gates are
    open.
+   **Sunken hall:** no arrangement of blocks or sliders traps the traveler, exactly one
+   arrangement of the light chamber solves it, every solved puzzle stays solved, and the way back
+   opens with the cell.
    **Saving:** no puzzle dungeon allows it, so no save can hold the player inside one.
 3. **Enemy flags.** Defeat flag meaning follows spawn-index order. A quest group's bits are equal.
    The World Remembers clears only the ordinary wilderness defeats.
@@ -1648,6 +1788,7 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | Laser vault | [`src/logic/area_laser_vault.h`](../src/logic/area_laser_vault.h), [`src/logic/laser_vault.h`](../src/logic/laser_vault.h), [`src/logic/laser_vault.cpp`](../src/logic/laser_vault.cpp) |
 | Crystal cave | [`src/logic/area_crystal_cave.h`](../src/logic/area_crystal_cave.h), [`src/logic/crystal_cave.h`](../src/logic/crystal_cave.h), [`src/logic/crystal_cave.cpp`](../src/logic/crystal_cave.cpp) |
 | Southern mine and its quest | [`src/logic/area_southern_mine.h`](../src/logic/area_southern_mine.h), [`src/quests/clear_the_mine.cpp`](../src/quests/clear_the_mine.cpp), [`src/logic/lights_out_cave.cpp`](../src/logic/lights_out_cave.cpp) |
+| Sunken hall and its quest | [`src/logic/area_sunken_hall.h`](../src/logic/area_sunken_hall.h), [`src/logic/sunken_hall.cpp`](../src/logic/sunken_hall.cpp), [`src/quests/lost_explorer.cpp`](../src/quests/lost_explorer.cpp) |
 | Runic cave and sliding blocks | [`src/logic/area_runic_cave.h`](../src/logic/area_runic_cave.h), [`src/logic/runic_cave.cpp`](../src/logic/runic_cave.cpp), [`src/logic/sliding_blocks.h`](../src/logic/sliding_blocks.h) |
 | Environmental defeat | [`src/hazard.h`](../src/hazard.h), [`src/world.cpp`](../src/world.cpp), [`src/screens.cpp`](../src/screens.cpp) |
 | Obstacle clock | [`src/logic/obstacle_clock.h`](../src/logic/obstacle_clock.h) |

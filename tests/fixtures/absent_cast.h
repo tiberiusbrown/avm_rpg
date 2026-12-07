@@ -50,3 +50,7 @@ template <> struct NpcPolicy<NPC_BRENNA> : AtOneOf<NO_LOCATION> {};
 template <> struct NpcPolicy<NPC_TOBIN> : AtOneOf<NO_LOCATION> {};
 
 template <> struct NpcPolicy<NPC_HALE> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_NESSA> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_JORY> : AtOneOf<NO_LOCATION> {};

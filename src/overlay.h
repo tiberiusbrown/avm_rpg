@@ -21,6 +21,9 @@ inline constexpr uint8_t OVERLAY_EMPTY = 0xFF;
 // and an impact where a beam comes in and strikes. Nodes, impacts and receptors follow the
 // DIRECTION of that side, so a piece is the family's north frame plus the side.
 //
+// A tee is a beam that splits: it touches three sides of the cell, and it is named for the side
+// that it leaves dark, in the same order.
+//
 // The laser vault's frames cover their cells whole: a turning mirror either way, bare or with the
 // beam turning on one of its faces, and the crystal receptor lit by a beam from one side.
 //
@@ -95,6 +98,10 @@ enum OVERLAY_FRAME : uint8_t {
     OVERLAY_RAIL_END_EAST,
     OVERLAY_RAIL_END_WEST,
     OVERLAY_RAIL_EAST_NORTH,
+    OVERLAY_BEAM_TEE_NORTH,
+    OVERLAY_BEAM_TEE_EAST,
+    OVERLAY_BEAM_TEE_SOUTH,
+    OVERLAY_BEAM_TEE_WEST,
     OVERLAY_FRAME_COUNT
 };
 
@@ -124,9 +131,16 @@ void set_overlay(TilePos pos, uint8_t frame);
 // after the last. Every tile of the region that lies in the view takes its entry, an empty one
 // included. This is much cheaper than a call for each tile.
 void overlay_copy(TileRegion region, uint8_t const PROGMEM* frames, uint8_t stride);
+// The same from a picture held as rows that pictures share, each as wide as the region: the
+// region's row `r` is the row that `order[r]` numbers among `rows`.
+void overlay_copy_rows(TileRegion region, uint8_t const PROGMEM* order,
+                       uint8_t const PROGMEM* rows);
 // Whether the first tile of `region` that the view shows lies in `part` of it. A region that spans
 // chunks gives a handler to each chunk's part of it, and the one whose part this answers draws the
 // whole region: it is then drawn once a frame, whichever chunks are in view.
 bool overlay_first_in(TileRegion region, TileRegion part);
+// Whether the view shows any tile of `region`. overlay_first_in answers for a region that the view
+// misses too, so content whose drawing is costly asks this first.
+bool overlay_in_view(TileRegion region);
 
 #endif

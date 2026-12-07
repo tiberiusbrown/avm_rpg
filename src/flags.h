@@ -82,7 +82,16 @@ enum FLAG : uint16_t {
     FLAG_MINE_SHORTCUT,            // The plate of the rat chamber was pressed: the gate stays open.
     // Defeat slots for spawn indices 32-39.
     FLAG_ENEMY_LATE_FIRST,
-    FLAG_COUNT = FLAG_ENEMY_LATE_FIRST + ENEMY_DEFEAT_CAPACITY - ENEMY_DEFEAT_EXTRA_END
+    // The Lost Explorer, and the sunken hall that it leads into.
+    FLAG_EXPLORER_STARTED = FLAG_ENEMY_LATE_FIRST + ENEMY_DEFEAT_CAPACITY - ENEMY_DEFEAT_EXTRA_END,
+    FLAG_SUNKEN_BLOCKS_SOLVED, // The blocks rest on their seals: the first gate stays open.
+    FLAG_SUNKEN_LIGHT_SOLVED,  // Both crystals were lit: the portcullis stays open.
+    FLAG_EXPLORER_FREED,       // The plates showed the pattern: the cell stands open.
+    FLAG_EXPLORER_THANKED,     // Jory thanked the traveler, and has left the cell.
+    FLAG_EXPLORER_REPORTED,    // Nessa heard of it: the quest is complete.
+    FLAG_SUNKEN_CHEST_LOOTED,  // The chest in the cell was opened.
+    FLAG_JORY_RECORD_FIRST,
+    FLAG_COUNT = FLAG_JORY_RECORD_FIRST + COMPANION_RECORD_BITS
 };
 
 static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 24);
@@ -99,6 +108,10 @@ inline constexpr FLAG FLAG_TOWER_DEFEATED = (FLAG)(FLAG_ENEMY_FIRST + TOWER_SKEL
 // The southern mine's three encounters, appended after the lowlands'. The rats' defeat bit lies in
 // the late range. area_southern_mine.h checks their catalog places.
 inline constexpr uint8_t MINE_SKELETON_SPAWN = 30, MINE_GOBLIN_SPAWN = 31, MINE_RATS_SPAWN = 32;
+
+// The two spiders of the sunken hall, which fight as one group. area_sunken_hall.h checks their
+// catalog places.
+inline constexpr uint8_t SUNKEN_SPIDER_WEST_SPAWN = 33, SUNKEN_SPIDER_EAST_SPAWN = 34;
 
 constexpr FLAG enemy_defeated_flag_at(unsigned index) {
     if(index < ENEMY_DEFEAT_FIRST_COUNT)

@@ -92,14 +92,20 @@ collision, cached tiles, NPC clearance, saves and rules never read it.
   `overlay_copy(region, frames, stride)` copies a rectangle from a picture in program memory in one
   row copy per view row, much cheaper than a call for each tile. Both ignore other areas and clip
   to the view.
+- `overlay_copy_rows(region, order, rows)` copies a picture held as rows that pictures share: the
+  region's row `r` is row `order[r]` of `rows`. The sunken hall's light chamber keeps each distinct
+  row once, which holds its 192 arrangements in 1.7 KB where whole pictures take 24 KB. Drawing
+  takes about 2,100 cycles more a frame.
 - The crystal cave copies the picture of the wave abroad, or of the motes that foretell one, onto
   the overlay the same way; its picture of each ring also tells which tiles the wave strikes.
 - A picture larger than a chunk needs a handler in every chunk that it crosses, because only the
   chunks of the tile window run. `overlay_first_in(region, part)` picks one of them each frame: the
   one whose part holds the region's first tile in view. The laser vault puts one handler on its
   whole region, keeps it for the first tile of each chunk's part with a `requires` clause, and
-  copies its whole beam once a frame from whichever chunk leads. Single marks, such as the
-  inscription shrine's hidden markings, take a tile handler on each of their cells instead.
+  copies its whole beam once a frame from whichever chunk leads. `overlay_first_in` answers for a
+  region that the view misses too, so a handler whose drawing is costly asks
+  `overlay_in_view(region)` first. Single marks, such as the inscription shrine's hidden markings,
+  take a tile handler on each of their cells instead.
 - `rpg_render_world` draws it with `avm_draw_tilemap_u8_plus_mask_skip` only while it holds a
   frame, using the sheet of the current animation phase (`overlay_phase_sprites`), as terrain does.
   It is placed by the world tiles it was laid over, so a dialog's shorter, shifted view shows the
@@ -147,6 +153,13 @@ short-circuiting hold. The lists depend only on an area's width in chunks, so ar
 share them, and an area without handlers has none. They hold at most `CHUNK_PLAN_CAPACITY` (6)
 chunks per stage, checked at compile time against every window of every area. Native builds still
 record the requested window's chunks, empty ones included, for tests.
+
+**Six is the limit, and it stays six.** It is a limit that maps are authored around, not an engine
+setting: never raise it to make a map fit. `src/chunk_limit.h` pins the value, and the build fails
+for any map with more than six chunks with handlers for one stage in a block of three by three
+chunks, naming the area, stage, block, and count. The `chunk_limit_validation` test checks that
+both a seventh chunk and a larger limit are rejected. See
+[map performance](../assets/maps/AUTHORING.md#performance).
 
 ## Encounter and save boundary
 

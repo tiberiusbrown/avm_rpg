@@ -29,3 +29,6 @@ The goblins' chest is guarded.
 
 # mine_lights_out
 You found 30 G and a Guard Vest!
+
+# sunken_cell
+You found 30 G and a Firststrike Sword!

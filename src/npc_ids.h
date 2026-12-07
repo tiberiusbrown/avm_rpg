@@ -33,11 +33,14 @@ enum NPC_ID : uint8_t {
     // The crew that reopened the southern mine.
     NPC_BRENNA, // The foreman, inside the miners' dwelling.
     NPC_TOBIN,  // A miner outside the dwelling.
-    NPC_HALE    // A miner outside the dwelling.
+    NPC_HALE,   // A miner outside the dwelling.
+    // The lost explorer and the friend who waits for word of him.
+    NPC_NESSA, // Paces outside the storehouse until the explorer is found.
+    NPC_JORY   // The explorer, shut in a cell of the sunken hall, and a companion.
 };
 // One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
-#define RPG_NPC_ID_LIMIT 25
+#define RPG_NPC_ID_LIMIT 27
 #endif
 inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 

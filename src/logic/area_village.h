@@ -81,6 +81,12 @@ template <> struct NpcPolicy<NPC_TOBIN> : AtOneOf<positions::MinerTobinPost> {};
 
 template <> struct NpcPolicy<NPC_HALE> : AtOneOf<positions::MinerHalePost> {};
 
+// Nessa paces outside the barn. Between the traveler's return from the south and Nessa's request,
+// they wait by the road instead (quests/lost_explorer.h).
+template <>
+struct NpcPolicy<NPC_NESSA>
+    : AtOneOf<positions::NessaPost, When<positions::NessaByRoad, nessa_waiting_by_road>> {};
+
 // The dresser stands over the trapdoor until the traveler pushes it. It stays aside for the rest
 // of that visit and for the climb back up, and for good once the shrine below is solved.
 inline bool abandoned_house_dresser_aside() {
@@ -216,6 +222,17 @@ template <> struct NpcContent<NPC_HALE> : Resident<NPC_HALE, 6> {
     static constexpr auto name = F("Hale");
 };
 
+// Nessa paces outside the barn, holding their ground.
+template <> struct NpcContent<NPC_NESSA> {
+    static constexpr auto name = F("Nessa");
+    static constexpr NpcDefinition PROGMEM definition{
+        NPC_ROUTE, SOUTH, 2, 64, 32, 0, 0, 5, routes::NessaPace, 32, true, NPC_BODY_FIXED};
+
+    static void talk() {
+        story_talk(NPC_NESSA);
+    }
+};
+
 // The dresser over the abandoned house's trapdoor, which one push from the west moves aside.
 template <> struct NpcContent<NPC_ABANDONED_HOUSE_DRESSER> {
     static constexpr char const PROGMEM* name = nullptr;
@@ -293,6 +310,7 @@ template <> struct AreaMessages<AREA_OUTDOOR> {
         {positions::ShopSign, dialog::signs::shop()},
         {positions::InnSign, dialog::signs::inn()},
         {positions::GarrickSign, dialog::signs::garrick_home()},
+        {positions::JorySign, dialog::signs::jory_home()},
         {positions::AbandonedHouseSign, dialog::signs::abandoned_house()},
         {positions::BarnSign, dialog::signs::storehouse()},
         {positions::BramDoor, dialog::signs::locked_door()},
@@ -333,6 +351,7 @@ inline constexpr HouseLink HOUSE_LINKS[] = {
      positions::AbandonedHouseRoomsRegion},
     {positions::GarrickDoor, positions::GarrickExit, positions::GarrickRoomsRegion},
     {positions::BarnDoor, positions::BarnExit},
+    {positions::JoryDoor, positions::JoryExit, positions::JoryRoomsRegion},
     // The old watchtower beyond the river, whose interior is a map of its own.
     {positions::WatchtowerDoor, positions::WatchtowerExit},
     // The miners' dwelling by the southern mine.

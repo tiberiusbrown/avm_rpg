@@ -44,6 +44,11 @@ static constexpr RoutePoint PROGMEM GarrickWalksHome_POINTS[] = {
     {41, 9},
 };
 static constexpr NpcRoute PROGMEM GarrickWalksHome_ROUTE{GarrickWalksHome_POINTS, 9, ROUTE_ONCE, 0, 1};
+static constexpr RoutePoint PROGMEM NessaPace_POINTS[] = {
+    {50, 21},
+    {50, 23},
+};
+static constexpr NpcRoute PROGMEM NessaPace_ROUTE{NessaPace_POINTS, 2, ROUTE_REVERSE, 48, 1};
 static constexpr RoutePoint PROGMEM InnGuestPace_POINTS[] = {
     {74, 2},
     {76, 2},
@@ -61,6 +66,7 @@ NpcRoute const PROGMEM* npc_route(uint8_t id) {
         case 3: return &GarrickToBridge_ROUTE;
         case 4: return &GarrickToRuins_ROUTE;
         case 5: return &GarrickWalksHome_ROUTE;
+        case 7: return &NessaPace_ROUTE;
         case 6: return &InnGuestPace_ROUTE;
         case 2: return &GarrickLeavesTower_ROUTE;
         default: return nullptr;

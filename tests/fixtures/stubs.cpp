@@ -3,6 +3,10 @@
 
 void story_update() {}
 
+bool story_holds_player() {
+    return false;
+}
+
 bool story_class_choice_due() {
     return false;
 }

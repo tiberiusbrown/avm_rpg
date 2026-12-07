@@ -377,19 +377,19 @@ template <size_t... I> static void objects_stand_apart(std::index_sequence<I...>
         bool object;
     };
 
-    Site sites[64] = {};
+    Site sites[80] = {};
     unsigned count = 0;
     auto add = [&](NPC_ID id, auto const& locations) {
         bool object = npc_definition(id)->body == NPC_BODY_STATIC;
         for(TilePos at : locations)
             if(at != NO_LOCATION) {
-                CHECK(count < 64);
+                CHECK(count < 80);
                 sites[count++] = {at, object};
             }
     };
     (add((NPC_ID)(I + 1), LocationPolicy<(NPC_ID)(I + 1)>::locations), ...);
     for(unsigned i = 0; i < ENEMY_SPAWN_COUNT; ++i) {
-        CHECK(count < 64);
+        CHECK(count < 80);
         sites[count++] = {AuthoredEnemies::positions[i], false};
     }
     unsigned objects = 0;
@@ -2366,7 +2366,7 @@ static void southern_mine() {
     static_assert(area_music(AREA_SOUTHERN_MINE) == MUSIC_CAVE);
     static_assert(lights_out_toggles(0, 4) == 0x013 && lights_out_toggles(5, 4) == 0x272 &&
                   lights_out_toggles(15, 4) == 0xC800);
-    static_assert(MINE_SKELETON_SPAWN == AuthoredEnemies::count - 3 &&
+    static_assert(MINE_SKELETON_SPAWN == SUNKEN_SPIDER_WEST_SPAWN - 3 &&
                   enemy_defeated_flag_at(MINE_RATS_SPAWN) == FLAG_ENEMY_LATE_FIRST);
     static_assert(AuthoredEnemies::positions[MINE_GOBLIN_SPAWN].x == MineGoblins.x &&
                   AuthoredEnemies::positions[MINE_GOBLIN_SPAWN].area == mine);

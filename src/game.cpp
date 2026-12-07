@@ -1,6 +1,7 @@
 #include "rpg.h"
 #include "companions.h"
 #include "hazard.h"
+#include "logic/story.h"
 #include "map_positions.h"
 #include "npc.h"
 #include "quest.h"
@@ -52,6 +53,7 @@ struct Companion {
 constexpr Companion PROGMEM COMPANIONS[] = {
     {NPC_GARRICK, MOVEMENT_CHARGE, ATTACK_REACH, FLAG_GARRICK_RECORD_FIRST},
     {NPC_BRENNA, MOVEMENT_VAULT, ATTACK_IMPACT, FLAG_BRENNA_RECORD_FIRST},
+    {NPC_JORY, MOVEMENT_LEAP, ATTACK_SHOOT, FLAG_JORY_RECORD_FIRST},
 };
 
 bool companion_find(NPC_ID id, Companion& out) {
@@ -101,7 +103,8 @@ namespace {
 RPG_NOINLINE bool companion_enlist(NPC_ID id) {
     Companion companion;
     if(game.party.count >= PARTY_CAPACITY || party_contains(id) || !companion_find(id, companion) ||
-       (id == NPC_BRENNA && !game.get_flag(FLAG_MINE_QUEST_REPORTED)))
+       (id == NPC_BRENNA && !game.get_flag(FLAG_MINE_QUEST_REPORTED)) ||
+       (id == NPC_JORY && !game.get_flag(FLAG_EXPLORER_THANKED)))
         return false;
     game.party.members[game.party.count++] =
         companion_member(companion, game.flags.read_bits(companion.record, COMPANION_RECORD_BITS));
@@ -447,7 +450,7 @@ bool game_update(uint8_t held, uint8_t pressed) {
     if(pressed & BTN_A)
         return did_teleport;
     RPG_PHASE(6);
-    DIRECTION dir = direction(held);
+    DIRECTION dir = story_may_hold_player() && story_holds_player() ? STILL : direction(held);
     if(!did_teleport)
         move_player_frame(dir);
     else

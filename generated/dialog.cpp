@@ -280,6 +280,97 @@ void lantern() {
 
 } // namespace inscription_shrine
 
+namespace lost_explorer {
+
+void barn() {
+    ::dialog_show(NPC_NESSA, F("Oh! Forgive me. I can't stand still today."));
+}
+
+void call() {
+    ::dialog_show(NPC_NESSA, F("Wait! Please, wait a moment!"));
+}
+
+void returned() {
+    ::dialog_show(NPC_NESSA, F("You went south of the river and came back safe. You might be "
+                               "just who I need."));
+}
+
+void request() {
+    ::dialog_show(NPC_NESSA, F("My friend Jory is an adventurer. He's always off exploring "
+                               "around the village."));
+    ::dialog_show(NPC_NESSA, F("He crossed the southern bridge before the creatures started to "
+                               "appear, and he hasn't come back."));
+    ::dialog_show(NPC_NESSA, F("Will you find him? Please."));
+    ::dialog_show(NPC_ALDEN, F("I'll find him."));
+    ::dialog_show(NPC_NESSA, F("Thank you. He talked about some fallen stones south of the "
+                               "river, not far from the road to the old watchtower."));
+}
+
+void waiting() {
+    ::dialog_show(NPC_NESSA, F("Any sign of Jory? He talked about fallen stones south of the "
+                               "river."));
+}
+
+void report() {
+    ::dialog_show(NPC_ALDEN, F("I found Jory. He was shut in a cell under those fallen stones, "
+                               "but he's safe now."));
+    ::dialog_show(NPC_NESSA, F("He's alive! Oh, thank you. I've hardly slept."));
+    ::dialog_show(NPC_NESSA, F("Here. It isn't much, but you've earned it."));
+}
+
+void farewell() {
+    ::dialog_show(NPC_NESSA, F("Jory's safe, and that's what matters. Thank you again."));
+}
+
+void bars() {
+    ::dialog_show(NPC_JORY, F("Hello? Someone's there! I'm Jory. The bars came down behind me."));
+    ::dialog_show(NPC_JORY, F("Those nine plates must work them. I couldn't try them from in "
+                              "here."));
+}
+
+void freed() {
+    ::dialog_show(NPC_JORY, F("The bars! You've done it! Hold on, I'm coming out."));
+}
+
+void thanks() {
+    ::dialog_show(NPC_JORY, F("I thought I'd grow old in that cell. Thank you. I'm Jory."));
+    ::dialog_show(NPC_ALDEN, F("I'm Alden. Nessa sent me to find you."));
+    ::dialog_show(NPC_JORY, F("Nessa! Of course she did. I came down to map this place, and the "
+                              "gate dropped behind me."));
+    ::dialog_show(NPC_JORY, F("There's a chest in the cell. Take what's in it; you've earned it."));
+    ::dialog_show(NPC_JORY, F("You got past the stones, the spiders, and that light. You're a "
+                              "far better adventurer than I am."));
+}
+
+bool offer() {
+    return ::dialog_ask(NPC_JORY, F("I'm handy with a bow, and quick on my feet. Will you let me "
+                                    "come with you?"));
+}
+
+void full() {
+    ::dialog_show(NPC_JORY, F("I'd travel with you, but your company is full. Find me at home if "
+                              "a place opens."));
+}
+
+void join() {
+    ::dialog_show(NPC_JORY, F("Wonderful. Lead the way, and I'll watch your back."));
+}
+
+void decline() {
+    ::dialog_show(NPC_JORY, F("I understand. I'll head home to the village. Come find me if you "
+                              "change your mind."));
+}
+
+void leaving() {
+    ::dialog_show(NPC_JORY, F("Go on. I know the way out now. Come see me at home."));
+}
+
+void home() {
+    ::dialog_show(NPC_JORY, F("Good to see you! I've had enough of cells, but not of exploring."));
+}
+
+} // namespace lost_explorer
+
 namespace missing_watchman {
 
 void send() {

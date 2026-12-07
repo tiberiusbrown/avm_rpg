@@ -19,7 +19,7 @@ enemy_cases = {
     'enemy_position': ('using Bad = EnemySpawn<TilePos{255, 0, 0}, &FIXTURE_BATTLE, 16>;', 'invalid enemy spawn position'),
     'enemy_battle': ('using Bad = EnemySpawn<positions::RatNest, nullptr, 16>;', 'enemy spawn needs a battle'),
     'enemy_duplicate': ('using Entry = EnemySpawn<positions::RatNest, &FIXTURE_BATTLE, 16>; using Bad = EnemyCatalog<std::index_sequence<0, 1>, TypeList<Entry, Entry>>;', 'duplicate enemy spawn positions'),
-    'enemy_sprite': ('using Bad = EnemySpawn<positions::RatNest, &FIXTURE_BATTLE, 32>;', 'invalid enemy sprite row'),
+    'enemy_sprite': ('using Bad = EnemySpawn<positions::RatNest, &FIXTURE_BATTLE, ACTOR_ROW_COUNT>;', 'invalid enemy sprite row'),
     'enemy_route_area': ('template <> inline constexpr uint8_t PATROL_AREA<1> = AREA_OUTDOOR; using Bad = EnemySpawn<positions::RatNest, &FIXTURE_BATTLE, 16, ENEMY_ROUTE, SPEED_NORMAL, 1>;', 'enemy patrol needs a route in its area'),
     'enemy_route_missing': ('using Bad = EnemySpawn<positions::RatNest, &FIXTURE_BATTLE, 16, ENEMY_ROUTE>;', 'enemy patrol needs a route in its area'),
     'enemy_speed': ('using Bad = EnemySpawn<positions::RatNest, &FIXTURE_BATTLE, 16, ENEMY_WANDER, (ENEMY_SPEED)3>;', 'invalid enemy speed'),

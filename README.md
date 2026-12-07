@@ -366,8 +366,8 @@ reports are verified by the full-LTO guest link.
 - `assets/maps/village_interiors.tmx`: the inside of every house, entered through the house doors.
 - `assets/maps/village_caves.tmx`: the lights-out cave, entered through a passage.
   `crystal_cave.tmx` is the crystal cave, and `laser_vault.tmx` and `inscription_shrine.tmx` are
-  the dungeons near the village, one map to each. Only trivial interiors, such as the village
-  houses, share a map.
+  the dungeons near the village, one map to each, and `sunken_hall.tmx` is the hall under the fallen
+  stones south of the river. Only trivial interiors, such as the village houses, share a map.
 - `assets/images/overlay16.png` and `overlay16_phase*.png`: the frames of the
   [overlay](docs/chunk_world.md#overlay), such as the laser vault's beam, the shrine's hidden
   markings and the crystal cave's shockwaves.

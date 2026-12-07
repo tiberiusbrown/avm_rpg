@@ -39,7 +39,8 @@ bool save_valid() {
     if(!quest_saved_state_valid() || !encounter_save_valid())
         return false;
     // These visits can hold manually managed actors whose state only lasts until scene reset.
-    if(game.area == AREA_RUNIC_CAVE || game.area == AREA_BARN_CELLAR)
+    if(game.area == AREA_RUNIC_CAVE || game.area == AREA_BARN_CELLAR ||
+       game.area == AREA_SUNKEN_HALL)
         return false;
     Area const PROGMEM* area = world_area(game.area);
     if(!area)
