@@ -102,6 +102,8 @@ EmptyHandler mine_mark_south_east(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_mark_south_west(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler nessa_call(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler open_chest(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler press_plate(Tag<POS, STAGE>) { return {}; }
@@ -438,6 +440,14 @@ void dispatch_mine_mark_south_west() {
     mine_mark_south_west(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_nessa_call() {
+    return authored_handler<decltype(nessa_call(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_nessa_call() {
+    nessa_call(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_open_chest() {
     return authored_handler<decltype(open_chest(Tag<POS, STAGE>{}))>;
 }
@@ -681,6 +691,9 @@ struct Handler {
     }
     void mine_mark_south_west() {
         handler_impl::dispatch_mine_mark_south_west<POS, STAGE>();
+    }
+    void nessa_call() {
+        handler_impl::dispatch_nessa_call<POS, STAGE>();
     }
     void open_chest() {
         handler_impl::dispatch_open_chest<POS, STAGE>();

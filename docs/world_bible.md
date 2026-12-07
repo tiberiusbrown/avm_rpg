@@ -142,7 +142,7 @@ light flare and the creatures step out of the air. Nobody in the village knows w
 | Brenna | The foreman of the crew that reopened the southern mine. Keeps the table of the former equipment shed, and asks Alden to clear the mine of the creatures that drove her crew out. Once the crew is back at work, she offers to help Alden find out what drove the creatures up from below. She vaults obstacles and fights with the impact of her pick. |
 | Tobin | A miner of Brenna's crew, who waits outside the dwelling. Heard the creatures in the mine before anyone saw them, and sends Alden to the foreman. |
 | Hale | A miner of Brenna's crew, who keeps watch outside the dwelling. Left the mine with a lantern still lit, and wants to know whether the work can start again. |
-| Nessa | Jory's friend, who paces outside the barn, unable to stand still until there is word of him. Once Alden has been south and back with Garrick, waits by the road to ask for help. |
+| Nessa | Jory's friend, who paces outside the barn, unable to stand still until there is word of him. Once Alden has been south and back with Garrick, waits just inside the village by the bridge and calls out to ask for help. |
 | Jory | An adventurer who is always off exploring around the village. He crossed the southern bridge before the creatures appeared, and the bars of a cell came down behind him in the sunken hall. Once out, he offers to travel with Alden, or goes home to his house. He is quick on his feet, leaps, and shoots a bow. |
 
 ## Story so far

@@ -1909,17 +1909,18 @@ of the sunken hall, each puzzle unsolved and then solved.
 
 | Worst frame, in cycles | Alone | 1 companion | 3 companions |
 |---|---:|---:|---:|
-| Entrance and block chamber | 246,862 | 281,210 | 308,963 |
-| Spiders' chamber, cleared | 209,763 | 248,152 | 282,109 |
-| Web passage and light chamber | 288,407 | 302,089 | 312,851 |
-| Cell's hall and opened cell | 279,110 | 311,411 | 336,923 |
-| Way back | 208,654 | 255,807 | 294,733 |
+| Entrance and block chamber | 245,131 | 279,624 | 307,539 |
+| Spiders' chamber, cleared | 208,165 | 246,561 | 280,685 |
+| Web passage and light chamber | 286,772 | 300,603 | 311,306 |
+| Cell's hall and opened cell | 277,638 | 310,195 | 336,475 |
+| Way back | 216,280 | 257,664 | 292,410 |
 
 Alone and with one companion every frame is within the budget. The cell's hall is over it with two
-companions (3 frames of the tour, up to 325,629) and three (22), all while Jory stands there after a
-refusal. A second probe sets the plates, turns Jory down, fetches the chest, and walks to the east
-end of the hall: no frame over with up to three companions. The approach to the living spiders with
-three companions peaks at 308,296.
+companions (3 frames of the tour, up to 324,419) and three (22), all with Jory in view: 4 of the 22
+beside the cell before it opens, 4 as Jory is freed, and 14 after a refusal. A second probe sets the
+plates, turns Jory down, fetches the chest, and walks to the east end of the hall: no frame over
+with up to three companions. The approach to the living spiders with three companions peaks at
+296,558.
 
 Before the two changes below, two companions had 18 frames over and three had 48, up to 351,651.
 Both leave the game state, companions, and screen identical on every frame of runs of the hall and
@@ -1947,6 +1948,45 @@ Elsewhere in the cell's hall, what is left over the budget comes of Jory as a li
 cycles standing and 35,000 to 60,000 more walking, and of companions, which are excluded there only
 from the plates so that Jory can follow from wherever he joins. A companion who joins on excluded
 floor cannot walk off it. Jory stays put after a refusal, since walking him home cost frames too.
+
+### Outdoors
+
+Exploration does no work for the quest outside the places where it happens: the two scenes that
+start themselves are map handlers in chunks that already had dialog handlers, and Jory's door and
+sign are in a chunk that already had a door and a sign. Against the build before the dungeon, the
+market and hunter walks have the same number of frames over the budget with every party size, and
+cost about 300 cycles a frame more alone. The village square, walked with twelve random seeds, has no
+more frames over than before. The way into the hall adds about 4,000 cycles while its chunk is in
+the window.
+
+Nessa costs what any villager does. Each was compared with the same screen without them, over 1,200
+frames:
+
+| Added by one character | Mean, alone | Worst frame, alone | Mean, 3 companions | Worst frame, 3 companions |
+|---|---:|---:|---:|---:|
+| Nessa | 17,948 | 24,391 | 19,223 | 30,371 |
+| Tilda | 17,426 | 27,296 | 17,121 | 28,557 |
+| Rook | 26,119 | 9,681 | 26,686 | 37,020 |
+| Willa | 24,006 | 28,775 | 26,282 | 39,592 |
+
+Nessa pauses and walks for as long as the villagers do. Walking twice as long as that, Nessa had 17
+of 4,500 frames over on twelve seeded walks past the barn with three companions, against 6 now, and
+none with fewer under either timing. A step costs the same, but fewer land on frames that are
+already near the budget.
+
+That cost still tips frames over where a walking party has little room left:
+
+| Stretch | 1 companion | 2 companions | 3 companions |
+|---|---:|---:|---:|
+| Up from the bridge to Nessa's call | 0 | 1 (324,975) | 1 (330,722) |
+| Nessa walking back to the barn, watched | 0 | 1 (328,393) | 3 (339,877) |
+| Following Nessa into the village | 0 | 5 (333,174) | 10 (351,766) |
+| Past the barn where Nessa paces, one walk | 0 | 0 | 1 (321,121) |
+
+Each cell counts frames over, with the worst in parentheses. On the way up from the bridge, the one
+frame is the one that casts Nessa. In the two stretches that follow, the companions' walking takes
+52,000 to 66,000 cycles of each slow frame and the new quest's arrow 15,000. With Nessa taken out
+after the call, two companions have no frame over there and three have one.
 
 The light chamber's pictures are stored as shared rows (`overlay_copy_rows`):
 

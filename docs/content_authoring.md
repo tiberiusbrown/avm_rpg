@@ -357,7 +357,7 @@ done, the menus open and the party rested. The win rates are those of a careful 
 | Start | Where and when | Next step |
 | --- | --- | --- |
 | `EXPLORER_OFFER` | In the village, just south of Nessa, who paces outside the barn | Talk to Nessa |
-| `EXPLORER_RETURN` | South of the bridge into the village, back from the ruin with Bram's report made | Walk north; Nessa walks up and asks |
+| `EXPLORER_RETURN` | South of the bridge into the village, back from the ruin with Bram's report made | Walk north; Nessa calls out and asks |
 | `EXPLORER_ENTRANCE` | Two tiles south of the way down to the sunken hall, with the quest taken | Walk north into the hall |
 | `SUNKEN_HALL` | Just inside the sunken hall, with the quest taken | Solve the block chamber |
 

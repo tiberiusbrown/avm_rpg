@@ -82,7 +82,7 @@ template <> struct NpcPolicy<NPC_TOBIN> : AtOneOf<positions::MinerTobinPost> {};
 template <> struct NpcPolicy<NPC_HALE> : AtOneOf<positions::MinerHalePost> {};
 
 // Nessa paces outside the barn. Between the traveler's return from the south and Nessa's request,
-// they wait by the road instead (quests/lost_explorer.h).
+// they wait just inside the village by the bridge instead (quests/lost_explorer.h).
 template <>
 struct NpcPolicy<NPC_NESSA>
     : AtOneOf<positions::NessaPost, When<positions::NessaByRoad, nessa_waiting_by_road>> {};
@@ -222,11 +222,13 @@ template <> struct NpcContent<NPC_HALE> : Resident<NPC_HALE, 6> {
     static constexpr auto name = F("Hale");
 };
 
-// Nessa paces outside the barn, holding their ground.
+// Nessa paces up and down outside the barn, holding their ground. They wander along one axis rather
+// than walk a route, which would keep them in the scene wherever the traveler went, and pause and
+// walk for as long as the villagers do.
 template <> struct NpcContent<NPC_NESSA> {
     static constexpr auto name = F("Nessa");
     static constexpr NpcDefinition PROGMEM definition{
-        NPC_ROUTE, SOUTH, 2, 64, 32, 0, 0, 5, routes::NessaPace, 32, true, NPC_BODY_FIXED};
+        NPC_WANDER, SOUTH, 2, 64, 32, 0, TILE, 5, 0, 32, true, NPC_BODY_FIXED};
 
     static void talk() {
         story_talk(NPC_NESSA);
@@ -402,6 +404,13 @@ template <TilePos POS> void mine_mark_south_west(Tiles<POS>) {
 
 template <TilePos POS> void mine_mark_south_east(Tiles<POS>) {
     mine_mark<POS>(OVERLAY_SCORCH_SOUTH_EAST);
+}
+
+// A traveler who comes up from the bridge while Nessa waits there hears them call. The map puts
+// this where dialog handlers already run, so that no walk elsewhere pays for it.
+template <TilePos POS> void nessa_call(Dialog<POS>) {
+    if(nessa_waiting_by_road() && game.player_is_in_region(positions::NessaCallRegion))
+        story_nessa_calls();
 }
 
 // Facing a door and pressing A enters the house.

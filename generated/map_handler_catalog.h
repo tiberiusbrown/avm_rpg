@@ -269,6 +269,13 @@ struct MapOperation_mine_mark_south_west {
         Handler<POS, STAGE>{}.mine_mark_south_west();
     }
 };
+struct MapOperation_nessa_call {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_nessa_call<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.nessa_call();
+    }
+};
 struct MapOperation_open_chest {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_open_chest<POS, STAGE>();
@@ -425,6 +432,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::MineMarkingSouthEast, MapOperation_mine_mark_south_east>,
     MapSite<positions::MineMarkingSouthWest, MapOperation_mine_mark_south_west>,
     MapSite<positions::MinerDwellingDoor, MapOperation_enter_house>,
+    MapSite<positions::NessaCaller, MapOperation_nessa_call>,
     MapSite<positions::RuinPillar, MapOperation_show_message>,
     MapSite<positions::RuinsMark, MapOperation_decor_scorch_north_west>,
     MapSite<positions::RunicCaveEntrance, MapOperation_take_passage>,

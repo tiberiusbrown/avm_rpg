@@ -8,19 +8,16 @@
 #include "quests/quest_markers.h"
 
 // Nessa, pacing outside the barn, asks the traveler to find their friend Jory, who went exploring
-// south of the river. Once the traveler has been south and back with Garrick, Nessa waits by the
-// road for them and walks up to ask. Jory is shut in a cell of the sunken hall
+// south of the river. Once the traveler has been south and back with Garrick, Nessa waits just
+// inside the village by the bridge and calls out to ask. Jory is shut in a cell of the sunken hall
 // (logic/area_sunken_hall.h). Once the traveler opens it, Jory walks out, thanks them, and offers
 // to join; declined, Jory goes home and can be recruited there. The quest completes when Nessa
 // hears of it. lost_explorer.cpp plays the story, and assets/dialog/lost_explorer.md holds the
-// words.
+// words. The two scenes that need no conversation to start run from map handlers (logic/story.h),
+// so exploration does nothing for them anywhere else.
 
-// One frame of the story, after the NPC dialog.
-void lost_explorer_update();
 // A conversation with `id`. Returns whether the quest had something to say.
 bool lost_explorer_talk(NPC_ID id);
-// Whether the traveler is standing still for someone who is walking up to them.
-bool lost_explorer_holds_player();
 
 template <> struct Quest<QUEST_LOST_EXPLORER> {
     static QUEST_STATUS status() {

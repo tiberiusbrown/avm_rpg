@@ -1,7 +1,6 @@
 #include "rpg.h"
 #include "companions.h"
 #include "hazard.h"
-#include "logic/story.h"
 #include "map_positions.h"
 #include "npc.h"
 #include "quest.h"
@@ -450,7 +449,7 @@ bool game_update(uint8_t held, uint8_t pressed) {
     if(pressed & BTN_A)
         return did_teleport;
     RPG_PHASE(6);
-    DIRECTION dir = story_may_hold_player() && story_holds_player() ? STILL : direction(held);
+    DIRECTION dir = direction(held);
     if(!did_teleport)
         move_player_frame(dir);
     else

@@ -509,14 +509,29 @@ void free_jory(bool accept) {
     CHECK(game.get_flag(FLAG_EXPLORER_FREED));
     turn_to_the_cell();
     unsigned waited = 0;
-    for(; waited < 40 * TILE && !game.get_flag(FLAG_EXPLORER_THANKED); ++waited) {
-        // The traveler waits for Jory.
-        uint16_t const x = game.player.x;
-        frame(BTN_RIGHT);
-        if(!game.get_flag(FLAG_EXPLORER_THANKED))
-            CHECK(game.player.x == x);
-    }
+    for(; waited < 40 * TILE && !game.get_flag(FLAG_EXPLORER_THANKED); ++waited)
+        frame();
     CHECK(game.get_flag(FLAG_EXPLORER_THANKED) && waited > TILE);
+}
+
+// Nothing holds the traveler while Jory walks over. One who walks off hears them on coming back.
+void jory_waits_to_be_seen() {
+    at_the_plates();
+    answer_yes = false;
+    lines.clear();
+    light_the_ring();
+    turn_to_the_cell();
+    lines.clear();
+    // Off along the passage that leads back to the light chamber.
+    walk(NORTH, offset(SunkenPlatesRegion.origin, 0, 0));
+    walk(EAST, offset(SunkenPlatesRegion.origin, 9, 0));
+    frames(40 * TILE);
+    Npc const* jory = npc_find(NPC_JORY);
+    CHECK(jory && !npc_visible(jory->actor.x, jory->actor.y));
+    CHECK(lines.empty() && !game.get_flag(FLAG_EXPLORER_THANKED));
+    for(unsigned i = 0; i < 10 * TILE && lines.empty(); ++i)
+        frame(BTN_LEFT);
+    CHECK(spoke(words::thanks, words::offer, words::decline));
 }
 
 void jory_joins_or_leaves() {
@@ -693,7 +708,19 @@ void barn() {
     update_visible_world(0, false);
     lines.clear();
     CHECK(quest_status(QUEST_LOST_EXPLORER) == QUEST_NOT_STARTED);
-    CHECK(npc_find(NPC_NESSA) && npc_find(NPC_NESSA)->behavior == NPC_ROUTE);
+    // Nessa paces up and down before the barn, and goes nowhere else.
+    Npc const* nessa = npc_find(NPC_NESSA);
+    CHECK(nessa && nessa->behavior == NPC_WANDER);
+    uint16_t north = nessa->actor.y, south = nessa->actor.y;
+    for(unsigned i = 0; i < 3000; ++i) {
+        frame();
+        nessa = npc_find(NPC_NESSA);
+        CHECK(nessa && nessa->actor.x == NessaPost.x * TILE);
+        north = std::min(north, nessa->actor.y);
+        south = std::max(south, nessa->actor.y);
+    }
+    CHECK(north >= (NessaPost.y - 1) * TILE && south <= (NessaPost.y + 1) * TILE);
+    CHECK(south - north >= TILE);
 
     // There is no way down for a traveler whom Nessa has not asked.
     enter(offset(SunkenHallEntrance, 0, 1), NORTH);
@@ -716,6 +743,8 @@ void barn() {
     CHECK(game.area == AREA_SUNKEN_HALL);
 }
 
+// Back from the south, Nessa waits just inside the village, calls out as the traveler comes up from
+// the bridge, asks from where they stand, and then goes back to the barn.
 void by_the_road() {
     debug_start(DEBUG_START_EXPLORER_RETURN);
     update_visible_world(0, false);
@@ -723,27 +752,53 @@ void by_the_road() {
     frames(4);
     CHECK(lines.empty() && quest_status(QUEST_LOST_EXPLORER) == QUEST_NOT_STARTED);
 
-    // Nessa calls first, and only then walks over to ask.
     for(unsigned i = 0; i < 10 * TILE && lines.empty(); ++i)
         frame(BTN_UP);
-    CHECK(spoke(words::call));
-    CHECK(npc_find(NPC_NESSA) && npc_find(NPC_NESSA)->behavior == NPC_TARGET);
-    CHECK(!game.get_flag(FLAG_EXPLORER_STARTED));
+    CHECK(spoke(words::call, words::returned, words::request));
+    CHECK(game.player_is_in_region(NessaCallRegion));
+    CHECK(game.get_flag(FLAG_EXPLORER_STARTED) && quest_selected() == QUEST_LOST_EXPLORER);
+    Npc const* nessa = npc_find(NPC_NESSA);
+    CHECK(nessa && nessa->actor.x == NessaByRoad.x * TILE &&
+          nessa->actor.y == NessaByRoad.y * TILE);
+    CHECK(npc_visible(nessa->actor.x, nessa->actor.y));
+
+    // Nothing holds the traveler, and nobody calls twice.
     lines.clear();
     uint16_t const y = game.player.y;
-    unsigned walked = 0;
-    for(; walked < 40 * TILE && lines.empty(); ++walked) {
-        // The traveler waits for Nessa.
-        CHECK(game.player.y == y);
-        frame(BTN_UP);
-    }
-    // Nessa had some way to come, and came without stalling against anything.
-    CHECK(walked > TILE && walked < 6 * TILE);
-    CHECK(spoke(words::returned, words::request));
-    CHECK(game.get_flag(FLAG_EXPLORER_STARTED));
     for(unsigned i = 0; i < TILE; ++i)
-        frame(BTN_DOWN);
-    CHECK(game.player.y > y);
+        frame(BTN_UP);
+    CHECK(game.player.y < y && lines.empty());
+
+    // Watched all the way, Nessa gets home and paces again.
+    for(unsigned i = 0; i < 40 * TILE; ++i) {
+        frame();
+        nessa = npc_find(NPC_NESSA);
+        if(!nessa || nessa->behavior == NPC_WANDER)
+            break;
+    }
+    CHECK(!nessa || nessa->behavior == NPC_WANDER);
+    stand(offset(NessaPost, 0, 3), NORTH);
+    frames(8);
+    nessa = npc_find(NPC_NESSA);
+    CHECK(nessa && nessa->behavior == NPC_WANDER && nessa->assigned_site == NessaPost);
+    CHECK(nessa->actor.x == NessaPost.x * TILE);
+}
+
+// Whom the traveler passed at the barn before the report is at the bridge for the call all the
+// same, however recently they were seen.
+void seen_at_the_barn() {
+    debug_start(DEBUG_START_EXPLORER_RETURN);
+    game.clear_flag(FLAG_WATCHMAN_REPORTED);
+    enter(offset(NessaPost, 0, 3), NORTH);
+    frames(8);
+    CHECK(npc_find(NPC_NESSA));
+    stand(offset(BramPost, 0, 2), NORTH);
+    frames(8);
+    game.set_flag(FLAG_WATCHMAN_REPORTED);
+    lines.clear();
+    for(unsigned i = 0; i < 10 * TILE && lines.empty(); ++i)
+        frame(BTN_UP);
+    CHECK(spoke(words::call, words::returned, words::request));
 }
 
 void report() {
@@ -791,11 +846,13 @@ int main() {
     debug_starts();
     barn();
     by_the_road();
+    seen_at_the_barn();
     blocks();
     spiders();
     light();
     plates_and_bars();
     jory_joins_or_leaves();
+    jory_waits_to_be_seen();
     jory_follows();
     chest();
     report();

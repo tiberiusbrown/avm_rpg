@@ -530,8 +530,6 @@ extern bool shop_requested;
 // Content hooks of the story, defined in src/logic/story.cpp.
 // Runs after the dialog stage of every simulated frame; it may show blocking dialog.
 void story_update();
-// The story has the player stand still, while someone walks up to them.
-bool story_holds_player();
 // The player must choose the traveler's classes before exploration continues.
 bool story_class_choice_due();
 void story_choose_classes(MOVEMENT_CLASS movement, ATTACK_CLASS attack);

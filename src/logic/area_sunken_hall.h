@@ -249,6 +249,14 @@ void sunken_plate(Tiles<POS>) {
     sunken_hall::show_plates();
 }
 
+// With the cell open, Jory comes out. The chest has dialog handlers in the same chunk.
+template <TilePos POS>
+    requires(POS == positions::SunkenPlatesRegion.origin)
+void sunken_plate(Dialog<POS>) {
+    if(jory_to_thank())
+        story_jory_freed();
+}
+
 } // namespace handler_impl
 
 static_assert(SUNKEN_SPIDER_WEST_SPAWN + 1 == SUNKEN_SPIDER_EAST_SPAWN);

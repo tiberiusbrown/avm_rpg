@@ -588,7 +588,7 @@ QUARTERS = ("north_west", "north_east", "south_west", "south_east")
 RAIL_DECOR = ("rail_end_north", "rail_end_south", "rail_end_east", "rail_end_west", "rail_east_north")
 assert {o["handler"] for o in m.objects if o["handler"]} == {
     "enter_house", "garrick_door", "landslide", "lights_out_cave_entrance",
-    "open_chest", "show_message", "sunken_hall_entrance", "take_passage"} | {
+    "nessa_call", "open_chest", "show_message", "sunken_hall_entrance", "take_passage"} | {
     f"decor_{name}" for name in RAIL_DECOR} | {
     f"{kind}_{quarter}" for kind in ("decor_scorch", "mine_mark") for quarter in QUARTERS}
 # The cells that a handler lays an overlay decoration on, by handler.
@@ -1039,7 +1039,7 @@ for villager, site in VILLAGERS.items():
     x, y = position(site)
     roamed |= {((x * 16 + dx + 8) >> 4, (y * 16 + dy + 12) >> 4)
                for dx in range(-leash_x, leash_x + 1) for dy in range(-leash_y, leash_y + 1)}
-# Nessa holds their ground too, along the pace outside the barn and at the spot by the road.
+# Nessa holds their ground too, along the pace outside the barn and at the spot by the bridge.
 nessa = position("NessaPost")
 assert names["NessaCall"]["area"] == m.area
 for cell in [(nessa[0], nessa[1] + dy) for dy in (-1, 0, 1)] + [position("NessaByRoad")]:

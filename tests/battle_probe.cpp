@@ -31,6 +31,27 @@ void sfx_play(SFX, SFX) {}
 
 void sfx_ambient(SFX) {}
 
+// The probe holds no conversations, but a scene that the map starts can reach one.
+bool dialog_show(char const PROGMEM*) {
+    return true;
+}
+
+bool dialog_show(NPC_ID, char const PROGMEM*) {
+    return true;
+}
+
+bool dialog_ask(char const PROGMEM*) {
+    return true;
+}
+
+bool dialog_ask(NPC_ID, char const PROGMEM*) {
+    return true;
+}
+
+void dialog_close() {}
+
+void show_quest_updates() {}
+
 // The probe stops here at every phase boundary. avm-lldb sets a breakpoint on this function.
 extern "C" RPG_NOINLINE void probe_mark() {
     probe_marks = (uint8_t)(probe_marks + 1);

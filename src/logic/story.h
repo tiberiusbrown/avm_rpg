@@ -15,7 +15,7 @@ void story_push_boulder(NPC_ID id);
 // panels show at once, before anyone goes on talking.
 void story_show_rewards();
 
-// Nessa has a request for a traveler who has proved themself, and waits by the road to make it.
+// Nessa has a request for a traveler who has proved themself, and waits by the bridge to make it.
 inline bool nessa_waiting_by_road() {
     return game.get_flag(FLAG_WATCHMAN_REPORTED) && !game.get_flag(FLAG_EXPLORER_STARTED);
 }
@@ -25,12 +25,11 @@ inline bool jory_to_thank() {
     return game.get_flag(FLAG_EXPLORER_FREED) && !game.get_flag(FLAG_EXPLORER_THANKED);
 }
 
-// Whether a scene has someone to walk up to the traveler. The exploration loop tests this inline
-// and asks story_holds_player() only then, since a call costs it far more than these flags do.
-inline bool story_may_hold_player() {
-    return nessa_waiting_by_road() || jory_to_thank();
-}
-
+// Two scenes of "The Lost Explorer" that map handlers start, in the dialog stage
+// (quests/lost_explorer.cpp): Nessa calls to a traveler who comes up from the bridge, and Jory,
+// freed, walks out of the cell and has their say.
+void story_nessa_calls();
+void story_jory_freed();
 // The creatures around the watchtower are gone.
 void story_tower_cleared();
 // Garrick has walked to the end of his route.

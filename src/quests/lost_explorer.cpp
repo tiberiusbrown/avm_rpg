@@ -10,31 +10,12 @@ static constexpr uint8_t EXPLORER_EXPERIENCE = 20, EXPLORER_GOLD = 30;
 
 // A walker who has been sent stands again once they arrive or give up, with the target they were
 // given. One who has not been sent has no target row: a cast character's route shares its storage
-// with the target's column alone, and nobody is sent to row zero. Their words then wait for the
-// next frame's NPC dialog, which is a far shallower place to hold a conversation than the story's
-// update.
+// with the target's column alone, and nobody is sent to row zero.
 static bool has_walked(Npc const& npc) {
     return npc.target.y != 0;
 }
 
-// Whether `id` is on the way to the traveler, or has arrived and is about to speak, and is in view.
-// Out of view nobody holds the traveler still, so a walker who cannot move on never leaves them
-// stuck.
-RPG_NOINLINE static bool coming(NPC_ID id) {
-    Npc const* walker = npc_find(id);
-    return walker &&
-           (walker->behavior == NPC_TARGET ||
-            (walker->behavior == NPC_STAND && has_walked(*walker))) &&
-           npc_visible(walker->actor.x, walker->actor.y);
-}
-
-bool lost_explorer_holds_player() {
-    if(nessa_waiting_by_road())
-        return coming(NPC_NESSA);
-    return jory_to_thank() && coming(NPC_JORY);
-}
-
-// The traveler and whoever has walked up to them turn to one another.
+// The traveler and whoever is speaking to them turn to one another.
 RPG_NOINLINE static void face(NPC_ID id) {
     Npc* other = npc_find(id);
     if(!other)
@@ -125,66 +106,39 @@ bool lost_explorer_talk(NPC_ID id) {
     return true;
 }
 
-// A walker is sent before their call is spoken, since nothing moves while a box is open, and a
-// conversation this deep in the frame must hold as little of the stack as it can.
-
-// Nessa, still pacing at the barn, is let go as soon as that is unseen, to be cast by the road.
-// By the road Nessa calls to the traveler who comes near, walks over, and asks.
-RPG_NOINLINE static void meet_nessa() {
+// Waiting by the bridge, Nessa calls to the traveler, and then asks from where they stand.
+void story_nessa_calls() {
     Npc const* nessa = npc_find(NPC_NESSA);
-    if(!nessa)
+    if(!nessa || nessa->behavior != NPC_STAND || !npc_visible(nessa->actor.x, nessa->actor.y))
         return;
-    if(nessa->behavior == NPC_ROUTE) {
-        npc_depart(NPC_NESSA);
-        return;
-    }
-    if(nessa->behavior != NPC_STAND)
-        return;
-    if(has_walked(*nessa)) {
-        npc_talk(NPC_NESSA);
-        return;
-    }
-    if(!game.player_is_in_region(positions::NessaCallRegion) ||
-       !npc_visible(nessa->actor.x, nessa->actor.y))
-        return;
-    uint16_t const x =
-        (uint16_t)(nessa->actor.x >= game.player.x ? game.player.x + TILE : game.player.x - TILE);
-    // Nessa stops on the row of the traveler's feet. The traveler's own height, between two rows as
-    // they come up from the bridge, would reach into ground that Nessa cannot stand on.
-    uint16_t const y = (uint16_t)((game.player.y + FOOT_CENTER_Y) & ~(TILE - 1));
-    npc_move_to(NPC_NESSA, x, y);
+    face(NPC_NESSA);
     dialog::lost_explorer::call();
+    npc_talk(NPC_NESSA);
 }
 
-// The bars are up. Once in view, Jory calls out, walks over, and has their say. Jory stops in the
-// clear column between the door and the plates, a row above or below the door:
+// The bars are up. Once in view, Jory calls out and walks over, and having arrived has their say.
+// Nothing holds the traveler still meanwhile. Jory stops in the clear column between the door and
+// the plates, a row above or below the door:
 // - never on the plates, which are in the Companion Exclusions layer, where one who joined could
 //   not follow;
 // - never before the door or in it, since one who stays behind stands there until unseen, and must
 //   not bar the way to the chest.
-RPG_NOINLINE static void free_jory() {
+void story_jory_freed() {
     Npc const* jory = npc_find(NPC_JORY);
-    if(!jory || jory->behavior != NPC_STAND)
+    if(!jory || jory->behavior != NPC_STAND || !npc_visible(jory->actor.x, jory->actor.y))
         return;
     if(has_walked(*jory)) {
         npc_talk(NPC_JORY);
         return;
     }
-    if(!npc_visible(jory->actor.x, jory->actor.y))
-        return;
     constexpr uint16_t clear_x = (positions::SunkenCellGate.x + 1) * TILE;
     constexpr uint8_t door_row = positions::SunkenCellGate.y;
     // The traveler's side of the door, unless they stand in that column themself.
     bool const below = (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT) > door_row;
     bool const in_column = game.player.x < clear_x + TILE;
     uint8_t const row = (uint8_t)(below != in_column ? door_row + 1 : door_row - 1);
+    // Sent before the call is spoken: nothing moves while a box is open, and a conversation this
+    // deep in the frame must hold as little of the stack as it can.
     npc_move_to(NPC_JORY, clear_x, (uint16_t)(row * TILE));
     dialog::lost_explorer::freed();
-}
-
-void lost_explorer_update() {
-    if(nessa_waiting_by_road())
-        meet_nessa();
-    else if(game.area == positions::JoryCell.area && jory_to_thank())
-        free_jory();
 }

@@ -106,7 +106,7 @@ means no identity.
 | `NPC_BRENNA` | 22 | Fixed character, standing, sprite row 9 | `BrennaPost`, at the table of the miners' dwelling. She gives Clear the Mine and can join after the report. She returns to her post after dismissal (§2.7) |
 | `NPC_TOBIN` | 23 | Fixed character, wandering, sprite row 3 | `MinerTobinPost`, outside the miners' dwelling. Tells of the mine and sends the traveler to Brenna (§3) |
 | `NPC_HALE` | 24 | Fixed character, wandering, sprite row 6 | `MinerHalePost`, outside the miners' dwelling. As Tobin |
-| `NPC_NESSA` | 25 | Fixed character, route `NessaPace`, sprite row 32, step period 2 | `NessaByRoad` while `FLAG_WATCHMAN_REPORTED && !FLAG_EXPLORER_STARTED`, standing and facing west; otherwise `NessaPost`, pacing outside the barn. Gives The Lost Explorer (§2.8) |
+| `NPC_NESSA` | 25 | Fixed character, wandering, leash 0 across and one tile up and down, sprite row 32, step period 2 | `NessaByRoad` while `FLAG_WATCHMAN_REPORTED && !FLAG_EXPLORER_STARTED`, standing and facing west; otherwise `NessaPost`, pacing outside the barn. Gives The Lost Explorer (§2.8) |
 | `NPC_JORY` | 26 | Fixed character, standing, sprite row 33, step period 2 | The explorer and third companion. `JoryCell`, in the sunken hall, until `FLAG_EXPLORER_THANKED`; then `JoryHomeSite`, in his own house. Recruitment and dismissal as Garrick's (§2.8) |
 
 `NPC_ID_LIMIT = 27`. Enemy identities start at 27. Identities 224–255 are reserved for manually
@@ -531,14 +531,13 @@ is south of the river, past the bridge that Bram holds until Trouble Close to Ho
 | State or transition | Requirements | Action / result |
 |---|---|---|
 | Start at the barn | Talk to Nessa before `EXPLORER_STARTED` | One line (`barn`) and the request; `quest_start` and `quest_select`; set `FLAG_EXPLORER_STARTED`. There is no choice |
-| Waiting by the road | `WATCHMAN_REPORTED && !EXPLORER_STARTED` | Nessa belongs at `NessaByRoad`. One still pacing at the barn departs as soon as that is unseen (`npc_depart`), to be cast by the road |
-| Walk-up | Then, with Nessa standing in view and the traveler's foot in `NessaCallRegion` | Nessa walks to one tile beside the traveler, on the tile row of their feet, and calls (`call`). On arrival the two face one another and Nessa makes the request as above (`returned`, `request`). Talking to Nessa first does the same |
-| Held still | While Nessa is on the way or about to speak, and in view | The traveler cannot walk. Out of view nobody holds them |
+| Waiting by the bridge | `WATCHMAN_REPORTED && !EXPLORER_STARTED` | Nessa belongs at `NessaByRoad`, beside the road at the village end of the bridge |
+| The call | Then, with Nessa standing in view and the traveler's foot in `NessaCallRegion` (map handler `nessa_call`) | The two face one another; Nessa calls (`call`) and at once makes the request as above (`returned`, `request`). Nobody walks up. Talking to Nessa first gives `returned` and `request` |
 | The way down | `EXPLORER_STARTED` | `SunkenHallEntrance` shows a hole with a ladder and leads into the hall. Before that it is plain grass |
 | Reminder | Talk to Nessa after the start, before `EXPLORER_THANKED` | One line (`waiting`) |
 | Behind the bars | Talk to Jory before `EXPLORER_FREED` | Two lines (`bars`). No state changes |
-| Freed | The plates make the pattern (§7.14) | Once Jory is in view, he calls out (`freed`) and walks to the column between the cell door and the plates, one row above or below the door: on the traveler's side of it, or the other side if the traveler stands in that column. The traveler is held as above |
-| Thanks | Jory arrives, or the traveler talks to him after `EXPLORER_FREED` | The two face one another; `thanks`; set `FLAG_EXPLORER_THANKED`; Jory offers to join |
+| Freed | The plates make the pattern (§7.14) | Once Jory is in view, he calls out (`freed`) and walks to the column between the cell door and the plates, one row above or below the door: on the traveler's side of it, or the other side if the traveler stands in that column. The traveler is free to move |
+| Thanks | Jory has arrived and is in view, or the traveler talks to him after `EXPLORER_FREED` | The two face one another; `thanks`; set `FLAG_EXPLORER_THANKED`; Jory offers to join |
 | Join | Yes, with room in the party | `party_recruit(NPC_JORY)`: Jory follows from where he stands |
 | Decline or full | No, or four party members | One line (`decline` or `full`). He belongs at `JoryHomeSite` from the thanks on. In the hall he stays where he stands, clear of the door, and leaves the scene once he is out of sight and out of the terrain window |
 | Still in the hall | Talk to Jory in the hall after the offer | One line (`leaving`) |
@@ -546,8 +545,9 @@ is south of the river, past the bridge that Bram holds until Trouble Close to Ho
 | Report | Talk to Nessa after `EXPLORER_THANKED` | `report`; set `FLAG_EXPLORER_REPORTED`; reward, whose panels show as soon as Nessa hands it over; `farewell` |
 | After | Talk to Nessa | `farewell`; no state changes |
 
-After the request by the road, Nessa walks back to `NessaPost` and takes up pacing again. Whether Jory is
-in the party does not change the report.
+After the request by the bridge, Nessa walks back to `NessaPost` and takes up pacing again. Whether
+Jory is in the party does not change the report. The call and the scene of Jory's release run from
+map handlers (`story_nessa_calls`, `story_jory_freed`), so nothing is checked for them elsewhere.
 
 - **Objectives:** "Find Jory", then "Speak with Jory" once freed, then "Tell Nessa" once thanked.
 - **Markers:** after the thanks, Nessa (from `NessaPost`). Before that, outside the hall,

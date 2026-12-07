@@ -3,10 +3,6 @@
 
 void story_update() {}
 
-bool story_holds_player() {
-    return false;
-}
-
 bool story_class_choice_due() {
     return false;
 }
@@ -20,6 +16,10 @@ uint16_t story_locked_menu_items() {
 void story_talk(NPC_ID) {}
 
 void story_push_boulder(NPC_ID) {}
+
+void story_nessa_calls() {}
+
+void story_jory_freed() {}
 
 void story_tower_cleared() {}
 
