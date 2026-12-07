@@ -861,7 +861,7 @@ OUTSIDE_PREVIEW_GRAY = 128
 
 
 def map_preview_path(symbol):
-    return f"{MAP_PREVIEW_DIR}/{symbol}_preview.png"
+    return f"{MAP_PREVIEW_DIR}/preview_{symbol.lower()}.png"
 
 
 def world_map_footprint(rows, width, height):

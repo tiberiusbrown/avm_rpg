@@ -29,7 +29,8 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 - `assets/images/tiles16.png`: the 256x256 monochrome atlas.
 - `assets/images/tiles16_collision.png`: the atlas with solid collision pixels tinted red, for
   checking shapes. The generator writes it on every run, so open it after changing a mask.
-- `assets/images/<SYMBOL>_preview.png`: a 1x preview of each map, drawn from the atlas. Open
+- `assets/images/preview_<name>.png` holds a 1x preview drawn from the atlas, with `<name>`
+  set to the lowercase map symbol. Open
   it to check the whole layout at once.
 - **Keep atlases compact.** Draw a new tile in a free cell among the ones in use, since every
   atlas row up to the highest named tile is exported with its animation phases.
