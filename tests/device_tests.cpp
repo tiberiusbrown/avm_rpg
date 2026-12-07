@@ -18,6 +18,7 @@
 #include "battle_fixtures.h"
 #include "logic/area_runic_cave.h"
 #include "logic/area_village.h"
+#include "logic/sunken_hall.h"
 #include "music_catalog.h"
 
 #include <filesystem>
@@ -3044,6 +3045,74 @@ static void verify_companions(Device& d) {
     summary("market_with_three_companions_west", d, 5 * TILE, BTN_LEFT);
 }
 
+static void verify_explorer_frames(Device& d) {
+    add_companions(d);
+    Game travel = d.state();
+    for(FLAG flag : {FLAG_TROUBLE_STARTED, FLAG_CLEARING_DEFEATED, FLAG_MINE_MARKING_SEEN,
+                     FLAG_TROUBLE_REPORTED, FLAG_WATCHMAN_STARTED, FLAG_TOWER_DEFEATED,
+                     FLAG_GARRICK_FOUND, FLAG_GARRICK_LEADING, FLAG_GARRICK_AT_RUINS, FLAG_RUINS_SEEN,
+                     FLAG_WATCHMAN_REPORTED})
+        travel.flags.set_flag(flag);
+    d.set_state(travel);
+
+    constexpr TilePos bridge = positions::BramPost;
+    place_player(d, {bridge.area, bridge.x, (uint8_t)(bridge.y + 5)}, NORTH);
+    d.measure_frames();
+    for(unsigned i = 0; d.prompt() == DIALOG_CLOSED; ++i) {
+        require(i < 8 * TILE, "Nessa did not call from the bridge");
+        d.frame(BTN_UP);
+    }
+    report_frames("explorer_bridge_approach", d);
+    read_dialog(d);
+    d.tap(BTN_A); // Dismiss the quest notice.
+    require(d.state().selected_quest == QUEST_LOST_EXPLORER, "Nessa's quest was not tracked");
+    summary("explorer_follow_north", d, 55, BTN_UP);
+
+    // Enter through the passage to regroup the companions, then start in the cell's chamber.
+    constexpr TilePos entrance = positions::SunkenHallEntrance;
+    place_player(d, {entrance.area, entrance.x, (uint8_t)(entrance.y + 1)}, NORTH);
+    for(unsigned i = 0; d.state().area != AREA_SUNKEN_HALL; ++i) {
+        require(i < TILE, "the sunken hall passage did not enter");
+        d.frame(BTN_UP);
+    }
+    travel = d.state();
+    for(FLAG flag : {FLAG_SUNKEN_BLOCKS_SOLVED, FLAG_SUNKEN_LIGHT_SOLVED,
+                     enemy_defeated_flag_at(SUNKEN_SPIDER_WEST_SPAWN),
+                     enemy_defeated_flag_at(SUNKEN_SPIDER_EAST_SPAWN)})
+        travel.flags.set_flag(flag);
+    d.set_state(travel);
+    constexpr TilePos door = positions::SunkenCellGate;
+    place_player(d, {door.area, (uint8_t)(door.x + 1), (uint8_t)(door.y + 4)}, NORTH);
+    summary("explorer_cell_closed", d, 3 * TILE, BTN_UP);
+    require(find_actor(d, NPC_JORY).id == NPC_JORY, "Jory did not appear in the cell");
+
+    // Set up the final plate so the test measures the real door and Jory's exit.
+    using namespace sunken_hall;
+    travel = d.state();
+    travel.transient_bits.write_bits(PLATE_BIT, PLATE_COUNT, PLATE_PATTERN & ~1u);
+    d.set_state(travel);
+    constexpr TilePos plate = positions::SunkenPlatesRegion.origin;
+    place_player(d, {plate.area, (uint8_t)(plate.x - 1), plate.y}, EAST);
+    d.measure_frames();
+    for(unsigned i = 0; d.prompt() == DIALOG_CLOSED; ++i) {
+        require(i < 2 * TILE, "Jory did not call out from the open cell");
+        d.frame(BTN_RIGHT);
+    }
+    require(d.state().get_flag(FLAG_EXPLORER_FREED), "the final plate did not open the cell");
+    report_frames("explorer_cell_opening", d);
+    read_dialog(d);
+    d.measure_frames();
+    for(unsigned i = 0; d.prompt() == DIALOG_CLOSED; ++i) {
+        require(i < 10 * TILE, "Jory did not walk out of the cell");
+        d.frame(BTN_LEFT);
+    }
+    report_frames("explorer_cell_jory_walk", d);
+    read_dialog(d);
+    require(d.state().get_flag(FLAG_EXPLORER_THANKED) &&
+                d.state().party.count == PARTY_CAPACITY,
+            "Jory did not thank the full party");
+}
+
 static void open_journal_probe(Device& d, bool sparse) {
     d.tap(BTN_B);
     d.advance(0, 1600000);
@@ -3260,6 +3329,13 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_companions(d);
+        return 0;
+    }
+    if(std::string(argv[6]) == "explorer") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_explorer_frames(d);
         return 0;
     }
     if(std::string(argv[6]) == "battle") {

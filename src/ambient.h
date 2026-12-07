@@ -3,6 +3,8 @@
 
 #include "rpg.h"
 
+#include <type_traits>
+
 // Environment animation. Everything here is a pure function of game.ticks and a world position,
 // so it keeps no state: no static RAM, nothing in the save, and a frozen tick shows a frozen
 // scene. Positions are world tiles or world pixels, so an effect stays where it is while the
@@ -74,10 +76,29 @@ constexpr uint16_t ambient_hash(uint16_t x) {
 
 // A sine-shaped wave over one turn of 256 steps, from -64 to 64: two parabolic arcs, so it
 // eases through its turning points as a flying thing does. It is zero at 0 and at 128.
-constexpr int8_t ambient_sine(uint8_t turn) {
+constexpr int8_t ambient_sine_at(uint8_t turn) {
     uint8_t x = turn & 127;
     int8_t arc = (int8_t)((uint16_t)(x * (128 - x)) >> 6);
     return turn & 128 ? (int8_t)-arc : arc;
+}
+
+#ifdef RPG_AVM
+inline constexpr auto AMBIENT_SINE PROGMEM = [] {
+    struct Wave {
+        int8_t steps[256];
+    } wave{};
+    for(uint16_t turn = 0; turn < 256; ++turn)
+        wave.steps[turn] = ambient_sine_at((uint8_t)turn);
+    return wave;
+}();
+#endif
+
+constexpr int8_t ambient_sine(uint8_t turn) {
+#ifdef RPG_AVM
+    if(!std::is_constant_evaluated())
+        return AMBIENT_SINE.steps[turn];
+#endif
+    return ambient_sine_at(turn);
 }
 
 // Wings go wide, half, closed, half.
@@ -168,6 +189,35 @@ struct AmbientFlight {
     uint8_t orbit, orbit_speed; // Radius in pixels, and turn steps per tick.
 };
 
+#ifdef RPG_AVM
+// The renderer uses the same rounded offsets as the arithmetic below. Put the
+// turn in the low byte of each index so looking up an amplitude takes no multiply.
+inline constexpr uint8_t AMBIENT_MAX_REACH = 28, AMBIENT_MAX_RADIUS = 40;
+inline constexpr auto AMBIENT_WANDER PROGMEM = [] {
+    struct Offsets {
+        int8_t values[(AMBIENT_MAX_REACH + 1) * 256];
+    } offsets{};
+    for(uint8_t reach = 0; reach <= AMBIENT_MAX_REACH; ++reach)
+        for(uint16_t turn = 0; turn < 256; ++turn)
+            offsets.values[((uint16_t)reach << 8) | turn] =
+                (int8_t)(ambient_sine_at((uint8_t)turn) * reach / 64);
+    return offsets;
+}();
+
+inline constexpr auto AMBIENT_ORBIT PROGMEM = [] {
+    struct Offsets {
+        uint16_t values[(AMBIENT_MAX_RADIUS + 1) * 256];
+    } offsets{};
+    for(uint8_t radius = 0; radius <= AMBIENT_MAX_RADIUS; ++radius)
+        for(uint16_t turn = 0; turn < 256; ++turn) {
+            uint8_t const x = (uint8_t)(ambient_sine_at((uint8_t)turn) * radius / 512);
+            uint8_t const y = (uint8_t)(ambient_sine_at((uint8_t)(turn + 64)) * radius / 512);
+            offsets.values[((uint16_t)radius << 8) | turn] = (uint16_t)(x | (uint16_t)y << 8);
+        }
+    return offsets;
+}();
+#endif
+
 constexpr AmbientSprite ambient_flight(AmbientSlot slot, AmbientFlight flight) {
     uint8_t edge = slot.age < AMBIENT_EPOCH_TICKS / 2
                        ? slot.age
@@ -176,8 +226,21 @@ constexpr AmbientSprite ambient_flight(AmbientSlot slot, AmbientFlight flight) {
     // The orbit opens up over the first eight ticks and closes over the last eight.
     uint8_t radius = (uint8_t)(flight.orbit * (edge < 8 ? edge : 8));
     uint8_t turn = (uint8_t)(slot.age * flight.orbit_speed + slot.vary);
-    int8_t across = ambient_sine((uint8_t)(slot.age * flight.speed_x + slot.vary * 3));
-    int8_t along = ambient_sine((uint8_t)(slot.age * flight.speed_y + slot.roll * 5));
+    uint8_t const across_turn = (uint8_t)(slot.age * flight.speed_x + slot.vary * 3);
+    uint8_t const along_turn = (uint8_t)(slot.age * flight.speed_y + slot.roll * 5);
+#ifdef RPG_AVM
+    if(!std::is_constant_evaluated() && reach <= AMBIENT_MAX_REACH && radius <= AMBIENT_MAX_RADIUS) {
+        uint16_t const base = (uint16_t)reach << 8;
+        int8_t const across = AMBIENT_WANDER.values[base | across_turn];
+        // Two truncating divisions by 64 and 2 are exactly truncating division by 128.
+        int8_t const along = AMBIENT_WANDER.values[base | along_turn] / 2;
+        uint16_t const orbit = AMBIENT_ORBIT.values[((uint16_t)radius << 8) | turn];
+        return {true, flight.frame, (int8_t)(across + (int8_t)orbit),
+                (int8_t)(along + (int8_t)(orbit >> 8))};
+    }
+#endif
+    int8_t across = ambient_sine(across_turn);
+    int8_t along = ambient_sine(along_turn);
     return {true, flight.frame,
             (int8_t)((int16_t)(across * reach) / 64 + (int16_t)(ambient_sine(turn) * radius) / 512),
             (int8_t)((int16_t)(along * reach) / 128 +

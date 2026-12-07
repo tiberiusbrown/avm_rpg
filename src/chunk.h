@@ -13,12 +13,34 @@ extern bool frame_simulating;
 extern bool teleported;
 
 void set_tile(TilePos pos, uint8_t tile);
-// set_tile for a small rectangle at once: the cells whose bit is set in `cells`, counted row by
-// row from the north-west, take `tile`. One note of the edit serves them all, which costs far
-// less than a call for each cell. The region holds at most 16 cells, in rows of at most 8.
-void set_tiles(TileRegion region, uint16_t cells, uint8_t tile);
 // Records that the cache's tile data changed, so cached terrain answers no longer hold.
 void note_tile_edit();
+
+// The selected cells of a small rectangle take one tile. The bits are in row
+// order from its northwest corner.
+template <TileRegion REGION> void set_tiles(uint16_t cells, uint8_t tile) {
+    static_assert(REGION.width <= 8 && REGION.width * REGION.height <= 16);
+    if(!cells || REGION.origin.area != game.area)
+        return;
+    uint8_t const left = (uint8_t)(REGION.origin.x - cache.origin_tx);
+    uint8_t const top = (uint8_t)(REGION.origin.y - cache.origin_ty);
+    bool edited = false;
+    for(uint8_t row = 0; row < REGION.height; ++row, cells >>= REGION.width) {
+        uint8_t const y = (uint8_t)(top + row);
+        if(y >= CACHE_HEIGHT)
+            continue;
+        uint8_t* const line = cache.tiles + y * CACHE_WIDTH;
+        uint8_t bits = (uint8_t)cells;
+        for(uint8_t x = left, columns = REGION.width; columns; --columns, ++x, bits >>= 1) {
+            if((bits & 1) && x < CACHE_WIDTH) {
+                line[x] = tile;
+                edited = true;
+            }
+        }
+    }
+    if(edited)
+        note_tile_edit();
+}
 
 template <TilePos POS> void set_tile(uint8_t tile) {
     if(POS.area != game.area || POS.x >= game.dimensions.width_tiles ||

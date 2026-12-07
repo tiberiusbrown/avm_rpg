@@ -144,6 +144,7 @@ struct EnemyCatalog<std::index_sequence<I...>, TypeList<Entries...>> {
     static constexpr NpcDefinition const PROGMEM* const PROGMEM definitions[] = {
         &Entries::definition..., nullptr
     };
+    static constexpr uint8_t PROGMEM sprite_rows[] = {Entries::definition.sprite_row..., 0};
     static constexpr EnemyPursuit PROGMEM pursuit[] = {
         {Entries::settings.detect, Entries::settings.disengage, Entries::settings.leash}..., {}
     };

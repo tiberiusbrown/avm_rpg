@@ -48,16 +48,9 @@ static_assert((uint32_t)65536 % ((uint32_t)GUST_STEP_TICKS * GUST_SPACING) == 0 
               "gusts, epochs and tile phases survive the tick wrap");
 
 static void tile_sheets() {
-    for(uint8_t tileset = 0; tileset < TILESET_COUNT; ++tileset) {
-        TileFrames wind = tile_wind_frames(tileset);
-        // The wind block follows the exported atlas frames of the tileset's first sheet, which
-        // stop after the highest tile that the tileset draws.
-        CHECK(!wind.count || wind.base > 0);
-        CHECK((uint16_t)wind.first + wind.count <= wind.base);
-    }
-    CHECK(tile_wind_frames(TILESET_WORLD).base == TILE_SPRITE_COUNT);
-    CHECK(tile_wind_frames(TILESET_WORLD).count && !tile_wind_frames(TILESET_HOUSE).count);
-    CHECK(!tile_wind_frames(TILESET_CAVE).count && !tile_wind_frames(TILESET_DUNGEON).count);
+    CHECK(tile_wind_base(TILESET_WORLD) == TILE_SPRITE_COUNT);
+    CHECK(!tile_wind_base(TILESET_HOUSE));
+    CHECK(!tile_wind_base(TILESET_CAVE) && !tile_wind_base(TILESET_DUNGEON));
     CHECK(tileset_has_sky(TILESET_WORLD) && !tileset_has_sky(TILESET_HOUSE));
     // No birds fly underground.
     CHECK(!tileset_has_sky(TILESET_CAVE) && !tileset_has_sky(TILESET_DUNGEON));
@@ -80,11 +73,13 @@ static void ambient_classes() {
     CHECK(tile_ambient(TILE_OUTSIDE) == AMBIENT_NONE && tile_ambient(TILE_REEDS) == AMBIENT_NONE);
     CHECK(tile_ambient(TILE_BRIDGE_HORIZONTAL) == AMBIENT_NONE);
     // Exactly the grass and flowers tiles have a wind frame, so the wind block covers them.
-    TileFrames wind = tile_wind_frames(TILESET_WORLD);
+    uint8_t variant = 0;
     for(uint16_t tile = 0; tile < 256; ++tile) {
         uint8_t ambient = tile_ambient((uint8_t)tile);
         if(ambient == AMBIENT_GRASS || ambient == AMBIENT_FLOWERS)
-            CHECK(tile >= wind.first && tile < wind.first + wind.count);
+            CHECK(TILE_WIND_VARIANT[tile] == ++variant);
+        else
+            CHECK(TILE_WIND_VARIANT[tile] == 0);
     }
     game.area = AREA_VILLAGE_INTERIORS;
     cache.tileset = area_tileset(game.area);

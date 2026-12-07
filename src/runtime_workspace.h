@@ -41,26 +41,10 @@ using ChunkFunction = void (*)();
 // those with a handler for one stage within CHUNK_PLAN_CAPACITY (chunk_limit.h): six, which is
 // never raised.
 
-// One stage's chunks within a window, in chunk order: each is the distance in the area's chunk
-// table from the window's first chunk.
-struct ChunkStageList {
-    uint8_t count;
-    uint8_t offset[CHUNK_PLAN_CAPACITY];
-};
-
-// The chunks of one cache window that have a handler, per stage. A walk reruns the same window
-// every frame until the camera crosses a tile, so the window is resolved against the chunk tables
-// once and each stage then visits its list. The lists hold nothing the chunk tables do not, so
-// they can be dropped at any time: area 0 marks them as empty.
+// Lookup key for the compiled dispatch functions of the current cache window.
 struct ChunkPlan {
-    // The cache window the lists were built for: the area and the cache origin.
     uint8_t area, left, top;
-    // The chunks that window intersects: the first one's column and row, and whether the window
-    // reaches a third column and a third row. A different origin often intersects the same chunks.
-    uint8_t chunk_left, chunk_top, extent;
-    // The first of those chunks in the stages' chunk tables, which hold every area's chunks.
-    uint16_t first;
-    ChunkStageList stage[4];
+    uint16_t window_index;
 };
 
 struct CameraAxis {
@@ -97,7 +81,7 @@ struct CompanionSearch {
         }
     };
 
-    TilePos want;
+    uint8_t want_x, want_y;
     uint8_t slot, origin_x, origin_y;
     uint8_t head, tail, direction, distance;
     Grid grid;
@@ -113,11 +97,17 @@ struct CompanionRouting {
     CompanionSearch search;
     CompanionRoute routes[COMPANION_CAPACITY];
     CompanionExclusionMap exclusions;
+    struct Formation {
+        uint8_t goal_x, goal_y;
+        uint8_t slot : 2;
+        bool pending : 1;
+    } formation;
     uint8_t last_cache_x, last_cache_y;
     bool cache_has_exclusion;
 
     void reset() {
         search.slot = 0;
+        formation = {};
         for(auto& route : routes)
             route.length = 0;
         last_cache_x = last_cache_y = UINT8_MAX;
@@ -231,7 +221,7 @@ static_assert(offsetof(CutsceneStage, cache) ==
 #ifdef RPG_AVM
 static_assert(offsetof(BattleWorkspace, screen) == 270, "the battle search has a fixed capacity");
 static_assert(sizeof(BattleScreen) == 118, "byte-sized battle screen state");
-static_assert(sizeof(ChunkPlan) == 8 + 4 * (1 + CHUNK_PLAN_CAPACITY), "byte-sized plan entries");
+static_assert(sizeof(ChunkPlan) == 5, "compact window dispatch key");
 static_assert(sizeof(QuestWorkspace) == 3 * 7 + 1 + 2 + QUEST_BYTES + 6, "byte-sized quest state");
 static_assert(sizeof(ExplorationWorkspace) ==
                   132 + sizeof(ChunkPlan) + 3 + sizeof(TileOverlay) + sizeof(CameraFollow) +

@@ -66,9 +66,7 @@ struct NpcRoute {
 // Display name in program memory; unknown IDs have no name.
 char const PROGMEM* npc_name(NPC_ID id);
 NpcDefinition const PROGMEM* npc_definition(NPC_ID id);
-inline uint8_t npc_sprite_row(Npc const& npc) {
-    return npc.policy_pending & NPC_FLAG_MANUAL ? npc.waypoint : npc_definition(npc.id)->sprite_row;
-}
+uint8_t npc_sprite_row(Npc const& npc);
 NpcRoute const PROGMEM* npc_route(uint8_t id);
 #ifndef RPG_AVM
 extern unsigned npc_site_checks;
@@ -76,7 +74,7 @@ extern unsigned npc_site_checks;
 TilePos npc_location(NPC_ID id);
 // Derived policy metadata, queried once when activating a slot.
 bool npc_location_is_fixed(NPC_ID id);
-void npc_stage_begin();
+void npc_stage_begin(Camera view = game_camera());
 void npc_stage_end();
 Npc* npc_find(NPC_ID id);
 

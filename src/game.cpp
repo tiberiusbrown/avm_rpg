@@ -213,7 +213,6 @@ static void place_checked(uint16_t x, uint16_t y) {
     game.player.x = x;
     game.player.y = y;
     player_remember_clear();
-    game.discover_player_chunks();
 }
 
 static_assert(FOOT_WIDTH == 8 && FOOT_HEIGHT == 8 && CORNER_ASSIST_PIXELS < FOOT_WIDTH,
@@ -279,7 +278,7 @@ __attribute__((noinline)) static bool sidestep_corner(DIRECTION dir, uint16_t x,
     return false;
 }
 
-static bool player_move(DIRECTION dir, uint8_t pixels) {
+static bool player_move(DIRECTION dir, uint8_t pixels, bool reveal_each_step) {
     bool moved = false;
     bool from_clear = player_stands_clear();
     while(pixels--) {
@@ -293,6 +292,8 @@ static bool player_move(DIRECTION dir, uint8_t pixels) {
             place_checked(x, y);
         } else if(!sidestep_corner(dir, x, y, ahead))
             break;
+        if(reveal_each_step)
+            game.discover_player_chunks();
         moved = from_clear = true;
     }
     return moved;
@@ -308,7 +309,7 @@ bool actor_move(Actor* a, DIRECTION dir, uint8_t pixels) {
     a->facing = dir;
 
     if(a == &game.player) {
-        moved = player_move(dir, pixels);
+        moved = player_move(dir, pixels, true);
     } else {
         // Any other actor treats a tile with collision as solid, and never sidesteps.
         uint16_t x, y;
@@ -432,9 +433,19 @@ static void update_camera_follow(DIRECTION forward) {
 
 RPG_NOINLINE static void move_player_frame(DIRECTION dir) {
     npc_player_begin(dir);
+    if(dir == STILL) {
+        game.player.walking = 0;
+        update_camera_follow(STILL);
+        return;
+    }
     bool horizontal = dir == EAST || dir == WEST;
     uint16_t before = horizontal ? game.player.x : game.player.y;
-    bool moved = actor_move(&game.player, dir, PLAYER_PIXELS_PER_FRAME);
+    game.player.facing = dir;
+    game.player.walking = 0;
+    bool const moved = player_move(dir, PLAYER_PIXELS_PER_FRAME, false);
+    game.player.walking = moved;
+    if(moved)
+        discover_player_position();
     uint16_t after = horizontal ? game.player.x : game.player.y;
     // Facing also changes at a wall, and the corner assist can spend the step sideways.
     update_camera_follow(moved && before != after ? dir : STILL);

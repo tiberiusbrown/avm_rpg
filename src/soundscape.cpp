@@ -13,7 +13,7 @@ RPG_NOINLINE SFX ambient_sound_now() {
     uint8_t player_x = (uint8_t)((game.player.x + FOOT_CENTER_X) >> TILE_SHIFT);
     uint8_t player_y = (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT);
     // Only a tileset with wind frames has gusts.
-    if(tile_wind_frames(cache.tileset).count && wind_passes(ticks, player_x, player_y))
+    if(tile_wind_base(cache.tileset) && wind_passes(ticks, player_x, player_y))
         return SFX_WIND;
     if(!moment)
         return SFX_NONE;

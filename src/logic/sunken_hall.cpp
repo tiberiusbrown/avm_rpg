@@ -541,7 +541,7 @@ RPG_NOINLINE void show_plates() {
                              ? PLATE_PATTERN
                              : (uint16_t)(state_byte(PLATE_BIT / 8) >> (PLATE_BIT % 8) |
                                           state_byte(PLATE_BIT / 8 + 1) << 1);
-    set_tiles(positions::SunkenPlatesRegion, lit, DUNGEON_TILE_PRESSURE_PLATE_DOWN);
+    set_tiles<positions::SunkenPlatesRegion>(lit, DUNGEON_TILE_PRESSURE_PLATE_DOWN);
 }
 
 bool plate_lit(uint8_t plate) {

@@ -8,6 +8,8 @@ extern uint8_t const PROGMEM TILE_PORTALS[];
 extern uint8_t const PROGMEM TILE_COMPANION_BLOCKED[];
 // One AMBIENT_CLASS per tile, in 256-entry blocks like TILE_COLLISION.
 extern uint8_t const PROGMEM TILE_AMBIENT[];
+// One-based offset into the wind variants, or zero for an ordinary tile.
+extern uint8_t const PROGMEM TILE_WIND_VARIANT[];
 inline constexpr uint8_t OUTDOOR_CHUNK_COLUMNS = 16;
 inline constexpr uint8_t OUTDOOR_CHUNK_ROWS = 32;
 extern uint8_t const PROGMEM OUTDOOR_TILES[];

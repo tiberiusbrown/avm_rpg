@@ -2018,3 +2018,48 @@ Other things that keep the chambers within the budget:
 
 Two bytes of static RAM are the saved flag set's. Three are the companions' sprite rows, which need
 six bits now that the actor sheet has 34 rows.
+
+## Exploration frame optimization (2026-12-06)
+
+Window dispatch calls one compiled group per stage. Gusts redraw affected tiles directly from
+compact variants in the selected terrain sheet, and ambient flights use lookup tables for the
+same integer offsets. Companion planning splits formation goals and steps across odd ticks
+using the existing exploration workspace. Wandering residents stagger their steps by identity.
+
+The following reconstructed device replays measure from each frame's start to its wait. Each
+entry gives the worst cycle count followed by the number of frames over 320,000. The square
+sweep uses twelve walks, and the sweep past Jory's house continues along the street with no
+quest tracked.
+
+| Replay | One companion | Two companions | Three companions |
+| --- | ---: | ---: | ---: |
+| Village market | 290,359 / 0 | 293,831 / 0 | 298,382 / 0 |
+| Road spider | 254,827 / 0 | 270,165 / 0 | 267,485 / 0 |
+| Pond spiders | 245,808 / 0 | 249,311 / 0 | 255,578 / 0 |
+| Westward road wolf | 280,759 / 0 | 291,843 / 0 | 297,441 / 0 |
+| Village square | 297,122 / 0 | 308,805 / 0 | 329,227 / 2 |
+| Watching Nessa from the bridge, including the call | 281,268 / 0 | 282,337 / 0 | 301,052 / 0 |
+| Following Nessa into the village, including the call | 305,081 / 0 | 311,542 / 0 | 319,227 / 0 |
+| Past the barn | 272,843 / 0 | 281,195 / 0 | 282,133 / 0 |
+| Sunken hall cell chamber | 285,803 / 0 | 296,497 / 0 | 325,950 / 3 |
+| Street past Jory's house | 300,289 / 0 | 312,951 / 0 | 324,937 / 1 |
+
+On the pre-optimization build, the reconstructed three-companion replays peaked at 359,148
+cycles following Nessa, 357,585 in the cell chamber, 362,985 in the square with 27 overruns,
+and 341,576 past Jory's house with four overruns. The cell chamber's three remaining overruns
+come after declining Jory. The FX-C replay reached the same cell chamber peak. The strict boulder
+gate replay peaked at 279,385 cycles on the slanted ground.
+
+The integration suite covers Nessa's call and northbound walk, then the cell through Jory's offer.
+The longer eastbound follow and post-offer cell walks were measured in separate replays. The suite
+passed in 11.6 seconds with 12 marked transition overruns, up to 477,810 cycles.
+The 4,419-frame Crystal Cave replay peaked at 298,194 cycles on both interpreters.
+
+| Guest | Pre-optimization static RAM | Static RAM with extra buffers | Current static RAM |
+| --- | ---: | ---: | ---: |
+| Shipping | 806 B | 942 B | 805 B |
+| QA | 814 B | 950 B | 813 B |
+| 200-quest Journal | 862 B | 1,023 B | 861 B |
+
+The extra terrain, wind, and companion passability buffers were removed. The shipping guest uses
+319 saved bytes and has a complete 251-byte stack bound.

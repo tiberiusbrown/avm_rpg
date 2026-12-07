@@ -32,10 +32,10 @@ offset changes by at most one pixel per frame. Map bounds limit the view. Dialog
 current offset while framing the uncovered rows. Scene entry, loads, and workspace reclaim
 start from center.
 
-The loader fills the cache with the sentinel, then computes the clipped row count, byte count
-and starting pointers once. Each row uses one PROGMEM copy with source stride equal to map
-width and destination stride equal to CACHE_WIDTH. All consumers read through
-`cached_tile()`; there is no offscreen projection or arbitrary PROGMEM tile lookup API.
+Reloads copy the clipped rows and leave sentinel tiles outside the map. A frame
+reuses the tile window when its area and origin match and no edits need to be
+discarded. Tile handlers clip changes to this window, and terrain queries use
+`cached_tile()`.
 
 ## Frame order
 
@@ -45,22 +45,24 @@ width and destination stride equal to CACHE_WIDTH. All consumers read through
    handlers perform nonblocking changes, and obstacles judge the player
    ([environmental defeat](game_logic.md#77-environmental-defeat)). A simulated frame that
    defeated the player runs the tile pass and ends there: the world freezes as it struck.
-3. Recompute the camera and reload all 77 cache entries.
+3. Recompute the camera and prepare the 77-entry tile window, reloading the
+   window after a move or restoring tiles edited by the previous tile pass.
 4. Empty the [overlay](#overlay), then finish STAGE_TILES over all live chunks, clipping tile
    overrides to the cache and overlay frames to the view.
 5. Repair blocked player terrain; complete `STAGE_NPCS` over cached chunks, then
    update each active NPC once. Fresh A freezes ordinary simulation. NPC targeting
-   can consume A.
+   can consume A. Residents with a two-frame wander period step on alternate phases by identity.
 6. Finish STAGE_DIALOG after the complete cache exists. Blocking dialog
    uses local screen loops. Flag changes affect the next tile pass unless a
    handler explicitly refreshes the cache.
-7. Move the player one pixel per update, checking every intermediate pixel
-   against terrain and NPCs. Advance the look-ahead for the next view from the result of the step.
+7. Update the companions. Their formation goal and next step are planned on separate odd ticks
+   when the window is steady. Move the player one pixel, checking terrain and NPCs.
+   Advance the look-ahead for the next view from the result of the step.
    Fresh A or a teleport pauses movement/time.
 8. Advance the tick and render opaque terrain from the sheet of the current animation phase,
-   then the wind gust and the ambient effects that lie on the terrain, then the overlay, then all
-   alpha-masked actors in ascending foot Y, from the fixed camera/cache. Lower actors cover higher
-   actors, including the player. The next frame follows the updated player.
+   then redraw gust-swept tiles with wind frames from that sheet. Draw ambient effects, the
+   overlay, and all alpha-masked actors in ascending foot Y, from the fixed camera/cache.
+   Lower actors cover higher actors, including the player. The next frame follows the updated player.
 
 The collision footprint is 8x8 pixels at sprite offset (4,8), inclusive
 bounds (4..11,8..15): centered horizontally and flush with the sprite bottom.
@@ -70,11 +72,11 @@ spawn. NPC yielding retains its packed nibble distance (at most 15 pixels),
 enough to separate even offset 8x8 contacts; unsafe yields allow temporary passage until
 separation. Cache clipping, bounds and camera edges are covered by host and AVM tests.
 
-Actor rendering uses stable insertion sort over at most nine byte slot indices
-(eight NPCs and the player). Only visible NPCs enter the list. Equal Y preserves
-NPC slot order and puts the player last. Nine local scratch bytes and at most
-36 comparisons/shifts avoid heap or persistent RAM and leave NPC simulation order
-unchanged. All sprites have equal height, so sorting origin Y also sorts feet Y.
+Actor rendering insertion-sorts at most twelve entries in 24 local bytes. Each entry
+packs the sprite's origin Y and draw slot into a word. Visible NPCs and companions
+enter the list along with the player. At equal Y, NPC slot order comes first,
+followed by companions and the player. All sprites have equal height, so sorting
+origin Y also sorts feet Y.
 
 ## Overlay
 
@@ -126,7 +128,7 @@ sites are grouped by chunk once per stage. Occupancy comes from those groups. Em
 contribute null pointers, and occupied chunks instantiate calls for their sites in the original
 order. Each stage has one dense immutable ROM function-pointer table for the
 chunks of every area, an area's chunks following those of the areas before it. A record per area
-gives its first chunk, grid and chunk lists, so selecting an area costs the same however many
+gives its first chunk and grid, so selecting an area costs the same however many
 there are. Lookup validates the area and byte coordinates and uses a 16-bit flattened index.
 The link proves stack use through these tables however large they grow, since AVM's stack analysis
 takes a constant function table as a whole.
@@ -143,18 +145,14 @@ player camera. Tile, NPC, and dialog stages use the loaded cache origin. Telepor
 clear the NPC pool and rebuild destination tiles and the full NPC stage; destination gameplay begins
 on the next update. A load keeps the saved pool and uses the same cache-based terrain repair.
 
-The window's chunks do not change from frame to frame, so each stage does not walk them. The
-`ChunkPlan` in the runtime workspace lists, per stage and in chunk order, the window's chunks that
-have a handler. It is keyed by area and cache origin, and `plan_window` rebuilds it when the key
-changes: one read of the area's record, one of the block's four occupancy masks (compile-time, per
-chunk, covering that chunk and the eight after it) and one of the matching ordered list per occupied
-stage. A window reaches a third chunk column from its sixth tile of a chunk and a third row from its
-third, which selects the masks that apply. A stage then calls `functions[first + offset]` for each
-listed chunk, where `first` is the window's first chunk in the tables, so the order and teleport
-short-circuiting hold. The lists depend only on an area's width in chunks, so areas of one width
-share them, and an area without handlers has none. They hold at most `CHUNK_PLAN_CAPACITY` (6)
-chunks per stage, checked at compile time against every window of every area. Native builds still
-record the requested window's chunks, empty ones included, for tests.
+Each stage also has a ROM function table for whole windows. The first chunk and one
+of four extents select a function that calls the occupied chunks directly in order.
+A window reaches a third chunk column from its sixth tile of a chunk and a third
+row from its third. Windows with one occupied chunk call it directly, and windows
+with no handlers have a null entry. The `ChunkPlan` caches this index by area and
+cache origin. Each window holds at most `CHUNK_PLAN_CAPACITY` (6) occupied chunks
+per stage, checked at compile time. Native builds record the requested window's
+chunks, including empty ones, for tests.
 
 **Six is the limit, and it stays six.** It is a limit that maps are authored around, not an engine
 setting: never raise it to make a map fit. `src/chunk_limit.h` pins the value, and the build fails

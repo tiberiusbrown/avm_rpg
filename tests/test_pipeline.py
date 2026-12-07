@@ -40,7 +40,7 @@ from generate_assets import (
     read_prompt_frames,
     read_sprite_sheet,
     tile_export_counts,
-    tile_wind_block,
+    tile_wind_ids,
     tileset_overlays,
     TILE_PHASES,
     WORLD_MAP_PANEL_SIZE,
@@ -380,14 +380,14 @@ class Pipeline(unittest.TestCase):
             frames = self.sheet(out["sprites.cpp"], sprites)
             count = counts[name]
             prefix = sprites[: -len("TILE_SPRITES")]
-            wind_first, wind_count, wind_base = tile_wind_block(by_name[name], count)
-            self.assertEqual(len(frames), count + wind_count)
+            wind_ids = tile_wind_ids(by_name[name])
+            self.assertEqual(len(frames), count + len(wind_ids))
             # Each later phase has a whole sheet of the exported atlas frames, so a phase is
             # drawn by selecting its sheet. A transparent layer cell repeats the atlas frame.
             animated = set()
             for phase in range(1, TILE_PHASES):
                 phase_frames = self.sheet(out["sprites.cpp"], f"{sprites}_PHASE{phase}")
-                self.assertEqual(len(phase_frames), count)
+                self.assertEqual(len(phase_frames), len(frames))
                 for tile in range(count):
                     cell = self.layer_cell(f"{atlas}_phase{phase}.png", tile)
                     self.assertEqual(phase_frames[tile], cell or frames[tile])
@@ -397,18 +397,15 @@ class Pipeline(unittest.TestCase):
                     f"case {index * TILE_PHASES + phase}: return {sprites}_PHASE{phase};",
                     out["sprites.cpp"],
                 )
+                self.assertEqual(phase_frames[count:], frames[count:])
             self.assertTrue(animated)
-            for tile in range(wind_first, wind_first + wind_count):
+            for frame, tile in enumerate(wind_ids, count):
                 cell = self.layer_cell(f"{atlas}_wind.png", tile)
-                self.assertEqual(frames[wind_base + tile - wind_first], cell or frames[tile])
-                self.assertEqual(
-                    cell is not None, by_name[name][tile]["ambient"] in ("grass", "flowers")
-                )
-            if wind_count:
-                self.assertEqual(wind_base, count)
+                self.assertIsNotNone(cell)
+                self.assertEqual(frames[frame], cell)
+            if wind_ids:
                 self.assertIn(
-                    f"case TILESET_{name.upper()}: return {{{wind_first}, {wind_count}, "
-                    f"{prefix}TILE_SPRITE_COUNT}};",
+                    f"case TILESET_{name.upper()}: return {prefix}TILE_SPRITE_COUNT;",
                     out["area_ids.h"],
                 )
                 self.assertIn(
@@ -442,7 +439,7 @@ class Pipeline(unittest.TestCase):
         )
         # No interior tileset has wind frames or a sky.
         for name in ("cave", "dungeon", "house"):
-            self.assertEqual(tile_wind_block(by_name[name]), (0, 0, 0))
+            self.assertFalse(tile_wind_ids(by_name[name]))
         self.assertIn("constexpr bool tileset_has_sky(uint8_t tileset) {\n    return tileset == TILESET_WORLD;", out["area_ids.h"])
 
     def test_a_phase_without_art_shares_an_earlier_sheet(self):

@@ -44,11 +44,10 @@ void npc_recruit(NPC_ID id) {
 static constexpr uint8_t ADMISSION_CLEARANCE = PLAYER_PIXELS_PER_FRAME + CAMERA_OFFSET_STEP;
 
 static bool sprite_intersects(uint16_t x, uint16_t y, Camera camera, uint8_t clearance) {
-    // Map axes have at most 255 tiles (4080 pixels). Subtract signed coordinates
-    // to avoid unsigned underflow; 16-bit deltas cover every map edge.
-    int16_t dx = (int16_t)x - (int16_t)camera.x, dy = (int16_t)y - (int16_t)camera.y;
-    return dx < 128 + clearance && dx + TILE > -(int16_t)clearance &&
-           dy < 64 + clearance && dy + TILE > -(int16_t)clearance;
+    // Bias each axis by the sprite's overhang so both edges share one unsigned check.
+    uint16_t const margin = TILE - 1 + clearance;
+    return (uint16_t)(x - camera.x + margin) < 128 + clearance + margin &&
+           (uint16_t)(y - camera.y + margin) < 64 + clearance + margin;
 }
 
 bool npc_visible(uint16_t x, uint16_t y) {
@@ -61,8 +60,8 @@ static bool protected_view(uint16_t x, uint16_t y) {
 
 bool npc_overlap(uint16_t x, uint16_t y, uint16_t ox, uint16_t oy) {
     // Both use the same 8x8 foot box at (4,8), so its offsets cancel here.
-    return x < ox + FOOT_WIDTH && ox < x + FOOT_WIDTH && y < oy + FOOT_HEIGHT &&
-           oy < y + FOOT_HEIGHT;
+    return (uint16_t)(x - ox + FOOT_WIDTH - 1) < 2 * FOOT_WIDTH - 1 &&
+           (uint16_t)(y - oy + FOOT_HEIGHT - 1) < 2 * FOOT_HEIGHT - 1;
 }
 
 
@@ -72,12 +71,14 @@ void npc_begin_frame() {
         // Activation clears the entire slot before reuse.
         if(!n.id)
             break;
-        if(!(n.state & NPC_PUSHED)) {
+        NPC_STATE const state = n.state;
+        if(state & NPC_PUSHED) {
+            n.state = state & ~NPC_PUSHED;
+        } else if(n.push || (state & NPC_CAN_DETOUR)) {
             n.push = 0;
-            n.state &= ~NPC_CAN_DETOUR;
+            n.state = state & ~NPC_CAN_DETOUR;
         }
-        n.state &= ~NPC_PUSHED;
-        if((n.state & NPC_PASS_PLAYER) &&
+        if((state & NPC_PASS_PLAYER) &&
            !npc_overlap(n.actor.x, n.actor.y, game.player.x, game.player.y))
             n.state &= ~NPC_PASS_PLAYER;
     }
@@ -401,11 +402,14 @@ bool npc_depart(NPC_ID id) {
     return true;
 }
 
-RPG_NOINLINE void npc_stage_begin() {
+RPG_NOINLINE void npc_stage_begin(Camera view) {
 #ifndef RPG_AVM
     npc_site_checks = 0;
 #endif
     candidate_count = 0;
+    auto shown = [view](Actor const& actor) {
+        return sprite_intersects(actor.x, actor.y, view, ADMISSION_CLEARANCE);
+    };
     auto& pool = game.npcs;
     Npc* current = pool.actors;
     uint8_t i = 0;
@@ -417,8 +421,7 @@ RPG_NOINLINE void npc_stage_begin() {
             continue;
         }
         if(npc_is_enemy(n.id)) {
-            bool shown = protected_view(n.actor.x, n.actor.y);
-            if(!shown && (npc_location(n.id) != n.assigned_site ||
+            if(!shown(n.actor) && (npc_location(n.id) != n.assigned_site ||
                           (!foot_cached(n) &&
                            !foot_cached_at((uint16_t)n.assigned_site.x * TILE,
                                            (uint16_t)n.assigned_site.y * TILE)))) {
@@ -436,7 +439,7 @@ RPG_NOINLINE void npc_stage_begin() {
             bool stays =
                 (n.policy_pending & NPC_FLAG_FIXED_SITE) || npc_location(n.id) == n.assigned_site;
             if((!stays || !chunk_cached(n.assigned_site)) &&
-               !protected_view(n.actor.x, n.actor.y)) {
+               !shown(n.actor)) {
                 retire_slot(i);
                 continue;
             }
@@ -464,7 +467,7 @@ RPG_NOINLINE void npc_stage_begin() {
             n.timer = n.stuck = n.push = n.detour = 0;
             n.state = NPC_STATE_NONE;
         }
-        if(!foot_cached(n) && !protected_view(n.actor.x, n.actor.y)) {
+        if(!foot_cached(n) && !shown(n.actor)) {
             // A wanderer may leave the cache while its home is still local.
             // Keep its state and slot: npc_update freezes uncached feet. Retiring
             // here would immediately admit the same identity back at its home.
@@ -598,10 +601,11 @@ static bool leashed(Npc const& n, uint16_t x, uint16_t y) {
     if(n.behavior == NPC_WANDER) {
         PixelPos home = home_pixel(n);
         auto def = npc_definition(n.id);
-        int16_t dx = (int16_t)x - (int16_t)home.x;
-        int16_t dy = (int16_t)y - (int16_t)home.y;
-        return dx >= -(int16_t)def->leash_x && dx <= def->leash_x &&
-               dy >= -(int16_t)def->leash_y && dy <= def->leash_y;
+        uint8_t const leash_x = def->leash_x;
+        if((uint16_t)(x - home.x + leash_x) > 2u * leash_x)
+            return false;
+        uint8_t const leash_y = def->leash_y;
+        return (uint16_t)(y - home.y + leash_y) <= 2u * leash_y;
     }
     if(n.behavior == NPC_CHASE || n.behavior == NPC_RETURN)
         return distance(x, y, home_pixel(n)) <= enemy_pursuit(n.id).leash;
@@ -938,9 +942,22 @@ void npc_update() {
             n.actor.walking = 0;
             continue;
         }
+        // A paused, stationary actor with clear feet can count down without reading
+        // the movement period. Pursuit, yielding, and an ongoing wander still run.
+        if(n.timer && !n.actor.walking && (n.policy_pending & NPC_FLAG_CLEAR) &&
+           !(n.policy_pending & NPC_FLAG_PURSUIT) && !(n.state & NPC_YIELDING) &&
+           (n.behavior != NPC_WANDER || !(n.state & NPC_WALK_PHASE))) {
+            --n.timer;
+            continue;
+        }
         auto def = npc_definition(n.id);
         // An NPC steps once every def->period frames. Its walk pose holds between steps.
-        bool step_frame = !(game.ticks & (def->period - 1));
+        // Give wandering residents different steps within their existing period.
+        // Two neighbors pacing through the same view need not both step on one tick.
+        uint16_t clock = game.ticks;
+        if(n.behavior == NPC_WANDER && !npc_is_enemy(n.id))
+            clock += (uint8_t)n.id;
+        bool step_frame = !(clock & (def->period - 1));
         if(step_frame)
             n.actor.walking = 0;
         // A tile change can leave an NPC overlapping solid terrain. It walks out one pixel at a
@@ -1211,11 +1228,9 @@ RPG_NOINLINE NPC_ID npc_interact() {
         return NPC_NONE;
     bool horizontal = facing == EAST || facing == WEST;
     bool reverse = facing == NORTH || facing == WEST;
-    // The tile that the player faces, where static objects answer from. Found once for all.
-    uint8_t faced_x = (uint8_t)((game.player.x + FOOT_CENTER_X) >> TILE_SHIFT);
-    uint8_t faced_y = (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT);
-    uint8_t& ahead = horizontal ? faced_x : faced_y;
-    ahead = (uint8_t)(reverse ? ahead - 1 : ahead + 1);
+    uint16_t const player_along = horizontal ? game.player.x : game.player.y;
+    uint16_t const player_across = horizontal ? game.player.y : game.player.x;
+    bool const pressed = (frame_pressed & BTN_A) != 0;
     Npc* best = nullptr;
     uint16_t nearest = 65535;
     for(auto& n : game.npcs.actors) {
@@ -1223,25 +1238,38 @@ RPG_NOINLINE NPC_ID npc_interact() {
             break;
         if(n.policy_pending & NPC_FLAG_MANUAL)
             continue;
-        int16_t dx = (int16_t)n.actor.x - (int16_t)game.player.x;
-        int16_t dy = (int16_t)n.actor.y - (int16_t)game.player.y;
-        int16_t forward = horizontal ? dx : dy;
-        int16_t side = horizontal ? dy : dx;
-        if(reverse)
-            forward = (int16_t)-forward;
-        // A character answers from a window ahead. An object answers, as terrain does, from the
-        // tile that the player faces, when that tile holds its center.
-        if(n.policy_pending & NPC_FLAG_STATIC
-               ? (uint8_t)((n.actor.x + TILE / 2) >> TILE_SHIFT) != faced_x ||
-                     (uint8_t)((n.actor.y + TILE / 2) >> TILE_SHIFT) != faced_y
-               : forward < 1 || forward > 24 || side < -10 || side > 10)
+        uint16_t const along = horizontal ? n.actor.x : n.actor.y;
+        int16_t const forward = reverse ? (int16_t)(player_along - along)
+                                        : (int16_t)(along - player_along);
+        bool const object = (n.policy_pending & NPC_FLAG_STATIC) != 0;
+        if(!object && (uint16_t)(forward - 1) >= 24)
             continue;
+        uint16_t const across = horizontal ? n.actor.y : n.actor.x;
+        int16_t const side = (int16_t)(across - player_across);
+        uint8_t ahead = 0;
+        if(object || pressed) {
+            uint8_t const center = horizontal ? FOOT_CENTER_X : FOOT_CENTER_Y;
+            ahead = (uint8_t)(((player_along + center) >> TILE_SHIFT) + (reverse ? -1 : 1));
+        }
+        if(object) {
+            // An object answers only when its center is in the tile the player faces.
+            uint8_t const cross_center = horizontal ? FOOT_CENTER_Y : FOOT_CENTER_X;
+            if((uint8_t)((along + TILE / 2) >> TILE_SHIFT) != ahead ||
+               (uint8_t)((across + TILE / 2) >> TILE_SHIFT) !=
+                   (uint8_t)((player_across + cross_center) >> TILE_SHIFT))
+                continue;
+        } else if((uint16_t)(side + 10) > 20) {
+            continue;
+        }
         if(!npc_definition(n.id)->talkable)
             continue;
+        if(!pressed) {
+            game.can_interact = true;
+            return NPC_NONE;
+        }
         uint16_t distance = (uint16_t)forward * TILE + (uint16_t)(side < 0 ? -side : side);
-        if(!(n.policy_pending & NPC_FLAG_STATIC)) {
-            uint16_t center = horizontal ? (uint16_t)(n.actor.x + FOOT_CENTER_X)
-                                         : (uint16_t)(n.actor.y + FOOT_CENTER_Y);
+        if(!object) {
+            uint16_t const center = along + (horizontal ? FOOT_CENTER_X : FOOT_CENTER_Y);
             uint8_t tile = (uint8_t)(center >> TILE_SHIFT);
             if(reverse ? tile <= ahead : tile >= ahead)
                 distance |= BEYOND;
@@ -1254,8 +1282,6 @@ RPG_NOINLINE NPC_ID npc_interact() {
     if(!best)
         return NPC_NONE;
     game.can_interact = true;
-    if(!(frame_pressed & BTN_A))
-        return NPC_NONE;
     if(nearest & BEYOND)
         return best->id;
     answer(*best);

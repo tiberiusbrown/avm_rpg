@@ -58,7 +58,8 @@ third spot farther behind, adjusting to reachable ground around walls and throug
 Companions match Alden's one pixel per frame. They search the current terrain cache for detours
 around terrain and exclusions. Formation and idle spots favor space around other companions and
 residents. When choosing between steps, companions favor tiles that other companions have left
-open. They can pass through other characters' sprites.
+open. Formation goals and the next step are planned on separate simulation frames. Companions
+can pass through other characters' sprites.
 When Alden stands still, one companion at a time may walk a tile to an open spot, with roughly
 2.5 seconds between attempts. A companion left outside the cache can catch up from the screen edge
 toward their old position. Their old and new positions must both be offscreen, with a route from

@@ -19,3 +19,11 @@ NpcDefinition const PROGMEM* npc_definition(NPC_ID id) {
         return EssentialContent::definitions[id];
     return npc_is_enemy(id) ? AuthoredEnemies::definitions[id - NPC_ENEMY_FIRST] : nullptr;
 }
+
+uint8_t npc_sprite_row(Npc const& npc) {
+    if(npc.policy_pending & NPC_FLAG_MANUAL)
+        return npc.waypoint;
+    if(npc.id < NPC_ID_LIMIT)
+        return EssentialContent::sprite_rows[npc.id];
+    return npc_is_enemy(npc.id) ? AuthoredEnemies::sprite_rows[npc.id - NPC_ENEMY_FIRST] : 0;
+}

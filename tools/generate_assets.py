@@ -1140,7 +1140,7 @@ def tile_export_counts(maps, tilesets):
 
 def read_tileset_frames(root):
     """Sprite frames of each tileset, keyed by name: the exported atlas frames in runtime index
-    order, then the wind block that tile_wind_block describes."""
+    order, then the compact wind variants."""
     maps, _, _ = load_world(root)
     tilesets = load_tilesets(root)
     counts = tile_export_counts(maps, tilesets)
@@ -1173,22 +1173,13 @@ def tile_frames(metadata, count=None):
     return frames
 
 
-def tile_wind_block(metadata, exported=None):
-    """Where a tileset's wind frames sit in its sprite sheet, as (first, count, base). The
-    block covers the span of tiles `first` to `first + count - 1`, which holds every tile
-    with a wind frame, and it follows the `exported` atlas frames from sheet frame `base`.
-    A tileset with no wind frame has (0, 0, 0)."""
-    ids = sorted(i for i, t in metadata.items() if t["wind"] is not None)
-    base = len(metadata) if exported is None else exported
-    return (ids[0], ids[-1] - ids[0] + 1, base) if ids else (0, 0, 0)
+def tile_wind_ids(metadata):
+    """Tiles with wind frames, in the order appended to every phase's atlas."""
+    return sorted(i for i, tile in metadata.items() if tile["wind"] is not None)
 
 
 def tile_sheet(metadata, exported=None):
-    frames = tile_frames(metadata, exported)
-    first, count, _ = tile_wind_block(metadata, exported)
-    for index in range(first, first + count):
-        frames.append(metadata[index]["wind"] or frames[index])
-    return frames
+    return tile_frames(metadata, exported) + [metadata[i]["wind"] for i in tile_wind_ids(metadata)]
 
 
 def tile_phase_sheets(metadata, exported=None):
@@ -1196,11 +1187,12 @@ def tile_phase_sheets(metadata, exported=None):
     the renderer selects the phase's sheet and draws every tile by its ID. A tile with no
     art in a phase repeats its atlas frame."""
     base = tile_frames(metadata, exported)
+    wind = [metadata[i]["wind"] for i in tile_wind_ids(metadata)]
     return [
         [
             t["phases"][phase] or base[index]
             for index, (_, t) in enumerate(sorted(metadata.items())[:exported])
-        ]
+        ] + wind
         for phase in range(TILE_PHASES - 1)
     ]
 
@@ -1259,31 +1251,24 @@ def export_world(root=ROOT):
     else:
         areas += ["    (void)area;", f"    return TILESET_{order[0].upper()};", "}"]
     counts = tile_export_counts(maps, by_name)
-    wind_blocks = [(name, tile_wind_block(by_name[name], counts[name])) for name in order]
+    wind_tiles = {name: tile_wind_ids(by_name[name]) for name in order}
     areas += [
-        "// Extra frames of a tileset's sprite sheet: `count` tiles from tile `first`, stored in",
-        "// tile order from sheet frame `base`. A count of zero means the tileset has none.",
-        "struct TileFrames {",
-        "    uint8_t first, count;",
-        "    uint16_t base;",
-        "};",
         "// Every animated tile cycles through this many phases. Phase 0 is its atlas cell, and",
         "// tileset_phase_sprites() returns a whole sprite sheet for each phase.",
         f"inline constexpr uint8_t TILE_PHASES = {TILE_PHASES};",
-        "// The frame each tile shows while a gust passes over it.",
-        "constexpr TileFrames tile_wind_frames(uint8_t tileset) {",
+        "// Wind variants follow the atlas in every phase. Zero means no variants.",
+        "constexpr uint16_t tile_wind_base(uint8_t tileset) {",
     ]
-    if any(block[1] for _, block in wind_blocks):
+    if any(wind_tiles.values()):
         areas.append("    switch(tileset) {")
         areas += [
             f"        case TILESET_{name.upper()}: return "
-            f"{{{first}, {count}, {tileset_prefix(name)}TILE_SPRITE_COUNT}};"
-            for name, (first, count, _) in wind_blocks
-            if count
+            f"{tileset_prefix(name)}TILE_SPRITE_COUNT;"
+            for name in order if wind_tiles[name]
         ]
-        areas += ["        default: return {0, 0, 0};", "    }", "}"]
+        areas += ["        default: return 0;", "    }", "}"]
     else:
-        areas += ["    (void)tileset;", "    return {0, 0, 0};", "}"]
+        areas += ["    (void)tileset;", "    return 0;", "}"]
     areas += [
         "// What the ambient effects may do on a tile. Tiles of the first two classes have a",
         "// wind frame.",
@@ -1388,6 +1373,8 @@ def export_world(root=ROOT):
         "extern uint8_t const PROGMEM TILE_COMPANION_BLOCKED[];",
         "// One AMBIENT_CLASS per tile, in 256-entry blocks like TILE_COLLISION.",
         "extern uint8_t const PROGMEM TILE_AMBIENT[];",
+        "// One-based offset into the wind variants, or zero for an ordinary tile.",
+        "extern uint8_t const PROGMEM TILE_WIND_VARIANT[];",
     ]
     assets = [prologue, '#include "world_assets.h"', '#include "chunk.h"', '#include "companions.h"']
     for m in maps:
@@ -1442,6 +1429,13 @@ def export_world(root=ROOT):
         [int(bool(mask or portal)) for mask, portal in zip(collision, portals)],
     )
     assets += array_lines("constexpr uint8_t PROGMEM TILE_AMBIENT[]", ambient)
+    wind_variants = []
+    for name in order:
+        variants = [0] * 256
+        for variant, tile in enumerate(wind_tiles[name], 1):
+            variants[tile] = variant
+        wind_variants += variants
+    assets += array_lines("constexpr uint8_t PROGMEM TILE_WIND_VARIANT[]", wind_variants)
     if not any(portals):
         assets += ["bool tile_portal(uint8_t tile) {", "    (void)tile;", "    return false;", "}"]
     else:
@@ -2146,7 +2140,7 @@ def generate(root=ROOT):
         base_name = tileset_prefix(name) + "TILE_SPRITES"
         art += sprite_lines(base_name, frames)
         art.append("")
-        emitted = [(frames[: len(phase_sheets[name][0])], base_name)]
+        emitted = [(frames, base_name)]
         for phase, phase_frames in enumerate(phase_sheets[name], 1):
             match = next((symbol for known, symbol in emitted if known == phase_frames), None)
             if match is None:

@@ -36,6 +36,10 @@ using BoolFn = bool (*)();
 using VoidFn = void (*)();
 using TalkFn = void (*)();
 
+template <QUEST_ID ID> bool active_marker(uint8_t area, TilePos& out) {
+    return QuestOps<ID>::status() == QUEST_ACTIVE && QuestOps<ID>::marker(area, out);
+}
+
 // One table per operation, indexed by QUEST_ID. Entry 0 is QUEST_NONE, which has no quest.
 template <typename SEQUENCE> struct QuestTables;
 
@@ -45,7 +49,7 @@ template <std::size_t... I> struct QuestTables<std::index_sequence<I...>> {
     static constexpr TextFn PROGMEM summary[] = {nullptr, &QuestOps<(QUEST_ID)(I + 1)>::summary...};
     static constexpr TextFn PROGMEM objective[] = {nullptr,
                                                    &QuestOps<(QUEST_ID)(I + 1)>::objective...};
-    static constexpr MarkerFn PROGMEM marker[] = {nullptr, &QuestOps<(QUEST_ID)(I + 1)>::marker...};
+    static constexpr MarkerFn PROGMEM marker[] = {nullptr, &active_marker<(QUEST_ID)(I + 1)>...};
     static constexpr BoolFn PROGMEM start[] = {nullptr, &QuestOps<(QUEST_ID)(I + 1)>::start...};
     static constexpr BoolFn PROGMEM consistent[] = {nullptr,
                                                     &QuestOps<(QUEST_ID)(I + 1)>::consistent...};
@@ -238,7 +242,7 @@ RPG_NOINLINE char const PROGMEM* quest_objective(QUEST_ID id) {
 }
 
 bool quest_marker(QUEST_ID id, uint8_t area, TilePos& out) {
-    if(!valid_quest(id) || Tables::status[id]() != QUEST_ACTIVE || !Tables::marker[id](area, out))
+    if(!valid_quest(id) || !Tables::marker[id](area, out))
         return false;
     // A marker must name the requested area and lie inside it, whatever the quest computed. The
     // game holds the size of the player's area, which the exploration arrow asks about each frame.

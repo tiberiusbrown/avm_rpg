@@ -88,10 +88,17 @@ inline constexpr uint16_t WALK_POSE_TICKS = 8;
 // Character rows in actors16.png; the generated sprite sheet asserts this count.
 inline constexpr uint8_t ACTOR_ROW_COUNT = 34;
 
-constexpr uint16_t actor_frame(Actor const& actor, uint8_t sprite_row, uint16_t ticks) {
+constexpr uint8_t actor_walk_pose(uint16_t ticks) {
     uint8_t phase = (ticks / WALK_POSE_TICKS) & 3;
-    uint8_t step = actor.walking && (phase & 1) ? (phase == 1 ? 1 : 2) : 0;
-    return (uint16_t)sprite_row * 12 + actor.facing * 3 + step;
+    return phase & 1 ? (phase == 1 ? 1 : 2) : 0;
+}
+
+constexpr uint16_t actor_frame_at_pose(Actor const& actor, uint8_t sprite_row, uint8_t pose) {
+    return (uint16_t)sprite_row * 12 + actor.facing * 3 + (actor.walking ? pose : 0);
+}
+
+constexpr uint16_t actor_frame(Actor const& actor, uint8_t sprite_row, uint16_t ticks) {
+    return actor_frame_at_pose(actor, sprite_row, actor_walk_pose(ticks));
 }
 
 struct Camera {
@@ -492,6 +499,7 @@ void tile_collision_reset();
 bool tile_portal(uint8_t tile);
 // Wrong-area and out-of-window reads return the solid TILE_OUTSIDE sentinel.
 uint8_t cached_tile(TilePos p);
+uint8_t cached_tile(uint8_t x, uint8_t y);
 bool terrain_clear(uint16_t x, uint16_t y);
 // One pixel of a step, from a footprint already known clear: checks only the tiles it enters.
 bool terrain_step_clear(uint16_t x, uint16_t y, DIRECTION dir);
@@ -553,6 +561,7 @@ bool cutscene_render_background(uint8_t covered);
 // Returns true when the update teleported the player, so the area changed.
 bool game_update(uint8_t held, uint8_t pressed = 0);
 bool actor_move(Actor* actor, DIRECTION dir, uint8_t pixels);
+void discover_player_position();
 // Player walking speed, in pixels per frame.
 inline constexpr uint8_t PLAYER_PIXELS_PER_FRAME = 1;
 // A blocked step is passed by sidestepping this many pixels or fewer.
@@ -772,7 +781,7 @@ char const PROGMEM* music_next();
 
 extern uint8_t const PROGMEM TILE_SPRITES[];
 // The sprite sheet of a tileset. Each area draws with the tileset from area_tileset(). After the
-// atlas frames it holds the wind frames that tile_wind_frames describes.
+// atlas frames it holds the compact wind variants.
 uint8_t const PROGMEM* tileset_sprites(uint8_t tileset);
 // The sheet that draws a tileset's atlas frames in one phase of the tile cycle. Phase 0 is
 // tileset_sprites(). Selecting the sheet is the whole cost of the animation.

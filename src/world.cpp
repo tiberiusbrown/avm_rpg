@@ -12,7 +12,21 @@ uint8_t frame_pressed;
 bool frame_simulating;
 bool teleported;
 
-static PixelPos last_discovery;
+static uint16_t discovery_tile;
+static bool discovery_known;
+
+static uint16_t player_discovery_tile() {
+    constexpr int16_t LEFT = EXPLORE_CHUNK_WIDTH * TILE / 2;
+    constexpr int16_t TOP = EXPLORE_CHUNK_HEIGHT * TILE / 2;
+    uint8_t const x = (uint8_t)(((int16_t)game.player.x + FOOT_CENTER_X - LEFT) >> TILE_SHIFT);
+    uint8_t const y = (uint8_t)(((int16_t)game.player.y + FOOT_CENTER_Y - TOP) >> TILE_SHIFT);
+    return (uint16_t)((uint16_t)y << 8 | x);
+}
+
+void discover_player_position() {
+    if(game.area == AREA_OUTDOOR && (!discovery_known || player_discovery_tile() != discovery_tile))
+        game.discover_player_chunks();
+}
 
 void player_defeat() {
     defeat_struck = true;
@@ -292,34 +306,14 @@ void set_tile(TilePos pos, uint8_t tile) {
     }
 }
 
-void set_tiles(TileRegion region, uint16_t cells, uint8_t tile) {
-    if(region.origin.area != game.area)
-        return;
-    // A cell west or north of the window wraps past it.
-    uint8_t const left = (uint8_t)(region.origin.x - cache.origin_tx);
-    uint8_t y = (uint8_t)(region.origin.y - cache.origin_ty);
-    bool edited = false;
-    for(uint8_t rows = region.height; rows; --rows, ++y, cells >>= region.width) {
-        if(y >= CACHE_HEIGHT)
-            continue;
-        uint8_t* const line = &cache.tiles[(uint8_t)(y * CACHE_WIDTH)];
-        uint8_t bits = (uint8_t)cells;
-        for(uint8_t x = left, columns = region.width; columns; --columns, ++x, bits >>= 1)
-            if((bits & 1) && x < CACHE_WIDTH) {
-                line[x] = tile;
-                edited = true;
-            }
-    }
-    if(edited)
-        note_tile_edit();
+uint8_t cached_tile(TilePos pos) {
+    return pos.area == game.area ? cached_tile(pos.x, pos.y) : TILE_OUTSIDE;
 }
 
-uint8_t cached_tile(TilePos pos) {
+uint8_t cached_tile(uint8_t tx, uint8_t ty) {
     static_assert(MAX_MAP_WIDTH + CACHE_WIDTH <= 256 && MAX_MAP_HEIGHT + CACHE_HEIGHT <= 256);
-    if(pos.area != game.area)
-        return TILE_OUTSIDE;
-    uint8_t const x = (uint8_t)(pos.x - cache.origin_tx);
-    uint8_t const y = (uint8_t)(pos.y - cache.origin_ty);
+    uint8_t const x = (uint8_t)(tx - cache.origin_tx);
+    uint8_t const y = (uint8_t)(ty - cache.origin_ty);
     if(x < CACHE_WIDTH && y < CACHE_HEIGHT)
         return cache.tiles[y * CACHE_WIDTH + x];
     return TILE_OUTSIDE;
@@ -543,41 +537,42 @@ void Game::discover_player_chunks() {
     if(area != AREA_OUTDOOR)
         return;
 
-    last_discovery = {player.x, player.y};
     constexpr int16_t WIDTH = EXPLORE_CHUNK_WIDTH * TILE;
     constexpr int16_t HEIGHT = EXPLORE_CHUNK_HEIGHT * TILE;
-    uint16_t const map_width =
-        (dimensions.width_tiles < OUTDOOR_WIDTH ? dimensions.width_tiles : OUTDOOR_WIDTH) * TILE;
-    uint16_t const map_height =
-        (dimensions.height_tiles < OUTDOOR_HEIGHT ? dimensions.height_tiles : OUTDOOR_HEIGHT) * TILE;
-    int16_t const left = (int16_t)player.x + FOOT_CENTER_X - WIDTH / 2;
-    int16_t const right = left + WIDTH;
-    int16_t const top = (int16_t)player.y + FOOT_CENTER_Y - HEIGHT / 2;
-    int16_t const bottom = top + HEIGHT;
+    uint8_t const map_width =
+        dimensions.width_tiles < OUTDOOR_WIDTH ? dimensions.width_tiles : OUTDOOR_WIDTH;
+    uint8_t const map_height =
+        dimensions.height_tiles < OUTDOOR_HEIGHT ? dimensions.height_tiles : OUTDOOR_HEIGHT;
+    uint16_t const left = (uint16_t)(((int16_t)player.x + FOOT_CENTER_X - WIDTH / 2) >> TILE_SHIFT);
+    uint16_t const right = (uint16_t)(left + EXPLORE_CHUNK_WIDTH);
+    uint16_t const top = (uint16_t)(((int16_t)player.y + FOOT_CENTER_Y - HEIGHT / 2) >> TILE_SHIFT);
+    uint16_t const bottom = (uint16_t)(top + EXPLORE_CHUNK_HEIGHT);
+    discovery_tile = (uint16_t)((uint16_t)(uint8_t)top << 8 | (uint8_t)left);
+    discovery_known = true;
 
     // Each corner is half a chunk from the feet on both axes. Converting to
     // unsigned for the bounds check also rejects probes north or west of the map.
     auto discover = [&](uint16_t x) {
         if(x >= map_width)
             return;
-        uint8_t const column = x / WIDTH;
+        uint8_t const column = (uint8_t)x / EXPLORE_CHUNK_WIDTH;
         if constexpr(EXPLORE_COLUMNS % 8 == 0) {
             // Byte-aligned rows reuse the column's byte offset and bit for both probes.
             uint8_t const byte = column / 8;
             uint8_t const bit = (uint8_t)(1u << (column % 8));
-            if((uint16_t)top < map_height)
-                explored.bytes[((uint16_t)top / HEIGHT) * (EXPLORE_COLUMNS / 8) + byte] |= bit;
-            if((uint16_t)bottom < map_height)
-                explored.bytes[((uint16_t)bottom / HEIGHT) * (EXPLORE_COLUMNS / 8) + byte] |= bit;
+            if(top < map_height)
+                explored.bytes[((uint8_t)top / EXPLORE_CHUNK_HEIGHT) * (EXPLORE_COLUMNS / 8) + byte] |= bit;
+            if(bottom < map_height)
+                explored.bytes[((uint8_t)bottom / EXPLORE_CHUNK_HEIGHT) * (EXPLORE_COLUMNS / 8) + byte] |= bit;
         } else {
-            if((uint16_t)top < map_height)
-                explored.set_flag(explore_chunk_index(column, (uint16_t)top / HEIGHT));
-            if((uint16_t)bottom < map_height)
-                explored.set_flag(explore_chunk_index(column, (uint16_t)bottom / HEIGHT));
+            if(top < map_height)
+                explored.set_flag(explore_chunk_index(column, top / EXPLORE_CHUNK_HEIGHT));
+            if(bottom < map_height)
+                explored.set_flag(explore_chunk_index(column, bottom / EXPLORE_CHUNK_HEIGHT));
         }
     };
-    discover((uint16_t)left);
-    discover((uint16_t)right);
+    discover(left);
+    discover(right);
 }
 
 bool Game::player_is_on_tile(TilePos tile) const {
@@ -637,17 +632,20 @@ void refresh_tile_cache() {
     process_all_chunks<STAGE_TILES>();
 }
 
-static void repair_player_overlap() {
-    if(!player_stands_clear() && !eject_actor(game.player)) {
-        Area const PROGMEM* a = world_area(game.area);
-        game.player.x = a->spawn.x;
-        game.player.y = a->spawn.y;
-        game.player.walking = 0;
-        game.can_interact = false;
-        camera_follow = {};
-        refresh_tile_cache();
-        RPG_PHASE(6);
-    }
+static Camera repair_player_overlap() {
+    if(player_stands_clear())
+        return camera;
+    if(eject_actor(game.player))
+        return game_camera();
+    Area const PROGMEM* a = world_area(game.area);
+    game.player.x = a->spawn.x;
+    game.player.y = a->spawn.y;
+    game.player.walking = 0;
+    game.can_interact = false;
+    camera_follow = {};
+    refresh_tile_cache();
+    RPG_PHASE(6);
+    return camera;
 }
 
 // A gameplay handler struck the player. A simulated frame freezes the world as it struck, with its
@@ -683,8 +681,7 @@ bool update_visible_world(uint8_t pressed, bool simulate) {
     // Teleports abandon outgoing gameplay. Only tiles run at the destination.
     refresh_tile_cache();
     RPG_PHASE(6);
-    repair_player_overlap();
-    npc_stage_begin();
+    npc_stage_begin(repair_player_overlap());
     process_all_chunks<STAGE_NPCS>();
     npc_stage_end();
     if(!teleported) {
@@ -703,8 +700,7 @@ bool update_visible_world(uint8_t pressed, bool simulate) {
         if(teleported) {
             refresh_tile_cache();
             RPG_PHASE(6);
-            repair_player_overlap();
-            npc_stage_begin();
+            npc_stage_begin(repair_player_overlap());
             process_all_chunks<STAGE_NPCS>();
             npc_stage_end();
         }
@@ -720,9 +716,7 @@ bool update_visible_world(uint8_t pressed, bool simulate) {
                                  (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT)};
     // Successful walking steps have already marked their corners. Discover on entry or
     // when this pass itself has moved the player through a script or a terrain repair.
-    if(game.area == AREA_OUTDOOR &&
-       (game.player.x != last_discovery.x || game.player.y != last_discovery.y))
-        game.discover_player_chunks();
+    discover_player_position();
     if(teleported) {
         companions_regroup();
         fade_world_in();
@@ -744,7 +738,7 @@ static bool world_begin(uint8_t area, uint16_t x, uint16_t y, DIRECTION facing) 
     exploration_buffer_clear = false;
     camera_follow = {};
     overlay_invalidate();
-    last_discovery.x = UINT16_MAX;
+    discovery_known = false;
     game.area = area;
     encounter_restore();
     game.dimensions = {a->width, a->height};

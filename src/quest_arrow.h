@@ -62,15 +62,28 @@ inline QuestArrowPlacement quest_arrow_at_edge(int16_t player_x, int16_t player_
     uint16_t ax = dx < 0 ? -dx : dx;
     uint16_t ay = dy < 0 ? -dy : dy;
 
-    uint32_t y_at_edge = quest_arrow_detail::product(ay, run_x);
-    uint32_t x_at_edge = quest_arrow_detail::product(ax, run_y);
     // Cross-multiply to pick the first boundary. Only the winning coordinate needs division.
-    if(ax && y_at_edge <= x_at_edge) {
-        uint8_t pixels = quest_arrow_detail::offset(y_at_edge, ax);
+    bool side_edge;
+    uint8_t pixels;
+    if((ax | ay) < 512) {
+        // A nearby bearing and its rounded numerator fit entirely in a word.
+        static_assert(511ul * (WIDTH - 1) + 511 / 2 <= UINT16_MAX);
+        uint16_t const y_at_edge = ay * run_x, x_at_edge = ax * run_y;
+        side_edge = ax && y_at_edge <= x_at_edge;
+        uint16_t const divisor = side_edge ? ax : ay;
+        uint16_t const numerator = side_edge ? y_at_edge : x_at_edge;
+        pixels = (uint8_t)((uint16_t)(numerator + divisor / 2) / divisor);
+    } else {
+        uint32_t const y_at_edge = quest_arrow_detail::product(ay, run_x);
+        uint32_t const x_at_edge = quest_arrow_detail::product(ax, run_y);
+        side_edge = ax && y_at_edge <= x_at_edge;
+        pixels = side_edge ? quest_arrow_detail::offset(y_at_edge, ax)
+                           : quest_arrow_detail::offset(x_at_edge, ay);
+    }
+    if(side_edge) {
         x = edge_x;
         y = dy < 0 ? y - pixels : y + pixels;
     } else {
-        uint8_t pixels = quest_arrow_detail::offset(x_at_edge, ay);
         x = dx < 0 ? x - pixels : x + pixels;
         y = edge_y;
     }

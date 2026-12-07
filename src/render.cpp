@@ -406,14 +406,11 @@ static uint8_t gust_origin(Camera camera) {
                          (uint8_t)(camera.y >> TILE_SHIFT));
 }
 
-// Redraws the grass under a passing gust with its wind frame.
+// Redraw the tiles under a gust with wind frames from the selected terrain sheet.
 RPG_NOINLINE static void draw_gusts(Camera camera, uint8_t height, uint8_t origin) {
     uint8_t tileset = cache.tileset;
-    TileFrames wind = tile_wind_frames(tileset);
-    // The wind frames follow the atlas frames in the tileset's first sheet.
-    avm_set_sprite(tileset_sprites(tileset));
-    // The tileset's ambient classes, resolved once rather than per gust tile.
-    auto const* classes = &TILE_AMBIENT[(uint16_t)tileset << 8];
+    uint16_t const wind_base = tile_wind_base(tileset);
+    auto const* const variants = &TILE_WIND_VARIANT[(uint16_t)tileset << 8];
     View view = world_view(camera);
     uint8_t rows = (uint8_t)((height + (camera.y & (TILE - 1)) + TILE - 1) >> TILE_SHIFT);
     GustPlan plan;
@@ -429,10 +426,8 @@ RPG_NOINLINE static void draw_gusts(Camera camera, uint8_t height, uint8_t origi
         uint8_t tile_offset = row * CACHE_WIDTH + column;
         int16_t x = view.left + column * TILE, y = view.top + row * TILE;
         for(uint8_t count = line.count; count; --count) {
-            uint8_t tile = view.tiles[tile_offset];
-            uint8_t ambient = classes[tile];
-            if(ambient == AMBIENT_GRASS || ambient == AMBIENT_FLOWERS)
-                avm_draw_overwrite(x, y, (uint16_t)(wind.base + (uint8_t)(tile - wind.first)));
+            if(uint8_t variant = variants[view.tiles[tile_offset]])
+                avm_draw_overwrite(x, y, wind_base + variant - 1);
             tile_offset += CACHE_WIDTH - 1;
             x -= TILE;
             y += TILE;
@@ -532,25 +527,30 @@ RPG_NOINLINE static void draw_tile_overlay(Camera shown) {
 // Actors in ascending foot order, so a lower actor covers a higher one.
 RPG_NOINLINE static void draw_actors(Camera c) {
     avm_set_sprite(ACTOR_SPRITES);
-    uint8_t order[ACTOR_DRAW_CAPACITY];
+    uint16_t order[ACTOR_DRAW_CAPACITY];
     uint8_t count = actor_draw_order(order);
+    uint8_t const pose = actor_walk_pose(game.ticks);
     for(uint8_t i = 0; i < count; ++i) {
-        uint8_t slot = order[i];
-        Actor const& actor = actor_in_draw_slot(slot);
-        int16_t x = (int16_t)actor.x - (int16_t)c.x, y = (int16_t)actor.y - (int16_t)c.y;
+        uint16_t const entry = order[i];
+        uint8_t slot = actor_draw_slot(entry);
+        int16_t const y = (int16_t)(entry >> 4) - (int16_t)c.y;
+        Actor const* actor = &game.player;
         uint8_t row = 0;
-        if(slot < PLAYER_DRAW_SLOT) {
+        if(slot < NPC_CAPACITY) {
             Npc const& npc = game.npcs.actors[slot];
+            actor = &npc.actor;
             row = npc_sprite_row(npc);
             // A static object draws its own image, which leaves the selected sheet alone.
             if(npc.policy_pending & NPC_FLAG_STATIC) {
-                avm_draw_sprite_plus_mask(x, y, NPC_STATIC_SPRITES, row);
+                avm_draw_sprite_plus_mask((int16_t)actor->x - (int16_t)c.x, y, NPC_STATIC_SPRITES, row);
                 continue;
             }
-        } else if(slot > PLAYER_DRAW_SLOT) {
-            row = companion_sprite_row(slot - FIRST_COMPANION_DRAW_SLOT);
+        } else if(slot != PLAYER_DRAW_SLOT) {
+            uint8_t const index = (uint8_t)(slot - FIRST_COMPANION_DRAW_SLOT);
+            actor = &companion_actor(index);
+            row = companion_sprite_row(index);
         }
-        avm_draw_plus_mask(x, y, actor_frame(actor, row, game.ticks));
+        avm_draw_plus_mask((int16_t)actor->x - (int16_t)c.x, y, actor_frame_at_pose(*actor, row, pose));
     }
 }
 
@@ -558,11 +558,9 @@ RPG_NOINLINE static void draw_actors(Camera c) {
 static inline __attribute__((always_inline)) void draw_terrain(Camera shown, uint8_t height) {
     draw_tiles(shown, height);
     uint8_t tileset = cache.tileset;
-    if(tile_wind_frames(tileset).count) {
-        uint8_t origin = gust_origin(shown);
-        if(gust_in_view(origin))
-            draw_gusts(shown, height, origin);
-    }
+    uint8_t const origin = gust_origin(shown);
+    if(tile_wind_base(tileset) && gust_in_view(origin))
+        draw_gusts(shown, height, origin);
     if(tileset_has_ambient(tileset))
         draw_ambient_tiles(shown, height);
 }

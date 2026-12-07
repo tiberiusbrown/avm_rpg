@@ -26,25 +26,27 @@ __attribute__((noinline)) static void npc_test_draw_order() {
     npc_reset();
     camera = {scene_x(0), scene_y(0)};
     game.player = {scene_x(48), scene_y(0), SOUTH, 0};
-    uint8_t order[ACTOR_DRAW_CAPACITY];
-    CHECK(actor_draw_order(order) == 1 && order[0] == PLAYER_DRAW_SLOT);
+    uint16_t order[ACTOR_DRAW_CAPACITY];
+    CHECK(actor_draw_order(order) == 1 && actor_draw_slot(order[0]) == PLAYER_DRAW_SLOT);
     for(uint8_t i = 0; i < NPC_CAPACITY; ++i) {
         game.npcs.actors[i].id = NPC_VILLAGER;
         game.npcs.actors[i].actor = {scene_x(16), scene_y(63 - i * 8), SOUTH, 0};
     }
     CHECK(actor_draw_order(order) == NPC_CAPACITY + 1);
-    CHECK(order[0] == PLAYER_DRAW_SLOT);
+    CHECK(actor_draw_slot(order[0]) == PLAYER_DRAW_SLOT);
     for(uint8_t i = 0; i < NPC_CAPACITY; ++i) {
-        CHECK(order[i + 1] == NPC_CAPACITY - 1 - i);
+        CHECK(actor_draw_slot(order[i + 1]) == NPC_CAPACITY - 1 - i);
         CHECK(game.npcs.actors[i].actor.y == scene_y(63 - i * 8));
         game.npcs.actors[i].actor.y = scene_y(32);
     }
     game.player.y = scene_y(32);
     CHECK(actor_draw_order(order) == NPC_CAPACITY + 1);
-    for(uint8_t i = 0; i <= NPC_CAPACITY; ++i)
-        CHECK(order[i] == i); // Equal-Y ties keep slot order, with the player last.
+    for(uint8_t i = 0; i < NPC_CAPACITY; ++i)
+        CHECK(actor_draw_slot(order[i]) == i); // Equal-Y ties keep slot order.
+    CHECK(actor_draw_slot(order[NPC_CAPACITY]) == PLAYER_DRAW_SLOT);
     game.player.y = scene_y(63);
-    CHECK(actor_draw_order(order) == NPC_CAPACITY + 1 && order[NPC_CAPACITY] == PLAYER_DRAW_SLOT);
+    CHECK(actor_draw_order(order) == NPC_CAPACITY + 1 &&
+          actor_draw_slot(order[NPC_CAPACITY]) == PLAYER_DRAW_SLOT);
 
     npc_reset();
     camera = {scene_x(32), scene_y(16)};
@@ -56,7 +58,8 @@ __attribute__((noinline)) static void npc_test_draw_order() {
     game.npcs.actors[2].actor = {scene_x(32), scene_y(0), SOUTH, 0};
     game.npcs.actors[3].actor = {scene_x(32), scene_y(80), SOUTH, 0};
     game.npcs.actors[4].actor = {scene_x(160), scene_y(32), SOUTH, 0};
-    CHECK(actor_draw_order(order) == 2 && order[0] == 0 && order[1] == PLAYER_DRAW_SLOT);
+    CHECK(actor_draw_order(order) == 2 && actor_draw_slot(order[0]) == 0 &&
+          actor_draw_slot(order[1]) == PLAYER_DRAW_SLOT);
 }
 
 __attribute__((noinline)) static void npc_test_foot_geometry() {
