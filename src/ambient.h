@@ -204,15 +204,21 @@ inline constexpr auto AMBIENT_WANDER PROGMEM = [] {
     return offsets;
 }();
 
+// At the wave's peak, each component is at most radius / 8 pixels. Bias both
+// components into nibbles so a single byte holds X and Y for every radius.
+inline constexpr uint8_t AMBIENT_ORBIT_BIAS = AMBIENT_MAX_RADIUS / 8;
+static_assert(2 * AMBIENT_ORBIT_BIAS <= 15);
 inline constexpr auto AMBIENT_ORBIT PROGMEM = [] {
     struct Offsets {
-        uint16_t values[(AMBIENT_MAX_RADIUS + 1) * 256];
+        uint8_t values[(AMBIENT_MAX_RADIUS + 1) * 256];
     } offsets{};
     for(uint8_t radius = 0; radius <= AMBIENT_MAX_RADIUS; ++radius)
         for(uint16_t turn = 0; turn < 256; ++turn) {
-            uint8_t const x = (uint8_t)(ambient_sine_at((uint8_t)turn) * radius / 512);
-            uint8_t const y = (uint8_t)(ambient_sine_at((uint8_t)(turn + 64)) * radius / 512);
-            offsets.values[((uint16_t)radius << 8) | turn] = (uint16_t)(x | (uint16_t)y << 8);
+            uint8_t const x =
+                (uint8_t)(ambient_sine_at((uint8_t)turn) * radius / 512 + AMBIENT_ORBIT_BIAS);
+            uint8_t const y =
+                (uint8_t)(ambient_sine_at((uint8_t)(turn + 64)) * radius / 512 + AMBIENT_ORBIT_BIAS);
+            offsets.values[((uint16_t)radius << 8) | turn] = (uint8_t)(x | (y << 4));
         }
     return offsets;
 }();
@@ -234,9 +240,9 @@ constexpr AmbientSprite ambient_flight(AmbientSlot slot, AmbientFlight flight) {
         int8_t const across = AMBIENT_WANDER.values[base | across_turn];
         // Two truncating divisions by 64 and 2 are exactly truncating division by 128.
         int8_t const along = AMBIENT_WANDER.values[base | along_turn] / 2;
-        uint16_t const orbit = AMBIENT_ORBIT.values[((uint16_t)radius << 8) | turn];
-        return {true, flight.frame, (int8_t)(across + (int8_t)orbit),
-                (int8_t)(along + (int8_t)(orbit >> 8))};
+        uint8_t const orbit = AMBIENT_ORBIT.values[((uint16_t)radius << 8) | turn];
+        return {true, flight.frame, (int8_t)(across + (orbit & 15) - AMBIENT_ORBIT_BIAS),
+                (int8_t)(along + (orbit >> 4) - AMBIENT_ORBIT_BIAS)};
     }
 #endif
     int8_t across = ambient_sine(across_turn);

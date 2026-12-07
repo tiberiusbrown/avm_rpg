@@ -2063,3 +2063,21 @@ The 4,419-frame Crystal Cave replay peaked at 298,194 cycles on both interpreter
 
 The extra terrain, wind, and companion passability buffers were removed. The shipping guest uses
 319 saved bytes and has a complete 251-byte stack bound.
+
+### Ambient flight table layouts
+
+One-quadrant tables reproduced all 7,424 wander offsets and 10,496 orbit pairs exactly. The inline
+decoder exceeded the stack limit, so the timed build decoded orbit offsets out of line. It added
+one overrun each on the eastbound Nessa walk, in the cell chamber after Jory's offer, in the village
+square, and on the street past Jory's house.
+
+| Layout | Shipping `.rodata` | Nessa follow peak | Overruns across the replay set |
+| --- | ---: | ---: | ---: |
+| Original two-byte orbit pairs | 446,755 B | 319,227 cycles | 6 |
+| Single quadrant with reconstructed offsets | 422,336 B | 320,436 cycles | 10 |
+| Packed orbit pairs with all radius rows | 436,259 B | 319,232 cycles | 6 |
+
+The packed table keeps radii 0 through 40, including the eight rows whose offsets round to zero.
+The linked table reproduced every original orbit pair. Packing saves 10,496 bytes of read-only
+data and adds 47 bytes of code. Shipping static RAM is 805 bytes with a complete 251-byte stack
+bound.
