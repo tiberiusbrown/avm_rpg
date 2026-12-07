@@ -363,10 +363,15 @@ for index, name, mask in (
     (0xCA, "HOIST_BASE", 0xFFFF),
     (0xCE, "PATH_BROKEN", 0x0000), (0xDB, "RAIL_HORIZONTAL", 0x0000),
     (0xDC, "RAIL_VERTICAL", 0x0000), (0xDD, "STONE_FLOOR_A", 0x0000), (0xDE, "STONE_FLOOR_B", 0x0000),
+    # The abbey.
+    (0x93, "BELFRY", 0xFFFF), (0x97, "ROSE_WINDOW", 0xFFFF), (0xA7, "ROOF_FINIAL", 0xC600),
+    (0xB8, "FOUNTAIN_TOP_LEFT", 0xFF00), (0xB9, "FOUNTAIN_TOP_RIGHT", 0xFF00),
+    (0xC8, "FOUNTAIN_BOTTOM_LEFT", 0xFFFF), (0xC9, "FOUNTAIN_BOTTOM_RIGHT", 0xFFFF),
+    (0xBB, "BEEHIVE", 0xFFC6), (0xBD, "VEGETABLE_BED", 0xFFFF), (0xBE, "GRAVESTONE", 0xFF00),
 ):
     assert tiles[index]["symbol"] == name and tiles[index]["collision"] == mask, name
     assert not tiles[index]["portal"]
-assert sum(not t["symbol"].startswith("ATLAS_") for index, t in tiles.items() if index != 255) == 155
+assert sum(not t["symbol"].startswith("ATLAS_") for index, t in tiles.items() if index != 255) == 165
 # Unnamed cells are solid, except the shaped roof pieces.
 SHAPED_UNNAMED = {0x81: 0xC600, 0x90: 0xF660, 0x92: 0xCF0C}
 for index, tile in tiles.items():
@@ -894,6 +899,9 @@ for col in range(3):
 # A slope's cross section is the same at every width. Back edge, optional rows
 # of shingles, then the front rake. The outermost column carries the verge.
 roof_below = {0x81: (0x91, 0xA1, 0xA3, 0xB3), 0x91: (0x91, 0xA1), 0xA3: (0xA3, 0xB3)}
+# The abbey's finial is a peak with an emblem, and joins as one.
+ROOF_FINIAL = 0xA7
+roof_below[ROOF_FINIAL] = roof_below[0x81]
 up_diagonal = {}
 down_diagonal = {0xA1: ((-1, (0x95, 0xB0)), (1, (0x96, 0xB2)))}
 for inward, back, fill, verge, rake, eave, deck_back, deck_front in (
@@ -906,7 +914,7 @@ for inward, back, fill, verge, rake, eave, deck_back, deck_front in (
     opposite_rake = (0x96, 0xB2) if inward == 1 else (0x95, 0xB0)
     for piece in back:
         roof_below[piece] = (fill, verge, rake, eave)
-        up_diagonal[piece] = (inward, (*back, 0x81), (*opposite_back, deck_back))
+        up_diagonal[piece] = (inward, (*back, 0x81, ROOF_FINIAL), (*opposite_back, deck_back))
     roof_below[fill] = (fill, rake)
     roof_below[verge] = (verge, eave)
     up_diagonal[rake] = up_diagonal[eave] = (inward, (rake, 0xA1, *deck_front), opposite_rake)
@@ -1050,6 +1058,38 @@ open_village = standing_tiles(Ground(m, blocked=gate).walk(village_side))
 beside_villagers = standing_tiles(Ground(m, blocked=gate | roamed).walk(village_side))
 lost = open_village - roamed - beside_villagers
 assert not lost, f"a villager closes a way to {sorted(lost)[:8]}"
+
+# The brothers of the abbey hold their ground too: with every tile that one of them can reach
+# blocked, along Linus's walk as well, the traveler still gets everywhere else.
+abbey_logic = " ".join((ROOT / "src/logic/area_abbey.h").read_text().split())
+BROTHERS = {"OSWIN": ("OswinChurchDoor",), "PERRIN": ("PerrinCourt",), "HOLLIS": ("HollisGarden",),
+            "WENDEL": ("WendelHives",), "COLM": ("ColmKitchen",), "LINUS": ("LinusWestWalk", "LinusEastWalk"),
+            "BENET": ("BenetHomes",), "AMBROSE": ("AmbroseGraves",)}
+cloistered = set()
+for brother, sites in BROTHERS.items():
+    # A resident may wander; a watcher stands facing one way.
+    found = re.search(
+        rf"(?:Resident|Watcher)<NPC_{brother}, \d+(?:, NPC_WANDER, (\d+), (\d+)|, [A-Z]+)?>", abbey_logic)
+    assert found, f"{brother} is not placed"
+    leash_x, leash_y = (int(value or 0) for value in found.groups())
+    for site in sites:
+        x, y = position(site)
+        assert tiles[at(x, y)]["collision"] == 0, f"{site} is in something"
+        cloistered |= {((x * 16 + dx + 8) >> 4, (y * 16 + dy + 12) >> 4)
+                       for dx in range(-leash_x, leash_x + 1) for dy in range(-leash_y, leash_y + 1)}
+# Linus walks straight from one end of the path to the other over open ground.
+(west_x, walk_y), (east_x, east_y) = position("LinusWestWalk"), position("LinusEastWalk")
+assert walk_y == east_y and west_x < east_x
+walk = {(x, walk_y) for x in range(west_x, east_x + 1)}
+assert all(tiles[at(*cell)]["collision"] == 0 for cell in walk), "something stands on Linus's walk"
+cloistered |= walk
+# Of the cells that they reach, only open floor can be closed to the traveler.
+cloistered = {cell for cell in cloistered if tiles[at(*cell)]["collision"] == 0}
+open_abbey = standing_tiles(Ground(m).walk(start))
+beside_brothers = standing_tiles(Ground(m, blocked=cloistered).walk(start))
+# A bare corner of a hive or a tree is no way anywhere, so only open floor counts.
+lost = {cell for cell in open_abbey - cloistered - beside_brothers if tiles[at(*cell)]["collision"] == 0}
+assert not lost, f"a brother closes a way to {sorted(lost)[:8]}"
 
 # The shop's counter stands across the room with floor behind it, reached round its end. The
 # keeper stands behind it, and every cell of it can be faced from the south.
@@ -1298,7 +1338,10 @@ for index, tile in m.tiles.items():
     if expected in ("perch", "tree"):
         assert tile["collision"] != 0, f"{symbol} is walkable, so an actor could stand under its bird"
 # The animated scenery tiles. Each is on the map, animates, and blocks as its art suggests.
-for symbol, solid in (("TORCH_POST", True), ("CAMPFIRE", True), ("FLAG", True), ("SCARECROW", True), ("REEDS", False)):
+for symbol, solid in (("TORCH_POST", True), ("CAMPFIRE", True), ("FLAG", True), ("SCARECROW", True), ("REEDS", False),
+                      ("BELFRY", True), ("ROSE_WINDOW", True), ("FOUNTAIN_TOP_LEFT", True),
+                      ("FOUNTAIN_TOP_RIGHT", True), ("FOUNTAIN_BOTTOM_LEFT", True),
+                      ("FOUNTAIN_BOTTOM_RIGHT", True), ("BEEHIVE", True), ("VEGETABLE_BED", True)):
     index = world_symbol_of(symbol)
     tile = m.tiles[index]
     assert (tile["collision"] != 0) == solid, symbol

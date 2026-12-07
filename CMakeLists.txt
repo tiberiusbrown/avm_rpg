@@ -67,7 +67,7 @@ set(FIXTURE_RULES ${RULES})
 list(REMOVE_ITEM FIXTURE_RULES src/logic/story.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp
     src/quests/trouble_close_to_home.cpp src/quests/missing_watchman.cpp src/quests/clear_the_mine.cpp
     src/quests/lost_explorer.cpp generated/npc_routes.cpp)
-set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=35 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
+set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=43 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
     RPG_NPC_CONTENT_HEADER="fixtures/content.h")
 function(fixture_rules name)
     add_library(${name} STATIC ${FIXTURE_RULES} tests/fixtures/routes.cpp)

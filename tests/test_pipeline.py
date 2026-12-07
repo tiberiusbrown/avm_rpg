@@ -291,7 +291,7 @@ class Pipeline(unittest.TestCase):
             ("HOUSE_TILE_SPRITES", "tiles16_house.png", counts["house"], False),
             ("CAVE_TILE_SPRITES", "tiles16_cave.png", counts["cave"], False),
             ("DUNGEON_TILE_SPRITES", "tiles16_dungeon.png", counts["dungeon"], False),
-            ("ACTOR_SPRITES", "actors16.png", 408, True),
+            ("ACTOR_SPRITES", "actors16.png", 456, True),
             ("BATTLE_TARGET_SPRITES", "battle_targets16.png", 8, True),
             ("BATTLE_ARROW_SPRITES", "battle_arrows16.png", 4, True),
             ("QUEST_ARROW_SPRITES", "quest_arrows9.png", 8, True),

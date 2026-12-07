@@ -3,7 +3,7 @@
 
 #include "rpg.h"
 
-// The shop and the inn of the village, and the few words of its residents.
+// The shop and the inn of the village, and the few words of its residents and the abbey's brothers.
 //
 // The shop opens from its keeper or its counter. The inn lets one room at a time:
 // FLAG_INN_ROOM_RESERVED is set by paying for it and cleared by sleeping in its bed, which heals
@@ -22,7 +22,7 @@ void inn_taken_bed_line();
 // The pause of a night's rest, here and elsewhere: the world fades to black, holds, and fades back
 // in.
 void rest_overnight();
-// A word from a guest of the inn or a villager.
+// A word from a guest of the inn, a villager or a brother of the abbey.
 void village_talk(NPC_ID id);
 
 #endif

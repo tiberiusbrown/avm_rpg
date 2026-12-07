@@ -24,6 +24,7 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_BARN,
     DEBUG_START_BARN_CELLAR,
     DEBUG_START_SOUTHERN_MINE, // Level 5 with supplies, to clear all three fights in one go.
+    DEBUG_START_ABBEY,         // In the abbey's court, by the fountain and the church.
     // Points in The Lost Explorer, in story order.
     DEBUG_START_EXPLORER_OFFER,    // In the village near Nessa, who paces outside the barn.
     DEBUG_START_EXPLORER_RETURN,   // South of the village, back from the ruin, as Nessa waits.
@@ -50,7 +51,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_EXPLORER_ENTRANCE;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_ABBEY;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

@@ -54,3 +54,19 @@ template <> struct NpcPolicy<NPC_HALE> : AtOneOf<NO_LOCATION> {};
 template <> struct NpcPolicy<NPC_NESSA> : AtOneOf<NO_LOCATION> {};
 
 template <> struct NpcPolicy<NPC_JORY> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_OSWIN> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_PERRIN> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_HOLLIS> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_WENDEL> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_COLM> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_AMBROSE> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_LINUS> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_BENET> : AtOneOf<NO_LOCATION> {};

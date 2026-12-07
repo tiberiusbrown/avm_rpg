@@ -1263,7 +1263,7 @@
   <tile id="147">
     <properties>
       <property name="runtime_id" type="int" value="147" />
-      <property name="symbol" type="string" value="ATLAS_93" />
+      <property name="symbol" type="string" value="BELFRY" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1295,7 +1295,7 @@
   <tile id="151">
     <properties>
       <property name="runtime_id" type="int" value="151" />
-      <property name="symbol" type="string" value="ATLAS_97" />
+      <property name="symbol" type="string" value="ROSE_WINDOW" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1426,8 +1426,8 @@
   <tile id="167">
     <properties>
       <property name="runtime_id" type="int" value="167" />
-      <property name="symbol" type="string" value="ATLAS_A7" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="ROOF_FINIAL" />
+      <property name="collision" type="int" value="50688" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
@@ -1562,16 +1562,16 @@
   <tile id="184">
     <properties>
       <property name="runtime_id" type="int" value="184" />
-      <property name="symbol" type="string" value="ATLAS_B8" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="FOUNTAIN_TOP_LEFT" />
+      <property name="collision" type="int" value="65280" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="185">
     <properties>
       <property name="runtime_id" type="int" value="185" />
-      <property name="symbol" type="string" value="ATLAS_B9" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="FOUNTAIN_TOP_RIGHT" />
+      <property name="collision" type="int" value="65280" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
@@ -1586,8 +1586,8 @@
   <tile id="187">
     <properties>
       <property name="runtime_id" type="int" value="187" />
-      <property name="symbol" type="string" value="ATLAS_BB" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="BEEHIVE" />
+      <property name="collision" type="int" value="65478" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
@@ -1602,7 +1602,7 @@
   <tile id="189">
     <properties>
       <property name="runtime_id" type="int" value="189" />
-      <property name="symbol" type="string" value="ATLAS_BD" />
+      <property name="symbol" type="string" value="VEGETABLE_BED" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1610,8 +1610,8 @@
   <tile id="190">
     <properties>
       <property name="runtime_id" type="int" value="190" />
-      <property name="symbol" type="string" value="ATLAS_BE" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="GRAVESTONE" />
+      <property name="collision" type="int" value="65280" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
@@ -1690,7 +1690,7 @@
   <tile id="200">
     <properties>
       <property name="runtime_id" type="int" value="200" />
-      <property name="symbol" type="string" value="ATLAS_C8" />
+      <property name="symbol" type="string" value="FOUNTAIN_BOTTOM_LEFT" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1698,7 +1698,7 @@
   <tile id="201">
     <properties>
       <property name="runtime_id" type="int" value="201" />
-      <property name="symbol" type="string" value="ATLAS_C9" />
+      <property name="symbol" type="string" value="FOUNTAIN_BOTTOM_RIGHT" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>

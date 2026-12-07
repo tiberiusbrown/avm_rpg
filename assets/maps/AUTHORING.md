@@ -102,6 +102,9 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 | `0x9D–0x9F` | 157–159 | `CUT_BLOCK`, `CUT_BLOCKS`, `QUARRY_TOOLS` | partly | Dressed stone and abandoned tools. |
 | `0x6C`, `0x6D`, `0x7C`, `0x7D` | | `TREE_OAK_*` | partly | A great oak, 2x2. See [Landmarks](#landmarks). |
 | `0x63`, `0x73`, `0x5D` | 99, 115, 93 | `LOG_LEFT`, `LOG_RIGHT`, `STUMP` | partly | A fallen trunk, two cells across, and a stump. |
+| `0x93`, `0x97`, `0xA7` | 147, 151, 167 | `BELFRY`, `ROSE_WINDOW`, `ROOF_FINIAL` | no, no, partly | The church pieces. See [The abbey](#the-abbey). |
+| `0xB8`, `0xB9`, `0xC8`, `0xC9` | 184, 185, 200, 201 | `FOUNTAIN_*` | partly | A fountain, 2x2. See [The abbey](#the-abbey). |
+| `0xBB`, `0xBD`, `0xBE` | 187, 189, 190 | `BEEHIVE`, `VEGETABLE_BED`, `GRAVESTONE` | partly, no, partly | Garden and graveyard pieces. See [The abbey](#the-abbey). |
 
 The road, bridge, large boulder, water, raised-area and fence cells are named too. Their
 tables are in [Roads](#roads), [Bridges](#bridges), [Rocks](#rocks), [Water](#water),
@@ -566,6 +569,24 @@ a `CLIFF_RAMP`, and leave heights without a ramp as scenery.
 - **A fallen trunk** is `LOG_LEFT` and `LOG_RIGHT` side by side. It and `STUMP` block the bottom
   half of their cells.
 
+## The abbey
+
+The abbey's pieces are drawn for the outdoor map, and the fountain, the beehive, the vegetable bed
+and the gravestone suit any settlement.
+
+- **The fountain** is `FOUNTAIN_TOP_LEFT` and `FOUNTAIN_TOP_RIGHT` over `FOUNTAIN_BOTTOM_LEFT` and
+  `FOUNTAIN_BOTTOM_RIGHT`. Its jet rises and falls and the bowl ripples. The upper cells block
+  their bottom halves, so the player can pass behind the jet. A ring of road around it makes a
+  court.
+- **`VEGETABLE_BED`** tiles side by side into a row of any length, with sparse grass between rows
+  for the gardener. Its leaves sway.
+- **`BEEHIVE`** is a straw hive with bees circling it. Stand a few apart among flowers.
+- **`GRAVESTONE`** carries the abbey's ring. Scatter stones at uneven spacing, never in a row.
+- **`BELFRY`** is a one-wide upper wall with a swinging bell. Stack a tower as `ROOF_FINIAL`,
+  `0xA3`, `0xB3`, `BELFRY` and then `0xC3` down to the ground.
+- **`ROSE_WINDOW`** is a round window with a turning glint, for the middle of a gable's face.
+- **`ROOF_FINIAL`** replaces a `0x81` peak with the abbey's ring-cross, and has its collision.
+
 ## Entrances
 
 Three cells mark a way in or down. All three are fully walkable.
@@ -837,7 +858,8 @@ atlas cells:
 Animated tiles so far: all 24 water cells and the three pile cells (the ripples move and the
 water laps at the shore and the piles), `FLOWERS_26` and
 `FLOWERS_27` (the blossoms sway), the two chimneys (smoke), `TORCH_POST`, `CAMPFIRE`, `FLAG`,
-`REEDS` and `SCARECROW`.
+`REEDS`, `SCARECROW`, and the abbey's `BELFRY`, `ROSE_WINDOW`, `FOUNTAIN_*`, `BEEHIVE` and
+`VEGETABLE_BED`.
 
 | Hex | Symbol | Passable | Meaning |
 | --- | --- | --- | --- |
@@ -924,9 +946,10 @@ Check a cell before you rely on it. A cell with no entry here is solid by defaul
   great oak. See [Landmarks](#landmarks).
 - `0x9D` to `0x9F`, `0xAE`, `0xAF`, `0xBA`, `0xBF`, `0xCA`, `0xCE`, `0xDB` to `0xDE`: the quarry.
   See [The quarry](#the-quarry).
+- `0x93`, `0x97`, `0xA7`, `0xB8`, `0xB9`, `0xBB`, `0xBD`, `0xBE`, `0xC8` and `0xC9`: the abbey.
+  See [The abbey](#the-abbey).
 - **Free cells**, blank and solid: `0x00`, `0x05`, `0x0F`, `0x15`, `0x22`, `0x25`, `0x30`, `0x31`,
-  `0x40`, `0x4D`, `0x5B`, `0x5C`, `0x5E`, `0x5F`, `0x70`, `0x72`, `0x93`,
-  `0x97`, `0xA7`, `0xAA`, `0xB7` to `0xB9`, `0xBB`, `0xBD`, `0xBE`, `0xC7` to `0xC9`, `0xCB`,
+  `0x40`, `0x4D`, `0x5B`, `0x5C`, `0x5E`, `0x5F`, `0x70`, `0x72`, `0xAA`, `0xB7`, `0xC7`, `0xCB`,
   `0xCD`, `0xCF`, `0xD0` to `0xD6` and `0xDF` to `0xFE`. Draw new art there, after checking that no
   existing terrain or [ground decoration](#ground-decorations) serves.
 - `0x18` to `0x1F`, `0x28` to `0x2F` and `0x38` to `0x3F`: water. Solid. See [Water](#water).
@@ -1023,7 +1046,7 @@ Check a cell before you rely on it. A cell with no entry here is solid by defaul
     cliff walls, buildings and the large boulders.
   - **A post stands on one side of its cell.** `TORCH_POST` and `FLAG` stand on the left, and
     only the left half blocks.
-  - The world's objects: `TREE_ROUND` (cell without its bottom corners), `POT` (cell without its top corners), `POT_BROKEN` (bottom half), `ROCK_SMALL` (bottom half), `ROCK_FLAT` (bottom half), `CHEST_CLOSED` (cell without its top corners), `CHEST_OPEN` (cell without its top corners), `SCARECROW` (diamond), `CAMPFIRE` (diamond), `TORCH_POST` (left half), `FLAG` (left half).
+  - The world's objects: `TREE_ROUND` (cell without its bottom corners), `POT` (cell without its top corners), `POT_BROKEN` (bottom half), `ROCK_SMALL` (bottom half), `ROCK_FLAT` (bottom half), `CHEST_CLOSED` (cell without its top corners), `CHEST_OPEN` (cell without its top corners), `SCARECROW` (diamond), `CAMPFIRE` (diamond), `TORCH_POST` (left half), `FLAG` (left half), `BEEHIVE` (cell without its top corners), `GRAVESTONE` (bottom half), `FOUNTAIN_TOP_*` (bottom half).
   - Check the red area in `tiles16_collision.png` against the art after you set a mask.
 - **Pixel rule.** A pixel is solid when its center lies in a solid triangle. A center on a
   quadrant diagonal lies on the edge of two triangles, and it is solid when either one is.

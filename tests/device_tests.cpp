@@ -3043,6 +3043,17 @@ static void verify_companions(Device& d) {
     leave_house(d, positions::ShopExit);
     summary("market_with_three_companions_south", d, 4 * TILE, BTN_DOWN);
     summary("market_with_three_companions_west", d, 5 * TILE, BTN_LEFT);
+
+    // The abbey's court is among the busiest open ground: its fountain, its buildings and the
+    // brothers around them share the view with the whole party.
+    constexpr TilePos fountain_watcher = positions::PerrinCourt;
+    place_player(d,
+                 {fountain_watcher.area, (uint8_t)(fountain_watcher.x + 3),
+                  (uint8_t)(fountain_watcher.y - 2)},
+                 WEST);
+    d.advance(0, 48000000); // The companions catch up.
+    require(find_actor(d, NPC_PERRIN).id == NPC_PERRIN, "the abbey's court is empty");
+    summary("abbey_court_with_three_companions", d, 12 * TILE, BTN_LEFT);
 }
 
 static void verify_explorer_frames(Device& d) {

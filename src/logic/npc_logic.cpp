@@ -26,7 +26,7 @@ void npc_on_activate(Npc& npc) {
 
 // At the end of a walk Bram turns to the road and Garrick, back from the ruin, to Bram. Garrick's
 // arrival at the ruin goes to the story. Nessa turns to the road by the bridge, and back at the
-// barn takes up pacing again.
+// barn takes up pacing again. Linus potters about whichever end of the path they have reached.
 void npc_on_event(Npc& npc, NPC_EVENT event) {
     if(npc.id == NPC_NESSA && event == NPC_EVENT_TARGET_REACHED) {
         if(nessa_waiting_by_road())
@@ -34,6 +34,8 @@ void npc_on_event(Npc& npc, NPC_EVENT event) {
         else
             npc.behavior = NPC_WANDER;
     }
+    if(npc.id == NPC_LINUS && event == NPC_EVENT_TARGET_REACHED)
+        npc.behavior = NPC_WANDER;
     if(event != NPC_EVENT_ROUTE_COMPLETED)
         return;
     if(npc.route == routes::BramStepsAside)

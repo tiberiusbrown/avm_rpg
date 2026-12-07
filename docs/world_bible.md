@@ -97,8 +97,8 @@ the workings soon after it began digging. Beetles roam the old cutting, and bats
 
 South of the quarry and the landslide the land opens out, unlike the walled valley around the
 village: meadows, scattered woods and a stream crossed by a bridge, a great old oak in a clearing
-of its own, and quiet nooks under low crags. The south road crosses the stream and dwindles
-to broken paving in a wildflower meadow. Low ridges, wooded hollows and stretches of water
+of its own, and quiet nooks under low crags. The south road crosses the stream and ends at the
+abbey in the southwest. Low ridges, wooded hollows and stretches of water
 shelter its southern edge. The eastern branch reaches a fortress settlement on the river
 that flows past the village. Two bridges link its streets, and the river winds south beyond
 the last houses. A timber fence follows the outer yards until it meets the water or the cliffs.
@@ -113,6 +113,16 @@ northern shore. A timber bridge crosses the narrow channel from the mainland to 
 of torches at the west gate. A grassy islet sits in each cove beside the bridge, and
 another lies off the fortress's southeastern shore. Across the stone court, the keep's
 barred door faces south.
+
+## The abbey
+
+In the sheltered southwest of the lowlands, where the south road ends, a brotherhood of robed monks
+keeps a quiet abbey. A church with a bell tower and a rose window stands over a paved court with a
+spring-fed fountain. The dormitory stands west of the court and the refectory east of it, and a
+few plain houses line a lane beyond. The brothers grow vegetables, keep bees, and tend the graves of
+those who came before them. Their emblem is a cross within a ring, which tops the church's roofs and
+marks the gravestones. Travelers are welcome to rest and eat. The doors are closed to the player for
+now.
 
 ## The marks
 
@@ -144,6 +154,14 @@ light flare and the creatures step out of the air. Nobody in the village knows w
 | Hale | A miner of Brenna's crew, who keeps watch outside the dwelling. Left the mine with a lantern still lit, and wants to know whether the work can start again. |
 | Nessa | Jory's friend, who paces outside the barn, unable to stand still until there is word of him. Once Alden has been south and back with Garrick, waits just inside the village by the bridge and calls out to ask for help. |
 | Jory | An adventurer who is always off exploring around the village. He crossed the southern bridge before the creatures appeared, and the bars of a cell came down behind him in the sunken hall. Once out, he offers to travel with Alden, or goes home to his house. He is quick on his feet, leaps, and shoots a bow. |
+| Abbot Oswin | The head of the abbey, who greets travelers at the church door. |
+| Brother Perrin | Stands by the fountain, listening to its spring. |
+| Brother Hollis | Works the vegetable garden. |
+| Brother Wendel | Keeps the bees, for wax and honey. |
+| Brother Colm | Looks after the refectory, and lets no one leave hungry. |
+| Brother Ambrose | Keeps the graves clean, and the brothers still say each name. |
+| Brother Linus | Walks the road above the court to and fro, where his best thoughts come to him. |
+| Brother Benet | Strolls among the houses and likes the still evenings. |
 
 ## Story so far
 
@@ -175,12 +193,17 @@ ritual circle. At the start of the story he calls skeletons and every other kind
 their imprisonment and into the world, which he says begs to be conquered. The monsters are his
 friends, warriors and servants. He is known only as the Hooded Figure.
 
+He is an evil monk who left the abbey. He seeks to conquer the world by unleashing ancient
+imprisoned monsters. No one in the game has yet said so, and the brothers do not speak of him. He
+has his own face, which none of the brothers shares.
+
 ## Open questions
 
 - Who worked the quarry, and why they left it.
 - Who dug the southern mine, why creatures were waiting in it, and who set the board of plates
   and the gates in its side chambers.
-- Who the hooded figure is, where the ritual chamber lies, and what had imprisoned the monsters.
+- The Hooded Figure's name, why he left the abbey, what the brothers know of him, where the ritual
+  chamber lies, and what had imprisoned the monsters.
 - Where the creatures that appear at the marks come from, who burns the marks, and how they relate
   to the Hooded Figure's circle.
 - Who raised the old monuments, which settlement knows of them, and what it is called.

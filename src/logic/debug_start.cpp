@@ -229,6 +229,16 @@ static void stand_by(TilePos at, int8_t dx, int8_t dy, DIRECTION facing) {
     world_place(at.area, (at.x + dx) * TILE, (at.y + dy) * TILE, facing);
 }
 
+// The abbey lies past the guardian too, among the lowland creatures, so its visitor is the mine's
+// veteran.
+static void debug_start_abbey() {
+    DebugParty wanted;
+    memcpy_P(&wanted, &MINE_PARTY, sizeof(wanted));
+    start_with_party(wanted);
+    game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
+    stand_by(positions::AbbeyCourt, 0, 0, WEST);
+}
+
 RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
     if(point >= DEBUG_START_GUARDIAN_UNPREPARED)
         start_at_guardian(point);
@@ -261,6 +271,9 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
             break;
         case DEBUG_START_SUNKEN_HALL:
             debug_start_sunken_hall();
+            break;
+        case DEBUG_START_ABBEY:
+            debug_start_abbey();
             break;
         case DEBUG_START_EXPLORER_OFFER:
             start_in_quests(DEBUG_START_WATCHMAN_BRIDGE);

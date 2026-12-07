@@ -324,7 +324,8 @@ southern clearing with the mine door of the laser vault, and the village with it
 walled by cliffs, water and woods. Across the bridge the road runs south to the Stone Guardian's
 landslide, with a single branch west to the watchtower. The ruin stands at the eastern edge,
 past the pond. Defeating the guardian opens the road to the abandoned quarry and the southern
-lowlands. The south road crosses a stream and runs into a wildflower meadow. The eastern
+lowlands. The south road crosses a stream and ends at an abbey in the southwest, where monks
+live among a church, houses, and gardens. The eastern
 branch reaches a four-towered fortress where two bridges cross the river from the village.
 The river continues south past the settlement. The settlement's north road crosses it upstream
 into open meadow. Farther northeast, a timber bridge crosses a narrow channel to the west gate of a fortress
@@ -395,7 +396,8 @@ reports are verified by the full-LTO guest link.
   obstacles. `area_village.h` has the villagers, the boulders, the enemy catalog, the signs and
   the houses, and `village_services.*` the shop, the inn and the villagers' words. Each dungeon and
   the crystal cave has an area header and sources of its own.
-  `south_road.h` has Garrick and the creatures south of the river. `story.cpp` calls into each
+  `south_road.h` has Garrick and the creatures south of the river, and `area_abbey.h` the monks of
+  the abbey. `story.cpp` calls into each
   quest's story, and each `cutscene_*.cpp` stages a cutscene.
 - `assets/dialog/*.md`: the spoken words, and the texts that an author may reword (Journal titles,
   summaries and objectives, signs and chest messages), one script per quest or scene.

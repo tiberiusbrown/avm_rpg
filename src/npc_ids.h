@@ -36,11 +36,20 @@ enum NPC_ID : uint8_t {
     NPC_HALE,   // A miner outside the dwelling.
     // The lost explorer and the friend who waits for word of him.
     NPC_NESSA, // Paces outside the storehouse until the explorer is found.
-    NPC_JORY   // The explorer, shut in a cell of the sunken hall, and a companion.
+    NPC_JORY,  // The explorer, shut in a cell of the sunken hall, and a companion.
+    // The brothers of the abbey, with a few words for a passer-by.
+    NPC_OSWIN, // The abbot.
+    NPC_PERRIN,
+    NPC_HOLLIS,
+    NPC_WENDEL,
+    NPC_COLM,
+    NPC_AMBROSE,
+    NPC_LINUS, // Walks between the two ends of a path by turns.
+    NPC_BENET
 };
 // One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
-#define RPG_NPC_ID_LIMIT 27
+#define RPG_NPC_ID_LIMIT 35
 #endif
 inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 

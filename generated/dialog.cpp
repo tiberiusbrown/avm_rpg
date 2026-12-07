@@ -14,6 +14,52 @@ void stuck() {
 
 } // namespace abandoned_house
 
+namespace abbey {
+
+void oswin() {
+    ::dialog_show(NPC_OSWIN, F("Welcome, traveler. You have walked a long road to reach us."));
+    ::dialog_show(NPC_OSWIN, F("Rest in our gardens as long as you like. You will find nothing "
+                               "here but quiet."));
+}
+
+void perrin() {
+    ::dialog_show(NPC_PERRIN, F("Listen to that water. It rises from a deep spring, cold even in "
+                                "high summer."));
+}
+
+void hollis() {
+    ::dialog_show(NPC_HOLLIS, F("Beans, leeks, cabbages. A garden never asks you to hurry, only "
+                                "to come back."));
+}
+
+void wendel() {
+    ::dialog_show(NPC_WENDEL, F("Step softly near the hives. The bees are gentle if you are."));
+    ::dialog_show(NPC_WENDEL, F("Their wax gives us light, and their honey sweetens our bread."));
+}
+
+void colm() {
+    ::dialog_show(NPC_COLM, F("There's bread cooling and broth on the fire. No one leaves this "
+                              "house hungry."));
+}
+
+void ambrose() {
+    ::dialog_show(NPC_AMBROSE, F("The brothers who came before us rest here. I keep their stones "
+                                 "clean."));
+    ::dialog_show(NPC_AMBROSE, F("We still say each of their names."));
+}
+
+void linus() {
+    ::dialog_show(NPC_LINUS, F("I walk this path to and fro all day. My best thoughts come "
+                               "halfway along it."));
+}
+
+void benet() {
+    ::dialog_show(NPC_BENET, F("Our houses are plain, but the roofs are sound and the evenings "
+                               "are very still."));
+}
+
+} // namespace abbey
+
 namespace bram {
 
 void blocked() {

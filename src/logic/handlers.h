@@ -7,6 +7,7 @@
 #include "ground_decor.h"
 #include "area_village.h"
 #include "south_road.h"
+#include "area_abbey.h"
 #include "stone_guardian.h"
 #include "area_ritual.h"
 #include "area_village_caves.h"

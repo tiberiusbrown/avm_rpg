@@ -18,7 +18,7 @@ match in its NPC's sprite.
 
 The generator reads the sheet into `FACE_SPRITES` and `FACE_PRESENT` in `generated/sprites.cpp`,
 and `src/dialog_overlay.cpp` draws the face of the NPC that speaks. Each sheet row has four
-portraits. The current dialog assignments use pair 0. To assign a portrait to a speaker,
+portraits. Several speakers may share one. To assign a portrait to a speaker,
 put its zero-based `[row, pair]` in `faces32.json` at the speaker's NPC ID. A `null` entry,
 an all-black pair, or an ID beyond the assignment list uses the plain name panel.
 
@@ -61,7 +61,7 @@ empty pair between two portraits.
 - **When a sprite changes, change the description and the face with it.** A character moved to
   another sprite takes a face that follows the new one.
 
-| NPC ID | Name | Portrait row, pair 0 | What the face shows |
+| NPC ID | Name | Portrait row (pair 0 unless given) | What the face shows |
 | --- | --- | --- | --- |
 | 1 `NPC_ELIZA` | Eliza | 8 | Female. Long center-parted medium-brown hair, round cheeks and neckline. |
 | 2 `NPC_BRAM` | Bram | 7 | Male. Bald crown, black hair at the sides, and a black moustache. |
@@ -83,6 +83,20 @@ empty pair between two portraits.
 | 24 `NPC_HALE` | Hale | 6 (pair 2) | Male. Dense short curls, a wide brow and top laces. |
 | 25 `NPC_NESSA` | Nessa | 16 (pair 1) | Female. Long dark curls tied with a white headband. Follows actor sprite row 32. |
 | 26 `NPC_JORY` | Jory | 16 (pair 2) | Male. A banded wide-brimmed hat, an angular face and a tied collar. Follows actor sprite row 33. |
+| 27 `NPC_OSWIN` | Abbot Oswin | 16 (pair 3) | Male. Monk's hood; high arched brows and a long beard. Follows actor sprite row 36. |
+| 28 `NPC_PERRIN` | Brother Perrin | 17 (pair 1) | Male. Monk's hood; a young face with freckles. Follows actor sprite row 34. |
+| 29 `NPC_HOLLIS` | Brother Hollis | 17 (pair 3) | Male. Monk's hood; a broad face with wide brows. Follows actor sprite row 35. |
+| 30 `NPC_WENDEL` | Brother Wendel | 17 (pair 0) | Male. Monk's hood; a round face with full cheeks. Follows actor sprite row 37. |
+| 31 `NPC_COLM` | Brother Colm | 17 (pair 0) | The same face as Wendel's. Follows actor sprite row 34. |
+| 32 `NPC_AMBROSE` | Brother Ambrose | 17 (pair 2) | Male. Monk's hood; a drooping moustache and a short, square beard. Follows actor sprite row 36. |
+| 33 `NPC_LINUS` | Brother Linus | 17 (pair 1) | The same face as Perrin's. Follows actor sprite row 35. |
+| 34 `NPC_BENET` | Brother Benet | 17 (pair 3) | The same face as Hollis's. Follows actor sprite row 37. |
+
+The brothers of the abbey wear one habit: a rounded hood with a turned hem around the face and
+a cowl over the shoulders. Their faces are fully lit and look kind and good with neutral
+expressions: a level mouth, open eyes and soft, gently arched or level brows. They do not smile,
+and they have no cheek arcs or eye creases that would read as a grin. None of them uses the
+Hooded Figure's hood, shadowed eyes or gaunt cheeks.
 
 ## Portrait library
 
@@ -109,7 +123,8 @@ Coordinates start at zero. Pairs 0–3 use frame columns 0–1, 2–3, 4–5, an
 | 13 | Petra | Long tight waves, square face | Long corkscrew curls, tapered chin | Broad uneven waves, lined cheeks |
 | 14 | Maren | Polka-dot kerchief tied on the right, round chin | Snug polka-dot kerchief, cheek creases | Left-tied polka-dot kerchief, long face |
 | 15 | Odile | Long silver waves, long cheeks, folded collar | Long symmetric silver waves, round neckline | Long center-parted silver hair, angular jaw |
-| 16 | Hooded Figure | Nessa | Jory | Empty |
+| 16 | Hooded Figure | Nessa | Jory | Monk: long beard, arched brows |
+| 17 | Monk: round face, full cheeks | Monk: young, freckled | Monk: moustache and square beard | Monk: broad face, wide brows |
 
 ## Art style
 

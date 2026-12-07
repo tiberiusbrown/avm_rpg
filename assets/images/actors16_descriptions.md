@@ -1,6 +1,6 @@
 # actors16 people: physical descriptions
 
-Rows 0-15, 32 and 33 of `actors16.png` are the people. This file describes each row so that
+Rows 0-15 and 32-37 of `actors16.png` are the people. This file describes each row so that
 per-NPC face portraits (`dialog_show(NPC_ID, ...)`) can match the sprite in
 sex, hair colour and style, and head covering. Rows 16-31 are creatures and are
 not covered here, except row 31, the hooded figure at the end, who has a portrait.
@@ -71,6 +71,10 @@ south-facing idle frame (column 6).
 | 15 | female | silver-gray, long, centre parting | none | no brows | Odile (`NPC_ODILE`) |
 | 32 | female | dark brown, long, ruffled | white headband | none | Nessa (`NPC_NESSA`) |
 | 33 | male | medium brown, short | wide-brimmed hat | satchel strap | Jory (`NPC_JORY`) |
+| 34 | male | hidden by the hood | white pointed hood | rope belt with a hanging end | Perrin, Colm |
+| 35 | male | hidden by the hood | white pointed hood | scapular seams down the robe | Hollis, Linus |
+| 36 | male | white beard; the rest hidden | white pointed hood | long beard and moustache | Oswin, Ambrose |
+| 37 | male | hidden by the hood | white pointed hood | mantle over the shoulders | Wendel, Benet |
 
 ## Rows
 
@@ -310,3 +314,20 @@ Used by Jory (`NPC_JORY`).
 - **Clothing:** the short belted tunic of row 0, with a satchel strap across the chest and
   back.
 - **Basis:** the hat and brim of row 12 over the body of row 0.
+
+### Rows 34-37: monks of the abbey
+
+Used by the brothers of the abbey (`NPC_OSWIN`, `NPC_PERRIN`, `NPC_HOLLIS`, `NPC_WENDEL`,
+`NPC_COLM`, `NPC_AMBROSE`, `NPC_LINUS` and `NPC_BENET`).
+
+- **Sex:** male.
+- **Hair:** hidden by the hood.
+- **Head covering:** the white pointed hood of row 31.
+- **Face:** lit, under a dark shadow at the top of the hood, with two dark eyes. Never the
+  black opening and white eyes of row 31.
+- **Clothing:** the long white robe of row 31, without its chest mark.
+- **Basis:** row 31 with a wider hood opening that holds a face. Row 34 adds a rope belt,
+  row 35 two seams of a scapular, row 36 an elder's moustache and long beard with narrowed
+  eyes, and row 37 the edge of a mantle across the shoulders and a banded hem. Seen from
+  behind, all four show the hood's rounded lower edge across the shoulders. The walking
+  poses sink one pixel, as row 31's do.

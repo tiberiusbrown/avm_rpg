@@ -2672,6 +2672,17 @@ static void debug_starts() {
     walk_out(BTN_UP);
     CHECK(game.area == AREA_CRYSTAL_CAVE && game.party.count == PARTY_CAPACITY);
 
+    debug_start(DEBUG_START_ABBEY);
+    update_visible_world(0, false);
+    constexpr TilePos court = positions::AbbeyCourt;
+    CHECK(game.area == court.area && game.player.x == court.x * TILE &&
+          game.player.y == court.y * TILE && game.player.facing == WEST);
+    CHECK(player_terrain_clear(game.player.x, game.player.y) && save_valid());
+    CHECK(game.get_flag(FLAG_STONE_GUARDIAN_DEFEATED) && game.party.count == 1);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && !story_locked_menu_items());
+    quiet_frames(5);
+    CHECK(!line_count && game.area == court.area);
+
     // No start leaves the game alone.
     game_new();
     Game const before = game;

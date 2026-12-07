@@ -123,6 +123,30 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
             else
                 dialog::clear_the_mine::hale();
             break;
+        case NPC_OSWIN:
+            dialog::abbey::oswin();
+            break;
+        case NPC_PERRIN:
+            dialog::abbey::perrin();
+            break;
+        case NPC_HOLLIS:
+            dialog::abbey::hollis();
+            break;
+        case NPC_WENDEL:
+            dialog::abbey::wendel();
+            break;
+        case NPC_COLM:
+            dialog::abbey::colm();
+            break;
+        case NPC_AMBROSE:
+            dialog::abbey::ambrose();
+            break;
+        case NPC_LINUS:
+            dialog::abbey::linus();
+            break;
+        case NPC_BENET:
+            dialog::abbey::benet();
+            break;
         default:
             break;
     }

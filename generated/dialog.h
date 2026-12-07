@@ -23,6 +23,19 @@ DIALOG_BEAT void stuck();
 
 } // namespace abandoned_house
 
+namespace abbey {
+
+DIALOG_BEAT void oswin();
+DIALOG_BEAT void perrin();
+DIALOG_BEAT void hollis();
+DIALOG_BEAT void wendel();
+DIALOG_BEAT void colm();
+DIALOG_BEAT void ambrose();
+DIALOG_BEAT void linus();
+DIALOG_BEAT void benet();
+
+} // namespace abbey
+
 namespace bram {
 
 DIALOG_BEAT void blocked();

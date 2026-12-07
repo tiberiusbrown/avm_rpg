@@ -50,7 +50,7 @@ extern "C" void rpg_qa_frame_transition();
 #endif
 
 // There are no released saves during development. Reject older save formats without migration.
-inline constexpr uint8_t SAVE_VERSION = 40;
+inline constexpr uint8_t SAVE_VERSION = 41;
 
 enum {
     BTN_B = 4,
@@ -86,7 +86,7 @@ struct Actor {
 inline constexpr uint16_t WALK_POSE_TICKS = 8;
 
 // Character rows in actors16.png; the generated sprite sheet asserts this count.
-inline constexpr uint8_t ACTOR_ROW_COUNT = 34;
+inline constexpr uint8_t ACTOR_ROW_COUNT = 38;
 
 constexpr uint8_t actor_walk_pose(uint16_t ticks) {
     uint8_t phase = (ticks / WALK_POSE_TICKS) & 3;

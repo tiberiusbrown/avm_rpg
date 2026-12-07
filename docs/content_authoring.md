@@ -383,6 +383,10 @@ Leather Jerkin and Moon Shard, and six Potions, two Elixirs, a Revive and two Et
 between the fights. The balance simulator (`tools/simulate_balance.py --fields` with the cave boards)
 has this party winning the goblins and the rats every time.
 
+**`DEBUG_START_ABBEY`** starts in the abbey's court, east of the fountain and facing west, with every
+quest done and the stone guardian fallen. Alden is the traveler of `SOUTHERN_MINE`, without that
+start's extra supplies.
+
 **`DEBUG_START_BARN`** starts inside the village storehouse with the crate over the hatch.
 **`DEBUG_START_BARN_CELLAR`** starts at the bottom of the ladder with the saws running and the
 shortcut closed.

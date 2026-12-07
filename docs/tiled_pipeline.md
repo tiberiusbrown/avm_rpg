@@ -175,7 +175,7 @@ and no other property: an object collides as its whole 16x16 square. The generat
 `faces32.png` is a 256-pixel-wide sheet of opaque black and white 32x32 portraits arranged
 in closed/open column pairs. Each row offers four portraits. A portrait's row means nothing:
 rows 0-15 happen to follow the people in `actors16.png`, and later rows need not follow any
-sprite. The current dialog assignments use pair 0.
+sprite. Several NPCs may share a portrait.
 `faces32.json` assigns a zero-based `[row, pair]` to each NPC ID and uses `null` for
 `NPC_NONE` and other IDs without a portrait. The open mouth keeps
 the closed mouth's width and is three rows tall. The jaw drops two rows with it.
