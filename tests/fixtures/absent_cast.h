@@ -70,3 +70,21 @@ template <> struct NpcPolicy<NPC_AMBROSE> : AtOneOf<NO_LOCATION> {};
 template <> struct NpcPolicy<NPC_LINUS> : AtOneOf<NO_LOCATION> {};
 
 template <> struct NpcPolicy<NPC_BENET> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_SIMEON> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_MATTHIAS> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_ODO> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_GILBERT> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_HUGH> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_FABIAN> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_ANSELM> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_BEDE> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_CUTHBERT> : AtOneOf<NO_LOCATION> {};

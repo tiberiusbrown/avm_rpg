@@ -3054,6 +3054,18 @@ static void verify_companions(Device& d) {
     d.advance(0, 48000000); // The companions catch up.
     require(find_actor(d, NPC_PERRIN).id == NPC_PERRIN, "the abbey's court is empty");
     summary("abbey_court_with_three_companions", d, 12 * TILE, BTN_LEFT);
+
+    // The refectory is the busiest of the abbey's rooms: the party files through the passage to
+    // the kitchen with two brothers in view.
+    constexpr TilePos door = positions::RefectoryDoor, way_out = positions::RefectoryExit;
+    place_player(d, {door.area, door.x, (uint8_t)(door.y + 1)}, NORTH);
+    d.advance(0, 1600000);
+    d.tap(BTN_A);
+    d.advance(0, 48000000);
+    require(d.state().area == way_out.area, "the refectory door did not lead inside");
+    place_player(d, {way_out.area, (uint8_t)(way_out.x + 1), (uint8_t)(way_out.y - 2)}, EAST);
+    d.advance(0, 48000000);
+    summary("abbey_refectory_with_three_companions", d, 6 * TILE, BTN_RIGHT);
 }
 
 static void verify_explorer_frames(Device& d) {

@@ -268,7 +268,7 @@ class Pipeline(unittest.TestCase):
         layer = self.tree.find("layer")
         layer.set("width", str(width))
         layer.set("height", str(height))
-        # gid 7 is GRASS_06, the passable floor. gid 1 is EMPTY and is solid.
+        # gid 7 is GRASS_06, the passable floor. gid 1 is the blank cell 0x00, which is solid.
         layer.find("data").text = ",".join(["7"] * (width * height))
 
     def test_determinism_and_stable_atlas_indices(self):

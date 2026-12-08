@@ -10,7 +10,7 @@ guides, which build on this one.
 
 | Tileset | Atlas | For | Used by | Guide |
 | --- | --- | --- | --- | --- |
-| `house.tsx` | `tiles16_house.png` | Houses, shops and cellars | `village_interiors.tmx`, `watchtower.tmx`, `barn.tmx` | this guide |
+| `house.tsx` | `tiles16_house.png` | Houses, shops and cellars | `village_interiors.tmx`, `abbey_interiors.tmx`, `watchtower.tmx`, `barn.tmx` | this guide |
 | `cave.tsx` | `tiles16_cave.png` | Caves and mines | `village_caves.tmx`, `southern_mine.tmx` (and battlefields) | [AUTHORING_CAVE.md](AUTHORING_CAVE.md) |
 | `dungeon.tsx` | `tiles16_dungeon.png` | Dungeons, crypts and halls | `laser_vault.tmx`, `inscription_shrine.tmx`, `ritual.tmx`, `barn_cellar.tmx` | [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) |
 
@@ -34,12 +34,13 @@ guides, which build on this one.
 - A tile's runtime ID is its atlas cell index, `row * 16 + column`, as outdoors. IDs
   belong to a tileset: `0x40` is a wood floor in the house tileset and a pool corner in
   the cave tileset.
-- **`0x00` is `EMPTY`, the void outside a room. Paint it.** It is black and solid in all
-  three tilesets. Every cell of an interior map that is not part of a room takes `0x00`.
-  This is what lets a room have any outline, not only a rectangle.
-- **Do not leave cells unpainted.** An unpainted cell is not drawn at all, so it shows
-  whatever was on the screen before. Use `0x00` for all empty space.
-- `0xFF` is reserved. Unnamed cells are `ATLAS_XX` and are solid.
+- **The void outside a room is `0xFF`. Leave it unpainted.** An empty CSV cell (GID `0`)
+  becomes `0xFF`, which shows black and is never walkable. Every cell of an interior map that is
+  not part of a room, its wall row, or its edges is left this way, so a room can have any outline,
+  not only a rectangle.
+- Cell `0xFF` is reserved in every tileset. Do not paint it: the generator rejects the map.
+- `0x00` is an ordinary cell, available for a real tile. It does not stand for the void.
+- Unnamed cells are `ATLAS_XX` and are solid.
 - **Keep atlases compact.** Draw a new tile in a free cell among the ones in use. Every row of an
   atlas up to its highest named tile is exported, with its animation phases, so one tile far down
   the sheet costs kilobytes of flash.
@@ -70,7 +71,7 @@ Every cell of an interior map is one of four kinds:
   It shows the north wall from the front.
 - **Edge cell.** Any other cell that touches the room. It is void with a band on each side
   that faces the room.
-- **Void.** Everything else. Paint it `0x00`.
+- **Void.** Everything else. Leave it unpainted (`0xFF`).
 
 Build a room in this order:
 
@@ -80,9 +81,9 @@ Build a room in this order:
 3. Paint the edge cells with the pieces that [Edges](#edges) selects.
 4. Place rugs, furniture and objects on the floor.
 5. Add exits, then the handler points that make them work.
-6. Paint every remaining cell `0x00`.
+6. Leave every remaining cell unpainted.
 
-The cottage from `village_interiors.tmx`, as house tileset IDs. `00` is void.
+The cottage from `village_interiors.tmx`, as house tileset IDs.
 
 ```text
 03 14 20 37 14 24 02
@@ -212,6 +213,8 @@ header and sources.
   door, facing south.
 - **One exit per house, at the bottom.** The floor cell above the exit takes a `DOORMAT`
   and stays clear.
+- **Another settlement's houses take a map of their own.** The abbey's seven buildings share
+  `abbey_interiors.tmx`, by the same rules and with their entries in the same `HOUSE_LINKS`.
 - The map's `spawn` names a floor cell with no handler. The game does not start there.
 - Give each house its own floor family, wall style and furniture, so the houses of a
   village differ inside as they do outside.
@@ -407,6 +410,29 @@ Rules for houses:
   cell, and the player interacts from the next cell while facing it. Content code records
   the collected state, as outdoors.
 
+## Abbey pieces
+
+Drawn for the abbey's insides, in free cells of the first four atlas rows. All are solid. The first
+three go in the north wall row, and suit all three wall styles.
+
+| Hex | Symbol | Passable | Meaning |
+| --- | --- | --- | --- |
+| `0x2E` | `STAINED_GLASS` | no | Arched window with the ring-cross, glinting. |
+| `0x2F` | `HERBS` | no | Bundles of herbs drying from a rail, stirring. |
+| `0x3E` | `BELL_ROPE` | no | Bell rope with its grip, swinging. |
+| `0x0E` | `PEW_LEFT` | no | Left half of a pew, seen from behind. `PEW_RIGHT` goes on its right. |
+| `0x0F` | `PEW_RIGHT` | no | Right half of a pew. |
+| `0x1C` | `ALTAR_LEFT` | no | Left end of an altar, with a candle. |
+| `0x1D` | `ALTAR_MIDDLE` | no | Middle of an altar, with the ring-cross standing on it. |
+| `0x1E` | `ALTAR_RIGHT` | no | Right end of an altar, with a candle. |
+| `0x1F` | `LECTERN` | partly | Stand with an open book. |
+| `0x3F` | `WRITING_DESK` | no | Desk with a leaf half written and a quill. |
+
+- **An altar is three cells** in a row, and **a pew two**. Pews face north, toward an altar. Leave a
+  row of floor between one pew and the next.
+- **Keep two ways round a table that a character stands beside.** A character who holds their ground
+  at the only end of a long table closes off the floor behind it.
+
 ## Cave and dungeon tilesets
 
 [AUTHORING_CAVE.md](AUTHORING_CAVE.md) and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md)
@@ -420,7 +446,8 @@ Interiors animate as the world does. See [AUTHORING.md](AUTHORING.md#animation) 
 phase layer atlases and the ambient classes. The house tileset's layers are
 `tiles16_house_phase1.png` to `tiles16_house_phase3.png`.
 
-- Animated house tiles: `SCONCE`, `FIREPLACE_LIT`, `TABLE_CANDLE`, `CANDELABRA` (flames),
+- Animated house tiles: `SCONCE`, `FIREPLACE_LIT`, `TABLE_CANDLE`, `CANDELABRA`, `ALTAR_LEFT`,
+  `ALTAR_RIGHT` (flames), `STAINED_GLASS` (glint), `HERBS`, `BELL_ROPE` (swaying),
   `CLOCK` (pendulum), `CAULDRON` (bubbles), `STOVE` (steam), `WINDOW_CURTAINS` (curtains) and
   `COBWEB`.
 - The floor cells of the wood, tile, checker, stone and plain families have the ambient class
@@ -435,7 +462,7 @@ phase layer atlases and the ambient classes. The house tileset's layers are
 
 ## Solidity
 
-- **The room's structure blocks its whole cell.** `EMPTY`, edge cells, wall faces and every
+- **The room's structure blocks its whole cell.** The void, edge cells, wall faces and every
   wall row piece are fully solid (`65535`), except the doorways.
 - **Floors, rugs and every exit are fully walkable (`0`).** Closed doors are solid.
 - **Everything that stands on the floor takes a simple convex shape** that roughly covers
@@ -443,7 +470,7 @@ phase layer atlases and the ambient classes. The house tileset's layers are
   piece with a rounded top, the cell without its bottom corners for a piece that narrows to
   its feet, or the diamond for a small round piece.
   [AUTHORING.md](AUTHORING.md#what-solidity-means) lists the shapes. The shaped masks of the
-  house tileset: `CHAIR_SOUTH` (`0x93FF`), `CHAIR_NORTH` (`0x93FF`), `CHAIR_WEST` (`0x93FF`), `CHAIR_EAST` (`0x93FF`), `STOOL` (`0x93FF`), `BENCH` (`0xFFC6`), `CABINET` (`0xFFC6`), `SACK` (`0xFFC6`), `PLANT` (`0x93C6`), `VASE` (`0xFFC6`), `CANDELABRA` (`0x93FF`), `POT` (`0xFFC6`), `POT_BROKEN` (`0xFF00`), `CHEST_CLOSED` (`0xFFC6`), `CHEST_OPEN` (`0xFFC6`), `BUCKET` (`0xFFC6`), `CAULDRON` (`0xFFC6`).
+  house tileset: `CHAIR_SOUTH` (`0x93FF`), `CHAIR_NORTH` (`0x93FF`), `CHAIR_WEST` (`0x93FF`), `CHAIR_EAST` (`0x93FF`), `STOOL` (`0x93FF`), `BENCH` (`0xFFC6`), `CABINET` (`0xFFC6`), `SACK` (`0xFFC6`), `PLANT` (`0x93C6`), `VASE` (`0xFFC6`), `CANDELABRA` (`0x93FF`), `POT` (`0xFFC6`), `POT_BROKEN` (`0xFF00`), `CHEST_CLOSED` (`0xFFC6`), `CHEST_OPEN` (`0xFFC6`), `BUCKET` (`0xFFC6`), `CAULDRON` (`0xFFC6`), `LECTERN` (`0x93FF`).
 - **Pieces and states of one thing take one mask.** Every piece of a long table or a counter,
   the four chairs, and a chest shut or open block alike. Never use a concave mask for an
   object.
@@ -460,7 +487,7 @@ phase layer atlases and the ambient classes. The house tileset's layers are
 - **Small rooms.** The view is 8x4 tiles. A floor of 6x2 fits one screen with its walls. A
   typical house room has a floor of 4x3 to 8x5. Larger rooms scroll.
 - **Any outline.** A room need not be a rectangle. Give larger houses an alcove or an
-  L-shaped room, and fill the space outside with `0x00`.
+  L-shaped room, and leave the space outside unpainted.
 - **Furniture along the walls.** Put beds, dressers, counters and stoves against the wall
   row or in corners. Keep the middle of the room open.
 - **A clear path.** Every floor cell the player should reach connects to the exit. Leave
@@ -478,7 +505,7 @@ phase layer atlases and the ambient classes. The house tileset's layers are
 
 ## Before committing an interior map
 
-- The map uses one tileset, and no cell is unpainted. Void is `0x00`.
+- The map uses one tileset. The void is unpainted (`0xFF`), and every other cell is painted.
 - Every non-room cell above a room cell is a wall row piece.
 - Every edge cell uses the piece that its bands and dots select.
 - Each wall face next to a room cell is an end or pillar piece, and no decorated wall row

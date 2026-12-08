@@ -380,7 +380,7 @@ A cave joins the outdoor map through passages.
 
 ## Before committing a cave map
 
-- The map uses `cave.tsx`, and no cell is unpainted. Void is `0x00`.
+- The map uses `cave.tsx`. The void is unpainted (`0xFF`), and every other cell is painted.
 - Every non-room cell above a room cell is a wall row piece, and every edge cell uses the piece
   that its bands and dots select.
 - No decorated wall row piece, `WALL_ALT` or `WALL_MOSS` stands next to a room cell.

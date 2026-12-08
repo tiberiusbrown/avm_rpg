@@ -363,7 +363,7 @@ A dungeon joins the outdoor map through passages.
 
 ## Before committing a dungeon map
 
-- The map uses `dungeon.tsx`, and no cell is unpainted. Void is `0x00`.
+- The map uses `dungeon.tsx`. The void is unpainted (`0xFF`), and every other cell is painted.
 - A new dungeon has its own map, area header and sources, and its debug start.
 - Every non-room cell above a room cell is a wall row piece, and every edge cell uses the piece
   that its bands and dots select.

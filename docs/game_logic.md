@@ -1,6 +1,6 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 41`
+**Save format:** `SAVE_VERSION = 42`
 
 **Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home and The Missing Watchman.
 
@@ -40,11 +40,13 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | `AREA_BARN_CELLAR` | 11 | Dungeon | The storehouse cellar and its saw galleries (§7.12, 27x19) |
 | `AREA_SOUTHERN_MINE` | 12 | Cave | The southern mine: four chambers, two gates and two chests (§7.13, 46x26) |
 | `AREA_SUNKEN_HALL` | 13 | Dungeon | The sunken hall: three puzzles, a spiders' chamber, and a cell (§7.14, 41x29) |
+| `AREA_ABBEY_INTERIORS` | 14 | House | The insides of the abbey's seven buildings (§7.15, 115x12) |
 
 Each dungeon, the crystal cave, and the runic cave have their own area, map, area header, and passage
 table. A dedicated interior declares `handler_impl::AREA_EXIT<AREA>` for quest guidance across its
 whole area. The lights-out cave in `AREA_VILLAGE_CAVES` and the houses in
-`AREA_VILLAGE_INTERIORS` use regional links in `CAVE_LINKS` and `HOUSE_LINKS`.
+`AREA_VILLAGE_INTERIORS` and `AREA_ABBEY_INTERIORS` use regional links in `CAVE_LINKS` and
+`HOUSE_LINKS`.
 The southern mine's battles use the cave boards, and the sunken hall's use the dungeon boards
 (§6.3).
 
@@ -70,7 +72,8 @@ Combat deployment uses the party roster and the encounter's Formation screen.
 
 House doors and exits are paired by `handler_impl::HOUSE_LINKS` in
 `src/logic/area_village.h`: `Alden`, `Eliza`, `Shop`, `Inn`, `AbandonedHouse`, `Garrick`,
-`Barn`, `Jory`, `Watchtower`, `MinerDwelling` (`<Name>Door` ↔ `<Name>Exit`). Houses sharing a map use
+`Barn`, `Jory`, `Watchtower`, `MinerDwelling`, and the abbey's `Church`, `Refectory`, `Dormitory`,
+`Scriptorium`, `GuestHouse`, `Workshop`, and `Infirmary` (`<Name>Door` ↔ `<Name>Exit`). Houses sharing a map use
 `<Name>RoomsRegion` as the floor. The barn and watchtower each use their area exit. Facing a door
 and pressing A enters; walking onto the exit leaves, in front of the door. `GarrickDoor` opens only
 after `FLAG_WATCHMAN_REPORTED`; before that A answers that no one is home. `JoryDoor` opens at any
@@ -117,8 +120,17 @@ means no identity.
 | `NPC_AMBROSE` | 32 | Fixed character, standing and facing north, sprite row 36 | `AmbroseGraves` |
 | `NPC_LINUS` | 33 | Fixed character, wandering 16 pixels across, sprite row 35 | `LinusWestWalk` while bit 11 of `game.ticks` is clear, `LinusEastWalk` while it is set (2048 frames each). Walks between them where he can be seen, then wanders again |
 | `NPC_BENET` | 34 | Fixed character, wandering 24x8 pixels, sprite row 37 | `BenetHomes` |
+| `NPC_SIMEON` | 35 | Fixed character, standing and facing north, sprite row 36 | `SimeonAltar`, in the church before the altar |
+| `NPC_MATTHIAS` | 36 | Fixed character, standing and facing north, sprite row 37 | `MatthiasPews`, in the church between the pews |
+| `NPC_ODO` | 37 | Fixed character, standing and facing north, sprite row 34 | `OdoBellRope`, under the rope in the church's tower |
+| `NPC_GILBERT` | 38 | Fixed character, standing and facing west, sprite row 37 | `GilbertTable`, in the refectory |
+| `NPC_HUGH` | 39 | Fixed character, wandering 16 pixels across, sprite row 34 | `HughKitchen`, in the refectory's kitchen |
+| `NPC_FABIAN` | 40 | Fixed character, wandering 16 pixels across, sprite row 35 | `FabianDormitory` |
+| `NPC_ANSELM` | 41 | Fixed character, standing and facing north, sprite row 36 | `AnselmDesk`, in the scriptorium |
+| `NPC_BEDE` | 42 | Fixed character, wandering 16 pixels across, sprite row 35 | `BedeShelves`, in the scriptorium |
+| `NPC_CUTHBERT` | 43 | Fixed character, standing and facing north, sprite row 37 | `CuthbertInfirmary` |
 
-`NPC_ID_LIMIT = 35`. Enemy identities start at 35. Identities 224–255 are reserved for manually
+`NPC_ID_LIMIT = 44`. Enemy identities start at 44. Identities 224–255 are reserved for manually
 managed static objects in the live pool.
 
 The keepers, guests and villagers are **fixed characters**: they never yield to the player. A
@@ -271,7 +283,9 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current development format, 41. Format 41 adds the eight brothers of the abbey
+  current development format, 42. Format 42 adds `AREA_ABBEY_INTERIORS` and the nine brothers
+  indoors (`NPC_SIMEON`–`NPC_CUTHBERT`), which move every enemy identity up by nine. Format 41 adds
+  the eight brothers of the abbey
   (`NPC_OSWIN`–`NPC_BENET`), which move every enemy identity up by eight, and rebuilds the southwest
   of the outdoor map. Format 40 adds `NPC_NESSA` and `NPC_JORY`, which move every
   enemy identity up by two, `QUEST_LOST_EXPLORER`, seven world flags and Jory's 12-bit record,
@@ -314,7 +328,7 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
 |---|---|
 | Resume, Audio, New Game | Whenever the pause menu is open |
 | Pass | During battle |
-| Save | Outside battle, in `AREA_OUTDOOR`, `AREA_VILLAGE_INTERIORS`, `AREA_WATCHTOWER` and `AREA_BARN` while the crate is stationary |
+| Save | Outside battle, in `AREA_OUTDOOR`, `AREA_VILLAGE_INTERIORS`, `AREA_ABBEY_INTERIORS`, `AREA_WATCHTOWER`, and `AREA_BARN` while the crate is stationary |
 | Map | Outdoors, outside battle |
 | Load | When a valid save exists, including during battle |
 | Journal | Outside battle, after `FLAG_MENU_JOURNAL` |
@@ -584,7 +598,7 @@ map handlers (`story_nessa_calls`, `story_jory_freed`), so nothing is checked fo
 | Maren, the shop counter | The shop (§4.4) |
 | Corwin, the inn counter, the inn's beds | The inn (§4.4) |
 | Isolde, Fenn, Odile | A few words each (`dialog::inn::<name>`); no state changes. Odile speaks of a shrine near the village whose writing ordinary light would not show. Isolde speaks of the open bridge after `TROUBLE_REPORTED` |
-| Oswin, Perrin, Hollis, Wendel, Colm, Ambrose, Linus, Benet | A few words each (`dialog::abbey::<name>`); no state changes |
+| Oswin, Perrin, Hollis, Wendel, Colm, Ambrose, Linus, Benet, Simeon, Matthias, Odo, Gilbert, Hugh, Fabian, Anselm, Bede, Cuthbert | A few words each (`dialog::abbey::<name>`); no state changes |
 | Tilda, Rook, Willa, Hamlin, Petra | A few words each (`dialog::village::<name>`); no state changes. Petra speaks of something heavy scraping inside the abandoned house. Rook answers the bat's hunt from `TROUBLE_STARTED` and its end from `TROUBLE_REPORTED`; Willa speaks of prowlers by the mine while the clearing's creatures live; Hamlin speaks of the open bridge after `TROUBLE_REPORTED` |
 | Boulders | §7.1; the cave's boulder, §7.3 |
 | The laser vault's plaque and fixed mirror | §7.4 |
@@ -1728,12 +1742,27 @@ game saves nowhere in it.
 A settlement in the southwest of `AREA_OUTDOOR`, about columns 4–43 and rows 99–121, where the
 south road ends. Its brothers are in §1.2 and their content is in `src/logic/area_abbey.h`.
 
-- **Buildings.** A church with a bell tower, a dormitory, a refectory, and four houses. None has an
-  interior, and no door responds to A.
+- **Buildings.** A church with a bell tower, a dormitory west of the court, a refectory east of it,
+  and four houses along the lane. Facing any of the seven doors and pressing A enters that building,
+  at any time, and walking onto its exit returns in front of the door (§1.1).
+- **Inside.** Each building is a room or two of `AREA_ABBEY_INTERIORS`
+  (`assets/maps/abbey_interiors.tmx`, the house tileset). The furnishings are scenery: none responds
+  to A or changes state, and no bed rests the party.
+
+  | Building | Door (column, row) | Inside | Brothers within |
+  |---|---|---|---|
+  | `Church` | 17, 105 | Altar, lectern, and pews, with the bell rope in a tower room to the east | Simeon, Matthias, Odo |
+  | `Refectory` | 26, 111 | A dining room with a long table, and a kitchen | Gilbert, Hugh |
+  | `Dormitory` | 10, 110 | Five beds | Fabian |
+  | `GuestHouse` | 34, 103 | Two beds, a table, and a fireplace | None |
+  | `Scriptorium` | 39, 107 | Bookcases and three writing desks | Anselm, Bede |
+  | `Workshop` | 34, 112 | Cauldron, drying herbs, jars, and stores | None |
+  | `Infirmary` | 40, 115 | Three sickbeds and an herb store | Cuthbert |
 - **Grounds.** A paved court with a fountain, a vegetable garden, a graveyard, and beehives. The
   tiles are scenery: none responds to A, changes state, or blocks sight or saving.
-- **No content hooks.** The abbey has no quest, encounter, chest, sign, flag, or service. Saving and
-  the song follow the outdoor rules. The nearest encounter spawn, `WestMeadowWolves`, is nine rows
+- **No content hooks.** The abbey has no quest, encounter, chest, sign, flag, or service. Saving is
+  allowed on its grounds and inside, and the song is `MUSIC_PEACEFUL` in both. The nearest encounter
+  spawn, `WestMeadowWolves`, is nine rows
   north of the abbey, and its 6-tile home leash ends short of it.
 
 ## 8. Global invariants and design extension checklist
@@ -1820,7 +1849,7 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | Where saving is allowed | [`src/save_areas.h`](../src/save_areas.h), [`src/screens.cpp`](../src/screens.cpp) |
 | Abandoned house and inscription shrine | [`src/logic/area_inscription_shrine.h`](../src/logic/area_inscription_shrine.h), [`src/logic/inscription_shrine.h`](../src/logic/inscription_shrine.h), [`src/logic/inscription_shrine.cpp`](../src/logic/inscription_shrine.cpp) |
 | Shop, inn and villagers' lines | [`src/logic/village_services.h`](../src/logic/village_services.h), [`src/logic/village_services.cpp`](../src/logic/village_services.cpp), [`src/shop.cpp`](../src/shop.cpp), [`src/shop_ui.cpp`](../src/shop_ui.cpp) |
-| Abbey and its brothers | [`src/logic/area_abbey.h`](../src/logic/area_abbey.h), [`src/logic/village_services.cpp`](../src/logic/village_services.cpp), [`assets/dialog/abbey.md`](../assets/dialog/abbey.md) |
+| Abbey and its brothers | [`src/logic/area_abbey.h`](../src/logic/area_abbey.h), [`src/logic/village_services.cpp`](../src/logic/village_services.cpp), [`assets/dialog/abbey.md`](../assets/dialog/abbey.md), [`assets/maps/abbey_interiors.tmx`](../assets/maps/abbey_interiors.tmx) |
 | South road, watchtower and companions | [`src/logic/south_road.h`](../src/logic/south_road.h), [`src/game.cpp`](../src/game.cpp) |
 | Debug starts | [`src/logic/debug_start.h`](../src/logic/debug_start.h), [`src/logic/debug_start.cpp`](../src/logic/debug_start.cpp) |
 | Overlay layer | [`src/overlay.h`](../src/overlay.h), [`src/overlay.cpp`](../src/overlay.cpp) |

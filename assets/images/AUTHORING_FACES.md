@@ -91,6 +91,15 @@ empty pair between two portraits.
 | 32 `NPC_AMBROSE` | Brother Ambrose | 17 (pair 2) | Male. Monk's hood; a drooping moustache and a short, square beard. Follows actor sprite row 36. |
 | 33 `NPC_LINUS` | Brother Linus | 17 (pair 1) | The same face as Perrin's. Follows actor sprite row 35. |
 | 34 `NPC_BENET` | Brother Benet | 17 (pair 3) | The same face as Hollis's. Follows actor sprite row 37. |
+| 35 `NPC_SIMEON` | Brother Simeon | 16 (pair 3) | The same face as Oswin's. Follows actor sprite row 36. |
+| 36 `NPC_MATTHIAS` | Brother Matthias | 17 (pair 3) | The same face as Hollis's. Follows actor sprite row 37. |
+| 37 `NPC_ODO` | Brother Odo | 17 (pair 1) | The same face as Perrin's. Follows actor sprite row 34. |
+| 38 `NPC_GILBERT` | Brother Gilbert | 17 (pair 3) | The same face as Hollis's. Follows actor sprite row 37. |
+| 39 `NPC_HUGH` | Brother Hugh | 17 (pair 0) | The same face as Wendel's. Follows actor sprite row 34. |
+| 40 `NPC_FABIAN` | Brother Fabian | 17 (pair 1) | The same face as Perrin's. Follows actor sprite row 35. |
+| 41 `NPC_ANSELM` | Brother Anselm | 17 (pair 2) | The same face as Ambrose's. Follows actor sprite row 36. |
+| 42 `NPC_BEDE` | Brother Bede | 17 (pair 3) | The same face as Hollis's. Follows actor sprite row 35. |
+| 43 `NPC_CUTHBERT` | Brother Cuthbert | 17 (pair 0) | The same face as Wendel's. Follows actor sprite row 37. |
 
 The brothers of the abbey wear one habit: a rounded hood with a turned hem around the face and
 a cowl over the shoulders. Their faces are fully lit and look kind and good with neutral

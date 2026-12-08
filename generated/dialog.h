@@ -33,6 +33,15 @@ DIALOG_BEAT void colm();
 DIALOG_BEAT void ambrose();
 DIALOG_BEAT void linus();
 DIALOG_BEAT void benet();
+DIALOG_BEAT void simeon();
+DIALOG_BEAT void matthias();
+DIALOG_BEAT void odo();
+DIALOG_BEAT void gilbert();
+DIALOG_BEAT void hugh();
+DIALOG_BEAT void fabian();
+DIALOG_BEAT void anselm();
+DIALOG_BEAT void bede();
+DIALOG_BEAT void cuthbert();
 
 } // namespace abbey
 

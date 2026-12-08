@@ -86,6 +86,12 @@ inline constexpr uint8_t SUNKEN_HALL_CHUNK_COLUMNS = 6;
 inline constexpr uint8_t SUNKEN_HALL_CHUNK_ROWS = 8;
 extern uint8_t const PROGMEM SUNKEN_HALL_TILES[];
 extern Area const PROGMEM SUNKEN_HALL_AREA;
+inline constexpr uint8_t ABBEY_INTERIORS_WIDTH = 115;
+inline constexpr uint8_t ABBEY_INTERIORS_HEIGHT = 12;
+inline constexpr uint8_t ABBEY_INTERIORS_CHUNK_COLUMNS = 15;
+inline constexpr uint8_t ABBEY_INTERIORS_CHUNK_ROWS = 3;
+extern uint8_t const PROGMEM ABBEY_INTERIORS_TILES[];
+extern Area const PROGMEM ABBEY_INTERIORS_AREA;
 inline constexpr uint8_t WORLD_MAP_SCALE = 2;
 inline constexpr uint8_t WORLD_MAP_PANEL_SIZE = 128;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
@@ -103,4 +109,5 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {11, 27, 19, 4, 5},
     {12, 46, 26, 6, 7},
     {13, 41, 29, 6, 8},
+    {14, 115, 12, 15, 3},
 };

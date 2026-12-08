@@ -121,8 +121,13 @@ keeps a quiet abbey. A church with a bell tower and a rose window stands over a 
 spring-fed fountain. The dormitory stands west of the court and the refectory east of it, and a
 few plain houses line a lane beyond. The brothers grow vegetables, keep bees, and tend the graves of
 those who came before them. Their emblem is a cross within a ring, which tops the church's roofs and
-marks the gravestones. Travelers are welcome to rest and eat. The doors are closed to the player for
-now.
+marks the gravestones. Travelers are welcome to rest and eat, and every door is open to them.
+
+Inside the church, three stained windows bearing the ring-cross stand over an altar and its candles,
+with a lectern, pews, and a long carpet down the nave, and the bell rope hangs in the tower beside
+it. The refectory has one long table and a kitchen beside it, and the dormitory a row of five beds.
+Of the houses along the lane, one is kept for guests, one is a scriptorium where books are copied
+and mended, one is a workshop with herbs drying and a cauldron on, and one is an infirmary.
 
 ## The marks
 
@@ -162,6 +167,15 @@ light flare and the creatures step out of the air. Nobody in the village knows w
 | Brother Ambrose | Keeps the graves clean, and the brothers still say each name. |
 | Brother Linus | Walks the road above the court to and fro, where his best thoughts come to him. |
 | Brother Benet | Strolls among the houses and likes the still evenings. |
+| Brother Simeon | The sacristan, who trims the wicks before the altar so that it is never dark there. |
+| Brother Matthias | At prayer between the pews, with his mind elsewhere. |
+| Brother Odo | Rings the bell for morning, noon, and dusk. |
+| Brother Gilbert | Stands by the refectory table, and does his talking before the silent meals. |
+| Brother Hugh | Cooks the stews, and has disagreed with Colm about salt for seven years. |
+| Brother Fabian | Sweeps the dormitory while the others are out. |
+| Brother Anselm | Copies an old herbal, one leaf a day. |
+| Brother Bede | Keeps the books of the scriptorium, and the roof over them. |
+| Brother Cuthbert | The infirmarian, who treats with willow bark, honey from Wendel, and sleep. |
 
 ## Story so far
 

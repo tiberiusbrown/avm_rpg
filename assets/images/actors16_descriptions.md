@@ -71,10 +71,10 @@ south-facing idle frame (column 6).
 | 15 | female | silver-gray, long, centre parting | none | no brows | Odile (`NPC_ODILE`) |
 | 32 | female | dark brown, long, ruffled | white headband | none | Nessa (`NPC_NESSA`) |
 | 33 | male | medium brown, short | wide-brimmed hat | satchel strap | Jory (`NPC_JORY`) |
-| 34 | male | hidden by the hood | white pointed hood | rope belt with a hanging end | Perrin, Colm |
-| 35 | male | hidden by the hood | white pointed hood | scapular seams down the robe | Hollis, Linus |
-| 36 | male | white beard; the rest hidden | white pointed hood | long beard and moustache | Oswin, Ambrose |
-| 37 | male | hidden by the hood | white pointed hood | mantle over the shoulders | Wendel, Benet |
+| 34 | male | hidden by the hood | white pointed hood | rope belt with a hanging end | Perrin, Colm, Odo, Hugh |
+| 35 | male | hidden by the hood | white pointed hood | scapular seams down the robe | Hollis, Linus, Fabian, Bede |
+| 36 | male | white beard; the rest hidden | white pointed hood | long beard and moustache | Oswin, Ambrose, Simeon, Anselm |
+| 37 | male | hidden by the hood | white pointed hood | mantle over the shoulders | Wendel, Benet, Matthias, Gilbert, Cuthbert |
 
 ## Rows
 

@@ -58,6 +58,53 @@ void benet() {
                                "are very still."));
 }
 
+void simeon() {
+    ::dialog_show(NPC_SIMEON, F("I trim the wicks before the altar every morning and every "
+                                "night, so it is never dark in here."));
+    ::dialog_show(NPC_SIMEON, F("Stay as long as you like. The quiet belongs to anyone who comes "
+                                "in."));
+}
+
+void matthias() {
+    ::dialog_show(NPC_MATTHIAS, F("Forgive me, my mind was elsewhere. May your road be a safe "
+                                  "one."));
+}
+
+void odo() {
+    ::dialog_show(NPC_ODO, F("One bell for morning, one for noon, and one when the light goes. "
+                             "My arms keep better time than my head does."));
+}
+
+void gilbert() {
+    ::dialog_show(NPC_GILBERT, F("We eat in silence, so I do all my talking beforehand. There is "
+                                 "always room at this table."));
+}
+
+void hugh() {
+    ::dialog_show(NPC_HUGH, F("Mind the pot. Colm bakes, I stew, and we have not agreed about "
+                              "salt in seven years."));
+}
+
+void fabian() {
+    ::dialog_show(NPC_FABIAN, F("Five beds, and not one of them quiet. I sweep while the others "
+                                "are out, to have the room to myself."));
+}
+
+void anselm() {
+    ::dialog_show(NPC_ANSELM, F("I am copying an old herbal, one leaf a day. Please don't lean "
+                                "on the desk."));
+}
+
+void bede() {
+    ::dialog_show(NPC_BEDE, F("Some of these books are older than the roof over them. We mend "
+                              "the roof so that the books will keep."));
+}
+
+void cuthbert() {
+    ::dialog_show(NPC_CUTHBERT, F("Willow bark for fevers, honey for cuts, and sleep for nearly "
+                                  "everything else. Wendel brings me the honey."));
+}
+
 } // namespace abbey
 
 namespace bram {

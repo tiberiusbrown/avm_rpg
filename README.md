@@ -325,7 +325,7 @@ walled by cliffs, water and woods. Across the bridge the road runs south to the 
 landslide, with a single branch west to the watchtower. The ruin stands at the eastern edge,
 past the pond. Defeating the guardian opens the road to the abandoned quarry and the southern
 lowlands. The south road crosses a stream and ends at an abbey in the southwest, where monks
-live among a church, houses, and gardens. The eastern
+live among a church, houses, and gardens, and every building can be entered. The eastern
 branch reaches a four-towered fortress where two bridges cross the river from the village.
 The river continues south past the settlement. The settlement's north road crosses it upstream
 into open meadow. Farther northeast, a timber bridge crosses a narrow channel to the west gate of a fortress
@@ -365,6 +365,7 @@ reports are verified by the full-LTO guest link.
   `tiles16_house_phase*.png`: the animation frames of the tiles. `assets/images/ambient16.png`:
   the ambient creatures. See [Environment animation](#environment-animation).
 - `assets/maps/village_interiors.tmx`: the inside of every house, entered through the house doors.
+  `abbey_interiors.tmx` holds the insides of the abbey's buildings.
 - `assets/maps/village_caves.tmx`: the lights-out cave, entered through a passage.
   `crystal_cave.tmx` is the crystal cave, and `laser_vault.tmx` and `inscription_shrine.tmx` are
   the dungeons near the village, one map to each, and `sunken_hall.tmx` is the hall under the fallen

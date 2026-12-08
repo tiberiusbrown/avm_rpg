@@ -45,11 +45,21 @@ enum NPC_ID : uint8_t {
     NPC_COLM,
     NPC_AMBROSE,
     NPC_LINUS, // Walks between the two ends of a path by turns.
-    NPC_BENET
+    NPC_BENET,
+    // The brothers indoors: three in the church and its tower, and the rest about the abbey.
+    NPC_SIMEON,   // The sacristan, before the altar.
+    NPC_MATTHIAS, // At prayer between the pews.
+    NPC_ODO,      // The bell ringer.
+    NPC_GILBERT,  // At the refectory table.
+    NPC_HUGH,     // In the kitchen.
+    NPC_FABIAN,   // In the dormitory.
+    NPC_ANSELM,   // The copyist, at a desk.
+    NPC_BEDE,     // Keeps the shelves of the scriptorium.
+    NPC_CUTHBERT  // The infirmarian.
 };
 // One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
-#define RPG_NPC_ID_LIMIT 35
+#define RPG_NPC_ID_LIMIT 44
 #endif
 inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 

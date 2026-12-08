@@ -147,6 +147,33 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
         case NPC_BENET:
             dialog::abbey::benet();
             break;
+        case NPC_SIMEON:
+            dialog::abbey::simeon();
+            break;
+        case NPC_MATTHIAS:
+            dialog::abbey::matthias();
+            break;
+        case NPC_ODO:
+            dialog::abbey::odo();
+            break;
+        case NPC_GILBERT:
+            dialog::abbey::gilbert();
+            break;
+        case NPC_HUGH:
+            dialog::abbey::hugh();
+            break;
+        case NPC_FABIAN:
+            dialog::abbey::fabian();
+            break;
+        case NPC_ANSELM:
+            dialog::abbey::anselm();
+            break;
+        case NPC_BEDE:
+            dialog::abbey::bede();
+            break;
+        case NPC_CUTHBERT:
+            dialog::abbey::cuthbert();
+            break;
         default:
             break;
     }

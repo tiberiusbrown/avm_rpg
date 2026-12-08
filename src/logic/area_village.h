@@ -359,6 +359,14 @@ inline constexpr HouseLink HOUSE_LINKS[] = {
     // The miners' dwelling by the southern mine.
     {positions::MinerDwellingDoor, positions::MinerDwellingExit,
      positions::MinerDwellingRoomsRegion},
+    // The abbey's buildings, whose insides share a map of their own (area_abbey.h).
+    {positions::ChurchDoor, positions::ChurchExit, positions::ChurchRoomsRegion},
+    {positions::RefectoryDoor, positions::RefectoryExit, positions::RefectoryRoomsRegion},
+    {positions::DormitoryDoor, positions::DormitoryExit, positions::DormitoryRoomsRegion},
+    {positions::ScriptoriumDoor, positions::ScriptoriumExit, positions::ScriptoriumRoomsRegion},
+    {positions::GuestHouseDoor, positions::GuestHouseExit, positions::GuestHouseRoomsRegion},
+    {positions::WorkshopDoor, positions::WorkshopExit, positions::WorkshopRoomsRegion},
+    {positions::InfirmaryDoor, positions::InfirmaryExit, positions::InfirmaryRoomsRegion},
 };
 
 // Declared and never defined. A door or exit that is missing from HOUSE_LINKS reaches this

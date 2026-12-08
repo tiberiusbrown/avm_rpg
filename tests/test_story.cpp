@@ -377,19 +377,19 @@ template <size_t... I> static void objects_stand_apart(std::index_sequence<I...>
         bool object;
     };
 
-    Site sites[80] = {};
+    Site sites[128] = {};
     unsigned count = 0;
     auto add = [&](NPC_ID id, auto const& locations) {
         bool object = npc_definition(id)->body == NPC_BODY_STATIC;
         for(TilePos at : locations)
             if(at != NO_LOCATION) {
-                CHECK(count < 80);
+                CHECK(count < 128);
                 sites[count++] = {at, object};
             }
     };
     (add((NPC_ID)(I + 1), LocationPolicy<(NPC_ID)(I + 1)>::locations), ...);
     for(unsigned i = 0; i < ENEMY_SPAWN_COUNT; ++i) {
-        CHECK(count < 80);
+        CHECK(count < 128);
         sites[count++] = {AuthoredEnemies::positions[i], false};
     }
     unsigned objects = 0;
@@ -1717,6 +1717,41 @@ static void residents() {
     CHECK(save_valid() && save_restore());
 }
 
+// The brothers indoors are in their rooms with a few words each, which change nothing, and a game
+// saved among them loads again.
+static void brothers_indoors() {
+    settled_game();
+
+    struct Brother {
+        NPC_ID id;
+        TilePos site;
+        int8_t dx, dy; // A floor cell beside the brother to speak from.
+        void (*beat)();
+    };
+
+    static Brother const BROTHERS[] = {
+        {NPC_SIMEON, positions::SimeonAltar, -1, 0, dialog::abbey::simeon},
+        {NPC_MATTHIAS, positions::MatthiasPews, -1, 0, dialog::abbey::matthias},
+        {NPC_ODO, positions::OdoBellRope, 0, 1, dialog::abbey::odo},
+        {NPC_GILBERT, positions::GilbertTable, 1, 0, dialog::abbey::gilbert},
+        {NPC_HUGH, positions::HughKitchen, 0, -1, dialog::abbey::hugh},
+        {NPC_FABIAN, positions::FabianDormitory, 0, -1, dialog::abbey::fabian},
+        {NPC_ANSELM, positions::AnselmDesk, 0, 1, dialog::abbey::anselm},
+        {NPC_BEDE, positions::BedeShelves, -1, 0, dialog::abbey::bede},
+        {NPC_CUTHBERT, positions::CuthbertInfirmary, 0, 1, dialog::abbey::cuthbert},
+    };
+    for(Brother const& brother : BROTHERS) {
+        stand({brother.site.area, (uint8_t)(brother.site.x + brother.dx),
+               (uint8_t)(brother.site.y + brother.dy)});
+        CHECK(player_terrain_clear(game.player.x, game.player.y) && npc_find(brother.id));
+        Game before = game;
+        talk(brother.id);
+        CHECK(spoke(brother.beat));
+        CHECK(game.gold == before.gold && !memcmp(&game.flags, &before.flags, sizeof(WorldFlags)));
+        CHECK(scene_allows_saving() && save_valid() && save_restore());
+    }
+}
+
 // Pressing A while standing on a tile and facing one way.
 static void press_from(TilePos from, DIRECTION facing) {
     stand(from, facing);
@@ -2614,9 +2649,9 @@ static void southern_mine() {
 static void saving_areas() {
     game_new();
     for(uint8_t area = 1; area <= NUM_AREAS; ++area) {
-        bool const friendly =
-            area == AREA_OUTDOOR || area == AREA_VILLAGE_INTERIORS || area == AREA_WATCHTOWER ||
-            area == AREA_BARN;
+        bool const friendly = area == AREA_OUTDOOR || area == AREA_VILLAGE_INTERIORS ||
+                              area == AREA_WATCHTOWER || area == AREA_BARN ||
+                              area == AREA_ABBEY_INTERIORS;
         game.area = area;
         CHECK(area_allows_saving(area) == friendly);
         PauseMenuView const menu =
@@ -2916,6 +2951,7 @@ int main() {
     lights_out_cave();
     laser_vault();
     residents();
+    brothers_indoors();
     shop();
     inn();
     inscription_shrine();

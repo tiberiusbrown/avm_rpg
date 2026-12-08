@@ -25,7 +25,7 @@ by_symbol = {m.symbol: m for m in maps}
 assert set(by_symbol) == {
     "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "LASER_VAULT",
     "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE", "BARN", "BARN_CELLAR", "SOUTHERN_MINE",
-    "SUNKEN_HALL"}
+    "SUNKEN_HALL", "ABBEY_INTERIORS"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -216,12 +216,15 @@ def check_ladder_wall_tops(area):
             assert y > 0, f"{area.symbol}: ladder at {(x, y)} has no wall top"
             above = area.data[(y - 1) * area.width + x]
             cap = area.tiles[above]
-            assert above in {0, 255} or (cap["symbol"].startswith("EDGE_") and cap["collision"] == 0xFFFF), (
+            assert above == 255 or (cap["symbol"].startswith("EDGE_") and cap["collision"] == 0xFFFF), (
                 f"{area.symbol}: ladder at {(x, y)} needs a one-cell wall top above it"
             )
 
 
 for area in maps:
+    # The void is unpainted. Cell 0x00 is blank until a tileset names it, so no map paints it.
+    if area.tiles[0]["symbol"] == "ATLAS_00":
+        assert 0 not in area.data, f"{area.symbol} paints the blank cell 0x00; leave the void unpainted"
     if area.tileset != "world":
         check_ladder_wall_tops(area)
 
@@ -520,7 +523,6 @@ def check_ground(area, origin):
 
     assert {0x06, 0x07, 0x16, 0x17} <= set(area.data), "outdoor floors vary across grass"
     assert {0x08, 0x09, 0x0A, 0x59} <= set(area.data), "outdoor floors use sparse grass too"
-    assert 0 not in area.data, "0x00 is a blank solid cell here, and no map paints it"
     assert 255 not in area.data, "the outdoor map has unpainted ground"
 
     # The player cannot reach the edge of the map, and every marker is reachable.
@@ -960,7 +962,6 @@ assert stamps.find("tileset").get("source") == "world.tsx" and stamps.find("tile
 stamp_cells = [int(gid) - 1 for gid in stamps.findtext("layer/data").split(",")]
 check_roof_joins(stamp_cells, int(stamps.get("width")), int(stamps.get("height")))
 
-assert 0 not in interiors.data, "interior void is left unpainted, as the outside sentinel"
 houses = sorted(name for name in buildings + dwellings
                 if f"{name}Exit" in names and names[f"{name}Exit"]["area"] == interiors.area)
 assert houses == ["AbandonedHouse", "Alden", "Eliza", "Garrick", "Inn", "Jory", "MinerDwelling",
@@ -973,49 +974,57 @@ for name in buildings:
     if name not in houses and f"{name}Exit" not in names:
         assert names[f"{name}Door"]["handler"] == "show_message"
         assert f"positions::{name}Door" in logic
-room_cells = {}
-for name in houses:
-    way_out = names[name + "Exit"]
-    assert way_out["handler"] == "leave_house"
-    x, y = way_out["tx"], way_out["ty"]
-    assert inside(x, y) == house_symbol["EDGE_TOP_EXIT"]
-    assert house[inside(x, y - 1)]["collision"] == 0
-    assert f"positions::{name}Door, positions::{name}Exit, positions::{name}RoomsRegion" in logic, (
-        f"{name} is missing from HOUSE_LINKS"
-    )
-    # The room: every cell the player's feet can stand on from the exit, and the floor they
-    # must reach. Furniture never walls off floor.
-    room = standing_tiles(Ground(interiors).walk((x, y - 1)))
-    room_cells[name] = room
-    region = cells_of(f"{name}Rooms")
-    for cell in region:
-        if house[inside(*cell)]["collision"] == 0:
-            assert cell in room, f"{name}: the floor at {cell} is walled off"
-    assert room - {(x, y)} <= region, f"{name}Rooms does not cover the house"
-assert len({frozenset(room) for room in room_cells.values()}) == len(houses), "two houses share a room"
-# No other interior is on screen from anywhere the player can stand. The view is 8x4
-# tiles around the player, and up to 9x5 when the camera is between tiles.
-painted = {
-    (x, y)
-    for y in range(interiors.height)
-    for x in range(interiors.width)
-    if inside(x, y) != 255
-}
-owner = {}
-for name, room in room_cells.items():
-    queue = deque(room)
-    while queue:
-        x, y = queue.popleft()
-        if (x, y) in owner or (x, y) not in painted:
-            continue
-        owner[(x, y)] = name
-        queue.extend((x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
-assert set(owner) == painted, "an interior cell belongs to no house"
-for name, room in room_cells.items():
-    for x, y in room:
-        for dx in range(-5, 6):
-            for dy in range(-3, 4):
-                assert owner.get((x + dx, y + dy), name) == name, f"{name} can see another interior"
+
+
+def check_house_rooms(area, houses):
+    """Each house of a shared interior map: its linked exit, floor that is all reachable, and no
+    other house on screen. Returns the cells the player stands on in each, and each painted cell's
+    house."""
+    def cell(x, y):
+        return area.data[y * area.width + x]
+
+    room_cells = {}
+    for name in houses:
+        way_out = names[name + "Exit"]
+        assert way_out["handler"] == "leave_house" and way_out["area"] == area.area
+        x, y = way_out["tx"], way_out["ty"]
+        assert cell(x, y) == house_symbol["EDGE_TOP_EXIT"]
+        assert area.tiles[cell(x, y - 1)]["collision"] == 0
+        assert f"positions::{name}Door, positions::{name}Exit, positions::{name}RoomsRegion" in logic, (
+            f"{name} is missing from HOUSE_LINKS"
+        )
+        # The room: every cell the player's feet can stand on from the exit, and the floor they
+        # must reach. Furniture never walls off floor.
+        room = standing_tiles(Ground(area).walk((x, y - 1)))
+        room_cells[name] = room
+        region = cells_of(f"{name}Rooms")
+        for inner in region:
+            if area.tiles[cell(*inner)]["collision"] == 0:
+                assert inner in room, f"{name}: the floor at {inner} is walled off"
+        assert room - {(x, y)} <= region, f"{name}Rooms does not cover the house"
+    assert len({frozenset(room) for room in room_cells.values()}) == len(houses), "two houses share a room"
+    # No other interior is on screen from anywhere the player can stand. The view is 8x4
+    # tiles around the player, and up to 9x5 when the camera is between tiles.
+    painted = {(x, y) for y in range(area.height) for x in range(area.width) if cell(x, y) != 255}
+    owner = {}
+    for name, room in room_cells.items():
+        queue = deque(room)
+        while queue:
+            x, y = queue.popleft()
+            if (x, y) in owner or (x, y) not in painted:
+                continue
+            owner[(x, y)] = name
+            queue.extend((x + dx, y + dy) for dx in (-1, 0, 1) for dy in (-1, 0, 1))
+    assert set(owner) == painted, "an interior cell belongs to no house"
+    for name, room in room_cells.items():
+        for x, y in room:
+            for dx in range(-5, 6):
+                for dy in range(-3, 4):
+                    assert owner.get((x + dx, y + dy), name) == name, f"{name} can see another interior"
+    return room_cells, owner
+
+
+room_cells, owner = check_house_rooms(interiors, houses)
 # Eliza's home is a kitchen and living room, with a bedroom for the rat.
 bedroom = cells_of("ElizaBedroom")
 assert bedroom <= cells_of("ElizaRooms") and position("RatNest") in bedroom & room_cells["Eliza"]
@@ -1090,6 +1099,66 @@ beside_brothers = standing_tiles(Ground(m, blocked=cloistered).walk(start))
 # A bare corner of a hive or a tree is no way anywhere, so only open floor counts.
 lost = {cell for cell in open_abbey - cloistered - beside_brothers if tiles[at(*cell)]["collision"] == 0}
 assert not lost, f"a brother closes a way to {sorted(lost)[:8]}"
+
+# The abbey's buildings share a map. Each has its door on the outdoor map, with open ground in
+# front of it, and follows the same room rules as the village's houses.
+abbey = by_symbol["ABBEY_INTERIORS"]
+ABBEY_BUILDINGS = ("Church", "Dormitory", "GuestHouse", "Infirmary", "Refectory", "Scriptorium", "Workshop")
+assert abbey.tileset == "house"
+assert sorted(name[:-4] for name, o in names.items()
+              if name.endswith("Exit") and o["area"] == abbey.area) == sorted(ABBEY_BUILDINGS)
+for name in ABBEY_BUILDINGS:
+    door = position(f"{name}Door")
+    assert names[f"{name}Door"]["area"] == m.area and names[f"{name}Door"]["handler"] == "enter_house"
+    assert at(*door) in door_tiles, f"{name}Door is not on a door tile"
+    assert (door[0], door[1] + 1) in open_abbey, f"the ground in front of {name}Door is not reachable"
+    assert (door[0], door[1] + 1) not in cloistered, f"a brother stands in the way into {name}"
+abbey_rooms, abbey_owner = check_house_rooms(abbey, ABBEY_BUILDINGS)
+spawn = names[abbey.spawn]
+assert abbey.tiles[abbey.data[spawn["ty"] * abbey.width + spawn["tx"]]]["collision"] == 0
+# The brothers indoors stand in their own rooms, and close no way there either: with every open
+# floor cell that one can reach blocked, the traveler still gets to all the rest.
+INDOORS = {"SIMEON": ("Church", "SimeonAltar"), "MATTHIAS": ("Church", "MatthiasPews"),
+           "ODO": ("Church", "OdoBellRope"), "GILBERT": ("Refectory", "GilbertTable"),
+           "HUGH": ("Refectory", "HughKitchen"), "FABIAN": ("Dormitory", "FabianDormitory"),
+           "ANSELM": ("Scriptorium", "AnselmDesk"), "BEDE": ("Scriptorium", "BedeShelves"),
+           "CUTHBERT": ("Infirmary", "CuthbertInfirmary")}
+occupied = {name: set() for name in ABBEY_BUILDINGS}
+for brother, (building, site) in INDOORS.items():
+    found = re.search(
+        rf"(?:Resident|Watcher)<NPC_{brother}, \d+(?:, NPC_WANDER, (\d+), (\d+)|, [A-Z]+)?>", abbey_logic)
+    assert found, f"{brother} is not placed"
+    leash_x, leash_y = (int(value or 0) for value in found.groups())
+    x, y = position(site)
+    assert names[site]["area"] == abbey.area and (x, y) in abbey_rooms[building], site
+    assert abbey.tiles[abbey.data[y * abbey.width + x]]["collision"] == 0, f"{site} is in something"
+    occupied[building] |= {((x * 16 + dx + 8) >> 4, (y * 16 + dy + 12) >> 4)
+                           for dx in range(-leash_x, leash_x + 1) for dy in range(-leash_y, leash_y + 1)}
+for building, taken in occupied.items():
+    floor_cells = {cell for cell in abbey_rooms[building]
+                   if abbey.tiles[abbey.data[cell[1] * abbey.width + cell[0]]]["collision"] == 0}
+    way_out = position(f"{building}Exit")
+    taken &= floor_cells
+    assert (way_out[0], way_out[1] - 1) not in taken, f"a brother stands before the exit of {building}"
+    reach = standing_tiles(Ground(abbey, blocked=taken).walk((way_out[0], way_out[1] - 1)))
+    lost = floor_cells - taken - reach
+    assert not lost, f"a brother closes a way in {building} to {sorted(lost)}"
+# Every room has something that moves and some bare floor, and the abbey's own pieces are all used.
+abbey_animated = {index for index, tile in abbey.tiles.items()
+                  if any(rows is not None for rows in tile["phases"])}
+for name in ABBEY_BUILDINGS:
+    cells = [cell for cell, owned in abbey_owner.items() if owned == name]
+    assert any(abbey.data[y * abbey.width + x] in abbey_animated for x, y in cells), f"{name} is still"
+    assert any(abbey.tiles[abbey.data[y * abbey.width + x]]["ambient"] == "floor"
+               for x, y in abbey_rooms[name]), f"{name} has no bare floor"
+used = {abbey.tiles[value]["symbol"] for value in abbey.data}
+for symbol, moves in (("PEW_LEFT", False), ("PEW_RIGHT", False), ("ALTAR_LEFT", True),
+                      ("ALTAR_MIDDLE", False), ("ALTAR_RIGHT", True), ("LECTERN", False),
+                      ("STAINED_GLASS", True), ("HERBS", True), ("BELL_ROPE", True),
+                      ("WRITING_DESK", False)):
+    assert symbol in used, f"the abbey has no {symbol}"
+    assert (house_symbol[symbol] in abbey_animated) == moves, symbol
+    assert house[house_symbol[symbol]]["collision"] != 0, symbol
 
 # The shop's counter stands across the room with floor behind it, reached round its end. The
 # keeper stands behind it, and every cell of it can be faced from the south.
@@ -1245,7 +1314,7 @@ def check_rugs(area):
 # The room model's walls, by tileset: the cells of the north wall row, which show a wall face
 # from the front, and the edge pieces around a room.
 WALL_ROWS = {
-    "house": set(range(0x10, 0x1C)) | set(range(0x20, 0x2E)) | set(range(0x30, 0x3B)),
+    "house": set(range(0x10, 0x1C)) | set(range(0x20, 0x30)) | set(range(0x30, 0x3B)) | {0x3E},
     "cave": set(range(0x10, 0x20)),
     "dungeon": (set(range(0x10, 0x24)) | set(range(0x40, 0x4A)) | {0x7B}) - {0x1C, 0x44},
 }
@@ -1260,10 +1329,10 @@ def check_north_walls(area):
     walls = WALL_ROWS[area.tileset]
 
     def cell(x, y):
-        return area.data[y * area.width + x] if y >= 0 else 0
+        return area.data[y * area.width + x] if y >= 0 else 255
 
     def room(value):
-        return value not in (0, 255) and value not in walls and value not in EDGE_CELLS
+        return value != 255 and value not in walls and value not in EDGE_CELLS
 
     for y in range(area.height):
         for x in range(area.width):
@@ -1283,10 +1352,10 @@ def check_wall_tops(area):
     walls = WALL_ROWS[area.tileset]
 
     def cell(x, y):
-        return area.data[y * area.width + x] if 0 <= x < area.width and y >= 0 else 0
+        return area.data[y * area.width + x] if 0 <= x < area.width and y >= 0 else 255
 
     def room(value):
-        return value not in (0, 255) and value not in walls and value not in EDGE_CELLS
+        return value != 255 and value not in walls and value not in EDGE_CELLS
 
     for y in range(1, area.height):
         for x in range(area.width):
@@ -1367,7 +1436,7 @@ for chimney, roof in (("ROOF_FLAT_CHIMNEY", 0xB5), ("ROOF_SLOPE_CHIMNEY", 0x92))
 # AUTHORING_DUNGEON.md. The three tilesets share their room pieces, cell for cell.
 INTERIOR_TILESETS = {
     "house": {
-        "named": 117,
+        "named": 127,
         "walkable": {
             "ARCHWAY", "DEBRIS", "FLOOR_SCRATCHES", "DOORMAT", "DOOR_OPEN", "EDGE_TOP_EXIT",
             "FLOOR_CHECKER",
@@ -1522,7 +1591,7 @@ for path in sorted((ROOT / "assets/images").glob("*.png")):
 # scene whole: one closed room whose floor can all be reached, the circle laid out around its
 # center marker, and something that moves on every screen.
 ritual = by_symbol["RITUAL"]
-assert ritual.tileset == "dungeon" and 0 not in ritual.data
+assert ritual.tileset == "dungeon"
 
 
 def chamber(x, y):
@@ -1570,7 +1639,7 @@ assert not niche & covered, "the boulder does not close the niche"
 assert entrance in standing_tiles(Ground(m, blocked={aside}).walk(below))
 
 caves = by_symbol["VILLAGE_CAVES"]
-assert caves.tileset == "cave" and 0 not in caves.data
+assert caves.tileset == "cave"
 assert {o["handler"] for o in caves.objects if o["handler"]} == {
     "lights_out_cave_plate", "open_chest", "show_state", "take_passage"}
 
@@ -1768,7 +1837,7 @@ assert [tiles[at(mine[0] + dx, mouth[1])]["symbol"] for dx in (-1, 1)] == ["TORC
 assert mine in standing_tiles(Ground(m).walk(mouth))
 
 dungeons = by_symbol["LASER_VAULT"]
-assert dungeons.tileset == "dungeon" and 0 not in dungeons.data
+assert dungeons.tileset == "dungeon"
 assert {o["handler"] for o in dungeons.objects if o["handler"]} == {
     "laser_vault_beam", "laser_vault_mirror", "open_chest", "show_message", "show_state",
     "take_passage"}
@@ -1902,7 +1971,7 @@ for x, y in opened:
 
 # The inscription shrine, under the abandoned house. The trapdoor and the ladder are its passage.
 shrine = by_symbol["INSCRIPTION_SHRINE"]
-assert shrine.tileset == "dungeon" and 0 not in shrine.data
+assert shrine.tileset == "dungeon"
 assert {o["handler"] for o in shrine.objects if o["handler"]} == {
     "inscription_shrine_cursed_floor", "inscription_shrine_hidden_wall",
     "inscription_shrine_ladder", "inscription_shrine_pedestal", "inscription_shrine_rune",
@@ -2022,7 +2091,7 @@ assert below_mouth in seen & standing_tiles(Ground(m, blocked=gate).walk(village
 assert mouth_cell in standing_tiles(Ground(m).walk(below_mouth))
 
 cave = by_symbol["CRYSTAL_CAVE"]
-assert cave.tileset == "cave" and 0 not in cave.data
+assert cave.tileset == "cave"
 assert {o["handler"] for o in cave.objects if o["handler"]} == {
     "crystal_cave_pulse_crystal", "crystal_cave_shockwaves", "crystal_cave_spikes",
     "crystal_cave_stone", "open_chest", "press_plate", "show_state", "take_passage"}
@@ -2345,7 +2414,7 @@ assert tiles[at(*beside_bram)]["collision"] == 0
 
 # The watchtower's one room, with Garrick and the cot.
 watchtower = by_symbol["WATCHTOWER"]
-assert watchtower.tileset == "house" and 0 not in watchtower.data
+assert watchtower.tileset == "house"
 assert {o["handler"] for o in watchtower.objects if o["handler"]} == {"leave_house", "watchtower_cot"}
 exit_cell = position("WatchtowerExit")
 room = standing_tiles(Ground(watchtower).walk((exit_cell[0], exit_cell[1] - 1)))

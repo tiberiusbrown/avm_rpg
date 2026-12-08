@@ -399,11 +399,15 @@ template <> struct MapHandlers<1> {
     MapSite<positions::BramDoor, MapOperation_show_message>,
     MapSite<positions::BramSign, MapOperation_show_message>,
     MapSite<positions::CampRemains, MapOperation_show_message>,
+    MapSite<positions::ChurchDoor, MapOperation_enter_house>,
     MapSite<positions::CrystalCaveEntrance, MapOperation_take_passage>,
+    MapSite<positions::DormitoryDoor, MapOperation_enter_house>,
     MapSite<positions::ElizaDoor, MapOperation_enter_house>,
     MapSite<positions::ElizaSign, MapOperation_show_message>,
     MapSite<positions::GarrickDoor, MapOperation_garrick_door>,
     MapSite<positions::GarrickSign, MapOperation_show_message>,
+    MapSite<positions::GuestHouseDoor, MapOperation_enter_house>,
+    MapSite<positions::InfirmaryDoor, MapOperation_enter_house>,
     MapSite<positions::InnDoor, MapOperation_enter_house>,
     MapSite<positions::InnSign, MapOperation_show_message>,
     MapSite<positions::JoryDoor, MapOperation_enter_house>,
@@ -433,9 +437,11 @@ template <> struct MapHandlers<1> {
     MapSite<positions::MineMarkingSouthWest, MapOperation_mine_mark_south_west>,
     MapSite<positions::MinerDwellingDoor, MapOperation_enter_house>,
     MapSite<positions::NessaCaller, MapOperation_nessa_call>,
+    MapSite<positions::RefectoryDoor, MapOperation_enter_house>,
     MapSite<positions::RuinPillar, MapOperation_show_message>,
     MapSite<positions::RuinsMark, MapOperation_decor_scorch_north_west>,
     MapSite<positions::RunicCaveEntrance, MapOperation_take_passage>,
+    MapSite<positions::ScriptoriumDoor, MapOperation_enter_house>,
     MapSite<positions::ShopDoor, MapOperation_enter_house>,
     MapSite<positions::ShopSign, MapOperation_show_message>,
     MapSite<positions::SouthRoadChest, MapOperation_open_chest>,
@@ -444,6 +450,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::SunkenHallEntrance, MapOperation_sunken_hall_entrance>,
     MapSite<positions::WatchtowerDoor, MapOperation_enter_house>,
     MapSite<positions::WatchtowerSign, MapOperation_show_message>,
+    MapSite<positions::WorkshopDoor, MapOperation_enter_house>,
     MapSite<GENERATED_TILE_1_70_0, MapOperation_decor_scorch_north_east>,
     MapSite<GENERATED_TILE_1_71_0, MapOperation_decor_scorch_south_west>,
     MapSite<GENERATED_TILE_1_72_0, MapOperation_decor_scorch_south_east>,
@@ -1365,5 +1372,16 @@ template <> struct MapHandlers<13> {
     MapSite<positions::SunkenSliderRoomRegion.tile_at(11, 6), MapOperation_sunken_sliders>,
     MapSite<positions::SunkenSplitter, MapOperation_show_message>,
     MapSite<positions::SunkenWebArch, MapOperation_sunken_web_arch>
+>;
+};
+template <> struct MapHandlers<14> {
+    using type = TypeList<
+    MapSite<positions::ChurchExit, MapOperation_leave_house>,
+    MapSite<positions::DormitoryExit, MapOperation_leave_house>,
+    MapSite<positions::GuestHouseExit, MapOperation_leave_house>,
+    MapSite<positions::InfirmaryExit, MapOperation_leave_house>,
+    MapSite<positions::RefectoryExit, MapOperation_leave_house>,
+    MapSite<positions::ScriptoriumExit, MapOperation_leave_house>,
+    MapSite<positions::WorkshopExit, MapOperation_leave_house>
 >;
 };
