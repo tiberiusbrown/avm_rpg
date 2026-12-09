@@ -742,23 +742,23 @@ void farewell() {
 }
 
 void rub_east() {
-    ::dialog_show(NPC_ALDEN, F("The grass is scorched in rings. I press the paper down and rub "
-                               "until the charcoal takes the lines."));
+    ::dialog_show(NPC_ALDEN, F("Rings and a pointed figure, burned into the meadow. Time to "
+                               "record this marking."));
 }
 
 void rub_oak() {
-    ::dialog_show(NPC_ALDEN, F("The great oak leans over it, and the burn is fresh. The paper "
-                               "takes every stroke."));
+    ::dialog_show(NPC_ALDEN, F("Another one, right under the great oak. I'd better get the "
+                               "rubbing for this marking."));
 }
 
 void rub_quarry() {
-    ::dialog_show(NPC_ALDEN, F("The quarry stone has cracked under the burn. I lay the paper "
-                               "over it and rub with care."));
+    ::dialog_show(NPC_ALDEN, F("The burn has cracked the quarry stone. Time to take a careful "
+                               "rubbing of this marking."));
 }
 
 void rub_ruins() {
-    ::dialog_show(NPC_ALDEN, F("Under the burn the ruin's stone is carved with an older ring. I "
-                               "copy the two together."));
+    ::dialog_show(NPC_ALDEN, F("An older ring is carved under the burn. Edda will want both in "
+                               "the rubbing."));
 }
 
 void rubbed_all() {
@@ -792,7 +792,36 @@ void anselm_thanks() {
 
 void copies_taken() {
     ::dialog_show(NPC_ANSELM, F("Hm. I will not leave these on a desk where anyone might read "
-                                "them. The abbot is in the church, and I will go to him now."));
+                                "them."));
+    ::dialog_show(NPC_ANSELM, F("You carried them this far, traveler, so walk with me the rest "
+                                "of the way. Speak to no one on the road."));
+    ::dialog_show(NPC_ALDEN, F("Where are we going?"));
+    ::dialog_show(NPC_ANSELM, F("To the one man who ought to see them first."));
+}
+
+void copies_arrive() {
+    ::dialog_show(NPC_OSWIN, F("Brother Anselm? You seem to be in a hurry this fine morning."));
+    ::dialog_show(NPC_ANSELM, F("Father Abbot... I have something that cannot wait until "
+                                "evening, and little that I can say of it in the open air."));
+}
+
+void copies_read() {
+    ::dialog_show(NPC_OSWIN, F("Four rings. And each one broken in the same place."));
+    ::dialog_show(NPC_ANSELM, F("The same pattern every time, Father. The same turn of the pen."));
+    ::dialog_show(NPC_OSWIN, F("Yes.... I see it. I had hoped never to see this again. But I "
+                               "must be certain. This will take me some time."));
+    ::dialog_show(NPC_ANSELM, F("Nor I. What shall we do? What can we do?"));
+    ::dialog_show(NPC_OSWIN, F("Not here. We need not trouble our visitors with such worry."));
+}
+
+void copies_charge() {
+    ::dialog_show(NPC_OSWIN, F("Traveler, the abbey owes you more than it can say. I ask you to "
+                               "keep this as you would keep a confession."));
+    ::dialog_show(NPC_ALDEN, F("What of the creatures at the marks? They are growing in number, "
+                               "and they'll not wait for our research."));
+    ::dialog_show(NPC_OSWIN, F("No indeed.... That is why I mean to be certain soon. Go in "
+                               "peace, and go carefully."));
+    ::dialog_show(NPC_OSWIN, F("Come, Brother."));
 }
 
 void anselm_after() {

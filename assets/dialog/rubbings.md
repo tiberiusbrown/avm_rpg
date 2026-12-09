@@ -60,16 +60,16 @@ EDDA: Take these to Brother Anselm, in the abbey's scriptorium, and tell him I s
 EDDA: Brother Anselm will know more of that stroke than I do. Hm. Come and tell me what he says.
 
 ## rub_east
-ALDEN: The grass is scorched in rings. I press the paper down and rub until the charcoal takes the lines.
+ALDEN: Rings and a pointed figure, burned into the meadow. Time to record this marking.
 
 ## rub_oak
-ALDEN: The great oak leans over it, and the burn is fresh. The paper takes every stroke.
+ALDEN: Another one, right under the great oak. I'd better get the rubbing for this marking.
 
 ## rub_quarry
-ALDEN: The quarry stone has cracked under the burn. I lay the paper over it and rub with care.
+ALDEN: The burn has cracked the quarry stone. Time to take a careful rubbing of this marking.
 
 ## rub_ruins
-ALDEN: Under the burn the ruin's stone is carved with an older ring. I copy the two together.
+ALDEN: An older ring is carved under the burn. Edda will want both in the rubbing.
 
 ## rubbed_all
 ALDEN: That makes four. Edda will want to see these.
@@ -94,7 +94,38 @@ ANSELM: Say nothing in the court until I have spoken with him. And thank you, tr
 ANSELM: Go carefully. If what I fear is true, these were not the last seals to break.
 
 ## copies_taken
-ANSELM: Hm. I will not leave these on a desk where anyone might read them. The abbot is in the church, and I will go to him now.
+ANSELM: Hm. I will not leave these on a desk where anyone might read them.
+
+ANSELM: You carried them this far, traveler, so walk with me the rest of the way. Speak to no one on the road.
+
+ALDEN: Where are we going?
+
+ANSELM: To the one man who ought to see them first.
+
+## copies_arrive
+OSWIN: Brother Anselm? You seem to be in a hurry this fine morning.
+
+ANSELM: Father Abbot... I have something that cannot wait until evening, and little that I can say of it in the open air.
+
+## copies_read
+OSWIN: Four rings. And each one broken in the same place.
+
+ANSELM: The same pattern every time, Father. The same turn of the pen.
+
+OSWIN: Yes.... I see it. I had hoped never to see this again. But I must be certain. This will take me some time.
+
+ANSELM: Nor I. What shall we do? What can we do?
+
+OSWIN: Not here. We need not trouble our visitors with such worry.
+
+## copies_charge
+OSWIN: Traveler, the abbey owes you more than it can say. I ask you to keep this as you would keep a confession.
+
+ALDEN: What of the creatures at the marks? They are growing in number, and they'll not wait for our research.
+
+OSWIN: No indeed.... That is why I mean to be certain soon. Go in peace, and go carefully.
+
+OSWIN: Come, Brother.
 
 ## anselm_after
 ANSELM: The abbot has the copies. Until he speaks, I would ask you to say nothing. Hm. Go carefully, traveler.

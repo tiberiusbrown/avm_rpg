@@ -681,15 +681,26 @@ the traveler to say nothing until he has spoken with the abbot.
 
 **The rubbing scene** is the same at all four marks, and plays where the traveler stands. The view
 centers on the mark, whose four scorch frames the scene lays itself, and the traveler stands on its
-lower left cell and rubs: six strokes, the traveler facing east and west in turn, each with a scrape.
-Then the traveler says what the mark shows (`rub_east`, `rub_oak`, `rub_quarry` or `rub_ruins`), and
-the fourth copy also says `rubbed_all`. The scene has no creatures; those beside a mark are the
+lower left cell. The traveler first says what is to be done with the mark, in the third person and
+in the traveler's own voice (`rub_east`, `rub_oak`, `rub_quarry` or `rub_ruins`: "Time to record this
+marking"), then rubs: six strokes, the traveler facing east and west in turn, each with a scrape. The
+fourth copy ends with `rubbed_all`. The scene has no creatures; those beside a mark are the
 world's, and a fight with them comes first, since a contact battle is fought before a scene plays.
 
-**The copies scene** is in the scriptorium. Anselm sits at his desk with the traveler before him and
-says that he will not leave the copies there: the abbot is in the church. He walks out of the door of
-the scriptorium (`ScriptoriumExit`) with them, the traveler turns to watch him go, and the door
-closes.
+**The copies scene** has three parts, and about a minute of play. In the scriptorium, Anselm sits at
+his desk with the traveler before him, says that he will not leave the copies on it, and asks the
+traveler to walk with him and speak to no one (`copies_taken`), then goes out of the door
+(`ScriptoriumExit`) with the traveler a few steps behind. After a fade the two come out onto the
+grass below the scriptorium's door and cross the abbey's court, Anselm leading and the camera with
+them: along the grass, up to the road, west along it to the path, down the path to the court and
+across it. Abbot Oswin waits before the church door, in the scene a tile below and two from the
+door (`ChurchDoor`). Anselm stops beside him with the traveler behind, all three in a row, and gives
+him the copies. The two brothers speak around what they both fear, and neither names the brother
+whose hand it seems to be (`copies_arrive`, `copies_read`); the abbot asks the traveler to keep it
+as a confession, and takes Anselm into the church (`copies_charge`). The traveler is left in the
+court, and the scene fades out. The scene never changes the saved game, so afterward the traveler
+is back in the scriptorium and Oswin at his post by the door. Anselm and Oswin share the elder
+monk sprite (row 36), as they do in the world.
 
 - **Objectives:** "Copy the four marks", then "Show Edda the copies", then "Take the copies to Anselm".
 - **Markers:** the first mark still to copy, in the order east, oak, quarry, ruins (nearest to
@@ -1997,8 +2008,8 @@ The content test checks that every cell is plain grass on reachable ground (the 
 their own ground), that each new mark lies within one 8x4 chunk, that each guard stands within three
 cells of its mark on open ground, and that no scorch lies outside the four. With three companions in the
 meadow, the quest taken and the creatures beside the mark, the worst frame measured is 255,361 cycles
-over 128 frames. The scenes' worst frames, from the device suite, are 300,528 for the rubbing, 306,857
-for the forging and 314,427 for the copies (docs/performance.md).
+over 128 frames. The scenes' worst frames, from the device suite, are 300,528 for the rubbing, 306,893
+for the forging and 305,576 for the copies (docs/performance.md).
 
 ## 8. Global invariants and design extension checklist
 

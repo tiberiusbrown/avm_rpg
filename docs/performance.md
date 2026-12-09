@@ -1392,12 +1392,14 @@ include the exploration frame before each scene, the fades and the dialog panels
 
 | Scene | Frames | Average cycles | Worst frame |
 | --- | ---: | ---: | ---: |
-| Rubbing (the ruin's mark, with its two lines) | 424 | 134,385 | 300,528 |
-| Forging (Ulf, five blows, sparks) | 457 | 117,285 | 306,857 |
-| Copies (the whole conversation, quest panels and the scene) | 1,334 | 54,690 | 314,427 |
+| Rubbing (the ruin's mark, with its line before the strokes) | 425 | 136,006 | 300,528 |
+| Forging (Ulf, five blows, sparks) | 457 | 117,708 | 306,893 |
+| Copies (the conversation, quest panels, and the scene: the room, the walk across the court, the abbot) | 3,357 | 73,886 | 305,576 |
 
 The worst frames match the opening's 297,406, so they are the world's, not the scenes': the frame
-that fades the world out and the frame with a dialog panel over the scene. The decal that shows a
+that fades the world out and the frame with a dialog panel over the scene. The copies scene's walk
+across the court scrolls the outdoor map for about nine seconds, one tile window reload for each
+tile crossed, and costs no more than its dialog frames. The decal that shows a
 mark is four overlay sprites drawn under the actors. The stage grew by three bytes for it, within
 the share of the runtime workspace that the battle fixes, so static RAM stayed at 809 bytes, and the
 complete stack bound stayed at 254 bytes. The 216 world flags still fill 27 bytes.

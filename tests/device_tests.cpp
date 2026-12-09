@@ -3613,9 +3613,10 @@ static void verify_scenes(Device& d, fs::path const& out) {
         d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); },
         "the copies scene did not end", out / "scenes" / "copies");
     d.advance(0, 4800000);
-    require(lines == 1 && d.prompt() == DIALOG_CLOSED && d.state().gold == gold &&
+    // Fifteen boxes are spoken: in the scriptorium, on meeting the abbot, and after he has read.
+    require(lines >= 15 && d.prompt() == DIALOG_CLOSED && d.state().gold == gold &&
                 d.state().area == AREA_ABBEY_INTERIORS,
-            "Anselm did not speak once and leave, or the scene paid again");
+            "Anselm did not walk the traveler to the abbot and speak, or the scene paid again");
     report_frames("copies_cutscene", d);
     leave_house(d, positions::ScriptoriumExit);
 

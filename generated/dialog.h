@@ -443,6 +443,9 @@ DIALOG_BEAT void anselm_reads();
 DIALOG_BEAT void anselm_asks();
 DIALOG_BEAT void anselm_thanks();
 DIALOG_BEAT void copies_taken();
+DIALOG_BEAT void copies_arrive();
+DIALOG_BEAT void copies_read();
+DIALOG_BEAT void copies_charge();
 DIALOG_BEAT void anselm_after();
 
 } // namespace rubbings

@@ -9,10 +9,11 @@
 
 #include <avm.h>
 
-// The traveler steps onto a burned mark with the paper in hand and takes the rubbing: the paper
-// goes down, the charcoal goes back and forth, and the traveler says what the mark shows. The same
-// scene serves all four marks, each in its own place on the map. The scene has no creatures: the
-// ones that guard a mark are the world's, and the traveler is among them only after it.
+// The traveler steps onto a burned mark with the paper in hand and takes the rubbing: the traveler
+// says what the mark is and that it must be recorded, the paper goes down, and the charcoal goes
+// back and forth. The same scene serves all four marks, each in its own place on the map. The scene
+// has no creatures: the ones that guard a mark are the world's, and the traveler is among them
+// only after it.
 
 namespace {
 
@@ -20,7 +21,7 @@ constexpr uint8_t ALDEN = 0, ALDEN_ROW = 0;
 // The charcoal goes back and forth, and each stroke scrapes.
 constexpr uint8_t STROKES = 6, STROKE_FRAMES = 14;
 
-// What the traveler sees in the mark at `site`.
+// What the traveler says of the mark at `site`, before taking the rubbing.
 RPG_NOINLINE void remark(uint8_t site) {
     switch(site) {
         case RUBBING_EAST:
@@ -58,6 +59,9 @@ bool cutscene_rubbing() {
     if(!cutscene_fade_in(5) || !cutscene_wait(24))
         return false;
 
+    remark(site);
+    if(!cutscene_wait(12))
+        return false;
     for(uint8_t stroke = 0; stroke < STROKES; ++stroke) {
         cutscene_face(ALDEN, stroke & 1 ? WEST : EAST);
         sfx_play(SFX_SCRAPE_OPEN);
@@ -67,7 +71,6 @@ bool cutscene_rubbing() {
     cutscene_face(ALDEN, NORTH);
     if(!cutscene_wait(20))
         return false;
-    remark(site);
     if(last_to_copy(site))
         dialog::rubbings::rubbed_all();
     return cutscene_wait(10) && cutscene_fade_out(5);
