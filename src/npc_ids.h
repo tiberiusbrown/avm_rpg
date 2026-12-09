@@ -56,13 +56,14 @@ enum NPC_ID : uint8_t {
     NPC_ANSELM,   // The copyist, at a desk.
     NPC_BEDE,     // Keeps the shelves of the scriptorium.
     NPC_CUTHBERT, // The infirmarian.
-    // Stonehaven's smith, and the veteran who becomes a companion.
-    NPC_ULF, // The smith, behind the counter of the smithy.
-    NPC_VOSS // The veteran, in his rooms, and a companion.
+    // Stonehaven's smith, the veteran who becomes a companion, and the archivist.
+    NPC_ULF,  // The smith, behind the counter of the smithy.
+    NPC_VOSS, // The veteran, in his rooms, and a companion.
+    NPC_EDDA  // The archivist, beside the writing desk of the Archive.
 };
 // One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
-#define RPG_NPC_ID_LIMIT 46
+#define RPG_NPC_ID_LIMIT 47
 #endif
 inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 

@@ -2,7 +2,7 @@
 
 **Save format:** `SAVE_VERSION = 43`
 
-**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, Clear the Mine, The Lost Explorer and Cold Iron.
+**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, Clear the Mine, The Lost Explorer, Cold Iron and Rubbings.
 
 ## 0. Purpose and authority
 
@@ -134,8 +134,9 @@ means no identity.
 | `NPC_CUTHBERT` | 43 | Fixed character, standing and facing north, sprite row 37 | `CuthbertInfirmary` |
 | `NPC_ULF` | 44 | Fixed character, keeper behind the smithy's counter, sprite row 6 | `UlfForge`, in the Stonehaven smithy. Gives Cold Iron (§2.9) |
 | `NPC_VOSS` | 45 | Fixed character, standing and facing south, sprite row 4 | `VossQuarters`, in the veteran's rooms of Stonehaven. Duels the traveler, then may join (§6.5) |
+| `NPC_EDDA` | 46 | Fixed character, standing and facing south, sprite row 15 | `EddaTable`, beside the writing desk of the Stonehaven Archive. Gives Rubbings (§2.10) |
 
-`NPC_ID_LIMIT = 46`. Enemy identities start at 46. Identities 224–255 are reserved for manually
+`NPC_ID_LIMIT = 47`. Enemy identities start at 47. Identities 224–255 are reserved for manually
 managed static objects in the live pool.
 
 The keepers, guests and villagers are **fixed characters**: they never yield to the player. A
@@ -171,8 +172,9 @@ frame casts at most one actor, only off screen.
 | `QUEST_CLEAR_THE_MINE` | 5 | `src/quests/clear_the_mine.h` | `FLAG_MINE_QUEST_REPORTED` |
 | `QUEST_LOST_EXPLORER` | 6 | `src/quests/lost_explorer.h` | `FLAG_EXPLORER_REPORTED` |
 | `QUEST_COLD_IRON` | 7 | `src/quests/cold_iron.h` | `FLAG_COLD_IRON_REPORTED` |
+| `QUEST_RUBBINGS` | 8 | `src/quests/rubbings.h` | `FLAG_RUBBINGS_REPORTED` |
 
-`QUEST_ID_LIMIT = 8`. The Journal lists the tracked quest first, then the other active quests,
+`QUEST_ID_LIMIT = 9`. The Journal lists the tracked quest first, then the other active quests,
 then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
@@ -230,7 +232,7 @@ The world flag indices are for save format 43.
 | 161 | `FLAG_MINE_LIGHTS_OUT_SOLVED` | All sixteen plates of the mine's lights-out board down at once | Opens the side gate and locks the board (§7.13) |
 | 162 | `FLAG_MINE_LIGHTS_OUT_LOOTED` | Opening the chest behind the side gate | The chest stays open and empty |
 | 163 | `FLAG_MINE_SHORTCUT` | Stepping on the plate of the rats' chamber | The plate stays down and the shortcut gate stays open |
-| 164–171 | `FLAG_ENEMY_LATE_FIRST` + 0–7 | Victory against an authored map enemy | Defeat slots for spawn indices 32–39, after the mine's flags. The rats' group is spawn 32 (bit 164), the sunken hall's spiders are spawns 33 and 34 (bits 165 and 166), and the duel with Voss is spawn 35 (bit 167), which is the record that Voss was beaten (§6.5) |
+| 164–171 | `FLAG_ENEMY_LATE_FIRST` + 0–7 | Victory against an authored map enemy | Defeat slots for spawn indices 32–39, after the mine's flags. The rats' group is spawn 32 (bit 164), the sunken hall's spiders are spawns 33 and 34 (bits 165 and 166), the duel with Voss is spawn 35 (bit 167), which is the record that Voss was beaten (§6.5), and the creatures of the meadow mark are spawn 36 (bit 168) |
 | 172 | `FLAG_EXPLORER_STARTED` | Nessa's request (`quest_start`) | The Lost Explorer active; shows and opens the way into the sunken hall; moves Nessa back to the barn |
 | 173 | `FLAG_SUNKEN_BLOCKS_SOLVED` | The push that sets the third block on a seal | Opens the block chamber's gate and holds the blocks on their seals; requires `EXPLORER_STARTED` |
 | 174 | `FLAG_SUNKEN_LIGHT_SOLVED` | The turn or push that lights both crystals | Opens the light chamber's gate and holds the mirrors and shutters; requires `SUNKEN_BLOCKS_SOLVED` |
@@ -244,9 +246,16 @@ The world flag indices are for save format 43.
 | 193 | `FLAG_COLD_IRON_REPORTED` | Ulf forges the Iron Fang from the ore | Completes the quest; requires `COLD_IRON_ORE` |
 | 194 | `FLAG_VOSS_MET` | The first conversation with Voss | Later conversations skip his introduction |
 | 195–206 | `FLAG_VOSS_RECORD_FIRST` + 0–11 | `party_dismiss`; cleared by `party_recruit` | Voss's level and perk ranks while out of the party (§5.1) |
+| 207 | `FLAG_RUBBINGS_STARTED` | Accepting Edda's paper (`quest_start`) | Rubbings active until `FLAG_RUBBINGS_REPORTED`; the marks take copies; the creatures of the meadow mark appear |
+| 208 | `FLAG_RUBBED_EAST` | A on the mark in the meadow north of Stonehaven | The mark is copied; requires `RUBBINGS_STARTED` |
+| 209 | `FLAG_RUBBED_OAK` | A on the mark by the great oak | As above |
+| 210 | `FLAG_RUBBED_QUARRY` | A on the mark on the quarry's terrace | As above |
+| 211 | `FLAG_RUBBED_RUINS` | A on the mark among the ruin's stones | As above |
+| 212 | `FLAG_RUBBINGS_SHOWN` | Edda reads the four copies against her register | Requires all four copies |
+| 213 | `FLAG_RUBBINGS_REPORTED` | Brother Anselm reads them | Completes the quest; requires `RUBBINGS_SHOWN` |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 138`,
-`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 207`. The flag set occupies 26 bytes.
+`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 214`. The flag set occupies 27 bytes.
 The mine's skeleton, goblins, and rats are spawns 30, 31, and 32 (bits 152, 153, and 164).
 Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 the Stone Guardian's (§6.3).
 
@@ -294,9 +303,10 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current development format, 43. Format 43 adds `NPC_ULF` and `NPC_VOSS`, which move every enemy
-  identity up by two, `QUEST_COLD_IRON`, four world flags and Voss's 12-bit record, which widen
-  the flag set to 26 bytes, and one appended enemy spawn (the duel with Voss). Format 42 adds `AREA_ABBEY_INTERIORS` and the nine brothers
+  current development format, 43. Format 43 adds `NPC_ULF`, `NPC_VOSS` and `NPC_EDDA`, which move
+  every enemy identity up by three, `QUEST_COLD_IRON` and `QUEST_RUBBINGS`, ten world flags and
+  Voss's 12-bit record, which widen the flag set to 27 bytes, and two appended enemy spawns (the duel
+  with Voss and the meadow mark's creatures). Format 42 adds `AREA_ABBEY_INTERIORS` and the nine brothers
   indoors (`NPC_SIMEON`–`NPC_CUTHBERT`), which move every enemy identity up by nine. Format 41 adds
   the eight brothers of the abbey
   (`NPC_OSWIN`–`NPC_BENET`), which move every enemy identity up by eight, and rebuilds the southwest
@@ -621,6 +631,34 @@ the landslide. Tobin is never a companion, so he is always at his post.
 - **Invariants:** `COLD_IRON_REPORTED => COLD_IRON_ORE => COLD_IRON_STARTED`. A load rejects a
   save that violates either.
 
+### 2.10 `QUEST_RUBBINGS` — Rubbings
+
+Logic: `src/quests/rubbings.cpp`, `src/logic/area_marks.h`; words: `assets/dialog/rubbings.md`. Giver:
+Edda, the archivist, at `EddaTable` beside the writing desk of the Stonehaven Archive. No flag
+prerequisite: the Archive's door opens at any time (§7.16). The marks are scenery until the paper is
+in hand (§7.17). The quest ends at the abbey, with Brother Anselm at `AnselmDesk` in the scriptorium.
+
+| State or transition | Requirements | Action / result |
+|---|---|---|
+| Start | Talk to Edda before `RUBBINGS_STARTED` | `offer` and a yes/no choice. Yes: `accept`; `quest_start` and `quest_select`; set `FLAG_RUBBINGS_STARTED`. No: `decline`, and the offer repeats |
+| Waiting | Talk to Edda after the start, before all four are copied | One line (`waiting`) |
+| A copy | After the start, face a mark and press A (§7.17) | The site's line (`rub_east`, `rub_oak`, `rub_quarry` or `rub_ruins`); set the site's flag. The fourth also says `rubbed_all`. A mark already copied says `copied` |
+| The reading | Talk to Edda with all four copied, before `RUBBINGS_SHOWN` | `reading`; set `FLAG_RUBBINGS_SHOWN`. She sends the traveler to Anselm |
+| After the reading | Talk to Edda after `RUBBINGS_SHOWN` | `farewell`; no state changes |
+| Anselm before | Talk to Anselm before `RUBBINGS_SHOWN` | His usual words (`dialog::abbey::anselm`) |
+| Anselm reads | Talk to Anselm after `RUBBINGS_SHOWN`, before `RUBBINGS_REPORTED` | `anselm_reads`; set `FLAG_RUBBINGS_REPORTED`; `anselm_asks`; the reward, whose panels show as soon as Anselm hands it over; `anselm_thanks` |
+| After | Talk to Anselm after `RUBBINGS_REPORTED` | `anselm_after`; no state changes |
+
+The marks may be copied in any order, and the quest gives no other lead: it ends with Anselm asking
+the traveler to say nothing until he has spoken with the abbot.
+
+- **Objectives:** "Copy the four marks", then "Show Edda the copies", then "Take the copies to Anselm".
+- **Markers:** the first mark still to copy, in the order east, oak, quarry, ruins (nearest to
+  Stonehaven first); then Edda; then, once she has read the copies, Anselm at his desk.
+- **Reward:** 30 XP per party member and 60 G, once.
+- **Invariants:** `RUBBINGS_REPORTED => RUBBINGS_SHOWN => ` all four copies, and each copy `=>
+  RUBBINGS_STARTED`. A load rejects a save that violates any of them.
+
 ## 3. NPC conversations and signs
 
 | Target | Result |
@@ -632,11 +670,12 @@ the landslide. Tobin is never a companion, so he is always at his post.
 | Nessa, Jory | §2.8 |
 | Tobin, Hale | Three lines each, by the state of Clear the Mine (§2.7); no state changes. Tobin also answers a traveler sent by Ulf (§2.9) |
 | Ulf | §2.9 |
+| Edda | §2.10 |
 | Voss | §6.5 |
 | Maren, the shop counter | The shop (§4.4) |
 | Corwin, the inn counter, the inn's beds | The inn (§4.4) |
 | Isolde, Fenn, Odile | A few words each (`dialog::inn::<name>`); no state changes. Odile speaks of a shrine near the village whose writing ordinary light would not show. Isolde speaks of the open bridge after `TROUBLE_REPORTED` |
-| Oswin, Perrin, Hollis, Wendel, Colm, Ambrose, Linus, Benet, Simeon, Matthias, Odo, Gilbert, Hugh, Fabian, Anselm, Bede, Cuthbert | A few words each (`dialog::abbey::<name>`); no state changes |
+| Oswin, Perrin, Hollis, Wendel, Colm, Ambrose, Linus, Benet, Simeon, Matthias, Odo, Gilbert, Hugh, Fabian, Anselm, Bede, Cuthbert | A few words each (`dialog::abbey::<name>`); no state changes. Anselm also reads the copies of a traveler sent by Edda (§2.10) |
 | Tilda, Rook, Willa, Hamlin, Petra | A few words each (`dialog::village::<name>`); no state changes. Petra speaks of something heavy scraping inside the abandoned house. Rook answers the bat's hunt from `TROUBLE_STARTED` and its end from `TROUBLE_REPORTED`; Willa speaks of prowlers by the mine while the clearing's creatures live; Hamlin speaks of the open bridge after `TROUBLE_REPORTED` |
 | Boulders | §7.1; the cave's boulder, §7.3 |
 | The laser vault's plaque and fixed mirror | §7.4 |
@@ -818,6 +857,7 @@ sells all four (§4.4), and what is bought before then waits until the menu open
 | Trouble Close to Home | 15 XP per member and 20 G | Once |
 | The Missing Watchman | 15 XP per member and 30 G | Once |
 | Cold Iron | 25 XP per member, 40 G and `ITEM_IRON_FANG` | Once |
+| Rubbings | 30 XP per member and 60 G | Once |
 | Countryside chest | 15 G and `ITEM_HUNTERS_BLADE` | Once |
 | Lights-out cave chest | 20 G and `ITEM_LEATHER_JERKIN` | Once |
 | Laser vault chest | 25 G and `ITEM_MOON_SHARD` | Once |
@@ -1169,16 +1209,16 @@ Except where listed, battles use the world boards. Victory gives the ordinary re
 
 | Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
 |---|---|---|---|---|
-| **0 / 46** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
-| **1 / 47** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
-| **2 / 48** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
-| **3 / 49** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
-| **4 / 50** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
-| **5 / 51** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
-| **6 / 52** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
-| **7 / 53** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
-| **8 / 54** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
-| **9 / 55** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
+| **0 / 47** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
+| **1 / 48** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
+| **2 / 49** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
+| **3 / 50** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
+| **4 / 51** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
+| **5 / 52** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
+| **6 / 53** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
+| **7 / 54** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
+| **8 / 55** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
+| **9 / 56** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
 
 The following encounters are available with `FLAG_TROUBLE_REPORTED` north of the Stone Guardian
 and with `FLAG_STONE_GUARDIAN_DEFEATED` to the south. All use `RESPAWN_REMEMBER`. Each has one map
@@ -1189,50 +1229,53 @@ actor, using the sprite of the first enemy listed. It moves at `SPEED_NORMAL` an
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **10 / 56** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
-| **11 / 57** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
-| **12 / 58** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
-| **13 / 59** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
-| **14 / 60** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
-| **15 / 61** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
-| **16 / 62** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
-| **17 / 63** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
-| **18 / 64** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
-| **19 / 65** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
-| **20 / 66** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
-| **21 / 67** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
-| **22 / 68** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
-| **23 / 69** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
-| **24 / 70** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
-| **25 / 71** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
-| **26 / 72** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
-| **27 / 73** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
-| **28 / 74** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
-| **29 / 75** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
+| **10 / 57** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
+| **11 / 58** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
+| **12 / 59** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
+| **13 / 60** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
+| **14 / 61** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
+| **15 / 62** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
+| **16 / 63** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
+| **17 / 64** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
+| **18 / 65** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
+| **19 / 66** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
+| **20 / 67** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
+| **21 / 68** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
+| **22 / 69** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
+| **23 / 70** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
+| **24 / 71** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
+| **25 / 72** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
+| **26 / 73** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
+| **27 / 74** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
+| **28 / 75** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
+| **29 / 76** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
 
 The southern mine's three encounters (§7.13) are available from the start of the game, all with
 `RESPAWN_NEVER`, and use the cave boards (`BATTLEFIELDS_CAVE`). Each has one map actor.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **30 / 76** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
-| **31 / 77** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
-| **32 / 78** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
+| **30 / 77** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
+| **31 / 78** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
+| **32 / 79** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
 
 The sunken hall's two spiders (§7.14) are one group: one battle against `ENEMY_GIANT_SPIDER` ×2 on
 the dungeon boards (`BATTLEFIELDS_DUNGEON`), `RESPAWN_NEVER`. Both actors chase.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **33 / 79** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
-| **34 / 80** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
+| **33 / 80** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
+| **34 / 81** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
 
 Spawn 35 is the duel with Voss (§6.5). It has no map actor and is never available as an encounter
-of its own: `veteran_talk` starts it by `encounter_contact`.
+of its own: `veteran_talk` starts it by `encounter_contact`. Spawn 36 is the creatures of the
+meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, from
+`tools/simulate_balance.py --enemies ghost+skeleton --party "alden:level=3 garrick:level=1"`: 100%.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **35 / 81** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
+| **35 / 82** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
+| **36 / 83** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
 
 Careful-player win rates for the spiders on the dungeon boards, from `tools/simulate_balance.py
 --enemies giant_spider+giant_spider --fields
@@ -1263,7 +1306,7 @@ other.
   respawnable spawns and returns to exploration.
 - All 24 wilderness encounters from §6.3 return. The giant rat quest, clearing and tower groups,
   the Stone Guardian, the southern mine's creatures and the sunken hall's spiders keep their defeat
-  flags. The duel with Voss (spawn 35) is `RESPAWN_NEVER`.
+  flags. The duel with Voss (spawn 35) and the creatures of the meadow mark (spawn 36) are `RESPAWN_NEVER`.
 
 ### 6.5 The duel with Voss
 
@@ -1854,12 +1897,13 @@ the south road. Its twenty-four doors are all placed. Ten open and fourteen stay
   exit returns in front of the door (§1.1). Nine buildings are rooms of
   `AREA_STONEHAVEN_INTERIORS` (`assets/maps/stonehaven_interiors.tmx`, the house tileset); the Keep
   is the whole of `AREA_STONEHAVEN_FORTRESS` (`assets/maps/stonehaven_fortress.tmx`). The furnishings
-  are scenery: none responds to A or changes state, and no bed rests the party. Two rooms have a
-  resident: Ulf in the smithy (§2.9) and Voss in the veteran's rooms (§6.5). Every other room is empty.
+  are scenery: none responds to A or changes state, and no bed rests the party. Three rooms have a
+  resident: Ulf in the smithy (§2.9), Voss in the veteran's rooms (§6.5) and Edda in the Archive
+  (§2.10). Every other room is empty.
 
   | Building | Door (column, row) | Inside |
   |---|---|---|
-  | `Archive` | 120, 101 | A reading hall with a long table, and stone stacks up an archway behind it, which a locked door to a vault leaves shut. On the east bank, as the story requires |
+  | `Archive` | 120, 101 | A reading hall with a long table, and stone stacks up an archway behind it, which a locked door to a vault leaves shut. On the east bank, as the story requires. Edda stands beside the writing desk at `EddaTable` |
   | `TownHall` | 104, 112 | A stone hall with a council table and benches, and a wood-paneled office above it |
   | `Smithy` | 86, 116 | A stone room with a fireplace forge, a counter, a worktable, and barrels. Ulf stands behind the counter at `UlfForge` |
   | `Apothecary` | 98, 113 | A tiled shop with a counter, herbs, and a cauldron |
@@ -1880,12 +1924,34 @@ the south road. Its twenty-four doors are all placed. Ten open and fourteen stay
   northwest, naming the Archive on the east bank and the Hall and shops south of the Keep. Their texts
   are `# archive`, `# town_hall`, `# smithy`, `# apothecary` and `# stonehaven_gate` in
   `assets/dialog/signs.md`.
-- **Content hooks.** The smithy and the veteran's rooms hold Cold Iron (§2.9) and the duel with Voss
-  (§6.5), through `story_talk` and the enemy catalog; no other building has a quest, encounter,
+- **Content hooks.** The smithy, the veteran's rooms and the Archive hold Cold Iron (§2.9), the duel
+  with Voss (§6.5) and Rubbings (§2.10), through `story_talk` and the enemy catalog; no other building has a quest, encounter,
   chest, flag or service. Saving is allowed on the streets and inside, and the song is
   `MUSIC_PEACEFUL` in both areas. Stonehaven's thirty handlers add no exploration hook: the worst
   frame measured walking its streets with three companions is 291,877 cycles, and with the same
-  companions in the smithy and in the veteran's rooms it is 236,291 and 236,768.
+  companions in the smithy, the veteran's rooms and the Archive it is 236,293, 237,986 and 252,991.
+
+### 7.17 The burned marks
+
+Four marks are copied for Rubbings (§2.10). Each is a block of four cells of plain grass with the
+`decor_scorch_*` handlers, which lay the overlay's scorch frames always, so the marks show before and
+after the quest, and the map previews show them too. The same four handlers answer A in the dialog
+stage: facing any cell of a mark and pressing A calls `rubbings_rub(site)` (`src/logic/area_marks.h`).
+Before `RUBBINGS_STARTED` a press does nothing, and a scorch cell that belongs to none of the four
+fails to compile. The marks beside the old mine (`MineMarking`, §2.5) have handlers of their own and
+take no copy.
+
+| Site | Mark (column, row) | Where | Creatures beside it |
+|---|---|---|---|
+| East | `EastMark` (101, 61) | The meadow east of the road, north of Stonehaven | `EastMarkCreatures` (spawn 36), from `RUBBINGS_STARTED` |
+| Oak | `OakMark` (58, 72) | Beside the great oak in the southern lowlands | `OakSpiders` (spawn 22) |
+| Quarry | `QuarryMark` (10, 77) | On the terrace above the quarry's river | `QuarryGhost` (spawn 20) |
+| Ruins | `RuinsMark` (56, 51) | Among the ruin's stones by the watchtower | none |
+
+The content test checks that every cell is plain grass on reachable ground (the ruin's cells keep
+their own ground), that each new mark lies within one 8x4 chunk, that each guard stands within three
+cells of its mark on open ground, and that no scorch lies outside the four. With three companions in the
+meadow the worst frame measured is 255,267 cycles over 128 frames.
 
 ## 8. Global invariants and design extension checklist
 
@@ -1966,6 +2032,7 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | Southern mine and its quest | [`src/logic/area_southern_mine.h`](../src/logic/area_southern_mine.h), [`src/quests/clear_the_mine.cpp`](../src/quests/clear_the_mine.cpp), [`src/logic/lights_out_cave.cpp`](../src/logic/lights_out_cave.cpp) |
 | Sunken hall and its quest | [`src/logic/area_sunken_hall.h`](../src/logic/area_sunken_hall.h), [`src/logic/sunken_hall.cpp`](../src/logic/sunken_hall.cpp), [`src/quests/lost_explorer.cpp`](../src/quests/lost_explorer.cpp) |
 | Stonehaven's smith, the veteran and the duel | [`src/logic/area_stonehaven.h`](../src/logic/area_stonehaven.h), [`src/quests/cold_iron.cpp`](../src/quests/cold_iron.cpp), [`src/logic/veteran.cpp`](../src/logic/veteran.cpp), [`src/battle_screen.cpp`](../src/battle_screen.cpp) |
+| Rubbings and the marks | [`src/quests/rubbings.cpp`](../src/quests/rubbings.cpp), [`src/logic/area_marks.h`](../src/logic/area_marks.h), [`src/logic/area_stonehaven.h`](../src/logic/area_stonehaven.h) |
 | Runic cave and sliding blocks | [`src/logic/area_runic_cave.h`](../src/logic/area_runic_cave.h), [`src/logic/runic_cave.cpp`](../src/logic/runic_cave.cpp), [`src/logic/sliding_blocks.h`](../src/logic/sliding_blocks.h) |
 | Environmental defeat | [`src/hazard.h`](../src/hazard.h), [`src/world.cpp`](../src/world.cpp), [`src/screens.cpp`](../src/screens.cpp) |
 | Obstacle clock | [`src/logic/obstacle_clock.h`](../src/logic/obstacle_clock.h) |

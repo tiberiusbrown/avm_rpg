@@ -889,3 +889,24 @@ time at level 3 with no equipment, and 47% with the Hunter's Blade and Leather J
 Alternatives considered: a flag for the win, which would repeat the defeat bit's meaning; a
 separate duel screen, which would have copied the battle screen; and restoring AP to full, which
 would make the duel a free refill.
+
+## The marks answer A through the handlers that draw them (2026-12-09)
+
+Choice. A burned mark is four cells whose `decor_scorch_*` handlers lay the overlay frames in the
+tiles stage, and the same four names answer A in the dialog stage by calling
+`rubbings_rub(site)` for the mark that the cell belongs to (`src/logic/area_marks.h`). The four
+sites follow their four consecutive flags, and a scorch cell outside them fails to compile.
+
+Why. The map previews draw any point whose handler starts with `decor_`, so the marks show in them
+without a second table, and a cell holds one handler. A rubbing needs no actor, no tile of its own and
+no per-frame hook: it is the same dialog-stage call that a sign makes, placed in chunks of open
+meadow that had no handler.
+
+Cost. One byte of saved flags (the 214-flag set takes 27 bytes), and a dialog-stage call in the chunk
+of each new mark. With three companions the meadow's worst frame is 255,267 cycles. The guest's complete
+stack bound is 254 bytes of 256: the new calls grew `update_visible_world`'s frame by three bytes.
+`rubbings_talk` and `rubbings_rub` stay out of line, which cost nothing in stack but kept them from
+growing it further.
+
+Alternatives considered: a handler of each mark's own, which would lose the previews; and marks as
+static objects, which would take an actor slot and a place in the pool.

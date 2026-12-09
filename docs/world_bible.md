@@ -139,7 +139,7 @@ a shepherd's, the gatehouse, a widow's house, the inn, a boatwright's, a baker's
 clockmaker's, an undertaker's, and the carriers' hall.
 
 Nine buildings stand open. The Archive stands on the east bank, with a long reading table
-and stone stacks behind it, and a locked iron door at the back of them. The Town Hall, south of the
+and stone stacks behind it, where Edda the archivist keeps her register, and a locked iron door at the back of them. The Town Hall, south of the
 Keep, is a stone chamber with a council table, and an office above it. The smithy has a forge in its
 fireplace, where Ulf the smith works behind his counter, and the apothecary has herbs hanging over a
 counter and a cauldron on. The rest are a tollkeeper's office, a fisher's home, a veteran's bunk, where
@@ -151,7 +151,10 @@ room above it.
 Where creatures have appeared from nowhere, a mark is burned into the ground: rings, a pointed
 figure and small symbols, like a part of the circle in the Hooded Figure's chamber. One is in the
 southern clearing near the old mine, and one lies among the stones of the ruin, where Garrick saw a
-light flare and the creatures step out of the air. Nobody in the village knows what they are.
+light flare and the creatures step out of the air. Others lie beside the great oak in the southern
+lowlands, on the terrace above the quarry's river, and in the meadow east of the road, north of
+Stonehaven. Nobody in the village knows what they are. Edda's register of wards says they are old
+seals, each with one ring broken at the same stroke, and that a scribe's hand broke them.
 
 ## Residents
 
@@ -193,6 +196,7 @@ light flare and the creatures step out of the air. Nobody in the village knows w
 | Brother Anselm | Copies an old herbal, one leaf a day. |
 | Brother Bede | Keeps the books of the scriptorium, and the roof over them. |
 | Brother Cuthbert | The infirmarian, who treats with willow bark, honey from Wendel, and sleep. |
+| Edda | The archivist of Stonehaven, quiet and exact, who keeps the damaged Register of Wards in the Archive. She cannot judge a ring from a description, since a ring drawn a hair off is another ring, and she gives Alden paper and charcoal to copy four of the marks. Laid against her register, the copies show the same ring broken at the same stroke in each, in a scribe's hand. She sends Alden to the abbey's scriptorium. |
 | Ulf | The smith of Stonehaven, curt and sparing, who works a forge in his fireplace behind a counter. His iron comes out soft against what crawls up out of the ground, and he asks Alden for cold iron ore, which comes from deep seams that never saw the sun and which the miners of the old quarry set aside. He forges Alden a fang of it, and holds that it is better with someone heading into trouble than hanging on his wall. |
 | Voss | A veteran of the Old Garrison, who served thirty years on the Keep's wall until the town let it go to pigeons, and lives in a bunk at the end of the road on a pension. He challenges a traveler to a duel, one against one, with nothing at stake, and stops when they can't stand. Once beaten he is glad of the lesson, and takes the road with Alden. He glides across the board and fights by recoil. |
 
@@ -224,6 +228,12 @@ the cold iron ore that Tobin has set aside for him. Voss, a veteran of the Old G
 veteran's rooms and offers a duel to any traveler who comes: Alden alone against him, no pay and no
 harm done. Alden can try again as often as he likes, and once he wins, Voss joins him.
 
+In the Archive, Edda sends Alden to copy four of the burned marks: by the ruin, the great oak, the
+quarry's terrace and the meadow north of Stonehaven. Her register shows an unbroken ring around a
+pointed figure, and every copy has one ring broken at the same stroke. Brother Anselm, shown the copies
+at the abbey, knows the stroke: it is how the scriptorium teaches novices to finish a border. He will
+name no one, will speak first with the abbot, and asks Alden to say nothing in the court.
+
 ## The hooded figure
 
 Somewhere, in a candlelit chamber of tombs and skulls, a necromancer in a white hood stands in a
@@ -232,7 +242,8 @@ their imprisonment and into the world, which he says begs to be conquered. The m
 friends, warriors and servants. He is known only as the Hooded Figure.
 
 He is an evil monk who left the abbey. He seeks to conquer the world by unleashing ancient
-imprisoned monsters. No one in the game has yet said so, and the brothers do not speak of him. He
+imprisoned monsters. No one in the game has yet said so. Brother Anselm knows the stroke that broke
+the wards as one that the scriptorium teaches, and names no one, and the other brothers do not speak of him. He
 has his own face, which none of the brothers shares.
 
 ## Open questions
@@ -243,7 +254,7 @@ has his own face, which none of the brothers shares.
 - The Hooded Figure's name, why he left the abbey, what the brothers know of him, where the ritual
   chamber lies, and what had imprisoned the monsters.
 - Where the creatures that appear at the marks come from, who burns the marks, and how they relate
-  to the Hooded Figure's circle.
+  to the Hooded Figure's circle. Whose hand broke the rings, and what Anselm and the abbot know of it.
 - Who raised the old monuments, which settlement knows of them, and what it is called.
 - Who will live in the other buildings, what the Old Garrison was and why the town let it go, who lived in the abandoned house, who the Archive's vault
   and the Keep's undercroft are kept for, and who holds their keys.

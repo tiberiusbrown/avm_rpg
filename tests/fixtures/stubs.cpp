@@ -26,3 +26,5 @@ void story_tower_cleared() {}
 void story_garrick_arrived() {}
 
 void story_watchtower_rest() {}
+
+void rubbings_rub(uint8_t) {}

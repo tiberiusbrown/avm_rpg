@@ -16,6 +16,15 @@ inline constexpr TilePos GENERATED_TILE_1_78_0{1, 19, 73};
 inline constexpr TilePos GENERATED_TILE_1_79_0{1, 26, 73};
 inline constexpr TilePos GENERATED_TILE_1_80_0{1, 8, 76};
 inline constexpr TilePos GENERATED_TILE_1_81_0{1, 14, 76};
+inline constexpr TilePos GENERATED_TILE_1_162_0{1, 59, 72};
+inline constexpr TilePos GENERATED_TILE_1_163_0{1, 58, 73};
+inline constexpr TilePos GENERATED_TILE_1_164_0{1, 59, 73};
+inline constexpr TilePos GENERATED_TILE_1_166_0{1, 11, 77};
+inline constexpr TilePos GENERATED_TILE_1_167_0{1, 10, 78};
+inline constexpr TilePos GENERATED_TILE_1_168_0{1, 11, 78};
+inline constexpr TilePos GENERATED_TILE_1_170_0{1, 102, 61};
+inline constexpr TilePos GENERATED_TILE_1_171_0{1, 101, 62};
+inline constexpr TilePos GENERATED_TILE_1_172_0{1, 102, 62};
 }
 namespace handler_impl {
 struct EmptyHandler {};

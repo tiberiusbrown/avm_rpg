@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="128" height="13" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="22">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="128" height="13" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="23">
   <properties>
     <property name="area_id" type="int" value="15" />
     <property name="symbol" type="string" value="STONEHAVEN_INTERIORS" />
@@ -94,6 +94,9 @@
       <point />
     </object>
     <object id="21" name="VossQuarters" x="1528" y="56">
+      <point />
+    </object>
+    <object id="22" name="EddaTable" x="120" y="120">
       <point />
     </object>
   </objectgroup>

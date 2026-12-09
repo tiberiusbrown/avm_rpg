@@ -683,6 +683,123 @@ void be_free() {
 
 } // namespace opening
 
+namespace rubbings {
+
+bool offer() {
+    ::dialog_show(NPC_EDDA, F("Quiet, please. Hm. You smell of smoke and a long road. What "
+                              "brings a traveler to the Archive?"));
+    ::dialog_show(NPC_ALDEN, F("I'm looking for anyone who can tell me what the burned marks in "
+                               "the ground are. Rings, a pointed figure, small symbols. "
+                               "Creatures step out of them."));
+    ::dialog_show(NPC_EDDA, F("Marks. Yes. The Register of Wards has drawings like that, though "
+                              "the damp has eaten most of them. I can't judge a ring from a "
+                              "description, though. A ring drawn a hair off is another ring."));
+    return ::dialog_ask(NPC_EDDA, F("I have paper and charcoal. Press the paper to a burn and "
+                                    "rub, the way you would copy a gravestone. Four marks, no "
+                                    "fewer; one alone proves nothing. Will you bring me copies?"));
+}
+
+void accept() {
+    ::dialog_show(NPC_ALDEN, F("I'll bring you copies."));
+    ::dialog_show(NPC_EDDA, F("Good. You know the one in the ruin by the watchtower. Look for "
+                              "the others by the great oak in the southern lowlands, on the "
+                              "terrace above the quarry's river, and in the meadow east of the "
+                              "road, north of town."));
+    ::dialog_show(NPC_EDDA, F("Keep your shadow off the paper. And be careful: whatever burned "
+                              "those has not finished with them."));
+}
+
+void decline() {
+    ::dialog_show(NPC_EDDA, F("Then you will go on guessing. Come back when you want an answer "
+                              "more than you want a rest."));
+}
+
+void waiting() {
+    ::dialog_show(NPC_EDDA, F("Four copies, mind: the ruin, the great oak, the quarry's terrace "
+                              "and the meadow north of here. Copies, not memories."));
+}
+
+void reading() {
+    ::dialog_show(NPC_ALDEN, F("I have all four."));
+    ::dialog_show(NPC_EDDA, F("Let me see. Hm. Hold the corner while I fetch the register."));
+    ::dialog_show(NPC_EDDA, F("Here is the register's seal: an unbroken ring around a pointed "
+                              "figure. Now yours. See? In every copy one ring is broken, at the "
+                              "same stroke."));
+    ::dialog_show(NPC_EDDA, F("These are not new marks. They are old seals, and someone is "
+                              "unpicking them one ring at a time."));
+    ::dialog_show(NPC_ALDEN, F("Who would know how?"));
+    ::dialog_show(NPC_EDDA, F("Whoever made that stroke was trained. It is a scribe's hand, "
+                              "turned at the end so the pen never lifts. I have seen it in the "
+                              "margins of the abbey's copies."));
+    ::dialog_show(NPC_EDDA, F("Take these to Brother Anselm, in the abbey's scriptorium, and "
+                              "tell him I sent you. He keeps the abbey's own register."));
+}
+
+void farewell() {
+    ::dialog_show(NPC_EDDA, F("Brother Anselm will know more of that stroke than I do. Hm. Come "
+                              "and tell me what he says."));
+}
+
+void rub_east() {
+    ::dialog_show(NPC_ALDEN, F("The grass is scorched in rings. I press the paper down and rub "
+                               "until the charcoal takes the lines."));
+}
+
+void rub_oak() {
+    ::dialog_show(NPC_ALDEN, F("The great oak leans over it, and the burn is fresh. The paper "
+                               "takes every stroke."));
+}
+
+void rub_quarry() {
+    ::dialog_show(NPC_ALDEN, F("The quarry stone has cracked under the burn. I lay the paper "
+                               "over it and rub with care."));
+}
+
+void rub_ruins() {
+    ::dialog_show(NPC_ALDEN, F("Under the burn the ruin's stone is carved with an older ring. I "
+                               "copy the two together."));
+}
+
+void rubbed_all() {
+    ::dialog_show(NPC_ALDEN, F("That makes four. Edda will want to see these."));
+}
+
+void copied() {
+    ::dialog_show(NPC_ALDEN, F("I have this one already."));
+}
+
+void anselm_reads() {
+    ::dialog_show(NPC_ALDEN, F("Brother Anselm, Edda of Stonehaven sent me. She says you keep "
+                               "the abbey's register, and that you will know a stroke when you "
+                               "see it."));
+    ::dialog_show(NPC_ANSELM, F("Edda? I have not heard that name in years. Hm. Show me."));
+    ::dialog_show(NPC_ANSELM, F("Rings, and a pointed figure, and each ring broken in the same "
+                                "place."));
+    ::dialog_show(NPC_ANSELM, F("This is no scrawl. The stroke that closes each ring is how we "
+                                "teach novices to finish a border: turn the pen, and never lift "
+                                "it. Whoever broke these learned to write in this house."));
+}
+
+void anselm_asks() {
+    ::dialog_show(NPC_ALDEN, F("Who?"));
+    ::dialog_show(NPC_ANSELM, F("I will not say. Not yet. I would sooner be wrong than name a "
+                                "brother I cannot prove, and the abbot must hear of it first."));
+    ::dialog_show(NPC_ANSELM, F("Say nothing in the court until I have spoken with him. And "
+                                "thank you, traveler. You have carried more than paper."));
+}
+
+void anselm_thanks() {
+    ::dialog_show(NPC_ANSELM, F("Go carefully. If what I fear is true, these were not the last "
+                                "seals to break."));
+}
+
+void anselm_after() {
+    ::dialog_show(NPC_ANSELM, F("The abbot has the copies. Until he speaks, I would ask you to "
+                                "say nothing. Hm. Go carefully, traveler."));
+}
+
+} // namespace rubbings
+
 namespace shop {
 
 void welcome() {

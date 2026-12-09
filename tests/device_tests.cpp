@@ -3053,6 +3053,18 @@ static void verify_companions(Device& d) {
     require(find_actor(d, NPC_VOSS).id == NPC_VOSS, "Voss was not in his rooms");
     summary("veteran_room_with_three_companions", d, 3 * TILE, BTN_UP);
     leave_house(d, positions::VeteranExit);
+    enter_house(d, positions::ArchiveDoor, AREA_STONEHAVEN_INTERIORS);
+    require(find_actor(d, NPC_EDDA).id == NPC_EDDA, "Edda was not in the Archive");
+    summary("archive_with_three_companions", d, 3 * TILE, BTN_UP);
+    leave_house(d, positions::ArchiveExit);
+
+    // A mark is a block of cells that answer A, in a chunk of open meadow of their own.
+    place_player(d,
+                 {positions::EastMark.area, (uint8_t)(positions::EastMark.x - 4),
+                  (uint8_t)(positions::EastMark.y + 2)},
+                 EAST);
+    d.advance(0, 48000000); // The companions catch up.
+    summary("mark_meadow_with_three_companions", d, 8 * TILE, BTN_RIGHT);
 
     // The abbey's court is among the busiest open ground: its fountain, its buildings and the
     // brothers around them share the view with the whole party.
@@ -3400,6 +3412,68 @@ static void verify_duel(Device& d, fs::path const& out) {
         << "{\"result\":\"PASS\",\"scenario\":\"duel lost, duel won and the veteran joins\"}\n";
 }
 
+// Rubbings on the device: a mark does nothing until the traveler has the paper, and then A copies
+// it once, and the archivist asks what she asks of a traveler who has not.
+static void verify_rubbings(Device& d) {
+    Game start = d.state();
+    require(start.party.count == 1 && !start.get_flag(FLAG_RUBBINGS_STARTED),
+            "Rubbings needs the traveler alone and before the quest");
+    Game field = start;
+    field.area = AREA_OUTDOOR;
+    field.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
+    field.player = {(uint16_t)((positions::EastMark.x - 1) * TILE),
+                    (uint16_t)(positions::EastMark.y * TILE), EAST, 0};
+    field.npcs = {};
+    field.npcs.entering = 1;
+    auto face_mark = [&](Game const& state) {
+        d.set_state(state);
+        d.prepare_next = true;
+        d.frame();
+        d.frame();
+        d.advance(0, 1600000);
+    };
+    face_mark(field);
+    d.tap(BTN_A);
+    d.advance(0, 1600000);
+    require(d.prompt() == DIALOG_CLOSED && !d.state().get_flag(FLAG_RUBBED_EAST),
+            "a mark answered a traveler who has no paper");
+
+    // The archivist stands beside her desk and asks. Declining takes nothing from the traveler.
+    enter_house(d, positions::ArchiveDoor, AREA_STONEHAVEN_INTERIORS);
+    Npc const edda = find_actor(d, NPC_EDDA);
+    require(edda.id == NPC_EDDA, "Edda was not in the Archive");
+    place_player(d, edda.actor.x, (uint16_t)(edda.actor.y + TILE), NORTH);
+    d.advance(0, 1600000);
+    d.tap(BTN_A);
+    read_to_question(d);
+    d.tap(BTN_B);
+    read_dialog(d);
+    d.advance(0, 1600000);
+    require(!d.state().get_flag(FLAG_RUBBINGS_STARTED), "declining the paper started the quest");
+
+    // With the paper, A copies the mark once.
+    field.flags.set_flag(FLAG_RUBBINGS_STARTED);
+    face_mark(field);
+    d.tap(BTN_A);
+    read_dialog(d);
+    d.advance(0, 1600000);
+    Game const copied = d.state();
+    require(copied.get_flag(FLAG_RUBBED_EAST) && !copied.get_flag(FLAG_RUBBED_OAK) &&
+                !copied.get_flag(FLAG_RUBBINGS_SHOWN),
+            "A did not copy the mark, or copied more than one");
+    d.tap(BTN_A);
+    read_dialog(d);
+    require(d.state().get_flag(FLAG_RUBBED_EAST), "a mark copied twice lost its copy");
+
+    start.npcs = {};
+    start.npcs.entering = 1;
+    d.set_state(start);
+    d.prepare_next = true;
+    d.frame();
+    d.frame();
+    std::cout << "{\"result\":\"PASS\",\"scenario\":\"rubbings: a mark, and the archivist\"}\n";
+}
+
 static void verify_battle(Device& d, fs::path const& out) {
     // Enter and win while all three followers are active. Later cases use a solo party for defeat.
     add_companions(d);
@@ -3414,6 +3488,7 @@ static void verify_battle(Device& d, fs::path const& out) {
     resumed.party.count = 1;
     d.set_state(resumed);
     verify_duel(d, out);
+    verify_rubbings(d);
     start_rat_contact(d);
     verify_battle_menu(d, out);
     verify_battle_defeat(d, out);

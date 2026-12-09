@@ -2907,7 +2907,7 @@ static void signs() {
 // the traveler with an Iron Fang. Tobin never joins the party, so the ore is always at his post.
 static void cold_iron() {
     using namespace positions;
-    static_assert(QUEST_COLD_IRON + 1 == NUM_QUESTS);
+    static_assert(QUEST_COLD_IRON + 1 == QUEST_RUBBINGS);
     after_the_rat();
     stand(beside(UlfForge, 0, 2), NORTH);
     frame();
@@ -2993,6 +2993,133 @@ static void cold_iron() {
     CHECK(!save_valid());
     game.set_flag(FLAG_COLD_IRON_ORE);
     game.clear_flag(FLAG_COLD_IRON_STARTED);
+    CHECK(!save_valid());
+}
+
+// Rubbings: Edda sends the traveler to copy four burned marks, in any order. Her register shows
+// what the copies mean, and Brother Anselm at the abbey reads the hand in them, which ends the
+// quest.
+static void rubbings() {
+    using namespace positions;
+    static_assert(QUEST_RUBBINGS + 1 == NUM_QUESTS);
+    static_assert(FLAG_RUBBED_EAST + RUBBING_RUINS == FLAG_RUBBED_RUINS);
+
+    struct Site {
+        TilePos mark;
+        FLAG flag;
+        void (*beat)();
+    };
+
+    const Site SITES[] = {{EastMark, FLAG_RUBBED_EAST, dialog::rubbings::rub_east},
+                          {OakMark, FLAG_RUBBED_OAK, dialog::rubbings::rub_oak},
+                          {QuarryMark, FLAG_RUBBED_QUARRY, dialog::rubbings::rub_quarry},
+                          {RuinsMark, FLAG_RUBBED_RUINS, dialog::rubbings::rub_ruins}};
+    // Faces a mark, from the cell to its west, and presses A.
+    auto rub = [](TilePos mark) {
+        stand({mark.area, (uint8_t)(mark.x - 1), mark.y}, EAST);
+        quiet_frames(1);
+        line_count = 0;
+        game_update(0, BTN_A);
+    };
+    after_the_rat();
+
+    // Until the traveler has the paper, a mark is only scenery, and the creatures are not there.
+    CHECK(npc_location(enemy_id(36)) == NO_LOCATION);
+    for(auto const& site : SITES) {
+        rub(site.mark);
+        CHECK(!line_count && !game.get_flag(site.flag));
+    }
+
+    // Edda stands in the Archive's aisle, and asks once.
+    stand(beside(EddaTable, 0, 1), NORTH);
+    frame();
+    CHECK(game.area == AREA_STONEHAVEN_INTERIORS && at_site(NPC_EDDA, EddaTable));
+    CHECK(!party_recruit(NPC_EDDA) && quest_status(QUEST_RUBBINGS) == QUEST_NOT_STARTED);
+    answer_yes = false;
+    talk(NPC_EDDA);
+    CHECK(spoke(dialog::rubbings::offer, dialog::rubbings::decline));
+    CHECK(quest_status(QUEST_RUBBINGS) == QUEST_NOT_STARTED);
+    answer_yes = true;
+    talk(NPC_EDDA);
+    CHECK(spoke(dialog::rubbings::offer, dialog::rubbings::accept));
+    CHECK(quest_status(QUEST_RUBBINGS) == QUEST_ACTIVE && quest_selected() == QUEST_RUBBINGS &&
+          last_started == QUEST_RUBBINGS && game.get_flag(FLAG_RUBBINGS_STARTED));
+    CHECK(!strcmp(quest_objective(QUEST_RUBBINGS), "Copy the four marks"));
+    TilePos marker{};
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == EastMark);
+    CHECK(!quest_map_marker(AREA_STONEHAVEN_INTERIORS, marker));
+    CHECK(npc_location(enemy_id(36)) == EastMarkCreatures);
+    talk(NPC_EDDA);
+    CHECK(spoke(dialog::rubbings::waiting));
+    CHECK(save_valid());
+
+    // The marks may be copied in any order, once each, and the marker moves on to the next.
+    constexpr uint8_t ORDER[] = {RUBBING_RUINS, RUBBING_EAST, RUBBING_QUARRY, RUBBING_OAK};
+    for(unsigned i = 0; i < 4; ++i) {
+        Site const& site = SITES[ORDER[i]];
+        rub(site.mark);
+        CHECK(game.get_flag(site.flag) && game.area == AREA_OUTDOOR);
+        if(i < 3) {
+            CHECK(spoke(site.beat));
+            CHECK(!strcmp(quest_objective(QUEST_RUBBINGS), "Copy the four marks"));
+        } else {
+            CHECK(spoke(site.beat, dialog::rubbings::rubbed_all));
+        }
+        CHECK(save_valid());
+        // Any of a mark's four cells takes the copy, and a second try only remarks on it.
+        rub({site.mark.area, (uint8_t)(site.mark.x + 1), (uint8_t)(site.mark.y + 1)});
+        CHECK(spoke(dialog::rubbings::copied));
+    }
+    CHECK(!strcmp(quest_objective(QUEST_RUBBINGS), "Show Edda the copies"));
+    CHECK(quest_map_marker(AREA_STONEHAVEN_INTERIORS, marker) && marker == EddaTable);
+    CHECK(!game.get_flag(FLAG_RUBBINGS_SHOWN));
+
+    // Brother Anselm only has his usual word until Edda has read the copies.
+    stand(beside(AnselmDesk, 0, 1), NORTH);
+    frame();
+    CHECK(at_site(NPC_ANSELM, AnselmDesk));
+    talk(NPC_ANSELM);
+    CHECK(spoke(dialog::abbey::anselm));
+    CHECK(!game.get_flag(FLAG_RUBBINGS_REPORTED));
+
+    // Edda reads them against the register, and sends the traveler to the abbey.
+    stand(beside(EddaTable, 0, 1), NORTH);
+    frame();
+    talk(NPC_EDDA);
+    CHECK(spoke(dialog::rubbings::reading));
+    CHECK(game.get_flag(FLAG_RUBBINGS_SHOWN) && quest_status(QUEST_RUBBINGS) == QUEST_ACTIVE);
+    CHECK(!strcmp(quest_objective(QUEST_RUBBINGS), "Take the copies to Anselm"));
+    CHECK(quest_map_marker(AREA_ABBEY_INTERIORS, marker) && marker == AnselmDesk);
+    CHECK(save_valid());
+    talk(NPC_EDDA);
+    CHECK(spoke(dialog::rubbings::farewell));
+
+    // Anselm reads them, and pays once.
+    stand(beside(AnselmDesk, 0, 1), NORTH);
+    frame();
+    CHECK(at_site(NPC_ANSELM, AnselmDesk));
+    uint16_t const gold = game.gold;
+    talk(NPC_ANSELM);
+    CHECK(spoke(dialog::rubbings::anselm_reads, dialog::rubbings::anselm_asks,
+                dialog::rubbings::anselm_thanks));
+    CHECK(quest_status(QUEST_RUBBINGS) == QUEST_COMPLETED && last_completed == QUEST_RUBBINGS &&
+          last_experience == 30 && last_gold == 60);
+    CHECK(game.gold == gold + 60 && game.get_flag(FLAG_RUBBINGS_REPORTED) && save_valid());
+    CHECK(!quest_objective(QUEST_RUBBINGS));
+    talk(NPC_ANSELM);
+    CHECK(spoke(dialog::rubbings::anselm_after));
+    CHECK(game.gold == gold + 60);
+    reload();
+    CHECK(quest_status(QUEST_RUBBINGS) == QUEST_COMPLETED);
+
+    // A save cannot hold a later fact without the earlier one.
+    game.clear_flag(FLAG_RUBBINGS_SHOWN);
+    CHECK(!save_valid());
+    game.set_flag(FLAG_RUBBINGS_SHOWN);
+    game.clear_flag(FLAG_RUBBED_OAK);
+    CHECK(!save_valid());
+    game.set_flag(FLAG_RUBBED_OAK);
+    game.clear_flag(FLAG_RUBBINGS_STARTED);
     CHECK(!save_valid());
 }
 
@@ -3138,6 +3265,7 @@ int main() {
     barn_cellar();
     southern_mine();
     cold_iron();
+    rubbings();
     veteran();
     saving_areas();
     debug_starts();

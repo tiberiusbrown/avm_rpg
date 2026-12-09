@@ -2401,13 +2401,54 @@ while queue:
 assert any(at(*cell) in (0xAB, 0xAC, 0xAD) for cell in tower), "tower has no battlements"
 assert any(at(*cell) in (0xA4, 0xA5, 0xA6) for cell in tower), "tower has no roof deck"
 assert tiles[at(*position("SouthRoadChest"))]["symbol"] == "CHEST_CLOSED"
-ruin_marks = [cell for cell, handler in decor.items() if handler.startswith("decor_scorch_")]
 corner = position("RuinsMark")
+ruin_marks = [cell for cell, handler in decor.items() if handler.startswith("decor_scorch_")
+              and 0 <= cell[0] - corner[0] < 2 and 0 <= cell[1] - corner[1] < 2]
 assert any(tiles[at(x, corner[1])]["symbol"].startswith(("TREE", "CLIFF_"))
            for x in range(corner[0] + 2, corner[0] + 9)), "the ruin should back onto the wooded ridge"
 assert sorted((x - corner[0], y - corner[1], decor[x, y]) for x, y in ruin_marks) == sorted(
     (dx, dy, f"decor_scorch_{quarter}")
     for (dx, dy), quarter in zip(((0, 0), (1, 0), (0, 1), (1, 1)), QUARTERS))
+# Rubbings copies four marks: the ruin's, and three more that the traveler is sent to. Each is a
+# block of four scorch cells on plain grass, within one 8x4 chunk where it can be, with its
+# creatures beside it. Every scorch cell on the map belongs to one of the four.
+RUBBING_MARKS = {"Ruins": "RuinsMark", "Oak": "OakMark", "Quarry": "QuarryMark", "East": "EastMark"}
+for site, name in RUBBING_MARKS.items():
+    corner = position(name)
+    cells = {(corner[0] + dx, corner[1] + dy): quarter
+             for (dx, dy), quarter in zip(((0, 0), (1, 0), (0, 1), (1, 1)), QUARTERS)}
+    for cell, quarter in cells.items():
+        assert decor.get(cell) == f"decor_scorch_{quarter}", (site, cell)
+        assert tiles[at(*cell)]["symbol"].startswith("GRASS") or site == "Ruins", (site, cell)
+        assert cell in seen, (site, cell)
+assert {cell for cell, handler in decor.items() if handler.startswith("decor_scorch_")} == {
+    (position(name)[0] + dx, position(name)[1] + dy) for name in RUBBING_MARKS.values()
+    for dx in range(2) for dy in range(2)}, "a scorch outside the four marks of Rubbings"
+for name in ("OakMark", "QuarryMark", "EastMark"):
+    x, y = position(name)
+    assert x % 8 < 7 and y % 4 < 3, f"{name} straddles a chunk"
+# The new marks' creatures stand beside them on open ground.
+for guard, mark in (("OakSpiders", "OakMark"), ("QuarryGhost", "QuarryMark"),
+                    ("EastMarkCreatures", "EastMark")):
+    gx, gy = position(guard)
+    mx, my = position(mark)
+    assert abs(gx - mx) <= 3 and abs(gy - my) <= 3, f"{guard} is not beside {mark}"
+    assert tiles[at(gx, gy)]["collision"] == 0 and (gx, gy) in seen, guard
+# Stonehaven's archivist stands beside the Archive's writing desk, with every other cell still reached.
+edda = position("EddaTable")
+assert edda in stonehaven_rooms["Archive"]
+assert (edda[0], edda[1] + 1) in stonehaven_rooms["Archive"], "the archivist cannot be faced"
+archive_exit = position("ArchiveExit")
+archive_approach = (archive_exit[0], archive_exit[1] - 1)
+archive_seen, archive_queue = {archive_approach}, deque([archive_approach])
+while archive_queue:
+    for step in adjacent(archive_queue.popleft()):
+        if step in stonehaven_rooms["Archive"] and step != edda and step not in archive_seen:
+            archive_seen.add(step)
+            archive_queue.append(step)
+assert stonehaven_rooms["Archive"] - {edda} <= archive_seen, ("the archivist walls off part of the Archive", sorted(stonehaven_rooms["Archive"] - {edda} - archive_seen), edda, archive_approach)
+assert edda != archive_approach
+
 # The world map outlines the whole watchtower with a gap at its entrance.
 overview = world_map_image(ROOT)
 scale = overview.width // m.width

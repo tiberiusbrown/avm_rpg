@@ -588,7 +588,7 @@ scenario but `boot` starts past the opening cutscene.
 | `smoke` (both interpreters) | Input, supplies, a level, a perk, equipment, save, restart and an invalid save |
 | `gate` | The longest exploration frames: the boulder gate walked, pushed open and approached again |
 | `transitions` | House fades, pause open, close and load, and the Journal |
-| `battle` | Victory and its fade, the battle menu and passes, Game Over, Load and New Game, and the duel with Voss lost and won |
+| `battle` | Victory and its fade, the battle menu and passes, Game Over, Load and New Game, the duel with Voss lost and won, and a rubbing taken from a mark |
 | `battle-classes` | Battle entry and every movement and attack animation |
 | `proof` | The M0 proof guest |
 

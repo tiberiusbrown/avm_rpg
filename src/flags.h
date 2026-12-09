@@ -97,7 +97,15 @@ enum FLAG : uint16_t {
     FLAG_COLD_IRON_REPORTED, // The smith forged a piece from it: the quest is complete.
     FLAG_VOSS_MET,           // The traveler has spoken with the veteran.
     FLAG_VOSS_RECORD_FIRST,
-    FLAG_COUNT = FLAG_VOSS_RECORD_FIRST + COMPANION_RECORD_BITS
+    // Rubbings: four burned marks to copy, and what the copies show.
+    FLAG_RUBBINGS_STARTED = FLAG_VOSS_RECORD_FIRST + COMPANION_RECORD_BITS,
+    FLAG_RUBBED_EAST,       // The mark in the meadow east of the road, north of Stonehaven.
+    FLAG_RUBBED_OAK,        // The mark by the great oak in the southern lowlands.
+    FLAG_RUBBED_QUARRY,     // The mark on the terrace above the quarry's river.
+    FLAG_RUBBED_RUINS,      // The mark among the ruin's stones.
+    FLAG_RUBBINGS_SHOWN,    // The archivist read the four copies against her register.
+    FLAG_RUBBINGS_REPORTED, // Brother Anselm read them: the quest is complete.
+    FLAG_COUNT = FLAG_RUBBINGS_REPORTED + 1
 };
 
 static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 24);

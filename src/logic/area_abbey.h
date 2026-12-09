@@ -127,8 +127,13 @@ template <> struct NpcContent<NPC_FABIAN> : Resident<NPC_FABIAN, 35, NPC_WANDER,
     static constexpr auto name = F("Brother Fabian");
 };
 
+// Anselm reads the copies that a traveler on Rubbings (quests/rubbings.h) brings from Stonehaven.
 template <> struct NpcContent<NPC_ANSELM> : Watcher<NPC_ANSELM, 36, NORTH> {
     static constexpr auto name = F("Brother Anselm");
+
+    static void talk() {
+        story_talk(NPC_ANSELM);
+    }
 };
 
 template <> struct NpcContent<NPC_BEDE> : Resident<NPC_BEDE, 35, NPC_WANDER, 16, 0> {

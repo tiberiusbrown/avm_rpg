@@ -413,6 +413,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::CooperDoor, MapOperation_enter_house>,
     MapSite<positions::CrystalCaveEntrance, MapOperation_take_passage>,
     MapSite<positions::DormitoryDoor, MapOperation_enter_house>,
+    MapSite<positions::EastMark, MapOperation_decor_scorch_north_west>,
     MapSite<positions::ElizaDoor, MapOperation_enter_house>,
     MapSite<positions::ElizaSign, MapOperation_show_message>,
     MapSite<positions::FerrymanDoor, MapOperation_show_message>,
@@ -453,6 +454,8 @@ template <> struct MapHandlers<1> {
     MapSite<positions::MineMarkingSouthWest, MapOperation_mine_mark_south_west>,
     MapSite<positions::MinerDwellingDoor, MapOperation_enter_house>,
     MapSite<positions::NessaCaller, MapOperation_nessa_call>,
+    MapSite<positions::OakMark, MapOperation_decor_scorch_north_west>,
+    MapSite<positions::QuarryMark, MapOperation_decor_scorch_north_west>,
     MapSite<positions::RefectoryDoor, MapOperation_enter_house>,
     MapSite<positions::RuinPillar, MapOperation_show_message>,
     MapSite<positions::RuinsMark, MapOperation_decor_scorch_north_west>,
@@ -491,7 +494,16 @@ template <> struct MapHandlers<1> {
     MapSite<GENERATED_TILE_1_78_0, MapOperation_decor_rail_east_north>,
     MapSite<GENERATED_TILE_1_79_0, MapOperation_decor_rail_end_east>,
     MapSite<GENERATED_TILE_1_80_0, MapOperation_decor_rail_end_west>,
-    MapSite<GENERATED_TILE_1_81_0, MapOperation_decor_rail_end_east>
+    MapSite<GENERATED_TILE_1_81_0, MapOperation_decor_rail_end_east>,
+    MapSite<GENERATED_TILE_1_162_0, MapOperation_decor_scorch_north_east>,
+    MapSite<GENERATED_TILE_1_163_0, MapOperation_decor_scorch_south_west>,
+    MapSite<GENERATED_TILE_1_164_0, MapOperation_decor_scorch_south_east>,
+    MapSite<GENERATED_TILE_1_166_0, MapOperation_decor_scorch_north_east>,
+    MapSite<GENERATED_TILE_1_167_0, MapOperation_decor_scorch_south_west>,
+    MapSite<GENERATED_TILE_1_168_0, MapOperation_decor_scorch_south_east>,
+    MapSite<GENERATED_TILE_1_170_0, MapOperation_decor_scorch_north_east>,
+    MapSite<GENERATED_TILE_1_171_0, MapOperation_decor_scorch_south_west>,
+    MapSite<GENERATED_TILE_1_172_0, MapOperation_decor_scorch_south_east>
 >;
 };
 template <> struct MapHandlers<2> {

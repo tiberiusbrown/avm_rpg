@@ -11,6 +11,7 @@
 #include "quests/go_home.h"
 #include "quests/lost_explorer.h"
 #include "quests/missing_watchman.h"
+#include "quests/rubbings.h"
 #include "quests/trouble_close_to_home.h"
 #include "sfx.h"
 
@@ -61,10 +62,11 @@ RPG_NOINLINE static void talk_to_bram() {
 
 void story_talk(NPC_ID id) {
     if(!giant_rat_talk(id) && !trouble_talk(id) && !missing_watchman_talk(id) &&
-       !cold_iron_talk(id) && !mine_talk(id) && !lost_explorer_talk(id) && !veteran_talk(id)) {
+       !cold_iron_talk(id) && !rubbings_talk(id) && !mine_talk(id) && !lost_explorer_talk(id) &&
+       !veteran_talk(id)) {
         if(id == NPC_BRAM)
             talk_to_bram();
-        else if(id == NPC_TOBIN)
+        else if(id == NPC_TOBIN || id == NPC_ANSELM)
             village_talk(id);
     }
 }

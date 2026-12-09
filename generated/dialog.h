@@ -392,6 +392,54 @@ DIALOG_BEAT void be_free();
 
 } // namespace opening
 
+namespace rubbings {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("Rubbings");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Edda, the archivist of Stonehaven, cannot judge the burned marks from a "
+             "description. She gave me paper and charcoal to copy four of them: by the ruin, by "
+             "the great oak in the lowlands, on the quarry's terrace, and in the meadow north of "
+             "town.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_shown() {
+    return F("Edda laid the four copies against her register of wards, and every ring in them is "
+             "broken. She says the hand is a scribe's, and sent me to Brother Anselm in the "
+             "abbey's scriptorium.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("Brother Anselm read the copies and knew the hand. He will speak to the abbot "
+             "first, and asked me to say nothing in the court.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_copy() {
+    return F("Copy the four marks");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_edda() {
+    return F("Show Edda the copies");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_anselm() {
+    return F("Take the copies to Anselm");
+}
+DIALOG_BEAT bool offer();
+DIALOG_BEAT void accept();
+DIALOG_BEAT void decline();
+DIALOG_BEAT void waiting();
+DIALOG_BEAT void reading();
+DIALOG_BEAT void farewell();
+DIALOG_BEAT void rub_east();
+DIALOG_BEAT void rub_oak();
+DIALOG_BEAT void rub_quarry();
+DIALOG_BEAT void rub_ruins();
+DIALOG_BEAT void rubbed_all();
+DIALOG_BEAT void copied();
+DIALOG_BEAT void anselm_reads();
+DIALOG_BEAT void anselm_asks();
+DIALOG_BEAT void anselm_thanks();
+DIALOG_BEAT void anselm_after();
+
+} // namespace rubbings
+
 namespace shop {
 
 DIALOG_BEAT void welcome();

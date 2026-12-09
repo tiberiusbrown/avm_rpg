@@ -68,7 +68,7 @@ south-facing idle frame (column 6).
 | 12 | female | black, long | wide-brimmed hat | none | Isolde (`NPC_ISOLDE`) |
 | 13 | female | dark brown, long, ruffled | none | collar and hip marks | Petra (`NPC_PETRA`) |
 | 14 | female | medium brown, long | polka-dot kerchief | dark waist sash | Maren (`NPC_MAREN`) |
-| 15 | female | silver-gray, long, centre parting | none | no brows | Odile (`NPC_ODILE`) |
+| 15 | female | silver-gray, long, centre parting | none | no brows | Odile (`NPC_ODILE`), Edda (`NPC_EDDA`) |
 | 32 | female | dark brown, long, ruffled | white headband | none | Nessa (`NPC_NESSA`) |
 | 33 | male | medium brown, short | wide-brimmed hat | satchel strap | Jory (`NPC_JORY`) |
 | 34 | male | hidden by the hood | white pointed hood | rope belt with a hanging end | Perrin, Colm, Odo, Hugh |
@@ -269,7 +269,7 @@ Used by Maren (`NPC_MAREN`).
 
 ### Row 15: silver-gray, long, parted
 
-Used by Odile (`NPC_ODILE`).
+Used by Odile (`NPC_ODILE`) and Edda (`NPC_EDDA`).
 
 - **Sex:** female.
 - **Hair:** silver-gray (white with a few sparse dark diagonal strokes), long to
