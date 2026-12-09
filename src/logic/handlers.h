@@ -19,5 +19,6 @@
 #include "area_barn_cellar.h"
 #include "area_southern_mine.h"
 #include "area_sunken_hall.h"
+#include "area_stonehaven.h"
 
 #endif

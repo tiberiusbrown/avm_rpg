@@ -238,6 +238,8 @@ static OracleType oracle_type(uint8_t type) {
             return {1, 2, 3, 2, 2, false};
         case ENEMY_HOODED_CULTIST:
             return {2, 2, 4, 3, 3, false, false, BATTLE_MOVEMENT_VAULT};
+        case ENEMY_VETERAN:
+            return {2, 1, 1, 3, 3, false, false, BATTLE_MOVEMENT_GLIDE};
         default:
             abort();
     }
@@ -350,13 +352,15 @@ static void unit_definitions() {
         CHECK((type.effect == BATTLE_EFFECT_KNOCKBACK) == rules.knockback);
         CHECK((type.geometry == BATTLE_ATTACK_DIAGONAL) == rules.diagonal);
         CHECK(info.sprite_row < ACTOR_ROW_COUNT);
-        if(t < ENEMY_COUNT)
+        // The veteran is a person, and shares the artwork of the fixtures' human rows.
+        if(t < ENEMY_COUNT && t != ENEMY_VETERAN)
             creature_rows |= uint32_t(1) << info.sprite_row;
         // Each archetype has artwork of its own.
         for(uint8_t u = 0; u < t; ++u)
             CHECK(ENEMY_INFO[u].sprite_row != info.sprite_row);
     }
     CHECK(creature_rows == 0xffff0000u);
+    CHECK(ENEMY_INFO[ENEMY_VETERAN].sprite_row == 4);
     // The human rows belong to test fixtures.
     CHECK(ENEMY_INFO[ENEMY_WOLF].sprite_row == 17);
     CHECK(ENEMY_INFO[ENEMY_BRUTE].sprite_row == 25);
@@ -2683,6 +2687,48 @@ static void random_battle_deployment() {
         CHECK(seen == selection);
         CHECK((party_positions & (party_positions - 1)) && (enemy_positions & (enemy_positions - 1)));
     }
+}
+
+// A duel deploys the traveler alone against one opponent, and leaves the traveler whole, with the
+// AP they had, whichever way it ends. Nobody else's health changes.
+static void duel() {
+    constexpr BattleEncounter encounter = battle_duel(BATTLEFIELDS_HOUSE, ENEMY_VETERAN);
+    static_assert(encounter.duel && encounter.enemy_count == 1);
+    CHECK(battle_encounter_valid(&encounter));
+    game = {};
+    game.party.count = PARTY_CAPACITY;
+    NPC_ID const ids[] = {NPC_ALDEN, NPC_ELIZA, NPC_GARRICK, NPC_BRENNA};
+    for(uint8_t i = 0; i < PARTY_CAPACITY; ++i)
+        game.party.members[i] = {12, 4, MOVEMENT_STEP, ATTACK_STRIKE, ids[i], 1, 0};
+    game.party.members[0].hp = 3;
+    game.party.members[0].ap = 2;
+    game.party.members[1].hp = 5;
+    for(uint16_t seed = 1; seed <= 64; ++seed) {
+        game.rng = seed;
+        BattleState state;
+        battle_begin(state, &encounter);
+        CHECK(state.unit_count == 2 && !state.ended);
+        CHECK(state.units[0].team == BATTLE_PARTY && state.units[0].id == battle_party_id(0) &&
+              state.units[0].hp == 3);
+        CHECK(state.units[1].team == BATTLE_ENEMY && state.units[1].id == ENEMY_VETERAN &&
+              state.units[1].hp == ENEMY_INFO[ENEMY_VETERAN].max_hp);
+        CHECK(battle_living(state, BATTLE_PARTY) == 1 && battle_living(state, BATTLE_ENEMY) == 1);
+    }
+    // The same encounter without the flag deploys the whole party.
+    auto crowd = encounter;
+    crowd.duel = false;
+    BattleState state;
+    battle_begin(state, &crowd);
+    CHECK(state.unit_count == PARTY_CAPACITY + 1);
+
+    uint16_t const gold = game.gold;
+    battle_finish_duel(2);
+    CHECK(game.party.members[0].hp == party_max_hp(game.party.members[0]) &&
+          game.party.members[0].ap == 2);
+    CHECK(game.party.members[1].hp == 5 && game.gold == gold);
+    game.party.members[0].ap = 0;
+    battle_finish_duel(4);
+    CHECK(game.party.members[0].ap == 4);
 }
 
 static constexpr BattleEncounter MIXED_CAVE_FIXTURE =
@@ -5033,6 +5079,7 @@ int main() {
     step_and_leap_perks();
     reach_and_impact_perks();
     random_battle_deployment();
+    duel();
     saved_party_battles();
     rend_damage();
     level_attack_damage();

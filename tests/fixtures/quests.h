@@ -30,3 +30,5 @@ template <> struct Quest<QUEST_MISSING_WATCHMAN> : FixtureQuest<QUEST_MISSING_WA
 template <> struct Quest<QUEST_CLEAR_THE_MINE> : FixtureQuest<QUEST_CLEAR_THE_MINE> {};
 
 template <> struct Quest<QUEST_LOST_EXPLORER> : FixtureQuest<QUEST_LOST_EXPLORER> {};
+
+template <> struct Quest<QUEST_COLD_IRON> : FixtureQuest<QUEST_COLD_IRON> {};

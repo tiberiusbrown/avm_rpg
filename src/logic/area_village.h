@@ -214,8 +214,13 @@ template <> struct NpcContent<NPC_BRENNA> {
     }
 };
 
+// Tobin keeps the miners' ore sacks, which a traveler on Cold Iron (quests/cold_iron.h) asks for.
 template <> struct NpcContent<NPC_TOBIN> : Resident<NPC_TOBIN, 3> {
     static constexpr auto name = F("Tobin");
+
+    static void talk() {
+        story_talk(NPC_TOBIN);
+    }
 };
 
 template <> struct NpcContent<NPC_HALE> : Resident<NPC_HALE, 6> {

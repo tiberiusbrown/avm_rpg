@@ -91,7 +91,13 @@ enum FLAG : uint16_t {
     FLAG_EXPLORER_REPORTED,    // Nessa heard of it: the quest is complete.
     FLAG_SUNKEN_CHEST_LOOTED,  // The chest in the cell was opened.
     FLAG_JORY_RECORD_FIRST,
-    FLAG_COUNT = FLAG_JORY_RECORD_FIRST + COMPANION_RECORD_BITS
+    // Cold Iron, and the veteran of Stonehaven.
+    FLAG_COLD_IRON_STARTED = FLAG_JORY_RECORD_FIRST + COMPANION_RECORD_BITS,
+    FLAG_COLD_IRON_ORE,      // The foreman handed over the cold iron ore.
+    FLAG_COLD_IRON_REPORTED, // The smith forged a piece from it: the quest is complete.
+    FLAG_VOSS_MET,           // The traveler has spoken with the veteran.
+    FLAG_VOSS_RECORD_FIRST,
+    FLAG_COUNT = FLAG_VOSS_RECORD_FIRST + COMPANION_RECORD_BITS
 };
 
 static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 24);
@@ -112,6 +118,11 @@ inline constexpr uint8_t MINE_SKELETON_SPAWN = 30, MINE_GOBLIN_SPAWN = 31, MINE_
 // The two spiders of the sunken hall, which fight as one group. area_sunken_hall.h checks their
 // catalog places.
 inline constexpr uint8_t SUNKEN_SPIDER_WEST_SPAWN = 33, SUNKEN_SPIDER_EAST_SPAWN = 34;
+
+// The veteran's duel, appended after the sunken hall's spiders. It is an actorless enemy: the
+// veteran never stands in the world as one. Its defeat bit is the record that the traveler won.
+// area_stonehaven.h checks its catalog place.
+inline constexpr uint8_t VOSS_DUEL_SPAWN = 35;
 
 constexpr FLAG enemy_defeated_flag_at(unsigned index) {
     if(index < ENEMY_DEFEAT_FIRST_COUNT)

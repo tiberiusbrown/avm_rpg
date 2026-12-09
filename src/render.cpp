@@ -1234,6 +1234,15 @@ void render_battle_result(bool victory, uint8_t gold_gained) {
     draw_menu_button(X + 6, y + (victory ? 40 : 31), MENU_BUTTON_A, F("Continue"));
 }
 
+void render_duel_result(bool won) {
+    constexpr int16_t X = 24, Y = 14, WIDTH = 80;
+    draw_menu_frame(X, Y, WIDTH, 36);
+    draw_menu_title(X + 6, won ? F("DUEL WON") : F("DUEL LOST"), WIDTH - 12, Y + 10);
+    draw_menu_rule(X, Y + 13, WIDTH);
+    avm_draw_text(X + 6, Y + 23, F("Health restored"));
+    draw_menu_button(X + 6, Y + 31, MENU_BUTTON_A, F("Continue"));
+}
+
 void render_quest_notice(QuestNotice const& notice) {
     constexpr int16_t WIDTH = 104, X = (DISPLAY_WIDTH - WIDTH) / 2, MARGIN = 6, ROW_HEIGHT = 8;
     constexpr uint8_t MAX_LINES = 3;

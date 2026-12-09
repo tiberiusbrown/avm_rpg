@@ -88,3 +88,7 @@ template <> struct NpcPolicy<NPC_ANSELM> : AtOneOf<NO_LOCATION> {};
 template <> struct NpcPolicy<NPC_BEDE> : AtOneOf<NO_LOCATION> {};
 
 template <> struct NpcPolicy<NPC_CUTHBERT> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_ULF> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_VOSS> : AtOneOf<NO_LOCATION> {};

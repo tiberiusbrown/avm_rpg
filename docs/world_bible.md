@@ -141,9 +141,9 @@ clockmaker's, an undertaker's, and the carriers' hall.
 Nine buildings stand open. The Archive stands on the east bank, with a long reading table
 and stone stacks behind it, and a locked iron door at the back of them. The Town Hall, south of the
 Keep, is a stone chamber with a council table, and an office above it. The smithy has a forge in its
-fireplace, and the apothecary has herbs hanging over a counter and a cauldron on. The rest are a
-tollkeeper's office, a fisher's home, a veteran's bunk, a cooper's shop, and a scholar's study. The
-Keep holds a barracks, an armory with a locked door to an undercroft, and a great hall with a war
+fireplace, where Ulf the smith works behind his counter, and the apothecary has herbs hanging over a
+counter and a cauldron on. The rest are a tollkeeper's office, a fisher's home, a veteran's bunk, where
+Voss lives, a cooper's shop, and a scholar's study. The Keep holds a barracks, an armory with a locked door to an undercroft, and a great hall with a war
 room above it.
 
 ## The marks
@@ -172,7 +172,7 @@ light flare and the creatures step out of the air. Nobody in the village knows w
 | Hamlin | Watches the high river, whose far bank only the fish can reach. |
 | Petra | Says nobody has lived in the old house for years, yet some nights hears something heavy scraping across its floor. |
 | Brenna | The foreman of the crew that reopened the southern mine. Keeps the table of the former equipment shed, and asks Alden to clear the mine of the creatures that drove her crew out. Once the crew is back at work, she offers to help Alden find out what drove the creatures up from below. She vaults obstacles and fights with the impact of her pick. |
-| Tobin | A miner of Brenna's crew, who waits outside the dwelling. Heard the creatures in the mine before anyone saw them, and sends Alden to the foreman. |
+| Tobin | A miner of Brenna's crew, who waits outside the dwelling. Heard the creatures in the mine before anyone saw them, and sends Alden to the foreman. Keeps the crew's ore sacks, and owes Ulf for a hundred picks, which is why he gives a traveler Ulf sent a sack of cold iron ore. |
 | Hale | A miner of Brenna's crew, who keeps watch outside the dwelling. Left the mine with a lantern still lit, and wants to know whether the work can start again. |
 | Nessa | Jory's friend, who paces outside the barn, unable to stand still until there is word of him. Once Alden has been south and back with Garrick, waits just inside the village by the bridge and calls out to ask for help. |
 | Jory | An adventurer who is always off exploring around the village. He crossed the southern bridge before the creatures appeared, and the bars of a cell came down behind him in the sunken hall. Once out, he offers to travel with Alden, or goes home to his house. He is quick on his feet, leaps, and shoots a bow. |
@@ -193,6 +193,8 @@ light flare and the creatures step out of the air. Nobody in the village knows w
 | Brother Anselm | Copies an old herbal, one leaf a day. |
 | Brother Bede | Keeps the books of the scriptorium, and the roof over them. |
 | Brother Cuthbert | The infirmarian, who treats with willow bark, honey from Wendel, and sleep. |
+| Ulf | The smith of Stonehaven, curt and sparing, who works a forge in his fireplace behind a counter. His iron comes out soft against what crawls up out of the ground, and he asks Alden for cold iron ore, which comes from deep seams that never saw the sun and which the miners of the old quarry set aside. He forges Alden a fang of it, and holds that it is better with someone heading into trouble than hanging on his wall. |
+| Voss | A veteran of the Old Garrison, who served thirty years on the Keep's wall until the town let it go to pigeons, and lives in a bunk at the end of the road on a pension. He challenges a traveler to a duel, one against one, with nothing at stake, and stops when they can't stand. Once beaten he is glad of the lesson, and takes the road with Alden. He glides across the board and fights by recoil. |
 
 ## Story so far
 
@@ -217,6 +219,11 @@ Jory crossed the southern bridge before the creatures appeared and never came ba
 asking, Alden finds the sunken hall, gets past its stones, its spiders, and its light, and opens
 the cell where Jory has been shut in.
 
+In Stonehaven, Ulf the smith cannot make iron that holds, and sends Alden back to the old quarry for
+the cold iron ore that Tobin has set aside for him. Voss, a veteran of the Old Garrison, lives in the
+veteran's rooms and offers a duel to any traveler who comes: Alden alone against him, no pay and no
+harm done. Alden can try again as often as he likes, and once he wins, Voss joins him.
+
 ## The hooded figure
 
 Somewhere, in a candlelit chamber of tombs and skulls, a necromancer in a white hood stands in a
@@ -238,7 +245,7 @@ has his own face, which none of the brothers shares.
 - Where the creatures that appear at the marks come from, who burns the marks, and how they relate
   to the Hooded Figure's circle.
 - Who raised the old monuments, which settlement knows of them, and what it is called.
-- Who will live in the other buildings, who lived in the abandoned house, who the Archive's vault
+- Who will live in the other buildings, what the Old Garrison was and why the town let it go, who lived in the abandoned house, who the Archive's vault
   and the Keep's undercroft are kept for, and who holds their keys.
 - Who built the sunken hall, what its gates and puzzles were meant to guard, and who left the chest
   in the cell.

@@ -220,6 +220,74 @@ void hale_clear() {
 
 } // namespace clear_the_mine
 
+namespace cold_iron {
+
+bool offer() {
+    ::dialog_show(NPC_ULF, F("Mind the sparks. Hm. You're not from the Keep, and you're not here "
+                             "for a horseshoe."));
+    ::dialog_show(NPC_ALDEN, F("I'm traveling south. People tell me you're the best smith for a "
+                               "day in any direction."));
+    ::dialog_show(NPC_ULF, F("The only smith for a day in any direction, so that's no great "
+                             "praise. And it's no good to me today either."));
+    ::dialog_show(NPC_ULF, F("My iron comes out soft. It bends, it chips, it won't hold an edge "
+                             "against what's crawling up out of the ground these days."));
+    return ::dialog_ask(NPC_ULF, F("What I need is cold iron: ore from the deep seams, which has "
+                                   "never seen the sun. The miners at the old quarry pulled some "
+                                   "from the southern mine. Will you fetch me a sack?"));
+}
+
+void accept() {
+    ::dialog_show(NPC_ALDEN, F("I'll ask them."));
+    ::dialog_show(NPC_ULF, F("Ask for Tobin. He keeps the ore sacks at the old quarry, west of "
+                             "the road, back past the landslide. Tell him Ulf sent you. He owes "
+                             "me for a hundred picks."));
+}
+
+void decline() {
+    ::dialog_show(NPC_ULF, F("Then I'll go on making horseshoes. Come back if you change your "
+                             "mind."));
+}
+
+void waiting() {
+    ::dialog_show(NPC_ULF, F("Ask Tobin at the old quarry, west of the road, back past the "
+                             "landslide. A sack of cold iron ore, mind. Dark, and heavy as a "
+                             "grudge."));
+}
+
+void from_tobin() {
+    ::dialog_show(NPC_ALDEN, F("Ulf sent me. He says you owe him for a hundred picks, and he "
+                               "needs cold iron ore."));
+    ::dialog_show(NPC_TOBIN, F("A hundred and four! That old thief. Well, we've a sack of the "
+                               "deep seam's ore set aside, from before those things came up."));
+    ::dialog_show(NPC_TOBIN, F("Dark, heavy, and it rings when you strike it. Take it to him, "
+                               "and tell him we're square."));
+}
+
+void forge() {
+    ::dialog_show(NPC_ULF, F("That's the stuff. It rings like a bell. Give me a moment at the "
+                             "forge."));
+}
+
+void forged() {
+    ::dialog_show(NPC_ULF, F("There. Look at that: the grain runs true. A fang of cold iron. It "
+                             "will bite where nothing else will."));
+    ::dialog_show(NPC_ULF, F("Take it. I'd rather it went with someone who is heading into "
+                             "trouble than sit on my wall."));
+}
+
+void thanks() {
+    ::dialog_show(NPC_ULF, F("Good work in the forge, and worth the wait. Cold iron, and an old "
+                             "smith is useful again."));
+    ::dialog_show(NPC_ULF, F("The wards were pinned with it, the Archive's books say, in the "
+                             "days before the wall fell. Now I understand why."));
+}
+
+void farewell() {
+    ::dialog_show(NPC_ULF, F("There's a fire in the forge again. Come back when you need an edge."));
+}
+
+} // namespace cold_iron
+
 namespace giant_rat {
 
 void greeting() {
@@ -659,6 +727,82 @@ void report() {
 }
 
 } // namespace trouble_close_to_home
+
+namespace veteran {
+
+void meet() {
+    ::dialog_show(NPC_VOSS, F("Knock next time. Hm. No, you're no thief. They knock too."));
+    ::dialog_show(NPC_ALDEN, F("I was told a soldier lives here. A man who served in the "
+                               "garrison."));
+    ::dialog_show(NPC_VOSS, F("Served. The Old Garrison, at the Keep. Thirty years on that wall, "
+                              "before the town let it go to pigeons."));
+    ::dialog_show(NPC_VOSS, F("They kept me in a bunk at the end of the road and called it a "
+                              "pension. Now what do you want?"));
+}
+
+bool challenge() {
+    ::dialog_show(NPC_VOSS, F("I'll tell you what I think. You carry that blade like someone who "
+                              "has been lucky. Luck runs out on the wall."));
+    return ::dialog_ask(NPC_VOSS, F("Let's see what you have without your friends to stand "
+                                    "behind. One duel. No coin, no glory, and I'll stop when you "
+                                    "can't stand. Well?"));
+}
+
+bool rematch() {
+    return ::dialog_ask(NPC_VOSS, F("Back for another? Same terms: just you and me, and nothing "
+                                    "at stake but your pride."));
+}
+
+void accept() {
+    ::dialog_show(NPC_ALDEN, F("One duel."));
+    ::dialog_show(NPC_VOSS, F("Good. Draw when you're ready. I'll go easy on you for the first "
+                              "moment."));
+}
+
+void decline() {
+    ::dialog_show(NPC_VOSS, F("Hm. Walk about a little. Come back when your legs stop asking "
+                              "questions."));
+}
+
+void lost() {
+    ::dialog_show(NPC_VOSS, F("Up. You did well to last that long. Nobody's hurt who can't get "
+                              "up."));
+    ::dialog_show(NPC_VOSS, F("You stand too far away from your enemy and too close to your "
+                              "friends. Think about that."));
+}
+
+void won() {
+    ::dialog_show(NPC_VOSS, F("Ha! Well fought. You've the legs and you've the nerve, which is "
+                              "most of it."));
+    ::dialog_show(NPC_VOSS, F("I haven't been put down in ten years. That was a good lesson, and "
+                              "I'm glad it was you who gave it."));
+}
+
+void home() {
+    ::dialog_show(NPC_VOSS, F("Back for another look at the old man? Hm. I haven't stopped "
+                              "thinking of that last exchange."));
+}
+
+bool join_offer() {
+    return ::dialog_ask(NPC_VOSS, F("This bunk was never a home. Take an old soldier along, and "
+                                    "I'll show you what thirty years on a wall teaches."));
+}
+
+void join_full() {
+    ::dialog_show(NPC_VOSS, F("I'd march with you, but you have a full company. Come find me "
+                              "when there's a place."));
+}
+
+void join_yes() {
+    ::dialog_show(NPC_VOSS, F("Let me fetch my kit. It's still in good order. I've kept it that "
+                              "way for thirty years."));
+}
+
+void join_no() {
+    ::dialog_show(NPC_VOSS, F("Hm. As you like. I'll be here, polishing the same sword."));
+}
+
+} // namespace veteran
 
 namespace village {
 

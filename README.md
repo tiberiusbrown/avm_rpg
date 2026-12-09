@@ -464,7 +464,8 @@ the countdown and defeat flags are saved. See the authoring examples in the
 Defeat, whether in battle or by a map obstacle, shows **Game Over**, then
 return to the title after acknowledgment.
 Press A again to load your last valid save or start a new game. The game saves only when you
-choose Save.
+choose Save. A duel with a companion-to-be (Voss, in Stonehaven) is the exception: Alden fights it
+alone for no experience or gold, and a loss restores his health and returns to the world instead.
 
 ## Battle
 
@@ -587,7 +588,7 @@ scenario but `boot` starts past the opening cutscene.
 | `smoke` (both interpreters) | Input, supplies, a level, a perk, equipment, save, restart and an invalid save |
 | `gate` | The longest exploration frames: the boulder gate walked, pushed open and approached again |
 | `transitions` | House fades, pause open, close and load, and the Journal |
-| `battle` | Victory and its fade, the battle menu and passes, Game Over, Load and New Game |
+| `battle` | Victory and its fade, the battle menu and passes, Game Over, Load and New Game, and the duel with Voss lost and won |
 | `battle-classes` | Battle entry and every movement and attack animation |
 | `proof` | The M0 proof guest |
 

@@ -16,7 +16,7 @@ using EnemyEntries = FixtureEnemies;
 #else
 using EnemyEntries =
     typename Join<VillageEnemies, SouthRoadEnemies, StoneGuardianEnemies, CountrysideEnemies,
-                  LowlandEnemies, SouthernMineEnemies, SunkenHallEnemies>::type;
+                  LowlandEnemies, SouthernMineEnemies, SunkenHallEnemies, StonehavenEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;
@@ -38,6 +38,9 @@ static_assert(AuthoredEnemies::positions[CAMP_RATS_SPAWN].area == positions::Cam
 static_assert(AuthoredEnemies::positions[SUNKEN_SPIDER_WEST_SPAWN].area == AREA_SUNKEN_HALL &&
                   AuthoredEnemies::positions[SUNKEN_SPIDER_EAST_SPAWN].area == AREA_SUNKEN_HALL,
               "the sunken spiders' catalog places");
+static_assert(AuthoredEnemies::positions[VOSS_DUEL_SPAWN].area == AREA_STONEHAVEN_INTERIORS &&
+                  !AuthoredEnemies::remembers[VOSS_DUEL_SPAWN],
+              "the veteran's duel's catalog place");
 #endif
 
 inline constexpr unsigned ENEMY_SPAWN_COUNT = AuthoredEnemies::count;

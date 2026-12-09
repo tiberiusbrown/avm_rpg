@@ -113,7 +113,7 @@ trip. Scatter finds across puzzles, local trades, and encounters.
 
 | Item | Implemented effect | Proposed source |
 |---|---|---|
-| Iron Fang | Normal and special attacks deal +1 damage to their primary target. | Midgame smithy commission |
+| Iron Fang | Normal and special attacks deal +1 damage to their primary target. | Implemented: Ulf's reward for Cold Iron |
 | Duelist's Rapier | Normal hits deal +2 damage if the target has no adjacent enemy allies. | Vault approach side cache |
 | Jagged Halberd | Each move deals +1 engagement damage to every adjacent enemy that was already injured. | Winch room rack |
 | Vanguard Lance | The first move with an orthogonally adjacent enemy at the landing deals +3 engagement damage to one such enemy. | Old guard post |

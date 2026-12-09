@@ -33,6 +33,10 @@ struct EncounterHooks<TypeList<EnemySite<Spawns, I>...>> {
         (void)((id == EnemySite<Spawns, I>::id && (Spawns::hooks::after_victory(), true)) || ...);
     }
 
+    static void lost(NPC_ID id) {
+        (void)((id == EnemySite<Spawns, I>::id && (Spawns::hooks::after_loss(), true)) || ...);
+    }
+
     static bool actorless(NPC_ID id) {
         return ((Spawns::hooks::actorless && id == EnemySite<Spawns, I>::id) || ...);
     }
@@ -112,6 +116,30 @@ RPG_NOINLINE static void finish_victory() {
     active_enemy = NPC_NONE;
 }
 
+// A duel lost is no defeat: nobody falls, and the duel may be fought again.
+RPG_NOINLINE static void finish_duel_loss() {
+    NPC_ID const id = active_enemy;
+    world_reclaim_workspace();
+    companions_regroup();
+    fade_world_in();
+    Hooks::lost(id);
+    active_enemy = NPC_NONE;
+}
+
+// What follows a battle. A victory, and a duel lost, go on in the world; a defeat of the party ends
+// the game, and so does leaving to Load or New Game.
+RPG_NOINLINE static PLAY_EXIT finish_battle(PLAY_EXIT exit) {
+    if(exit == PLAY_CONTINUE) {
+        finish_victory();
+    } else if(exit == PLAY_DUEL_LOST) {
+        finish_duel_loss();
+        return PLAY_CONTINUE;
+    } else if(exit == PLAY_GAME_OVER) {
+        defeat_reset();
+    }
+    return exit;
+}
+
 RPG_NOINLINE PLAY_EXIT encounter_run() {
     NPC_ID id = pending_enemy;
     pending_enemy = NPC_NONE;
@@ -132,12 +160,5 @@ RPG_NOINLINE PLAY_EXIT encounter_run() {
     }
 
     active_enemy = id;
-    if(PLAY_EXIT exit = battle_show(battle); exit != PLAY_CONTINUE) {
-        if(exit == PLAY_GAME_OVER)
-            defeat_reset();
-        return exit;
-    }
-
-    finish_victory();
-    return PLAY_CONTINUE;
+    return finish_battle(battle_show(battle));
 }

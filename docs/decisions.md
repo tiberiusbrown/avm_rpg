@@ -866,3 +866,26 @@ nine chunks of a window and put exploration frames over the budget.
 
 Alternatives considered: a capacity of nine, tried for that first hall and withdrawn, and a capacity
 for each area, which would let a map pass the limit unnoticed.
+
+## A duel is an encounter with no pay and no Game Over (2026-12-09)
+
+Choice. `BattleEncounter::duel` fights only the first party member, and `battle_show` returns
+`PLAY_DUEL_LOST` on a loss. `battle_finish_duel` gives no experience, gold, equipment or AP and
+restores the member's health, and `encounter_run` hands the loss to `EnemyHooks::after_loss` and
+returns to exploration. Voss's duel is an actorless catalog spawn (index 35) that his conversation
+starts with `encounter_contact`, so a won duel is its ordinary defeat bit
+(`enemy_defeated_flag_at(35)`), and that bit is what lets him join.
+
+Why. The duel needed a battle that costs nothing to lose and that the story can repeat. A new
+encounter flag reuses the whole battle screen, the search and the formation, and a defeat bit for
+the win adds no flag of its own. The post-battle branch moved out of line into `finish_battle`:
+inlined in `encounter_run`, the guest's complete stack bound reached 255 bytes of 256, and out of
+line it is 251.
+
+Cost. Two saved bytes (the 207-flag set takes 26 bytes), one byte of static RAM (`duel_ap`, the AP
+the duel gives back) and 2,451 bytes of text. A lone traveler against the veteran wins 21% of the
+time at level 3 with no equipment, and 47% with the Hunter's Blade and Leather Jerkin.
+
+Alternatives considered: a flag for the win, which would repeat the defeat bit's meaning; a
+separate duel screen, which would have copied the battle screen; and restoring AP to full, which
+would make the duel a free refill.

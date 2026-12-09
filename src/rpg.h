@@ -50,7 +50,7 @@ extern "C" void rpg_qa_frame_transition();
 #endif
 
 // There are no released saves during development. Reject older save formats without migration.
-inline constexpr uint8_t SAVE_VERSION = 42;
+inline constexpr uint8_t SAVE_VERSION = 43;
 
 enum {
     BTN_B = 4,
@@ -571,6 +571,7 @@ inline constexpr int8_t CAMERA_OFFSET_STEP = 1;
 // Frame the player and the current look-ahead in the uncovered viewport, clamped to the map.
 Camera game_camera(uint8_t view_height = 64);
 void render_battle_result(bool victory, uint8_t gold_gained);
+void render_duel_result(bool won);
 void render_battle_offer(uint8_t attack, uint8_t rows, uint8_t choice, bool at_bottom);
 void render_level_up_notice(char const PROGMEM* title, LevelUpNotice notice);
 
@@ -707,7 +708,8 @@ enum PLAY_EXIT : uint8_t {
     PLAY_CONTINUE,
     PLAY_GAME_OVER,
     PLAY_LOAD,
-    PLAY_NEW_GAME
+    PLAY_NEW_GAME,
+    PLAY_DUEL_LOST // A duel lost: the world goes on. Only battle_show returns it.
 };
 
 constexpr PLAY_EXIT menu_play_exit(MENU_EXIT action) {

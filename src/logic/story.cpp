@@ -2,8 +2,11 @@
 
 #include "dialog.h"
 #include "lights_out_cave.h"
+#include "logic/veteran.h"
+#include "logic/village_services.h"
 #include "npc.h"
 #include "quests/clear_the_mine.h"
+#include "quests/cold_iron.h"
 #include "quests/giant_rat.h"
 #include "quests/go_home.h"
 #include "quests/lost_explorer.h"
@@ -57,9 +60,13 @@ RPG_NOINLINE static void talk_to_bram() {
 }
 
 void story_talk(NPC_ID id) {
-    if(!giant_rat_talk(id) && !trouble_talk(id) && !missing_watchman_talk(id) && !mine_talk(id) &&
-       !lost_explorer_talk(id) && id == NPC_BRAM)
-        talk_to_bram();
+    if(!giant_rat_talk(id) && !trouble_talk(id) && !missing_watchman_talk(id) &&
+       !cold_iron_talk(id) && !mine_talk(id) && !lost_explorer_talk(id) && !veteran_talk(id)) {
+        if(id == NPC_BRAM)
+            talk_to_bram();
+        else if(id == NPC_TOBIN)
+            village_talk(id);
+    }
 }
 
 RPG_NOINLINE void story_show_rewards() {

@@ -92,7 +92,10 @@ void story_stub_record_dialog(char const* text) {
 PLAY_EXIT battle_show(BattleEncounter const PROGMEM* encounter) {
     ++battle_count;
     record({STORY_EVENT_BATTLE, nullptr, encounter});
-    return next_result == BATTLE_VICTORY ? PLAY_CONTINUE : PLAY_GAME_OVER;
+    if(next_result == BATTLE_VICTORY)
+        return PLAY_CONTINUE;
+    // A lost duel is no defeat of the game.
+    return encounter->duel ? PLAY_DUEL_LOST : PLAY_GAME_OVER;
 }
 
 unsigned story_stub_count() {

@@ -27,6 +27,9 @@ struct EnemyHooks {
     static void victory() {}
     static void after_victory() {}
 
+    // A duel lost leaves the world as it was, and the traveler whole.
+    static void after_loss() {}
+
     // An actorless spawn never stands in the world: it is never available, and a handler starts
     // its battle with encounter_contact.
     static constexpr bool actorless = false;

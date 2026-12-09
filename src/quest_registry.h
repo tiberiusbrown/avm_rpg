@@ -9,5 +9,6 @@
 #include "quests/missing_watchman.h"
 #include "quests/clear_the_mine.h"
 #include "quests/lost_explorer.h"
+#include "quests/cold_iron.h"
 
 #endif

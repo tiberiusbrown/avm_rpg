@@ -81,7 +81,10 @@ RPG_NOINLINE static void deploy(BattleState& state, BattleEncounter const PROGME
                 cells[available++] = cell;
         }
 
-    uint8_t count = team == BATTLE_PARTY ? game.party.count : encounter->enemy_count;
+    // A duel leaves the traveler to fight alone.
+    uint8_t count = team == BATTLE_ENEMY ? encounter->enemy_count
+                    : encounter->duel    ? 1
+                                         : game.party.count;
     for(uint8_t i = 0; i < count; ++i) {
         uint8_t id = team == BATTLE_PARTY ? battle_party_id(i) : encounter->enemies[i];
         uint8_t hp = team == BATTLE_PARTY ? game.party.members[i].hp : ENEMY_INFO[id].max_hp;
@@ -215,6 +218,12 @@ BattleRewards battle_finish(BattleState const& state) {
     if(!game.party.members[0].hp)
         game.party.members[0].hp = 1;
     return rewards;
+}
+
+void battle_finish_duel(uint8_t ap_before) {
+    PartyMember& traveler = game.party.members[0];
+    traveler.hp = party_max_hp(traveler);
+    traveler.ap = ap_before;
 }
 
 uint8_t battle_max_hp(BattleUnit const& unit) {

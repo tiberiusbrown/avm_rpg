@@ -100,6 +100,8 @@ empty pair between two portraits.
 | 41 `NPC_ANSELM` | Brother Anselm | 17 (pair 2) | The same face as Ambrose's. Follows actor sprite row 36. |
 | 42 `NPC_BEDE` | Brother Bede | 17 (pair 3) | The same face as Hollis's. Follows actor sprite row 35. |
 | 43 `NPC_CUTHBERT` | Brother Cuthbert | 17 (pair 0) | The same face as Wendel's. Follows actor sprite row 37. |
+| 44 `NPC_ULF` | Ulf | 6 (pair 3) | Male. Dense short curls and a wide brow, like Rook's and Hale's. Follows actor sprite row 6. |
+| 45 `NPC_VOSS` | Voss | 4 (pair 3) | Male. An eyepatch whose strap runs straight across the brow, where Fenn's runs diagonally. Follows actor sprite row 4. |
 
 The brothers of the abbey wear one habit: a rounded hood with a turned hem around the face and
 a cowl over the shoulders. Their faces are fully lit and look kind and good with neutral

@@ -2903,6 +2903,185 @@ static void signs() {
     }
 }
 
+// Cold Iron: Ulf the smith asks for ore, Tobin at the old quarry hands it over, and the forge pays
+// the traveler with an Iron Fang. Tobin never joins the party, so the ore is always at his post.
+static void cold_iron() {
+    using namespace positions;
+    static_assert(QUEST_COLD_IRON + 1 == NUM_QUESTS);
+    after_the_rat();
+    stand(beside(UlfForge, 0, 2), NORTH);
+    frame();
+    CHECK(game.area == AREA_STONEHAVEN_INTERIORS);
+    CHECK(at_site(NPC_ULF, UlfForge));
+    CHECK(!party_recruit(NPC_ULF) && quest_status(QUEST_COLD_IRON) == QUEST_NOT_STARTED);
+
+    // The smith asks once, and the traveler may refuse.
+    answer_yes = false;
+    talk(NPC_ULF);
+    CHECK(spoke(dialog::cold_iron::offer, dialog::cold_iron::decline));
+    CHECK(quest_status(QUEST_COLD_IRON) == QUEST_NOT_STARTED);
+    answer_yes = true;
+    talk(NPC_ULF);
+    CHECK(spoke(dialog::cold_iron::offer, dialog::cold_iron::accept));
+    CHECK(quest_status(QUEST_COLD_IRON) == QUEST_ACTIVE && quest_selected() == QUEST_COLD_IRON &&
+          last_started == QUEST_COLD_IRON);
+    CHECK(game.get_flag(FLAG_COLD_IRON_STARTED) && !game.get_flag(FLAG_COLD_IRON_ORE));
+    CHECK(!strcmp(quest_objective(QUEST_COLD_IRON), "Ask Tobin for ore"));
+    TilePos marker{};
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == MinerTobinPost);
+    CHECK(!quest_map_marker(AREA_STONEHAVEN_INTERIORS, marker));
+    talk(NPC_ULF);
+    CHECK(spoke(dialog::cold_iron::waiting));
+    CHECK(save_valid());
+
+    // Without being asked, Tobin has only his usual word.
+    Game const asked = game;
+    game.clear_flag(FLAG_COLD_IRON_STARTED);
+    stand(beside(MinerTobinPost, 0, 1), NORTH);
+    frame();
+    CHECK(at_site(NPC_TOBIN, MinerTobinPost));
+    talk(NPC_TOBIN);
+    CHECK(spoke(dialog::clear_the_mine::tobin));
+    CHECK(!game.get_flag(FLAG_COLD_IRON_ORE));
+    game = asked;
+    stand(beside(MinerTobinPost, 0, 1), NORTH);
+    frame();
+
+    // A party that holds Brenna changes nothing: the ore is Tobin's, whoever travels.
+    CHECK(party_add(party_new_member(NPC_BRENNA, MOVEMENT_VAULT, ATTACK_IMPACT)));
+    talk(NPC_TOBIN);
+    CHECK(said(line_count - 1, NPC_NONE, "You received Cold Iron Ore!"));
+    --line_count;
+    CHECK(spoke(dialog::cold_iron::from_tobin));
+    CHECK(game.get_flag(FLAG_COLD_IRON_ORE) && quest_status(QUEST_COLD_IRON) == QUEST_ACTIVE);
+    CHECK(!strcmp(quest_objective(QUEST_COLD_IRON), "Take the ore to Ulf"));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == SmithyDoor);
+    CHECK(quest_map_marker(AREA_STONEHAVEN_INTERIORS, marker) && marker == UlfForge);
+    CHECK(save_valid());
+    talk(NPC_TOBIN);
+    CHECK(spoke(dialog::clear_the_mine::tobin));
+    game = asked;
+    game.set_flag(FLAG_COLD_IRON_ORE);
+
+    // The forge pays once.
+    stand(beside(UlfForge, 0, 2), NORTH);
+    frame();
+    CHECK(at_site(NPC_ULF, UlfForge));
+    uint16_t const gold = game.gold;
+    CHECK(!equipment_owned(ITEM_IRON_FANG));
+    talk(NPC_ULF);
+    unsigned const before_fang =
+        length_of(dialog::cold_iron::forge) + length_of(dialog::cold_iron::forged);
+    CHECK(said(before_fang, NPC_NONE, "You received an Iron Fang!"));
+    for(unsigned i = before_fang; i + 1 < line_count; ++i)
+        lines[i] = lines[i + 1];
+    --line_count;
+    CHECK(spoke(dialog::cold_iron::forge, dialog::cold_iron::forged, dialog::cold_iron::thanks));
+    CHECK(quest_status(QUEST_COLD_IRON) == QUEST_COMPLETED && last_completed == QUEST_COLD_IRON &&
+          last_experience == 25 && last_gold == 40);
+    CHECK(game.gold == gold + 40 && equipment_owned(ITEM_IRON_FANG));
+    CHECK(game.get_flag(FLAG_COLD_IRON_REPORTED) && save_valid());
+    CHECK(!quest_objective(QUEST_COLD_IRON));
+    talk(NPC_ULF);
+    CHECK(spoke(dialog::cold_iron::farewell));
+    CHECK(game.gold == gold + 40);
+    reload();
+    CHECK(quest_status(QUEST_COLD_IRON) == QUEST_COMPLETED);
+
+    // A save cannot hold a later fact without the earlier one.
+    game.clear_flag(FLAG_COLD_IRON_ORE);
+    CHECK(!save_valid());
+    game.set_flag(FLAG_COLD_IRON_ORE);
+    game.clear_flag(FLAG_COLD_IRON_STARTED);
+    CHECK(!save_valid());
+}
+
+// The veteran: dialog, a duel that the traveler fights alone for nothing, and a companion who joins
+// only once the traveler has won.
+static void veteran() {
+    using namespace positions;
+    static_assert(VOSS_DUEL_ID == enemy_id(VOSS_DUEL_SPAWN) &&
+                  AuthoredEnemies::positions[VOSS_DUEL_SPAWN].area == AREA_STONEHAVEN_INTERIORS);
+    static_assert(BATTLE_DUEL_VOSS.duel && BATTLE_DUEL_VOSS.enemy_count == 1 &&
+                  BATTLE_DUEL_VOSS.enemies[0] == ENEMY_VETERAN);
+    after_the_rat();
+    stand(beside(VossQuarters, 0, 2), NORTH);
+    frame();
+    CHECK(game.area == AREA_STONEHAVEN_INTERIORS);
+    CHECK(at_site(NPC_VOSS, VossQuarters));
+    CHECK(!party_recruit(NPC_VOSS) && !party_contains(NPC_VOSS) && !voss_beaten());
+
+    // He is met once; the traveler may decline, and no battle starts.
+    answer_yes = false;
+    talk(NPC_VOSS);
+    CHECK(spoke(dialog::veteran::meet, dialog::veteran::challenge, dialog::veteran::decline));
+    CHECK(game.get_flag(FLAG_VOSS_MET) && !story_stub_battles());
+    CHECK(encounter_run() == PLAY_CONTINUE && !story_stub_battles());
+
+    // The duel starts when the conversation is over, never in the middle of it. A loss is no Game
+    // Over: the world goes on and the veteran says his piece.
+    answer_yes = true;
+    story_stub_reset(BATTLE_DEFEAT);
+    talk(NPC_VOSS);
+    CHECK(spoke(dialog::veteran::rematch, dialog::veteran::accept));
+    CHECK(!story_stub_battles());
+    CHECK(encounter_run() == PLAY_CONTINUE && story_stub_battles() == 1);
+    CHECK(story_stub_event(story_stub_count() - 1).kind == STORY_EVENT_BATTLE &&
+          story_stub_event(story_stub_count() - 1).encounter == &BATTLE_DUEL_VOSS);
+    CHECK(spoke(dialog::veteran::rematch, dialog::veteran::accept, dialog::veteran::lost));
+    CHECK(!voss_beaten() && !party_contains(NPC_VOSS) && encounter_active_enemy() == NPC_NONE);
+    CHECK(!game.get_flag(enemy_defeated_flag_at(VOSS_DUEL_SPAWN)) && save_valid());
+    CHECK(!party_recruit(NPC_VOSS));
+    CHECK(at_site(NPC_VOSS, VossQuarters));
+
+    // A win records itself in the defeat bit, and he asks to join.
+    story_stub_set_result(BATTLE_VICTORY);
+    talk(NPC_VOSS);
+    CHECK(encounter_run() == PLAY_CONTINUE && story_stub_battles() == 2);
+    CHECK(spoke(dialog::veteran::rematch, dialog::veteran::accept, dialog::veteran::won,
+                dialog::veteran::join_offer, dialog::veteran::join_yes));
+    CHECK(voss_beaten() && party_contains(NPC_VOSS) && save_valid());
+    CHECK(story_stub_last_join() == NPC_VOSS);
+    quiet_frames(2);
+    CHECK(!npc_find(NPC_VOSS));
+    reload();
+    CHECK(party_contains(NPC_VOSS));
+
+    // A veteran who is sent home waits, never fights again, and asks again.
+    Game const joined = game;
+    uint8_t slot = 0;
+    while(game.party.members[slot].id != NPC_VOSS)
+        ++slot;
+    CHECK(party_dismiss(slot) && !party_contains(NPC_VOSS));
+    stand(beside(VossQuarters, 0, 2), NORTH);
+    CHECK(at_site(NPC_VOSS, VossQuarters));
+    answer_yes = false;
+    talk(NPC_VOSS);
+    CHECK(spoke(dialog::veteran::home, dialog::veteran::join_offer, dialog::veteran::join_no));
+    CHECK(story_stub_battles() == 2 && !party_contains(NPC_VOSS));
+    answer_yes = true;
+    talk(NPC_VOSS);
+    CHECK(party_contains(NPC_VOSS));
+
+    // A full party leaves him a place to wait for.
+    game = joined;
+    CHECK(party_dismiss(slot));
+    reload();
+    quiet_frames(2);
+    for(NPC_ID id : {NPC_GARRICK, NPC_TOBIN, NPC_HALE})
+        if(game.party.count < PARTY_CAPACITY)
+            CHECK(party_add(party_new_member(id, MOVEMENT_STEP, ATTACK_STRIKE)));
+    talk(NPC_VOSS);
+    CHECK(spoke(dialog::veteran::home, dialog::veteran::join_full));
+    CHECK(!party_contains(NPC_VOSS));
+
+    // Without the duel won, nobody can enlist him, whatever else is true.
+    game = joined;
+    CHECK(party_dismiss(slot));
+    game.clear_flag(enemy_defeated_flag_at(VOSS_DUEL_SPAWN));
+    CHECK(!party_recruit(NPC_VOSS) && !party_contains(NPC_VOSS));
+}
+
 // The faced tile answers before a character past it, and a character short of it answers first.
 static void faced_tile_first() {
     TilePos const sign = positions::ElizaSign;
@@ -2958,6 +3137,8 @@ int main() {
     inscription_shrine();
     barn_cellar();
     southern_mine();
+    cold_iron();
+    veteran();
     saving_areas();
     debug_starts();
     quest_debug_starts();

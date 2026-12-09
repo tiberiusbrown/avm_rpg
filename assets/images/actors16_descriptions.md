@@ -57,9 +57,9 @@ south-facing idle frame (column 6).
 | 1 | male | black, short, heavy fringe | none | none | Hamlin (`NPC_HAMLIN`) |
 | 2 | male | white, short | none | thick dark brows | Corwin (`NPC_CORWIN`) |
 | 3 | male | hidden by the hood | white pointed hood | strap or lacing marks | Tobin (`NPC_TOBIN`) |
-| 4 | male | black, short, heavy fringe | none | black eyepatch with strap; pin at the collar | Fenn (`NPC_FENN`) |
+| 4 | male | black, short, heavy fringe | none | black eyepatch with strap; pin at the collar | Fenn (`NPC_FENN`), Voss (`NPC_VOSS`) |
 | 5 | male | medium brown, short | white headband | none | Garrick (`NPC_GARRICK`) |
-| 6 | male | dark brown, short, ruffled | none | strap or lacing marks | Rook (`NPC_ROOK`), Hale (`NPC_HALE`) |
+| 6 | male | dark brown, short, ruffled | none | strap or lacing marks | Rook (`NPC_ROOK`), Hale (`NPC_HALE`), Ulf (`NPC_ULF`) |
 | 7 | male | bald; black hair ring at the back | none | black moustache; wide dark sash | Bram (`NPC_BRAM`) |
 | 8 | female | medium brown, long, centre parting | none | none | Eliza (`NPC_ELIZA`) |
 | 9 | female | black, long, centre parting | none | none | Brenna (`NPC_BRENNA`) |
@@ -132,7 +132,7 @@ Used by Tobin (`NPC_TOBIN`).
 
 ### Row 4: eyepatch
 
-Used by Fenn (`NPC_FENN`).
+Used by Fenn (`NPC_FENN`) and Voss (`NPC_VOSS`).
 
 - **Sex:** male.
 - **Hair:** black, short, heavy fringe, drawn as in row 1.
@@ -158,7 +158,7 @@ Used by Garrick (`NPC_GARRICK`).
 
 ### Row 6: dark brown ruffled hair
 
-Used by Rook (`NPC_ROOK`) and Hale (`NPC_HALE`).
+Used by Rook (`NPC_ROOK`), Hale (`NPC_HALE`) and Ulf (`NPC_ULF`).
 
 - **Sex:** male.
 - **Hair:** dark brown, short, with a dense ruffled or slightly curly texture and a

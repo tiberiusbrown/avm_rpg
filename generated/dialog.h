@@ -136,6 +136,47 @@ DIALOG_BEAT void hale_clear();
 
 } // namespace clear_the_mine
 
+namespace cold_iron {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("Cold Iron");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Ulf, the smith of Stonehaven, can forge nothing that holds against what is coming "
+             "out of the ground. He needs cold iron ore, and the miners at the old quarry have "
+             "some. Tobin keeps their ore sacks.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_ore() {
+    return F("I have the cold iron ore from Tobin. Ulf is waiting at his forge in Stonehaven.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("I brought cold iron ore from the old quarry to Ulf, and he forged me an Iron Fang "
+             "from it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_ore() {
+    return F("Ask Tobin for ore");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_forge() {
+    return F("Take the ore to Ulf");
+}
+DIALOG_BEAT constexpr char const PROGMEM* iron_fang() {
+    return F("You received an Iron Fang!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ore_received() {
+    return F("You received Cold Iron Ore!");
+}
+DIALOG_BEAT bool offer();
+DIALOG_BEAT void accept();
+DIALOG_BEAT void decline();
+DIALOG_BEAT void waiting();
+DIALOG_BEAT void from_tobin();
+DIALOG_BEAT void forge();
+DIALOG_BEAT void forged();
+DIALOG_BEAT void thanks();
+DIALOG_BEAT void farewell();
+
+} // namespace cold_iron
+
 namespace giant_rat {
 
 DIALOG_BEAT constexpr char const PROGMEM* title() {
@@ -486,6 +527,23 @@ DIALOG_BEAT void marking();
 DIALOG_BEAT void report();
 
 } // namespace trouble_close_to_home
+
+namespace veteran {
+
+DIALOG_BEAT void meet();
+DIALOG_BEAT bool challenge();
+DIALOG_BEAT bool rematch();
+DIALOG_BEAT void accept();
+DIALOG_BEAT void decline();
+DIALOG_BEAT void lost();
+DIALOG_BEAT void won();
+DIALOG_BEAT void home();
+DIALOG_BEAT bool join_offer();
+DIALOG_BEAT void join_full();
+DIALOG_BEAT void join_yes();
+DIALOG_BEAT void join_no();
+
+} // namespace veteran
 
 namespace village {
 

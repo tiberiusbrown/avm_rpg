@@ -881,13 +881,13 @@ static void place_player(Device& d, TilePos cell, DIRECTION facing) {
 }
 
 // Stands the player under a door and walks in with A.
-static void enter_house(Device& d, TilePos door) {
+static void enter_house(Device& d, TilePos door, uint8_t interior = AREA_VILLAGE_INTERIORS) {
     place_player(d, {door.area, door.x, (uint8_t)(door.y + 1)}, NORTH);
     d.advance(0, 1600000);
     require(d.state().can_interact, "house door did not become interactive");
     d.tap(BTN_A);
     d.advance(0, 4800000);
-    require(d.state().area == AREA_VILLAGE_INTERIORS, "the door did not enter the house");
+    require(d.state().area == interior, "the door did not enter the house");
 }
 
 // Walks out of a house from the floor above its exit.
@@ -3044,6 +3044,16 @@ static void verify_companions(Device& d) {
     summary("market_with_three_companions_south", d, 4 * TILE, BTN_DOWN);
     summary("market_with_three_companions_west", d, 5 * TILE, BTN_LEFT);
 
+    // Stonehaven's smith and veteran each have a room of their own, which the whole party shares.
+    enter_house(d, positions::SmithyDoor, AREA_STONEHAVEN_INTERIORS);
+    require(find_actor(d, NPC_ULF).id == NPC_ULF, "Ulf was not at his forge");
+    summary("smithy_with_three_companions", d, 3 * TILE, BTN_UP);
+    leave_house(d, positions::SmithyExit);
+    enter_house(d, positions::VeteranDoor, AREA_STONEHAVEN_INTERIORS);
+    require(find_actor(d, NPC_VOSS).id == NPC_VOSS, "Voss was not in his rooms");
+    summary("veteran_room_with_three_companions", d, 3 * TILE, BTN_UP);
+    leave_house(d, positions::VeteranExit);
+
     // The abbey's court is among the busiest open ground: its fountain, its buildings and the
     // brothers around them share the view with the whole party.
     constexpr TilePos fountain_watcher = positions::PerrinCourt;
@@ -3245,6 +3255,151 @@ static void verify_battle_load_and_new_game(Device& d) {
 }
 
 // Victory and its rewards, the battle menu and passes, Game Over, and replacing play from battle.
+// Lets the world fade back in after a battle, until someone speaks.
+static void wait_for_speech(Device& d) {
+    for(unsigned i = 0; d.prompt() == DIALOG_CLOSED; ++i) {
+        require(i < 200, "nobody spoke after the battle");
+        d.advance(0, 1600000);
+    }
+}
+
+// Reads a dialog's pages with A until it asks a question.
+static void read_to_question(Device& d) {
+    wait_for_speech(d);
+    for(unsigned pages = 0; pages < 16; ++pages) {
+        d.wait_for_prompt();
+        if(d.prompt() == DIALOG_CHOICE)
+            return;
+        require(d.prompt() == DIALOG_MORE || d.prompt() == DIALOG_DONE,
+                "expected a text dialog prompt");
+        d.tap(BTN_A);
+        d.advance(0, 1600000);
+    }
+    require(false, "the dialog asked no question");
+}
+
+// Speaks to Voss from below, and takes the duel he offers: the whole conversation up to the
+// formation, which the duel shares with every battle.
+static void accept_duel(Device& d) {
+    Npc const voss = find_actor(d, NPC_VOSS);
+    require(voss.id == NPC_VOSS, "Voss was not in his rooms");
+    place_player(d, voss.actor.x, (uint16_t)(voss.actor.y + TILE), NORTH);
+    d.advance(0, 1600000);
+    d.tap(BTN_A);
+    read_to_question(d);
+    d.tap(BTN_A);
+    read_dialog(d);
+    d.accept_formation();
+}
+
+// The duel with the veteran: the traveler fights alone and wins or loses for no gold and no
+// experience, a loss is no Game Over, and the traveler is whole again either way. The native tests
+// cover the rest of the story.
+static void verify_duel(Device& d, fs::path const& out) {
+    Game start = d.state();
+    require(start.party.count == 1 && !start.get_flag(enemy_defeated_flag_at(VOSS_DUEL_SPAWN)),
+            "the duel needs the traveler alone");
+    // Stonehaven is on the outdoor map, and the traveler comes hurt and short of AP.
+    Game town = start;
+    town.area = AREA_OUTDOOR;
+    town.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
+    town.player = {(uint16_t)(positions::VeteranDoor.x * TILE),
+                   (uint16_t)((positions::VeteranDoor.y + 1) * TILE), NORTH, 0};
+    town.npcs = {};
+    town.npcs.entering = 1;
+    town.party.members[0].hp = 5;
+    town.party.members[0].ap = 2;
+    d.set_state(town);
+    d.prepare_next = true;
+    d.frame();
+    d.frame();
+    enter_house(d, positions::VeteranDoor, AREA_STONEHAVEN_INTERIORS);
+    PartyMember const before = d.state().party.members[0];
+    uint16_t const gold = d.state().gold;
+    auto unpaid = [&](char const* what) {
+        Game g = d.state();
+        require(!d.battle_address() && g.area == AREA_STONEHAVEN_INTERIORS && g.gold == gold &&
+                    g.party.members[0].experience == before.experience &&
+                    g.party.members[0].level == before.level &&
+                    g.party.members[0].hp == party_max_hp(g.party.members[0]) &&
+                    g.party.members[0].ap == before.ap,
+                what);
+    };
+
+    // The first duel is lost.
+    accept_duel(d);
+    BattleState low = d.battle_state();
+    require(low.unit_count == 2 && low.units[0].team == BATTLE_PARTY &&
+                low.units[0].id == battle_party_id(0) && low.units[0].hp == before.hp &&
+                low.units[1].team == BATTLE_ENEMY && low.units[1].id == ENEMY_VETERAN,
+            "the duel did not set the traveler alone against the veteran");
+    low.units[0].hp = BATTLE_MOVE_COST;
+    d.set_battle(low);
+    d.tap(BTN_B);
+    d.advance(0, 1600000);
+    d.tap(BTN_UP); // New Game
+    d.tap(BTN_UP); // Pass spends the traveler's last HP.
+    d.tap(BTN_A);
+    d.advance(0, 4800000);
+    d.tap(BTN_A);
+    d.wait_for_battle(low.activations);
+    BattleState lost = d.battle_state();
+    require(lost.ended && lost.result == BATTLE_DEFEAT, "a fatal Pass did not lose the duel");
+    d.advance(0, 1600000);
+    d.capture(out / "duel-lost.pgm");
+    d.tap(BTN_A);
+    wait_for_speech(d);
+    read_dialog(d);
+    d.advance(0, 4800000);
+    unpaid("a lost duel changed the world, the pay or the traveler's health");
+    require(!d.state().get_flag(enemy_defeated_flag_at(VOSS_DUEL_SPAWN)),
+            "a lost duel recorded a win");
+
+    // The second is won with one blow.
+    accept_duel(d);
+    BattleState fight = d.battle_state();
+    fight.units[0].cell = battle_cell(1, 2);
+    fight.units[1].cell = battle_cell(2, 2);
+    fight.units[1].hp = 1;
+    d.set_battle(fight);
+    for(unsigned i = 1; i < BATTLE_COLUMNS; ++i)
+        d.tap(BTN_LEFT);
+    for(unsigned i = 1; i < BATTLE_ROWS; ++i)
+        d.tap(BTN_UP);
+    GroveCell cursor{0, 0};
+    grove_move_cursor(d, cursor, {1, 2});
+    d.tap(BTN_A);
+    grove_move_cursor(d, cursor, {2, 2});
+    d.tap(BTN_A);
+    d.wait_for_battle(fight.activations);
+    BattleState won = d.battle_state();
+    require(won.ended && won.result == BATTLE_VICTORY, "one blow did not win the duel");
+    d.advance(0, 1600000);
+    d.capture(out / "duel-won.pgm");
+    d.tap(BTN_A);
+    read_to_question(d);
+    d.tap(BTN_A);
+    read_dialog(d);
+    d.advance(0, 4800000);
+    Game joined = d.state();
+    require(joined.get_flag(enemy_defeated_flag_at(VOSS_DUEL_SPAWN)) && joined.party.count == 2 &&
+                joined.party.members[1].id == NPC_VOSS && joined.gold == gold &&
+                joined.party.members[0].experience == before.experience &&
+                joined.party.members[0].hp == party_max_hp(joined.party.members[0]) &&
+                joined.party.members[0].ap == before.ap && !d.battle_address(),
+            "a won duel paid, did not heal the traveler or did not enlist the veteran");
+
+    // The game goes on from where it was.
+    start.npcs = {};
+    start.npcs.entering = 1;
+    d.set_state(start);
+    d.prepare_next = true;
+    d.frame();
+    d.frame();
+    std::cout
+        << "{\"result\":\"PASS\",\"scenario\":\"duel lost, duel won and the veteran joins\"}\n";
+}
+
 static void verify_battle(Device& d, fs::path const& out) {
     // Enter and win while all three followers are active. Later cases use a solo party for defeat.
     add_companions(d);
@@ -3258,6 +3413,7 @@ static void verify_battle(Device& d, fs::path const& out) {
         resumed.party.members[i] = {};
     resumed.party.count = 1;
     d.set_state(resumed);
+    verify_duel(d, out);
     start_rat_contact(d);
     verify_battle_menu(d, out);
     verify_battle_defeat(d, out);

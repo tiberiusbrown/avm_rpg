@@ -410,6 +410,13 @@ valid encounter once per contact. `victory()` can write flags while the display 
 It cannot open UI. `after_victory()` may show dialog after exploration has reclaimed the
 workspace. Neither victory hook runs on defeat.
 
+A **duel** is an encounter made with `battle_duel(fields, opponent)`. Only the first party member
+fights, nobody earns experience, gold, equipment or AP, and the member's health is restored
+afterward. A loss is not a Game Over: the world continues, and `after_loss()` may show dialog once
+exploration has reclaimed the workspace. Voss's duel (`src/logic/area_stonehaven.h`) is an
+actorless spawn that his conversation starts with `encounter_contact`, and its `available()` is
+always false so that nothing admits it on its own.
+
 The shared countdown starts at 15,000 exploration frames after each respawnable victory.
 At zero, the next safe exploration frame plays The World Remembers. The reset clears only
 defeats marked `RESPAWN_REMEMBER` and leaves re-admission to the normal chunk stage.

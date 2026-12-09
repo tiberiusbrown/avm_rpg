@@ -999,11 +999,22 @@ static void close_battle() {
     resume_exploration_workspace();
 }
 
-RPG_NOINLINE static PLAY_EXIT show_battle_result(BattleScreen const& screen) {
+// The traveler's AP before a duel, which specials spend as the duel goes on.
+static uint8_t duel_ap;
+
+RPG_NOINLINE static PLAY_EXIT show_battle_result(BattleScreen const& screen, bool duel) {
     auto const& state = screen.state;
-    BattleRewards rewards = battle_finish(state);
+    // A duel pays nothing, and the traveler is whole again whichever way it ended.
+    BattleRewards rewards;
+    if(duel)
+        battle_finish_duel(duel_ap);
+    else
+        rewards = battle_finish(state);
     draw_board<false>(screen, BATTLE_NO_UNIT, SOUTH);
-    render_battle_result(state.result == BATTLE_VICTORY, rewards.gold_gained);
+    if(duel)
+        render_duel_result(state.result == BATTLE_VICTORY);
+    else
+        render_battle_result(state.result == BATTLE_VICTORY, rewards.gold_gained);
     avm_display(false);
     sfx_play(state.result == BATTLE_VICTORY ? SFX_VICTORY : SFX_DEFEAT);
     RPG_QA_MARK(battle_qa_ready = BATTLE_QA_RESULT);
@@ -1021,10 +1032,12 @@ RPG_NOINLINE static PLAY_EXIT show_battle_result(BattleScreen const& screen) {
     close_battle();
     // The battle is done with the workspace. The caller's victory code may update quests.
     quest_resume_after_battle();
-    if(result == BATTLE_VICTORY)
+    if(result == BATTLE_VICTORY || duel)
         music_play_area();
     // Synchronize so that no button state carries into the dialog or exploration that follows.
     input_sync();
+    if(duel)
+        return result == BATTLE_VICTORY ? PLAY_CONTINUE : PLAY_DUEL_LOST;
     return result == BATTLE_VICTORY ? PLAY_CONTINUE : PLAY_GAME_OVER;
 }
 
@@ -1048,6 +1061,7 @@ PLAY_EXIT battle_show(BattleEncounter const PROGMEM* encounter) {
     screen = {};
     screen.slide = SLIDE_FRAMES;
     BattleState& state = screen.state;
+    duel_ap = game.party.members[0].ap;
     battle_begin(state, encounter);
     RPG_QA_MARK(battle_qa_ready = BATTLE_QA_BUSY);
     RPG_QA_MARK(battle_qa_state = &state);
@@ -1097,5 +1111,5 @@ PLAY_EXIT battle_show(BattleEncounter const PROGMEM* encounter) {
         }
     }
 
-    return show_battle_result(screen);
+    return show_battle_result(screen, encounter->duel);
 }

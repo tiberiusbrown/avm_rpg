@@ -1216,6 +1216,27 @@ for name in STONEHAVEN_BUILDINGS:
     assert any(stonehaven.data[y * stonehaven.width + x] in stonehaven_animated for x, y in cells), f"{name} is still"
     assert any(stonehaven.tiles[stonehaven.data[y * stonehaven.width + x]]["ambient"] == "floor"
                for x, y in stonehaven_rooms[name]), f"{name} has no bare floor"
+# The smith stands behind the smithy's counter, which a traveler faces from the south. The veteran
+# stands in his rooms, off the way from the door, and with him in place every other cell of floor is
+# still reached.
+ulf = position("UlfForge")
+voss = position("VossQuarters")
+assert ulf in stonehaven_rooms["Smithy"] and voss in stonehaven_rooms["Veteran"]
+counter_below = (ulf[0], ulf[1] + 1)
+assert stonehaven.tiles[stonehaven.data[counter_below[1] * stonehaven.width + counter_below[0]]]["symbol"].startswith("COUNTER_")
+assert (ulf[0], ulf[1] + 2) in stonehaven_rooms["Smithy"], "the smith's counter cannot be faced"
+veteran_way_out = position("VeteranExit")
+approach = (veteran_way_out[0], veteran_way_out[1] - 1)
+assert max(abs(voss[0] - approach[0]), abs(voss[1] - approach[1])) >= 2, "the veteran stands at the door"
+assert stonehaven.tiles[stonehaven.data[voss[1] * stonehaven.width + voss[0]]]["collision"] == 0
+veteran_seen, veteran_queue = {approach}, deque([approach])
+while veteran_queue:
+    for step in adjacent(veteran_queue.popleft()):
+        if step in stonehaven_rooms["Veteran"] and step != voss and step not in veteran_seen:
+            veteran_seen.add(step)
+            veteran_queue.append(step)
+assert stonehaven_rooms["Veteran"] - {voss} <= veteran_seen, "the veteran walls off part of his room"
+
 keep_animated = {index for index, tile in keep_map.tiles.items() if any(rows is not None for rows in tile["phases"])}
 assert any(value in keep_animated for value in keep_map.data), "the keep is still"
 assert any(keep_map.tiles[keep_map.data[y * keep_map.width + x]]["ambient"] == "floor" for x, y in keep_reach)

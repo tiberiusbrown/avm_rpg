@@ -53,6 +53,7 @@ constexpr Companion PROGMEM COMPANIONS[] = {
     {NPC_GARRICK, MOVEMENT_CHARGE, ATTACK_REACH, FLAG_GARRICK_RECORD_FIRST},
     {NPC_BRENNA, MOVEMENT_VAULT, ATTACK_IMPACT, FLAG_BRENNA_RECORD_FIRST},
     {NPC_JORY, MOVEMENT_LEAP, ATTACK_SHOOT, FLAG_JORY_RECORD_FIRST},
+    {NPC_VOSS, MOVEMENT_GLIDE, ATTACK_RECOIL, FLAG_VOSS_RECORD_FIRST},
 };
 
 bool companion_find(NPC_ID id, Companion& out) {
@@ -103,7 +104,8 @@ RPG_NOINLINE bool companion_enlist(NPC_ID id) {
     Companion companion;
     if(game.party.count >= PARTY_CAPACITY || party_contains(id) || !companion_find(id, companion) ||
        (id == NPC_BRENNA && !game.get_flag(FLAG_MINE_QUEST_REPORTED)) ||
-       (id == NPC_JORY && !game.get_flag(FLAG_EXPLORER_THANKED)))
+       (id == NPC_JORY && !game.get_flag(FLAG_EXPLORER_THANKED)) ||
+       (id == NPC_VOSS && !game.get_flag(enemy_defeated_flag_at(VOSS_DUEL_SPAWN))))
         return false;
     game.party.members[game.party.count++] =
         companion_member(companion, game.flags.read_bits(companion.record, COMPANION_RECORD_BITS));

@@ -269,6 +269,7 @@ enum ENEMY_ID : uint8_t {
     ENEMY_MUSHROOM,
     ENEMY_GOLEM,
     ENEMY_HOODED_CULTIST,
+    ENEMY_VETERAN,
     ENEMY_COUNT
 };
 
@@ -387,6 +388,9 @@ struct BattleEncounter {
     BattlefieldSelection fields;
     uint8_t enemy_count;
     uint8_t enemies[BATTLE_SIDE_CAPACITY];
+    // A duel is fought by the traveler alone. It pays no gold or experience, and a loss is no Game
+    // Over: the traveler's health is restored whichever way it ends.
+    bool duel = false;
 };
 
 template <typename... Enemies>
@@ -398,6 +402,10 @@ constexpr BattleEncounter battle_encounter(BattlefieldSelection fields, Enemies.
 template <typename... Enemies>
 constexpr BattleEncounter battle_encounter(ENEMY_ID first, Enemies... enemies) {
     return battle_encounter(BATTLEFIELDS_WORLD, first, enemies...);
+}
+
+constexpr BattleEncounter battle_duel(BattlefieldSelection fields, ENEMY_ID opponent) {
+    return {fields, 1, {(uint8_t)opponent}, true};
 }
 
 // Live combat state. It is plain data and copies cheaply, so a search can branch from it.
@@ -502,6 +510,9 @@ struct BattleRewards {
 };
 
 BattleRewards battle_finish(BattleState const& state);
+// The end of a duel, won or lost: the traveler is on their feet at full health, and their AP is
+// what it was before the duel began, since specials spend it as the battle goes on.
+void battle_finish_duel(uint8_t ap_before);
 uint8_t battle_max_hp(BattleUnit const& unit);
 uint8_t battle_ap(BattleUnit const& unit);
 
@@ -668,7 +679,8 @@ uint16_t battle_settle(BattleState& state);
 uint8_t battle_living(BattleState const& state, BATTLE_TEAM team);
 
 // Runs the battle until its result is acknowledged or the pause menu exits to Load or New Game.
-// PLAY_CONTINUE signals a victory. PLAY_GAME_OVER signals a defeat.
+// PLAY_CONTINUE signals a victory. PLAY_GAME_OVER signals a defeat, except in a duel, which ends in
+// PLAY_DUEL_LOST.
 PLAY_EXIT battle_show(BattleEncounter const PROGMEM* encounter);
 
 #endif
