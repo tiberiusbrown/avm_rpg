@@ -365,7 +365,8 @@ reports are verified by the full-LTO guest link.
   `tiles16_house_phase*.png`: the animation frames of the tiles. `assets/images/ambient16.png`:
   the ambient creatures. See [Environment animation](#environment-animation).
 - `assets/maps/village_interiors.tmx`: the inside of every house, entered through the house doors.
-  `abbey_interiors.tmx` holds the insides of the abbey's buildings.
+  `abbey_interiors.tmx` holds the insides of the abbey's buildings, `stonehaven_interiors.tmx` the
+  insides of Stonehaven's, and `stonehaven_fortress.tmx` the Keep at its center.
 - `assets/maps/village_caves.tmx`: the lights-out cave, entered through a passage.
   `crystal_cave.tmx` is the crystal cave, and `laser_vault.tmx` and `inscription_shrine.tmx` are
   the dungeons near the village, one map to each, and `sunken_hall.tmx` is the hall under the fallen

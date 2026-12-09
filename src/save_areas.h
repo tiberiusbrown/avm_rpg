@@ -9,7 +9,8 @@
 // area has no saving until it is listed here.
 constexpr bool area_allows_saving(uint8_t area) {
     return area == AREA_OUTDOOR || area == AREA_VILLAGE_INTERIORS || area == AREA_WATCHTOWER ||
-           area == AREA_BARN || area == AREA_ABBEY_INTERIORS;
+           area == AREA_BARN || area == AREA_ABBEY_INTERIORS || area == AREA_STONEHAVEN_INTERIORS ||
+           area == AREA_STONEHAVEN_FORTRESS;
 }
 
 // Manual actors exist only in live scenes. The save writes the live pool directly.

@@ -422,6 +422,21 @@ DIALOG_BEAT constexpr char const PROGMEM* shrine_seals_plaque() {
 DIALOG_BEAT constexpr char const PROGMEM* jory_home() {
     return F("Jory's house.");
 }
+DIALOG_BEAT constexpr char const PROGMEM* stonehaven_gate() {
+    return F("Stonehaven.\nEast bank: Archive.\nSouth of the Keep: Hall and shops.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* archive() {
+    return F("Archive.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* town_hall() {
+    return F("Town Hall.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* smithy() {
+    return F("Smithy.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* apothecary() {
+    return F("Apothecary.");
+}
 DIALOG_BEAT constexpr char const PROGMEM* sunken_hall_plaque() {
     return F("Set each stone upon a seal.");
 }

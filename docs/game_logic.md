@@ -41,12 +41,15 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | `AREA_SOUTHERN_MINE` | 12 | Cave | The southern mine: four chambers, two gates and two chests (§7.13, 46x26) |
 | `AREA_SUNKEN_HALL` | 13 | Dungeon | The sunken hall: three puzzles, a spiders' chamber, and a cell (§7.14, 41x29) |
 | `AREA_ABBEY_INTERIORS` | 14 | House | The insides of the abbey's seven buildings (§7.15, 115x12) |
+| `AREA_STONEHAVEN_INTERIORS` | 15 | House | The insides of nine of Stonehaven's buildings (§7.16, 128x13) |
+| `AREA_STONEHAVEN_FORTRESS` | 16 | House | The Keep at the center of Stonehaven (§7.16, 30x13) |
 
 Each dungeon, the crystal cave, and the runic cave have their own area, map, area header, and passage
 table. A dedicated interior declares `handler_impl::AREA_EXIT<AREA>` for quest guidance across its
 whole area. The lights-out cave in `AREA_VILLAGE_CAVES` and the houses in
-`AREA_VILLAGE_INTERIORS` and `AREA_ABBEY_INTERIORS` use regional links in `CAVE_LINKS` and
-`HOUSE_LINKS`.
+`AREA_VILLAGE_INTERIORS`, `AREA_ABBEY_INTERIORS` and `AREA_STONEHAVEN_INTERIORS` use regional links
+in `CAVE_LINKS` and `HOUSE_LINKS`. The Keep's `AREA_STONEHAVEN_FORTRESS` is one interior with one
+exit, so its link names no region and its `AREA_EXIT` is `KeepExit`.
 The southern mine's battles use the cave boards, and the sunken hall's use the dungeon boards
 (§6.3).
 
@@ -328,7 +331,7 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
 |---|---|
 | Resume, Audio, New Game | Whenever the pause menu is open |
 | Pass | During battle |
-| Save | Outside battle, in `AREA_OUTDOOR`, `AREA_VILLAGE_INTERIORS`, `AREA_ABBEY_INTERIORS`, `AREA_WATCHTOWER`, and `AREA_BARN` while the crate is stationary |
+| Save | Outside battle, in `AREA_OUTDOOR`, `AREA_VILLAGE_INTERIORS`, `AREA_ABBEY_INTERIORS`, `AREA_STONEHAVEN_INTERIORS`, `AREA_STONEHAVEN_FORTRESS`, `AREA_WATCHTOWER`, and `AREA_BARN` while the crate is stationary |
 | Map | Outdoors, outside battle |
 | Load | When a valid save exists, including during battle |
 | Journal | Outside battle, after `FLAG_MENU_JOURNAL` |
@@ -1765,6 +1768,46 @@ south road ends. Its brothers are in §1.2 and their content is in `src/logic/ar
   spawn, `WestMeadowWolves`, is nine rows
   north of the abbey, and its 6-tile home leash ends short of it.
 
+### 7.16 Stonehaven
+
+A settlement in the southeast of `AREA_OUTDOOR`, about columns 76–124 and rows 80–121, at the end of
+the south road. Its twenty-four doors are all placed. Ten open and fourteen stay shut.
+
+- **Doors that open.** Facing the door and pressing A enters, at any time, and walking onto the
+  exit returns in front of the door (§1.1). Nine buildings are rooms of
+  `AREA_STONEHAVEN_INTERIORS` (`assets/maps/stonehaven_interiors.tmx`, the house tileset); the Keep
+  is the whole of `AREA_STONEHAVEN_FORTRESS` (`assets/maps/stonehaven_fortress.tmx`). The furnishings
+  are scenery: none responds to A or changes state, and no bed rests the party. No NPC lives in
+  them yet.
+
+  | Building | Door (column, row) | Inside |
+  |---|---|---|
+  | `Archive` | 120, 101 | A reading hall with a long table, and stone stacks up an archway behind it, which a locked door to a vault leaves shut. On the east bank, as the story requires |
+  | `TownHall` | 104, 112 | A stone hall with a council table and benches, and a wood-paneled office above it |
+  | `Smithy` | 86, 116 | A stone room with a fireplace forge, a counter, a worktable, and barrels |
+  | `Apothecary` | 98, 113 | A tiled shop with a counter, herbs, and a cauldron |
+  | `Tollkeeper` | 108, 87 | A small office with a bed, a record table, and a stove |
+  | `Fisher` | 109, 110 | A one-room home with a bed, a table, and barrels |
+  | `Veteran` | 86, 94 | A bed, a survey table, a chest, and a trophy on the wall |
+  | `Cooper` | 80, 101 | A workshop with two beds, a stove, a counter, and barrels |
+  | `Scholar` | 121, 94 | A study with a writing desk, a record table, a bed, and a rug |
+  | `Keep` | 99, 96 | A barracks to the west, an armory with a counter to the east and a locked door to an undercroft, and a great hall between them with a rug, tables, and a war room above, behind an archway |
+- **Doors that stay shut.** Fourteen doors answer with `dialog::signs::locked_door()` through
+  `AreaMessages<AREA_OUTDOOR>`: `Carter` (97, 81), `Chandler` (90, 82), `Granary` (103, 83),
+  `Weaver` (84, 85), `Shepherd` (119, 86), `Gatehouse` (80, 91), `Widow` (85, 102), `StonehavenInn`
+  (82, 110), `Boatwright` (120, 109), `Baker` (92, 111), `Ferryman` (118, 115), `Clockmaker`
+  (107, 118), `Undertaker` (93, 118), and `CarriersHall` (100, 120). Their names are only the
+  handles a later quest takes them by. Nothing is behind them.
+- **Signs.** Four signs stand beside the doors the traveler needs (`ArchiveSign`, `TownHallSign`,
+  `SmithySign`, `ApothecarySign`), and `StonehavenGateSign` stands where the road comes in from the
+  northwest, naming the Archive on the east bank and the Hall and shops south of the Keep. Their texts
+  are `# archive`, `# town_hall`, `# smithy`, `# apothecary` and `# stonehaven_gate` in
+  `assets/dialog/signs.md`.
+- **No content hooks.** Stonehaven has no quest, encounter, chest, flag or service. Saving is
+  allowed on the streets and inside, and the song is `MUSIC_PEACEFUL` in both areas. Its thirty
+  handlers add no exploration hook: the worst frame measured walking its streets with three
+  companions is 291,877 cycles.
+
 ## 8. Global invariants and design extension checklist
 
 ### 8.1 Logical invariants
@@ -1850,6 +1893,7 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | Abandoned house and inscription shrine | [`src/logic/area_inscription_shrine.h`](../src/logic/area_inscription_shrine.h), [`src/logic/inscription_shrine.h`](../src/logic/inscription_shrine.h), [`src/logic/inscription_shrine.cpp`](../src/logic/inscription_shrine.cpp) |
 | Shop, inn and villagers' lines | [`src/logic/village_services.h`](../src/logic/village_services.h), [`src/logic/village_services.cpp`](../src/logic/village_services.cpp), [`src/shop.cpp`](../src/shop.cpp), [`src/shop_ui.cpp`](../src/shop_ui.cpp) |
 | Abbey and its brothers | [`src/logic/area_abbey.h`](../src/logic/area_abbey.h), [`src/logic/village_services.cpp`](../src/logic/village_services.cpp), [`assets/dialog/abbey.md`](../assets/dialog/abbey.md), [`assets/maps/abbey_interiors.tmx`](../assets/maps/abbey_interiors.tmx) |
+| Stonehaven | [`src/logic/area_village.h`](../src/logic/area_village.h), [`assets/dialog/signs.md`](../assets/dialog/signs.md), [`assets/maps/stonehaven_interiors.tmx`](../assets/maps/stonehaven_interiors.tmx), [`assets/maps/stonehaven_fortress.tmx`](../assets/maps/stonehaven_fortress.tmx) |
 | South road, watchtower and companions | [`src/logic/south_road.h`](../src/logic/south_road.h), [`src/game.cpp`](../src/game.cpp) |
 | Debug starts | [`src/logic/debug_start.h`](../src/logic/debug_start.h), [`src/logic/debug_start.cpp`](../src/logic/debug_start.cpp) |
 | Overlay layer | [`src/overlay.h`](../src/overlay.h), [`src/overlay.cpp`](../src/overlay.cpp) |

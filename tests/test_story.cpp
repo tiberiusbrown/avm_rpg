@@ -2651,7 +2651,8 @@ static void saving_areas() {
     for(uint8_t area = 1; area <= NUM_AREAS; ++area) {
         bool const friendly = area == AREA_OUTDOOR || area == AREA_VILLAGE_INTERIORS ||
                               area == AREA_WATCHTOWER || area == AREA_BARN ||
-                              area == AREA_ABBEY_INTERIORS;
+                              area == AREA_ABBEY_INTERIORS || area == AREA_STONEHAVEN_INTERIORS ||
+                              area == AREA_STONEHAVEN_FORTRESS;
         game.area = area;
         CHECK(area_allows_saving(area) == friendly);
         PauseMenuView const menu =

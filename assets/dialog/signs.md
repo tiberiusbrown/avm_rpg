@@ -63,6 +63,21 @@ Wake the four seals in the order that the old hand wrote.
 # jory_home
 Jory's house.
 
+# stonehaven_gate
+Stonehaven.\nEast bank: Archive.\nSouth of the Keep: Hall and shops.
+
+# archive
+Archive.
+
+# town_hall
+Town Hall.
+
+# smithy
+Smithy.
+
+# apothecary
+Apothecary.
+
 # sunken_hall_plaque
 Set each stone upon a seal.
 

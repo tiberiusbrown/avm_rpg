@@ -10,7 +10,7 @@ guides, which build on this one.
 
 | Tileset | Atlas | For | Used by | Guide |
 | --- | --- | --- | --- | --- |
-| `house.tsx` | `tiles16_house.png` | Houses, shops and cellars | `village_interiors.tmx`, `abbey_interiors.tmx`, `watchtower.tmx`, `barn.tmx` | this guide |
+| `house.tsx` | `tiles16_house.png` | Houses, shops and cellars | `village_interiors.tmx`, `abbey_interiors.tmx`, `stonehaven_interiors.tmx`, `stonehaven_fortress.tmx`, `watchtower.tmx`, `barn.tmx` | this guide |
 | `cave.tsx` | `tiles16_cave.png` | Caves and mines | `village_caves.tmx`, `southern_mine.tmx` (and battlefields) | [AUTHORING_CAVE.md](AUTHORING_CAVE.md) |
 | `dungeon.tsx` | `tiles16_dungeon.png` | Dungeons, crypts and halls | `laser_vault.tmx`, `inscription_shrine.tmx`, `ritual.tmx`, `barn_cellar.tmx` | [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) |
 
@@ -214,7 +214,9 @@ header and sources.
 - **One exit per house, at the bottom.** The floor cell above the exit takes a `DOORMAT`
   and stays clear.
 - **Another settlement's houses take a map of their own.** The abbey's seven buildings share
-  `abbey_interiors.tmx`, by the same rules and with their entries in the same `HOUSE_LINKS`.
+  `abbey_interiors.tmx`, and Stonehaven's nine share `stonehaven_interiors.tmx`, by the same rules
+  and with their entries in the same `HOUSE_LINKS`. A building too large to share a map's rows, as
+  Stonehaven's Keep is, is a map of its own with a `{Door, Exit}` link and `AREA_EXIT<AREA>`.
 - The map's `spawn` names a floor cell with no handler. The game does not start there.
 - Give each house its own floor family, wall style and furniture, so the houses of a
   village differ inside as they do outside.

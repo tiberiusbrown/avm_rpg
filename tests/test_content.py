@@ -25,7 +25,7 @@ by_symbol = {m.symbol: m for m in maps}
 assert set(by_symbol) == {
     "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "LASER_VAULT",
     "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE", "BARN", "BARN_CELLAR", "SOUTHERN_MINE",
-    "SUNKEN_HALL", "ABBEY_INTERIORS"}
+    "SUNKEN_HALL", "ABBEY_INTERIORS", "STONEHAVEN_INTERIORS", "STONEHAVEN_FORTRESS"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -1159,6 +1159,66 @@ for symbol, moves in (("PEW_LEFT", False), ("PEW_RIGHT", False), ("ALTAR_LEFT", 
     assert symbol in used, f"the abbey has no {symbol}"
     assert (house_symbol[symbol] in abbey_animated) == moves, symbol
     assert house[house_symbol[symbol]]["collision"] != 0, symbol
+
+# Stonehaven's twenty-four doors: nine open onto the rooms of one shared map, the keep opens onto a
+# map of its own, and the other fourteen stay locked and only answer. The buildings that serve the
+# traveler have a sign beside the door, and a signpost stands where the old road comes in.
+stonehaven = by_symbol["STONEHAVEN_INTERIORS"]
+keep_map = by_symbol["STONEHAVEN_FORTRESS"]
+assert stonehaven.tileset == "house" and keep_map.tileset == "house"
+STONEHAVEN_BUILDINGS = ("Apothecary", "Archive", "Cooper", "Fisher", "Scholar", "Smithy", "Tollkeeper",
+                        "TownHall", "Veteran")
+STONEHAVEN_SIGNED = ("Apothecary", "Archive", "Smithy", "TownHall")
+STONEHAVEN_LOCKED = ("Baker", "Boatwright", "CarriersHall", "Carter", "Chandler", "Clockmaker", "Ferryman",
+                     "Gatehouse", "Granary", "Shepherd", "StonehavenInn", "Undertaker", "Weaver", "Widow")
+assert sorted(name[:-4] for name, o in names.items()
+              if name.endswith("Exit") and o["area"] == stonehaven.area) == sorted(STONEHAVEN_BUILDINGS)
+assert [name for name, o in names.items() if name.endswith("Exit") and o["area"] == keep_map.area] == ["KeepExit"]
+settlement_doors = {(x, y) for y in range(80, 122) for x in range(76, 125) if at(x, y) in door_tiles}
+stonehaven_doors = [f"{name}Door" for name in STONEHAVEN_BUILDINGS + STONEHAVEN_LOCKED] + ["KeepDoor"]
+assert {position(name) for name in stonehaven_doors} == settlement_doors, "a settlement door is unaccounted for"
+assert len(stonehaven_doors) == len(settlement_doors) == 24
+for name in STONEHAVEN_BUILDINGS + ("Keep",):
+    door = position(f"{name}Door")
+    assert names[f"{name}Door"]["area"] == m.area and names[f"{name}Door"]["handler"] == "enter_house"
+    assert at(*door) in door_tiles, f"{name}Door is not on a door tile"
+    assert (door[0], door[1] + 1) in open_abbey, f"the ground in front of {name}Door is not reachable"
+for name in STONEHAVEN_LOCKED:
+    door = position(f"{name}Door")
+    assert names[f"{name}Door"]["handler"] == "show_message" and f"{name}Exit" not in names
+    assert f"positions::{name}Door, dialog::signs::locked_door()" in logic, f"{name}Door does not answer"
+    assert at(*door) in door_tiles and (door[0], door[1] + 1) in open_abbey, name
+for name in STONEHAVEN_SIGNED:
+    door, sign = position(f"{name}Door"), position(f"{name}Sign")
+    assert at(*sign) == symbol_index["SIGN"] and names[f"{name}Sign"]["handler"] == "show_message"
+    assert abs(door[0] - sign[0]) == 1 and sign[1] - door[1] == 1, f"{name}Sign is not by the door"
+gate = position("StonehavenGateSign")
+assert at(*gate) == symbol_index["SIGN"] and names["StonehavenGateSign"]["handler"] == "show_message"
+assert any(step in open_abbey for step in adjacent(gate)), "the gate sign cannot be read"
+assert "AREA_EXIT<AREA_STONEHAVEN_FORTRESS> = positions::KeepExit;" in logic
+assert "{positions::KeepDoor, positions::KeepExit}" in logic
+stonehaven_rooms, stonehaven_owner = check_house_rooms(stonehaven, STONEHAVEN_BUILDINGS)
+spawn = names[stonehaven.spawn]
+assert stonehaven.tiles[stonehaven.data[spawn["ty"] * stonehaven.width + spawn["tx"]]]["collision"] == 0
+# The keep is one connected interior: every cell of floor can be reached from the exit.
+way_out = position("KeepExit")
+assert keep_map.data[way_out[1] * keep_map.width + way_out[0]] == house_symbol["EDGE_TOP_EXIT"]
+assert names["KeepExit"]["handler"] == "leave_house"
+keep_reach = standing_tiles(Ground(keep_map).walk((way_out[0], way_out[1] - 1)))
+keep_floor = {(x, y) for y in range(keep_map.height) for x in range(keep_map.width)
+              if keep_map.tiles[keep_map.data[y * keep_map.width + x]]["collision"] == 0} - {way_out}
+assert keep_floor and not keep_floor - keep_reach, f"the keep walls off {sorted(keep_floor - keep_reach)[:6]}"
+# Every room has something that moves and some bare floor.
+stonehaven_animated = {index for index, tile in stonehaven.tiles.items()
+                       if any(rows is not None for rows in tile["phases"])}
+for name in STONEHAVEN_BUILDINGS:
+    cells = [cell for cell, owned in stonehaven_owner.items() if owned == name]
+    assert any(stonehaven.data[y * stonehaven.width + x] in stonehaven_animated for x, y in cells), f"{name} is still"
+    assert any(stonehaven.tiles[stonehaven.data[y * stonehaven.width + x]]["ambient"] == "floor"
+               for x, y in stonehaven_rooms[name]), f"{name} has no bare floor"
+keep_animated = {index for index, tile in keep_map.tiles.items() if any(rows is not None for rows in tile["phases"])}
+assert any(value in keep_animated for value in keep_map.data), "the keep is still"
+assert any(keep_map.tiles[keep_map.data[y * keep_map.width + x]]["ambient"] == "floor" for x, y in keep_reach)
 
 # The shop's counter stands across the room with floor behind it, reached round its end. The
 # keeper stands behind it, and every cell of it can be faced from the south.

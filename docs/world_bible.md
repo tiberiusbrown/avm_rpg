@@ -129,6 +129,23 @@ it. The refectory has one long table and a kitchen beside it, and the dormitory 
 Of the houses along the lane, one is kept for guests, one is a scriptorium where books are copied
 and mended, one is a workshop with herbs drying and a cauldron on, and one is an infirmary.
 
+## Stonehaven
+
+Where the south road ends in the southeast, a market town of about two dozen buildings stands around
+its Keep, a gabled hall in a court ringed by crenellated towers and walls. A river runs through the
+east side of the town, crossed by two bridges, and the road comes in from the northwest. Its streets
+are quiet. Most doors are shut: a carter's, a chandler's, a granary, a weaver's,
+a shepherd's, the gatehouse, a widow's house, the inn, a boatwright's, a baker's, a ferryman's, a
+clockmaker's, an undertaker's, and the carriers' hall.
+
+Nine buildings stand open. The Archive stands on the east bank, with a long reading table
+and stone stacks behind it, and a locked iron door at the back of them. The Town Hall, south of the
+Keep, is a stone chamber with a council table, and an office above it. The smithy has a forge in its
+fireplace, and the apothecary has herbs hanging over a counter and a cauldron on. The rest are a
+tollkeeper's office, a fisher's home, a veteran's bunk, a cooper's shop, and a scholar's study. The
+Keep holds a barracks, an armory with a locked door to an undercroft, and a great hall with a war
+room above it.
+
 ## The marks
 
 Where creatures have appeared from nowhere, a mark is burned into the ground: rings, a pointed
@@ -221,7 +238,8 @@ has his own face, which none of the brothers shares.
 - Where the creatures that appear at the marks come from, who burns the marks, and how they relate
   to the Hooded Figure's circle.
 - Who raised the old monuments, which settlement knows of them, and what it is called.
-- Who will live in the other buildings, and who lived in the abandoned house.
+- Who will live in the other buildings, who lived in the abandoned house, who the Archive's vault
+  and the Keep's undercroft are kept for, and who holds their keys.
 - Who built the sunken hall, what its gates and puzzles were meant to guard, and who left the chest
   in the cell.
 - Who built the shrine below it, why its words show only by the lantern's light, and who set the

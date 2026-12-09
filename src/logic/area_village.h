@@ -323,6 +323,26 @@ template <> struct AreaMessages<AREA_OUTDOOR> {
         {positions::RuinPillar, dialog::signs::ruin_pillar()},
         // Beyond the stone guardian.
         {positions::SouthmostRoadForkSign, dialog::signs::southmost_road_fork()},
+        // Stonehaven: the signs of the buildings that open, and the doors that stay locked.
+        {positions::StonehavenGateSign, dialog::signs::stonehaven_gate()},
+        {positions::ArchiveSign, dialog::signs::archive()},
+        {positions::TownHallSign, dialog::signs::town_hall()},
+        {positions::SmithySign, dialog::signs::smithy()},
+        {positions::ApothecarySign, dialog::signs::apothecary()},
+        {positions::CarterDoor, dialog::signs::locked_door()},
+        {positions::ChandlerDoor, dialog::signs::locked_door()},
+        {positions::GranaryDoor, dialog::signs::locked_door()},
+        {positions::WeaverDoor, dialog::signs::locked_door()},
+        {positions::ShepherdDoor, dialog::signs::locked_door()},
+        {positions::GatehouseDoor, dialog::signs::locked_door()},
+        {positions::WidowDoor, dialog::signs::locked_door()},
+        {positions::StonehavenInnDoor, dialog::signs::locked_door()},
+        {positions::BoatwrightDoor, dialog::signs::locked_door()},
+        {positions::BakerDoor, dialog::signs::locked_door()},
+        {positions::FerrymanDoor, dialog::signs::locked_door()},
+        {positions::ClockmakerDoor, dialog::signs::locked_door()},
+        {positions::UndertakerDoor, dialog::signs::locked_door()},
+        {positions::CarriersHallDoor, dialog::signs::locked_door()},
     };
 };
 
@@ -343,6 +363,7 @@ struct HouseLink {
 
 template <> inline constexpr TilePos AREA_EXIT<AREA_BARN> = positions::BarnExit;
 template <> inline constexpr TilePos AREA_EXIT<AREA_WATCHTOWER> = positions::WatchtowerExit;
+template <> inline constexpr TilePos AREA_EXIT<AREA_STONEHAVEN_FORTRESS> = positions::KeepExit;
 
 inline constexpr HouseLink HOUSE_LINKS[] = {
     {positions::AldenDoor, positions::AldenExit, positions::AldenRoomsRegion},
@@ -367,6 +388,18 @@ inline constexpr HouseLink HOUSE_LINKS[] = {
     {positions::GuestHouseDoor, positions::GuestHouseExit, positions::GuestHouseRoomsRegion},
     {positions::WorkshopDoor, positions::WorkshopExit, positions::WorkshopRoomsRegion},
     {positions::InfirmaryDoor, positions::InfirmaryExit, positions::InfirmaryRoomsRegion},
+    // Stonehaven's civic buildings, shops and houses, whose insides share a map of their own.
+    {positions::ArchiveDoor, positions::ArchiveExit, positions::ArchiveRoomsRegion},
+    {positions::TownHallDoor, positions::TownHallExit, positions::TownHallRoomsRegion},
+    {positions::SmithyDoor, positions::SmithyExit, positions::SmithyRoomsRegion},
+    {positions::ApothecaryDoor, positions::ApothecaryExit, positions::ApothecaryRoomsRegion},
+    {positions::TollkeeperDoor, positions::TollkeeperExit, positions::TollkeeperRoomsRegion},
+    {positions::FisherDoor, positions::FisherExit, positions::FisherRoomsRegion},
+    {positions::VeteranDoor, positions::VeteranExit, positions::VeteranRoomsRegion},
+    {positions::CooperDoor, positions::CooperExit, positions::CooperRoomsRegion},
+    {positions::ScholarDoor, positions::ScholarExit, positions::ScholarRoomsRegion},
+    // The keep at the center of Stonehaven, whose insides are a map of their own.
+    {positions::KeepDoor, positions::KeepExit},
 };
 
 // Declared and never defined. A door or exit that is missing from HOUSE_LINKS reaches this

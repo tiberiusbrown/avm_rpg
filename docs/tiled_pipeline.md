@@ -34,7 +34,7 @@ layer atlases instead; see [Animation](#animation).
 
 **Each map uses exactly one tileset, and the game selects the tileset by area.** A map
 with two tileset references is rejected. Outdoor maps use `world.tsx` with
-`tiles16.png`, `village_interiors.tmx`, `abbey_interiors.tmx`, and `watchtower.tmx` use `house.tsx` with
+`tiles16.png`, `village_interiors.tmx`, `abbey_interiors.tmx`, `stonehaven_interiors.tmx`, `stonehaven_fortress.tmx`, and `watchtower.tmx` use `house.tsx` with
 `tiles16_house.png`,
 `village_caves.tmx` and `crystal_cave.tmx` use `cave.tsx` with `tiles16_cave.png`, and
 `ritual.tmx`, `laser_vault.tmx` and `inscription_shrine.tmx` use `dungeon.tsx` with
