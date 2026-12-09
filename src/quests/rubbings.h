@@ -15,8 +15,7 @@
 // whether the quest had something to say.
 bool rubbings_talk(NPC_ID id);
 
-// A mark, by site, is faced and A is pressed. The sites follow their flags: east, oak, quarry,
-// ruins.
+// The four marks to copy. The sites follow their flags: east, oak, quarry, ruins.
 enum RUBBING_SITE : uint8_t {
     RUBBING_EAST,
     RUBBING_OAK,
@@ -25,7 +24,27 @@ enum RUBBING_SITE : uint8_t {
     RUBBING_SITES
 };
 
-void rubbings_rub(uint8_t site);
+// The top-left cell of a mark, which covers a block of two by two.
+constexpr TilePos rubbing_mark(uint8_t site) {
+    switch(site) {
+        case RUBBING_EAST:
+            return positions::EastMark;
+        case RUBBING_OAK:
+            return positions::OakMark;
+        case RUBBING_QUARRY:
+            return positions::QuarryMark;
+        default:
+            return positions::RuinsMark;
+    }
+}
+
+// A traveler who has the paper and steps onto a mark asks for the rubbing's scene. The map's
+// handlers ask (logic/area_marks.h); the scene is CUTSCENE_RUBBING.
+//
+// The mark that the traveler stands on, or beside: the nearest of the four.
+uint8_t rubbings_site_here();
+// The scene at that mark is over: the mark is copied.
+void rubbings_copied_here();
 
 inline bool rubbed(uint8_t site) {
     return game.get_flag((FLAG)(FLAG_RUBBED_EAST + site));

@@ -25,6 +25,17 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_BARN_CELLAR,
     DEBUG_START_SOUTHERN_MINE, // Level 5 with supplies, to clear all three fights in one go.
     DEBUG_START_ABBEY,         // In the abbey's court, by the fountain and the church.
+    // Points in Cold Iron and Rubbings, in story order. Each has the traveler of the abbey start,
+    // and everything that happened before it.
+    DEBUG_START_COLD_IRON_OFFER, // In the smithy, facing Ulf, who has not yet asked for ore.
+    DEBUG_START_COLD_IRON_FORGE, // In the smithy, facing Ulf with the ore: the forging scene is
+                                 // next.
+    DEBUG_START_RUBBINGS_OFFER,  // In the Archive, facing Edda, who has not yet given the paper.
+    DEBUG_START_RUBBINGS_EAST,   // Three tiles north of the meadow's mark, with the paper.
+    DEBUG_START_RUBBINGS_OAK,    // South of the oak's mark, with the east mark copied.
+    DEBUG_START_RUBBINGS_QUARRY, // East of the quarry's mark, with two copied.
+    DEBUG_START_RUBBINGS_RUINS,  // East of the ruin's mark, with three copied: the last.
+    DEBUG_START_RUBBINGS_ANSELM, // In the scriptorium, facing Anselm with all four copies read.
     // Points in The Lost Explorer, in story order.
     DEBUG_START_EXPLORER_OFFER,    // In the village near Nessa, who paces outside the barn.
     DEBUG_START_EXPLORER_RETURN,   // South of the village, back from the ruin, as Nessa waits.
@@ -51,7 +62,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_ABBEY;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_RUBBINGS_ANSELM;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

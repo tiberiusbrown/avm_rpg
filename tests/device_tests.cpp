@@ -6,6 +6,7 @@
 #pragma pack(push, 1)
 #include "rpg.h"
 #include "cutscene_stage.h"
+#include "overlay.h"
 #include "pause_menu.h"
 #include "soundscape.h"
 #include "map_positions.h"
@@ -3058,7 +3059,11 @@ static void verify_companions(Device& d) {
     summary("archive_with_three_companions", d, 3 * TILE, BTN_UP);
     leave_house(d, positions::ArchiveExit);
 
-    // A mark is a block of cells that answer A, in a chunk of open meadow of their own.
+    // A mark asks for its scene when the traveler steps onto it, from a handler in the chunk of
+    // open meadow that it lies in, and the quest has put the creatures beside it.
+    Game papered = d.state();
+    papered.flags.set_flag(FLAG_RUBBINGS_STARTED);
+    d.set_state(papered);
     place_player(d,
                  {positions::EastMark.area, (uint8_t)(positions::EastMark.x - 4),
                   (uint8_t)(positions::EastMark.y + 2)},
@@ -3412,66 +3417,213 @@ static void verify_duel(Device& d, fs::path const& out) {
         << "{\"result\":\"PASS\",\"scenario\":\"duel lost, duel won and the veteran joins\"}\n";
 }
 
-// Rubbings on the device: a mark does nothing until the traveler has the paper, and then A copies
-// it once, and the archivist asks what she asks of a traveler who has not.
-static void verify_rubbings(Device& d) {
-    Game start = d.state();
-    require(start.party.count == 1 && !start.get_flag(FLAG_RUBBINGS_STARTED),
-            "Rubbings needs the traveler alone and before the quest");
-    Game field = start;
-    field.area = AREA_OUTDOOR;
-    field.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
-    field.player = {(uint16_t)((positions::EastMark.x - 1) * TILE),
-                    (uint16_t)(positions::EastMark.y * TILE), EAST, 0};
-    field.npcs = {};
-    field.npcs.entering = 1;
-    auto face_mark = [&](Game const& state) {
-        d.set_state(state);
-        d.prepare_next = true;
-        d.frame();
-        d.frame();
-        d.advance(0, 1600000);
+// Whether the rubbing scene of the mark at `mark` is on the stage: its decal, and the traveler on
+// the mark's lower left cell. The workspace keeps what a scene left in it after the scene ends, so
+// a scene is playing only while the story's request for it stands.
+static bool rubbing_scene_showing(Device const& d, TilePos mark) {
+    CutsceneStage const stage = cutscene_stage(d);
+    return d.state().get_flag(FLAG_CUTSCENE_PENDING) &&
+           stage.decal_frame == OVERLAY_SCORCH_NORTH_WEST + 1 && stage.decal_x == mark.x &&
+           stage.decal_y == mark.y && (stage.actors[0].flags & CUTSCENE_ACTOR_PRESENT) &&
+           stage.actors[0].row == 0 && stage.actors[0].x == mark.x * TILE &&
+           stage.actors[0].y == (mark.y + 1) * TILE;
+}
+
+// Whether a cutscene with the traveler in the first slot and `other` in the second is on the stage.
+static bool pair_scene_showing(Device const& d, uint8_t other_row) {
+    CutsceneStage const stage = cutscene_stage(d);
+    return d.state().get_flag(FLAG_CUTSCENE_PENDING) && !stage.decal_frame &&
+           (stage.actors[0].flags & CUTSCENE_ACTOR_PRESENT) && stage.actors[0].row == 0 &&
+           (stage.actors[1].flags & CUTSCENE_ACTOR_PRESENT) && stage.actors[1].row == other_row &&
+           !stage.actors[2].flags;
+}
+
+// Lets a scene play on, reading each page that it speaks, until `done` holds, and returns the
+// number of pages. Every poll is a tenth of a second. With a name, it keeps a capture of the
+// scene about once a second, and of each page.
+template <typename Done>
+static unsigned play_scene(Device& d, Done done, char const* what, fs::path const& captures = {}) {
+    unsigned pages = 0, shots = 0;
+    auto capture = [&] {
+        if(!captures.empty() && shots < 24)
+            d.capture(fs::path(captures.string() + "-" + std::to_string(100 + shots++) + ".pgm"));
     };
-    face_mark(field);
-    d.tap(BTN_A);
-    d.advance(0, 1600000);
-    require(d.prompt() == DIALOG_CLOSED && !d.state().get_flag(FLAG_RUBBED_EAST),
-            "a mark answered a traveler who has no paper");
+    for(unsigned polls = 0; !done(); ++polls) {
+        require(polls < 1200, what);
+        d.advance(0, 1600000);
+        if(d.prompt() != DIALOG_CLOSED) {
+            d.advance(0, 4800000);
+            capture();
+            pages += read_dialog(d);
+        } else if(polls % 10 == 0) {
+            capture();
+        }
+    }
+    return pages;
+}
 
-    // The archivist stands beside her desk and asks. Declining takes nothing from the traveler.
-    enter_house(d, positions::ArchiveDoor, AREA_STONEHAVEN_INTERIORS);
-    Npc const edda = find_actor(d, NPC_EDDA);
-    require(edda.id == NPC_EDDA, "Edda was not in the Archive");
-    place_player(d, edda.actor.x, (uint16_t)(edda.actor.y + TILE), NORTH);
+// Stands the traveler `dx` and `dy` tiles from a mark in the open country, with whatever flags the
+// state holds, and walks toward the mark with `button` until its scene starts. Returns the number
+// of frames it took.
+static unsigned walk_onto_mark(Device& d, Game state, TilePos mark, int dx, int dy,
+                               DIRECTION facing, uint8_t button, bool expect_scene) {
+    state.area = AREA_OUTDOOR;
+    state.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
+    state.player = {(uint16_t)((mark.x + dx) * TILE), (uint16_t)((mark.y + dy) * TILE), facing, 0};
+    state.npcs = {};
+    state.npcs.entering = 1;
+    d.set_state(state);
+    d.prepare_next = true;
+    d.frame();
+    d.frame();
     d.advance(0, 1600000);
-    d.tap(BTN_A);
-    read_to_question(d);
-    d.tap(BTN_B);
-    read_dialog(d);
-    d.advance(0, 1600000);
-    require(!d.state().get_flag(FLAG_RUBBINGS_STARTED), "declining the paper started the quest");
+    unsigned frames = 0;
+    for(; frames < 8 * TILE && !rubbing_scene_showing(d, mark); ++frames)
+        d.advance(button, 320000);
+    require(rubbing_scene_showing(d, mark) == expect_scene,
+            expect_scene ? "stepping onto the mark did not begin its scene"
+                         : "a mark began its scene for a traveler with no paper");
+    d.advance(0, 800000);
+    return frames;
+}
 
-    // With the paper, A copies the mark once.
-    field.flags.set_flag(FLAG_RUBBINGS_STARTED);
-    face_mark(field);
-    d.tap(BTN_A);
-    read_dialog(d);
-    d.advance(0, 1600000);
+// The three scenes that the story asks for, on the device: Alden takes a rubbing when stepping
+// onto a mark, Ulf forges the fang, and Anselm carries the copies to the abbot.
+static void verify_scenes(Device& d, fs::path const& out) {
+    fs::create_directories(out / "scenes");
+    constexpr TilePos RUINS = positions::RuinsMark;
+    Game const start = d.state();
+    require(start.party.count == 1 && !start.get_flag(FLAG_RUBBINGS_STARTED) &&
+                !start.get_flag(FLAG_CUTSCENE_PENDING),
+            "the scenes need the traveler alone and before the quest");
+
+    // Until the traveler has the paper, a mark is scenery that nothing happens on.
+    walk_onto_mark(d, start, RUINS, 4, 0, WEST, BTN_LEFT, false);
+    require(!d.state().get_flag(FLAG_CUTSCENE_PENDING) && d.prompt() == DIALOG_CLOSED,
+            "a mark asked for a scene before the quest");
+
+    // With the paper, stepping onto the mark is the whole of it: the scene plays, the traveler
+    // says what the mark shows, and the copy is recorded, with the traveler where they stood.
+    Game papered = start;
+    papered.flags.set_flag(FLAG_RUBBINGS_STARTED);
+    d.measure_frames();
+    unsigned const serial_before = d.serial();
+    walk_onto_mark(d, papered, RUINS, 4, 0, WEST, BTN_LEFT, true);
+    Game const standing = d.state();
+    require(standing.get_flag(FLAG_CUTSCENE_PENDING) && !standing.get_flag(FLAG_RUBBED_RUINS),
+            "the scene did not ask for itself before it played");
+    unsigned lines = play_scene(
+        d, [&] { return d.state().get_flag(FLAG_RUBBED_RUINS); },
+        "the rubbing scene did not record the copy", out / "scenes" / "rubbing");
+    d.advance(0, 4800000);
     Game const copied = d.state();
-    require(copied.get_flag(FLAG_RUBBED_EAST) && !copied.get_flag(FLAG_RUBBED_OAK) &&
-                !copied.get_flag(FLAG_RUBBINGS_SHOWN),
-            "A did not copy the mark, or copied more than one");
-    d.tap(BTN_A);
-    read_dialog(d);
-    require(d.state().get_flag(FLAG_RUBBED_EAST), "a mark copied twice lost its copy");
+    require(lines == 1 && d.prompt() == DIALOG_CLOSED && !copied.get_flag(FLAG_CUTSCENE_PENDING) &&
+                !copied.get_flag(FLAG_RUBBED_EAST) && !copied.get_flag(FLAG_RUBBED_OAK) &&
+                !copied.get_flag(FLAG_RUBBED_QUARRY),
+            "the rubbing did not leave one copy and one line");
+    require(copied.area == AREA_OUTDOOR && copied.player.x == standing.player.x &&
+                copied.player.y == standing.player.y,
+            "the rubbing scene moved the traveler");
+    d.advance(BTN_RIGHT, 3200000);
+    d.advance(BTN_LEFT, 3200000);
+    require(d.prompt() == DIALOG_CLOSED && !d.state().get_flag(FLAG_CUTSCENE_PENDING),
+            "a copied mark asked for its scene again");
+    report_frames("rubbing_cutscene", d);
+    require(d.serial() != serial_before, "exploration did not go on after the scene");
 
-    start.npcs = {};
-    start.npcs.entering = 1;
+    // The last mark's copy says that it is the last.
+    Game last = papered;
+    for(FLAG flag : {FLAG_RUBBED_EAST, FLAG_RUBBED_OAK, FLAG_RUBBED_QUARRY})
+        last.flags.set_flag(flag);
+    walk_onto_mark(d, last, RUINS, 4, 0, WEST, BTN_LEFT, true);
+    lines = play_scene(
+        d, [&] { return d.state().get_flag(FLAG_RUBBED_RUINS); },
+        "the last rubbing scene did not record the copy", out / "scenes" / "rubbing-last");
+    d.advance(0, 4800000);
+    require(lines == 2 && d.state().get_flag(FLAG_RUBBED_RUINS) &&
+                !d.state().get_flag(FLAG_CUTSCENE_PENDING),
+            "the fourth rubbing did not say that it was the last");
+
+    // A scene that is skipped still records the copy: B shows the prompt, and a second B skips.
+    walk_onto_mark(d, papered, RUINS, 4, 0, WEST, BTN_LEFT, true);
+    d.advance(0, 4800000);
+    d.tap(BTN_B);
+    d.advance(0, 1600000);
+    d.tap(BTN_B);
+    d.advance(0, 8000000);
+    Game const skipped = d.state();
+    require(skipped.get_flag(FLAG_RUBBED_RUINS) && !skipped.get_flag(FLAG_CUTSCENE_PENDING) &&
+                d.prompt() == DIALOG_CLOSED,
+            "a skipped rubbing scene did not record the copy and return to the world");
+
+    // Ulf, with the ore, takes it to the forge, and the traveler watches him work. The fang is in
+    // hand only after the scene, and a conversation more.
+    enter_house(d, positions::SmithyDoor, AREA_STONEHAVEN_INTERIORS);
+    Game smithy = d.state();
+    for(FLAG flag : {FLAG_COLD_IRON_STARTED, FLAG_COLD_IRON_ORE})
+        smithy.flags.set_flag(flag);
+    d.set_state(smithy);
+    face_npc(d, NPC_ULF);
+    d.measure_frames();
+    d.tap(BTN_A);
+    lines =
+        play_scene(d, [&] { return pair_scene_showing(d, 6); }, "the forging scene did not begin");
+    require(lines == 1 && !d.state().get_flag(FLAG_COLD_IRON_FORGED) &&
+                d.state().get_flag(FLAG_CUTSCENE_PENDING),
+            "Ulf did not speak once before the forge, or the forge was recorded early");
+    Game const watching = d.state();
+    play_scene(
+        d, [&] { return d.state().get_flag(FLAG_COLD_IRON_FORGED); },
+        "the forging scene did not record the fang", out / "scenes" / "forging");
+    d.advance(0, 4800000);
+    Game const forged = d.state();
+    require(forged.get_flag(FLAG_COLD_IRON_FORGED) && !forged.get_flag(FLAG_CUTSCENE_PENDING) &&
+                !forged.get_flag(FLAG_COLD_IRON_REPORTED) && d.prompt() == DIALOG_CLOSED &&
+                forged.area == AREA_STONEHAVEN_INTERIORS && forged.player.x == watching.player.x &&
+                forged.player.y == watching.player.y &&
+                !forged.get_flag(equipment_flag(ITEM_IRON_FANG)),
+            "the forging scene did not leave the fang to the next word");
+    report_frames("forging_cutscene", d);
+    leave_house(d, positions::SmithyExit);
+
+    // Anselm, handed the copies Edda read, reads them, is thanked and paid, and takes them to the
+    // abbot while the traveler watches.
+    enter_house(d, positions::ScriptoriumDoor, AREA_ABBEY_INTERIORS);
+    Game scriptorium = d.state();
+    for(FLAG flag : {FLAG_RUBBINGS_STARTED, FLAG_RUBBED_EAST, FLAG_RUBBED_OAK, FLAG_RUBBED_QUARRY,
+                     FLAG_RUBBED_RUINS, FLAG_RUBBINGS_SHOWN})
+        scriptorium.flags.set_flag(flag);
+    d.set_state(scriptorium);
+    face_npc(d, NPC_ANSELM);
+    d.measure_frames();
+    d.tap(BTN_A);
+    // The quest panels wait for A as the conversation goes on, so press it through them.
+    for(unsigned polls = 0; !pair_scene_showing(d, 36); ++polls) {
+        require(polls < 1200, "the copies scene did not begin");
+        d.advance(0, 1600000);
+        if(d.prompt() != DIALOG_CLOSED)
+            read_dialog(d);
+        else if(!d.state().get_flag(FLAG_CUTSCENE_PENDING) || polls % 4 == 3)
+            d.tap(BTN_A);
+    }
+    require(d.state().get_flag(FLAG_RUBBINGS_REPORTED),
+            "the copies scene began before the quest ended");
+    unsigned const gold = d.state().gold;
+    lines = play_scene(
+        d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); },
+        "the copies scene did not end", out / "scenes" / "copies");
+    d.advance(0, 4800000);
+    require(lines == 1 && d.prompt() == DIALOG_CLOSED && d.state().gold == gold &&
+                d.state().area == AREA_ABBEY_INTERIORS,
+            "Anselm did not speak once and leave, or the scene paid again");
+    report_frames("copies_cutscene", d);
+    leave_house(d, positions::ScriptoriumExit);
+
     d.set_state(start);
     d.prepare_next = true;
     d.frame();
     d.frame();
-    std::cout << "{\"result\":\"PASS\",\"scenario\":\"rubbings: a mark, and the archivist\"}\n";
+    std::cout << "{\"result\":\"PASS\",\"scenario\":\"scenes: rubbing, forging, copies\"}\n";
 }
 
 static void verify_battle(Device& d, fs::path const& out) {
@@ -3488,7 +3640,7 @@ static void verify_battle(Device& d, fs::path const& out) {
     resumed.party.count = 1;
     d.set_state(resumed);
     verify_duel(d, out);
-    verify_rubbings(d);
+    verify_scenes(d, out);
     start_rat_contact(d);
     verify_battle_menu(d, out);
     verify_battle_defeat(d, out);

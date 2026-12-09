@@ -1384,6 +1384,24 @@ took about a third of the frame between them.
 The scene's state is 263 bytes of the 270-byte runtime workspace. Cutscenes add one byte of
 static RAM and leave the complete stack bound at 236 bytes.
 
+### Scenes of Rubbings and Cold Iron (2026-12-09)
+
+Three more scenes use the same stage and have no creatures or magic crowds: the rubbing at a burned
+mark, Ulf's forging, and Anselm carrying the copies out. The worst frames of the device suite, which
+include the exploration frame before each scene, the fades and the dialog panels over the scene:
+
+| Scene | Frames | Average cycles | Worst frame |
+| --- | ---: | ---: | ---: |
+| Rubbing (the ruin's mark, with its two lines) | 424 | 134,385 | 300,528 |
+| Forging (Ulf, five blows, sparks) | 457 | 117,285 | 306,857 |
+| Copies (the whole conversation, quest panels and the scene) | 1,334 | 54,690 | 314,427 |
+
+The worst frames match the opening's 297,406, so they are the world's, not the scenes': the frame
+that fades the world out and the frame with a dialog panel over the scene. The decal that shows a
+mark is four overlay sprites drawn under the actors. The stage grew by three bytes for it, within
+the share of the runtime workspace that the battle fixes, so static RAM stayed at 809 bytes, and the
+complete stack bound stayed at 254 bytes. The 216 world flags still fill 27 bytes.
+
 ## Frame budget (2026-11-28)
 
 Every frame is measured the same way: from the clock tick that starts it to its wait for the next,

@@ -149,6 +149,10 @@ DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
 DIALOG_BEAT constexpr char const PROGMEM* summary_ore() {
     return F("I have the cold iron ore from Tobin. Ulf is waiting at his forge in Stonehaven.");
 }
+DIALOG_BEAT constexpr char const PROGMEM* summary_forged() {
+    return F("Ulf took the cold iron ore to his forge and hammered it into a fang. It is "
+             "cooling, and he is waiting to put it in my hand.");
+}
 DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
     return F("I brought cold iron ore from the old quarry to Ulf, and he forged me an Iron Fang "
              "from it.");
@@ -158,6 +162,9 @@ DIALOG_BEAT constexpr char const PROGMEM* objective_ore() {
 }
 DIALOG_BEAT constexpr char const PROGMEM* objective_forge() {
     return F("Take the ore to Ulf");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_fang() {
+    return F("Take the fang from Ulf");
 }
 DIALOG_BEAT constexpr char const PROGMEM* iron_fang() {
     return F("You received an Iron Fang!");
@@ -432,10 +439,10 @@ DIALOG_BEAT void rub_oak();
 DIALOG_BEAT void rub_quarry();
 DIALOG_BEAT void rub_ruins();
 DIALOG_BEAT void rubbed_all();
-DIALOG_BEAT void copied();
 DIALOG_BEAT void anselm_reads();
 DIALOG_BEAT void anselm_asks();
 DIALOG_BEAT void anselm_thanks();
+DIALOG_BEAT void copies_taken();
 DIALOG_BEAT void anselm_after();
 
 } // namespace rubbings

@@ -105,7 +105,11 @@ enum FLAG : uint16_t {
     FLAG_RUBBED_RUINS,      // The mark among the ruin's stones.
     FLAG_RUBBINGS_SHOWN,    // The archivist read the four copies against her register.
     FLAG_RUBBINGS_REPORTED, // Brother Anselm read them: the quest is complete.
-    FLAG_COUNT = FLAG_RUBBINGS_REPORTED + 1
+    // A scene that a handler or a conversation asked for, which the exploration loop plays once
+    // the frame is over, and the forging that the loop plays between Ulf's two conversations.
+    FLAG_CUTSCENE_PENDING, // Set by whoever asks, cleared once the scene has played.
+    FLAG_COLD_IRON_FORGED, // The smith forged the fang: it waits for the traveler's hand.
+    FLAG_COUNT = FLAG_COLD_IRON_FORGED + 1
 };
 
 static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 24);

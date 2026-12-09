@@ -387,6 +387,25 @@ has this party winning the goblins and the rats every time.
 quest done and the stone guardian fallen. Alden is the traveler of `SOUTHERN_MINE`, without that
 start's extra supplies.
 
+**The Cold Iron and Rubbings starts** (each name begins `DEBUG_START_`) have the traveler of
+`ABBEY`, and begin a few steps before each scene that the two quests added (`docs/game_logic.md`
+§2.4), with everything before it:
+
+| Start | Where and when | Next step |
+| --- | --- | --- |
+| `COLD_IRON_OFFER` | In the smithy, west of Ulf and facing him, the quest not yet asked | Talk to Ulf |
+| `COLD_IRON_FORGE` | The same place, with the quest taken and the ore in hand | Talk to Ulf: the forging scene follows, and a second word brings the fang |
+| `RUBBINGS_OFFER` | In the Archive, facing Edda from the south | Talk to Edda |
+| `RUBBINGS_EAST` | Three tiles north of the meadow's mark, with the paper | Walk south onto the mark: the rubbing scene follows |
+| `RUBBINGS_OAK` | Three tiles south of the oak's mark, with the east mark copied | Walk north onto the mark |
+| `RUBBINGS_QUARRY` | Four tiles east of the quarry's mark, with two marks copied | Walk west onto the mark |
+| `RUBBINGS_RUINS` | Four tiles east of the ruin's mark, with three marks copied | Walk west onto the mark: the scene says it is the last |
+| `RUBBINGS_ANSELM` | In the scriptorium, facing Anselm, Edda having read all four copies | Talk to Anselm: the reward and the copies scene follow |
+
+Each mark's start is on the side that the mark's guards are not on, but the oak's spiders, the quarry's
+ghost and the meadow's ghost and skeleton chase a traveler who goes near, and a fight comes before a
+scene. The story test walks from each of the four mark starts onto its mark.
+
 **`DEBUG_START_BARN`** starts inside the village storehouse with the crate over the hatch.
 **`DEBUG_START_BARN_CELLAR`** starts at the bottom of the ladder with the saws running and the
 shortcut closed.
@@ -402,7 +421,11 @@ shortcut closed.
 
 **A new quest start** takes its place in story order in `DEBUG_START_POINT`: add the facts and
 rewards of its step to `start_in_quests()`, place the traveler by a map position in `debug_start()`,
-and cover it in the story test's `quest_debug_starts()`.
+and cover it in the story test's `quest_debug_starts()`. A quest that lies past the stone guardian
+(Stonehaven, the lowland marks, the abbey) starts from `start_past_the_guardian()` instead, and
+takes a place before `DEBUG_START_TROUBLE_OFFER`, because every value from there on is read as a
+point in the earlier quests or the guardian's parties. A quest that adds a scene gets a start
+shortly before it, and the story test follows the start to the scene.
 
 ## Lore and rewards
 

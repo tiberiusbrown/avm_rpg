@@ -110,9 +110,36 @@ void story_choose_classes(MOVEMENT_CLASS movement, ATTACK_CLASS attack) {
 }
 
 // A new game opens with its cutscene before the first exploration frame, which is the one in which
-// the traveler speaks on waking. Out of line, because the exploration loop asks every frame.
+// the traveler speaks on waking. Every other scene waits for a handler or a conversation to set
+// FLAG_CUTSCENE_PENDING, because none of them may start a scene itself, and the area that the
+// traveler stands in says which. Out of line, because the exploration loop asks every frame.
 RPG_NOINLINE CUTSCENE story_cutscene_due() {
-    return game.get_flag(FLAG_INTRO_SHOWN) ? CUTSCENE_NONE : CUTSCENE_OPENING;
+    if(!game.get_flag(FLAG_INTRO_SHOWN))
+        return CUTSCENE_OPENING;
+    if(!game.get_flag(FLAG_CUTSCENE_PENDING))
+        return CUTSCENE_NONE;
+    switch(game.area) {
+        case AREA_OUTDOOR:
+            return CUTSCENE_RUBBING;
+        case AREA_STONEHAVEN_INTERIORS:
+            return CUTSCENE_FORGING;
+        case AREA_ABBEY_INTERIORS:
+            return CUTSCENE_COPIES_TAKEN;
+        default:
+            return CUTSCENE_NONE;
+    }
+}
+
+// The scene was seen, or skipped. A flag that a scene sets waits until now, when quests can notice
+// it, and a scene that was skipped still leaves the story where it would have taken it.
+RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
+    if(scene == CUTSCENE_OPENING)
+        return;
+    game.clear_flag(FLAG_CUTSCENE_PENDING);
+    if(scene == CUTSCENE_RUBBING)
+        rubbings_copied_here();
+    else if(scene == CUTSCENE_FORGING)
+        game.set_flag(FLAG_COLD_IRON_FORGED);
 }
 
 uint16_t story_locked_menu_items() {

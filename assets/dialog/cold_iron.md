@@ -7,6 +7,9 @@ Ulf, the smith of Stonehaven, can forge nothing that holds against what is comin
 # summary_ore
 I have the cold iron ore from Tobin. Ulf is waiting at his forge in Stonehaven.
 
+# summary_forged
+Ulf took the cold iron ore to his forge and hammered it into a fang. It is cooling, and he is waiting to put it in my hand.
+
 # summary_done
 I brought cold iron ore from the old quarry to Ulf, and he forged me an Iron Fang from it.
 
@@ -15,6 +18,9 @@ Ask Tobin for ore
 
 # objective_forge
 Take the ore to Ulf
+
+# objective_fang
+Take the fang from Ulf
 
 # iron_fang
 You received an Iron Fang!

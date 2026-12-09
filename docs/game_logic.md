@@ -247,15 +247,18 @@ The world flag indices are for save format 43.
 | 194 | `FLAG_VOSS_MET` | The first conversation with Voss | Later conversations skip his introduction |
 | 195–206 | `FLAG_VOSS_RECORD_FIRST` + 0–11 | `party_dismiss`; cleared by `party_recruit` | Voss's level and perk ranks while out of the party (§5.1) |
 | 207 | `FLAG_RUBBINGS_STARTED` | Accepting Edda's paper (`quest_start`) | Rubbings active until `FLAG_RUBBINGS_REPORTED`; the marks take copies; the creatures of the meadow mark appear |
-| 208 | `FLAG_RUBBED_EAST` | A on the mark in the meadow north of Stonehaven | The mark is copied; requires `RUBBINGS_STARTED` |
-| 209 | `FLAG_RUBBED_OAK` | A on the mark by the great oak | As above |
-| 210 | `FLAG_RUBBED_QUARRY` | A on the mark on the quarry's terrace | As above |
-| 211 | `FLAG_RUBBED_RUINS` | A on the mark among the ruin's stones | As above |
+| 208 | `FLAG_RUBBED_EAST` | The rubbing scene at the mark in the meadow north of Stonehaven ends | The mark is copied; requires `RUBBINGS_STARTED` |
+| 209 | `FLAG_RUBBED_OAK` | The rubbing scene at the mark by the great oak ends | As above |
+| 210 | `FLAG_RUBBED_QUARRY` | The rubbing scene at the mark on the quarry's terrace ends | As above |
+| 211 | `FLAG_RUBBED_RUINS` | The rubbing scene at the mark among the ruin's stones ends | As above |
 | 212 | `FLAG_RUBBINGS_SHOWN` | Edda reads the four copies against her register | Requires all four copies |
 | 213 | `FLAG_RUBBINGS_REPORTED` | Brother Anselm reads them | Completes the quest; requires `RUBBINGS_SHOWN` |
+| 214 | `FLAG_CUTSCENE_PENDING` | A mark's handler, Ulf's forge conversation or Anselm's reward conversation | The exploration loop plays the scene of the traveler's area, and `story_cutscene_played` clears it (§2.4) |
+| 215 | `FLAG_COLD_IRON_FORGED` | The forging scene ends or is skipped | The fang waits in Ulf's hand; requires `COLD_IRON_ORE`; `COLD_IRON_REPORTED` requires it |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 138`,
-`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 214`. The flag set occupies 27 bytes.
+`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 216`. The flag set occupies 27 bytes, all of whose
+bits are now used: the next flag takes a byte.
 The mine's skeleton, goblins, and rats are spawns 30, 31, and 32 (bits 152, 153, and 164).
 Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 the Stone Guardian's (§6.3).
 
@@ -304,7 +307,7 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
   current development format, 43. Format 43 adds `NPC_ULF`, `NPC_VOSS` and `NPC_EDDA`, which move
-  every enemy identity up by three, `QUEST_COLD_IRON` and `QUEST_RUBBINGS`, ten world flags and
+  every enemy identity up by three, `QUEST_COLD_IRON` and `QUEST_RUBBINGS`, twelve world flags and
   Voss's 12-bit record, which widen the flag set to 27 bytes, and two appended enemy spawns (the duel
   with Voss and the meadow mark's creatures). Format 42 adds `AREA_ABBEY_INTERIORS` and the nine brothers
   indoors (`NPC_SIMEON`–`NPC_CUTHBERT`), which move every enemy identity up by nine. Format 41 adds
@@ -455,24 +458,42 @@ The choice is permanent. Level, HP, AP and perks are unchanged.
 ### 2.4 Cutscenes
 
 `story_cutscene_due()` names the cutscene that must play, from saved facts. It is asked while the
-screen is black after the title or a load, and after each exploration frame; one that comes due
-during play shows any waiting quest panels, fades the world out, plays, and fades the world back
-in. A cutscene's own scene never changes the saved game: the player's area, position and tick
-counter are as before, and it draws its own random numbers. A cutscene records nothing by
-itself, so each one's due predicate must become false by a story fact.
+screen is black after the title or a load, after each exploration frame, and after each conversation
+or other press of A; one that comes due during play shows any waiting quest panels, fades the world
+out, plays, and fades the world back in. A cutscene's own scene never changes the saved game: the
+player's area, position and tick counter are as before, and it draws its own random numbers. A
+cutscene records nothing by itself, so each one's due predicate must become false by a story fact.
+
+The opening is due from `FLAG_INTRO_SHOWN` alone. Every other scene is asked for: the handler or
+conversation that wants one sets `FLAG_CUTSCENE_PENDING`, because none of them may start a scene
+itself, and the area that the traveler stands in says which scene it is. When the scene has played,
+or has been skipped, `cutscene_play` calls `story_cutscene_played`, which clears the flag and sets
+the scene's own fact once the world and its quests are whole again. A skipped scene therefore leaves
+the story where it would have taken it. The flag is never saved while it stands: the scene follows
+the frame or conversation that set it, before another press can open the menu.
 
 During cutscene animation, B reveals the B button and **Skip** in the bottom-left corner for three
 seconds. Release B and press it again during that window to cut to black and resume with the normal
 exploration transition. After three seconds, B shows the prompt again. Dialog handles A and B
 itself, and the prompt stays hidden during dialog while its timer runs.
 
-| Cutscene | Due while | Script |
-|---|---|---|
-| `CUTSCENE_OPENING` | `!FLAG_INTRO_SHOWN` | `src/logic/cutscene_opening.cpp` |
+| Cutscene | Due while | Asked by | Script |
+|---|---|---|---|
+| `CUTSCENE_OPENING` | `!FLAG_INTRO_SHOWN` | The new game | `src/logic/cutscene_opening.cpp` |
+| `CUTSCENE_RUBBING` | `FLAG_CUTSCENE_PENDING` outdoors | A mark's handler, once the paper is in hand (§2.10, §7.17) | `src/logic/cutscene_rubbing.cpp` |
+| `CUTSCENE_FORGING` | `FLAG_CUTSCENE_PENDING` in Stonehaven's rooms | Ulf, taking the ore to his forge (§2.9) | `src/logic/cutscene_forging.cpp` |
+| `CUTSCENE_COPIES_TAKEN` | `FLAG_CUTSCENE_PENDING` in the abbey's rooms | Brother Anselm, after the reward (§2.10) | `src/logic/cutscene_copies.cpp` |
+
+What each scene records, in `story_cutscene_played`: the rubbing sets the flag of the mark that the
+traveler stands on, which `rubbings_site_here` names; the forging sets `FLAG_COLD_IRON_FORGED`; the
+copies' scene records nothing, because its quest ended in the conversation. A scene may lay a
+two-by-two decal on the ground (`cutscene_decal`): the world draws overlay frames from its handlers,
+which a scene does not run, so the rubbing scene lays the mark's four scorch frames itself.
 
 To add one: give it a `CUTSCENE` value in `src/rpg.h`, a script function in `src/logic/` declared
-in `cutscenes.h` and called by `cutscene_play`, a clause in `story_cutscene_due()`, and a row
-here. Its words go in a dialog script, whose beats the function calls. `src/cutscene.h` documents
+in `cutscenes.h` and called by `cutscene_play`, and a row here. If it is asked for, name its area in
+`story_cutscene_due()`, set `FLAG_CUTSCENE_PENDING` where it is asked for, and give its fact to
+`story_cutscene_played`; otherwise give it a clause of its own in `story_cutscene_due()`. Its words go in a dialog script, whose beats the function calls. `src/cutscene.h` documents
 what a script can do: set a scene on any area, pan the camera, place, walk and remove actors, play
 magic effects, speak, wait, fade and offer the A button.
 A scene holds 10 actors and 6 effects at once; keep its frames within the 50 Hz budget, which the
@@ -620,16 +641,22 @@ the landslide. Tobin is never a companion, so he is always at his post.
 | Start | Talk to Ulf before `COLD_IRON_STARTED` | `offer` and a yes/no choice. Yes: `accept`; `quest_start` and `quest_select`; set `FLAG_COLD_IRON_STARTED`. No: `decline`, and the offer repeats |
 | Waiting | Talk to Ulf after the start, before `COLD_IRON_ORE` | One line (`waiting`) |
 | The ore | Talk to Tobin after `COLD_IRON_STARTED`, before `COLD_IRON_ORE` | `from_tobin`; set `FLAG_COLD_IRON_ORE`; the text `ore_received`. Before the start, and after it, Tobin speaks as in §2.7 |
-| The forge | Talk to Ulf after `COLD_IRON_ORE` | `forge`; the party rests overnight; set `FLAG_COLD_IRON_REPORTED`; `forged`; the reward, whose panels show as soon as Ulf hands it over; `ITEM_IRON_FANG` and its text; `thanks` |
+| The forge | Talk to Ulf after `COLD_IRON_ORE`, before `COLD_IRON_FORGED` | `forge`; set `FLAG_CUTSCENE_PENDING`. `CUTSCENE_FORGING` follows (below), and its end sets `FLAG_COLD_IRON_FORGED` |
+| The fang | Talk to Ulf after `COLD_IRON_FORGED` | Set `FLAG_COLD_IRON_REPORTED`; `forged`; the reward, whose panels show as soon as Ulf hands it over; `ITEM_IRON_FANG` and its text; `thanks` |
 | After | Talk to Ulf | `farewell`; no state changes |
 
-- **Objectives:** "Ask Tobin for ore", then "Take the ore to Ulf" once the ore is in hand.
+**The forging scene** is silent. In the smithy, Ulf steps from his place to the anvil beside the
+hearth, hammers five blows with a burst of light and the clash of iron at each, sparks fly from the
+second blow on, and a hiss of steam ends it. The traveler stands below the anvil and watches.
+
+- **Objectives:** "Ask Tobin for ore", then "Take the ore to Ulf" once the ore is in hand, then
+  "Take the fang from Ulf" once the forging scene has played.
 - **Markers:** Tobin at `MinerTobinPost` until the ore is in hand. Then outdoors, the smithy's door
   (`SmithyDoor`), and inside Stonehaven's rooms, Ulf.
 - **Reward:** 25 XP per party member and 40 G, once, and `ITEM_IRON_FANG` if it is not owned
   already (a notice, "You received an Iron Fang!", follows the panels).
-- **Invariants:** `COLD_IRON_REPORTED => COLD_IRON_ORE => COLD_IRON_STARTED`. A load rejects a
-  save that violates either.
+- **Invariants:** `COLD_IRON_REPORTED => COLD_IRON_FORGED => COLD_IRON_ORE => COLD_IRON_STARTED`.
+  A load rejects a save that violates any of them.
 
 ### 2.10 `QUEST_RUBBINGS` — Rubbings
 
@@ -642,15 +669,27 @@ in hand (§7.17). The quest ends at the abbey, with Brother Anselm at `AnselmDes
 |---|---|---|
 | Start | Talk to Edda before `RUBBINGS_STARTED` | `offer` and a yes/no choice. Yes: `accept`; `quest_start` and `quest_select`; set `FLAG_RUBBINGS_STARTED`. No: `decline`, and the offer repeats |
 | Waiting | Talk to Edda after the start, before all four are copied | One line (`waiting`) |
-| A copy | After the start, face a mark and press A (§7.17) | The site's line (`rub_east`, `rub_oak`, `rub_quarry` or `rub_ruins`); set the site's flag. The fourth also says `rubbed_all`. A mark already copied says `copied` |
+| A copy | After the start, step onto a mark that is not yet copied (§7.17) | `FLAG_CUTSCENE_PENDING`; `CUTSCENE_RUBBING` follows (below) and sets the site's flag. A copied mark does nothing |
 | The reading | Talk to Edda with all four copied, before `RUBBINGS_SHOWN` | `reading`; set `FLAG_RUBBINGS_SHOWN`. She sends the traveler to Anselm |
 | After the reading | Talk to Edda after `RUBBINGS_SHOWN` | `farewell`; no state changes |
 | Anselm before | Talk to Anselm before `RUBBINGS_SHOWN` | His usual words (`dialog::abbey::anselm`) |
-| Anselm reads | Talk to Anselm after `RUBBINGS_SHOWN`, before `RUBBINGS_REPORTED` | `anselm_reads`; set `FLAG_RUBBINGS_REPORTED`; `anselm_asks`; the reward, whose panels show as soon as Anselm hands it over; `anselm_thanks` |
+| Anselm reads | Talk to Anselm after `RUBBINGS_SHOWN`, before `RUBBINGS_REPORTED` | `anselm_reads`; set `FLAG_RUBBINGS_REPORTED`; `anselm_asks`; the reward, whose panels show as soon as Anselm hands it over; `anselm_thanks`; set `FLAG_CUTSCENE_PENDING`, and `CUTSCENE_COPIES_TAKEN` follows |
 | After | Talk to Anselm after `RUBBINGS_REPORTED` | `anselm_after`; no state changes |
 
 The marks may be copied in any order, and the quest gives no other lead: it ends with Anselm asking
 the traveler to say nothing until he has spoken with the abbot.
+
+**The rubbing scene** is the same at all four marks, and plays where the traveler stands. The view
+centers on the mark, whose four scorch frames the scene lays itself, and the traveler stands on its
+lower left cell and rubs: six strokes, the traveler facing east and west in turn, each with a scrape.
+Then the traveler says what the mark shows (`rub_east`, `rub_oak`, `rub_quarry` or `rub_ruins`), and
+the fourth copy also says `rubbed_all`. The scene has no creatures; those beside a mark are the
+world's, and a fight with them comes first, since a contact battle is fought before a scene plays.
+
+**The copies scene** is in the scriptorium. Anselm sits at his desk with the traveler before him and
+says that he will not leave the copies there: the abbot is in the church. He walks out of the door of
+the scriptorium (`ScriptoriumExit`) with them, the traveler turns to watch him go, and the door
+closes.
 
 - **Objectives:** "Copy the four marks", then "Show Edda the copies", then "Take the copies to Anselm".
 - **Markers:** the first mark still to copy, in the order east, oak, quarry, ruins (nearest to
@@ -658,6 +697,9 @@ the traveler to say nothing until he has spoken with the abbot.
 - **Reward:** 30 XP per party member and 60 G, once.
 - **Invariants:** `RUBBINGS_REPORTED => RUBBINGS_SHOWN => ` all four copies, and each copy `=>
   RUBBINGS_STARTED`. A load rejects a save that violates any of them.
+- **Debug starts:** `DEBUG_START_RUBBINGS_OFFER`, `_EAST`, `_OAK`, `_QUARRY`, `_RUINS` and `_ANSELM`
+  (`docs/content_authoring.md#debug-starts`). The mark starts are a few steps from the mark, and
+  walking on brings the scene.
 
 ## 3. NPC conversations and signs
 
@@ -1935,11 +1977,14 @@ the south road. Its twenty-four doors are all placed. Ten open and fourteen stay
 
 Four marks are copied for Rubbings (§2.10). Each is a block of four cells of plain grass with the
 `decor_scorch_*` handlers, which lay the overlay's scorch frames always, so the marks show before and
-after the quest, and the map previews show them too. The same four handlers answer A in the dialog
-stage: facing any cell of a mark and pressing A calls `rubbings_rub(site)` (`src/logic/area_marks.h`).
-Before `RUBBINGS_STARTED` a press does nothing, and a scorch cell that belongs to none of the four
-fails to compile. The marks beside the old mine (`MineMarking`, §2.5) have handlers of their own and
-take no copy.
+after the quest, and the map previews show them too. A traveler needs no hint to copy one: with the
+paper in hand, stepping onto any of a mark's four cells asks for the rubbing scene (§2.4). The
+top-left cell's handler has a dialog-stage overload for it (`src/logic/area_marks.h`), which sets
+`FLAG_CUTSCENE_PENDING` when the quest has started, the mark is not yet copied and the traveler's foot
+is in the mark's two by two. The dialog stage is where chunk handlers already run, so before the
+quest a mark costs one flag read a frame, and the other three cells take no handler of theirs. A
+top-left cell that belongs to none of the four fails to compile. The marks beside the old mine
+(`MineMarking`, §2.5) have handlers of their own and take no copy.
 
 | Site | Mark (column, row) | Where | Creatures beside it |
 |---|---|---|---|
@@ -1951,14 +1996,17 @@ take no copy.
 The content test checks that every cell is plain grass on reachable ground (the ruin's cells keep
 their own ground), that each new mark lies within one 8x4 chunk, that each guard stands within three
 cells of its mark on open ground, and that no scorch lies outside the four. With three companions in the
-meadow the worst frame measured is 255,267 cycles over 128 frames.
+meadow, the quest taken and the creatures beside the mark, the worst frame measured is 255,361 cycles
+over 128 frames. The scenes' worst frames, from the device suite, are 300,528 for the rubbing, 306,857
+for the forging and 314,427 for the copies (docs/performance.md).
 
 ## 8. Global invariants and design extension checklist
 
 ### 8.1 Logical invariants
 
 1. **Story order:** every story flag requires its predecessor in §1.4; a load rejects a violation.
-   **Cutscenes:** a cutscene leaves the saved game as it found it.
+   **Cutscenes:** a cutscene leaves the saved game as it found it, and what the story records for
+   it, `story_cutscene_played` records afterwards. `FLAG_CUTSCENE_PENDING` is clear in every save.
 2. **Gate:** the player can never be trapped in the clearing by pushes, unloading or loading.
    **Cave:** the lights-out board can be solved from every arrangement, and the boulder never
    covers the opened entrance.

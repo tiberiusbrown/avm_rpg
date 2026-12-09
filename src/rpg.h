@@ -545,10 +545,19 @@ void story_choose_classes(MOVEMENT_CLASS movement, ATTACK_CLASS attack);
 uint16_t story_locked_menu_items();
 
 // The scripted scenes. src/logic/cutscenes.h declares their scripts.
-enum CUTSCENE : uint8_t { CUTSCENE_NONE, CUTSCENE_OPENING };
+enum CUTSCENE : uint8_t {
+    CUTSCENE_NONE,
+    CUTSCENE_OPENING,
+    CUTSCENE_RUBBING,     // Alden copies a burned mark, wherever the traveler stands on it.
+    CUTSCENE_FORGING,     // Ulf forges the fang at the smithy's anvil.
+    CUTSCENE_COPIES_TAKEN // Anselm takes the copies from his desk to the abbot.
+};
 // The cutscene that must play before exploration goes on, or CUTSCENE_NONE. It is asked after a
 // title screen or a load, while the screen is black, and after each exploration frame.
 CUTSCENE story_cutscene_due();
+// A cutscene has played, or been skipped, and the world is whole again: the story records it. This
+// is where a scene's facts are set, because the scene itself leaves the saved game alone.
+void story_cutscene_played(CUTSCENE scene);
 // Plays a cutscene, and does nothing for CUTSCENE_NONE. The screen must be black, and the cutscene
 // leaves it black. It borrows the runtime workspace and restores the player's view, so the caller
 // prepares the world afterwards. Call it from a shallow frame, never from a handler or from

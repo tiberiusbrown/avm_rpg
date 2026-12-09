@@ -32,7 +32,8 @@ RPG_NOINLINE static void talk_to_edda() {
     }
 }
 
-// Anselm reads the copies Edda sent. The quest ends with his reward, and he asks for quiet.
+// Anselm reads the copies Edda sent. The quest ends with his reward, and he asks for quiet; the
+// scene that follows (CUTSCENE_COPIES_TAKEN) has him carry the copies to the abbot.
 RPG_NOINLINE static void anselm_reads() {
     dialog::rubbings::anselm_reads();
     game.set_flag(FLAG_RUBBINGS_REPORTED);
@@ -40,6 +41,8 @@ RPG_NOINLINE static void anselm_reads() {
     quest_award_reward(QUEST_RUBBINGS, RUBBINGS_EXPERIENCE, RUBBINGS_GOLD);
     story_show_rewards();
     dialog::rubbings::anselm_thanks();
+    // He takes the copies to the abbot, and the traveler sees him go.
+    game.set_flag(FLAG_CUTSCENE_PENDING);
 }
 
 RPG_NOINLINE bool rubbings_talk(NPC_ID id) {
@@ -57,30 +60,25 @@ RPG_NOINLINE bool rubbings_talk(NPC_ID id) {
     return false;
 }
 
-// The paper goes down over a mark, and the quest's flag keeps it copied. Before the quest the
-// marks are only scenery, and a mark already copied is only remarked on.
-RPG_NOINLINE void rubbings_rub(uint8_t site) {
-    if(!game.get_flag(FLAG_RUBBINGS_STARTED))
-        return;
-    if(rubbed(site)) {
-        dialog::rubbings::copied();
-        return;
+// The mark that the traveler stands on or beside is the nearest of the four, which are far apart.
+RPG_NOINLINE uint8_t rubbings_site_here() {
+    uint8_t x = (uint8_t)((game.player.x + FOOT_CENTER_X) >> TILE_SHIFT),
+            y = (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT);
+    uint8_t nearest = RUBBING_EAST;
+    uint16_t nearest_distance = UINT16_MAX;
+    for(uint8_t site = 0; site < RUBBING_SITES; ++site) {
+        TilePos mark = rubbing_mark(site);
+        uint16_t distance = (uint16_t)((x > mark.x ? x - mark.x : mark.x - x) +
+                                       (y > mark.y ? y - mark.y : mark.y - y));
+        if(distance < nearest_distance) {
+            nearest = site;
+            nearest_distance = distance;
+        }
     }
-    switch(site) {
-        case RUBBING_EAST:
-            dialog::rubbings::rub_east();
-            break;
-        case RUBBING_OAK:
-            dialog::rubbings::rub_oak();
-            break;
-        case RUBBING_QUARRY:
-            dialog::rubbings::rub_quarry();
-            break;
-        default:
-            dialog::rubbings::rub_ruins();
-            break;
-    }
-    game.set_flag((FLAG)(FLAG_RUBBED_EAST + site));
-    if(rubbings_all_copied())
-        dialog::rubbings::rubbed_all();
+    return nearest;
+}
+
+// The copy is made in the scene; the paper keeps it. A scene that was skipped is made as well.
+RPG_NOINLINE void rubbings_copied_here() {
+    game.set_flag((FLAG)(FLAG_RUBBED_EAST + rubbings_site_here()));
 }

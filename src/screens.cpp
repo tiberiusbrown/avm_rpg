@@ -797,6 +797,9 @@ __attribute__((noinline)) PLAY_EXIT explore() {
             // A battle that a handler started is fought before another frame shows.
             if(PLAY_EXIT exit = encounter_run(); exit != PLAY_CONTINUE)
                 return exit;
+            // A conversation may ask for a scene, which follows at once, before the next press.
+            if(CUTSCENE scene = story_cutscene_due())
+                play_cutscene_from_exploration(scene);
             input_sync();
             continue;
         }

@@ -89,6 +89,10 @@ struct CutsceneStage {
     bool continued; // the player pressed A on the button
     // The view's tile when the tile window was last loaded, which is none after a reset.
     uint8_t window_x, window_y;
+    // A block of ground that the overlay lays in the world and the terrain does not hold, such as
+    // a burned mark: its top-left tile, and the first of four consecutive overlay frames in
+    // reading order plus one. Zero shows none.
+    uint8_t decal_x, decal_y, decal_frame;
 };
 
 #ifdef RPG_AVM

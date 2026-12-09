@@ -224,15 +224,18 @@ asking, Alden finds the sunken hall, gets past its stones, its spiders, and its 
 the cell where Jory has been shut in.
 
 In Stonehaven, Ulf the smith cannot make iron that holds, and sends Alden back to the old quarry for
-the cold iron ore that Tobin has set aside for him. Voss, a veteran of the Old Garrison, lives in the
+the cold iron ore that Tobin has set aside for him. Given the ore, Ulf hammers it into a fang at his
+anvil beside the hearth while Alden watches, and puts the fang in Alden's hand. Voss, a veteran of the Old Garrison, lives in the
 veteran's rooms and offers a duel to any traveler who comes: Alden alone against him, no pay and no
 harm done. Alden can try again as often as he likes, and once he wins, Voss joins him.
 
 In the Archive, Edda sends Alden to copy four of the burned marks: by the ruin, the great oak, the
-quarry's terrace and the meadow north of Stonehaven. Her register shows an unbroken ring around a
+quarry's terrace and the meadow north of Stonehaven. Alden lays the paper over a mark by standing on
+it and rubbing the charcoal back and forth until it takes. Her register shows an unbroken ring around a
 pointed figure, and every copy has one ring broken at the same stroke. Brother Anselm, shown the copies
 at the abbey, knows the stroke: it is how the scriptorium teaches novices to finish a border. He will
-name no one, will speak first with the abbot, and asks Alden to say nothing in the court.
+name no one, will speak first with the abbot, and asks Alden to say nothing in the court. He will not
+leave the copies on his desk: the abbot is in the church, and Brother Anselm carries them out to him.
 
 ## The hooded figure
 

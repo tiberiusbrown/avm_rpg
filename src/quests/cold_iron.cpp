@@ -3,7 +3,6 @@
 #include "dialog.h"
 #include "equipment.h"
 #include "logic/story.h"
-#include "logic/village_services.h"
 #include "map_positions.h"
 #include "npc.h"
 
@@ -14,10 +13,15 @@ RPG_NOINLINE static void take_ore() {
     dialog_show(dialog::cold_iron::ore_received());
 }
 
-// The forge takes a moment, and Ulf puts the fang in the traveler's hand.
+// Ulf takes the ore to the forge, and the traveler watches him work: the scene follows this
+// conversation, and its end sets FLAG_COLD_IRON_FORGED.
 RPG_NOINLINE static void forge() {
     dialog::cold_iron::forge();
-    rest_overnight();
+    game.set_flag(FLAG_CUTSCENE_PENDING);
+}
+
+// The fang has cooled, and Ulf puts it in the traveler's hand.
+RPG_NOINLINE static void hand_over_the_fang() {
     game.set_flag(FLAG_COLD_IRON_REPORTED);
     dialog::cold_iron::forged();
     quest_award_reward(QUEST_COLD_IRON, COLD_IRON_EXPERIENCE, COLD_IRON_GOLD);
@@ -34,7 +38,9 @@ RPG_NOINLINE static void talk_to_ulf() {
         dialog::cold_iron::farewell();
         return;
     }
-    if(game.get_flag(FLAG_COLD_IRON_ORE)) {
+    if(game.get_flag(FLAG_COLD_IRON_FORGED)) {
+        hand_over_the_fang();
+    } else if(game.get_flag(FLAG_COLD_IRON_ORE)) {
         forge();
     } else if(game.get_flag(FLAG_COLD_IRON_STARTED)) {
         dialog::cold_iron::waiting();

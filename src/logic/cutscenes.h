@@ -8,4 +8,14 @@
 // the world.
 bool cutscene_opening();
 
+// The traveler steps onto a burned mark with the paper in hand and takes the rubbing. The same
+// scene serves the four marks of Rubbings (quests/rubbings.h).
+bool cutscene_rubbing();
+
+// Ulf forges the Iron Fang of Cold Iron at the smithy's anvil.
+bool cutscene_forging();
+
+// Brother Anselm takes the copies that he has read to the abbot, at the end of Rubbings.
+bool cutscene_copies_taken();
+
 #endif

@@ -136,6 +136,17 @@ RPG_NOINLINE static void draw_arrival(CUTSCENE_ARRIVAL arrival, uint8_t age, int
     }
 }
 
+// The decal's four overlay frames, over the terrain and under everything else. The overlay's sheet
+// for the current phase of the tile cycle is the one the world draws from.
+RPG_NOINLINE static void draw_decal(Camera view) {
+    int16_t x = (int16_t)(stage.decal_x * TILE - view.x),
+            y = (int16_t)(stage.decal_y * TILE - view.y);
+    avm_set_sprite(overlay_phase_sprites(tile_phase(game.ticks)));
+    for(uint8_t cell = 0; cell < 4; ++cell)
+        avm_draw_plus_mask((int16_t)(x + (cell & 1) * TILE), (int16_t)(y + (cell >> 1) * TILE),
+                           (uint8_t)(stage.decal_frame - 1 + cell));
+}
+
 // One layer of magic: what lies behind the actors, or what lies over them.
 RPG_NOINLINE static void draw_effects(Camera view, bool front) {
     for(auto const& effect : stage.effects) {
@@ -205,6 +216,8 @@ RPG_NOINLINE static void draw_scene(uint8_t covered) {
         stage.window_y = ty;
     }
     rpg_render_terrain(view, (uint8_t)(CUTSCENE_VIEW_HEIGHT - covered));
+    if(stage.decal_frame)
+        draw_decal(view);
     draw_effects(view, false);
     draw_cast(view);
     draw_effects(view, true);
@@ -262,6 +275,12 @@ void cutscene_set_scene(TilePos focus) {
     game.area = focus.area;
     game.dimensions = {area->width, area->height};
     stage_reset(stage, stage_focus(game.dimensions, focus));
+}
+
+void cutscene_decal(TilePos top_left, uint8_t first_frame) {
+    stage.decal_x = top_left.x;
+    stage.decal_y = top_left.y;
+    stage.decal_frame = (uint8_t)(first_frame + 1);
 }
 
 bool cutscene_wait(uint16_t frames) {
@@ -373,6 +392,15 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
         case CUTSCENE_OPENING:
             finished = cutscene_opening();
             break;
+        case CUTSCENE_RUBBING:
+            finished = cutscene_rubbing();
+            break;
+        case CUTSCENE_FORGING:
+            finished = cutscene_forging();
+            break;
+        case CUTSCENE_COPIES_TAKEN:
+            finished = cutscene_copies_taken();
+            break;
         default:
             break;
     }
@@ -392,4 +420,6 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
     quest_resume_after_battle();
     world_reclaim_workspace();
     input_sync();
+    // The story records the scene once the world and its quests are whole again.
+    story_cutscene_played(scene);
 }

@@ -149,6 +149,14 @@ static void stand(TilePos cell, DIRECTION facing = SOUTH) {
     world_enter(cell.area, (uint16_t)(cell.x * TILE), (uint16_t)(cell.y * TILE), facing);
 }
 
+// The scene that is due, which the exploration loop would play, here only recorded as seen.
+static CUTSCENE play_due_scene() {
+    CUTSCENE scene = story_cutscene_due();
+    if(scene != CUTSCENE_NONE)
+        story_cutscene_played(scene);
+    return scene;
+}
+
 static void talk(NPC_ID id) {
     line_count = 0;
     npc_talk(id);
@@ -2719,6 +2727,86 @@ static void debug_starts() {
     quiet_frames(5);
     CHECK(!line_count && game.area == court.area);
 
+    // The starts of Cold Iron and Rubbings: each has the traveler of the abbey start, stands where
+    // the next step is a few moves away, and holds everything before it.
+    auto begin = [](DEBUG_START_POINT point) {
+        game_new();
+        debug_start(point);
+        update_visible_world(0, false);
+        frame();
+        CHECK(player_terrain_clear(game.player.x, game.player.y) && save_valid());
+        CHECK(game.get_flag(FLAG_STONE_GUARDIAN_DEFEATED) && !story_locked_menu_items());
+        CHECK(story_cutscene_due() == CUTSCENE_NONE);
+    };
+    // Whether the traveler stands one tile from `cell`, facing `facing`.
+    auto faces = [](TilePos from, DIRECTION facing) {
+        return game.area == from.area && game.player_is_on_tile(from) &&
+               game.player.facing == facing;
+    };
+    {
+        using namespace positions;
+        begin(DEBUG_START_COLD_IRON_OFFER);
+        CHECK(faces(beside(UlfForge, -1, 0), EAST) && at_site(NPC_ULF, UlfForge));
+        CHECK(quest_status(QUEST_COLD_IRON) == QUEST_NOT_STARTED);
+        answer_yes = true;
+        talk(NPC_ULF);
+        CHECK(spoke(dialog::cold_iron::offer, dialog::cold_iron::accept));
+        CHECK(quest_status(QUEST_COLD_IRON) == QUEST_ACTIVE);
+
+        // With the ore, the next word starts the forge, and the scene is due when it is said.
+        begin(DEBUG_START_COLD_IRON_FORGE);
+        CHECK(faces(beside(UlfForge, -1, 0), EAST) && at_site(NPC_ULF, UlfForge));
+        CHECK(quest_status(QUEST_COLD_IRON) == QUEST_ACTIVE && quest_selected() == QUEST_COLD_IRON);
+        CHECK(game.get_flag(FLAG_COLD_IRON_ORE) && !game.get_flag(FLAG_COLD_IRON_FORGED));
+        talk(NPC_ULF);
+        CHECK(spoke(dialog::cold_iron::forge) && story_cutscene_due() == CUTSCENE_FORGING);
+
+        begin(DEBUG_START_RUBBINGS_OFFER);
+        CHECK(faces(beside(EddaTable, 0, 1), NORTH) && at_site(NPC_EDDA, EddaTable));
+        CHECK(quest_status(QUEST_RUBBINGS) == QUEST_NOT_STARTED);
+        talk(NPC_EDDA);
+        CHECK(spoke(dialog::rubbings::offer, dialog::rubbings::accept));
+
+        // Each mark's start is a few steps from it, with the quest taken and the earlier marks
+        // copied. Walking on brings the scene.
+        struct Mark {
+            DEBUG_START_POINT point;
+            TilePos mark;
+            int8_t dx, dy;
+            DIRECTION facing;
+            uint8_t button;
+        };
+
+        for(Mark const& at : {Mark{DEBUG_START_RUBBINGS_EAST, EastMark, 0, -3, SOUTH, BTN_DOWN},
+                              Mark{DEBUG_START_RUBBINGS_OAK, OakMark, 0, 3, NORTH, BTN_UP},
+                              Mark{DEBUG_START_RUBBINGS_QUARRY, QuarryMark, 4, 0, WEST, BTN_LEFT},
+                              Mark{DEBUG_START_RUBBINGS_RUINS, RuinsMark, 4, 0, WEST, BTN_LEFT}}) {
+            begin(at.point);
+            uint8_t const site = (uint8_t)(at.point - DEBUG_START_RUBBINGS_EAST);
+            CHECK(faces(beside(at.mark, at.dx, at.dy), at.facing));
+            CHECK(quest_status(QUEST_RUBBINGS) == QUEST_ACTIVE &&
+                  quest_selected() == QUEST_RUBBINGS);
+            for(uint8_t other = 0; other < RUBBING_SITES; ++other)
+                CHECK(rubbed(other) == (other < site));
+            CHECK(!game.get_flag(FLAG_RUBBINGS_SHOWN) && !game.get_flag(FLAG_CUTSCENE_PENDING));
+            unsigned moves = 0;
+            while(!game.get_flag(FLAG_CUTSCENE_PENDING) && moves++ < 6 * TILE)
+                game_update(at.button);
+            CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && game.area == at.mark.area);
+            CHECK(story_cutscene_due() == CUTSCENE_RUBBING && rubbings_site_here() == site);
+            CHECK(play_due_scene() == CUTSCENE_RUBBING && rubbed(site));
+        }
+
+        begin(DEBUG_START_RUBBINGS_ANSELM);
+        CHECK(faces(beside(AnselmDesk, 0, 1), NORTH) && at_site(NPC_ANSELM, AnselmDesk));
+        CHECK(rubbings_all_copied() && game.get_flag(FLAG_RUBBINGS_SHOWN) &&
+              !game.get_flag(FLAG_RUBBINGS_REPORTED) && quest_selected() == QUEST_RUBBINGS);
+        talk(NPC_ANSELM);
+        CHECK(spoke(dialog::rubbings::anselm_reads, dialog::rubbings::anselm_asks,
+                    dialog::rubbings::anselm_thanks));
+        CHECK(story_cutscene_due() == CUTSCENE_COPIES_TAKEN);
+    }
+
     // No start leaves the game alone.
     game_new();
     Game const before = game;
@@ -2963,24 +3051,49 @@ static void cold_iron() {
     game = asked;
     game.set_flag(FLAG_COLD_IRON_ORE);
 
-    // The forge pays once.
+    // Ulf takes the ore to the forge, and the traveler watches: the scene is due once the word is
+    // over, and it pays nothing.
     stand(beside(UlfForge, 0, 2), NORTH);
     frame();
     CHECK(at_site(NPC_ULF, UlfForge));
     uint16_t const gold = game.gold;
-    CHECK(!equipment_owned(ITEM_IRON_FANG));
+    CHECK(!equipment_owned(ITEM_IRON_FANG) && story_cutscene_due() == CUTSCENE_NONE);
     talk(NPC_ULF);
-    unsigned const before_fang =
-        length_of(dialog::cold_iron::forge) + length_of(dialog::cold_iron::forged);
+    CHECK(spoke(dialog::cold_iron::forge));
+    CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && !game.get_flag(FLAG_COLD_IRON_FORGED));
+    CHECK(story_cutscene_due() == CUTSCENE_FORGING);
+    CHECK(quest_status(QUEST_COLD_IRON) == QUEST_ACTIVE && game.gold == gold &&
+          !equipment_owned(ITEM_IRON_FANG));
+    // The area says which scene is asked for, and an area with none leaves the request waiting.
+    {
+        Game const asking = game;
+        game.area = AREA_VILLAGE_CAVES;
+        CHECK(story_cutscene_due() == CUTSCENE_NONE);
+        game = asking;
+    }
+    CHECK(play_due_scene() == CUTSCENE_FORGING);
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && game.get_flag(FLAG_COLD_IRON_FORGED));
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && save_valid());
+    CHECK(!strcmp(quest_objective(QUEST_COLD_IRON), "Take the fang from Ulf"));
+    CHECK(quest_map_marker(AREA_STONEHAVEN_INTERIORS, marker) && marker == UlfForge);
+    reload();
+    CHECK(game.get_flag(FLAG_COLD_IRON_FORGED) && quest_status(QUEST_COLD_IRON) == QUEST_ACTIVE);
+
+    // The next word puts the fang in the traveler's hand, once.
+    stand(beside(UlfForge, 0, 2), NORTH);
+    frame();
+    talk(NPC_ULF);
+    unsigned const before_fang = length_of(dialog::cold_iron::forged);
     CHECK(said(before_fang, NPC_NONE, "You received an Iron Fang!"));
     for(unsigned i = before_fang; i + 1 < line_count; ++i)
         lines[i] = lines[i + 1];
     --line_count;
-    CHECK(spoke(dialog::cold_iron::forge, dialog::cold_iron::forged, dialog::cold_iron::thanks));
+    CHECK(spoke(dialog::cold_iron::forged, dialog::cold_iron::thanks));
     CHECK(quest_status(QUEST_COLD_IRON) == QUEST_COMPLETED && last_completed == QUEST_COLD_IRON &&
           last_experience == 25 && last_gold == 40);
     CHECK(game.gold == gold + 40 && equipment_owned(ITEM_IRON_FANG));
     CHECK(game.get_flag(FLAG_COLD_IRON_REPORTED) && save_valid());
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
     CHECK(!quest_objective(QUEST_COLD_IRON));
     talk(NPC_ULF);
     CHECK(spoke(dialog::cold_iron::farewell));
@@ -2989,6 +3102,9 @@ static void cold_iron() {
     CHECK(quest_status(QUEST_COLD_IRON) == QUEST_COMPLETED);
 
     // A save cannot hold a later fact without the earlier one.
+    game.clear_flag(FLAG_COLD_IRON_FORGED);
+    CHECK(!save_valid());
+    game.set_flag(FLAG_COLD_IRON_FORGED);
     game.clear_flag(FLAG_COLD_IRON_ORE);
     CHECK(!save_valid());
     game.set_flag(FLAG_COLD_IRON_ORE);
@@ -3014,20 +3130,19 @@ static void rubbings() {
                           {OakMark, FLAG_RUBBED_OAK, dialog::rubbings::rub_oak},
                           {QuarryMark, FLAG_RUBBED_QUARRY, dialog::rubbings::rub_quarry},
                           {RuinsMark, FLAG_RUBBED_RUINS, dialog::rubbings::rub_ruins}};
-    // Faces a mark, from the cell to its west, and presses A.
-    auto rub = [](TilePos mark) {
-        stand({mark.area, (uint8_t)(mark.x - 1), mark.y}, EAST);
+    // Steps onto a cell of a mark: the traveler stands there for a frame.
+    auto step_on = [](TilePos mark, uint8_t dx = 0, uint8_t dy = 0) {
+        stand({mark.area, (uint8_t)(mark.x + dx), (uint8_t)(mark.y + dy)}, SOUTH);
         quiet_frames(1);
-        line_count = 0;
-        game_update(0, BTN_A);
     };
     after_the_rat();
 
     // Until the traveler has the paper, a mark is only scenery, and the creatures are not there.
     CHECK(npc_location(enemy_id(36)) == NO_LOCATION);
     for(auto const& site : SITES) {
-        rub(site.mark);
-        CHECK(!line_count && !game.get_flag(site.flag));
+        step_on(site.mark);
+        CHECK(!line_count && !game.get_flag(site.flag) && !game.get_flag(FLAG_CUTSCENE_PENDING));
+        CHECK(story_cutscene_due() == CUTSCENE_NONE);
     }
 
     // Edda stands in the Archive's aisle, and asks once.
@@ -3053,22 +3168,41 @@ static void rubbings() {
     CHECK(spoke(dialog::rubbings::waiting));
     CHECK(save_valid());
 
-    // The marks may be copied in any order, once each, and the marker moves on to the next.
+    // Standing beside a mark asks for nothing, and each of a mark's four cells asks for the scene.
+    for(auto const& site : SITES) {
+        for(TilePos beside_it : {tile(site.mark.area, (uint8_t)(site.mark.x - 1), site.mark.y),
+                                 tile(site.mark.area, site.mark.x, (uint8_t)(site.mark.y - 1)),
+                                 tile(site.mark.area, (uint8_t)(site.mark.x + 2), site.mark.y),
+                                 tile(site.mark.area, site.mark.x, (uint8_t)(site.mark.y + 2))}) {
+            stand(beside_it, SOUTH);
+            quiet_frames(1);
+            CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING));
+        }
+        for(uint8_t dy = 0; dy < 2; ++dy)
+            for(uint8_t dx = 0; dx < 2; ++dx) {
+                step_on(site.mark, dx, dy);
+                CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && !line_count);
+                CHECK(story_cutscene_due() == CUTSCENE_RUBBING &&
+                      rubbings_site_here() == (uint8_t)(&site - SITES));
+                game.clear_flag(FLAG_CUTSCENE_PENDING);
+            }
+    }
+
+    // The marks may be copied in any order, once each, and the marker moves on to the next. A
+    // scene copies the mark that the traveler stands on, and a copied mark asks for nothing.
     constexpr uint8_t ORDER[] = {RUBBING_RUINS, RUBBING_EAST, RUBBING_QUARRY, RUBBING_OAK};
     for(unsigned i = 0; i < 4; ++i) {
         Site const& site = SITES[ORDER[i]];
-        rub(site.mark);
-        CHECK(game.get_flag(site.flag) && game.area == AREA_OUTDOOR);
-        if(i < 3) {
-            CHECK(spoke(site.beat));
-            CHECK(!strcmp(quest_objective(QUEST_RUBBINGS), "Copy the four marks"));
-        } else {
-            CHECK(spoke(site.beat, dialog::rubbings::rubbed_all));
-        }
+        step_on(site.mark, 1, 1);
+        CHECK(!game.get_flag(site.flag) && game.get_flag(FLAG_CUTSCENE_PENDING));
+        CHECK(play_due_scene() == CUTSCENE_RUBBING);
+        CHECK(game.get_flag(site.flag) && !game.get_flag(FLAG_CUTSCENE_PENDING) &&
+              game.area == AREA_OUTDOOR);
+        CHECK(!strcmp(quest_objective(QUEST_RUBBINGS),
+                      i < 3 ? "Copy the four marks" : "Show Edda the copies"));
         CHECK(save_valid());
-        // Any of a mark's four cells takes the copy, and a second try only remarks on it.
-        rub({site.mark.area, (uint8_t)(site.mark.x + 1), (uint8_t)(site.mark.y + 1)});
-        CHECK(spoke(dialog::rubbings::copied));
+        step_on(site.mark);
+        CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
     }
     CHECK(!strcmp(quest_objective(QUEST_RUBBINGS), "Show Edda the copies"));
     CHECK(quest_map_marker(AREA_STONEHAVEN_INTERIORS, marker) && marker == EddaTable);
@@ -3099,12 +3233,17 @@ static void rubbings() {
     frame();
     CHECK(at_site(NPC_ANSELM, AnselmDesk));
     uint16_t const gold = game.gold;
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
     talk(NPC_ANSELM);
     CHECK(spoke(dialog::rubbings::anselm_reads, dialog::rubbings::anselm_asks,
                 dialog::rubbings::anselm_thanks));
     CHECK(quest_status(QUEST_RUBBINGS) == QUEST_COMPLETED && last_completed == QUEST_RUBBINGS &&
           last_experience == 30 && last_gold == 60);
     CHECK(game.gold == gold + 60 && game.get_flag(FLAG_RUBBINGS_REPORTED) && save_valid());
+    // He takes the copies to the abbot, and the traveler watches him go.
+    CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_COPIES_TAKEN);
+    CHECK(play_due_scene() == CUTSCENE_COPIES_TAKEN);
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
     CHECK(!quest_objective(QUEST_RUBBINGS));
     talk(NPC_ANSELM);
     CHECK(spoke(dialog::rubbings::anselm_after));

@@ -705,7 +705,8 @@ void accept() {
                               "the others by the great oak in the southern lowlands, on the "
                               "terrace above the quarry's river, and in the meadow east of the "
                               "road, north of town."));
-    ::dialog_show(NPC_EDDA, F("Keep your shadow off the paper. And be careful: whatever burned "
+    ::dialog_show(NPC_EDDA, F("Stand on a burn, lay the paper flat and rub until the charcoal "
+                              "takes. Keep your shadow off it. And be careful: whatever burned "
                               "those has not finished with them."));
 }
 
@@ -764,10 +765,6 @@ void rubbed_all() {
     ::dialog_show(NPC_ALDEN, F("That makes four. Edda will want to see these."));
 }
 
-void copied() {
-    ::dialog_show(NPC_ALDEN, F("I have this one already."));
-}
-
 void anselm_reads() {
     ::dialog_show(NPC_ALDEN, F("Brother Anselm, Edda of Stonehaven sent me. She says you keep "
                                "the abbey's register, and that you will know a stroke when you "
@@ -791,6 +788,11 @@ void anselm_asks() {
 void anselm_thanks() {
     ::dialog_show(NPC_ANSELM, F("Go carefully. If what I fear is true, these were not the last "
                                 "seals to break."));
+}
+
+void copies_taken() {
+    ::dialog_show(NPC_ANSELM, F("Hm. I will not leave these on a desk where anyone might read "
+                                "them. The abbot is in the church, and I will go to him now."));
 }
 
 void anselm_after() {

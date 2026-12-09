@@ -890,23 +890,36 @@ Alternatives considered: a flag for the win, which would repeat the defeat bit's
 separate duel screen, which would have copied the battle screen; and restoring AP to full, which
 would make the duel a free refill.
 
-## The marks answer A through the handlers that draw them (2026-12-09)
+## A scene is asked for by a flag, and a mark asks when it is stepped on (2026-12-09)
 
-Choice. A burned mark is four cells whose `decor_scorch_*` handlers lay the overlay frames in the
-tiles stage, and the same four names answer A in the dialog stage by calling
-`rubbings_rub(site)` for the mark that the cell belongs to (`src/logic/area_marks.h`). The four
-sites follow their four consecutive flags, and a scorch cell outside them fails to compile.
+Choice. A cutscene may not start from a handler or a conversation, because its script would stack on
+their frames, so whoever wants one sets `FLAG_CUTSCENE_PENDING`, and the exploration loop plays the
+scene of the traveler's area once the frame or conversation is over (`story_cutscene_due`). The scene
+ends in `story_cutscene_played`, which clears the flag and sets the scene's fact, so a skipped scene
+still leaves the story where it would have taken it. Rubbings uses it three ways: stepping onto a
+burned mark with the paper asks for the rubbing scene; Ulf's forge conversation asks for the forging,
+and a second word with him brings the fang (`FLAG_COLD_IRON_FORGED`); Anselm's reward conversation
+asks for the scene in which he carries the copies out.
 
-Why. The map previews draw any point whose handler starts with `decor_`, so the marks show in them
-without a second table, and a cell holds one handler. A rubbing needs no actor, no tile of its own and
-no per-frame hook: it is the same dialog-stage call that a sign makes, placed in chunks of open
-meadow that had no handler.
+A mark is four cells whose `decor_scorch_*` handlers lay the overlay frames in the tiles stage. The
+top-left cell's handler also has a dialog-stage overload that asks for the scene when the quest has
+started, the mark is not copied and the traveler's foot is in the mark's two by two
+(`src/logic/area_marks.h`). A scorch cell outside the four marks fails to compile.
 
-Cost. One byte of saved flags (the 214-flag set takes 27 bytes), and a dialog-stage call in the chunk
-of each new mark. With three companions the meadow's worst frame is 255,267 cycles. The guest's complete
-stack bound is 254 bytes of 256: the new calls grew `update_visible_world`'s frame by three bytes.
-`rubbings_talk` and `rubbings_rub` stay out of line, which cost nothing in stack but kept them from
-growing it further.
+Why. A traveler should not have to guess that a mark answers A, so stepping on it is the whole of it,
+as on the plates of the puzzle caves. A flag keeps the scene out of every handler's frame without a
+new `Game` field (the flag costs a bit of the 27 bytes that were not full), and naming the scene by
+area keeps one flag enough for all of them. The map previews draw any point whose handler starts with
+`decor_`, so the marks still show in them, and the dialog stage is where chunk handlers already run: a
+mark costs a flag read a frame before the quest, and nothing in the other three cells.
 
-Alternatives considered: a handler of each mark's own, which would lose the previews; and marks as
-static objects, which would take an actor slot and a place in the pool.
+Cost. Two bits of saved flags (216 bits, which fill 27 bytes), and a dialog-stage check in the chunk
+of each of the four marks. With three companions and the creatures beside the mark, the meadow's
+worst frame is 255,361 cycles. The stage grew by a three-byte decal, because a scene runs no handlers
+and so cannot draw the mark itself, and stayed within the runtime workspace, so static RAM is 809 bytes
+as before. The guest's complete stack bound is 254 bytes of 256.
+
+Alternatives considered: an A-press on the mark, which a traveler must discover and which the first
+version had; a position test in `story_cutscene_due`, which would run in every exploration frame; a
+handler of each mark's own, which would lose the previews; and a flag for each scene's pending state,
+which would take four bits for what the area already says.

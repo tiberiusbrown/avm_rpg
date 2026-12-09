@@ -239,6 +239,60 @@ static void debug_start_abbey() {
     stand_by(positions::AbbeyCourt, 0, 0, WEST);
 }
 
+// The traveler of the abbey start, for the places the south road leads to: Stonehaven, the lowland
+// marks and the abbey. The stone guardian has fallen.
+static void start_past_the_guardian() {
+    DebugParty wanted;
+    memcpy_P(&wanted, &MINE_PARTY, sizeof(wanted));
+    start_with_party(wanted);
+    game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
+}
+
+// Ulf waits in the smithy for a traveler who has taken his errand and brought the ore.
+static void debug_start_cold_iron(bool with_ore) {
+    start_past_the_guardian();
+    if(with_ore) {
+        game.set_flag(FLAG_COLD_IRON_STARTED);
+        game.set_flag(FLAG_COLD_IRON_ORE);
+        quest_select(QUEST_COLD_IRON);
+    }
+    // West of the smith, who stands before his bench; the traveler faces him.
+    stand_by(positions::UlfForge, -1, 0, EAST);
+}
+
+// The traveler has the paper and charcoal, and has copied the first `copied` marks in the order
+// of the quest's markers: east, oak, quarry, ruins.
+static void debug_start_rubbings_marks(uint8_t site) {
+    start_past_the_guardian();
+    game.set_flag(FLAG_RUBBINGS_STARTED);
+    for(uint8_t earlier = 0; earlier < site; ++earlier)
+        game.set_flag((FLAG)(FLAG_RUBBED_EAST + earlier));
+    quest_select(QUEST_RUBBINGS);
+    // Each approach is from the side that the mark's guards are not on.
+    switch(site) {
+        case RUBBING_EAST:
+            stand_by(positions::EastMark, 0, -3, SOUTH);
+            break;
+        case RUBBING_OAK:
+            stand_by(positions::OakMark, 0, 3, NORTH);
+            break;
+        case RUBBING_QUARRY:
+            stand_by(positions::QuarryMark, 4, 0, WEST);
+            break;
+        default:
+            stand_by(positions::RuinsMark, 4, 0, WEST);
+    }
+}
+
+static void debug_start_rubbings_anselm() {
+    start_past_the_guardian();
+    for(FLAG flag : {FLAG_RUBBINGS_STARTED, FLAG_RUBBED_EAST, FLAG_RUBBED_OAK, FLAG_RUBBED_QUARRY,
+                     FLAG_RUBBED_RUINS, FLAG_RUBBINGS_SHOWN})
+        game.set_flag(flag);
+    quest_select(QUEST_RUBBINGS);
+    stand_by(positions::AnselmDesk, 0, 1, NORTH);
+}
+
 RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
     if(point >= DEBUG_START_GUARDIAN_UNPREPARED)
         start_at_guardian(point);
@@ -274,6 +328,23 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
             break;
         case DEBUG_START_ABBEY:
             debug_start_abbey();
+            break;
+        case DEBUG_START_COLD_IRON_OFFER:
+        case DEBUG_START_COLD_IRON_FORGE:
+            debug_start_cold_iron(point == DEBUG_START_COLD_IRON_FORGE);
+            break;
+        case DEBUG_START_RUBBINGS_OFFER:
+            start_past_the_guardian();
+            stand_by(positions::EddaTable, 0, 1, NORTH);
+            break;
+        case DEBUG_START_RUBBINGS_EAST:
+        case DEBUG_START_RUBBINGS_OAK:
+        case DEBUG_START_RUBBINGS_QUARRY:
+        case DEBUG_START_RUBBINGS_RUINS:
+            debug_start_rubbings_marks((uint8_t)(point - DEBUG_START_RUBBINGS_EAST));
+            break;
+        case DEBUG_START_RUBBINGS_ANSELM:
+            debug_start_rubbings_anselm();
             break;
         case DEBUG_START_EXPLORER_OFFER:
             start_in_quests(DEBUG_START_WATCHMAN_BRIDGE);

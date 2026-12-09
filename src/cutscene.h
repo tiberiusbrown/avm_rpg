@@ -23,6 +23,11 @@
 // again behind a black screen to change scenes.
 void cutscene_set_scene(TilePos focus);
 
+// Lays a two-by-two block of ground over the terrain of the scene: four consecutive frames of the
+// overlay, from `first_frame`, in reading order. The world draws these from its handlers, which a
+// scene does not run. The block lies under the actors, and a second call replaces the first.
+void cutscene_decal(TilePos top_left, uint8_t first_frame);
+
 // ---- Time ----
 
 [[nodiscard]] bool cutscene_wait(uint16_t frames);

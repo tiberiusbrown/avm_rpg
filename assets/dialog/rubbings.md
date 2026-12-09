@@ -33,7 +33,7 @@ ALDEN: I'll bring you copies.
 
 EDDA: Good. You know the one in the ruin by the watchtower. Look for the others by the great oak in the southern lowlands, on the terrace above the quarry's river, and in the meadow east of the road, north of town.
 
-EDDA: Keep your shadow off the paper. And be careful: whatever burned those has not finished with them.
+EDDA: Stand on a burn, lay the paper flat and rub until the charcoal takes. Keep your shadow off it. And be careful: whatever burned those has not finished with them.
 
 ## decline
 EDDA: Then you will go on guessing. Come back when you want an answer more than you want a rest.
@@ -74,9 +74,6 @@ ALDEN: Under the burn the ruin's stone is carved with an older ring. I copy the 
 ## rubbed_all
 ALDEN: That makes four. Edda will want to see these.
 
-## copied
-ALDEN: I have this one already.
-
 ## anselm_reads
 ALDEN: Brother Anselm, Edda of Stonehaven sent me. She says you keep the abbey's register, and that you will know a stroke when you see it.
 
@@ -95,6 +92,9 @@ ANSELM: Say nothing in the court until I have spoken with him. And thank you, tr
 
 ## anselm_thanks
 ANSELM: Go carefully. If what I fear is true, these were not the last seals to break.
+
+## copies_taken
+ANSELM: Hm. I will not leave these on a desk where anyone might read them. The abbot is in the church, and I will go to him now.
 
 ## anselm_after
 ANSELM: The abbot has the copies. Until he speaks, I would ask you to say nothing. Hm. Go carefully, traveler.
