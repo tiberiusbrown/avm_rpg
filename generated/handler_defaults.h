@@ -117,6 +117,8 @@ EmptyHandler open_chest(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler press_plate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler read_town_notice(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler runic_cave_board(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler runic_cave_reset(Tag<POS, STAGE>) { return {}; }
@@ -473,6 +475,14 @@ void dispatch_press_plate() {
     press_plate(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_read_town_notice() {
+    return authored_handler<decltype(read_town_notice(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_read_town_notice() {
+    read_town_notice(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_runic_cave_board() {
     return authored_handler<decltype(runic_cave_board(Tag<POS, STAGE>{}))>;
 }
@@ -709,6 +719,9 @@ struct Handler {
     }
     void press_plate() {
         handler_impl::dispatch_press_plate<POS, STAGE>();
+    }
+    void read_town_notice() {
+        handler_impl::dispatch_read_town_notice<POS, STAGE>();
     }
     void runic_cave_board() {
         handler_impl::dispatch_runic_cave_board<POS, STAGE>();

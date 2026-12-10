@@ -290,6 +290,13 @@ struct MapOperation_press_plate {
         Handler<POS, STAGE>{}.press_plate();
     }
 };
+struct MapOperation_read_town_notice {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_read_town_notice<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.read_town_notice();
+    }
+};
 struct MapOperation_runic_cave_board {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_runic_cave_board<POS, STAGE>();
@@ -1436,6 +1443,7 @@ template <> struct MapHandlers<15> {
     MapSite<positions::SmithyExit, MapOperation_leave_house>,
     MapSite<positions::TollkeeperExit, MapOperation_leave_house>,
     MapSite<positions::TownHallExit, MapOperation_leave_house>,
+    MapSite<positions::TownHallNotice, MapOperation_read_town_notice>,
     MapSite<positions::VeteranExit, MapOperation_leave_house>
 >;
 };

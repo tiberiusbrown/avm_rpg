@@ -19,11 +19,12 @@ Show Edda the copies
 # objective_anselm
 Take the copies to Anselm
 
-## offer
+## greeting
 EDDA: Quiet, please. Hm. You smell of smoke and a long road. What brings a traveler to the Archive?
 
 ALDEN: I'm looking for anyone who can tell me what the burned marks in the ground are. Rings, a pointed figure, small symbols. Creatures step out of them.
 
+## offer
 EDDA: Marks. Yes. The Register of Wards has drawings like that, though the damp has eaten most of them. I can't judge a ring from a description, though. A ring drawn a hair off is another ring.
 
 EDDA?: I have paper and charcoal. Press the paper to a burn and rub, the way you would copy a gravestone. Four marks, no fewer; one alone proves nothing. Will you bring me copies?

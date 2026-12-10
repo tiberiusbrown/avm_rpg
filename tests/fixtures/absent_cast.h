@@ -94,3 +94,15 @@ template <> struct NpcPolicy<NPC_ULF> : AtOneOf<NO_LOCATION> {};
 template <> struct NpcPolicy<NPC_VOSS> : AtOneOf<NO_LOCATION> {};
 
 template <> struct NpcPolicy<NPC_EDDA> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_JOSS> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_HESPER> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_LOWEN> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_PELL> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_DARA> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_CORIN> : AtOneOf<NO_LOCATION> {};

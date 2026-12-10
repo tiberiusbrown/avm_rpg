@@ -4,6 +4,7 @@
 #include "logic/story.h"
 #include "logic/village_services.h"
 #include "npc.h"
+#include "quests/reader_of_marks.h"
 #include "sfx.h"
 
 static constexpr uint8_t RUBBINGS_EXPERIENCE = 30, RUBBINGS_GOLD = 60;
@@ -47,6 +48,9 @@ RPG_NOINLINE static void anselm_reads() {
 
 RPG_NOINLINE bool rubbings_talk(NPC_ID id) {
     if(id == NPC_EDDA) {
+        // The first word with Edda ends the search for someone who can read the marks, and she
+        // goes on to the paper and charcoal in the same conversation.
+        reader_of_marks_met_edda();
         talk_to_edda();
         return true;
     }

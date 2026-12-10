@@ -178,9 +178,16 @@ template <> struct NpcContent<NPC_FENN> : Resident<NPC_FENN, 4, NPC_WANDER, 16, 
     static constexpr auto name = F("Fenn");
 };
 
+// Odile paces her room, and names the Archive to a traveler who asks about the marks
+// (quests/reader_of_marks.h).
 template <>
 struct NpcContent<NPC_ODILE> : Resident<NPC_ODILE, 15, NPC_ROUTE, 0, 0, routes::InnGuestPace> {
     static constexpr auto name = F("Odile");
+
+    static void talk() {
+        if(!reader_of_marks_talk(NPC_ODILE))
+            village_talk(NPC_ODILE);
+    }
 };
 
 template <> struct NpcContent<NPC_TILDA> : Resident<NPC_TILDA, 10, NPC_WANDER, 16, 8> {

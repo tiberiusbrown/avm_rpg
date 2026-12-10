@@ -59,11 +59,19 @@ enum NPC_ID : uint8_t {
     // Stonehaven's smith, the veteran who becomes a companion, and the archivist.
     NPC_ULF,  // The smith, behind the counter of the smithy.
     NPC_VOSS, // The veteran, in his rooms, and a companion.
-    NPC_EDDA  // The archivist, beside the writing desk of the Archive.
+    NPC_EDDA, // The archivist, beside the writing desk of the Archive.
+    // The townspeople of Stonehaven, out in its streets, who know where to send a stranger who asks
+    // about the burned marks: most name Odile of the village inn, some name Edda.
+    NPC_JOSS,   // A carter.
+    NPC_HESPER, // A baker.
+    NPC_LOWEN,  // A shepherd.
+    NPC_PELL,   // A ferryman, who carries the post.
+    NPC_DARA,   // The tollkeeper.
+    NPC_CORIN   // A clockmaker.
 };
 // One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
-#define RPG_NPC_ID_LIMIT 47
+#define RPG_NPC_ID_LIMIT 53
 #endif
 inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 

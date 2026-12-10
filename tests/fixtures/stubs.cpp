@@ -1,5 +1,6 @@
 // Engine tests run without the game's story. These stand-ins keep it silent.
 #include "logic/story.h"
+#include "quests/reader_of_marks.h"
 
 void story_update() {}
 
@@ -18,6 +19,12 @@ void story_talk(NPC_ID) {}
 void story_push_boulder(NPC_ID) {}
 
 void story_nessa_calls() {}
+
+void reader_of_marks_read_notice() {}
+
+bool reader_of_marks_talk(NPC_ID) {
+    return false;
+}
 
 void story_jory_freed() {}
 

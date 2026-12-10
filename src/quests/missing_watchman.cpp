@@ -6,6 +6,7 @@
 #include "map_positions.h"
 #include "npc.h"
 #include "npc_routes.h"
+#include "quests/reader_of_marks.h"
 
 static constexpr uint8_t WATCHMAN_EXPERIENCE = 15, WATCHMAN_GOLD = 30;
 
@@ -37,6 +38,8 @@ RPG_NOINLINE static void report() {
     story_show_rewards();
     dialog::missing_watchman::report_leave();
     npc_follow_route(NPC_GARRICK, routes::GarrickWalksHome);
+    // Bram sends the traveler southeast, to ask in Stonehaven what the marks mean.
+    reader_of_marks_begin();
 }
 
 // Garrick at home, who can join the party and rejoin it after being dismissed.

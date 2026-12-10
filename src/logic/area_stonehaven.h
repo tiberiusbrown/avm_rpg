@@ -5,14 +5,16 @@
 #include "enemy_spawn.h"
 #include "npc_content.h"
 #include "npc_policy.h"
+#include "quests/reader_of_marks.h"
 #include "quests/rubbings.h"
 #include "veteran.h"
 
 // Stonehaven's people: the smith behind the counter of the smithy, who asks the traveler for cold
 // iron (quests/cold_iron.h), the veteran in his rooms, who fights a duel and may join the party
 // (veteran.h), and the archivist in the Archive, who sends the traveler to copy
-// the burned marks (quests/rubbings.h). The insides of the town's buildings share one map, whose
-// doors are among the house links in area_village.h.
+// the burned marks (quests/rubbings.h), and the townspeople of the streets, who send a traveler
+// asking about the marks to Odile or to Edda (quests/reader_of_marks.h). The insides of the town's
+// buildings share one map, whose doors are among the house links in area_village.h.
 
 #ifndef RPG_NPC_POLICY_HEADER
 template <> struct NpcPolicy<NPC_ULF> : AtOneOf<positions::UlfForge> {};
@@ -22,6 +24,19 @@ template <> struct NpcPolicy<NPC_ULF> : AtOneOf<positions::UlfForge> {};
 template <> struct NpcPolicy<NPC_VOSS> : AtOneOf<positions::VossQuarters> {};
 
 template <> struct NpcPolicy<NPC_EDDA> : AtOneOf<positions::EddaTable> {};
+
+// The townspeople keep to their streets: each belongs to the start of a short stretch of road.
+template <> struct NpcPolicy<NPC_JOSS> : AtOneOf<positions::JossRoad> {};
+
+template <> struct NpcPolicy<NPC_HESPER> : AtOneOf<positions::HesperStreet> {};
+
+template <> struct NpcPolicy<NPC_LOWEN> : AtOneOf<positions::LowenStreet> {};
+
+template <> struct NpcPolicy<NPC_PELL> : AtOneOf<positions::PellStreet> {};
+
+template <> struct NpcPolicy<NPC_DARA> : AtOneOf<positions::DaraBank> {};
+
+template <> struct NpcPolicy<NPC_CORIN> : AtOneOf<positions::CorinBank> {};
 #endif
 
 // Ulf stands behind the smithy's counter, and turns to whoever speaks.
@@ -54,6 +69,52 @@ template <> struct NpcContent<NPC_EDDA> {
         story_talk(NPC_EDDA);
     }
 };
+
+// A townsperson wanders a short stretch of road about their site, and tells a stranger who asks
+// about the burned marks whom to ask (quests/reader_of_marks.h). A wanderer's leash is in pixels. A
+// wanderer, unlike a looping route, leaves the pool once the traveler has gone on: a route that
+// never completes pins its actor in the pool wherever the traveler is. The people are sprite rows
+// and faces that the village already uses, so no new art is needed.
+template <NPC_ID ID, uint8_t ROW, uint8_t LEASH_X, uint8_t LEASH_Y>
+struct Townsperson : Resident<ID, ROW, NPC_WANDER, LEASH_X, LEASH_Y> {
+    static void talk() {
+        reader_of_marks_talk(ID);
+    }
+};
+
+template <> struct NpcContent<NPC_JOSS> : Townsperson<NPC_JOSS, 7, 0, 16> {
+    static constexpr auto name = F("Joss");
+};
+
+template <> struct NpcContent<NPC_HESPER> : Townsperson<NPC_HESPER, 12, 16, 0> {
+    static constexpr auto name = F("Hesper");
+};
+
+template <> struct NpcContent<NPC_LOWEN> : Townsperson<NPC_LOWEN, 3, 16, 0> {
+    static constexpr auto name = F("Lowen");
+};
+
+template <> struct NpcContent<NPC_PELL> : Townsperson<NPC_PELL, 1, 16, 0> {
+    static constexpr auto name = F("Pell");
+};
+
+template <> struct NpcContent<NPC_DARA> : Townsperson<NPC_DARA, 13, 0, 16> {
+    static constexpr auto name = F("Dara");
+};
+
+template <> struct NpcContent<NPC_CORIN> : Townsperson<NPC_CORIN, 10, 0, 16> {
+    static constexpr auto name = F("Corin");
+};
+
+namespace handler_impl {
+
+// The notice on the Town Hall's council table names the Archive to a traveler who reads it.
+template <TilePos POS> void read_town_notice(Dialog<POS>) {
+    if(player_just_interacted<POS>())
+        reader_of_marks_read_notice();
+}
+
+} // namespace handler_impl
 
 // The duel is fought on a house's board, and its hooks speak for Voss once the world is back. The
 // veteran never stands in the world as an enemy: his talk starts the duel with encounter_contact.

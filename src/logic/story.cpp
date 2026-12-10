@@ -11,6 +11,7 @@
 #include "quests/go_home.h"
 #include "quests/lost_explorer.h"
 #include "quests/missing_watchman.h"
+#include "quests/reader_of_marks.h"
 #include "quests/rubbings.h"
 #include "quests/trouble_close_to_home.h"
 #include "sfx.h"

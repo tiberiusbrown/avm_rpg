@@ -34,3 +34,5 @@ template <> struct Quest<QUEST_LOST_EXPLORER> : FixtureQuest<QUEST_LOST_EXPLORER
 template <> struct Quest<QUEST_COLD_IRON> : FixtureQuest<QUEST_COLD_IRON> {};
 
 template <> struct Quest<QUEST_RUBBINGS> : FixtureQuest<QUEST_RUBBINGS> {};
+
+template <> struct Quest<QUEST_READER_OF_MARKS> : FixtureQuest<QUEST_READER_OF_MARKS> {};

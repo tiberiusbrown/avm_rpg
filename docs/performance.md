@@ -1392,9 +1392,9 @@ include the exploration frame before each scene, the fades and the dialog panels
 
 | Scene | Frames | Average cycles | Worst frame |
 | --- | ---: | ---: | ---: |
-| Rubbing (the ruin's mark, with its line before the strokes) | 425 | 136,006 | 300,528 |
-| Forging (Ulf, five blows, sparks) | 457 | 117,708 | 306,893 |
-| Copies (the conversation, quest panels, and the scene: the room, the walk across the court, the abbot) | 3,357 | 73,886 | 305,576 |
+| Rubbing (the ruin's mark, with its line before the strokes) | 425 | 136,117 | 300,858 |
+| Forging (Ulf, five blows, sparks) | 457 | 117,443 | 306,707 |
+| Copies (the conversation, quest panels, and the scene: the room, the walk across the court, the abbot) | 3,379 | 73,530 | 305,359 |
 
 The worst frames match the opening's 297,406, so they are the world's, not the scenes': the frame
 that fades the world out and the frame with a dialog panel over the scene. The copies scene's walk
@@ -1403,6 +1403,36 @@ tile crossed, and costs no more than its dialog frames. The decal that shows a
 mark is four overlay sprites drawn under the actors. The stage grew by three bytes for it, within
 the share of the runtime workspace that the battle fixes, so static RAM stayed at 809 bytes, and the
 complete stack bound stayed at 254 bytes. The 216 world flags still fill 27 bytes.
+
+### Stonehaven's townspeople and The Reader of Marks (2026-12-09)
+
+The six townspeople of Stonehaven are the first residents of a street that move about their sites
+outdoors, and the first outdoor looping route was the first version. The device suite walks three
+companions along the three places where two of them share the view:
+
+| Scene (three companions walking east) | Frames | Route, 4 to 5 tiles | Wanderer, leash 32 | Wanderer, leash 16 | Standing |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Road in from the gate (Joss, Hesper) | 128 | 292,610 | 308,335 | 304,126 | 301,162 |
+| Market street (Lowen, Pell) | 192 | 313,845 | 278,713 | 274,260 | 265,659 |
+| Bank of the river (Dara, Corin) | 128 | 289,757 | 240,657 | 247,475 | 240,486 |
+
+Worst frames in cycles. The road in from the gate is the heavy part, with or without the people:
+its worst frames are collision (up to 133,000 cycles of the frame), where the companions go around
+one another on the road. A wanderer costs between 3,000 and 9,000 cycles in the worst frame over a
+person standing still, and a leash of one tile did better than two in all but the bank. Wanderers
+were kept: a route that goes back and forth never completes, scripted movement is pinned in the pool
+until it does (`npc_stage_begin`), and five of the six were still in the pool at the abbey's court,
+where the worst frame with three companions rose from 291,051 to 334,345 cycles. With wanderers it
+is 288,344. The device suite measures the abbey's court after the three street walks for that
+reason.
+
+The quest adds four world flags (216 to 220 bits, 27 to 28 bytes), six NPC identities and one
+dialog-stage handler in the interiors, for the notice. The shipped image's static RAM is 812 bytes
+(809 before) and the saved bytes are 323 (322). The complete stack bound of the shipped image is 252
+bytes, and the QA images' is 256 (254 before), through `story_talk`, Edda's talk and a dialog box;
+the first attempts put the greeting and the reward inside the talk, which made it 258 and 260.
+Putting the townspeople's talk in the NPC's own content (`Townsperson::talk`) rather than in the
+`story_talk` chain keeps the chain's frame as it was.
 
 ## Frame budget (2026-11-28)
 

@@ -109,7 +109,12 @@ enum FLAG : uint16_t {
     // the frame is over, and the forging that the loop plays between Ulf's two conversations.
     FLAG_CUTSCENE_PENDING, // Set by whoever asks, cleared once the scene has played.
     FLAG_COLD_IRON_FORGED, // The smith forged the fang: it waits for the traveler's hand.
-    FLAG_COUNT = FLAG_COLD_IRON_FORGED + 1
+    // The Reader of Marks: from Bram's request to the traveler's first word with Edda.
+    FLAG_READER_STARTED,  // Bram sent the traveler to Stonehaven to ask who can read the marks.
+    FLAG_READER_ODILE,    // Someone in Stonehaven named Odile, who lodges at the village inn.
+    FLAG_READER_EDDA,     // The traveler knows of Edda: from the notice, a neighbor or Odile.
+    FLAG_READER_REPORTED, // The traveler has met Edda: the quest is complete.
+    FLAG_COUNT = FLAG_READER_REPORTED + 1
 };
 
 static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 24);

@@ -248,6 +248,16 @@ static void start_past_the_guardian() {
     game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
 }
 
+// The traveler has been sent to Stonehaven to ask who can read the marks. `lead` is what they have
+// learned since: nothing, or the flag of the person named.
+static void debug_start_reader(FLAG lead) {
+    start_past_the_guardian();
+    game.set_flag(FLAG_READER_STARTED);
+    if(lead != FLAG_COUNT)
+        game.set_flag(lead);
+    quest_select(QUEST_READER_OF_MARKS);
+}
+
 // Ulf waits in the smithy for a traveler who has taken his errand and brought the ore.
 static void debug_start_cold_iron(bool with_ore) {
     start_past_the_guardian();
@@ -333,8 +343,18 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
         case DEBUG_START_COLD_IRON_FORGE:
             debug_start_cold_iron(point == DEBUG_START_COLD_IRON_FORGE);
             break;
+        case DEBUG_START_STONEHAVEN_GATE:
+            // Just south of the sign where the road comes into the town from the northwest.
+            debug_start_reader(FLAG_COUNT);
+            stand_by(positions::StonehavenGateSign, 0, 1, WEST);
+            break;
+        case DEBUG_START_READER_ODILE:
+            debug_start_reader(FLAG_READER_ODILE);
+            stand_by(positions::InnDoor, 0, 1, NORTH);
+            break;
         case DEBUG_START_RUBBINGS_OFFER:
-            start_past_the_guardian();
+            // Edda is the lead, so the first word with her ends the search and brings the offer.
+            debug_start_reader(FLAG_READER_EDDA);
             stand_by(positions::EddaTable, 0, 1, NORTH);
             break;
         case DEBUG_START_RUBBINGS_EAST:

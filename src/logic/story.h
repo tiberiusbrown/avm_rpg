@@ -9,6 +9,9 @@
 
 // A conversation with an essential character, which the quests answer in priority order.
 void story_talk(NPC_ID id);
+// Odile's and the townspeople's conversations, which belong to The Reader of Marks
+// (quests/reader_of_marks.h). Returns whether the quest had something to say.
+bool reader_of_marks_talk(NPC_ID id);
 // Rolls a boulder one tile away from the traveler, if the gate or the cave's niche has room.
 void story_push_boulder(NPC_ID id);
 // A reward has just been handed over in a conversation: the dialog closes and the waiting quest

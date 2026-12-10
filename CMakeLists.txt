@@ -46,7 +46,7 @@ set(RULES src/encounter.cpp src/equipment.cpp src/supplies.cpp src/shop.cpp src/
     src/logic/barn.cpp src/logic/barn_cellar.cpp src/logic/sunken_hall.cpp
     src/overlay.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp src/quests/trouble_close_to_home.cpp
     src/quests/missing_watchman.cpp src/quests/clear_the_mine.cpp src/quests/lost_explorer.cpp
-    src/quests/cold_iron.cpp src/quests/rubbings.cpp src/logic/veteran.cpp
+    src/quests/cold_iron.cpp src/quests/rubbings.cpp src/quests/reader_of_marks.cpp src/logic/veteran.cpp
     generated/dialog.cpp src/cutscene_stage.cpp src/battle.cpp src/battle_enemies.cpp src/battlefields.cpp src/battle_ai.cpp src/rng.cpp generated/map_assets.cpp src/chunk_dispatch.cpp generated/npc_routes.cpp
     src/quest_runtime.cpp)
 add_library(rpg_rules STATIC ${RULES})
@@ -67,8 +67,8 @@ endif()
 set(FIXTURE_RULES ${RULES})
 list(REMOVE_ITEM FIXTURE_RULES src/logic/story.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp
     src/quests/trouble_close_to_home.cpp src/quests/missing_watchman.cpp src/quests/clear_the_mine.cpp
-    src/quests/lost_explorer.cpp src/quests/cold_iron.cpp src/quests/rubbings.cpp src/logic/veteran.cpp generated/npc_routes.cpp)
-set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=55 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
+    src/quests/lost_explorer.cpp src/quests/cold_iron.cpp src/quests/rubbings.cpp src/quests/reader_of_marks.cpp src/logic/veteran.cpp generated/npc_routes.cpp)
+set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=61 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
     RPG_NPC_CONTENT_HEADER="fixtures/content.h")
 function(fixture_rules name)
     add_library(${name} STATIC ${FIXTURE_RULES} tests/fixtures/routes.cpp)
@@ -100,7 +100,7 @@ list(REMOVE_ITEM SCALING_RULES src/logic/npc_logic.cpp src/logic/npc_appearance.
 add_library(rpg_scaling_rules STATIC ${SCALING_RULES} tests/fixtures/routes.cpp)
 target_compile_features(rpg_scaling_rules PUBLIC cxx_std_20)
 target_include_directories(rpg_scaling_rules PUBLIC src generated tests tests/fixtures)
-target_compile_definitions(rpg_scaling_rules PUBLIC RPG_NPC_ID_LIMIT=65 RPG_DISABLE_ENEMY_SPAWNS RPG_NPC_POLICY_HEADER="scaling_policies.h")
+target_compile_definitions(rpg_scaling_rules PUBLIC RPG_NPC_ID_LIMIT=71 RPG_DISABLE_ENEMY_SPAWNS RPG_NPC_POLICY_HEADER="scaling_policies.h")
 add_dependencies(rpg_scaling_rules rpg_assets)
 add_executable(rpg_npc_scaling_tests tests/test_npc_scaling.cpp tests/fixtures/field.cpp tests/fixtures/stubs.cpp)
 target_link_libraries(rpg_npc_scaling_tests PRIVATE rpg_scaling_rules rpg_story_stubs)
@@ -504,7 +504,7 @@ if(RPG_BUILD_GUEST)
         get_filename_component(stem "${source}" NAME_WE)
         set(object "${CMAKE_CURRENT_BINARY_DIR}/scaling-ui/${stem}.o")
         guest_compile("${source}" "${object}"
-            -DRPG_AVM=1 -DRPG_NPC_ID_LIMIT=65 -DRPG_DISABLE_ENEMY_SPAWNS)
+            -DRPG_AVM=1 -DRPG_NPC_ID_LIMIT=71 -DRPG_DISABLE_ENEMY_SPAWNS)
         list(APPEND SCALING_UI_OBJECTS "${object}")
     endforeach()
     add_custom_target(rpg_scaling_ui_fixture ALL DEPENDS ${SCALING_UI_OBJECTS})

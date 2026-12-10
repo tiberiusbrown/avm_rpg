@@ -103,7 +103,7 @@ BRAM: Garrick told me what you found. Creatures stepping out of thin air, and th
 
 BRAM: These aren't just overgrown animals, are they? Some far worse magic is involved.
 
-GARRICK: There are monuments like that ruin all over, Bram. Someone in a neighboring settlement may know more. Perhaps Stonehaven?
+GARRICK: There are monuments like that ruin all over, Bram. Someone in a neighboring settlement may know more. Stonehaven, southeast along the south road, is the nearest town.
 
 BRAM: Then that's where to look. For now, you've both earned a rest. Take this, Alden.
 
@@ -113,7 +113,7 @@ GARRICK: I'm going home to patch up this leg. Come by if you'd like some company
 ## home
 GARRICK: My leg's mending well. Those marks still bother me, though.
 
-GARRICK: Old monuments like that ruin stand all over the region. Someone in a neighboring settlement may know what they are.
+GARRICK: Old monuments like that ruin stand all over the region. Someone in Stonehaven, southeast along the south road, may know what they are.
 
 ## offer
 GARRICK?: Want me to come along and help you find out?

@@ -25,11 +25,14 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_BARN_CELLAR,
     DEBUG_START_SOUTHERN_MINE, // Level 5 with supplies, to clear all three fights in one go.
     DEBUG_START_ABBEY,         // In the abbey's court, by the fountain and the church.
-    // Points in Cold Iron and Rubbings, in story order. Each has the traveler of the abbey start,
-    // and everything that happened before it.
+    // Points in Cold Iron, The Reader of Marks and Rubbings, in story order. Each has the traveler
+    // of the abbey start, and everything that happened before it. The request of The Reader of
+    // Marks is Bram's, at DEBUG_START_WATCHMAN_REPORT.
     DEBUG_START_COLD_IRON_OFFER, // In the smithy, facing Ulf, who has not yet asked for ore.
     DEBUG_START_COLD_IRON_FORGE, // In the smithy, facing Ulf with the ore: the forging scene is
                                  // next.
+    DEBUG_START_STONEHAVEN_GATE, // At the gate of Stonehaven, sent to ask who can read the marks.
+    DEBUG_START_READER_ODILE,    // By the village inn, sent to Odile by a neighbor in Stonehaven.
     DEBUG_START_RUBBINGS_OFFER,  // In the Archive, facing Edda, who has not yet given the paper.
     DEBUG_START_RUBBINGS_EAST,   // Three tiles north of the meadow's mark, with the paper.
     DEBUG_START_RUBBINGS_OAK,    // South of the oak's mark, with the east mark copied.

@@ -1060,9 +1060,15 @@ static void missing_watchman() {
     CHECK(spoke(dialog::missing_watchman::at_bridge));
     uint16_t const gold = game.gold;
     talk(NPC_BRAM);
-    CHECK(spoke(dialog::missing_watchman::report, dialog::missing_watchman::report_leave));
+    CHECK(spoke(dialog::missing_watchman::report, dialog::missing_watchman::report_leave,
+                dialog::reader_of_marks::start));
     CHECK(lines_before_panels == length_of(dialog::missing_watchman::report));
     CHECK(quest_status(QUEST_MISSING_WATCHMAN) == QUEST_COMPLETED);
+    // Bram sends the traveler southeast to ask in Stonehaven, with no marker for the way there.
+    CHECK(quest_status(QUEST_READER_OF_MARKS) == QUEST_ACTIVE &&
+          quest_selected() == QUEST_READER_OF_MARKS && game.get_flag(FLAG_READER_STARTED));
+    CHECK(!strcmp(quest_objective(QUEST_READER_OF_MARKS), "Ask in Stonehaven about the marks"));
+    CHECK(!quest_map_marker(AREA_OUTDOOR, marker));
     CHECK(game.gold == gold + 30);
     CHECK(npc_location(NPC_GARRICK) == positions::GarrickHomeSite);
     CHECK(npc_find(NPC_GARRICK) && npc_find(NPC_GARRICK)->behavior == NPC_ROUTE);
@@ -2761,11 +2767,21 @@ static void debug_starts() {
         talk(NPC_ULF);
         CHECK(spoke(dialog::cold_iron::forge) && story_cutscene_due() == CUTSCENE_FORGING);
 
+        // Sent to Stonehaven, the traveler stands inside its gate with no marker, and then outside
+        // the village inn with Odile as the marker. The Archive's start names Edda.
+        begin(DEBUG_START_STONEHAVEN_GATE);
+        CHECK(faces(beside(StonehavenGateSign, 0, 1), WEST));
+        CHECK(quest_status(QUEST_READER_OF_MARKS) == QUEST_ACTIVE &&
+              quest_selected() == QUEST_READER_OF_MARKS && !game.get_flag(FLAG_READER_ODILE));
+        begin(DEBUG_START_READER_ODILE);
+        CHECK(faces(beside(InnDoor, 0, 1), NORTH) && game.get_flag(FLAG_READER_ODILE));
+        CHECK(!strcmp(quest_objective(QUEST_READER_OF_MARKS), "Ask Odile at the village inn"));
         begin(DEBUG_START_RUBBINGS_OFFER);
         CHECK(faces(beside(EddaTable, 0, 1), NORTH) && at_site(NPC_EDDA, EddaTable));
+        CHECK(!strcmp(quest_objective(QUEST_READER_OF_MARKS), "Find Edda at the Archive"));
         CHECK(quest_status(QUEST_RUBBINGS) == QUEST_NOT_STARTED);
         talk(NPC_EDDA);
-        CHECK(spoke(dialog::rubbings::offer, dialog::rubbings::accept));
+        CHECK(spoke(dialog::rubbings::greeting, dialog::rubbings::offer, dialog::rubbings::accept));
 
         // Each mark's start is a few steps from it, with the quest taken and the earlier marks
         // copied. Walking on brings the scene.
@@ -3117,7 +3133,7 @@ static void cold_iron() {
 // quest.
 static void rubbings() {
     using namespace positions;
-    static_assert(QUEST_RUBBINGS + 1 == NUM_QUESTS);
+    static_assert(QUEST_READER_OF_MARKS + 1 == NUM_QUESTS);
     static_assert(FLAG_RUBBED_EAST + RUBBING_RUINS == FLAG_RUBBED_RUINS);
 
     struct Site {
@@ -3152,8 +3168,10 @@ static void rubbings() {
     CHECK(!party_recruit(NPC_EDDA) && quest_status(QUEST_RUBBINGS) == QUEST_NOT_STARTED);
     answer_yes = false;
     talk(NPC_EDDA);
-    CHECK(spoke(dialog::rubbings::offer, dialog::rubbings::decline));
+    CHECK(spoke(dialog::rubbings::greeting, dialog::rubbings::offer, dialog::rubbings::decline));
     CHECK(quest_status(QUEST_RUBBINGS) == QUEST_NOT_STARTED);
+    // The first word with Edda ended the search, once: the offer repeats without her greeting.
+    CHECK(quest_status(QUEST_READER_OF_MARKS) == QUEST_COMPLETED);
     answer_yes = true;
     talk(NPC_EDDA);
     CHECK(spoke(dialog::rubbings::offer, dialog::rubbings::accept));
@@ -3378,6 +3396,140 @@ static void faced_tile_first() {
     CHECK(npc_find(NPC_ELIZA)->actor.facing == WEST);
 }
 
+// The Reader of Marks: Bram sends the traveler southeast, and in Stonehaven the neighbors, a notice
+// and Odile say whom to ask, until the traveler meets Edda, who takes up Rubbings.
+static void reader_of_marks() {
+    using namespace positions;
+    TilePos marker{};
+
+    struct Neighbor {
+        NPC_ID id;
+        TilePos site;
+        void (*beat)();
+        bool names_odile;
+    };
+
+    static constexpr Neighbor NEIGHBORS[] = {
+        {NPC_JOSS, JossRoad, dialog::reader_of_marks::joss, true},
+        {NPC_HESPER, HesperStreet, dialog::reader_of_marks::hesper, true},
+        {NPC_LOWEN, LowenStreet, dialog::reader_of_marks::lowen, true},
+        {NPC_PELL, PellStreet, dialog::reader_of_marks::pell, true},
+        {NPC_DARA, DaraBank, dialog::reader_of_marks::dara, false},
+        {NPC_CORIN, CorinBank, dialog::reader_of_marks::corin, false},
+    };
+
+    // Before Bram's request, a neighbor only speaks, and nothing is learned.
+    after_the_rat();
+    for(auto const& neighbor : NEIGHBORS) {
+        stand(beside(neighbor.site, 0, 1), NORTH);
+        frame();
+        // A townsperson wanders no more than their leash of two tiles from their site.
+        Npc const* person = npc_find(neighbor.id);
+        CHECK(person && std::abs((int)person->actor.x - neighbor.site.x * TILE) <= 2 * TILE &&
+              std::abs((int)person->actor.y - neighbor.site.y * TILE) <= 2 * TILE);
+        talk(neighbor.id);
+        CHECK(spoke(neighbor.beat));
+        CHECK(!game.get_flag(FLAG_READER_ODILE) && !game.get_flag(FLAG_READER_EDDA));
+    }
+    CHECK(quest_status(QUEST_READER_OF_MARKS) == QUEST_NOT_STARTED && save_valid());
+
+    // With the request made, the objective asks in Stonehaven, and the way there has no marker.
+    quest_start(QUEST_READER_OF_MARKS);
+    quest_select(QUEST_READER_OF_MARKS);
+    CHECK(quest_status(QUEST_READER_OF_MARKS) == QUEST_ACTIVE && save_valid());
+    CHECK(!strcmp(quest_objective(QUEST_READER_OF_MARKS), "Ask in Stonehaven about the marks"));
+    for(uint8_t area : {AREA_OUTDOOR, AREA_VILLAGE_INTERIORS, AREA_STONEHAVEN_INTERIORS})
+        CHECK(!quest_map_marker(area, marker));
+
+    // Most of the neighbors name Odile, and the marker leads to the inn and then to her. The others
+    // name Edda, and the marker leads to the Archive and then to her.
+    unsigned odile = 0, edda = 0;
+    for(auto const& neighbor : NEIGHBORS) {
+        game.clear_flag(FLAG_READER_ODILE);
+        game.clear_flag(FLAG_READER_EDDA);
+        talk(neighbor.id);
+        CHECK(spoke(neighbor.beat));
+        if(neighbor.names_odile) {
+            ++odile;
+            CHECK(game.get_flag(FLAG_READER_ODILE) && !game.get_flag(FLAG_READER_EDDA));
+            CHECK(!strcmp(quest_objective(QUEST_READER_OF_MARKS), "Ask Odile at the village inn"));
+            CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == InnDoor);
+            CHECK(quest_map_marker(AREA_VILLAGE_INTERIORS, marker) && marker == InnGuestPacing);
+        } else {
+            ++edda;
+            CHECK(game.get_flag(FLAG_READER_EDDA) && !game.get_flag(FLAG_READER_ODILE));
+            CHECK(!strcmp(quest_objective(QUEST_READER_OF_MARKS), "Find Edda at the Archive"));
+            CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == ArchiveDoor);
+            CHECK(quest_map_marker(AREA_STONEHAVEN_INTERIORS, marker) && marker == EddaTable);
+        }
+        CHECK(save_valid());
+    }
+    CHECK(odile > edda && edda == 2);
+
+    // Odile, asked, names Edda; the Odile lead is replaced. Not asked, she has her usual words.
+    game.clear_flag(FLAG_READER_EDDA);
+    game.set_flag(FLAG_READER_ODILE);
+    stand(beside(InnGuestPacing, 0, 1), NORTH);
+    talk(NPC_ODILE);
+    CHECK(spoke(dialog::reader_of_marks::odile) && game.get_flag(FLAG_READER_EDDA));
+    CHECK(!strcmp(quest_objective(QUEST_READER_OF_MARKS), "Find Edda at the Archive"));
+    Game const asking = game;
+    game.clear_flag(FLAG_READER_ODILE);
+    game.clear_flag(FLAG_READER_EDDA);
+    game.clear_flag(FLAG_READER_STARTED);
+    talk(NPC_ODILE);
+    CHECK(spoke(dialog::inn::odile) && !game.get_flag(FLAG_READER_EDDA));
+    game = asking;
+
+    // The notice on the Town Hall's council table names Edda to a traveler who is asking.
+    game.clear_flag(FLAG_READER_EDDA);
+    line_count = 0;
+    reader_of_marks_read_notice();
+    CHECK(line_count == 1 && game.get_flag(FLAG_READER_EDDA));
+    game.clear_flag(FLAG_READER_EDDA);
+    game.clear_flag(FLAG_READER_STARTED);
+    game.clear_flag(FLAG_READER_ODILE);
+    line_count = 0;
+    reader_of_marks_read_notice();
+    CHECK(line_count == 1 && !game.get_flag(FLAG_READER_EDDA));
+
+    // A lead without the request is not a save.
+    game.set_flag(FLAG_READER_EDDA);
+    CHECK(!save_valid());
+    game = asking;
+
+    // Edda greets the traveler, and the search is over: the reward, and then her offer.
+    stand(beside(EddaTable, 0, 1), NORTH);
+    frame();
+    answer_yes = false;
+    uint16_t const gold = game.gold;
+    talk(NPC_EDDA);
+    CHECK(spoke(dialog::rubbings::greeting, dialog::rubbings::offer, dialog::rubbings::decline));
+    CHECK(lines_before_panels == length_of(dialog::rubbings::greeting));
+    CHECK(quest_status(QUEST_READER_OF_MARKS) == QUEST_COMPLETED &&
+          last_completed == QUEST_READER_OF_MARKS && last_experience == 15 && last_gold == 25 &&
+          game.gold == gold + 25);
+    CHECK(game.get_flag(FLAG_READER_REPORTED) && !quest_objective(QUEST_READER_OF_MARKS));
+    CHECK(save_valid());
+    talk(NPC_EDDA);
+    CHECK(spoke(dialog::rubbings::offer, dialog::rubbings::decline) && game.gold == gold + 25);
+
+    // A traveler who walks straight into the Archive starts and ends the quest in one visit.
+    after_the_rat();
+    stand(beside(EddaTable, 0, 1), NORTH);
+    frame();
+    last_started = last_completed = QUEST_NONE;
+    talk(NPC_EDDA);
+    CHECK(spoke(dialog::rubbings::greeting, dialog::rubbings::offer, dialog::rubbings::decline));
+    CHECK(quest_status(QUEST_READER_OF_MARKS) == QUEST_COMPLETED && save_valid());
+
+    // Bram's request, made afterward, has nothing to add: the quest stays done and untracked.
+    line_count = 0;
+    reader_of_marks_begin();
+    CHECK(!line_count && quest_status(QUEST_READER_OF_MARKS) == QUEST_COMPLETED &&
+          quest_selected() != QUEST_READER_OF_MARKS && save_valid());
+}
+
 int main() {
     story_stub_set_panel_hook(show_panels);
     object_blocks_player();
@@ -3404,6 +3556,7 @@ int main() {
     barn_cellar();
     southern_mine();
     cold_iron();
+    reader_of_marks();
     rubbings();
     veteran();
     saving_areas();

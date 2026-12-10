@@ -399,6 +399,52 @@ DIALOG_BEAT void be_free();
 
 } // namespace opening
 
+namespace reader_of_marks {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Reader of Marks");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Bram wants to know who can make sense of the burned marks. Stonehaven lies "
+             "southeast, at the end of the south road, and someone there may know.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_odile() {
+    return F("A neighbor in Stonehaven says that Odile, who lodges at the village inn, reads old "
+             "writing and may know what the marks mean.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_edda() {
+    return F("Edda, the archivist of Stonehaven, keeps the Register of Wards in the Archive, on "
+             "the east bank. She may be able to read the marks.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("Edda keeps the Register of Wards in Stonehaven's Archive, and will judge the marks "
+             "if I bring her copies.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_stonehaven() {
+    return F("Ask in Stonehaven about the marks");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_odile() {
+    return F("Ask Odile at the village inn");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_edda() {
+    return F("Find Edda at the Archive");
+}
+DIALOG_BEAT constexpr char const PROGMEM* notice() {
+    return F("Burned marks have been found on the east road and in the meadow north of town. "
+             "Touch nothing, and keep stock away.\nThose who can read the old wards: ask at the "
+             "Archive, east of the river. Edda keeps the Register of Wards.");
+}
+DIALOG_BEAT void start();
+DIALOG_BEAT void odile();
+DIALOG_BEAT void joss();
+DIALOG_BEAT void hesper();
+DIALOG_BEAT void lowen();
+DIALOG_BEAT void pell();
+DIALOG_BEAT void dara();
+DIALOG_BEAT void corin();
+
+} // namespace reader_of_marks
+
 namespace rubbings {
 
 DIALOG_BEAT constexpr char const PROGMEM* title() {
@@ -428,6 +474,7 @@ DIALOG_BEAT constexpr char const PROGMEM* objective_edda() {
 DIALOG_BEAT constexpr char const PROGMEM* objective_anselm() {
     return F("Take the copies to Anselm");
 }
+DIALOG_BEAT void greeting();
 DIALOG_BEAT bool offer();
 DIALOG_BEAT void accept();
 DIALOG_BEAT void decline();

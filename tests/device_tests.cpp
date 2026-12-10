@@ -30,6 +30,7 @@
 #include <iostream>
 #include <numeric>
 #include <stdexcept>
+#include <string>
 #include <string_view>
 
 namespace fs = std::filesystem;
@@ -3058,6 +3059,33 @@ static void verify_companions(Device& d) {
     require(find_actor(d, NPC_EDDA).id == NPC_EDDA, "Edda was not in the Archive");
     summary("archive_with_three_companions", d, 3 * TILE, BTN_UP);
     leave_house(d, positions::ArchiveExit);
+
+    // Stonehaven's townspeople each wander a short stretch of a street. The worst places are where
+    // two of them share the view with the whole party: the road in from the gate, the market street
+    // and the bank. The abbey scenes after them also show that none stays in the pool once the
+    // traveler has gone on.
+    struct Street {
+        char const* name;
+        TilePos from;
+        NPC_ID first, second;
+        unsigned tiles;
+    };
+
+    static constexpr Street STREETS[] = {
+        {"stonehaven_gate_road", {1, 76, 89}, NPC_JOSS, NPC_HESPER, 8},
+        {"stonehaven_market", {1, 90, 103}, NPC_LOWEN, NPC_PELL, 12},
+        {"stonehaven_bank", {1, 113, 95}, NPC_DARA, NPC_CORIN, 8},
+    };
+    for(auto const& street : STREETS) {
+        place_player(d, street.from, EAST);
+        d.advance(0, 48000000); // The companions catch up.
+        require(d.state().area == street.from.area, "the street is not outdoors");
+        require(find_actor(d, street.first).id == street.first ||
+                    find_actor(d, street.second).id == street.second,
+                "no townsperson is in view of the street");
+        summary((std::string(street.name) + "_with_three_companions").c_str(), d,
+                street.tiles * TILE, BTN_RIGHT);
+    }
 
     // A mark asks for its scene when the traveler steps onto it, from a handler in the chunk of
     // open meadow that it lies in, and the quest has put the creatures beside it.

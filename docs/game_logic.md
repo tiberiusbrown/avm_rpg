@@ -1,8 +1,8 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 43`
+**Save format:** `SAVE_VERSION = 44`
 
-**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, Clear the Mine, The Lost Explorer, Cold Iron and Rubbings.
+**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, The Reader of Marks, Clear the Mine, The Lost Explorer, Cold Iron and Rubbings.
 
 ## 0. Purpose and authority
 
@@ -134,9 +134,15 @@ means no identity.
 | `NPC_CUTHBERT` | 43 | Fixed character, standing and facing north, sprite row 37 | `CuthbertInfirmary` |
 | `NPC_ULF` | 44 | Fixed character, keeper behind the smithy's counter, sprite row 6 | `UlfForge`, in the Stonehaven smithy. Gives Cold Iron (§2.9) |
 | `NPC_VOSS` | 45 | Fixed character, standing and facing south, sprite row 4 | `VossQuarters`, in the veteran's rooms of Stonehaven. Duels the traveler, then may join (§6.5) |
-| `NPC_EDDA` | 46 | Fixed character, standing and facing south, sprite row 15 | `EddaTable`, beside the writing desk of the Stonehaven Archive. Gives Rubbings (§2.10) |
+| `NPC_EDDA` | 46 | Fixed character, standing and facing south, sprite row 15 | `EddaTable`, beside the writing desk of the Stonehaven Archive. Ends The Reader of Marks (§2.11) and gives Rubbings (§2.10) |
+| `NPC_JOSS` | 47 | Fixed character, wandering 16 pixels up and down, sprite row 7 | `JossRoad`, on the road in from the gate of Stonehaven. Names Odile (§2.11) |
+| `NPC_HESPER` | 48 | Fixed character, wandering 16 pixels across, sprite row 12 | `HesperStreet`, east along the same road. Names Odile |
+| `NPC_LOWEN` | 49 | Fixed character, wandering 16 pixels across, sprite row 3 | `LowenStreet`, in the market street. Names Odile |
+| `NPC_PELL` | 50 | Fixed character, wandering 16 pixels across, sprite row 1 | `PellStreet`, in the market street. Names Odile |
+| `NPC_DARA` | 51 | Fixed character, wandering 16 pixels up and down, sprite row 13 | `DaraBank`, on the west bank of the river. Names Edda |
+| `NPC_CORIN` | 52 | Fixed character, wandering 16 pixels up and down, sprite row 10 | `CorinBank`, on the east bank of the river. Names Edda |
 
-`NPC_ID_LIMIT = 47`. Enemy identities start at 47. Identities 224–255 are reserved for manually
+`NPC_ID_LIMIT = 53`. Enemy identities start at 53. Identities 224–255 are reserved for manually
 managed static objects in the live pool.
 
 The keepers, guests and villagers are **fixed characters**: they never yield to the player. A
@@ -173,13 +179,14 @@ frame casts at most one actor, only off screen.
 | `QUEST_LOST_EXPLORER` | 6 | `src/quests/lost_explorer.h` | `FLAG_EXPLORER_REPORTED` |
 | `QUEST_COLD_IRON` | 7 | `src/quests/cold_iron.h` | `FLAG_COLD_IRON_REPORTED` |
 | `QUEST_RUBBINGS` | 8 | `src/quests/rubbings.h` | `FLAG_RUBBINGS_REPORTED` |
+| `QUEST_READER_OF_MARKS` | 9 | `src/quests/reader_of_marks.h` | `FLAG_READER_REPORTED` |
 
-`QUEST_ID_LIMIT = 9`. The Journal lists the tracked quest first, then the other active quests,
+`QUEST_ID_LIMIT = 10`. The Journal lists the tracked quest first, then the other active quests,
 then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
 
-The world flag indices are for save format 43.
+The world flag indices are for save format 44.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -255,10 +262,14 @@ The world flag indices are for save format 43.
 | 213 | `FLAG_RUBBINGS_REPORTED` | Brother Anselm reads them | Completes the quest; requires `RUBBINGS_SHOWN` |
 | 214 | `FLAG_CUTSCENE_PENDING` | A mark's handler, Ulf's forge conversation or Anselm's reward conversation | The exploration loop plays the scene of the traveler's area, and `story_cutscene_played` clears it (§2.4) |
 | 215 | `FLAG_COLD_IRON_FORGED` | The forging scene ends or is skipped | The fang waits in Ulf's hand; requires `COLD_IRON_ORE`; `COLD_IRON_REPORTED` requires it |
+| 216 | `FLAG_READER_STARTED` | Bram's request after the Watchman's report (`quest_start`) | The Reader of Marks active until `FLAG_READER_REPORTED`; the townspeople of Stonehaven name someone |
+| 217 | `FLAG_READER_ODILE` | A townsperson or the notice's reader names Odile, while asking | The marker leads to the inn; requires `READER_STARTED` |
+| 218 | `FLAG_READER_EDDA` | A townsperson, Odile or the notice names Edda, while asking | The marker leads to the Archive and replaces Odile's; requires `READER_STARTED` |
+| 219 | `FLAG_READER_REPORTED` | The first conversation with Edda | Completes the quest; requires `READER_STARTED` |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 138`,
-`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 216`. The flag set occupies 27 bytes, all of whose
-bits are now used: the next flag takes a byte.
+`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 220`. The flag set occupies 28 bytes, four bits of
+which are spare.
 The mine's skeleton, goblins, and rats are spawns 30, 31, and 32 (bits 152, 153, and 164).
 Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 the Stone Guardian's (§6.3).
 
@@ -306,7 +317,9 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current development format, 43. Format 43 adds `NPC_ULF`, `NPC_VOSS` and `NPC_EDDA`, which move
+  current development format, 44. Format 44 adds the six townspeople of Stonehaven (`NPC_JOSS`–`NPC_CORIN`),
+  which move every enemy identity up by six, `QUEST_READER_OF_MARKS` and four world flags, which
+  widen the flag set to 28 bytes. Format 43 adds `NPC_ULF`, `NPC_VOSS` and `NPC_EDDA`, which move
   every enemy identity up by three, `QUEST_COLD_IRON` and `QUEST_RUBBINGS`, twelve world flags and
   Voss's 12-bit record, which widen the flag set to 27 bytes, and two appended enemy spawns (the duel
   with Voss and the meadow mark's creatures). Format 42 adds `AREA_ABBEY_INTERIORS` and the nine brothers
@@ -538,7 +551,7 @@ Prerequisite: completion of Trouble Close to Home, in the same conversation.
 | Escort | Garrick is cast at `GarrickOutsideTower` while leading | Walks route `GarrickToRuins`, waiting while out of the terrain window; leaving the area restarts the walk from the tower, a load resumes it. Talking: one line. Arrival sets `FLAG_GARRICK_AT_RUINS` |
 | The ruin | In `RuinsSightRegion` with Garrick present after arrival, or talking to him then | Set `FLAG_RUINS_SEEN`; he walks back toward the bridge (`GarrickToBridge`) |
 | At the bridge | Talk to Garrick before the report | One line |
-| Report | Talk to Bram after `RUINS_SEEN` | Set `FLAG_WATCHMAN_REPORTED`; reward, whose panels show as soon as Bram hands it over; a line from Garrick (`report_leave`), who then walks home (`GarrickWalksHome`) |
+| Report | Talk to Bram after `RUINS_SEEN` | Set `FLAG_WATCHMAN_REPORTED`; reward, whose panels show as soon as Bram hands it over; a line from Garrick (`report_leave`), who then walks home (`GarrickWalksHome`); then Bram's request that starts The Reader of Marks (§2.11) |
 | Recruit | Talk to Garrick at home | Two lines about the monuments, then yes or no. Yes: `party_recruit(NPC_GARRICK)`; no: ask again later. Repeats after a dismissal |
 | After | Talk to Bram | One line |
 
@@ -555,8 +568,8 @@ the ruin waits for the traveler out of sight.
   they lead (from `GarrickOutsideTower`, then `GarrickRuins`), and Bram on the way back. The
   watchtower points at Garrick while talking to them is the next step.
 - **Reward:** 15 XP per party member and 30 G, once; Garrick as an optional companion; the lead
-  that someone in a neighboring settlement may know of the monuments (Journal summary). No
-  settlement is authored yet.
+  that someone in Stonehaven may know of the monuments (Journal summary), which Bram and Garrick
+  give as "southeast along the south road". The next quest is The Reader of Marks (§2.11).
 - **Invariants:** `WATCHMAN_REPORTED => RUINS_SEEN => GARRICK_AT_RUINS => GARRICK_LEADING =>
   (GARRICK_FOUND` and tower defeated`) => WATCHMAN_STARTED => TROUBLE_REPORTED`; the tower's two
   defeat bits are equal.
@@ -667,7 +680,7 @@ in hand (§7.17). The quest ends at the abbey, with Brother Anselm at `AnselmDes
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Start | Talk to Edda before `RUBBINGS_STARTED` | `offer` and a yes/no choice. Yes: `accept`; `quest_start` and `quest_select`; set `FLAG_RUBBINGS_STARTED`. No: `decline`, and the offer repeats |
+| Start | Talk to Edda before `RUBBINGS_STARTED` | The first conversation opens with `greeting` and ends The Reader of Marks (§2.11). Then `offer` and a yes/no choice. Yes: `accept`; `quest_start` and `quest_select`; set `FLAG_RUBBINGS_STARTED`. No: `decline`, and the offer repeats without the greeting |
 | Waiting | Talk to Edda after the start, before all four are copied | One line (`waiting`) |
 | A copy | After the start, step onto a mark that is not yet copied (§7.17) | `FLAG_CUTSCENE_PENDING`; `CUTSCENE_RUBBING` follows (below) and sets the site's flag. A copied mark does nothing |
 | The reading | Talk to Edda with all four copied, before `RUBBINGS_SHOWN` | `reading`; set `FLAG_RUBBINGS_SHOWN`. She sends the traveler to Anselm |
@@ -712,6 +725,47 @@ monk sprite (row 36), as they do in the world.
   (`docs/content_authoring.md#debug-starts`). The mark starts are a few steps from the mark, and
   walking on brings the scene.
 
+### 2.11 `QUEST_READER_OF_MARKS` — The Reader of Marks
+
+Logic: `src/quests/reader_of_marks.cpp`; words: `assets/dialog/reader_of_marks.md`. Giver: Bram,
+in the report conversation of The Missing Watchman (§2.6). It stands between that quest and
+Rubbings (§2.10) in the main line, and sends the traveler to Stonehaven to learn who can read the
+burned marks. Edda ends it. The quest has no marker for the journey: Bram and Garrick say only that
+Stonehaven lies southeast along the south road. The stone guardian is the normal way there (§7.10),
+and the way around it (§7.10) is a reward for exploring that the quest never mentions.
+
+| State or transition | Requirements | Action / result |
+|---|---|---|
+| Start | Bram's report conversation, after the reward and Garrick's line | `start` (Bram); `quest_start` and `quest_select`; set `FLAG_READER_STARTED`. Does nothing if `READER_REPORTED` is already set |
+| The notice | Press A facing `TownHallNotice` (the council table of the Town Hall, §7.16), with or without the quest | The text of `notice` shows. While asking, set `FLAG_READER_EDDA` |
+| A neighbor | Talk to Joss, Hesper, Lowen or Pell while asking | Their beat, which names Odile; set `FLAG_READER_ODILE` |
+| A neighbor | Talk to Dara or Corin while asking | Their beat, which names Edda; set `FLAG_READER_EDDA` |
+| Odile | Talk to Odile in the village inn while asking | `odile`: she names the Archive and its keeper; set `FLAG_READER_EDDA` |
+| Edda | The first talk with Edda, whether or not the traveler was sent, before `READER_REPORTED` and `RUBBINGS_STARTED` | `rubbings::greeting`; if the quest never started, `quest_start`; set `FLAG_READER_REPORTED`; the reward, whose panels show as soon as she has greeted the traveler; then Rubbings begins in the same conversation (§2.10) |
+
+"Asking" is `READER_STARTED` set and `READER_REPORTED` clear. Before the request, and after the quest,
+the townspeople and the notice only speak, and set nothing. Edda is the better lead, so hearing of
+her replaces hearing of Odile, and Odile's flag is never cleared.
+
+**The townspeople.** Six people of Stonehaven wander a short stretch of the streets about their site
+(`NpcContent<NPC_JOSS>` and the others in `src/logic/area_stonehaven.h`): Joss, Hesper, Lowen and
+Pell name Odile, the scholar who lodges at the village inn; Dara and Corin name Edda. They use
+sprite rows and faces the village already has, so each shares a portrait with a villager until a
+portrait is drawn. A wanderer, unlike a route that loops, leaves the pool when the traveler moves
+away: a looping route pins its actor to the pool wherever the traveler is (§7.16).
+
+- **Objectives:** "Ask in Stonehaven about the marks"; once Odile is the lead, "Ask Odile at the
+  village inn"; once Edda is, "Find Edda at the Archive".
+- **Markers:** none for the journey. With the Odile lead: outdoors the inn's door (`InnDoor`), and
+  Odile in the inn (`InnGuestPacing`). With the Edda lead: outdoors the Archive's door
+  (`ArchiveDoor`), and Edda in the Archive (`EddaTable`).
+- **Reward:** 15 XP per party member and 25 G, once.
+- **Invariants:** `READER_REPORTED`, `READER_ODILE` and `READER_EDDA` each `=> READER_STARTED`. A
+  load rejects a save that violates one.
+- **Debug starts:** `DEBUG_START_STONEHAVEN_GATE` (sent, nothing learned), `_READER_ODILE` (by the
+  village inn, with the Odile lead) and `DEBUG_START_RUBBINGS_OFFER` (in the Archive, with the Edda
+  lead; `docs/content_authoring.md#debug-starts`).
+
 ## 3. NPC conversations and signs
 
 | Target | Result |
@@ -723,11 +777,12 @@ monk sprite (row 36), as they do in the world.
 | Nessa, Jory | §2.8 |
 | Tobin, Hale | Three lines each, by the state of Clear the Mine (§2.7); no state changes. Tobin also answers a traveler sent by Ulf (§2.9) |
 | Ulf | §2.9 |
-| Edda | §2.10 |
+| Edda | §2.11, then §2.10 |
+| Joss, Hesper, Lowen, Pell, Dara, Corin | §2.11. Before Bram's request, a few words (the same beats), and nothing is learned |
 | Voss | §6.5 |
 | Maren, the shop counter | The shop (§4.4) |
 | Corwin, the inn counter, the inn's beds | The inn (§4.4) |
-| Isolde, Fenn, Odile | A few words each (`dialog::inn::<name>`); no state changes. Odile speaks of a shrine near the village whose writing ordinary light would not show. Isolde speaks of the open bridge after `TROUBLE_REPORTED` |
+| Isolde, Fenn, Odile | A few words each (`dialog::inn::<name>`); no state changes, except that Odile, asked about the marks while `READER_STARTED` is set and `READER_REPORTED` is not, names Edda (§2.11). Odile speaks of a shrine near the village whose writing ordinary light would not show. Isolde speaks of the open bridge after `TROUBLE_REPORTED` |
 | Oswin, Perrin, Hollis, Wendel, Colm, Ambrose, Linus, Benet, Simeon, Matthias, Odo, Gilbert, Hugh, Fabian, Anselm, Bede, Cuthbert | A few words each (`dialog::abbey::<name>`); no state changes. Anselm also reads the copies of a traveler sent by Edda (§2.10) |
 | Tilda, Rook, Willa, Hamlin, Petra | A few words each (`dialog::village::<name>`); no state changes. Petra speaks of something heavy scraping inside the abandoned house. Rook answers the bat's hunt from `TROUBLE_STARTED` and its end from `TROUBLE_REPORTED`; Willa speaks of prowlers by the mine while the clearing's creatures live; Hamlin speaks of the open bridge after `TROUBLE_REPORTED` |
 | Boulders | §7.1; the cave's boulder, §7.3 |
@@ -910,6 +965,7 @@ sells all four (§4.4), and what is bought before then waits until the menu open
 | Trouble Close to Home | 15 XP per member and 20 G | Once |
 | The Missing Watchman | 15 XP per member and 30 G | Once |
 | Cold Iron | 25 XP per member, 40 G and `ITEM_IRON_FANG` | Once |
+| The Reader of Marks | 15 XP per member and 25 G | Once |
 | Rubbings | 30 XP per member and 60 G | Once |
 | Countryside chest | 15 G and `ITEM_HUNTERS_BLADE` | Once |
 | Lights-out cave chest | 20 G and `ITEM_LEATHER_JERKIN` | Once |
@@ -1952,7 +2008,9 @@ the south road. Its twenty-four doors are all placed. Ten open and fourteen stay
   is the whole of `AREA_STONEHAVEN_FORTRESS` (`assets/maps/stonehaven_fortress.tmx`). The furnishings
   are scenery: none responds to A or changes state, and no bed rests the party. Three rooms have a
   resident: Ulf in the smithy (§2.9), Voss in the veteran's rooms (§6.5) and Edda in the Archive
-  (§2.10). Every other room is empty.
+  (§2.10, §2.11). The Town Hall's council table (`TownHallNotice`, the object at (23, 8) of
+  `AREA_STONEHAVEN_INTERIORS`) holds the notice of §2.11, which a traveler reads with A. Every other
+  room is empty.
 
   | Building | Door (column, row) | Inside |
   |---|---|---|
@@ -1977,12 +2035,24 @@ the south road. Its twenty-four doors are all placed. Ten open and fourteen stay
   northwest, naming the Archive on the east bank and the Hall and shops south of the Keep. Their texts
   are `# archive`, `# town_hall`, `# smithy`, `# apothecary` and `# stonehaven_gate` in
   `assets/dialog/signs.md`.
+- **Townspeople.** Six people wander about their sites on the paved streets (`JossRoad` and
+  `HesperStreet` on the road in from the gate, `LowenStreet` and `PellStreet` in the market street,
+  `DaraBank` and `CorinBank` on the banks of the river), each within 16 pixels of the site along the
+  street. They answer the traveler asking about the marks (§2.11). A wanderer leaves the pool once the
+  traveler has gone on; a route that loops would not, because scripted movement pins its actor until
+  it completes (`npc_stage_begin`), so five such people were still in the pool at the abbey, and
+  that court's worst frame rose to 334,345 cycles. A wanderer's leash cost 3,000 to 9,000 cycles more in
+  the worst frame than the same person standing still.
 - **Content hooks.** The smithy, the veteran's rooms and the Archive hold Cold Iron (§2.9), the duel
-  with Voss (§6.5) and Rubbings (§2.10), through `story_talk` and the enemy catalog; no other building has a quest, encounter,
-  chest, flag or service. Saving is allowed on the streets and inside, and the song is
-  `MUSIC_PEACEFUL` in both areas. Stonehaven's thirty handlers add no exploration hook: the worst
-  frame measured walking its streets with three companions is 291,877 cycles, and with the same
-  companions in the smithy, the veteran's rooms and the Archive it is 236,293, 237,986 and 252,991.
+  with Voss (§6.5), The Reader of Marks (§2.11) and Rubbings (§2.10), through `story_talk` and the
+  enemy catalog; the townspeople and the Town Hall's notice hold The Reader of Marks; no other
+  building has a quest, encounter, chest, flag or service. Saving is allowed on the streets and
+  inside, and the song is `MUSIC_PEACEFUL` in both areas. Stonehaven's thirty-one handlers add no
+  exploration hook: the worst frame measured walking its streets with three companions is 304,126
+  cycles on the road in from the gate, 274,260 in the market street and 247,475 on the banks, with
+  the townspeople about, and with the same companions in the smithy, the veteran's rooms and the
+  Archive it is 236,495, 238,222 and 253,174. (The road in from the gate costs 301,162 with its
+  two townspeople standing still: the road itself, with three companions, is the heavy part.)
 
 ### 7.17 The burned marks
 
@@ -2091,6 +2161,7 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | Southern mine and its quest | [`src/logic/area_southern_mine.h`](../src/logic/area_southern_mine.h), [`src/quests/clear_the_mine.cpp`](../src/quests/clear_the_mine.cpp), [`src/logic/lights_out_cave.cpp`](../src/logic/lights_out_cave.cpp) |
 | Sunken hall and its quest | [`src/logic/area_sunken_hall.h`](../src/logic/area_sunken_hall.h), [`src/logic/sunken_hall.cpp`](../src/logic/sunken_hall.cpp), [`src/quests/lost_explorer.cpp`](../src/quests/lost_explorer.cpp) |
 | Stonehaven's smith, the veteran and the duel | [`src/logic/area_stonehaven.h`](../src/logic/area_stonehaven.h), [`src/quests/cold_iron.cpp`](../src/quests/cold_iron.cpp), [`src/logic/veteran.cpp`](../src/logic/veteran.cpp), [`src/battle_screen.cpp`](../src/battle_screen.cpp) |
+| The Reader of Marks | [`src/quests/reader_of_marks.cpp`](../src/quests/reader_of_marks.cpp), [`src/quests/reader_of_marks.h`](../src/quests/reader_of_marks.h), [`src/logic/area_stonehaven.h`](../src/logic/area_stonehaven.h) |
 | Rubbings and the marks | [`src/quests/rubbings.cpp`](../src/quests/rubbings.cpp), [`src/logic/area_marks.h`](../src/logic/area_marks.h), [`src/logic/area_stonehaven.h`](../src/logic/area_stonehaven.h) |
 | Runic cave and sliding blocks | [`src/logic/area_runic_cave.h`](../src/logic/area_runic_cave.h), [`src/logic/runic_cave.cpp`](../src/logic/runic_cave.cpp), [`src/logic/sliding_blocks.h`](../src/logic/sliding_blocks.h) |
 | Environmental defeat | [`src/hazard.h`](../src/hazard.h), [`src/world.cpp`](../src/world.cpp), [`src/screens.cpp`](../src/screens.cpp) |

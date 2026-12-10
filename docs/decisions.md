@@ -923,3 +923,38 @@ Alternatives considered: an A-press on the mark, which a traveler must discover 
 version had; a position test in `story_cutscene_due`, which would run in every exploration frame; a
 handler of each mark's own, which would lose the previews; and a flag for each scene's pending state,
 which would take four bits for what the area already says.
+
+## The main line reaches Stonehaven by a quest, and the town's people wander (2026-12-09)
+
+Decision. Bram's report of The Missing Watchman starts The Reader of Marks, which has Alden ask in
+Stonehaven who can read the burned marks, and Edda's first conversation ends it and starts Rubbings in
+the same conversation. The way there has no marker: Bram and Garrick say "southeast along the south
+road", and the stone guardian is the normal path, with the way around it unmentioned. In the town,
+six townspeople name Odile, the scholar at the village inn (four of them), or Edda (two), a notice
+on the Town Hall's council table names Edda, and Odile, asked, names Edda. The marker follows the
+lead that was heard last, and the townspeople wander about their sites.
+
+Why. The two quests were in the main line with nothing between them, so a traveler who finished
+the watchman's had to guess to go to Stonehaven and ask. A person who comes to the Archive with no
+lead meets Edda all the same, so the quest ends there however the traveler came, and nothing is lost by
+skipping the request. The leads are three flags (Odile, Edda, reported) beside the quest's own, since
+what the traveler has heard decides the marker and the Journal's words.
+
+Cost. Four world flags (220 bits, which fill 28 bytes), six NPC identities (which move every enemy
+identity up by six) and `SAVE_VERSION` 44. Static RAM is 812 bytes against 809, and the saved bytes
+323 against 322. The guest's complete stack bound is 252 bytes for the shipped image and 256 of 256
+for the QA images, against 254 for all of them before. The longest path is `story_talk`, Edda's talk
+and a dialog box. The townspeople take no
+chunk handler, and the notice is a dialog-stage handler of one cell in the interiors. With three
+companions the worst frames on the roads of the town are 304,126 (the road in from the gate),
+274,260 (the market street) and 247,475 (the bank), against 301,162, 265,659 and 240,486 with the
+same people standing still.
+
+Alternatives considered: a back-and-forth route for each townsperson, which was the first version.
+Scripted movement pins an actor in the pool until it completes, and a route that goes back and forth
+never does, so five of the six were still in the pool at the abbey's court after the traveler had
+gone on, and the court's worst frame with three companions rose from 291,051 to 334,345 cycles, over
+the budget. A wanderer leaves the pool once it is out of the cache and out of view. The routes also
+measured worse in the market street (313,845 cycles, against 274,260 with a leash of 16 pixels). A
+marker for the journey, which the quest's design rules out. A new `Game` field for what the traveler
+has heard, which the three flags do without.

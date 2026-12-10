@@ -623,7 +623,8 @@ void report() {
     ::dialog_show(NPC_BRAM, F("These aren't just overgrown animals, are they? Some far worse "
                               "magic is involved."));
     ::dialog_show(NPC_GARRICK, F("There are monuments like that ruin all over, Bram. Someone in "
-                                 "a neighboring settlement may know more. Perhaps Stonehaven?"));
+                                 "a neighboring settlement may know more. Stonehaven, southeast "
+                                 "along the south road, is the nearest town."));
     ::dialog_show(NPC_BRAM, F("Then that's where to look. For now, you've both earned a rest. "
                               "Take this, Alden."));
 }
@@ -636,7 +637,8 @@ void report_leave() {
 void home() {
     ::dialog_show(NPC_GARRICK, F("My leg's mending well. Those marks still bother me, though."));
     ::dialog_show(NPC_GARRICK, F("Old monuments like that ruin stand all over the region. "
-                                 "Someone in a neighboring settlement may know what they are."));
+                                 "Someone in Stonehaven, southeast along the south road, may "
+                                 "know what they are."));
 }
 
 bool offer() {
@@ -683,14 +685,83 @@ void be_free() {
 
 } // namespace opening
 
+namespace reader_of_marks {
+
+void start() {
+    ::dialog_show(NPC_BRAM, F("Stonehaven lies southeast of here, at the far end of the south "
+                              "road. Ask there who can make sense of these marks."));
+    ::dialog_show(NPC_BRAM, F("Somebody there must read old writing, or know who does. Go "
+                              "carefully, and come back if you find nothing."));
+}
+
+void odile() {
+    ::dialog_show(NPC_ALDEN, F("Odile, a neighbor in Stonehaven said you read old writing. I "
+                               "need to know what burned rings and a pointed figure mean."));
+    ::dialog_show(NPC_ODILE, F("Rings and a pointed figure? Those are wards, or what is left of "
+                               "them. I have seen the like only in a register, in Stonehaven."));
+    ::dialog_show(NPC_ODILE, F("The Register of Wards is in the Archive, on the east bank of the "
+                               "river. Its keeper is Edda, and she reads that hand better than "
+                               "anyone I know."));
+    ::dialog_show(NPC_ODILE, F("Tell her I sent you. And mind where you go, Alden. Wards are "
+                               "drawn for a reason."));
+}
+
+void joss() {
+    ::dialog_show(NPC_JOSS, F("Rings burned into the grass? My horses shy at one on the east "
+                              "road."));
+    ::dialog_show(NPC_JOSS, F("Ask Odile, the scholar at the village inn up the south road. She "
+                              "reads old writing for a living, and she has been lodging there "
+                              "all season."));
+}
+
+void hesper() {
+    ::dialog_show(NPC_HESPER, F("Burned marks? That sounds like the old writing the scholar at "
+                                "the village inn pores over."));
+    ::dialog_show(NPC_HESPER, F("Odile, she is called. Go and ask her. She knows letters older "
+                                "than this town."));
+}
+
+void lowen() {
+    ::dialog_show(NPC_LOWEN, F("One of those burned rings turned my flock off the east meadow, "
+                               "and they would not go back."));
+    ::dialog_show(NPC_LOWEN, F("If anyone can tell you what it means, try Odile, the scholar at "
+                               "the village inn. She has books for it."));
+}
+
+void pell() {
+    ::dialog_show(NPC_PELL, F("I carry the post across the river, and Odile's letters from the "
+                              "village inn pass through my hands."));
+    ::dialog_show(NPC_PELL, F("She writes to the Archive, so she must know old writing. Ask her "
+                              "about your marks."));
+}
+
+void dara() {
+    ::dialog_show(NPC_DARA, F("Burned marks? The Town Hall has put up a notice about them, on "
+                              "the council table."));
+    ::dialog_show(NPC_DARA, F("The Archive keeps the register of old wards, east of the river. "
+                              "Edda keeps it, and nobody else in town reads that hand."));
+}
+
+void corin() {
+    ::dialog_show(NPC_CORIN, F("Burned rings, in the meadow? The Archive keeps the old registers "
+                               "of marks and wards, if anyone does."));
+    ::dialog_show(NPC_CORIN, F("Ask Edda, over the east bridge. Tell her I sent you, and mind "
+                               "you touch nothing."));
+}
+
+} // namespace reader_of_marks
+
 namespace rubbings {
 
-bool offer() {
+void greeting() {
     ::dialog_show(NPC_EDDA, F("Quiet, please. Hm. You smell of smoke and a long road. What "
                               "brings a traveler to the Archive?"));
     ::dialog_show(NPC_ALDEN, F("I'm looking for anyone who can tell me what the burned marks in "
                                "the ground are. Rings, a pointed figure, small symbols. "
                                "Creatures step out of them."));
+}
+
+bool offer() {
     ::dialog_show(NPC_EDDA, F("Marks. Yes. The Register of Wards has drawings like that, though "
                               "the damp has eaten most of them. I can't judge a ring from a "
                               "description, though. A ring drawn a hair off is another ring."));

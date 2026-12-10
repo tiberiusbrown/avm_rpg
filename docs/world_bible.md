@@ -68,7 +68,7 @@ the lowlands. At the only fork in the paved road, a branch runs west to an old s
 with a cot for the watch. At the eastern edge of the countryside,
 a broken ring of weathered stones stands against the trees and cliffs. It is one of many old
 monuments scattered across the region.
-Someone in a neighboring settlement may know more about such monuments.
+Someone in Stonehaven, southeast along the south road, may know more about such monuments.
 Rats nose around the old camp and snakes keep to the grass near the fork. Wolves and giant
 spiders pursue travelers who stray too close. The road sees fewer creatures than the meadows
 and the ground around the pond.
@@ -134,7 +134,8 @@ and mended, one is a workshop with herbs drying and a cauldron on, and one is an
 Where the south road ends in the southeast, a market town of about two dozen buildings stands around
 its Keep, a gabled hall in a court ringed by crenellated towers and walls. A river runs through the
 east side of the town, crossed by two bridges, and the road comes in from the northwest. Its streets
-are quiet. Most doors are shut: a carter's, a chandler's, a granary, a weaver's,
+are quiet, with a few townspeople about on the road in from the gate, in the market street and along
+the banks of the river. Most doors are shut: a carter's, a chandler's, a granary, a weaver's,
 a shepherd's, the gatehouse, a widow's house, the inn, a boatwright's, a baker's, a ferryman's, a
 clockmaker's, an undertaker's, and the carriers' hall.
 
@@ -196,6 +197,12 @@ seals, each with one ring broken at the same stroke, and that a scribe's hand br
 | Brother Anselm | Copies an old herbal, one leaf a day. |
 | Brother Bede | Keeps the books of the scriptorium, and the roof over them. |
 | Brother Cuthbert | The infirmarian, who treats with willow bark, honey from Wendel, and sleep. |
+| Joss | A carter of Stonehaven, whose horses shy at the burned ring on the east road. Sends a stranger to Odile. |
+| Hesper | A resident who walks the road in from the gate, and has heard of the scholar at the village inn. Sends a stranger to Odile. |
+| Lowen | A shepherd whose flock turned back from a burned ring in the east meadow. Sends a stranger to Odile. |
+| Pell | Carries the post across the river, and sees the letters that Odile writes to the Archive. Sends a stranger to Odile. |
+| Dara | A neighbor on the west bank of the river, who knows that the Town Hall has put up a notice. Sends a stranger to Edda. |
+| Corin | A neighbor on the east bank, who has seen a drawing of the like in the Archive. Sends a stranger to Edda. |
 | Edda | The archivist of Stonehaven, quiet and exact, who keeps the damaged Register of Wards in the Archive. She cannot judge a ring from a description, since a ring drawn a hair off is another ring, and she gives Alden paper and charcoal to copy four of the marks. Laid against her register, the copies show the same ring broken at the same stroke in each, in a scribe's hand. She sends Alden to the abbey's scriptorium. |
 | Ulf | The smith of Stonehaven, curt and sparing, who works a forge in his fireplace behind a counter. His iron comes out soft against what crawls up out of the ground, and he asks Alden for cold iron ore, which comes from deep seams that never saw the sun and which the miners of the old quarry set aside. He forges Alden a fang of it, and holds that it is better with someone heading into trouble than hanging on his wall. |
 | Voss | A veteran of the Old Garrison, who served thirty years on the Keep's wall until the town let it go to pigeons, and lives in a bunk at the end of the road on a pension. He challenges a traveler to a duel, one against one, with nothing at stake, and stops when they can't stand. Once beaten he is glad of the lesson, and takes the road with Alden. He glides across the board and fights by recoil. |
@@ -212,6 +219,14 @@ mark. Bram then asks Alden to find Garrick beyond the river. Alden drives off th
 the watchtower, and Garrick leads him to the ruin with its matching mark before going home to Bram,
 who sees that the creatures are more than overgrown wildlife and that something far worse is going
 on. For quest mechanics and dependencies, see [game logic](game_logic.md).
+
+Bram cannot read the marks, and sends Alden southeast along the south road to ask in Stonehaven.
+Nobody tells Alden how to get past the Stone Guardian: it is the usual road, and a way around it
+is for whoever looks. In the streets of Stonehaven, a carter, a shepherd and the carrier
+of the post have seen the rings, and most of them say that Odile, who lodges at the inn of
+the village, reads old writing. A few, and a notice on the Town Hall's council table, say that Edda
+keeps the Register of Wards in the Archive, east of the river, and Odile, asked, says the same. At
+the Archive, Edda greets Alden, and the search is over.
 
 In the southern lowlands, below the old quarry, Foreman Brenna's crew has reopened a mine that
 creatures overran as soon as the lamps were lit. Alden clears four chambers of it, a skeleton, a pair

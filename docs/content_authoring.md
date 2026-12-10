@@ -387,15 +387,17 @@ has this party winning the goblins and the rats every time.
 quest done and the stone guardian fallen. Alden is the traveler of `SOUTHERN_MINE`, without that
 start's extra supplies.
 
-**The Cold Iron and Rubbings starts** (each name begins `DEBUG_START_`) have the traveler of
-`ABBEY`, and begin a few steps before each scene that the two quests added (`docs/game_logic.md`
-§2.4), with everything before it:
+**The Cold Iron, Reader of Marks and Rubbings starts** (each name begins `DEBUG_START_`) have the
+traveler of `ABBEY`, and begin a few steps before each scene that the three quests added
+(`docs/game_logic.md` §2.4), with everything before it:
 
 | Start | Where and when | Next step |
 | --- | --- | --- |
 | `COLD_IRON_OFFER` | In the smithy, west of Ulf and facing him, the quest not yet asked | Talk to Ulf |
 | `COLD_IRON_FORGE` | The same place, with the quest taken and the ore in hand | Talk to Ulf: the forging scene follows, and a second word brings the fang |
-| `RUBBINGS_OFFER` | In the Archive, facing Edda from the south | Talk to Edda |
+| `STONEHAVEN_GATE` | Just south of the sign where the road enters Stonehaven, sent by Bram and nothing learned | Ask the townspeople, or read the notice in the Town Hall: no marker shows |
+| `READER_ODILE` | South of the village inn's door, with a neighbor's word that Odile may know | Go in and talk to Odile; the marker leads to her |
+| `RUBBINGS_OFFER` | In the Archive, facing Edda from the south, with the lead to her | Talk to Edda: the greeting ends The Reader of Marks, and the offer follows |
 | `RUBBINGS_EAST` | Three tiles north of the meadow's mark, with the paper | Walk south onto the mark: the rubbing scene follows |
 | `RUBBINGS_OAK` | Three tiles south of the oak's mark, with the east mark copied | Walk north onto the mark |
 | `RUBBINGS_QUARRY` | Four tiles east of the quarry's mark, with two marks copied | Walk west onto the mark |

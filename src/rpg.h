@@ -50,7 +50,7 @@ extern "C" void rpg_qa_frame_transition();
 #endif
 
 // There are no released saves during development. Reject older save formats without migration.
-inline constexpr uint8_t SAVE_VERSION = 43;
+inline constexpr uint8_t SAVE_VERSION = 44;
 
 enum {
     BTN_B = 4,
