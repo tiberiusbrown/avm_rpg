@@ -11,6 +11,7 @@
 #include "quests/lost_explorer.h"
 #include "quests/cold_iron.h"
 #include "quests/rubbings.h"
+#include "quests/fallen_brother.h"
 #include "quests/reader_of_marks.h"
 
 #endif

@@ -104,6 +104,12 @@ inline constexpr uint8_t STONEHAVEN_FORTRESS_CHUNK_COLUMNS = 4;
 inline constexpr uint8_t STONEHAVEN_FORTRESS_CHUNK_ROWS = 4;
 extern uint8_t const PROGMEM STONEHAVEN_FORTRESS_TILES[];
 extern Area const PROGMEM STONEHAVEN_FORTRESS_AREA;
+inline constexpr uint8_t MALREC_CELLAR_WIDTH = 14;
+inline constexpr uint8_t MALREC_CELLAR_HEIGHT = 15;
+inline constexpr uint8_t MALREC_CELLAR_CHUNK_COLUMNS = 2;
+inline constexpr uint8_t MALREC_CELLAR_CHUNK_ROWS = 4;
+extern uint8_t const PROGMEM MALREC_CELLAR_TILES[];
+extern Area const PROGMEM MALREC_CELLAR_AREA;
 inline constexpr uint8_t WORLD_MAP_SCALE = 2;
 inline constexpr uint8_t WORLD_MAP_PANEL_SIZE = 128;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
@@ -124,4 +130,5 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {14, 115, 12, 15, 3},
     {15, 128, 13, 16, 4},
     {16, 30, 13, 4, 4},
+    {17, 14, 15, 2, 4},
 };

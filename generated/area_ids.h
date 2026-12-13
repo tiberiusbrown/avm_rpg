@@ -19,8 +19,9 @@ inline constexpr uint8_t AREA_SUNKEN_HALL = 13;
 inline constexpr uint8_t AREA_ABBEY_INTERIORS = 14;
 inline constexpr uint8_t AREA_STONEHAVEN_INTERIORS = 15;
 inline constexpr uint8_t AREA_STONEHAVEN_FORTRESS = 16;
+inline constexpr uint8_t AREA_MALREC_CELLAR = 17;
 // Area IDs run from 1 to NUM_AREAS, with no gaps.
-inline constexpr uint8_t NUM_AREAS = 16;
+inline constexpr uint8_t NUM_AREAS = 17;
 inline constexpr uint8_t TILESET_WORLD = 0;
 inline constexpr uint8_t TILESET_CAVE = 1;
 inline constexpr uint8_t TILESET_DUNGEON = 2;
@@ -44,6 +45,7 @@ constexpr uint8_t area_tileset(uint8_t area) {
         case 14: return TILESET_HOUSE;
         case 15: return TILESET_HOUSE;
         case 16: return TILESET_HOUSE;
+        case 17: return TILESET_DUNGEON;
         default: return TILESET_WORLD;
     }
 }

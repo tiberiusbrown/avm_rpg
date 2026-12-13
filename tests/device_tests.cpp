@@ -3653,6 +3653,44 @@ static void verify_scenes(Device& d, fs::path const& out) {
     report_frames("copies_cutscene", d);
     leave_house(d, positions::ScriptoriumExit);
 
+    // Exercise the stair transition and beam overlay on the device. Native tests cover the
+    // conversations, so start with Matthias's clue and the lower room already clear.
+    enter_house(d, positions::DormitoryDoor, AREA_ABBEY_INTERIORS);
+    Game dormitory = d.state();
+    for(FLAG flag : {FLAG_FALLEN_STARTED, FLAG_FALLEN_CLUE, FLAG_FALLEN_STAIR,
+                     enemy_defeated_flag_at(CELLAR_SLIME_SPAWN),
+                     enemy_defeated_flag_at(CELLAR_EYE_SPAWN)})
+        dormitory.flags.set_flag(flag);
+    d.set_state(dormitory);
+    auto face_from_south = [&](TilePos cell) {
+        place_player(d, {cell.area, cell.x, (uint8_t)(cell.y + 1)}, NORTH);
+        d.advance(0, 1600000);
+    };
+    face_from_south(positions::DormitoryStair);
+    d.capture(out / "scenes" / "dormitory-stair.pgm");
+    for(unsigned i = 0; i < 2 * TILE && d.state().area == AREA_ABBEY_INTERIORS; ++i)
+        d.frame(BTN_UP);
+    d.advance(0, 4800000);
+    require(d.state().area == AREA_MALREC_CELLAR, "the dormitory stair did not descend");
+    d.measure_frames();
+    for(TilePos mirror : {positions::MalrecCellarMirrorA, positions::MalrecCellarMirrorB,
+                          positions::MalrecCellarMirrorC}) {
+        face_from_south(mirror);
+        require(d.state().can_interact, "a cellar mirror could not turn");
+        d.tap(BTN_A);
+    }
+    face_from_south(positions::MalrecCellarDesk);
+    require(d.state().get_flag(FLAG_FALLEN_LIT) && d.state().can_interact,
+            "the beam did not unlock Malrec's desk");
+    d.capture(out / "scenes" / "cellar-lock.pgm");
+    report_frames("cellar_mirrors", d);
+    d.tap(BTN_A);
+    read_dialog(d);
+    require(d.state().get_flag(FLAG_FALLEN_NOTEBOOK), "the notebook was not collected");
+    leave_house(d, positions::MalrecCellarExit);
+    require(d.state().area == AREA_ABBEY_INTERIORS, "the cellar did not return to the dormitory");
+    leave_house(d, positions::DormitoryExit);
+
     d.set_state(start);
     d.prepare_next = true;
     d.frame();

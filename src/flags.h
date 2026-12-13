@@ -114,10 +114,20 @@ enum FLAG : uint16_t {
     FLAG_READER_ODILE,    // Someone in Stonehaven named Odile, who lodges at the village inn.
     FLAG_READER_EDDA,     // The traveler knows of Edda: from the notice, a neighbor or Odile.
     FLAG_READER_REPORTED, // The traveler has met Edda: the quest is complete.
-    FLAG_COUNT = FLAG_READER_REPORTED + 1
+    // The Fallen Brother, in story order.
+    FLAG_FALLEN_STARTED,
+    FLAG_FALLEN_CLUE,
+    FLAG_FALLEN_STAIR,
+    FLAG_FALLEN_LIT,
+    FLAG_FALLEN_NOTEBOOK,
+    FLAG_FALLEN_REPORTED,
+    FLAG_MATTHIAS_RECORD_FIRST,
+    FLAG_COUNT = FLAG_MATTHIAS_RECORD_FIRST + COMPANION_RECORD_BITS
 };
 
 static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 24);
+
+inline constexpr uint8_t CELLAR_SLIME_SPAWN = 38, CELLAR_EYE_SPAWN = 39;
 
 // The giant rat is entry 0 of the enemy catalog; area_village.h checks it.
 inline constexpr FLAG FLAG_RAT_DEFEATED = FLAG_ENEMY_FIRST;

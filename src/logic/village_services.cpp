@@ -1,6 +1,7 @@
 #include "logic/village_services.h"
 
 #include "dialog.h"
+#include "quests/fallen_brother.h"
 #include "sfx.h"
 
 // How long a night at the inn holds the screen black, in frames.
@@ -124,7 +125,7 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
                 dialog::clear_the_mine::hale();
             break;
         case NPC_OSWIN:
-            dialog::abbey::oswin();
+            fallen_oswin();
             break;
         case NPC_PERRIN:
             dialog::abbey::perrin();
@@ -151,7 +152,7 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
             dialog::abbey::simeon();
             break;
         case NPC_MATTHIAS:
-            dialog::abbey::matthias();
+            fallen_matthias();
             break;
         case NPC_ODO:
             dialog::abbey::odo();

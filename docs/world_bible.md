@@ -3,7 +3,7 @@
 *Venlor* is the title of the game and the name of the castle on the island in the
 northeastern sea. The wider world has no established name.
 
-The account through [Rubbings](#6-rubbings) describes the playable game.
+The account through [The Fallen Brother](#7-the-fallen-brother) describes the playable game.
 [Established but unimplemented content](#established-but-unimplemented-content) covers
 the rest of the main quest. Keep this guide,
 the conversations, the maps, and the quests in agreement as those changes are made.
@@ -196,7 +196,7 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Brother Linus | Walks the road above the court to and fro, where his best thoughts come to him. |
 | Brother Benet | Strolls among the houses and likes the still evenings. |
 | Brother Simeon | The sacristan, who trims the wicks before the altar so that it is never dark there. |
-| Brother Matthias | At prayer between the pews, with his mind elsewhere. |
+| Brother Matthias | Malrec’s old study partner. He prays between the pews and can join Alden as a spellcaster. |
 | Brother Odo | Rings the bell for morning, noon, and dusk. |
 | Brother Gilbert | Stands by the refectory table, and does his talking before the silent meals. |
 | Brother Hugh | Cooks the stews, and has disagreed with Colm about salt for seven years. |
@@ -256,6 +256,9 @@ it and rubbing the charcoal back and forth until it takes. Her register shows an
 pointed figure, and every copy has one ring broken at the same stroke. Brother Anselm, shown the copies
 at the abbey, knows the stroke: it is how the scriptorium teaches novices to finish a border. He
 takes the papers straight to Abbot Oswin and names Malrec.
+
+Matthias remembers hearing steps under the dormitory. In the hidden cellar Alden finds
+Malrec's notebook. Anselm recognizes Venlor and sends Alden to Edda for a map of the five seals.
 
 ## Malrec
 
@@ -397,11 +400,55 @@ At the church door they speak briefly.
 >
 > **Oswin** — Oh, dear. I was rather hoping it was the bees.
 
+### 7. The Fallen Brother
+
+**Search Malrec's old quarters at the abbey.** Oswin tells Alden about a former pupil
+who had a talent for magic and a habit of trying out forbidden spells on the other brothers.
+
+> **Oswin** — He was a remarkably gifted young man. Such a shame.
+>
+> **Alden** — What did he do?
+>
+> **Oswin** — He turned Brother Gilbert into a frog.
+>
+> **Alden** — Oh.
+>
+> **Oswin** — Three times.
+
+The day Malrec left, a book of summoning spells disappeared from the abbey library.
+Brother Matthias, who used to study with him, remembers hearing footsteps below the
+dormitory after everyone was in bed. In Malrec's quarters, scrape marks on the floor lead
+Alden to a concealed stair.
+
+The cellar is a short dungeon full of abandoned experiments. Get past the wandering
+creatures and turn the mirrors to light the lock on Malrec's desk. His notebook contains
+plans for world domination, a drawing of an enormous dragon underlined several times,
+and a sketch of a spired castle on an island. Anselm recognizes **Venlor**. The wooden bridge in the sketch is the one Alden can cross on foot.
+
+Four seals are crossed out on the last page. Beside a much larger fifth one Malrec has
+written "FIND THIS ONE!" Anselm sends Alden to ask Edda for a map. The castle can
+wait. If they reach the fifth seal before Malrec does, they can stop him from breaking it.
+
+**Brother Matthias joins.** Gentle, curious, and often miles away in thought, Matthias
+wants to help undo the trouble his old friend has caused. Visit him in the church after finding the
+notebook to hear his offer, even after reporting to Anselm. As the party's first dedicated spellcaster, he fights with **Step**
+and **Blast**. If Alden declines, has a full party, or dismisses him later, Matthias
+can be found again between the pews.
+
+> **Matthias** — I've been practicing a few spells of my own.
+>
+> **Alden** — Are they safe?
+>
+> **Matthias** — Considerably safer than Malrec's.
+
+The [quest script](../assets/dialog/fallen_brother.md) also covers the pond fire,
+Malrec's escaped slime, and the first request for a map at the Archive.
+
 ## Established but unimplemented content
 
 ### The Fifth Seal
 
-Quests 7–12, **A Shorter Road**, and the epilogue continue from **Rubbings**.
+Quests 8–12, **A Shorter Road**, and the epilogue continue from **The Fallen Brother**.
 The exchanges below give the intended dialog for the new scenes.
 
 Alden is an ordinary villager who helps a friend with a rat and ends up fighting a dragon.
@@ -429,48 +476,6 @@ The Old Garrison belongs to Voss's story. The abandoned house, the crystal cave,
 old shrines have mysteries of their own.
 
 ### The rest of the main quest
-
-#### 7. The Fallen Brother
-
-**Search Malrec's old quarters at the abbey.** Oswin tells Alden about a former pupil
-who had a talent for magic and a habit of trying out forbidden spells on the other brothers.
-
-> **Oswin** — He was a remarkably gifted young man. Such a shame.
->
-> **Alden** — What did he do?
->
-> **Oswin** — He turned Brother Gilbert into a frog.
->
-> **Alden** — Oh.
->
-> **Oswin** — Three times.
-
-The day Malrec left, a book of summoning spells disappeared from the abbey library.
-Brother Matthias, who used to study with him, remembers hearing footsteps below the
-dormitory after everyone was in bed. In Malrec's quarters, scrape marks on the floor lead
-Alden to a concealed stair.
-
-The cellar is a short dungeon full of abandoned experiments. Get past the wandering
-creatures and turn the mirrors to light the lock on Malrec's desk. His notebook contains
-plans for world domination, a drawing of an enormous dragon underlined several times,
-and a sketch of a spired castle on an island. Anselm recognizes **Venlor**. A traveler
-who has already crossed its timber bridge will know the place on sight.
-
-Four seals are crossed out on the last page. Beside a much larger fifth one Malrec has
-written "FIND THIS ONE!" Anselm sends Alden to ask Edda for a map. The castle can
-wait. If they reach the fifth seal before Malrec does, they can stop him from breaking it.
-
-**Brother Matthias joins.** Gentle, curious, and often miles away in thought, Matthias
-wants to help undo the trouble his old friend has caused. He offers to join after the
-notebook is found. As the party's first dedicated spellcaster, he fights with **Step**
-and **Blast**. If Alden declines, has a full party, or dismisses him later, Matthias
-can be found again between the pews.
-
-> **Matthias** — I've been practicing a few spells of my own.
->
-> **Alden** — Are they safe?
->
-> **Matthias** — Considerably safer than Malrec's.
 
 #### 8. Beneath Stonehaven
 

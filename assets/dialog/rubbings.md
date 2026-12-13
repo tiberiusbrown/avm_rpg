@@ -115,4 +115,4 @@ ANSELM: Malrec.
 OSWIN: Oh, dear. I was rather hoping it was the bees.
 
 ## anselm_after
-ANSELM: Malrec was one of my pupils. I wish he'd stuck to copying books.
+ANSELM: Malrec was one of my pupils. I wish he'd stuck to copying books. Talk to Father Oswin at the church door.

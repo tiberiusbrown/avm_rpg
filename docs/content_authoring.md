@@ -408,6 +408,23 @@ Each mark's start is on the side that the mark's guards are not on, but the oak'
 ghost and the meadow's ghost and skeleton chase a traveler who goes near, and a fight comes before a
 scene. The story test walks from each of the four mark starts onto its mark.
 
+**The Fallen Brother starts** use the abbey traveler with Rubbings and The Reader of Marks
+complete. Prefix each name with `DEBUG_START_`. The standard packages ignore this setting.
+
+| Start | Next action |
+|---|---|
+| `FALLEN_OSWIN` | Talk to Oswin at the church door to start the quest. |
+| `FALLEN_MATTHIAS` | Ask Matthias between the pews about the footsteps. |
+| `FALLEN_SEARCH` | Press A facing the scratches beside the last bed. |
+| `FALLEN_STAIR` | Walk north onto the uncovered stair. |
+| `MALREC_CELLAR` | Explore from the entrance with both creatures alive. |
+| `FALLEN_MIRRORS` | Turn the first mirror. Both creatures are gone. |
+| `FALLEN_DESK` | Read the notebook at the unlocked desk. |
+| `FALLEN_RECRUIT` | Accept or decline Matthias's offer in church. |
+| `FALLEN_FULL` | Talk to Matthias with Garrick, Eliza, and Brenna along. Dismiss a companion and ask again. |
+| `FALLEN_ANSELM` | Give Anselm the notebook in the scriptorium. |
+| `FALLEN_EDDA` | Ask Edda for the map at the Archive after the reward. |
+
 **`DEBUG_START_BARN`** starts inside the village storehouse with the crate over the hatch.
 **`DEBUG_START_BARN_CELLAR`** starts at the bottom of the ladder with the saws running and the
 shortcut closed.

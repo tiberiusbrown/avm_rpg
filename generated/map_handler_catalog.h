@@ -24,6 +24,27 @@ struct MapOperation_barn_hatch {
         Handler<POS, STAGE>{}.barn_hatch();
     }
 };
+struct MapOperation_cellar_beam {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_cellar_beam<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.cellar_beam();
+    }
+};
+struct MapOperation_cellar_desk {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_cellar_desk<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.cellar_desk();
+    }
+};
+struct MapOperation_cellar_mirror {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_cellar_mirror<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.cellar_mirror();
+    }
+};
 struct MapOperation_crystal_cave_pulse_crystal {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_crystal_cave_pulse_crystal<POS, STAGE>();
@@ -113,6 +134,13 @@ struct MapOperation_decor_scorch_south_west {
         handler_impl::implemented_decor_scorch_south_west<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.decor_scorch_south_west();
+    }
+};
+struct MapOperation_dormitory_stair {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_dormitory_stair<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.dormitory_stair();
     }
 };
 struct MapOperation_enter_house {
@@ -1426,6 +1454,7 @@ template <> struct MapHandlers<14> {
     using type = TypeList<
     MapSite<positions::ChurchExit, MapOperation_leave_house>,
     MapSite<positions::DormitoryExit, MapOperation_leave_house>,
+    MapSite<positions::DormitoryStair, MapOperation_dormitory_stair>,
     MapSite<positions::GuestHouseExit, MapOperation_leave_house>,
     MapSite<positions::InfirmaryExit, MapOperation_leave_house>,
     MapSite<positions::RefectoryExit, MapOperation_leave_house>,
@@ -1450,5 +1479,128 @@ template <> struct MapHandlers<15> {
 template <> struct MapHandlers<16> {
     using type = TypeList<
     MapSite<positions::KeepExit, MapOperation_leave_house>
+>;
+};
+template <> struct MapHandlers<17> {
+    using type = TypeList<
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(0, 0), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(1, 0), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(2, 0), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(3, 0), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(4, 0), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(5, 0), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(6, 0), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(7, 0), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(8, 0), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(9, 0), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(10, 0), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(11, 0), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(12, 0), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(13, 0), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(0, 1), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(1, 1), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(2, 1), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(3, 1), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(4, 1), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(5, 1), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(6, 1), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(7, 1), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(8, 1), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(9, 1), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(10, 1), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(11, 1), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(12, 1), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(13, 1), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(0, 2), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(1, 2), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(2, 2), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(3, 2), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(4, 2), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(5, 2), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(6, 2), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(7, 2), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(8, 2), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(9, 2), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(10, 2), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(11, 2), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(12, 2), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(13, 2), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(0, 3), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(1, 3), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(2, 3), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(3, 3), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(4, 3), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(5, 3), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(6, 3), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(7, 3), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(8, 3), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(9, 3), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(10, 3), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(11, 3), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(12, 3), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(13, 3), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(0, 4), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(1, 4), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(2, 4), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(3, 4), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(4, 4), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(5, 4), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(6, 4), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(7, 4), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(8, 4), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(9, 4), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(10, 4), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(11, 4), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(12, 4), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(13, 4), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(0, 5), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(1, 5), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(2, 5), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(3, 5), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(4, 5), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(5, 5), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(6, 5), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(7, 5), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(8, 5), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(9, 5), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(10, 5), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(11, 5), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(12, 5), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(13, 5), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(0, 6), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(1, 6), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(2, 6), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(3, 6), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(4, 6), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(5, 6), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(6, 6), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(7, 6), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(8, 6), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(9, 6), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(10, 6), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(11, 6), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(12, 6), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(13, 6), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(0, 7), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(1, 7), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(2, 7), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(3, 7), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(4, 7), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(5, 7), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(6, 7), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(7, 7), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(8, 7), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(9, 7), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(10, 7), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(11, 7), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(12, 7), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarBeamRegion.tile_at(13, 7), MapOperation_cellar_beam>,
+    MapSite<positions::MalrecCellarDesk, MapOperation_cellar_desk>,
+    MapSite<positions::MalrecCellarExit, MapOperation_take_passage>,
+    MapSite<positions::MalrecCellarMirrorA, MapOperation_cellar_mirror>,
+    MapSite<positions::MalrecCellarMirrorB, MapOperation_cellar_mirror>,
+    MapSite<positions::MalrecCellarMirrorC, MapOperation_cellar_mirror>,
+    MapSite<positions::MalrecCellarMirrorD, MapOperation_cellar_mirror>,
+    MapSite<positions::MalrecCellarNotes, MapOperation_show_message>
 >;
 };

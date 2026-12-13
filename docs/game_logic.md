@@ -1,8 +1,8 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 44`
+**Save format:** `SAVE_VERSION = 45`
 
-**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, The Reader of Marks, Clear the Mine, The Lost Explorer, Cold Iron and Rubbings.
+**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, The Reader of Marks, Clear the Mine, The Lost Explorer, Cold Iron, Rubbings, and The Fallen Brother.
 
 ## 0. Purpose and authority
 
@@ -43,6 +43,7 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | `AREA_ABBEY_INTERIORS` | 14 | House | The insides of the abbey's seven buildings (§7.15, 115x12) |
 | `AREA_STONEHAVEN_INTERIORS` | 15 | House | The insides of nine of Stonehaven's buildings (§7.16, 128x13) |
 | `AREA_STONEHAVEN_FORTRESS` | 16 | House | The Keep at the center of Stonehaven (§7.16, 30x13) |
+| `AREA_MALREC_CELLAR` | 17 | Dungeon | The laboratory under the abbey dormitory (§2.12, 14x15) |
 
 Each dungeon, the crystal cave, and the runic cave have their own area, map, area header, and passage
 table. A dedicated interior declares `handler_impl::AREA_EXIT<AREA>` for quest guidance across its
@@ -124,7 +125,7 @@ means no identity.
 | `NPC_LINUS` | 33 | Fixed character, wandering 16 pixels across, sprite row 35 | `LinusWestWalk` while bit 11 of `game.ticks` is clear, `LinusEastWalk` while it is set (2048 frames each). Walks between them where he can be seen, then wanders again |
 | `NPC_BENET` | 34 | Fixed character, wandering 24x8 pixels, sprite row 37 | `BenetHomes` |
 | `NPC_SIMEON` | 35 | Fixed character, standing and facing north, sprite row 36 | `SimeonAltar`, in the church before the altar |
-| `NPC_MATTHIAS` | 36 | Fixed character, standing and facing north, sprite row 37 | `MatthiasPews`, in the church between the pews |
+| `NPC_MATTHIAS` | 36 | Fixed character, standing and facing north, sprite row 37 | `MatthiasPews`, between the pews unless recruited (§2.12) |
 | `NPC_ODO` | 37 | Fixed character, standing and facing north, sprite row 34 | `OdoBellRope`, under the rope in the church's tower |
 | `NPC_GILBERT` | 38 | Fixed character, standing and facing west, sprite row 37 | `GilbertTable`, in the refectory |
 | `NPC_HUGH` | 39 | Fixed character, wandering 16 pixels across, sprite row 34 | `HughKitchen`, in the refectory's kitchen |
@@ -180,13 +181,14 @@ frame casts at most one actor, only off screen.
 | `QUEST_COLD_IRON` | 7 | `src/quests/cold_iron.h` | `FLAG_COLD_IRON_REPORTED` |
 | `QUEST_RUBBINGS` | 8 | `src/quests/rubbings.h` | `FLAG_RUBBINGS_REPORTED` |
 | `QUEST_READER_OF_MARKS` | 9 | `src/quests/reader_of_marks.h` | `FLAG_READER_REPORTED` |
+| `QUEST_FALLEN_BROTHER` | 10 | `src/quests/fallen_brother.h` | `FLAG_FALLEN_REPORTED` |
 
-`QUEST_ID_LIMIT = 10`. The Journal lists the tracked quest first, then the other active quests,
+`QUEST_ID_LIMIT = 11`. The Journal lists the tracked quest first, then the other active quests,
 then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
 
-The world flag indices are for save format 44.
+The world flag indices are for save format 45.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -239,7 +241,7 @@ The world flag indices are for save format 44.
 | 161 | `FLAG_MINE_LIGHTS_OUT_SOLVED` | All sixteen plates of the mine's lights-out board down at once | Opens the side gate and locks the board (§7.13) |
 | 162 | `FLAG_MINE_LIGHTS_OUT_LOOTED` | Opening the chest behind the side gate | The chest stays open and empty |
 | 163 | `FLAG_MINE_SHORTCUT` | Stepping on the plate of the rats' chamber | The plate stays down and the shortcut gate stays open |
-| 164–171 | `FLAG_ENEMY_LATE_FIRST` + 0–7 | Victory against an authored map enemy | Defeat slots for spawn indices 32–39, after the mine's flags. The rats' group is spawn 32 (bit 164), the sunken hall's spiders are spawns 33 and 34 (bits 165 and 166), the duel with Voss is spawn 35 (bit 167), which is the record that Voss was beaten (§6.5), the meadow mark is spawn 36 (bit 168), and the ruin slime is spawn 37 (bit 169) |
+| 164–171 | `FLAG_ENEMY_LATE_FIRST` + 0–7 | Victory against an authored map enemy | Defeat slots for spawn indices 32–39, after the mine's flags. The rats' group is spawn 32 (bit 164), the sunken hall's spiders are spawns 33 and 34 (bits 165 and 166), the duel with Voss is spawn 35 (bit 167), which is the record that Voss was beaten (§6.5), the meadow mark is spawn 36 (bit 168), the ruin slime is spawn 37 (bit 169), and the cellar slime and eye are spawns 38 and 39 (bits 170 and 171) |
 | 172 | `FLAG_EXPLORER_STARTED` | Nessa's request (`quest_start`) | The Lost Explorer active; shows and opens the way into the sunken hall; moves Nessa back to the barn |
 | 173 | `FLAG_SUNKEN_BLOCKS_SOLVED` | The push that sets the third block on a seal | Opens the block chamber's gate and holds the blocks on their seals; requires `EXPLORER_STARTED` |
 | 174 | `FLAG_SUNKEN_LIGHT_SOLVED` | The turn or push that lights both crystals | Opens the light chamber's gate and holds the mirrors and shutters; requires `SUNKEN_BLOCKS_SOLVED` |
@@ -266,9 +268,16 @@ The world flag indices are for save format 44.
 | 217 | `FLAG_READER_ODILE` | Pell names Odile, while asking | The marker leads to the inn; requires `READER_STARTED` |
 | 218 | `FLAG_READER_EDDA` | A townsperson, Odile or the notice names Edda, while asking | The marker leads to the Archive and replaces Odile's; requires `READER_STARTED` |
 | 219 | `FLAG_READER_REPORTED` | The first conversation with Edda | Completes the quest; requires `READER_STARTED` |
+| 220 | `FLAG_FALLEN_STARTED` | Oswin names the stolen book | Requires `RUBBINGS_REPORTED` |
+| 221 | `FLAG_FALLEN_CLUE` | Matthias recalls the footsteps | Requires `FALLEN_STARTED` |
+| 222 | `FLAG_FALLEN_STAIR` | Examine the scratches | Requires `FALLEN_CLUE` |
+| 223 | `FLAG_FALLEN_LIT` | Light the desk lock | Requires `FALLEN_STAIR` |
+| 224 | `FLAG_FALLEN_NOTEBOOK` | Read the notebook | Requires `FALLEN_LIT`. Enables Matthias's recruitment and dismissal record |
+| 225 | `FLAG_FALLEN_REPORTED` | Anselm identifies Venlor | Requires `FALLEN_NOTEBOOK`. Completes the quest |
+| 226–237 | `FLAG_MATTHIAS_RECORD_FIRST` + 0–11 | Dismiss Matthias | Level and perk ranks (§5.1). Recruiting him clears the record |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 138`,
-`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 220`. The flag set occupies 28 bytes, four bits of
+`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 238`. The flag set occupies 30 bytes, two bits of
 which are spare.
 The mine's skeleton, goblins, and rats are spawns 30, 31, and 32 (bits 152, 153, and 164).
 Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 the Stone Guardian's (§6.3).
@@ -317,7 +326,8 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current development format, 44. Format 44 adds the six townspeople of Stonehaven (`NPC_JOSS`–`NPC_CORIN`),
+  current development format, 45. Earlier saves are rejected. Format 45 adds the cellar map,
+  two enemy spawns, six quest flags, and Matthias's 12-bit record. Format 44 adds the six townspeople of Stonehaven (`NPC_JOSS`–`NPC_CORIN`),
   which move every enemy identity up by six, `QUEST_READER_OF_MARKS` and four world flags, which
   widen the flag set to 28 bytes. Format 43 adds `NPC_ULF`, `NPC_VOSS` and `NPC_EDDA`, which move
   every enemy identity up by three, `QUEST_COLD_IRON` and `QUEST_RUBBINGS`, twelve world flags and
@@ -573,7 +583,7 @@ the ruin waits for the traveler out of sight.
   that someone in Stonehaven may know of the monuments (Journal summary), which Bram and Garrick
   give as "southeast along the south road". The next quest is The Reader of Marks (§2.11).
 - **Save compatibility:** Spawn 37 uses reserved bit 169. Its defeat requires `RUINS_SEEN`.
-  Earlier version 44 saves with `RUINS_SEEN` alone keep their progress and skip this fight.
+  The reverse implication is unnecessary because the scene can precede combat.
 - **Invariants:** `WATCHMAN_REPORTED => RUINS_SEEN => GARRICK_AT_RUINS => GARRICK_LEADING =>
   (GARRICK_FOUND` and tower defeated`) => WATCHMAN_STARTED => TROUBLE_REPORTED`; the tower's two
   defeat bits are equal.
@@ -691,7 +701,7 @@ in hand (§7.17). The quest ends at the abbey, with Brother Anselm at `AnselmDes
 | After the reading | Talk to Edda after `RUBBINGS_SHOWN` | `farewell`; no state changes |
 | Anselm before | Talk to Anselm before `RUBBINGS_SHOWN` | His usual words (`dialog::abbey::anselm`) |
 | Anselm reads | Talk to Anselm after `RUBBINGS_SHOWN`, before `RUBBINGS_REPORTED` | `anselm_reads`; set `FLAG_RUBBINGS_REPORTED`; `anselm_asks`; the reward, whose panels show as soon as Anselm hands it over; `anselm_thanks`; set `FLAG_CUTSCENE_PENDING`, and `CUTSCENE_COPIES_TAKEN` follows |
-| After | Talk to Anselm after `RUBBINGS_REPORTED` | `anselm_after`; no state changes |
+| After | Talk to Anselm after `RUBBINGS_REPORTED` and before `FALLEN_NOTEBOOK` | `anselm_after`; no state changes |
 
 The marks may be copied in any order, and the quest gives no other lead: it ends with Anselm asking
 the traveler to say nothing until he has spoken with the abbot.
@@ -760,6 +770,30 @@ away: a looping route pins its actor to the pool wherever the traveler is (§7.1
   village inn, with the Odile lead) and `DEBUG_START_RUBBINGS_OFFER` (in the Archive, with the Edda
   lead; `docs/content_authoring.md#debug-starts`).
 
+### 2.12 `QUEST_FALLEN_BROTHER` — The Fallen Brother
+
+The [dialog](../assets/dialog/fallen_brother.md) and [quest](../src/quests/fallen_brother.cpp)
+follow Rubbings. Each flag in §1.4 requires its predecessor. The Journal tracks the quest from
+Oswin's first request until Anselm's reward. Repeating a conversation never repeats the reward.
+
+1. Talk to Oswin outside the church after `RUBBINGS_REPORTED`. He starts and selects the quest.
+   The marker points to `ChurchDoor`, then `MatthiasPews`. Matthias explains the footsteps.
+2. Follow `DormitoryDoor` to `DormitoryStair` (52,4). Press A facing the scratches after the clue.
+   The stair stays open. Walk onto it to enter at `MalrecCellarSpawn`, facing north. Walking south
+   onto `MalrecCellarExit` returns one tile south of the stair.
+3. Fight or avoid the two wanderers (§6.3). Read `MalrecCellarNotes` by the arch. The marker in
+   the cellar points to `MalrecCellarDesk`. A facing a mirror turns it. As in §7.4, an unsolved
+   visit uses transient bits 0–3 and resets on exit. Turn A, B, and C from rest, leaving D alone.
+   Light goes east, north, east, south, and west into the receptor. This unique arrangement locks
+   permanently. Use A at the desk to read the notebook. No inventory slot is required.
+4. From now on, talk to Matthias at the pews to recruit him (§5.1). Declining, a full party,
+   and dismissal all leave the offer available. His presence and both fights are optional.
+5. The arrow leads out of the cellar and dormitory, through `ScriptoriumDoor`, and to
+   `AnselmDesk`. Talk to Anselm for **35 XP per party member and 70 G** once. He directs Alden
+   to Edda. Her Archive reply ends the available story. The map search belongs to quest 8.
+
+See [debug starts](content_authoring.md#debug-starts) for each step and both party sizes.
+
 ## 3. NPC conversations and signs
 
 | Target | Result |
@@ -777,7 +811,7 @@ away: a looping route pins its actor to the pool wherever the traveler is (§7.1
 | Maren, the shop counter | The shop (§4.4) |
 | Corwin, the inn counter, the inn's beds | The inn (§4.4) |
 | Isolde, Fenn, Odile | A few words each (`dialog::inn::<name>`); no state changes, except that Odile, asked about the marks while `READER_STARTED` is set and `READER_REPORTED` is not, names Edda (§2.11). Odile speaks of a shrine near the village whose writing ordinary light would not show. Isolde speaks of the open bridge after `TROUBLE_REPORTED` |
-| Oswin, Perrin, Hollis, Wendel, Colm, Ambrose, Linus, Benet, Simeon, Matthias, Odo, Gilbert, Hugh, Fabian, Anselm, Bede, Cuthbert | A few words each (`dialog::abbey::<name>`); no state changes. Anselm also reads the copies of a traveler sent by Edda (§2.10) |
+| Oswin, Perrin, Hollis, Wendel, Colm, Ambrose, Linus, Benet, Simeon, Matthias, Odo, Gilbert, Hugh, Fabian, Anselm, Bede, Cuthbert | A few words each (`dialog::abbey::<name>`); no state changes. Anselm reads the copies (§2.10). Oswin, Matthias, and Anselm have quest conversations in §2.12 |
 | Tilda, Rook, Willa, Hamlin, Petra | A few words each (`dialog::village::<name>`); no state changes. Petra speaks of something heavy scraping inside the abandoned house. Rook answers the bat's hunt from `TROUBLE_STARTED` and its end from `TROUBLE_REPORTED`; Willa speaks of prowlers by the mine while the clearing's creatures live; Hamlin speaks of the open bridge after `TROUBLE_REPORTED` |
 | Boulders | §7.1; the cave's boulder, §7.3 |
 | The laser vault's plaque and fixed mirror | §7.4 |
@@ -1020,8 +1054,9 @@ A reservation is saved and lasts until the party sleeps. The next night must be 
   `[Easy]`. Leap, Arc, and Flank are marked `[Hard]`.
 - Party capacity: **4**. Identities are unique. A recruit begins at full derived HP/AP and level 1.
 - **Companions** (`src/game.cpp`): Garrick, `MOVEMENT_CHARGE` / `ATTACK_REACH`;
-  Brenna, `MOVEMENT_VAULT` / `ATTACK_IMPACT`; Jory, `MOVEMENT_LEAP` / `ATTACK_SHOOT`; and Voss,
-  `MOVEMENT_GLIDE` / `ATTACK_RECOIL`. Brenna can join only after `FLAG_MINE_QUEST_REPORTED`, Jory only
+  Brenna, `MOVEMENT_VAULT` / `ATTACK_IMPACT`; Jory, `MOVEMENT_LEAP` / `ATTACK_SHOOT`; Voss,
+  `MOVEMENT_GLIDE` / `ATTACK_RECOIL`; and Matthias, `MOVEMENT_STEP` / `ATTACK_BLAST`.
+  Matthias requires `FLAG_FALLEN_NOTEBOOK`. Brenna can join only after `FLAG_MINE_QUEST_REPORTED`, Jory only
   after `FLAG_EXPLORER_THANKED`, and Voss only after the duel with him is won (§6.5).
 - **Dismissal** (Party panel, only for companions, `party_dismiss`) sends the companion home and
   returns their equipment to the party. Each 12-bit record holds the level (bits 0–3, zero for an
@@ -1380,6 +1415,8 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 | **35 / 88** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
 | **36 / 89** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
 | **37 / 90** | `RuinsMark` | No map actor, triggered by the ruin scene (§2.6), `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, world boards |
+| **38 / 91** | `MalrecCellarSlime` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, dungeon boards |
+| **39 / 92** | `MalrecCellarEye` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_FLOATING_EYE` ×1, dungeon boards |
 
 Careful-player win rates for the spiders on the dungeon boards, from `tools/simulate_balance.py
 --enemies giant_spider+giant_spider --fields
@@ -1447,7 +1484,7 @@ has no quest. Alden fights him alone, and winning the duel makes him a companion
 ## 7. Environmental mechanics, puzzles and world objects
 
 The `Companion Exclusions` layers keep companions off the boulder gate, both Lights Out boards,
-the runic cave's sliding-stone board, and the laser vault floor. The inscription shrine also
+the runic cave's sliding-stone board, the laser vault floor, and the cellar mirror room. The inscription shrine also
 excludes the lantern trail, hidden wall, cursed floor, and seal hall. The dresser's slide, the
 barn crate and hatch, and the cellar's saw rails are kept clear so those mechanisms stay visible.
 The sunken hall excludes its block chamber, its light chamber, its nine plates and the web arch.
@@ -1973,8 +2010,7 @@ south road ends. Its brothers are in §1.2 and their content is in `src/logic/ar
   and four houses along the lane. Facing any of the seven doors and pressing A enters that building,
   at any time, and walking onto its exit returns in front of the door (§1.1).
 - **Inside.** Each building is a room or two of `AREA_ABBEY_INTERIORS`
-  (`assets/maps/abbey_interiors.tmx`, the house tileset). The furnishings are scenery: none responds
-  to A or changes state, and no bed rests the party.
+  (`assets/maps/abbey_interiors.tmx`, the house tileset). The scratches beside the last dormitory bed hide a stair (§2.12). No bed rests the party.
 
   | Building | Door (column, row) | Inside | Brothers within |
   |---|---|---|---|
@@ -1987,8 +2023,8 @@ south road ends. Its brothers are in §1.2 and their content is in `src/logic/ar
   | `Infirmary` | 40, 115 | Three sickbeds and an herb store | Cuthbert |
 - **Grounds.** A paved court with a fountain, a vegetable garden, a graveyard, and beehives. The
   tiles are scenery: none responds to A, changes state, or blocks sight or saving.
-- **No content hooks.** The abbey has no quest, encounter, chest, sign, flag, or service. Saving is
-  allowed on its grounds and inside, and the song is `MUSIC_PEACEFUL` in both. The nearest encounter
+- **Cellar.** The laboratory plays `MUSIC_CAVE` and disables saving. Elsewhere saving is
+  allowed on its grounds and inside, and the song is `MUSIC_PEACEFUL` in both. The nearest outdoor encounter
   spawn, `WestMeadowWolves`, is nine rows
   north of the abbey, and its 6-tile home leash ends short of it.
 

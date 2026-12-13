@@ -80,4 +80,15 @@ void laser_vault_show_beam();
 // Turns a mirror of the unsolved vault, and solves it when the beam then reaches the receptor.
 void laser_vault_turn_mirror(uint8_t mirror);
 
+inline constexpr LaserMirror CELLAR_TURNING[] = {
+    {positions::MalrecCellarMirrorA, MIRROR_BACKSLASH},
+    {positions::MalrecCellarMirrorB, MIRROR_BACKSLASH},
+    {positions::MalrecCellarMirrorC, MIRROR_SLASH},
+    {positions::MalrecCellarMirrorD, MIRROR_SLASH},
+};
+inline constexpr uint8_t CELLAR_MIRROR_COUNT = sizeof(CELLAR_TURNING) / sizeof(CELLAR_TURNING[0]);
+
+void cellar_show_beam();
+void cellar_turn_mirror(uint8_t mirror);
+
 #endif

@@ -305,7 +305,42 @@ static void debug_start_rubbings_anselm() {
     stand_by(positions::AnselmDesk, 0, 1, NORTH);
 }
 
+static void start_fallen(DEBUG_START_POINT point) {
+    start_past_the_guardian();
+    for(FLAG flag : {FLAG_READER_STARTED, FLAG_READER_EDDA, FLAG_READER_REPORTED,
+                     FLAG_RUBBINGS_STARTED, FLAG_RUBBED_EAST, FLAG_RUBBED_OAK, FLAG_RUBBED_QUARRY,
+                     FLAG_RUBBED_RUINS, FLAG_RUBBINGS_SHOWN, FLAG_RUBBINGS_REPORTED})
+        game.set_flag(flag);
+    if(point == DEBUG_START_FALLEN_OSWIN)
+        return;
+    game.set_flag(FLAG_FALLEN_STARTED);
+    if(point >= DEBUG_START_FALLEN_SEARCH)
+        game.set_flag(FLAG_FALLEN_CLUE);
+    if(point >= DEBUG_START_FALLEN_STAIR)
+        game.set_flag(FLAG_FALLEN_STAIR);
+    if(point >= DEBUG_START_FALLEN_MIRRORS) {
+        game.set_flag(enemy_defeated_flag_at(CELLAR_SLIME_SPAWN));
+        game.set_flag(enemy_defeated_flag_at(CELLAR_EYE_SPAWN));
+    }
+    if(point >= DEBUG_START_FALLEN_DESK)
+        game.set_flag(FLAG_FALLEN_LIT);
+    if(point >= DEBUG_START_FALLEN_RECRUIT)
+        game.set_flag(FLAG_FALLEN_NOTEBOOK);
+    if(point == DEBUG_START_FALLEN_EDDA)
+        game.set_flag(FLAG_FALLEN_REPORTED);
+    else
+        quest_select(QUEST_FALLEN_BROTHER);
+}
+
+void debug_start_malrec_cellar() {
+    start_fallen(DEBUG_START_MALREC_CELLAR);
+    arrive<positions::DormitoryStair>();
+}
+
 RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
+    if(point >= DEBUG_START_FALLEN_OSWIN && point <= DEBUG_START_FALLEN_EDDA &&
+       point != DEBUG_START_MALREC_CELLAR)
+        start_fallen(point);
     if(point >= DEBUG_START_GUARDIAN_UNPREPARED)
         start_at_guardian(point);
     else if(point >= DEBUG_START_TROUBLE_OFFER)
@@ -368,6 +403,41 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
         case DEBUG_START_RUBBINGS_ANSELM:
             debug_start_rubbings_anselm();
             break;
+        case DEBUG_START_FALLEN_OSWIN:
+            stand_by(positions::OswinChurchDoor, 0, 1, NORTH);
+            break;
+        case DEBUG_START_FALLEN_FULL:
+            game.set_flag(FLAG_MINE_QUEST_STARTED);
+            game.set_flag(FLAG_MINE_QUEST_REPORTED);
+            for(uint8_t spawn : {MINE_SKELETON_SPAWN, MINE_GOBLIN_SPAWN, MINE_RATS_SPAWN})
+                game.set_flag(enemy_defeated_flag_at(spawn));
+            party_add(party_new_member(NPC_GARRICK, MOVEMENT_CHARGE, ATTACK_REACH));
+            party_add(party_new_member(NPC_ELIZA, MOVEMENT_STEP, ATTACK_SHOOT));
+            party_add(party_new_member(NPC_BRENNA, MOVEMENT_VAULT, ATTACK_IMPACT));
+            [[fallthrough]];
+        case DEBUG_START_FALLEN_MATTHIAS:
+        case DEBUG_START_FALLEN_RECRUIT:
+            stand_by(positions::MatthiasPews, 1, 0, WEST);
+            break;
+        case DEBUG_START_FALLEN_SEARCH:
+        case DEBUG_START_FALLEN_STAIR:
+            stand_by(positions::DormitoryStair, 0, 1, NORTH);
+            break;
+        case DEBUG_START_MALREC_CELLAR:
+            debug_start_malrec_cellar();
+            break;
+        case DEBUG_START_FALLEN_MIRRORS:
+            stand_by(positions::MalrecCellarMirrorA, 0, 1, NORTH);
+            break;
+        case DEBUG_START_FALLEN_DESK:
+            stand_by(positions::MalrecCellarDesk, 0, 1, NORTH);
+            break;
+        case DEBUG_START_FALLEN_ANSELM:
+            stand_by(positions::AnselmDesk, 0, 1, NORTH);
+            break;
+        case DEBUG_START_FALLEN_EDDA:
+            stand_by(positions::EddaTable, 0, 1, NORTH);
+            break;
         case DEBUG_START_EXPLORER_OFFER:
             start_in_quests(DEBUG_START_WATCHMAN_BRIDGE);
             stand_by(positions::NessaPost, 0, 3, NORTH);
@@ -419,7 +489,8 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
         case DEBUG_START_GUARDIAN_EVEN:
         case DEBUG_START_GUARDIAN_VETERAN:
         case DEBUG_START_GUARDIAN_COMPANION:
-            // Start outside the guardian's wake-up range so the party can prepare before approaching.
+            // Start outside the guardian's wake-up range so the party can prepare before
+            // approaching.
             stand_by(positions::LandslideNorth, 0, -1, SOUTH);
             break;
         default:

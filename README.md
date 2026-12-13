@@ -341,7 +341,11 @@ their own, all but the first on a map of their own.
 The player collides with their 16x16 square, and puzzle logic moves them tile by tile. See
 [static objects](docs/essential_npcs.md#static-objects).
 
-**This development build requires save version 37.** Dismissed companions' records keep
+After Rubbings, talk to Oswin outside the abbey church to start **The Fallen Brother**.
+Explore Malrec's cellar, recover his notebook, and recruit Brother Matthias at the pews.
+[Debug starts](docs/content_authoring.md#debug-starts) cover each step.
+
+**This development build requires save version 45.** Dismissed companions' records keep
 their level and perk ranks.
 The live, pointer-free `Game` struct is saved directly from AVM's `.saved` prefix, including 40 defeated-enemy
 bits, the shared two-byte respawn countdown and the 64 transient bits of the current visit to an

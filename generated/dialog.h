@@ -184,6 +184,69 @@ DIALOG_BEAT void farewell();
 
 } // namespace cold_iron
 
+namespace fallen_brother {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Fallen Brother");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Malrec stole a book of summoning spells from the abbey. Brother Matthias studied "
+             "with him. I'll find him between the pews in the church.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_stair() {
+    return F("Matthias heard footsteps under the dormitory. Malrec slept in the last bed on the "
+             "right. I should examine the floor beside it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_cellar() {
+    return F("A hidden stair leads down from the east end of the dormitory. Malrec left his "
+             "experiments running.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_book() {
+    return F("Malrec drew an island castle and a fifth seal in his notebook. Anselm might know "
+             "the castle. Matthias will want to see this, too.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("Malrec is hiding at Venlor. He's still looking for the fifth seal. Anselm sent me "
+             "to Edda at the Stonehaven Archive for a map.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* pews() {
+    return F("Find Matthias in the church");
+}
+DIALOG_BEAT constexpr char const PROGMEM* scratches() {
+    return F("Inspect the dormitory floor");
+}
+DIALOG_BEAT constexpr char const PROGMEM* mirrors() {
+    return F("Light the lock in the cellar");
+}
+DIALOG_BEAT constexpr char const PROGMEM* desk() {
+    return F("Read Malrec's notebook");
+}
+DIALOG_BEAT constexpr char const PROGMEM* report() {
+    return F("Show Anselm the notebook");
+}
+DIALOG_BEAT constexpr char const PROGMEM* notes() {
+    return F("Experiment 12. Can a slime live in a cage? Yes. Can it get out? Also yes. Turn the "
+             "mirrors to light the desk lock.");
+}
+DIALOG_BEAT void oswin();
+DIALOG_BEAT void reminder();
+DIALOG_BEAT void clue();
+DIALOG_BEAT void search();
+DIALOG_BEAT void locked();
+DIALOG_BEAT void notebook();
+DIALOG_BEAT void found();
+DIALOG_BEAT bool recruit();
+DIALOG_BEAT void full();
+DIALOG_BEAT void decline();
+DIALOG_BEAT void join();
+DIALOG_BEAT void anselm();
+DIALOG_BEAT void next();
+DIALOG_BEAT void archive();
+DIALOG_BEAT void oswin_after();
+DIALOG_BEAT void directions();
+
+} // namespace fallen_brother
+
 namespace giant_rat {
 
 DIALOG_BEAT constexpr char const PROGMEM* title() {

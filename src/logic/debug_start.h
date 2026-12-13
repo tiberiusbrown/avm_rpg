@@ -39,6 +39,18 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_RUBBINGS_QUARRY, // East of the quarry's mark, with two copied.
     DEBUG_START_RUBBINGS_RUINS,  // East of the ruin's mark, with three copied: the last.
     DEBUG_START_RUBBINGS_ANSELM, // In the scriptorium, facing Anselm with all four copies read.
+    // The Fallen Brother, in story order.
+    DEBUG_START_FALLEN_OSWIN,    // Face Oswin outside the church after Rubbings.
+    DEBUG_START_FALLEN_MATTHIAS, // Ask Matthias about Malrec.
+    DEBUG_START_FALLEN_SEARCH,   // Inspect the scratches beside the last bed.
+    DEBUG_START_FALLEN_STAIR,    // Walk north down the revealed stair.
+    DEBUG_START_MALREC_CELLAR,   // Just inside, both creatures alive.
+    DEBUG_START_FALLEN_MIRRORS,  // Face the first mirror with the gallery clear.
+    DEBUG_START_FALLEN_DESK,     // Open the lit desk.
+    DEBUG_START_FALLEN_RECRUIT,  // Offer Matthias a place in the party.
+    DEBUG_START_FALLEN_FULL,     // Face Matthias with all four slots occupied.
+    DEBUG_START_FALLEN_ANSELM,   // Hand over the notebook.
+    DEBUG_START_FALLEN_EDDA,     // Ask Edda about the map.
     // Points in The Lost Explorer, in story order.
     DEBUG_START_EXPLORER_OFFER,    // In the village near Nessa, who paces outside the barn.
     DEBUG_START_EXPLORER_RETURN,   // South of the village, back from the ruin, as Nessa waits.
@@ -65,7 +77,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_SUNKEN_HALL;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_FALLEN_OSWIN;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.
@@ -78,6 +90,7 @@ void debug_start_barn();
 void debug_start_barn_cellar();
 void debug_start_southern_mine();
 void debug_start_sunken_hall();
+void debug_start_malrec_cellar();
 // Begin at the chosen debug start. DEBUG_START_NONE does nothing.
 void debug_start(DEBUG_START_POINT point);
 

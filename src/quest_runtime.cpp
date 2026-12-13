@@ -10,6 +10,7 @@
 #include "logic/area_village.h"
 #include "logic/area_village_caves.h"
 #include "logic/area_laser_vault.h"
+#include "logic/area_malrec_cellar.h"
 #include "logic/area_inscription_shrine.h"
 #include "logic/area_crystal_cave.h"
 #include "logic/area_runic_cave.h"

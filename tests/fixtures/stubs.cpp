@@ -2,6 +2,11 @@
 #include "logic/story.h"
 #include "quests/reader_of_marks.h"
 
+void fallen_oswin() {}
+void fallen_matthias() {}
+void fallen_search() {}
+void fallen_desk() {}
+
 void story_update() {}
 
 bool story_class_choice_due() {

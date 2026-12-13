@@ -25,7 +25,7 @@ by_symbol = {m.symbol: m for m in maps}
 assert set(by_symbol) == {
     "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "LASER_VAULT",
     "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE", "BARN", "BARN_CELLAR", "SOUTHERN_MINE",
-    "SUNKEN_HALL", "ABBEY_INTERIORS", "STONEHAVEN_INTERIORS", "STONEHAVEN_FORTRESS"}
+    "SUNKEN_HALL", "ABBEY_INTERIORS", "STONEHAVEN_INTERIORS", "STONEHAVEN_FORTRESS", "MALREC_CELLAR"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -1930,8 +1930,22 @@ def dungeon_tile(x, y):
     return dungeons.tiles[dungeons.data[y * dungeons.width + x]]
 
 
+# Both cellar rooms, including the arch between them, can be traversed before the lock opens.
+lab = by_symbol["MALREC_CELLAR"]
+assert lab.tileset == "dungeon"
+lab_floor = standing_tiles(Ground(lab).walk(position("MalrecCellarSpawn")))
+assert clear_tiles(lab) <= lab_floor
+for marker in ("Desk", "Notes", "MirrorA", "MirrorB", "MirrorC", "MirrorD"):
+    x, y = position("MalrecCellar" + marker)
+    assert any(cell in lab_floor for cell in ((x-1, y), (x+1, y), (x, y-1), (x, y+1))), marker
+
 # The puzzle's geometry as the C++ declares it, which the beam is worked out from.
 vault_logic = (ROOT / "src/logic/laser_vault.h").read_text()
+
+
+for marker, facing in re.findall(r"\{positions::(MalrecCellarMirror\w+), MIRROR_(SLASH|BACKSLASH)\}", vault_logic):
+    x, y = position(marker)
+    assert lab.tiles[lab.data[y * lab.width + x]]["symbol"] == f"MIRROR_{facing}", marker
 
 
 def declared(name):
@@ -1940,7 +1954,7 @@ def declared(name):
 
 
 turning = [(position(marker), facing) for marker, facing in
-           re.findall(r"\{positions::(\w+), MIRROR_(SLASH|BACKSLASH)\}", vault_logic)]
+           re.findall(r"\{positions::(LaserVaultMirror\w+), MIRROR_(SLASH|BACKSLASH)\}", vault_logic)]
 mirrors = [cell for cell, _ in turning]
 fixed, blockers = declared("LASER_VAULT_FIXED"), declared("LASER_VAULT_BLOCKERS")
 source, receptor = position("LaserVaultSource"), position("LaserVaultReceptor")

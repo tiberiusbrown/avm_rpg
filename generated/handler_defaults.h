@@ -41,6 +41,12 @@ EmptyHandler barn_crate_aside(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler barn_hatch(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler cellar_beam(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler cellar_desk(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler cellar_mirror(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler crystal_cave_pulse_crystal(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler crystal_cave_shockwaves(Tag<POS, STAGE>) { return {}; }
@@ -66,6 +72,8 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler decor_scorch_south_east(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler decor_scorch_south_west(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler dormitory_stair(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler enter_house(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -171,6 +179,30 @@ void dispatch_barn_hatch() {
     barn_hatch(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_cellar_beam() {
+    return authored_handler<decltype(cellar_beam(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_cellar_beam() {
+    cellar_beam(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_cellar_desk() {
+    return authored_handler<decltype(cellar_desk(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_cellar_desk() {
+    cellar_desk(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_cellar_mirror() {
+    return authored_handler<decltype(cellar_mirror(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_cellar_mirror() {
+    cellar_mirror(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_crystal_cave_pulse_crystal() {
     return authored_handler<decltype(crystal_cave_pulse_crystal(Tag<POS, STAGE>{}))>;
 }
@@ -273,6 +305,14 @@ constexpr bool implemented_decor_scorch_south_west() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_decor_scorch_south_west() {
     decor_scorch_south_west(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_dormitory_stair() {
+    return authored_handler<decltype(dormitory_stair(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_dormitory_stair() {
+    dormitory_stair(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_enter_house() {
@@ -606,6 +646,15 @@ struct Handler {
     void barn_hatch() {
         handler_impl::dispatch_barn_hatch<POS, STAGE>();
     }
+    void cellar_beam() {
+        handler_impl::dispatch_cellar_beam<POS, STAGE>();
+    }
+    void cellar_desk() {
+        handler_impl::dispatch_cellar_desk<POS, STAGE>();
+    }
+    void cellar_mirror() {
+        handler_impl::dispatch_cellar_mirror<POS, STAGE>();
+    }
     void crystal_cave_pulse_crystal() {
         handler_impl::dispatch_crystal_cave_pulse_crystal<POS, STAGE>();
     }
@@ -644,6 +693,9 @@ struct Handler {
     }
     void decor_scorch_south_west() {
         handler_impl::dispatch_decor_scorch_south_west<POS, STAGE>();
+    }
+    void dormitory_stair() {
+        handler_impl::dispatch_dormitory_stair<POS, STAGE>();
     }
     void enter_house() {
         handler_impl::dispatch_enter_house<POS, STAGE>();

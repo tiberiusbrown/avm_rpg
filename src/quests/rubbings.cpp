@@ -1,6 +1,7 @@
 #include "quests/rubbings.h"
 
 #include "dialog.h"
+#include "quests/fallen_brother.h"
 #include "logic/story.h"
 #include "logic/village_services.h"
 #include "npc.h"
@@ -10,7 +11,7 @@
 static constexpr uint8_t RUBBINGS_EXPERIENCE = 30, RUBBINGS_GOLD = 60;
 
 // Edda gives the paper and charcoal to a traveler who will copy the marks.
-RPG_NOINLINE static void offer_the_kit() {
+static inline void offer_the_kit() {
     if(dialog::rubbings::offer()) {
         dialog::rubbings::accept();
         quest_start(QUEST_RUBBINGS);
@@ -51,11 +52,16 @@ RPG_NOINLINE bool rubbings_talk(NPC_ID id) {
         // The first word with Edda ends the search for someone who can read the marks, and she
         // goes on to the paper and charcoal in the same conversation.
         reader_of_marks_met_edda();
-        talk_to_edda();
+        if(game.get_flag(FLAG_FALLEN_REPORTED))
+            dialog::fallen_brother::archive();
+        else
+            talk_to_edda();
         return true;
     }
     if(id == NPC_ANSELM && game.get_flag(FLAG_RUBBINGS_SHOWN)) {
-        if(game.get_flag(FLAG_RUBBINGS_REPORTED))
+        if(game.get_flag(FLAG_FALLEN_NOTEBOOK))
+            fallen_anselm();
+        else if(game.get_flag(FLAG_RUBBINGS_REPORTED))
             dialog::rubbings::anselm_after();
         else
             anselm_reads();

@@ -16,6 +16,7 @@ constexpr MUSIC_TRACK area_music(uint8_t area) {
         case AREA_WATCHTOWER:
             return MUSIC_PEACEFUL;
         case AREA_VILLAGE_CAVES: return MUSIC_CAVE;
+        case AREA_MALREC_CELLAR:
         case AREA_LASER_VAULT:
             return MUSIC_CAVE;
         case AREA_INSCRIPTION_SHRINE:

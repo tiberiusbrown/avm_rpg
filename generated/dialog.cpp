@@ -288,6 +288,119 @@ void farewell() {
 
 } // namespace cold_iron
 
+namespace fallen_brother {
+
+void oswin() {
+    ::dialog_show(NPC_OSWIN, F("Malrec was a pupil here. He was a remarkably gifted young man. "
+                               "Such a shame."));
+    ::dialog_show(NPC_ALDEN, F("What did he do?"));
+    ::dialog_show(NPC_OSWIN, F("He turned Brother Gilbert into a frog."));
+    ::dialog_show(NPC_ALDEN, F("Oh."));
+    ::dialog_show(NPC_OSWIN, F("Three times."));
+    ::dialog_show(NPC_OSWIN, F("The day he left, a book of summoning spells vanished from our "
+                               "library."));
+    ::dialog_show(NPC_OSWIN, F("Would you look into it? Brother Matthias studied with him. He's "
+                               "usually at prayer in the church."));
+}
+
+void reminder() {
+    ::dialog_show(NPC_OSWIN, F("Matthias is inside, between the pews. Give him a moment. "
+                               "Sometimes he's quite a long way away."));
+}
+
+void clue() {
+    ::dialog_show(NPC_MATTHIAS, F("Malrec? We used to stay up all night trying to make a candle "
+                                  "burn underwater."));
+    ::dialog_show(NPC_ALDEN, F("Did it work?"));
+    ::dialog_show(NPC_MATTHIAS, F("Once. We set the pond on fire."));
+    ::dialog_show(NPC_MATTHIAS, F("He kept working after I went to bed. I'd hear his footsteps "
+                                  "right under my pillow."));
+    ::dialog_show(NPC_ALDEN, F("The dormitory has a cellar?"));
+    ::dialog_show(NPC_MATTHIAS, F("No. Oh. That is odd."));
+    ::dialog_show(NPC_MATTHIAS, F("Try the dormitory southwest of the church. His bed was the "
+                                  "last on the right. Check the floor beside it."));
+}
+
+void search() {
+    ::dialog_show(NPC_ALDEN, F("These scratches lead under the bed. One loose board and... "
+                               "stairs!"));
+}
+
+void locked() {
+    ::dialog_show(NPC_ALDEN, F("A crystal lock. I need to turn the mirrors to get the light over "
+                               "here."));
+}
+
+void notebook() {
+    ::dialog_show(NPC_ALDEN, F("Malrec's notebook. \"My Plan for World Domination.\""));
+    ::dialog_show(NPC_ALDEN, F("\"Step one. Summon an enormous dragon.\" He's underlined "
+                               "\"enormous\" six times."));
+    ::dialog_show(NPC_ALDEN, F("There's a drawing of a castle on an island. Tall spires, a "
+                               "wooden bridge..."));
+    ::dialog_show(NPC_ALDEN, F("Four seals crossed out. And a much bigger fifth one. \"FIND THIS "
+                               "ONE!\""));
+    ::dialog_show(NPC_ALDEN, F("I'll show Anselm in the scriptorium. I should tell Matthias at "
+                               "the church, too."));
+}
+
+void found() {
+    ::dialog_show(NPC_ALDEN, F("I've got the notebook."));
+}
+
+bool recruit() {
+    ::dialog_show(NPC_MATTHIAS, F("He used to draw those dragons in the margins of my books. I "
+                                  "thought he just liked dragons."));
+    ::dialog_show(NPC_MATTHIAS, F("I'd like to help put this right. I've been practicing a few "
+                                  "spells of my own."));
+    ::dialog_show(NPC_ALDEN, F("Are they safe?"));
+    ::dialog_show(NPC_MATTHIAS, F("Considerably safer than Malrec's."));
+    return ::dialog_ask(NPC_MATTHIAS, F("Shall I come with you?"));
+}
+
+void full() {
+    ::dialog_show(NPC_MATTHIAS, F("I'd like to help. Come back to the pews when you've room for "
+                                  "a spellcaster."));
+}
+
+void decline() {
+    ::dialog_show(NPC_MATTHIAS, F("I'll be here. Now, where did I put that candle?"));
+}
+
+void join() {
+    ::dialog_show(NPC_MATTHIAS, F("I'll bring the dry matches."));
+}
+
+void anselm() {
+    ::dialog_show(NPC_ANSELM, F("Those spires! That's Venlor, the castle on the island to the "
+                                "northeast. So that's where Malrec's hiding."));
+    ::dialog_show(NPC_ALDEN, F("What about this last seal?"));
+    ::dialog_show(NPC_ANSELM, F("He's still looking for it. If we get there first, we can stop "
+                                "him breaking it."));
+    ::dialog_show(NPC_ANSELM, F("The castle can wait. Ask Edda at the Stonehaven Archive for a "
+                                "map of the five seals."));
+}
+
+void next() {
+    ::dialog_show(NPC_ANSELM, F("Edda keeps the maps at the Archive in Stonehaven. Find that "
+                                "fifth seal before Malrec does."));
+}
+
+void archive() {
+    ::dialog_show(NPC_EDDA, F("A map of the five seals? I'll have to look in the vault."));
+}
+
+void oswin_after() {
+    ::dialog_show(NPC_OSWIN, F("If you find that book, please keep it well away from Brother "
+                               "Gilbert."));
+}
+
+void directions() {
+    ::dialog_show(NPC_MATTHIAS, F("Look beside the last bed on the right in the dormitory, "
+                                  "southwest of the church."));
+}
+
+} // namespace fallen_brother
+
 namespace giant_rat {
 
 void greeting() {
@@ -894,7 +1007,8 @@ void copies_charge() {
 }
 
 void anselm_after() {
-    ::dialog_show(NPC_ANSELM, F("Malrec was one of my pupils. I wish he'd stuck to copying books."));
+    ::dialog_show(NPC_ANSELM, F("Malrec was one of my pupils. I wish he'd stuck to copying "
+                                "books. Talk to Father Oswin at the church door."));
 }
 
 } // namespace rubbings

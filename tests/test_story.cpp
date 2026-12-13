@@ -2841,6 +2841,126 @@ static void debug_starts() {
         CHECK(story_cutscene_due() == CUTSCENE_COPIES_TAKEN);
     }
 
+    {
+        using namespace positions;
+        namespace lines = dialog::fallen_brother;
+        constexpr QUEST_ID quest = QUEST_FALLEN_BROTHER;
+        TilePos marker;
+        begin(DEBUG_START_FALLEN_OSWIN);
+        CHECK(quest_status(quest) == QUEST_NOT_STARTED && !party_recruit(NPC_MATTHIAS));
+        game_update(0, BTN_A);
+        CHECK(quest_selected() == quest && quest_status(quest) == QUEST_ACTIVE);
+        CHECK(quest_exploration_marker(marker) && marker == ChurchDoor);
+        reload();
+
+        begin(DEBUG_START_FALLEN_MATTHIAS);
+        CHECK(quest_exploration_marker(marker) && marker == MatthiasPews);
+        game_update(0, BTN_A);
+        CHECK(game.get_flag(FLAG_FALLEN_CLUE) && !party_recruit(NPC_MATTHIAS));
+        CHECK(quest_exploration_marker(marker) && marker == ChurchExit);
+
+        begin(DEBUG_START_FALLEN_SEARCH);
+        CHECK(quest_exploration_marker(marker) && marker == DormitoryStair);
+        game.clear_flag(FLAG_FALLEN_CLUE);
+        game_update(0, BTN_A);
+        CHECK(!game.get_flag(FLAG_FALLEN_STAIR));
+        game.set_flag(FLAG_FALLEN_CLUE);
+        frame();
+        game_update(0, BTN_A);
+        CHECK(game.get_flag(FLAG_FALLEN_STAIR));
+        reload();
+
+        begin(DEBUG_START_FALLEN_STAIR);
+        walk_out(BTN_UP);
+        CHECK(game.area == AREA_MALREC_CELLAR && game.player_is_on_tile(MalrecCellarSpawn));
+        CHECK(quest_exploration_marker(marker) && marker == MalrecCellarDesk);
+        walk_out(BTN_DOWN);
+        CHECK(faces(beside(DormitoryStair, 0, 1), SOUTH));
+
+        begin(DEBUG_START_MALREC_CELLAR);
+        CHECK(game.player_is_on_tile(MalrecCellarSpawn));
+        for(uint8_t spawn : {CELLAR_SLIME_SPAWN, CELLAR_EYE_SPAWN})
+            CHECK(!game.get_flag(enemy_defeated_flag_at(spawn)));
+
+        CHECK(!scene_allows_saving());
+        story_stub_reset(BATTLE_VICTORY);
+        fight_beside(beside(MalrecCellarSlime, 0, 1), &BATTLE_CELLAR_SLIME);
+        CHECK(game.get_flag(enemy_defeated_flag_at(CELLAR_SLIME_SPAWN)));
+        CHECK(!game.get_flag(enemy_defeated_flag_at(CELLAR_EYE_SPAWN)));
+        fight_beside(beside(MalrecCellarEye, 0, 1), &BATTLE_CELLAR_EYE);
+        CHECK(game.get_flag(enemy_defeated_flag_at(CELLAR_EYE_SPAWN)));
+
+        begin(DEBUG_START_FALLEN_MIRRORS);
+        CHECK(faces(beside(MalrecCellarMirrorA, 0, 1), NORTH));
+        press_from(beside(MalrecCellarDesk, 0, 1), NORTH);
+        CHECK(spoke(lines::locked) && !game.get_flag(FLAG_FALLEN_NOTEBOOK));
+        // The last mirror is already right. Turn the other three in beam order.
+        for(auto mirror : {MalrecCellarMirrorA, MalrecCellarMirrorB, MalrecCellarMirrorC}) {
+            CHECK(!game.get_flag(FLAG_FALLEN_LIT));
+            walk_to(MalrecCellarMirrorA.x - 1, mirror.y + 1);
+            walk_to(mirror.x, mirror.y + 1);
+            game.player.facing = NORTH;
+            game_update(0, BTN_A);
+        }
+        CHECK(game.get_flag(FLAG_FALLEN_LIT));
+        walk_to(MalrecCellarMirrorA.x - 1, MalrecCellarDesk.y + 1);
+        walk_to(MalrecCellarSpawn.x, MalrecCellarSpawn.y);
+        walk_out(BTN_DOWN);
+        reload();
+        walk_out(BTN_UP);
+        CHECK(game.get_flag(FLAG_FALLEN_LIT));
+
+        begin(DEBUG_START_FALLEN_DESK);
+        game_update(0, BTN_A);
+        CHECK(game.get_flag(FLAG_FALLEN_NOTEBOOK));
+        CHECK(quest_exploration_marker(marker) && marker == MalrecCellarExit);
+        press_from(beside(MalrecCellarDesk, 0, 1), NORTH);
+        CHECK(spoke(lines::found));
+
+        begin(DEBUG_START_FALLEN_RECRUIT);
+        answer_yes = false;
+        game_update(0, BTN_A);
+        CHECK(!party_contains(NPC_MATTHIAS) && at_site(NPC_MATTHIAS, MatthiasPews));
+        answer_yes = true;
+        talk(NPC_MATTHIAS);
+        CHECK(party_contains(NPC_MATTHIAS) && !npc_find(NPC_MATTHIAS));
+        PartyMember& brother = game.party.members[1];
+        CHECK(brother.movement_class == MOVEMENT_STEP && brother.attack_class == ATTACK_BLAST);
+        party_gain_experience(brother, 25);
+        uint8_t level = brother.level;
+        CHECK(level > 1 && party_dismiss(1));
+        reload();
+        stand(beside(MatthiasPews, 1, 0), WEST); // Return to the church after dismissal.
+        CHECK(at_site(NPC_MATTHIAS, MatthiasPews));
+        talk(NPC_MATTHIAS);
+        CHECK(party_contains(NPC_MATTHIAS) && game.party.members[1].level == level);
+        CHECK(party_dismiss(1));
+        begin(DEBUG_START_FALLEN_FULL);
+        CHECK(game.party.count == PARTY_CAPACITY);
+        talk(NPC_MATTHIAS);
+        CHECK(spoke(lines::full) && !party_contains(NPC_MATTHIAS));
+
+        begin(DEBUG_START_FALLEN_ANSELM);
+        CHECK(quest_exploration_marker(marker) && marker == AnselmDesk);
+        game_update(0, BTN_A);
+        CHECK(quest_status(quest) == QUEST_COMPLETED && last_completed == quest &&
+              last_experience == 35 && last_gold == 70 && save_valid());
+        uint16_t gold = game.gold;
+        talk(NPC_ANSELM);
+        CHECK(spoke(lines::next) && game.gold == gold);
+        stand(beside(MatthiasPews, 1, 0), WEST);
+        talk(NPC_MATTHIAS);
+        CHECK(party_contains(NPC_MATTHIAS));
+        game.clear_flag(FLAG_FALLEN_LIT);
+        CHECK(!save_valid());
+
+        begin(DEBUG_START_FALLEN_EDDA);
+        CHECK(quest_status(quest) == QUEST_COMPLETED && !quest_objective(quest));
+        line_count = 0;
+        game_update(0, BTN_A);
+        CHECK(spoke(lines::archive));
+    }
+
     // No start leaves the game alone.
     game_new();
     Game const before = game;
@@ -3151,7 +3271,7 @@ static void cold_iron() {
 // quest.
 static void rubbings() {
     using namespace positions;
-    static_assert(QUEST_READER_OF_MARKS + 1 == NUM_QUESTS);
+    static_assert(QUEST_FALLEN_BROTHER + 1 == NUM_QUESTS);
     static_assert(FLAG_RUBBED_EAST + RUBBING_RUINS == FLAG_RUBBED_RUINS);
 
     struct Site {

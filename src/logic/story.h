@@ -9,6 +9,10 @@
 
 // A conversation with an essential character, which the quests answer in priority order.
 void story_talk(NPC_ID id);
+
+// Interactions in the dormitory and the laboratory below it (The Fallen Brother).
+void fallen_search();
+void fallen_desk();
 // Odile's and the townspeople's conversations, which belong to The Reader of Marks
 // (quests/reader_of_marks.h). Returns whether the quest had something to say.
 bool reader_of_marks_talk(NPC_ID id);
