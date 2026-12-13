@@ -122,7 +122,7 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
         return CUTSCENE_NONE;
     switch(game.area) {
         case AREA_OUTDOOR: {
-            constexpr auto post = positions::BramPost;
+            constexpr auto post = positions::BramBesideBridge;
             constexpr TileRegion bridge{{post.area, post.x - 1, post.y - 1}, 3, 3};
             if(game.get_flag(FLAG_ROOK_SAFE) && !game.get_flag(FLAG_GIANT_DEFEATED) &&
                game.player_is_in_region(bridge))

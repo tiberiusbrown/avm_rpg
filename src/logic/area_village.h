@@ -36,12 +36,11 @@ struct NpcPolicy<NPC_ELIZA>
     : AtOneOf<positions::ElizaAtAlden, When<positions::ElizaGarden, eliza_in_village>> {};
 
 inline bool bram_beside_bridge() {
-    return game.get_flag(FLAG_TROUBLE_REPORTED) &&
-           (!game.get_flag(FLAG_ROOK_SAFE) || game.get_flag(FLAG_GIANT_DEFEATED));
+    return game.get_flag(FLAG_TROUBLE_REPORTED);
 }
 
 // Bram holds the bridge until the traveler has dealt with the creatures by the mine, and then
-// returns to the post for the defense while Rook shelters at the inn.
+// keeps the road open for preparations until the bridge defense scene starts.
 template <>
 struct NpcPolicy<NPC_BRAM>
     : AtOneOf<positions::BramPost, When<positions::BramBesideBridge, bram_beside_bridge>> {};

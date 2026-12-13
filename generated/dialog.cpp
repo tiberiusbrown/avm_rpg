@@ -826,26 +826,75 @@ void safe() {
                               "bit."));
 }
 
-void supplies() {
-    ::dialog_show(NPC_ROOK, F("The brothers left some medicine here on their way to the inn. "
-                              "You'd better take it."));
-}
-
 void thanks() {
     ::dialog_show(NPC_ROOK, F("Bram says he's sorry he didn't believe me about the bat."));
     ::dialog_show(NPC_ALDEN, F("Good."));
     ::dialog_show(NPC_ROOK, F("Now, about that second bat."));
 }
 
-bool pledge() {
+void pledge() {
     ::dialog_show(NPC_BRAM, F("First time you came down this road, I told you to turn around."));
     ::dialog_show(NPC_ALDEN, F("I remember."));
     ::dialog_show(NPC_BRAM, F("Today I'm asking you to stand here with me."));
-    return ::dialog_ask(NPC_BRAM, F("They're coming up from the ruin. Ready?"));
+}
+
+void inn_open() {
+    ::dialog_show(NPC_BRAM, F("There's a goblin heading for the inn. Tell Brenna when you've "
+                              "cleared the southern mine and her crew can block the lane."));
+}
+
+void inn_guarded() {
+    ::dialog_show(NPC_BRAM, F("You cleared the mine. Brenna's crew can spare the timber to stop "
+                              "that goblin at the inn."));
+}
+
+void pond_open() {
+    ::dialog_show(NPC_BRAM, F("A slime's coming round the pond. Once Jory's out of the sunken "
+                              "hall, tell Nessa he's safe. Then he can net it for us."));
+}
+
+void pond_guarded() {
+    ::dialog_show(NPC_BRAM, F("Nessa says you got Jory home. He's got a net ready for that slime "
+                              "by the pond."));
+}
+
+void duel() {
+    ::dialog_show(NPC_BRAM, F("Beat Voss in a duel in Stonehaven and he'll take the next watch. "
+                              "We'll all be back to full strength for the next fight."));
+}
+
+void relief() {
+    ::dialog_show(NPC_BRAM, F("Voss says anyone who can beat him deserves a rest. He'll take the "
+                              "next watch so we're all back to full strength."));
+}
+
+void smith_offer() {
+    ::dialog_show(NPC_BRAM, F("Help Ulf in Stonehaven forge that cold iron fang and he'll send "
+                              "medicine for us after the first fight."));
+}
+
+void smith_ready() {
+    ::dialog_show(NPC_BRAM, F("Ulf sent a parcel for helping him forge that fang. Says to open "
+                              "it after the first fight."));
+}
+
+bool defend() {
+    return ::dialog_ask(NPC_BRAM, F("That brute and the snake are ours either way. Ready to "
+                                    "stand with me?"));
+}
+
+void east_open() {
+    ::dialog_show(NPC_BRAM, F("A giant bat's coming in from the east. Finish Tamsin's bridge and "
+                              "Pell can get here in time to take it off our hands."));
+}
+
+void east_guarded() {
+    ::dialog_show(NPC_BRAM, F("Thanks to that bridge you built with Tamsin, Pell can get here in "
+                              "time to stop the bat. That leaves us the giant."));
 }
 
 void wait() {
-    ::dialog_show(NPC_BRAM, F("Take your time. I'll keep an eye on the road."));
+    ::dialog_show(NPC_BRAM, F("Go on, then. I'll stay here till you're ready."));
 }
 
 void pell() {
@@ -871,11 +920,6 @@ void watch() {
                               "can argue with me, you can walk."));
 }
 
-void brothers() {
-    ::dialog_show(NPC_MATTHIAS, F("Brothers, take the bandages to the inn. Corwin's got beds "
-                                  "ready."));
-}
-
 void charge() {
     ::dialog_show(NPC_BRAM, F("Let them crowd onto the planks. They can't all get at us at once."));
 }
@@ -885,6 +929,11 @@ void rumble() {
     ::dialog_show(NPC_BRAM, F("Look up the road."));
     ::dialog_show(NPC_ALDEN, F("Is that a hill?"));
     ::dialog_show(NPC_BRAM, F("It was a lot farther away a minute ago."));
+}
+
+void supplies() {
+    ::dialog_show(NPC_BRAM, F("Here's Ulf's parcel. Two potions, a revive, and a note."));
+    ::dialog_show(NPC_ALDEN, F("\"Try ducking.\""));
 }
 
 void aid() {

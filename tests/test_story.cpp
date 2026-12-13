@@ -4216,32 +4216,42 @@ static void last_crossing() {
     CHECK(quest_exploration_marker(marker) && marker == RookCrates);
     unsigned potions = supply_count(game.supplies, SUPPLY_POTION);
     use();
-    CHECK(spoke(lines::found, lines::supplies) && game.get_flag(FLAG_ROOK_SAFE));
-    CHECK(supply_count(game.supplies, SUPPLY_POTION) == potions + 2);
+    CHECK(spoke(lines::found) && game.get_flag(FLAG_ROOK_SAFE));
+    CHECK(supply_count(game.supplies, SUPPLY_POTION) == potions);
     CHECK(quest_exploration_marker(marker) && marker == BarnExit);
     frame();
-    CHECK(npc_location(NPC_ROOK) == RookInn && npc_location(NPC_BRAM) == BramPost);
+    CHECK(npc_location(NPC_ROOK) == RookInn && npc_location(NPC_BRAM) == BramBesideBridge);
     reload();
     press_from(beside(RookInn, -1, 0), EAST);
-    CHECK(spoke(lines::safe) && supply_count(game.supplies, SUPPLY_POTION) == potions + 2);
+    CHECK(spoke(lines::safe) && supply_count(game.supplies, SUPPLY_POTION) == potions);
 
     begin(DEBUG_START_CROSSING_ALONE);
-    CHECK(game.party.count == 1 && quest_exploration_marker(marker) && marker == BramPost);
+    CHECK(game.party.count == 1 && quest_exploration_marker(marker) && marker == BramBesideBridge);
     use(false);
-    CHECK(spoke(lines::pledge, lines::wait) && story_cutscene_due() == CUTSCENE_NONE);
+    CHECK(spoke(lines::pledge, lines::inn_open, lines::pond_open, lines::duel,
+                lines::smith_offer, lines::defend, lines::wait));
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
+    // The player can still cross to Nessa, then head south to get help.
+    walk_to_tile(beside(BramPost, 0, -2));
+    walk_to_tile(beside(BramPost, 0, 2));
+    walk_to_tile(beside(BramBesideBridge, -1, 0));
     use();
+    CHECK(game.get_flag(FLAG_FALLEN_REPORTED) && !game.get_flag(FLAG_COLD_IRON_REPORTED));
+    potions = supply_count(game.supplies, SUPPLY_POTION);
     fight(CUTSCENE_CROSSING, &crossing::WAVE);
+    CHECK(spoke(lines::rumble) && supply_count(game.supplies, SUPPLY_POTION) == potions);
     CHECK(game.get_flag(FLAG_WAVE_HELD) && !game.get_flag(FLAG_GIANT_DEFEATED));
     reload();
     use(false);
+    CHECK(spoke(lines::east_open, lines::ready, lines::wait));
     CHECK(story_cutscene_due() == CUTSCENE_NONE);
     use();
     fight(CUTSCENE_GIANT, &crossing::GIANT);
     CHECK(spoke(lines::late, lines::held));
     CHECK(game.get_flag(FLAG_GIANT_DEFEATED) && npc_location(NPC_BRAM) == BramBesideBridge);
     CHECK(quest_exploration_marker(marker) && marker == EddaBridge);
-    CHECK(npc_find(NPC_EDDA));
     walk_to_tile(beside(BramPost, 0, -2));
+    CHECK(npc_find(NPC_EDDA));
     walk_to_tile(beside(EddaBridge, 0, 1));
     game_update(BTN_UP);
     use();
@@ -4254,6 +4264,8 @@ static void last_crossing() {
     CHECK(!save_valid());
 
     begin(DEBUG_START_CROSSING_WATCH);
+    potions = supply_count(game.supplies, SUPPLY_POTION);
+    unsigned revives = supply_count(game.supplies, SUPPLY_REVIVE);
     game.clear_flag(FLAG_EXPLORER_REPORTED);
     CHECK(crossing::WaveHooks::select_battle(nullptr) == &crossing::INN_COVERED);
     game.set_flag(FLAG_EXPLORER_REPORTED);
@@ -4262,10 +4274,15 @@ static void last_crossing() {
     game.set_flag(FLAG_MINE_QUEST_REPORTED);
     game.party.members[0].hp = 1;
     use();
+    CHECK(spoke(lines::pledge, lines::inn_guarded, lines::pond_guarded, lines::relief,
+                lines::smith_ready, lines::defend));
     fight(CUTSCENE_CROSSING, &crossing::BOTH_COVERED);
-    CHECK(spoke(lines::rumble, lines::aid));
+    CHECK(spoke(lines::rumble, lines::supplies, lines::aid));
+    CHECK(supply_count(game.supplies, SUPPLY_POTION) == potions + 2);
+    CHECK(supply_count(game.supplies, SUPPLY_REVIVE) == revives + 1);
     CHECK(game.party.members[0].hp == party_max_hp(game.party.members[0]));
     use();
+    CHECK(spoke(lines::east_guarded, lines::ready));
     fight(CUTSCENE_GIANT, &crossing::EAST_COVERED);
     CHECK(spoke(lines::held));
 

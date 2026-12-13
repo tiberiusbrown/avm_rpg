@@ -3906,13 +3906,13 @@ static void verify_scenes(Device& d, fs::path const& out) {
     Game defense = d.state();
     defense.area = AREA_OUTDOOR;
     defense.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
-    constexpr auto post = positions::BramPost;
-    defense.player = {post.x * TILE, (post.y - 1) * TILE, SOUTH, 0};
+    constexpr auto post = positions::BramBesideBridge;
+    defense.player = {(post.x - 1) * TILE, post.y * TILE, EAST, 0};
     defense.npcs = {};
     defense.npcs.entering = 1;
     defense.selected_quest = QUEST_LAST_CROSSING;
-    for(FLAG flag : {FLAG_BRAM_WARNED, FLAG_LANE_CLEAR, FLAG_ROOK_SAFE, FLAG_WAVE_HELD,
-                     FLAG_BRIDGE_BUILT})
+    for(FLAG flag : {FLAG_TROUBLE_REPORTED, FLAG_BRAM_WARNED, FLAG_LANE_CLEAR, FLAG_ROOK_SAFE,
+                     FLAG_WAVE_HELD, FLAG_BRIDGE_BUILT})
         defense.flags.set_flag(flag);
     defense.party.members[0].ap = 0;
     defense.party.members[0].experience = 0;
@@ -3937,6 +3937,11 @@ static void verify_scenes(Device& d, fs::path const& out) {
     read_dialog(d);
     d.advance(0, 4800000);
     require(d.state().get_flag(FLAG_GIANT_DEFEATED), "the giant survived the defense");
+    // Cross the bridge on foot so the north bank enters the terrain cache.
+    for(unsigned i = 0; i < 2 * TILE && d.state().player.x > positions::BramPost.x * TILE; ++i)
+        d.frame(BTN_LEFT);
+    for(unsigned i = 0; i < 5 * TILE && d.state().player.y > (positions::EddaBridge.y + 1) * TILE; ++i)
+        d.frame(BTN_UP);
     require(find_actor(d, NPC_EDDA).assigned_site == positions::EddaBridge,
             "Edda did not appear on the north bank after battle");
 

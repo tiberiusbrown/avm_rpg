@@ -569,11 +569,13 @@ DIALOG_BEAT constexpr char const PROGMEM* barn() {
 }
 DIALOG_BEAT constexpr char const PROGMEM* bridge() {
     return F("Rook's safe at the inn. More monsters are coming up the south road from the ruin. "
-             "Bram's back at his old post on the village bridge. He'll wait until I'm ready.");
+             "Bram's on the south bank. I can ask him who's covering the inn and the pond before "
+             "we take our stand.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* giant() {
     return F("We held the bridge, but there's something much bigger coming up the road. I should "
-             "patch everyone up and tell Bram when we're ready to meet it.");
+             "patch everyone up and ask Bram if Pell can reach us in time. He'll need Tamsin's "
+             "bridge.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* archive() {
     return F("The bridge held! Edda's come all the way from Stonehaven with Malrec's notebook. "
@@ -591,7 +593,7 @@ DIALOG_BEAT constexpr char const PROGMEM* rescue() {
     return F("Find Rook behind the barn crates");
 }
 DIALOG_BEAT constexpr char const PROGMEM* meet() {
-    return F("Meet Bram on the village bridge");
+    return F("Meet Bram on the south bank");
 }
 DIALOG_BEAT constexpr char const PROGMEM* stand() {
     return F("Return to Bram for the giant");
@@ -606,17 +608,27 @@ DIALOG_BEAT void beds();
 DIALOG_BEAT void hidden();
 DIALOG_BEAT void found();
 DIALOG_BEAT void safe();
-DIALOG_BEAT void supplies();
 DIALOG_BEAT void thanks();
-DIALOG_BEAT bool pledge();
+DIALOG_BEAT void pledge();
+DIALOG_BEAT void inn_open();
+DIALOG_BEAT void inn_guarded();
+DIALOG_BEAT void pond_open();
+DIALOG_BEAT void pond_guarded();
+DIALOG_BEAT void duel();
+DIALOG_BEAT void relief();
+DIALOG_BEAT void smith_offer();
+DIALOG_BEAT void smith_ready();
+DIALOG_BEAT bool defend();
+DIALOG_BEAT void east_open();
+DIALOG_BEAT void east_guarded();
 DIALOG_BEAT void wait();
 DIALOG_BEAT void pell();
 DIALOG_BEAT void miners();
 DIALOG_BEAT void pond();
 DIALOG_BEAT void watch();
-DIALOG_BEAT void brothers();
 DIALOG_BEAT void charge();
 DIALOG_BEAT void rumble();
+DIALOG_BEAT void supplies();
 DIALOG_BEAT void aid();
 DIALOG_BEAT bool ready();
 DIALOG_BEAT void late();

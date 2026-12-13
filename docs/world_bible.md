@@ -644,8 +644,8 @@ the village. Eliza has opened her house to families, and Corwin is making beds i
 hall. Clear the lane to the barn and get Rook out from behind the crates. This time
 everyone saw the bat.
 
-More creatures are coming up the south road from the ruin. Bram is standing where he once
-refused to let Alden pass.
+More creatures are coming up the south road from the ruin. Bram waits on the south bank,
+beside the bridge where he once refused to let Alden pass.
 
 > **Bram** — First time you came down this road, I told you to turn around.
 >
@@ -653,20 +653,27 @@ refused to let Alden pass.
 >
 > **Bram** — Today I'm asking you to stand here with me.
 
-Bram waits for Alden to say he's ready. Fight through a jumble of creatures trying to
+Before each fight Bram tells Alden who's coming and what he can still do to get help.
+He keeps the road open until Alden says he's ready, then takes his old post.
+Fight through a jumble of creatures trying to
 squeeze onto the narrow bridge at once. Behind them comes a stone giant big enough to
 shake the planks. Bring it down before it reaches the houses.
 
 The village can survive with Alden and Bram alone. Bram holds the road between fights.
 Traveling companions fight alongside Alden.
 
-| Earlier adventure | What changes during the defense |
+| Optional adventure | What changes during the defense |
 | --- | --- |
-| A Shorter Road | Pell brings reinforcements from Stonehaven across Tamsin's bridge in time to cover the eastern approach. Otherwise they arrive after the fighting. |
-| Clear the Mine | Brenna's crew builds a barricade from the barn's spare timbers, keeping creatures out of the lane to the inn. |
-| The Lost Explorer | Jory spots a second group coming round the pond and warns Bram in time to head it off. |
-| Voss's duel | Voss organizes the villagers into a watch and takes charge of getting the wounded indoors. |
-| The Fallen Brother | In thanks for clearing the cellar, the brothers bring healing supplies. If Matthias is with Alden, he directs them to Corwin's makeshift infirmary. |
+| A Shorter Road | Pell brings reinforcements from Stonehaven across Tamsin's bridge in time to intercept the giant bat on the eastern approach. Otherwise they arrive after the fighting. |
+| Clear the Mine | Brenna's crew builds a barricade from the barn's spare timbers, keeping the goblin out of the lane to the inn. |
+| The Lost Explorer | Jory spots the slime coming round the pond and helps catch it in a net. |
+| Voss's duel | Voss organizes a relief watch so the whole party can recover between battles. |
+| Cold Iron | Ulf thanks Alden for the ore with a parcel of two potions and a revive. Bram opens it after the first fight. |
+
+Future side quests, optional encounters, and optional dungeons can bring more help to
+the bridge. Keep both battles winnable without any of it. Have Bram explain each new
+opportunity while Alden still has time to pursue it, and let the player see the result
+during the defense. Required story beats never grant a defense bonus.
 
 Edda arrives with the answer she found in Malrec's notebook. Every spell starts in the
 same circle, drawn on the floor of his chamber at Venlor. Destroy it and he can never

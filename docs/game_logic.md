@@ -98,7 +98,7 @@ means no identity.
 | `NPC_ID` | Value | Body | Position policy and role |
 |---|---:|---|---|
 | `NPC_ELIZA` | 1 | Character, wandering | `ElizaAtAlden` (inside Alden's home) until `FLAG_RAT_REPORTED`, then `ElizaGarden`. Gives Eliza's Giant Rat |
-| `NPC_BRAM` | 2 | Fixed character | `BramPost`, the middle of the bridge, until `FLAG_TROUBLE_REPORTED`; then `BramBesideBridge`, on the south bank. Returns to the post from Rook’s rescue until the giant falls. Bram walks there along `BramStepsAside`. Never yields to the player, so at the post the only way out of the village is closed. Turns to a speaker. Gives Trouble Close to Home and The Missing Watchman (§2.5, §2.6) |
+| `NPC_BRAM` | 2 | Fixed character | `BramPost`, the middle of the bridge, until `FLAG_TROUBLE_REPORTED`; then `BramBesideBridge`, on the south bank. Only retakes the post in the defense scenes, keeping the road open for preparations. Bram walks there along `BramStepsAside`. Never yields to the player, so at the post the only way out of the village is closed. Turns to a speaker. Gives Trouble Close to Home and The Missing Watchman (§2.5, §2.6) |
 | `NPC_ALDEN` | 3 | None | The player character and first party member; a named speaker with a portrait, never placed on the map |
 | `NPC_BOULDER_A`–`NPC_BOULDER_D` | 4–7 | Static object | `BoulderA`–`BoulderD` in the boulder gate. Unnamed; pushed with A |
 | `NPC_HOODED_FIGURE` | 8 | None | The necromancer of the opening cutscene; a named speaker with a portrait (`Malrec`), never placed on a map. The cutscene draws actor sprite row 31 |
@@ -554,8 +554,8 @@ itself, and the prompt stays hidden during dialog while its timer runs.
 | `CUTSCENE_SLIME_AGAIN` | `FLAG_CUTSCENE_PENDING` inside `ArchiveRoomsRegion` | Edda identifies the fifth seal (§2.13) | `src/logic/cutscene_slime.cpp` |
 | `CUTSCENE_KING_SLIME` | `FLAG_CUTSCENE_PENDING` in the seal chamber without the key | Enter the chamber. Playing or skipping starts encounter 45 | `src/logic/cutscene_hollow.cpp` |
 | `CUTSCENE_BREAKOUT` | Same chamber with the key and pending flag | Victory over King Slime | `src/logic/cutscene_hollow.cpp` |
-| `CUTSCENE_CROSSING` | Within one tile of Bram’s post after rescuing Rook | Accept Bram’s first prompt | `src/logic/cutscene_crossing.cpp` |
-| `CUTSCENE_GIANT` | Same post after the first victory | Accept Bram’s second prompt | `src/logic/cutscene_crossing.cpp` |
+| `CUTSCENE_CROSSING` | Within one tile of `BramBesideBridge` after rescuing Rook | Accept Bram’s first prompt | `src/logic/cutscene_crossing.cpp` |
+| `CUTSCENE_GIANT` | Same bank after the first victory | Accept Bram’s second prompt | `src/logic/cutscene_crossing.cpp` |
 | `CUTSCENE_COPIES_TAKEN` | `FLAG_CUTSCENE_PENDING` in the abbey's rooms | Brother Anselm, after the reward (§2.10) | `src/logic/cutscene_copies.cpp` |
 
 What each scene records, in `story_cutscene_played`: the rubbing sets the flag of the mark that the
@@ -965,16 +965,18 @@ rewards apply, including 3 G per deployed enemy.
 
 1. Warn Bram to raise the alarm. Eliza takes in families and Corwin provides beds.
    Defeat the group at `BarnLaneBat`. The marker now leads into the barn.
-2. Speak to Rook behind the crates. Rook moves to Corwin’s inn and Bram retakes his post.
-   If The Fallen Brother was reported, the brothers supply two potions and one revive
-   at rescue, subject to inventory limits.
-3. Tell Bram when ready. Brenna’s crew blocks the goblin if Clear the Mine was reported.
+2. Speak to Rook behind the crates. Rook moves to Corwin’s inn. Bram waits on the south bank.
+3. Bram names the threats and explains which allies can help before each decision.
+   Decline to finish preparations. The next conversation reflects any new help. Allies
+   need not be recruited. Brenna’s crew blocks the goblin if Clear the Mine was reported.
    Jory’s warning removes the slime if The Lost Explorer was reported. The brute and
-   snake always reach the bridge. Winning Voss’s duel gives a full party rest after this wave.
-4. Save or recover before accepting Bram’s second prompt. Pell covers the bat if
+   snake always reach the bridge. On the first wave’s victory, completing Cold Iron
+   (`FLAG_COLD_IRON_REPORTED`) adds two potions and one revive up to inventory limits.
+   Winning Voss’s duel restores every party member’s HP and AP at the same point.
+4. Save, recover, or finish Tamsin’s bridge before accepting Bram’s second prompt. Pell covers the bat if
    A Shorter Road is complete. Otherwise the bat fights beside the stone giant and
    Pell arrives late. Skipping either scene still starts its battle.
-5. Edda appears on the north bank on the first world update after the giant falls.
+5. After the giant falls Edda waits on the north bank, reachable directly across the bridge.
    Speak to her for **75 XP per member** once. She returns to the
    Archive. Rook has already gone home. The completed Journal entry points to Venlor.
 

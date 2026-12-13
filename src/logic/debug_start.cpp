@@ -538,8 +538,11 @@ static void start_crossing(DEBUG_START_POINT point) {
                          enemy_defeated_flag_at(MINE_RATS_SPAWN), FLAG_EXPLORER_STARTED,
                          FLAG_SUNKEN_BLOCKS_SOLVED, FLAG_SUNKEN_LIGHT_SOLVED,
                          FLAG_EXPLORER_FREED, FLAG_EXPLORER_THANKED, FLAG_EXPLORER_REPORTED,
-                         FLAG_VOSS_MET, enemy_defeated_flag_at(VOSS_DUEL_SPAWN)})
+                         FLAG_COLD_IRON_STARTED, FLAG_COLD_IRON_ORE, FLAG_COLD_IRON_FORGED,
+                         FLAG_COLD_IRON_REPORTED, FLAG_VOSS_MET,
+                         enemy_defeated_flag_at(VOSS_DUEL_SPAWN)})
             game.set_flag(flag);
+        equipment_acquire(ITEM_IRON_FANG);
     }
     if(point == DEBUG_START_CROSSING_GIANT_ALONE || point >= DEBUG_START_CROSSING_GIANT)
         game.set_flag(FLAG_WAVE_HELD);
@@ -547,7 +550,7 @@ static void start_crossing(DEBUG_START_POINT point) {
         game.set_flag(FLAG_GIANT_DEFEATED);
         stand_by(EddaBridge, 0, 1, NORTH);
     } else if(point >= DEBUG_START_CROSSING_ALONE) {
-        stand_by(BramPost, 0, -1, SOUTH);
+        stand_by(BramBesideBridge, -1, 0, EAST);
     } else if(point == DEBUG_START_CROSSING_INN) {
         stand_by(RookInn, -1, 0, EAST);
     } else if(point == DEBUG_START_CROSSING_LANE) {

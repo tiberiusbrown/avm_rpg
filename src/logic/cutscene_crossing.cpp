@@ -56,13 +56,6 @@ RPG_NOINLINE bool cutscene_crossing() {
         if(!leave(1))
             return false;
     }
-    if(party_contains(NPC_MATTHIAS)) {
-        if(!arrive(37, -1, true))
-            return false;
-        dialog::last_crossing::brothers();
-        if(!leave(-1))
-            return false;
-    }
     cutscene_face(1, SOUTH);
     cutscene_pan(road(0, 1), 20);
     cutscene_place(3, 25, CrossingGiant, NORTH);

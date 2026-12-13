@@ -486,7 +486,7 @@ see what happens when nobody from Stonehaven arrives in time.
 | `CROSSING_INN` | Visit Rook at Corwin's infirmary. |
 | `CROSSING_ALONE` | Meet Bram without optional help. |
 | `CROSSING_GIANT_ALONE` | Face the giant and bat without reinforcements. |
-| `CROSSING_WATCH` | See the village rally before the first wave. |
+| `CROSSING_WATCH` | Hear Bram describe all the optional help and receive Ulf’s parcel after the first wave. |
 | `CROSSING_GIANT` | Pell arrives in time to cover the east road. |
 | `CROSSING_EDDA` | Hear Edda's plan on the north bank. |
 

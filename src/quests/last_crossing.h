@@ -48,7 +48,7 @@ template <> struct Quest<QUEST_LAST_CROSSING> {
         if(game.get_flag(FLAG_GIANT_DEFEATED))
             return quest_actor_marker<EddaBridge>(NPC_EDDA, area, out);
         if(game.get_flag(FLAG_ROOK_SAFE))
-            return quest_actor_marker<BramPost>(NPC_BRAM, area, out);
+            return quest_actor_marker<BramBesideBridge>(NPC_BRAM, area, out);
         if(!game.get_flag(FLAG_LANE_CLEAR))
             return quest_actor_marker<BarnLaneBat>((NPC_ID)(NPC_ENEMY_FIRST + BARN_LANE_SPAWN),
                                                    area, out);
