@@ -39,6 +39,7 @@ from generate_assets import (
     read_overlay_frames,
     read_prompt_frames,
     read_sprite_sheet,
+    runtime_records,
     tile_export_counts,
     tile_wind_ids,
     tileset_overlays,
@@ -272,9 +273,9 @@ class Pipeline(unittest.TestCase):
         layer.find("data").text = ",".join(["7"] * (width * height))
 
     def test_determinism_and_stable_atlas_indices(self):
-        first = generate(self.root)
-        self.assertEqual(first, generate(self.root))
-        _, tiles, _ = load_world(self.root)
+        first = shipped()
+        self.assertEqual(first, generate(ROOT))
+        _, tiles, _ = load_world(ROOT)
         self.assertEqual(list(tiles), list(range(255)))
         self.assertEqual(tiles[0x0F]["frame"], 15)
         self.assertEqual(tiles[0x10]["frame"], 16)
@@ -452,6 +453,7 @@ class Pipeline(unittest.TestCase):
         self.assertIn(f"case {house * TILE_PHASES + 2}: return HOUSE_TILE_SPRITES_PHASE2;", sprites)
 
     def test_layer_atlas_validation(self):
+        world = self.root / "assets/tilesets/world.tsx"
         path = self.root / "assets/images/tiles16_phase1.png"
         original = Image.open(path).convert("RGBA")
         # A layer cell is all or nothing: one transparent pixel in an opaque cell is rejected.
@@ -461,12 +463,12 @@ class Pipeline(unittest.TestCase):
         image.putpixel((left, top), (0, 0, 0, 0))
         image.save(path)
         with self.assertRaisesRegex(ValueError, "fully transparent or opaque monochrome"):
-            export_world(self.root)
+            runtime_records(world)
         image = original.copy()
         image.putpixel((left, top), (128, 128, 128, 255))
         image.save(path)
         with self.assertRaisesRegex(ValueError, "fully transparent or opaque monochrome"):
-            export_world(self.root)
+            runtime_records(world)
         original.save(path)
         # Only grass and flowers tiles take a wind frame, and each of them needs one.
         path = self.root / "assets/images/tiles16_wind.png"
@@ -475,24 +477,23 @@ class Pipeline(unittest.TestCase):
         image.paste((0, 0, 0, 255), (0x41 % 16 * 16, 0x41 // 16 * 16, 0x41 % 16 * 16 + 16, 0x41 // 16 * 16 + 16))
         image.save(path)
         with self.assertRaisesRegex(ValueError, "exactly the grass and flowers tiles have a wind frame"):
-            export_world(self.root)
+            runtime_records(world)
         image = original.copy()
         image.paste((0, 0, 0, 0), (0x06 * 16, 0, 0x06 * 16 + 16, 16))
         image.save(path)
         with self.assertRaisesRegex(ValueError, "exactly the grass and flowers tiles have a wind frame"):
-            export_world(self.root)
+            runtime_records(world)
         original.save(path)
         # The ambient class is one of the known names, and sky is the only tileset property.
-        path = self.root / "assets/tilesets/world.tsx"
-        text = path.read_text(encoding="utf-8")
-        path.write_text(text.replace('name="ambient" type="string" value="water"', 'name="ambient" type="string" value="lava"', 1), encoding="utf-8")
+        text = world.read_text(encoding="utf-8")
+        world.write_text(text.replace('name="ambient" type="string" value="water"', 'name="ambient" type="string" value="lava"', 1), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "ambient must be one of"):
-            export_world(self.root)
-        path.write_text(text.replace('<property name="sky" type="bool" value="true" />', '<property name="sky" type="string" value="yes" />'), encoding="utf-8")
+            runtime_records(world)
+        world.write_text(text.replace('<property name="sky" type="bool" value="true" />', '<property name="sky" type="string" value="yes" />'), encoding="utf-8")
         with self.assertRaisesRegex(ValueError, "only tileset property is the bool sky"):
-            export_world(self.root)
-        path.write_text(text, encoding="utf-8")
-        export_world(self.root)
+            runtime_records(world)
+        world.write_text(text, encoding="utf-8")
+        runtime_records(world)
 
     def test_each_area_selects_its_tileset(self):
         maps, world, _ = load_world(self.root)
@@ -554,7 +555,7 @@ class Pipeline(unittest.TestCase):
         tree.find("tile[@id='255']/properties/property").set("value", "false")
         tree.write(path)
         with self.assertRaisesRegex(ValueError, "reserved"):
-            export_world(self.root)
+            runtime_records(path)
 
     def test_nonbinary_alpha_and_opaque_tiles_validation(self):
         path = self.root / "assets/images/actors16.png"
@@ -568,7 +569,7 @@ class Pipeline(unittest.TestCase):
         image.putpixel((0, 0), (0, 0, 0, 0))
         image.save(path)
         with self.assertRaisesRegex(ValueError, "opaque monochrome"):
-            export_world(self.root)
+            runtime_records(self.root / "assets/tilesets/world.tsx")
 
     def test_actor_rows_follow_sheet_height(self):
         path = self.root / "assets/images/actors16.png"
