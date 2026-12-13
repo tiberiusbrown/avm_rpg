@@ -119,6 +119,8 @@ static void start_in_quests(DEBUG_START_POINT point) {
     if(point >= DEBUG_START_WATCHMAN_REPORT) {
         game.set_flag(FLAG_GARRICK_AT_RUINS);
         game.set_flag(FLAG_RUINS_SEEN);
+        game.set_flag(enemy_defeated_flag_at(RUIN_SLIME_SPAWN));
+        earn(PARTY_VICTORY_EXPERIENCE);
     }
     if(point >= DEBUG_START_GARRICK_HOME) {
         game.set_flag(FLAG_WATCHMAN_REPORTED);

@@ -103,8 +103,8 @@ uint8_t next_creature(uint16_t& seed, uint16_t& called) {
 // shows.
 RPG_NOINLINE bool summon_until_continued() {
     uint16_t seed = (uint16_t)(avm_millis() | 1);
-    // The skeletons have come already.
-    uint16_t called = 1u << (SKELETON - FIRST_CREATURE);
+    // The skeletons and rat have come already.
+    uint16_t called = (1u << (SKELETON - FIRST_CREATURE)) | 1u;
     uint16_t watched = 0;
     uint8_t creature_wait = 0, burst_wait = 30, spark = 0;
 
@@ -201,13 +201,30 @@ bool cutscene_opening() {
     cutscene_pan(CIRCLE, 120);
     if(!cutscene_wait_camera() || !cutscene_wait(20))
         return false;
-    dialog::opening::come_forth();
+    dialog::opening::boast();
 
     if(!gather_magic())
         return false;
-    dialog::opening::be_free();
+    dialog::opening::come_forth();
+    if(!cutscene_wait(20) || !call_skeletons() || !cutscene_wait_actors())
+        return false;
 
-    // The comets and the cascade go on while the creatures come.
-    return cutscene_wait(20) && call_skeletons() && summon_until_continued() &&
-           cutscene_fade_out(10);
+    // Clear the sparks so the player can see what answered the spell.
+    cutscene_stop_effect(SWIRL);
+    cutscene_stop_effect(CASCADE);
+    dialog::opening::dragon();
+    constexpr uint8_t RAT = 1;
+    cutscene_face(FIGURE, EAST);
+    cutscene_place(RAT, FIRST_CREATURE, beside(2, 0), WEST, CUTSCENE_ARRIVE_FLASH);
+    if(!cutscene_wait(65))
+        return false;
+    dialog::opening::rat();
+    cutscene_walk(RAT, beside(5, 0), 1, CUTSCENE_WALK_LEAVE);
+    cutscene_face(FIGURE, SOUTH);
+
+    if(!cutscene_wait_actors())
+        return false;
+    cutscene_effect(SWIRL, CUTSCENE_EFFECT_SWIRL, CIRCLE);
+    cutscene_effect(CASCADE, CUTSCENE_EFFECT_CASCADE, CIRCLE);
+    return summon_until_continued() && cutscene_fade_out(10);
 }

@@ -5,10 +5,8 @@
 #include "map_positions.h"
 #include "quests/quest_markers.h"
 
-// Bram, hearing from Garrick that the marks are old and that someone in Stonehaven may know what
-// they mean, sends the traveler southeast to ask. In Stonehaven the traveler finds out who can read
-// them: the people of the streets send a stranger who asks to Odile at the village inn, most of
-// them, or to Edda the archivist, some, and the notice on the Town Hall's council table names Edda.
+// Bram sends Alden to Stonehaven. Pell suggests Odile at the village inn. Everyone
+// else and the notice in the Town Hall point straight to Edda in the Archive.
 // Odile names Edda too. The quest ends when the traveler meets Edda, who takes up Rubbings
 // (quests/rubbings.h) from there. reader_of_marks.cpp plays the story, and
 // assets/dialog/reader_of_marks.md holds the words.

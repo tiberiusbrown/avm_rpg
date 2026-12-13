@@ -61,7 +61,7 @@ enum NPC_ID : uint8_t {
     NPC_VOSS, // The veteran, in his rooms, and a companion.
     NPC_EDDA, // The archivist, beside the writing desk of the Archive.
     // The townspeople of Stonehaven, out in its streets, who know where to send a stranger who asks
-    // about the burned marks: most name Odile of the village inn, some name Edda.
+    // about the burned marks: Pell names Odile of the village inn, the others name Edda.
     NPC_JOSS,   // A carter.
     NPC_HESPER, // A baker.
     NPC_LOWEN,  // A shepherd.

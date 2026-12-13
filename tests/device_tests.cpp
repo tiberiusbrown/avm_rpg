@@ -763,7 +763,7 @@ static void watch_opening(Device& d, fs::path const& captures = {}, uint64_t lin
                 next_capture += SECOND;
                 capture("scene-" + std::to_string(100 + shots++));
             }
-            if(lines < 3 || answered || d.state().area != AREA_RITUAL)
+            if(lines < 5 || answered || d.state().area != AREA_RITUAL)
                 continue;
             if(!cutscene_stage(d).prompt) {
                 // A press before the button shows is not remembered.
@@ -805,10 +805,15 @@ static void watch_opening(Device& d, fs::path const& captures = {}, uint64_t lin
         if(!captures.empty())
             capture("line-" + std::to_string(lines + 1));
         ++lines;
+        if(lines == 5) {
+            auto const stage = cutscene_stage(d);
+            require(stage.actors[1].flags && stage.actors[1].row == 16,
+                    "Malrec did not get a rat when he asked for a dragon");
+        }
         read_dialog(d);
     }
 
-    require(lines == 3 && answered, "the opening cutscene did not hold its three lines and button");
+    require(lines == 5 && answered, "the opening did not hold its five dialog beats and button");
     require(d.measured.frames > 25 * 50, "the opening cutscene was over too quickly");
     Game after = d.state();
     require(after.area == AREA_OUTDOOR && after.player.x == positions::PlayerStart.x * TILE &&
@@ -3641,8 +3646,8 @@ static void verify_scenes(Device& d, fs::path const& out) {
         d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); },
         "the copies scene did not end", out / "scenes" / "copies");
     d.advance(0, 4800000);
-    // Fifteen boxes are spoken: in the scriptorium, on meeting the abbot, and after he has read.
-    require(lines >= 15 && d.prompt() == DIALOG_CLOSED && d.state().gold == gold &&
+    // Seven boxes are spoken: in the scriptorium, on meeting the abbot, and after he has read.
+    require(lines >= 7 && d.prompt() == DIALOG_CLOSED && d.state().gold == gold &&
                 d.state().area == AREA_ABBEY_INTERIORS,
             "Anselm did not walk the traveler to the abbot and speak, or the scene paid again");
     report_frames("copies_cutscene", d);
@@ -3653,6 +3658,41 @@ static void verify_scenes(Device& d, fs::path const& out) {
     d.frame();
     d.frame();
     std::cout << "{\"result\":\"PASS\",\"scenario\":\"scenes: rubbing, forging, copies\"}\n";
+}
+
+// The two early marks borrow the same stage as Rubbings. The second hands the
+// workspace directly to battle before the player can move or open the menu.
+static void verify_early_marks(Device& d, fs::path const& out) {
+    Game travel = d.state();
+    for(FLAG flag : {FLAG_TROUBLE_STARTED, FLAG_CLEARING_DEFEATED,
+                     enemy_defeated_flag_at(CLEARING_RAT_SPAWN)})
+        travel.flags.set_flag(flag);
+    d.set_state(travel);
+    d.measure_frames();
+    place_player(d, positions::MineMarkingSightRegion.origin, EAST);
+    unsigned const mine = play_scene(
+        d, [&] { return d.state().get_flag(FLAG_MINE_MARKING_SEEN); },
+        "the mine mark did not flash", out / "scenes" / "mine-mark");
+    require(mine == 2, "Alden did not notice the burn");
+    report_frames("mine_mark_cutscene", d);
+    d.advance(0, 16000000);
+
+    travel = d.state();
+    for(FLAG flag : {FLAG_TROUBLE_REPORTED, FLAG_WATCHMAN_STARTED, FLAG_GARRICK_FOUND,
+                     FLAG_TOWER_DEFEATED, enemy_defeated_flag_at(TOWER_BAT_SPAWN),
+                     FLAG_GARRICK_LEADING, FLAG_GARRICK_AT_RUINS})
+        travel.flags.set_flag(flag);
+    d.set_state(travel);
+    d.measure_frames();
+    place_player(d, positions::RuinsSightRegion.origin, EAST);
+    wait_for_speech(d);
+    unsigned const ruin = play_scene(
+        d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); },
+        "Garrick's demonstration did not end", out / "scenes" / "ruin-slime");
+    d.wait_for_battle(256, true);
+    require(ruin >= 2 && !d.state().get_flag(FLAG_RUINS_SEEN),
+            "Garrick left before the slime battle");
+    report_frames("ruin_slime_cutscene", d);
 }
 
 static void verify_battle(Device& d, fs::path const& out) {
@@ -3675,6 +3715,7 @@ static void verify_battle(Device& d, fs::path const& out) {
     verify_battle_defeat(d, out);
     verify_obstacle_defeat(d, out);
     verify_battle_load_and_new_game(d);
+    verify_early_marks(d, out);
     std::cout << "{\"result\":\"PASS\",\"scenario\":\"victory, battle menu, Game Over, "
                  "Load and New Game\"}\n";
 }

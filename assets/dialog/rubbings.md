@@ -8,7 +8,7 @@ Edda, the archivist of Stonehaven, cannot judge the burned marks from a descript
 Edda laid the four copies against her register of wards, and every ring in them is broken. She says the hand is a scribe's, and sent me to Brother Anselm in the abbey's scriptorium.
 
 # summary_done
-Brother Anselm read the copies and knew the hand. He will speak to the abbot first, and asked me to say nothing in the court.
+Brother Anselm recognized the hand that broke the seals. He suspects someone called Malrec.
 
 # objective_copy
 Copy the four marks
@@ -47,13 +47,15 @@ ALDEN: I have all four.
 
 EDDA: Let me see. Hm. Hold the corner while I fetch the register.
 
-EDDA: Here is the register's seal: an unbroken ring around a pointed figure. Now yours. See? In every copy one ring is broken, at the same stroke.
+EDDA: These are seals. Old magic, meant to keep monsters out of our world.
 
-EDDA: These are not new marks. They are old seals, and someone is unpicking them one ring at a time.
+ALDEN: They don't seem to be working very well.
 
-ALDEN: Who would know how?
+EDDA: Someone has broken every one of them.
 
-EDDA: Whoever made that stroke was trained. It is a scribe's hand, turned at the end so the pen never lifts. I have seen it in the margins of the abbey's copies.
+ALDEN: Can you tell who?
+
+EDDA: Someone who learned to write at the abbey. I'd recognize that flourish anywhere.
 
 EDDA: Take these to Brother Anselm, in the abbey's scriptorium, and tell him I sent you. He keeps the abbey's own register.
 
@@ -87,46 +89,30 @@ ANSELM: This is no scrawl. The stroke that closes each ring is how we teach novi
 ## anselm_asks
 ALDEN: Who?
 
-ANSELM: I will not say. Not yet. I would sooner be wrong than name a brother I cannot prove, and the abbot must hear of it first.
+ANSELM: I have a very good idea. Father Oswin ought to see these.
 
-ANSELM: Say nothing in the court until I have spoken with him. And thank you, traveler. You have carried more than paper.
+ANSELM: Here, for your trouble.
 
 ## anselm_thanks
-ANSELM: Go carefully. If what I fear is true, these were not the last seals to break.
+ANSELM: Thank you, traveler. You've saved me a very long walk.
 
 ## copies_taken
-ANSELM: Hm. I will not leave these on a desk where anyone might read them.
+ANSELM: Come along. Let's show the abbot.
 
-ANSELM: You carried them this far, traveler, so walk with me the rest of the way. Speak to no one on the road.
+ALDEN: Where do we find him?
 
-ALDEN: Where are we going?
-
-ANSELM: To the one man who ought to see them first.
+ANSELM: At the church door. This way.
 
 ## copies_arrive
-OSWIN: Brother Anselm? You seem to be in a hurry this fine morning.
+ANSELM: Father Abbot, I believe we have a problem.
 
-ANSELM: Father Abbot... I have something that cannot wait until evening, and little that I can say of it in the open air.
+OSWIN: Is it the bees again?
 
 ## copies_read
-OSWIN: Four rings. And each one broken in the same place.
-
-ANSELM: The same pattern every time, Father. The same turn of the pen.
-
-OSWIN: Yes.... I see it. I had hoped never to see this again. But I must be certain. This will take me some time.
-
-ANSELM: Nor I. What shall we do? What can we do?
-
-OSWIN: Not here. We need not trouble our visitors with such worry.
+ANSELM: Malrec.
 
 ## copies_charge
-OSWIN: Traveler, the abbey owes you more than it can say. I ask you to keep this as you would keep a confession.
-
-ALDEN: What of the creatures at the marks? They are growing in number, and they'll not wait for our research.
-
-OSWIN: No indeed.... That is why I mean to be certain soon. Go in peace, and go carefully.
-
-OSWIN: Come, Brother.
+OSWIN: Oh, dear. I was rather hoping it was the bees.
 
 ## anselm_after
-ANSELM: The abbot has the copies. Until he speaks, I would ask you to say nothing. Hm. Go carefully, traveler.
+ANSELM: Malrec was one of my pupils. I wish he'd stuck to copying books.

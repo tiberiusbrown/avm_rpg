@@ -35,6 +35,8 @@ void story_nessa_calls();
 void story_jory_freed();
 // The creatures around the watchtower are gone.
 void story_tower_cleared();
+// The slime that appeared while Garrick was speaking is gone.
+void missing_watchman_slime_cleared();
 // Garrick has walked to the end of his route.
 void story_garrick_arrived();
 // A rest on the cot in the watchtower.

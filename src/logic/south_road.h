@@ -28,6 +28,23 @@ inline constexpr BattleEncounter PROGMEM BATTLE_ROAD_SLIME = battle_encounter(EN
 inline constexpr BattleEncounter PROGMEM BATTLE_ROAD_SPIDER = battle_encounter(ENEMY_GIANT_SPIDER);
 inline constexpr BattleEncounter PROGMEM BATTLE_ROAD_WOLF = battle_encounter(ENEMY_WOLF);
 
+// Garrick's demonstration starts this battle directly after the scene at the ruin.
+struct RuinSlimeHooks : EnemyHooks {
+    static constexpr bool actorless = true;
+
+    static bool available() {
+        return false;
+    }
+
+    static void after_victory() {
+        missing_watchman_slime_cleared();
+    }
+};
+
+using RuinEnemies =
+    TypeList<EnemySpawn<positions::RuinsMark, &BATTLE_ROAD_SLIME, 22, ENEMY_WANDER,
+                        SPEED_NORMAL, 0, RESPAWN_NEVER, RuinSlimeHooks>>;
+
 #ifndef RPG_NPC_POLICY_HEADER
 // Where Garrick belongs, following the story from its latest step back.
 inline bool garrick_home() {

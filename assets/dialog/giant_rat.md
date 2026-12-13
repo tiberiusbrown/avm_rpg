@@ -49,6 +49,12 @@ ALDEN: The rat is gone, Eliza.
 
 ELIZA: Oh, thank goodness! I knew you could do it.
 
+ELIZA: Where on earth did a rat that size come from?
+
+ALDEN: I don't know. What have you been feeding it?
+
+ELIZA: Alden!
+
 ELIZA: I hope you didn't get too scratched up in the fight. Here, take this potion, just in case.
 
 ## advice

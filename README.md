@@ -5,15 +5,16 @@ alpha-masked characters. Use the D-pad to move, A to interact, and B to open the
 A hostile creature that comes within a tile starts a battle.
 
 A new game opens with a [cutscene](docs/game_logic.md#21-opening): the camera drifts through a
-ritual chamber to a hooded figure, who calls skeletons and then every other creature into the
-world. The summoning goes on until A, once the blinking button appears. Then Alden wakes from a
+ritual chamber to Malrec, who summons skeletons, asks for a dragon, and gets a giant rat.
+The summoning goes on until A, once the blinking button appears. Then Alden wakes from a
 nap in a forest clearing west of the village. Boulders have rolled into the
 only way out, so the first task is to push them aside and walk home. There Eliza is waiting with a
 problem: a giant rat in her bedroom, in the house across the village. Dealing with it leads to Bram,
 the watchman on the village's only bridge: creatures have gathered by the old mine, and once they
 are driven off Bram opens the bridge to the [south road](docs/game_logic.md#79-the-south-road-and-the-watchtower)
 and asks the traveler to find Garrick, a watchman who never came back from the old watchtower.
-Garrick, once rescued, can join the party. Brenna can join after Alden reports that the southern
+Garrick leads Alden to a ruin where a slime bursts from a burned mark. After the fight and
+the report to Bram, Garrick can join the party. Brenna can join after Alden reports that the southern
 mine is clear. A boulder in the cliffs at
 the north edge of the first clearing hides an optional [cave](docs/game_logic.md#73-lights-out-cave)
 with a floor puzzle and a chest, and a mine door in the southern clearing leads to an optional
@@ -588,7 +589,7 @@ scenario but `boot` starts past the opening cutscene.
 | `smoke` (both interpreters) | Input, supplies, a level, a perk, equipment, save, restart and an invalid save |
 | `gate` | The longest exploration frames: the boulder gate walked, pushed open and approached again |
 | `transitions` | House fades, pause open, close and load, and the Journal |
-| `battle` | Victory and its fade, the battle menu and passes, Game Over, Load and New Game, the duel with Voss lost and won, and the scenes of Rubbings and Cold Iron: a rubbing taken by stepping onto a mark, Ulf's forging and Anselm carrying the copies away |
+| `battle` | Victory and its fade, the battle menu and passes, Game Over, Load and New Game, the duel with Voss lost and won, the flashing mine mark, the ruin slime appearing before battle, and the scenes of Rubbings and Cold Iron: a rubbing taken by stepping onto a mark, Ulf's forging and Anselm carrying the copies away |
 | `battle-classes` | Battle entry and every movement and attack animation |
 | `proof` | The M0 proof guest |
 

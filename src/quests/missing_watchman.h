@@ -93,6 +93,7 @@ template <> struct Quest<QUEST_MISSING_WATCHMAN> {
                quest_follows(FLAG_GARRICK_LEADING, FLAG_TOWER_DEFEATED) &&
                quest_follows(FLAG_GARRICK_AT_RUINS, FLAG_GARRICK_LEADING) &&
                quest_follows(FLAG_RUINS_SEEN, FLAG_GARRICK_AT_RUINS) &&
+               quest_follows(enemy_defeated_flag_at(RUIN_SLIME_SPAWN), FLAG_RUINS_SEEN) &&
                quest_follows(FLAG_WATCHMAN_REPORTED, FLAG_RUINS_SEEN) &&
                quest_follows(FLAG_SOUTH_ROAD_CHEST_LOOTED, FLAG_TROUBLE_REPORTED);
     }

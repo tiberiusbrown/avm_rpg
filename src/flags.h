@@ -140,6 +140,7 @@ inline constexpr uint8_t SUNKEN_SPIDER_WEST_SPAWN = 33, SUNKEN_SPIDER_EAST_SPAWN
 // veteran never stands in the world as one. Its defeat bit is the record that the traveler won.
 // area_stonehaven.h checks its catalog place.
 inline constexpr uint8_t VOSS_DUEL_SPAWN = 35;
+inline constexpr uint8_t RUIN_SLIME_SPAWN = 37;
 
 constexpr FLAG enemy_defeated_flag_at(unsigned index) {
     if(index < ENEMY_DEFEAT_FIRST_COUNT)

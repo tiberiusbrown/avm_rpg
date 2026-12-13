@@ -548,6 +548,8 @@ uint16_t story_locked_menu_items();
 enum CUTSCENE : uint8_t {
     CUTSCENE_NONE,
     CUTSCENE_OPENING,
+    CUTSCENE_MINE_MARK,
+    CUTSCENE_RUIN_SLIME,
     CUTSCENE_RUBBING,     // Alden copies a burned mark, wherever the traveler stands on it.
     CUTSCENE_FORGING,     // Ulf forges the fang at the smithy's anvil.
     CUTSCENE_COPIES_TAKEN // Anselm takes the copies from his desk to the abbot.

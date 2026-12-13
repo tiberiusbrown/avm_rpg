@@ -16,7 +16,8 @@ using EnemyEntries = FixtureEnemies;
 #else
 using EnemyEntries =
     typename Join<VillageEnemies, SouthRoadEnemies, StoneGuardianEnemies, CountrysideEnemies,
-                  LowlandEnemies, SouthernMineEnemies, SunkenHallEnemies, StonehavenEnemies>::type;
+                  LowlandEnemies, SouthernMineEnemies, SunkenHallEnemies, StonehavenEnemies,
+                  RuinEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;
@@ -38,6 +39,11 @@ static_assert(AuthoredEnemies::positions[CAMP_RATS_SPAWN].area == positions::Cam
 static_assert(AuthoredEnemies::positions[SUNKEN_SPIDER_WEST_SPAWN].area == AREA_SUNKEN_HALL &&
                   AuthoredEnemies::positions[SUNKEN_SPIDER_EAST_SPAWN].area == AREA_SUNKEN_HALL,
               "the sunken spiders' catalog places");
+static_assert(AuthoredEnemies::positions[RUIN_SLIME_SPAWN].area == positions::RuinsMark.area &&
+                  AuthoredEnemies::positions[RUIN_SLIME_SPAWN].x == positions::RuinsMark.x &&
+                  AuthoredEnemies::positions[RUIN_SLIME_SPAWN].y == positions::RuinsMark.y &&
+                  !AuthoredEnemies::remembers[RUIN_SLIME_SPAWN],
+              "the ruin slime's catalog place");
 static_assert(AuthoredEnemies::positions[VOSS_DUEL_SPAWN].area == AREA_STONEHAVEN_INTERIORS &&
                   !AuthoredEnemies::remembers[VOSS_DUEL_SPAWN],
               "the veteran's duel's catalog place");

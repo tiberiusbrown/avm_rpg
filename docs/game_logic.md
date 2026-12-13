@@ -96,7 +96,7 @@ means no identity.
 | `NPC_BRAM` | 2 | Fixed character | `BramPost`, the middle of the bridge, until `FLAG_TROUBLE_REPORTED`; then `BramBesideBridge`, on the south bank beside the bridge, for good. Bram walks there along `BramStepsAside`. Never yields to the player, so at the post the only way out of the village is closed. Turns to a speaker. Gives Trouble Close to Home and The Missing Watchman (§2.5, §2.6) |
 | `NPC_ALDEN` | 3 | None | The player character and first party member; a named speaker with a portrait, never placed on the map |
 | `NPC_BOULDER_A`–`NPC_BOULDER_D` | 4–7 | Static object | `BoulderA`–`BoulderD` in the boulder gate. Unnamed; pushed with A |
-| `NPC_HOODED_FIGURE` | 8 | None | The necromancer of the opening cutscene; a named speaker with a portrait (`Hooded Figure`), never placed on a map. The cutscene draws actor sprite row 31 |
+| `NPC_HOODED_FIGURE` | 8 | None | The necromancer of the opening cutscene; a named speaker with a portrait (`Malrec`), never placed on a map. The cutscene draws actor sprite row 31 |
 | `NPC_LIGHTS_OUT_CAVE_BOULDER` | 9 | Static object | `LightsOutCaveEntrance` until `FLAG_LIGHTS_OUT_CAVE_OPENED`, then `LightsOutCaveBoulderAside`. Unnamed; pushed with A (§7.3) |
 | `NPC_MAREN` | 10 | Fixed character | `ShopkeeperPost`, behind the shop counter. Keeps the shop (§4.4) |
 | `NPC_CORWIN` | 11 | Fixed character | `InnkeeperPost`, behind the inn counter. Keeps the inn (§4.4) |
@@ -135,9 +135,9 @@ means no identity.
 | `NPC_ULF` | 44 | Fixed character, keeper behind the smithy's counter, sprite row 6 | `UlfForge`, in the Stonehaven smithy. Gives Cold Iron (§2.9) |
 | `NPC_VOSS` | 45 | Fixed character, standing and facing south, sprite row 4 | `VossQuarters`, in the veteran's rooms of Stonehaven. Duels the traveler, then may join (§6.5) |
 | `NPC_EDDA` | 46 | Fixed character, standing and facing south, sprite row 15 | `EddaTable`, beside the writing desk of the Stonehaven Archive. Ends The Reader of Marks (§2.11) and gives Rubbings (§2.10) |
-| `NPC_JOSS` | 47 | Fixed character, wandering 16 pixels up and down, sprite row 7 | `JossRoad`, on the road in from the gate of Stonehaven. Names Odile (§2.11) |
-| `NPC_HESPER` | 48 | Fixed character, wandering 16 pixels across, sprite row 12 | `HesperStreet`, east along the same road. Names Odile |
-| `NPC_LOWEN` | 49 | Fixed character, wandering 16 pixels across, sprite row 3 | `LowenStreet`, in the market street. Names Odile |
+| `NPC_JOSS` | 47 | Fixed character, wandering 16 pixels up and down, sprite row 7 | `JossRoad`, on the road in from the gate of Stonehaven. Names Edda (§2.11) |
+| `NPC_HESPER` | 48 | Fixed character, wandering 16 pixels across, sprite row 12 | `HesperStreet`, east along the same road. Names Edda |
+| `NPC_LOWEN` | 49 | Fixed character, wandering 16 pixels across, sprite row 3 | `LowenStreet`, in the market street. Names Edda |
 | `NPC_PELL` | 50 | Fixed character, wandering 16 pixels across, sprite row 1 | `PellStreet`, in the market street. Names Odile |
 | `NPC_DARA` | 51 | Fixed character, wandering 16 pixels up and down, sprite row 13 | `DaraBank`, on the west bank of the river. Names Edda |
 | `NPC_CORIN` | 52 | Fixed character, wandering 16 pixels up and down, sprite row 10 | `CorinBank`, on the east bank of the river. Names Edda |
@@ -217,13 +217,13 @@ The world flag indices are for save format 44.
 | 102 | `FLAG_CRYSTAL_CAVE_SHORTCUT` | Stepping on the crystal cave's plate beside its vault | The plate stays down and the shortcut's gate open (§7.6) |
 | 103 | `FLAG_CRYSTAL_CAVE_LOOTED` | Opening the crystal cave's chest | The chest stays open and empty |
 | 104 | `FLAG_TROUBLE_STARTED` | Reporting the rat to Bram (`quest_start`) | Trouble Close to Home active; casts the clearing's creatures and shows its mark; requires `RAT_REPORTED` |
-| 105 | `FLAG_MINE_MARKING_SEEN` | Entering `MineMarkingSightRegion` after the creatures fall | Requires the clearing's defeat flags |
+| 105 | `FLAG_MINE_MARKING_SEEN` | Playing or skipping the mine mark scene after the creatures fall | Requires the clearing's defeat flags |
 | 106 | `FLAG_TROUBLE_REPORTED` | Telling Bram of the mark | Completes the quest; moves Bram aside; opens the countryside's creatures; requires `MINE_MARKING_SEEN` |
 | 107 | `FLAG_WATCHMAN_STARTED` | Bram's request in the same conversation (`quest_start`) | The Missing Watchman active; casts Garrick and the tower's creatures; requires `TROUBLE_REPORTED` |
 | 108 | `FLAG_GARRICK_FOUND` | First conversation with Garrick in the watchtower | Requires `WATCHMAN_STARTED` |
 | 109 | `FLAG_GARRICK_LEADING` | Garrick, after the tower is cleared | Garrick walks to the ruin; requires `GARRICK_FOUND` and the tower's defeat flags |
 | 110 | `FLAG_GARRICK_AT_RUINS` | Garrick's route `GarrickToRuins` completes | Requires `GARRICK_LEADING` |
-| 111 | `FLAG_RUINS_SEEN` | The scene at the ruin | Garrick moves beside the bridge; requires `GARRICK_AT_RUINS` |
+| 111 | `FLAG_RUINS_SEEN` | Victory over the slime at the ruin | Garrick moves beside the bridge; requires `GARRICK_AT_RUINS` |
 | 112 | `FLAG_WATCHMAN_REPORTED` | Bram's conversation after the ruin | Completes the quest; Garrick goes home and may join; requires `RUINS_SEEN` |
 | 113 | `FLAG_SOUTH_ROAD_CHEST_LOOTED` | Opening the countryside's chest | The chest stays open and empty; requires `TROUBLE_REPORTED` |
 | 114–125 | `FLAG_GARRICK_RECORD_FIRST` + 0–11 | `party_dismiss`; cleared by `party_recruit` | Garrick's level and perk ranks while out of the party (§5.1) |
@@ -239,7 +239,7 @@ The world flag indices are for save format 44.
 | 161 | `FLAG_MINE_LIGHTS_OUT_SOLVED` | All sixteen plates of the mine's lights-out board down at once | Opens the side gate and locks the board (§7.13) |
 | 162 | `FLAG_MINE_LIGHTS_OUT_LOOTED` | Opening the chest behind the side gate | The chest stays open and empty |
 | 163 | `FLAG_MINE_SHORTCUT` | Stepping on the plate of the rats' chamber | The plate stays down and the shortcut gate stays open |
-| 164–171 | `FLAG_ENEMY_LATE_FIRST` + 0–7 | Victory against an authored map enemy | Defeat slots for spawn indices 32–39, after the mine's flags. The rats' group is spawn 32 (bit 164), the sunken hall's spiders are spawns 33 and 34 (bits 165 and 166), the duel with Voss is spawn 35 (bit 167), which is the record that Voss was beaten (§6.5), and the creatures of the meadow mark are spawn 36 (bit 168) |
+| 164–171 | `FLAG_ENEMY_LATE_FIRST` + 0–7 | Victory against an authored map enemy | Defeat slots for spawn indices 32–39, after the mine's flags. The rats' group is spawn 32 (bit 164), the sunken hall's spiders are spawns 33 and 34 (bits 165 and 166), the duel with Voss is spawn 35 (bit 167), which is the record that Voss was beaten (§6.5), the meadow mark is spawn 36 (bit 168), and the ruin slime is spawn 37 (bit 169) |
 | 172 | `FLAG_EXPLORER_STARTED` | Nessa's request (`quest_start`) | The Lost Explorer active; shows and opens the way into the sunken hall; moves Nessa back to the barn |
 | 173 | `FLAG_SUNKEN_BLOCKS_SOLVED` | The push that sets the third block on a seal | Opens the block chamber's gate and holds the blocks on their seals; requires `EXPLORER_STARTED` |
 | 174 | `FLAG_SUNKEN_LIGHT_SOLVED` | The turn or push that lights both crystals | Opens the light chamber's gate and holds the mirrors and shutters; requires `SUNKEN_BLOCKS_SOLVED` |
@@ -263,7 +263,7 @@ The world flag indices are for save format 44.
 | 214 | `FLAG_CUTSCENE_PENDING` | A mark's handler, Ulf's forge conversation or Anselm's reward conversation | The exploration loop plays the scene of the traveler's area, and `story_cutscene_played` clears it (§2.4) |
 | 215 | `FLAG_COLD_IRON_FORGED` | The forging scene ends or is skipped | The fang waits in Ulf's hand; requires `COLD_IRON_ORE`; `COLD_IRON_REPORTED` requires it |
 | 216 | `FLAG_READER_STARTED` | Bram's request after the Watchman's report (`quest_start`) | The Reader of Marks active until `FLAG_READER_REPORTED`; the townspeople of Stonehaven name someone |
-| 217 | `FLAG_READER_ODILE` | A townsperson or the notice's reader names Odile, while asking | The marker leads to the inn; requires `READER_STARTED` |
+| 217 | `FLAG_READER_ODILE` | Pell names Odile, while asking | The marker leads to the inn; requires `READER_STARTED` |
 | 218 | `FLAG_READER_EDDA` | A townsperson, Odile or the notice names Edda, while asking | The marker leads to the Archive and replaces Odile's; requires `READER_STARTED` |
 | 219 | `FLAG_READER_REPORTED` | The first conversation with Edda | Completes the quest; requires `READER_STARTED` |
 
@@ -412,8 +412,8 @@ A new game opens with `CUTSCENE_OPENING` (see [Cutscenes](#24-cutscenes)), which
 | 1 | The camera fades in at `RitualPanStart` and pans to `RitualReveal`; the first line of `NPC_HOODED_FIGURE`, who stands at `RitualCircle` |
 | 2 | The camera pans by `RitualAltar` to `RitualCircle`; the second line |
 | 3 | Orbiting comets, cascading sparks, bursts and one white flash around the figure; the third line |
-| 4 | Four skeletons (actor row 23) arrive in bursts of light and walk out of the circle |
-| 5 | Without end: creatures of actor rows 16–30 arrive on random routes in random magical ways and walk out of view, every kind once before any repeats, at most four at a time, while the magic goes on |
+| 4 | Four skeletons (actor row 23) arrive in bursts of light and walk out of the circle. Malrec asks for a dragon. A rat (row 16) appears east of him, waits through his reaction, then runs east |
+| 5 | Without end: creatures of actor rows 16–30 arrive on random routes in random magical ways and walk out of view, every kind once before any repeats in the shuffle, counting the scripted skeletons and rat, at most four at a time, while the magic goes on |
 | 6 | 400 frames into step 5 the blinking A button appears. A press of A fades the scene to black |
 
 Either button finishes typing the current page and advances it when the dialog prompt is ready.
@@ -447,7 +447,7 @@ exploration scene then fades in. On its first simulated frame Alden, facing sout
 | Class choice | `RAT_SIGHTED && !CLASSES_CHOSEN && !RAT_DEFEATED` | Fade to the class panel; confirming sets Alden's movement and attack classes and `CLASSES_CHOSEN` |
 | Party hint | After the choice | Set `FLAG_MENU_PARTY`; the rat starts its pursuit |
 | Battle | Contact with the rat | §6.3 |
-| Report | Talk to Eliza after `RAT_DEFEATED` | Three lines (`giant_rat::report`); set `FLAG_RAT_REPORTED`; reward, whose panels show at once; one line sending Alden to Bram (`giant_rat::advice`); Eliza belongs at `ElizaGarden` |
+| Report | Talk to Eliza after `RAT_DEFEATED` | Six lines (`giant_rat::report`); set `FLAG_RAT_REPORTED`; reward, whose panels show at once; one line sending Alden to Bram (`giant_rat::advice`); Eliza belongs at `ElizaGarden` |
 | Potion | `RAT_REPORTED && !MENU_SUPPLIES` | Add **1** Potion; set `FLAG_MENU_SUPPLIES`; Supplies hint (`giant_rat::supplies_hint`) |
 | After completion | Talk to Eliza | Two lines (`giant_rat::grateful`); no state changes |
 
@@ -479,7 +479,7 @@ cutscene records nothing by itself, so each one's due predicate must become fals
 
 The opening is due from `FLAG_INTRO_SHOWN` alone. Every other scene is asked for: the handler or
 conversation that wants one sets `FLAG_CUTSCENE_PENDING`, because none of them may start a scene
-itself, and the area that the traveler stands in says which scene it is. When the scene has played,
+itself. The area, the sight of the mine mark, and Garrick's presence at the ruin distinguish the scenes. When the scene has played,
 or has been skipped, `cutscene_play` calls `story_cutscene_played`, which clears the flag and sets
 the scene's own fact once the world and its quests are whole again. A skipped scene therefore leaves
 the story where it would have taken it. The flag is never saved while it stands: the scene follows
@@ -493,7 +493,9 @@ itself, and the prompt stays hidden during dialog while its timer runs.
 | Cutscene | Due while | Asked by | Script |
 |---|---|---|---|
 | `CUTSCENE_OPENING` | `!FLAG_INTRO_SHOWN` | The new game | `src/logic/cutscene_opening.cpp` |
-| `CUTSCENE_RUBBING` | `FLAG_CUTSCENE_PENDING` outdoors | A mark's handler, once the paper is in hand (§2.10, §7.17) | `src/logic/cutscene_rubbing.cpp` |
+| `CUTSCENE_MINE_MARK` | Pending in `MineMarkingSightRegion` | Trouble Close to Home (§2.5) | `src/logic/cutscene_mark.cpp` |
+| `CUTSCENE_RUIN_SLIME` | Pending outdoors with Garrick present, `GARRICK_AT_RUINS` and no `RUINS_SEEN` | The Missing Watchman (§2.6) | `src/logic/cutscene_mark.cpp` |
+| `CUTSCENE_RUBBING` | Otherwise pending outdoors | A mark's handler, once the paper is in hand (§2.10, §7.17) | `src/logic/cutscene_rubbing.cpp` |
 | `CUTSCENE_FORGING` | `FLAG_CUTSCENE_PENDING` in Stonehaven's rooms | Ulf, taking the ore to his forge (§2.9) | `src/logic/cutscene_forging.cpp` |
 | `CUTSCENE_COPIES_TAKEN` | `FLAG_CUTSCENE_PENDING` in the abbey's rooms | Brother Anselm, after the reward (§2.10) | `src/logic/cutscene_copies.cpp` |
 
@@ -524,7 +526,7 @@ Giver: Bram. Prerequisite: `FLAG_RAT_REPORTED`.
 | Start | Talk to Bram after `RAT_REPORTED` | Alden tells of the rat and Bram asks them to look; `quest_start` and `quest_select`; set `FLAG_TROUBLE_STARTED`. The clearing's creatures and mark appear |
 | Reminder | Talk to Bram before `MINE_MARKING_SEEN` | One line |
 | Battle | Contact with the giant bat or the giant rat by `MineBat`/`MineRat` | One battle against both (§6.3). Victory sets both defeat flags and removes both actors |
-| Discovery | In `MineMarkingSightRegion` (where the mark shows beside the dialog) after the creatures fall | Two lines; set `FLAG_MINE_MARKING_SEEN` |
+| Discovery | In `MineMarkingSightRegion` (where the mark shows beside the dialog) after the creatures fall | `CUTSCENE_MINE_MARK` flashes over the scorch, then two lines. Completion or skip sets `FLAG_MINE_MARKING_SEEN` |
 | Report | Talk to Bram after `MINE_MARKING_SEEN` | The report; set `FLAG_TROUBLE_REPORTED`; reward, whose panels show as soon as Bram hands it over; The Missing Watchman starts (§2.6); after the conversation Bram walks to `BramBesideBridge` |
 
 - **Objectives:** "Search the old mine", "Search the clearing" after the creatures fall, "Report
@@ -549,7 +551,7 @@ Prerequisite: completion of Trouble Close to Home, in the same conversation.
 | Clear the tower | Contact with the skeleton or the bat by `TowerSkeleton`/`TowerBat` | One battle against both; victory sets both defeat flags, removes both and Alden speaks. May happen before Garrick is found |
 | Set out | Talk to Garrick after the tower is cleared (or on finding him then) | Set `FLAG_GARRICK_LEADING`; he walks out of the room (`GarrickLeavesTower`) |
 | Escort | Garrick is cast at `GarrickOutsideTower` while leading | Walks route `GarrickToRuins`, waiting while out of the terrain window; leaving the area restarts the walk from the tower, a load resumes it. Talking: one line. Arrival sets `FLAG_GARRICK_AT_RUINS` |
-| The ruin | In `RuinsSightRegion` with Garrick present after arrival, or talking to him then | Set `FLAG_RUINS_SEEN`; he walks back toward the bridge (`GarrickToBridge`) |
+| The ruin | In `RuinsSightRegion` with Garrick present after arrival, or talking to him then | `CUTSCENE_RUIN_SLIME` shows a slime appearing. Playing or skipping it starts battle 37 before the menu can open. Victory plays `ruins`, sets `FLAG_RUINS_SEEN`, and sends Garrick back (`GarrickToBridge`) |
 | At the bridge | Talk to Garrick before the report | One line |
 | Report | Talk to Bram after `RUINS_SEEN` | Set `FLAG_WATCHMAN_REPORTED`; reward, whose panels show as soon as Bram hands it over; a line from Garrick (`report_leave`), who then walks home (`GarrickWalksHome`); then Bram's request that starts The Reader of Marks (§2.11) |
 | Recruit | Talk to Garrick at home | Two lines about the monuments, then yes or no. Yes: `party_recruit(NPC_GARRICK)`; no: ask again later. Repeats after a dismissal |
@@ -570,6 +572,8 @@ the ruin waits for the traveler out of sight.
 - **Reward:** 15 XP per party member and 30 G, once; Garrick as an optional companion; the lead
   that someone in Stonehaven may know of the monuments (Journal summary), which Bram and Garrick
   give as "southeast along the south road". The next quest is The Reader of Marks (§2.11).
+- **Save compatibility:** Spawn 37 uses reserved bit 169. Its defeat requires `RUINS_SEEN`.
+  Earlier version 44 saves with `RUINS_SEEN` alone keep their progress and skip this fight.
 - **Invariants:** `WATCHMAN_REPORTED => RUINS_SEEN => GARRICK_AT_RUINS => GARRICK_LEADING =>
   (GARRICK_FOUND` and tower defeated`) => WATCHMAN_STARTED => TROUBLE_REPORTED`; the tower's two
   defeat bits are equal.
@@ -700,20 +704,10 @@ marking"), then rubs: six strokes, the traveler facing east and west in turn, ea
 fourth copy ends with `rubbed_all`. The scene has no creatures; those beside a mark are the
 world's, and a fight with them comes first, since a contact battle is fought before a scene plays.
 
-**The copies scene** has three parts, and about a minute of play. In the scriptorium, Anselm sits at
-his desk with the traveler before him, says that he will not leave the copies on it, and asks the
-traveler to walk with him and speak to no one (`copies_taken`), then goes out of the door
-(`ScriptoriumExit`) with the traveler a few steps behind. After a fade the two come out onto the
-grass below the scriptorium's door and cross the abbey's court, Anselm leading and the camera with
-them: along the grass, up to the road, west along it to the path, down the path to the court and
-across it. Abbot Oswin waits before the church door, in the scene a tile below and two from the
-door (`ChurchDoor`). Anselm stops beside him with the traveler behind, all three in a row, and gives
-him the copies. The two brothers speak around what they both fear, and neither names the brother
-whose hand it seems to be (`copies_arrive`, `copies_read`); the abbot asks the traveler to keep it
-as a confession, and takes Anselm into the church (`copies_charge`). The traveler is left in the
-court, and the scene fades out. The scene never changes the saved game, so afterward the traveler
-is back in the scriptorium and Oswin at his post by the door. Anselm and Oswin share the elder
-monk sprite (row 36), as they do in the world.
+**The copies scene** starts with `copies_taken` at Anselm's desk. Alden follows him out
+of the scriptorium, across the court, and up to Oswin at the church. They speak about the
+bees and Anselm names Malrec (`copies_arrive`, `copies_read`, `copies_charge`). Both monks
+enter the church. The scene returns the traveler to the scriptorium without another reward.
 
 - **Objectives:** "Copy the four marks", then "Show Edda the copies", then "Take the copies to Anselm".
 - **Markers:** the first mark still to copy, in the order east, oak, quarry, ruins (nearest to
@@ -738,8 +732,8 @@ and the way around it (§7.10) is a reward for exploring that the quest never me
 |---|---|---|
 | Start | Bram's report conversation, after the reward and Garrick's line | `start` (Bram); `quest_start` and `quest_select`; set `FLAG_READER_STARTED`. Does nothing if `READER_REPORTED` is already set |
 | The notice | Press A facing `TownHallNotice` (the council table of the Town Hall, §7.16), with or without the quest | The text of `notice` shows. While asking, set `FLAG_READER_EDDA` |
-| A neighbor | Talk to Joss, Hesper, Lowen or Pell while asking | Their beat, which names Odile; set `FLAG_READER_ODILE` |
-| A neighbor | Talk to Dara or Corin while asking | Their beat, which names Edda; set `FLAG_READER_EDDA` |
+| A neighbor | Talk to Pell while asking | Their beat, which names Odile; set `FLAG_READER_ODILE` |
+| A neighbor | Talk to Joss, Hesper, Lowen, Dara, or Corin while asking | Their beat, which names Edda; set `FLAG_READER_EDDA` |
 | Odile | Talk to Odile in the village inn while asking | `odile`: she names the Archive and its keeper; set `FLAG_READER_EDDA` |
 | Edda | The first talk with Edda, whether or not the traveler was sent, before `READER_REPORTED` and `RUBBINGS_STARTED` | `rubbings::greeting`; if the quest never started, `quest_start`; set `FLAG_READER_REPORTED`; the reward, whose panels show as soon as she has greeted the traveler; then Rubbings begins in the same conversation (§2.10) |
 
@@ -748,8 +742,8 @@ the townspeople and the notice only speak, and set nothing. Edda is the better l
 her replaces hearing of Odile, and Odile's flag is never cleared.
 
 **The townspeople.** Six people of Stonehaven wander a short stretch of the streets about their site
-(`NpcContent<NPC_JOSS>` and the others in `src/logic/area_stonehaven.h`): Joss, Hesper, Lowen and
-Pell name Odile, the scholar who lodges at the village inn; Dara and Corin name Edda. They use
+(`NpcContent<NPC_JOSS>` and the others in `src/logic/area_stonehaven.h`): Pell names Odile, the scholar
+who lodges at the village inn. The other five name Edda. They use
 sprite rows and faces the village already has, so each shares a portrait with a villager until a
 portrait is drawn. A wanderer, unlike a route that loops, leaves the pool when the traveler moves
 away: a looping route pins its actor to the pool wherever the traveler is (§7.16).
@@ -1313,21 +1307,21 @@ boards (§6.3).
 ### 6.3 Authored map encounters (catalog order is save-sensitive)
 
 The catalog is `VillageEnemies`, `SouthRoadEnemies`, `StoneGuardianEnemies`, `CountrysideEnemies`,
-`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies` and `StonehavenEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
+`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, and `RuinEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
 Except where listed, battles use the world boards. Victory gives the ordinary rewards from §6.1.
 
 | Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
 |---|---|---|---|---|
-| **0 / 47** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
-| **1 / 48** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
-| **2 / 49** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
-| **3 / 50** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
-| **4 / 51** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
-| **5 / 52** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
-| **6 / 53** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
-| **7 / 54** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
-| **8 / 55** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
-| **9 / 56** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
+| **0 / 53** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
+| **1 / 54** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
+| **2 / 55** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
+| **3 / 56** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
+| **4 / 57** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
+| **5 / 58** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
+| **6 / 59** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
+| **7 / 60** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
+| **8 / 61** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
+| **9 / 62** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
 
 The following encounters are available with `FLAG_TROUBLE_REPORTED` north of the Stone Guardian
 and with `FLAG_STONE_GUARDIAN_DEFEATED` to the south. All use `RESPAWN_REMEMBER`. Each has one map
@@ -1338,43 +1332,43 @@ actor, using the sprite of the first enemy listed. It moves at `SPEED_NORMAL` an
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **10 / 57** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
-| **11 / 58** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
-| **12 / 59** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
-| **13 / 60** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
-| **14 / 61** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
-| **15 / 62** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
-| **16 / 63** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
-| **17 / 64** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
-| **18 / 65** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
-| **19 / 66** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
-| **20 / 67** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
-| **21 / 68** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
-| **22 / 69** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
-| **23 / 70** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
-| **24 / 71** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
-| **25 / 72** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
-| **26 / 73** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
-| **27 / 74** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
-| **28 / 75** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
-| **29 / 76** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
+| **10 / 63** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
+| **11 / 64** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
+| **12 / 65** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
+| **13 / 66** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
+| **14 / 67** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
+| **15 / 68** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
+| **16 / 69** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
+| **17 / 70** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
+| **18 / 71** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
+| **19 / 72** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
+| **20 / 73** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
+| **21 / 74** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
+| **22 / 75** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
+| **23 / 76** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
+| **24 / 77** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
+| **25 / 78** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
+| **26 / 79** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
+| **27 / 80** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
+| **28 / 81** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
+| **29 / 82** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
 
 The southern mine's three encounters (§7.13) are available from the start of the game, all with
 `RESPAWN_NEVER`, and use the cave boards (`BATTLEFIELDS_CAVE`). Each has one map actor.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **30 / 77** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
-| **31 / 78** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
-| **32 / 79** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
+| **30 / 83** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
+| **31 / 84** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
+| **32 / 85** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
 
 The sunken hall's two spiders (§7.14) are one group: one battle against `ENEMY_GIANT_SPIDER` ×2 on
 the dungeon boards (`BATTLEFIELDS_DUNGEON`), `RESPAWN_NEVER`. Both actors chase.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **33 / 80** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
-| **34 / 81** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
+| **33 / 86** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
+| **34 / 87** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
 
 Spawn 35 is the duel with Voss (§6.5). It has no map actor and is never available as an encounter
 of its own: `veteran_talk` starts it by `encounter_contact`. Spawn 36 is the creatures of the
@@ -1383,8 +1377,9 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **35 / 82** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
-| **36 / 83** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
+| **35 / 88** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
+| **36 / 89** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
+| **37 / 90** | `RuinsMark` | No map actor, triggered by the ruin scene (§2.6), `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, world boards |
 
 Careful-player win rates for the spiders on the dungeon boards, from `tools/simulate_balance.py
 --enemies giant_spider+giant_spider --fields
@@ -1415,7 +1410,7 @@ other.
   respawnable spawns and returns to exploration.
 - All 24 wilderness encounters from §6.3 return. The giant rat quest, clearing and tower groups,
   the Stone Guardian, the southern mine's creatures and the sunken hall's spiders keep their defeat
-  flags. The duel with Voss (spawn 35) and the creatures of the meadow mark (spawn 36) are `RESPAWN_NEVER`.
+  flags. The duel with Voss (spawn 35), the creatures of the meadow mark (spawn 36), and the ruin slime (spawn 37) are `RESPAWN_NEVER`.
 
 ### 6.5 The duel with Voss
 
@@ -2072,7 +2067,7 @@ top-left cell that belongs to none of the four fails to compile. The marks besid
 | East | `EastMark` (101, 61) | The meadow east of the road, north of Stonehaven | `EastMarkCreatures` (spawn 36), from `RUBBINGS_STARTED` |
 | Oak | `OakMark` (58, 72) | Beside the great oak in the southern lowlands | `OakSpiders` (spawn 22) |
 | Quarry | `QuarryMark` (10, 77) | On the terrace above the quarry's river | `QuarryGhost` (spawn 20) |
-| Ruins | `RuinsMark` (56, 51) | Among the ruin's stones by the watchtower | none |
+| Ruins | `RuinsMark` (56, 51) | Among the ruin's stones by the watchtower | Slime during The Missing Watchman (§2.6) only |
 
 The content test checks that every cell is plain grass on reachable ground (the ruin's cells keep
 their own ground), that each new mark lies within one 8x4 chunk, that each guard stands within three

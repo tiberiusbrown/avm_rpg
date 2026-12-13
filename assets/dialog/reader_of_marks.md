@@ -42,17 +42,15 @@ ODILE: Tell her I sent you. And mind where you go, Alden. Wards are drawn for a 
 ## joss
 JOSS: Rings burned into the grass? My horses shy at one on the east road.
 
-JOSS: Ask Odile, the scholar at the village inn up the south road. She reads old writing for a living, and she has been lodging there all season.
+JOSS: Ask Edda at the Archive. I cart her books across the river to the east bank.
 
 ## hesper
-HESPER: Burned marks? That sounds like the old writing the scholar at the village inn pores over.
-
-HESPER: Odile, she is called. Go and ask her. She knows letters older than this town.
+HESPER: Burned marks? Edda keeps the old books in the Archive. Cross the river and look for the sign.
 
 ## lowen
 LOWEN: One of those burned rings turned my flock off the east meadow, and they would not go back.
 
-LOWEN: If anyone can tell you what it means, try Odile, the scholar at the village inn. She has books for it.
+LOWEN: I told Edda about it. She keeps a book of those rings at the Archive, east of the river.
 
 ## pell
 PELL: I carry the post across the river, and Odile's letters from the village inn pass through my hands.

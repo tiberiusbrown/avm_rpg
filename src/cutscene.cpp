@@ -392,6 +392,10 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
         case CUTSCENE_OPENING:
             finished = cutscene_opening();
             break;
+        case CUTSCENE_MINE_MARK:
+        case CUTSCENE_RUIN_SLIME:
+            finished = cutscene_mark(scene == CUTSCENE_RUIN_SLIME);
+            break;
         case CUTSCENE_RUBBING:
             finished = cutscene_rubbing();
             break;

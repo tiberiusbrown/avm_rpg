@@ -70,7 +70,9 @@ ALDEN: Yes, Bram sent me. Those creatures around the tower are gone. My name's A
 GARRICK: Yeah, I got clawed up bad. I owe you my life, Alden. With my injuries, I couldn't get past them.
 
 ## still_there
-GARRICK: They're still out there. That skeleton fights like a soldier. Use my cot if you need to rest first.
+GARRICK: I've seen some strange things on watch, but I've never seen a skeleton walk around without anyone inside it.
+
+GARRICK: Use my cot if you need to rest first.
 
 ## cleared
 ALDEN: That's the last of them. I should tell Garrick it's safe to leave.
@@ -86,12 +88,17 @@ GARRICK: East of here is a ruin. I saw those things appear there out of thin air
 ## walking
 GARRICK: The ruin isn't far. Stay close.
 
+## flash
+GARRICK: This is where I saw them. There was a flash of light, and then...
+
+## slime
+GARRICK: ...that.
+
 ## ruins
-GARRICK: This is the place. A light flared among these stones, and then there they were.
 
 ALDEN: Look, a mark is burned into the ground. It's just like the one in the clearing west of the village!
 
-GARRICK: Then this is no accident. Some ancient magic is at work. And these stones look like other old monuments I've seen around the region.
+GARRICK: That's how they get here! I've seen stones like these all over the region.
 
 GARRICK: Bram needs to hear this. We need to go back now.
 

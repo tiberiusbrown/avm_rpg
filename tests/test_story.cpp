@@ -888,7 +888,8 @@ static void trouble_close_to_home() {
     stand(positions::MineMarkingSightRegion.origin);
     line_count = 0;
     frame();
-    CHECK(spoke(dialog::trouble_close_to_home::marking));
+    CHECK(play_due_scene() == CUTSCENE_MINE_MARK && game.get_flag(FLAG_MINE_MARKING_SEEN));
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
     quiet_frames(3);
     CHECK(!line_count && !strcmp(quest_objective(QUEST_TROUBLE_CLOSE_TO_HOME), "Report to Bram"));
     CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == positions::BramPost);
@@ -1031,7 +1032,7 @@ static void missing_watchman() {
     reload();
     CHECK(npc_find(NPC_GARRICK) && npc_find(NPC_GARRICK)->behavior == NPC_ROUTE);
     line_count = 0;
-    for(unsigned i = 0; i < 2000 && !game.get_flag(FLAG_RUINS_SEEN); ++i) {
+    for(unsigned i = 0; i < 2000 && story_cutscene_due() == CUTSCENE_NONE; ++i) {
         if(!game.get_flag(FLAG_GARRICK_AT_RUINS))
             keep_near(NPC_GARRICK);
         else {
@@ -1041,10 +1042,27 @@ static void missing_watchman() {
         frame();
         CHECK(!story_stub_battles() || story_stub_battles() == 2);
     }
+    CHECK(story_cutscene_due() == CUTSCENE_RUIN_SLIME);
+    Game const at_ruin = game;
+    story_stub_reset(BATTLE_DEFEAT);
+    CHECK(play_due_scene() == CUTSCENE_RUIN_SLIME);
+    CHECK(encounter_run() == PLAY_GAME_OVER && !game.get_flag(FLAG_RUINS_SEEN));
+    CHECK(!game.get_flag(enemy_defeated_flag_at(RUIN_SLIME_SPAWN)));
+    game = at_ruin;
+    CHECK(play_due_scene() == CUTSCENE_RUIN_SLIME);
+    CHECK(!game.get_flag(FLAG_RUINS_SEEN));
+    story_stub_reset(BATTLE_VICTORY);
+    CHECK(encounter_run() == PLAY_CONTINUE && story_stub_battles() == 1);
+    CHECK(story_stub_event(0).encounter == &BATTLE_ROAD_SLIME);
+    CHECK(game.get_flag(enemy_defeated_flag_at(RUIN_SLIME_SPAWN)));
     CHECK(game.get_flag(FLAG_GARRICK_AT_RUINS) && game.get_flag(FLAG_RUINS_SEEN));
     CHECK(spoke(dialog::missing_watchman::ruins));
     CHECK(npc_find(NPC_GARRICK) && npc_find(NPC_GARRICK)->behavior == NPC_ROUTE);
     CHECK(!strcmp(quest_objective(QUEST_MISSING_WATCHMAN), "Return to Bram"));
+    // Saves from before the slime encounter already recorded the discovery.
+    game.clear_flag(enemy_defeated_flag_at(RUIN_SLIME_SPAWN));
+    CHECK(save_valid() && story_cutscene_due() == CUTSCENE_NONE);
+    game.set_flag(enemy_defeated_flag_at(RUIN_SLIME_SPAWN));
     // Garrick walks off toward the bridge, and goes on unseen.
     watch_walk(NPC_GARRICK, [] { return !npc_find(NPC_GARRICK); }, stay);
     CHECK(npc_location(NPC_GARRICK) == positions::GarrickBesideBridge);
@@ -2854,7 +2872,7 @@ static void quest_debug_starts() {
                   "Follow Garrick", 3},
             Start{DEBUG_START_WATCHMAN_REPORT, NPC_BRAM, QUEST_MISSING_WATCHMAN, "Return to Bram",
                   3},
-            Start{DEBUG_START_GARRICK_HOME, NPC_GARRICK, QUEST_NONE, nullptr, 3},
+            Start{DEBUG_START_GARRICK_HOME, NPC_GARRICK, QUEST_NONE, nullptr, 4},
         }) {
         story_stub_reset(BATTLE_VICTORY);
         game_new();
@@ -3410,9 +3428,9 @@ static void reader_of_marks() {
     };
 
     static constexpr Neighbor NEIGHBORS[] = {
-        {NPC_JOSS, JossRoad, dialog::reader_of_marks::joss, true},
-        {NPC_HESPER, HesperStreet, dialog::reader_of_marks::hesper, true},
-        {NPC_LOWEN, LowenStreet, dialog::reader_of_marks::lowen, true},
+        {NPC_JOSS, JossRoad, dialog::reader_of_marks::joss, false},
+        {NPC_HESPER, HesperStreet, dialog::reader_of_marks::hesper, false},
+        {NPC_LOWEN, LowenStreet, dialog::reader_of_marks::lowen, false},
         {NPC_PELL, PellStreet, dialog::reader_of_marks::pell, true},
         {NPC_DARA, DaraBank, dialog::reader_of_marks::dara, false},
         {NPC_CORIN, CorinBank, dialog::reader_of_marks::corin, false},
@@ -3441,7 +3459,7 @@ static void reader_of_marks() {
     for(uint8_t area : {AREA_OUTDOOR, AREA_VILLAGE_INTERIORS, AREA_STONEHAVEN_INTERIORS})
         CHECK(!quest_map_marker(area, marker));
 
-    // Most of the neighbors name Odile, and the marker leads to the inn and then to her. The others
+    // Only Pell names Odile, and the marker leads to the inn and then to her. The others
     // name Edda, and the marker leads to the Archive and then to her.
     unsigned odile = 0, edda = 0;
     for(auto const& neighbor : NEIGHBORS) {
@@ -3464,7 +3482,7 @@ static void reader_of_marks() {
         }
         CHECK(save_valid());
     }
-    CHECK(odile > edda && edda == 2);
+    CHECK(odile == 1 && edda == 5);
 
     // Odile, asked, names Edda; the Odile lead is replaced. Not asked, she has her usual words.
     game.clear_flag(FLAG_READER_EDDA);

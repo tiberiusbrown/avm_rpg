@@ -331,12 +331,12 @@ what comes after is untouched. Saving during one overwrites the save slot.
 | `TROUBLE_REPORT` | Facing Bram, with the mark seen | Report; The Missing Watchman starts |
 | `WATCHMAN_BRIDGE` | On the opened bridge | Cross to the countryside |
 | `WATCHMAN_TOWER` | At the watchtower's door | Meet Garrick inside, fight the tower's creatures |
-| `WATCHMAN_ESCORT` | At the tower, as Garrick sets out | Follow Garrick to the ruin |
+| `WATCHMAN_ESCORT` | At the tower, as Garrick sets out | Follow Garrick to the ruin and fight the slime |
 | `WATCHMAN_REPORT` | Facing Bram beside the bridge, with the ruin seen | Report |
 | `GARRICK_HOME` | Inside Garrick's home, both quests complete | Ask Garrick to join |
 
 The traveler has the experience and potion earned by that point and the gold of its quests and chest
-(level 2 through the first three starts, level 3 afterwards), with the Step and Strike classes,
+(level 2 through the first three starts, level 3 through `WATCHMAN_REPORT`, then level 4), with the Step and Strike classes,
 every perk still to choose and full HP and AP. From `WATCHMAN_BRIDGE` on, the lights-out cave has
 been solved and the traveler wears its Leather Jerkin.
 

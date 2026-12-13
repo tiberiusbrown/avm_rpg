@@ -798,8 +798,11 @@ __attribute__((noinline)) PLAY_EXIT explore() {
             if(PLAY_EXIT exit = encounter_run(); exit != PLAY_CONTINUE)
                 return exit;
             // A conversation may ask for a scene, which follows at once, before the next press.
-            if(CUTSCENE scene = story_cutscene_due())
+            if(CUTSCENE scene = story_cutscene_due()) {
                 play_cutscene_from_exploration(scene);
+                if(PLAY_EXIT exit = encounter_run(); exit != PLAY_CONTINUE)
+                    return exit;
+            }
             input_sync();
             continue;
         }
@@ -827,7 +830,10 @@ __attribute__((noinline)) PLAY_EXIT explore() {
             return exit;
         if(remember && !game.remember_timer)
             world_remembers();
-        if(CUTSCENE scene = story_cutscene_due())
+        if(CUTSCENE scene = story_cutscene_due()) {
             play_cutscene_from_exploration(scene);
+            if(PLAY_EXIT exit = encounter_run(); exit != PLAY_CONTINUE)
+                return exit;
+        }
     }
 }

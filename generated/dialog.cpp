@@ -326,6 +326,9 @@ void party_hint() {
 void report() {
     ::dialog_show(NPC_ALDEN, F("The rat is gone, Eliza."));
     ::dialog_show(NPC_ELIZA, F("Oh, thank goodness! I knew you could do it."));
+    ::dialog_show(NPC_ELIZA, F("Where on earth did a rat that size come from?"));
+    ::dialog_show(NPC_ALDEN, F("I don't know. What have you been feeding it?"));
+    ::dialog_show(NPC_ELIZA, F("Alden!"));
     ::dialog_show(NPC_ELIZA, F("I hope you didn't get too scratched up in the fight. Here, take "
                                "this potion, just in case."));
 }
@@ -577,8 +580,9 @@ void found_clear() {
 }
 
 void still_there() {
-    ::dialog_show(NPC_GARRICK, F("They're still out there. That skeleton fights like a soldier. "
-                                 "Use my cot if you need to rest first."));
+    ::dialog_show(NPC_GARRICK, F("I've seen some strange things on watch, but I've never seen a "
+                                 "skeleton walk around without anyone inside it."));
+    ::dialog_show(NPC_GARRICK, F("Use my cot if you need to rest first."));
 }
 
 void cleared() {
@@ -602,13 +606,19 @@ void walking() {
     ::dialog_show(NPC_GARRICK, F("The ruin isn't far. Stay close."));
 }
 
+void flash() {
+    ::dialog_show(NPC_GARRICK, F("This is where I saw them. There was a flash of light, and "
+                                 "then..."));
+}
+
+void slime() {
+    ::dialog_show(NPC_GARRICK, F("...that."));
+}
+
 void ruins() {
-    ::dialog_show(NPC_GARRICK, F("This is the place. A light flared among these stones, and then "
-                                 "there they were."));
     ::dialog_show(NPC_ALDEN, F("Look, a mark is burned into the ground. It's just like the one "
                                "in the clearing west of the village!"));
-    ::dialog_show(NPC_GARRICK, F("Then this is no accident. Some ancient magic is at work. And "
-                                 "these stones look like other old monuments I've seen around "
+    ::dialog_show(NPC_GARRICK, F("That's how they get here! I've seen stones like these all over "
                                  "the region."));
     ::dialog_show(NPC_GARRICK, F("Bram needs to hear this. We need to go back now."));
 }
@@ -671,16 +681,27 @@ void rested() {
 namespace opening {
 
 void hour() {
-    ::dialog_show(NPC_HOODED_FIGURE, F("At last... the hour is nigh."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("At last! After years of study, the secrets of summoning "
+                                       "are mine!"));
+}
+
+void boast() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Soon, the whole world shall bow before the great and "
+                                       "terrible Malrec!"));
 }
 
 void come_forth() {
-    ::dialog_show(NPC_HOODED_FIGURE, F("Come forth, my friends! My warriors! My servants...."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Come forth, my fearsome servants!"));
 }
 
-void be_free() {
-    ::dialog_show(NPC_HOODED_FIGURE, F("Be free of your imprisonment! This world calls for you. "
-                                       "This world begs to be conquered!"));
+void dragon() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Excellent! Excellent!"));
+    ::dialog_show(NPC_HOODED_FIGURE, F("And now... a dragon!"));
+}
+
+void rat() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("..."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Well, it's a start."));
 }
 
 } // namespace opening
@@ -709,23 +730,20 @@ void odile() {
 void joss() {
     ::dialog_show(NPC_JOSS, F("Rings burned into the grass? My horses shy at one on the east "
                               "road."));
-    ::dialog_show(NPC_JOSS, F("Ask Odile, the scholar at the village inn up the south road. She "
-                              "reads old writing for a living, and she has been lodging there "
-                              "all season."));
+    ::dialog_show(NPC_JOSS, F("Ask Edda at the Archive. I cart her books across the river to the "
+                              "east bank."));
 }
 
 void hesper() {
-    ::dialog_show(NPC_HESPER, F("Burned marks? That sounds like the old writing the scholar at "
-                                "the village inn pores over."));
-    ::dialog_show(NPC_HESPER, F("Odile, she is called. Go and ask her. She knows letters older "
-                                "than this town."));
+    ::dialog_show(NPC_HESPER, F("Burned marks? Edda keeps the old books in the Archive. Cross "
+                                "the river and look for the sign."));
 }
 
 void lowen() {
     ::dialog_show(NPC_LOWEN, F("One of those burned rings turned my flock off the east meadow, "
                                "and they would not go back."));
-    ::dialog_show(NPC_LOWEN, F("If anyone can tell you what it means, try Odile, the scholar at "
-                               "the village inn. She has books for it."));
+    ::dialog_show(NPC_LOWEN, F("I told Edda about it. She keeps a book of those rings at the "
+                               "Archive, east of the river."));
 }
 
 void pell() {
@@ -794,15 +812,13 @@ void waiting() {
 void reading() {
     ::dialog_show(NPC_ALDEN, F("I have all four."));
     ::dialog_show(NPC_EDDA, F("Let me see. Hm. Hold the corner while I fetch the register."));
-    ::dialog_show(NPC_EDDA, F("Here is the register's seal: an unbroken ring around a pointed "
-                              "figure. Now yours. See? In every copy one ring is broken, at the "
-                              "same stroke."));
-    ::dialog_show(NPC_EDDA, F("These are not new marks. They are old seals, and someone is "
-                              "unpicking them one ring at a time."));
-    ::dialog_show(NPC_ALDEN, F("Who would know how?"));
-    ::dialog_show(NPC_EDDA, F("Whoever made that stroke was trained. It is a scribe's hand, "
-                              "turned at the end so the pen never lifts. I have seen it in the "
-                              "margins of the abbey's copies."));
+    ::dialog_show(NPC_EDDA, F("These are seals. Old magic, meant to keep monsters out of our "
+                              "world."));
+    ::dialog_show(NPC_ALDEN, F("They don't seem to be working very well."));
+    ::dialog_show(NPC_EDDA, F("Someone has broken every one of them."));
+    ::dialog_show(NPC_ALDEN, F("Can you tell who?"));
+    ::dialog_show(NPC_EDDA, F("Someone who learned to write at the abbey. I'd recognize that "
+                              "flourish anywhere."));
     ::dialog_show(NPC_EDDA, F("Take these to Brother Anselm, in the abbey's scriptorium, and "
                               "tell him I sent you. He keeps the abbey's own register."));
 }
@@ -850,54 +866,35 @@ void anselm_reads() {
 
 void anselm_asks() {
     ::dialog_show(NPC_ALDEN, F("Who?"));
-    ::dialog_show(NPC_ANSELM, F("I will not say. Not yet. I would sooner be wrong than name a "
-                                "brother I cannot prove, and the abbot must hear of it first."));
-    ::dialog_show(NPC_ANSELM, F("Say nothing in the court until I have spoken with him. And "
-                                "thank you, traveler. You have carried more than paper."));
+    ::dialog_show(NPC_ANSELM, F("I have a very good idea. Father Oswin ought to see these."));
+    ::dialog_show(NPC_ANSELM, F("Here, for your trouble."));
 }
 
 void anselm_thanks() {
-    ::dialog_show(NPC_ANSELM, F("Go carefully. If what I fear is true, these were not the last "
-                                "seals to break."));
+    ::dialog_show(NPC_ANSELM, F("Thank you, traveler. You've saved me a very long walk."));
 }
 
 void copies_taken() {
-    ::dialog_show(NPC_ANSELM, F("Hm. I will not leave these on a desk where anyone might read "
-                                "them."));
-    ::dialog_show(NPC_ANSELM, F("You carried them this far, traveler, so walk with me the rest "
-                                "of the way. Speak to no one on the road."));
-    ::dialog_show(NPC_ALDEN, F("Where are we going?"));
-    ::dialog_show(NPC_ANSELM, F("To the one man who ought to see them first."));
+    ::dialog_show(NPC_ANSELM, F("Come along. Let's show the abbot."));
+    ::dialog_show(NPC_ALDEN, F("Where do we find him?"));
+    ::dialog_show(NPC_ANSELM, F("At the church door. This way."));
 }
 
 void copies_arrive() {
-    ::dialog_show(NPC_OSWIN, F("Brother Anselm? You seem to be in a hurry this fine morning."));
-    ::dialog_show(NPC_ANSELM, F("Father Abbot... I have something that cannot wait until "
-                                "evening, and little that I can say of it in the open air."));
+    ::dialog_show(NPC_ANSELM, F("Father Abbot, I believe we have a problem."));
+    ::dialog_show(NPC_OSWIN, F("Is it the bees again?"));
 }
 
 void copies_read() {
-    ::dialog_show(NPC_OSWIN, F("Four rings. And each one broken in the same place."));
-    ::dialog_show(NPC_ANSELM, F("The same pattern every time, Father. The same turn of the pen."));
-    ::dialog_show(NPC_OSWIN, F("Yes.... I see it. I had hoped never to see this again. But I "
-                               "must be certain. This will take me some time."));
-    ::dialog_show(NPC_ANSELM, F("Nor I. What shall we do? What can we do?"));
-    ::dialog_show(NPC_OSWIN, F("Not here. We need not trouble our visitors with such worry."));
+    ::dialog_show(NPC_ANSELM, F("Malrec."));
 }
 
 void copies_charge() {
-    ::dialog_show(NPC_OSWIN, F("Traveler, the abbey owes you more than it can say. I ask you to "
-                               "keep this as you would keep a confession."));
-    ::dialog_show(NPC_ALDEN, F("What of the creatures at the marks? They are growing in number, "
-                               "and they'll not wait for our research."));
-    ::dialog_show(NPC_OSWIN, F("No indeed.... That is why I mean to be certain soon. Go in "
-                               "peace, and go carefully."));
-    ::dialog_show(NPC_OSWIN, F("Come, Brother."));
+    ::dialog_show(NPC_OSWIN, F("Oh, dear. I was rather hoping it was the bees."));
 }
 
 void anselm_after() {
-    ::dialog_show(NPC_ANSELM, F("The abbot has the copies. Until he speaks, I would ask you to "
-                                "say nothing. Hm. Go carefully, traveler."));
+    ::dialog_show(NPC_ANSELM, F("Malrec was one of my pupils. I wish he'd stuck to copying books."));
 }
 
 } // namespace rubbings
@@ -930,9 +927,8 @@ void waiting() {
 }
 
 void marking() {
-    ::dialog_show(NPC_ALDEN, F("Huh? Something has scorched a mark into the ground here."));
-    ::dialog_show(NPC_ALDEN, F("Rings and strange symbols.... I've never seen anything like it. "
-                               "Bram should hear about this."));
+    ::dialog_show(NPC_ALDEN, F("What in the world...?"));
+    ::dialog_show(NPC_ALDEN, F("I think I'd better tell Bram about this."));
 }
 
 void report() {
@@ -940,8 +936,8 @@ void report() {
                                "alone. They're gone now."));
     ::dialog_show(NPC_ALDEN, F("There's something else. Strange markings are burned into the "
                                "ground there."));
-    ::dialog_show(NPC_BRAM, F("Burned markings? That's no work of any animal.... that sounds "
-                              "like old magic. Troubling."));
+    ::dialog_show(NPC_BRAM, F("Burned markings? I've never seen anything like that. And Garrick "
+                              "should have been back by now."));
     ::dialog_show(NPC_BRAM, F("You handled yourself well, Alden. Here, you've earned this."));
 }
 

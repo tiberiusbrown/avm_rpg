@@ -514,7 +514,7 @@ if(RPG_BUILD_GUEST)
     guest(m15_probe ${GUEST_FIXTURE_RULES} tests/world_probe.cpp)
     guest(m16_probe ${GUEST_FIXTURE_RULES} tests/npc_probe.cpp)
     guest(m17_battle_probe ${RULES} src/battle_thinking.cpp tests/battle_probe.cpp)
-    set(PLATFORM src/supplies_ui.cpp src/shop_ui.cpp src/input.cpp src/screens.cpp src/dialog_overlay.cpp src/battle_screen.cpp src/battle_thinking.cpp src/render.cpp src/party_ui.cpp src/class_choice.cpp src/cutscene.cpp src/logic/cutscene_opening.cpp src/logic/cutscene_rubbing.cpp src/logic/cutscene_forging.cpp src/logic/cutscene_copies.cpp src/logic/stone_guardian_scene.cpp src/platform_avm.cpp generated/sprites.cpp)
+    set(PLATFORM src/supplies_ui.cpp src/shop_ui.cpp src/input.cpp src/screens.cpp src/dialog_overlay.cpp src/battle_screen.cpp src/battle_thinking.cpp src/render.cpp src/party_ui.cpp src/class_choice.cpp src/cutscene.cpp src/logic/cutscene_opening.cpp src/logic/cutscene_mark.cpp src/logic/cutscene_rubbing.cpp src/logic/cutscene_forging.cpp src/logic/cutscene_copies.cpp src/logic/stone_guardian_scene.cpp src/platform_avm.cpp generated/sprites.cpp)
     guest(rpg ${RULES} ${PLATFORM})
     add_dependencies(rpg rpg_music)
     # The shipping guest has no markers. Device QA reads this same logic with markers enabled.

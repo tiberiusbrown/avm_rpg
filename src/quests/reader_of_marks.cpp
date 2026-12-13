@@ -17,11 +17,8 @@ RPG_NOINLINE void reader_of_marks_begin() {
     quest_select(QUEST_READER_OF_MARKS);
 }
 
-// A neighbor says what the traveler may do next. While the traveler is asking, Odile is the lead
-// of most, and Edda of the rest. Edda is the better lead, so hearing of her replaces hearing of
-// Odile.
+// Pell knows Odile through her letters. The other neighbors send Alden straight to Edda.
 RPG_NOINLINE static void neighbor(NPC_ID id) {
-    bool odile = true;
     switch(id) {
         case NPC_JOSS:
             dialog::reader_of_marks::joss();
@@ -37,14 +34,12 @@ RPG_NOINLINE static void neighbor(NPC_ID id) {
             break;
         case NPC_DARA:
             dialog::reader_of_marks::dara();
-            odile = false;
             break;
         default:
             dialog::reader_of_marks::corin();
-            odile = false;
     }
     if(reader_of_marks_asking())
-        game.set_flag(odile ? FLAG_READER_ODILE : FLAG_READER_EDDA);
+        game.set_flag(id == NPC_PELL ? FLAG_READER_ODILE : FLAG_READER_EDDA);
 }
 
 RPG_NOINLINE bool reader_of_marks_talk(NPC_ID id) {

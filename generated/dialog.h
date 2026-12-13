@@ -377,6 +377,8 @@ DIALOG_BEAT void cleared();
 DIALOG_BEAT void cleared_unmet();
 DIALOG_BEAT void lead();
 DIALOG_BEAT void walking();
+DIALOG_BEAT void flash();
+DIALOG_BEAT void slime();
 DIALOG_BEAT void ruins();
 DIALOG_BEAT void at_bridge();
 DIALOG_BEAT void report();
@@ -394,8 +396,10 @@ DIALOG_BEAT void rested();
 namespace opening {
 
 DIALOG_BEAT void hour();
+DIALOG_BEAT void boast();
 DIALOG_BEAT void come_forth();
-DIALOG_BEAT void be_free();
+DIALOG_BEAT void dragon();
+DIALOG_BEAT void rat();
 
 } // namespace opening
 
@@ -462,8 +466,8 @@ DIALOG_BEAT constexpr char const PROGMEM* summary_shown() {
              "abbey's scriptorium.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
-    return F("Brother Anselm read the copies and knew the hand. He will speak to the abbot "
-             "first, and asked me to say nothing in the court.");
+    return F("Brother Anselm recognized the hand that broke the seals. He suspects someone "
+             "called Malrec.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* objective_copy() {
     return F("Copy the four marks");

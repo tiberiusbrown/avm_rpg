@@ -7,11 +7,7 @@
 
 #include <avm.h>
 
-// Brother Anselm has read the copies and will not leave them on his desk. He asks the traveler to
-// walk with him, leads the way out of the scriptorium and across the abbey's court to Abbot Oswin
-// at the door of the church, and gives the abbot the copies. The two brothers speak around the one
-// thing that they both fear, and send the traveler away with a promise of silence. The abbot goes
-// into the church with Anselm, and the traveler is left in the court.
+// Anselm takes Alden across the court to show Oswin the copies and name Malrec.
 
 namespace {
 
@@ -96,7 +92,7 @@ bool cross_the_court() {
            lead(ROAD_TURN, PATH_TOP) && lead(PATH_TOP, PATH_FOOT) && lead(PATH_FOOT, MEETING);
 }
 
-// The abbot reads the copies, the brothers speak, and the abbot sends the traveler off.
+// Oswin guesses wrong before Anselm names his former pupil.
 bool give_the_copies() {
     if(!cutscene_wait(24))
         return false;

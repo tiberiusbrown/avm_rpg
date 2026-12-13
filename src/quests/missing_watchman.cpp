@@ -17,8 +17,8 @@ static void lead_out() {
     npc_follow_route(NPC_GARRICK, routes::GarrickLeavesTower);
 }
 
-// At the ruin Garrick tells what he saw, and walks back to the bridge ahead of the traveler.
-RPG_NOINLINE static void show_ruin() {
+// Garrick waits for the slime battle before walking back to the bridge.
+void missing_watchman_slime_cleared() {
     dialog::missing_watchman::ruins();
     game.set_flag(FLAG_RUINS_SEEN);
     npc_follow_route(NPC_GARRICK, routes::GarrickToBridge);
@@ -28,7 +28,7 @@ void missing_watchman_update() {
     if(!game.get_flag(FLAG_GARRICK_AT_RUINS) || game.get_flag(FLAG_RUINS_SEEN) ||
        !game.player_is_in_region(positions::RuinsSightRegion) || !npc_find(NPC_GARRICK))
         return;
-    show_ruin();
+    game.set_flag(FLAG_CUTSCENE_PENDING);
 }
 
 RPG_NOINLINE static void report() {
@@ -60,7 +60,7 @@ static void talk_to_garrick() {
     else if(game.get_flag(FLAG_RUINS_SEEN))
         dialog::missing_watchman::at_bridge();
     else if(game.get_flag(FLAG_GARRICK_AT_RUINS))
-        show_ruin();
+        game.set_flag(FLAG_CUTSCENE_PENDING);
     else if(game.get_flag(FLAG_GARRICK_LEADING))
         dialog::missing_watchman::walking();
     else if(!game.get_flag(FLAG_GARRICK_FOUND)) {

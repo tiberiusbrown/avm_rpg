@@ -8,6 +8,9 @@
 // the world.
 bool cutscene_opening();
 
+// The first burn flashes at the mine. At the ruin a slime comes through.
+bool cutscene_mark(bool ruin);
+
 // The traveler steps onto a burned mark with the paper in hand and takes the rubbing. The same
 // scene serves the four marks of Rubbings (quests/rubbings.h).
 bool cutscene_rubbing();

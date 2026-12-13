@@ -14,7 +14,7 @@ template <> struct NpcPolicy<NPC_HOODED_FIGURE> : AtOneOf<NO_LOCATION> {};
 // A named speaker without a map actor or conversation. The definition's sprite row is the one the
 // figure wears in the opening cutscene.
 template <> struct NpcContent<NPC_HOODED_FIGURE> {
-    static constexpr auto name = F("Hooded Figure");
+    static constexpr auto name = F("Malrec");
     static constexpr NpcDefinition PROGMEM definition{
         NPC_STAND, SOUTH, 1, 0, 0, 0, 0, 0, 0, 31, false};
 

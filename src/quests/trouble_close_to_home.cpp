@@ -14,8 +14,7 @@ void trouble_update() {
     if(!game.get_flag(FLAG_CLEARING_DEFEATED) || game.get_flag(FLAG_MINE_MARKING_SEEN) ||
        !game.player_is_in_region(positions::MineMarkingSightRegion))
         return;
-    game.set_flag(FLAG_MINE_MARKING_SEEN);
-    dialog::trouble_close_to_home::marking();
+    game.set_flag(FLAG_CUTSCENE_PENDING);
 }
 
 // Bram hears of the mark, rewards the traveler, asks them to find Garrick and walks off the bridge

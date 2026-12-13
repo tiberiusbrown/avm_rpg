@@ -37,15 +37,15 @@ ALDEN: I'll see what's out there.
 BRAM: The old mine is in the southwest clearing. Follow the path south of the lake, and watch yourself.
 
 ## marking
-ALDEN: Huh? Something has scorched a mark into the ground here.
+ALDEN: What in the world...?
 
-ALDEN: Rings and strange symbols.... I've never seen anything like it. Bram should hear about this.
+ALDEN: I think I'd better tell Bram about this.
 
 ## report
 ALDEN: There was a giant bat by the old mine, Bram, and it wasn't alone. They're gone now.
 
 ALDEN: There's something else. Strange markings are burned into the ground there.
 
-BRAM: Burned markings? That's no work of any animal.... that sounds like old magic. Troubling.
+BRAM: Burned markings? I've never seen anything like that. And Garrick should have been back by now.
 
 BRAM: You handled yourself well, Alden. Here, you've earned this.
