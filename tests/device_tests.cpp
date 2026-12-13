@@ -3342,6 +3342,29 @@ static void accept_duel(Device& d) {
     d.accept_formation();
 }
 
+// Exercise the victory handoff on a fixed pair of clear, adjacent cells.
+static void finish_single_enemy(Device& d, ENEMY_ID enemy) {
+    BattleState fight = d.battle_state();
+    require(fight.unit_count == 2 && fight.units[1].id == enemy, "unexpected boss formation");
+    fight.field = BATTLEFIELD_GROVE;
+    fight.units[0].cell = battle_cell(1, 2);
+    fight.units[1].cell = battle_cell(2, 2);
+    fight.units[1].hp = 1;
+    d.set_battle(fight);
+    for(unsigned i = 1; i < BATTLE_COLUMNS; ++i)
+        d.tap(BTN_LEFT);
+    for(unsigned i = 1; i < BATTLE_ROWS; ++i)
+        d.tap(BTN_UP);
+    GroveCell cursor{0, 0};
+    grove_move_cursor(d, cursor, {1, 2});
+    d.tap(BTN_A);
+    grove_move_cursor(d, cursor, {2, 2});
+    d.tap(BTN_A);
+    d.wait_for_battle(fight.activations);
+    BattleState won = d.battle_state();
+    require(won.ended && won.result == BATTLE_VICTORY, "one blow did not finish the battle");
+}
+
 // The duel with the veteran: the traveler fights alone and wins or loses for no gold and no
 // experience, a loss is no Game Over, and the traveler is whole again either way. The native tests
 // cover the rest of the story.
@@ -3407,23 +3430,7 @@ static void verify_duel(Device& d, fs::path const& out) {
 
     // The second is won with one blow.
     accept_duel(d);
-    BattleState fight = d.battle_state();
-    fight.units[0].cell = battle_cell(1, 2);
-    fight.units[1].cell = battle_cell(2, 2);
-    fight.units[1].hp = 1;
-    d.set_battle(fight);
-    for(unsigned i = 1; i < BATTLE_COLUMNS; ++i)
-        d.tap(BTN_LEFT);
-    for(unsigned i = 1; i < BATTLE_ROWS; ++i)
-        d.tap(BTN_UP);
-    GroveCell cursor{0, 0};
-    grove_move_cursor(d, cursor, {1, 2});
-    d.tap(BTN_A);
-    grove_move_cursor(d, cursor, {2, 2});
-    d.tap(BTN_A);
-    d.wait_for_battle(fight.activations);
-    BattleState won = d.battle_state();
-    require(won.ended && won.result == BATTLE_VICTORY, "one blow did not win the duel");
+    finish_single_enemy(d, ENEMY_VETERAN);
     d.advance(0, 1600000);
     d.capture(out / "duel-won.pgm");
     d.tap(BTN_A);
@@ -3851,6 +3858,50 @@ static void verify_scenes(Device& d, fs::path const& out) {
     require(lines >= 6 && d.cached_tile(positions::BridgeDeckRegion.origin.x,
                                         positions::BridgeDeckRegion.origin.y) == TILE_BRIDGE_WEST,
             "the walk across the last span did not leave an open crossing");
+
+    // The chamber hands the same workspace from scene to battle and back to scene.
+    Game mine = d.state();
+    for(FLAG flag : {FLAG_SELLA_MET, FLAG_MINE_STAIR, FLAG_MINE_POINTS, FLAG_TIMBER_BROKEN,
+                     FLAG_MINE_DRAINED, FLAG_HOLLOW_SHORTCUT})
+        mine.flags.set_flag(flag);
+    mine.selected_quest = QUEST_HOLLOW_MOUNTAIN;
+    mine.party.members[0].ap = 0;
+    mine.party.members[0].experience = 0;
+    mine.area = AREA_HOLLOW_MOUNTAIN;
+    mine.dimensions = {HOLLOW_MOUNTAIN_WIDTH, HOLLOW_MOUNTAIN_HEIGHT};
+    mine.player = {positions::HollowDoor.x * TILE, (positions::HollowDoor.y + 1) * TILE, NORTH, 0};
+    mine.npcs = {};
+    mine.npcs.entering = 1;
+    d.set_state(mine);
+    d.prepare_next = true;
+    d.frame();
+    d.frame();
+    d.measure_frames();
+    for(unsigned i = 0; i < 2 * TILE && d.state().area == AREA_HOLLOW_MOUNTAIN; ++i)
+        d.frame(BTN_UP);
+    require(d.state().area == AREA_SEAL_CHAMBER, "the tunnel did not reach the fifth seal");
+    wait_for_speech(d);
+    lines = play_scene(
+        d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); },
+        "Malrec did not flee", out / "scenes" / "king");
+    require(lines >= 6, "the meeting with Malrec ended early");
+    d.accept_formation();
+    report_frames("king_slime_arrival", d);
+    finish_single_enemy(d, ENEMY_KING_SLIME);
+    d.tap(BTN_A);
+    wait_for_speech(d);
+    bool pack = false;
+    lines = play_scene(
+        d, [&] {
+            if(d.state().get_flag(FLAG_CUTSCENE_PENDING))
+                pack = true;
+            return pack && !d.state().get_flag(FLAG_CUTSCENE_PENDING);
+        },
+        "the monsters never left the chamber", out / "scenes" / "breakout");
+    require(lines >= 3 && d.state().get_flag(FLAG_VENLOR_KEY) &&
+                d.state().selected_quest == QUEST_HOLLOW_MOUNTAIN,
+            "the king's defeat lost the key or the warning");
+    d.advance(0, 4800000);
 
     d.set_state(start);
     d.prepare_next = true;

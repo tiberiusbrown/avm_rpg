@@ -212,6 +212,7 @@ static OracleType oracle_type(uint8_t type) {
         case ENEMY_WOLF: // Rend: 2 against a healthy victim, 4 against one below half HP.
             return {2, 1, 1, 2, 4, false};
         case ENEMY_BRUTE:
+        case ENEMY_KING_SLIME:
         case ENEMY_GOLEM:
             return {1, 1, 1, 2, 2, true};
         case ENEMY_GIANT_BAT:
@@ -355,9 +356,10 @@ static void unit_definitions() {
         // The veteran is a person, and shares the artwork of the fixtures' human rows.
         if(t < ENEMY_COUNT && t != ENEMY_VETERAN)
             creature_rows |= uint32_t(1) << info.sprite_row;
-        // Each archetype has artwork of its own.
+        // The king and its offspring share a sprite.
         for(uint8_t u = 0; u < t; ++u)
-            CHECK(ENEMY_INFO[u].sprite_row != info.sprite_row);
+            CHECK((t == ENEMY_KING_SLIME && u == ENEMY_SLIME) ||
+                  ENEMY_INFO[u].sprite_row != info.sprite_row);
     }
     CHECK(creature_rows == 0xffff0000u);
     CHECK(ENEMY_INFO[ENEMY_VETERAN].sprite_row == 4);
@@ -5065,7 +5067,31 @@ static void midgame_victory_equipment() {
     CHECK(lunar.hp == 3 && ember.hp == 5 && dawn.hp == 0 && dawn.ap == 4);
 }
 
+static void king_slime() {
+    auto s = board(BATTLE_PARTY, {{2, 1, BATTLE_TEST_FIGHTER, BATTLE_PARTY, 10},
+                                  {3, 1, ENEMY_KING_SLIME, BATTLE_ENEMY, 24}});
+    for(uint8_t split = 1; split <= 3; ++split) {
+        s.turn = BATTLE_PARTY;
+        s.units[1].hp = 25 - split * 6;
+        battle_apply(s, act(0, 3, 1));
+        CHECK(s.unit_count == 2 + split && !s.ended);
+        auto const& child = s.units[1 + split];
+        CHECK(child.id == ENEMY_SLIME && child.hp == 5);
+        CHECK(child.team == BATTLE_ENEMY && !battle_blocked(s.field, child.cell));
+        CHECK(battle_unit_at(s, child.cell) == 1 + split);
+    }
+    s.units[2].hp = 0;
+    s.turn = BATTLE_PARTY;
+    battle_apply(s, act(0, 3, 1));
+    CHECK(s.unit_count == 5 && !s.units[2].hp);
+    s.turn = BATTLE_PARTY;
+    s.units[1].hp = 1;
+    battle_apply(s, act(0, 3, 1));
+    CHECK(!s.units[1].hp && !s.ended);
+}
+
 int main() {
+    king_slime();
     equipment_attacks();
     equipment_moves_and_guards();
     equipment_victory_rewards();

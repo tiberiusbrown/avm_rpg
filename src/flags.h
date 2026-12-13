@@ -143,6 +143,11 @@ enum FLAG : uint16_t {
     FLAG_BRIDGE_BUILT = FLAG_DECK_LENGTH + 2,
     FLAG_TAMSIN_RECORD_FIRST,
     FLAG_PUNT_RETURN = FLAG_TAMSIN_RECORD_FIRST + COMPANION_RECORD_BITS,
+    FLAG_MINE_POINTS,
+    FLAG_TIMBER_BROKEN,
+    FLAG_MINE_DRAINED,
+    FLAG_HOLLOW_SHORTCUT,
+    FLAG_BRAM_WARNED,
     FLAG_COUNT
 };
 
@@ -277,6 +282,9 @@ template <uint16_t COUNT> struct FlagSet {
             byte = 0;
     }
 };
+
+inline constexpr uint8_t KING_SLIME_SPAWN = 45;
+inline constexpr FLAG FLAG_VENLOR_KEY = enemy_defeated_flag_at(KING_SLIME_SPAWN);
 
 using WorldFlags = FlagSet<FLAG_COUNT>;
 static_assert(sizeof(WorldFlags) == WorldFlags::BYTE_COUNT, "flags use exactly the required bytes");

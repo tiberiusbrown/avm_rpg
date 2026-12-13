@@ -13,6 +13,8 @@
 #include "logic/area_malrec_cellar.h"
 #include "logic/area_archive_vault.h"
 #include "logic/area_undercroft.h"
+#include "logic/area_hollow_mountain.h"
+#include "logic/area_seal_chamber.h"
 #include "logic/area_inscription_shrine.h"
 #include "logic/area_crystal_cave.h"
 #include "logic/area_runic_cave.h"

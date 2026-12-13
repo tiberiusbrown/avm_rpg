@@ -44,7 +44,8 @@ RPG_NOINLINE bool battle_encounter_valid(BattleEncounter const PROGMEM* encounte
         return false;
 
     for(uint8_t i = 0; i < encounter->enemy_count; ++i)
-        if(encounter->enemies[i] >= ENEMY_COUNT)
+        if(encounter->enemies[i] >= ENEMY_COUNT ||
+           (encounter->enemies[i] == ENEMY_KING_SLIME && encounter->enemy_count != 1))
             return false;
     return true;
 }
@@ -2138,8 +2139,48 @@ RPG_NOINLINE static bool battle_resolve_move(BattleState& state, BattleUnit& act
     return battle_damage(actor, cost.hp) || fell;
 }
 
+// The king deploys alone after the party. Every slot appended after it, even a
+// defeated slime, records a split. Keep searches deterministic and free of RNG.
+RPG_NOINLINE static void split_king(BattleState& state) {
+    uint8_t index = state.unit_count - 1;
+    while(index && state.units[index].id == ENEMY_SLIME)
+        --index;
+    auto const& king = state.units[index];
+    if(king.id != ENEMY_KING_SLIME || !king.hp)
+        return;
+
+    while(state.unit_count < BATTLE_UNIT_CAPACITY) {
+        uint8_t split = state.unit_count - index;
+        if(split >= 4 || king.hp * 4 > (4 - split) * ENEMY_INFO[ENEMY_KING_SLIME].max_hp)
+            return;
+        uint8_t best = BATTLE_CELLS, nearest = BATTLE_CELLS;
+        for(uint8_t cell = 0; cell < BATTLE_CELLS; ++cell) {
+            uint8_t dx = battle_column(cell), dy = battle_row(cell);
+            uint8_t x = battle_column(king.cell), y = battle_row(king.cell);
+            uint8_t distance = (dx > x ? dx - x : x - dx) + (dy > y ? dy - y : y - dy);
+            if(distance < nearest && !battle_blocked(state.field, cell) &&
+               battle_unit_at(state, cell) == BATTLE_NO_UNIT) {
+                best = cell;
+                nearest = distance;
+            }
+        }
+        if(best == BATTLE_CELLS)
+            return;
+        state.units[state.unit_count++] = {best, 5, ENEMY_SLIME, BATTLE_ENEMY, 0};
+    }
+}
+
+static void check_split(BattleState& state) {
+    if(!state.unit_count)
+        return;
+    uint8_t last = state.units[state.unit_count - 1].id;
+    if(last == ENEMY_KING_SLIME || last == ENEMY_SLIME)
+        split_king(state);
+}
+
 // Only a defeat can end a running battle, so count the sides only when a unit fell.
 static void battle_finish_action(BattleState& state, BATTLE_TEAM acting, bool fell) {
+    check_split(state);
     if(!state.ended && !(fell && battle_check(state, acting)))
         battle_next_turn(state);
 }
@@ -2275,6 +2316,7 @@ void battle_pass(BattleState& state) {
         if(unit.hp && unit.team == state.turn)
             battle_damage(unit, BATTLE_MOVE_COST);
     }
+    check_split(state);
     if(battle_check(state, state.turn))
         return;
     battle_next_turn(state);

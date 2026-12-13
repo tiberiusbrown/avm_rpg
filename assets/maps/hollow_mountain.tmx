@@ -1,0 +1,140 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="24" height="20" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="23">
+  <properties>
+    <property name="area_id" type="int" value="20" />
+    <property name="symbol" type="string" value="HOLLOW_MOUNTAIN" />
+    <property name="spawn" type="string" value="HollowSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/cave.tsx" />
+  <layer id="1" name="Ground" width="24" height="20">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,4,17,26,27,26,17,22,3,0,0,0,0,0,0,4,17,24,17,21,17,22,3,0,
+0,4,62,33,37,34,35,33,18,21,17,22,30,17,24,19,34,35,33,34,64,53,3,0,
+0,4,61,33,37,34,33,35,34,65,66,66,66,66,67,107,34,33,35,34,33,34,3,0,
+0,4,34,34,41,36,36,36,36,81,82,103,82,82,83,36,36,36,36,38,34,34,3,0,
+0,4,33,34,37,33,34,33,34,97,98,98,98,98,99,35,33,34,33,37,35,33,3,0,
+0,4,33,89,37,33,53,52,5,2,2,2,2,2,2,6,54,35,34,37,33,50,3,0,
+0,10,2,6,37,5,2,2,9,0,0,0,0,0,0,4,33,51,33,37,34,34,3,0,
+0,0,0,4,37,3,0,0,0,0,0,0,0,0,0,10,2,6,65,66,67,5,9,0,
+0,0,0,4,70,3,0,0,0,0,0,0,0,0,0,0,0,4,81,82,83,3,0,0,
+0,0,0,4,37,3,0,0,0,0,0,4,17,21,17,3,0,4,97,98,99,3,0,0,
+0,4,17,19,37,18,25,17,24,3,0,4,86,68,34,18,17,19,35,37,35,18,3,0,
+0,4,85,84,37,34,34,62,62,3,0,4,33,35,35,35,34,34,34,37,33,62,3,0,
+4,19,35,33,37,34,68,33,86,18,17,19,34,35,33,33,34,35,33,37,34,35,3,0,
+4,62,34,33,88,36,38,36,36,36,87,36,36,36,36,36,36,36,36,40,33,34,3,0,
+4,34,34,34,37,34,37,34,34,5,2,2,2,6,34,34,34,34,34,34,34,34,3,0,
+10,6,33,34,37,33,61,33,34,3,0,0,0,4,34,35,33,34,33,34,35,54,3,0,
+0,4,61,63,37,33,35,34,50,3,0,0,0,4,35,34,52,51,34,34,33,53,3,0,
+0,10,2,2,14,2,2,2,2,9,0,0,0,10,2,2,2,2,2,2,2,2,9,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="3" name="Companion Exclusions" color="#ff0000">
+    <object id="19" x="64" y="224" width="112" height="16" />
+    <object id="20" x="144" y="64" width="96" height="16" />
+    <object id="21" x="304" y="128" width="16" height="48" />
+    <object id="22" x="64" y="112" width="16" height="80" />
+  </objectgroup>
+  <objectgroup id="2" name="Logic" color="#0080ff">
+    <object id="1" name="HollowExit" x="72" y="296">
+      <properties>
+        <property name="handler" value="mine_exit" />
+      </properties>
+      <point />
+    </object>
+    <object id="2" name="HollowSpawn" x="72" y="280">
+      <point />
+    </object>
+    <object id="3" name="HollowPoints" x="104" y="216">
+      <properties>
+        <property name="handler" value="mine_points" />
+      </properties>
+      <point />
+    </object>
+    <object id="4" name="HollowCart" x="72" y="232">
+      <properties>
+        <property name="handler" value="mine_cart" />
+      </properties>
+      <point />
+    </object>
+    <object id="5" name="HollowTimber" x="168" y="232">
+      <properties>
+        <property name="handler" value="mine_timber" />
+      </properties>
+      <point />
+    </object>
+    <object id="6" name="HollowDrain" x="216" y="184">
+      <properties>
+        <property name="handler" value="mine_drain" />
+      </properties>
+      <point />
+    </object>
+    <object id="7" name="HollowFlood" x="312" y="168">
+      <properties>
+        <property name="handler" value="mine_flood" />
+      </properties>
+      <point />
+    </object>
+    <object id="8" name="HollowCrystal" x="248" y="56">
+      <properties>
+        <property name="handler" value="mine_pulse" />
+      </properties>
+      <point />
+    </object>
+    <object id="9" name="HollowGate" x="72" y="152">
+      <properties>
+        <property name="handler" value="mine_gate" />
+      </properties>
+      <point />
+    </object>
+    <object id="10" name="HollowLanding" x="136" y="72">
+      <properties>
+        <property name="handler" value="mine_landing" />
+      </properties>
+      <point />
+    </object>
+    <object id="11" name="HollowDoor" x="72" y="24">
+      <properties>
+        <property name="handler" value="seal_door" />
+      </properties>
+      <point />
+    </object>
+    <object id="12" name="HollowBats" x="296" y="264">
+      <point />
+    </object>
+    <object id="13" name="HollowGhost" x="296" y="56">
+      <point />
+    </object>
+    <object id="14" name="HollowStoneA" x="232" y="72">
+      <properties>
+        <property name="handler" value="mine_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="15" name="HollowStoneB" x="216" y="72">
+      <properties>
+        <property name="handler" value="mine_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="16" name="HollowStoneC" x="200" y="72">
+      <properties>
+        <property name="handler" value="mine_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="17" name="HollowStoneD" x="168" y="72">
+      <properties>
+        <property name="handler" value="mine_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="18" name="HollowStoneE" x="152" y="72">
+      <properties>
+        <property name="handler" value="mine_stone" />
+      </properties>
+      <point />
+    </object>
+  </objectgroup>
+</map>

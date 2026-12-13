@@ -47,7 +47,7 @@ RPG_NOINLINE void tamsin() {
         game.clear_flag(FLAG_PUNT_RETURN);
         game.set_flag(FLAG_BRIDGE_BUILT);
         quest_award_reward(QUEST_SHORTER_ROAD, 30, 60);
-        quest_select(QUEST_FIFTH_SEAL);
+        quest_select(game.get_flag(FLAG_MINE_STAIR) ? QUEST_HOLLOW_MOUNTAIN : QUEST_FIFTH_SEAL);
         story_show_rewards();
         enlist(true);
     } else if(!game.get_flag(FLAG_BRIDGE_ACCEPTED)) {

@@ -457,7 +457,73 @@ void debug_start_undercroft() {
     arrive<positions::UndercroftDoor>();
 }
 
+static void start_hollow(DEBUG_START_POINT point) {
+    using namespace positions;
+    start_fifth(DEBUG_START_FIFTH_TORCH);
+    // Place the party together without opening a join panel over the title.
+    game.party.members[1] = party_new_member(NPC_TAMSIN, MOVEMENT_VAULT, ATTACK_ARC);
+    game.party.members[2] = party_new_member(NPC_MATTHIAS, MOVEMENT_STEP, ATTACK_BLAST);
+    game.party.count = 3;
+    game.set_flag(FLAG_MINE_STAIR);
+    quest_select(QUEST_HOLLOW_MOUNTAIN);
+    if(point >= DEBUG_START_HOLLOW_CART)
+        game.set_flag(FLAG_MINE_POINTS);
+    if(point >= DEBUG_START_HOLLOW_DRAIN)
+        game.set_flag(FLAG_TIMBER_BROKEN);
+    if(point >= DEBUG_START_HOLLOW_RIVER)
+        game.set_flag(FLAG_MINE_DRAINED);
+    if(point >= DEBUG_START_HOLLOW_TUNNEL)
+        game.set_flag(FLAG_HOLLOW_SHORTCUT);
+    if(point >= DEBUG_START_HOLLOW_ESCAPE)
+        game.set_flag(FLAG_VENLOR_KEY);
+
+    switch(point) {
+        case DEBUG_START_HOLLOW_MOUNTAIN:
+            stand_by(HollowSpawn, 0, 0, NORTH);
+            break;
+        case DEBUG_START_HOLLOW_CART:
+            stand_by(HollowCart, 0, 1, NORTH);
+            break;
+        case DEBUG_START_HOLLOW_DRAIN:
+            stand_by(HollowDrain, 0, 1, NORTH);
+            break;
+        case DEBUG_START_HOLLOW_RIVER:
+            stand_by(HollowStoneA, 1, 0, WEST);
+            break;
+        case DEBUG_START_HOLLOW_TUNNEL:
+            stand_by(HollowDoor, 0, 1, NORTH);
+            break;
+        case DEBUG_START_HOLLOW_ESCAPE:
+            game.set_flag(FLAG_CUTSCENE_PENDING);
+            [[fallthrough]];
+        case DEBUG_START_SEAL_CHAMBER:
+            arrive<HollowDoor>();
+            break;
+        case DEBUG_START_HOLLOW_BRAM:
+            stand_by(BramBesideBridge, 0, 1, NORTH);
+            break;
+        default:
+            break;
+    }
+}
+
+void debug_start_hollow_mountain() {
+    start_hollow(DEBUG_START_HOLLOW_MOUNTAIN);
+}
+
+void debug_start_seal_chamber() {
+    start_hollow(DEBUG_START_SEAL_CHAMBER);
+}
+
 RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
+    if(point == DEBUG_START_HOLLOW_MOUNTAIN)
+        return debug_start_hollow_mountain();
+    if(point == DEBUG_START_SEAL_CHAMBER)
+        return debug_start_seal_chamber();
+    if(point > DEBUG_START_HOLLOW_MOUNTAIN && point <= DEBUG_START_HOLLOW_BRAM) {
+        start_hollow(point);
+        return;
+    }
     if(point >= DEBUG_START_ROAD_SIGN && point <= DEBUG_START_FIFTH_DIRECT) {
         start_fifth(point);
         return;

@@ -169,6 +169,27 @@ RPG_NOINLINE static void draw_effects(Camera view, bool front) {
                          (int16_t)(actor.y - view.y));
 }
 
+// A crowned, wobbling silhouette wider than two ordinary actor cells.
+RPG_NOINLINE static void draw_king(int16_t x, int16_t y) {
+    static constexpr uint8_t PROGMEM spans[] = {7,  11, 13, 15, 16, 17, 18, 18, 19, 19, 20, 20,
+                                                20, 20, 20, 21, 21, 22, 22, 22, 21, 19, 15};
+    x += TILE / 2;
+    y -= 6 + ((game.ticks >> 3) & 1);
+    for(uint8_t i = 0; i < sizeof(spans); ++i) {
+        uint8_t w = spans[i];
+        avm_draw_filled_rect_black(x - w - 1, y + i - 1, w * 2 + 3, 3);
+    }
+    for(uint8_t i = 0; i < sizeof(spans); ++i)
+        avm_draw_filled_rect_white(x - spans[i], y + i, spans[i] * 2 + 1, 1);
+    for(int8_t dx = -7; dx <= 5; dx += 12)
+        avm_draw_filled_rect_black(x + dx, y + 9, 3, 5);
+    avm_draw_filled_rect_black(x - 3, y + 15, 7, 2);
+    avm_draw_filled_rect_black(x - 9, y - 7, 19, 10);
+    avm_draw_filled_rect_white(x - 7, y - 2, 15, 3);
+    for(int8_t dx = -7; dx <= 5; dx += 6)
+        avm_draw_filled_rect_white(x + dx, y - 5, 3, 4);
+}
+
 // The actors from the back of the scene to the front, so a lower actor covers a higher one.
 RPG_NOINLINE static void draw_cast(Camera view) {
     uint8_t order[CUTSCENE_ACTORS];
@@ -185,6 +206,10 @@ RPG_NOINLINE static void draw_cast(Camera view) {
     avm_set_sprite(ACTOR_SPRITES);
     for(uint8_t i = 0; i < count; ++i) {
         CutsceneActor const& shown = stage.actors[order[i]];
+        if(shown.row == KING_SLIME_ROW) {
+            draw_king(shown.x - view.x, shown.y - view.y);
+            continue;
+        }
         Actor actor{shown.x, shown.y, shown.facing,
                     (uint8_t)((shown.flags & CUTSCENE_ACTOR_WALKING) &&
                               shown.age >= CUTSCENE_ARRIVAL_FRAMES)};
@@ -391,6 +416,12 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
     switch(scene) {
         case CUTSCENE_BRIDGE:
             finished = cutscene_bridge();
+            break;
+        case CUTSCENE_KING_SLIME:
+            finished = cutscene_king_slime();
+            break;
+        case CUTSCENE_BREAKOUT:
+            finished = cutscene_breakout();
             break;
         case CUTSCENE_SLIME_AGAIN:
             finished = cutscene_slime_again();

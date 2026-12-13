@@ -165,11 +165,14 @@ template <HandlerStage STAGE, unsigned... CHUNKS> struct WindowHandler {
     }
 };
 
+// Resolve the area once per origin, shared by every extent and recursive cell.
+template <unsigned FIRST> inline constexpr unsigned WINDOW_AREA = area_of_chunk(FIRST);
+
 template <HandlerStage STAGE, unsigned FIRST, unsigned EXTENT,
           unsigned CELL = 0, unsigned... CHUNKS>
 static consteval ChunkFunction window_handler() {
-    constexpr auto area = STATIC_AREAS[area_of_chunk(FIRST)];
-    constexpr unsigned index = FIRST - CHUNK_STARTS.first[area_of_chunk(FIRST)];
+    constexpr auto area = STATIC_AREAS[WINDOW_AREA<FIRST>];
+    constexpr unsigned index = FIRST - CHUNK_STARTS.first[WINDOW_AREA<FIRST>];
     if constexpr(CELL == 9) {
         return WindowHandler<STAGE, CHUNKS...>::function();
     } else {

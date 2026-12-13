@@ -120,6 +120,8 @@ template <> struct NpcContent<NPC_ELIZA> {
     }
 };
 
+void warn_bram();
+
 // Bram holds the only way out of the village, until they stand aside for the traveler. Bram turns
 // to whoever speaks to them.
 template <> struct NpcContent<NPC_BRAM> {
@@ -128,7 +130,10 @@ template <> struct NpcContent<NPC_BRAM> {
                                                       0,         4,    0, 7, true, NPC_BODY_FIXED};
 
     static void talk() {
-        story_talk(NPC_BRAM);
+        if(game.get_flag(FLAG_VENLOR_KEY))
+            warn_bram();
+        else
+            story_talk(NPC_BRAM);
     }
 };
 

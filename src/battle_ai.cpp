@@ -179,17 +179,21 @@ static_assert(ACTION_STACK_CAPACITY >= BATTLE_ACTION_CAPACITY + 1 &&
               "a full ply and its pass fit, and the stack indices are bytes");
 
 uint8_t battle_search_depth_limit(BattleState const& state) {
-    // Sides alternate and never gain units, so the living units now bound every list below this
-    // position: the side to act lists at even plies and the other side at odd ones.
-    uint8_t mine = 0, theirs = 0;
+    // Include the king's remaining splits in both the move and target bounds.
+    uint8_t mine = 0, theirs = 0, splits = 0;
     for(uint8_t i = 0; i < state.unit_count; ++i) {
         BattleUnit const& unit = state.units[i];
-        if(unit.hp)
+        if(unit.hp) {
             ++(unit.team == state.turn ? mine : theirs);
+            if(unit.id == ENEMY_KING_SLIME && state.unit_count - i < BATTLE_SIDE_CAPACITY)
+                splits = BATTLE_SIDE_CAPACITY - (state.unit_count - i);
+        }
     }
     BATTLE_TEAM other_team = state.turn == BATTLE_PARTY ? BATTLE_ENEMY : BATTLE_PARTY;
+    (state.turn == BATTLE_ENEMY ? mine : theirs) += splits;
     uint8_t own = side_actions(state, state.turn, theirs);
     uint8_t other = side_actions(state, other_team, mine);
+    (state.turn == BATTLE_ENEMY ? own : other) += splits * UNIT_LIMITS.most_actions;
     uint16_t total = 0;
     uint8_t depth = 0;
     while(depth < BATTLE_AI_DEPTH) {
@@ -307,8 +311,16 @@ RPG_NOINLINE static void score_rules(BattleState const& state, ScoreRules& rules
             rules.extended |= (uint8_t)(1 << i);
         }
         rules.units[i] = (uint8_t)(attack | flags);
+        if(unit.id == ENEMY_KING_SLIME) {
+            // Descendants can append ordinary slimes in the vacant slots.
+            for(uint8_t j = state.unit_count;
+                j < i + BATTLE_SIDE_CAPACITY && j < BATTLE_UNIT_CAPACITY; ++j) {
+                rules.units[j] = ATTACK_DRAIN | (ATTACK_GAPS.slow[MOVEMENT_STEP] ? SCORE_SLOW : 0);
+                ++enemies;
+            }
+        }
     }
-    // Descendants never gain units. Each gap can be doubled for a slow mover.
+    // Each gap can be doubled for a slow mover.
     rules.gap_bound = (int16_t)(2 * MAX_ATTACK_GAP * (enemies * UTILITY_GAP + UTILITY_NEAREST));
 }
 

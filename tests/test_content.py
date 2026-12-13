@@ -26,7 +26,7 @@ assert set(by_symbol) == {
     "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "LASER_VAULT",
     "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE", "BARN", "BARN_CELLAR", "SOUTHERN_MINE",
     "SUNKEN_HALL", "ABBEY_INTERIORS", "STONEHAVEN_INTERIORS", "STONEHAVEN_FORTRESS", "MALREC_CELLAR",
-    "ARCHIVE_VAULT", "UNDERCROFT"}
+    "ARCHIVE_VAULT", "UNDERCROFT", "HOLLOW_MOUNTAIN", "SEAL_CHAMBER"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -1951,6 +1951,71 @@ for name in ("SouthStone", "NorthStone", "SouthTrap", "NorthTrap"):
 vault_room = by_symbol["ARCHIVE_VAULT"]
 vx, vy = position("ArchiveVaultCase")
 assert (vx, vy + 1) in standing_tiles(Ground(vault_room).walk(position("ArchiveVaultSpawn")))
+
+def check_cave_edges(area):
+    """Exposed wall ends and corner dots must close the outline, even at passage mouths."""
+    walls = WALL_ROWS["cave"]
+    room = {(i % area.width, i // area.width) for i, tile in enumerate(area.data)
+            if tile != 255 and tile not in walls and tile not in EDGE_CELLS}
+    interior = room | {(x, y - 1) for x, y in room}
+    for i, tile in enumerate(area.data):
+        x, y = i % area.width, i // area.width
+        if (x, y) in room:
+            continue
+        if (x, y) in interior:
+            ends = ((x - 1, y) in room) + 2 * ((x + 1, y) in room)
+            if not ends and tile in walls and tile not in (0x11, 0x12, 0x13):
+                continue
+            expected = 0x10 + ends
+        else:
+            left, right = (x - 1, y) in interior, (x + 1, y) in interior
+            if (x, y - 1) in room:
+                expected = (0x01, 0x04, 0x05, 0x07)[left + 2 * right]
+            elif left and right:
+                expected = 0x06
+            elif left:
+                expected = 0x0B if (x + 1, y - 1) in room else 0x02
+            elif right:
+                expected = 0x0C if (x - 1, y - 1) in room else 0x03
+            else:
+                dots = ((x - 1, y - 1) in room) + 2 * ((x + 1, y - 1) in room)
+                expected = (255, 0x08, 0x09, 0x0A)[dots]
+        assert (0x01 if tile == 0x0D else tile) == expected, (
+            f"{area.symbol} {(x, y)}: expected edge or wall {expected:#04x}, got {tile:#04x}")
+
+
+for cave_name in ("CRYSTAL_CAVE", "HOLLOW_MOUNTAIN"):
+    check_cave_edges(by_symbol[cave_name])
+
+
+# The old mine is a loop. Each obstacle cuts the long route at pixel precision,
+# and the opened gate lets a returning player avoid the entire river.
+def check_hollow():
+    mine = by_symbol["HOLLOW_MOUNTAIN"]
+    spawn = position("HollowSpawn")
+    door = position("HollowDoor")
+    gate = position("HollowGate")
+    rail = {position("HollowCart"), position("HollowTimber")}
+    x, y = position("HollowFlood")
+    drain = {(x, y - dy) for dy in range(3)}
+    stones = {position("HollowStone" + c) for c in "ABCDE"}
+
+    def reachable(opened, avoid=()):
+        return standing_tiles(Ground(mine, opened=opened).walk(spawn, avoid=avoid))
+
+    start = reachable(set())
+    for target in ("HollowPoints", "HollowCart"):
+        assert start.intersection(adjacent(position(target)))
+    assert not start.intersection(adjacent(position("HollowDrain")))
+    assert reachable(rail).intersection(adjacent(position("HollowDrain")))
+    assert door not in reachable(rail | stones)
+    assert door not in reachable(rail | drain)
+    assert door in reachable(rail | drain | stones)
+    assert door not in reachable(rail | drain | stones, {position("HollowLanding")})
+    assert door in reachable(rail | {gate}, stones)
+
+
+check_hollow()
 
 # Both cellar rooms, including the arch between them, can be traversed before the lock opens.
 lab = by_symbol["MALREC_CELLAR"]

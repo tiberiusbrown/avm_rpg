@@ -304,6 +304,48 @@ struct MapOperation_lights_out_cave_plate {
         Handler<POS, STAGE>{}.lights_out_cave_plate();
     }
 };
+struct MapOperation_mine_cart {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_cart<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_cart();
+    }
+};
+struct MapOperation_mine_drain {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_drain<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_drain();
+    }
+};
+struct MapOperation_mine_exit {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_exit<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_exit();
+    }
+};
+struct MapOperation_mine_flood {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_flood<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_flood();
+    }
+};
+struct MapOperation_mine_gate {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_gate<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_gate();
+    }
+};
+struct MapOperation_mine_landing {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_landing<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_landing();
+    }
+};
 struct MapOperation_mine_lights_out_plate {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_mine_lights_out_plate<POS, STAGE>();
@@ -337,6 +379,34 @@ struct MapOperation_mine_mark_south_west {
         handler_impl::implemented_mine_mark_south_west<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.mine_mark_south_west();
+    }
+};
+struct MapOperation_mine_points {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_points<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_points();
+    }
+};
+struct MapOperation_mine_pulse {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_pulse<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_pulse();
+    }
+};
+struct MapOperation_mine_stone {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_stone<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_stone();
+    }
+};
+struct MapOperation_mine_timber {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_timber<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_timber();
     }
 };
 struct MapOperation_mine_torch {
@@ -393,6 +463,20 @@ struct MapOperation_runner {
         handler_impl::implemented_runner<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.runner();
+    }
+};
+struct MapOperation_seal_door {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_seal_door<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.seal_door();
+    }
+};
+struct MapOperation_seal_exit {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_seal_exit<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.seal_exit();
     }
 };
 struct MapOperation_shop_counter {
@@ -1729,5 +1813,29 @@ template <> struct MapHandlers<19> {
     MapSite<positions::UndercroftSouthGate, MapOperation_falling_gate>,
     MapSite<positions::UndercroftSouthStone, MapOperation_gate_stone>,
     MapSite<positions::UndercroftSouthTrap, MapOperation_undercroft_spikes>
+>;
+};
+template <> struct MapHandlers<20> {
+    using type = TypeList<
+    MapSite<positions::HollowCart, MapOperation_mine_cart>,
+    MapSite<positions::HollowCrystal, MapOperation_mine_pulse>,
+    MapSite<positions::HollowDoor, MapOperation_seal_door>,
+    MapSite<positions::HollowDrain, MapOperation_mine_drain>,
+    MapSite<positions::HollowExit, MapOperation_mine_exit>,
+    MapSite<positions::HollowFlood, MapOperation_mine_flood>,
+    MapSite<positions::HollowGate, MapOperation_mine_gate>,
+    MapSite<positions::HollowLanding, MapOperation_mine_landing>,
+    MapSite<positions::HollowPoints, MapOperation_mine_points>,
+    MapSite<positions::HollowStoneA, MapOperation_mine_stone>,
+    MapSite<positions::HollowStoneB, MapOperation_mine_stone>,
+    MapSite<positions::HollowStoneC, MapOperation_mine_stone>,
+    MapSite<positions::HollowStoneD, MapOperation_mine_stone>,
+    MapSite<positions::HollowStoneE, MapOperation_mine_stone>,
+    MapSite<positions::HollowTimber, MapOperation_mine_timber>
+>;
+};
+template <> struct MapHandlers<21> {
+    using type = TypeList<
+    MapSite<positions::SealChamberExit, MapOperation_seal_exit>
 >;
 };

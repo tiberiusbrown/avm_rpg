@@ -669,6 +669,50 @@ void boulders() {
 
 } // namespace go_home
 
+namespace hollow_mountain {
+
+void meeting() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Who dares interrupt the great Malrec?!"));
+    ::dialog_show(NPC_ALDEN, F("I'm Alden."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("..."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("That was a rhetorical question."));
+}
+
+void triumph() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("YES! At last! My magnificent, terrible..."));
+}
+
+void disappointment() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Oh, for goodness' sake."));
+}
+
+void key() {
+    ::dialog_show(NPC_ALDEN, F("There's something in the puddle."));
+    ::dialog_show(NPC_ALDEN, F("A key! It's got Venlor's crest on it. Malrec must've dropped it."));
+}
+
+void escape() {
+    ::dialog_show(NPC_ALDEN, F("They're heading up the rails! That's the way to the village!"));
+}
+
+void alarm() {
+    ::dialog_show(NPC_ALDEN, F("Bram! There's a whole pack coming up from the mine!"));
+    ::dialog_show(NPC_BRAM, F("How many?"));
+    ::dialog_show(NPC_ALDEN, F("I counted twelve before I had to get out of the way."));
+    ::dialog_show(NPC_BRAM, F("Right. I'll ring the bell. Get everyone indoors!"));
+}
+
+void again() {
+    ::dialog_show(NPC_BRAM, F("Stay close, Alden. I can hear them coming."));
+}
+
+void hurry() {
+    ::dialog_show(NPC_SELLA, F("Six seconds, lad. That's all it took them to get up those "
+                               "stairs. Go warn Bram!"));
+}
+
+} // namespace hollow_mountain
+
 namespace inn {
 
 bool offer() {

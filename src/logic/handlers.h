@@ -25,5 +25,7 @@
 #include "bridge.h"
 #include "area_archive_vault.h"
 #include "area_undercroft.h"
+#include "area_hollow_mountain.h"
+#include "area_seal_chamber.h"
 
 #endif

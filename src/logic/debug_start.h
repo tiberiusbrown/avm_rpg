@@ -84,6 +84,15 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_FIFTH_SELLA,        // Ask Sella about the lights.
     DEBUG_START_FIFTH_TORCH,        // Open the hidden stair.
     DEBUG_START_FIFTH_DIRECT,       // Go straight to the mine by the old road.
+    // The Hollow Mountain.
+    DEBUG_START_HOLLOW_MOUNTAIN,   // Inside Sella's stair.
+    DEBUG_START_HOLLOW_CART,       // The points are set.
+    DEBUG_START_HOLLOW_DRAIN,      // West of the flooded rails.
+    DEBUG_START_HOLLOW_RIVER,      // The first pulse stone.
+    DEBUG_START_HOLLOW_TUNNEL,     // Beyond the river, gate open.
+    DEBUG_START_SEAL_CHAMBER,      // Meet Malrec.
+    DEBUG_START_HOLLOW_ESCAPE,     // King Slime defeated, the pack escapes.
+    DEBUG_START_HOLLOW_BRAM,       // Report at the village bridge.
     // Points in The Lost Explorer, in story order.
     DEBUG_START_EXPLORER_OFFER,    // In the village near Nessa, who paces outside the barn.
     DEBUG_START_EXPLORER_RETURN,   // South of the village, back from the ruin, as Nessa waits.
@@ -110,7 +119,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_BENEATH_REPORT;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_HOLLOW_MOUNTAIN;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.
@@ -126,6 +135,8 @@ void debug_start_sunken_hall();
 void debug_start_malrec_cellar();
 void debug_start_archive_vault();
 void debug_start_undercroft();
+void debug_start_hollow_mountain();
+void debug_start_seal_chamber();
 // Begin at the chosen debug start. DEBUG_START_NONE does nothing.
 void debug_start(DEBUG_START_POINT point);
 

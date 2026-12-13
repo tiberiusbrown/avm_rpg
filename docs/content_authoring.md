@@ -461,6 +461,20 @@ Use the prefix `DEBUG_START_` for these additional starts. All are outdoors.
 | `FIFTH_WILLA`, `FIFTH_SELLA` | Hear the village news or meet Sella by the lake. |
 | `FIFTH_TORCH`, `FIFTH_DIRECT` | Try the right torch after meeting Sella or arrive by the old road without doing either task. |
 
+**The Hollow Mountain** starts as the torch reveals the stair. Use the torch starts above
+for that handoff. The debug package starts just inside the mine with Tamsin and Matthias. Each name below also takes the `DEBUG_START_` prefix.
+
+| Start | Next action |
+|---|---|
+| `HOLLOW_MOUNTAIN` | Head up from the entrance to the points. |
+| `HOLLOW_CART` | Release the loaded cart. |
+| `HOLLOW_DRAIN` | Pull the drain lever. |
+| `HOLLOW_RIVER` | Cross west on the crystal pulse. |
+| `HOLLOW_TUNNEL` | Enter the chamber or try the open shortcut south. |
+| `SEAL_CHAMBER` | Meet Malrec and fight King Slime. |
+| `HOLLOW_ESCAPE` | Watch the pack escape, then run south. |
+| `HOLLOW_BRAM` | Warn Bram at the bridge. |
+
 **`DEBUG_START_BARN`** starts inside the village storehouse with the crate over the hatch.
 **`DEBUG_START_BARN_CELLAR`** starts at the bottom of the ladder with the saws running and the
 shortcut closed.

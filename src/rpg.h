@@ -50,7 +50,7 @@ extern "C" void rpg_qa_frame_transition();
 #endif
 
 // There are no released saves during development. Reject older save formats without migration.
-inline constexpr uint8_t SAVE_VERSION = 47;
+inline constexpr uint8_t SAVE_VERSION = 48;
 
 enum {
     BTN_B = 4,
@@ -553,6 +553,8 @@ enum CUTSCENE : uint8_t {
     CUTSCENE_RUBBING,     // Alden copies a burned mark, wherever the traveler stands on it.
     CUTSCENE_FORGING,     // Ulf forges the fang at the smithy's anvil.
     CUTSCENE_BRIDGE,
+    CUTSCENE_KING_SLIME,
+    CUTSCENE_BREAKOUT,
     CUTSCENE_SLIME_AGAIN, // Malrec tries for a dragon at Venlor.
     CUTSCENE_COPIES_TAKEN // Anselm takes the copies from his desk to the abbot.
 };

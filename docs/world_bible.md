@@ -3,7 +3,7 @@
 *Venlor* is the title of the game and the name of the castle on the island in the
 northeastern sea. The wider world has no established name.
 
-The account through [The Fifth Seal](#9-the-fifth-seal) describes the playable game.
+The account through [The Hollow Mountain](#10-the-hollow-mountain) describes the playable game.
 [Established but unimplemented content](#established-but-unimplemented-content) covers
 the rest of the main quest. Keep this guide,
 the conversations, the maps, and the quests in agreement as those changes are made.
@@ -586,42 +586,9 @@ The existing mirror vault and its chest remain an independent discovery.
 
 The [mine script](../assets/dialog/fifth_seal.md) covers both approaches to the stair.
 The [bridge script](../assets/dialog/shorter_road.md) includes Pell's account of the council vote
-and Tamsin's offer to join. The playable story ends at the open stair.
+and Tamsin's offer to join. Opening the stair starts **The Hollow Mountain**.
 
-## Established but unimplemented content
-
-### The remaining seals and Venlor
-
-Quests 10–12 and the epilogue continue from **The Fifth Seal**.
-The exchanges below give the intended dialog for the new scenes.
-
-Alden is an ordinary villager who helps a friend with a rat and ends up fighting a dragon.
-The people he meets take their troubles seriously. Alden occasionally sees the funny side.
-Malrec is having the time of his life being evil.
-
-#### Malrec and the monsters
-
-Malrec was a gifted student of magic at the abbey. When Oswin expelled him, Malrec stole
-a book of summoning spells and took up residence in **Venlor**, the old island castle in the
-northeastern sea. He intends to conquer the world. He has already picked out a crown.
-
-Five old seals keep monsters out of the world. From his circle in Venlor, Malrec has broken
-four. Each time he casts his spell, something else comes through. He can bring forth a
-great many creatures, but he has very little say in what turns up or whom it obeys. He is
-absolutely certain that with a little more power he can summon a dragon.
-
-The fifth seal lies deep beneath the old mine west of Alden's village. Malrec's first
-attempt to break it scorched the ground outside. The seal itself held. He will have to go
-there in person. Once it breaks, monsters can pour through as fast as he can call them.
-Destroying the circle at Venlor will stop the summoning. Anything already here stays here.
-
-A rat is a rat, a skeleton is a skeleton, and nobody knows where the slimes come from.
-The Old Garrison belongs to Voss's story. The abandoned house, the crystal cave, and the
-old shrines have mysteries of their own.
-
-### The rest of the main quest
-
-#### 10. The Hollow Mountain
+### 10. The Hollow Mountain
 
 **Reach the fifth seal before Malrec.** This is the old mine in the clearing west of
 the village. Brenna's crew works in a different mine at the southern quarry.
@@ -658,6 +625,50 @@ barred keep. Malrec dropped it in his hurry to leave.
 
 The seal flares again. This time a whole pack comes through and bolts up the rails toward
 the village. Alden takes the shortcut to warn Bram.
+
+> **Sella** — Six seconds, lad. That's all it took them to get up those stairs. Go warn Bram!
+
+At the village bridge, Bram asks how many monsters came through.
+
+> **Alden** — I counted twelve before I had to get out of the way.
+>
+> **Bram** — Right. I'll ring the bell. Get everyone indoors!
+
+The [mine and chamber script](../assets/dialog/hollow_mountain.md) ends here.
+Bram raising the alarm is the end of the playable main story.
+
+## Established but unimplemented content
+
+### The remaining seals and Venlor
+
+Quests 11–12 and the epilogue continue from **The Hollow Mountain**.
+The exchanges below give the intended dialog for the new scenes.
+
+Alden is an ordinary villager who helps a friend with a rat and ends up fighting a dragon.
+The people he meets take their troubles seriously. Alden occasionally sees the funny side.
+Malrec is having the time of his life being evil.
+
+#### Malrec and the monsters
+
+Malrec was a gifted student of magic at the abbey. When Oswin expelled him, Malrec stole
+a book of summoning spells and took up residence in **Venlor**, the old island castle in the
+northeastern sea. He intends to conquer the world. He has already picked out a crown.
+
+Five old seals keep monsters out of the world. From his circle in Venlor, Malrec has broken
+four. Each time he casts his spell, something else comes through. He can bring forth a
+great many creatures, but he has very little say in what turns up or whom it obeys. He is
+absolutely certain that with a little more power he can summon a dragon.
+
+The fifth seal lies deep beneath the old mine west of Alden's village. Malrec's first
+attempt to break it scorched the ground outside. The seal itself held. He broke it in person.
+Monsters can now pour through as fast as he can call them.
+Destroying the circle at Venlor will stop the summoning. Anything already here stays here.
+
+A rat is a rat, a skeleton is a skeleton, and nobody knows where the slimes come from.
+The Old Garrison belongs to Voss's story. The abandoned house, the crystal cave, and the
+old shrines have mysteries of their own.
+
+### The rest of the main quest
 
 #### 11. The Last Crossing
 

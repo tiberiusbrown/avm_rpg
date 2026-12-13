@@ -137,6 +137,8 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
             return CUTSCENE_FORGING;
         case AREA_ABBEY_INTERIORS:
             return CUTSCENE_COPIES_TAKEN;
+        case AREA_SEAL_CHAMBER:
+            return game.get_flag(FLAG_VENLOR_KEY) ? CUTSCENE_BREAKOUT : CUTSCENE_KING_SLIME;
         default:
             return CUTSCENE_NONE;
     }
@@ -150,6 +152,8 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
     game.clear_flag(FLAG_CUTSCENE_PENDING);
     if(scene == CUTSCENE_MINE_MARK)
         game.set_flag(FLAG_MINE_MARKING_SEEN);
+    else if(scene == CUTSCENE_KING_SLIME)
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + KING_SLIME_SPAWN));
     else if(scene == CUTSCENE_RUIN_SLIME)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + RUIN_SLIME_SPAWN));
     else if(scene == CUTSCENE_RUBBING)

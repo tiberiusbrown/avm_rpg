@@ -58,6 +58,12 @@ using BridgeEnemies =
 
 namespace handler_impl {
 
+template <TilePos POS> void mine_torch(Gameplay<POS>) {
+    if(game.get_flag(FLAG_MINE_STAIR) &&
+       (player_is_walking_onto<POS>() || player_just_interacted<POS>()))
+        teleport_player<positions::HollowSpawn>(NORTH);
+}
+
 template <TilePos POS> void mine_torch(Tiles<POS>) {
     if(game.get_flag(FLAG_MINE_STAIR))
         set_tile<POS>(TILE_HOLE_LADDER);

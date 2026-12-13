@@ -47,6 +47,8 @@ void stonehaven_map() {}
 
 void try_mine_torch() {}
 void sella_talk() {}
+void warn_bram() {}
+void venlor_key() {}
 namespace bridge {
 void tamsin() {}
 void bell() {}

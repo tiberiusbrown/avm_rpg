@@ -40,7 +40,7 @@ static_assert(std::size(SIM_ATTACKS) == ATTACK_CLASS_COUNT);
 constexpr char const* ENEMY_NAMES[] = {
     "wolf",      "brute",        "giant_bat", "giant_spider",   "skeleton", "floating_eye",
     "giant_rat", "giant_beetle", "snake",     "slime",          "zombie",   "goblin",
-    "ghost",     "mushroom",     "golem",     "hooded_cultist", "veteran",
+    "ghost",     "mushroom",     "golem",     "hooded_cultist", "veteran", "king_slime",
 };
 static_assert(sizeof(ENEMY_NAMES) / sizeof(*ENEMY_NAMES) == ENEMY_COUNT, "name every enemy");
 

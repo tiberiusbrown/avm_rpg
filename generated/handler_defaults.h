@@ -121,6 +121,18 @@ EmptyHandler lights_out_cave_entrance(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler lights_out_cave_plate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_cart(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_drain(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_exit(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_flood(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_gate(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_landing(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_lights_out_plate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_mark_north_east(Tag<POS, STAGE>) { return {}; }
@@ -130,6 +142,14 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_mark_south_east(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_mark_south_west(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_points(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_pulse(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_stone(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_timber(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_torch(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -146,6 +166,10 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler runic_cave_reset(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler runner(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler seal_door(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler seal_exit(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler shop_counter(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -521,6 +545,54 @@ void dispatch_lights_out_cave_plate() {
     lights_out_cave_plate(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_cart() {
+    return authored_handler<decltype(mine_cart(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_cart() {
+    mine_cart(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_drain() {
+    return authored_handler<decltype(mine_drain(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_drain() {
+    mine_drain(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_exit() {
+    return authored_handler<decltype(mine_exit(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_exit() {
+    mine_exit(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_flood() {
+    return authored_handler<decltype(mine_flood(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_flood() {
+    mine_flood(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_gate() {
+    return authored_handler<decltype(mine_gate(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_gate() {
+    mine_gate(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_landing() {
+    return authored_handler<decltype(mine_landing(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_landing() {
+    mine_landing(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_mine_lights_out_plate() {
     return authored_handler<decltype(mine_lights_out_plate(Tag<POS, STAGE>{}))>;
 }
@@ -559,6 +631,38 @@ constexpr bool implemented_mine_mark_south_west() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_mine_mark_south_west() {
     mine_mark_south_west(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_points() {
+    return authored_handler<decltype(mine_points(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_points() {
+    mine_points(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_pulse() {
+    return authored_handler<decltype(mine_pulse(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_pulse() {
+    mine_pulse(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_stone() {
+    return authored_handler<decltype(mine_stone(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_stone() {
+    mine_stone(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_timber() {
+    return authored_handler<decltype(mine_timber(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_timber() {
+    mine_timber(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_mine_torch() {
@@ -623,6 +727,22 @@ constexpr bool implemented_runner() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_runner() {
     runner(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_seal_door() {
+    return authored_handler<decltype(seal_door(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_seal_door() {
+    seal_door(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_seal_exit() {
+    return authored_handler<decltype(seal_exit(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_seal_exit() {
+    seal_exit(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_shop_counter() {
@@ -876,6 +996,24 @@ struct Handler {
     void lights_out_cave_plate() {
         handler_impl::dispatch_lights_out_cave_plate<POS, STAGE>();
     }
+    void mine_cart() {
+        handler_impl::dispatch_mine_cart<POS, STAGE>();
+    }
+    void mine_drain() {
+        handler_impl::dispatch_mine_drain<POS, STAGE>();
+    }
+    void mine_exit() {
+        handler_impl::dispatch_mine_exit<POS, STAGE>();
+    }
+    void mine_flood() {
+        handler_impl::dispatch_mine_flood<POS, STAGE>();
+    }
+    void mine_gate() {
+        handler_impl::dispatch_mine_gate<POS, STAGE>();
+    }
+    void mine_landing() {
+        handler_impl::dispatch_mine_landing<POS, STAGE>();
+    }
     void mine_lights_out_plate() {
         handler_impl::dispatch_mine_lights_out_plate<POS, STAGE>();
     }
@@ -890,6 +1028,18 @@ struct Handler {
     }
     void mine_mark_south_west() {
         handler_impl::dispatch_mine_mark_south_west<POS, STAGE>();
+    }
+    void mine_points() {
+        handler_impl::dispatch_mine_points<POS, STAGE>();
+    }
+    void mine_pulse() {
+        handler_impl::dispatch_mine_pulse<POS, STAGE>();
+    }
+    void mine_stone() {
+        handler_impl::dispatch_mine_stone<POS, STAGE>();
+    }
+    void mine_timber() {
+        handler_impl::dispatch_mine_timber<POS, STAGE>();
     }
     void mine_torch() {
         handler_impl::dispatch_mine_torch<POS, STAGE>();
@@ -914,6 +1064,12 @@ struct Handler {
     }
     void runner() {
         handler_impl::dispatch_runner<POS, STAGE>();
+    }
+    void seal_door() {
+        handler_impl::dispatch_seal_door<POS, STAGE>();
+    }
+    void seal_exit() {
+        handler_impl::dispatch_seal_exit<POS, STAGE>();
     }
     void shop_counter() {
         handler_impl::dispatch_shop_counter<POS, STAGE>();

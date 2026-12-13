@@ -309,6 +309,12 @@ RPG_NOINLINE static void draw_board(BattleScreen const& screen, uint8_t selected
                          (uint8_t)(moving && (screen.motion == MOTION_WALK ||
                                               screen.motion == MOTION_CHARGE))};
         avm_draw_plus_mask(x, y, actor_frame(pose, battle_sprite_row(unit), screen.ticks));
+        if(unit.id == ENEMY_KING_SLIME) {
+            avm_draw_filled_rect_black(x + 3, y, 10, 6);
+            avm_draw_filled_rect_white(x + 4, y + 3, 8, 2);
+            for(uint8_t dx = 4; dx <= 10; dx += 3)
+                avm_draw_filled_rect_white(x + dx, y + 1, 2, 2);
+        }
     }
 
     // Paused and animated boards have no targets to enumerate.
@@ -712,6 +718,7 @@ RPG_NOINLINE static DIRECTION act(BattleScreen& screen, BattleAction action,
     screen.motion = move ? MOVE_MOTION[battle_movement_class(unit.id)] : MOTION_STILL;
 
     // Use the animation buffer for the pre-hit HP until the action has resolved.
+    uint8_t const previous_count = state.unit_count;
     for(uint8_t i = 0; i < state.unit_count; ++i) {
         screen.damage[i] = state.units[i].hp;
         screen.origin[i] = state.units[i].cell;
@@ -726,6 +733,12 @@ RPG_NOINLINE static DIRECTION act(BattleScreen& screen, BattleAction action,
     screen.flashing = 0;
     for(uint8_t i = 0; i < state.unit_count; ++i) {
         uint8_t hp = state.units[i].hp;
+        if(i >= previous_count) {
+            // Newly split slimes slide out of the king without a healing popup.
+            screen.origin[i] = screen.origin[i - 1];
+            screen.damage[i] = 0;
+            continue;
+        }
         uint8_t before = screen.damage[i];
         screen.damage[i] = (uint8_t)(hp > before ? hp - before : before - hp);
         if(hp < before)

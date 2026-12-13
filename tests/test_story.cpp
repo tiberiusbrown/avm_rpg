@@ -3287,7 +3287,7 @@ static void cold_iron() {
 // quest.
 static void rubbings() {
     using namespace positions;
-    static_assert(QUEST_SHORTER_ROAD + 1 == NUM_QUESTS);
+    static_assert(QUEST_HOLLOW_MOUNTAIN + 1 == NUM_QUESTS);
     static_assert(FLAG_RUBBED_EAST + RUBBING_RUINS == FLAG_RUBBED_RUINS);
 
     struct Site {
@@ -4044,6 +4044,7 @@ static void fifth_seal() {
     frame();
     CHECK(last_completed == main && last_experience == 45 && last_gold == 0);
     CHECK(cached_tile(MineTorch) == TILE_HOLE_LADDER);
+    CHECK(quest_selected() == QUEST_HOLLOW_MOUNTAIN);
     reload();
     CHECK(bridge::open() && save_valid());
     begin(DEBUG_START_FIFTH_DIRECT);
@@ -4057,6 +4058,113 @@ static void fifth_seal() {
     CHECK(last_completed == QUEST_NONE && !bridge::open());
     press_from(beside(WorkBell, 0, 1), NORTH);
     CHECK(game.player_is_on_tile(EastLanding) && quest_selected() == side);
+}
+
+static void hollow_mountain() {
+    using namespace positions;
+    namespace lines = dialog::hollow_mountain;
+    constexpr QUEST_ID quest = QUEST_HOLLOW_MOUNTAIN;
+    auto begin = [](DEBUG_START_POINT start) {
+        story_stub_reset(BATTLE_VICTORY);
+        debug_start(start);
+        update_visible_world(0, false);
+        frame();
+        CHECK(player_terrain_clear(game.player.x, game.player.y));
+        CHECK(quest_selected() == QUEST_HOLLOW_MOUNTAIN);
+        CHECK(party_contains(NPC_TAMSIN) && party_contains(NPC_MATTHIAS));
+        CHECK(save_valid() == (game.area == AREA_OUTDOOR));
+        line_count = 0;
+    };
+    for(int i = DEBUG_START_HOLLOW_MOUNTAIN; i <= DEBUG_START_HOLLOW_BRAM; ++i)
+        begin((DEBUG_START_POINT)i);
+
+    story_stub_reset(BATTLE_VICTORY);
+    debug_start(DEBUG_START_FIFTH_DIRECT);
+    update_visible_world(0, false);
+    frame();
+    game_update(0, BTN_A);
+    frame();
+    CHECK(quest_selected() == quest);
+    reload();
+    game_update(0, BTN_A);
+    CHECK(game.player_is_on_tile(HollowSpawn) && !save_valid());
+    TilePos marker;
+    CHECK(quest_exploration_marker(marker) && marker == HollowPoints);
+    press_from(beside(HollowCart, 0, 1), NORTH);
+    quiet_frames(42);
+    CHECK(!game.get_flag(FLAG_TIMBER_BROKEN));
+    press_from(beside(HollowPoints, -1, 0), EAST);
+    CHECK(game.get_flag(FLAG_MINE_POINTS));
+    CHECK(quest_exploration_marker(marker) && marker == HollowCart);
+    press_from(beside(HollowCart, 0, 1), NORTH);
+    quiet_frames(42);
+    CHECK(game.get_flag(FLAG_TIMBER_BROKEN));
+    walk_to_tile(HollowCart);
+    walk_to_tile(HollowTimber);
+    CHECK(quest_exploration_marker(marker) && marker == HollowDrain);
+    stand(beside(HollowFlood, 0, 1));
+    CHECK(cached_tile(HollowFlood) == CAVE_TILE_POOL_BOTTOM);
+    press_from(beside(HollowDrain, 0, 1), NORTH);
+    CHECK(game.get_flag(FLAG_MINE_DRAINED));
+    stand(beside(HollowFlood, 0, 1));
+    walk_to(HollowFlood.x, HollowFlood.y - 3);
+    stand(beside(HollowStoneA, 1, 0));
+    game.ticks = 8;
+    frame();
+    walk_to(HollowStoneE.x - 1, HollowStoneE.y);
+    CHECK(!player_defeated() && game.get_flag(FLAG_HOLLOW_SHORTCUT));
+    CHECK(quest_exploration_marker(marker) && marker == HollowDoor);
+    walk_to(HollowDoor.x, HollowDoor.y + 1);
+    climb();
+    frame();
+    CHECK(game.player_is_on_tile(SealChamberSpawn));
+    CHECK(play_due_scene() == CUTSCENE_KING_SLIME);
+    update_visible_world(0, false);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
+    CHECK(encounter_run() == PLAY_CONTINUE && story_stub_battles() == 1);
+    CHECK(game.get_flag(FLAG_VENLOR_KEY));
+    CHECK(play_due_scene() == CUTSCENE_BREAKOUT);
+    frame();
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
+    CHECK(quest_exploration_marker(marker) && marker == SealChamberExit);
+    walk_out(BTN_DOWN);
+    CHECK(quest_exploration_marker(marker) && marker == HollowExit);
+    climb();
+    frame();
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && story_stub_battles() == 1);
+    walk_out(BTN_DOWN);
+    walk_to_tile(HollowSpawn);
+    walk_out(BTN_DOWN);
+    CHECK(game.player_is_on_tile(beside(MineTorch, -1, 0)) && save_valid());
+    reload();
+    CHECK(quest_exploration_marker(marker) && marker == BramBesideBridge);
+    press_from(beside(BramBesideBridge, 0, 1), NORTH);
+    CHECK(spoke(lines::alarm) && quest_status(quest) == QUEST_COMPLETED);
+    frame();
+    CHECK(last_completed == quest && last_experience == 60 && last_gold == 0);
+    reload();
+    talk(NPC_BRAM);
+    CHECK(spoke(lines::again));
+    game.clear_flag(FLAG_VENLOR_KEY);
+    CHECK(!save_valid());
+
+    begin(DEBUG_START_SEAL_CHAMBER);
+    story_stub_reset(BATTLE_DEFEAT);
+    CHECK(play_due_scene() == CUTSCENE_KING_SLIME);
+    CHECK(encounter_run() == PLAY_GAME_OVER && !game.get_flag(FLAG_VENLOR_KEY));
+
+    begin(DEBUG_START_HOLLOW_ESCAPE);
+    CHECK(play_due_scene() == CUTSCENE_BREAKOUT);
+    CHECK(game.get_flag(FLAG_VENLOR_KEY) && quest_selected() == quest);
+    begin(DEBUG_START_HOLLOW_BRAM);
+    game_update(0, BTN_A);
+    CHECK(quest_status(quest) == QUEST_COMPLETED);
+
+    begin(DEBUG_START_HOLLOW_RIVER);
+    stand(HollowStoneA);
+    game.ticks = 200;
+    frame();
+    CHECK(player_defeated());
 }
 
 int main() {
@@ -4093,6 +4201,7 @@ int main() {
     quest_debug_starts();
     beneath_stonehaven();
     fifth_seal();
+    hollow_mountain();
     guardian_debug_starts();
     mine_debug_start();
     signs();

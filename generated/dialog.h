@@ -452,6 +452,85 @@ DIALOG_BEAT void boulders();
 
 } // namespace go_home
 
+namespace hollow_mountain {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Hollow Mountain");
+}
+DIALOG_BEAT constexpr char const PROGMEM* rails() {
+    return F("Malrec's after the last seal. Sella's stair leads down to the old workings. The "
+             "rails run east, straight into a wall of planks.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* loaded() {
+    return F("The points are set. A cart full of rocks ought to make a fine door.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* water() {
+    return F("The cart made short work of those boards. Somewhere near the flooded rails there's "
+             "got to be a way to let the water out.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* river() {
+    return F("The rails come out of the water and turn west. Stones rise out of the river when "
+             "the crystal flashes. I'll have to move before they sink.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* chamber() {
+    return F("The rail gate's open. It's a straight run south to Sella's stair. The seal is "
+             "through the north tunnel.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* pack() {
+    return F("Malrec broke the last seal. A pack of monsters ran up the rails toward home! I've "
+             "got the key to Venlor, but first I've got to warn Bram at the village bridge.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* done() {
+    return F("Bram's raising the alarm. Malrec got away, but I have the key to his keep at "
+             "Venlor. And I finally got to see his face when he summoned a slime.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* stairs() {
+    return F("Descend the stair by Sella");
+}
+DIALOG_BEAT constexpr char const PROGMEM* points() {
+    return F("Turn the switch by the cart");
+}
+DIALOG_BEAT constexpr char const PROGMEM* release() {
+    return F("Release the loaded cart");
+}
+DIALOG_BEAT constexpr char const PROGMEM* drain() {
+    return F("Drain the flooded rails");
+}
+DIALOG_BEAT constexpr char const PROGMEM* cross() {
+    return F("Cross the river west");
+}
+DIALOG_BEAT constexpr char const PROGMEM* enter() {
+    return F("Enter the north tunnel");
+}
+DIALOG_BEAT constexpr char const PROGMEM* warn() {
+    return F("Warn Bram at the village bridge");
+}
+DIALOG_BEAT constexpr char const PROGMEM* siding() {
+    return F("The rails curve into a stack of crates. Better set the points first.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* click() {
+    return F("The rails snap into place. The cart now points straight at the barricade.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* sluice() {
+    return F("Water rushes down a shaft. The rails north are clear.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* barred() {
+    return F("The gate opens from the other side.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* shortcut() {
+    return F("The gate slides up. South to the stair, north to the seal.");
+}
+DIALOG_BEAT void meeting();
+DIALOG_BEAT void triumph();
+DIALOG_BEAT void disappointment();
+DIALOG_BEAT void key();
+DIALOG_BEAT void escape();
+DIALOG_BEAT void alarm();
+DIALOG_BEAT void again();
+DIALOG_BEAT void hurry();
+
+} // namespace hollow_mountain
+
 namespace inn {
 
 DIALOG_BEAT bool offer();

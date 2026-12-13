@@ -1,8 +1,8 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 47`
+**Save format:** `SAVE_VERSION = 48`
 
-**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, The Reader of Marks, Clear the Mine, The Lost Explorer, Cold Iron, Rubbings, The Fallen Brother, Beneath Stonehaven, The Fifth Seal, and A Shorter Road.
+**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, The Reader of Marks, Clear the Mine, The Lost Explorer, Cold Iron, Rubbings, The Fallen Brother, Beneath Stonehaven, The Fifth Seal, A Shorter Road, and The Hollow Mountain.
 
 ## 0. Purpose and authority
 
@@ -46,6 +46,8 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | `AREA_MALREC_CELLAR` | 17 | Dungeon | The laboratory under the abbey dormitory (§2.12, 14x15) |
 | `AREA_ARCHIVE_VAULT` | 18 | House | The case behind the stacks (§2.13, 9x6) |
 | `AREA_UNDERCROFT` | 19 | Dungeon | Gates, spikes, and the Keep's storeroom (§2.13, 11x26) |
+| `AREA_HOLLOW_MOUNTAIN` | 20 | Cave | Old workings beneath Sella's stair (§2.16, 24x20) |
+| `AREA_SEAL_CHAMBER` | 21 | Dungeon | The fifth seal (§2.16, 11x10) |
 
 Each dungeon, the crystal cave, and the runic cave have their own area, map, area header, and passage
 table. A dedicated interior declares `handler_impl::AREA_EXIT<AREA>` for quest guidance across its
@@ -196,7 +198,7 @@ then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
 
-The world flag indices are for save format 47.
+The world flag indices are for save format 48.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -290,7 +292,7 @@ The world flag indices are for save format 47.
 | 242 | `FLAG_NORTH_GATE_WEDGED` | Finish the second slide | Requires `SOUTH_GATE_WEDGED`. Both encounters become available |
 | 243 | `FLAG_SEAL_MAP` | Open the storeroom case | Requires both victories. Retracts the spikes |
 | 244 | `FLAG_SEAL_MAP_READ` | Show Edda the map | Completes Beneath Stonehaven, activates both §2.14 and §2.15, and selects The Fifth Seal. Requires `SEAL_MAP` |
-| 245–252 | `FLAG_ENEMY_KEEP_FIRST` + 0–7 | Defeat slots for spawns 40–47 | Bits 245 and 246 require `NORTH_GATE_WEDGED`. Bit 247 requires `SEAL_MAP_READ`. Unused bits 248–252 must be zero |
+| 245–252 | `FLAG_ENEMY_KEEP_FIRST` + 0–7 | Defeat slots for spawns 40–47 | Bits 245 and 246 require `NORTH_GATE_WEDGED`. Bit 247 requires `SEAL_MAP_READ`. Bits 248 and 249 are the old mine groups. Bit 250 is `FLAG_VENLOR_KEY`, the King Slime victory, and requires `HOLLOW_SHORTCUT`. Unused bits 251–252 must be zero |
 | 253 | `FLAG_SELLA_MET` | Talk to Sella or go straight to the torch | Requires `SEAL_MAP_READ`. Moves Sella to the mine |
 | 254 | `FLAG_MINE_STAIR` | Lift the right torch | Requires `SELLA_MET`. Reveals the stair |
 | 255 | `FLAG_BRIDGE_ACCEPTED` | Accept at either bank | Requires `SEAL_MAP_READ` |
@@ -301,9 +303,14 @@ The world flag indices are for save format 47.
 | 264 | `FLAG_BRIDGE_BUILT` | Speak to Tamsin after crossing | Requires length 3. Enables recruitment |
 | 265–276 | `FLAG_TAMSIN_RECORD_FIRST` + 0–11 | Dismiss Tamsin | Requires the completed bridge. Recruitment clears her record |
 | 277 | `FLAG_PUNT_RETURN` | Row east from the bell | Requires acceptance. Clears when Tamsin rows back or the job ends |
+| 278 | `FLAG_MINE_POINTS` | Set the points east | Requires `MINE_STAIR` |
+| 279 | `FLAG_TIMBER_BROKEN` | Cart hits the barricade | Requires `MINE_POINTS` |
+| 280 | `FLAG_MINE_DRAINED` | Open the sluice | Requires `TIMBER_BROKEN` |
+| 281 | `FLAG_HOLLOW_SHORTCUT` | Reach the west bank | Requires `MINE_DRAINED` |
+| 282 | `FLAG_BRAM_WARNED` | Warn Bram | Requires `VENLOR_KEY`. Completes §2.16 |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 138`,
-`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 278`. The flag set occupies 35 bytes, two bits of
+`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 283`. The flag set occupies 36 bytes, five bits of
 which are spare.
 The mine's skeleton, goblins, and rats are spawns 30, 31, and 32 (bits 152, 153, and 164).
 Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 the Stone Guardian's (§6.3).
@@ -352,8 +359,10 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current development format, 47. Earlier saves are rejected. Tamsin and Sella move enemy IDs
-  up by two. Bridge construction, the mine stair, and Tamsin's record add three bytes (330 saved bytes).
+  current development format, 48. Earlier saves are rejected. The five new mine flags grow the
+  record to 331 bytes. The three new encounters use reserved defeat slots. In format 47,
+  Tamsin and Sella moved enemy IDs
+  up by two. Bridge construction, the mine stair, and Tamsin's record added three bytes (330 saved bytes).
   In format 46, Iven moved enemy identities up by
   one. Format 46 adds the Archive vault and undercroft, seven quest flags, and eight more defeat
   slots. The earlier defeat slots retain their indices. Format 45 adds the cellar map,
@@ -539,6 +548,8 @@ itself, and the prompt stays hidden during dialog while its timer runs.
 | `CUTSCENE_FORGING` | `FLAG_CUTSCENE_PENDING` in Stonehaven's rooms outside the Archive | Ulf, taking the ore to his forge (§2.9) | `src/logic/cutscene_forging.cpp` |
 | `CUTSCENE_BRIDGE` | Pending outdoors at `WestLanding` with three sections before `BRIDGE_BUILT` | Tamsin checks the last plank (§2.15) | `src/logic/cutscene_bridge.cpp` |
 | `CUTSCENE_SLIME_AGAIN` | `FLAG_CUTSCENE_PENDING` inside `ArchiveRoomsRegion` | Edda identifies the fifth seal (§2.13) | `src/logic/cutscene_slime.cpp` |
+| `CUTSCENE_KING_SLIME` | `FLAG_CUTSCENE_PENDING` in the seal chamber without the key | Enter the chamber. Playing or skipping starts encounter 45 | `src/logic/cutscene_hollow.cpp` |
+| `CUTSCENE_BREAKOUT` | Same chamber with the key and pending flag | Victory over King Slime | `src/logic/cutscene_hollow.cpp` |
 | `CUTSCENE_COPIES_TAKEN` | `FLAG_CUTSCENE_PENDING` in the abbey's rooms | Brother Anselm, after the reward (§2.10) | `src/logic/cutscene_copies.cpp` |
 
 What each scene records, in `story_cutscene_played`: the rubbing sets the flag of the mark that the
@@ -877,8 +888,8 @@ points to Sella at `SellaLake` (31,25). Rook, Maren, Eliza, and Willa have new l
 2. Alternatively, go straight to the clearing. Sella is at the mine whenever Alden is in
    `SouthClearingRegion` during this quest. Press A facing the right torch from the mine mouth to hear
    Sella's shorter greeting if needed, open the stair, and earn **45 XP per party member**
-   once. The torch becomes `HOLE_LADDER`. Inspecting it again describes the stair. The mirror
-   vault remains accessible through its own entrance. The deeper workings belong to Quest 10.
+   once. The torch becomes `HOLE_LADDER`. The Hollow Mountain starts and becomes tracked.
+   Walk onto the stair or press A facing it to descend. The mirror vault has its own entrance.
 
 Neither the crossing nor a companion is required. The bridge job stays available afterward.
 
@@ -909,16 +920,47 @@ Pell explains the council vote from that point on.
    (63,34), (62,34), and (61,34) and its piles on row 35 persist through saves.
 4. The third pull brings Alden to the west landing. Watch or skip Tamsin's walk over the
    bridge. Speak to her at `TamsinWest` for **30 XP per party member and 60 G** once.
-   Construction equipment disappears and The Fifth Seal resumes tracking if active.
+   Construction equipment disappears and tracking returns to The Fifth Seal or The Hollow Mountain if active.
    Tamsin offers to join (§5.1). If declined, dismissed, or the party is full, find her
    outside the boatwright's at `TamsinShop` (119,110). Both directions remain free.
+
+### 2.16 `QUEST_HOLLOW_MOUNTAIN` — The Hollow Mountain
+
+[Logic](../src/quests/hollow_mountain.cpp) · [Dialog](../assets/dialog/hollow_mountain.md) · [Mine](../src/logic/area_hollow_mountain.h) · [Chamber](../src/logic/area_seal_chamber.h)
+
+`FLAG_MINE_STAIR` starts the quest on either route through §2.14. The bridge is optional.
+Both interiors play `MUSIC_CAVE` and disable saving. Progress persists on leaving, except for a cart in motion.
+The Journal points to the stair outdoors until the key is found.
+
+1. The cart faces the crates. Press A at `HollowPoints` to turn the rails east, then at
+   `HollowCart` to release it. The cart advances one tile per six simulation frames for six
+   tiles. Byte 0 of the visit's transient bits counts 1–36 during the run and is zero at rest.
+   Impact opens `HollowTimber` permanently.
+2. Press A at `HollowDrain` west of the flooded track to uncover three vertical rail tiles.
+   Follow the track north and then west.
+3. The crystal charges for the last 48 ticks of a 256-tick cycle. Stones A–E surface at
+   offsets 0, 24, 48, 64, and 88. Each holds for 176 ticks including the final 48 ticks of
+   cracking, then disappears for 48 ticks and forms for 32. A foot center on a submerged
+   stone means defeat. The island between C and D is always safe.
+4. Reaching `HollowLanding` raises the gate south to Sella's stair. Walk north through
+   `HollowDoor` to meet Malrec. Both scenes may be skipped. Defeat of King Slime itself
+   records possession of the key to Venlor's keep, selects this quest, and cues the breakout.
+   Revisiting the chamber never repeats the fight.
+5. Follow the markers south through both exits. Sella directs Alden to Bram. Warn Bram at
+   `BramBesideBridge` to earn **60 XP per member** once and finish the current playable story.
+
+King Slime deploys alone. After an action or pass, a living king at or below 18, 12, or
+6 HP splits off one ordinary slime with 5 starting HP per newly crossed threshold, up to three. Each
+takes the nearest open cell by Manhattan distance, breaking ties in board order. Defeated
+offspring retain their slots. Every remaining slime must fall for victory. Normal encounter
+rewards apply, including 3 G per deployed enemy.
 
 ## 3. NPC conversations and signs
 
 | Target | Result |
 |---|---|
 | Eliza | §2.3 |
-| Bram | Until `FLAG_RAT_REPORTED`, says that he cannot let anyone pass (`bram::blocked`); after `FLAG_RAT_DEFEATED`, Alden answers that he has fought one of the creatures (`bram::rat_reply`). Then §2.5 and §2.6 |
+| Bram | Until `FLAG_RAT_REPORTED`, says that he cannot let anyone pass (`bram::blocked`); after `FLAG_RAT_DEFEATED`, Alden answers that he has fought one of the creatures (`bram::rat_reply`). Then §2.5 and §2.6. After the king falls, §2.16 takes priority |
 | Garrick | §2.6 |
 | Brenna | §2.7 |
 | Nessa, Jory | §2.8 |
@@ -1458,11 +1500,12 @@ boards (§6.3).
 | `ENEMY_GOLEM` | Golem | 24 | Step 3 | Impact 4 | 3 | 30 |
 | `ENEMY_HOODED_CULTIST` | Hooded Cultist | 14 | Vault 2 | Shoot 4 | 5 | 31 |
 | `ENEMY_VETERAN` | Veteran | 17 | Glide 2 | Recoil 2 | 2 | 4 |
+| `ENEMY_KING_SLIME` | King Slime | 24 | Step 3 | Impact 4 | 3 | 22 with crown |
 
 ### 6.3 Authored map encounters (catalog order is save-sensitive)
 
 The catalog is `VillageEnemies`, `SouthRoadEnemies`, `StoneGuardianEnemies`, `CountrysideEnemies`,
-`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, `UndercroftEnemies`, and `BridgeEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
+`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, `UndercroftEnemies`, `BridgeEnemies`, `HollowEnemies`, and `SealEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
 Except where listed, battles use the world boards. Victory gives the ordinary rewards from §6.1.
 
 | Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
@@ -1540,6 +1583,9 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 | **40 / 96** | `UndercroftRat` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Three giant rats, dungeon boards |
 | **41 / 97** | `UndercroftGhost` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost and giant bat, dungeon boards |
 | **42 / 98** | `TimberBeetles` | `FLAG_SEAL_MAP_READ`, wanders 16x16 pixels, `RESPAWN_NEVER` | Two giant beetles, world boards |
+| **43 / 99** | `HollowBats` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Giant bat, mushroom, and giant beetle, cave boards |
+| **44 / 100** | `HollowGhost` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost, snake, and slime, cave boards |
+| **45 / 101** | `SealChamberKing` | Actorless after Malrec's scene, `RESPAWN_NEVER` | King Slime, dungeon boards (§2.16) |
 
 Careful-player win rates for the spiders on the dungeon boards, from `tools/simulate_balance.py
 --enemies giant_spider+giant_spider --fields
@@ -1570,7 +1616,7 @@ other.
   respawnable spawns and returns to exploration.
 - All 24 wilderness encounters from §6.3 return. The giant rat quest, clearing and tower groups,
   the Stone Guardian, the southern mine's creatures and the sunken hall's spiders keep their defeat
-  flags. The duel with Voss (spawn 35), the creatures of the meadow mark (spawn 36), the ruin slime (spawn 37), the cellar and undercroft groups (38–41), and the timber beetles (42) are `RESPAWN_NEVER`.
+  flags. The duel with Voss (spawn 35), the creatures of the meadow mark (spawn 36), the ruin slime (spawn 37), the cellar and undercroft groups (38–41), the timber beetles (42), and the old mine and seal chamber groups (43–45) are `RESPAWN_NEVER`.
 
 ### 6.5 The duel with Voss
 

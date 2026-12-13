@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="11" height="10" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="6">
+  <properties>
+    <property name="area_id" type="int" value="21" />
+    <property name="symbol" type="string" value="SEAL_CHAMBER" />
+    <property name="spawn" type="string" value="SealChamberSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/dungeon.tsx" />
+  <layer id="1" name="Ground" width="11" height="10">
+    <data encoding="csv">
+4,17,22,17,65,70,65,17,22,17,3,
+4,51,37,37,37,37,37,37,37,51,3,
+4,37,38,130,131,132,133,134,37,37,3,
+4,37,145,146,147,148,149,150,151,38,3,
+4,37,161,162,163,164,165,166,167,37,3,
+4,37,177,178,179,180,181,182,183,37,3,
+4,37,37,194,195,196,197,198,37,37,3,
+4,51,38,37,37,37,37,38,37,51,3,
+4,37,37,37,38,37,37,37,37,38,3,
+10,2,2,2,2,14,2,2,2,2,9
+</data>
+  </layer>
+  <objectgroup id="2" name="Logic" color="#0080ff">
+    <object id="1" name="SealChamberExit" x="88" y="152">
+      <properties>
+        <property name="handler" value="seal_exit" />
+      </properties>
+      <point />
+    </object>
+    <object id="2" name="SealChamberSpawn" x="88" y="136">
+      <point />
+    </object>
+    <object id="3" name="SealChamberRing" x="88" y="72">
+      <point />
+    </object>
+    <object id="4" name="SealChamberMalrec" x="88" y="56">
+      <point />
+    </object>
+    <object id="5" name="SealChamberKing" x="88" y="88">
+      <point />
+    </object>
+  </objectgroup>
+</map>

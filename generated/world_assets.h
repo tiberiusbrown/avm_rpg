@@ -122,6 +122,18 @@ inline constexpr uint8_t UNDERCROFT_CHUNK_COLUMNS = 2;
 inline constexpr uint8_t UNDERCROFT_CHUNK_ROWS = 7;
 extern uint8_t const PROGMEM UNDERCROFT_TILES[];
 extern Area const PROGMEM UNDERCROFT_AREA;
+inline constexpr uint8_t HOLLOW_MOUNTAIN_WIDTH = 24;
+inline constexpr uint8_t HOLLOW_MOUNTAIN_HEIGHT = 20;
+inline constexpr uint8_t HOLLOW_MOUNTAIN_CHUNK_COLUMNS = 3;
+inline constexpr uint8_t HOLLOW_MOUNTAIN_CHUNK_ROWS = 5;
+extern uint8_t const PROGMEM HOLLOW_MOUNTAIN_TILES[];
+extern Area const PROGMEM HOLLOW_MOUNTAIN_AREA;
+inline constexpr uint8_t SEAL_CHAMBER_WIDTH = 11;
+inline constexpr uint8_t SEAL_CHAMBER_HEIGHT = 10;
+inline constexpr uint8_t SEAL_CHAMBER_CHUNK_COLUMNS = 2;
+inline constexpr uint8_t SEAL_CHAMBER_CHUNK_ROWS = 3;
+extern uint8_t const PROGMEM SEAL_CHAMBER_TILES[];
+extern Area const PROGMEM SEAL_CHAMBER_AREA;
 inline constexpr uint8_t WORLD_MAP_SCALE = 2;
 inline constexpr uint8_t WORLD_MAP_PANEL_SIZE = 128;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
@@ -145,4 +157,6 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {17, 14, 15, 2, 4},
     {18, 9, 6, 2, 2},
     {19, 11, 26, 2, 7},
+    {20, 24, 20, 3, 5},
+    {21, 11, 10, 2, 3},
 };
