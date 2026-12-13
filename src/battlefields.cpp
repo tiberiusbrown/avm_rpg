@@ -319,4 +319,11 @@ constexpr Battlefield PROGMEM BATTLEFIELDS[BATTLEFIELD_COUNT] = {
         "....ED..",
         "........", {HOUSE_TILE_BOOKCASE, HOUSE_TILE_BOOKCASE_SPARSE, HOUSE_TILE_TABLE_CANDLE,
                      HOUSE_TILE_CHAIR_NORTH, HOUSE_TILE_RUG_SMALL}), SOUTH_WEST, EAST_WING>(),
+    battlefield<terrain(TILESET_WORLD, BATTLEFIELD_VILLAGE_BRIDGE,
+        "..ABBC..",
+        "..DEEF..",
+        "..DEEF..",
+        "..ABBC..", {TILE_WATER_LEFT, TILE_WATER, TILE_WATER_RIGHT,
+                     TILE_BRIDGE_WEST, TILE_BRIDGE_HORIZONTAL, TILE_BRIDGE_EAST}),
+        BattleRect{0, 0, 2, 4}, BattleRect{6, 0, 2, 4}>(),
 };

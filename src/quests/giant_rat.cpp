@@ -75,7 +75,9 @@ bool giant_rat_talk(NPC_ID id) {
         return true;
     }
     if(game.get_flag(FLAG_RAT_REPORTED)) {
-        if(game.get_flag(FLAG_SEAL_MAP_READ))
+        if(game.get_flag(FLAG_BRAM_WARNED) && !game.get_flag(FLAG_GIANT_DEFEATED))
+            dialog::last_crossing::shelter();
+        else if(game.get_flag(FLAG_SEAL_MAP_READ))
             dialog::fifth_seal::eliza();
         else
             dialog::giant_rat::grateful();

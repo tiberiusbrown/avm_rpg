@@ -1,8 +1,8 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 48`
+**Save format:** `SAVE_VERSION = 49`
 
-**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, The Reader of Marks, Clear the Mine, The Lost Explorer, Cold Iron, Rubbings, The Fallen Brother, Beneath Stonehaven, The Fifth Seal, A Shorter Road, and The Hollow Mountain.
+**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, The Reader of Marks, Clear the Mine, The Lost Explorer, Cold Iron, Rubbings, The Fallen Brother, Beneath Stonehaven, The Fifth Seal, A Shorter Road, The Hollow Mountain, and The Last Crossing.
 
 ## 0. Purpose and authority
 
@@ -98,7 +98,7 @@ means no identity.
 | `NPC_ID` | Value | Body | Position policy and role |
 |---|---:|---|---|
 | `NPC_ELIZA` | 1 | Character, wandering | `ElizaAtAlden` (inside Alden's home) until `FLAG_RAT_REPORTED`, then `ElizaGarden`. Gives Eliza's Giant Rat |
-| `NPC_BRAM` | 2 | Fixed character | `BramPost`, the middle of the bridge, until `FLAG_TROUBLE_REPORTED`; then `BramBesideBridge`, on the south bank beside the bridge, for good. Bram walks there along `BramStepsAside`. Never yields to the player, so at the post the only way out of the village is closed. Turns to a speaker. Gives Trouble Close to Home and The Missing Watchman (§2.5, §2.6) |
+| `NPC_BRAM` | 2 | Fixed character | `BramPost`, the middle of the bridge, until `FLAG_TROUBLE_REPORTED`; then `BramBesideBridge`, on the south bank. Returns to the post from Rook’s rescue until the giant falls. Bram walks there along `BramStepsAside`. Never yields to the player, so at the post the only way out of the village is closed. Turns to a speaker. Gives Trouble Close to Home and The Missing Watchman (§2.5, §2.6) |
 | `NPC_ALDEN` | 3 | None | The player character and first party member; a named speaker with a portrait, never placed on the map |
 | `NPC_BOULDER_A`–`NPC_BOULDER_D` | 4–7 | Static object | `BoulderA`–`BoulderD` in the boulder gate. Unnamed; pushed with A |
 | `NPC_HOODED_FIGURE` | 8 | None | The necromancer of the opening cutscene; a named speaker with a portrait (`Malrec`), never placed on a map. The cutscene draws actor sprite row 31 |
@@ -109,7 +109,7 @@ means no identity.
 | `NPC_FENN` | 13 | Fixed character, wandering 16x16 pixels | `InnGuestWandering`, a guest room |
 | `NPC_ODILE` | 14 | Fixed character, route `InnGuestPace` | `InnGuestPacing`, a guest room |
 | `NPC_TILDA` | 15 | Fixed character, wandering 16x8 pixels | `TildaSquare` |
-| `NPC_ROOK` | 16 | Fixed character, wandering 24x8 pixels | `RookCorner` |
+| `NPC_ROOK` | 16 | Fixed character, wandering 24x8 pixels | `RookCorner`, then `RookCrates` during the alarm and `RookInn` from rescue until the giant falls |
 | `NPC_WILLA` | 17 | Fixed character, wandering 16x16 pixels | `WillaPath` |
 | `NPC_HAMLIN` | 18 | Fixed character, standing | `HamlinBank` |
 | `NPC_PETRA` | 19 | Fixed character, standing | `PetraLane` |
@@ -139,7 +139,7 @@ means no identity.
 | `NPC_CUTHBERT` | 43 | Fixed character, standing and facing north, sprite row 37 | `CuthbertInfirmary` |
 | `NPC_ULF` | 44 | Fixed character, keeper behind the smithy's counter, sprite row 6 | `UlfForge`, in the Stonehaven smithy. Gives Cold Iron (§2.9) |
 | `NPC_VOSS` | 45 | Fixed character, standing and facing south, sprite row 4 | `VossQuarters`, in the veteran's rooms of Stonehaven. Duels the traveler, then may join (§6.5) |
-| `NPC_EDDA` | 46 | Fixed character, standing and facing south, sprite row 15 | `EddaTable`, beside the writing desk of the Stonehaven Archive. Ends The Reader of Marks (§2.11) and gives Rubbings (§2.10) |
+| `NPC_EDDA` | 46 | Fixed character, standing and facing south, sprite row 15 | `EddaTable`, beside the writing desk of the Stonehaven Archive, except at `EddaBridge` between the giant’s defeat and the end of §2.17. Ends The Reader of Marks (§2.11) and gives Rubbings (§2.10) |
 | `NPC_JOSS` | 47 | Fixed character, wandering 16 pixels up and down, sprite row 7 | `JossRoad`, on the road in from the gate of Stonehaven. Names Edda (§2.11) |
 | `NPC_HESPER` | 48 | Fixed character, wandering 16 pixels across, sprite row 12 | `HesperStreet`, east along the same road. Names Edda |
 | `NPC_LOWEN` | 49 | Fixed character, wandering 16 pixels across, sprite row 3 | `LowenStreet`, in the market street. Names Edda |
@@ -198,7 +198,7 @@ then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
 
-The world flag indices are for save format 48.
+The world flag indices are for save format 49.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -292,7 +292,7 @@ The world flag indices are for save format 48.
 | 242 | `FLAG_NORTH_GATE_WEDGED` | Finish the second slide | Requires `SOUTH_GATE_WEDGED`. Both encounters become available |
 | 243 | `FLAG_SEAL_MAP` | Open the storeroom case | Requires both victories. Retracts the spikes |
 | 244 | `FLAG_SEAL_MAP_READ` | Show Edda the map | Completes Beneath Stonehaven, activates both §2.14 and §2.15, and selects The Fifth Seal. Requires `SEAL_MAP` |
-| 245–252 | `FLAG_ENEMY_KEEP_FIRST` + 0–7 | Defeat slots for spawns 40–47 | Bits 245 and 246 require `NORTH_GATE_WEDGED`. Bit 247 requires `SEAL_MAP_READ`. Bits 248 and 249 are the old mine groups. Bit 250 is `FLAG_VENLOR_KEY`, the King Slime victory, and requires `HOLLOW_SHORTCUT`. Unused bits 251–252 must be zero |
+| 245–252 | `FLAG_ENEMY_KEEP_FIRST` + 0–7 | Defeat slots for spawns 40–47 | Bits 245 and 246 require `NORTH_GATE_WEDGED`. Bit 247 requires `SEAL_MAP_READ`. Bits 248 and 249 are the old mine groups. Bit 250 is `FLAG_VENLOR_KEY`, the King Slime victory, and requires `HOLLOW_SHORTCUT`. Bit 251 is `FLAG_LANE_CLEAR` and requires `BRAM_WARNED`. Bit 252 is `FLAG_WAVE_HELD` and requires `ROOK_SAFE` |
 | 253 | `FLAG_SELLA_MET` | Talk to Sella or go straight to the torch | Requires `SEAL_MAP_READ`. Moves Sella to the mine |
 | 254 | `FLAG_MINE_STAIR` | Lift the right torch | Requires `SELLA_MET`. Reveals the stair |
 | 255 | `FLAG_BRIDGE_ACCEPTED` | Accept at either bank | Requires `SEAL_MAP_READ` |
@@ -307,10 +307,13 @@ The world flag indices are for save format 48.
 | 279 | `FLAG_TIMBER_BROKEN` | Cart hits the barricade | Requires `MINE_POINTS` |
 | 280 | `FLAG_MINE_DRAINED` | Open the sluice | Requires `TIMBER_BROKEN` |
 | 281 | `FLAG_HOLLOW_SHORTCUT` | Reach the west bank | Requires `MINE_DRAINED` |
-| 282 | `FLAG_BRAM_WARNED` | Warn Bram | Requires `VENLOR_KEY`. Completes §2.16 |
+| 282 | `FLAG_BRAM_WARNED` | Warn Bram | Requires `VENLOR_KEY`. Completes §2.16 and starts §2.17 |
+| 283 | `FLAG_GIANT_DEFEATED` | Defeat spawn 48 | Requires `WAVE_HELD` |
+| 284 | `FLAG_ROOK_SAFE` | Rescue Rook | Requires `LANE_CLEAR` |
+| 285 | `FLAG_EDDA_PLAN` | Speak to Edda on the bank | Requires `GIANT_DEFEATED` |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 138`,
-`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 283`. The flag set occupies 36 bytes, five bits of
+`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 286`. The flag set occupies 36 bytes, two bits of
 which are spare.
 The mine's skeleton, goblins, and rats are spawns 30, 31, and 32 (bits 152, 153, and 164).
 Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 the Stone Guardian's (§6.3).
@@ -359,8 +362,9 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current development format, 48. Earlier saves are rejected. The five new mine flags grow the
-  record to 331 bytes. The three new encounters use reserved defeat slots. In format 47,
+  current development format, 49. Earlier saves are rejected. The defense uses two reserved
+  defeat slots and three spare bits. In format 48, the five mine flags grew the
+  record to 331 bytes. The three mine encounters used reserved defeat slots. In format 47,
   Tamsin and Sella moved enemy IDs
   up by two. Bridge construction, the mine stair, and Tamsin's record added three bytes (330 saved bytes).
   In format 46, Iven moved enemy identities up by
@@ -550,6 +554,8 @@ itself, and the prompt stays hidden during dialog while its timer runs.
 | `CUTSCENE_SLIME_AGAIN` | `FLAG_CUTSCENE_PENDING` inside `ArchiveRoomsRegion` | Edda identifies the fifth seal (§2.13) | `src/logic/cutscene_slime.cpp` |
 | `CUTSCENE_KING_SLIME` | `FLAG_CUTSCENE_PENDING` in the seal chamber without the key | Enter the chamber. Playing or skipping starts encounter 45 | `src/logic/cutscene_hollow.cpp` |
 | `CUTSCENE_BREAKOUT` | Same chamber with the key and pending flag | Victory over King Slime | `src/logic/cutscene_hollow.cpp` |
+| `CUTSCENE_CROSSING` | Within one tile of Bram’s post after rescuing Rook | Accept Bram’s first prompt | `src/logic/cutscene_crossing.cpp` |
+| `CUTSCENE_GIANT` | Same post after the first victory | Accept Bram’s second prompt | `src/logic/cutscene_crossing.cpp` |
 | `CUTSCENE_COPIES_TAKEN` | `FLAG_CUTSCENE_PENDING` in the abbey's rooms | Brother Anselm, after the reward (§2.10) | `src/logic/cutscene_copies.cpp` |
 
 What each scene records, in `story_cutscene_played`: the rubbing sets the flag of the mark that the
@@ -671,7 +677,7 @@ is south of the river, past the bridge that Bram holds until Trouble Close to Ho
 |---|---|---|
 | Start at the barn | Talk to Nessa before `EXPLORER_STARTED` | One line (`barn`) and the request; `quest_start` and `quest_select`; set `FLAG_EXPLORER_STARTED`. There is no choice |
 | Waiting by the bridge | `WATCHMAN_REPORTED && !EXPLORER_STARTED` | Nessa belongs at `NessaByRoad`, beside the road at the village end of the bridge |
-| The call | Then, with Nessa standing in view and the traveler's foot in `NessaCallRegion` (map handler `nessa_call`) | The two face one another; Nessa calls (`call`) and at once makes the request as above (`returned`, `request`). Nobody walks up. Talking to Nessa first gives `returned` and `request` |
+| The call | Except from obtaining the Venlor key until Edda explains the plan, with Nessa standing in view and the traveler's foot in `NessaCallRegion` (map handler `nessa_call`) | The two face one another; Nessa calls (`call`) and at once makes the request as above (`returned`, `request`). Nobody walks up. Talking to Nessa first gives `returned` and `request` |
 | The way down | `EXPLORER_STARTED` | `SunkenHallEntrance` shows a hole with a ladder and leads into the hall. Before that it is plain grass |
 | Reminder | Talk to Nessa after the start, before `EXPLORER_THANKED` | One line (`waiting`) |
 | Behind the bars | Talk to Jory before `EXPLORER_FREED` | Two lines (`bars`). No state changes |
@@ -731,7 +737,7 @@ second blow on, and a hiss of steam ends it. The traveler stands below the anvil
 ### 2.10 `QUEST_RUBBINGS` — Rubbings
 
 Logic: `src/quests/rubbings.cpp`, `src/logic/area_marks.h`; words: `assets/dialog/rubbings.md`. Giver:
-Edda, the archivist, at `EddaTable` beside the writing desk of the Stonehaven Archive. No flag
+Edda, the archivist, at `EddaTable` beside the writing desk of the Stonehaven Archive, except at `EddaBridge` between the giant’s defeat and the end of §2.17. No flag
 prerequisite: the Archive's door opens at any time (§7.16). The marks are scenery until the paper is
 in hand (§7.17). The quest ends at the abbey, with Brother Anselm at `AnselmDesk` in the scriptorium.
 
@@ -920,7 +926,7 @@ Pell explains the council vote from that point on.
    (63,34), (62,34), and (61,34) and its piles on row 35 persist through saves.
 4. The third pull brings Alden to the west landing. Watch or skip Tamsin's walk over the
    bridge. Speak to her at `TamsinWest` for **30 XP per party member and 60 G** once.
-   Construction equipment disappears and tracking returns to The Fifth Seal or The Hollow Mountain if active.
+   Construction equipment disappears and tracking returns to The Fifth Seal, The Hollow Mountain or The Last Crossing if active.
    Tamsin offers to join (§5.1). If declined, dismissed, or the party is full, find her
    outside the boatwright's at `TamsinShop` (119,110). Both directions remain free.
 
@@ -947,13 +953,30 @@ The Journal points to the stair outdoors until the key is found.
    records possession of the key to Venlor's keep, selects this quest, and cues the breakout.
    Revisiting the chamber never repeats the fight.
 5. Follow the markers south through both exits. Sella directs Alden to Bram. Warn Bram at
-   `BramBesideBridge` to earn **60 XP per member** once and finish the current playable story.
+   `BramBesideBridge` to earn **60 XP per member** once and automatically track The Last Crossing.
 
 King Slime deploys alone. After an action or pass, a living king at or below 18, 12, or
 6 HP splits off one ordinary slime with 5 starting HP per newly crossed threshold, up to three. Each
 takes the nearest open cell by Manhattan distance, breaking ties in board order. Defeated
 offspring retain their slots. Every remaining slime must fall for victory. Normal encounter
 rewards apply, including 3 G per deployed enemy.
+
+### 2.17 `QUEST_LAST_CROSSING` — The Last Crossing
+
+1. Warn Bram to raise the alarm. Eliza takes in families and Corwin provides beds.
+   Defeat the group at `BarnLaneBat`. The marker now leads into the barn.
+2. Speak to Rook behind the crates. Rook moves to Corwin’s inn and Bram retakes his post.
+   If The Fallen Brother was reported, the brothers supply two potions and one revive
+   at rescue, subject to inventory limits.
+3. Tell Bram when ready. Brenna’s crew blocks the goblin if Clear the Mine was reported.
+   Jory’s warning removes the slime if The Lost Explorer was reported. The brute and
+   snake always reach the bridge. Winning Voss’s duel gives a full party rest after this wave.
+4. Save or recover before accepting Bram’s second prompt. Pell covers the bat if
+   A Shorter Road is complete. Otherwise the bat fights beside the stone giant and
+   Pell arrives late. Skipping either scene still starts its battle.
+5. Edda appears on the north bank on the first world update after the giant falls.
+   Speak to her for **75 XP per member** once. She returns to the
+   Archive. Rook has already gone home. The completed Journal entry points to Venlor.
 
 ## 3. NPC conversations and signs
 
@@ -1464,7 +1487,8 @@ The choice count is derived from level and learned ranks. Learned movement rank 
 - Zero-HP party members do not deploy in subsequent encounters until revived/rested. Battle outcome is victory/defeat, never a draw. Defeat returns to the title screen rather than applying quest rewards.
 - Victory writes surviving and fallen party HP back to saved members; grants each roster member (including those not deployed or at 0 HP) **2 XP** and victory AP recovery; credits **3 G for each deployed enemy** plus any equipment gold bonus, subject to wallet cap. Then, if Alden is at 0 HP, **Alden revives with 1 HP**; other fallen members stay down.
 
-Each tileset supplies six boards. Geometry and obstacles reside in `src/battlefields.cpp`.
+Each tileset supplies six random boards. The defense uses a dedicated world board,
+`BATTLEFIELD_VILLAGE_BRIDGE`, with a two-row crossing between the banks. Geometry and obstacles reside in `src/battlefields.cpp`.
 
 | Tileset | Battlefield IDs |
 |---|---|
@@ -1501,11 +1525,12 @@ boards (§6.3).
 | `ENEMY_HOODED_CULTIST` | Hooded Cultist | 14 | Vault 2 | Shoot 4 | 5 | 31 |
 | `ENEMY_VETERAN` | Veteran | 17 | Glide 2 | Recoil 2 | 2 | 4 |
 | `ENEMY_KING_SLIME` | King Slime | 24 | Step 3 | Impact 4 | 3 | 22 with crown |
+| `ENEMY_STONE_GIANT` | Stone Giant | 28 | Step 3 | Impact 4 | 3 | 30 |
 
 ### 6.3 Authored map encounters (catalog order is save-sensitive)
 
 The catalog is `VillageEnemies`, `SouthRoadEnemies`, `StoneGuardianEnemies`, `CountrysideEnemies`,
-`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, `UndercroftEnemies`, `BridgeEnemies`, `HollowEnemies`, and `SealEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
+`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, `UndercroftEnemies`, `BridgeEnemies`, `HollowEnemies`, `SealEnemies`, and `CrossingEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
 Except where listed, battles use the world boards. Victory gives the ordinary rewards from §6.1.
 
 | Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
@@ -1586,6 +1611,9 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 | **43 / 99** | `HollowBats` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Giant bat, mushroom, and giant beetle, cave boards |
 | **44 / 100** | `HollowGhost` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost, snake, and slime, cave boards |
 | **45 / 101** | `SealChamberKing` | Actorless after Malrec's scene, `RESPAWN_NEVER` | King Slime, dungeon boards (§2.16) |
+| **46 / 102** | `BarnLaneBat` | Wanders after the alarm, `RESPAWN_NEVER` | Giant bat, giant rat and mushroom |
+| **47 / 103** | `CrossingWave` | Actorless, `RESPAWN_NEVER` | Brute, snake and up to two others (§2.17) |
+| **48 / 104** | `CrossingGiant` | Actorless, `RESPAWN_NEVER` | Stone giant and optional giant bat (§2.17) |
 
 Careful-player win rates for the spiders on the dungeon boards, from `tools/simulate_balance.py
 --enemies giant_spider+giant_spider --fields
@@ -1600,7 +1628,7 @@ skeleton 100%, the goblins 93% and the rats 80%; with no equipment, 100%, 62% an
 Garrick at level 1, every state wins every fight.
 
 A **group** fights as one battle whichever member is met: victory sets every member's defeat bit and
-removes all of them (`defeat_enemy_group`). The save reserves 48 defeat bits in the four ranges in
+removes all of them (`defeat_enemy_group`). The save reserves 49 defeat bits in five ranges in
 §1.4. A battle begins when
 a hostile actor comes within a tile of the player: its position and the player's differ by at most
 16 pixels (`ENEMY_CONTACT_RANGE`) along both axes, whichever of the two moved. A solid tile between

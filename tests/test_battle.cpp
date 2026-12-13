@@ -212,6 +212,7 @@ static OracleType oracle_type(uint8_t type) {
         case ENEMY_WOLF: // Rend: 2 against a healthy victim, 4 against one below half HP.
             return {2, 1, 1, 2, 4, false};
         case ENEMY_BRUTE:
+        case ENEMY_STONE_GIANT:
         case ENEMY_KING_SLIME:
         case ENEMY_GOLEM:
             return {1, 1, 1, 2, 2, true};
@@ -356,9 +357,10 @@ static void unit_definitions() {
         // The veteran is a person, and shares the artwork of the fixtures' human rows.
         if(t < ENEMY_COUNT && t != ENEMY_VETERAN)
             creature_rows |= uint32_t(1) << info.sprite_row;
-        // The king and its offspring share a sprite.
+        // The bosses share artwork with the corresponding ordinary monsters.
         for(uint8_t u = 0; u < t; ++u)
-            CHECK((t == ENEMY_KING_SLIME && u == ENEMY_SLIME) ||
+            CHECK((t == ENEMY_STONE_GIANT && u == ENEMY_GOLEM) ||
+                  (t == ENEMY_KING_SLIME && u == ENEMY_SLIME) ||
                   ENEMY_INFO[u].sprite_row != info.sprite_row);
     }
     CHECK(creature_rows == 0xffff0000u);
@@ -2568,7 +2570,10 @@ static void random_battle_deployment() {
         auto const& board = BATTLEFIELDS[field];
         CHECK(board.tileset < TILESET_COUNT);
         ++field_counts[board.tileset];
-        CHECK(battlefields_for_tileset(board.tileset) & battlefields(field));
+        if(field == BATTLEFIELD_VILLAGE_BRIDGE)
+            CHECK(board.tileset == TILESET_WORLD && !(BATTLEFIELDS_WORLD & battlefields(field)));
+        else
+            CHECK(battlefields_for_tileset(board.tileset) & battlefields(field));
         for(uint8_t prior = 0; prior < field; ++prior)
             if(BATTLEFIELDS[prior].tileset == board.tileset)
                 CHECK(memcmp(BATTLEFIELDS[prior].blocked, board.blocked, sizeof(board.blocked)) != 0);

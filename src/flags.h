@@ -8,7 +8,8 @@ inline constexpr uint8_t ENEMY_DEFEAT_FIRST_COUNT = 16;
 inline constexpr uint8_t ENEMY_DEFEAT_EXTRA_END = 32;
 // The slots from index 32 up sit at the end of the world flags, after the southern mine's flags.
 inline constexpr uint8_t ENEMY_DEFEAT_LATE_END = 40;
-inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 48;
+inline constexpr uint8_t ENEMY_DEFEAT_KEEP_END = 48;
+inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 49;
 
 // A dismissed companion's 12-bit slot keeps their level in bits 0–3 and their perk ranks in
 // bits 4–9. Zero denotes an empty slot, and bits 10–11 are reserved.
@@ -132,7 +133,7 @@ enum FLAG : uint16_t {
     FLAG_SEAL_MAP,
     FLAG_SEAL_MAP_READ,
     FLAG_ENEMY_KEEP_FIRST,
-    FLAG_SELLA_MET = FLAG_ENEMY_KEEP_FIRST + ENEMY_DEFEAT_CAPACITY - ENEMY_DEFEAT_LATE_END,
+    FLAG_SELLA_MET = FLAG_ENEMY_KEEP_FIRST + ENEMY_DEFEAT_KEEP_END - ENEMY_DEFEAT_LATE_END,
     FLAG_MINE_STAIR,
     FLAG_BRIDGE_ACCEPTED,
     FLAG_NORTH_RUNNER, // Two bits per runner, 0 to 2 pushes toward the chalk.
@@ -148,6 +149,9 @@ enum FLAG : uint16_t {
     FLAG_MINE_DRAINED,
     FLAG_HOLLOW_SHORTCUT,
     FLAG_BRAM_WARNED,
+    FLAG_GIANT_DEFEATED,
+    FLAG_ROOK_SAFE,
+    FLAG_EDDA_PLAN,
     FLAG_COUNT
 };
 
@@ -178,6 +182,7 @@ inline constexpr uint8_t SUNKEN_SPIDER_WEST_SPAWN = 33, SUNKEN_SPIDER_EAST_SPAWN
 // veteran never stands in the world as one. Its defeat bit is the record that the traveler won.
 // area_stonehaven.h checks its catalog place.
 inline constexpr uint8_t VOSS_DUEL_SPAWN = 35;
+inline constexpr uint8_t BARN_LANE_SPAWN = 46, CROSSING_WAVE_SPAWN = 47, GIANT_SPAWN = 48;
 inline constexpr uint8_t RUIN_SLIME_SPAWN = 37;
 
 constexpr FLAG enemy_defeated_flag_at(unsigned index) {
@@ -187,8 +192,10 @@ constexpr FLAG enemy_defeated_flag_at(unsigned index) {
         return (FLAG)(FLAG_ENEMY_EXTRA_FIRST + index - ENEMY_DEFEAT_FIRST_COUNT);
     if(index < ENEMY_DEFEAT_LATE_END)
         return (FLAG)(FLAG_ENEMY_LATE_FIRST + index - ENEMY_DEFEAT_EXTRA_END);
-    if(index < ENEMY_DEFEAT_CAPACITY)
+    if(index < ENEMY_DEFEAT_KEEP_END)
         return (FLAG)(FLAG_ENEMY_KEEP_FIRST + index - ENEMY_DEFEAT_LATE_END);
+    if(index == GIANT_SPAWN)
+        return FLAG_GIANT_DEFEATED;
     return FLAG_COUNT;
 }
 
@@ -285,6 +292,9 @@ template <uint16_t COUNT> struct FlagSet {
 
 inline constexpr uint8_t KING_SLIME_SPAWN = 45;
 inline constexpr FLAG FLAG_VENLOR_KEY = enemy_defeated_flag_at(KING_SLIME_SPAWN);
+
+inline constexpr FLAG FLAG_LANE_CLEAR = enemy_defeated_flag_at(BARN_LANE_SPAWN);
+inline constexpr FLAG FLAG_WAVE_HELD = enemy_defeated_flag_at(CROSSING_WAVE_SPAWN);
 
 using WorldFlags = FlagSet<FLAG_COUNT>;
 static_assert(sizeof(WorldFlags) == WorldFlags::BYTE_COUNT, "flags use exactly the required bytes");

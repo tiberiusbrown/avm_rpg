@@ -19,6 +19,8 @@ RPG_NOINLINE void shop_serve() {
 
 // Out of line: the keeper and every cell of the counter share it.
 RPG_NOINLINE void inn_serve() {
+    if(game.get_flag(FLAG_BRAM_WARNED) && !game.get_flag(FLAG_GIANT_DEFEATED))
+        dialog::last_crossing::beds();
     if(game.get_flag(FLAG_INN_ROOM_RESERVED)) {
         dialog::inn::reserved();
         return;
@@ -88,7 +90,9 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
             dialog::village::tilda();
             break;
         case NPC_ROOK:
-            if(game.get_flag(FLAG_SEAL_MAP_READ))
+            if(game.get_flag(FLAG_BRAM_WARNED))
+                crossing::rook();
+            else if(game.get_flag(FLAG_SEAL_MAP_READ))
                 dialog::fifth_seal::rook();
             else if(game.get_flag(FLAG_TROUBLE_REPORTED))
                 dialog::village::rook_relieved();

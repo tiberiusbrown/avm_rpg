@@ -90,8 +90,5 @@ ALDEN: I counted twelve before I had to get out of the way.
 
 BRAM: Right. I'll ring the bell. Get everyone indoors!
 
-## again
-BRAM: Stay close, Alden. I can hear them coming.
-
 ## hurry
 SELLA: Six seconds, lad. That's all it took them to get up those stairs. Go warn Bram!

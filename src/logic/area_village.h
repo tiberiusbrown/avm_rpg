@@ -36,11 +36,12 @@ struct NpcPolicy<NPC_ELIZA>
     : AtOneOf<positions::ElizaAtAlden, When<positions::ElizaGarden, eliza_in_village>> {};
 
 inline bool bram_beside_bridge() {
-    return game.get_flag(FLAG_TROUBLE_REPORTED);
+    return game.get_flag(FLAG_TROUBLE_REPORTED) &&
+           (!game.get_flag(FLAG_ROOK_SAFE) || game.get_flag(FLAG_GIANT_DEFEATED));
 }
 
 // Bram holds the bridge until the traveler has dealt with the creatures by the mine, and then
-// stands beside it for good.
+// returns to the post for the defense while Rook shelters at the inn.
 template <>
 struct NpcPolicy<NPC_BRAM>
     : AtOneOf<positions::BramPost, When<positions::BramBesideBridge, bram_beside_bridge>> {};
@@ -66,7 +67,17 @@ template <> struct NpcPolicy<NPC_ODILE> : AtOneOf<positions::InnGuestPacing> {};
 
 template <> struct NpcPolicy<NPC_TILDA> : AtOneOf<positions::TildaSquare> {};
 
-template <> struct NpcPolicy<NPC_ROOK> : AtOneOf<positions::RookCorner> {};
+inline bool rook_hiding() {
+    return game.get_flag(FLAG_BRAM_WARNED) && !game.get_flag(FLAG_ROOK_SAFE);
+}
+
+inline bool rook_sheltering() {
+    return game.get_flag(FLAG_ROOK_SAFE) && !game.get_flag(FLAG_GIANT_DEFEATED);
+}
+
+template <> struct NpcPolicy<NPC_ROOK>
+    : AtOneOf<positions::RookCorner, When<positions::RookCrates, rook_hiding>,
+              When<positions::RookInn, rook_sheltering>> {};
 
 template <> struct NpcPolicy<NPC_WILLA> : AtOneOf<positions::WillaPath> {};
 
@@ -130,7 +141,9 @@ template <> struct NpcContent<NPC_BRAM> {
                                                       0,         4,    0, 7, true, NPC_BODY_FIXED};
 
     static void talk() {
-        if(game.get_flag(FLAG_VENLOR_KEY))
+        if(game.get_flag(FLAG_BRAM_WARNED))
+            crossing::bram();
+        else if(game.get_flag(FLAG_VENLOR_KEY))
             warn_bram();
         else
             story_talk(NPC_BRAM);

@@ -27,5 +27,6 @@
 #include "area_undercroft.h"
 #include "area_hollow_mountain.h"
 #include "area_seal_chamber.h"
+#include "last_crossing.h"
 
 #endif

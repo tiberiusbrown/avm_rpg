@@ -49,6 +49,13 @@ void try_mine_torch() {}
 void sella_talk() {}
 void warn_bram() {}
 void venlor_key() {}
+namespace crossing {
+void bram() {}
+void rook() {}
+void edda() {}
+void wave_won() {}
+void giant_won() {}
+} // namespace crossing
 namespace bridge {
 void tamsin() {}
 void bell() {}

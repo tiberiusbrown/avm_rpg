@@ -121,7 +121,12 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
     if(!game.get_flag(FLAG_CUTSCENE_PENDING))
         return CUTSCENE_NONE;
     switch(game.area) {
-        case AREA_OUTDOOR:
+        case AREA_OUTDOOR: {
+            constexpr auto post = positions::BramPost;
+            constexpr TileRegion bridge{{post.area, post.x - 1, post.y - 1}, 3, 3};
+            if(game.get_flag(FLAG_ROOK_SAFE) && !game.get_flag(FLAG_GIANT_DEFEATED) &&
+               game.player_is_in_region(bridge))
+                return game.get_flag(FLAG_WAVE_HELD) ? CUTSCENE_GIANT : CUTSCENE_CROSSING;
             if(game.flags.read_bits(FLAG_DECK_LENGTH, 2) == 3 &&
                !game.get_flag(FLAG_BRIDGE_BUILT) && game.player_is_on_tile(positions::WestLanding))
                 return CUTSCENE_BRIDGE;
@@ -131,6 +136,7 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
                npc_find(NPC_GARRICK))
                 return CUTSCENE_RUIN_SLIME;
             return CUTSCENE_RUBBING;
+        }
         case AREA_STONEHAVEN_INTERIORS:
             if(game.player_is_in_region(positions::ArchiveRoomsRegion))
                 return CUTSCENE_SLIME_AGAIN;
@@ -152,7 +158,10 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
     game.clear_flag(FLAG_CUTSCENE_PENDING);
     if(scene == CUTSCENE_MINE_MARK)
         game.set_flag(FLAG_MINE_MARKING_SEEN);
-    else if(scene == CUTSCENE_KING_SLIME)
+    else if(scene == CUTSCENE_CROSSING || scene == CUTSCENE_GIANT) {
+        uint8_t index = scene == CUTSCENE_GIANT ? GIANT_SPAWN : CROSSING_WAVE_SPAWN;
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + index));
+    } else if(scene == CUTSCENE_KING_SLIME)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + KING_SLIME_SPAWN));
     else if(scene == CUTSCENE_RUIN_SLIME)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + RUIN_SLIME_SPAWN));

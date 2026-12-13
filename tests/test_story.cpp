@@ -3287,7 +3287,7 @@ static void cold_iron() {
 // quest.
 static void rubbings() {
     using namespace positions;
-    static_assert(QUEST_HOLLOW_MOUNTAIN + 1 == NUM_QUESTS);
+    static_assert(QUEST_LAST_CROSSING + 1 == NUM_QUESTS);
     static_assert(FLAG_RUBBED_EAST + RUBBING_RUINS == FLAG_RUBBED_RUINS);
 
     struct Site {
@@ -4139,12 +4139,13 @@ static void hollow_mountain() {
     reload();
     CHECK(quest_exploration_marker(marker) && marker == BramBesideBridge);
     press_from(beside(BramBesideBridge, 0, 1), NORTH);
-    CHECK(spoke(lines::alarm) && quest_status(quest) == QUEST_COMPLETED);
+    CHECK(spoke(lines::alarm, dialog::last_crossing::orders) && quest_status(quest) == QUEST_COMPLETED);
+    CHECK(quest_selected() == QUEST_LAST_CROSSING);
     frame();
     CHECK(last_completed == quest && last_experience == 60 && last_gold == 0);
     reload();
     talk(NPC_BRAM);
-    CHECK(spoke(lines::again));
+    CHECK(spoke(dialog::last_crossing::orders));
     game.clear_flag(FLAG_VENLOR_KEY);
     CHECK(!save_valid());
 
@@ -4165,6 +4166,117 @@ static void hollow_mountain() {
     game.ticks = 200;
     frame();
     CHECK(player_defeated());
+}
+
+static void last_crossing() {
+    using namespace positions;
+    namespace lines = dialog::last_crossing;
+    constexpr QUEST_ID quest = QUEST_LAST_CROSSING;
+    auto begin = [](DEBUG_START_POINT point) {
+        story_stub_reset(BATTLE_VICTORY);
+        debug_start(point);
+        update_visible_world(0, false);
+        CHECK(player_terrain_clear(game.player.x, game.player.y) && save_valid());
+        CHECK(quest_selected() == QUEST_LAST_CROSSING && story_cutscene_due() == CUTSCENE_NONE);
+        line_count = 0;
+    };
+    auto use = [](bool yes = true) {
+        answer_yes = yes;
+        line_count = 0;
+        game_update(0, BTN_A);
+        take_notices();
+    };
+    auto fight = [](CUTSCENE scene, BattleEncounter const* battle) {
+        CHECK(play_due_scene() == scene);
+        update_visible_world(0, false);
+        unsigned events = story_stub_count();
+        line_count = 0;
+        CHECK(encounter_run() == PLAY_CONTINUE && story_stub_event(events).encounter == battle);
+        CHECK(story_cutscene_due() == CUTSCENE_NONE);
+        frame();
+    };
+    TilePos marker;
+    for(int i = DEBUG_START_CROSSING_LANE; i <= DEBUG_START_CROSSING_EDDA; ++i)
+        begin((DEBUG_START_POINT)i);
+
+    begin(DEBUG_START_CROSSING_HIDING);
+    use();
+    CHECK(spoke(lines::hidden) && !game.get_flag(FLAG_ROOK_SAFE));
+    CHECK(quest_exploration_marker(marker) && marker == BarnExit);
+
+    begin(DEBUG_START_CROSSING_LANE);
+    CHECK(quest_exploration_marker(marker) && marker == BarnLaneBat);
+    fight_beside(beside(BarnLaneBat, 0, 1), &crossing::LANE);
+    CHECK(game.get_flag(FLAG_LANE_CLEAR));
+    CHECK(quest_exploration_marker(marker) && marker == BarnDoor);
+    reload();
+    press_from(beside(BarnDoor, 0, 1), NORTH);
+    CHECK(game.area == AREA_BARN);
+    stand(beside(RookCrates, 0, -1), SOUTH);
+    CHECK(quest_exploration_marker(marker) && marker == RookCrates);
+    unsigned potions = supply_count(game.supplies, SUPPLY_POTION);
+    use();
+    CHECK(spoke(lines::found, lines::supplies) && game.get_flag(FLAG_ROOK_SAFE));
+    CHECK(supply_count(game.supplies, SUPPLY_POTION) == potions + 2);
+    CHECK(quest_exploration_marker(marker) && marker == BarnExit);
+    frame();
+    CHECK(npc_location(NPC_ROOK) == RookInn && npc_location(NPC_BRAM) == BramPost);
+    reload();
+    press_from(beside(RookInn, -1, 0), EAST);
+    CHECK(spoke(lines::safe) && supply_count(game.supplies, SUPPLY_POTION) == potions + 2);
+
+    begin(DEBUG_START_CROSSING_ALONE);
+    CHECK(game.party.count == 1 && quest_exploration_marker(marker) && marker == BramPost);
+    use(false);
+    CHECK(spoke(lines::pledge, lines::wait) && story_cutscene_due() == CUTSCENE_NONE);
+    use();
+    fight(CUTSCENE_CROSSING, &crossing::WAVE);
+    CHECK(game.get_flag(FLAG_WAVE_HELD) && !game.get_flag(FLAG_GIANT_DEFEATED));
+    reload();
+    use(false);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
+    use();
+    fight(CUTSCENE_GIANT, &crossing::GIANT);
+    CHECK(spoke(lines::late, lines::held));
+    CHECK(game.get_flag(FLAG_GIANT_DEFEATED) && npc_location(NPC_BRAM) == BramBesideBridge);
+    CHECK(quest_exploration_marker(marker) && marker == EddaBridge);
+    CHECK(npc_find(NPC_EDDA));
+    walk_to_tile(beside(BramPost, 0, -2));
+    walk_to_tile(beside(EddaBridge, 0, 1));
+    game_update(BTN_UP);
+    use();
+    CHECK(spoke(lines::notebook) && quest_status(quest) == QUEST_COMPLETED);
+    frame();
+    CHECK(last_completed == quest && last_experience == 75 && last_gold == 0);
+    CHECK(npc_location(NPC_EDDA) == EddaTable && npc_location(NPC_ROOK) == RookCorner);
+    reload();
+    game.clear_flag(FLAG_WAVE_HELD);
+    CHECK(!save_valid());
+
+    begin(DEBUG_START_CROSSING_WATCH);
+    game.clear_flag(FLAG_EXPLORER_REPORTED);
+    CHECK(crossing::WaveHooks::select_battle(nullptr) == &crossing::INN_COVERED);
+    game.set_flag(FLAG_EXPLORER_REPORTED);
+    game.clear_flag(FLAG_MINE_QUEST_REPORTED);
+    CHECK(crossing::WaveHooks::select_battle(nullptr) == &crossing::POND_COVERED);
+    game.set_flag(FLAG_MINE_QUEST_REPORTED);
+    game.party.members[0].hp = 1;
+    use();
+    fight(CUTSCENE_CROSSING, &crossing::BOTH_COVERED);
+    CHECK(spoke(lines::rumble, lines::aid));
+    CHECK(game.party.members[0].hp == party_max_hp(game.party.members[0]));
+    use();
+    fight(CUTSCENE_GIANT, &crossing::EAST_COVERED);
+    CHECK(spoke(lines::held));
+
+    begin(DEBUG_START_CROSSING_GIANT_ALONE);
+    story_stub_reset(BATTLE_DEFEAT);
+    use();
+    CHECK(play_due_scene() == CUTSCENE_GIANT && encounter_run() == PLAY_GAME_OVER);
+    CHECK(!game.get_flag(FLAG_GIANT_DEFEATED));
+    begin(DEBUG_START_CROSSING_EDDA);
+    use();
+    CHECK(quest_status(quest) == QUEST_COMPLETED);
 }
 
 int main() {
@@ -4202,6 +4314,7 @@ int main() {
     beneath_stonehaven();
     fifth_seal();
     hollow_mountain();
+    last_crossing();
     guardian_debug_starts();
     mine_debug_start();
     signs();

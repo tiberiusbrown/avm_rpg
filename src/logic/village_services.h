@@ -11,6 +11,12 @@
 
 inline constexpr uint8_t INN_ROOM_PRICE = 10;
 
+namespace crossing {
+void bram();
+void rook();
+void edda();
+} // namespace crossing
+
 // The shopkeeper greets the traveler, and the shop opens.
 void shop_serve();
 // The innkeeper offers a room for INN_ROOM_PRICE, or shows the way to the one already paid for.

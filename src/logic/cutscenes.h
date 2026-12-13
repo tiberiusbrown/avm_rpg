@@ -8,6 +8,8 @@
 // the world.
 bool cutscene_opening();
 // The map has been read. Malrec makes another attempt at a dragon.
+bool cutscene_crossing();
+bool cutscene_giant();
 bool cutscene_king_slime();
 bool cutscene_breakout();
 bool cutscene_slime_again();

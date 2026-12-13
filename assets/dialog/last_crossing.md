@@ -1,0 +1,186 @@
+# title
+The Last Crossing
+
+# lane
+Bram's ringing the bell. Eliza's taking families in and Corwin's making beds at the inn. There's a giant bat in the lane by the barn. Nobody's seen Rook since it came down.
+
+# barn
+The lane's clear. Rook ran into the barn when the bat swooped down. I'd better look behind the crates.
+
+# bridge
+Rook's safe at the inn. More monsters are coming up the south road from the ruin. Bram's back at his old post on the village bridge. He'll wait until I'm ready.
+
+# giant
+We held the bridge, but there's something much bigger coming up the road. I should patch everyone up and tell Bram when we're ready to meet it.
+
+# archive
+The bridge held! Edda's come all the way from Stonehaven with Malrec's notebook. She's waiting on the north bank.
+
+# done
+Every monster Malrec summons comes through the same circle. Break it and he's finished. I've got the key to Venlor's keep. The castle is on the island in the northeast.
+
+# fight
+Clear the lane by the barn
+
+# rescue
+Find Rook behind the barn crates
+
+# meet
+Meet Bram on the village bridge
+
+# stand
+Return to Bram for the giant
+
+# edda
+Meet Edda on the north bank
+
+## orders
+BRAM: Alden! Rook ran into the barn. There's a bat the size of a pony in the lane.
+
+ALDEN: I know whose bat that is.
+
+BRAM: Get it out of the way and get them to the inn!
+
+## find
+BRAM: The lane's clear. Try the barn. If I know Rook, they'll be behind the crates.
+
+## shelter
+ELIZA: Four families in my front room and six children in my bed.
+
+ALDEN: Where are you sleeping?
+
+ELIZA: Alden, there's a mushroom trying to get in through the chimney. Nobody's sleeping.
+
+## beds
+CORWIN: I've put the mattresses on the floor. Anyone who can walk gets a blanket. Anyone who can't gets my bed.
+
+## hidden
+ROOK: Shut the door! It'll see us!
+
+ALDEN: Stay down. I'll clear the lane.
+
+## found
+ALDEN: Rook? You can come out. The bat's gone.
+
+ROOK: Did you see it?
+
+ALDEN: Everybody saw it.
+
+ROOK: Even Bram?
+
+ALDEN: Bram rang a bell.
+
+ROOK: I've been telling him about that bat for weeks.
+
+ALDEN: Tell him later. Straight to the inn, now. I'll meet him at the bridge.
+
+## safe
+ROOK: Corwin's given me a blanket. I'm keeping it over my head for a bit.
+
+## supplies
+ROOK: The brothers left some medicine here on their way to the inn. You'd better take it.
+
+## thanks
+ROOK: Bram says he's sorry he didn't believe me about the bat.
+
+ALDEN: Good.
+
+ROOK: Now, about that second bat.
+
+## pledge
+BRAM: First time you came down this road, I told you to turn around.
+
+ALDEN: I remember.
+
+BRAM: Today I'm asking you to stand here with me.
+
+BRAM?: They're coming up from the ruin. Ready?
+
+## wait
+BRAM: Take your time. I'll keep an eye on the road.
+
+## pell
+PELL: Stonehaven watch! Take the east road!
+
+BRAM: How did you get here so fast?
+
+PELL: My sister built a bridge.
+
+## miners
+BRENNA: Put the long beams across the lane to the inn. Wedge the little ones underneath.
+
+BRAM: Will that hold?
+
+BRENNA: It held up a mountain.
+
+## pond
+JORY: Bram! Two wakes on the pond, coming round behind us!
+
+BRAM: Get a net across the shallows!
+
+## watch
+VOSS: You two, take the watch. Everyone who's hurt goes indoors. If you can argue with me, you can walk.
+
+## brothers
+MATTHIAS: Brothers, take the bandages to the inn. Corwin's got beds ready.
+
+## charge
+BRAM: Let them crowd onto the planks. They can't all get at us at once.
+
+## rumble
+ALDEN: Why's the bridge still shaking?
+
+BRAM: Look up the road.
+
+ALDEN: Is that a hill?
+
+BRAM: It was a lot farther away a minute ago.
+
+## aid
+VOSS: Fresh watch is here. Get yourselves patched up.
+
+## ready
+BRAM?: One stone giant. One perfectly good bridge. Shall we try to keep the bridge?
+
+## late
+PELL: Stonehaven watch, reporting for duty!
+
+BRAM: You're late.
+
+PELL: We ran all the way round by the quarry!
+
+BRAM: Good. You'll be warmed up for clearing the road.
+
+## held
+ALDEN: Are you all right?
+
+BRAM: Ask me when I've stopped shaking.
+
+BRAM: Edda's here. She's on the north bank, waving a book at us.
+
+## bank
+BRAM: Go on. Edda's waiting just up the road.
+
+## quiet
+BRAM: First time in years I've been pleased to see an empty road.
+
+## notebook
+EDDA: I found it! Look at the bottom of the page.
+
+ALDEN: A drawing of Malrec riding a dragon?
+
+EDDA: The other page.
+
+EDDA: A rat, a bat, a giant. Different spells, but every one starts in the same circle. It's on the floor of his chamber at Venlor.
+
+ALDEN: So if I break the circle...
+
+EDDA: He can't summon so much as a flea. The trouble is getting into the keep.
+
+ALDEN: Will this do?
+
+EDDA: Where did you get his key?
+
+ALDEN: It was in a puddle.
+
+EDDA: I'm going to leave that bit out of the history.

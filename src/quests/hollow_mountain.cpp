@@ -7,11 +7,9 @@ void venlor_key() {
 }
 
 RPG_NOINLINE void warn_bram() {
-    if(game.get_flag(FLAG_BRAM_WARNED)) {
-        dialog::hollow_mountain::again();
-        return;
-    }
     dialog::hollow_mountain::alarm();
     game.set_flag(FLAG_BRAM_WARNED);
+    dialog::last_crossing::orders();
     quest_award_reward(QUEST_HOLLOW_MOUNTAIN, 60, 0);
+    quest_track_followup(QUEST_LAST_CROSSING);
 }

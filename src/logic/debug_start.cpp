@@ -515,7 +515,53 @@ void debug_start_seal_chamber() {
     start_hollow(DEBUG_START_SEAL_CHAMBER);
 }
 
+static void start_crossing(DEBUG_START_POINT point) {
+    using namespace positions;
+    if(point == DEBUG_START_CROSSING_ALONE || point == DEBUG_START_CROSSING_GIANT_ALONE) {
+        start_fifth(DEBUG_START_FIFTH_DIRECT);
+        for(FLAG flag : {FLAG_SELLA_MET, FLAG_MINE_STAIR, FLAG_MINE_POINTS, FLAG_TIMBER_BROKEN,
+                         FLAG_MINE_DRAINED, FLAG_HOLLOW_SHORTCUT, FLAG_VENLOR_KEY})
+            game.set_flag(flag);
+    } else {
+        start_hollow(DEBUG_START_HOLLOW_BRAM);
+    }
+    game.set_flag(FLAG_BRAM_WARNED);
+    quest_select(QUEST_LAST_CROSSING);
+    if(point >= DEBUG_START_CROSSING_ROOK)
+        game.set_flag(FLAG_LANE_CLEAR);
+    if(point >= DEBUG_START_CROSSING_INN)
+        game.set_flag(FLAG_ROOK_SAFE);
+    if(point >= DEBUG_START_CROSSING_WATCH) {
+        for(FLAG flag : {FLAG_MINE_QUEST_STARTED, FLAG_MINE_QUEST_REPORTED,
+                         enemy_defeated_flag_at(MINE_SKELETON_SPAWN),
+                         enemy_defeated_flag_at(MINE_GOBLIN_SPAWN),
+                         enemy_defeated_flag_at(MINE_RATS_SPAWN), FLAG_EXPLORER_STARTED,
+                         FLAG_SUNKEN_BLOCKS_SOLVED, FLAG_SUNKEN_LIGHT_SOLVED,
+                         FLAG_EXPLORER_FREED, FLAG_EXPLORER_THANKED, FLAG_EXPLORER_REPORTED,
+                         FLAG_VOSS_MET, enemy_defeated_flag_at(VOSS_DUEL_SPAWN)})
+            game.set_flag(flag);
+    }
+    if(point == DEBUG_START_CROSSING_GIANT_ALONE || point >= DEBUG_START_CROSSING_GIANT)
+        game.set_flag(FLAG_WAVE_HELD);
+    if(point == DEBUG_START_CROSSING_EDDA) {
+        game.set_flag(FLAG_GIANT_DEFEATED);
+        stand_by(EddaBridge, 0, 1, NORTH);
+    } else if(point >= DEBUG_START_CROSSING_ALONE) {
+        stand_by(BramPost, 0, -1, SOUTH);
+    } else if(point == DEBUG_START_CROSSING_INN) {
+        stand_by(RookInn, -1, 0, EAST);
+    } else if(point == DEBUG_START_CROSSING_LANE) {
+        stand_by(BarnLaneBat, 0, 2, NORTH);
+    } else {
+        stand_by(RookCrates, 0, -1, SOUTH);
+    }
+}
+
 RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
+    if(point >= DEBUG_START_CROSSING_LANE && point <= DEBUG_START_CROSSING_EDDA) {
+        start_crossing(point);
+        return;
+    }
     if(point == DEBUG_START_HOLLOW_MOUNTAIN)
         return debug_start_hollow_mountain();
     if(point == DEBUG_START_SEAL_CHAMBER)

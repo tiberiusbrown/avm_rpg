@@ -25,7 +25,12 @@ template <> struct NpcPolicy<NPC_VOSS> : AtOneOf<positions::VossQuarters> {};
 
 template <> struct NpcPolicy<NPC_IVEN> : AtOneOf<positions::IvenOffice> {};
 
-template <> struct NpcPolicy<NPC_EDDA> : AtOneOf<positions::EddaTable> {};
+inline bool edda_at_bridge() {
+    return game.get_flag(FLAG_GIANT_DEFEATED) && !game.get_flag(FLAG_EDDA_PLAN);
+}
+
+template <> struct NpcPolicy<NPC_EDDA>
+    : AtOneOf<positions::EddaTable, When<positions::EddaBridge, edda_at_bridge>> {};
 
 // The townspeople keep to their streets: each belongs to the start of a short stretch of road.
 template <> struct NpcPolicy<NPC_JOSS> : AtOneOf<positions::JossRoad> {};
@@ -76,7 +81,9 @@ template <> struct NpcContent<NPC_EDDA> {
         NPC_STAND, SOUTH, 2, 0, 0, 0, 0, 3, 0, 15, true, NPC_BODY_FIXED};
 
     static void talk() {
-        if(game.get_flag(FLAG_FALLEN_REPORTED))
+        if(game.get_flag(FLAG_GIANT_DEFEATED) && !game.get_flag(FLAG_EDDA_PLAN))
+            crossing::edda();
+        else if(game.get_flag(FLAG_FALLEN_REPORTED))
             stonehaven_edda();
         else
             story_talk(NPC_EDDA);

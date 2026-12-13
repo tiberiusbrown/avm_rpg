@@ -18,7 +18,7 @@ using EnemyEntries =
     typename Join<VillageEnemies, SouthRoadEnemies, StoneGuardianEnemies, CountrysideEnemies,
                   LowlandEnemies, SouthernMineEnemies, SunkenHallEnemies, StonehavenEnemies,
                   RuinEnemies, MalrecCellarEnemies, UndercroftEnemies, BridgeEnemies, HollowEnemies,
-                  SealEnemies>::type;
+                  SealEnemies, CrossingEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;
@@ -57,6 +57,9 @@ static_assert(AuthoredEnemies::positions[TIMBER_BEETLES_SPAWN].area == AREA_OUTD
 static_assert(AuthoredEnemies::positions[UNDERCROFT_RAT_SPAWN].area == AREA_UNDERCROFT &&
                   AuthoredEnemies::positions[UNDERCROFT_GHOST_SPAWN].area == AREA_UNDERCROFT,
               "the two groups guarding the map");
+static_assert(AuthoredEnemies::positions[BARN_LANE_SPAWN].x == positions::BarnLaneBat.x &&
+              AuthoredEnemies::positions[CROSSING_WAVE_SPAWN].y == positions::CrossingWave.y &&
+              AuthoredEnemies::positions[GIANT_SPAWN].y == positions::CrossingGiant.y);
 static_assert(AuthoredEnemies::positions[KING_SLIME_SPAWN].area == AREA_SEAL_CHAMBER &&
                   !AuthoredEnemies::remembers[KING_SLIME_SPAWN],
               "King Slime guards the key to Venlor");

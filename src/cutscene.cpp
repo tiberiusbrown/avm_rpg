@@ -190,6 +190,24 @@ RPG_NOINLINE static void draw_king(int16_t x, int16_t y) {
         avm_draw_filled_rect_white(x + dx, y - 5, 3, 4);
 }
 
+// Rock slabs move with the giant's stride. Its feet stay on the single plank path.
+RPG_NOINLINE static void draw_giant(int16_t x, int16_t y) {
+    int8_t step = (game.ticks & 8) ? 2 : -2;
+    avm_draw_filled_rect_black(x - 10, y - 19, 36, 35);
+    for(int8_t side = -1; side <= 1; side += 2) {
+        avm_draw_filled_rect_white(x + 4 + side * 5, y + 5 + side * step, 8, 10);
+        avm_draw_filled_rect_white(x + 4 + side * 13, y - 10 - side * step, 8, 15);
+        avm_draw_filled_rect_black(x + 4 + side * 13, y - 2 - side * step, 8, 1);
+    }
+    avm_draw_filled_rect_white(x, y - 9, 16, 13);
+    avm_draw_filled_rect_white(x + 1, y - 18, 14, 8);
+    avm_draw_filled_rect_black(x + 2, y - 15, 12, 4);
+    avm_draw_filled_rect_white(x + 4, y - 14, 2, 2);
+    avm_draw_filled_rect_white(x + 10, y - 14, 2, 2);
+    avm_draw_filled_rect_black(x + 3, y - 5, 10, 6);
+    avm_draw_filled_rect_white(x + 6, y - 4, 4, 4);
+}
+
 // The actors from the back of the scene to the front, so a lower actor covers a higher one.
 RPG_NOINLINE static void draw_cast(Camera view) {
     uint8_t order[CUTSCENE_ACTORS];
@@ -206,6 +224,10 @@ RPG_NOINLINE static void draw_cast(Camera view) {
     avm_set_sprite(ACTOR_SPRITES);
     for(uint8_t i = 0; i < count; ++i) {
         CutsceneActor const& shown = stage.actors[order[i]];
+        if(shown.row == GIANT_ROW) {
+            draw_giant(shown.x - view.x, shown.y - view.y);
+            continue;
+        }
         if(shown.row == KING_SLIME_ROW) {
             draw_king(shown.x - view.x, shown.y - view.y);
             continue;
@@ -416,6 +438,12 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
     switch(scene) {
         case CUTSCENE_BRIDGE:
             finished = cutscene_bridge();
+            break;
+        case CUTSCENE_CROSSING:
+            finished = cutscene_crossing();
+            break;
+        case CUTSCENE_GIANT:
+            finished = cutscene_giant();
             break;
         case CUTSCENE_KING_SLIME:
             finished = cutscene_king_slime();

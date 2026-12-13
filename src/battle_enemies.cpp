@@ -23,6 +23,7 @@ constexpr EnemyInfo PROGMEM ENEMY_INFO[] = {
     {14, MOVEMENT_VAULT, ATTACK_SHOOT, 31, 2, 4, 5},
     {17, MOVEMENT_GLIDE, ATTACK_RECOIL, 4, 2, 2, 2},
     {24, MOVEMENT_STEP, ATTACK_IMPACT, 22, 3, 4, 3},
+    {28, MOVEMENT_STEP, ATTACK_IMPACT, 30, 3, 4, 3},
 #ifdef RPG_BATTLE_FIXTURES
     {10, MOVEMENT_STEP, ATTACK_STRIKE, 2},
     {10, MOVEMENT_LEAP, ATTACK_STRIKE, 1},
@@ -52,7 +53,7 @@ char const PROGMEM* battle_enemy_name(uint8_t id) {
         F("Wolf"),           F("Brute"),     F("Giant Bat"),    F("Giant Spider"), F("Skeleton"),
         F("Floating Eye"),   F("Giant Rat"), F("Giant Beetle"), F("Snake"),        F("Slime"),
         F("Zombie"),         F("Goblin"),    F("Ghost"),        F("Mushroom"),     F("Golem"),
-        F("Hooded Cultist"), F("Veteran"), F("King Slime"),
+        F("Hooded Cultist"), F("Veteran"), F("King Slime"), F("Stone Giant"),
 #ifdef RPG_BATTLE_FIXTURES
         F("Fighter"),        F("Rogue"),     F("Archer"),       F("Spearman"),
 #endif

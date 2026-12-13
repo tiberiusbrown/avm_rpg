@@ -3903,6 +3903,43 @@ static void verify_scenes(Device& d, fs::path const& out) {
             "the king's defeat lost the key or the warning");
     d.advance(0, 4800000);
 
+    Game defense = d.state();
+    defense.area = AREA_OUTDOOR;
+    defense.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
+    constexpr auto post = positions::BramPost;
+    defense.player = {post.x * TILE, (post.y - 1) * TILE, SOUTH, 0};
+    defense.npcs = {};
+    defense.npcs.entering = 1;
+    defense.selected_quest = QUEST_LAST_CROSSING;
+    for(FLAG flag : {FLAG_BRAM_WARNED, FLAG_LANE_CLEAR, FLAG_ROOK_SAFE, FLAG_WAVE_HELD,
+                     FLAG_BRIDGE_BUILT})
+        defense.flags.set_flag(flag);
+    defense.party.members[0].ap = 0;
+    defense.party.members[0].experience = 0;
+    d.set_state(defense);
+    d.prepare_next = true;
+    d.frame();
+    d.frame();
+    d.advance(0, 1600000);
+    d.measure_frames();
+    d.tap(BTN_A);
+    read_to_question(d);
+    d.tap(BTN_A);
+    wait_for_speech(d);
+    play_scene(
+        d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); },
+        "the giant did not reach the bridge", out / "scenes" / "giant");
+    d.accept_formation();
+    report_frames("stone_giant_arrival", d);
+    finish_single_enemy(d, ENEMY_STONE_GIANT);
+    d.tap(BTN_A);
+    wait_for_speech(d);
+    read_dialog(d);
+    d.advance(0, 4800000);
+    require(d.state().get_flag(FLAG_GIANT_DEFEATED), "the giant survived the defense");
+    require(find_actor(d, NPC_EDDA).assigned_site == positions::EddaBridge,
+            "Edda did not appear on the north bank after battle");
+
     d.set_state(start);
     d.prepare_next = true;
     d.frame();

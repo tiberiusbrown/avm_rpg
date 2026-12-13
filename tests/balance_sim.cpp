@@ -40,7 +40,7 @@ static_assert(std::size(SIM_ATTACKS) == ATTACK_CLASS_COUNT);
 constexpr char const* ENEMY_NAMES[] = {
     "wolf",      "brute",        "giant_bat", "giant_spider",   "skeleton", "floating_eye",
     "giant_rat", "giant_beetle", "snake",     "slime",          "zombie",   "goblin",
-    "ghost",     "mushroom",     "golem",     "hooded_cultist", "veteran", "king_slime",
+    "ghost",     "mushroom",     "golem",     "hooded_cultist", "veteran", "king_slime", "stone_giant",
 };
 static_assert(sizeof(ENEMY_NAMES) / sizeof(*ENEMY_NAMES) == ENEMY_COUNT, "name every enemy");
 
@@ -48,7 +48,7 @@ constexpr char const* FIELD_NAMES[] = {
     "grove",       "meadow",       "riverbank",   "mine_gallery", "mine_crossing", "mine_chamber",
     "vault_hall",  "vault_crypt",  "vault_court", "tavern",       "store",         "hall",
     "woodland_path", "quarry", "ruined_wall", "cave_rockfall", "mine_tracks", "crystal_pool",
-    "vault_passage", "vault_shrine", "vault_tombs", "dining_room", "kitchen", "library",
+    "vault_passage", "vault_shrine", "vault_tombs", "dining_room", "kitchen", "library", "village_bridge",
 };
 static_assert(sizeof(FIELD_NAMES) / sizeof(*FIELD_NAMES) == BATTLEFIELD_COUNT, "name every field");
 

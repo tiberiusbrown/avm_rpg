@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="22" height="13" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="7">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="22" height="13" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="8">
   <properties>
     <property name="area_id" type="int" value="10" />
     <property name="symbol" type="string" value="BARN" />
@@ -47,6 +47,9 @@
         <property name="handler" value="barn_crate_aside" />
       </properties>
       <point />
+    </object>
+    <object id="7" name="RookCrates" x="72" y="56">
+      <point/>
     </object>
   </objectgroup>
 </map>

@@ -473,7 +473,22 @@ for that handoff. The debug package starts just inside the mine with Tamsin and 
 | `HOLLOW_TUNNEL` | Enter the chamber or try the open shortcut south. |
 | `SEAL_CHAMBER` | Meet Malrec and fight King Slime. |
 | `HOLLOW_ESCAPE` | Watch the pack escape, then run south. |
-| `HOLLOW_BRAM` | Warn Bram at the bridge. |
+| `HOLLOW_BRAM` | Warn Bram and begin The Last Crossing. |
+
+**The Last Crossing** has debug starts with and without help for each bridge battle. Use the solo starts to
+see what happens when nobody from Stonehaven arrives in time.
+
+| Debug start | Situation |
+| --- | --- |
+| `CROSSING_LANE` | Face the bat outside the barn. |
+| `CROSSING_HIDING` | Talk to Rook before clearing the lane. |
+| `CROSSING_ROOK` | Rescue Rook after clearing the lane. |
+| `CROSSING_INN` | Visit Rook at Corwin's infirmary. |
+| `CROSSING_ALONE` | Meet Bram without optional help. |
+| `CROSSING_GIANT_ALONE` | Face the giant and bat without reinforcements. |
+| `CROSSING_WATCH` | See the village rally before the first wave. |
+| `CROSSING_GIANT` | Pell arrives in time to cover the east road. |
+| `CROSSING_EDDA` | Hear Edda's plan on the north bank. |
 
 **`DEBUG_START_BARN`** starts inside the village storehouse with the crate over the hatch.
 **`DEBUG_START_BARN_CELLAR`** starts at the bottom of the ladder with the saws running and the

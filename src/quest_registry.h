@@ -16,6 +16,7 @@
 #include "quests/reader_of_marks.h"
 #include "quests/fifth_seal.h"
 #include "quests/hollow_mountain.h"
+#include "quests/last_crossing.h"
 #include "quests/shorter_road.h"
 
 #endif

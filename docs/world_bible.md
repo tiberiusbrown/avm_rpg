@@ -3,7 +3,7 @@
 *Venlor* is the title of the game and the name of the castle on the island in the
 northeastern sea. The wider world has no established name.
 
-The account through [The Hollow Mountain](#10-the-hollow-mountain) describes the playable game.
+The account through [The Last Crossing](#11-the-last-crossing) describes the playable game.
 [Established but unimplemented content](#established-but-unimplemented-content) covers
 the rest of the main quest. Keep this guide,
 the conversations, the maps, and the quests in agreement as those changes are made.
@@ -635,13 +635,57 @@ At the village bridge, Bram asks how many monsters came through.
 > **Bram** — Right. I'll ring the bell. Get everyone indoors!
 
 The [mine and chamber script](../assets/dialog/hollow_mountain.md) ends here.
-Bram raising the alarm is the end of the playable main story.
+Bram raises the alarm and sends Alden straight to the barn.
+
+### 11. The Last Crossing
+
+**Get the villagers to safety and hold the bridge.** Creatures from the mine are loose in
+the village. Eliza has opened her house to families, and Corwin is making beds in the inn
+hall. Clear the lane to the barn and get Rook out from behind the crates. This time
+everyone saw the bat.
+
+More creatures are coming up the south road from the ruin. Bram is standing where he once
+refused to let Alden pass.
+
+> **Bram** — First time you came down this road, I told you to turn around.
+>
+> **Alden** — I remember.
+>
+> **Bram** — Today I'm asking you to stand here with me.
+
+Bram waits for Alden to say he's ready. Fight through a jumble of creatures trying to
+squeeze onto the narrow bridge at once. Behind them comes a stone giant big enough to
+shake the planks. Bring it down before it reaches the houses.
+
+The village can survive with Alden and Bram alone. Bram holds the road between fights.
+Traveling companions fight alongside Alden.
+
+| Earlier adventure | What changes during the defense |
+| --- | --- |
+| A Shorter Road | Pell brings reinforcements from Stonehaven across Tamsin's bridge in time to cover the eastern approach. Otherwise they arrive after the fighting. |
+| Clear the Mine | Brenna's crew builds a barricade from the barn's spare timbers, keeping creatures out of the lane to the inn. |
+| The Lost Explorer | Jory spots a second group coming round the pond and warns Bram in time to head it off. |
+| Voss's duel | Voss organizes the villagers into a watch and takes charge of getting the wounded indoors. |
+| The Fallen Brother | In thanks for clearing the cellar, the brothers bring healing supplies. If Matthias is with Alden, he directs them to Corwin's makeshift infirmary. |
+
+Edda arrives with the answer she found in Malrec's notebook. Every spell starts in the
+same circle, drawn on the floor of his chamber at Venlor. Destroy it and he can never
+summon another monster through it. Alden has the key.
+
+> **Edda** — Where did you get his key?
+>
+> **Alden** — It was in a puddle.
+>
+> **Edda** — I'm going to leave that bit out of the history.
+
+The playable story ends here. [The Last Crossing script](../assets/dialog/last_crossing.md)
+includes the rescue, both stands at the bridge and the exchange on the north bank.
 
 ## Established but unimplemented content
 
 ### The remaining seals and Venlor
 
-Quests 11–12 and the epilogue continue from **The Hollow Mountain**.
+Quest 12 and the epilogue continue from **The Last Crossing**.
 The exchanges below give the intended dialog for the new scenes.
 
 Alden is an ordinary villager who helps a friend with a rat and ends up fighting a dragon.
@@ -669,41 +713,6 @@ The Old Garrison belongs to Voss's story. The abandoned house, the crystal cave,
 old shrines have mysteries of their own.
 
 ### The rest of the main quest
-
-#### 11. The Last Crossing
-
-**Get the villagers to safety and hold the bridge.** Creatures from the mine are loose in
-the village. Eliza has opened her house to families, and Corwin is making beds in the inn
-hall. Clear the lane to the barn and get Rook out from behind the crates. This time
-everyone saw the bat.
-
-More creatures are coming up the south road from the ruin. Bram is standing where he once
-refused to let Alden pass.
-
-> **Bram** — First time you came down this road, I told you to turn around.
->
-> **Alden** — I remember.
->
-> **Bram** — Today I'm asking you to stand here with me.
-
-Bram waits for Alden to say he's ready. Fight through a jumble of creatures trying to
-squeeze onto the narrow bridge at once. Behind them comes a stone giant big enough to
-shake the planks. Bring it down before it reaches the houses.
-
-Let the player see who came to help. The village can survive with Alden and Bram alone.
-A companion already traveling with Alden takes part from the party.
-
-| Earlier adventure | What changes during the defense |
-| --- | --- |
-| A Shorter Road | Pell brings reinforcements from Stonehaven across Tamsin's bridge in time to cover the eastern approach. Otherwise they arrive after the fighting. |
-| Clear the Mine | Brenna's crew builds a barricade from the barn's spare timbers, keeping creatures out of the lane to the inn. |
-| The Lost Explorer | Jory spots a second group coming round the pond and warns Bram in time to head it off. |
-| Voss's duel | Voss organizes the villagers into a watch and takes charge of getting the wounded indoors. |
-| The Fallen Brother | In thanks for clearing the cellar, the brothers bring healing supplies. If Matthias is with Alden, he directs them to Corwin's makeshift infirmary. |
-
-Edda arrives with the answer she found in Malrec's notebook. Every spell starts in the
-same circle, drawn on the floor of his chamber at Venlor. Destroy it and he can never
-summon another monster through it. Alden has the key.
 
 #### 12. Malrec's Madness
 

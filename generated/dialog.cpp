@@ -702,10 +702,6 @@ void alarm() {
     ::dialog_show(NPC_BRAM, F("Right. I'll ring the bell. Get everyone indoors!"));
 }
 
-void again() {
-    ::dialog_show(NPC_BRAM, F("Stay close, Alden. I can hear them coming."));
-}
-
 void hurry() {
     ::dialog_show(NPC_SELLA, F("Six seconds, lad. That's all it took them to get up those "
                                "stairs. Go warn Bram!"));
@@ -782,6 +778,161 @@ void lantern() {
 }
 
 } // namespace inscription_shrine
+
+namespace last_crossing {
+
+void orders() {
+    ::dialog_show(NPC_BRAM, F("Alden! Rook ran into the barn. There's a bat the size of a pony "
+                              "in the lane."));
+    ::dialog_show(NPC_ALDEN, F("I know whose bat that is."));
+    ::dialog_show(NPC_BRAM, F("Get it out of the way and get them to the inn!"));
+}
+
+void find() {
+    ::dialog_show(NPC_BRAM, F("The lane's clear. Try the barn. If I know Rook, they'll be behind "
+                              "the crates."));
+}
+
+void shelter() {
+    ::dialog_show(NPC_ELIZA, F("Four families in my front room and six children in my bed."));
+    ::dialog_show(NPC_ALDEN, F("Where are you sleeping?"));
+    ::dialog_show(NPC_ELIZA, F("Alden, there's a mushroom trying to get in through the chimney. "
+                               "Nobody's sleeping."));
+}
+
+void beds() {
+    ::dialog_show(NPC_CORWIN, F("I've put the mattresses on the floor. Anyone who can walk gets "
+                                "a blanket. Anyone who can't gets my bed."));
+}
+
+void hidden() {
+    ::dialog_show(NPC_ROOK, F("Shut the door! It'll see us!"));
+    ::dialog_show(NPC_ALDEN, F("Stay down. I'll clear the lane."));
+}
+
+void found() {
+    ::dialog_show(NPC_ALDEN, F("Rook? You can come out. The bat's gone."));
+    ::dialog_show(NPC_ROOK, F("Did you see it?"));
+    ::dialog_show(NPC_ALDEN, F("Everybody saw it."));
+    ::dialog_show(NPC_ROOK, F("Even Bram?"));
+    ::dialog_show(NPC_ALDEN, F("Bram rang a bell."));
+    ::dialog_show(NPC_ROOK, F("I've been telling him about that bat for weeks."));
+    ::dialog_show(NPC_ALDEN, F("Tell him later. Straight to the inn, now. I'll meet him at the "
+                               "bridge."));
+}
+
+void safe() {
+    ::dialog_show(NPC_ROOK, F("Corwin's given me a blanket. I'm keeping it over my head for a "
+                              "bit."));
+}
+
+void supplies() {
+    ::dialog_show(NPC_ROOK, F("The brothers left some medicine here on their way to the inn. "
+                              "You'd better take it."));
+}
+
+void thanks() {
+    ::dialog_show(NPC_ROOK, F("Bram says he's sorry he didn't believe me about the bat."));
+    ::dialog_show(NPC_ALDEN, F("Good."));
+    ::dialog_show(NPC_ROOK, F("Now, about that second bat."));
+}
+
+bool pledge() {
+    ::dialog_show(NPC_BRAM, F("First time you came down this road, I told you to turn around."));
+    ::dialog_show(NPC_ALDEN, F("I remember."));
+    ::dialog_show(NPC_BRAM, F("Today I'm asking you to stand here with me."));
+    return ::dialog_ask(NPC_BRAM, F("They're coming up from the ruin. Ready?"));
+}
+
+void wait() {
+    ::dialog_show(NPC_BRAM, F("Take your time. I'll keep an eye on the road."));
+}
+
+void pell() {
+    ::dialog_show(NPC_PELL, F("Stonehaven watch! Take the east road!"));
+    ::dialog_show(NPC_BRAM, F("How did you get here so fast?"));
+    ::dialog_show(NPC_PELL, F("My sister built a bridge."));
+}
+
+void miners() {
+    ::dialog_show(NPC_BRENNA, F("Put the long beams across the lane to the inn. Wedge the little "
+                                "ones underneath."));
+    ::dialog_show(NPC_BRAM, F("Will that hold?"));
+    ::dialog_show(NPC_BRENNA, F("It held up a mountain."));
+}
+
+void pond() {
+    ::dialog_show(NPC_JORY, F("Bram! Two wakes on the pond, coming round behind us!"));
+    ::dialog_show(NPC_BRAM, F("Get a net across the shallows!"));
+}
+
+void watch() {
+    ::dialog_show(NPC_VOSS, F("You two, take the watch. Everyone who's hurt goes indoors. If you "
+                              "can argue with me, you can walk."));
+}
+
+void brothers() {
+    ::dialog_show(NPC_MATTHIAS, F("Brothers, take the bandages to the inn. Corwin's got beds "
+                                  "ready."));
+}
+
+void charge() {
+    ::dialog_show(NPC_BRAM, F("Let them crowd onto the planks. They can't all get at us at once."));
+}
+
+void rumble() {
+    ::dialog_show(NPC_ALDEN, F("Why's the bridge still shaking?"));
+    ::dialog_show(NPC_BRAM, F("Look up the road."));
+    ::dialog_show(NPC_ALDEN, F("Is that a hill?"));
+    ::dialog_show(NPC_BRAM, F("It was a lot farther away a minute ago."));
+}
+
+void aid() {
+    ::dialog_show(NPC_VOSS, F("Fresh watch is here. Get yourselves patched up."));
+}
+
+bool ready() {
+    return ::dialog_ask(NPC_BRAM, F("One stone giant. One perfectly good bridge. Shall we try to "
+                                    "keep the bridge?"));
+}
+
+void late() {
+    ::dialog_show(NPC_PELL, F("Stonehaven watch, reporting for duty!"));
+    ::dialog_show(NPC_BRAM, F("You're late."));
+    ::dialog_show(NPC_PELL, F("We ran all the way round by the quarry!"));
+    ::dialog_show(NPC_BRAM, F("Good. You'll be warmed up for clearing the road."));
+}
+
+void held() {
+    ::dialog_show(NPC_ALDEN, F("Are you all right?"));
+    ::dialog_show(NPC_BRAM, F("Ask me when I've stopped shaking."));
+    ::dialog_show(NPC_BRAM, F("Edda's here. She's on the north bank, waving a book at us."));
+}
+
+void bank() {
+    ::dialog_show(NPC_BRAM, F("Go on. Edda's waiting just up the road."));
+}
+
+void quiet() {
+    ::dialog_show(NPC_BRAM, F("First time in years I've been pleased to see an empty road."));
+}
+
+void notebook() {
+    ::dialog_show(NPC_EDDA, F("I found it! Look at the bottom of the page."));
+    ::dialog_show(NPC_ALDEN, F("A drawing of Malrec riding a dragon?"));
+    ::dialog_show(NPC_EDDA, F("The other page."));
+    ::dialog_show(NPC_EDDA, F("A rat, a bat, a giant. Different spells, but every one starts in "
+                              "the same circle. It's on the floor of his chamber at Venlor."));
+    ::dialog_show(NPC_ALDEN, F("So if I break the circle..."));
+    ::dialog_show(NPC_EDDA, F("He can't summon so much as a flea. The trouble is getting into "
+                              "the keep."));
+    ::dialog_show(NPC_ALDEN, F("Will this do?"));
+    ::dialog_show(NPC_EDDA, F("Where did you get his key?"));
+    ::dialog_show(NPC_ALDEN, F("It was in a puddle."));
+    ::dialog_show(NPC_EDDA, F("I'm going to leave that bit out of the history."));
+}
+
+} // namespace last_crossing
 
 namespace lost_explorer {
 

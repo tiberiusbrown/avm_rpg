@@ -93,6 +93,16 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_SEAL_CHAMBER,      // Meet Malrec.
     DEBUG_START_HOLLOW_ESCAPE,     // King Slime defeated, the pack escapes.
     DEBUG_START_HOLLOW_BRAM,       // Report at the village bridge.
+    // The Last Crossing.
+    DEBUG_START_CROSSING_LANE,     // Face the bat by the barn.
+    DEBUG_START_CROSSING_HIDING,   // Visit Rook before clearing the lane.
+    DEBUG_START_CROSSING_ROOK,     // Get Rook out.
+    DEBUG_START_CROSSING_INN,      // Visit the infirmary.
+    DEBUG_START_CROSSING_ALONE,    // No optional help at the bridge.
+    DEBUG_START_CROSSING_GIANT_ALONE,
+    DEBUG_START_CROSSING_WATCH,    // Everyone answered the bell.
+    DEBUG_START_CROSSING_GIANT,    // The east road is covered.
+    DEBUG_START_CROSSING_EDDA,     // Hear the plan for Venlor.
     // Points in The Lost Explorer, in story order.
     DEBUG_START_EXPLORER_OFFER,    // In the village near Nessa, who paces outside the barn.
     DEBUG_START_EXPLORER_RETURN,   // South of the village, back from the ruin, as Nessa waits.
@@ -119,7 +129,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_HOLLOW_MOUNTAIN;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_CROSSING_GIANT;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

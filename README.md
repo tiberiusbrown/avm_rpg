@@ -356,12 +356,14 @@ take the east fork below Bram and ring the work bell. Tamsin can join once the d
 
 Revealing the stair starts **The Hollow Mountain**. Head down beside Sella, set the points,
 and release the loaded cart. Drain the flooded track and follow the crystal's pulse across
-the river. The far bank opens the shortcut back to the stair. The playable story ends when
-you warn Bram at the village bridge.
+the river. The far bank opens the shortcut back to the stair. Warn Bram at the village bridge
+to begin **The Last Crossing**. Clear the lane and find Rook behind the barn crates.
+Return to Bram for two battles on the bridge. You can rest or save between them.
+The playable story ends with Edda on the north bank.
 
-**This development build requires save version 48.** Dismissed companions' records keep
+**This development build requires save version 49.** Dismissed companions' records keep
 their level and perk ranks.
-The live, pointer-free `Game` struct is saved directly from AVM's `.saved` prefix, including 48 defeated-enemy
+The live, pointer-free `Game` struct is saved directly from AVM's `.saved` prefix, including 49 defeated-enemy
 bits, the shared two-byte respawn countdown and the 64 transient bits of the current visit to an
 interior. Validation checks the countdown,
 unused flag bits, equipment ownership, slot categories, unique wearers and adjusted HP/AP. Supply quantities are validated against the limit of 15.

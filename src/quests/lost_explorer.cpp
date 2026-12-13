@@ -108,6 +108,9 @@ bool lost_explorer_talk(NPC_ID id) {
 
 // Waiting by the bridge, Nessa calls to the traveler, and then asks from where they stand.
 void story_nessa_calls() {
+    // Her call region overlaps Edda's post during the bridge defense.
+    if(game.get_flag(FLAG_VENLOR_KEY) && !game.get_flag(FLAG_EDDA_PLAN))
+        return;
     Npc const* nessa = npc_find(NPC_NESSA);
     if(!nessa || nessa->behavior != NPC_STAND || !npc_visible(nessa->actor.x, nessa->actor.y))
         return;
