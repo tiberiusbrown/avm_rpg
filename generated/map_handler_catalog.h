@@ -3,6 +3,20 @@
 #pragma once
 #include "logic/handlers.h"
 #include "static_chunk_dispatch.h"
+struct MapOperation_archive_case {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_archive_case<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.archive_case();
+    }
+};
+struct MapOperation_archive_vault_door {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_archive_vault_door<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.archive_vault_door();
+    }
+};
 struct MapOperation_barn_cellar_saw {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_barn_cellar_saw<POS, STAGE>();
@@ -150,11 +164,25 @@ struct MapOperation_enter_house {
         Handler<POS, STAGE>{}.enter_house();
     }
 };
+struct MapOperation_falling_gate {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_falling_gate<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.falling_gate();
+    }
+};
 struct MapOperation_garrick_door {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_garrick_door<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.garrick_door();
+    }
+};
+struct MapOperation_gate_stone {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_gate_stone<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.gate_stone();
     }
 };
 struct MapOperation_inn_bed {
@@ -414,6 +442,27 @@ struct MapOperation_take_passage {
         handler_impl::implemented_take_passage<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.take_passage();
+    }
+};
+struct MapOperation_undercroft_case {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_undercroft_case<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.undercroft_case();
+    }
+};
+struct MapOperation_undercroft_door {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_undercroft_door<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.undercroft_door();
+    }
+};
+struct MapOperation_undercroft_spikes {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_undercroft_spikes<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.undercroft_spikes();
     }
 };
 struct MapOperation_watchtower_cot {
@@ -1466,6 +1515,7 @@ template <> struct MapHandlers<15> {
     using type = TypeList<
     MapSite<positions::ApothecaryExit, MapOperation_leave_house>,
     MapSite<positions::ArchiveExit, MapOperation_leave_house>,
+    MapSite<positions::ArchiveVaultDoor, MapOperation_archive_vault_door>,
     MapSite<positions::CooperExit, MapOperation_leave_house>,
     MapSite<positions::FisherExit, MapOperation_leave_house>,
     MapSite<positions::ScholarExit, MapOperation_leave_house>,
@@ -1478,7 +1528,8 @@ template <> struct MapHandlers<15> {
 };
 template <> struct MapHandlers<16> {
     using type = TypeList<
-    MapSite<positions::KeepExit, MapOperation_leave_house>
+    MapSite<positions::KeepExit, MapOperation_leave_house>,
+    MapSite<positions::UndercroftDoor, MapOperation_undercroft_door>
 >;
 };
 template <> struct MapHandlers<17> {
@@ -1602,5 +1653,24 @@ template <> struct MapHandlers<17> {
     MapSite<positions::MalrecCellarMirrorC, MapOperation_cellar_mirror>,
     MapSite<positions::MalrecCellarMirrorD, MapOperation_cellar_mirror>,
     MapSite<positions::MalrecCellarNotes, MapOperation_show_message>
+>;
+};
+template <> struct MapHandlers<18> {
+    using type = TypeList<
+    MapSite<positions::ArchiveVaultCase, MapOperation_archive_case>,
+    MapSite<positions::ArchiveVaultExit, MapOperation_take_passage>
+>;
+};
+template <> struct MapHandlers<19> {
+    using type = TypeList<
+    MapSite<positions::UndercroftCase, MapOperation_undercroft_case>,
+    MapSite<positions::UndercroftExit, MapOperation_take_passage>,
+    MapSite<positions::UndercroftInstructions, MapOperation_show_message>,
+    MapSite<positions::UndercroftNorthGate, MapOperation_falling_gate>,
+    MapSite<positions::UndercroftNorthStone, MapOperation_gate_stone>,
+    MapSite<positions::UndercroftNorthTrap, MapOperation_undercroft_spikes>,
+    MapSite<positions::UndercroftSouthGate, MapOperation_falling_gate>,
+    MapSite<positions::UndercroftSouthStone, MapOperation_gate_stone>,
+    MapSite<positions::UndercroftSouthTrap, MapOperation_undercroft_spikes>
 >;
 };

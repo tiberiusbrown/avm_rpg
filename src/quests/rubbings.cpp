@@ -41,6 +41,7 @@ RPG_NOINLINE static void anselm_reads() {
     game.set_flag(FLAG_RUBBINGS_REPORTED);
     dialog::rubbings::anselm_asks();
     quest_award_reward(QUEST_RUBBINGS, RUBBINGS_EXPERIENCE, RUBBINGS_GOLD);
+    quest_track_followup(QUEST_FALLEN_BROTHER);
     story_show_rewards();
     dialog::rubbings::anselm_thanks();
     // He takes the copies to the abbot, and the traveler sees him go.
@@ -52,10 +53,7 @@ RPG_NOINLINE bool rubbings_talk(NPC_ID id) {
         // The first word with Edda ends the search for someone who can read the marks, and she
         // goes on to the paper and charcoal in the same conversation.
         reader_of_marks_met_edda();
-        if(game.get_flag(FLAG_FALLEN_REPORTED))
-            dialog::fallen_brother::archive();
-        else
-            talk_to_edda();
+        talk_to_edda();
         return true;
     }
     if(id == NPC_ANSELM && game.get_flag(FLAG_RUBBINGS_SHOWN)) {

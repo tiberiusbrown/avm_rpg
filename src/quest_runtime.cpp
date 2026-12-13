@@ -11,6 +11,8 @@
 #include "logic/area_village_caves.h"
 #include "logic/area_laser_vault.h"
 #include "logic/area_malrec_cellar.h"
+#include "logic/area_archive_vault.h"
+#include "logic/area_undercroft.h"
 #include "logic/area_inscription_shrine.h"
 #include "logic/area_crystal_cave.h"
 #include "logic/area_runic_cave.h"
@@ -220,13 +222,22 @@ RPG_NOINLINE QUEST_STATUS quest_status(QUEST_ID id) {
     return valid_quest(id) ? Tables::status[id]() : QUEST_NOT_STARTED;
 }
 
+static void announce_start(QUEST_ID id) {
+    queue_notice({id, true, quest_objective(id), 0, 0});
+}
+
+void quest_track_followup(QUEST_ID id) {
+    if(quest_select(id))
+        announce_start(id);
+}
+
 bool quest_start(QUEST_ID id) {
     // start() runs only for a not-started quest, so a second request changes nothing.
     if(!valid_quest(id) || Tables::status[id]() != QUEST_NOT_STARTED || !Tables::start[id]())
         return false;
     if(Tables::status[id]() != QUEST_ACTIVE)
         return false;
-    queue_notice({id, true, quest_objective(id), 0, 0});
+    announce_start(id);
     return true;
 }
 

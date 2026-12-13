@@ -3,7 +3,7 @@
 *Venlor* is the title of the game and the name of the castle on the island in the
 northeastern sea. The wider world has no established name.
 
-The account through [The Fallen Brother](#7-the-fallen-brother) describes the playable game.
+The account through [Beneath Stonehaven](#8-beneath-stonehaven) describes the playable game.
 [Established but unimplemented content](#established-but-unimplemented-content) covers
 the rest of the main quest. Keep this guide,
 the conversations, the maps, and the quests in agreement as those changes are made.
@@ -146,7 +146,7 @@ the banks of the river. Most doors are shut: a carter's, a chandler's, a granary
 a shepherd's, the gatehouse, a widow's house, the inn, a boatwright's, a baker's, a ferryman's, a
 clockmaker's, an undertaker's, and the carriers' hall.
 
-Nine buildings stand open. The Archive stands on the east bank, with a long reading table
+Ten buildings stand open. The Archive stands on the east bank, with a long reading table
 and stone stacks behind it, where Edda the archivist keeps her register, and a locked iron door at the back of them. The Town Hall, south of the
 Keep, is a stone chamber with a council table, and an office above it. The smithy has a forge in its
 fireplace, where Ulf the smith works behind his counter, and the apothecary has herbs hanging over a
@@ -208,6 +208,7 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Hesper | A resident who walks the road in from the gate, and knows the way to the Archive. Sends a stranger to Edda. |
 | Lowen | A shepherd whose flock turned back from a burned ring in the east meadow. Sends a stranger to Edda. |
 | Pell | Carries the post across the river, and sees the letters that Odile writes to the Archive. Sends a stranger to Odile. |
+| Iven | The retired quartermaster keeps receipts in the tollkeeper’s office. Voss still wants his right boot. |
 | Dara | A neighbor on the west bank of the river, who knows that the Town Hall has put up a notice. Sends a stranger to Edda. |
 | Corin | A neighbor on the east bank, who has seen a drawing of the like in the Archive. Sends a stranger to Edda. |
 | Edda | The archivist of Stonehaven, quiet and exact, who keeps the damaged Register of Wards in the Archive. She cannot judge a ring from a description, since a ring drawn a hair off is another ring, and she gives Alden paper and charcoal to copy four of the marks. Laid against her register, the copies show the same ring broken at the same stroke in each, in a scribe's hand. She sends Alden to the abbey's scriptorium. |
@@ -259,6 +260,10 @@ takes the papers straight to Abbot Oswin and names Malrec.
 
 Matthias remembers hearing steps under the dormitory. In the hidden cellar Alden finds
 Malrec's notebook. Anselm recognizes Venlor and sends Alden to Edda for a map of the five seals.
+
+The receipt in the Archive vault leads Alden to Iven and the Keep's undercroft. Back at
+the Archive, Edda traces the fifth seal to the ground below the old mine near home.
+She sends Alden north toward Tamsin. At Venlor, Malrec tries for a dragon and gets a slime.
 
 ## Malrec
 
@@ -402,7 +407,8 @@ At the church door they speak briefly.
 
 ### 7. The Fallen Brother
 
-**Search Malrec's old quarters at the abbey.** Oswin tells Alden about a former pupil
+**Search Malrec's old quarters at the abbey.** As soon as Anselm reads the rubbings,
+the Journal directs Alden to Father Oswin at the church door. Oswin tells him about a former pupil
 who had a talent for magic and a habit of trying out forbidden spells on the other brothers.
 
 > **Oswin** — He was a remarkably gifted young man. Such a shame.
@@ -444,49 +450,17 @@ can be found again between the pews.
 The [quest script](../assets/dialog/fallen_brother.md) also covers the pond fire,
 Malrec's escaped slime, and the first request for a map at the Archive.
 
-## Established but unimplemented content
+### 8. Beneath Stonehaven
 
-### The Fifth Seal
-
-Quests 8–12, **A Shorter Road**, and the epilogue continue from **The Fallen Brother**.
-The exchanges below give the intended dialog for the new scenes.
-
-Alden is an ordinary villager who helps a friend with a rat and ends up fighting a dragon.
-The people he meets take their troubles seriously. Alden occasionally sees the funny side.
-Malrec is having the time of his life being evil.
-
-#### Malrec and the monsters
-
-Malrec was a gifted student of magic at the abbey. When Oswin expelled him, Malrec stole
-a book of summoning spells and took up residence in **Venlor**, the old island castle in the
-northeastern sea. He intends to conquer the world. He has already picked out a crown.
-
-Five old seals keep monsters out of the world. From his circle in Venlor, Malrec has broken
-four. Each time he casts his spell, something else comes through. He can bring forth a
-great many creatures, but he has very little say in what turns up or whom it obeys. He is
-absolutely certain that with a little more power he can summon a dragon.
-
-The fifth seal lies deep beneath the old mine west of Alden's village. Malrec's first
-attempt to break it scorched the ground outside. The seal itself held. He will have to go
-there in person. Once it breaks, monsters can pour through as fast as he can call them.
-Destroying the circle at Venlor will stop the summoning. Anything already here stays here.
-
-A rat is a rat, a skeleton is a skeleton, and nobody knows where the slimes come from.
-The Old Garrison belongs to Voss's story. The abandoned house, the crystal cave, and the
-old shrines have mysteries of their own.
-
-### The rest of the main quest
-
-#### 8. Beneath Stonehaven
-
-**Find the map of the five seals.** Edda unlocks the Archive vault. The map's case is empty
+**Find the map of the five seals.** When Anselm recognizes Venlor in the notebook,
+the Journal directs Alden to Edda in Stonehaven. She unlocks the Archive vault. The map's case is empty
 except for a receipt. Someone moved the map to the Keep's undercroft when the roof leaked.
 
 **Iven**, the retired quartermaster, now minds the tollkeeper's office. He still has the key
 to the undercroft and a receipt for everything the town ever took out of it. If Voss is
 along, the two men resume a thirty-year disagreement over who owes whom a pair of boots.
 
-Iven lets Alden through the locked door in the armory. Beyond it, slide stones under
+Iven gives Alden the key to the locked door in the armory. Beyond it, slide stones under
 the falling gates, dodge the floor traps, and clear the creatures out of the old storeroom.
 The map is still dry in its case. Back at the Archive, Edda spreads it across the table.
 
@@ -517,6 +491,42 @@ Cut to Malrec in the chamber at Venlor.
 A slime appears.
 
 > **Malrec** — I am beginning to dislike you.
+
+The [quest script](../assets/dialog/beneath_stonehaven.md) includes Iven's receipts,
+the disputed boots, and Edda's directions back to the north road.
+
+## Established but unimplemented content
+
+### The Fifth Seal
+
+Quests 9–12, **A Shorter Road**, and the epilogue continue from **Beneath Stonehaven**.
+The exchanges below give the intended dialog for the new scenes.
+
+Alden is an ordinary villager who helps a friend with a rat and ends up fighting a dragon.
+The people he meets take their troubles seriously. Alden occasionally sees the funny side.
+Malrec is having the time of his life being evil.
+
+#### Malrec and the monsters
+
+Malrec was a gifted student of magic at the abbey. When Oswin expelled him, Malrec stole
+a book of summoning spells and took up residence in **Venlor**, the old island castle in the
+northeastern sea. He intends to conquer the world. He has already picked out a crown.
+
+Five old seals keep monsters out of the world. From his circle in Venlor, Malrec has broken
+four. Each time he casts his spell, something else comes through. He can bring forth a
+great many creatures, but he has very little say in what turns up or whom it obeys. He is
+absolutely certain that with a little more power he can summon a dragon.
+
+The fifth seal lies deep beneath the old mine west of Alden's village. Malrec's first
+attempt to break it scorched the ground outside. The seal itself held. He will have to go
+there in person. Once it breaks, monsters can pour through as fast as he can call them.
+Destroying the circle at Venlor will stop the summoning. Anything already here stays here.
+
+A rat is a rat, a skeleton is a skeleton, and nobody knows where the slimes come from.
+The Old Garrison belongs to Voss's story. The abandoned house, the crystal cave, and the
+old shrines have mysteries of their own.
+
+### The rest of the main quest
 
 #### 9. The Fifth Seal
 

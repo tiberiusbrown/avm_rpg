@@ -51,6 +51,21 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_FALLEN_FULL,     // Face Matthias with all four slots occupied.
     DEBUG_START_FALLEN_ANSELM,   // Hand over the notebook.
     DEBUG_START_FALLEN_EDDA,     // Ask Edda about the map.
+    // Beneath Stonehaven, in story order.
+    DEBUG_START_BENEATH_EDDA,       // Ask Edda for the map.
+    DEBUG_START_BENEATH_VAULT_DOOR, // Enter the unlocked vault.
+    DEBUG_START_BENEATH_VAULT,      // Just inside the vault.
+    DEBUG_START_BENEATH_RECEIPT,    // Inspect the long case.
+    DEBUG_START_BENEATH_IVEN,       // Show Iven the receipt.
+    DEBUG_START_BENEATH_BOOTS,      // Meet Iven with Voss along.
+    DEBUG_START_BENEATH_ARMORY,     // Enter the Keep’s undercroft.
+    DEBUG_START_BENEATH_UNDERCROFT, // Just inside the undercroft.
+    DEBUG_START_BENEATH_SOUTH,      // Face the first stone.
+    DEBUG_START_BENEATH_SPIKES,     // Watch the first trap from safe ground.
+    DEBUG_START_BENEATH_NORTH,      // Face the second stone.
+    DEBUG_START_BENEATH_STORES,     // Clear both groups in the storeroom.
+    DEBUG_START_BENEATH_CASE,       // Retrieve the dry map.
+    DEBUG_START_BENEATH_REPORT,     // Read the map and see Malrec at Venlor.
     // Points in The Lost Explorer, in story order.
     DEBUG_START_EXPLORER_OFFER,    // In the village near Nessa, who paces outside the barn.
     DEBUG_START_EXPLORER_RETURN,   // South of the village, back from the ruin, as Nessa waits.
@@ -77,7 +92,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_FALLEN_OSWIN;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_BENEATH_UNDERCROFT;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.
@@ -91,6 +106,8 @@ void debug_start_barn_cellar();
 void debug_start_southern_mine();
 void debug_start_sunken_hall();
 void debug_start_malrec_cellar();
+void debug_start_archive_vault();
+void debug_start_undercroft();
 // Begin at the chosen debug start. DEBUG_START_NONE does nothing.
 void debug_start(DEBUG_START_POINT point);
 

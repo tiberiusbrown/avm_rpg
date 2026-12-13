@@ -147,6 +147,11 @@ swaps in.
 | `0x5A` | `ORB_DARK` | partly | Orb on a pedestal, dark. Interactive. |
 | `0x5B` | `ORB_LIT` | partly | The orb lit, with rays. The set state of `ORB_DARK`. |
 
+For timed traps, paint `TIMED_SPIKES_DOWN` (0x87) and place the `undercroft_spikes` handler
+on the tile. The handler shows `TIMED_SPIKES_WARNING` (0x88) and `TIMED_SPIKES_UP` (0x89).
+All three use the crystal cave's animation and allow movement. Only raised tips are lethal.
+Leave safe ground on both sides.
+
 - **A barrier fills a passage.** `GATE_FRONT`, `SPIKES` and `BLOCK_RAISED` stand in a passage
   that runs north to south, across its whole width. `GATE_SIDE` stands in a passage one cell
   wide that runs west to east, with a wall face above it and an edge cell below it. It blocks

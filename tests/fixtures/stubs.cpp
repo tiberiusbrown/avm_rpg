@@ -39,3 +39,8 @@ void story_garrick_arrived() {}
 
 void story_watchtower_rest() {}
 
+
+void stonehaven_edda() {}
+void stonehaven_iven() {}
+void stonehaven_receipt() {}
+void stonehaven_map() {}

@@ -2847,9 +2847,13 @@ static void debug_starts() {
         constexpr QUEST_ID quest = QUEST_FALLEN_BROTHER;
         TilePos marker;
         begin(DEBUG_START_FALLEN_OSWIN);
-        CHECK(quest_status(quest) == QUEST_NOT_STARTED && !party_recruit(NPC_MATTHIAS));
+        CHECK(quest_selected() == quest && !party_recruit(NPC_MATTHIAS));
+        CHECK(quest_exploration_marker(marker) && marker == OswinChurchDoor);
+        last_started = QUEST_NONE;
         game_update(0, BTN_A);
         CHECK(quest_selected() == quest && quest_status(quest) == QUEST_ACTIVE);
+        take_notices();
+        CHECK(last_started == QUEST_NONE && game.get_flag(FLAG_FALLEN_OSWIN));
         CHECK(quest_exploration_marker(marker) && marker == ChurchDoor);
         reload();
 
@@ -2945,9 +2949,21 @@ static void debug_starts() {
         game_update(0, BTN_A);
         CHECK(quest_status(quest) == QUEST_COMPLETED && last_completed == quest &&
               last_experience == 35 && last_gold == 70 && save_valid());
+        constexpr QUEST_ID next = QUEST_BENEATH_STONEHAVEN;
+        CHECK(last_started == next && quest_selected() == next &&
+              quest_status(next) == QUEST_ACTIVE);
+        CHECK(!game.get_flag(FLAG_ARCHIVE_OPEN));
+        reload();
+        CHECK(quest_selected() == next && !strcmp(quest_objective(next), "Ask Edda for the map"));
+        CHECK(quest_exploration_marker(marker) && marker == ScriptoriumExit);
+        CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == ArchiveDoor);
+        quest_deselect();
+        reload();
+        CHECK(quest_listed(next) && quest_select(next));
+        last_started = QUEST_NONE;
         uint16_t gold = game.gold;
         talk(NPC_ANSELM);
-        CHECK(spoke(lines::next) && game.gold == gold);
+        CHECK(spoke(lines::next) && game.gold == gold && last_started == QUEST_NONE);
         stand(beside(MatthiasPews, 1, 0), WEST);
         talk(NPC_MATTHIAS);
         CHECK(party_contains(NPC_MATTHIAS));
@@ -2958,7 +2974,7 @@ static void debug_starts() {
         CHECK(quest_status(quest) == QUEST_COMPLETED && !quest_objective(quest));
         line_count = 0;
         game_update(0, BTN_A);
-        CHECK(spoke(lines::archive));
+        CHECK(spoke(lines::archive, dialog::beneath_stonehaven::unlock));
     }
 
     // No start leaves the game alone.
@@ -3271,7 +3287,7 @@ static void cold_iron() {
 // quest.
 static void rubbings() {
     using namespace positions;
-    static_assert(QUEST_FALLEN_BROTHER + 1 == NUM_QUESTS);
+    static_assert(QUEST_BENEATH_STONEHAVEN + 1 == NUM_QUESTS);
     static_assert(FLAG_RUBBED_EAST + RUBBING_RUINS == FLAG_RUBBED_RUINS);
 
     struct Site {
@@ -3396,6 +3412,8 @@ static void rubbings() {
     CHECK(quest_status(QUEST_RUBBINGS) == QUEST_COMPLETED && last_completed == QUEST_RUBBINGS &&
           last_experience == 30 && last_gold == 60);
     CHECK(game.gold == gold + 60 && game.get_flag(FLAG_RUBBINGS_REPORTED) && save_valid());
+    CHECK(last_started == QUEST_FALLEN_BROTHER && quest_selected() == QUEST_FALLEN_BROTHER);
+    CHECK(!game.get_flag(FLAG_FALLEN_OSWIN));
     // He takes the copies to the abbot, and the traveler watches him go.
     CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_COPIES_TAKEN);
     CHECK(play_due_scene() == CUTSCENE_COPIES_TAKEN);
@@ -3406,6 +3424,13 @@ static void rubbings() {
     CHECK(game.gold == gold + 60);
     reload();
     CHECK(quest_status(QUEST_RUBBINGS) == QUEST_COMPLETED);
+
+    CHECK(quest_selected() == QUEST_FALLEN_BROTHER);
+    CHECK(!strcmp(quest_objective(QUEST_FALLEN_BROTHER), "Talk to Father Oswin"));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == OswinChurchDoor);
+    quest_deselect();
+    reload();
+    CHECK(quest_listed(QUEST_FALLEN_BROTHER) && quest_select(QUEST_FALLEN_BROTHER));
 
     // A save cannot hold a later fact without the earlier one.
     game.clear_flag(FLAG_RUBBINGS_SHOWN);
@@ -3668,6 +3693,195 @@ static void reader_of_marks() {
           quest_selected() != QUEST_READER_OF_MARKS && save_valid());
 }
 
+// Every debug start plays the next interaction. Also exercise both routes through Iven's
+// conversation, the return trip, and the encounter bits beyond the original forty slots.
+static void beneath_stonehaven() {
+    using namespace positions;
+    namespace lines = dialog::beneath_stonehaven;
+    namespace traps = handler_impl::undercroft;
+    constexpr QUEST_ID quest = QUEST_BENEATH_STONEHAVEN;
+    auto begin = [](DEBUG_START_POINT point) {
+        game_new();
+        debug_start(point);
+        update_visible_world(0, false);
+        frame();
+        CHECK(player_terrain_clear(game.player.x, game.player.y));
+        CHECK(!story_locked_menu_items() && story_cutscene_due() == CUTSCENE_NONE);
+        CHECK(game.get_flag(FLAG_FALLEN_REPORTED));
+        CHECK(save_valid() == (game.area != AREA_UNDERCROFT));
+        CHECK(quest_selected() == QUEST_BENEATH_STONEHAVEN);
+        line_count = 0;
+    };
+    auto use = [] {
+        line_count = 0;
+        game_update(0, BTN_A);
+    };
+    TilePos marker;
+    begin(DEBUG_START_BENEATH_EDDA);
+    CHECK(quest_status(quest) == QUEST_ACTIVE && !game.get_flag(FLAG_ARCHIVE_OPEN));
+    CHECK(quest_exploration_marker(marker) && marker == EddaTable);
+    last_started = QUEST_NONE;
+    press_from(beside(ArchiveVaultDoor, 0, 1), NORTH);
+    CHECK(game.area == AREA_STONEHAVEN_INTERIORS && line_count == 1);
+    talk(NPC_EDDA);
+    CHECK(quest_status(quest) == QUEST_ACTIVE && quest_selected() == quest);
+    CHECK(last_started == QUEST_NONE && game.get_flag(FLAG_ARCHIVE_OPEN));
+    CHECK(quest_exploration_marker(marker) && marker == beside(ArchiveVaultDoor, 0, 1));
+    reload();
+
+    begin(DEBUG_START_BENEATH_VAULT_DOOR);
+    use();
+    CHECK(game.area == AREA_ARCHIVE_VAULT && game.player_is_on_tile(ArchiveVaultSpawn));
+    begin(DEBUG_START_BENEATH_VAULT);
+    CHECK(quest_exploration_marker(marker) && marker == ArchiveVaultCase);
+    walk_out(BTN_DOWN);
+    CHECK(game.area == AREA_STONEHAVEN_INTERIORS &&
+          game.player_is_on_tile(beside(ArchiveVaultDoor, 0, 1)));
+
+    begin(DEBUG_START_BENEATH_RECEIPT);
+    use();
+    CHECK(spoke(lines::receipt) && game.get_flag(FLAG_ARCHIVE_RECEIPT));
+    CHECK(quest_exploration_marker(marker) && marker == ArchiveVaultExit);
+    frame();
+    use();
+    CHECK(spoke(lines::empty));
+    press_from(beside(UndercroftDoor, 0, 1), NORTH);
+    CHECK(game.area == AREA_STONEHAVEN_FORTRESS && line_count == 1);
+
+    for(auto point : {DEBUG_START_BENEATH_IVEN, DEBUG_START_BENEATH_BOOTS}) {
+        begin(point);
+        CHECK(at_site(NPC_IVEN, IvenOffice));
+        CHECK(quest_exploration_marker(marker) && marker == IvenOffice);
+        use();
+        CHECK(game.get_flag(FLAG_UNDERCROFT_KEY));
+        if(point == DEBUG_START_BENEATH_BOOTS)
+            CHECK(spoke(lines::request, lines::boots, lines::key));
+        else
+            CHECK(spoke(lines::request, lines::key));
+        CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == KeepDoor);
+        reload();
+        talk(NPC_IVEN);
+        CHECK(spoke(lines::waiting));
+    }
+
+    begin(DEBUG_START_BENEATH_ARMORY);
+    CHECK(quest_exploration_marker(marker) && marker == UndercroftDoor);
+    use();
+    CHECK(game.area == AREA_UNDERCROFT && game.player_is_on_tile(UndercroftSpawn));
+    begin(DEBUG_START_BENEATH_UNDERCROFT);
+    CHECK(!scene_allows_saving() && quest_exploration_marker(marker) &&
+          marker == UndercroftSouthStone);
+    walk_out(BTN_DOWN);
+    CHECK(game.area == AREA_STONEHAVEN_FORTRESS &&
+          game.player_is_on_tile(beside(UndercroftDoor, 0, 1)));
+
+    for(bool north : {false, true}) {
+        begin(north ? DEBUG_START_BENEATH_NORTH : DEBUG_START_BENEATH_SOUTH);
+        auto gate = north ? UndercroftNorthGate : UndercroftSouthGate;
+        auto stone = north ? UndercroftNorthStone : UndercroftSouthStone;
+        game.ticks = north ? 80 : 100;
+        frame();
+        CHECK(!traps::raised(north));
+        use();
+        CHECK(spoke(lines::bars) && !traps::sliding(north));
+        while(!traps::raised(north))
+            frame();
+        use();
+        CHECK(traps::sliding(north));
+        quiet_frames(TILE + 1);
+        CHECK(game.get_flag(traps::wedge(north)) && !traps::sliding(north));
+        CHECK(cached_tile(stone) == DUNGEON_TILE_FLOOR_A);
+        walk_to(gate.x, gate.y - 1);
+        CHECK(!player_defeated());
+    }
+
+    begin(DEBUG_START_BENEATH_SPIKES);
+    CHECK(game.player_is_on_tile(beside(UndercroftSouthTrap, 0, 1)));
+    // Each of the 512 clock offsets repeats. Find a safe departure after every possible
+    // arrival and replay a crossing in each direction from the start of the open window.
+    for(auto trap : {UndercroftSouthTrap, UndercroftNorthTrap}) {
+        uint8_t delay = trap == UndercroftSouthTrap ? traps::DELAY<UndercroftSouthTrap>
+                                                    : traps::DELAY<UndercroftNorthTrap>;
+        auto phase = [&](uint16_t tick) { return obstacle_clock(tick, traps::SPIKE_RATE, delay); };
+        for(unsigned tick = 0; tick < 512; ++tick) {
+            unsigned start = tick;
+            while(start < tick + 512 &&
+                  !(phase(start) >= SPIKE_RAISED_TICKS && phase(start - 1) < SPIKE_RAISED_TICKS))
+                ++start;
+            CHECK(start < tick + 512);
+            for(unsigned t = start; t < start + 50 + 2 * TILE; ++t)
+                CHECK(phase(t) >= SPIKE_RAISED_TICKS);
+        }
+        for(int dy : {1, -1}) {
+            stand(beside(trap, 0, dy));
+            game.ticks = 0;
+            while(phase(game.ticks) != SPIKE_RAISED_TICKS &&
+                  phase(game.ticks) != SPIKE_RAISED_TICKS + 1)
+                ++game.ticks;
+            walk_to(trap.x, trap.y - dy);
+            CHECK(!player_defeated());
+        }
+        // The tips are safe for the whole warning. A thrust catches a stationary traveler.
+        stand(trap);
+        game.ticks = 0;
+        while(!obstacle_clock_reaches(game.ticks, traps::SPIKE_RATE, delay, 208))
+            ++game.ticks;
+        sfx_stub_reset();
+        for(unsigned t = 0; t < 32; ++t) {
+            frame();
+            CHECK(!player_defeated() && cached_tile(trap) == DUNGEON_TILE_TIMED_SPIKES_WARNING);
+        }
+        CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_SPIKE_RATTLE);
+        uint16_t const rise = game.ticks;
+        sfx_stub_reset();
+        frame();
+        CHECK(player_defeated() && game.ticks == rise);
+        CHECK(sfx_stub_count() == 1 && sfx_stub_record(0).effect == SFX_SPIKE_THRUST);
+
+        // Raised spikes allow entry and hit on the first pixel of foot overlap.
+        stand(beside(trap, 0, 1), NORTH);
+        game.ticks = rise;
+        frame();
+        CHECK(cached_tile(trap) == DUNGEON_TILE_TIMED_SPIKES_UP);
+        for(unsigned t = 0; t < 32 && !player_defeated(); ++t)
+            game_update(BTN_UP);
+        CHECK(player_defeated() && game.player.y + FOOT_TOP == (trap.y + 1) * TILE - 1);
+    }
+
+    begin(DEBUG_START_BENEATH_STORES);
+    press_from(beside(UndercroftCase, 0, 1), NORTH);
+    CHECK(spoke(lines::guard) && !game.get_flag(FLAG_SEAL_MAP));
+    story_stub_reset(BATTLE_VICTORY);
+    fight_beside(beside(UndercroftGhost, 0, 1), &BATTLE_STORE_GHOST);
+    CHECK(game.get_flag(enemy_defeated_flag_at(UNDERCROFT_GHOST_SPAWN)));
+    CHECK(!game.get_flag(enemy_defeated_flag_at(UNDERCROFT_RAT_SPAWN)));
+    fight_beside(beside(UndercroftRat, 0, 1), &BATTLE_STORE_RATS);
+    CHECK(quest_exploration_marker(marker) && marker == UndercroftCase);
+
+    begin(DEBUG_START_BENEATH_CASE);
+    use();
+    CHECK(spoke(lines::dry) && game.get_flag(FLAG_SEAL_MAP));
+    CHECK(quest_exploration_marker(marker) && marker == UndercroftExit);
+    stand(UndercroftSouthTrap);
+    quiet_frames(180);
+    CHECK(!player_defeated() && cached_tile(UndercroftSouthTrap) == DUNGEON_TILE_TIMED_SPIKES_DOWN);
+
+    begin(DEBUG_START_BENEATH_REPORT);
+    CHECK(quest_exploration_marker(marker) && marker == EddaTable);
+    use();
+    CHECK(spoke(lines::reading, lines::road));
+    CHECK(quest_status(quest) == QUEST_COMPLETED && story_cutscene_due() == CUTSCENE_SLIME_AGAIN);
+    CHECK(play_due_scene() == CUTSCENE_SLIME_AGAIN);
+    frame();
+    CHECK(last_completed == quest && last_experience == 40 && last_gold == 80 && save_valid());
+    uint16_t gold = game.gold;
+    reload();
+    talk(NPC_EDDA);
+    CHECK(spoke(lines::road) && game.gold == gold && story_cutscene_due() == CUTSCENE_NONE);
+    game.clear_flag(enemy_defeated_flag_at(UNDERCROFT_GHOST_SPAWN));
+    CHECK(!save_valid());
+}
+
 int main() {
     story_stub_set_panel_hook(show_panels);
     object_blocks_player();
@@ -3700,6 +3914,7 @@ int main() {
     saving_areas();
     debug_starts();
     quest_debug_starts();
+    beneath_stonehaven();
     guardian_debug_starts();
     mine_debug_start();
     signs();

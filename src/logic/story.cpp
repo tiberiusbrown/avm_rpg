@@ -129,6 +129,8 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
                 return CUTSCENE_RUIN_SLIME;
             return CUTSCENE_RUBBING;
         case AREA_STONEHAVEN_INTERIORS:
+            if(game.player_is_in_region(positions::ArchiveRoomsRegion))
+                return CUTSCENE_SLIME_AGAIN;
             return CUTSCENE_FORGING;
         case AREA_ABBEY_INTERIORS:
             return CUTSCENE_COPIES_TAKEN;

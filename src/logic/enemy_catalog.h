@@ -17,7 +17,7 @@ using EnemyEntries = FixtureEnemies;
 using EnemyEntries =
     typename Join<VillageEnemies, SouthRoadEnemies, StoneGuardianEnemies, CountrysideEnemies,
                   LowlandEnemies, SouthernMineEnemies, SunkenHallEnemies, StonehavenEnemies,
-                  RuinEnemies, MalrecCellarEnemies>::type;
+                  RuinEnemies, MalrecCellarEnemies, UndercroftEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;
@@ -50,6 +50,9 @@ static_assert(AuthoredEnemies::positions[CELLAR_SLIME_SPAWN].area == positions::
               AuthoredEnemies::positions[CELLAR_EYE_SPAWN].area == positions::MalrecCellarEye.area &&
                   AuthoredEnemies::positions[CELLAR_EYE_SPAWN].x == positions::MalrecCellarEye.x &&
                   AuthoredEnemies::positions[CELLAR_EYE_SPAWN].y == positions::MalrecCellarEye.y);
+static_assert(AuthoredEnemies::positions[UNDERCROFT_RAT_SPAWN].area == AREA_UNDERCROFT &&
+                  AuthoredEnemies::positions[UNDERCROFT_GHOST_SPAWN].area == AREA_UNDERCROFT,
+              "the two groups guarding the map");
 static_assert(AuthoredEnemies::positions[VOSS_DUEL_SPAWN].area == AREA_STONEHAVEN_INTERIORS &&
                   !AuthoredEnemies::remembers[VOSS_DUEL_SPAWN],
               "the veteran's duel's catalog place");

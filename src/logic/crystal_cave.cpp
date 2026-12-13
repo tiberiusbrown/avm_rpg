@@ -41,14 +41,6 @@ template <typename Test> bool under_foot(Test test) {
     return false;
 }
 
-// Whether a tile lies close enough to the traveler for its warning to matter to them.
-bool in_earshot(TilePos tile, uint8_t reach_x, uint8_t reach_y) {
-    uint8_t const x = (uint8_t)((game.player.x + FOOT_CENTER_X) >> TILE_SHIFT),
-                  y = (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT);
-    return (uint8_t)(tile.x - x + reach_x) <= 2 * reach_x &&
-           (uint8_t)(tile.y - y + reach_y) <= 2 * reach_y;
-}
-
 // Whether the clock of an obstacle comes to `mark` on this tick, as its sound there starts.
 bool cue(uint8_t delay, uint8_t mark) {
     return obstacle_clock_reaches(game.ticks, CRYSTAL_CAVE_RATE, delay, mark);
@@ -66,14 +58,7 @@ bool shockwave_reaches(TilePos tile) {
 
 // Out of line, as the other steps below: the handlers of several tiles and chunks share each.
 RPG_NOINLINE void crystal_cave_judge_spikes(uint8_t field, TileRegion part) {
-    uint8_t const delay = SPIKE_DELAYS[field];
-    if(spike_state(crystal_cave_clock(game.ticks, delay)) == SPIKE_RAISED &&
-       player_foot_overlaps(part))
-        player_defeat();
-    // The tips rattle as they come out, and strike as the field rises.
-    bool const rises = cue(delay, 0);
-    if((rises || cue(delay, 256 - SPIKE_WARNING_TICKS)) && in_earshot(part.origin, 5, 4))
-        sfx_play(rises ? SFX_SPIKE_THRUST : SFX_SPIKE_RATTLE);
+    judge_spikes<CRYSTAL_CAVE_RATE>(SPIKE_DELAYS[field], part);
 }
 
 RPG_NOINLINE void crystal_cave_show_spikes(uint8_t field, TileRegion part) {
@@ -113,7 +98,7 @@ RPG_NOINLINE void crystal_cave_sound_pulse(uint8_t crystal, TilePos at) {
     // wave does, and a little farther.
     bool const bursts = cue(delay, 0);
     if((bursts || cue(delay, 256 - PULSE_CHARGE_TICKS)) &&
-       in_earshot(at, WAVE_RADIUS + 2, WAVE_RADIUS))
+       hazard_in_earshot(at, WAVE_RADIUS + 2, WAVE_RADIUS))
         sfx_play(bursts ? SFX_CRYSTAL_PULSE : SFX_CRYSTAL_CHARGE);
 }
 

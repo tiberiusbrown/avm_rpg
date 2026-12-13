@@ -2090,6 +2090,23 @@ def read_title_pine(name, root=ROOT):
     return bitmap, mask
 
 
+def face_sprite_lines(root=ROOT):
+    """Emit the dialog portraits and their presence table together."""
+    face_frames = read_face_frames(root)
+    face_rows = len(face_frames) // FACE_COLUMNS
+    art = []
+    art += sprite_lines("FACE_SPRITES", face_frames, None, FACE_SIZE)
+    art.append("")
+    present = [
+        int(any("#" in row for frame in face_frames[r * FACE_COLUMNS:(r + 1) * FACE_COLUMNS] for row in frame))
+        for r in range(face_rows)
+    ]
+    art.append(f"constexpr uint16_t PROGMEM FACE_ROW_COUNT = {face_rows};")
+    art.append(f"constexpr uint8_t PROGMEM FACE_PRESENT[] = {{{', '.join(map(str, present))}}};")
+    art.append("")
+    return art
+
+
 def generate(root=ROOT):
     world = export_world(root)
     sheets = read_tileset_frames(root)
@@ -2097,8 +2114,6 @@ def generate(root=ROOT):
     actor_frames, actor_masks = read_sprite_sheet("actors16.png", ACTOR_COLUMNS, root)
     actor_rows = len(actor_frames) // ACTOR_COLUMNS
     _, static_frames, static_masks = static_npc_frames(root)
-    face_frames = read_face_frames(root)
-    face_rows = len(face_frames) // FACE_COLUMNS
     prompt_frames = read_prompt_frames(root)
     cursor_frames, cursor_masks = read_cursor_frames(root)
     target_frames, target_masks = read_battle_target_frames(root)
@@ -2153,15 +2168,7 @@ def generate(root=ROOT):
     art.append("")
     art += sprite_lines("NPC_STATIC_SPRITES", static_frames, static_masks)
     art.append("")
-    art += sprite_lines("FACE_SPRITES", face_frames, None, FACE_SIZE)
-    art.append("")
-    present = [
-        int(any("#" in row for frame in face_frames[r * FACE_COLUMNS:(r + 1) * FACE_COLUMNS] for row in frame))
-        for r in range(face_rows)
-    ]
-    art.append(f"constexpr uint16_t PROGMEM FACE_ROW_COUNT = {face_rows};")
-    art.append(f"constexpr uint8_t PROGMEM FACE_PRESENT[] = {{{', '.join(map(str, present))}}};")
-    art.append("")
+    art += face_sprite_lines(root)
     art += sprite_lines("PROMPT_SPRITES", prompt_frames, None, PROMPT_SIZE)
     art.append("")
     art += sprite_lines("CURSOR_SPRITES", cursor_frames, cursor_masks, CURSOR_SIZE)

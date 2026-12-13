@@ -16,6 +16,14 @@
 // No area with obstacles offers Save (save_areas.h), so every attempt starts from a save made
 // outside, and no obstacle has to allow for a load.
 
+// Whether a tile lies close enough to the traveler for its warning to matter to them.
+inline bool hazard_in_earshot(TilePos tile, uint8_t reach_x, uint8_t reach_y) {
+    uint8_t const x = (uint8_t)((game.player.x + FOOT_CENTER_X) >> TILE_SHIFT),
+                  y = (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT);
+    return (uint8_t)(tile.x - x + reach_x) <= 2 * reach_x &&
+           (uint8_t)(tile.y - y + reach_y) <= 2 * reach_y;
+}
+
 // A map obstacle strikes the traveler. Only a gameplay handler calls it.
 void player_defeat();
 // Whether the latest world update ended in the traveler's defeat. Each update starts them standing

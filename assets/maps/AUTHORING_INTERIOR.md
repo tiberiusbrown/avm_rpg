@@ -10,9 +10,9 @@ guides, which build on this one.
 
 | Tileset | Atlas | For | Used by | Guide |
 | --- | --- | --- | --- | --- |
-| `house.tsx` | `tiles16_house.png` | Houses, shops and cellars | `village_interiors.tmx`, `abbey_interiors.tmx`, `stonehaven_interiors.tmx`, `stonehaven_fortress.tmx`, `watchtower.tmx`, `barn.tmx` | this guide |
+| `house.tsx` | `tiles16_house.png` | Houses, shops and cellars | `village_interiors.tmx`, `abbey_interiors.tmx`, `stonehaven_interiors.tmx`, `stonehaven_fortress.tmx`, `archive_vault.tmx`, `watchtower.tmx`, `barn.tmx` | this guide |
 | `cave.tsx` | `tiles16_cave.png` | Caves and mines | `village_caves.tmx`, `southern_mine.tmx` (and battlefields) | [AUTHORING_CAVE.md](AUTHORING_CAVE.md) |
-| `dungeon.tsx` | `tiles16_dungeon.png` | Dungeons, crypts and halls | `laser_vault.tmx`, `inscription_shrine.tmx`, `ritual.tmx`, `barn_cellar.tmx` | [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) |
+| `dungeon.tsx` | `tiles16_dungeon.png` | Dungeons, crypts and halls | `laser_vault.tmx`, `malrec_cellar.tmx`, `undercroft.tmx`, `inscription_shrine.tmx`, `ritual.tmx`, `barn_cellar.tmx` | [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) |
 
 ## Files
 

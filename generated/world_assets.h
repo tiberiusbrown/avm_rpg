@@ -110,6 +110,18 @@ inline constexpr uint8_t MALREC_CELLAR_CHUNK_COLUMNS = 2;
 inline constexpr uint8_t MALREC_CELLAR_CHUNK_ROWS = 4;
 extern uint8_t const PROGMEM MALREC_CELLAR_TILES[];
 extern Area const PROGMEM MALREC_CELLAR_AREA;
+inline constexpr uint8_t ARCHIVE_VAULT_WIDTH = 9;
+inline constexpr uint8_t ARCHIVE_VAULT_HEIGHT = 6;
+inline constexpr uint8_t ARCHIVE_VAULT_CHUNK_COLUMNS = 2;
+inline constexpr uint8_t ARCHIVE_VAULT_CHUNK_ROWS = 2;
+extern uint8_t const PROGMEM ARCHIVE_VAULT_TILES[];
+extern Area const PROGMEM ARCHIVE_VAULT_AREA;
+inline constexpr uint8_t UNDERCROFT_WIDTH = 11;
+inline constexpr uint8_t UNDERCROFT_HEIGHT = 26;
+inline constexpr uint8_t UNDERCROFT_CHUNK_COLUMNS = 2;
+inline constexpr uint8_t UNDERCROFT_CHUNK_ROWS = 7;
+extern uint8_t const PROGMEM UNDERCROFT_TILES[];
+extern Area const PROGMEM UNDERCROFT_AREA;
 inline constexpr uint8_t WORLD_MAP_SCALE = 2;
 inline constexpr uint8_t WORLD_MAP_PANEL_SIZE = 128;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
@@ -131,4 +143,6 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {15, 128, 13, 16, 4},
     {16, 30, 13, 4, 4},
     {17, 14, 15, 2, 4},
+    {18, 9, 6, 2, 2},
+    {19, 11, 26, 2, 7},
 };

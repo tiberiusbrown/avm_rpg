@@ -7,7 +7,8 @@
 inline constexpr uint8_t ENEMY_DEFEAT_FIRST_COUNT = 16;
 inline constexpr uint8_t ENEMY_DEFEAT_EXTRA_END = 32;
 // The slots from index 32 up sit at the end of the world flags, after the southern mine's flags.
-inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 40;
+inline constexpr uint8_t ENEMY_DEFEAT_LATE_END = 40;
+inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 48;
 
 // A dismissed companion's 12-bit slot keeps their level in bits 0–3 and their perk ranks in
 // bits 4–9. Zero denotes an empty slot, and bits 10–11 are reserved.
@@ -83,7 +84,7 @@ enum FLAG : uint16_t {
     // Defeat slots for spawn indices 32-39.
     FLAG_ENEMY_LATE_FIRST,
     // The Lost Explorer, and the sunken hall that it leads into.
-    FLAG_EXPLORER_STARTED = FLAG_ENEMY_LATE_FIRST + ENEMY_DEFEAT_CAPACITY - ENEMY_DEFEAT_EXTRA_END,
+    FLAG_EXPLORER_STARTED = FLAG_ENEMY_LATE_FIRST + ENEMY_DEFEAT_LATE_END - ENEMY_DEFEAT_EXTRA_END,
     FLAG_SUNKEN_BLOCKS_SOLVED, // The blocks rest on their seals: the first gate stays open.
     FLAG_SUNKEN_LIGHT_SOLVED,  // Both crystals were lit: the portcullis stays open.
     FLAG_EXPLORER_FREED,       // The plates showed the pattern: the cell stands open.
@@ -115,18 +116,28 @@ enum FLAG : uint16_t {
     FLAG_READER_EDDA,     // The traveler knows of Edda: from the notice, a neighbor or Odile.
     FLAG_READER_REPORTED, // The traveler has met Edda: the quest is complete.
     // The Fallen Brother, in story order.
-    FLAG_FALLEN_STARTED,
+    FLAG_FALLEN_OSWIN,
     FLAG_FALLEN_CLUE,
     FLAG_FALLEN_STAIR,
     FLAG_FALLEN_LIT,
     FLAG_FALLEN_NOTEBOOK,
     FLAG_FALLEN_REPORTED,
     FLAG_MATTHIAS_RECORD_FIRST,
-    FLAG_COUNT = FLAG_MATTHIAS_RECORD_FIRST + COMPANION_RECORD_BITS
+    // Beneath Stonehaven. Keep the original 40 defeat slots at their saved indices.
+    FLAG_ARCHIVE_OPEN = FLAG_MATTHIAS_RECORD_FIRST + COMPANION_RECORD_BITS,
+    FLAG_ARCHIVE_RECEIPT,
+    FLAG_UNDERCROFT_KEY,
+    FLAG_SOUTH_GATE_WEDGED,
+    FLAG_NORTH_GATE_WEDGED,
+    FLAG_SEAL_MAP,
+    FLAG_SEAL_MAP_READ,
+    FLAG_ENEMY_KEEP_FIRST,
+    FLAG_COUNT = FLAG_ENEMY_KEEP_FIRST + ENEMY_DEFEAT_CAPACITY - ENEMY_DEFEAT_LATE_END
 };
 
 static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 24);
 
+inline constexpr uint8_t UNDERCROFT_RAT_SPAWN = 40, UNDERCROFT_GHOST_SPAWN = 41;
 inline constexpr uint8_t CELLAR_SLIME_SPAWN = 38, CELLAR_EYE_SPAWN = 39;
 
 // The giant rat is entry 0 of the enemy catalog; area_village.h checks it.
@@ -157,8 +168,10 @@ constexpr FLAG enemy_defeated_flag_at(unsigned index) {
         return (FLAG)(FLAG_ENEMY_FIRST + index);
     if(index < ENEMY_DEFEAT_EXTRA_END)
         return (FLAG)(FLAG_ENEMY_EXTRA_FIRST + index - ENEMY_DEFEAT_FIRST_COUNT);
-    if(index < ENEMY_DEFEAT_CAPACITY)
+    if(index < ENEMY_DEFEAT_LATE_END)
         return (FLAG)(FLAG_ENEMY_LATE_FIRST + index - ENEMY_DEFEAT_EXTRA_END);
+    if(index < ENEMY_DEFEAT_CAPACITY)
+        return (FLAG)(FLAG_ENEMY_KEEP_FIRST + index - ENEMY_DEFEAT_LATE_END);
     return FLAG_COUNT;
 }
 

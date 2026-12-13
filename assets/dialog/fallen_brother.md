@@ -1,6 +1,12 @@
 # title
 The Fallen Brother
 
+# summary_request
+Anselm recognized the pen strokes on the four marks. I should ask Father Oswin about them at the abbey church door.
+
+# request
+Talk to Father Oswin
+
 # summary_start
 Malrec stole a book of summoning spells from the abbey. Brother Matthias studied with him. I'll find him between the pews in the church.
 

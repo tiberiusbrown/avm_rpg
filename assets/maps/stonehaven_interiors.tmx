@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="128" height="13" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="24">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="128" height="13" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="26">
   <properties>
     <property name="area_id" type="int" value="15" />
     <property name="symbol" type="string" value="STONEHAVEN_INTERIORS" />
@@ -103,6 +103,15 @@
       <properties>
         <property name="handler" value="read_town_notice" />
       </properties>
+      <point />
+    </object>
+    <object id="24" name="ArchiveVaultDoor" x="104" y="24">
+      <properties>
+        <property name="handler" value="archive_vault_door" />
+      </properties>
+      <point />
+    </object>
+    <object id="25" name="IvenOffice" x="1128" y="56">
       <point />
     </object>
   </objectgroup>

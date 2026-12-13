@@ -22,5 +22,7 @@
 #include "area_southern_mine.h"
 #include "area_sunken_hall.h"
 #include "area_stonehaven.h"
+#include "area_archive_vault.h"
+#include "area_undercroft.h"
 
 #endif

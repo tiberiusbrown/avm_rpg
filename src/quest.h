@@ -97,6 +97,8 @@ QUEST_STATUS quest_status(QUEST_ID id);
 // Starts a not-started quest that defines start(). A started, completed or failed quest is left
 // unchanged. Its start notice offers tracking.
 bool quest_start(QUEST_ID id);
+// When one flag completes a quest and activates its successor, call once after the reward.
+void quest_track_followup(QUEST_ID id);
 char const PROGMEM* quest_title(QUEST_ID id);
 char const PROGMEM* quest_summary(QUEST_ID id);
 char const PROGMEM* quest_objective(QUEST_ID id);

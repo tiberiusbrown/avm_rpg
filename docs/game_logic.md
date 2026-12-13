@@ -1,8 +1,8 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 45`
+**Save format:** `SAVE_VERSION = 46`
 
-**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, The Reader of Marks, Clear the Mine, The Lost Explorer, Cold Iron, Rubbings, and The Fallen Brother.
+**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, The Reader of Marks, Clear the Mine, The Lost Explorer, Cold Iron, Rubbings, The Fallen Brother, and Beneath Stonehaven.
 
 ## 0. Purpose and authority
 
@@ -44,6 +44,8 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | `AREA_STONEHAVEN_INTERIORS` | 15 | House | The insides of nine of Stonehaven's buildings (§7.16, 128x13) |
 | `AREA_STONEHAVEN_FORTRESS` | 16 | House | The Keep at the center of Stonehaven (§7.16, 30x13) |
 | `AREA_MALREC_CELLAR` | 17 | Dungeon | The laboratory under the abbey dormitory (§2.12, 14x15) |
+| `AREA_ARCHIVE_VAULT` | 18 | House | The case behind the stacks (§2.13, 9x6) |
+| `AREA_UNDERCROFT` | 19 | Dungeon | Gates, spikes, and the Keep's storeroom (§2.13, 11x26) |
 
 Each dungeon, the crystal cave, and the runic cave have their own area, map, area header, and passage
 table. A dedicated interior declares `handler_impl::AREA_EXIT<AREA>` for quest guidance across its
@@ -142,8 +144,9 @@ means no identity.
 | `NPC_PELL` | 50 | Fixed character, wandering 16 pixels across, sprite row 1 | `PellStreet`, in the market street. Names Odile |
 | `NPC_DARA` | 51 | Fixed character, wandering 16 pixels up and down, sprite row 13 | `DaraBank`, on the west bank of the river. Names Edda |
 | `NPC_CORIN` | 52 | Fixed character, wandering 16 pixels up and down, sprite row 10 | `CorinBank`, on the east bank of the river. Names Edda |
+| `NPC_IVEN` | 53 | Fixed character, standing, sprite row 2, portrait [2, 3] | `IvenOffice` in the tollkeeper's office. Keeps the key (§2.13) |
 
-`NPC_ID_LIMIT = 53`. Enemy identities start at 53. Identities 224–255 are reserved for manually
+`NPC_ID_LIMIT = 54`. Enemy identities start at 54. Identities 224–255 are reserved for manually
 managed static objects in the live pool.
 
 The keepers, guests and villagers are **fixed characters**: they never yield to the player. A
@@ -182,13 +185,14 @@ frame casts at most one actor, only off screen.
 | `QUEST_RUBBINGS` | 8 | `src/quests/rubbings.h` | `FLAG_RUBBINGS_REPORTED` |
 | `QUEST_READER_OF_MARKS` | 9 | `src/quests/reader_of_marks.h` | `FLAG_READER_REPORTED` |
 | `QUEST_FALLEN_BROTHER` | 10 | `src/quests/fallen_brother.h` | `FLAG_FALLEN_REPORTED` |
+| `QUEST_BENEATH_STONEHAVEN` | 11 | `src/quests/beneath_stonehaven.h` | `FLAG_SEAL_MAP_READ` |
 
-`QUEST_ID_LIMIT = 11`. The Journal lists the tracked quest first, then the other active quests,
+`QUEST_ID_LIMIT = 12`. The Journal lists the tracked quest first, then the other active quests,
 then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
 
-The world flag indices are for save format 45.
+The world flag indices are for save format 46.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -261,23 +265,31 @@ The world flag indices are for save format 45.
 | 210 | `FLAG_RUBBED_QUARRY` | The rubbing scene at the mark on the quarry's terrace ends | As above |
 | 211 | `FLAG_RUBBED_RUINS` | The rubbing scene at the mark among the ruin's stones ends | As above |
 | 212 | `FLAG_RUBBINGS_SHOWN` | Edda reads the four copies against her register | Requires all four copies |
-| 213 | `FLAG_RUBBINGS_REPORTED` | Brother Anselm reads them | Completes the quest; requires `RUBBINGS_SHOWN` |
+| 213 | `FLAG_RUBBINGS_REPORTED` | Brother Anselm reads them | Requires `RUBBINGS_SHOWN`. Completes Rubbings and starts The Fallen Brother |
 | 214 | `FLAG_CUTSCENE_PENDING` | A mark's handler, Ulf's forge conversation or Anselm's reward conversation | The exploration loop plays the scene of the traveler's area, and `story_cutscene_played` clears it (§2.4) |
 | 215 | `FLAG_COLD_IRON_FORGED` | The forging scene ends or is skipped | The fang waits in Ulf's hand; requires `COLD_IRON_ORE`; `COLD_IRON_REPORTED` requires it |
 | 216 | `FLAG_READER_STARTED` | Bram's request after the Watchman's report (`quest_start`) | The Reader of Marks active until `FLAG_READER_REPORTED`; the townspeople of Stonehaven name someone |
 | 217 | `FLAG_READER_ODILE` | Pell names Odile, while asking | The marker leads to the inn; requires `READER_STARTED` |
 | 218 | `FLAG_READER_EDDA` | A townsperson, Odile or the notice names Edda, while asking | The marker leads to the Archive and replaces Odile's; requires `READER_STARTED` |
 | 219 | `FLAG_READER_REPORTED` | The first conversation with Edda | Completes the quest; requires `READER_STARTED` |
-| 220 | `FLAG_FALLEN_STARTED` | Oswin names the stolen book | Requires `RUBBINGS_REPORTED` |
-| 221 | `FLAG_FALLEN_CLUE` | Matthias recalls the footsteps | Requires `FALLEN_STARTED` |
+| 220 | `FLAG_FALLEN_OSWIN` | Oswin names the stolen book | Requires `RUBBINGS_REPORTED` |
+| 221 | `FLAG_FALLEN_CLUE` | Matthias recalls the footsteps | Requires `FALLEN_OSWIN` |
 | 222 | `FLAG_FALLEN_STAIR` | Examine the scratches | Requires `FALLEN_CLUE` |
 | 223 | `FLAG_FALLEN_LIT` | Light the desk lock | Requires `FALLEN_STAIR` |
 | 224 | `FLAG_FALLEN_NOTEBOOK` | Read the notebook | Requires `FALLEN_LIT`. Enables Matthias's recruitment and dismissal record |
-| 225 | `FLAG_FALLEN_REPORTED` | Anselm identifies Venlor | Requires `FALLEN_NOTEBOOK`. Completes the quest |
+| 225 | `FLAG_FALLEN_REPORTED` | Anselm identifies Venlor | Requires `FALLEN_NOTEBOOK`. Completes The Fallen Brother and starts Beneath Stonehaven |
 | 226–237 | `FLAG_MATTHIAS_RECORD_FIRST` + 0–11 | Dismiss Matthias | Level and perk ranks (§5.1). Recruiting him clears the record |
+| 238 | `FLAG_ARCHIVE_OPEN` | Ask Edda for the map | Requires `FALLEN_REPORTED`. Opens the vault |
+| 239 | `FLAG_ARCHIVE_RECEIPT` | Search the vault case | Requires `ARCHIVE_OPEN`. Iven accepts the receipt |
+| 240 | `FLAG_UNDERCROFT_KEY` | Give Iven the receipt | Requires `ARCHIVE_RECEIPT`. Opens the armory door |
+| 241 | `FLAG_SOUTH_GATE_WEDGED` | Finish the first slide | Requires `UNDERCROFT_KEY` |
+| 242 | `FLAG_NORTH_GATE_WEDGED` | Finish the second slide | Requires `SOUTH_GATE_WEDGED`. Both encounters become available |
+| 243 | `FLAG_SEAL_MAP` | Open the storeroom case | Requires both victories. Retracts the spikes |
+| 244 | `FLAG_SEAL_MAP_READ` | Show Edda the map | Requires `SEAL_MAP`. Completes the quest |
+| 245–252 | `FLAG_ENEMY_KEEP_FIRST` + 0–7 | Defeat slots for spawns 40–47 | Bits 245 and 246 require `NORTH_GATE_WEDGED`. Unused bits 247–252 must be zero |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 138`,
-`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 238`. The flag set occupies 30 bytes, two bits of
+`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 253`. The flag set occupies 32 bytes, three bits of
 which are spare.
 The mine's skeleton, goblins, and rats are spawns 30, 31, and 32 (bits 152, 153, and 164).
 Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 the Stone Guardian's (§6.3).
@@ -326,7 +338,9 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current development format, 45. Earlier saves are rejected. Format 45 adds the cellar map,
+  current development format, 46. Earlier saves are rejected. Iven moves enemy identities up by
+  one. Format 46 adds the Archive vault and undercroft, seven quest flags, and eight more defeat
+  slots. The earlier defeat slots retain their indices. Format 45 adds the cellar map,
   two enemy spawns, six quest flags, and Matthias's 12-bit record. Format 44 adds the six townspeople of Stonehaven (`NPC_JOSS`–`NPC_CORIN`),
   which move every enemy identity up by six, `QUEST_READER_OF_MARKS` and four world flags, which
   widen the flag set to 28 bytes. Format 43 adds `NPC_ULF`, `NPC_VOSS` and `NPC_EDDA`, which move
@@ -506,7 +520,8 @@ itself, and the prompt stays hidden during dialog while its timer runs.
 | `CUTSCENE_MINE_MARK` | Pending in `MineMarkingSightRegion` | Trouble Close to Home (§2.5) | `src/logic/cutscene_mark.cpp` |
 | `CUTSCENE_RUIN_SLIME` | Pending outdoors with Garrick present, `GARRICK_AT_RUINS` and no `RUINS_SEEN` | The Missing Watchman (§2.6) | `src/logic/cutscene_mark.cpp` |
 | `CUTSCENE_RUBBING` | Otherwise pending outdoors | A mark's handler, once the paper is in hand (§2.10, §7.17) | `src/logic/cutscene_rubbing.cpp` |
-| `CUTSCENE_FORGING` | `FLAG_CUTSCENE_PENDING` in Stonehaven's rooms | Ulf, taking the ore to his forge (§2.9) | `src/logic/cutscene_forging.cpp` |
+| `CUTSCENE_FORGING` | `FLAG_CUTSCENE_PENDING` in Stonehaven's rooms outside the Archive | Ulf, taking the ore to his forge (§2.9) | `src/logic/cutscene_forging.cpp` |
+| `CUTSCENE_SLIME_AGAIN` | `FLAG_CUTSCENE_PENDING` inside `ArchiveRoomsRegion` | Edda identifies the fifth seal (§2.13) | `src/logic/cutscene_slime.cpp` |
 | `CUTSCENE_COPIES_TAKEN` | `FLAG_CUTSCENE_PENDING` in the abbey's rooms | Brother Anselm, after the reward (§2.10) | `src/logic/cutscene_copies.cpp` |
 
 What each scene records, in `story_cutscene_played`: the rubbing sets the flag of the mark that the
@@ -700,11 +715,11 @@ in hand (§7.17). The quest ends at the abbey, with Brother Anselm at `AnselmDes
 | The reading | Talk to Edda with all four copied, before `RUBBINGS_SHOWN` | `reading`; set `FLAG_RUBBINGS_SHOWN`. She sends the traveler to Anselm |
 | After the reading | Talk to Edda after `RUBBINGS_SHOWN` | `farewell`; no state changes |
 | Anselm before | Talk to Anselm before `RUBBINGS_SHOWN` | His usual words (`dialog::abbey::anselm`) |
-| Anselm reads | Talk to Anselm after `RUBBINGS_SHOWN`, before `RUBBINGS_REPORTED` | `anselm_reads`; set `FLAG_RUBBINGS_REPORTED`; `anselm_asks`; the reward, whose panels show as soon as Anselm hands it over; `anselm_thanks`; set `FLAG_CUTSCENE_PENDING`, and `CUTSCENE_COPIES_TAKEN` follows |
+| Anselm reads | Talk to Anselm after `RUBBINGS_SHOWN`, before `RUBBINGS_REPORTED` | `anselm_reads`; set `FLAG_RUBBINGS_REPORTED`; `anselm_asks`; the reward and The Fallen Brother start notice; `anselm_thanks`; set `FLAG_CUTSCENE_PENDING`, and `CUTSCENE_COPIES_TAKEN` follows |
 | After | Talk to Anselm after `RUBBINGS_REPORTED` and before `FALLEN_NOTEBOOK` | `anselm_after`; no state changes |
 
-The marks may be copied in any order, and the quest gives no other lead: it ends with Anselm asking
-the traveler to say nothing until he has spoken with the abbot.
+The marks may be copied in any order. Anselm's reward starts and tracks The Fallen Brother.
+The objective to talk to Father Oswin survives watching or skipping the scene.
 
 **The rubbing scene** is the same at all four marks, and plays where the traveler stands. The view
 centers on the mark, whose four scorch frames the scene lays itself, and the traveler stands on its
@@ -773,10 +788,11 @@ away: a looping route pins its actor to the pool wherever the traveler is (§7.1
 ### 2.12 `QUEST_FALLEN_BROTHER` — The Fallen Brother
 
 The [dialog](../assets/dialog/fallen_brother.md) and [quest](../src/quests/fallen_brother.cpp)
-follow Rubbings. Each flag in §1.4 requires its predecessor. The Journal tracks the quest from
-Oswin's first request until Anselm's reward. Repeating a conversation never repeats the reward.
+follow Rubbings. Each flag in §1.4 requires its predecessor. Both reports to Anselm use
+the same flag to complete one quest and activate the next. Each calls `quest_track_followup`
+once after the reward. Saves between conversations retain the objective even if untracked.
 
-1. Talk to Oswin outside the church after `RUBBINGS_REPORTED`. He starts and selects the quest.
+1. Follow the marker to `OswinChurchDoor`. Talk to Oswin to set `FALLEN_OSWIN`.
    The marker points to `ChurchDoor`, then `MatthiasPews`. Matthias explains the footsteps.
 2. Follow `DormitoryDoor` to `DormitoryStair` (52,4). Press A facing the scratches after the clue.
    The stair stays open. Walk onto it to enter at `MalrecCellarSpawn`, facing north. Walking south
@@ -789,10 +805,47 @@ Oswin's first request until Anselm's reward. Repeating a conversation never repe
 4. From now on, talk to Matthias at the pews to recruit him (§5.1). Declining, a full party,
    and dismissal all leave the offer available. His presence and both fights are optional.
 5. The arrow leads out of the cellar and dormitory, through `ScriptoriumDoor`, and to
-   `AnselmDesk`. Talk to Anselm for **35 XP per party member and 70 G** once. He directs Alden
-   to Edda. Her Archive reply ends the available story. The map search belongs to quest 8.
+   `AnselmDesk`. Talk to Anselm for **35 XP per party member and 70 G** once. His report starts
+   and tracks Beneath Stonehaven (§2.13).
 
 See [debug starts](content_authoring.md#debug-starts) for each step and both party sizes.
+
+### 2.13 `QUEST_BENEATH_STONEHAVEN` — Beneath Stonehaven
+
+[Quest logic](../src/quests/beneath_stonehaven.cpp) · [Dialog](../assets/dialog/beneath_stonehaven.md) · [Debug starts](content_authoring.md#debug-starts)
+
+1. After `FALLEN_REPORTED`, follow the marker to `ArchiveDoor`, then `EddaTable`.
+   Ask Edda for the map to unlock the vault.
+   Press A at `ArchiveVaultDoor` (6,1) behind the stacks. Search `ArchiveVaultCase` for the
+   receipt. The case stays open. Edda can explain where to find the quartermaster.
+2. At `TollkeeperDoor`, go inside and talk to Iven at `IvenOffice` (70,3).
+   With Voss in the party, the boots exchange plays before the key changes hands, once.
+3. Enter `KeepDoor`, go east, and press A at `UndercroftDoor` (25,6) behind the counter.
+   Each inner door answers "Locked." before its flag. Walking south through either inner exit
+   returns one tile south of that door. Both interiors disable saving. The vault plays
+   `MUSIC_PEACEFUL` and the undercroft plays `MUSIC_CAVE`.
+4. The marker leads to each stone in turn, then to the rat group, the ghost group, and the case.
+   Defeat both groups in either order. Press A at `UndercroftCase` to take the map.
+   Receipt, key, and map need no inventory slots. Both gates stay wedged on return visits.
+5. Return to Edda for **40 XP per party member and 80 G** once. The reward panels precede
+   `CUTSCENE_SLIME_AGAIN`. At Venlor, Malrec summons a slime. Watching or skipping returns
+   Alden to the Archive with the quest complete. Edda repeats the directions to Tamsin.
+   The bridge and the journey home remain future content.
+
+**Undercroft mechanisms.** The [area handlers](../src/logic/area_undercroft.h) use the
+shared obstacle clock. A stone fills the approach to each portcullis and lights up while
+the bars are raised. Face north and press A
+during phases 0–127 of that gate's cycle (rate 384 south, 512 north, zero delay). The
+[slide](../src/logic/undercroft.cpp) reserves the destination and moves a manual stone actor
+one pixel per tick for 16 ticks. Transient bytes 0 and 1 hold south and north progress.
+The bars stay raised throughout. The end of the slide sets the corresponding permanent flag.
+
+The traps at `UndercroftSouthTrap` and `UndercroftNorthTrap` use the crystal cave's
+[spike rules](../src/logic/spikes.h) and animation at 1.5 times the speed (rate 384).
+They run half a cycle apart, with safe ground between them. All three states are walkable.
+Raised spikes (phases 0–95) defeat the traveler on foot overlap. The holes are safe while
+resting (96–207) and while the tips rattle (208–255, 32 ticks). The rattle and thrust
+sound within five columns and four rows. Both traps stay down after the map is taken.
 
 ## 3. NPC conversations and signs
 
@@ -1342,21 +1395,21 @@ boards (§6.3).
 ### 6.3 Authored map encounters (catalog order is save-sensitive)
 
 The catalog is `VillageEnemies`, `SouthRoadEnemies`, `StoneGuardianEnemies`, `CountrysideEnemies`,
-`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, and `RuinEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
+`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, and `UndercroftEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
 Except where listed, battles use the world boards. Victory gives the ordinary rewards from §6.1.
 
 | Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
 |---|---|---|---|---|
-| **0 / 53** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
-| **1 / 54** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
-| **2 / 55** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
-| **3 / 56** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
-| **4 / 57** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
-| **5 / 58** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
-| **6 / 59** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
-| **7 / 60** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
-| **8 / 61** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
-| **9 / 62** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
+| **0 / 54** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
+| **1 / 55** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
+| **2 / 56** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
+| **3 / 57** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
+| **4 / 58** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
+| **5 / 59** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
+| **6 / 60** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
+| **7 / 61** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
+| **8 / 62** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
+| **9 / 63** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
 
 The following encounters are available with `FLAG_TROUBLE_REPORTED` north of the Stone Guardian
 and with `FLAG_STONE_GUARDIAN_DEFEATED` to the south. All use `RESPAWN_REMEMBER`. Each has one map
@@ -1367,43 +1420,43 @@ actor, using the sprite of the first enemy listed. It moves at `SPEED_NORMAL` an
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **10 / 63** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
-| **11 / 64** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
-| **12 / 65** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
-| **13 / 66** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
-| **14 / 67** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
-| **15 / 68** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
-| **16 / 69** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
-| **17 / 70** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
-| **18 / 71** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
-| **19 / 72** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
-| **20 / 73** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
-| **21 / 74** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
-| **22 / 75** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
-| **23 / 76** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
-| **24 / 77** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
-| **25 / 78** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
-| **26 / 79** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
-| **27 / 80** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
-| **28 / 81** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
-| **29 / 82** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
+| **10 / 64** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
+| **11 / 65** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
+| **12 / 66** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
+| **13 / 67** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
+| **14 / 68** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
+| **15 / 69** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
+| **16 / 70** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
+| **17 / 71** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
+| **18 / 72** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
+| **19 / 73** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
+| **20 / 74** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
+| **21 / 75** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
+| **22 / 76** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
+| **23 / 77** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
+| **24 / 78** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
+| **25 / 79** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
+| **26 / 80** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
+| **27 / 81** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
+| **28 / 82** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
+| **29 / 83** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
 
 The southern mine's three encounters (§7.13) are available from the start of the game, all with
 `RESPAWN_NEVER`, and use the cave boards (`BATTLEFIELDS_CAVE`). Each has one map actor.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **30 / 83** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
-| **31 / 84** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
-| **32 / 85** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
+| **30 / 84** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
+| **31 / 85** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
+| **32 / 86** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
 
 The sunken hall's two spiders (§7.14) are one group: one battle against `ENEMY_GIANT_SPIDER` ×2 on
 the dungeon boards (`BATTLEFIELDS_DUNGEON`), `RESPAWN_NEVER`. Both actors chase.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **33 / 86** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
-| **34 / 87** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
+| **33 / 87** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
+| **34 / 88** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
 
 Spawn 35 is the duel with Voss (§6.5). It has no map actor and is never available as an encounter
 of its own: `veteran_talk` starts it by `encounter_contact`. Spawn 36 is the creatures of the
@@ -1412,11 +1465,13 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **35 / 88** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
-| **36 / 89** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
-| **37 / 90** | `RuinsMark` | No map actor, triggered by the ruin scene (§2.6), `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, world boards |
-| **38 / 91** | `MalrecCellarSlime` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, dungeon boards |
-| **39 / 92** | `MalrecCellarEye` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_FLOATING_EYE` ×1, dungeon boards |
+| **35 / 89** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
+| **36 / 90** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
+| **37 / 91** | `RuinsMark` | No map actor, triggered by the ruin scene (§2.6), `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, world boards |
+| **38 / 92** | `MalrecCellarSlime` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, dungeon boards |
+| **39 / 93** | `MalrecCellarEye` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_FLOATING_EYE` ×1, dungeon boards |
+| **40 / 94** | `UndercroftRat` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Three giant rats, dungeon boards |
+| **41 / 95** | `UndercroftGhost` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost and giant bat, dungeon boards |
 
 Careful-player win rates for the spiders on the dungeon boards, from `tools/simulate_balance.py
 --enemies giant_spider+giant_spider --fields
@@ -1431,7 +1486,7 @@ skeleton 100%, the goblins 93% and the rats 80%; with no equipment, 100%, 62% an
 Garrick at level 1, every state wins every fight.
 
 A **group** fights as one battle whichever member is met: victory sets every member's defeat bit and
-removes all of them (`defeat_enemy_group`). The save reserves 40 defeat bits in the three ranges in
+removes all of them (`defeat_enemy_group`). The save reserves 48 defeat bits in the four ranges in
 §1.4. A battle begins when
 a hostile actor comes within a tile of the player: its position and the player's differ by at most
 16 pixels (`ENEMY_CONTACT_RANGE`) along both axes, whichever of the two moved. A solid tile between
@@ -2036,12 +2091,10 @@ the south road. Its twenty-four doors are all placed. Ten open and fourteen stay
 - **Doors that open.** Facing the door and pressing A enters, at any time, and walking onto the
   exit returns in front of the door (§1.1). Nine buildings are rooms of
   `AREA_STONEHAVEN_INTERIORS` (`assets/maps/stonehaven_interiors.tmx`, the house tileset); the Keep
-  is the whole of `AREA_STONEHAVEN_FORTRESS` (`assets/maps/stonehaven_fortress.tmx`). The furnishings
-  are scenery: none responds to A or changes state, and no bed rests the party. Three rooms have a
-  resident: Ulf in the smithy (§2.9), Voss in the veteran's rooms (§6.5) and Edda in the Archive
-  (§2.10, §2.11). The Town Hall's council table (`TownHallNotice`, the object at (23, 8) of
-  `AREA_STONEHAVEN_INTERIORS`) holds the notice of §2.11, which a traveler reads with A. Every other
-  room is empty.
+  is the whole of `AREA_STONEHAVEN_FORTRESS` (`assets/maps/stonehaven_fortress.tmx`). Four rooms have residents. Ulf works in the smithy (§2.9), Voss lives in the veteran's rooms
+  (§6.5), Edda works in the Archive (§2.10–2.13), and Iven minds the tollkeeper's office (§2.13).
+  The Town Hall's council table (`TownHallNotice` at 23,8) holds the notice of §2.11.
+  The locked doors in the Archive and armory open during Beneath Stonehaven.
 
   | Building | Door (column, row) | Inside |
   |---|---|---|
@@ -2049,7 +2102,7 @@ the south road. Its twenty-four doors are all placed. Ten open and fourteen stay
   | `TownHall` | 104, 112 | A stone hall with a council table and benches, and a wood-paneled office above it |
   | `Smithy` | 86, 116 | A stone room with a fireplace forge, a counter, a worktable, and barrels. Ulf stands behind the counter at `UlfForge` |
   | `Apothecary` | 98, 113 | A tiled shop with a counter, herbs, and a cauldron |
-  | `Tollkeeper` | 108, 87 | A small office with a bed, a record table, and a stove |
+  | `Tollkeeper` | 108, 87 | Iven keeps receipts in the small office with a bed, a record table, and a stove |
   | `Fisher` | 109, 110 | A one-room home with a bed, a table, and barrels |
   | `Veteran` | 86, 94 | A bed, a survey table, a chest, and a trophy on the wall. Voss stands in the room at `VossQuarters`, clear of the door |
   | `Cooper` | 80, 101 | A workshop with two beds, a stove, a counter, and barrels |

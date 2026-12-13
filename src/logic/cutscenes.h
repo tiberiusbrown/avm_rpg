@@ -7,6 +7,8 @@
 // The opening of a new game, before the first exploration: a hooded figure calls creatures into
 // the world.
 bool cutscene_opening();
+// The map has been read. Malrec makes another attempt at a dragon.
+bool cutscene_slime_again();
 
 // The first burn flashes at the mine. At the ruin a slime comes through.
 bool cutscene_mark(bool ruin);

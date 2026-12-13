@@ -25,7 +25,8 @@ by_symbol = {m.symbol: m for m in maps}
 assert set(by_symbol) == {
     "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "LASER_VAULT",
     "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE", "BARN", "BARN_CELLAR", "SOUTHERN_MINE",
-    "SUNKEN_HALL", "ABBEY_INTERIORS", "STONEHAVEN_INTERIORS", "STONEHAVEN_FORTRESS", "MALREC_CELLAR"}
+    "SUNKEN_HALL", "ABBEY_INTERIORS", "STONEHAVEN_INTERIORS", "STONEHAVEN_FORTRESS", "MALREC_CELLAR",
+    "ARCHIVE_VAULT", "UNDERCROFT"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -1544,7 +1545,7 @@ INTERIOR_TILESETS = {
         },
     },
     "dungeon": {
-        "named": 151,
+        "named": 154,
         "walkable": {
             "ARCHWAY", "BARS_DOOR_OPEN", "BLOCK_LOWERED", "BONES",
             "CARPET_BOTTOM", "CARPET_BOTTOM_LEFT", "CARPET_BOTTOM_RIGHT", "CARPET_CENTER",
@@ -1554,7 +1555,8 @@ INTERIOR_TILESETS = {
             "LADDER_UP", "PRESSURE_PLATE", "PRESSURE_PLATE_DOWN", "PUDDLE",
             "RUNE", "RUNE_LIT", "SAW_RAIL_EAST", "SAW_RAIL_HORIZONTAL", "SAW_RAIL_NORTH",
             "SAW_RAIL_SOUTH", "SAW_RAIL_VERTICAL", "SAW_RAIL_WEST", "SPIKES_DOWN", "STAIRS_DOWN",
-            "STAIRS_UP", "TRAPDOOR",
+            "STAIRS_UP", "TIMED_SPIKES_DOWN", "TIMED_SPIKES_UP", "TIMED_SPIKES_WARNING",
+            "TRAPDOOR",
         }
         # The ritual circle is flat paint on the floor. Its four corner cells are plain floor.
         | {f"RITUAL_R{row}C{col}" for row in range(5) for col in range(7)
@@ -1626,6 +1628,7 @@ ALIKE = (
     ("PRESSURE_PLATE", "PRESSURE_PLATE_DOWN"),
     ("MIRROR_SLASH", "MIRROR_BACKSLASH"),
     ("SPIKES_DOWN", "SPIKES_WARNING", "SPIKES_UP"),
+    ("TIMED_SPIKES_DOWN", "TIMED_SPIKES_WARNING", "TIMED_SPIKES_UP"),
     ("PULSE_CRYSTAL", "PULSE_CRYSTAL_CHARGING"),
     ("STONE_FIXED", "STONE_PHASING", "STONE_CRACKING"),
 )
@@ -1929,6 +1932,23 @@ def dungeon_tile(x, y):
         return None
     return dungeons.tiles[dungeons.data[y * dungeons.width + x]]
 
+
+# Even with the bars raised, the stone on their approach is a barrier. Neither that
+# stone nor a single raised spike tile can be skirted by a partial-tile sidestep.
+crypt = by_symbol["UNDERCROFT"]
+crypt_spawn = position("UndercroftSpawn")
+crypt_goal = position("UndercroftCase")
+crypt_goal = (crypt_goal[0], crypt_goal[1] + 1)
+passage = {position("Undercroft" + name) for name in
+           ("SouthGate", "NorthGate", "SouthStone", "NorthStone")}
+assert crypt_goal in standing_tiles(Ground(crypt, opened=passage).walk(crypt_spawn))
+for name in ("SouthStone", "NorthStone", "SouthTrap", "NorthTrap"):
+    blocked = {position("Undercroft" + name)}
+    route = Ground(crypt, opened=passage - blocked, blocked=blocked)
+    assert crypt_goal not in standing_tiles(route.walk(crypt_spawn)), name
+vault_room = by_symbol["ARCHIVE_VAULT"]
+vx, vy = position("ArchiveVaultCase")
+assert (vx, vy + 1) in standing_tiles(Ground(vault_room).walk(position("ArchiveVaultSpawn")))
 
 # Both cellar rooms, including the arch between them, can be traversed before the lock opens.
 lab = by_symbol["MALREC_CELLAR"]

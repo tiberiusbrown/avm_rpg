@@ -1,0 +1,110 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="11" height="26" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="17">
+  <properties>
+    <property name="area_id" type="int" value="19" />
+    <property name="symbol" type="string" value="UNDERCROFT" />
+    <property name="spawn" type="string" value="UndercroftSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/dungeon.tsx" />
+  <layer id="1" name="Ground" width="11" height="26">
+    <data encoding="csv">
+4,17,22,17,65,70,17,17,22,17,3,
+4,61,62,37,37,59,37,38,72,72,3,
+4,37,38,37,37,38,38,37,37,38,3,
+4,37,38,38,37,37,38,37,37,38,3,
+4,38,37,39,37,37,38,38,38,61,3,
+4,62,37,38,37,38,37,37,38,37,3,
+4,62,61,37,37,37,37,37,37,37,3,
+4,17,22,17,65,22,17,71,17,17,3,
+4,58,38,37,37,37,37,122,38,51,3,
+4,37,38,37,37,38,39,37,37,38,3,
+4,37,38,38,37,37,38,37,37,38,3,
+4,64,37,37,37,37,38,38,38,57,3,
+4,17,22,17,33,17,17,22,65,17,3,
+4,51,37,37,136,37,37,37,37,37,3,
+4,37,37,38,37,38,37,38,37,48,3,
+4,17,22,17,33,17,65,22,17,17,3,
+4,51,38,37,136,38,38,37,37,51,3,
+4,37,38,38,37,37,38,37,37,38,3,
+4,38,37,37,37,37,38,38,58,37,3,
+4,17,17,71,17,74,17,22,65,17,3,
+4,51,37,122,37,37,37,37,61,62,3,
+4,37,37,38,37,38,37,38,37,37,3,
+4,38,39,37,37,37,39,38,38,38,3,
+4,37,38,37,37,38,38,37,37,38,3,
+4,64,38,38,37,37,38,37,37,51,3,
+10,2,2,2,2,14,2,2,2,2,9
+</data>
+  </layer>
+  <objectgroup id="3" name="Companion Exclusions" color="#ff0000">
+    <object id="13" x="48" y="304" width="16" height="48" />
+    <object id="14" x="112" y="112" width="16" height="48" />
+    <object id="15" x="64" y="208" width="16" height="16" />
+    <object id="16" x="64" y="256" width="16" height="16" />
+  </objectgroup>
+  <objectgroup id="2" name="Logic" color="#0080ff">
+    <object id="1" name="UndercroftExit" x="88" y="408">
+      <properties>
+        <property name="handler" value="take_passage" />
+      </properties>
+      <point />
+    </object>
+    <object id="2" name="UndercroftSpawn" x="88" y="392">
+      <point />
+    </object>
+    <object id="3" name="UndercroftInstructions" x="88" y="312">
+      <properties>
+        <property name="handler" value="show_message" />
+      </properties>
+      <point />
+    </object>
+    <object id="4" name="UndercroftSouthGate" x="56" y="312">
+      <properties>
+        <property name="handler" value="falling_gate" />
+      </properties>
+      <point />
+    </object>
+    <object id="5" name="UndercroftSouthStone" x="56" y="328">
+      <properties>
+        <property name="handler" value="gate_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="6" name="UndercroftNorthGate" x="120" y="120">
+      <properties>
+        <property name="handler" value="falling_gate" />
+      </properties>
+      <point />
+    </object>
+    <object id="7" name="UndercroftNorthStone" x="120" y="136">
+      <properties>
+        <property name="handler" value="gate_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="8" name="UndercroftSouthTrap" x="72" y="264">
+      <properties>
+        <property name="handler" value="undercroft_spikes" />
+      </properties>
+      <point />
+    </object>
+    <object id="9" name="UndercroftNorthTrap" x="72" y="216">
+      <properties>
+        <property name="handler" value="undercroft_spikes" />
+      </properties>
+      <point />
+    </object>
+    <object id="10" name="UndercroftRat" x="56" y="56">
+      <point />
+    </object>
+    <object id="11" name="UndercroftGhost" x="120" y="72">
+      <point />
+    </object>
+    <object id="12" name="UndercroftCase" x="88" y="24">
+      <properties>
+        <property name="handler" value="undercroft_case" />
+      </properties>
+      <point />
+    </object>
+  </objectgroup>
+</map>

@@ -27,6 +27,7 @@ from generate_assets import (
     collision_pixel_solid,
     draw_world_map_buildings,
     export_world,
+    face_sprite_lines,
     generate,
     load_tilesets,
     load_world,
@@ -612,7 +613,7 @@ class Pipeline(unittest.TestCase):
         image = Image.new("RGBA", (64, rows * 32), (0, 0, 0, 255))
         image.putpixel((0, 32), (255, 255, 255, 255))
         image.save(path)
-        source = generate(self.root)["sprites.cpp"]
+        source = "\n".join(face_sprite_lines(self.root))
         self.assertIn(f"FACE_ROW_COUNT = {rows};", source)
         self.assertNotIn("static_assert(NPC_ID_LIMIT", source)
         present = re.search(r"FACE_PRESENT\[\] = \{([^}]*)\}", source).group(1).split(", ")
@@ -622,7 +623,7 @@ class Pipeline(unittest.TestCase):
         # A portrait that is all black counts as absent.
         image.paste(Image.new("RGBA", (64, 32), (0, 0, 0, 255)), (0, 32))
         image.save(path)
-        edited = re.search(r"FACE_PRESENT\[\] = \{([^}]*)\}", generate(self.root)["sprites.cpp"])
+        edited = re.search(r"FACE_PRESENT\[\] = \{([^}]*)\}", "\n".join(face_sprite_lines(self.root)))
         self.assertEqual(edited.group(1).split(", ")[1], "0")
 
     def test_face_catalog_does_not_supply_dialog_portraits(self):

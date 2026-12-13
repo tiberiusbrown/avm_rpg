@@ -225,8 +225,9 @@ place is caught only by a behavioral test.
    add the file to `RULES` and to the files that `FIXTURE_RULES` leaves out in `CMakeLists.txt`.
    Call the functions from `src/logic/story.cpp`. See [story functions](#story-functions).
 7. Add tests in `tests/test_story.cpp`, and run `ctest` for `story` and `quest_validation`.
-8. If the quest is started from a conversation, call `quest_start` from that conversation. If it
-   reacts to one, subscribe with `NpcTalked` and emit the event from its handler.
+8. For a conversation that starts a quest, call `quest_start` unless a previous quest's completion
+   already activates it (see [rewards and notifications](#rewards-and-notifications)). For a quest
+   reacting to a conversation, subscribe with `NpcTalked` and emit the event from its handler.
 
 Keep a quest's progress in game flags, so that it is saved and restored with the rest of the game.
 A quest that reacts to a flag change should subscribe with `FlagChanged`, not poll each frame.
@@ -266,6 +267,12 @@ level-ups from awarding party XP. Exploration presents quest panels in transitio
 order after dialog closes, followed by any level-up notice. A conversation in which a character
 hands over the reward calls `story_show_rewards()` right after the award, which closes the dialog
 and shows the waiting panels before the next line. Put the lines that follow in a beat of their own.
+
+When a report ends one quest and starts the next, derive both statuses from the report flag.
+Call `quest_track_followup(next)` once between `quest_award_reward` and `story_show_rewards`.
+It selects the active successor and queues its start panel after the reward. Give the successor
+a first objective that leads to the next conversation. For example, Anselm's notebook report
+starts Beneath Stonehaven, and Edda advances it by unlocking the vault.
 
 Three panels (`QUEST_NOTICE_CAPACITY`) can wait at once. A start or completion beyond that is
 not announced; the quest still changes and its reward still applies, and level-ups are always

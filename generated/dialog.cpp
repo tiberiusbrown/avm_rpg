@@ -107,6 +107,121 @@ void cuthbert() {
 
 } // namespace abbey
 
+namespace beneath_stonehaven {
+
+void unlock() {
+    ::dialog_show(NPC_EDDA, F("Here we are. The vault's open. Straight through the arch behind "
+                              "me, then the door between the lamps."));
+    ::dialog_show(NPC_EDDA, F("The long case against the back wall. Clean hands, please."));
+}
+
+void receipt() {
+    ::dialog_show(NPC_ALDEN, F("It's empty. Wait, there's a slip of paper."));
+    ::dialog_show(NPC_ALDEN, F("\"One map, five seals. Removed to the Keep's undercroft on "
+                               "account of rain. Received by Iven, Quartermaster.\""));
+    ::dialog_show(NPC_ALDEN, F("\"Condition on receipt: slightly damp.\""));
+}
+
+void empty() {
+    ::dialog_show(NPC_ALDEN, F("Just the mark where the paper lay."));
+}
+
+void lead() {
+    ::dialog_show(NPC_EDDA, F("Oh, that leak. We had a bucket under it for so long someone gave "
+                              "it a shelf number."));
+    ::dialog_show(NPC_EDDA, F("Iven minds the tollkeeper's office now. Northeast of the Keep."));
+}
+
+void greeting() {
+    ::dialog_show(NPC_IVEN, F("If you're here about the toll, you'll want Dara. If you've paid "
+                              "it and want proof, you've come to the right man."));
+}
+
+void request() {
+    ::dialog_show(NPC_ALDEN, F("Did you move a map of the five seals to the Keep?"));
+    ::dialog_show(NPC_IVEN, F("I might have. Have you got a receipt?"));
+    ::dialog_show(NPC_ALDEN, F("Yes."));
+    ::dialog_show(NPC_IVEN, F("Oh, splendid. Nobody ever does."));
+}
+
+void boots() {
+    ::dialog_show(NPC_VOSS, F("While you're looking, Iven, you owe me a pair of boots."));
+    ::dialog_show(NPC_IVEN, F("You signed for a pair thirty years ago."));
+    ::dialog_show(NPC_VOSS, F("I signed for the left one."));
+    ::dialog_show(NPC_IVEN, F("And the right?"));
+    ::dialog_show(NPC_VOSS, F("You're wearing it."));
+}
+
+void key() {
+    ::dialog_show(NPC_IVEN, F("Here. The key to the undercroft. Enter the Keep and turn right at "
+                              "the long tables. The door's behind the armory counter."));
+    ::dialog_show(NPC_IVEN, F("Push a stone under each gate when it rises. Watch the spikes. And "
+                              "if anything in the storeroom squeaks, it isn't the hinges."));
+}
+
+void waiting() {
+    ::dialog_show(NPC_IVEN, F("East wing of the Keep, behind the counter. Mind the spikes."));
+}
+
+void returned() {
+    ::dialog_show(NPC_IVEN, F("I'll need a receipt for that map."));
+    ::dialog_show(NPC_ALDEN, F("Can you give me a receipt for the receipt?"));
+    ::dialog_show(NPC_IVEN, F("I was hoping you'd ask."));
+}
+
+void bars() {
+    ::dialog_show(NPC_ALDEN, F("I can slide this under the gate when the bars lift."));
+}
+
+void guard() {
+    ::dialog_show(NPC_ALDEN, F("I'd better clear the room before I unroll anything."));
+}
+
+void dry() {
+    ::dialog_show(NPC_ALDEN, F("The map! Dry as a bone. Even the ink's good."));
+    ::dialog_show(NPC_ALDEN, F("\"One bucket, badly rusted.\" He's put a receipt in here, too."));
+}
+
+void reading() {
+    ::dialog_show(NPC_EDDA, F("Hold that corner down. Now, here's the fifth seal."));
+    ::dialog_show(NPC_EDDA, F("A small lake. A clearing. An old mine with two torches beside the "
+                              "entrance."));
+    ::dialog_show(NPC_ALDEN, F("Wait a minute..."));
+    ::dialog_show(NPC_EDDA, F("You know the place?"));
+    ::dialog_show(NPC_ALDEN, F("That's practically in my backyard!"));
+    ::dialog_show(NPC_ALDEN, F("There's a burn by that mine. I saw it myself."));
+    ::dialog_show(NPC_EDDA, F("Look at the depth marked here. The seal is well below the "
+                              "clearing. Malrec's already tried to get at it from above."));
+    ::dialog_show(NPC_EDDA, F("You can still beat him home."));
+}
+
+void road() {
+    ::dialog_show(NPC_EDDA, F("Take the north road. Cross the river, then bear west when the "
+                              "paving runs out."));
+    ::dialog_show(NPC_ALDEN, F("That brings me to the wrong bank."));
+    ::dialog_show(NPC_EDDA, F("Yes. Tamsin is doing something about that."));
+}
+
+void boast() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Four seals broken! One more, and I shall have enough "
+                                       "monsters to conquer the world!"));
+}
+
+void dragon() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("And this time, I shall summon a DRAGON!"));
+}
+
+void slime() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("I am beginning to dislike you."));
+}
+
+void keep() {
+    ::dialog_show(NPC_EDDA, F("You have the key? Good. Try the armory in the east wing of the "
+                              "Keep."));
+}
+
+} // namespace beneath_stonehaven
+
 namespace bram {
 
 void blocked() {

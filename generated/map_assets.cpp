@@ -1766,6 +1766,34 @@ constexpr uint8_t PROGMEM MALREC_CELLAR_TILES[] = {
     1, 8,
 };
 constexpr Area PROGMEM MALREC_CELLAR_AREA{14, 15, 2, 4, MALREC_CELLAR_TILES, {96, 208}};
+constexpr uint8_t PROGMEM ARCHIVE_VAULT_TILES[] = {
+    3, 55, 56, 24, 36, 24, 56, 55, 2, 3, 103, 103, 71, 122, 71, 103,
+    103, 2, 3, 71, 70, 71, 70, 71, 70, 71, 2, 3, 119, 71, 70, 71,
+    70, 71, 119, 2, 3, 102, 70, 71, 76, 71, 70, 102, 2, 9, 1, 1,
+    1, 13, 1, 1, 1, 8,
+};
+constexpr Area PROGMEM ARCHIVE_VAULT_AREA{9, 6, 2, 2, ARCHIVE_VAULT_TILES, {64, 64}};
+constexpr uint8_t PROGMEM UNDERCROFT_TILES[] = {
+    3, 16, 21, 16, 64, 69, 16, 16, 21, 16, 2, 3, 60, 61, 36, 36,
+    58, 36, 37, 71, 71, 2, 3, 36, 37, 36, 36, 37, 37, 36, 36, 37,
+    2, 3, 36, 37, 37, 36, 36, 37, 36, 36, 37, 2, 3, 37, 36, 38,
+    36, 36, 37, 37, 37, 60, 2, 3, 61, 36, 37, 36, 37, 36, 36, 37,
+    36, 2, 3, 61, 60, 36, 36, 36, 36, 36, 36, 36, 2, 3, 16, 21,
+    16, 64, 21, 16, 70, 16, 16, 2, 3, 57, 37, 36, 36, 36, 36, 121,
+    37, 50, 2, 3, 36, 37, 36, 36, 37, 38, 36, 36, 37, 2, 3, 36,
+    37, 37, 36, 36, 37, 36, 36, 37, 2, 3, 63, 36, 36, 36, 36, 37,
+    37, 37, 56, 2, 3, 16, 21, 16, 32, 16, 16, 21, 64, 16, 2, 3,
+    50, 36, 36, 135, 36, 36, 36, 36, 36, 2, 3, 36, 36, 37, 36, 37,
+    36, 37, 36, 47, 2, 3, 16, 21, 16, 32, 16, 64, 21, 16, 16, 2,
+    3, 50, 37, 36, 135, 37, 37, 36, 36, 50, 2, 3, 36, 37, 37, 36,
+    36, 37, 36, 36, 37, 2, 3, 37, 36, 36, 36, 36, 37, 37, 57, 36,
+    2, 3, 16, 16, 70, 16, 73, 16, 21, 64, 16, 2, 3, 50, 36, 121,
+    36, 36, 36, 36, 60, 61, 2, 3, 36, 36, 37, 36, 37, 36, 37, 36,
+    36, 2, 3, 37, 38, 36, 36, 36, 38, 37, 37, 37, 2, 3, 36, 37,
+    36, 36, 37, 37, 36, 36, 37, 2, 3, 63, 37, 37, 36, 36, 37, 36,
+    36, 50, 2, 9, 1, 1, 1, 1, 13, 1, 1, 1, 1, 8,
+};
+constexpr Area PROGMEM UNDERCROFT_AREA{11, 26, 2, 7, UNDERCROFT_TILES, {80, 384}};
 constexpr uint16_t PROGMEM TILE_COLLISION[] = {
     65535, 65280, 37887, 65520, 65295, 65535, 0, 0, 0, 0, 0, 0, 65280, 65535, 65535, 65535,
     61680, 65535, 3855, 61695, 4095, 65535, 0, 0, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
@@ -1807,7 +1835,7 @@ constexpr uint16_t PROGMEM TILE_COLLISION[] = {
     0, 0, 0, 0, 0, 0, 65535, 65535, 65535, 37830, 37830, 37830, 65478, 65535, 65478, 65535,
     0, 0, 0, 37830, 65478, 37830, 37830, 65535, 37830, 37830, 37830, 37830, 37830, 37830, 37830, 37830,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
-    65535, 0, 0, 0, 0, 0, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
+    65535, 0, 0, 0, 0, 0, 65535, 0, 0, 0, 65535, 65535, 65535, 65535, 65535, 65535,
     0, 0, 0, 0, 0, 0, 0, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
     0, 0, 0, 0, 0, 0, 0, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
     0, 0, 0, 0, 0, 0, 0, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535, 65535,
@@ -1939,7 +1967,7 @@ constexpr uint8_t PROGMEM TILE_COMPANION_BLOCKED[] = {
     0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1,
-    1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1, 1, 1, 1, 1, 1,
     0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1,
@@ -2101,15 +2129,15 @@ bool tile_portal(uint8_t tile) {
     return false;
 }
 #if !defined(RPG_AVM) || defined(RPG_FIXTURE_MAPS)
-static Area const PROGMEM* area_overrides[18];
+static Area const PROGMEM* area_overrides[20];
 void world_area_override(uint8_t id, Area const PROGMEM* area) {
-    if(id >= 1 && id <= 17)
+    if(id >= 1 && id <= 19)
         area_overrides[id] = area;
 }
 #endif
 Area const PROGMEM* world_area(uint8_t id) {
 #if !defined(RPG_AVM) || defined(RPG_FIXTURE_MAPS)
-    if(id >= 1 && id <= 17 && area_overrides[id])
+    if(id >= 1 && id <= 19 && area_overrides[id])
         return area_overrides[id];
 #endif
     switch(id) {
@@ -2130,6 +2158,8 @@ Area const PROGMEM* world_area(uint8_t id) {
         case 15: return &STONEHAVEN_INTERIORS_AREA;
         case 16: return &STONEHAVEN_FORTRESS_AREA;
         case 17: return &MALREC_CELLAR_AREA;
+        case 18: return &ARCHIVE_VAULT_AREA;
+        case 19: return &UNDERCROFT_AREA;
         default: return nullptr;
     }
 }
@@ -2278,6 +2308,13 @@ static constexpr uint8_t PROGMEM MALREC_CELLAR_COMPANION_EXCLUSION_CELLS[] = {
     1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
     1, 1, 1, 1, 1, 1, 1, 1,
 };
+static constexpr uint8_t PROGMEM UNDERCROFT_COMPANION_EXCLUSION_CELLS[] = {
+    0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0,
+    0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0,
+    0, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0,
+};
 constexpr CompanionExclusionMap PROGMEM COMPANION_EXCLUSIONS[] = {
     {},
     {24, 12, 5, 4, OUTDOOR_COMPANION_EXCLUSION_CELLS},
@@ -2297,4 +2334,6 @@ constexpr CompanionExclusionMap PROGMEM COMPANION_EXCLUSIONS[] = {
     {},
     {},
     {1, 1, 12, 6, MALREC_CELLAR_COMPANION_EXCLUSION_CELLS},
+    {},
+    {3, 7, 5, 15, UNDERCROFT_COMPANION_EXCLUSION_CELLS},
 };

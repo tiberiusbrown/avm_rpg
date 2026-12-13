@@ -341,13 +341,17 @@ their own, all but the first on a map of their own.
 The player collides with their 16x16 square, and puzzle logic moves them tile by tile. See
 [static objects](docs/essential_npcs.md#static-objects).
 
-After Rubbings, talk to Oswin outside the abbey church to start **The Fallen Brother**.
+Finishing Rubbings starts **The Fallen Brother** and points you to Oswin outside the abbey church.
 Explore Malrec's cellar, recover his notebook, and recruit Brother Matthias at the pews.
 [Debug starts](docs/content_authoring.md#debug-starts) cover each step.
 
-**This development build requires save version 45.** Dismissed companions' records keep
+Showing Anselm the notebook starts **Beneath Stonehaven**. Follow the marker to Edda
+at the Stonehaven Archive and ask for the map. Voss
+has a score to settle with Iven if you bring him to the tollkeeper's office.
+
+**This development build requires save version 46.** Dismissed companions' records keep
 their level and perk ranks.
-The live, pointer-free `Game` struct is saved directly from AVM's `.saved` prefix, including 40 defeated-enemy
+The live, pointer-free `Game` struct is saved directly from AVM's `.saved` prefix, including 48 defeated-enemy
 bits, the shared two-byte respawn countdown and the 64 transient bits of the current visit to an
 interior. Validation checks the countdown,
 unused flag bits, equipment ownership, slot categories, unique wearers and adjusted HP/AP. Supply quantities are validated against the limit of 15.

@@ -2,7 +2,7 @@
 #define LOGIC_CRYSTAL_CAVE_H
 
 #include "map_positions.h"
-#include "obstacle_clock.h"
+#include "spikes.h"
 #include "rpg.h"
 
 // The rules of the crystal cave's three obstacle chambers. Every obstacle keeps time with the
@@ -24,18 +24,6 @@ inline constexpr TileRegion SPIKE_FIELDS[] = {
     positions::CrystalCaveSpikesCRegion, positions::CrystalCaveSpikesDRegion};
 inline constexpr uint8_t SPIKE_FIELD_COUNT = sizeof(SPIKE_FIELDS) / sizeof(SPIKE_FIELDS[0]);
 inline constexpr uint8_t SPIKE_DELAYS[SPIKE_FIELD_COUNT] = {0, 128, 64, 192};
-
-// A cycle starts with the spikes standing. They sink, rest in their holes, and rattle with their
-// tips out before they rise again.
-inline constexpr uint8_t SPIKE_RAISED_TICKS = 96, SPIKE_WARNING_TICKS = 48;
-
-enum SPIKE_STATE : uint8_t { SPIKE_RAISED, SPIKE_RESTING, SPIKE_WARNING };
-
-constexpr SPIKE_STATE spike_state(uint8_t clock) {
-    if(clock < SPIKE_RAISED_TICKS)
-        return SPIKE_RAISED;
-    return clock < 256 - SPIKE_WARNING_TICKS ? SPIKE_RESTING : SPIKE_WARNING;
-}
 
 // ---- Shockwaves ----
 

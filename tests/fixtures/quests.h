@@ -33,6 +33,8 @@ template <> struct Quest<QUEST_LOST_EXPLORER> : FixtureQuest<QUEST_LOST_EXPLORER
 
 template <> struct Quest<QUEST_COLD_IRON> : FixtureQuest<QUEST_COLD_IRON> {};
 
+template <>
+struct Quest<QUEST_BENEATH_STONEHAVEN> : FixtureQuest<QUEST_BENEATH_STONEHAVEN> {};
 template <> struct Quest<QUEST_FALLEN_BROTHER> : FixtureQuest<QUEST_FALLEN_BROTHER> {};
 template <> struct Quest<QUEST_RUBBINGS> : FixtureQuest<QUEST_RUBBINGS> {};
 

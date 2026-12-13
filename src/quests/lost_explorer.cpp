@@ -31,7 +31,7 @@ RPG_NOINLINE static void face(NPC_ID id) {
     other->actor.walking = 0;
 }
 
-RPG_NOINLINE static void report() {
+static inline void report() {
     dialog::lost_explorer::report();
     game.set_flag(FLAG_EXPLORER_REPORTED);
     quest_award_reward(QUEST_LOST_EXPLORER, EXPLORER_EXPERIENCE, EXPLORER_GOLD);

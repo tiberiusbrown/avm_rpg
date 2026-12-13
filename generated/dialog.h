@@ -45,6 +45,87 @@ DIALOG_BEAT void cuthbert();
 
 } // namespace abbey
 
+namespace beneath_stonehaven {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("Beneath Stonehaven");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_request() {
+    return F("Malrec is still looking for the fifth seal. Anselm sent me to Edda at the "
+             "Stonehaven Archive for a map of all five.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ask_edda() {
+    return F("Ask Edda for the map");
+}
+DIALOG_BEAT constexpr char const PROGMEM* start() {
+    return F("Edda has unlocked the Archive vault. The map of the five seals should be in the "
+             "long case behind the stacks.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* missing() {
+    return F("The case held a receipt. Iven signed for the map when the Archive roof leaked. He "
+             "works in the tollkeeper's office, northeast of the Keep.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* below() {
+    return F("Iven gave me the key to the undercroft. The locked door is in the east wing of the "
+             "Keep. The map is in the old storeroom beyond the gates and floor traps.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* carrying() {
+    return F("The map is dry, and the ink is clear. I should take it back to Edda at the Archive.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* done() {
+    return F("The fifth seal lies beneath the clearing by the old mine near home. Malrec already "
+             "tried to reach it. Edda says Tamsin is working on a crossing north of Stonehaven.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* vault() {
+    return F("Search the Archive vault");
+}
+DIALOG_BEAT constexpr char const PROGMEM* office() {
+    return F("Find Iven at the toll office");
+}
+DIALOG_BEAT constexpr char const PROGMEM* armory() {
+    return F("Enter the Keep's east armory");
+}
+DIALOG_BEAT constexpr char const PROGMEM* gates() {
+    return F("Wedge both gates");
+}
+DIALOG_BEAT constexpr char const PROGMEM* creatures() {
+    return F("Clear the storeroom");
+}
+DIALOG_BEAT constexpr char const PROGMEM* recover() {
+    return F("Take the map from its case");
+}
+DIALOG_BEAT constexpr char const PROGMEM* return_map() {
+    return F("Bring the map to Edda");
+}
+DIALOG_BEAT constexpr char const PROGMEM* locked() {
+    return F("Locked.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* instructions() {
+    return F("When the bars rise, the stone lights up. Push it north. Cross the spikes just "
+             "after they sink. If you lose a boot, see the quartermaster.");
+}
+DIALOG_BEAT void unlock();
+DIALOG_BEAT void receipt();
+DIALOG_BEAT void empty();
+DIALOG_BEAT void lead();
+DIALOG_BEAT void greeting();
+DIALOG_BEAT void request();
+DIALOG_BEAT void boots();
+DIALOG_BEAT void key();
+DIALOG_BEAT void waiting();
+DIALOG_BEAT void returned();
+DIALOG_BEAT void bars();
+DIALOG_BEAT void guard();
+DIALOG_BEAT void dry();
+DIALOG_BEAT void reading();
+DIALOG_BEAT void road();
+DIALOG_BEAT void boast();
+DIALOG_BEAT void dragon();
+DIALOG_BEAT void slime();
+DIALOG_BEAT void keep();
+
+} // namespace beneath_stonehaven
+
 namespace bram {
 
 DIALOG_BEAT void blocked();
@@ -188,6 +269,13 @@ namespace fallen_brother {
 
 DIALOG_BEAT constexpr char const PROGMEM* title() {
     return F("The Fallen Brother");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_request() {
+    return F("Anselm recognized the pen strokes on the four marks. I should ask Father Oswin "
+             "about them at the abbey church door.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* request() {
+    return F("Talk to Father Oswin");
 }
 DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
     return F("Malrec stole a book of summoning spells from the abbey. Brother Matthias studied "

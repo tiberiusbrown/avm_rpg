@@ -655,9 +655,9 @@ inline constexpr uint8_t DUNGEON_TILE_RITUAL_R0C3 = 131;
 inline constexpr uint8_t DUNGEON_TILE_RITUAL_R0C4 = 132;
 inline constexpr uint8_t DUNGEON_TILE_RITUAL_R0C5 = 133;
 inline constexpr uint8_t DUNGEON_TILE_ATLAS_86 = 134;
-inline constexpr uint8_t DUNGEON_TILE_ATLAS_87 = 135;
-inline constexpr uint8_t DUNGEON_TILE_ATLAS_88 = 136;
-inline constexpr uint8_t DUNGEON_TILE_ATLAS_89 = 137;
+inline constexpr uint8_t DUNGEON_TILE_TIMED_SPIKES_DOWN = 135;
+inline constexpr uint8_t DUNGEON_TILE_TIMED_SPIKES_WARNING = 136;
+inline constexpr uint8_t DUNGEON_TILE_TIMED_SPIKES_UP = 137;
 inline constexpr uint8_t DUNGEON_TILE_ATLAS_8A = 138;
 inline constexpr uint8_t DUNGEON_TILE_ATLAS_8B = 139;
 inline constexpr uint8_t DUNGEON_TILE_ATLAS_8C = 140;
@@ -1044,7 +1044,7 @@ inline constexpr uint8_t TILESET_BLOCKED[] = {
     255, 223, 255, 243, 0, 16, 255, 255, 191, 228, 255, 255, 7, 254, 127, 252,
     255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
     255, 223, 255, 119, 8, 34, 255, 255, 255, 171, 192, 255, 248, 255, 0, 254,
-    193, 255, 128, 255, 128, 255, 128, 255, 193, 255, 255, 255, 255, 255, 255, 255,
+    65, 252, 128, 255, 128, 255, 128, 255, 193, 255, 255, 255, 255, 255, 255, 255,
     255, 223, 255, 255, 255, 255, 225, 255, 0, 0, 240, 255, 240, 255, 248, 127,
     255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
 };

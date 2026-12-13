@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="30" height="13" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="3">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="30" height="13" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="4">
   <properties>
     <property name="area_id" type="int" value="16" />
     <property name="symbol" type="string" value="STONEHAVEN_FORTRESS" />
@@ -31,6 +31,12 @@
       <point />
     </object>
     <object id="2" name="StonehavenFortressSpawn" x="248" y="136">
+      <point />
+    </object>
+    <object id="3" name="UndercroftDoor" x="408" y="104">
+      <properties>
+        <property name="handler" value="undercroft_door" />
+      </properties>
       <point />
     </object>
   </objectgroup>

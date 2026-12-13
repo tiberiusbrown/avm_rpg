@@ -1104,24 +1104,24 @@
   <tile id="135">
     <properties>
       <property name="runtime_id" type="int" value="135" />
-      <property name="symbol" type="string" value="ATLAS_87" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="TIMED_SPIKES_DOWN" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="136">
     <properties>
       <property name="runtime_id" type="int" value="136" />
-      <property name="symbol" type="string" value="ATLAS_88" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="TIMED_SPIKES_WARNING" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="137">
     <properties>
       <property name="runtime_id" type="int" value="137" />
-      <property name="symbol" type="string" value="ATLAS_89" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="TIMED_SPIKES_UP" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>

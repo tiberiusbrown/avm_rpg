@@ -23,6 +23,8 @@ template <> struct NpcPolicy<NPC_ULF> : AtOneOf<positions::UlfForge> {};
 // it.
 template <> struct NpcPolicy<NPC_VOSS> : AtOneOf<positions::VossQuarters> {};
 
+template <> struct NpcPolicy<NPC_IVEN> : AtOneOf<positions::IvenOffice> {};
+
 template <> struct NpcPolicy<NPC_EDDA> : AtOneOf<positions::EddaTable> {};
 
 // The townspeople keep to their streets: each belongs to the start of a short stretch of road.
@@ -59,6 +61,14 @@ template <> struct NpcContent<NPC_VOSS> {
     }
 };
 
+template <> struct NpcContent<NPC_IVEN> : Resident<NPC_IVEN, 2> {
+    static constexpr auto name = F("Iven");
+
+    static void talk() {
+        stonehaven_iven();
+    }
+};
+
 // Edda stands in the Archive beside the writing desk, clear of the aisle to the archway.
 template <> struct NpcContent<NPC_EDDA> {
     static constexpr auto name = F("Edda");
@@ -66,7 +76,10 @@ template <> struct NpcContent<NPC_EDDA> {
         NPC_STAND, SOUTH, 2, 0, 0, 0, 0, 3, 0, 15, true, NPC_BODY_FIXED};
 
     static void talk() {
-        story_talk(NPC_EDDA);
+        if(game.get_flag(FLAG_FALLEN_REPORTED))
+            stonehaven_edda();
+        else
+            story_talk(NPC_EDDA);
     }
 };
 

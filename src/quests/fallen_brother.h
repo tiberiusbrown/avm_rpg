@@ -12,7 +12,7 @@ template <> struct Quest<QUEST_FALLEN_BROTHER> {
     static QUEST_STATUS status() {
         if(game.get_flag(FLAG_FALLEN_REPORTED))
             return QUEST_COMPLETED;
-        return game.get_flag(FLAG_FALLEN_STARTED) ? QUEST_ACTIVE : QUEST_NOT_STARTED;
+        return game.get_flag(FLAG_RUBBINGS_REPORTED) ? QUEST_ACTIVE : QUEST_NOT_STARTED;
     }
 
     static auto title() {
@@ -20,6 +20,8 @@ template <> struct Quest<QUEST_FALLEN_BROTHER> {
     }
 
     static auto summary() {
+        if(!game.get_flag(FLAG_FALLEN_OSWIN))
+            return dialog::fallen_brother::summary_request();
         if(game.get_flag(FLAG_FALLEN_REPORTED))
             return dialog::fallen_brother::summary_done();
         if(game.get_flag(FLAG_FALLEN_NOTEBOOK))
@@ -33,6 +35,8 @@ template <> struct Quest<QUEST_FALLEN_BROTHER> {
     static char const PROGMEM* objective() {
         if(status() != QUEST_ACTIVE)
             return nullptr;
+        if(!game.get_flag(FLAG_FALLEN_OSWIN))
+            return dialog::fallen_brother::request();
         if(!game.get_flag(FLAG_FALLEN_CLUE))
             return dialog::fallen_brother::pews();
         if(!game.get_flag(FLAG_FALLEN_STAIR))
@@ -47,6 +51,8 @@ template <> struct Quest<QUEST_FALLEN_BROTHER> {
         using namespace positions;
         if(status() != QUEST_ACTIVE)
             return false;
+        if(!game.get_flag(FLAG_FALLEN_OSWIN))
+            return quest_actor_marker<OswinChurchDoor>(NPC_OSWIN, area, out);
         if(!game.get_flag(FLAG_FALLEN_CLUE))
             return quest_fixed_marker<ChurchDoor>(area, out) ||
                    quest_actor_marker<MatthiasPews>(NPC_MATTHIAS, area, out);
@@ -59,13 +65,9 @@ template <> struct Quest<QUEST_FALLEN_BROTHER> {
                quest_fixed_marker<DormitoryStair>(area, out);
     }
 
-    static void start() {
-        game.set_flag(FLAG_FALLEN_STARTED);
-    }
-
     static bool consistent() {
-        return quest_follows(FLAG_FALLEN_STARTED, FLAG_RUBBINGS_REPORTED) &&
-               quest_follows(FLAG_FALLEN_CLUE, FLAG_FALLEN_STARTED) &&
+        return quest_follows(FLAG_FALLEN_OSWIN, FLAG_RUBBINGS_REPORTED) &&
+               quest_follows(FLAG_FALLEN_CLUE, FLAG_FALLEN_OSWIN) &&
                quest_follows(FLAG_FALLEN_STAIR, FLAG_FALLEN_CLUE) &&
                quest_follows(FLAG_FALLEN_LIT, FLAG_FALLEN_STAIR) &&
                quest_follows(FLAG_FALLEN_NOTEBOOK, FLAG_FALLEN_LIT) &&

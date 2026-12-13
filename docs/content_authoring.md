@@ -413,7 +413,7 @@ complete. Prefix each name with `DEBUG_START_`. The standard packages ignore thi
 
 | Start | Next action |
 |---|---|
-| `FALLEN_OSWIN` | Talk to Oswin at the church door to start the quest. |
+| `FALLEN_OSWIN` | The Fallen Brother is tracked. Talk to Oswin at the church door. |
 | `FALLEN_MATTHIAS` | Ask Matthias between the pews about the footsteps. |
 | `FALLEN_SEARCH` | Press A facing the scratches beside the last bed. |
 | `FALLEN_STAIR` | Walk north onto the uncovered stair. |
@@ -423,7 +423,27 @@ complete. Prefix each name with `DEBUG_START_`. The standard packages ignore thi
 | `FALLEN_RECRUIT` | Accept or decline Matthias's offer in church. |
 | `FALLEN_FULL` | Talk to Matthias with Garrick, Eliza, and Brenna along. Dismiss a companion and ask again. |
 | `FALLEN_ANSELM` | Give Anselm the notebook in the scriptorium. |
-| `FALLEN_EDDA` | Ask Edda for the map at the Archive after the reward. |
+| `FALLEN_EDDA` | Beneath Stonehaven is tracked after the reward. Ask Edda for the map. |
+
+**Beneath Stonehaven starts** follow The Fallen Brother. Use the prefix `DEBUG_START_BENEATH_`.
+The level 5 traveler starts alone except at `BOOTS`. From `ARMORY` onward, Alden has four extra Potions.
+
+| Start | Next action |
+|---|---|
+| `EDDA` | Follow the tracked objective to ask Edda for the map and unlock the vault. |
+| `VAULT_DOOR` | Press A at the door between the lamps. |
+| `VAULT` | Explore from just inside the Archive vault. |
+| `RECEIPT` | Search the case against the back wall. |
+| `IVEN` | Give Iven the receipt in the tollkeeper's office. |
+| `BOOTS` | Do the same with Voss along for the argument. |
+| `ARMORY` | Press A behind the counter to unlock the undercroft. |
+| `UNDERCROFT` | Start just inside and read the instructions by the south gate. |
+| `SOUTH` | Push the first stone north with A when the gate rises. |
+| `SPIKES` | Cross both traps from safe ground below the first. |
+| `NORTH` | Wedge the faster second gate. |
+| `STORES` | Enter the storeroom with both groups alive. |
+| `CASE` | Take the map after both victories. |
+| `REPORT` | Give Edda the map and watch or skip the summoning at Venlor. |
 
 **`DEBUG_START_BARN`** starts inside the village storehouse with the crate over the hatch.
 **`DEBUG_START_BARN_CELLAR`** starts at the bottom of the ladder with the saws running and the

@@ -311,9 +311,8 @@ static void start_fallen(DEBUG_START_POINT point) {
                      FLAG_RUBBINGS_STARTED, FLAG_RUBBED_EAST, FLAG_RUBBED_OAK, FLAG_RUBBED_QUARRY,
                      FLAG_RUBBED_RUINS, FLAG_RUBBINGS_SHOWN, FLAG_RUBBINGS_REPORTED})
         game.set_flag(flag);
-    if(point == DEBUG_START_FALLEN_OSWIN)
-        return;
-    game.set_flag(FLAG_FALLEN_STARTED);
+    if(point != DEBUG_START_FALLEN_OSWIN)
+        game.set_flag(FLAG_FALLEN_OSWIN);
     if(point >= DEBUG_START_FALLEN_SEARCH)
         game.set_flag(FLAG_FALLEN_CLUE);
     if(point >= DEBUG_START_FALLEN_STAIR)
@@ -326,10 +325,12 @@ static void start_fallen(DEBUG_START_POINT point) {
         game.set_flag(FLAG_FALLEN_LIT);
     if(point >= DEBUG_START_FALLEN_RECRUIT)
         game.set_flag(FLAG_FALLEN_NOTEBOOK);
-    if(point == DEBUG_START_FALLEN_EDDA)
+    if(point == DEBUG_START_FALLEN_EDDA) {
         game.set_flag(FLAG_FALLEN_REPORTED);
-    else
+        quest_select(QUEST_BENEATH_STONEHAVEN);
+    } else {
         quest_select(QUEST_FALLEN_BROTHER);
+    }
 }
 
 void debug_start_malrec_cellar() {
@@ -337,7 +338,48 @@ void debug_start_malrec_cellar() {
     arrive<positions::DormitoryStair>();
 }
 
+static void start_beneath(DEBUG_START_POINT point) {
+    start_fallen(DEBUG_START_FALLEN_EDDA);
+    if(point == DEBUG_START_BENEATH_EDDA)
+        return;
+    game.set_flag(FLAG_ARCHIVE_OPEN);
+    if(point >= DEBUG_START_BENEATH_IVEN)
+        game.set_flag(FLAG_ARCHIVE_RECEIPT);
+    if(point == DEBUG_START_BENEATH_BOOTS) {
+        game.set_flag(FLAG_VOSS_MET);
+        game.set_flag(enemy_defeated_flag_at(VOSS_DUEL_SPAWN));
+        party_add(party_new_member(NPC_VOSS, MOVEMENT_GLIDE, ATTACK_RECOIL));
+    }
+    if(point >= DEBUG_START_BENEATH_ARMORY)
+        game.set_flag(FLAG_UNDERCROFT_KEY);
+    if(point >= DEBUG_START_BENEATH_SPIKES)
+        game.set_flag(FLAG_SOUTH_GATE_WEDGED);
+    if(point >= DEBUG_START_BENEATH_STORES)
+        game.set_flag(FLAG_NORTH_GATE_WEDGED);
+    if(point >= DEBUG_START_BENEATH_CASE) {
+        game.set_flag(enemy_defeated_flag_at(UNDERCROFT_RAT_SPAWN));
+        game.set_flag(enemy_defeated_flag_at(UNDERCROFT_GHOST_SPAWN));
+    }
+    if(point == DEBUG_START_BENEATH_REPORT)
+        game.set_flag(FLAG_SEAL_MAP);
+    if(point >= DEBUG_START_BENEATH_ARMORY)
+        supplies_add(game.supplies, SUPPLY_POTION, 4);
+}
+
+void debug_start_archive_vault() {
+    start_beneath(DEBUG_START_BENEATH_VAULT);
+    arrive<positions::ArchiveVaultDoor>();
+}
+
+void debug_start_undercroft() {
+    start_beneath(DEBUG_START_BENEATH_UNDERCROFT);
+    arrive<positions::UndercroftDoor>();
+}
+
 RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
+    if(point >= DEBUG_START_BENEATH_EDDA && point <= DEBUG_START_BENEATH_REPORT &&
+       point != DEBUG_START_BENEATH_VAULT && point != DEBUG_START_BENEATH_UNDERCROFT)
+        start_beneath(point);
     if(point >= DEBUG_START_FALLEN_OSWIN && point <= DEBUG_START_FALLEN_EDDA &&
        point != DEBUG_START_MALREC_CELLAR)
         start_fallen(point);
@@ -437,6 +479,44 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
             break;
         case DEBUG_START_FALLEN_EDDA:
             stand_by(positions::EddaTable, 0, 1, NORTH);
+            break;
+        case DEBUG_START_BENEATH_EDDA:
+        case DEBUG_START_BENEATH_REPORT:
+            stand_by(positions::EddaTable, 0, 1, NORTH);
+            break;
+        case DEBUG_START_BENEATH_VAULT_DOOR:
+            stand_by(positions::ArchiveVaultDoor, 0, 1, NORTH);
+            break;
+        case DEBUG_START_BENEATH_VAULT:
+            debug_start_archive_vault();
+            break;
+        case DEBUG_START_BENEATH_RECEIPT:
+            stand_by(positions::ArchiveVaultCase, 0, 1, NORTH);
+            break;
+        case DEBUG_START_BENEATH_IVEN:
+        case DEBUG_START_BENEATH_BOOTS:
+            stand_by(positions::IvenOffice, -1, 0, EAST);
+            break;
+        case DEBUG_START_BENEATH_ARMORY:
+            stand_by(positions::UndercroftDoor, 0, 1, NORTH);
+            break;
+        case DEBUG_START_BENEATH_UNDERCROFT:
+            debug_start_undercroft();
+            break;
+        case DEBUG_START_BENEATH_SOUTH:
+            stand_by(positions::UndercroftSouthStone, 0, 1, NORTH);
+            break;
+        case DEBUG_START_BENEATH_SPIKES:
+            stand_by(positions::UndercroftSouthTrap, 0, 1, NORTH);
+            break;
+        case DEBUG_START_BENEATH_NORTH:
+            stand_by(positions::UndercroftNorthStone, 0, 1, NORTH);
+            break;
+        case DEBUG_START_BENEATH_STORES:
+            stand_by(positions::UndercroftNorthGate, 0, 1, NORTH);
+            break;
+        case DEBUG_START_BENEATH_CASE:
+            stand_by(positions::UndercroftCase, 0, 1, NORTH);
             break;
         case DEBUG_START_EXPLORER_OFFER:
             start_in_quests(DEBUG_START_WATCHMAN_BRIDGE);

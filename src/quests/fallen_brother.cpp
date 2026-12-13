@@ -6,10 +6,9 @@
 RPG_NOINLINE void fallen_oswin() {
     if(!game.get_flag(FLAG_RUBBINGS_REPORTED)) {
         dialog::abbey::oswin();
-    } else if(!game.get_flag(FLAG_FALLEN_STARTED)) {
+    } else if(!game.get_flag(FLAG_FALLEN_OSWIN)) {
         dialog::fallen_brother::oswin();
-        quest_start(QUEST_FALLEN_BROTHER);
-        quest_select(QUEST_FALLEN_BROTHER);
+        game.set_flag(FLAG_FALLEN_OSWIN);
     } else if(!game.get_flag(FLAG_FALLEN_CLUE)) {
         dialog::fallen_brother::reminder();
     } else {
@@ -18,7 +17,7 @@ RPG_NOINLINE void fallen_oswin() {
 }
 
 RPG_NOINLINE void fallen_matthias() {
-    if(!game.get_flag(FLAG_FALLEN_STARTED)) {
+    if(!game.get_flag(FLAG_FALLEN_OSWIN)) {
         dialog::abbey::matthias();
     } else if(!game.get_flag(FLAG_FALLEN_CLUE)) {
         dialog::fallen_brother::clue();
@@ -60,5 +59,6 @@ RPG_NOINLINE void fallen_anselm() {
     dialog::fallen_brother::anselm();
     game.set_flag(FLAG_FALLEN_REPORTED);
     quest_award_reward(QUEST_FALLEN_BROTHER, 35, 70);
+    quest_track_followup(QUEST_BENEATH_STONEHAVEN);
     story_show_rewards();
 }

@@ -35,6 +35,10 @@ template <TilePos POS> using Gameplay = Tag<POS, STAGE_GAMEPLAY>;
 template <TilePos POS> using Tiles = Tag<POS, STAGE_TILES>;
 template <TilePos POS> using Dialog = Tag<POS, STAGE_DIALOG>;
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler archive_case(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler archive_vault_door(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler barn_cellar_saw(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler barn_crate_aside(Tag<POS, STAGE>) { return {}; }
@@ -77,7 +81,11 @@ EmptyHandler dormitory_stair(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler enter_house(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler falling_gate(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler garrick_door(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler gate_stone(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler inn_bed(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -153,7 +161,29 @@ EmptyHandler sunken_web_arch(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler take_passage(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler undercroft_case(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler undercroft_door(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler undercroft_spikes(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler watchtower_cot(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_archive_case() {
+    return authored_handler<decltype(archive_case(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_archive_case() {
+    archive_case(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_archive_vault_door() {
+    return authored_handler<decltype(archive_vault_door(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_archive_vault_door() {
+    archive_vault_door(Tag<POS, STAGE>{});
+}
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_barn_cellar_saw() {
     return authored_handler<decltype(barn_cellar_saw(Tag<POS, STAGE>{}))>;
@@ -323,12 +353,28 @@ void dispatch_enter_house() {
     enter_house(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_falling_gate() {
+    return authored_handler<decltype(falling_gate(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_falling_gate() {
+    falling_gate(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_garrick_door() {
     return authored_handler<decltype(garrick_door(Tag<POS, STAGE>{}))>;
 }
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_garrick_door() {
     garrick_door(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_gate_stone() {
+    return authored_handler<decltype(gate_stone(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_gate_stone() {
+    gate_stone(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_inn_bed() {
@@ -627,6 +673,30 @@ void dispatch_take_passage() {
     take_passage(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_undercroft_case() {
+    return authored_handler<decltype(undercroft_case(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_undercroft_case() {
+    undercroft_case(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_undercroft_door() {
+    return authored_handler<decltype(undercroft_door(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_undercroft_door() {
+    undercroft_door(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_undercroft_spikes() {
+    return authored_handler<decltype(undercroft_spikes(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_undercroft_spikes() {
+    undercroft_spikes(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_watchtower_cot() {
     return authored_handler<decltype(watchtower_cot(Tag<POS, STAGE>{}))>;
 }
@@ -637,6 +707,12 @@ void dispatch_watchtower_cot() {
 }
 template <TilePos POS, HandlerStage STAGE>
 struct Handler {
+    void archive_case() {
+        handler_impl::dispatch_archive_case<POS, STAGE>();
+    }
+    void archive_vault_door() {
+        handler_impl::dispatch_archive_vault_door<POS, STAGE>();
+    }
     void barn_cellar_saw() {
         handler_impl::dispatch_barn_cellar_saw<POS, STAGE>();
     }
@@ -700,8 +776,14 @@ struct Handler {
     void enter_house() {
         handler_impl::dispatch_enter_house<POS, STAGE>();
     }
+    void falling_gate() {
+        handler_impl::dispatch_falling_gate<POS, STAGE>();
+    }
     void garrick_door() {
         handler_impl::dispatch_garrick_door<POS, STAGE>();
+    }
+    void gate_stone() {
+        handler_impl::dispatch_gate_stone<POS, STAGE>();
     }
     void inn_bed() {
         handler_impl::dispatch_inn_bed<POS, STAGE>();
@@ -813,6 +895,15 @@ struct Handler {
     }
     void take_passage() {
         handler_impl::dispatch_take_passage<POS, STAGE>();
+    }
+    void undercroft_case() {
+        handler_impl::dispatch_undercroft_case<POS, STAGE>();
+    }
+    void undercroft_door() {
+        handler_impl::dispatch_undercroft_door<POS, STAGE>();
+    }
+    void undercroft_spikes() {
+        handler_impl::dispatch_undercroft_spikes<POS, STAGE>();
     }
     void watchtower_cot() {
         handler_impl::dispatch_watchtower_cot<POS, STAGE>();

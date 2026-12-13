@@ -3439,6 +3439,23 @@ static void verify_duel(Device& d, fs::path const& out) {
                 joined.party.members[0].ap == before.ap && !d.battle_address(),
             "a won duel paid, did not heal the traveler or did not enlist the veteran");
 
+    // Take the newly recruited veteran to the quartermaster with the receipt in hand.
+    joined.flags.set_flag(FLAG_ARCHIVE_RECEIPT);
+    d.set_state(joined);
+    leave_house(d, positions::VeteranExit);
+    enter_house(d, positions::TollkeeperDoor, AREA_STONEHAVEN_INTERIORS);
+    // Walk up the aisle from the door with Voss following.
+    for(unsigned i = 0; i < TILE; ++i)
+        d.frame(BTN_UP);
+    d.frame(BTN_RIGHT);
+    d.frame();
+    require(d.state().can_interact, "the quartermaster could not be faced from the aisle");
+    d.tap(BTN_A);
+    d.wait_for_prompt();
+    d.capture(out / "iven.pgm");
+    require(read_dialog(d) >= 11 && d.state().get_flag(FLAG_UNDERCROFT_KEY),
+            "Iven did not settle the boots dispute and hand over the key");
+
     // The game goes on from where it was.
     start.npcs = {};
     start.npcs.entering = 1;
@@ -3650,6 +3667,9 @@ static void verify_scenes(Device& d, fs::path const& out) {
     require(lines >= 7 && d.prompt() == DIALOG_CLOSED && d.state().gold == gold &&
                 d.state().area == AREA_ABBEY_INTERIORS,
             "Anselm did not walk the traveler to the abbot and speak, or the scene paid again");
+    require(d.state().selected_quest == QUEST_FALLEN_BROTHER &&
+                !d.state().get_flag(FLAG_FALLEN_OSWIN),
+            "the copies scene did not leave Oswin tracked");
     report_frames("copies_cutscene", d);
     leave_house(d, positions::ScriptoriumExit);
 
@@ -3657,7 +3677,7 @@ static void verify_scenes(Device& d, fs::path const& out) {
     // conversations, so start with Matthias's clue and the lower room already clear.
     enter_house(d, positions::DormitoryDoor, AREA_ABBEY_INTERIORS);
     Game dormitory = d.state();
-    for(FLAG flag : {FLAG_FALLEN_STARTED, FLAG_FALLEN_CLUE, FLAG_FALLEN_STAIR,
+    for(FLAG flag : {FLAG_FALLEN_OSWIN, FLAG_FALLEN_CLUE, FLAG_FALLEN_STAIR,
                      enemy_defeated_flag_at(CELLAR_SLIME_SPAWN),
                      enemy_defeated_flag_at(CELLAR_EYE_SPAWN)})
         dormitory.flags.set_flag(flag);
@@ -3690,6 +3710,101 @@ static void verify_scenes(Device& d, fs::path const& out) {
     leave_house(d, positions::MalrecCellarExit);
     require(d.state().area == AREA_ABBEY_INTERIORS, "the cellar did not return to the dormitory");
     leave_house(d, positions::DormitoryExit);
+
+    // Hand the notebook to Anselm and dismiss the reward and new objective.
+    enter_house(d, positions::ScriptoriumDoor, AREA_ABBEY_INTERIORS);
+    face_npc(d, NPC_ANSELM);
+    d.tap(BTN_A);
+    read_dialog(d);
+    d.advance(0, 3200000);
+    require(d.state().get_flag(FLAG_FALLEN_REPORTED) &&
+                d.state().selected_quest == QUEST_BENEATH_STONEHAVEN &&
+                !d.state().get_flag(FLAG_ARCHIVE_OPEN),
+            "the notebook report did not leave Edda tracked");
+    unsigned const report_serial = d.serial();
+    d.tap(BTN_A);
+    d.advance(0, 3200000);
+    require(d.serial() == report_serial, "the new objective did not wait for dismissal");
+    d.capture(out / "scenes" / "ask-edda.pgm");
+    d.tap(BTN_B);
+    d.advance(0, 3200000);
+    if(d.serial() == report_serial) {
+        d.tap(BTN_A); // A level-up panel can follow the quest notices.
+        d.advance(0, 3200000);
+    }
+    require(d.serial() != report_serial && d.state().selected_quest == QUEST_BENEATH_STONEHAVEN,
+            "the map search was lost on returning to exploration");
+    leave_house(d, positions::ScriptoriumExit);
+
+    // Watch the first gate on the actual device, including the sliding stone's actor.
+    enter_house(d, positions::KeepDoor, AREA_STONEHAVEN_FORTRESS);
+    Game keep = d.state();
+    for(FLAG flag : {FLAG_ARCHIVE_OPEN, FLAG_ARCHIVE_RECEIPT, FLAG_UNDERCROFT_KEY})
+        keep.flags.set_flag(flag);
+    d.set_state(keep);
+    face_from_south(positions::UndercroftDoor);
+    d.tap(BTN_A);
+    d.advance(0, 4800000);
+    require(d.state().area == AREA_UNDERCROFT, "the armory door did not open");
+    face_from_south(positions::UndercroftSouthStone);
+    constexpr TilePos gate = positions::UndercroftSouthGate;
+    d.measure_frames();
+    for(unsigned ticks = 0; d.cached_tile(gate.x, gate.y) != DUNGEON_TILE_PORTCULLIS; ++ticks) {
+        require(ticks < 180, "the gate did not drop");
+        d.frame();
+    }
+    d.frame();
+    d.capture(out / "scenes" / "gate-closed.pgm");
+    for(unsigned ticks = 0; d.cached_tile(gate.x, gate.y) != DUNGEON_TILE_ARCHWAY; ++ticks) {
+        require(ticks < 180, "the gate did not rise");
+        d.frame();
+    }
+    d.frame();
+    d.capture(out / "scenes" / "gate-open.pgm");
+    d.frame(BTN_A);
+    for(unsigned i = 0; i < TILE / 2; ++i)
+        d.frame();
+    d.capture(out / "scenes" / "stone-moving.pgm");
+    for(unsigned i = 0; i <= TILE; ++i)
+        d.frame();
+    require(d.state().get_flag(FLAG_SOUTH_GATE_WEDGED), "the stone did not wedge the gate");
+    face_from_south(positions::UndercroftSouthTrap);
+    d.capture(out / "scenes" / "spike-floor.pgm");
+    report_frames("undercroft", d);
+    leave_house(d, positions::UndercroftExit);
+    leave_house(d, positions::KeepExit);
+
+    // Finish the map conversation, advance the reward panels, and wait for Malrec's visitor.
+    enter_house(d, positions::ArchiveDoor, AREA_STONEHAVEN_INTERIORS);
+    Game archive = d.state();
+    for(FLAG flag : {FLAG_NORTH_GATE_WEDGED, enemy_defeated_flag_at(UNDERCROFT_RAT_SPAWN),
+                     enemy_defeated_flag_at(UNDERCROFT_GHOST_SPAWN), FLAG_SEAL_MAP})
+        archive.flags.set_flag(flag);
+    d.set_state(archive);
+    face_from_south(positions::EddaTable);
+    d.tap(BTN_A);
+    for(unsigned i = 0; d.state().area != AREA_RITUAL; ++i) {
+        require(i < 300, "the map did not lead to Venlor");
+        d.advance(0, 1600000);
+        if(d.prompt() != DIALOG_CLOSED)
+            read_dialog(d);
+        else if(d.state().area != AREA_RITUAL)
+            d.tap(BTN_A);
+    }
+    bool summoned = false;
+    lines = play_scene(
+        d, [&] {
+            CutsceneStage const stage = cutscene_stage(d);
+            if(d.state().area == AREA_RITUAL && stage.actors[0].row == 31 &&
+               stage.actors[1].row == 22 && (stage.actors[1].flags & CUTSCENE_ACTOR_PRESENT))
+                summoned = true;
+            return !d.state().get_flag(FLAG_CUTSCENE_PENDING);
+        },
+        "Malrec's second summoning did not finish", out / "scenes" / "slime-again");
+    d.advance(0, 4800000);
+    require(summoned && lines >= 3 && d.state().area == AREA_STONEHAVEN_INTERIORS &&
+                d.state().get_flag(FLAG_SEAL_MAP_READ) && d.state().gold == archive.gold + 80,
+            "Malrec's summoning lost its slime, the Archive, or the reward");
 
     d.set_state(start);
     d.prepare_next = true;
