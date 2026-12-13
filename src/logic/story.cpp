@@ -122,6 +122,9 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
         return CUTSCENE_NONE;
     switch(game.area) {
         case AREA_OUTDOOR:
+            if(game.flags.read_bits(FLAG_DECK_LENGTH, 2) == 3 &&
+               !game.get_flag(FLAG_BRIDGE_BUILT) && game.player_is_on_tile(positions::WestLanding))
+                return CUTSCENE_BRIDGE;
             if(game.player_is_in_region(positions::MineMarkingSightRegion))
                 return CUTSCENE_MINE_MARK;
             if(game.get_flag(FLAG_GARRICK_AT_RUINS) && !game.get_flag(FLAG_RUINS_SEEN) &&

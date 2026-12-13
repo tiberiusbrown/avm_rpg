@@ -9,6 +9,7 @@
 bool cutscene_opening();
 // The map has been read. Malrec makes another attempt at a dragon.
 bool cutscene_slime_again();
+bool cutscene_bridge();
 
 // The first burn flashes at the mine. At the ruin a slime comes through.
 bool cutscene_mark(bool ruin);

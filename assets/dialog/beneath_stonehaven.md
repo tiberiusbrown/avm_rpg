@@ -133,10 +133,14 @@ ALDEN: There's a burn by that mine. I saw it myself.
 
 EDDA: Look at the depth marked here. The seal is well below the clearing. Malrec's already tried to get at it from above.
 
-EDDA: You can still beat him home.
+EDDA: You can still beat him home. Who keeps the lamps lit at that mine?
+
+ALDEN: Sella. She taught Bram to stand watch. I'll find her by the lake.
+
+EDDA: Then you'd better get moving.
 
 ## road
-EDDA: Take the north road. Cross the river, then bear west when the paving runs out.
+EDDA: Take the north road. Cross the river and follow the bend west to the bridge works.
 
 ALDEN: That brings me to the wrong bank.
 

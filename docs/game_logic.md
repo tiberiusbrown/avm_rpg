@@ -1,8 +1,8 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 46`
+**Save format:** `SAVE_VERSION = 47`
 
-**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, The Reader of Marks, Clear the Mine, The Lost Explorer, Cold Iron, Rubbings, The Fallen Brother, and Beneath Stonehaven.
+**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, The Reader of Marks, Clear the Mine, The Lost Explorer, Cold Iron, Rubbings, The Fallen Brother, Beneath Stonehaven, The Fifth Seal, and A Shorter Road.
 
 ## 0. Purpose and authority
 
@@ -145,8 +145,10 @@ means no identity.
 | `NPC_DARA` | 51 | Fixed character, wandering 16 pixels up and down, sprite row 13 | `DaraBank`, on the west bank of the river. Names Edda |
 | `NPC_CORIN` | 52 | Fixed character, wandering 16 pixels up and down, sprite row 10 | `CorinBank`, on the east bank of the river. Names Edda |
 | `NPC_IVEN` | 53 | Fixed character, standing, sprite row 2, portrait [2, 3] | `IvenOffice` in the tollkeeper's office. Keeps the key (§2.13) |
+| `NPC_TAMSIN` | 54 | Fixed, sprite row 12, portrait [6, 1] | Work yard, west bank, then boatwright's (§2.15) |
+| `NPC_SELLA` | 55 | Fixed, sprite row 14, portrait [14, 2] | Lake path, then old mine (§2.14) |
 
-`NPC_ID_LIMIT = 54`. Enemy identities start at 54. Identities 224–255 are reserved for manually
+`NPC_ID_LIMIT = 56`. Enemy identities start at 56. Identities 224–255 are reserved for manually
 managed static objects in the live pool.
 
 The keepers, guests and villagers are **fixed characters**: they never yield to the player. A
@@ -186,13 +188,15 @@ frame casts at most one actor, only off screen.
 | `QUEST_READER_OF_MARKS` | 9 | `src/quests/reader_of_marks.h` | `FLAG_READER_REPORTED` |
 | `QUEST_FALLEN_BROTHER` | 10 | `src/quests/fallen_brother.h` | `FLAG_FALLEN_REPORTED` |
 | `QUEST_BENEATH_STONEHAVEN` | 11 | `src/quests/beneath_stonehaven.h` | `FLAG_SEAL_MAP_READ` |
+| `QUEST_FIFTH_SEAL` | 12 | `src/quests/fifth_seal.h` | `FLAG_MINE_STAIR` |
+| `QUEST_SHORTER_ROAD` | 13 | `src/quests/shorter_road.h` | `FLAG_BRIDGE_BUILT` |
 
-`QUEST_ID_LIMIT = 12`. The Journal lists the tracked quest first, then the other active quests,
+`QUEST_ID_LIMIT = 14`. The Journal lists the tracked quest first, then the other active quests,
 then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
 
-The world flag indices are for save format 46.
+The world flag indices are for save format 47.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -285,11 +289,21 @@ The world flag indices are for save format 46.
 | 241 | `FLAG_SOUTH_GATE_WEDGED` | Finish the first slide | Requires `UNDERCROFT_KEY` |
 | 242 | `FLAG_NORTH_GATE_WEDGED` | Finish the second slide | Requires `SOUTH_GATE_WEDGED`. Both encounters become available |
 | 243 | `FLAG_SEAL_MAP` | Open the storeroom case | Requires both victories. Retracts the spikes |
-| 244 | `FLAG_SEAL_MAP_READ` | Show Edda the map | Requires `SEAL_MAP`. Completes the quest |
-| 245–252 | `FLAG_ENEMY_KEEP_FIRST` + 0–7 | Defeat slots for spawns 40–47 | Bits 245 and 246 require `NORTH_GATE_WEDGED`. Unused bits 247–252 must be zero |
+| 244 | `FLAG_SEAL_MAP_READ` | Show Edda the map | Completes Beneath Stonehaven, activates both §2.14 and §2.15, and selects The Fifth Seal. Requires `SEAL_MAP` |
+| 245–252 | `FLAG_ENEMY_KEEP_FIRST` + 0–7 | Defeat slots for spawns 40–47 | Bits 245 and 246 require `NORTH_GATE_WEDGED`. Bit 247 requires `SEAL_MAP_READ`. Unused bits 248–252 must be zero |
+| 253 | `FLAG_SELLA_MET` | Talk to Sella or go straight to the torch | Requires `SEAL_MAP_READ`. Moves Sella to the mine |
+| 254 | `FLAG_MINE_STAIR` | Lift the right torch | Requires `SELLA_MET`. Reveals the stair |
+| 255 | `FLAG_BRIDGE_ACCEPTED` | Accept at either bank | Requires `SEAL_MAP_READ` |
+| 256–259 | `FLAG_NORTH_RUNNER`, `FLAG_SOUTH_RUNNER` | Two bits each, 0–2 pushes | Nonzero requires acceptance and bit 247 |
+| 260 | `FLAG_HAULING_LINE` | Take the line in the punt | Requires both runners at 2. Locks the lever |
+| 261 | `FLAG_LINE_LOOPED` | Use the post | Requires the line |
+| 262–263 | `FLAG_DECK_LENGTH` | Windlass, 0–3 sections | Nonzero requires the loop |
+| 264 | `FLAG_BRIDGE_BUILT` | Speak to Tamsin after crossing | Requires length 3. Enables recruitment |
+| 265–276 | `FLAG_TAMSIN_RECORD_FIRST` + 0–11 | Dismiss Tamsin | Requires the completed bridge. Recruitment clears her record |
+| 277 | `FLAG_PUNT_RETURN` | Row east from the bell | Requires acceptance. Clears when Tamsin rows back or the job ends |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 138`,
-`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 253`. The flag set occupies 32 bytes, three bits of
+`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 278`. The flag set occupies 35 bytes, two bits of
 which are spare.
 The mine's skeleton, goblins, and rats are spawns 30, 31, and 32 (bits 152, 153, and 164).
 Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 the Stone Guardian's (§6.3).
@@ -338,7 +352,9 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current development format, 46. Earlier saves are rejected. Iven moves enemy identities up by
+  current development format, 47. Earlier saves are rejected. Tamsin and Sella move enemy IDs
+  up by two. Bridge construction, the mine stair, and Tamsin's record add three bytes (330 saved bytes).
+  In format 46, Iven moved enemy identities up by
   one. Format 46 adds the Archive vault and undercroft, seven quest flags, and eight more defeat
   slots. The earlier defeat slots retain their indices. Format 45 adds the cellar map,
   two enemy spawns, six quest flags, and Matthias's 12-bit record. Format 44 adds the six townspeople of Stonehaven (`NPC_JOSS`–`NPC_CORIN`),
@@ -521,6 +537,7 @@ itself, and the prompt stays hidden during dialog while its timer runs.
 | `CUTSCENE_RUIN_SLIME` | Pending outdoors with Garrick present, `GARRICK_AT_RUINS` and no `RUINS_SEEN` | The Missing Watchman (§2.6) | `src/logic/cutscene_mark.cpp` |
 | `CUTSCENE_RUBBING` | Otherwise pending outdoors | A mark's handler, once the paper is in hand (§2.10, §7.17) | `src/logic/cutscene_rubbing.cpp` |
 | `CUTSCENE_FORGING` | `FLAG_CUTSCENE_PENDING` in Stonehaven's rooms outside the Archive | Ulf, taking the ore to his forge (§2.9) | `src/logic/cutscene_forging.cpp` |
+| `CUTSCENE_BRIDGE` | Pending outdoors at `WestLanding` with three sections before `BRIDGE_BUILT` | Tamsin checks the last plank (§2.15) | `src/logic/cutscene_bridge.cpp` |
 | `CUTSCENE_SLIME_AGAIN` | `FLAG_CUTSCENE_PENDING` inside `ArchiveRoomsRegion` | Edda identifies the fifth seal (§2.13) | `src/logic/cutscene_slime.cpp` |
 | `CUTSCENE_COPIES_TAKEN` | `FLAG_CUTSCENE_PENDING` in the abbey's rooms | Brother Anselm, after the reward (§2.10) | `src/logic/cutscene_copies.cpp` |
 
@@ -847,6 +864,55 @@ Raised spikes (phases 0–95) defeat the traveler on foot overlap. The holes are
 resting (96–207) and while the tips rattle (208–255, 32 ticks). The rattle and thrust
 sound within five columns and four rows. Both traps stay down after the map is taken.
 
+### 2.14 `QUEST_FIFTH_SEAL` — The Fifth Seal
+
+[Logic](../src/quests/fifth_seal.cpp) · [Dialog](../assets/dialog/fifth_seal.md)
+
+Edda reading the map activates and selects this quest before the Venlor scene. The Journal
+points to Sella at `SellaLake` (31,25). Rook, Maren, Eliza, and Willa have new lines from
+`SEAL_MAP_READ` onward. Maren still opens the shop. Willa names the keeper of the lights.
+
+1. Talk to Sella to hear about her first watch. She moves to `SellaMine` and the marker points
+   to `MineTorch` (7,22), the right-hand torch beside the old mine entrance.
+2. Alternatively, go straight to the clearing. Sella is at the mine whenever Alden is in
+   `SouthClearingRegion` during this quest. Press A facing the right torch from the mine mouth to hear
+   Sella's shorter greeting if needed, open the stair, and earn **45 XP per party member**
+   once. The torch becomes `HOLE_LADDER`. Inspecting it again describes the stair. The mirror
+   vault remains accessible through its own entrance. The deeper workings belong to Quest 10.
+
+Neither the crossing nor a companion is required. The bridge job stays available afterward.
+
+### 2.15 `QUEST_SHORTER_ROAD` — A Shorter Road
+
+[Logic](../src/quests/shorter_road.cpp) · [Outdoor handlers](../src/logic/bridge.h) · [Dialog](../assets/dialog/shorter_road.md)
+
+Edda reading the map also lists this optional quest. The road and its three deck sections
+are painted on the outdoor map. Each missing span and its piles show the original water tiles
+with blocking collision. The Map screen covers missing sections with water before drawing
+exploration fog. The crew, signs, work sites, and beetles appear at `SEAL_MAP_READ`.
+Pell explains the council vote from that point on.
+
+1. Pass `RoadEndSign` beside (90,39) and follow the winding road west through the meadow
+   to the crossing at (60,34). Talk to Tamsin at `TamsinYard` on
+   the east bank or ring `WorkBell` on the village bank. Accept to select the quest. The bell
+   calls the boat during construction. A volunteer who came from the village can request a
+   return trip even with the runners unfinished. The boat uses a fade between the landings.
+   No materials or money change hands.
+2. Win the battle at `TimberBeetles` (§6.3), before or after accepting. Both conditions
+   are required to move the logs. Press A from behind either half of each log, twice per
+   runner. Push the north log south from row 31 to 33 and the south log north from 37 to 35.
+   The squares at columns 72–73 mark the targets. The lever at (69,33) resets both logs
+   until Tamsin hands over the hauling line.
+3. With both runners aligned, accept the line from Tamsin. At `WestLanding` (60,34), face
+   north and press A to loop it around `LinePost`. Move one tile west and face north.
+   Each A at `Windlass` adds one section westward from `EastLanding` (64,34). The deck at
+   (63,34), (62,34), and (61,34) and its piles on row 35 persist through saves.
+4. The third pull brings Alden to the west landing. Watch or skip Tamsin's walk over the
+   bridge. Speak to her at `TamsinWest` for **30 XP per party member and 60 G** once.
+   Construction equipment disappears and The Fifth Seal resumes tracking if active.
+   Tamsin offers to join (§5.1). If declined, dismissed, or the party is full, find her
+   outside the boatwright's at `TamsinShop` (119,110). Both directions remain free.
+
 ## 3. NPC conversations and signs
 
 | Target | Result |
@@ -1108,7 +1174,8 @@ A reservation is saved and lasts until the party sleeps. The next night must be 
 - Party capacity: **4**. Identities are unique. A recruit begins at full derived HP/AP and level 1.
 - **Companions** (`src/game.cpp`): Garrick, `MOVEMENT_CHARGE` / `ATTACK_REACH`;
   Brenna, `MOVEMENT_VAULT` / `ATTACK_IMPACT`; Jory, `MOVEMENT_LEAP` / `ATTACK_SHOOT`; Voss,
-  `MOVEMENT_GLIDE` / `ATTACK_RECOIL`; and Matthias, `MOVEMENT_STEP` / `ATTACK_BLAST`.
+  `MOVEMENT_GLIDE` / `ATTACK_RECOIL`; Matthias, `MOVEMENT_STEP` / `ATTACK_BLAST`, and
+  Tamsin, `MOVEMENT_VAULT` / `ATTACK_ARC`. Tamsin requires `FLAG_BRIDGE_BUILT`.
   Matthias requires `FLAG_FALLEN_NOTEBOOK`. Brenna can join only after `FLAG_MINE_QUEST_REPORTED`, Jory only
   after `FLAG_EXPLORER_THANKED`, and Voss only after the duel with him is won (§6.5).
 - **Dismissal** (Party panel, only for companions, `party_dismiss`) sends the companion home and
@@ -1395,21 +1462,21 @@ boards (§6.3).
 ### 6.3 Authored map encounters (catalog order is save-sensitive)
 
 The catalog is `VillageEnemies`, `SouthRoadEnemies`, `StoneGuardianEnemies`, `CountrysideEnemies`,
-`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, and `UndercroftEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
+`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, `UndercroftEnemies`, and `BridgeEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
 Except where listed, battles use the world boards. Victory gives the ordinary rewards from §6.1.
 
 | Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
 |---|---|---|---|---|
-| **0 / 54** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
-| **1 / 55** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
-| **2 / 56** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
-| **3 / 57** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
-| **4 / 58** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
-| **5 / 59** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
-| **6 / 60** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
-| **7 / 61** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
-| **8 / 62** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
-| **9 / 63** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
+| **0 / 56** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
+| **1 / 57** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
+| **2 / 58** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
+| **3 / 59** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
+| **4 / 60** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
+| **5 / 61** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
+| **6 / 62** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
+| **7 / 63** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
+| **8 / 64** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
+| **9 / 65** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
 
 The following encounters are available with `FLAG_TROUBLE_REPORTED` north of the Stone Guardian
 and with `FLAG_STONE_GUARDIAN_DEFEATED` to the south. All use `RESPAWN_REMEMBER`. Each has one map
@@ -1420,43 +1487,43 @@ actor, using the sprite of the first enemy listed. It moves at `SPEED_NORMAL` an
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **10 / 64** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
-| **11 / 65** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
-| **12 / 66** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
-| **13 / 67** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
-| **14 / 68** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
-| **15 / 69** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
-| **16 / 70** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
-| **17 / 71** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
-| **18 / 72** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
-| **19 / 73** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
-| **20 / 74** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
-| **21 / 75** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
-| **22 / 76** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
-| **23 / 77** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
-| **24 / 78** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
-| **25 / 79** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
-| **26 / 80** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
-| **27 / 81** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
-| **28 / 82** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
-| **29 / 83** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
+| **10 / 66** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
+| **11 / 67** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
+| **12 / 68** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
+| **13 / 69** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
+| **14 / 70** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
+| **15 / 71** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
+| **16 / 72** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
+| **17 / 73** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
+| **18 / 74** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
+| **19 / 75** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
+| **20 / 76** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
+| **21 / 77** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
+| **22 / 78** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
+| **23 / 79** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
+| **24 / 80** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
+| **25 / 81** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
+| **26 / 82** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
+| **27 / 83** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
+| **28 / 84** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
+| **29 / 85** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
 
 The southern mine's three encounters (§7.13) are available from the start of the game, all with
 `RESPAWN_NEVER`, and use the cave boards (`BATTLEFIELDS_CAVE`). Each has one map actor.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **30 / 84** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
-| **31 / 85** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
-| **32 / 86** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
+| **30 / 86** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
+| **31 / 87** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
+| **32 / 88** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
 
 The sunken hall's two spiders (§7.14) are one group: one battle against `ENEMY_GIANT_SPIDER` ×2 on
 the dungeon boards (`BATTLEFIELDS_DUNGEON`), `RESPAWN_NEVER`. Both actors chase.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **33 / 87** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
-| **34 / 88** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
+| **33 / 89** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
+| **34 / 90** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
 
 Spawn 35 is the duel with Voss (§6.5). It has no map actor and is never available as an encounter
 of its own: `veteran_talk` starts it by `encounter_contact`. Spawn 36 is the creatures of the
@@ -1465,13 +1532,14 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **35 / 89** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
-| **36 / 90** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
-| **37 / 91** | `RuinsMark` | No map actor, triggered by the ruin scene (§2.6), `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, world boards |
-| **38 / 92** | `MalrecCellarSlime` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, dungeon boards |
-| **39 / 93** | `MalrecCellarEye` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_FLOATING_EYE` ×1, dungeon boards |
-| **40 / 94** | `UndercroftRat` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Three giant rats, dungeon boards |
-| **41 / 95** | `UndercroftGhost` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost and giant bat, dungeon boards |
+| **35 / 91** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
+| **36 / 92** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
+| **37 / 93** | `RuinsMark` | No map actor, triggered by the ruin scene (§2.6), `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, world boards |
+| **38 / 94** | `MalrecCellarSlime` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, dungeon boards |
+| **39 / 95** | `MalrecCellarEye` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_FLOATING_EYE` ×1, dungeon boards |
+| **40 / 96** | `UndercroftRat` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Three giant rats, dungeon boards |
+| **41 / 97** | `UndercroftGhost` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost and giant bat, dungeon boards |
+| **42 / 98** | `TimberBeetles` | `FLAG_SEAL_MAP_READ`, wanders 16x16 pixels, `RESPAWN_NEVER` | Two giant beetles, world boards |
 
 Careful-player win rates for the spiders on the dungeon boards, from `tools/simulate_balance.py
 --enemies giant_spider+giant_spider --fields
@@ -1502,7 +1570,7 @@ other.
   respawnable spawns and returns to exploration.
 - All 24 wilderness encounters from §6.3 return. The giant rat quest, clearing and tower groups,
   the Stone Guardian, the southern mine's creatures and the sunken hall's spiders keep their defeat
-  flags. The duel with Voss (spawn 35), the creatures of the meadow mark (spawn 36), and the ruin slime (spawn 37) are `RESPAWN_NEVER`.
+  flags. The duel with Voss (spawn 35), the creatures of the meadow mark (spawn 36), the ruin slime (spawn 37), the cellar and undercroft groups (38–41), and the timber beetles (42) are `RESPAWN_NEVER`.
 
 ### 6.5 The duel with Voss
 
@@ -1859,8 +1927,8 @@ of it, separate it from the village, with the bridge as the only way across. Its
 `src/logic/area_village.h`. It shares the outdoor song, which also plays in `AREA_WATCHTOWER`.
 Saving is allowed in both areas. The Map screen scrolls over the outdoor map (§1.6).
 
-**Countryside.** The road runs from the village bridge to the landslide (§7.10). Its only branch
-leads west to the watchtower. `SouthRoadForkSign` stands beside the junction and directs travelers
+**Countryside.** The road runs from the village bridge to the landslide (§7.10). Its first branch
+leads east to the bridge works (§2.15). Its second leads west to the watchtower. `SouthRoadForkSign` stands beside the junction and directs travelers
 west to the watchtower, north to the village and south toward Stonehaven. An old camp
 (`CampRemains`) lies northwest. Garrick leads the traveler across the meadows to the eastern edge,
 where a broken ring of stones surrounds the mark (`RuinsMark`, `RuinPillar`). The content test

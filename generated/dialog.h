@@ -335,6 +335,50 @@ DIALOG_BEAT void directions();
 
 } // namespace fallen_brother
 
+namespace fifth_seal {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Fifth Seal");
+}
+DIALOG_BEAT constexpr char const PROGMEM* home() {
+    return F("The fifth seal is under the old mine west of home. Sella tends the lights there. "
+             "I'll ask her by the village lake. For a shortcut home, follow the north road out "
+             "of Stonehaven and help Tamsin build her bridge.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* home_bridge() {
+    return F("The fifth seal is under the old mine west of home. From the bridge, follow the "
+             "road west and turn north at the fork. Sella tends the mine lights. I should ask "
+             "her by the village lake.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* lights() {
+    return F("Sella says the miners hid a stair behind the right-hand torch at the old mine. The "
+             "clearing is west of the village. Malrec may already be on his way.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* found() {
+    return F("The right torch was a handle. Sella showed me the stairs down to the deeper "
+             "workings. Somewhere below us is the last seal.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* lake() {
+    return F("Find Sella by the village lake");
+}
+DIALOG_BEAT constexpr char const PROGMEM* torch() {
+    return F("Try the old mine's right torch");
+}
+DIALOG_BEAT void rook();
+DIALOG_BEAT void maren();
+DIALOG_BEAT void eliza();
+DIALOG_BEAT void willa();
+DIALOG_BEAT void watch();
+DIALOG_BEAT void hint();
+DIALOG_BEAT void shortcut();
+DIALOG_BEAT void latch();
+DIALOG_BEAT void below();
+DIALOG_BEAT constexpr char const PROGMEM* stair() {
+    return F("A narrow stair descends into the old workings. A cold draft stirs the lamp below.");
+}
+
+} // namespace fifth_seal
+
 namespace giant_rat {
 
 DIALOG_BEAT constexpr char const PROGMEM* title() {
@@ -657,6 +701,124 @@ namespace shop {
 DIALOG_BEAT void welcome();
 
 } // namespace shop
+
+namespace shorter_road {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("A Shorter Road");
+}
+DIALOG_BEAT constexpr char const PROGMEM* offer() {
+    return F("Tamsin is building a bridge home. Follow the north road out of Stonehaven, then "
+             "follow the bend west. From the village, take the east fork below Bram and ring the "
+             "bell.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* timber() {
+    return F("Two giant beetles have taken over the timber stack just east of Tamsin. I need to "
+             "clear them out before we can move the runners.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* yard() {
+    return F("Push the two logs toward the gap between them. Stand behind each and press A until "
+             "both ends sit on the white marks. The lever by the river resets both.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ready() {
+    return F("Both runners are in place. Tamsin can row me across with the hauling line. I can "
+             "ring the bell on the west bank to call her back.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* line() {
+    return F("Take the line around the stone post on the west bank. Then turn the windlass "
+             "beside it to draw the bridge across.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hauling() {
+    return F("One pull on the windlass for each section of deck. Tamsin is waiting to pin the "
+             "last plank.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* across() {
+    return F("The deck is across! Tamsin wants a word on the village side.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* done() {
+    return F("The bridge is open both ways. The road west joins the village road just south of "
+             "Bram. Tamsin keeps her tools at the boatwright's in Stonehaven.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* find() {
+    return F("Find Tamsin north of Stonehaven");
+}
+DIALOG_BEAT constexpr char const PROGMEM* clear() {
+    return F("Clear the timber stack");
+}
+DIALOG_BEAT constexpr char const PROGMEM* push() {
+    return F("Push both logs onto the marks");
+}
+DIALOG_BEAT constexpr char const PROGMEM* boat() {
+    return F("Take Tamsin's boat");
+}
+DIALOG_BEAT constexpr char const PROGMEM* post() {
+    return F("Loop the line around the post");
+}
+DIALOG_BEAT constexpr char const PROGMEM* pull() {
+    return F("Turn the windlass");
+}
+DIALOG_BEAT constexpr char const PROGMEM* finish() {
+    return F("Meet Tamsin on the west bank");
+}
+DIALOG_BEAT constexpr char const PROGMEM* north_sign() {
+    return F("Follow the road around the bend to the village bridge. South to Stonehaven. "
+             "Northeast across the meadow to Venlor.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* west_sign() {
+    return F("East: Stonehaven and Venlor. North: village.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* east_sign() {
+    return F("West to the village. Follow the road east to Stonehaven. For Venlor, head "
+             "northeast from the bend.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* plans() {
+    return F("Bridge works. Ask Tamsin by the east landing. No swimming. That means you, Pell.");
+}
+DIALOG_BEAT void pell();
+DIALOG_BEAT bool offer_job();
+DIALOG_BEAT bool bell();
+DIALOG_BEAT void decline();
+DIALOG_BEAT void bugs();
+DIALOG_BEAT void early();
+DIALOG_BEAT void instructions();
+DIALOG_BEAT void wrong();
+DIALOG_BEAT void first();
+DIALOG_BEAT void second();
+DIALOG_BEAT constexpr char const PROGMEM* reset() {
+    return F("The runners roll back to the ends of the yard.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* fixed() {
+    return F("The runners are pinned in place.");
+}
+DIALOG_BEAT bool ride();
+DIALOG_BEAT void punt();
+DIALOG_BEAT bool return_west();
+DIALOG_BEAT bool return_east();
+DIALOG_BEAT void wait();
+DIALOG_BEAT constexpr char const PROGMEM* bare() {
+    return F("A deep groove runs around the stone. It looks just wide enough for a rope.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* loop() {
+    return F("The line sits snugly in the groove. The windlass is just to the left.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* loose() {
+    return F("There's no tension. The line needs to go around the stone post first.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* one() {
+    return F("The first section slides out over the water.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* two() {
+    return F("One more turn. The far end is almost within reach.");
+}
+DIALOG_BEAT void last();
+DIALOG_BEAT void inspect();
+DIALOG_BEAT bool recruit();
+DIALOG_BEAT bool again();
+DIALOG_BEAT void full();
+DIALOG_BEAT void stay();
+DIALOG_BEAT void join();
+
+} // namespace shorter_road
 
 namespace signs {
 

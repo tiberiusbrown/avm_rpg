@@ -65,6 +65,7 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 | `0x08` | 8 | `GRASS_08` | yes | Sparse grass floor with three tufts. |
 | `0x09` | 9 | `GRASS_09` | yes | Sparse grass floor with two tufts. |
 | `0x0A` | 10 | `GRASS_0A` | yes | Sparse grass floor with one tuft. |
+| `0x05` | 5 | `RUNNER_LEVER` | no | Reset lever for the bridge yard. Shown by `bridge_work`. |
 | `0x0B` | 11 | `HOLE_LADDER` | yes | Hole in the ground with the top of a ladder. See [Entrances](#entrances). |
 | `0x0C` | 12 | `ROCK_FLAT` | partly | Low flat rock. Solid on the bottom half. See [Rocks](#rocks). |
 | `0x0D` | 13 | `BOULDER_TALL` | no | Tall pointed boulder. |
@@ -375,6 +376,10 @@ The two directions are drawn differently, because the view is from the front and
 | `0x9A` | `WATER_PILES_WEST` | Water with the piles of a bridge. It goes directly below `BRIDGE_WEST` and replaces a `WATER_LEFT`. |
 | `0x9B` | `WATER_PILES` | Water with the piles of a bridge. It goes directly below `BRIDGE_HORIZONTAL` and replaces a `WATER` or `WATER_CALM`. |
 | `0x9C` | `WATER_PILES_EAST` | Water with the piles of a bridge. It goes directly below `BRIDGE_EAST` and replaces a `WATER_RIGHT`. |
+
+The village shortcut is painted in its finished state. Keep `BridgeDeck` over the three
+deck pieces and all three pile cells. The `bridge_deck` handler restores the river for
+each section that has yet to be hauled out. See [A Shorter Road](../../docs/game_logic.md#215-quest_shorter_road--a-shorter-road).
 
 Rules for bridges:
 
@@ -937,7 +942,7 @@ Check a cell before you rely on it. A cell with no entry here is solid by defaul
 
 - `0x01` to `0x04`, `0x10` to `0x14`, `0x21`, `0x23` and `0x24`: round trees and their
   pieces. Solid, except where a shape in [What solidity means](#what-solidity-means)
-  opens part of the cell. The named cells are in the table. `0x05`, `0x15` and `0x22` are
+  opens part of the cell. The named cells are in the table. `0x15` and `0x22` are
   blank black cells, and solid.
 - `0x08` to `0x0A`: sparse grass, walkable. `0x0B`: the hole with a ladder, walkable. See
   [Entrances](#entrances).
@@ -948,7 +953,7 @@ Check a cell before you rely on it. A cell with no entry here is solid by defaul
   See [The quarry](#the-quarry).
 - `0x93`, `0x97`, `0xA7`, `0xB8`, `0xB9`, `0xBB`, `0xBD`, `0xBE`, `0xC8` and `0xC9`: the abbey.
   See [The abbey](#the-abbey).
-- **Free cells**, blank and solid: `0x00`, `0x05`, `0x0F`, `0x15`, `0x22`, `0x25`, `0x30`, `0x31`,
+- **Free cells**, blank and solid: `0x00`, `0x0F`, `0x15`, `0x22`, `0x25`, `0x30`, `0x31`,
   `0x40`, `0x4D`, `0x5B`, `0x5C`, `0x5E`, `0x5F`, `0x70`, `0x72`, `0xAA`, `0xB7`, `0xC7`, `0xCB`,
   `0xCD`, `0xCF`, `0xD0` to `0xD6` and `0xDF` to `0xFE`. Draw new art there, after checking that no
   existing terrain or [ground decoration](#ground-decorations) serves.

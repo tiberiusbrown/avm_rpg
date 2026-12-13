@@ -9,7 +9,10 @@ static constexpr uint8_t INN_NIGHT_FRAMES = 50;
 
 // Out of line: the keeper and every cell of the counter share it.
 RPG_NOINLINE void shop_serve() {
-    dialog::shop::welcome();
+    if(game.get_flag(FLAG_SEAL_MAP_READ))
+        dialog::fifth_seal::maren();
+    else
+        dialog::shop::welcome();
     // Exploration opens the shop once the conversation has returned.
     shop_requested = true;
 }
@@ -85,7 +88,9 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
             dialog::village::tilda();
             break;
         case NPC_ROOK:
-            if(game.get_flag(FLAG_TROUBLE_REPORTED))
+            if(game.get_flag(FLAG_SEAL_MAP_READ))
+                dialog::fifth_seal::rook();
+            else if(game.get_flag(FLAG_TROUBLE_REPORTED))
                 dialog::village::rook_relieved();
             else if(game.get_flag(FLAG_TROUBLE_STARTED))
                 dialog::village::rook_hunt();
@@ -93,8 +98,9 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
                 dialog::village::rook();
             break;
         case NPC_WILLA:
-            // The creatures stay by the mine until the traveler has driven them off.
-            if(game.get_flag(FLAG_TROUBLE_STARTED) && !game.get_flag(FLAG_CLEARING_DEFEATED))
+            if(game.get_flag(FLAG_SEAL_MAP_READ))
+                dialog::fifth_seal::willa();
+            else if(game.get_flag(FLAG_TROUBLE_STARTED) && !game.get_flag(FLAG_CLEARING_DEFEATED))
                 dialog::village::willa_creatures();
             else
                 dialog::village::willa();

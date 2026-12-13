@@ -38,6 +38,20 @@ struct MapOperation_barn_hatch {
         Handler<POS, STAGE>{}.barn_hatch();
     }
 };
+struct MapOperation_bridge_deck {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_bridge_deck<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.bridge_deck();
+    }
+};
+struct MapOperation_bridge_work {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_bridge_work<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.bridge_work();
+    }
+};
 struct MapOperation_cellar_beam {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_cellar_beam<POS, STAGE>();
@@ -325,6 +339,13 @@ struct MapOperation_mine_mark_south_west {
         Handler<POS, STAGE>{}.mine_mark_south_west();
     }
 };
+struct MapOperation_mine_torch {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_torch<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_torch();
+    }
+};
 struct MapOperation_nessa_call {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_nessa_call<POS, STAGE>();
@@ -365,6 +386,13 @@ struct MapOperation_runic_cave_reset {
         handler_impl::implemented_runic_cave_reset<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.runic_cave_reset();
+    }
+};
+struct MapOperation_runner {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_runner<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.runner();
     }
 };
 struct MapOperation_shop_counter {
@@ -488,6 +516,13 @@ template <> struct MapHandlers<1> {
     MapSite<positions::BoatwrightDoor, MapOperation_show_message>,
     MapSite<positions::BramDoor, MapOperation_show_message>,
     MapSite<positions::BramSign, MapOperation_show_message>,
+    MapSite<positions::BridgeDeckRegion.tile_at(0, 0), MapOperation_bridge_deck>,
+    MapSite<positions::BridgeDeckRegion.tile_at(1, 0), MapOperation_bridge_deck>,
+    MapSite<positions::BridgeDeckRegion.tile_at(2, 0), MapOperation_bridge_deck>,
+    MapSite<positions::BridgeDeckRegion.tile_at(0, 1), MapOperation_bridge_deck>,
+    MapSite<positions::BridgeDeckRegion.tile_at(1, 1), MapOperation_bridge_deck>,
+    MapSite<positions::BridgeDeckRegion.tile_at(2, 1), MapOperation_bridge_deck>,
+    MapSite<positions::BridgeSign, MapOperation_bridge_work>,
     MapSite<positions::CampRemains, MapOperation_show_message>,
     MapSite<positions::CarriersHallDoor, MapOperation_show_message>,
     MapSite<positions::CarterDoor, MapOperation_show_message>,
@@ -531,19 +566,29 @@ template <> struct MapHandlers<1> {
     MapSite<positions::LandslideRegion.tile_at(1, 7), MapOperation_landslide>,
     MapSite<positions::LaserVaultEntrance, MapOperation_take_passage>,
     MapSite<positions::LightsOutCaveEntrance, MapOperation_lights_out_cave_entrance>,
+    MapSite<positions::LinePost, MapOperation_bridge_work>,
     MapSite<positions::MineEntrance, MapOperation_take_passage>,
     MapSite<positions::MineMarking, MapOperation_mine_mark_north_west>,
     MapSite<positions::MineMarkingNorthEast, MapOperation_mine_mark_north_east>,
     MapSite<positions::MineMarkingSouthEast, MapOperation_mine_mark_south_east>,
     MapSite<positions::MineMarkingSouthWest, MapOperation_mine_mark_south_west>,
+    MapSite<positions::MineTorch, MapOperation_mine_torch>,
     MapSite<positions::MinerDwellingDoor, MapOperation_enter_house>,
     MapSite<positions::NessaCaller, MapOperation_nessa_call>,
+    MapSite<positions::NorthRunnerRegion.tile_at(0, 0), MapOperation_runner>,
+    MapSite<positions::NorthRunnerRegion.tile_at(1, 0), MapOperation_runner>,
+    MapSite<positions::NorthRunnerRegion.tile_at(0, 1), MapOperation_runner>,
+    MapSite<positions::NorthRunnerRegion.tile_at(1, 1), MapOperation_runner>,
+    MapSite<positions::NorthRunnerRegion.tile_at(0, 2), MapOperation_runner>,
+    MapSite<positions::NorthRunnerRegion.tile_at(1, 2), MapOperation_runner>,
     MapSite<positions::OakMark, MapOperation_decor_scorch_north_west>,
     MapSite<positions::QuarryMark, MapOperation_decor_scorch_north_west>,
     MapSite<positions::RefectoryDoor, MapOperation_enter_house>,
+    MapSite<positions::RoadEndSign, MapOperation_bridge_work>,
     MapSite<positions::RuinPillar, MapOperation_show_message>,
     MapSite<positions::RuinsMark, MapOperation_decor_scorch_north_west>,
     MapSite<positions::RunicCaveEntrance, MapOperation_take_passage>,
+    MapSite<positions::RunnerLever, MapOperation_bridge_work>,
     MapSite<positions::ScholarDoor, MapOperation_enter_house>,
     MapSite<positions::ScriptoriumDoor, MapOperation_enter_house>,
     MapSite<positions::ShepherdDoor, MapOperation_show_message>,
@@ -553,7 +598,15 @@ template <> struct MapHandlers<1> {
     MapSite<positions::SmithySign, MapOperation_show_message>,
     MapSite<positions::SouthRoadChest, MapOperation_open_chest>,
     MapSite<positions::SouthRoadForkSign, MapOperation_show_message>,
+    MapSite<positions::SouthRunnerRegion.tile_at(0, 0), MapOperation_runner>,
+    MapSite<positions::SouthRunnerRegion.tile_at(1, 0), MapOperation_runner>,
+    MapSite<positions::SouthRunnerRegion.tile_at(0, 1), MapOperation_runner>,
+    MapSite<positions::SouthRunnerRegion.tile_at(1, 1), MapOperation_runner>,
+    MapSite<positions::SouthRunnerRegion.tile_at(0, 2), MapOperation_runner>,
+    MapSite<positions::SouthRunnerRegion.tile_at(1, 2), MapOperation_runner>,
     MapSite<positions::SouthmostRoadForkSign, MapOperation_show_message>,
+    MapSite<positions::StackLeft, MapOperation_bridge_work>,
+    MapSite<positions::StackRight, MapOperation_bridge_work>,
     MapSite<positions::StonehavenGateSign, MapOperation_show_message>,
     MapSite<positions::StonehavenInnDoor, MapOperation_show_message>,
     MapSite<positions::SunkenHallEntrance, MapOperation_sunken_hall_entrance>,
@@ -562,10 +615,14 @@ template <> struct MapHandlers<1> {
     MapSite<positions::TownHallSign, MapOperation_show_message>,
     MapSite<positions::UndertakerDoor, MapOperation_show_message>,
     MapSite<positions::VeteranDoor, MapOperation_enter_house>,
+    MapSite<positions::VillageForkSign, MapOperation_bridge_work>,
     MapSite<positions::WatchtowerDoor, MapOperation_enter_house>,
     MapSite<positions::WatchtowerSign, MapOperation_show_message>,
     MapSite<positions::WeaverDoor, MapOperation_show_message>,
     MapSite<positions::WidowDoor, MapOperation_show_message>,
+    MapSite<positions::Windlass, MapOperation_bridge_work>,
+    MapSite<positions::WindlassTop, MapOperation_bridge_work>,
+    MapSite<positions::WorkBell, MapOperation_bridge_work>,
     MapSite<positions::WorkshopDoor, MapOperation_enter_house>,
     MapSite<GENERATED_TILE_1_70_0, MapOperation_decor_scorch_north_east>,
     MapSite<GENERATED_TILE_1_71_0, MapOperation_decor_scorch_south_west>,

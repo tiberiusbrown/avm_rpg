@@ -16,6 +16,7 @@ RPG_NOINLINE void stonehaven_edda() {
         dialog::beneath_stonehaven::road();
         game.set_flag(FLAG_SEAL_MAP_READ);
         quest_award_reward(QUEST_BENEATH_STONEHAVEN, 40, 80);
+        quest_track_followup(QUEST_FIFTH_SEAL);
         game.set_flag(FLAG_CUTSCENE_PENDING);
     } else if(game.get_flag(FLAG_UNDERCROFT_KEY)) {
         dialog::beneath_stonehaven::keep();

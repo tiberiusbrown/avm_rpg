@@ -445,6 +445,22 @@ The level 5 traveler starts alone except at `BOOTS`. From `ARMORY` onward, Alden
 | `CASE` | Take the map after both victories. |
 | `REPORT` | Give Edda the map and watch or skip the summoning at Venlor. |
 
+**The Fifth Seal and A Shorter Road** begin at the end of `DEBUG_START_BENEATH_REPORT`.
+Use the prefix `DEBUG_START_` for these additional starts. All are outdoors.
+
+| Start | Next action |
+|---|---|
+| `ROAD_SIGN` | Read the sign before the north road bends west. |
+| `ROAD_EAST`, `ROAD_WEST` | Talk to Tamsin or ring the bell from the village bank. |
+| `ROAD_BEETLES`, `ROAD_EARLY` | Fight at the stack or accept after clearing it. |
+| `ROAD_LOGS`, `ROAD_RESET` | Push the north log or reset one finished runner. |
+| `ROAD_BOAT`, `ROAD_POST` | Take the line across or loop it around the stone. |
+| `ROAD_HAUL`, `ROAD_LAST` | Make all three pulls or just the last one. |
+| `ROAD_JOIN`, `ROAD_FULL` | Talk to Tamsin after the crossing, alone or with three companions. |
+| `ROAD_SHOP` | Find her outside the boatwright's. |
+| `FIFTH_WILLA`, `FIFTH_SELLA` | Hear the village news or meet Sella by the lake. |
+| `FIFTH_TORCH`, `FIFTH_DIRECT` | Try the right torch after meeting Sella or arrive by the old road without doing either task. |
+
 **`DEBUG_START_BARN`** starts inside the village storehouse with the crate over the hatch.
 **`DEBUG_START_BARN_CELLAR`** starts at the bottom of the ladder with the saws running and the
 shortcut closed.

@@ -213,9 +213,6 @@ static RPG_NOINLINE void prepare_play(PLAY_EXIT action) {
         music_play(MUSIC_TITLE);
         title_screen();
     }
-
-    cutscene_play(story_cutscene_due());
-    reveal_exploration();
 }
 
 extern "C" void loop() {
@@ -226,7 +223,10 @@ extern "C" void loop() {
 
     PLAY_EXIT action = PLAY_GAME_OVER;
     for(;;) {
+        // Release the title and load frame before the opening scene borrows the stage.
         prepare_play(action);
+        cutscene_play(story_cutscene_due());
+        reveal_exploration();
         action = explore();
         RPG_QA_MARK(rpg_qa_frame_transition());
         sfx_waiting = 0;

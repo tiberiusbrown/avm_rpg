@@ -17,7 +17,7 @@ using EnemyEntries = FixtureEnemies;
 using EnemyEntries =
     typename Join<VillageEnemies, SouthRoadEnemies, StoneGuardianEnemies, CountrysideEnemies,
                   LowlandEnemies, SouthernMineEnemies, SunkenHallEnemies, StonehavenEnemies,
-                  RuinEnemies, MalrecCellarEnemies, UndercroftEnemies>::type;
+                  RuinEnemies, MalrecCellarEnemies, UndercroftEnemies, BridgeEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;
@@ -50,6 +50,9 @@ static_assert(AuthoredEnemies::positions[CELLAR_SLIME_SPAWN].area == positions::
               AuthoredEnemies::positions[CELLAR_EYE_SPAWN].area == positions::MalrecCellarEye.area &&
                   AuthoredEnemies::positions[CELLAR_EYE_SPAWN].x == positions::MalrecCellarEye.x &&
                   AuthoredEnemies::positions[CELLAR_EYE_SPAWN].y == positions::MalrecCellarEye.y);
+static_assert(AuthoredEnemies::positions[TIMBER_BEETLES_SPAWN].area == AREA_OUTDOOR &&
+              AuthoredEnemies::positions[TIMBER_BEETLES_SPAWN].x == positions::TimberBeetles.x &&
+              AuthoredEnemies::positions[TIMBER_BEETLES_SPAWN].y == positions::TimberBeetles.y);
 static_assert(AuthoredEnemies::positions[UNDERCROFT_RAT_SPAWN].area == AREA_UNDERCROFT &&
                   AuthoredEnemies::positions[UNDERCROFT_GHOST_SPAWN].area == AREA_UNDERCROFT,
               "the two groups guarding the map");

@@ -3,7 +3,7 @@
 *Venlor* is the title of the game and the name of the castle on the island in the
 northeastern sea. The wider world has no established name.
 
-The account through [Beneath Stonehaven](#8-beneath-stonehaven) describes the playable game.
+The account through [The Fifth Seal](#9-the-fifth-seal) describes the playable game.
 [Established but unimplemented content](#established-but-unimplemented-content) covers
 the rest of the main quest. Keep this guide,
 the conversations, the maps, and the quests in agreement as those changes are made.
@@ -69,7 +69,8 @@ opens only toward the village.
 Beyond the river the road runs on south across open meadow into country of scattered woods, a
 pond and an old camp, where creatures roam. The road leads toward Stonehaven, but the sleeping
 Stone Guardian lies across it in the shape of a landslide. A hidden route leads around it into
-the lowlands. At the only fork in the paved road, a branch runs west to an old stone watchtower
+the lowlands. The first fork leads east to the bridge works. At the next fork a branch
+runs west to an old stone watchtower
 with a cot for the watch. At the eastern edge of the countryside,
 a broken ring of weathered stones stands against the trees and cliffs. It is one of many old
 monuments scattered across the region.
@@ -179,7 +180,8 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Odile | A scholar at the inn, studying old writing. Their books speak of a shrine to the study of magic somewhere near the village, whose inscriptions ordinary light would not show. |
 | Tilda | Enjoys the beautiful days and watching the clouds in the square. |
 | Rook | Swears they saw a bat the size of a dog flapping over the rooftops one night, and has not slept right since. |
-| Willa | Wonders who keeps the torches by the old mine burning. |
+| Willa | Follows a lantern before dawn and learns who keeps the torches by the old mine burning. |
+| Sella | Taught Bram to stand watch. She still sees to the mine lamps every morning. |
 | Hamlin | Watches the high river, whose far bank only the fish can reach. |
 | Petra | Says nobody has lived in the old house for years, yet some nights hears something heavy scraping across its floor. |
 | Brenna | The foreman of the crew that reopened the southern mine. Keeps the table of the former equipment shed, and asks Alden to clear the mine of the creatures that drove her crew out. Once the crew is back at work, she offers to help Alden find out what drove the creatures up from below. She vaults obstacles and fights with the impact of her pick. |
@@ -207,7 +209,8 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Joss | A carter of Stonehaven, whose horses shy at the burned ring on the east road. Sends a stranger to Edda. |
 | Hesper | A resident who walks the road in from the gate, and knows the way to the Archive. Sends a stranger to Edda. |
 | Lowen | A shepherd whose flock turned back from a burned ring in the east meadow. Sends a stranger to Edda. |
-| Pell | Carries the post across the river, and sees the letters that Odile writes to the Archive. Sends a stranger to Odile. |
+| Pell | Carries the post, knows Odile through her letters to the Archive, and persuaded the council to pay for the bridge. |
+| Tamsin | Boatwright, bridge builder, and Pell's older sister. Once the bridge is open, she offers to come along. |
 | Iven | The retired quartermaster keeps receipts in the tollkeeper’s office. Voss still wants his right boot. |
 | Dara | A neighbor on the west bank of the river, who knows that the Town Hall has put up a notice. Sends a stranger to Edda. |
 | Corin | A neighbor on the east bank, who has seen a drawing of the like in the Archive. Sends a stranger to Edda. |
@@ -263,7 +266,10 @@ Malrec's notebook. Anselm recognizes Venlor and sends Alden to Edda for a map of
 
 The receipt in the Archive vault leads Alden to Iven and the Keep's undercroft. Back at
 the Archive, Edda traces the fifth seal to the ground below the old mine near home.
-She sends Alden north toward Tamsin. At Venlor, Malrec tries for a dragon and gets a slime.
+Alden remembers that Sella tends the lamps. Edda sends him north toward Tamsin. At Venlor, Malrec tries for a dragon and gets a slime.
+
+Alden can help Tamsin build a crossing or take the long way home. Sella, the retired
+watchwoman, shows him the catch hidden behind the right torch at the old mine.
 
 ## Malrec
 
@@ -476,7 +482,7 @@ Alden tells her about the burn by the mine. Edda points to the fifth seal on the
 It's well below the clearing. The scorch on the surface shows that Malrec has already tried
 to reach it. She knows a way Alden might beat him home.
 
-> **Edda** — Take the north road. Cross the river, then bear west when the paving runs out.
+> **Edda** — Take the north road. Cross the river and follow the bend west to the bridge works.
 >
 > **Alden** — That brings me to the wrong bank.
 >
@@ -495,53 +501,20 @@ A slime appears.
 The [quest script](../assets/dialog/beneath_stonehaven.md) includes Iven's receipts,
 the disputed boots, and Edda's directions back to the north road.
 
-## Established but unimplemented content
-
-### The Fifth Seal
-
-Quests 9–12, **A Shorter Road**, and the epilogue continue from **Beneath Stonehaven**.
-The exchanges below give the intended dialog for the new scenes.
-
-Alden is an ordinary villager who helps a friend with a rat and ends up fighting a dragon.
-The people he meets take their troubles seriously. Alden occasionally sees the funny side.
-Malrec is having the time of his life being evil.
-
-#### Malrec and the monsters
-
-Malrec was a gifted student of magic at the abbey. When Oswin expelled him, Malrec stole
-a book of summoning spells and took up residence in **Venlor**, the old island castle in the
-northeastern sea. He intends to conquer the world. He has already picked out a crown.
-
-Five old seals keep monsters out of the world. From his circle in Venlor, Malrec has broken
-four. Each time he casts his spell, something else comes through. He can bring forth a
-great many creatures, but he has very little say in what turns up or whom it obeys. He is
-absolutely certain that with a little more power he can summon a dragon.
-
-The fifth seal lies deep beneath the old mine west of Alden's village. Malrec's first
-attempt to break it scorched the ground outside. The seal itself held. He will have to go
-there in person. Once it breaks, monsters can pour through as fast as he can call them.
-Destroying the circle at Venlor will stop the summoning. Anything already here stays here.
-
-A rat is a rat, a skeleton is a skeleton, and nobody knows where the slimes come from.
-The Old Garrison belongs to Voss's story. The abandoned house, the crystal cave, and the
-old shrines have mysteries of their own.
-
-### The rest of the main quest
-
-#### 9. The Fifth Seal
+### 9. The Fifth Seal
 
 **Get home and find a way down to the seal.** The Journal offers **A Shorter Road** when
-Edda identifies the mine. The intended journey home takes Alden past the bridge works.
+Edda identifies the mine. The north road leads past the bridge works.
 Taking the old road still leads to the same discovery, and the crew will accept help later.
 
-##### A Shorter Road
+#### A Shorter Road
 
 **Tamsin**, Stonehaven's boatwright, repairs the ferryman's boats. She has spent two springs
 trying to get a bridge built upriver. Her younger brother Pell carries the post around the
 long bend on foot. She measures distances in the time it takes him to wear out a pair of soles.
 
-From Stonehaven, follow the north lane across the existing upstream crossing. At the end of
-the paving, a sign points west across the meadow to Tamsin's timber stack. The crew has
+From Stonehaven, follow the north lane across the existing upstream crossing. Beyond the sign,
+the road bends west and runs between the two runners to Tamsin's landing. The crew has
 everything it needs on the east bank. Pell got the town to pay for the job by taking a
 councilman along on his rounds.
 
@@ -556,12 +529,12 @@ councilman along on his rounds.
    of the landing. Drive them out. If Alden cleared them on the way in, Tamsin thanks him
    and puts him straight to work.
 2. **Line up the runners.** Two heavy timbers lie on rollers in the work yard. Push each
-   onto a pair of chalk marks so the deck can slide out between them. A lever rolls them
+   onto a pair of chalk marks so the deck can slide out between them. A lever west of the logs rolls them
    back for another try. Tamsin sights along each one as it settles.
 3. **Take the far end.** Tamsin rows Alden and the hauling line across in her punt, then
    returns to the crew. On the west bank, pass the line around the old stone post and work
    the windlass. With each pull a section of deck advances west. The crew pins the last
-   plank, and Tamsin walks across to Alden. Finish here, on the village side, ready to
+   plank, and Tamsin walks across to Alden. Speak to her here, on the village side, ready to
    keep walking home.
 
 The work starts at **(64, 34)** on the east bank of the outdoor map. The deck runs west
@@ -589,7 +562,7 @@ dismissed, or met with a full party, she can be found again at the boatwright's 
 >
 > **Tamsin** — Ever tried to get between two boats in a swell? I can keep my feet.
 
-##### Back in the village
+#### Back in the village
 
 Rook has seen another enormous bat. Maren found slime in her storeroom. Eliza has
 barricaded her bedroom window. Willa finally got up early enough to follow the lantern
@@ -610,6 +583,43 @@ still keeps the entrance lit so nobody stumbles down the shaft in the dark.
 Sella takes down a torch to show Alden the catch on a hidden door beside the old mine
 entrance. Going straight to the clearing works, too. The new passage has its own stair.
 The existing mirror vault and its chest remain an independent discovery.
+
+The [mine script](../assets/dialog/fifth_seal.md) covers both approaches to the stair.
+The [bridge script](../assets/dialog/shorter_road.md) includes Pell's account of the council vote
+and Tamsin's offer to join. The playable story ends at the open stair.
+
+## Established but unimplemented content
+
+### The remaining seals and Venlor
+
+Quests 10–12 and the epilogue continue from **The Fifth Seal**.
+The exchanges below give the intended dialog for the new scenes.
+
+Alden is an ordinary villager who helps a friend with a rat and ends up fighting a dragon.
+The people he meets take their troubles seriously. Alden occasionally sees the funny side.
+Malrec is having the time of his life being evil.
+
+#### Malrec and the monsters
+
+Malrec was a gifted student of magic at the abbey. When Oswin expelled him, Malrec stole
+a book of summoning spells and took up residence in **Venlor**, the old island castle in the
+northeastern sea. He intends to conquer the world. He has already picked out a crown.
+
+Five old seals keep monsters out of the world. From his circle in Venlor, Malrec has broken
+four. Each time he casts his spell, something else comes through. He can bring forth a
+great many creatures, but he has very little say in what turns up or whom it obeys. He is
+absolutely certain that with a little more power he can summon a dragon.
+
+The fifth seal lies deep beneath the old mine west of Alden's village. Malrec's first
+attempt to break it scorched the ground outside. The seal itself held. He will have to go
+there in person. Once it breaks, monsters can pour through as fast as he can call them.
+Destroying the circle at Venlor will stop the summoning. Anything already here stays here.
+
+A rat is a rat, a skeleton is a skeleton, and nobody knows where the slimes come from.
+The Old Garrison belongs to Voss's story. The abandoned house, the crystal cave, and the
+old shrines have mysteries of their own.
+
+### The rest of the main quest
 
 #### 10. The Hollow Mountain
 

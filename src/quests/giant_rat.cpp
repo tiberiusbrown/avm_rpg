@@ -75,7 +75,10 @@ bool giant_rat_talk(NPC_ID id) {
         return true;
     }
     if(game.get_flag(FLAG_RAT_REPORTED)) {
-        dialog::giant_rat::grateful();
+        if(game.get_flag(FLAG_SEAL_MAP_READ))
+            dialog::fifth_seal::eliza();
+        else
+            dialog::giant_rat::grateful();
         return true;
     }
     if(!game.get_flag(FLAG_RAT_ACCEPTED)) {

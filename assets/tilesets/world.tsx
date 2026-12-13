@@ -51,7 +51,7 @@
   <tile id="5">
     <properties>
       <property name="runtime_id" type="int" value="5" />
-      <property name="symbol" type="string" value="ATLAS_05" />
+      <property name="symbol" type="string" value="RUNNER_LEVER" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>

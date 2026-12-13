@@ -192,12 +192,14 @@ void reading() {
     ::dialog_show(NPC_ALDEN, F("There's a burn by that mine. I saw it myself."));
     ::dialog_show(NPC_EDDA, F("Look at the depth marked here. The seal is well below the "
                               "clearing. Malrec's already tried to get at it from above."));
-    ::dialog_show(NPC_EDDA, F("You can still beat him home."));
+    ::dialog_show(NPC_EDDA, F("You can still beat him home. Who keeps the lamps lit at that mine?"));
+    ::dialog_show(NPC_ALDEN, F("Sella. She taught Bram to stand watch. I'll find her by the lake."));
+    ::dialog_show(NPC_EDDA, F("Then you'd better get moving."));
 }
 
 void road() {
-    ::dialog_show(NPC_EDDA, F("Take the north road. Cross the river, then bear west when the "
-                              "paving runs out."));
+    ::dialog_show(NPC_EDDA, F("Take the north road. Cross the river and follow the bend west to "
+                              "the bridge works."));
     ::dialog_show(NPC_ALDEN, F("That brings me to the wrong bank."));
     ::dialog_show(NPC_EDDA, F("Yes. Tamsin is doing something about that."));
 }
@@ -515,6 +517,71 @@ void directions() {
 }
 
 } // namespace fallen_brother
+
+namespace fifth_seal {
+
+void rook() {
+    ::dialog_show(NPC_ROOK, F("The bat's back."));
+    ::dialog_show(NPC_ALDEN, F("The same one?"));
+    ::dialog_show(NPC_ROOK, F("Well, I didn't get its name the first time."));
+}
+
+void maren() {
+    ::dialog_show(NPC_MAREN, F("I've got slime in the storeroom. Take all the time you like. I'm "
+                               "in no hurry to go back in there."));
+}
+
+void eliza() {
+    ::dialog_show(NPC_ELIZA, F("I've nailed my bedroom window shut."));
+    ::dialog_show(NPC_ALDEN, F("Another rat?"));
+    ::dialog_show(NPC_ELIZA, F("No. This one knocked."));
+}
+
+void willa() {
+    ::dialog_show(NPC_WILLA, F("I did it! I got up before the sun and followed that lantern all "
+                               "the way to the mine."));
+    ::dialog_show(NPC_ALDEN, F("Who was carrying it?"));
+    ::dialog_show(NPC_WILLA, F("Sella. She caught me following her and made me carry it back. "
+                               "She's down by the lake."));
+}
+
+void watch() {
+    ::dialog_show(NPC_SELLA, F("Bram says you're looking for a way under the old mine."));
+    ::dialog_show(NPC_ALDEN, F("I thought the miners closed it."));
+    ::dialog_show(NPC_SELLA, F("They did. Things kept coming up at the end of the shift that "
+                               "hadn't gone down at the start."));
+    ::dialog_show(NPC_SELLA, F("My first morning on watch, they gave me a spear, a flask of oil, "
+                               "and two orders. Keep the road clear. Keep both lights burning."));
+    ::dialog_show(NPC_ALDEN, F("What happens if one goes out?"));
+    ::dialog_show(NPC_SELLA, F("Well, lad, I'm eighty-three. Shall we find out?"));
+    ::dialog_show(NPC_SELLA, F("Meet me at the mine, west of the village. Try the torch on the "
+                               "right."));
+}
+
+void hint() {
+    ::dialog_show(NPC_SELLA, F("The one on the right, lad. Give it a good tug."));
+}
+
+void shortcut() {
+    ::dialog_show(NPC_SELLA, F("There you are. I've been keeping an eye on that light since I "
+                               "saw the grass burn."));
+    ::dialog_show(NPC_ALDEN, F("Is there a way down?"));
+    ::dialog_show(NPC_SELLA, F("Stand back a bit."));
+}
+
+void latch() {
+    ::dialog_show(NPC_SELLA, F("Lift the torch out of its bracket, and there's your catch."));
+    ::dialog_show(NPC_ALDEN, F("Stairs! How far down do they go?"));
+    ::dialog_show(NPC_SELLA, F("Far enough that Bram was a boy when I sent him down for a look."));
+    ::dialog_show(NPC_ALDEN, F("How long was he down there?"));
+    ::dialog_show(NPC_SELLA, F("About six seconds."));
+}
+
+void below() {
+    ::dialog_show(NPC_SELLA, F("Mind the first step. The rest of them aren't much better."));
+}
+
+} // namespace fifth_seal
 
 namespace giant_rat {
 
@@ -1135,6 +1202,131 @@ void welcome() {
 }
 
 } // namespace shop
+
+namespace shorter_road {
+
+void pell() {
+    ::dialog_show(NPC_PELL, F("I got the council to pay for my sister's bridge."));
+    ::dialog_show(NPC_ALDEN, F("How?"));
+    ::dialog_show(NPC_PELL, F("Took a councilman on my rounds. He voted yes on the way out. On "
+                              "the way back he voted yes twice."));
+}
+
+bool offer_job() {
+    ::dialog_show(NPC_TAMSIN, F("Village? See that bit of road across the water?"));
+    ::dialog_show(NPC_ALDEN, F("I can almost see Bram from here."));
+    ::dialog_show(NPC_TAMSIN, F("Walk the long way and he'll have a beard by the time you get "
+                                "there."));
+    return ::dialog_ask(NPC_TAMSIN, F("Give me a hand and we'll be across by supper. What do you "
+                                      "say?"));
+}
+
+bool bell() {
+    ::dialog_show(NPC_TAMSIN, F("You rang?"));
+    ::dialog_show(NPC_ALDEN, F("That was quick."));
+    ::dialog_show(NPC_TAMSIN, F("I've had two springs to practice."));
+    return ::dialog_ask(NPC_TAMSIN, F("Want to help build the bridge? I'll row you over to the "
+                                      "yard."));
+}
+
+void decline() {
+    ::dialog_show(NPC_TAMSIN, F("I'll be here. At this rate, so will my grandchildren."));
+}
+
+void bugs() {
+    ::dialog_show(NPC_TAMSIN, F("First, get those beetles off the stack just east of here. I've "
+                                "got enough holes in my timber."));
+    ::dialog_show(NPC_TAMSIN, F("Then roll the two logs toward each other onto the white marks. "
+                                "The lever just west of the logs rolls them back."));
+}
+
+void early() {
+    ::dialog_show(NPC_TAMSIN, F("You got rid of the beetles! Good. I was running out of things "
+                                "to throw at them."));
+}
+
+void instructions() {
+    ::dialog_show(NPC_TAMSIN, F("Push the top log south and the bottom one north. Line both up "
+                                "with the white marks. The lever by the sign resets them."));
+}
+
+void wrong() {
+    ::dialog_show(NPC_TAMSIN, F("Other side! Push toward the middle."));
+}
+
+void first() {
+    ::dialog_show(NPC_TAMSIN, F("Straight as a die. Now the other one."));
+}
+
+void second() {
+    ::dialog_show(NPC_TAMSIN, F("That's both! Come down to the landing. I'll get the boat."));
+}
+
+bool ride() {
+    return ::dialog_ask(NPC_TAMSIN, F("Ready to take the line across?"));
+}
+
+void punt() {
+    ::dialog_show(NPC_TAMSIN, F("Hang on to this end. I'll row you over, then come back to the "
+                                "crew."));
+    ::dialog_show(NPC_TAMSIN, F("Loop it around the stone post and turn the windlass. Keep "
+                                "pulling till you hear me yell."));
+    ::dialog_show(NPC_ALDEN, F("What if something goes wrong?"));
+    ::dialog_show(NPC_TAMSIN, F("I'll yell louder."));
+}
+
+bool return_west() {
+    return ::dialog_ask(NPC_TAMSIN, F("Need a ride back to the village bank?"));
+}
+
+bool return_east() {
+    return ::dialog_ask(NPC_TAMSIN, F("Back to the work yard?"));
+}
+
+void wait() {
+    ::dialog_show(NPC_TAMSIN, F("All right. Give me a shout when you're ready."));
+}
+
+void last() {
+    ::dialog_show(NPC_TAMSIN, F("HOLD IT!"));
+    ::dialog_show(NPC_ALDEN, F("Was that the loud one?"));
+    ::dialog_show(NPC_TAMSIN, F("No. That's perfect. Pin it there!"));
+}
+
+void inspect() {
+    ::dialog_show(NPC_TAMSIN, F("That's half a day's walk down to six steps."));
+    ::dialog_show(NPC_ALDEN, F("Seven."));
+    ::dialog_show(NPC_TAMSIN, F("Pell takes longer strides."));
+}
+
+bool recruit() {
+    ::dialog_show(NPC_TAMSIN, F("My brother's going to walk this road alone tomorrow. I'd like a "
+                                "word with whatever's been leaving those tracks."));
+    ::dialog_show(NPC_ALDEN, F("Can you fight?"));
+    ::dialog_show(NPC_TAMSIN, F("Ever tried to get between two boats in a swell? I can keep my "
+                                "feet."));
+    return ::dialog_ask(NPC_TAMSIN, F("Room for a boatwright?"));
+}
+
+bool again() {
+    return ::dialog_ask(NPC_TAMSIN, F("My boat's tied up and my boots are on. Shall we go?"));
+}
+
+void full() {
+    ::dialog_show(NPC_TAMSIN, F("Full up, eh? Come find me outside the boatwright's in "
+                                "Stonehaven when you've got room."));
+}
+
+void stay() {
+    ::dialog_show(NPC_TAMSIN, F("I'll be outside the boatwright's in Stonehaven. Mind the wet "
+                                "paint."));
+}
+
+void join() {
+    ::dialog_show(NPC_TAMSIN, F("I'll bring the hook."));
+}
+
+} // namespace shorter_road
 
 namespace trouble_close_to_home {
 

@@ -366,6 +366,87 @@ static void start_beneath(DEBUG_START_POINT point) {
         supplies_add(game.supplies, SUPPLY_POTION, 4);
 }
 
+static void start_fifth(DEBUG_START_POINT point) {
+    using namespace positions;
+    start_beneath(DEBUG_START_BENEATH_REPORT);
+    game.set_flag(FLAG_SEAL_MAP_READ);
+    quest_select(point >= DEBUG_START_FIFTH_WILLA ? QUEST_FIFTH_SEAL : QUEST_SHORTER_ROAD);
+    if(point == DEBUG_START_FIFTH_DIRECT) {
+        stand_by(MineTorch, -1, 0, EAST);
+        return;
+    }
+    if(point >= DEBUG_START_ROAD_BEETLES && point != DEBUG_START_ROAD_EARLY)
+        game.set_flag(FLAG_BRIDGE_ACCEPTED);
+    if(point >= DEBUG_START_ROAD_EARLY)
+        game.set_flag(bridge::BEETLES);
+    if(point >= DEBUG_START_ROAD_RESET)
+        game.flags.write_bits(FLAG_NORTH_RUNNER, 2, 2);
+    if(point >= DEBUG_START_ROAD_BOAT)
+        game.flags.write_bits(FLAG_SOUTH_RUNNER, 2, 2);
+    if(point >= DEBUG_START_ROAD_POST)
+        game.set_flag(FLAG_HAULING_LINE);
+    if(point >= DEBUG_START_ROAD_HAUL)
+        game.set_flag(FLAG_LINE_LOOPED);
+    if(point >= DEBUG_START_ROAD_LAST)
+        game.flags.write_bits(FLAG_DECK_LENGTH, 2, point == DEBUG_START_ROAD_LAST ? 2 : 3);
+    if(point >= DEBUG_START_ROAD_SHOP)
+        game.set_flag(FLAG_BRIDGE_BUILT);
+
+    switch(point) {
+        case DEBUG_START_ROAD_SIGN:
+            stand_by(RoadEndSign, 1, 0, WEST);
+            break;
+        case DEBUG_START_ROAD_EAST:
+        case DEBUG_START_ROAD_EARLY:
+        case DEBUG_START_ROAD_BOAT:
+            stand_by(TamsinYard, 0, 1, NORTH);
+            break;
+        case DEBUG_START_ROAD_WEST:
+            stand_by(WorkBell, 0, 1, NORTH);
+            break;
+        case DEBUG_START_ROAD_BEETLES:
+            stand_by(TimberBeetles, -2, 0, EAST);
+            break;
+        case DEBUG_START_ROAD_LOGS:
+            stand_by(NorthRunnerRegion.origin, 0, -1, SOUTH);
+            break;
+        case DEBUG_START_ROAD_RESET:
+            stand_by(RunnerLever, 0, 1, NORTH);
+            break;
+        case DEBUG_START_ROAD_POST:
+            stand_by(LinePost, 0, 1, NORTH);
+            break;
+        case DEBUG_START_ROAD_HAUL:
+        case DEBUG_START_ROAD_LAST:
+            stand_by(Windlass, 0, 1, NORTH);
+            break;
+        case DEBUG_START_ROAD_FULL:
+            party_add(party_new_member(NPC_GARRICK, MOVEMENT_CHARGE, ATTACK_REACH));
+            party_add(party_new_member(NPC_ELIZA, MOVEMENT_STEP, ATTACK_SHOOT));
+            party_add(party_new_member(NPC_MATTHIAS, MOVEMENT_STEP, ATTACK_BLAST));
+            [[fallthrough]];
+        case DEBUG_START_ROAD_JOIN:
+            stand_by(TamsinWest, 0, -1, SOUTH);
+            break;
+        case DEBUG_START_ROAD_SHOP:
+            quest_select(QUEST_FIFTH_SEAL);
+            stand_by(TamsinShop, 0, 1, NORTH);
+            break;
+        case DEBUG_START_FIFTH_WILLA:
+            stand_by(WillaPath, 0, 1, NORTH);
+            break;
+        case DEBUG_START_FIFTH_SELLA:
+            stand_by(SellaLake, 0, -1, SOUTH);
+            break;
+        case DEBUG_START_FIFTH_TORCH:
+            game.set_flag(FLAG_SELLA_MET);
+            stand_by(MineTorch, -1, 0, EAST);
+            break;
+        default:
+            break;
+    }
+}
+
 void debug_start_archive_vault() {
     start_beneath(DEBUG_START_BENEATH_VAULT);
     arrive<positions::ArchiveVaultDoor>();
@@ -377,6 +458,10 @@ void debug_start_undercroft() {
 }
 
 RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
+    if(point >= DEBUG_START_ROAD_SIGN && point <= DEBUG_START_FIFTH_DIRECT) {
+        start_fifth(point);
+        return;
+    }
     if(point >= DEBUG_START_BENEATH_EDDA && point <= DEBUG_START_BENEATH_REPORT &&
        point != DEBUG_START_BENEATH_VAULT && point != DEBUG_START_BENEATH_UNDERCROFT)
         start_beneath(point);

@@ -66,6 +66,24 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_BENEATH_STORES,     // Clear both groups in the storeroom.
     DEBUG_START_BENEATH_CASE,       // Retrieve the dry map.
     DEBUG_START_BENEATH_REPORT,     // Read the map and see Malrec at Venlor.
+    DEBUG_START_ROAD_SIGN,          // Before the north road bends west.
+    DEBUG_START_ROAD_EAST,          // Talk to Tamsin.
+    DEBUG_START_ROAD_WEST,          // Ring the bell from the village side.
+    DEBUG_START_ROAD_BEETLES,       // Approach the stack after accepting.
+    DEBUG_START_ROAD_EARLY,         // Defeated the beetles before accepting.
+    DEBUG_START_ROAD_LOGS,          // Push the first runner.
+    DEBUG_START_ROAD_RESET,         // Reset a partly finished yard.
+    DEBUG_START_ROAD_BOAT,          // Take the line across.
+    DEBUG_START_ROAD_POST,          // Loop the line.
+    DEBUG_START_ROAD_HAUL,          // Work the windlass.
+    DEBUG_START_ROAD_LAST,          // Draw the last section across.
+    DEBUG_START_ROAD_JOIN,          // Meet Tamsin on the village bank.
+    DEBUG_START_ROAD_FULL,          // Meet her with a full party.
+    DEBUG_START_ROAD_SHOP,          // Ask her again at the boatwright's.
+    DEBUG_START_FIFTH_WILLA,        // First word back in the village.
+    DEBUG_START_FIFTH_SELLA,        // Ask Sella about the lights.
+    DEBUG_START_FIFTH_TORCH,        // Open the hidden stair.
+    DEBUG_START_FIFTH_DIRECT,       // Go straight to the mine by the old road.
     // Points in The Lost Explorer, in story order.
     DEBUG_START_EXPLORER_OFFER,    // In the village near Nessa, who paces outside the barn.
     DEBUG_START_EXPLORER_RETURN,   // South of the village, back from the ruin, as Nessa waits.
@@ -92,7 +110,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_BENEATH_UNDERCROFT;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_BENEATH_REPORT;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

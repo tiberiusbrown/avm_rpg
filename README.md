@@ -349,7 +349,13 @@ Showing Anselm the notebook starts **Beneath Stonehaven**. Follow the marker to 
 at the Stonehaven Archive and ask for the map. Voss
 has a score to settle with Iven if you bring him to the tollkeeper's office.
 
-**This development build requires save version 46.** Dismissed companions' records keep
+Reading the map starts **The Fifth Seal** and adds **A Shorter Road** to the Journal.
+Track the latter for the optional bridge works. Follow the road north from Stonehaven,
+then follow the bend west. The old route home remains open. From the village side,
+take the east fork below Bram and ring the work bell. Tamsin can join once the deck is sound.
+The main quest ends at the newly revealed stair beside the old mine.
+
+**This development build requires save version 47.** Dismissed companions' records keep
 their level and perk ranks.
 The live, pointer-free `Game` struct is saved directly from AVM's `.saved` prefix, including 48 defeated-enemy
 bits, the shared two-byte respawn countdown and the 64 transient bits of the current visit to an

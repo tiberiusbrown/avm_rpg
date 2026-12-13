@@ -109,6 +109,13 @@ template <> struct NpcContent<NPC_LOWEN> : Townsperson<NPC_LOWEN, 3, 16, 0> {
 
 template <> struct NpcContent<NPC_PELL> : Townsperson<NPC_PELL, 1, 16, 0> {
     static constexpr auto name = F("Pell");
+
+    static void talk() {
+        if(game.get_flag(FLAG_SEAL_MAP_READ))
+            dialog::shorter_road::pell();
+        else
+            reader_of_marks_talk(NPC_PELL);
+    }
 };
 
 template <> struct NpcContent<NPC_DARA> : Townsperson<NPC_DARA, 13, 0, 16> {

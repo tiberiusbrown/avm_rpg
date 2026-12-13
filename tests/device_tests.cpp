@@ -3805,6 +3805,52 @@ static void verify_scenes(Device& d, fs::path const& out) {
     require(summoned && lines >= 3 && d.state().area == AREA_STONEHAVEN_INTERIORS &&
                 d.state().get_flag(FLAG_SEAL_MAP_READ) && d.state().gold == archive.gold + 80,
             "Malrec's summoning lost its slime, the Archive, or the reward");
+    require(d.state().selected_quest == QUEST_FIFTH_SEAL, "Edda lost the route home");
+    leave_house(d, positions::ArchiveExit);
+
+    // Move both logs on the device, then watch Tamsin cross after the last pull.
+    Game yard = d.state();
+    yard.flags.set_flag(FLAG_BRIDGE_ACCEPTED);
+    yard.flags.set_flag(enemy_defeated_flag_at(TIMBER_BEETLES_SPAWN));
+    yard.selected_quest = QUEST_SHORTER_ROAD;
+    d.set_state(yard);
+    constexpr auto north = positions::NorthRunnerRegion.origin;
+    constexpr auto south = positions::SouthRunnerRegion.origin;
+    place_player(d, {north.area, north.x, north.y - 1}, SOUTH);
+    d.advance(0, 3200000);
+    d.capture(out / "scenes" / "runners.pgm");
+    d.measure_frames();
+    d.tap(BTN_A);
+    d.advance(0, 3200000);
+    require(d.state().flags.read_bits(FLAG_NORTH_RUNNER, 2) == 1, "the north log did not roll");
+    face_from_south({south.area, south.x, south.y + 2});
+    d.tap(BTN_A);
+    d.advance(0, 3200000);
+    require(d.state().flags.read_bits(FLAG_SOUTH_RUNNER, 2) == 1, "the south log did not roll");
+    report_frames("bridge_yard", d);
+    Game west = d.state();
+    west.flags.write_bits(FLAG_NORTH_RUNNER, 2, 2);
+    west.flags.write_bits(FLAG_SOUTH_RUNNER, 2, 2);
+    west.flags.set_flag(FLAG_HAULING_LINE);
+    west.flags.set_flag(FLAG_LINE_LOOPED);
+    west.flags.write_bits(FLAG_DECK_LENGTH, 2, 2);
+    d.set_state(west);
+    face_from_south(positions::Windlass);
+    d.capture(out / "scenes" / "windlass.pgm");
+    d.tap(BTN_A);
+    bool crossing = false;
+    lines = play_scene(
+        d,
+        [&] {
+            if(d.state().get_flag(FLAG_CUTSCENE_PENDING))
+                crossing = true;
+            return crossing && !d.state().get_flag(FLAG_CUTSCENE_PENDING);
+        },
+        "Tamsin did not cross", out / "scenes" / "crossing");
+    d.advance(0, 4800000);
+    require(lines >= 6 && d.cached_tile(positions::BridgeDeckRegion.origin.x,
+                                        positions::BridgeDeckRegion.origin.y) == TILE_BRIDGE_WEST,
+            "the walk across the last span did not leave an open crossing");
 
     d.set_state(start);
     d.prepare_next = true;

@@ -3287,7 +3287,7 @@ static void cold_iron() {
 // quest.
 static void rubbings() {
     using namespace positions;
-    static_assert(QUEST_BENEATH_STONEHAVEN + 1 == NUM_QUESTS);
+    static_assert(QUEST_SHORTER_ROAD + 1 == NUM_QUESTS);
     static_assert(FLAG_RUBBED_EAST + RUBBING_RUINS == FLAG_RUBBED_RUINS);
 
     struct Site {
@@ -3871,6 +3871,7 @@ static void beneath_stonehaven() {
     use();
     CHECK(spoke(lines::reading, lines::road));
     CHECK(quest_status(quest) == QUEST_COMPLETED && story_cutscene_due() == CUTSCENE_SLIME_AGAIN);
+    CHECK(quest_selected() == QUEST_FIFTH_SEAL && quest_listed(QUEST_SHORTER_ROAD));
     CHECK(play_due_scene() == CUTSCENE_SLIME_AGAIN);
     frame();
     CHECK(last_completed == quest && last_experience == 40 && last_gold == 80 && save_valid());
@@ -3880,6 +3881,182 @@ static void beneath_stonehaven() {
     CHECK(spoke(lines::road) && game.gold == gold && story_cutscene_due() == CUTSCENE_NONE);
     game.clear_flag(enemy_defeated_flag_at(UNDERCROFT_GHOST_SPAWN));
     CHECK(!save_valid());
+}
+
+static void fifth_seal() {
+    using namespace positions;
+    namespace road = dialog::shorter_road;
+    namespace seal = dialog::fifth_seal;
+    constexpr QUEST_ID main = QUEST_FIFTH_SEAL, side = QUEST_SHORTER_ROAD;
+    auto begin = [](DEBUG_START_POINT point) {
+        story_stub_reset(BATTLE_VICTORY);
+        debug_start(point);
+        update_visible_world(0, false);
+        frame();
+        CHECK(player_terrain_clear(game.player.x, game.player.y) && save_valid());
+        CHECK(story_cutscene_due() == CUTSCENE_NONE);
+        line_count = 0;
+    };
+    auto use = [](bool yes = true) {
+        answer_yes = yes;
+        line_count = 0;
+        game_update(0, BTN_A);
+        take_notices();
+    };
+    TilePos marker;
+    begin(DEBUG_START_BENEATH_REPORT);
+    stand(EastLanding);
+    frame();
+    CHECK(!npc_find(NPC_TAMSIN) && !party_recruit(NPC_TAMSIN));
+    CHECK(cached_tile(beside(EastLanding, -1, 0)) == TILE_WATER_RIGHT);
+    CHECK(quest_status(side) == QUEST_NOT_STARTED && quest_status(main) == QUEST_NOT_STARTED);
+    for(int i = DEBUG_START_ROAD_SIGN; i <= DEBUG_START_FIFTH_DIRECT; ++i)
+        begin((DEBUG_START_POINT)i);
+
+    begin(DEBUG_START_ROAD_EAST);
+    CHECK(at_site(NPC_TAMSIN, TamsinYard));
+    use(false);
+    CHECK(spoke(road::offer_job, road::decline) && !game.get_flag(FLAG_BRIDGE_ACCEPTED));
+    use();
+    CHECK(game.get_flag(FLAG_BRIDGE_ACCEPTED) && quest_selected() == side);
+    CHECK(quest_exploration_marker(marker) && marker == TimberBeetles);
+    use();
+    CHECK(spoke(road::bugs) && !game.get_flag(FLAG_PUNT_RETURN));
+    press_from(beside(NorthRunnerRegion.origin, 0, -1), SOUTH);
+    CHECK(!bridge::pushes(true));
+    fight_beside(beside(TimberBeetles, 0, 1), &BATTLE_QUARRY_BEETLES);
+    CHECK(game.get_flag(bridge::BEETLES));
+    CHECK(quest_exploration_marker(marker) && marker == NorthRunnerRegion.origin);
+    press_from(beside(NorthRunnerRegion.origin, 0, -1), SOUTH);
+    CHECK(bridge::pushes(true) == 1);
+    reload();
+    CHECK(bridge::pushes(true) == 1);
+    press_from(beside(RunnerLever, 0, 1), NORTH);
+    CHECK(!bridge::pushes(true) && !bridge::pushes(false));
+    for(int i = 0; i < 2; ++i) {
+        press_from(beside(NorthRunnerRegion.origin, 1, i - 1), SOUTH);
+        press_from(beside(SouthRunnerRegion.origin, 0, 3 - i), NORTH);
+    }
+    CHECK(bridge::aligned() && spoke(road::second));
+    CHECK(quest_exploration_marker(marker) && marker == TamsinYard);
+    press_from(beside(TamsinYard, 0, 1), NORTH);
+    CHECK(game.get_flag(FLAG_HAULING_LINE) && game.player_is_on_tile(WestLanding));
+    CHECK(quest_exploration_marker(marker) && marker == LinePost);
+    press_from(beside(Windlass, 0, 1), NORTH);
+    CHECK(!bridge::length());
+    press_from(WestLanding, NORTH);
+    CHECK(game.get_flag(FLAG_LINE_LOOPED));
+    for(unsigned i = 1; i <= 3; ++i) {
+        press_from(beside(Windlass, 0, 1), NORTH);
+        CHECK(bridge::length() == i);
+        if(i < 3) {
+            reload();
+            stand(EastLanding);
+            frame();
+            CHECK(cached_tile(beside(EastLanding, -1, 0)) == TILE_BRIDGE_EAST);
+            CHECK(cached_tile(beside(EastLanding, -2, 0)) ==
+                  (i == 2 ? TILE_BRIDGE_HORIZONTAL : TILE_WATER));
+            CHECK(cached_tile(BridgeDeckRegion.origin) == TILE_WATER_LEFT);
+        }
+    }
+    CHECK(play_due_scene() == CUTSCENE_BRIDGE);
+    frame();
+    CHECK(at_site(NPC_TAMSIN, TamsinWest));
+    CHECK(quest_exploration_marker(marker) && marker == TamsinWest);
+    uint16_t const gold = game.gold;
+    press_from(beside(TamsinWest, 0, -1), SOUTH);
+    CHECK(bridge::open() && game.gold == gold + 60 && last_completed == side);
+    CHECK(quest_selected() == main && party_contains(NPC_TAMSIN));
+    CHECK(game.party.members[1].movement_class == MOVEMENT_VAULT &&
+          game.party.members[1].attack_class == ATTACK_ARC);
+    reload();
+    // Follow the paving past the former work yard to the north road and back.
+    constexpr TilePos north_road = beside(RoadEndSign, 1, 0);
+    auto follow_road = [](TilePos here, TilePos previous, TilePos goal) {
+        for(unsigned steps = 0; steps < 64 && here != goal; ++steps) {
+            TilePos next{};
+            for(auto cell : {beside(here, 1, 0), beside(here, -1, 0), beside(here, 0, 1),
+                             beside(here, 0, -1)}) {
+                if(cell == previous)
+                    continue;
+                switch(cached_tile(cell)) {
+                    case TILE_ROAD_EW:
+                    case TILE_ROAD_NS:
+                    case TILE_ROAD_NE:
+                    case TILE_ROAD_NW:
+                    case TILE_ROAD_ES:
+                    case TILE_ROAD_SW:
+                    case TILE_BRIDGE_EAST:
+                    case TILE_BRIDGE_HORIZONTAL:
+                    case TILE_BRIDGE_WEST:
+                        CHECK(!next.area);
+                        next = cell;
+                }
+            }
+            CHECK(next.area);
+            walk_to(next.x, next.y);
+            previous = here;
+            here = next;
+        }
+        CHECK(here == goal);
+    };
+    follow_road(beside(TamsinWest, 0, -1), beside(WestLanding, -2, 0), north_road);
+    follow_road(north_road, beside(north_road, 0, 1), WestLanding);
+    CHECK(cached_tile(beside(WestLanding, 1, 1)) == TILE_WATER_PILES_WEST);
+    auto level = game.party.members[1].level;
+    CHECK(party_dismiss(1));
+    reload();
+    press_from(beside(TamsinShop, 0, 1), NORTH);
+    CHECK(party_contains(NPC_TAMSIN) && game.party.members[1].level == level &&
+          game.gold == gold + 60);
+    game.clear_flag(FLAG_LINE_LOOPED);
+    CHECK(!save_valid());
+
+    begin(DEBUG_START_ROAD_FULL);
+    use();
+    CHECK(bridge::open() && !party_contains(NPC_TAMSIN) && spoke(road::full));
+    begin(DEBUG_START_ROAD_JOIN);
+    use(false);
+    CHECK(bridge::open() && !party_contains(NPC_TAMSIN) && spoke(road::recruit, road::stay));
+    begin(DEBUG_START_ROAD_EARLY);
+    use();
+    CHECK(spoke(road::offer_job, road::early, road::instructions));
+    begin(DEBUG_START_ROAD_WEST);
+    use(false);
+    CHECK(!game.get_flag(FLAG_BRIDGE_ACCEPTED));
+    use();
+    CHECK(game.player_is_on_tile(EastLanding) && game.get_flag(FLAG_BRIDGE_ACCEPTED));
+    reload();
+    CHECK(game.get_flag(FLAG_PUNT_RETURN));
+    press_from(beside(TamsinYard, 0, 1), NORTH);
+    CHECK(game.player_is_on_tile(WestLanding) && !game.get_flag(FLAG_HAULING_LINE));
+
+    begin(DEBUG_START_FIFTH_WILLA);
+    talk(NPC_WILLA);
+    CHECK(spoke(seal::willa));
+    CHECK(quest_exploration_marker(marker) && marker == SellaLake);
+    press_from(beside(SellaLake, 0, -1), SOUTH);
+    CHECK(spoke(seal::watch) && game.get_flag(FLAG_SELLA_MET));
+    reload();
+    CHECK(quest_exploration_marker(marker) && marker == MineTorch);
+    press_from(beside(MineTorch, -1, 0), EAST);
+    CHECK(spoke(seal::latch) && quest_status(main) == QUEST_COMPLETED);
+    frame();
+    CHECK(last_completed == main && last_experience == 45 && last_gold == 0);
+    CHECK(cached_tile(MineTorch) == TILE_HOLE_LADDER);
+    reload();
+    CHECK(bridge::open() && save_valid());
+    begin(DEBUG_START_FIFTH_DIRECT);
+    CHECK(at_site(NPC_SELLA, SellaMine));
+    use();
+    CHECK(spoke(seal::shortcut, seal::latch) && quest_status(main) == QUEST_COMPLETED);
+    CHECK(quest_status(side) == QUEST_ACTIVE && !game.get_flag(FLAG_BRIDGE_ACCEPTED));
+    reload();
+    last_completed = QUEST_NONE;
+    use();
+    CHECK(last_completed == QUEST_NONE && !bridge::open());
+    press_from(beside(WorkBell, 0, 1), NORTH);
+    CHECK(game.player_is_on_tile(EastLanding) && quest_selected() == side);
 }
 
 int main() {
@@ -3915,6 +4092,7 @@ int main() {
     debug_starts();
     quest_debug_starts();
     beneath_stonehaven();
+    fifth_seal();
     guardian_debug_starts();
     mine_debug_start();
     signs();

@@ -16,6 +16,7 @@
 #include "title.h"
 #include "world_assets.h"
 #include "world_map.h"
+#include "map_positions.h"
 
 #include <avm.h>
 #include <string.h>
@@ -240,6 +241,22 @@ static void draw_world_map_terrain(WorldMapView const& view) {
 
 void render_world_map(WorldMapView const& view, uint8_t ticks, bool markers) {
     draw_world_map_terrain(view);
+    // The printed map shows the finished road. Restore the river's stipple and banks
+    // over the missing sections before applying the player's exploration fog.
+    constexpr TileRegion deck = positions::BridgeDeckRegion;
+    static_assert(WORLD_MAP_SCALE == 2 && deck.width == 3);
+    int16_t const x = world_map_pixel(deck.origin.x) - view.camera_x;
+    int16_t const y = world_map_pixel(deck.origin.y) - view.camera_y;
+    if(x > -6 && x < MAP_DISPLAY_WIDTH && y > -2 && y < MAP_DISPLAY_HEIGHT) {
+        uint8_t const missing = deck.width - game.flags.read_bits(FLAG_DECK_LENGTH, 2);
+        if(missing) {
+            avm_draw_filled_rect_black(x + 1, y, 2 * missing - 1, 2);
+            for(uint8_t i = 1; i < missing; ++i)
+                avm_draw_filled_rect_white(x + 2 * i, y, 1, 1);
+            if(missing == deck.width)
+                avm_draw_filled_rect_white(x + 2 * deck.width - 1, y, 1, 2);
+        }
+    }
     draw_map_fog(view);
     if(!markers)
         return;

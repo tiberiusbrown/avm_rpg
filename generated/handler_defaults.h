@@ -45,6 +45,10 @@ EmptyHandler barn_crate_aside(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler barn_hatch(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler bridge_deck(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler bridge_work(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler cellar_beam(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler cellar_desk(Tag<POS, STAGE>) { return {}; }
@@ -127,6 +131,8 @@ EmptyHandler mine_mark_south_east(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_mark_south_west(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_torch(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler nessa_call(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler open_chest(Tag<POS, STAGE>) { return {}; }
@@ -138,6 +144,8 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler runic_cave_board(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler runic_cave_reset(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler runner(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler shop_counter(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -207,6 +215,22 @@ constexpr bool implemented_barn_hatch() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_barn_hatch() {
     barn_hatch(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_bridge_deck() {
+    return authored_handler<decltype(bridge_deck(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_bridge_deck() {
+    bridge_deck(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_bridge_work() {
+    return authored_handler<decltype(bridge_work(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_bridge_work() {
+    bridge_work(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_cellar_beam() {
@@ -537,6 +561,14 @@ void dispatch_mine_mark_south_west() {
     mine_mark_south_west(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_torch() {
+    return authored_handler<decltype(mine_torch(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_torch() {
+    mine_torch(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_nessa_call() {
     return authored_handler<decltype(nessa_call(Tag<POS, STAGE>{}))>;
 }
@@ -583,6 +615,14 @@ constexpr bool implemented_runic_cave_reset() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_runic_cave_reset() {
     runic_cave_reset(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_runner() {
+    return authored_handler<decltype(runner(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_runner() {
+    runner(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_shop_counter() {
@@ -722,6 +762,12 @@ struct Handler {
     void barn_hatch() {
         handler_impl::dispatch_barn_hatch<POS, STAGE>();
     }
+    void bridge_deck() {
+        handler_impl::dispatch_bridge_deck<POS, STAGE>();
+    }
+    void bridge_work() {
+        handler_impl::dispatch_bridge_work<POS, STAGE>();
+    }
     void cellar_beam() {
         handler_impl::dispatch_cellar_beam<POS, STAGE>();
     }
@@ -845,6 +891,9 @@ struct Handler {
     void mine_mark_south_west() {
         handler_impl::dispatch_mine_mark_south_west<POS, STAGE>();
     }
+    void mine_torch() {
+        handler_impl::dispatch_mine_torch<POS, STAGE>();
+    }
     void nessa_call() {
         handler_impl::dispatch_nessa_call<POS, STAGE>();
     }
@@ -862,6 +911,9 @@ struct Handler {
     }
     void runic_cave_reset() {
         handler_impl::dispatch_runic_cave_reset<POS, STAGE>();
+    }
+    void runner() {
+        handler_impl::dispatch_runner<POS, STAGE>();
     }
     void shop_counter() {
         handler_impl::dispatch_shop_counter<POS, STAGE>();

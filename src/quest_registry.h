@@ -14,5 +14,7 @@
 #include "quests/fallen_brother.h"
 #include "quests/beneath_stonehaven.h"
 #include "quests/reader_of_marks.h"
+#include "quests/fifth_seal.h"
+#include "quests/shorter_road.h"
 
 #endif

@@ -44,3 +44,14 @@ void stonehaven_edda() {}
 void stonehaven_iven() {}
 void stonehaven_receipt() {}
 void stonehaven_map() {}
+
+void try_mine_torch() {}
+void sella_talk() {}
+namespace bridge {
+void tamsin() {}
+void bell() {}
+void roll(bool) {}
+void reset() {}
+void loop() {}
+void haul() {}
+} // namespace bridge

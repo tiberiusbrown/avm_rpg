@@ -357,6 +357,7 @@ for index, name, mask in (
     (0xD7, "RUIN_PILLAR", 0xFFC6), (0xD8, "RUIN_PILLAR_BROKEN", 0xFF00),
     (0xD9, "RUIN_WALL", 0xFFFF), (0xDA, "RUIN_BLOCK", 0xFFC6),
     # The abandoned quarry and the lowlands beyond it.
+    (0x05, "RUNNER_LEVER", 0xFFFF),
     (0x5D, "STUMP", 0xFF00), (0x63, "LOG_LEFT", 0xFF00), (0x6C, "TREE_OAK_TOP_LEFT", 0xFFF0),
     (0x6D, "TREE_OAK_TOP_RIGHT", 0xFF0F), (0x73, "LOG_RIGHT", 0xFF00), (0x7C, "TREE_OAK_BOTTOM_LEFT", 0xF0FF),
     (0x7D, "TREE_OAK_BOTTOM_RIGHT", 0x0FFF), (0x9D, "CUT_BLOCK", 0xFFC6),
@@ -375,7 +376,7 @@ for index, name, mask in (
 ):
     assert tiles[index]["symbol"] == name and tiles[index]["collision"] == mask, name
     assert not tiles[index]["portal"]
-assert sum(not t["symbol"].startswith("ATLAS_") for index, t in tiles.items() if index != 255) == 165
+assert sum(not t["symbol"].startswith("ATLAS_") for index, t in tiles.items() if index != 255) == 166
 # Unnamed cells are solid, except the shaped roof pieces.
 SHAPED_UNNAMED = {0x81: 0xC600, 0x90: 0xF660, 0x92: 0xCF0C}
 for index, tile in tiles.items():
@@ -595,6 +596,7 @@ def check_ground(area, origin):
 QUARTERS = ("north_west", "north_east", "south_west", "south_east")
 RAIL_DECOR = ("rail_end_north", "rail_end_south", "rail_end_east", "rail_end_west", "rail_east_north")
 assert {o["handler"] for o in m.objects if o["handler"]} == {
+    "bridge_deck", "runner", "mine_torch", "bridge_work",
     "enter_house", "garrick_door", "landslide", "lights_out_cave_entrance",
     "nessa_call", "open_chest", "show_message", "sunken_hall_entrance", "take_passage"} | {
     f"decor_{name}" for name in RAIL_DECOR} | {
@@ -2405,13 +2407,18 @@ assert (m.width, m.height) == (128, 128) and COUNTRYSIDE < position("WatchtowerD
 assert not any(y >= COUNTRYSIDE for _, y in beyond), "the countryside opens before Bram stands aside"
 door = position("WatchtowerDoor")
 front = door[0], door[1] + 1
-# The western countryside road has one branch and three ends between Bram and the landslide.
+# The western road forks toward the tower and the new river landing.
 paving = {(x, y) for y in range(bram[1] + 2, position("LandslideNorth")[1] + 1)
           for x in range(m.width // 2) if at(x, y) in ROADS}
 degrees = {cell: sum(step in paving for step in adjacent(cell)) for cell in paving}
 assert {cell for cell, degree in degrees.items() if degree == 1} == {
-    (bram[0], bram[1] + 2), front, position("LandslideNorth")}
-fork, = [cell for cell, degree in degrees.items() if degree == 3]
+    (bram[0], bram[1] + 2), front, position("LandslideNorth"), position("WestLanding")}
+forks = {cell for cell, degree in degrees.items() if degree == 3}
+assert (bram[0], position("WestLanding")[1]) in forks
+fork, = forks - {(bram[0], position("WestLanding")[1])}
+assert position("WestLanding") == (60, 34) and position("EastLanding") == (64, 34)
+assert [at(x, 34) for x in range(61, 64)] == [0x60, 0x61, 0x62]
+assert [at(x, 35) for x in range(61, 64)] == [0x9A, 0x9B, 0x9C]
 assert all(1 <= degree <= 3 for degree in degrees.values()), degrees
 assert tiles[at(*fork)]["symbol"] == "ROAD_NSW"
 sign = position("SouthRoadForkSign")
@@ -2613,6 +2620,9 @@ assert all(tiles[at(*cell)]["collision"] == 0 for cell in yard)
 east_road = (61, 79)
 assert at(*east_road) == symbol_index["ROAD_EW"] and east_road in opened_seen
 streets = connected_tiles(east_road, ROADS | BRIDGES)
+# The finished crossing links the north road to Bram through the gap between the runners.
+assert {(90, 39), position("EastLanding"), position("WestLanding"), bram} <= streets
+assert all(at(x, 34) in ROADS for x in range(72, 74))
 southeast_doors = {(x, y) for y in range(m.height // 2, m.height)
                    for x in range(m.width // 2, m.width) if at(x, y) in door_tiles}
 assert len(southeast_doors) > len(buildings)

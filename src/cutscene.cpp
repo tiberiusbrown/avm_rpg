@@ -389,6 +389,9 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
     ::new (&runtime_workspace.cutscene) CutsceneStage;
     cutscene_playing = true;
     switch(scene) {
+        case CUTSCENE_BRIDGE:
+            finished = cutscene_bridge();
+            break;
         case CUTSCENE_SLIME_AGAIN:
             finished = cutscene_slime_again();
             break;
