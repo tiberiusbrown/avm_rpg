@@ -130,9 +130,7 @@ BRAM: Go on, then. I'll stay here till you're ready.
 ## pell
 PELL: Stonehaven watch! Take the east road!
 
-BRAM: How did you get here so fast?
-
-PELL: My sister built a bridge.
+BRAM: Thank goodness! Tell your sister that bridge was worth every nail.
 
 ## miners
 BRENNA: Put the long beams across the lane to the inn. Wedge the little ones underneath.

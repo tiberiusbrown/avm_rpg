@@ -17,6 +17,13 @@ struct MapOperation_archive_vault_door {
         Handler<POS, STAGE>{}.archive_vault_door();
     }
 };
+struct MapOperation_autobiography {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_autobiography<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.autobiography();
+    }
+};
 struct MapOperation_barn_cellar_saw {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_barn_cellar_saw<POS, STAGE>();
@@ -50,6 +57,20 @@ struct MapOperation_bridge_work {
         handler_impl::implemented_bridge_work<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.bridge_work();
+    }
+};
+struct MapOperation_cell_gate {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_cell_gate<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.cell_gate();
+    }
+};
+struct MapOperation_cell_label {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_cell_label<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.cell_label();
     }
 };
 struct MapOperation_cellar_beam {
@@ -171,6 +192,13 @@ struct MapOperation_dormitory_stair {
         Handler<POS, STAGE>{}.dormitory_stair();
     }
 };
+struct MapOperation_dragon_label {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_dragon_label<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.dragon_label();
+    }
+};
 struct MapOperation_enter_house {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_enter_house<POS, STAGE>();
@@ -185,6 +213,13 @@ struct MapOperation_falling_gate {
         Handler<POS, STAGE>{}.falling_gate();
     }
 };
+struct MapOperation_final_circle {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_final_circle<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.final_circle();
+    }
+};
 struct MapOperation_garrick_door {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_garrick_door<POS, STAGE>();
@@ -197,6 +232,13 @@ struct MapOperation_gate_stone {
         handler_impl::implemented_gate_stone<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.gate_stone();
+    }
+};
+struct MapOperation_hall_gate {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_hall_gate<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.hall_gate();
     }
 };
 struct MapOperation_inn_bed {
@@ -302,6 +344,13 @@ struct MapOperation_lights_out_cave_plate {
         handler_impl::implemented_lights_out_cave_plate<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.lights_out_cave_plate();
+    }
+};
+struct MapOperation_malrec_bars {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_malrec_bars<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.malrec_bars();
     }
 };
 struct MapOperation_mine_cart {
@@ -444,6 +493,27 @@ struct MapOperation_read_town_notice {
         Handler<POS, STAGE>{}.read_town_notice();
     }
 };
+struct MapOperation_ritual_door {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_ritual_door<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.ritual_door();
+    }
+};
+struct MapOperation_royal_chest {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_royal_chest<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.royal_chest();
+    }
+};
+struct MapOperation_royal_plaque {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_royal_plaque<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.royal_plaque();
+    }
+};
 struct MapOperation_runic_cave_board {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_runic_cave_board<POS, STAGE>();
@@ -498,6 +568,13 @@ struct MapOperation_show_state {
         handler_impl::implemented_show_state<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.show_state();
+    }
+};
+struct MapOperation_soles_board {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_soles_board<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.soles_board();
     }
 };
 struct MapOperation_sunken_beam {
@@ -556,6 +633,13 @@ struct MapOperation_take_passage {
         Handler<POS, STAGE>{}.take_passage();
     }
 };
+struct MapOperation_turn_idol {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_turn_idol<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.turn_idol();
+    }
+};
 struct MapOperation_undercroft_case {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_undercroft_case<POS, STAGE>();
@@ -575,6 +659,20 @@ struct MapOperation_undercroft_spikes {
         handler_impl::implemented_undercroft_spikes<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.undercroft_spikes();
+    }
+};
+struct MapOperation_venlor_door {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_venlor_door<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.venlor_door();
+    }
+};
+struct MapOperation_venlor_notice {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_venlor_notice<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.venlor_notice();
     }
 };
 struct MapOperation_watchtower_cot {
@@ -680,6 +778,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::ShopSign, MapOperation_show_message>,
     MapSite<positions::SmithyDoor, MapOperation_enter_house>,
     MapSite<positions::SmithySign, MapOperation_show_message>,
+    MapSite<positions::SolesBoard, MapOperation_soles_board>,
     MapSite<positions::SouthRoadChest, MapOperation_open_chest>,
     MapSite<positions::SouthRoadForkSign, MapOperation_show_message>,
     MapSite<positions::SouthRunnerRegion.tile_at(0, 0), MapOperation_runner>,
@@ -698,6 +797,9 @@ template <> struct MapHandlers<1> {
     MapSite<positions::TownHallDoor, MapOperation_enter_house>,
     MapSite<positions::TownHallSign, MapOperation_show_message>,
     MapSite<positions::UndertakerDoor, MapOperation_show_message>,
+    MapSite<positions::VenlorDoor, MapOperation_venlor_door>,
+    MapSite<positions::VenlorForkSign, MapOperation_show_message>,
+    MapSite<positions::VenlorNotice, MapOperation_venlor_notice>,
     MapSite<positions::VeteranDoor, MapOperation_enter_house>,
     MapSite<positions::VillageForkSign, MapOperation_bridge_work>,
     MapSite<positions::WatchtowerDoor, MapOperation_enter_house>,
@@ -759,6 +861,12 @@ template <> struct MapHandlers<2> {
     MapSite<positions::ShopCounterRegion.tile_at(3, 0), MapOperation_shop_counter>,
     MapSite<positions::ShopCounterRegion.tile_at(4, 0), MapOperation_shop_counter>,
     MapSite<positions::ShopExit, MapOperation_leave_house>
+>;
+};
+template <> struct MapHandlers<3> {
+    using type = TypeList<
+    MapSite<positions::RitualCircle, MapOperation_final_circle>,
+    MapSite<positions::RitualExit, MapOperation_take_passage>
 >;
 };
 template <> struct MapHandlers<4> {
@@ -1804,6 +1912,7 @@ template <> struct MapHandlers<18> {
 };
 template <> struct MapHandlers<19> {
     using type = TypeList<
+    MapSite<positions::MalrecBars, MapOperation_malrec_bars>,
     MapSite<positions::UndercroftCase, MapOperation_undercroft_case>,
     MapSite<positions::UndercroftExit, MapOperation_take_passage>,
     MapSite<positions::UndercroftInstructions, MapOperation_show_message>,
@@ -1837,5 +1946,22 @@ template <> struct MapHandlers<20> {
 template <> struct MapHandlers<21> {
     using type = TypeList<
     MapSite<positions::SealChamberExit, MapOperation_seal_exit>
+>;
+};
+template <> struct MapHandlers<22> {
+    using type = TypeList<
+    MapSite<positions::CellGate, MapOperation_cell_gate>,
+    MapSite<positions::CellLabel, MapOperation_cell_label>,
+    MapSite<positions::DragonLabel, MapOperation_dragon_label>,
+    MapSite<positions::EastIdol, MapOperation_turn_idol>,
+    MapSite<positions::HallGate, MapOperation_hall_gate>,
+    MapSite<positions::LifeOfMalrec, MapOperation_autobiography>,
+    MapSite<positions::RitualDoor, MapOperation_ritual_door>,
+    MapSite<positions::RoyalChest, MapOperation_royal_chest>,
+    MapSite<positions::RoyalPlaque, MapOperation_royal_plaque>,
+    MapSite<positions::RoyalThrone, MapOperation_royal_plaque>,
+    MapSite<positions::SouthIdol, MapOperation_turn_idol>,
+    MapSite<positions::VenlorExit, MapOperation_take_passage>,
+    MapSite<positions::WestIdol, MapOperation_turn_idol>
 >;
 };

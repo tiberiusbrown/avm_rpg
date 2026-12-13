@@ -1,8 +1,8 @@
 # Venlor — Game Logic Canon
 
-**Save format:** `SAVE_VERSION = 49`
+**Save format:** `SAVE_VERSION = 50`
 
-**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, The Reader of Marks, Clear the Mine, The Lost Explorer, Cold Iron, Rubbings, The Fallen Brother, Beneath Stonehaven, The Fifth Seal, A Shorter Road, The Hollow Mountain, and The Last Crossing.
+**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, The Reader of Marks, Clear the Mine, The Lost Explorer, Cold Iron, Rubbings, The Fallen Brother, Beneath Stonehaven, The Fifth Seal, A Shorter Road, The Hollow Mountain, The Last Crossing, and Malrec's Madness.
 
 ## 0. Purpose and authority
 
@@ -29,7 +29,7 @@ content, persistent state, and dependencies. It contains no dialog prose.
 |---|---:|---|---|
 | `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, the southern clearing with the mine door of the laser vault, the village with its river bridge and, south of the river, the countryside with the watchtower, a ruin, a pond, an old camp, a chest (§7.9) and the fallen stones over the way into the sunken hall (§7.14), then the abandoned quarry, southern lowlands, southeastern settlement and northeastern fortress (§7.10; 128x128). The miners' dwelling and the entrance of the southern mine (§7.13) lie in the lowlands. The abbey (§7.15) lies in their southwest |
 | `AREA_VILLAGE_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop, the Inn, the abandoned house, Garrick's home, the miners' dwelling, and Jory's home (137x11) |
-| `AREA_RITUAL` | 3 | Dungeon | The ritual chamber of the opening cutscene (30x14). No door, passage, actor or handler leads there, and the player never enters it |
+| `AREA_RITUAL` | 3 | Dungeon | The opening and the final encounter share this 30x14 chamber, reached from Venlor after the cells are clear |
 | `AREA_VILLAGE_CAVES` | 4 | Cave | The caves near the village, one cave to a room: the lights-out cave (10x9) |
 | `AREA_LASER_VAULT` | 5 | Dungeon | The laser vault (19x11) |
 | `AREA_INSCRIPTION_SHRINE` | 6 | Dungeon | The Forgotten Inscription (21x14) |
@@ -48,6 +48,7 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | `AREA_UNDERCROFT` | 19 | Dungeon | Gates, spikes, and the Keep's storeroom (§2.13, 11x26) |
 | `AREA_HOLLOW_MOUNTAIN` | 20 | Cave | Old workings beneath Sella's stair (§2.16, 24x20) |
 | `AREA_SEAL_CHAMBER` | 21 | Dungeon | The fifth seal (§2.16, 11x10) |
+| `AREA_VENLOR` | 22 | Dungeon | Venlor keep, 15x31. Enter from the island court (§2.18) |
 
 Each dungeon, the crystal cave, and the runic cave have their own area, map, area header, and passage
 table. A dedicated interior declares `handler_impl::AREA_EXIT<AREA>` for quest guidance across its
@@ -97,11 +98,11 @@ means no identity.
 
 | `NPC_ID` | Value | Body | Position policy and role |
 |---|---:|---|---|
-| `NPC_ELIZA` | 1 | Character, wandering | `ElizaAtAlden` (inside Alden's home) until `FLAG_RAT_REPORTED`, then `ElizaGarden`. Gives Eliza's Giant Rat |
+| `NPC_ELIZA` | 1 | Character, wandering | `ElizaAtAlden` (inside Alden's home) until `FLAG_RAT_REPORTED`, then `ElizaGarden` until the circle breaks, then back to Alden’s home. Gives Eliza's Giant Rat |
 | `NPC_BRAM` | 2 | Fixed character | `BramPost`, the middle of the bridge, until `FLAG_TROUBLE_REPORTED`; then `BramBesideBridge`, on the south bank. Only retakes the post in the defense scenes, keeping the road open for preparations. Bram walks there along `BramStepsAside`. Never yields to the player, so at the post the only way out of the village is closed. Turns to a speaker. Gives Trouble Close to Home and The Missing Watchman (§2.5, §2.6) |
 | `NPC_ALDEN` | 3 | None | The player character and first party member; a named speaker with a portrait, never placed on the map |
 | `NPC_BOULDER_A`–`NPC_BOULDER_D` | 4–7 | Static object | `BoulderA`–`BoulderD` in the boulder gate. Unnamed; pushed with A |
-| `NPC_HOODED_FIGURE` | 8 | None | The necromancer of the opening cutscene; a named speaker with a portrait (`Malrec`), never placed on a map. The cutscene draws actor sprite row 31 |
+| `NPC_HOODED_FIGURE` | 8 | Fixed character, row 31 | Malrec stands at `RitualCircle` while `FLAG_CELLS_CLEAR && !FLAG_DRAGON_BEATEN`. After the circle breaks, `MalrecAbbey` if sent to the abbey, otherwise `MalrecCell` beneath Stonehaven |
 | `NPC_LIGHTS_OUT_CAVE_BOULDER` | 9 | Static object | `LightsOutCaveEntrance` until `FLAG_LIGHTS_OUT_CAVE_OPENED`, then `LightsOutCaveBoulderAside`. Unnamed; pushed with A (§7.3) |
 | `NPC_MAREN` | 10 | Fixed character | `ShopkeeperPost`, behind the shop counter. Keeps the shop (§4.4) |
 | `NPC_CORWIN` | 11 | Fixed character | `InnkeeperPost`, behind the inn counter. Keeps the inn (§4.4) |
@@ -192,13 +193,16 @@ frame casts at most one actor, only off screen.
 | `QUEST_BENEATH_STONEHAVEN` | 11 | `src/quests/beneath_stonehaven.h` | `FLAG_SEAL_MAP_READ` |
 | `QUEST_FIFTH_SEAL` | 12 | `src/quests/fifth_seal.h` | `FLAG_MINE_STAIR` |
 | `QUEST_SHORTER_ROAD` | 13 | `src/quests/shorter_road.h` | `FLAG_BRIDGE_BUILT` |
+| `QUEST_HOLLOW_MOUNTAIN` | 14 | `src/quests/hollow_mountain.h` | `FLAG_BRAM_WARNED` |
+| `QUEST_LAST_CROSSING` | 15 | `src/quests/last_crossing.h` | `FLAG_EDDA_PLAN` |
+| `QUEST_MADNESS` | 16 | `src/quests/madness.h` | `FLAG_PIE` |
 
-`QUEST_ID_LIMIT = 14`. The Journal lists the tracked quest first, then the other active quests,
+`QUEST_ID_LIMIT = 17`. The Journal lists the tracked quest first, then the other active quests,
 then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
 
-The world flag indices are for save format 49.
+The world flag indices are for save format 50.
 
 | Bit | Flag | Set by | Read by / invariant |
 |---:|---|---|---|
@@ -310,11 +314,19 @@ The world flag indices are for save format 49.
 | 282 | `FLAG_BRAM_WARNED` | Warn Bram | Requires `VENLOR_KEY`. Completes §2.16 and starts §2.17 |
 | 283 | `FLAG_GIANT_DEFEATED` | Defeat spawn 48 | Requires `WAVE_HELD` |
 | 284 | `FLAG_ROOK_SAFE` | Rescue Rook | Requires `LANE_CLEAR` |
-| 285 | `FLAG_EDDA_PLAN` | Speak to Edda on the bank | Requires `GIANT_DEFEATED` |
+| 285 | `FLAG_EDDA_PLAN` | Speak to Edda on the bank | Requires `GIANT_DEFEATED`. Starts §2.18 |
+| 286–291 | `FLAG_WEST_IDOL`, `FLAG_EAST_IDOL`, `FLAG_SOUTH_IDOL` | Two bits each for clockwise turns from south | Any turns require `VENLOR_OPEN`. Solved at 3, 1, 2 respectively |
+| 292 | `FLAG_ROYAL_CHEST` | Open the treasury chest | Requires the solved statues |
+| 293 | `FLAG_BANQUET_CLEAR` | Defeat spawn 49 | Requires the solved statues |
+| 294 | `FLAG_CELLS_CLEAR` | Defeat spawn 50 | Requires `BANQUET_CLEAR` |
+| 295–298 | `FLAG_FIRST_SUMMONS`, `FLAG_SECOND_SUMMONS`, `FLAG_MALREC_BEATEN`, `FLAG_DRAGON_BEATEN` | Defeat spawns 51–54 | Each requires the preceding victory starting with `CELLS_CLEAR` |
+| 299 | `FLAG_CIRCLE_BROKEN` | Break the circle | Requires `DRAGON_BEATEN`. Starts the walk home |
+| 300 | `FLAG_ABBEY_CUSTODY` | Send Malrec to the abbey | Requires `CIRCLE_BROKEN`. Clear after the choice means Stonehaven |
+| 301 | `FLAG_PIE` | Talk to Eliza at home | Requires `CIRCLE_BROKEN`. Completes §2.18 |
+| 302 | `FLAG_VENLOR_OPEN` | Unlock Venlor's keep | Requires `EDDA_PLAN` |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 138`,
-`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 286`. The flag set occupies 36 bytes, two bits of
-which are spare.
+`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 303`. The flag set occupies 38 bytes with one spare bit.
 The mine's skeleton, goblins, and rats are spawns 30, 31, and 32 (bits 152, 153, and 164).
 Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 the Stone Guardian's (§6.3).
 
@@ -362,7 +374,8 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current development format, 49. Earlier saves are rejected. The defense uses two reserved
+  current development format, 50. Earlier saves are rejected. Venlor adds two flag bytes (333 saved bytes).
+  In format 49 the defense used two reserved
   defeat slots and three spare bits. In format 48, the five mine flags grew the
   record to 331 bytes. The three mine encounters used reserved defeat slots. In format 47,
   Tamsin and Sella moved enemy IDs
@@ -420,7 +433,7 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
 |---|---|
 | Resume, Audio, New Game | Whenever the pause menu is open |
 | Pass | During battle |
-| Save | Outside battle, in `AREA_OUTDOOR`, `AREA_VILLAGE_INTERIORS`, `AREA_ABBEY_INTERIORS`, `AREA_STONEHAVEN_INTERIORS`, `AREA_STONEHAVEN_FORTRESS`, `AREA_WATCHTOWER`, and `AREA_BARN` while the crate is stationary |
+| Save | Outside battle, in `AREA_OUTDOOR`, `AREA_VILLAGE_INTERIORS`, `AREA_ABBEY_INTERIORS`, `AREA_STONEHAVEN_INTERIORS`, `AREA_STONEHAVEN_FORTRESS`, `AREA_WATCHTOWER`, `AREA_RITUAL`, and `AREA_BARN` while the crate is stationary |
 | Map | Outdoors, outside battle |
 | Load | When a valid save exists, including during battle |
 | Journal | Outside battle, after `FLAG_MENU_JOURNAL` |
@@ -442,7 +455,7 @@ explored chunks. The player's position and the tracked quest marker are drawn ab
 map and fog. On opening, the map centers on the player on both axes as far as the map
 borders allow, and the cursor starts at the player.
 
-**Where the game can be saved.** Outdoors and in friendly interiors (`area_allows_saving`,
+**Where the game can be saved.** Outdoors, in friendly interiors, and in the ritual chamber between battles (`area_allows_saving`,
 `src/save_areas.h`). Every other area, and so every puzzle dungeon (the village caves, the laser
 vault, the inscription shrine, the crystal cave, the runic cave, the barn cellar, the southern mine and the sunken hall), has no Save row in its menu: an attempt at one
 starts from a save made outside it. Load stays available there when a save exists. A new area
@@ -556,6 +569,7 @@ itself, and the prompt stays hidden during dialog while its timer runs.
 | `CUTSCENE_BREAKOUT` | Same chamber with the key and pending flag | Victory over King Slime | `src/logic/cutscene_hollow.cpp` |
 | `CUTSCENE_CROSSING` | Within one tile of `BramBesideBridge` after rescuing Rook | Accept Bram’s first prompt | `src/logic/cutscene_crossing.cpp` |
 | `CUTSCENE_GIANT` | Same bank after the first victory | Accept Bram’s second prompt | `src/logic/cutscene_crossing.cpp` |
+| `CUTSCENE_MADNESS` | `AREA_RITUAL` with the pending bit | Use the center of the circle before beating the dragon | `src/logic/cutscene_madness.cpp` |
 | `CUTSCENE_COPIES_TAKEN` | `FLAG_CUTSCENE_PENDING` in the abbey's rooms | Brother Anselm, after the reward (§2.10) | `src/logic/cutscene_copies.cpp` |
 
 What each scene records, in `story_cutscene_played`: the rubbing sets the flag of the mark that the
@@ -926,7 +940,7 @@ Pell explains the council vote from that point on.
    (63,34), (62,34), and (61,34) and its piles on row 35 persist through saves.
 4. The third pull brings Alden to the west landing. Watch or skip Tamsin's walk over the
    bridge. Speak to her at `TamsinWest` for **30 XP per party member and 60 G** once.
-   Construction equipment disappears and tracking returns to The Fifth Seal, The Hollow Mountain or The Last Crossing if active.
+   Construction equipment disappears and tracking returns to The Fifth Seal, The Hollow Mountain, The Last Crossing, or Malrec’s Madness if active.
    Tamsin offers to join (§5.1). If declined, dismissed, or the party is full, find her
    outside the boatwright's at `TamsinShop` (119,110). Both directions remain free.
 
@@ -978,7 +992,34 @@ rewards apply, including 3 G per deployed enemy.
    Pell arrives late. Skipping either scene still starts its battle.
 5. After the giant falls Edda waits on the north bank, reachable directly across the bridge.
    Speak to her for **75 XP per member** once. She returns to the
-   Archive. Rook has already gone home. The completed Journal entry points to Venlor.
+   Archive. Rook has already gone home. Malrec’s Madness starts and becomes tracked.
+
+### 2.18 `QUEST_MADNESS` — Malrec’s Madness
+
+Both the keep (`AREA_VENLOR`) and ritual chamber (`AREA_RITUAL`) play `MUSIC_CREEPY`
+during exploration, including after returning from battle.
+
+1. Press A facing `VenlorDoor` at (112,16) after hearing Edda’s plan. The key stays
+   with Alden. Before the plan, the door points a key holder back to the village.
+2. Turn the three statues with A. Each quarter turn that faces the throne locks in.
+   The west, east, and south statues must face east, west, and north respectively.
+   All three open `HallGate`. The Journal points to each unfinished statue.
+3. Defeat the banquet rats to open `CellGate`. The autobiography and treasury are
+   optional. The treasury pays 1 G once, capped at 65535. The crown stays nailed down.
+   Defeating the escaped monsters opens `RitualDoor` at the north end of the cells.
+4. Face Malrec at `RitualCircle` and press A for each fight. He stays on the
+   marked tile until the dragon falls. Watching or skipping the scene
+   starts the next undefeated encounter. The party may save, use supplies, or leave
+   between victories. Normal encounter rewards apply. Malrec blinks with Vault and
+   summons a 5 HP slime at 14 and 7 HP while alive, using the king’s placement rules.
+   Defeat all surviving summons too. The dragon is the final battle.
+5. Press A at the center again to break the circle. Choose **Abbey chores** to send
+   Malrec to Gilbert or **Stonehaven cell** to lock him in the undercroft. Visit him
+   beside Gilbert or talk through the bars at `MalrecBars` from (8,24).
+   Ordinary monsters already in the world retain their usual respawn rules.
+6. The same quest now tracks Alden’s house, then Eliza inside. The completed east
+   bridge gains `SolesBoard`, even if built later. Talking to Eliza gives **100 XP
+   per member** once. Exploration and side quests remain available.
 
 ## 3. NPC conversations and signs
 
@@ -1526,13 +1567,15 @@ boards (§6.3).
 | `ENEMY_GOLEM` | Golem | 24 | Step 3 | Impact 4 | 3 | 30 |
 | `ENEMY_HOODED_CULTIST` | Hooded Cultist | 14 | Vault 2 | Shoot 4 | 5 | 31 |
 | `ENEMY_VETERAN` | Veteran | 17 | Glide 2 | Recoil 2 | 2 | 4 |
-| `ENEMY_KING_SLIME` | King Slime | 24 | Step 3 | Impact 4 | 3 | 22 with crown |
-| `ENEMY_STONE_GIANT` | Stone Giant | 28 | Step 3 | Impact 4 | 3 | 30 |
+| `ENEMY_KING_SLIME` | King Slime | 24 | Step 3 | Impact 4 | 3 | 40 |
+| `ENEMY_STONE_GIANT` | Stone Giant | 28 | Step 3 | Impact 4 | 3 | 39 |
+| `ENEMY_MALREC` | Malrec | 22 | Vault 3 | Blast 3 | 5 | 31 |
+| `ENEMY_DRAGON` | Dragon | 36 | Glide 3 | Blast 4 | 5 | 38 |
 
 ### 6.3 Authored map encounters (catalog order is save-sensitive)
 
 The catalog is `VillageEnemies`, `SouthRoadEnemies`, `StoneGuardianEnemies`, `CountrysideEnemies`,
-`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, `UndercroftEnemies`, `BridgeEnemies`, `HollowEnemies`, `SealEnemies`, and `CrossingEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
+`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, `UndercroftEnemies`, `BridgeEnemies`, `HollowEnemies`, `SealEnemies`, `CrossingEnemies`, and `VenlorEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
 Except where listed, battles use the world boards. Victory gives the ordinary rewards from §6.1.
 
 | Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
@@ -1616,6 +1659,14 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 | **46 / 102** | `BarnLaneBat` | Wanders after the alarm, `RESPAWN_NEVER` | Giant bat, giant rat and mushroom |
 | **47 / 103** | `CrossingWave` | Actorless, `RESPAWN_NEVER` | Brute, snake and up to two others (§2.17) |
 | **48 / 104** | `CrossingGiant` | Actorless, `RESPAWN_NEVER` | Stone giant and optional giant bat (§2.17) |
+| **49 / 105** | `BanquetRats` | Wanders after the statues align | Four giant rats |
+| **50 / 106** | `LooseMonsters` | Wanders after the banquet | Ghost, zombie, and giant spider |
+| **51 / 107** | `FirstSummons` | Actorless | Mushroom, brute, and giant bat |
+| **52 / 108** | `SecondSummons` | Actorless | Floating eye, snake, and giant beetle |
+| **53 / 109** | `WizardDuel` | Actorless | Malrec |
+| **54 / 110** | `LastDragon` | Actorless | Dragon |
+
+Spawns 49–54 use dungeon boards and `RESPAWN_NEVER`.
 
 Careful-player win rates for the spiders on the dungeon boards, from `tools/simulate_balance.py
 --enemies giant_spider+giant_spider --fields
@@ -1630,7 +1681,7 @@ skeleton 100%, the goblins 93% and the rats 80%; with no equipment, 100%, 62% an
 Garrick at level 1, every state wins every fight.
 
 A **group** fights as one battle whichever member is met: victory sets every member's defeat bit and
-removes all of them (`defeat_enemy_group`). The save reserves 49 defeat bits in five ranges in
+removes all of them (`defeat_enemy_group`). The save reserves 55 defeat bits in six ranges in
 §1.4. A battle begins when
 a hostile actor comes within a tile of the player: its position and the player's differ by at most
 16 pixels (`ENEMY_CONTACT_RANGE`) along both axes, whichever of the two moved. A solid tile between
@@ -2052,10 +2103,12 @@ upstream, giving access to the meadow outside the east bank fence. The settlemen
 are exteriors.
 
 **Northeastern fortress.** The spired keep stands on an island in the far northeast, with
-open sea beyond its northern and eastern shores. A separate road begins in the western
-meadow and crosses a six-tile timber bridge where the channel narrows between two coves.
+open sea beyond its northern and eastern shores. At (79,33) the road between the village crossing
+and Stonehaven forks. `VenlorForkSign` at (80,32) points north to Venlor, west to the
+village crossing, and east to Stonehaven. The northern branch winds around the trees,
+joins the old approach at (72,23), and crosses the six-tile timber bridge between two coves.
 Inside the west gate, the paving turns north across the court to the arched door. The bridge is the
-island's only crossing. The fortress is an exterior.
+island's only crossing. Enter the keep with A after Edda explains the circle (§2.18).
 
 After the guardian falls, twelve repeatable encounters spawn in the quarry and lowlands, mostly
 off the road. Their battles use two or three enemies. The crag and meadows south of the stream

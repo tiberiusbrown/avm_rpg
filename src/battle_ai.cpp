@@ -185,7 +185,7 @@ uint8_t battle_search_depth_limit(BattleState const& state) {
         BattleUnit const& unit = state.units[i];
         if(unit.hp) {
             ++(unit.team == state.turn ? mine : theirs);
-            if(unit.id == ENEMY_KING_SLIME && state.unit_count - i < BATTLE_SIDE_CAPACITY)
+            if((unit.id == ENEMY_KING_SLIME || unit.id == ENEMY_MALREC) && state.unit_count - i < BATTLE_SIDE_CAPACITY)
                 splits = BATTLE_SIDE_CAPACITY - (state.unit_count - i);
         }
     }
@@ -311,7 +311,7 @@ RPG_NOINLINE static void score_rules(BattleState const& state, ScoreRules& rules
             rules.extended |= (uint8_t)(1 << i);
         }
         rules.units[i] = (uint8_t)(attack | flags);
-        if(unit.id == ENEMY_KING_SLIME) {
+        if(unit.id == ENEMY_KING_SLIME || unit.id == ENEMY_MALREC) {
             // Descendants can append ordinary slimes in the vacant slots.
             for(uint8_t j = state.unit_count;
                 j < i + BATTLE_SIDE_CAPACITY && j < BATTLE_UNIT_CAPACITY; ++j) {

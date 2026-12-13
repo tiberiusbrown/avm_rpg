@@ -43,7 +43,7 @@ The story unlocks **Journal**, **Party** and **Supplies**, the last with a potio
 giant rat is gone. A new game has no supplies.
 Map appears only outdoors, where it scrolls over the whole overworld. Load appears in
 exploration and battle when a valid save exists, including immediately after saving. Save appears
-outdoors and in friendly interiors. After saving, a **Game saved** panel stays open until A
+outdoors, in friendly interiors, and between battles in the ritual chamber. After saving, a **Game saved** panel stays open until A
 or B closes it and resumes play. New Game opens a centered confirmation panel. A fresh A
 press after 240 ms starts the game from the opening cutscene, keeping your existing save
 available through Load. B cancels immediately.
@@ -149,7 +149,7 @@ The FamiTracker reference files remain in `assets/music/imported/`.
 | Steel at Dawn | Original fantasy battle theme | D minor / 4/4 | 152 | About 12.6 s |
 | Call of Venlor | Epic main title: a galloping march in which the singing Venlor theme returns between new tunes | D major / 4/4 | 160 | 63.000 s |
 | Stone and Shadow | Dark, foreboding cave march: swelling drone, tolling bell, distant drums and a slow minor tune with a glimmer in the middle (`cave.avms`) | E minor / 4/4 | 68 | 91.765 s |
-| Where the Light Ends | Super creepy special-purpose track of the opening cutscene (`creepy.avms`) | D Phrygian / 4/4 | 56 | 85.714 s |
+| Where the Light Ends | Opening cutscene, Venlor keep and ritual chamber (`creepy.avms`) | D Phrygian / 4/4 | 56 | 85.714 s |
 
 [`peaceful.avms`](assets/music/peaceful.avms) is *Morning in the Meadow*, the song of the outdoors and the interiors: 24 bars at 76 BPM in G major, in one quiet style. A breathy flute sings its own eight-bar tune
 over G Em C D | G Em C D, with a rocking harp (one chord a bar, in eighth notes) and slow saw roots, and no
@@ -195,10 +195,10 @@ opens the loop. Lead and bass carry the song if an effect borrows channel 1 or 3
 It does not quote the Venlor theme. The generated catalog exposes it as `MUSIC_CAVE` with the title
 **Stone and Shadow**.
 
-[`creepy.avms`](assets/music/creepy.avms) is *Where the Light Ends*, the cave's earlier song, now a super creepy
-special-purpose track (20 bars at 56 BPM, D Phrygian and chromatic: a breathing drone, drips a semitone or a
-tritone off the drone, a limping music box, a heartbeat and a scream). The
-[opening cutscene](docs/game_logic.md#21-opening) plays it. No area does, and `tests/test_story.cpp` asserts so.
+[`creepy.avms`](assets/music/creepy.avms) is *Where the Light Ends*, the cave's earlier song.
+It plays in the [opening cutscene](docs/game_logic.md#21-opening) and returns in Venlor's keep
+and ritual chamber. Its 20 bars at 56 BPM combine a breathing drone, drips a semitone or a
+tritone off the drone, a limping music box, a heartbeat and a scream.
 
 Sound effects cover battles, menus, mechanisms, doors and the places themselves. Each
 `assets/sfx/*.avms` score is a one-shot effect, and the build compiles them all with
@@ -359,11 +359,16 @@ and release the loaded cart. Drain the flooded track and follow the crystal's pu
 the river. The far bank opens the shortcut back to the stair. Warn Bram at the village bridge
 to begin **The Last Crossing**. Clear the lane and find Rook behind the barn crates.
 Return to Bram for two battles on the bridge. You can rest or save between them.
-The playable story ends with Edda on the north bank.
+Speak to Edda on the north bank to start **Malrec's Madness**. Follow the north fork
+at (79,33) to Venlor and press A at the keep door. Turn the statues to face the throne,
+clear the rats and the cells, and climb the stairs. Face the center of the circle and
+press A before each fight. Bring a party and supplies. You can save in this chamber.
+After the dragon, break the circle, decide where Malrec goes, and visit Eliza in Alden's
+house. The world stays open after the ending.
 
-**This development build requires save version 49.** Dismissed companions' records keep
+**This development build requires save version 50.** Dismissed companions' records keep
 their level and perk ranks.
-The live, pointer-free `Game` struct is saved directly from AVM's `.saved` prefix, including 49 defeated-enemy
+The live, pointer-free `Game` struct is saved directly from AVM's `.saved` prefix, including 55 defeated-enemy
 bits, the shared two-byte respawn countdown and the 64 transient bits of the current visit to an
 interior. Validation checks the countdown,
 unused flag bits, equipment ownership, slot categories, unique wearers and adjusted HP/AP. Supply quantities are validated against the limit of 15.
@@ -401,8 +406,11 @@ reports are verified by the full-LTO guest link.
   `assets/maps/AUTHORING_INTERIOR.md`, `AUTHORING_CAVE.md` and `AUTHORING_DUNGEON.md`.
 - `assets/images/npc_static.png` and `assets/tilesets/npc_static.tsx`: the static object images
   and their names.
-- `assets/images/actors16.png`: 32 character rows (16 people, then 16 creatures and
-  enemies), 12 frames per row, binary alpha.
+- `assets/images/actors16.png`: 41 rows of people and creatures with 12 frames per row
+  and binary alpha. See `assets/images/actors16_descriptions.md` for row assignments.
+- `assets/images/bosses32.png` supplies four 32×32 cutscene frames. The asset pipeline
+  packs the dragon’s west and east poses and the stone giant’s two strides into
+  `BOSS_SPRITES` with a mask for each frame.
 - `assets/images/cursor22.png`, `battle_targets16.png` and `battle_arrows16.png`: the battle
   cursor, the destination markers, and the archer's arrow, one 16x16 frame per direction in
   north/east/south/west order.
@@ -609,7 +617,8 @@ scenario but `boot` starts past the opening cutscene.
 | `smoke` (both interpreters) | Input, supplies, a level, a perk, equipment, save, restart and an invalid save |
 | `gate` | The longest exploration frames: the boulder gate walked, pushed open and approached again |
 | `transitions` | House fades, pause open, close and load, and the Journal |
-| `battle` | Victory and its fade, the battle menu and passes, Game Over, Load and New Game, the duel with Voss lost and won, the flashing mine mark, the ruin slime appearing before battle, and the scenes of Rubbings and Cold Iron: a rubbing taken by stepping onto a mark, Ulf's forging and Anselm carrying the copies away |
+| `battle` | Victory and its fade, the battle menu and passes, Game Over, Load and New Game, the duel with Voss lost and won, the flashing mine mark, and the ruin slime appearing before battle |
+| `scenes` | Rubbings, forging, the abbey, later dungeons, boss arrivals, and breaking Malrec's circle |
 | `battle-classes` | Battle entry and every movement and attack animation |
 | `proof` | The M0 proof guest |
 

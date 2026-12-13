@@ -23,7 +23,9 @@ collision masks, objects and handlers. This guide covers what is particular to d
 - `assets/maps/barn_cellar.tmx` is the saw cellar beneath the village storehouse.
 - `assets/maps/sunken_hall.tmx` is the ring of chambers under the fallen stones south of the river
   (`area_sunken_hall.h`).
-- `assets/maps/ritual.tmx`: the ritual chamber of the opening cutscene. Dungeon battlefields use
+- `assets/maps/venlor.tmx` contains the throne room, banquet hall, and cells of Venlor.
+  The north stair leads to the original circle.
+- `assets/maps/ritual.tmx`: the ritual chamber of the opening and finale. Dungeon battlefields use
   this tileset too.
 - The generator emits `DUNGEON_TILE_<symbol>` constants.
 

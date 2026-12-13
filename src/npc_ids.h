@@ -14,7 +14,7 @@ enum NPC_ID : uint8_t {
     NPC_BOULDER_B,
     NPC_BOULDER_C,
     NPC_BOULDER_D,
-    NPC_HOODED_FIGURE, // The necromancer of the opening: a named speaker that no map casts.
+    NPC_HOODED_FIGURE, // Malrec, also visitable after his defeat.
     NPC_LIGHTS_OUT_CAVE_BOULDER, // A static object: the boulder over the lights-out cave.
     // The shop and the inn: the keepers, and the guests in three of the inn's four rooms.
     NPC_MAREN,

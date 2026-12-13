@@ -17,6 +17,7 @@
 #include "world_assets.h"
 #include "world_map.h"
 #include "map_positions.h"
+#include "logic/madness.h"
 
 #include <avm.h>
 #include <string.h>
@@ -542,8 +543,23 @@ RPG_NOINLINE static void draw_tile_overlay(Camera shown) {
 }
 
 // Actors in ascending foot order, so a lower actor covers a higher one.
+RPG_NOINLINE static void draw_idol(Camera c, TilePos at, FLAG turns) {
+    int16_t x = at.x * TILE - c.x, y = at.y * TILE - c.y;
+    if(x <= -TILE || x >= 128 || y <= -TILE || y >= 68)
+        return;
+    Actor pose{0, 0, madness::facing(turns), 0};
+    avm_draw_filled_rect_black(x, y, 16, 14);
+    avm_draw_plus_mask(x, y - 3, actor_frame(pose, 31, 0));
+    avm_draw_filled_rect_white(x + 2, y + 13, 12, 2);
+}
+
 RPG_NOINLINE static void draw_actors(Camera c) {
     avm_set_sprite(ACTOR_SPRITES);
+    if(game.area == AREA_VENLOR) {
+        draw_idol(c, positions::WestIdol, FLAG_WEST_IDOL);
+        draw_idol(c, positions::EastIdol, FLAG_EAST_IDOL);
+        draw_idol(c, positions::SouthIdol, FLAG_SOUTH_IDOL);
+    }
     uint16_t order[ACTOR_DRAW_CAPACITY];
     uint8_t count = actor_draw_order(order);
     uint8_t const pose = actor_walk_pose(game.ticks);

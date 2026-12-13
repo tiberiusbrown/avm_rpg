@@ -560,7 +560,43 @@ static void start_crossing(DEBUG_START_POINT point) {
     }
 }
 
+static void start_madness(DEBUG_START_POINT point) {
+    using namespace positions;
+    start_crossing(DEBUG_START_CROSSING_EDDA);
+    game.set_flag(FLAG_EDDA_PLAN);
+    quest_select(QUEST_MADNESS);
+    if(point == DEBUG_START_VENLOR_DOOR)
+        return stand_by(VenlorDoor, 0, 1, NORTH);
+    game.set_flag(FLAG_VENLOR_OPEN);
+    if(point == DEBUG_START_VENLOR)
+        return arrive<VenlorDoor>();
+    game.flags.write_bits(FLAG_WEST_IDOL, 2, 3);
+    game.flags.write_bits(FLAG_EAST_IDOL, 2, 1);
+    game.flags.write_bits(FLAG_SOUTH_IDOL, 2, 2);
+    if(point == DEBUG_START_VENLOR_BANQUET)
+        return stand_by(BanquetRats, 0, 2, NORTH);
+    game.set_flag(FLAG_BANQUET_CLEAR);
+    if(point == DEBUG_START_VENLOR_CELLS)
+        return stand_by(LooseMonsters, 0, 2, NORTH);
+    game.set_flag(FLAG_CELLS_CLEAR);
+    if(point == DEBUG_START_VENLOR_STAIRS)
+        return stand_by(RitualDoor, 0, 1, NORTH);
+    for(uint8_t i = 0; i < 4 && point > DEBUG_START_RITUAL + i; ++i)
+        game.set_flag(enemy_defeated_flag_at(FIRST_SUMMONS_SPAWN + i));
+    if(point <= DEBUG_START_CIRCLE)
+        return stand_by(RitualCircle, 0, 1, NORTH);
+    game.set_flag(FLAG_CIRCLE_BROKEN);
+    if(point == DEBUG_START_MALREC_CELL)
+        return stand_by(MalrecBars, 0, 1, NORTH);
+    game.set_flag(FLAG_ABBEY_CUSTODY);
+    if(point == DEBUG_START_MALREC_ABBEY)
+        return stand_by(MalrecAbbey, -1, 0, EAST);
+    stand_by(ElizaAtAlden, -1, 0, EAST);
+}
+
 RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
+    if(point >= DEBUG_START_VENLOR_DOOR && point <= DEBUG_START_PIE)
+        return start_madness(point);
     if(point >= DEBUG_START_CROSSING_LANE && point <= DEBUG_START_CROSSING_EDDA) {
         start_crossing(point);
         return;

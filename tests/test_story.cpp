@@ -30,7 +30,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-// Where the Light Ends is the song of the opening cutscene, and no area plays it.
+// Where the Light Ends returns in Venlor after the opening cutscene.
 static_assert(area_music(AREA_OUTDOOR) != MUSIC_CREEPY &&
               area_music(AREA_VILLAGE_INTERIORS) != MUSIC_CREEPY && MUSIC_DEFAULT != MUSIC_CREEPY);
 
@@ -2684,7 +2684,7 @@ static void saving_areas() {
         bool const friendly = area == AREA_OUTDOOR || area == AREA_VILLAGE_INTERIORS ||
                               area == AREA_WATCHTOWER || area == AREA_BARN ||
                               area == AREA_ABBEY_INTERIORS || area == AREA_STONEHAVEN_INTERIORS ||
-                              area == AREA_STONEHAVEN_FORTRESS;
+                              area == AREA_STONEHAVEN_FORTRESS || area == AREA_RITUAL;
         game.area = area;
         CHECK(area_allows_saving(area) == friendly);
         PauseMenuView const menu =
@@ -3139,6 +3139,7 @@ static void signs() {
         {positions::AldenSign, "Alden's home."},
         {positions::ElizaSign, "Eliza's home."},
         {positions::BramSign, "Bram's home."},
+        {positions::VenlorForkSign, "North to Venlor."},
         {positions::ShopSign, "Shop."},
         {positions::InnSign, "Inn."},
         {positions::SouthRoadForkSign, "West: Watchtower.\nNorth: Village.\nSouth: Stonehaven."},
@@ -3287,7 +3288,7 @@ static void cold_iron() {
 // quest.
 static void rubbings() {
     using namespace positions;
-    static_assert(QUEST_LAST_CROSSING + 1 == NUM_QUESTS);
+    static_assert(QUEST_MADNESS + 1 == NUM_QUESTS);
     static_assert(FLAG_RUBBED_EAST + RUBBING_RUINS == FLAG_RUBBED_RUINS);
 
     struct Site {
@@ -3977,7 +3978,8 @@ static void fifth_seal() {
             TilePos next{};
             for(auto cell : {beside(here, 1, 0), beside(here, -1, 0), beside(here, 0, 1),
                              beside(here, 0, -1)}) {
-                if(cell == previous)
+                // Stay on the village–Stonehaven road at the Venlor fork.
+                if(cell == previous || (cached_tile(here) == TILE_ROAD_NEW && cell.y < here.y))
                     continue;
                 switch(cached_tile(cell)) {
                     case TILE_ROAD_EW:
@@ -3986,6 +3988,7 @@ static void fifth_seal() {
                     case TILE_ROAD_NW:
                     case TILE_ROAD_ES:
                     case TILE_ROAD_SW:
+                    case TILE_ROAD_NEW:
                     case TILE_BRIDGE_EAST:
                     case TILE_BRIDGE_HORIZONTAL:
                     case TILE_BRIDGE_WEST:
@@ -4296,6 +4299,121 @@ static void last_crossing() {
     CHECK(quest_status(quest) == QUEST_COMPLETED);
 }
 
+static void malrecs_madness() {
+    static_assert(area_music(AREA_VENLOR) == MUSIC_CREEPY);
+    static_assert(area_music(AREA_RITUAL) == MUSIC_CREEPY);
+    using namespace positions;
+    namespace lines = dialog::madness;
+    constexpr QUEST_ID quest = QUEST_MADNESS;
+    auto begin = [](DEBUG_START_POINT point) {
+        story_stub_reset(BATTLE_VICTORY);
+        debug_start(point);
+        update_visible_world(0, false);
+        CHECK(player_terrain_clear(game.player.x, game.player.y));
+        CHECK(quest_selected() == QUEST_MADNESS && quest_saved_state_valid());
+        CHECK(story_cutscene_due() == CUTSCENE_NONE);
+        line_count = 0;
+    };
+    auto use = [](bool yes = true) {
+        answer_yes = yes;
+        line_count = 0;
+        game_update(0, BTN_A);
+        take_notices();
+    };
+    for(int i = DEBUG_START_VENLOR_DOOR; i <= DEBUG_START_PIE; ++i)
+        begin((DEBUG_START_POINT)i);
+
+    TilePos marker;
+    begin(DEBUG_START_DRAGON);
+    CHECK(quest_exploration_marker(marker) && marker == RitualCircle);
+    CHECK(npc_find(NPC_HOODED_FIGURE) && npc_location(NPC_HOODED_FIGURE) == marker);
+    use();
+    CHECK(story_cutscene_due() == CUTSCENE_MADNESS);
+    debug_start(DEBUG_START_CROSSING_EDDA);
+    update_visible_world(0, false);
+    CHECK(quest_status(quest) == QUEST_NOT_STARTED);
+    use();
+    CHECK(quest_selected() == quest && last_started == quest);
+    CHECK(quest_exploration_marker(marker) && marker == VenlorDoor);
+    reload();
+    press_from(beside(VenlorDoor, 0, 1), NORTH);
+    CHECK(game.area == AREA_VENLOR && game.get_flag(FLAG_VENLOR_OPEN));
+    CHECK(quest_exploration_marker(marker) && marker == SouthIdol);
+    CHECK(cached_tile(HallGate) != DUNGEON_TILE_ARCHWAY);
+    for(TilePos idol : {SouthIdol, WestIdol, EastIdol}) {
+        stand(beside(idol, 0, 1), NORTH);
+        for(int press = 0; press < 3; ++press)
+            use();
+    }
+    frame();
+    CHECK(madness::open() && quest_saved_state_valid());
+    CHECK(cached_tile(HallGate) == DUNGEON_TILE_ARCHWAY);
+    CHECK(quest_exploration_marker(marker) && marker == BanquetRats);
+    fight_beside(beside(BanquetRats, 0, 1), &madness::RATS);
+    CHECK(game.get_flag(FLAG_BANQUET_CLEAR));
+    press_from(beside(LifeOfMalrec, 0, 1), NORTH);
+    CHECK(line_count == 1 && said(0, NPC_NONE, "The Life"));
+    unsigned gold = game.gold;
+    press_from(beside(RoyalChest, 0, 1), NORTH);
+    CHECK(spoke(lines::treasure) && game.gold == gold + 1);
+    use();
+    CHECK(game.gold == gold + 1);
+    fight_beside(beside(LooseMonsters, 0, 1), &madness::LOOSE);
+    CHECK(game.get_flag(FLAG_CELLS_CLEAR));
+    stand(beside(RitualDoor, 0, 1), NORTH);
+    walk_out(BTN_UP);
+    CHECK(game.area == AREA_RITUAL && scene_allows_saving());
+    CHECK(quest_exploration_marker(marker) && marker == RitualCircle);
+    walk_to_tile(beside(RitualCircle, 0, 1));
+    for(auto battle : {&madness::FIRST, &madness::SECOND, &madness::WIZARD, &madness::DRAGON}) {
+        CHECK(npc_find(NPC_HOODED_FIGURE));
+        use();
+        CHECK(play_due_scene() == CUTSCENE_MADNESS);
+        update_visible_world(0, false);
+        unsigned events = story_stub_count();
+        CHECK(encounter_run() == PLAY_CONTINUE && story_stub_event(events).encounter == battle);
+        CHECK(story_cutscene_due() == CUTSCENE_NONE);
+        frame();
+        reload();
+    }
+    CHECK(game.get_flag(FLAG_DRAGON_BEATEN) && !game.get_flag(FLAG_CIRCLE_BROKEN));
+    CHECK(!npc_find(NPC_HOODED_FIGURE));
+    story_stub_set_choice(1);
+    use();
+    CHECK(spoke(lines::quiet, lines::sentence, lines::prison));
+    CHECK(game.get_flag(FLAG_CIRCLE_BROKEN) && npc_location(NPC_HOODED_FIGURE) == MalrecCell);
+    reload();
+    CHECK(cached_tile(RitualCircle) == DUNGEON_TILE_FLOOR_CRACKED);
+    CHECK(quest_exploration_marker(marker) && marker == RitualExit);
+    walk_to_tile(beside(RitualExit, 0, -1));
+    walk_out(BTN_DOWN);
+    CHECK(quest_exploration_marker(marker) && marker == VenlorExit);
+    stand(VenlorSpawn);
+    walk_out(BTN_DOWN);
+    CHECK(game.area == AREA_OUTDOOR && quest_exploration_marker(marker) && marker == AldenDoor);
+    press_from(beside(MalrecBars, 0, 1), NORTH);
+    CHECK(npc_find(NPC_HOODED_FIGURE));
+    CHECK(spoke(lines::complaint));
+
+    begin(DEBUG_START_CIRCLE);
+    story_stub_set_choice(0);
+    use();
+    CHECK(spoke(lines::quiet, lines::sentence, lines::abbey));
+    CHECK(npc_location(NPC_HOODED_FIGURE) == MalrecAbbey);
+    press_from(beside(MalrecAbbey, -1, 0), EAST);
+    CHECK(spoke(lines::chores));
+    reload();
+    press_from(beside(ElizaAtAlden, -1, 0), EAST);
+    CHECK(spoke(lines::pie) && quest_status(quest) == QUEST_COMPLETED);
+    frame();
+    CHECK(last_completed == quest && last_experience == 100);
+    reload();
+    use();
+    CHECK(spoke(lines::after));
+    game.clear_flag(FLAG_MALREC_BEATEN);
+    CHECK(!save_valid());
+}
+
 int main() {
     story_stub_set_panel_hook(show_panels);
     object_blocks_player();
@@ -4332,6 +4450,7 @@ int main() {
     fifth_seal();
     hollow_mountain();
     last_crossing();
+    malrecs_madness();
     guardian_debug_starts();
     mine_debug_start();
     signs();

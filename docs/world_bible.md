@@ -3,10 +3,8 @@
 *Venlor* is the title of the game and the name of the castle on the island in the
 northeastern sea. The wider world has no established name.
 
-The account through [The Last Crossing](#11-the-last-crossing) describes the playable game.
-[Established but unimplemented content](#established-but-unimplemented-content) covers
-the rest of the main quest. Keep this guide,
-the conversations, the maps, and the quests in agreement as those changes are made.
+The playable story runs through [Malrec's Madness](#12-malrecs-madness) and the return
+home. Keep this guide, the conversations, the maps, and the quests in agreement.
 
 ## The village
 
@@ -685,15 +683,13 @@ summon another monster through it. Alden has the key.
 >
 > **Edda** — I'm going to leave that bit out of the history.
 
-The playable story ends here. [The Last Crossing script](../assets/dialog/last_crossing.md)
+Edda's plan starts **Malrec's Madness**. [The Last Crossing script](../assets/dialog/last_crossing.md)
 includes the rescue, both stands at the bridge and the exchange on the north bank.
 
-## Established but unimplemented content
+### 12. Malrec's Madness
 
-### The remaining seals and Venlor
-
-Quest 12 and the epilogue continue from **The Last Crossing**.
-The exchanges below give the intended dialog for the new scenes.
+The [finale script](../assets/dialog/madness.md) covers the keep, the last spell,
+both sentences, and the return home.
 
 Alden is an ordinary villager who helps a friend with a rat and ends up fighting a dragon.
 The people he meets take their troubles seriously. Alden occasionally sees the funny side.
@@ -719,12 +715,10 @@ A rat is a rat, a skeleton is a skeleton, and nobody knows where the slimes come
 The Old Garrison belongs to Voss's story. The abandoned house, the crystal cave, and the
 old shrines have mysteries of their own.
 
-### The rest of the main quest
+#### Venlor keep
 
-#### 12. Malrec's Madness
-
-**Enter Venlor and destroy the summoning circle.** Take Tamsin's bridge east and head
-north toward the sea. If the span is unfinished, the work bell and the long road through
+**Enter Venlor and destroy the summoning circle.** Take Tamsin's bridge east.
+At the sign by the fork at (79,33), follow the north road around the trees and east to the sea. If the span is unfinished, the work bell and the long road through
 Stonehaven are still available. Cross the timber bridge to the castle's west gate and
 unlock the keep across the court.
 
@@ -752,8 +746,8 @@ Malrec is standing in exactly the same spot.
 >
 > **Malrec** — ...
 
-1. **Malrec's minions.** The circle spits out several unlikely combinations of monsters.
-   Give Malrec just enough time to get out of their way.
+1. **Malrec's minions.** The circle spits out a mushroom, a brute, and a giant bat.
+   A floating eye, a snake, and a beetle follow. Malrec has just enough time to get out of their way.
 2. **Malrec himself.** He is a formidable spellcaster. He teleports around the chamber,
    blasts the party from a distance, and summons creatures to keep Alden busy.
 3. **One last spell.** Beaten, Malrec opens the stolen book to the page with the most
@@ -781,14 +775,14 @@ Malrec survives. The book goes back to the abbey, the brothers begin repairing t
 and the monsters already roaming the countryside give adventurers plenty to do. Let Alden
 decide who takes custody of Malrec. The player can visit him afterward in either ending.
 
-- **Send him back to the abbey.** Oswin sentences him to years of chores under close
-  supervision. Brother Gilbert gets to draw up the duty roster.
+- **Send him back to the abbey.** Brother Gilbert draws up a long list of chores.
+  Find Malrec in the dining room, planning his conquest of the stairs.
 - **Hand him over to Stonehaven.** Malrec occupies a cell beneath the Keep. He has already
   begun a lengthy complaint about the accommodations.
 
 #### Epilogue — Go Home
 
-The last Journal objective echoes the first quest. **Go to your home.** Leave the player
+The final objective of Malrec's Madness echoes the first quest. **Go to your home.** Leave the player
 free to walk back and see what became of the people along the road. If the new bridge stands, Pell
 has put up a little board at the east end giving the distance to the village. Tamsin has
 crossed it out and written "Half a pair of soles."
@@ -801,5 +795,5 @@ Eliza is waiting inside Alden's house, just as she was when this began.
 >
 > **Eliza** — About this big. I made you a pie.
 
-The story ends at home. The player can keep exploring, finish the bridge if it still needs
+The story ends when Alden talks to Eliza at home. The player can keep exploring, finish the bridge if it still needs
 building, and visit the people Alden helped along the way.

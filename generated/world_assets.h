@@ -134,6 +134,12 @@ inline constexpr uint8_t SEAL_CHAMBER_CHUNK_COLUMNS = 2;
 inline constexpr uint8_t SEAL_CHAMBER_CHUNK_ROWS = 3;
 extern uint8_t const PROGMEM SEAL_CHAMBER_TILES[];
 extern Area const PROGMEM SEAL_CHAMBER_AREA;
+inline constexpr uint8_t VENLOR_WIDTH = 15;
+inline constexpr uint8_t VENLOR_HEIGHT = 31;
+inline constexpr uint8_t VENLOR_CHUNK_COLUMNS = 2;
+inline constexpr uint8_t VENLOR_CHUNK_ROWS = 8;
+extern uint8_t const PROGMEM VENLOR_TILES[];
+extern Area const PROGMEM VENLOR_AREA;
 inline constexpr uint8_t WORLD_MAP_SCALE = 2;
 inline constexpr uint8_t WORLD_MAP_PANEL_SIZE = 128;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
@@ -159,4 +165,5 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {19, 11, 26, 2, 7},
     {20, 24, 20, 3, 5},
     {21, 11, 10, 2, 3},
+    {22, 15, 31, 2, 8},
 };

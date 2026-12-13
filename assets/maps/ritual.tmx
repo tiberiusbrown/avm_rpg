@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="30" height="14" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="6">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="30" height="14" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="11">
   <properties>
     <property name="area_id" type="int" value="3" />
     <property name="symbol" type="string" value="RITUAL" />
@@ -20,7 +20,7 @@
 0,4,48,37,53,37,58,37,37,37,38,37,49,37,51,100,39,37,37,38,37,37,37,100,51,37,49,38,3,0,
 0,4,37,38,69,37,37,37,47,37,37,48,37,37,37,37,37,37,37,37,37,38,37,38,37,47,39,39,3,0,
 0,4,37,101,37,38,100,37,37,37,38,37,37,48,39,37,100,37,38,38,37,39,100,37,48,38,37,56,3,0,
-0,10,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,9,0,
+0,10,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,14,2,2,2,2,2,2,2,2,9,0,
 0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
 </data>
   </layer>
@@ -29,6 +29,7 @@
       <point />
     </object>
     <object id="2" name="RitualCircle" x="312" y="104">
+      <properties><property name="handler" value="final_circle"/></properties>
       <point />
     </object>
     <object id="3" name="RitualPanStart" x="104" y="56">
@@ -40,5 +41,23 @@
     <object id="5" name="RitualAltar" x="312" y="56">
       <point />
     </object>
-  </objectgroup>
+    <object id="6" name="RitualExit" x="312" y="200">
+   <properties>
+    <property name="handler" value="take_passage"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="7" name="FirstSummons" x="296" y="104">
+   <point/>
+  </object>
+  <object id="8" name="SecondSummons" x="328" y="104">
+   <point/>
+  </object>
+  <object id="9" name="WizardDuel" x="312" y="88">
+   <point/>
+  </object>
+  <object id="10" name="LastDragon" x="312" y="120">
+   <point/>
+  </object>
+</objectgroup>
 </map>

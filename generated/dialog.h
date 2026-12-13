@@ -686,6 +686,145 @@ DIALOG_BEAT void home();
 
 } // namespace lost_explorer
 
+namespace madness {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("Malrec's Madness");
+}
+DIALOG_BEAT constexpr char const PROGMEM* journey() {
+    return F("I've got the key. Venlor is on the island in the northeast. Take the north fork "
+             "between Stonehaven and the village crossing. Follow the road over the timber "
+             "bridge. Malrec's circle is somewhere inside.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* idols() {
+    return F("Three statues of Malrec. One throne. Press A to turn each statue toward the "
+             "throne. Even his own statues have to admire him.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* dinner() {
+    return F("The door beyond the throne has opened. Giant rats have taken over the banquet "
+             "hall. Clear the hall to reach the cells.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* cells() {
+    return F("The rats have gone. Head north past the library and treasury. The prisoners have "
+             "broken out of the cells.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* chamber() {
+    return F("The door beyond the cells leads to Malrec. Face the middle of the circle and press "
+             "A. I can leave to rest between fights.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* more() {
+    return F("Malrec's got another page of monsters. Face the center of the circle when I'm "
+             "ready for the next lot.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* duel() {
+    return F("Malrec's fighting me himself. He can vanish, throw spells, and summon help. Face "
+             "the center of the circle when I'm ready.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* last() {
+    return F("Malrec's down. He's reaching for the book again. Somehow I don't like the look of "
+             "that page. Face Malrec and press A to stop him.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* break_it() {
+    return F("The dragon's gone. I need to break the circle before Malrec can summon anything "
+             "else. Press A facing its center.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* home() {
+    return F("The book is going back to the abbey. The brothers can mend the seals. There's only "
+             "one place I want to go. Home.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* done() {
+    return F("The circle is broken. Malrec won't be summoning any more monsters. The ones "
+             "already here are still out there. But first, pie.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* enter() {
+    return F("Unlock Venlor's keep");
+}
+DIALOG_BEAT constexpr char const PROGMEM* turn() {
+    return F("Turn statues toward the throne");
+}
+DIALOG_BEAT constexpr char const PROGMEM* feast() {
+    return F("Clear the banquet hall");
+}
+DIALOG_BEAT constexpr char const PROGMEM* escapees() {
+    return F("Clear the cells");
+}
+DIALOG_BEAT constexpr char const PROGMEM* confront() {
+    return F("Find Malrec's circle");
+}
+DIALOG_BEAT constexpr char const PROGMEM* second() {
+    return F("Face the next summons");
+}
+DIALOG_BEAT constexpr char const PROGMEM* wizard() {
+    return F("Defeat Malrec");
+}
+DIALOG_BEAT constexpr char const PROGMEM* beast() {
+    return F("Stop Malrec's last spell");
+}
+DIALOG_BEAT constexpr char const PROGMEM* smash() {
+    return F("Break the summoning circle");
+}
+DIALOG_BEAT constexpr char const PROGMEM* return_home() {
+    return F("Go to your home");
+}
+DIALOG_BEAT constexpr char const PROGMEM* locked() {
+    return F("The keep is locked. Someone has scratched a large M into the brass.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* wait() {
+    return F("I have the key, but the village needs me. I'd better find out how to stop the "
+             "spells before I go in.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* sign() {
+    return F("VENLOR\nFuture capital of the world.\nNo visitors.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* plaque() {
+    return F("By royal decree, all eyes upon the throne. Turn each likeness a quarter turn with "
+             "A. No touching the throne.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* book() {
+    return F("The Life of Malrec, by Malrec. Volume I ends with his coronation. The next eleven "
+             "volumes are blank.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* label() {
+    return F("DRAGONS\nKeep door shut at all times.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* animals() {
+    return F("Prisoners who have eaten their keepers will receive no supper.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* shut() {
+    return F("Something is holding the bars down. There are rats all over the banquet table.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* empty() {
+    return F("The crown is still here. It's nailed to the cushion.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* board() {
+    return F("Village, six miles. Someone's crossed it out and written \"Half a pair of soles.\"");
+}
+DIALOG_BEAT void treasure();
+DIALOG_BEAT void aligned();
+DIALOG_BEAT void opened();
+DIALOG_BEAT void cleared();
+DIALOG_BEAT void missing();
+DIALOG_BEAT void challenge();
+DIALOG_BEAT void again();
+DIALOG_BEAT void myself();
+DIALOG_BEAT void underline();
+DIALOG_BEAT void triumph();
+DIALOG_BEAT void wrong_way();
+DIALOG_BEAT void pause();
+DIALOG_BEAT void fallen();
+DIALOG_BEAT void victory();
+DIALOG_BEAT void quiet();
+enum class SENTENCE : uint8_t { ABBEY, KEEP };
+DIALOG_BEAT SENTENCE sentence();
+DIALOG_BEAT void abbey();
+DIALOG_BEAT void prison();
+DIALOG_BEAT void chores();
+DIALOG_BEAT void complaint();
+DIALOG_BEAT void pie();
+DIALOG_BEAT void after();
+
+} // namespace madness
+
 namespace missing_watchman {
 
 DIALOG_BEAT constexpr char const PROGMEM* title() {
@@ -925,15 +1064,15 @@ DIALOG_BEAT constexpr char const PROGMEM* finish() {
     return F("Meet Tamsin on the west bank");
 }
 DIALOG_BEAT constexpr char const PROGMEM* north_sign() {
-    return F("Follow the road around the bend to the village bridge. South to Stonehaven. "
-             "Northeast across the meadow to Venlor.");
+    return F("South to Stonehaven. Follow the bend west to the fork. North there for Venlor, "
+             "straight on for the village bridge.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* west_sign() {
     return F("East: Stonehaven and Venlor. North: village.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* east_sign() {
-    return F("West to the village. Follow the road east to Stonehaven. For Venlor, head "
-             "northeast from the bend.");
+    return F("West to the village. Follow the road east to Stonehaven. For Venlor, turn north at "
+             "the fork.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* plans() {
     return F("Bridge works. Ask Tamsin by the east landing. No swimming. That means you, Pell.");
@@ -986,6 +1125,9 @@ DIALOG_BEAT void join();
 
 namespace signs {
 
+DIALOG_BEAT constexpr char const PROGMEM* venlor_fork() {
+    return F("North to Venlor. West to the village crossing. East to Stonehaven.");
+}
 DIALOG_BEAT constexpr char const PROGMEM* alden_home() {
     return F("Alden's home.");
 }

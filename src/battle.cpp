@@ -45,7 +45,8 @@ RPG_NOINLINE bool battle_encounter_valid(BattleEncounter const PROGMEM* encounte
 
     for(uint8_t i = 0; i < encounter->enemy_count; ++i)
         if(encounter->enemies[i] >= ENEMY_COUNT ||
-           (encounter->enemies[i] == ENEMY_KING_SLIME && encounter->enemy_count != 1))
+           ((encounter->enemies[i] == ENEMY_KING_SLIME || encounter->enemies[i] == ENEMY_MALREC) &&
+            encounter->enemy_count != 1))
             return false;
     return true;
 }
@@ -2146,12 +2147,13 @@ RPG_NOINLINE static void split_king(BattleState& state) {
     while(index && state.units[index].id == ENEMY_SLIME)
         --index;
     auto const& king = state.units[index];
-    if(king.id != ENEMY_KING_SLIME || !king.hp)
+    if((king.id != ENEMY_KING_SLIME && king.id != ENEMY_MALREC) || !king.hp)
         return;
 
     while(state.unit_count < BATTLE_UNIT_CAPACITY) {
         uint8_t split = state.unit_count - index;
-        if(split >= 4 || king.hp * 4 > (4 - split) * ENEMY_INFO[ENEMY_KING_SLIME].max_hp)
+        uint8_t steps = king.id == ENEMY_MALREC ? 3 : 4;
+        if(split >= steps || king.hp * steps > (steps - split) * ENEMY_INFO[king.id].max_hp)
             return;
         uint8_t best = BATTLE_CELLS, nearest = BATTLE_CELLS;
         for(uint8_t cell = 0; cell < BATTLE_CELLS; ++cell) {
@@ -2174,7 +2176,7 @@ static void check_split(BattleState& state) {
     if(!state.unit_count)
         return;
     uint8_t last = state.units[state.unit_count - 1].id;
-    if(last == ENEMY_KING_SLIME || last == ENEMY_SLIME)
+    if(last == ENEMY_KING_SLIME || last == ENEMY_MALREC || last == ENEMY_SLIME)
         split_king(state);
 }
 

@@ -303,18 +303,18 @@ RPG_NOINLINE static void draw_board(BattleScreen const& screen, uint8_t selected
             x += slide_pixel(cell_x(origin), cell_x(unit.cell), screen.slide) - cell_x(unit.cell);
             y += slide_pixel(cell_y(origin), cell_y(unit.cell), screen.slide) - cell_y(unit.cell);
         }
+        if(unit.id == ENEMY_MALREC && moving && screen.motion == MOTION_VAULT) {
+            // Blink straight to the destination with sparks along the path.
+            avm_draw_filled_rect_white(x + 4, y + 6, 2, 2);
+            avm_draw_filled_rect_white(x + 10, y + 10, 2, 2);
+            continue;
+        }
         if(moving && (screen.motion == MOTION_LEAP || screen.motion == MOTION_VAULT))
             y = (int16_t)(y - leap_lift(screen));
         Actor const pose{(uint16_t)x, (uint16_t)y, moving ? mover_facing : SOUTH,
                          (uint8_t)(moving && (screen.motion == MOTION_WALK ||
                                               screen.motion == MOTION_CHARGE))};
         avm_draw_plus_mask(x, y, actor_frame(pose, battle_sprite_row(unit), screen.ticks));
-        if(unit.id == ENEMY_KING_SLIME) {
-            avm_draw_filled_rect_black(x + 3, y, 10, 6);
-            avm_draw_filled_rect_white(x + 4, y + 3, 8, 2);
-            for(uint8_t dx = 4; dx <= 10; dx += 3)
-                avm_draw_filled_rect_white(x + dx, y + 1, 2, 2);
-        }
     }
 
     // Paused and animated boards have no targets to enumerate.

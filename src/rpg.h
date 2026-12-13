@@ -50,7 +50,7 @@ extern "C" void rpg_qa_frame_transition();
 #endif
 
 // There are no released saves during development. Reject older save formats without migration.
-inline constexpr uint8_t SAVE_VERSION = 49;
+inline constexpr uint8_t SAVE_VERSION = 50;
 
 enum {
     BTN_B = 4,
@@ -86,7 +86,7 @@ struct Actor {
 inline constexpr uint16_t WALK_POSE_TICKS = 8;
 
 // Character rows in actors16.png; the generated sprite sheet asserts this count.
-inline constexpr uint8_t ACTOR_ROW_COUNT = 38;
+inline constexpr uint8_t ACTOR_ROW_COUNT = 41;
 
 constexpr uint8_t actor_walk_pose(uint16_t ticks) {
     uint8_t phase = (ticks / WALK_POSE_TICKS) & 3;
@@ -555,6 +555,7 @@ enum CUTSCENE : uint8_t {
     CUTSCENE_BRIDGE,
     CUTSCENE_CROSSING,
     CUTSCENE_GIANT,
+    CUTSCENE_MADNESS,
     CUTSCENE_KING_SLIME,
     CUTSCENE_BREAKOUT,
     CUTSCENE_SLIME_AGAIN, // Malrec tries for a dragon at Venlor.
@@ -809,6 +810,7 @@ uint8_t const PROGMEM* tileset_phase_sprites(uint8_t tileset, uint8_t phase);
 // plus-mask frames that overlay.h names.
 uint8_t const PROGMEM* overlay_phase_sprites(uint8_t phase);
 extern uint8_t const PROGMEM ACTOR_SPRITES[];
+extern uint8_t const PROGMEM BOSS_SPRITES[];
 // Static NPC images, npc_static.png: 16x16 plus-mask frames that npc_static.tsx names.
 extern uint8_t const PROGMEM NPC_STATIC_SPRITES[];
 // 32x32 NPC faces, two frames per NPC_ID: frame NPC_ID * 2 is the mouth closed, +1 the mouth open.

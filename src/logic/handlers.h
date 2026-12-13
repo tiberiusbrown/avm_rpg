@@ -28,5 +28,6 @@
 #include "area_hollow_mountain.h"
 #include "area_seal_chamber.h"
 #include "last_crossing.h"
+#include "area_venlor.h"
 
 #endif

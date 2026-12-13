@@ -5,7 +5,7 @@
 #include "music_catalog.h"
 #include "sfx.h"
 
-inline constexpr uint8_t GIANT_ROW = 254, KING_SLIME_ROW = 255;
+inline constexpr uint8_t DRAGON_ROW = 253, GIANT_ROW = 254, KING_SLIME_ROW = 255;
 
 // The shared cutscene player. A cutscene is a script in src/logic: a function that calls these in
 // order, listed in cutscenes.h and started by cutscene_play when the story says it is due.

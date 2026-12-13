@@ -3318,7 +3318,7 @@ static void read_to_question(Device& d) {
     wait_for_speech(d);
     for(unsigned pages = 0; pages < 16; ++pages) {
         d.wait_for_prompt();
-        if(d.prompt() == DIALOG_CHOICE)
+        if(d.prompt() == DIALOG_CHOICE || d.prompt() == DIALOG_OPTIONS)
             return;
         require(d.prompt() == DIALOG_MORE || d.prompt() == DIALOG_DONE,
                 "expected a text dialog prompt");
@@ -3513,7 +3513,11 @@ static unsigned play_scene(Device& d, Done done, char const* what, fs::path cons
             capture();
             pages += read_dialog(d);
         } else if(polls % 10 == 0) {
-            capture();
+            // A periodic sample can land on a full fade between scenes.
+            d.ab->advance(0);
+            auto const& pixels = d.ab->peripherals.display.filtered_pixels;
+            if(std::any_of(pixels.begin(), pixels.end(), [](auto p) { return p != 0; }))
+                capture();
         }
     }
     return pages;
@@ -3931,6 +3935,7 @@ static void verify_scenes(Device& d, fs::path const& out) {
         "the giant did not reach the bridge", out / "scenes" / "giant");
     d.accept_formation();
     report_frames("stone_giant_arrival", d);
+    d.capture(out / "scenes" / "giant-battle.pgm", true);
     finish_single_enemy(d, ENEMY_STONE_GIANT);
     d.tap(BTN_A);
     wait_for_speech(d);
@@ -3945,11 +3950,56 @@ static void verify_scenes(Device& d, fs::path const& out) {
     require(find_actor(d, NPC_EDDA).assigned_site == positions::EddaBridge,
             "Edda did not appear on the north bank after battle");
 
-    d.set_state(start);
+    Game finale = d.state();
+    for(FLAG flag : {FLAG_EDDA_PLAN, FLAG_VENLOR_OPEN, FLAG_BANQUET_CLEAR, FLAG_CELLS_CLEAR,
+                     FLAG_FIRST_SUMMONS, FLAG_SECOND_SUMMONS, FLAG_MALREC_BEATEN})
+        finale.flags.set_flag(flag);
+    finale.flags.write_bits(FLAG_WEST_IDOL, 2, 3);
+    finale.flags.write_bits(FLAG_EAST_IDOL, 2, 1);
+    finale.flags.write_bits(FLAG_SOUTH_IDOL, 2, 2);
+    finale.area = AREA_RITUAL;
+    finale.dimensions = {RITUAL_WIDTH, RITUAL_HEIGHT};
+    constexpr auto circle = positions::RitualCircle;
+    finale.player = {circle.x * TILE, (circle.y + 1) * TILE, NORTH, 0};
+    finale.npcs = {};
+    finale.npcs.entering = 1;
+    finale.selected_quest = QUEST_MADNESS;
+    finale.party.members[0].ap = 0;
+    finale.party.members[0].experience = 0;
+    d.set_state(finale);
     d.prepare_next = true;
     d.frame();
     d.frame();
-    std::cout << "{\"result\":\"PASS\",\"scenario\":\"scenes: rubbing, forging, copies\"}\n";
+    require(find_actor(d, NPC_HOODED_FIGURE).assigned_site == circle,
+            "Malrec is missing from the marked circle before his last spell");
+    d.capture(out / "scenes" / "last-spell.pgm", true);
+    d.measure_frames();
+    d.tap(BTN_A);
+    wait_for_speech(d);
+    play_scene(
+        d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); },
+        "the dragon never turned on Malrec", out / "scenes" / "dragon");
+    d.accept_formation();
+    report_frames("last_spell", d);
+    d.capture(out / "scenes" / "dragon-battle.pgm", true);
+    finish_single_enemy(d, ENEMY_DRAGON);
+    d.tap(BTN_A);
+    wait_for_speech(d);
+    read_dialog(d);
+    d.advance(0, 4800000);
+    d.tap(BTN_A);
+    read_to_question(d);
+    require(d.prompt() == DIALOG_OPTIONS, "custody needs a named destination");
+    d.capture(out / "scenes" / "custody.pgm");
+    d.tap(BTN_A);
+    wait_for_speech(d);
+    read_dialog(d);
+    d.advance(0, 4800000);
+    require(d.state().get_flag(FLAG_ABBEY_CUSTODY), "the circle did not break");
+    d.frame();
+    d.frame();
+    d.capture(out / "scenes" / "quiet.pgm");
+    std::cout << "{\"result\":\"PASS\",\"scenario\":\"scenes: rubbing, forging, copies, bridge, finale\"}\n";
 }
 
 // The two early marks borrow the same stage as Rubbings. The second hands the
@@ -4001,7 +4051,6 @@ static void verify_battle(Device& d, fs::path const& out) {
     resumed.party.count = 1;
     d.set_state(resumed);
     verify_duel(d, out);
-    verify_scenes(d, out);
     start_rat_contact(d);
     verify_battle_menu(d, out);
     verify_battle_defeat(d, out);
@@ -4104,6 +4153,13 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_explorer_frames(d);
+        return 0;
+    }
+    if(std::string(argv[6]) == "scenes") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_scenes(d, out);
         return 0;
     }
     if(std::string(argv[6]) == "battle") {

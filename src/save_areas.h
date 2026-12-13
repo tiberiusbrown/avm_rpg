@@ -4,13 +4,13 @@
 #include "area_ids.h"
 #include "rpg.h"
 
-// Where the game can be saved: outdoors and in friendly interiors. The pause menu offers no Save
+// Where the game can be saved: outdoors, in friendly interiors, and between ritual battles. The pause menu offers no Save
 // anywhere else, so an attempt at a puzzle dungeon always starts from a save made outside it. A new
 // area has no saving until it is listed here.
 constexpr bool area_allows_saving(uint8_t area) {
     return area == AREA_OUTDOOR || area == AREA_VILLAGE_INTERIORS || area == AREA_WATCHTOWER ||
            area == AREA_BARN || area == AREA_ABBEY_INTERIORS || area == AREA_STONEHAVEN_INTERIORS ||
-           area == AREA_STONEHAVEN_FORTRESS;
+           area == AREA_STONEHAVEN_FORTRESS || area == AREA_RITUAL;
 }
 
 // Manual actors exist only in live scenes. The save writes the live pool directly.

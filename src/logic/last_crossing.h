@@ -67,5 +67,5 @@ using CrossingEnemies =
                         RESPAWN_NEVER, crossing::LaneHooks>,
              EnemySpawn<positions::CrossingWave, &crossing::WAVE, 25, ENEMY_WANDER, SPEED_NORMAL, 0,
                         RESPAWN_NEVER, crossing::WaveHooks>,
-             EnemySpawn<positions::CrossingGiant, &crossing::GIANT, 30, ENEMY_WANDER, SPEED_NORMAL,
+             EnemySpawn<positions::CrossingGiant, &crossing::GIANT, 39, ENEMY_WANDER, SPEED_NORMAL,
                         0, RESPAWN_NEVER, crossing::GiantHooks>>;

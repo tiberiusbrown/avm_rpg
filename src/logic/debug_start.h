@@ -103,6 +103,19 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_CROSSING_WATCH,    // Everyone answered the bell.
     DEBUG_START_CROSSING_GIANT,    // The east road is covered.
     DEBUG_START_CROSSING_EDDA,     // Hear the plan for Venlor.
+    DEBUG_START_VENLOR_DOOR,
+    DEBUG_START_VENLOR,
+    DEBUG_START_VENLOR_BANQUET,
+    DEBUG_START_VENLOR_CELLS,
+    DEBUG_START_VENLOR_STAIRS,
+    DEBUG_START_RITUAL,
+    DEBUG_START_RITUAL_SECOND,
+    DEBUG_START_MALREC,
+    DEBUG_START_DRAGON,
+    DEBUG_START_CIRCLE,
+    DEBUG_START_MALREC_ABBEY,
+    DEBUG_START_MALREC_CELL,
+    DEBUG_START_PIE,
     // Points in The Lost Explorer, in story order.
     DEBUG_START_EXPLORER_OFFER,    // In the village near Nessa, who paces outside the barn.
     DEBUG_START_EXPLORER_RETURN,   // South of the village, back from the ruin, as Nessa waits.
@@ -129,7 +142,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_CROSSING_GIANT;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_DRAGON;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

@@ -1,7 +1,6 @@
 // Where the Light Ends — the game's super creepy special-purpose track.
-// No area plays it yet: it was the Hollow Mine's song until the cave got a darker but more
-// musical one (cave.avms), and it is kept for a later scene that should truly unsettle. Play it
-// with MUSIC_CREEPY.
+// MUSIC_CREEPY plays in the opening scene and returns when Alden enters Venlor's keep
+// and the ritual chamber.
 // D Phrygian and chromatic | 4/4 at 56 BPM | 20 measures (85.7 seconds).
 // Form A - B - C - D - E. Every part is slow, and every consonance is spoiled.
 //   A (1-4)    Cold. A saw drone on D, a creature breathing in the noise voice,

@@ -9,7 +9,7 @@ inline constexpr uint8_t ENEMY_DEFEAT_EXTRA_END = 32;
 // The slots from index 32 up sit at the end of the world flags, after the southern mine's flags.
 inline constexpr uint8_t ENEMY_DEFEAT_LATE_END = 40;
 inline constexpr uint8_t ENEMY_DEFEAT_KEEP_END = 48;
-inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 49;
+inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 55;
 
 // A dismissed companion's 12-bit slot keeps their level in bits 0–3 and their perk ranks in
 // bits 4–9. Zero denotes an empty slot, and bits 10–11 are reserved.
@@ -152,6 +152,20 @@ enum FLAG : uint16_t {
     FLAG_GIANT_DEFEATED,
     FLAG_ROOK_SAFE,
     FLAG_EDDA_PLAN,
+    FLAG_WEST_IDOL, // Two bits per likeness, clockwise turns from the original facing.
+    FLAG_EAST_IDOL = FLAG_WEST_IDOL + 2,
+    FLAG_SOUTH_IDOL = FLAG_EAST_IDOL + 2,
+    FLAG_ROYAL_CHEST = FLAG_SOUTH_IDOL + 2,
+    FLAG_BANQUET_CLEAR,
+    FLAG_CELLS_CLEAR,
+    FLAG_FIRST_SUMMONS,
+    FLAG_SECOND_SUMMONS,
+    FLAG_MALREC_BEATEN,
+    FLAG_DRAGON_BEATEN,
+    FLAG_CIRCLE_BROKEN,
+    FLAG_ABBEY_CUSTODY,
+    FLAG_PIE,
+    FLAG_VENLOR_OPEN,
     FLAG_COUNT
 };
 
@@ -183,6 +197,7 @@ inline constexpr uint8_t SUNKEN_SPIDER_WEST_SPAWN = 33, SUNKEN_SPIDER_EAST_SPAWN
 // area_stonehaven.h checks its catalog place.
 inline constexpr uint8_t VOSS_DUEL_SPAWN = 35;
 inline constexpr uint8_t BARN_LANE_SPAWN = 46, CROSSING_WAVE_SPAWN = 47, GIANT_SPAWN = 48;
+inline constexpr uint8_t BANQUET_SPAWN = 49, FIRST_SUMMONS_SPAWN = 51, DRAGON_SPAWN = 54;
 inline constexpr uint8_t RUIN_SLIME_SPAWN = 37;
 
 constexpr FLAG enemy_defeated_flag_at(unsigned index) {
@@ -196,6 +211,8 @@ constexpr FLAG enemy_defeated_flag_at(unsigned index) {
         return (FLAG)(FLAG_ENEMY_KEEP_FIRST + index - ENEMY_DEFEAT_LATE_END);
     if(index == GIANT_SPAWN)
         return FLAG_GIANT_DEFEATED;
+    if(index < ENEMY_DEFEAT_CAPACITY)
+        return (FLAG)(FLAG_BANQUET_CLEAR + index - BANQUET_SPAWN);
     return FLAG_COUNT;
 }
 

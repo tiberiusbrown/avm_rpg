@@ -48,6 +48,10 @@ bool dialog_ask(NPC_ID, char const PROGMEM*) {
     return true;
 }
 
+uint8_t dialog_options_ex(NPC_ID, char const PROGMEM* const PROGMEM*, uint8_t, bool) {
+    return 0;
+}
+
 void dialog_close() {}
 
 void show_quest_updates() {}

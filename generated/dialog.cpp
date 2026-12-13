@@ -899,8 +899,7 @@ void wait() {
 
 void pell() {
     ::dialog_show(NPC_PELL, F("Stonehaven watch! Take the east road!"));
-    ::dialog_show(NPC_BRAM, F("How did you get here so fast?"));
-    ::dialog_show(NPC_PELL, F("My sister built a bridge."));
+    ::dialog_show(NPC_BRAM, F("Thank goodness! Tell your sister that bridge was worth every nail."));
 }
 
 void miners() {
@@ -1073,6 +1072,141 @@ void home() {
 }
 
 } // namespace lost_explorer
+
+namespace madness {
+
+void treasure() {
+    ::dialog_show(NPC_ALDEN, F("One gold piece. And a crown the size of a washbasin."));
+    ::dialog_show(NPC_ALDEN, F("It's nailed to the cushion."));
+}
+
+void aligned() {
+    ::dialog_show(NPC_ALDEN, F("That one's looking at the throne."));
+}
+
+void opened() {
+    ::dialog_show(NPC_ALDEN, F("There. Three people who think Malrec should be king. All of them "
+                               "Malrec."));
+}
+
+void cleared() {
+    ::dialog_show(NPC_ALDEN, F("The bars are up. What's that scratching downstairs?"));
+}
+
+void missing() {
+    ::dialog_show(NPC_ALDEN, F("That cage says \"DRAGONS\"."));
+    ::dialog_show(NPC_ALDEN, F("It's empty. Good."));
+}
+
+void challenge() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("You again?!"));
+    ::dialog_show(NPC_ALDEN, F("You've caused enough trouble, Malrec."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Trouble? TROUBLE?!"));
+    ::dialog_show(NPC_HOODED_FIGURE, F("I am on the verge of conquering the entire world!"));
+    ::dialog_show(NPC_ALDEN, F("You haven't even conquered my village."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("..."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Get him!"));
+}
+
+void again() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("I have an endless supply of monsters!"));
+    ::dialog_show(NPC_ALDEN, F("You've got your finger in the book to keep your place."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("It's a very long book."));
+}
+
+void myself() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Fine! I'll do it myself!"));
+    ::dialog_show(NPC_ALDEN, F("That's the first sensible thing you've said."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Try hitting me when I'm over HERE!"));
+}
+
+void underline() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("One last spell."));
+    ::dialog_show(NPC_ALDEN, F("You've underlined that one."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Seven times."));
+}
+
+void triumph() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("A DRAGON! I DID IT!"));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Now, my magnificent beast! Destroy my enemies!"));
+}
+
+void wrong_way() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("...I'm over here. He's over there."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Oh, dear."));
+}
+
+void pause() {
+    ::dialog_show(NPC_ALDEN, F("He's turning the page. I've got a moment to catch my breath."));
+}
+
+void fallen() {
+    ::dialog_show(NPC_ALDEN, F("Malrec? Put the book down."));
+}
+
+void victory() {
+    ::dialog_show(NPC_ALDEN, F("That was a dragon."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("A rather good one, too."));
+    ::dialog_show(NPC_ALDEN, F("Stay there. I'm breaking that circle."));
+}
+
+void quiet() {
+    ::dialog_show(NPC_ALDEN, F("There."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("..."));
+    ::dialog_show(NPC_ALDEN, F("Hear that?"));
+    ::dialog_show(NPC_HOODED_FIGURE, F("I can't hear anything."));
+    ::dialog_show(NPC_ALDEN, F("Exactly."));
+}
+
+SENTENCE sentence() {
+    ::dialog_show(NPC_ALDEN, F("The book goes back to the abbey. The brothers can mend the seals."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("And what becomes of the greatest sorcerer who ever lived?"));
+    ::dialog_show(NPC_ALDEN, F("Where should I send Malrec?"));
+    static constexpr char PROGMEM ABBEY_LABEL[] = "Abbey chores";
+    static constexpr char PROGMEM KEEP_LABEL[] = "Stonehaven cell";
+    static constexpr char const PROGMEM* const PROGMEM OPTIONS[] = {
+        ABBEY_LABEL, KEEP_LABEL};
+    return (SENTENCE)::dialog_options_ex(NPC_ALDEN, OPTIONS, 2, false);
+}
+
+void abbey() {
+    ::dialog_show(NPC_ALDEN, F("You're going back to the abbey. Gilbert's got a list of jobs for "
+                               "you."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("How long is it?"));
+    ::dialog_show(NPC_ALDEN, F("He had to borrow a second roll of paper."));
+}
+
+void prison() {
+    ::dialog_show(NPC_ALDEN, F("Stonehaven. There's a cell under the Keep with your name on it."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("I shall write a letter of complaint."));
+    ::dialog_show(NPC_ALDEN, F("You'll have time."));
+}
+
+void chores() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Brother Gilbert has given me a broom."));
+    ::dialog_show(NPC_ALDEN, F("How's it going?"));
+    ::dialog_show(NPC_HOODED_FIGURE, F("I've conquered the dining room. By nightfall the stairs "
+                                       "will be mine."));
+}
+
+void complaint() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("The damp! The draft! The soup!"));
+    ::dialog_show(NPC_ALDEN, F("Still writing that letter?"));
+    ::dialog_show(NPC_HOODED_FIGURE, F("This is the table of contents."));
+}
+
+void pie() {
+    ::dialog_show(NPC_ELIZA, F("Alden! I've been looking for you everywhere!"));
+    ::dialog_show(NPC_ALDEN, F("How big is it this time?"));
+    ::dialog_show(NPC_ELIZA, F("About this big. I made you a pie."));
+}
+
+void after() {
+    ::dialog_show(NPC_ELIZA, F("You can have another slice if you promise to sit down to eat it "
+                               "this time."));
+}
+
+} // namespace madness
 
 namespace missing_watchman {
 

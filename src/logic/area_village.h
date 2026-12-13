@@ -12,6 +12,7 @@
 #include "area_ids.h"
 #include "npc_routes.h"
 #include "village_services.h"
+#include "madness.h"
 #include "overlay.h"
 
 // The outdoor area and the village houses: the village, the forest clearing west of it, and the
@@ -28,7 +29,7 @@ inline constexpr BattleEncounter PROGMEM BATTLE_MINE_CLEARING =
 
 #ifndef RPG_NPC_POLICY_HEADER
 inline bool eliza_in_village() {
-    return game.get_flag(FLAG_RAT_REPORTED);
+    return game.get_flag(FLAG_RAT_REPORTED) && !game.get_flag(FLAG_CIRCLE_BROKEN);
 }
 
 template <>
@@ -126,7 +127,10 @@ template <> struct NpcContent<NPC_ELIZA> {
                                                       16,         4,     0, 8,  true};
 
     static void talk() {
-        story_talk(NPC_ELIZA);
+        if(game.get_flag(FLAG_CIRCLE_BROKEN))
+            madness::home();
+        else
+            story_talk(NPC_ELIZA);
     }
 };
 
@@ -337,6 +341,7 @@ template <> struct AreaMessages<AREA_OUTDOOR> {
     static constexpr Message TABLE[] = {
         {positions::AldenSign, dialog::signs::alden_home()},
         {positions::ElizaSign, dialog::signs::eliza_home()},
+        {positions::VenlorForkSign, dialog::signs::venlor_fork()},
         {positions::BramSign, dialog::signs::bram_home()},
         {positions::ShopSign, dialog::signs::shop()},
         {positions::InnSign, dialog::signs::inn()},

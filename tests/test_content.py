@@ -26,7 +26,7 @@ assert set(by_symbol) == {
     "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "LASER_VAULT",
     "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE", "BARN", "BARN_CELLAR", "SOUTHERN_MINE",
     "SUNKEN_HALL", "ABBEY_INTERIORS", "STONEHAVEN_INTERIORS", "STONEHAVEN_FORTRESS", "MALREC_CELLAR",
-    "ARCHIVE_VAULT", "UNDERCROFT", "HOLLOW_MOUNTAIN", "SEAL_CHAMBER"}
+    "ARCHIVE_VAULT", "UNDERCROFT", "HOLLOW_MOUNTAIN", "SEAL_CHAMBER", "VENLOR"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -596,6 +596,7 @@ def check_ground(area, origin):
 QUARTERS = ("north_west", "north_east", "south_west", "south_east")
 RAIL_DECOR = ("rail_end_north", "rail_end_south", "rail_end_east", "rail_end_west", "rail_east_north")
 assert {o["handler"] for o in m.objects if o["handler"]} == {
+    "venlor_door", "venlor_notice", "soles_board",
     "bridge_deck", "runner", "mine_torch", "bridge_work",
     "enter_house", "garrick_door", "landslide", "lights_out_cave_entrance",
     "nessa_call", "open_chest", "show_message", "sunken_hall_entrance", "take_passage"} | {
@@ -1673,7 +1674,7 @@ for path in sorted((ROOT / "assets/images").glob("*.png")):
                         for i in range(4)
                     ), f"{path.name}: checkerboard stipple in cell {(left // 16, top // 16)}"
 
-# The ritual chamber of the opening cutscene. No game rule leads there, so these checks keep the
+# The opening and the finale share a chamber. These checks keep the
 # scene whole: one closed room whose floor can all be reached, the circle laid out around its
 # center marker, and something that moves on every screen.
 ritual = by_symbol["RITUAL"]
@@ -2694,6 +2695,11 @@ assert len(southeast_doors) > len(buildings)
 northeast_doors = {(x, y) for y in range(m.height // 2)
                    for x in range(m.width // 2, m.width) if at(x, y) in door_tiles}
 assert northeast_doors, "the northeast fortress has no entrance"
+sign_x, sign_y = position("VenlorForkSign")
+assert at(sign_x, sign_y) == symbol_index["SIGN"]
+assert at(sign_x - 1, sign_y + 1) == symbol_index["ROAD_NEW"]
+door_x, door_y = position("VenlorDoor")
+assert (door_x, door_y + 1) in streets, "the main road must run all the way to Venlor"
 
 # Sea surrounds the fortress even if every building and cliff is treated as dry ground.
 island = connected_tiles(min(northeast_doors), set(m.data) - WATER - BRIDGES)

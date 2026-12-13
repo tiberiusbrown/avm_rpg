@@ -21,7 +21,7 @@ struct KingSlimeHooks : EnemyHooks {
 };
 
 using SealEnemies =
-    TypeList<EnemySpawn<positions::SealChamberKing, &BATTLE_KING_SLIME, 22, ENEMY_WANDER,
+    TypeList<EnemySpawn<positions::SealChamberKing, &BATTLE_KING_SLIME, 40, ENEMY_WANDER,
                         SPEED_NORMAL, 0, RESPAWN_NEVER, KingSlimeHooks>>;
 
 namespace handler_impl {

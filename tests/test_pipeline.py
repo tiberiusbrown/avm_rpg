@@ -275,7 +275,9 @@ class Pipeline(unittest.TestCase):
 
     def test_determinism_and_stable_atlas_indices(self):
         first = shipped()
-        self.assertEqual(first, generate(ROOT))
+        # Compare against the independent export in the repository.
+        for name, contents in first.items():
+            self.assertEqual(contents, (ROOT / "generated" / name).read_text(encoding="utf-8"), name)
         _, tiles, _ = load_world(ROOT)
         self.assertEqual(list(tiles), list(range(255)))
         self.assertEqual(tiles[0x0F]["frame"], 15)
@@ -293,7 +295,8 @@ class Pipeline(unittest.TestCase):
             ("HOUSE_TILE_SPRITES", "tiles16_house.png", counts["house"], False),
             ("CAVE_TILE_SPRITES", "tiles16_cave.png", counts["cave"], False),
             ("DUNGEON_TILE_SPRITES", "tiles16_dungeon.png", counts["dungeon"], False),
-            ("ACTOR_SPRITES", "actors16.png", 456, True),
+            ("ACTOR_SPRITES", "actors16.png", 492, True),
+            ("BOSS_SPRITES", "bosses32.png", 4, True),
             ("BATTLE_TARGET_SPRITES", "battle_targets16.png", 8, True),
             ("BATTLE_ARROW_SPRITES", "battle_arrows16.png", 4, True),
             ("QUEST_ARROW_SPRITES", "quest_arrows9.png", 8, True),
@@ -305,7 +308,7 @@ class Pipeline(unittest.TestCase):
             body = source.split(" " + name + "[] = {", 1)[1].split("};", 1)[0]
             body = re.sub(r"//[^\n]*", "", body)
             data = [int(v, 0) for v in re.findall(r"0x[0-9a-f]+|\b\d+\b", body)]
-            size = {"BATTLE_FX": 8, "QUEST_ARROW_SPRITES": 9}.get(name, 16)
+            size = {"BATTLE_FX": 8, "QUEST_ARROW_SPRITES": 9, "BOSS_SPRITES": 32}.get(name, 16)
             self.assertEqual(data[:2], [size, size])
             stride = size * ((size + 7) // 8) * (2 if masked else 1)
             # A tile sheet may continue with wind frames, which test_phase_sheets_and_wind_frames
@@ -315,21 +318,22 @@ class Pipeline(unittest.TestCase):
             else:
                 self.assertGreaterEqual(len(data), 2 + frames * stride)
             image = Image.open(self.root / "assets" / "images" / file).convert("RGBA")
+            pixels = image.load()
             columns = image.width // size
             opaque_black, transparent = False, False
             for frame in range(frames):
                 cell = frame + (name == "BATTLE_DAMAGE_SPRITES")  # Skip the authored 0 burst.
                 for y in range(size):
                     for x in range(size):
-                        r, g, b, a = image.getpixel(
-                            (cell % columns * size + x, cell // columns * size + y)
-                        )
+                        r, _, _, a = pixels[cell % columns * size + x, cell // columns * size + y]
                         offset = (y // 8 * size + x) * (2 if masked else 1)
                         byte = data[2 + frame * stride + offset]
-                        self.assertEqual((byte >> (y % 8)) & 1, bool(r and a))
+                        if ((byte >> (y % 8)) & 1) != bool(r and a):
+                            self.fail(f"{name} frame {frame} pixel mismatch at {(x, y)}")
                         if masked:
                             mask = data[2 + frame * stride + offset + 1]
-                            self.assertEqual((mask >> (y % 8)) & 1, bool(a))
+                            if ((mask >> (y % 8)) & 1) != bool(a):
+                                self.fail(f"{name} frame {frame} mask mismatch at {(x, y)}")
                             opaque_black |= a == 255 and r == 0
                             transparent |= a == 0
             if masked:
@@ -1203,14 +1207,18 @@ class CollisionOverlay(unittest.TestCase):
 
 
 class MapPreviews(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.previews = map_previews(ROOT)
+
     def test_previews_are_current_pngs(self):
-        for name, data in map_previews(ROOT).items():
+        for name, data in self.previews.items():
             self.assertEqual(data[:8], b"\x89PNG\r\n\x1a\n", name)
             self.assertEqual((ROOT / name).read_bytes(), data, name)
 
     def test_each_tile_is_its_atlas_cell_at_native_size(self):
         maps, _, _ = load_world(ROOT)
-        previews = map_previews(ROOT)
+        previews = self.previews
         frames = overlay_frame_names(ROOT)
         overlay = Image.open(ROOT / "assets/images/overlay16.png").convert("RGBA")
         for m in maps:

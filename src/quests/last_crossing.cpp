@@ -92,6 +92,7 @@ RPG_NOINLINE void edda() {
     dialog::last_crossing::notebook();
     game.set_flag(FLAG_EDDA_PLAN);
     quest_award_reward(QUEST_LAST_CROSSING, 75, 0);
+    quest_track_followup(QUEST_MADNESS);
 }
 
 } // namespace crossing

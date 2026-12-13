@@ -222,6 +222,9 @@ static OracleType oracle_type(uint8_t type) {
             return {0, 1, 1, 2, 2, false, false, BATTLE_MOVEMENT_LEAP};
         case ENEMY_SKELETON:
             return {1, 1, 2, 3, 3, false};
+        case ENEMY_DRAGON:
+            return {2, 2, 3, 2, 2, false, false, BATTLE_MOVEMENT_GLIDE};
+        case ENEMY_MALREC:
         case ENEMY_FLOATING_EYE:
             return {2, 2, 3, 2, 2, false, false, BATTLE_MOVEMENT_VAULT};
         case ENEMY_GIANT_BEETLE:
@@ -342,7 +345,7 @@ static bool oracle_legal(BattleState const& s, uint8_t unit, uint8_t destination
 // --- Data ----------------------------------------------------------------------------------
 
 static void unit_definitions() {
-    uint32_t creature_rows = 0;
+    uint64_t creature_rows = 0;
     for(uint8_t t = 0; t < BATTLE_TEST_SOURCE_COUNT; ++t) {
         EnemyInfo const& info = ENEMY_INFO[t];
         BattleUnitRules const& type = battle_rules(t);
@@ -356,14 +359,13 @@ static void unit_definitions() {
         CHECK(info.sprite_row < ACTOR_ROW_COUNT);
         // The veteran is a person, and shares the artwork of the fixtures' human rows.
         if(t < ENEMY_COUNT && t != ENEMY_VETERAN)
-            creature_rows |= uint32_t(1) << info.sprite_row;
-        // The bosses share artwork with the corresponding ordinary monsters.
+            creature_rows |= uint64_t(1) << info.sprite_row;
+        // Malrec wears the same hood as the figure seen in the opening.
         for(uint8_t u = 0; u < t; ++u)
-            CHECK((t == ENEMY_STONE_GIANT && u == ENEMY_GOLEM) ||
-                  (t == ENEMY_KING_SLIME && u == ENEMY_SLIME) ||
+            CHECK((t == ENEMY_MALREC && u == ENEMY_HOODED_CULTIST) ||
                   ENEMY_INFO[u].sprite_row != info.sprite_row);
     }
-    CHECK(creature_rows == 0xffff0000u);
+    CHECK(creature_rows == (0xffff0000u | (uint64_t(7) << 38)));
     CHECK(ENEMY_INFO[ENEMY_VETERAN].sprite_row == 4);
     // The human rows belong to test fixtures.
     CHECK(ENEMY_INFO[ENEMY_WOLF].sprite_row == 17);
@@ -5095,7 +5097,20 @@ static void king_slime() {
     CHECK(!s.units[1].hp && !s.ended);
 }
 
+static void malrec_summons() {
+    auto s = board(BATTLE_PARTY, {{2, 1, BATTLE_TEST_FIGHTER, BATTLE_PARTY, 10},
+                                  {3, 1, ENEMY_MALREC, BATTLE_ENEMY, 22}});
+    for(uint8_t hp : {16, 9, 5}) {
+        s.turn = BATTLE_PARTY;
+        s.units[1].hp = hp;
+        battle_apply(s, act(0, 3, 1));
+        CHECK(s.unit_count == (hp == 16 ? 3 : 4));
+        CHECK(s.units[s.unit_count - 1].id == ENEMY_SLIME);
+    }
+}
+
 int main() {
+    malrec_summons();
     king_slime();
     equipment_attacks();
     equipment_moves_and_guards();

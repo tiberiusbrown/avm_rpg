@@ -4,6 +4,7 @@
 #include "encounter.h"
 #include "lights_out_cave.h"
 #include "logic/veteran.h"
+#include "logic/madness.h"
 #include "logic/village_services.h"
 #include "npc.h"
 #include "quests/clear_the_mine.h"
@@ -143,6 +144,8 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
             return CUTSCENE_FORGING;
         case AREA_ABBEY_INTERIORS:
             return CUTSCENE_COPIES_TAKEN;
+        case AREA_RITUAL:
+            return CUTSCENE_MADNESS;
         case AREA_SEAL_CHAMBER:
             return game.get_flag(FLAG_VENLOR_KEY) ? CUTSCENE_BREAKOUT : CUTSCENE_KING_SLIME;
         default:
@@ -161,7 +164,9 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
     else if(scene == CUTSCENE_CROSSING || scene == CUTSCENE_GIANT) {
         uint8_t index = scene == CUTSCENE_GIANT ? GIANT_SPAWN : CROSSING_WAVE_SPAWN;
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + index));
-    } else if(scene == CUTSCENE_KING_SLIME)
+    } else if(scene == CUTSCENE_MADNESS)
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + FIRST_SUMMONS_SPAWN + madness::round()));
+    else if(scene == CUTSCENE_KING_SLIME)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + KING_SLIME_SPAWN));
     else if(scene == CUTSCENE_RUIN_SLIME)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + RUIN_SLIME_SPAWN));

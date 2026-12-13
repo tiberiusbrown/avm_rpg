@@ -47,13 +47,13 @@ Turn the windlass
 Meet Tamsin on the west bank
 
 # north_sign
-Follow the road around the bend to the village bridge. South to Stonehaven. Northeast across the meadow to Venlor.
+South to Stonehaven. Follow the bend west to the fork. North there for Venlor, straight on for the village bridge.
 
 # west_sign
 East: Stonehaven and Venlor. North: village.
 
 # east_sign
-West to the village. Follow the road east to Stonehaven. For Venlor, head northeast from the bend.
+West to the village. Follow the road east to Stonehaven. For Venlor, turn north at the fork.
 
 # plans
 Bridge works. Ask Tamsin by the east landing. No swimming. That means you, Pell.

@@ -49,6 +49,15 @@ void try_mine_torch() {}
 void sella_talk() {}
 void warn_bram() {}
 void venlor_key() {}
+namespace madness {
+void turn(FLAG) {}
+void treasure() {}
+void circle() {}
+void erase_circle() {}
+void home() {}
+void visit() {}
+void won() {}
+} // namespace madness
 namespace crossing {
 void bram() {}
 void rook() {}

@@ -252,8 +252,8 @@ For an interior that occupies a whole area, declare `handler_impl::AREA_EXIT<ARE
 exit marker. Use a room region for quest guidance when multiple interiors share an area.
 
 A puzzle dungeon allows [no saving](game_logic.md#16-pause-menu-unlocks):
-leave its area out of `area_allows_saving` (`src/save_areas.h`), where only the
-outdoors and friendly interiors are listed. Where the way to the far end is
+leave its area out of `area_allows_saving` (`src/save_areas.h`), which allows saving
+outdoors, in friendly interiors and between battles in the ritual chamber. Where the way to the far end is
 long or dangerous, open a way back from there, such as a passage that a plate or
 lever unlocks, so that nothing has to be crossed twice, and keep one way in and
 out.
@@ -489,6 +489,22 @@ see what happens when nobody from Stonehaven arrives in time.
 | `CROSSING_WATCH` | Hear Bram describe all the optional help and receive Ulf’s parcel after the first wave. |
 | `CROSSING_GIANT` | Pell arrives in time to cover the east road. |
 | `CROSSING_EDDA` | Hear Edda's plan on the north bank. |
+
+**Malrec's Madness** starts at the end of `CROSSING_EDDA`.
+Each name below takes the `DEBUG_START_` prefix.
+
+| Debug start | Situation |
+| --- | --- |
+| `VENLOR_DOOR` | Unlock the keep from the court. |
+| `VENLOR` | Turn the statues inside the entrance. |
+| `VENLOR_BANQUET` | Fight the rats and explore the treasury and library. |
+| `VENLOR_CELLS` | Face the escaped monsters. |
+| `VENLOR_STAIRS` | Walk north into the ritual chamber. |
+| `RITUAL`, `RITUAL_SECOND` | Start either wave at the circle. |
+| `MALREC`, `DRAGON` | Face Malrec or see his final spell. |
+| `CIRCLE` | Break the circle and decide Malrec's fate. |
+| `MALREC_ABBEY`, `MALREC_CELL` | Visit Malrec at either destination. |
+| `PIE` | Speak to Eliza at home. |
 
 **`DEBUG_START_BARN`** starts inside the village storehouse with the crate over the hatch.
 **`DEBUG_START_BARN_CELLAR`** starts at the bottom of the ladder with the saws running and the

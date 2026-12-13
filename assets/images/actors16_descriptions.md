@@ -4,6 +4,10 @@ Rows 0-15 and 32-37 of `actors16.png` are the people. This file describes each r
 per-NPC face portraits (`dialog_show(NPC_ID, ...)`) can match the sprite in
 sex, hair colour and style, and head covering. Rows 16-31 are creatures and are
 not covered here, except row 31, the hooded figure at the end, who has a portrait.
+The battle sprites on rows 38, 39, and 40 are the dragon, stone giant, and King Slime.
+Each row has idle and two moving frames for north, east, south, and west, in that order.
+The four frames of `bosses32.png` show the dragon facing west and east, followed by
+the two northbound strides of the stone giant, seen from behind.
 
 ## How to read this
 

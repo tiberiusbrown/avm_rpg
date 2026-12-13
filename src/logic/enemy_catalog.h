@@ -18,7 +18,7 @@ using EnemyEntries =
     typename Join<VillageEnemies, SouthRoadEnemies, StoneGuardianEnemies, CountrysideEnemies,
                   LowlandEnemies, SouthernMineEnemies, SunkenHallEnemies, StonehavenEnemies,
                   RuinEnemies, MalrecCellarEnemies, UndercroftEnemies, BridgeEnemies, HollowEnemies,
-                  SealEnemies, CrossingEnemies>::type;
+                  SealEnemies, CrossingEnemies, VenlorEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;
@@ -57,6 +57,15 @@ static_assert(AuthoredEnemies::positions[TIMBER_BEETLES_SPAWN].area == AREA_OUTD
 static_assert(AuthoredEnemies::positions[UNDERCROFT_RAT_SPAWN].area == AREA_UNDERCROFT &&
                   AuthoredEnemies::positions[UNDERCROFT_GHOST_SPAWN].area == AREA_UNDERCROFT,
               "the two groups guarding the map");
+static_assert(AuthoredEnemies::positions[BANQUET_SPAWN].area == positions::BanquetRats.area &&
+              AuthoredEnemies::positions[BANQUET_SPAWN].x == positions::BanquetRats.x &&
+              AuthoredEnemies::positions[BANQUET_SPAWN].y == positions::BanquetRats.y &&
+              AuthoredEnemies::positions[FIRST_SUMMONS_SPAWN].area == positions::FirstSummons.area &&
+              AuthoredEnemies::positions[FIRST_SUMMONS_SPAWN].x == positions::FirstSummons.x &&
+              AuthoredEnemies::positions[FIRST_SUMMONS_SPAWN].y == positions::FirstSummons.y &&
+              AuthoredEnemies::positions[DRAGON_SPAWN].area == positions::LastDragon.area &&
+              AuthoredEnemies::positions[DRAGON_SPAWN].x == positions::LastDragon.x &&
+              AuthoredEnemies::positions[DRAGON_SPAWN].y == positions::LastDragon.y);
 static_assert(AuthoredEnemies::positions[BARN_LANE_SPAWN].x == positions::BarnLaneBat.x &&
               AuthoredEnemies::positions[CROSSING_WAVE_SPAWN].y == positions::CrossingWave.y &&
               AuthoredEnemies::positions[GIANT_SPAWN].y == positions::CrossingGiant.y);
