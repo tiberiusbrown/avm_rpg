@@ -3065,6 +3065,21 @@ static void verify_companions(Device& d) {
     summary("archive_with_three_companions", d, 3 * TILE, BTN_UP);
     leave_house(d, positions::ArchiveExit);
 
+    // The cooper, the apothecary and the scholar each have a room of their own as well.
+    enter_house(d, positions::ApothecaryDoor, AREA_STONEHAVEN_INTERIORS);
+    require(find_actor(d, NPC_ALYS).id == NPC_ALYS, "Alys was not behind her counter");
+    summary("apothecary_with_three_companions", d, 3 * TILE, BTN_UP);
+    leave_house(d, positions::ApothecaryExit);
+    // Nim and Orrin stand beyond the first view of their rooms, and are cast as the party walks in.
+    enter_house(d, positions::CooperDoor, AREA_STONEHAVEN_INTERIORS);
+    summary("cooperage_with_three_companions", d, 3 * TILE, BTN_UP);
+    require(find_actor(d, NPC_NIM).id == NPC_NIM, "Nim was not in the cooperage");
+    leave_house(d, positions::CooperExit);
+    enter_house(d, positions::ScholarDoor, AREA_STONEHAVEN_INTERIORS);
+    summary("study_with_three_companions", d, 3 * TILE, BTN_UP);
+    require(find_actor(d, NPC_ORRIN).id == NPC_ORRIN, "Orrin was not in the study");
+    leave_house(d, positions::ScholarExit);
+
     // Stonehaven's townspeople each wander a short stretch of a street. The worst places are where
     // two of them share the view with the whole party: the road in from the gate, the market street
     // and the bank. The abbey scenes after them also show that none stays in the pool once the

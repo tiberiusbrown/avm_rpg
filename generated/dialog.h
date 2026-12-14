@@ -1281,6 +1281,24 @@ DIALOG_BEAT constexpr char const PROGMEM* storehouse() {
 DIALOG_BEAT constexpr char const PROGMEM* locked_door() {
     return F("The door is locked.");
 }
+DIALOG_BEAT constexpr char const PROGMEM* baker_closed() {
+    return F("The baker's. Closed. Out of flour, and the baker is in a mood.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* clockmaker_closed() {
+    return F("Back in an hour. The notice has said so since spring.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* carriers_hall_closed() {
+    return F("Carriers' Hall. No parcels today. Ask the ferryman about the post.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* gatehouse_closed() {
+    return F("Gatehouse. Closed. Travelers see the tollkeeper.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ferryman_closed() {
+    return F("Gone to the river. Back when the river is.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* stonehaven_inn_closed() {
+    return F("Inn. No rooms tonight. Try the inn in the village.");
+}
 DIALOG_BEAT constexpr char const PROGMEM* no_answer() {
     return F("No one answers.");
 }
@@ -1365,6 +1383,14 @@ DIALOG_BEAT constexpr char const PROGMEM* shrine_pedestal_empty() {
 }
 
 } // namespace signs
+
+namespace stonehaven {
+
+DIALOG_BEAT void nim();
+DIALOG_BEAT void alys();
+DIALOG_BEAT void orrin();
+
+} // namespace stonehaven
 
 namespace trouble_close_to_home {
 

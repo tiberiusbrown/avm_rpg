@@ -285,9 +285,31 @@ static void shop_navigation() {
     CHECK(shop_press(ui, BTN_B) == SHOP_CLOSE);
 }
 
+// A shop that stocks fewer supplies opens on its first and skips the rest.
+static void shop_stock_navigation() {
+    ShopUi ui{};
+    shop_stock(ui, SHOP_STOCK_APOTHECARY);
+    CHECK(ui.page == SHOP_LIST && ui.item == SUPPLY_POTION && ui.stock == SHOP_STOCK_APOTHECARY);
+    CHECK(shop_press(ui, BTN_DOWN) == SHOP_MOVE && ui.item == SUPPLY_REVIVE);
+    CHECK(shop_press(ui, BTN_DOWN) == SHOP_MOVE && ui.item == SUPPLY_POTION);
+    CHECK(shop_press(ui, BTN_UP) == SHOP_MOVE && ui.item == SUPPLY_REVIVE);
+    CHECK(shop_press(ui, BTN_UP) == SHOP_MOVE && ui.item == SUPPLY_POTION);
+    CHECK(shop_press(ui, BTN_A) == SHOP_OPEN && ui.page == SHOP_DETAILS);
+
+    // A stock of one supply leaves the cursor where it is, and the general stock sells all four.
+    ShopUi single{};
+    shop_stock(single, 1 << SUPPLY_ETHER);
+    CHECK(single.item == SUPPLY_ETHER && shop_press(single, BTN_DOWN) == SHOP_MOVE &&
+          single.item == SUPPLY_ETHER);
+    ShopUi general{};
+    shop_stock(general, SHOP_STOCK_GENERAL);
+    CHECK(general.item == SUPPLY_POTION && general.stock == 0x0F);
+}
+
 int main() {
     shop_transactions();
     shop_navigation();
+    shop_stock_navigation();
     supplies_model();
     equipment_supply_modifiers();
     recovery();

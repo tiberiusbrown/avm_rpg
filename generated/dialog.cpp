@@ -1823,6 +1823,30 @@ void join() {
 
 } // namespace shorter_road
 
+namespace stonehaven {
+
+void nim() {
+    ::dialog_show(NPC_NIM, F("I carve my initials inside every barrel. A signed barrel is a "
+                             "proud barrel."));
+    ::dialog_show(NPC_ALDEN, F("Who sees them in there?"));
+    ::dialog_show(NPC_NIM, F("The fish. Every one of them, and not one has ever said a word."));
+}
+
+void alys() {
+    ::dialog_show(NPC_ALYS, F("Potions and revives, the honest kind. Cuthbert at the abbey will "
+                              "tell you otherwise."));
+    ::dialog_show(NPC_ALYS, F("He's wrong about everything except sleep. Have a look."));
+}
+
+void orrin() {
+    ::dialog_show(NPC_ORRIN, F("I'm writing a history of the town's weights and measures. I've "
+                               "reached the bushel."));
+    ::dialog_show(NPC_ALDEN, F("How long have you been at the bushel?"));
+    ::dialog_show(NPC_ORRIN, F("Three years. Nobody warned me how deep it goes."));
+}
+
+} // namespace stonehaven
+
 namespace trouble_close_to_home {
 
 void report_rat() {

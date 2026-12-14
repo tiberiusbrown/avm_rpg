@@ -26,6 +26,8 @@ void edda();
 
 // The shopkeeper greets the traveler, offers the bandages when they are due, and the shop opens.
 void shop_serve();
+// The apothecary of Stonehaven greets the traveler, and her shop opens with a stock of its own.
+void apothecary_serve();
 // The innkeeper offers a room for INN_ROOM_PRICE, or shows the way to the one already paid for.
 void inn_serve();
 // The bed of the free room. A paid room is slept in: the party is healed and must pay again.

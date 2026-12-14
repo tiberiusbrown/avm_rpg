@@ -4,6 +4,7 @@
 #include "equipment.h"
 #include "quests/fallen_brother.h"
 #include "sfx.h"
+#include "shop.h"
 
 // How long a night at the inn holds the screen black, in frames.
 static constexpr uint8_t INN_NIGHT_FRAMES = 50;
@@ -31,7 +32,13 @@ RPG_NOINLINE void shop_serve() {
     if(game.get_flag(FLAG_RAT_REPORTED) && !equipment_owned(ITEM_SOFT_BANDAGES))
         offer_bandages();
     // Exploration opens the shop once the conversation has returned.
-    shop_requested = true;
+    shop_requested = SHOP_STOCK_GENERAL;
+}
+
+// Alys says her piece, and her counter holds the supplies that she keeps.
+RPG_NOINLINE void apothecary_serve() {
+    dialog::stonehaven::alys();
+    shop_requested = SHOP_STOCK_APOTHECARY;
 }
 
 // Out of line: the keeper and every cell of the counter share it.
@@ -137,6 +144,12 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
             break;
         case NPC_PETRA:
             dialog::village::petra();
+            break;
+        case NPC_NIM:
+            dialog::stonehaven::nim();
+            break;
+        case NPC_ORRIN:
+            dialog::stonehaven::orrin();
             break;
         case NPC_TOBIN:
             if(game.get_flag(FLAG_MINE_QUEST_REPORTED))

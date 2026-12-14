@@ -71,11 +71,15 @@ enum NPC_ID : uint8_t {
     NPC_IVEN,   // Retired quartermaster, in the tollkeeper's office.
     NPC_TAMSIN, // Boatwright and bridge builder.
     NPC_SELLA,  // Retired watchwoman.
-    NPC_MARIT   // Hale's sister, who waits below the quarry lift: a named speaker, never placed.
+    NPC_MARIT,  // Hale's sister, who waits below the quarry lift: a named speaker, never placed.
+    // The trades of Stonehaven, each in a room of its own.
+    NPC_NIM,  // The cooper, in the cooperage.
+    NPC_ALYS, // The apothecary, behind the counter of the apothecary's shop.
+    NPC_ORRIN // The scholar, in the scholar's study.
 };
 // One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
-#define RPG_NPC_ID_LIMIT 57
+#define RPG_NPC_ID_LIMIT 60
 #endif
 inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 

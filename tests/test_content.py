@@ -1186,6 +1186,10 @@ STONEHAVEN_BUILDINGS = ("Apothecary", "Archive", "Cooper", "Fisher", "Scholar", 
 STONEHAVEN_SIGNED = ("Apothecary", "Archive", "Smithy", "TownHall")
 STONEHAVEN_LOCKED = ("Baker", "Boatwright", "CarriersHall", "Carter", "Chandler", "Clockmaker", "Ferryman",
                      "Gatehouse", "Granary", "Shepherd", "StonehavenInn", "Undertaker", "Weaver", "Widow")
+# Six of the shut doors carry a notice of their own. The others only say that they are locked.
+STONEHAVEN_NOTICES = {"Baker": "baker_closed", "CarriersHall": "carriers_hall_closed",
+                      "Clockmaker": "clockmaker_closed", "Ferryman": "ferryman_closed",
+                      "Gatehouse": "gatehouse_closed", "StonehavenInn": "stonehaven_inn_closed"}
 assert sorted(name[:-4] for name, o in names.items()
               if name.endswith("Exit") and o["area"] == stonehaven.area) == sorted(STONEHAVEN_BUILDINGS)
 assert [name for name, o in names.items() if name.endswith("Exit") and o["area"] == keep_map.area] == ["KeepExit"]
@@ -1201,7 +1205,8 @@ for name in STONEHAVEN_BUILDINGS + ("Keep",):
 for name in STONEHAVEN_LOCKED:
     door = position(f"{name}Door")
     assert names[f"{name}Door"]["handler"] == "show_message" and f"{name}Exit" not in names
-    assert f"positions::{name}Door, dialog::signs::locked_door()" in logic, f"{name}Door does not answer"
+    notice = STONEHAVEN_NOTICES.get(name, "locked_door")
+    assert f"positions::{name}Door, dialog::signs::{notice}()" in logic, f"{name}Door does not answer"
     assert at(*door) in door_tiles and (door[0], door[1] + 1) in open_abbey, name
 for name in STONEHAVEN_SIGNED:
     door, sign = position(f"{name}Door"), position(f"{name}Sign")
@@ -1251,6 +1256,34 @@ while veteran_queue:
             veteran_seen.add(step)
             veteran_queue.append(step)
 assert stonehaven_rooms["Veteran"] - {voss} <= veteran_seen, "the veteran walls off part of his room"
+
+# The cooper, the apothecary and the scholar each stand in their room, off the way from the door,
+# with every other cell of floor still reached. The apothecary stands behind her counter, whose
+# cells ask her to serve and are faced from the floor in front of it. The cooper and the scholar
+# are faced from a cell of floor beside them.
+for resident, room in (("NimBench", "Cooper"), ("AlysPost", "Apothecary"), ("OrrinDesk", "Scholar")):
+    spot = position(resident)
+    assert names[resident]["handler"] is None, resident
+    way_out = position(f"{room}Exit")
+    approach = (way_out[0], way_out[1] - 1)
+    assert spot in stonehaven_rooms[room] and max(abs(spot[0] - approach[0]), abs(spot[1] - approach[1])) >= 2, resident
+    room_seen, room_queue = {approach}, deque([approach])
+    while room_queue:
+        for step in adjacent(room_queue.popleft()):
+            if step in stonehaven_rooms[room] and step != spot and step not in room_seen:
+                room_seen.add(step)
+                room_queue.append(step)
+    assert stonehaven_rooms[room] - {spot} <= room_seen, f"{resident} walls off part of the {room}"
+    if resident != "AlysPost":
+        assert any(step in room_seen for step in adjacent(spot)), f"{resident} cannot be faced"
+alys = position("AlysPost")
+counter = cells_of("ApothecaryCounter")
+assert names["ApothecaryCounter"]["handler"] == "apothecary_counter"
+assert len({y for _, y in counter}) == 1 and alys[1] == next(iter(counter))[1] - 1
+assert alys[0] in {x for x, _ in counter}
+for x, y in counter:
+    assert stonehaven.tiles[stonehaven.data[y * stonehaven.width + x]]["symbol"].startswith("COUNTER_"), (x, y)
+    assert (x, y + 1) in stonehaven_rooms["Apothecary"], f"the counter cell {(x, y)} cannot be faced"
 
 keep_animated = {index for index, tile in keep_map.tiles.items() if any(rows is not None for rows in tile["phases"])}
 assert any(value in keep_animated for value in keep_map.data), "the keep is still"

@@ -1919,15 +1919,21 @@ void shop_layout(ShopUi& ui) {
 
 static void render_shop_panel(int16_t x, ShopUi const& ui) {
     draw_menu_frame(x);
-    draw_menu_title(x + 4, ui.page == SHOP_LIST ? F("General Store") : supply_name(ui.item),
+    draw_menu_title(x + 4,
+                    ui.page != SHOP_LIST             ? supply_name(ui.item)
+                    : ui.stock == SHOP_STOCK_GENERAL ? F("General Store")
+                                                     : F("Apothecary"),
                     ui.page == SHOP_LIST ? 81 : 120);
     draw_menu_rule(x, 13);
 
     if(ui.page == SHOP_LIST) {
         avm_draw_textf(x + 88, 10, F("%u G"), game.gold);
-        for(uint8_t row = 0; row < SUPPLY_COUNT; ++row) {
-            auto item = (SUPPLY_ID)row;
-            int16_t y = 22 + row * 8;
+        uint8_t row = 0;
+        for(uint8_t id = 0; id < SUPPLY_COUNT; ++id) {
+            if(!(ui.stock >> id & 1))
+                continue;
+            auto item = (SUPPLY_ID)id;
+            int16_t y = 22 + row++ * 8;
             begin_menu_row(x, y, item == ui.item, 120);
             avm_draw_text(x + 7, y, supply_name(item));
             avm_draw_textf(x + 78, y, F("%u G"), shop_price(item));

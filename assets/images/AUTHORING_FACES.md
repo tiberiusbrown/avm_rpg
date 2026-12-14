@@ -104,6 +104,9 @@ empty pair between two portraits.
 | 45 `NPC_VOSS` | Voss | 4 (pair 3) | Male. An eyepatch whose strap runs straight across the brow, where Fenn's runs diagonally. Follows actor sprite row 4. |
 | 46 `NPC_EDDA` | Edda | 15 (pair 1) | Female. Long silver waves, long cheeks and a folded collar, like Odile's. Follows actor sprite row 15. |
 | 56 `NPC_MARIT` | Marit | 9 (pair 1) | Female. Long black hair with straight blunt bangs and a folded collar. Follows actor sprite row 9. |
+| 57 `NPC_NIM` | Nim | 1 (pair 3) | Male. A shaggy black fringe and an oval face, unlike Hamlin's. Follows actor sprite row 1. |
+| 58 `NPC_ALYS` | Alys | 8 (pair 2) | Female. Long hatched hair tucked behind an ear and a rounded face, unlike Eliza's. Follows actor sprite row 8. |
+| 59 `NPC_ORRIN` | Orrin | 7 (pair 3) | Male. Bald, with a drooping moustache and a broad chin. Follows actor sprite row 7. |
 
 The brothers of the abbey wear one habit: a rounded hood with a turned hem around the face and
 a cowl over the shoulders. Their faces are fully lit and look kind and good with neutral

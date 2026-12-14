@@ -151,8 +151,11 @@ means no identity.
 | `NPC_TAMSIN` | 54 | Fixed, sprite row 12, portrait [6, 1] | Work yard, west bank, then boatwright's (§2.15) |
 | `NPC_SELLA` | 55 | Fixed, sprite row 14, portrait [14, 2] | Lake path, then old mine (§2.14) |
 | `NPC_MARIT` | 56 | Fixed, standing, sprite row 9, portrait [9, 1] | Hale's sister. A named speaker in the two scenes of §2.19, never placed on a map: her policy is `NO_LOCATION`, as the player's is |
+| `NPC_NIM` | 57 | Fixed character, standing, sprite row 1, portrait [1, 3] | `NimBench`, in the corner of the Stonehaven cooperage between the bed head and the stove. A few words (§3) |
+| `NPC_ALYS` | 58 | Fixed character, keeper behind the apothecary's counter, sprite row 8, portrait [8, 2] | `AlysPost`, in the row behind the counter of the Stonehaven apothecary. Sells Potion and Revive (§4.4) |
+| `NPC_ORRIN` | 59 | Fixed character, standing, sprite row 7, portrait [7, 3] | `OrrinDesk`, in the nook between the bed and the writing desk of the Stonehaven study. A few words (§3) |
 
-`NPC_ID_LIMIT = 57`. Enemy identities start at 57. Identities 224–255 are reserved for manually
+`NPC_ID_LIMIT = 60`. Enemy identities start at 60. Identities 224–255 are reserved for manually
 managed static objects in the live pool.
 
 The keepers, guests and villagers are **fixed characters**: they never yield to the player. A
@@ -383,7 +386,7 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current development format, 50. Earlier saves are rejected. Venlor adds two flag bytes (333 saved bytes). The Chains Below adds a third: three flags, the defeat slot of spawn 55 and `NPC_MARIT`, which moves every enemy identity up by one (334 saved bytes). The version stays 50, because the format is still in development: the changed byte count rejects a save from before.
+  current development format, 50. Earlier saves are rejected. Venlor adds two flag bytes (333 saved bytes). The Chains Below adds a third: three flags, the defeat slot of spawn 55 and `NPC_MARIT`, which moves every enemy identity up by one (334 saved bytes). The version stays 50, because the format is still in development: the changed byte count rejects a save from before. The cooper, the apothecary and the scholar of Stonehaven (`NPC_NIM`, `NPC_ALYS`, `NPC_ORRIN`) move every enemy identity up by three more and add no saved byte: they are fixed characters with no record, flag or defeat slot, so the record stays 334 bytes and the version stays 50.
   In format 49 the defense used two reserved
   defeat slots and three spare bits. In format 48, the five mine flags grew the
   record to 331 bytes. The three mine encounters used reserved defeat slots. In format 47,
@@ -1123,6 +1126,8 @@ rows 0, 6 and 9.
 | Edda | §2.11, then §2.10 |
 | Joss, Hesper, Lowen, Pell, Dara, Corin | §2.11. Before Bram's request, a few words (the same beats), and nothing is learned |
 | Voss | §6.5 |
+| Nim, Orrin | A few words each (`dialog::stonehaven::nim`, `orrin`): a short exchange with Alden. No state changes. Nim carves his initials inside every barrel, and Orrin has been writing the history of the town's weights and measures for three years |
+| Alys, the apothecary counter | The apothecary (§4.4) |
 | Maren, the shop counter | The shop (§4.4) |
 | Corwin, the inn counter, the inn's beds | The inn (§4.4) |
 | Isolde, Odile | A few words each (`dialog::inn::<name>`); no state changes, except that Odile, asked about the marks while `READER_STARTED` is set and `READER_REPORTED` is not, names Edda (§2.11). Odile speaks of a shrine near the village whose writing ordinary light would not show. Isolde speaks of the open bridge after `TROUBLE_REPORTED` |
@@ -1139,6 +1144,7 @@ rows 0, 6 and 9.
 | `AbandonedHouseSign` | An old house where no one lives |
 | `BarnSign` | A storehouse |
 | `BramDoor` | Locked |
+| Six of Stonehaven's closed doors | Each answers with a notice of its own (§7.16) |
 | `GarrickDoor` (before `WATCHMAN_REPORTED`) | No answer |
 | `BarnCellarPlaque` | Advises the traveler to let the blades pass before crossing (§7.12) |
 | `SouthRoadForkSign`, `WatchtowerSign`, `CampRemains`, `RuinPillar` | Countryside signs and remarks (§7.9) |
@@ -1379,6 +1385,21 @@ her welcome with an offer of the bandages for **18 G** (`BANDAGES_PRICE`, `offer
 leaves everything as it was, and she offers again on the next visit. Yes with less than 18 G: one
 line (`bandages_short`) and nothing changes. Yes with 18 G or more: pay, receive the item, the
 price sound and `bandages_sold`. The shop screen opens afterwards in every case.
+
+**Apothecary.** Alys keeps the counter of Stonehaven's apothecary (`AlysPost`). Speaking to her, or
+facing any of the four cells of the counter (`ApothecaryCounter`, handler `apothecary_counter`) and
+pressing A, runs `apothecary_serve`: she says her two lines (`dialog::stonehaven::alys`), and the
+shop screen opens once they close, titled "Apothecary". It is the same screen as Maren's, and it
+sells on the same terms, but only two of its four supplies: Potion at **12 G** and Revive at
+**30 G**, with the same stack limit of 15. Elixir and Ether are not stocked, and are neither listed
+nor selectable. Splint Roll and Fortifying Draught are not stocked either: they wait on the supplies
+and shops of `docs/suggestions.md` §9. What a screen sells is a bitmask of supplies, `shop_requested`
+(`uint8_t`, zero for none): `SHOP_STOCK_GENERAL` (every supply) for Maren and `SHOP_STOCK_APOTHECARY`
+for Alys, both in `src/shop.h`. `shop_screen(stock)` passes it to `shop_stock`, which picks the
+first stocked item, and Up and Down skip what is not stocked. The request is not saved, and static RAM
+is unchanged: `shop_requested` was already one byte, and `ShopUi::stock` is one more byte in the
+stack frame of `shop_screen`, whose bound stays 256 B. Alys sets no flag and offers
+nothing else: her lines are the same on every visit.
 
 **Inn.** Four rooms open off a hall, each with one bed. Three have a guest; the fourth, at the east
 end (`InnBed`), is free.
@@ -1740,16 +1761,16 @@ Except where listed, battles use the world boards. Victory gives the ordinary re
 
 | Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
 |---|---|---|---|---|
-| **0 / 57** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
-| **1 / 58** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
-| **2 / 59** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
-| **3 / 60** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
-| **4 / 61** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
-| **5 / 62** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
-| **6 / 63** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
-| **7 / 64** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
-| **8 / 65** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
-| **9 / 66** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
+| **0 / 60** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
+| **1 / 61** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
+| **2 / 62** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
+| **3 / 63** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
+| **4 / 64** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
+| **5 / 65** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
+| **6 / 66** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
+| **7 / 67** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
+| **8 / 68** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
+| **9 / 69** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
 
 The following encounters are available with `FLAG_TROUBLE_REPORTED` north of the Stone Guardian
 and with `FLAG_STONE_GUARDIAN_DEFEATED` to the south. All use `RESPAWN_REMEMBER`. Each has one map
@@ -1760,43 +1781,43 @@ actor, using the sprite of the first enemy listed. It moves at `SPEED_NORMAL` an
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **10 / 67** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
-| **11 / 68** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
-| **12 / 69** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
-| **13 / 70** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
-| **14 / 71** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
-| **15 / 72** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
-| **16 / 73** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
-| **17 / 74** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
-| **18 / 75** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
-| **19 / 76** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
-| **20 / 77** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
-| **21 / 78** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
-| **22 / 79** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
-| **23 / 80** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
-| **24 / 81** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
-| **25 / 82** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
-| **26 / 83** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
-| **27 / 84** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
-| **28 / 85** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
-| **29 / 86** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
+| **10 / 70** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
+| **11 / 71** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
+| **12 / 72** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
+| **13 / 73** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
+| **14 / 74** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
+| **15 / 75** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
+| **16 / 76** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
+| **17 / 77** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
+| **18 / 78** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
+| **19 / 79** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
+| **20 / 80** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
+| **21 / 81** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
+| **22 / 82** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
+| **23 / 83** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
+| **24 / 84** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
+| **25 / 85** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
+| **26 / 86** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
+| **27 / 87** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
+| **28 / 88** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
+| **29 / 89** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
 
 The southern mine's three encounters (§7.13) are available from the start of the game, all with
 `RESPAWN_NEVER`, and use the cave boards (`BATTLEFIELDS_CAVE`). Each has one map actor.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **30 / 87** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
-| **31 / 88** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
-| **32 / 89** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
+| **30 / 90** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
+| **31 / 91** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
+| **32 / 92** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
 
 The sunken hall's two spiders (§7.14) are one group: one battle against `ENEMY_GIANT_SPIDER` ×2 on
 the dungeon boards (`BATTLEFIELDS_DUNGEON`), `RESPAWN_NEVER`. Both actors chase.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **33 / 90** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
-| **34 / 91** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
+| **33 / 93** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
+| **34 / 94** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
 
 Spawn 35 is the duel with Voss (§6.5). It has no map actor and is never available as an encounter
 of its own: `veteran_talk` starts it by `encounter_contact`. Spawn 36 is the creatures of the
@@ -1805,27 +1826,27 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **35 / 92** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
-| **36 / 93** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
-| **37 / 94** | `RuinsMark` | No map actor, triggered by the ruin scene (§2.6), `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, world boards |
-| **38 / 95** | `MalrecCellarSlime` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, dungeon boards |
-| **39 / 96** | `MalrecCellarEye` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_FLOATING_EYE` ×1, dungeon boards |
-| **40 / 97** | `UndercroftRat` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Three giant rats, dungeon boards |
-| **41 / 98** | `UndercroftGhost` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost and giant bat, dungeon boards |
-| **42 / 99** | `TimberBeetles` | `FLAG_SEAL_MAP_READ`, wanders 16x16 pixels, `RESPAWN_NEVER` | Two giant beetles, world boards |
-| **43 / 100** | `HollowBats` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Giant bat, mushroom, and giant beetle, cave boards |
-| **44 / 101** | `HollowGhost` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost, snake, and slime, cave boards |
-| **45 / 102** | `SealChamberKing` | Actorless after Malrec's scene, `RESPAWN_NEVER` | King Slime, dungeon boards (§2.16) |
-| **46 / 103** | `BarnLaneBat` | Wanders after the alarm, `RESPAWN_NEVER` | Giant bat, giant rat and mushroom |
-| **47 / 104** | `CrossingWave` | Actorless, `RESPAWN_NEVER` | Brute, snake and up to two others (§2.17) |
-| **48 / 105** | `CrossingGiant` | Actorless, `RESPAWN_NEVER` | Stone giant and optional giant bat (§2.17) |
-| **49 / 106** | `BanquetRats` | Wanders after the statues align | Four giant rats |
-| **50 / 107** | `LooseMonsters` | Wanders after the banquet | Ghost, zombie, and giant spider |
-| **51 / 108** | `FirstSummons` | Actorless | Mushroom, brute, and giant bat |
-| **52 / 109** | `SecondSummons` | Actorless | Floating eye, snake, and giant beetle |
-| **53 / 110** | `WizardDuel` | Actorless | Malrec |
-| **54 / 111** | `LastDragon` | Actorless | Dragon |
-| **55 / 112** | `ChainsCell` | Actorless, `RESPAWN_NEVER` | Brute and two goblins, cave boards (§2.19) |
+| **35 / 95** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
+| **36 / 96** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
+| **37 / 97** | `RuinsMark` | No map actor, triggered by the ruin scene (§2.6), `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, world boards |
+| **38 / 98** | `MalrecCellarSlime` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, dungeon boards |
+| **39 / 99** | `MalrecCellarEye` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_FLOATING_EYE` ×1, dungeon boards |
+| **40 / 100** | `UndercroftRat` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Three giant rats, dungeon boards |
+| **41 / 101** | `UndercroftGhost` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost and giant bat, dungeon boards |
+| **42 / 102** | `TimberBeetles` | `FLAG_SEAL_MAP_READ`, wanders 16x16 pixels, `RESPAWN_NEVER` | Two giant beetles, world boards |
+| **43 / 103** | `HollowBats` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Giant bat, mushroom, and giant beetle, cave boards |
+| **44 / 104** | `HollowGhost` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost, snake, and slime, cave boards |
+| **45 / 105** | `SealChamberKing` | Actorless after Malrec's scene, `RESPAWN_NEVER` | King Slime, dungeon boards (§2.16) |
+| **46 / 106** | `BarnLaneBat` | Wanders after the alarm, `RESPAWN_NEVER` | Giant bat, giant rat and mushroom |
+| **47 / 107** | `CrossingWave` | Actorless, `RESPAWN_NEVER` | Brute, snake and up to two others (§2.17) |
+| **48 / 108** | `CrossingGiant` | Actorless, `RESPAWN_NEVER` | Stone giant and optional giant bat (§2.17) |
+| **49 / 109** | `BanquetRats` | Wanders after the statues align | Four giant rats |
+| **50 / 110** | `LooseMonsters` | Wanders after the banquet | Ghost, zombie, and giant spider |
+| **51 / 111** | `FirstSummons` | Actorless | Mushroom, brute, and giant bat |
+| **52 / 112** | `SecondSummons` | Actorless | Floating eye, snake, and giant beetle |
+| **53 / 113** | `WizardDuel` | Actorless | Malrec |
+| **54 / 114** | `LastDragon` | Actorless | Dragon |
+| **55 / 115** | `ChainsCell` | Actorless, `RESPAWN_NEVER` | Brute and two goblins, cave boards (§2.19) |
 
 Spawns 49–53 use the random dungeon boards. Spawn 54 uses the ritual circle. All six use `RESPAWN_NEVER`.
 Spawn 55 is the fight below the quarry lift (§2.19). It has no map actor: `CUTSCENE_CHAINS_DESCENT`
@@ -2469,13 +2490,15 @@ south road ends. Its brothers are in §1.2 and their content is in `src/logic/ar
 ### 7.16 Stonehaven
 
 A settlement in the southeast of `AREA_OUTDOOR`, about columns 76–124 and rows 80–121, at the end of
-the south road. Its twenty-four doors are all placed. Ten open and fourteen stay shut.
+the south road. Its twenty-four doors are all placed. Ten open and fourteen stay shut, six of them with a notice of their own.
 
 - **Doors that open.** Facing the door and pressing A enters, at any time, and walking onto the
   exit returns in front of the door (§1.1). Nine buildings are rooms of
   `AREA_STONEHAVEN_INTERIORS` (`assets/maps/stonehaven_interiors.tmx`, the house tileset); the Keep
-  is the whole of `AREA_STONEHAVEN_FORTRESS` (`assets/maps/stonehaven_fortress.tmx`). Four rooms have residents. Ulf works in the smithy (§2.9), Voss lives in the veteran's rooms
-  (§6.5), Edda works in the Archive (§2.10–2.13), and Iven minds the tollkeeper's office (§2.13).
+  is the whole of `AREA_STONEHAVEN_FORTRESS` (`assets/maps/stonehaven_fortress.tmx`). Seven rooms have residents. Ulf works in the smithy (§2.9), Voss lives in the veteran's rooms
+  (§6.5), Edda works in the Archive (§2.10–2.13), Iven minds the tollkeeper's office (§2.13), Alys
+  keeps the apothecary's counter (§4.4), Nim works in the cooperage and Orrin writes in the study
+  (§3). The fisher's house, the Town Hall and the Keep are empty.
   The Town Hall's council table (`TownHallNotice` at 23,8) holds the notice of §2.11.
   The locked doors in the Archive and armory open during Beneath Stonehaven.
 
@@ -2484,19 +2507,26 @@ the south road. Its twenty-four doors are all placed. Ten open and fourteen stay
   | `Archive` | 120, 101 | A reading hall with a long table, and stone stacks up an archway behind it, which a locked door to a vault leaves shut. On the east bank, as the story requires. Edda stands beside the writing desk at `EddaTable` |
   | `TownHall` | 104, 112 | A stone hall with a council table and benches, and a wood-paneled office above it |
   | `Smithy` | 86, 116 | A stone room with a fireplace forge, a counter, a worktable, and barrels. Ulf stands behind the counter at `UlfForge` |
-  | `Apothecary` | 98, 113 | A tiled shop with a counter, herbs, and a cauldron |
+  | `Apothecary` | 98, 113 | A tiled shop with a counter, herbs, and a cauldron. Alys stands behind the counter at `AlysPost`, and the counter's four cells are `ApothecaryCounter` (§4.4) |
   | `Tollkeeper` | 108, 87 | Iven keeps receipts in the small office with a bed, a record table, and a stove |
   | `Fisher` | 109, 110 | A one-room home with a bed, a table, and barrels |
   | `Veteran` | 86, 94 | A bed, a survey table, a chest, and a trophy on the wall. Voss stands in the room at `VossQuarters`, clear of the door |
-  | `Cooper` | 80, 101 | A workshop with two beds, a stove, a counter, and barrels |
-  | `Scholar` | 121, 94 | A study with a writing desk, a record table, a bed, and a rug |
+  | `Cooper` | 80, 101 | A workshop with two beds, a stove, a counter, and barrels. Nim stands in the corner between the bed head and the stove at `NimBench`, which leaves every other cell reachable |
+  | `Scholar` | 121, 94 | A study with a writing desk, a record table, a bed, and a rug. Orrin stands in the nook between the bed and the writing desk at `OrrinDesk` |
   | `Keep` | 99, 96 | A barracks to the west, an armory with a counter to the east and a locked door to an undercroft, and a great hall between them with a rug, tables, and a war room above, behind an archway |
-- **Doors that stay shut.** Fourteen doors answer with `dialog::signs::locked_door()` through
-  `AreaMessages<AREA_OUTDOOR>`: `Carter` (97, 81), `Chandler` (90, 82), `Granary` (103, 83),
-  `Weaver` (84, 85), `Shepherd` (119, 86), `Gatehouse` (80, 91), `Widow` (85, 102), `StonehavenInn`
-  (82, 110), `Boatwright` (120, 109), `Baker` (92, 111), `Ferryman` (118, 115), `Clockmaker`
-  (107, 118), `Undertaker` (93, 118), and `CarriersHall` (100, 120). Their names are only the
-  handles a later quest takes them by. Nothing is behind them.
+- **Doors that stay shut.** Fourteen doors answer through `AreaMessages<AREA_OUTDOOR>`: `Carter`
+  (97, 81), `Chandler` (90, 82), `Granary` (103, 83), `Weaver` (84, 85), `Shepherd` (119, 86),
+  `Gatehouse` (80, 91), `Widow` (85, 102), `StonehavenInn` (82, 110), `Boatwright` (120, 109),
+  `Baker` (92, 111), `Ferryman` (118, 115), `Clockmaker` (107, 118), `Undertaker` (93, 118), and
+  `CarriersHall` (100, 120). Eight say `dialog::signs::locked_door()`, and six carry a notice of
+  their own in `assets/dialog/signs.md`, each a line of the town and none the direction that a quest needs: `Baker`
+  (`baker_closed`, "Out of flour, and the baker is in a mood."), `Clockmaker` (`clockmaker_closed`,
+  "Back in an hour. The notice has said so since spring."), `CarriersHall` (`carriers_hall_closed`,
+  "No parcels today. Ask the ferryman about the post."), `Gatehouse` (`gatehouse_closed`,
+  "Travelers see the tollkeeper."), `Ferryman` (`ferryman_closed`, "Gone to the river. Back when
+  the river is."), and `StonehavenInn` (`stonehaven_inn_closed`, "No rooms tonight. Try the inn in
+  the village."). The directions the traveler needs stay on the signs beside the open doors. The
+  names are the handles a later quest takes the other doors by. Nothing is behind any of them.
 - **Signs.** Four signs stand beside the doors the traveler needs (`ArchiveSign`, `TownHallSign`,
   `SmithySign`, `ApothecarySign`), and `StonehavenGateSign` stands where the road comes in from the
   northwest, naming the Archive on the east bank and the Hall and shops south of the Keep. Their texts
@@ -2512,14 +2542,19 @@ the south road. Its twenty-four doors are all placed. Ten open and fourteen stay
   the worst frame than the same person standing still.
 - **Content hooks.** The smithy, the veteran's rooms and the Archive hold Cold Iron (§2.9), the duel
   with Voss (§6.5), The Reader of Marks (§2.11) and Rubbings (§2.10), through `story_talk` and the
-  enemy catalog; the townspeople and the Town Hall's notice hold The Reader of Marks; no other
-  building has a quest, encounter, chest, flag or service. Saving is allowed on the streets and
-  inside, and the song is `MUSIC_PEACEFUL` in both areas. Stonehaven's thirty-one handlers add no
-  exploration hook: the worst frame measured walking its streets with three companions is 304,126
-  cycles on the road in from the gate, 274,260 in the market street and 247,475 on the banks, with
+  enemy catalog; the townspeople and the Town Hall's notice hold The Reader of Marks; the
+  apothecary holds a shop (§4.4); the cooperage and the study hold a short exchange each (§3), whose
+  words are in `assets/dialog/stonehaven.md`; no other building has a quest, encounter, chest, flag
+  or service. Saving is allowed on the streets and
+  inside, and the song is `MUSIC_PEACEFUL` in both areas. Stonehaven's handlers add no
+  exploration hook: the worst frame measured walking its streets with three companions is 308,893
+  cycles on the road in from the gate, 267,800 in the market street and 241,784 on the banks, with
   the townspeople about, and with the same companions in the smithy, the veteran's rooms and the
-  Archive it is 236,495, 238,222 and 253,174. (The road in from the gate costs 301,162 with its
-  two townspeople standing still: the road itself, with three companions, is the heavy part.)
+  Archive it is 238,066, 241,181 and 258,859, and in the apothecary, the cooperage and the study
+  (walking three tiles in) 254,970, 273,565 and 267,833. (The road in from the gate costs 301,162 with its
+  two townspeople standing still: the road itself, with three companions, is the heavy part. Its
+  worst frame moves a few thousand cycles with the layout of the code: 306,495 before the three
+  new residents.)
 
 ### 7.17 The burned marks
 
@@ -2685,7 +2720,7 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | Abandoned house and inscription shrine | [`src/logic/area_inscription_shrine.h`](../src/logic/area_inscription_shrine.h), [`src/logic/inscription_shrine.h`](../src/logic/inscription_shrine.h), [`src/logic/inscription_shrine.cpp`](../src/logic/inscription_shrine.cpp) |
 | Shop, inn and villagers' lines | [`src/logic/village_services.h`](../src/logic/village_services.h), [`src/logic/village_services.cpp`](../src/logic/village_services.cpp), [`src/shop.cpp`](../src/shop.cpp), [`src/shop_ui.cpp`](../src/shop_ui.cpp) |
 | Abbey and its brothers | [`src/logic/area_abbey.h`](../src/logic/area_abbey.h), [`src/logic/village_services.cpp`](../src/logic/village_services.cpp), [`assets/dialog/abbey.md`](../assets/dialog/abbey.md), [`assets/maps/abbey_interiors.tmx`](../assets/maps/abbey_interiors.tmx) |
-| Stonehaven | [`src/logic/area_village.h`](../src/logic/area_village.h), [`assets/dialog/signs.md`](../assets/dialog/signs.md), [`assets/maps/stonehaven_interiors.tmx`](../assets/maps/stonehaven_interiors.tmx), [`assets/maps/stonehaven_fortress.tmx`](../assets/maps/stonehaven_fortress.tmx) |
+| Stonehaven | [`src/logic/area_village.h`](../src/logic/area_village.h), [`src/logic/area_stonehaven.h`](../src/logic/area_stonehaven.h), [`assets/dialog/signs.md`](../assets/dialog/signs.md), [`assets/dialog/stonehaven.md`](../assets/dialog/stonehaven.md), [`assets/maps/stonehaven_interiors.tmx`](../assets/maps/stonehaven_interiors.tmx), [`assets/maps/stonehaven_fortress.tmx`](../assets/maps/stonehaven_fortress.tmx) |
 | South road, watchtower and companions | [`src/logic/south_road.h`](../src/logic/south_road.h), [`src/game.cpp`](../src/game.cpp) |
 | Debug starts | [`src/logic/debug_start.h`](../src/logic/debug_start.h), [`src/logic/debug_start.cpp`](../src/logic/debug_start.cpp) |
 | Overlay layer | [`src/overlay.h`](../src/overlay.h), [`src/overlay.cpp`](../src/overlay.cpp) |

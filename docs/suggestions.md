@@ -20,7 +20,7 @@ Keep the current main quest rewards and entry conditions while adding content. T
 
 ## Prioritized implementation order
 
-**A1, A2, A3 and A4 are complete. B is next.** The first playable milestone covers steps 1–4. The letters match the [release plan in §10](#10-deliver-and-balance-the-same-content-together). They describe the order of development. Players can follow whichever leads interest them, walk away midway, or pass them all by.
+**A1, A2, A3 and A4 are complete, and B has begun with step 5.** The first playable milestone covers steps 1–4. The letters match the [release plan in §10](#10-deliver-and-balance-the-same-content-together). They describe the order of development. Players can follow whichever leads interest them, walk away midway, or pass them all by.
 
 ### Priority 1 — Give the village road and quarry something to discover (A)
 
@@ -31,7 +31,7 @@ Keep the current main quest rewards and entry conditions while adding content. T
 
 ### Priority 2 — Make familiar places change on a return visit (B)
 
-5. [ ] **Give Stonehaven residents something to say and a job.** Start with the cooperage, apothecary, and scholar's study. Give each a short exchange, open Alys's shop, and add specific notices on a few closed doors. Preserve essential directions.
+5. [x] **Gave Stonehaven's cooperage, apothecary, and scholar's study a resident each** ([§7.16](game_logic.md#716-stonehaven)). Nim, the cooper, signs the inside of every barrel; Orrin, the scholar, is three years into a history of the town's weights and measures; each trades a few lines with Alden and nothing changes. Alys keeps the apothecary's counter and opens a shop of **Potion 12 G and Revive 30 G** ([§4.4](game_logic.md#44-services)); Splint Roll and the Fortifying Draught wait for step 11 and the comparison of shops in §9. Six closed doors (baker, clockmaker, carriers' hall, gatehouse, ferryman, and inn) carry notices of their own, and the other eight keep the plain locked-door line. The signs beside the open doors still give every direction. Orrin's name is a choice: the audit named no occupant for the study. All three reuse existing sprites and portraits, so there is no new art. The three identities move the enemy identities up by three and add no saved byte, and the save version stays 50.
 6. [ ] **Add The Hungry Mirror and The Moon Hunt.** The mirror is a puzzle room with its own debug start and The Moon Hunt is a fight. Each has an ask, a short scene, and a thank-you. Show the outcome in the house and on the road. Preserve the shrine entrance and the quiet camp scene. Place the nine B items, including a find for someone who inspects the inn but declines the job.
 7. [ ] **Make the first new companion optional from start to finish.** Test retaining partial XP and the first-hire rule in §6, then add Isolde. Check refusal, a full party, and rejoining. Make sure the caravan rescue and Fenn's reaction work even if she never joins.
 8. [ ] **Play a story-only run and a run without recruitment.** Leave every new lead unresolved. Check that the Journal keeps the player's selected objective, the existing story opens the keep, and unfinished discoveries are still available after the pie.
@@ -76,7 +76,7 @@ I ran `python3 -B tools/review_content_density.py --bounds 0 0 127 127` in the R
 | East meadow | The largest cluster, 154 views near (76, 50), lies south of the bridge works, well away from the east rubbing. | Build the orchard for The Briar Queen from existing trees, and leave most of the meadow open. |
 | Quarry | The existing `QuarryWorkYardRegion` is an 8×4 usable space, originally reserved for a puzzle. | Use the work yard for Hale's request and the lift scene. Preserve the hidden landslide bypass, the old road, and access to the southern mine and quarry rubbing. |
 | Abbey and lowlands | All seven buildings open. The workshop and guest house are empty. The fountain, hives, garden, and graves are scenery. There are 52 sparse views near (56, 104) and 33 near (64, 89). | Use the graves for The Bell of the Dead, and put a shopkeeper and a gag in the workshop and guest house. |
-| Stonehaven | Ten of 24 doors open. Four of the nine shared interiors have inhabitants. Five street contacts give variations on the same Archive direction. | Occupy the apothecary, fisher's house, cooperage, and study. Open the carriers' hall, gatehouse, clockmaker's, and bakery in stages. Let remaining doors have specific notices or sounds. |
+| Stonehaven | Ten of 24 doors open. Seven of the ten buildings have inhabitants (the apothecary, cooperage, and study were added by step 5). Six closed doors carry notices. Five street contacts give variations on the same Archive direction. | Occupy the fisher's house. Open the carriers' hall, gatehouse, clockmaker's, and bakery in stages, replacing their notices. Let remaining doors have specific notices or sounds. |
 | Venlor approach and return | The story moves quickly from the defense through the keep. The player can keep exploring after going home. | Put The Ghost Ship on the headland before the finale and a runaway familiar after it. Avoid a compulsory detour during the alarm. |
 
 Coordinates identify review locations only. Walk both directions at game zoom before placing anything. Use named Tiled points for the eventual implementation.

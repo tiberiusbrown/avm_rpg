@@ -3,6 +3,13 @@
 #pragma once
 #include "logic/handlers.h"
 #include "static_chunk_dispatch.h"
+struct MapOperation_apothecary_counter {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_apothecary_counter<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.apothecary_counter();
+    }
+};
 struct MapOperation_archive_case {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_archive_case<POS, STAGE>();
@@ -1836,6 +1843,10 @@ template <> struct MapHandlers<14> {
 };
 template <> struct MapHandlers<15> {
     using type = TypeList<
+    MapSite<positions::ApothecaryCounterRegion.tile_at(0, 0), MapOperation_apothecary_counter>,
+    MapSite<positions::ApothecaryCounterRegion.tile_at(1, 0), MapOperation_apothecary_counter>,
+    MapSite<positions::ApothecaryCounterRegion.tile_at(2, 0), MapOperation_apothecary_counter>,
+    MapSite<positions::ApothecaryCounterRegion.tile_at(3, 0), MapOperation_apothecary_counter>,
     MapSite<positions::ApothecaryExit, MapOperation_leave_house>,
     MapSite<positions::ArchiveExit, MapOperation_leave_house>,
     MapSite<positions::ArchiveVaultDoor, MapOperation_archive_vault_door>,

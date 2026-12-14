@@ -13,8 +13,9 @@
 // iron (quests/cold_iron.h), the veteran in his rooms, who fights a duel and may join the party
 // (veteran.h), and the archivist in the Archive, who sends the traveler to copy
 // the burned marks (quests/rubbings.h), and the townspeople of the streets, who send a traveler
-// asking about the marks to Odile or to Edda (quests/reader_of_marks.h). The insides of the town's
-// buildings share one map, whose doors are among the house links in area_village.h.
+// asking about the marks to Odile or to Edda (quests/reader_of_marks.h), and the cooper, the
+// apothecary and the scholar, each in a room of their own. The insides of the town's buildings
+// share one map, whose doors are among the house links in area_village.h.
 
 #ifndef RPG_NPC_POLICY_HEADER
 template <> struct NpcPolicy<NPC_ULF> : AtOneOf<positions::UlfForge> {};
@@ -44,6 +45,14 @@ template <> struct NpcPolicy<NPC_PELL> : AtOneOf<positions::PellStreet> {};
 template <> struct NpcPolicy<NPC_DARA> : AtOneOf<positions::DaraBank> {};
 
 template <> struct NpcPolicy<NPC_CORIN> : AtOneOf<positions::CorinBank> {};
+
+// The trades keep to their rooms: the cooper at his barrels, the apothecary behind her counter and
+// the scholar beside his desk.
+template <> struct NpcPolicy<NPC_NIM> : AtOneOf<positions::NimBench> {};
+
+template <> struct NpcPolicy<NPC_ALYS> : AtOneOf<positions::AlysPost> {};
+
+template <> struct NpcPolicy<NPC_ORRIN> : AtOneOf<positions::OrrinDesk> {};
 #endif
 
 // Ulf stands behind the smithy's counter, and turns to whoever speaks.
@@ -131,6 +140,25 @@ template <> struct NpcContent<NPC_DARA> : Townsperson<NPC_DARA, 13, 0, 16> {
 
 template <> struct NpcContent<NPC_CORIN> : Townsperson<NPC_CORIN, 10, 0, 16> {
     static constexpr auto name = F("Corin");
+};
+
+// The cooper, the apothecary and the scholar have a few words and no errand. Nim and Orrin hold
+// their ground in their rooms (village_services.cpp), and Alys serves from behind her counter,
+// whose cells ask her to (`apothecary_counter`).
+template <> struct NpcContent<NPC_NIM> : Resident<NPC_NIM, 1> {
+    static constexpr auto name = F("Nim");
+};
+
+template <> struct NpcContent<NPC_ALYS> : Keeper<8> {
+    static constexpr auto name = F("Alys");
+
+    static void talk() {
+        apothecary_serve();
+    }
+};
+
+template <> struct NpcContent<NPC_ORRIN> : Resident<NPC_ORRIN, 7> {
+    static constexpr auto name = F("Orrin");
 };
 
 namespace handler_impl {

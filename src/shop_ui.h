@@ -21,10 +21,13 @@ struct ShopUi {
     SUPPLY_ID item{};
     uint8_t scroll{};
     uint8_t lines{};
+    uint8_t stock = SHOP_STOCK_GENERAL;
     uint8_t starts[SUPPLIES_WRAP_CAPACITY + 1];
     char const PROGMEM* feedback{};
 };
 
+// Opens the list of a shop with this stock, which holds at least one supply, on its first supply.
+void shop_stock(ShopUi& ui, uint8_t stock);
 SHOP_EVENT shop_press(ShopUi& ui, uint8_t pressed);
 void shop_feedback(ShopUi& ui, SHOP_RESULT result);
 void shop_layout(ShopUi& ui);

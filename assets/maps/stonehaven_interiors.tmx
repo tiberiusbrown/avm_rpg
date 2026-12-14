@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="128" height="13" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="26">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="128" height="13" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="30">
   <properties>
     <property name="area_id" type="int" value="15" />
     <property name="symbol" type="string" value="STONEHAVEN_INTERIORS" />
@@ -112,6 +112,20 @@
       <point />
     </object>
     <object id="25" name="IvenOffice" x="1128" y="56">
+      <point />
+    </object>
+    <object id="26" name="AlysPost" x="856" y="40">
+      <point />
+    </object>
+    <object id="27" name="ApothecaryCounter" x="848" y="48" width="64" height="16">
+      <properties>
+        <property name="handler" value="apothecary_counter" />
+      </properties>
+    </object>
+    <object id="28" name="NimBench" x="1752" y="40">
+      <point />
+    </object>
+    <object id="29" name="OrrinDesk" x="1960" y="40">
       <point />
     </object>
   </objectgroup>

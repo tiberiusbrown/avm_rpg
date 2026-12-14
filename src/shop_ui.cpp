@@ -1,5 +1,12 @@
 #include "shop_ui.h"
 
+void shop_stock(ShopUi& ui, uint8_t stock) {
+    ui.stock = stock;
+    ui.item = SUPPLY_POTION;
+    while(!(stock >> ui.item & 1))
+        ui.item = (SUPPLY_ID)(ui.item + 1);
+}
+
 SHOP_EVENT shop_press(ShopUi& ui, uint8_t pressed) {
     if(pressed & BTN_B) {
         ui.feedback = nullptr;
@@ -12,7 +19,10 @@ SHOP_EVENT shop_press(ShopUi& ui, uint8_t pressed) {
     if(pressed & (BTN_UP | BTN_DOWN)) {
         bool down = pressed & BTN_DOWN;
         if(ui.page == SHOP_LIST) {
-            ui.item = (SUPPLY_ID)((ui.item + (down ? 1 : SUPPLY_COUNT - 1)) % SUPPLY_COUNT);
+            // The list skips what the shop does not sell.
+            do
+                ui.item = (SUPPLY_ID)((ui.item + (down ? 1 : SUPPLY_COUNT - 1)) % SUPPLY_COUNT);
+            while(!(ui.stock >> ui.item & 1));
             ui.feedback = nullptr;
             return SHOP_MOVE;
         }

@@ -98,7 +98,7 @@ void remember_reset() {
 }
 
 void defeat_reset() {
-    shop_requested = false;
+    shop_requested = 0;
     encounter_restore();
 }
 

@@ -21,6 +21,7 @@
 #include "runtime_workspace.h"
 #include "save_areas.h"
 #include "sfx.h"
+#include "shop.h"
 #include "story_stub.h"
 #include "tile_ids.h"
 #include "world_assets.h"
@@ -1820,11 +1821,11 @@ static void shop() {
         press_from(
             {counter.origin.area, (uint8_t)(counter.origin.x + i), (uint8_t)(counter.origin.y + 1)},
             NORTH);
-        CHECK(shop_requested && spoke(dialog::shop::welcome));
+        CHECK(shop_requested == SHOP_STOCK_GENERAL && spoke(dialog::shop::welcome));
     }
     shop_requested = false;
     talk(NPC_MAREN);
-    CHECK(shop_requested && spoke(dialog::shop::welcome));
+    CHECK(shop_requested == SHOP_STOCK_GENERAL && spoke(dialog::shop::welcome));
     shop_requested = false;
     CHECK(npc_find(NPC_MAREN) && game.gold == 0);
 }
@@ -3314,6 +3315,16 @@ static void signs() {
         {positions::BarnSign, "A storehouse."},
         {positions::BramDoor, "The door is locked."},
         {positions::GarrickDoor, "No one answers."},
+        // Stonehaven: six of the shut doors have a notice, and the rest only say that they are
+        // locked.
+        {positions::BakerDoor, "The baker's. Closed."},
+        {positions::ClockmakerDoor, "Back in an hour."},
+        {positions::CarriersHallDoor, "Carriers' Hall. No parcels today."},
+        {positions::GatehouseDoor, "Gatehouse. Closed."},
+        {positions::FerrymanDoor, "Gone to the river."},
+        {positions::StonehavenInnDoor, "Inn. No rooms tonight."},
+        {positions::CarterDoor, "The door is locked."},
+        {positions::UndertakerDoor, "The door is locked."},
     };
 
     settled_game();
@@ -3326,6 +3337,58 @@ static void signs() {
         CHECK(line_count == 1 && said(0, NPC_NONE, message.words));
         CHECK(game.area == AREA_OUTDOOR);
     }
+}
+
+// The cooper, the apothecary and the scholar of Stonehaven each hold a room and have a few words,
+// and no errand. Nim and Orrin only talk. Alys serves from her post or from any cell of her
+// counter, and her shop sells Potions and Revives alone.
+static void stonehaven_trades() {
+    using namespace positions;
+    after_the_rat();
+    for(NPC_ID id : {NPC_NIM, NPC_ALYS, NPC_ORRIN}) {
+        CHECK(npc_definition(id)->talkable);
+        CHECK(npc_name(id)[0] && npc_location(id) != NO_LOCATION);
+    }
+    CHECK(!strcmp(npc_name(NPC_NIM), "Nim") && !strcmp(npc_name(NPC_ALYS), "Alys") &&
+          !strcmp(npc_name(NPC_ORRIN), "Orrin"));
+    Game const before = game;
+
+    stand(beside(NimBench, 0, 1), NORTH);
+    frame();
+    CHECK(game.area == AREA_STONEHAVEN_INTERIORS && at_site(NPC_NIM, NimBench));
+    talk(NPC_NIM);
+    CHECK(spoke(dialog::stonehaven::nim) && !shop_requested);
+    CHECK(said(0, NPC_NIM, "I carve") && said(1, NPC_ALDEN, "Who sees") &&
+          said(2, NPC_NIM, "The fish"));
+
+    stand(beside(OrrinDesk, 0, 1), NORTH);
+    frame();
+    CHECK(at_site(NPC_ORRIN, OrrinDesk));
+    talk(NPC_ORRIN);
+    CHECK(spoke(dialog::stonehaven::orrin) && !shop_requested);
+    CHECK(said(0, NPC_ORRIN, "I'm writing") && said(2, NPC_ORRIN, "Three years"));
+
+    // Alys answers from her post and from every cell of the counter, with the apothecary's stock.
+    stand(beside(AlysPost, 0, 2), NORTH);
+    frame();
+    CHECK(at_site(NPC_ALYS, AlysPost));
+    talk(NPC_ALYS);
+    CHECK(shop_requested == SHOP_STOCK_APOTHECARY && spoke(dialog::stonehaven::alys));
+    CHECK(said(0, NPC_ALYS, "Potions and revives"));
+    constexpr TileRegion counter = ApothecaryCounterRegion;
+    static_assert(counter.width == 4 && AlysPost.y == counter.origin.y - 1);
+    for(uint8_t i = 0; i < counter.width; ++i) {
+        shop_requested = 0;
+        press_from(
+            {counter.origin.area, (uint8_t)(counter.origin.x + i), (uint8_t)(counter.origin.y + 1)},
+            NORTH);
+        CHECK(shop_requested == SHOP_STOCK_APOTHECARY && spoke(dialog::stonehaven::alys));
+    }
+    shop_requested = 0;
+
+    // Talking costs and gives nothing, and Maren's shop keeps the general stock.
+    CHECK(game.gold == before.gold && !memcmp(&game.flags, &before.flags, sizeof(WorldFlags)));
+    CHECK(save_valid());
 }
 
 // Cold Iron: Ulf the smith asks for ore, Tobin at the old quarry hands it over, and the forge pays
@@ -4901,6 +4964,7 @@ int main() {
     barn_cellar();
     southern_mine();
     cold_iron();
+    stonehaven_trades();
     chains_below();
     soft_bandages();
     equipment_finds();

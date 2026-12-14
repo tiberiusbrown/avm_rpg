@@ -36,6 +36,8 @@ template <TilePos POS> using Gameplay = Tag<POS, STAGE_GAMEPLAY>;
 template <TilePos POS> using Tiles = Tag<POS, STAGE_TILES>;
 template <TilePos POS> using Dialog = Tag<POS, STAGE_DIALOG>;
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler apothecary_counter(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler archive_case(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler archive_vault_door(Tag<POS, STAGE>) { return {}; }
@@ -245,6 +247,14 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler venlor_notice(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler watchtower_cot(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_apothecary_counter() {
+    return authored_handler<decltype(apothecary_counter(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_apothecary_counter() {
+    apothecary_counter(Tag<POS, STAGE>{});
+}
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_archive_case() {
     return authored_handler<decltype(archive_case(Tag<POS, STAGE>{}))>;
@@ -1088,6 +1098,9 @@ void dispatch_watchtower_cot() {
 }
 template <TilePos POS, HandlerStage STAGE>
 struct Handler {
+    void apothecary_counter() {
+        handler_impl::dispatch_apothecary_counter<POS, STAGE>();
+    }
     void archive_case() {
         handler_impl::dispatch_archive_case<POS, STAGE>();
     }

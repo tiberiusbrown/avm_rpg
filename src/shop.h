@@ -10,6 +10,11 @@ enum SHOP_RESULT : uint8_t {
     SHOP_INVALID_ITEM
 };
 
+// The supplies that a shop sells, one bit for each SUPPLY_ID. The general store sells all of them.
+// The apothecary of Stonehaven keeps only the supplies that mend and revive.
+inline constexpr uint8_t SHOP_STOCK_GENERAL = (1 << SUPPLY_COUNT) - 1;
+inline constexpr uint8_t SHOP_STOCK_APOTHECARY = 1 << SUPPLY_POTION | 1 << SUPPLY_REVIVE;
+
 uint8_t shop_price(SUPPLY_ID item);
 SHOP_RESULT shop_can_buy(uint16_t gold, Supplies const& supplies, SUPPLY_ID item);
 SHOP_RESULT shop_buy(uint16_t& gold, Supplies& supplies, SUPPLY_ID item);

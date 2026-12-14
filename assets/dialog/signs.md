@@ -30,6 +30,24 @@ A storehouse.
 # locked_door
 The door is locked.
 
+# baker_closed
+The baker's. Closed. Out of flour, and the baker is in a mood.
+
+# clockmaker_closed
+Back in an hour. The notice has said so since spring.
+
+# carriers_hall_closed
+Carriers' Hall. No parcels today. Ask the ferryman about the post.
+
+# gatehouse_closed
+Gatehouse. Closed. Travelers see the tollkeeper.
+
+# ferryman_closed
+Gone to the river. Back when the river is.
+
+# stonehaven_inn_closed
+Inn. No rooms tonight. Try the inn in the village.
+
 # no_answer
 No one answers.
 

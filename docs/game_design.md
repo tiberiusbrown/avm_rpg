@@ -312,6 +312,8 @@ scrolls its description. A inspects, opens confirmation, and confirms. B backs
 out or leaves the list. Confirming adds one item and deducts its price in a
 single transaction after checking funds and the 15-item stack limit. Stock is
 unlimited. Selling, equipment purchases, and variable stock and pricing are deferred.
+Stonehaven's apothecary uses the same screen with a shorter static list: Potion
+(12 G) and Revive (30 G), chosen by a bitmask of supplies rather than a stock.
 
 Victory credits 3 gold per deployed enemy to the shared wallet, including in
 repeatable encounters. The wallet caps at 65,535. The victory panel reports the

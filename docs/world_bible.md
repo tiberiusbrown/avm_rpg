@@ -158,8 +158,12 @@ Ten buildings stand open. The Archive stands on the east bank, with a long readi
 and stone stacks behind it, where Edda the archivist keeps her register, and a locked iron door at the back of them. The Town Hall, south of the
 Keep, is a stone chamber with a council table, and an office above it. The smithy has a forge in its
 fireplace, where Ulf the smith works behind his counter, and the apothecary has herbs hanging over a
-counter and a cauldron on. The rest are a tollkeeper's office, a fisher's home, a veteran's bunk, where
-Voss lives, a cooper's shop, and a scholar's study. The Keep holds a barracks, an armory with a locked door to an undercroft, and a great hall with a war
+counter and a cauldron on, where Alys the apothecary measures out potions and revives, and disagrees with
+Cuthbert at the abbey about everything except sleep. The rest are a tollkeeper's office, a fisher's home,
+a veteran's bunk, where Voss lives, a cooper's shop, where Nim signs the inside of every barrel, and a
+scholar's study, where Orrin is three years into a history of the town's weights and measures and has reached the
+bushel. Six of the closed doors carry notices: the baker is out of flour and in a mood, the clockmaker
+has been back in an hour since spring, and the ferryman is gone to the river. The Keep holds a barracks, an armory with a locked door to an undercroft, and a great hall with a war
 room above it.
 
 ## The marks

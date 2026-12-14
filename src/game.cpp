@@ -140,10 +140,10 @@ bool companion_records_valid() {
     return true;
 }
 
-bool shop_requested;
+uint8_t shop_requested;
 
 void game_start() {
-    shop_requested = false;
+    shop_requested = 0;
     AudioOptions options = game.options;
     memset(&game, 0, sizeof(game));
     game.options = options;

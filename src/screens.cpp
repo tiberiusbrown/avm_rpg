@@ -236,8 +236,9 @@ RPG_NOINLINE static void supplies_screen() {
     }
 }
 
-RPG_NOINLINE static void shop_screen() {
+RPG_NOINLINE static void shop_screen(uint8_t stock) {
     ShopUi ui{};
+    shop_stock(ui, stock);
     int16_t revealed = 0;
     bool closing = false;
     bool redraw = true;
@@ -814,9 +815,10 @@ __attribute__((noinline)) PLAY_EXIT explore() {
                 return PLAY_GAME_OVER;
             }
             if(shop_requested) {
-                shop_requested = false;
+                uint8_t const stock = shop_requested;
+                shop_requested = 0;
                 dialog_close();
-                shop_screen();
+                shop_screen(stock);
             }
             // A battle that a handler started is fought before another frame shows.
             if(PLAY_EXIT exit = encounter_run(); exit != PLAY_CONTINUE)

@@ -169,7 +169,7 @@ extern "C" __attribute__((noinline)) void rpg_qa_frame_transition() {
 #endif
 
 bool game_load() {
-    shop_requested = false;
+    shop_requested = 0;
     if(!save_exists)
         return false;
     AudioOptions options = game.options;

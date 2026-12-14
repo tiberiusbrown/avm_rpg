@@ -390,15 +390,15 @@ template <> struct AreaMessages<AREA_OUTDOOR> {
         {positions::GranaryDoor, dialog::signs::locked_door()},
         {positions::WeaverDoor, dialog::signs::locked_door()},
         {positions::ShepherdDoor, dialog::signs::locked_door()},
-        {positions::GatehouseDoor, dialog::signs::locked_door()},
+        {positions::GatehouseDoor, dialog::signs::gatehouse_closed()},
         {positions::WidowDoor, dialog::signs::locked_door()},
-        {positions::StonehavenInnDoor, dialog::signs::locked_door()},
+        {positions::StonehavenInnDoor, dialog::signs::stonehaven_inn_closed()},
         {positions::BoatwrightDoor, dialog::signs::locked_door()},
-        {positions::BakerDoor, dialog::signs::locked_door()},
-        {positions::FerrymanDoor, dialog::signs::locked_door()},
-        {positions::ClockmakerDoor, dialog::signs::locked_door()},
+        {positions::BakerDoor, dialog::signs::baker_closed()},
+        {positions::FerrymanDoor, dialog::signs::ferryman_closed()},
+        {positions::ClockmakerDoor, dialog::signs::clockmaker_closed()},
         {positions::UndertakerDoor, dialog::signs::locked_door()},
-        {positions::CarriersHallDoor, dialog::signs::locked_door()},
+        {positions::CarriersHallDoor, dialog::signs::carriers_hall_closed()},
     };
 };
 
@@ -599,6 +599,12 @@ template <TilePos POS> void decor_camp_bootprints(Dialog<POS> tag) {
 template <TilePos POS> void shop_counter(Dialog<POS>) {
     if(player_just_interacted<POS>())
         shop_serve();
+}
+
+// Alys serves from the apothecary's counter in Stonehaven the same way.
+template <TilePos POS> void apothecary_counter(Dialog<POS>) {
+    if(player_just_interacted<POS>())
+        apothecary_serve();
 }
 
 template <TilePos POS> void inn_counter(Dialog<POS>) {

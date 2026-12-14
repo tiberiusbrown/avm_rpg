@@ -1453,6 +1453,37 @@ change costs one byte of static RAM (826 bytes in the shipping guest, from 825) 
 between screens got shorter: the descent's transition frame (the work between the scene and the
 battle) is now the only long frame there, at 478,327 cycles, behind a black screen.
 
+### Stonehaven's trades (2026-12-14)
+
+The apothecary, cooperage and study each gained a resident (Alys, Nim and Orrin), and the
+apothecary a shop. The device suite's three-companion scenario walks the party three tiles into each
+room after the Archive:
+
+| Room (three companions walking north) | Frames | Worst frame |
+| --- | ---: | ---: |
+| Apothecary (Alys behind the counter) | 48 | 254,970 |
+| Cooperage (Nim, cast as the party walks in) | 48 | 273,565 |
+| Study (Orrin, cast as the party walks in) | 48 | 267,833 |
+
+The cooperage and study are the heavy rooms because Nim and Orrin stand beyond the first view and are
+cast as the party reaches them; the Archive with the same party costs 258,859. None of the rooms
+nears the budget. Worst frames elsewhere moved with the layout of the code, in both directions, and
+not with the residents: against the run before this change, the road in from the gate rose from
+306,495 to 308,893 cycles and the abbey's refectory from 293,225 to 301,430, while the market
+street fell from 275,852 to 267,800, the banks from 248,876 to 241,784 and the meadow of the marks
+from 241,916 to 220,819. The longest frame measured is still the forging scene's, at 309,580
+(unchanged), and the gate road is the second, 11,107 under the budget; every other workload moved by
+less than 700 cycles. Their talk is a `village_talk` case each, and Alys's is `apothecary_serve`, so the
+`story_talk` chain is as it was.
+
+The shop's stock became a bitmask (`shop_requested` grew from a flag to a `uint8_t`, which is the
+same one byte of static RAM), and `ShopUi` gained a one-byte `stock` in the stack frame of
+`shop_screen`. Static RAM is unchanged (826 bytes in the shipping guest, 834 in QA), the saved bytes
+are 334 as before, and the complete stack bound of every image is as it was (256 for the QA image).
+The three identities move the enemy identities up by three, which the fixture limit
+(`RPG_NPC_ID_LIMIT=68`) absorbs. A capture of each room and of the shop screen on the guest shows the portraits, names
+and one-line boxes, and the list with two rows under an "Apothecary" title.
+
 ### Stonehaven's townspeople and The Reader of Marks (2026-12-09)
 
 The six townspeople of Stonehaven are the first residents of a street that move about their sites

@@ -532,8 +532,9 @@ void game_start();
 // game_start followed by update_visible_world.
 void game_new();
 
-// The counter sets this during dispatch. Exploration clears it before opening the modal.
-extern bool shop_requested;
+// A counter sets this during dispatch to the stock of its shop (SHOP_STOCK_* in shop.h), and zero
+// means no shop. Exploration clears it before opening the modal.
+extern uint8_t shop_requested;
 
 // Content hooks of the story, defined in src/logic/story.cpp.
 // Runs after the dialog stage of every simulated frame; it may show blocking dialog.
