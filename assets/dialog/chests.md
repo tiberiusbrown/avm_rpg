@@ -32,3 +32,24 @@ You found 30 G and a Guard Vest!
 
 # sunken_cell
 You found 30 G and a Firststrike Sword!
+
+# plateau
+A pair of lead boots sits in this chest. Whoever climbed up here with them gave up and left them. You found Lead Boots!
+
+# lakeshore
+The sluice keeper's chest holds a notched tally stick for counting coins, and nothing else. You found a Sluice Tally!
+
+# quarry_far
+Whoever cut this terrace left their biggest hammer behind. You found a Siege Hammer!
+
+# watchtower_locker
+Garrick left the key in the lock. Inside lie his old brass knuckles. You found a Brass Knuckle!
+
+# watchtower_locker_shut
+The locker is padlocked. GARRICK is scratched into the lid, and Garrick has the key.
+
+# miner_locker
+Hale's padlock hangs open, and a note lies inside: "For the lift. Pull hard." You found a Winch Hook!
+
+# miner_locker_shut
+HALE is burned into the lid of this tool locker. It is padlocked.

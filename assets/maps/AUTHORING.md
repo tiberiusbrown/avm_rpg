@@ -1079,6 +1079,13 @@ Check a cell before you rely on it. A cell with no entry here is solid by defaul
   For `open_chest`, add the chest's mechanism row and specialize `ChestReward<positions::Name>`
   in the area's logic header. The shared handler changes the flag and lid after the reward
   succeeds. `ContainerReward` validates and grants the combined gold, supplies and equipment reward.
+- **Equipment finds need no flag.** A piece of equipment in a chest, locker, pot, log or rack is
+  claimed by its own ownership bit. Use `equipment_flag(ITEM_X)` as the chest row's flag, or give
+  the point `take_find` and specialize `FindReward<positions::Name>` (`src/logic/finds.h`) with the
+  item, its two texts and, where the tile changes, `TAKEN`. Only a find with `TAKEN` has a
+  tile-stage handler. Chests always do, so mind the [chunk limit](#performance) when placing one.
+  Place finds where nothing else is in view, keep two of them out of one 8x4 view, and put the
+  point on the tile that shows the find.
 - **Portals.** No tile sets `portal=true` yet. The flag stops an NPC from spawning
   when its foot centre lies on that cell. Doorways are not driven by tile flags.
   Content code triggers them from a handler with `teleport_player<POS>()`, as the house

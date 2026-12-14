@@ -20,14 +20,14 @@ Keep the current main quest rewards and entry conditions while adding content. T
 
 ## Prioritized implementation order
 
-**A1, A2 and A3 are complete. A4 is next.** The first playable milestone covers steps 1–4. The letters match the [release plan in §10](#10-deliver-and-balance-the-same-content-together). They describe the order of development. Players can follow whichever leads interest them, walk away midway, or pass them all by.
+**A1, A2, A3 and A4 are complete. B is next.** The first playable milestone covers steps 1–4. The letters match the [release plan in §10](#10-deliver-and-balance-the-same-content-together). They describe the order of development. Players can follow whichever leads interest them, walk away midway, or pass them all by.
 
 ### Priority 1 — Give the village road and quarry something to discover (A)
 
 1. [x] **Added three unmarked discoveries.** The inn's mending box, the trail to the carved horse, and the quarry's crooked cart each tell a short story (§7). Walk past freely or face the clue and press A.
 2. [x] **Added reactions from Fenn, Garrick, and Hale.** Fenn explains the coat and how resting fills the extra HP from armor. Garrick tells the child's story at home or at the stump. Hale remembers the loan of the mill wheel. The [interaction rules](game_logic.md#3-npc-conversations-and-signs) cover revisits and saves.
 3. [x] **Built The Chains Below** ([§2.19](game_logic.md#219-quest_chains_below--the-chains-below)). Hale asks for help, the lift scene takes Alden down, the goblin fight follows, and the reunion and ride up close it. The southern mine is the scene's backdrop and a cave board holds the fight. Check that the old road, the hidden bypass, the mine, and the rubbing remain accessible without touching it.
-4. [ ] **Place the 13 A items and play the route both ways.** Compare a direct trip with a trip that takes the detours. Check that a player can tell why a piece of gear was there and try it in a nearby fight. Keep the opening rewards unchanged.
+4. [x] **Placed the 13 A items** (§5, [§7.18](game_logic.md#718-finds-lockers-and-the-equipment-that-lies-about)). Hale's Riveted Apron stays the rescue's one headline reward. Five items lie in free finds (barn rack, camp cookpot, hollow log, ruin niche and shed rack), three in chests (lakeshore, northeast plateau and far terrace), and four wait behind a story gate (Garrick's locker, Hale's locker, the winch hook and Maren's counter). Ownership is the claim, so no find or chest has a flag of its own. The sites fill the stretches of the map that had nothing in view, so the density of content stays even. A direct trip meets none of them, and the content test keeps any two finds out of one view. Every find tells in its own words why the gear was there.
 
 ### Priority 2 — Make familiar places change on a return visit (B)
 
@@ -179,34 +179,34 @@ Use the table as a placement backlog. The number is the existing item ID. Each e
 | ID | Item | Proposed source and purpose | Release |
 |---:|---|---|:---:|
 | 2 | Needle Spear | Barn tool rack behind a loose sack. An early option for striking fresh enemies. | A |
-| 3 | Cracked Saber | Discarded pack at the old camp. Show the maximum HP loss before equipping. | A |
+| 3 | Cracked Saber | The old camp's cookpot, wrapped in oilcloth. Show the maximum HP loss before equipping. | A |
 | 4 | Brass Knuckle | Watchtower locker after Garrick's report. Try it against a crowd. | A |
 | 6 | Wolf Fang | Lowen's grateful gift after the orchard is cleared. | C |
 | 7 | Thorn Pike | Left in the orchard roots beside the spider's web. | C |
 | 8 | Pathfinder's Knife | Isolde’s gift after the caravan rescue. Moving out of cover becomes an attack opportunity. | B |
 | 9 | Woodcut Axe | Chopping block at the far edge of the orchard, reached by circling the fence. | C |
-| 14 | Oak Shield | Hollow trunk along the south road, with a visible shield strap. | A |
+| 14 | Oak Shield | Hollow log in the western meadow, with a visible shield strap. | A |
 | 15 | Reed Armor | Fisher's bench at the ford, after the ferryman returns. | C |
 | 16 | River Cloak | A riverside chest downstream of the ford. | C |
 | 19 | Soft Bandages | Maren's one-off 18 G dressing kit after the rat report. | A |
 | 20 | Padded Shawl | Isolde's spare blanket after the watchman comes home. | B |
-| 21 | Lead Boots | Chest on the loading terrace, beside a short route and a long one. | A |
+| 21 | Lead Boots | Chest on the northeastern plateau, beside a short route and a long one. | A |
 | 22 | Turnshoe | Iven's unclaimed left boot, found in the gatehouse armory after the knight falls. | D |
 | 23 | Hopper Vest | Orchard shed loft, reached by a ladder. | C |
 | 25 | Survivor's Ribbon | Fenn's thanks when the caravan returns. | B |
 | 26 | Ferry Bead | Hamlin gives it after the ferryman returns. | C |
 | 27 | Thorn Ring | Found in the Giant Spider's web after the fight. | C |
 | 28 | Grave Token | Left on the knight's grave after The Bell of the Dead. | C |
-| 29 | Sluice Tally | Footlocker beside the quarry lift. | A |
+| 29 | Sluice Tally | The sluice keeper's chest on the lake's south shore. | A |
 | 30 | Shared Cup | Take the spare place at Gilbert's table after meeting the cooks. | B |
 | 32 | Tessa's Rosette | Tessa gives it for clearing the orchard, even if she stays behind. | C |
 | 33 | Split Button | Investigate Corwin's box of repairs in the inn hall. | B |
 | 35 | Duelist's Rapier | The Black Knight's own blade, taken after the duel. Voss's original duel remains unpaid. | D |
-| 36 | Jagged Halberd | Retired crew's rack in the quarry work shed. | A |
+| 36 | Jagged Halberd | Retired crew's tool rack beside the miners' shed. | A |
 | 37 | Vanguard Lance | Armory rack in the gatehouse, opened after the duel. | D |
 | 38 | Mercy Blade | Infirmary cabinet opened by Cuthbert's substitute. | C |
 | 39 | Cleaver Axe | Hesper's 36 G surplus-tool offer after time resumes. | D |
-| 40 | Siege Hammer | Chest on the quarry's far terrace, guarded by an optional Brute and Beetle. | A |
+| 40 | Siege Hammer | Chest on the quarry's far terrace, up a ramp from the meadow and guarded by an optional Brute and Beetle. | A |
 | 41 | Crag Bow | Chest on the headland lookout. An opening shot rewards a clear lane. | D |
 | 42 | Sparring Mace | Gatehouse yard weapon rack, once Maud's relief arrives. | D |
 | 43 | Winch Hook | Hale's tool locker, opened once his sister is home. | A |
@@ -217,7 +217,7 @@ Use the table as a placement backlog. The number is the existing item ID. Each e
 | 48 | Hare Boots | Under the hedge behind the abbey hives. | C |
 | 49 | Thornmail | Tessa's old equipment, 48 G from the orchard shed after the rescue. | C |
 | 50 | Moonweave Robe | Petra's thanks for evicting the mirror monster. | B |
-| 51 | Wallguard Armor | A niche behind the crates in the quarry work shed. Its cover bonus suits the next fight. | A |
+| 51 | Wallguard Armor | A niche in the ruin's broken wall. Its cover bonus suits the next fight. | A |
 | 52 | Tether Belt | Hook beside the lift, at the top of the shaft. | A |
 | 53 | Field Robe | A dry parcel left on the abbey workshop bench. | C |
 | 54 | Riveted Apron | Hale's gift for rescuing his sister. | A |

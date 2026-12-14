@@ -117,6 +117,8 @@ BRAM: Then that's where to look. For now, you've both earned a rest. Take this, 
 ## report_leave
 GARRICK: I'm going home to patch up this leg. Come by if you'd like some company.
 
+GARRICK: The key to my locker at the tower is in the lock. There are brass knuckles inside. They're no use to a man with a bad leg, so take them.
+
 ## home
 GARRICK: My leg's mending well. Those marks still bother me, though.
 

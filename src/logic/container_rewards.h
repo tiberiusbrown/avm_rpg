@@ -46,6 +46,15 @@ template <uint16_t GOLD, ItemReward ITEMS, SupplyReward... STACKS> struct Contai
     }
 };
 
+// The common FindReward (mechanisms.h): the item is taken, and nothing refuses it.
+template <ITEM_ID FOUND> struct ItemFind {
+    static constexpr ITEM_ID ITEM = FOUND;
+
+    static bool claim() {
+        return equipment_acquire(FOUND);
+    }
+};
+
 } // namespace handler_impl
 
 #endif

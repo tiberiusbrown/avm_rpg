@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="22" height="13" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="8">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="22" height="13" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="9">
   <properties>
     <property name="area_id" type="int" value="10" />
     <property name="symbol" type="string" value="BARN" />
@@ -8,7 +8,7 @@
   <tileset firstgid="1" source="../tilesets/house.tsx" />
   <layer id="1" name="Ground" width="22" height="13">
     <data encoding="csv">
-4,45,56,33,58,41,41,37,21,21,21,33,21,21,21,37,41,58,33,56,37,3,
+4,45,42,33,58,41,41,37,21,21,21,33,21,21,21,37,41,58,33,56,37,3,
 4,127,79,112,112,127,111,110,111,110,125,66,86,87,88,110,79,111,110,127,111,3,
 4,79,65,66,67,79,65,66,67,79,65,66,67,79,65,66,67,79,65,66,67,3,
 4,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,66,3,
@@ -50,6 +50,12 @@
     </object>
     <object id="7" name="RookCrates" x="72" y="56">
       <point/>
+    </object>
+    <object id="8" name="BarnToolRack" x="40" y="8">
+      <properties>
+        <property name="handler" value="take_find" />
+      </properties>
+      <point />
     </object>
   </objectgroup>
 </map>

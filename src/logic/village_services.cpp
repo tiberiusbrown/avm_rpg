@@ -1,11 +1,26 @@
 #include "logic/village_services.h"
 
 #include "dialog.h"
+#include "equipment.h"
 #include "quests/fallen_brother.h"
 #include "sfx.h"
 
 // How long a night at the inn holds the screen black, in frames.
 static constexpr uint8_t INN_NIGHT_FRAMES = 50;
+
+// Maren heard from Eliza that the rat is gone, and sells the bandages that she rolled.
+RPG_NOINLINE static void offer_bandages() {
+    if(!dialog::shop::bandages())
+        return;
+    if(game.gold < BANDAGES_PRICE) {
+        dialog::shop::bandages_short();
+        return;
+    }
+    game.gold -= BANDAGES_PRICE;
+    equipment_acquire(ITEM_SOFT_BANDAGES);
+    sfx_play(SFX_PRICE);
+    dialog::shop::bandages_sold();
+}
 
 // Out of line: the keeper and every cell of the counter share it.
 RPG_NOINLINE void shop_serve() {
@@ -13,6 +28,8 @@ RPG_NOINLINE void shop_serve() {
         dialog::fifth_seal::maren();
     else
         dialog::shop::welcome();
+    if(game.get_flag(FLAG_RAT_REPORTED) && !equipment_owned(ITEM_SOFT_BANDAGES))
+        offer_bandages();
     // Exploration opens the shop once the conversation has returned.
     shop_requested = true;
 }

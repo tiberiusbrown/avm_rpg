@@ -3,6 +3,7 @@
 
 #include "handler_defaults.h"
 #include "area_ids.h"
+#include "equipment.h"
 #include "sfx.h"
 #include "tile_ids.h"
 
@@ -227,6 +228,36 @@ template <TilePos POS> void open_chest(Dialog<POS>) {
 
 template <TilePos POS> void open_chest(Tiles<POS>) {
     apply_state<POS>();
+}
+
+// A find is a piece of equipment that lies where the traveler may look: a rack, a pot, a hollow
+// trunk or a niche in a wall. It keeps no flag of its own. The item is in the party's hands or it
+// is not, so the ownership bit is the whole record of the claim, and whatever else hands the item
+// over, such as a debug start, empties the place as well. Area headers specialize FindReward for
+// each cell: ITEM, the words MESSAGE for taking it and EMPTY for looking again, and claim(), which
+// may refuse until the item is there to take. TAKEN, where the cell has one, is the tile that shows
+// once the place is empty.
+template <TilePos POS> struct FindReward;
+
+template <TilePos POS> void take_find(Dialog<POS>) {
+    if(!player_just_interacted<POS>())
+        return;
+    if(equipment_owned(FindReward<POS>::ITEM)) {
+        dialog_show(FindReward<POS>::EMPTY);
+        return;
+    }
+    if(!FindReward<POS>::claim())
+        return;
+    sfx_play(SFX_CHEST_OPEN);
+    dialog_show(FindReward<POS>::MESSAGE);
+}
+
+// Only a find with a TAKEN tile runs in the tile pass, so the others add no chunk to it.
+template <TilePos POS>
+    requires requires { FindReward<POS>::TAKEN; }
+void take_find(Tiles<POS>) {
+    if(equipment_owned(FindReward<POS>::ITEM))
+        set_tile<POS>(FindReward<POS>::TAKEN);
 }
 
 // A steam vent blows for VENT_BLOW_TICKS of every 256 ticks, on the game clock alone, so it keeps

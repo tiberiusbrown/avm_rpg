@@ -228,6 +228,8 @@ EmptyHandler sunken_sliders(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler sunken_web_arch(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler take_find(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler take_passage(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler turn_idol(Tag<POS, STAGE>) { return {}; }
@@ -1012,6 +1014,14 @@ void dispatch_sunken_web_arch() {
     sunken_web_arch(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_take_find() {
+    return authored_handler<decltype(take_find(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_take_find() {
+    take_find(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_take_passage() {
     return authored_handler<decltype(take_passage(Tag<POS, STAGE>{}))>;
 }
@@ -1365,6 +1375,9 @@ struct Handler {
     }
     void sunken_web_arch() {
         handler_impl::dispatch_sunken_web_arch<POS, STAGE>();
+    }
+    void take_find() {
+        handler_impl::dispatch_take_find<POS, STAGE>();
     }
     void take_passage() {
         handler_impl::dispatch_take_passage<POS, STAGE>();

@@ -1408,6 +1408,9 @@ void report() {
 void report_leave() {
     ::dialog_show(NPC_GARRICK, F("I'm going home to patch up this leg. Come by if you'd like "
                                  "some company."));
+    ::dialog_show(NPC_GARRICK, F("The key to my locker at the tower is in the lock. There are "
+                                 "brass knuckles inside. They're no use to a man with a bad leg, "
+                                 "so take them."));
 }
 
 void home() {
@@ -1677,6 +1680,20 @@ namespace shop {
 
 void welcome() {
     ::dialog_show(NPC_MAREN, F("Welcome in! Potions, elixirs and the like. Have a look."));
+}
+
+bool bandages() {
+    return ::dialog_ask(NPC_MAREN, F("Eliza says the rat is gone. I owe you a favor. I rolled "
+                                     "these soft bandages myself, and they're yours for 18 G. "
+                                     "Will you take them?"));
+}
+
+void bandages_sold() {
+    ::dialog_show(NPC_MAREN, F("There you are. Wrap them well, and drink your potions."));
+}
+
+void bandages_short() {
+    ::dialog_show(NPC_MAREN, F("You're short, dear. Come back with 18 G."));
 }
 
 } // namespace shop

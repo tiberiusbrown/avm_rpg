@@ -245,6 +245,12 @@ def check_barn():
     assert aside == (hatch[0] + 1, hatch[1])
     assert tile_on(barn, hatch)["symbol"] == "CRATE"
     entered = standing_tiles(Ground(barn).walk(position("BarnSpawn")))
+    # The tool rack hangs on the back wall, in an alcove between the crates and a loose sack.
+    rack = position("BarnToolRack")
+    assert names["BarnToolRack"]["handler"] == "take_find"
+    assert tile_on(barn, rack)["symbol"] == "WEAPONS" and rack[1] == 0
+    assert (rack[0], rack[1] + 1) in entered, "the tool rack cannot be faced"
+    assert tile_on(barn, (rack[0] + 1, rack[1] + 1))["symbol"] == "SACK"
     possible_pushes = {
         (dx, dy) for dx, dy in ((0, -1), (1, 0), (0, 1), (-1, 0))
         if tile_on(barn, (hatch[0] + dx, hatch[1] + dy))["collision"] == 0
@@ -602,7 +608,8 @@ assert {o["handler"] for o in m.objects if o["handler"]} == {
     "quarry_hoist",
     "bridge_deck", "runner", "mine_torch", "bridge_work",
     "enter_house", "garrick_door", "landslide", "lights_out_cave_entrance",
-    "nessa_call", "open_chest", "show_message", "sunken_hall_entrance", "take_passage"} | {
+    "nessa_call", "open_chest", "show_message", "sunken_hall_entrance", "take_find",
+    "take_passage"} | {
     f"decor_{name}" for name in RAIL_DECOR} | {
     f"{kind}_{quarter}" for kind in ("decor_scorch", "mine_mark") for quarter in QUARTERS}
 # The cells that a handler lays an overlay decoration on, by handler.
@@ -616,8 +623,8 @@ for o in m.objects:
 # A decoration lies on open ground, and plays as that ground does.
 assert all(tiles[at(*cell)]["collision"] == 0 for cell in decor)
 assert {o["handler"] for o in interiors.objects if o["handler"]} == {
-    "inn_bed", "inn_counter", "inn_mending_box", "inn_taken_bed", "leave_house", "shop_counter",
-    "take_passage"}
+    "inn_bed", "inn_counter", "inn_mending_box", "inn_taken_bed", "leave_house", "open_chest",
+    "shop_counter", "take_passage"}
 # The stone guardian lies across the road south as fallen rock. Its header lists the ground that
 # shows once the rocks have left, which is the map that the ground rules judge: everything must be
 # reachable once it has fallen.
@@ -2522,6 +2529,28 @@ while queue:
 assert any(at(*cell) in (0xAB, 0xAC, 0xAD) for cell in tower), "tower has no battlements"
 assert any(at(*cell) in (0xA4, 0xA5, 0xA6) for cell in tower), "tower has no roof deck"
 assert tiles[at(*position("SouthRoadChest"))]["symbol"] == "CHEST_CLOSED"
+# The countryside and the quarry hold equipment for a traveler who looks (src/logic/finds.h). Each
+# lies on the tile that shows it, within reach of a walk, and none stands beside another, so no
+# viewport shows two of them.
+FINDS = {"CampPot": ("POT", "take_find"), "HollowLogWest": ("LOG_LEFT", "take_find"),
+         "HollowLogEast": ("LOG_RIGHT", "take_find"), "RuinNiche": ("RUIN_WALL", "take_find"),
+         "QuarryTools": ("QUARRY_TOOLS", "take_find"), "LakeshoreChest": ("CHEST_CLOSED", "open_chest"),
+         "PlateauChest": ("CHEST_CLOSED", "open_chest"), "QuarryFarChest": ("CHEST_CLOSED", "open_chest")}
+for name, (find_symbol, find_handler) in FINDS.items():
+    find = position(name)
+    assert tiles[at(*find)]["symbol"] == find_symbol and names[name]["handler"] == find_handler, name
+    assert any(step in seen and tiles[at(*step)]["collision"] == 0 for step in adjacent(find)), (
+        f"nothing reaches {name}")
+for first, second in ((a, b) for a in FINDS for b in FINDS if a < b and {a, b} != {"HollowLogWest", "HollowLogEast"}):
+    (ax, ay), (bx, by) = position(first), position(second)
+    assert abs(ax - bx) > 7 or abs(ay - by) > 3, f"{first} and {second} share a view"
+assert position("HollowLogEast") == (position("HollowLogWest")[0] + 1, position("HollowLogWest")[1])
+# The far terrace is reached by a ramp in the south face of the quarry, and by no other way. The
+# ramp comes out beside the chest, which stands on the terrace's front row.
+far = position("QuarryFarChest")
+ramp = far[0] - 1, far[1] + 1
+assert tiles[at(*ramp)]["symbol"] == "CLIFF_RAMP" and ramp in seen
+assert (far[0] - 1, far[1]) in seen
 corner = position("RuinsMark")
 ruin_marks = [cell for cell, handler in decor.items() if handler.startswith("decor_scorch_")
               and 0 <= cell[0] - corner[0] < 2 and 0 <= cell[1] - corner[1] < 2]
@@ -2658,7 +2687,8 @@ assert tiles[at(*beside_bram)]["collision"] == 0
 # The watchtower's one room, with Garrick and the cot.
 watchtower = by_symbol["WATCHTOWER"]
 assert watchtower.tileset == "house"
-assert {o["handler"] for o in watchtower.objects if o["handler"]} == {"leave_house", "watchtower_cot"}
+assert {o["handler"] for o in watchtower.objects if o["handler"]} == {
+    "leave_house", "open_chest", "watchtower_cot"}
 exit_cell = position("WatchtowerExit")
 room = standing_tiles(Ground(watchtower).walk((exit_cell[0], exit_cell[1] - 1)))
 assert position("GarrickShelter") in room and clear_tiles(watchtower) <= room
@@ -2669,6 +2699,10 @@ assert [watchtower.tiles[watchtower.data[y * watchtower.width + x]]["symbol"]
         for x, y in sorted(cot, key=lambda c: c[1])] == ["BED_HEAD", "BED_FOOT"]
 assert any(step in beside_garrick for cell in cot for step in adjacent(cell)), "the cot cannot be faced"
 assert any(step in beside_garrick for step in adjacent(position("GarrickShelter")))
+# Garrick's locker stands in the room, and the traveler can face it while Garrick shelters beside it.
+locker = position("WatchtowerLocker")
+assert watchtower.tiles[watchtower.data[locker[1] * watchtower.width + locker[0]]]["symbol"] == "CHEST_CLOSED"
+assert any(step in beside_garrick for step in adjacent(locker)), "the locker cannot be faced"
 
 # The rocks close the paved road until the guardian falls. The hidden bypass reaches its far side.
 slide_left, slide_top = landslide[0]

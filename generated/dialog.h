@@ -163,6 +163,10 @@ DIALOG_BEAT constexpr char const PROGMEM* hoist() {
 DIALOG_BEAT constexpr char const PROGMEM* hoist_empty() {
     return F("The cage hangs still over the shaft. Nothing knocks.");
 }
+DIALOG_BEAT constexpr char const PROGMEM* hoist_belt() {
+    return F("A worn tether belt hangs from the winch hook. Hale won't be riding down again, so "
+             "you take it. You found a Tether Belt!");
+}
 DIALOG_BEAT constexpr char const PROGMEM* riveted_apron() {
     return F("You received a Riveted Apron!");
 }
@@ -214,6 +218,33 @@ DIALOG_BEAT constexpr char const PROGMEM* mine_lights_out() {
 }
 DIALOG_BEAT constexpr char const PROGMEM* sunken_cell() {
     return F("You found 30 G and a Firststrike Sword!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* plateau() {
+    return F("A pair of lead boots sits in this chest. Whoever climbed up here with them gave up "
+             "and left them. You found Lead Boots!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* lakeshore() {
+    return F("The sluice keeper's chest holds a notched tally stick for counting coins, and "
+             "nothing else. You found a Sluice Tally!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* quarry_far() {
+    return F("Whoever cut this terrace left their biggest hammer behind. You found a Siege "
+             "Hammer!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* watchtower_locker() {
+    return F("Garrick left the key in the lock. Inside lie his old brass knuckles. You found a "
+             "Brass Knuckle!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* watchtower_locker_shut() {
+    return F("The locker is padlocked. GARRICK is scratched into the lid, and Garrick has the "
+             "key.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* miner_locker() {
+    return F("Hale's padlock hangs open, and a note lies inside: \"For the lift. Pull hard.\" You "
+             "found a Winch Hook!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* miner_locker_shut() {
+    return F("HALE is burned into the lid of this tool locker. It is padlocked.");
 }
 
 } // namespace chests
@@ -426,6 +457,47 @@ DIALOG_BEAT constexpr char const PROGMEM* stair() {
 }
 
 } // namespace fifth_seal
+
+namespace finds {
+
+DIALOG_BEAT constexpr char const PROGMEM* barn_rack_found() {
+    return F("A rack of old farm tools hangs behind a slumped sack. One is a long, thin spear "
+             "for prodding rats. You found a Needle Spear!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* barn_rack_empty() {
+    return F("The rack holds only rusty hooks now.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* camp_pot_found() {
+    return F("The camp's cookpot is too heavy to lift. Under its lid, wrapped in oilcloth, lies "
+             "a saber with a crack down the blade. It hits hard, but it saps whoever swings it. "
+             "You found a Cracked Saber!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* camp_pot_empty() {
+    return F("The pot is cracked and empty.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hollow_log_found() {
+    return F("A leather strap sticks out of the hollow trunk. Someone stashed a shield inside "
+             "and never came back for it. You found an Oak Shield!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hollow_log_empty() {
+    return F("The hollow trunk holds a few beetles and no more shields.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* quarry_tools_found() {
+    return F("The crew's old tool rack still holds pickaxes, shovels, and a jagged halberd that "
+             "someone sharpened for the rats below. You found a Jagged Halberd!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* quarry_tools_empty() {
+    return F("Rusty pickaxes and shovels. The halberd's hook on the rack is bare.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ruin_niche_found() {
+    return F("A loose stone in the broken wall hides a niche. A guard's plate lies inside, made "
+             "to stand against a wall. You found Wallguard Armor!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ruin_niche_empty() {
+    return F("The niche behind the loose stone is empty.");
+}
+
+} // namespace finds
 
 namespace giant_rat {
 
@@ -1053,6 +1125,9 @@ DIALOG_BEAT void anselm_after();
 namespace shop {
 
 DIALOG_BEAT void welcome();
+DIALOG_BEAT bool bandages();
+DIALOG_BEAT void bandages_sold();
+DIALOG_BEAT void bandages_short();
 
 } // namespace shop
 

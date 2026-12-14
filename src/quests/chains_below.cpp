@@ -6,6 +6,7 @@
 #include "logic/village_services.h"
 #include "map_positions.h"
 #include "npc.h"
+#include "sfx.h"
 
 static constexpr uint8_t CHAINS_EXPERIENCE = 22, CHAINS_GOLD = 18;
 
@@ -46,11 +47,16 @@ void chains_hale_talk() {
 }
 
 // Facing the hoist. Until Hale has asked, it only knocks. Once he has, and until the goblins are
-// beaten, the traveler may step into the cage: the scene follows this conversation.
+// beaten, the traveler may step into the cage: the scene follows this conversation. Once Marit is
+// up, the winch hook beside the lift holds Hale's tether belt for a traveler who looks.
 RPG_NOINLINE void chains_hoist() {
     if(game.get_flag(FLAG_CHAINS_STARTED) && !game.get_flag(FLAG_CHAINS_CLEAR)) {
         if(dialog::chains_below::ride())
             game.set_flag(FLAG_CUTSCENE_PENDING);
+    } else if(game.get_flag(FLAG_CHAINS_REPORTED) && equipment_acquire(ITEM_TETHER_BELT)) {
+        // Hale left his belt on the winch hook. The hook is the way that the traveler finds it.
+        sfx_play(SFX_CHEST_OPEN);
+        dialog_show(dialog::chains_below::hoist_belt());
     } else {
         dialog_show(game.get_flag(FLAG_CHAINS_CLEAR) ? dialog::chains_below::hoist_empty()
                                                      : dialog::chains_below::hoist());

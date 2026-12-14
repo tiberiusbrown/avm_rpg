@@ -675,6 +675,13 @@ struct MapOperation_sunken_web_arch {
         Handler<POS, STAGE>{}.sunken_web_arch();
     }
 };
+struct MapOperation_take_find {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_take_find<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.take_find();
+    }
+};
 struct MapOperation_take_passage {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_take_passage<POS, STAGE>();
@@ -757,6 +764,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::CampBootprints, MapOperation_decor_camp_bootprints>,
     MapSite<positions::CampFootprints, MapOperation_decor_camp_footprints>,
     MapSite<positions::CampHorse, MapOperation_camp_trail>,
+    MapSite<positions::CampPot, MapOperation_take_find>,
     MapSite<positions::CampRemains, MapOperation_camp_trail>,
     MapSite<positions::CarriersHallDoor, MapOperation_show_message>,
     MapSite<positions::CarterDoor, MapOperation_show_message>,
@@ -776,12 +784,15 @@ template <> struct MapHandlers<1> {
     MapSite<positions::GatehouseDoor, MapOperation_show_message>,
     MapSite<positions::GranaryDoor, MapOperation_show_message>,
     MapSite<positions::GuestHouseDoor, MapOperation_enter_house>,
+    MapSite<positions::HollowLogEast, MapOperation_take_find>,
+    MapSite<positions::HollowLogWest, MapOperation_take_find>,
     MapSite<positions::InfirmaryDoor, MapOperation_enter_house>,
     MapSite<positions::InnDoor, MapOperation_enter_house>,
     MapSite<positions::InnSign, MapOperation_show_message>,
     MapSite<positions::JoryDoor, MapOperation_enter_house>,
     MapSite<positions::JorySign, MapOperation_show_message>,
     MapSite<positions::KeepDoor, MapOperation_enter_house>,
+    MapSite<positions::LakeshoreChest, MapOperation_open_chest>,
     MapSite<positions::LandslideRegion.tile_at(0, 0), MapOperation_landslide>,
     MapSite<positions::LandslideRegion.tile_at(1, 0), MapOperation_landslide>,
     MapSite<positions::LandslideRegion.tile_at(0, 1), MapOperation_landslide>,
@@ -816,11 +827,15 @@ template <> struct MapHandlers<1> {
     MapSite<positions::NorthRunnerRegion.tile_at(0, 2), MapOperation_runner>,
     MapSite<positions::NorthRunnerRegion.tile_at(1, 2), MapOperation_runner>,
     MapSite<positions::OakMark, MapOperation_decor_scorch_north_west>,
+    MapSite<positions::PlateauChest, MapOperation_open_chest>,
     MapSite<positions::QuarryCrookedCart, MapOperation_crooked_cart>,
+    MapSite<positions::QuarryFarChest, MapOperation_open_chest>,
     MapSite<positions::QuarryHoist, MapOperation_quarry_hoist>,
     MapSite<positions::QuarryMark, MapOperation_decor_scorch_north_west>,
+    MapSite<positions::QuarryTools, MapOperation_take_find>,
     MapSite<positions::RefectoryDoor, MapOperation_enter_house>,
     MapSite<positions::RoadEndSign, MapOperation_bridge_work>,
+    MapSite<positions::RuinNiche, MapOperation_take_find>,
     MapSite<positions::RuinPillar, MapOperation_show_message>,
     MapSite<positions::RuinsMark, MapOperation_decor_scorch_north_west>,
     MapSite<positions::RunicCaveEntrance, MapOperation_take_passage>,
@@ -911,6 +926,7 @@ template <> struct MapHandlers<2> {
     MapSite<positions::InnMendingBox, MapOperation_inn_mending_box>,
     MapSite<positions::JoryExit, MapOperation_leave_house>,
     MapSite<positions::MinerDwellingExit, MapOperation_leave_house>,
+    MapSite<positions::MinerLocker, MapOperation_open_chest>,
     MapSite<positions::ShopCounterRegion.tile_at(0, 0), MapOperation_shop_counter>,
     MapSite<positions::ShopCounterRegion.tile_at(1, 0), MapOperation_shop_counter>,
     MapSite<positions::ShopCounterRegion.tile_at(2, 0), MapOperation_shop_counter>,
@@ -1316,7 +1332,8 @@ template <> struct MapHandlers<8> {
     using type = TypeList<
     MapSite<positions::WatchtowerCotRegion.tile_at(0, 0), MapOperation_watchtower_cot>,
     MapSite<positions::WatchtowerCotRegion.tile_at(0, 1), MapOperation_watchtower_cot>,
-    MapSite<positions::WatchtowerExit, MapOperation_leave_house>
+    MapSite<positions::WatchtowerExit, MapOperation_leave_house>,
+    MapSite<positions::WatchtowerLocker, MapOperation_open_chest>
 >;
 };
 template <> struct MapHandlers<9> {
@@ -1451,7 +1468,8 @@ template <> struct MapHandlers<10> {
     using type = TypeList<
     MapSite<positions::BarnCrateAside, MapOperation_barn_crate_aside>,
     MapSite<positions::BarnExit, MapOperation_leave_house>,
-    MapSite<positions::BarnHatch, MapOperation_barn_hatch>
+    MapSite<positions::BarnHatch, MapOperation_barn_hatch>,
+    MapSite<positions::BarnToolRack, MapOperation_take_find>
 >;
 };
 template <> struct MapHandlers<11> {

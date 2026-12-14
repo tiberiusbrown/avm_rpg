@@ -22,6 +22,9 @@ A cage hangs on a chain over a dark shaft. Far below, something knocks three tim
 # hoist_empty
 The cage hangs still over the shaft. Nothing knocks.
 
+# hoist_belt
+A worn tether belt hangs from the winch hook. Hale won't be riding down again, so you take it. You found a Tether Belt!
+
 # riveted_apron
 You received a Riveted Apron!
 

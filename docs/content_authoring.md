@@ -161,6 +161,8 @@ static auto summary() {
   wording changes freely while the conditions stay in C++.
 - Signs and plaques are in `signs.md`, and chest messages are in `chests.md`. A chest
   message names its reward, so reword it only along with the reward in the area header.
+  The words of a find, such as a rack, a pot or a hollow log, are in `finds.md`: one text
+  for taking the item and one for looking again (`_found` and `_empty`).
 - Engine feedback such as "The chest is empty." or "You cannot carry all the gold.", menus
   and labels, and NPC names stay in C++, because they belong to the engine or to an
   identity and not to one scene.

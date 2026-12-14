@@ -10,6 +10,9 @@
 // the party.
 
 inline constexpr uint8_t INN_ROOM_PRICE = 10;
+// Once Eliza's rat is reported gone, Maren sells her soft bandages once, at this price. The
+// traveler who owns them is not asked again, and one who refuses or is short is asked next time.
+inline constexpr uint8_t BANDAGES_PRICE = 18;
 
 // Each follow-up lasts for the visit to its own area.
 inline constexpr uint8_t INN_BIT_MENDING_BOX = 0;
@@ -21,7 +24,7 @@ void rook();
 void edda();
 } // namespace crossing
 
-// The shopkeeper greets the traveler, and the shop opens.
+// The shopkeeper greets the traveler, offers the bandages when they are due, and the shop opens.
 void shop_serve();
 // The innkeeper offers a room for INN_ROOM_PRICE, or shows the way to the one already paid for.
 void inn_serve();

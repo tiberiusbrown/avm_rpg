@@ -157,6 +157,8 @@ static CUTSCENE play_due_scene() {
     return scene;
 }
 
+static void look_at(TilePos place);
+
 static void talk(NPC_ID id) {
     line_count = 0;
     npc_talk(id);
@@ -1103,6 +1105,13 @@ static void missing_watchman() {
     Game const reported = game;
     // Left alone, Garrick walks out of sight.
     watch_walk(NPC_GARRICK, [] { return !npc_find(NPC_GARRICK); }, stay);
+    // The key to his locker at the tower is in the lock, and the knuckles inside are the
+    // traveler's.
+    CHECK(!equipment_owned(ITEM_BRASS_KNUCKLE) &&
+          length_of(dialog::missing_watchman::report_leave) == 2);
+    look_at(positions::WatchtowerLocker);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::chests::watchtower_locker()));
+    CHECK(equipment_owned(ITEM_BRASS_KNUCKLE) && save_valid());
     // Followed, Garrick walks all the way to the door of their home and goes in.
     game = reported;
     reload();
@@ -2281,6 +2290,26 @@ static constexpr TilePos beside(TilePos pos, int8_t dx, int8_t dy) {
     return {pos.area, (uint8_t)(pos.x + dx), (uint8_t)(pos.y + dy)};
 }
 
+// Presses A at a place from the first side that the traveler can stand on. Entering a blocked
+// cell puts the traveler on open ground beside it instead.
+static void look_at(TilePos place) {
+    struct Side {
+        int8_t dx, dy;
+        DIRECTION facing;
+    };
+
+    for(Side const& side :
+        {Side{0, 1, NORTH}, Side{0, -1, SOUTH}, Side{-1, 0, EAST}, Side{1, 0, WEST}}) {
+        TilePos const from = beside(place, side.dx, side.dy);
+        stand(from, side.facing);
+        if(game.player.x == from.x * TILE && game.player.y == from.y * TILE) {
+            press_from(from, side.facing);
+            return;
+        }
+    }
+    CHECK(!"a side to stand on");
+}
+
 // The discoveries are optional even with a quest tracked. Only a deliberate inspection
 // gives the nearby resident something new to say.
 static void roadside_discoveries() {
@@ -3422,6 +3451,13 @@ static void cold_iron() {
 
 // The Chains Below: Hale asks for help with the quarry lift, the traveler rides the cage down, the
 // goblins below fight as one battle, and Marit is freed. Hale's next word completes the quest.
+// The pieces of equipment that lie about the world for a traveler who looks (src/logic/finds.h),
+// apart from the Riveted Apron, which is Hale's reward for the rescue.
+static constexpr ITEM_ID FOUND_ITEMS[] = {
+    ITEM_NEEDLE_SPEAR,   ITEM_CRACKED_SABER, ITEM_OAK_SHIELD,  ITEM_WALLGUARD_ARMOR,
+    ITEM_JAGGED_HALBERD, ITEM_SLUICE_TALLY,  ITEM_LEAD_BOOTS,  ITEM_SIEGE_HAMMER,
+    ITEM_BRASS_KNUCKLE,  ITEM_WINCH_HOOK,    ITEM_TETHER_BELT, ITEM_SOFT_BANDAGES};
+
 static void chains_below() {
     using namespace positions;
     static_assert(QUEST_CHAINS_BELOW + 1 == NUM_QUESTS);
@@ -3495,7 +3531,10 @@ static void chains_below() {
     CHECK(story_cutscene_due() == CUTSCENE_NONE && save_valid());
     press_from(beside(QuarryHoist, 0, 1), NORTH);
     CHECK(line_count == 1 && said(0, NPC_NONE, dialog::chains_below::hoist_empty()));
-    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING));
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && !equipment_owned(ITEM_TETHER_BELT));
+    look_at(MinerLocker);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::chests::miner_locker_shut()));
+    CHECK(!equipment_owned(ITEM_WINCH_HOOK));
     reload();
     CHECK(game.get_flag(FLAG_CHAINS_CLEAR) && quest_status(QUEST_CHAINS_BELOW) == QUEST_ACTIVE);
 
@@ -3522,12 +3561,181 @@ static void chains_below() {
     reload();
     CHECK(quest_status(QUEST_CHAINS_BELOW) == QUEST_COMPLETED);
 
+    // The rescue pays the apron and nothing else by itself. The belt hangs on the winch hook and
+    // the hook lies in Hale's locker, each for a traveler who looks, once.
+    for(ITEM_ID item : FOUND_ITEMS)
+        CHECK(!equipment_owned(item));
+    press_from(beside(QuarryHoist, 0, 1), NORTH);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::chains_below::hoist_belt()));
+    CHECK(equipment_owned(ITEM_TETHER_BELT) && game.gold == gold + 18 && save_valid());
+    CHECK(sfx_stub_count() && sfx_stub_record(0).effect == SFX_CHEST_OPEN);
+    press_from(beside(QuarryHoist, 0, 1), NORTH);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::chains_below::hoist_empty()));
+    look_at(MinerLocker);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::chests::miner_locker()));
+    CHECK(equipment_owned(ITEM_WINCH_HOOK) && game.gold == gold + 18 && save_valid());
+    CHECK(cached_tile(MinerLocker) == HOUSE_TILE_CHEST_OPEN);
+    look_at(MinerLocker);
+    CHECK(line_count == 1 && said(0, NPC_NONE, "The chest is empty."));
+    reload();
+    CHECK(equipment_owned(ITEM_TETHER_BELT) && equipment_owned(ITEM_WINCH_HOOK));
+
     // A save cannot hold a later fact without the earlier one.
     game.clear_flag(FLAG_CHAINS_CLEAR);
     CHECK(!save_valid());
     game.set_flag(FLAG_CHAINS_CLEAR);
     game.clear_flag(FLAG_CHAINS_STARTED);
     CHECK(!save_valid());
+}
+
+// Maren rolled soft bandages for the traveler who got rid of the rat. She offers them with the
+// shop's welcome, for a price, until they are bought.
+static void soft_bandages() {
+    settled_game();
+    answer_yes = true;
+    game.gold = BANDAGES_PRICE;
+    shop_requested = false;
+    talk(NPC_MAREN);
+    CHECK(shop_requested && spoke(dialog::shop::welcome));
+    CHECK(!equipment_owned(ITEM_SOFT_BANDAGES) && game.gold == BANDAGES_PRICE);
+
+    // The offer follows the report, and a traveler with too little gold is told so.
+    after_the_rat();
+    game.gold = BANDAGES_PRICE - 1;
+    talk(NPC_MAREN);
+    CHECK(spoke(dialog::shop::welcome, dialog::shop::bandages, dialog::shop::bandages_short));
+    CHECK(!equipment_owned(ITEM_SOFT_BANDAGES) && game.gold == BANDAGES_PRICE - 1);
+
+    // Saying no leaves the offer for next time.
+    answer_yes = false;
+    game.gold = 2 * BANDAGES_PRICE;
+    talk(NPC_MAREN);
+    CHECK(spoke(dialog::shop::welcome, dialog::shop::bandages));
+    CHECK(!equipment_owned(ITEM_SOFT_BANDAGES) && game.gold == 2 * BANDAGES_PRICE);
+
+    // Paying hands them over, and the shop opens as before.
+    answer_yes = true;
+    shop_requested = false;
+    sfx_stub_reset();
+    talk(NPC_MAREN);
+    CHECK(spoke(dialog::shop::welcome, dialog::shop::bandages, dialog::shop::bandages_sold));
+    CHECK(equipment_owned(ITEM_SOFT_BANDAGES) && game.gold == BANDAGES_PRICE);
+    CHECK(sfx_stub_count() && sfx_stub_record(0).effect == SFX_PRICE);
+    CHECK(shop_requested);
+    CHECK(save_valid());
+    shop_requested = false;
+    reload();
+    CHECK(equipment_owned(ITEM_SOFT_BANDAGES));
+
+    // Once they are bought, she only welcomes.
+    talk(NPC_MAREN);
+    CHECK(spoke(dialog::shop::welcome) && game.gold == BANDAGES_PRICE);
+    shop_requested = false;
+}
+
+// A piece of equipment lies in each of the places of src/logic/finds.h. Taking it is a few words
+// and the item, and the item's own ownership bit is the whole record: looking again finds the place
+// empty, a save keeps it so, and an item that came by any other road empties its place as well.
+static void equipment_finds() {
+    using namespace positions;
+
+    struct Place {
+        TilePos where;
+        ITEM_ID item;
+        char const* found;
+        char const* empty;
+        uint8_t taken;
+    };
+
+    constexpr char CHEST_EMPTY[] = "The chest is empty.";
+    static Place const PLACES[] = {
+        {BarnToolRack, ITEM_NEEDLE_SPEAR, dialog::finds::barn_rack_found(),
+         dialog::finds::barn_rack_empty(), 0},
+        {CampPot, ITEM_CRACKED_SABER, dialog::finds::camp_pot_found(),
+         dialog::finds::camp_pot_empty(), TILE_POT_BROKEN},
+        {HollowLogWest, ITEM_OAK_SHIELD, dialog::finds::hollow_log_found(),
+         dialog::finds::hollow_log_empty(), 0},
+        {HollowLogEast, ITEM_OAK_SHIELD, dialog::finds::hollow_log_found(),
+         dialog::finds::hollow_log_empty(), 0},
+        {RuinNiche, ITEM_WALLGUARD_ARMOR, dialog::finds::ruin_niche_found(),
+         dialog::finds::ruin_niche_empty(), 0},
+        {QuarryTools, ITEM_JAGGED_HALBERD, dialog::finds::quarry_tools_found(),
+         dialog::finds::quarry_tools_empty(), 0},
+        {LakeshoreChest, ITEM_SLUICE_TALLY, dialog::chests::lakeshore(), CHEST_EMPTY,
+         TILE_CHEST_OPEN},
+        {PlateauChest, ITEM_LEAD_BOOTS, dialog::chests::plateau(), CHEST_EMPTY, TILE_CHEST_OPEN},
+        {QuarryFarChest, ITEM_SIEGE_HAMMER, dialog::chests::quarry_far(), CHEST_EMPTY,
+         TILE_CHEST_OPEN},
+    };
+
+    settled_game();
+    for(Place const& place : PLACES) {
+        // Nothing but the item's own bit changes, and the place is the same on the next visit.
+        if(equipment_owned(place.item))
+            continue;
+        Game const before = game;
+        look_at(place.where);
+        CHECK(line_count == 1 && said(0, NPC_NONE, place.found));
+        CHECK(sfx_stub_count() && sfx_stub_record(0).effect == SFX_CHEST_OPEN);
+        CHECK(equipment_owned(place.item) && game.gold == before.gold && save_valid());
+        game.clear_flag(equipment_flag(place.item));
+        CHECK(!memcmp(&game.flags, &before.flags, sizeof(WorldFlags)));
+        game.set_flag(equipment_flag(place.item));
+        look_at(place.where);
+        CHECK(line_count == 1 && said(0, NPC_NONE, place.empty) && game.gold == before.gold);
+        if(place.taken)
+            CHECK(cached_tile(place.where) == place.taken);
+        reload();
+        CHECK(equipment_owned(place.item));
+        look_at(place.where);
+        CHECK(line_count == 1 && said(0, NPC_NONE, place.empty));
+        if(place.taken) {
+            quiet_frames(1);
+            CHECK(cached_tile(place.where) == place.taken);
+        }
+    }
+    for(ITEM_ID item : FOUND_ITEMS)
+        CHECK(equipment_owned(item) == (item != ITEM_BRASS_KNUCKLE && item != ITEM_WINCH_HOOK &&
+                                        item != ITEM_TETHER_BELT && item != ITEM_SOFT_BANDAGES));
+
+    // An item that was handed over some other way leaves its place empty from the start.
+    for(Place const& place : PLACES) {
+        settled_game();
+        CHECK(equipment_acquire(place.item));
+        Game const before = game;
+        look_at(place.where);
+        CHECK(line_count == 1 && said(0, NPC_NONE, place.empty));
+        CHECK(game.gold == before.gold && !sfx_stub_count());
+    }
+
+    // Garrick's locker is padlocked until he is home, and Hale's until Marit is up.
+    struct Locker {
+        TilePos where;
+        ITEM_ID item;
+        FLAG key;
+        char const* shut;
+        char const* found;
+    };
+
+    for(Locker const& locker :
+        {Locker{WatchtowerLocker, ITEM_BRASS_KNUCKLE, FLAG_WATCHMAN_REPORTED,
+                dialog::chests::watchtower_locker_shut(), dialog::chests::watchtower_locker()},
+         Locker{MinerLocker, ITEM_WINCH_HOOK, FLAG_CHAINS_REPORTED,
+                dialog::chests::miner_locker_shut(), dialog::chests::miner_locker()}}) {
+        settled_game();
+        look_at(locker.where);
+        CHECK(line_count == 1 && said(0, NPC_NONE, locker.shut));
+        CHECK(!equipment_owned(locker.item) && !sfx_stub_count());
+        CHECK(cached_tile(locker.where) == HOUSE_TILE_CHEST_CLOSED);
+        game.set_flag(locker.key);
+        look_at(locker.where);
+        CHECK(line_count == 1 && said(0, NPC_NONE, locker.found));
+        CHECK(equipment_owned(locker.item));
+        quiet_frames(1);
+        CHECK(cached_tile(locker.where) == HOUSE_TILE_CHEST_OPEN);
+        look_at(locker.where);
+        CHECK(line_count == 1 && said(0, NPC_NONE, CHEST_EMPTY));
+    }
 }
 
 // Rubbings: Edda sends the traveler to copy four burned marks, in any order. Her register shows
@@ -4694,6 +4902,8 @@ int main() {
     southern_mine();
     cold_iron();
     chains_below();
+    soft_bandages();
+    equipment_finds();
     reader_of_marks();
     rubbings();
     veteran();

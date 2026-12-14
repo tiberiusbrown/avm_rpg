@@ -28,13 +28,13 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | Area | ID | Tileset | Implemented use |
 |---|---:|---|---|
 | `AREA_OUTDOOR` | 1 | World | The starting clearing with the boulder gate to its east and the cave niche to its north, the southern clearing with the mine door of the laser vault, the village with its river bridge and, south of the river, the countryside with the watchtower, a ruin, a pond, an old camp, a chest (§7.9) and the fallen stones over the way into the sunken hall (§7.14), then the abandoned quarry, southern lowlands, southeastern settlement and northeastern fortress (§7.10; 128x128). The miners' dwelling and the entrance of the southern mine (§7.13) lie in the lowlands. The abbey (§7.15) lies in their southwest |
-| `AREA_VILLAGE_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop, the Inn, the abandoned house, Garrick's home, the miners' dwelling, and Jory's home (137x11) |
+| `AREA_VILLAGE_INTERIORS` | 2 | House | Alden's home, Eliza's home, the Shop, the Inn, the abandoned house, Garrick's home, the miners' dwelling (with Hale's locker), and Jory's home (137x11) |
 | `AREA_RITUAL` | 3 | Dungeon | The opening and the final encounter share this 30x14 chamber, reached from Venlor after the cells are clear |
 | `AREA_VILLAGE_CAVES` | 4 | Cave | The caves near the village, one cave to a room: the lights-out cave (10x9) |
 | `AREA_LASER_VAULT` | 5 | Dungeon | The laser vault (19x11) |
 | `AREA_INSCRIPTION_SHRINE` | 6 | Dungeon | The Forgotten Inscription (21x14) |
 | `AREA_CRYSTAL_CAVE` | 7 | Cave | The crystal cave: three obstacle chambers, a vault and a shortcut (45x27) |
-| `AREA_WATCHTOWER` | 8 | House | The watchtower's one room, with Garrick's cot (10x9) |
+| `AREA_WATCHTOWER` | 8 | House | The watchtower's one room, with Garrick's cot and locker (10x9) |
 | `AREA_RUNIC_CAVE` | 9 | Cave | The runic burial chamber and its treasure vault (§7.11, 14x15) |
 | `AREA_BARN` | 10 | House | The village storehouse (§7.12, 22x13) |
 | `AREA_BARN_CELLAR` | 11 | Dungeon | The storehouse cellar and its saw galleries (§7.12, 27x19) |
@@ -222,7 +222,7 @@ The world flag indices are for save format 50.
 | 11 | `FLAG_MENU_JOURNAL` | The Journal hint, one frame after Go Home starts | Unlocks Journal; requires `HOME_STARTED` |
 | 12 | `FLAG_MENU_PARTY` | The Party hint after the class choice | Unlocks Party; the rat then chases; requires `CLASSES_CHOSEN` |
 | 13 | `FLAG_MENU_SUPPLIES` | Eliza's potion, once she has heard that the rat is gone (§2.3) | Unlocks Supplies; requires `RAT_REPORTED` |
-| 14–77 | `FLAG_ITEM_FIRST + ITEM_ID` | Equipment acquisition | One ownership bit for each of the 64 items |
+| 14–77 | `FLAG_ITEM_FIRST + ITEM_ID` | Equipment acquisition | One ownership bit for each of the 64 items. It is also the claim bit of the item's chest, find or locker (§7.18) |
 | 78–93 | `FLAG_ENEMY_FIRST` + 0–15 | Victory against an authored map enemy | Defeat slots for spawn indices 0–15. `FLAG_RAT_DEFEATED` = 78; requires `RAT_ACCEPTED` |
 | 94 | `FLAG_LIGHTS_OUT_CAVE_OPENED` | Pushing the boulder off the cave's entrance | Shows the hole and opens its passage; moves the boulder's site |
 | 95 | `FLAG_LIGHTS_OUT_CAVE_SOLVED` | All nine plates of the lights-out board down at once | Opens the gate and locks the board |
@@ -651,7 +651,7 @@ Prerequisite: completion of Trouble Close to Home, in the same conversation.
 | Escort | Garrick is cast at `GarrickOutsideTower` while leading | Walks route `GarrickToRuins`, waiting while out of the terrain window; leaving the area restarts the walk from the tower, a load resumes it. Talking: one line. Arrival sets `FLAG_GARRICK_AT_RUINS` |
 | The ruin | In `RuinsSightRegion` with Garrick present after arrival, or talking to him then | `CUTSCENE_RUIN_SLIME` shows a slime appearing. Playing or skipping it starts battle 37 before the menu can open. Victory plays `ruins`, sets `FLAG_RUINS_SEEN`, and sends Garrick back (`GarrickToBridge`) |
 | At the bridge | Talk to Garrick before the report | One line |
-| Report | Talk to Bram after `RUINS_SEEN` | Set `FLAG_WATCHMAN_REPORTED`; reward, whose panels show as soon as Bram hands it over; a line from Garrick (`report_leave`), who then walks home (`GarrickWalksHome`); then Bram's request that starts The Reader of Marks (§2.11) |
+| Report | Talk to Bram after `RUINS_SEEN` | Set `FLAG_WATCHMAN_REPORTED`; reward, whose panels show as soon as Bram hands it over; two lines from Garrick (`report_leave`), the second about the key to his tower locker (§7.18), who then walks home (`GarrickWalksHome`); then Bram's request that starts The Reader of Marks (§2.11) |
 | Recruit | Talk to Garrick at home | Two lines about the monuments, then yes or no. Yes: `party_recruit(NPC_GARRICK)`; no: ask again later. Repeats after a dismissal |
 | After | Talk to Bram | One line |
 
@@ -1066,7 +1066,9 @@ backdrop, and the fight below the lift is an actorless encounter on the cave boa
 | The descent | Press A facing `QuarryHoist` after the start, before `CHAINS_CLEAR` | `ride`, a yes/no choice. Yes: set `FLAG_CUTSCENE_PENDING`; `CUTSCENE_CHAINS_DESCENT` follows. No: nothing happens |
 | The fight | The descent scene has played or been skipped | `story_cutscene_played` starts spawn 55 by `encounter_contact`. Victory sets `FLAG_CHAINS_CLEAR` (its defeat bit) and, in `chains_victory`, `FLAG_CUTSCENE_PENDING`. A defeat sets nothing: the hoist offers the ride again |
 | The reunion | `CHAINS_CLEAR` and pending, within one tile of `QuarryHoist` | `CUTSCENE_CHAINS_REUNION` follows the battle. It clears the pending flag and records nothing |
-| The hoist, after | Press A facing `QuarryHoist` after `CHAINS_CLEAR` | The text `hoist_empty` |
+| The hoist, after | Press A facing `QuarryHoist` after `CHAINS_CLEAR`, before `CHAINS_REPORTED`, or once the belt is taken | The text `hoist_empty` |
+| The winch hook | Press A facing `QuarryHoist` after `CHAINS_REPORTED`, while `ITEM_TETHER_BELT` is not owned | Chest sound and `hoist_belt`; the belt is the traveler's (§7.18) |
+| Hale's locker | Press A facing `MinerLocker`, the chest in the miners' dwelling | Before `CHAINS_REPORTED`: `miner_locker_shut`. After: `ITEM_WINCH_HOOK` once, with `miner_locker`; later, "The chest is empty." (§7.18) |
 | The apron | Talk to Hale after `CHAINS_CLEAR`, before `CHAINS_REPORTED` | Set `FLAG_CHAINS_REPORTED`; `reward`; the reward, whose panels show as soon as he has spoken; `ITEM_RIVETED_APRON` if it is not owned, with its text; `thanks` |
 | After | Talk to Hale after `CHAINS_REPORTED` | His usual lines (§2.7); no state changes |
 
@@ -1095,7 +1097,8 @@ rows 0, 6 and 9.
   are beaten.
 - **Markers:** `QuarryHoist` until the goblins are beaten, then Hale at `MinerHalePost`.
 - **Reward:** 22 XP per party member and 18 G, once, and `ITEM_RIVETED_APRON` if it is not owned
-  already (a notice, "You received a Riveted Apron!", follows the panels).
+  already (a notice, "You received a Riveted Apron!", follows the panels). The rescue pays nothing
+  more by itself: Hale's belt and hook are the traveler's to find afterwards (§7.18).
 - **Invariants:** `CHAINS_REPORTED => CHAINS_CLEAR => CHAINS_STARTED`. A load rejects a save that
   violates either.
 - **Debug starts:** `DEBUG_START_CHAINS_OFFER` (facing Hale, who has not asked),
@@ -1178,7 +1181,12 @@ chest grants `ITEM_SCOUT_SANDALS` (§7.6), the countryside's chest grants
 `ITEM_HUNTERS_BLADE` (§7.9), the runic cave's chest grants `ITEM_STONEBREAKER` (§7.11),
 the cellar's chest grants `ITEM_BARN_FORK` (§7.12), the mine's two chests grant `ITEM_MUD_SLING`
 and `ITEM_GUARD_VEST` (§7.13), the sunken hall's chest grants `ITEM_FIRSTSTRIKE_SWORD` (§7.14),
-Foreman Brenna gives `ITEM_LANTERN_WICK` for Clear the Mine (§2.7), and Ulf gives `ITEM_IRON_FANG` for Cold Iron (§2.9).
+Foreman Brenna gives `ITEM_LANTERN_WICK` for Clear the Mine (§2.7), and Ulf gives `ITEM_IRON_FANG` for Cold Iron (§2.9). Seven more lie about the village and the
+countryside for a traveler who looks (§7.18): `ITEM_NEEDLE_SPEAR` in the barn's tool rack,
+`ITEM_CRACKED_SABER` in the old camp's cookpot, `ITEM_OAK_SHIELD` in a hollow log in the western
+meadow, `ITEM_SLUICE_TALLY` and `ITEM_LEAD_BOOTS` in chests on the lake's south shore and the
+northeastern plateau, `ITEM_BRASS_KNUCKLE` in Garrick's tower locker once he is home, and
+`ITEM_SOFT_BANDAGES`, which Maren sells once the rat is reported (§4.4).
 
 | `ITEM_ID` | ID | Slot | Implemented effect |
 |---|---:|---|---|
@@ -1235,7 +1243,11 @@ including on a fallen wearer, subject to wallet capacity.
 
 #### Midgame
 
-All 30 entries have engine support. There are no acquisition sources for these items.
+All 30 entries have engine support. Hale's apron is the reward of The Chains Below (§2.19). Four
+more are found near the quarry (§7.18): `ITEM_JAGGED_HALBERD` at the shed's tool rack,
+`ITEM_SIEGE_HAMMER` in the far terrace's chest, `ITEM_TETHER_BELT` on the winch hook and
+`ITEM_WINCH_HOOK` in Hale's locker, and `ITEM_WALLGUARD_ARMOR` lies in the ruin's wall. The other
+23 entries other than Ulf's `ITEM_IRON_FANG` have no acquisition source.
 
 | `ITEM_ID` | ID | Slot | Implemented effect |
 |---|---:|---|---|
@@ -1326,6 +1338,21 @@ sells all four (§4.4), and what is bought before then waits until the menu open
 | Southern mine, side chest | 30 G and `ITEM_GUARD_VEST` | Once |
 | The Lost Explorer | 20 XP per member and 30 G | Once |
 | Sunken hall chest | 30 G and `ITEM_FIRSTSTRIKE_SWORD` | Once |
+| Barn tool rack | `ITEM_NEEDLE_SPEAR` | Once |
+| Camp cookpot | `ITEM_CRACKED_SABER` | Once |
+| Hollow log, western meadow | `ITEM_OAK_SHIELD` | Once |
+| Niche in the ruin's wall | `ITEM_WALLGUARD_ARMOR` | Once |
+| Lakeshore chest | `ITEM_SLUICE_TALLY` | Once |
+| Plateau chest | `ITEM_LEAD_BOOTS` | Once |
+| Garrick's tower locker, after The Missing Watchman | `ITEM_BRASS_KNUCKLE` | Once |
+| Quarry shed's tool rack | `ITEM_JAGGED_HALBERD` | Once |
+| Far terrace chest | `ITEM_SIEGE_HAMMER` | Once |
+| Winch hook, after The Chains Below | `ITEM_TETHER_BELT` | Once |
+| Hale's locker, after The Chains Below | `ITEM_WINCH_HOOK` | Once |
+| Maren's counter, after Eliza's Giant Rat | `ITEM_SOFT_BANDAGES` for 18 G | Once |
+
+The finds and lockers in the last twelve rows pay no gold and set no flag beyond the item's own
+ownership bit (§7.18).
 
 Gold credits up to the wallet limit. The Quest Complete panel names the quest and reports party
 XP and gold, before any level-up notice. Where a character hands over the reward (Eliza's potion,
@@ -1346,6 +1373,12 @@ any cell of their counter and pressing A.
 **Shop.** Maren says one line, and the shop screen opens once it closes. It sells one supply at a
 time while the party has the gold and the stack is below 15: Potion **12 G**, Elixir **22 G**,
 Revive **30 G**, Ether **18 G** (`src/shop.cpp`).
+
+Once `FLAG_RAT_REPORTED` is set, and until the traveler owns `ITEM_SOFT_BANDAGES`, Maren follows
+her welcome with an offer of the bandages for **18 G** (`BANDAGES_PRICE`, `offer_bandages`). No
+leaves everything as it was, and she offers again on the next visit. Yes with less than 18 G: one
+line (`bandages_short`) and nothing changes. Yes with 18 G or more: pay, receive the item, the
+price sound and `bandages_sold`. The shop screen opens afterwards in every case.
 
 **Inn.** Four rooms open off a hall, each with one bed. Three have a guest; the fourth, at the east
 end (`InnBed`), is free.
@@ -2208,6 +2241,10 @@ conversation after `WATCHMAN_REPORTED` and clears the flag. With Garrick in the 
 inspecting the horse gives his account immediately. The tower, escort, bridge, and recruitment
 conditions are unchanged.
 
+**Finds.** Six places in the countryside hold equipment: the old camp's cookpot, a hollow log in
+the western meadow, the ruin's broken wall, a chest on the lake's south shore, a chest on the
+northeastern plateau, and Garrick's locker in the tower (§7.18).
+
 **Chest.** `SouthRoadChest`, past the pond: **15 G** and the **Hunter's Blade**, once
 (`FLAG_SOUTH_ROAD_CHEST_LOOTED`).
 
@@ -2232,8 +2269,9 @@ save finds the guardian asleep.
 and becomes overgrown paving, which runs down a cutting into the quarry and out east to the road
 below the landslide. The quarry has stepped faces, a recessed working yard (`QuarryWorkYard`, one
 8x4 chunk of walkable floor, left for a later puzzle), mine track with carts, a hoist, dressed stone, a
-shut equipment shed and a loading terrace with a ramp. A second path leaves it south to the
-meadow. Inspecting `QuarryCrookedCart` sets outdoor visit bit 0. Hale adds his account after
+shut equipment shed with the crew's tool rack beside it (`QuarryTools`), a loading terrace with a
+ramp, and, at the south edge, a far terrace that a ramp from the meadow below climbs to, with a
+chest on it (§7.18). A second path leaves it south to the meadow. Inspecting `QuarryCrookedCart` sets outdoor visit bit 0. Hale adds his account after
 his usual mine conversation on the next visit to him in the same outdoor stay, clearing the bit.
 The other carts and hoist remain scenery.
 
@@ -2307,6 +2345,8 @@ that the road and the yard can be reached after victory, and that the track join
   delays 40 and 84), with the shortest shared opening. The four sprite frames advance every two ticks.
   Feet touching a saw's 16x16 body trigger environmental defeat (§7.7). The cellar's visit bytes
   0–3 hold the four rail groups' temporary NPC identities.
+- **Tool rack.** `BarnToolRack`, the rack on the north wall behind the sack, gives
+  `ITEM_NEEDLE_SPEAR` once (§7.18).
 - **Reward and return.** The chest in the last room grants 15 G and `ITEM_BARN_FORK` once.
   That chest is the only source of the fork, and the fork's ownership bit records the claim.
   Stepping on `BarnCellarPlate` after the saw galleries sets `FLAG_BARN_CELLAR_SHORTCUT`.
@@ -2508,6 +2548,53 @@ meadow, the quest taken and the creatures beside the mark, the worst frame measu
 over 128 frames. The scenes' worst frames, from the device suite, are 300,528 for the rubbing, 306,893
 for the forging and 305,576 for the copies (docs/performance.md).
 
+### 7.18 Finds, lockers and the equipment that lies about
+
+Twelve pieces of equipment wait for a traveler who looks, or who comes back (`src/logic/finds.h`).
+A rescue pays a headline reward, such as Hale's apron (§2.19); these are the smaller finds, and a
+trip that goes straight to its quest's end meets none of them (the tower's locker and Hale's belt
+and hook follow those quests, but the traveler still has to ask). No place keeps a flag of its own: **the item's ownership bit is the
+claim** (§4.1). An item that the party holds, by any road, including a debug start, leaves its place
+empty, and a place that is taken shows the empty text for a traveler who looks again.
+
+- **Find** (`take_find`, `FindReward<POS>` in `src/logic/mechanisms.h`): press A facing the cell.
+  If the item is owned, the place's `EMPTY` text shows. Otherwise `claim()` takes the item, the chest
+  sound plays and `MESSAGE` shows (`assets/dialog/finds.md`). A place whose picture changes sets
+  `TAKEN`, the tile shown once the item is owned (`CampPot` turns into a broken pot). Only such a
+  place has a tile-stage handler, so the other finds add no chunk to that stage.
+- **Chest or locker** (`open_chest`, `ChestReward<POS>`): a `MECHANISM_CHEST` row whose flag is the
+  item's `equipment_flag`, so the flag is not new either. A locker overrides `claim()` to refuse
+  until its gate is met, with a line that explains the lock (`assets/dialog/chests.md`).
+- **Hoist and counter.** The belt and the bandages have no place of their own: `chains_hoist`
+  (§2.19) and `shop_serve` (§4.4) test the same ownership bit.
+
+| Item | Where | Cell | Gate |
+|---|---|---|---|
+| `ITEM_NEEDLE_SPEAR` | The barn's tool rack, in the alcove beside the sack | `BarnToolRack` (2, 0) in the barn | None |
+| `ITEM_CRACKED_SABER` | The old camp's cookpot | `CampPot` (5, 40) | None. The pot turns broken |
+| `ITEM_OAK_SHIELD` | A hollow log in the western meadow, either half | `HollowLogWest`, `HollowLogEast` (27, 53), (28, 53) | None |
+| `ITEM_WALLGUARD_ARMOR` | A niche in the ruin's broken wall | `RuinNiche` (58, 48) | None |
+| `ITEM_SLUICE_TALLY` | A chest on the lake's south shore | `LakeshoreChest` (85, 47) | None |
+| `ITEM_LEAD_BOOTS` | A chest on the northeastern plateau | `PlateauChest` (69, 4) | None |
+| `ITEM_BRASS_KNUCKLE` | Garrick's locker in the tower | `WatchtowerLocker` (6, 3) in the tower | `FLAG_WATCHMAN_REPORTED`, when Garrick tells the traveler that the key is in the lock |
+| `ITEM_JAGGED_HALBERD` | The crew's tool rack beside the miners' shed | `QuarryTools` (12, 71) | None |
+| `ITEM_SIEGE_HAMMER` | A chest on the far terrace, up a ramp from the meadow south of the quarry | `QuarryFarChest` (23, 80), ramp (22, 81) | None |
+| `ITEM_TETHER_BELT` | The winch hook beside the lift | `QuarryHoist` | `FLAG_CHAINS_REPORTED` |
+| `ITEM_WINCH_HOOK` | Hale's locker in the miners' dwelling | `MinerLocker` (121, 5) in the village interiors | `FLAG_CHAINS_REPORTED` |
+| `ITEM_SOFT_BANDAGES` | Maren's counter, for 18 G | `shop_serve` | `FLAG_RAT_REPORTED` |
+
+**Placement rules.** The finds lie in stretches that had nothing else in view (a house, a resident,
+a creature or a feature), so the countryside's density of content stays even
+(`tools/review_content_density.py`). The content test checks that each stands on the tile that
+shows it, can be reached on foot, and shares no 8x4 view with another find. The far terrace's
+ramp is the only way up. A chest has a tile-stage handler, so it counts toward the chunk limit
+of six: the far chest stands one chunk row south of the terrace's back row for that reason, where
+the quarry's block of chunks has room.
+
+**Tests.** `tests/test_story.cpp` (`equipment_finds`: found, again, saved, no other state;
+`soft_bandages`; the hoist and the locker in `chains_below`; Garrick's key in `missing_watchman`)
+and `tests/test_content.py` (`FINDS`, the far terrace, and the watchtower's and barn's cells).
+
 ## 8. Global invariants and design extension checklist
 
 ### 8.1 Logical invariants
@@ -2582,6 +2669,7 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | NPC content, houses, signs, enemies and locations | [`src/logic/area_village.h`](../src/logic/area_village.h), [`src/npc_policy.h`](../src/npc_policy.h), [`generated/map_positions.h`](../generated/map_positions.h) |
 | NPC engine, static objects and casting | [`src/npc.cpp`](../src/npc.cpp), [`src/npc.h`](../src/npc.h) |
 | Mechanisms and chest policy | [`src/logic/mechanisms.h`](../src/logic/mechanisms.h), [`src/logic/container_rewards.h`](../src/logic/container_rewards.h) |
+| Finds, lockers and the equipment that lies about | [`src/logic/finds.h`](../src/logic/finds.h), [`src/logic/mechanisms.h`](../src/logic/mechanisms.h), [`assets/dialog/finds.md`](../assets/dialog/finds.md), [`assets/dialog/chests.md`](../assets/dialog/chests.md) |
 | Village caves and the lights-out board | [`src/logic/area_village_caves.h`](../src/logic/area_village_caves.h), [`src/logic/lights_out_cave.h`](../src/logic/lights_out_cave.h), [`src/logic/lights_out_cave.cpp`](../src/logic/lights_out_cave.cpp) |
 | Laser vault | [`src/logic/area_laser_vault.h`](../src/logic/area_laser_vault.h), [`src/logic/laser_vault.h`](../src/logic/laser_vault.h), [`src/logic/laser_vault.cpp`](../src/logic/laser_vault.cpp) |
 | Crystal cave | [`src/logic/area_crystal_cave.h`](../src/logic/area_crystal_cave.h), [`src/logic/crystal_cave.h`](../src/logic/crystal_cave.h), [`src/logic/crystal_cave.cpp`](../src/logic/crystal_cave.cpp) |
