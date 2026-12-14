@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="128" height="128" tilewidth="16" tileheight="16" infinite="0" nextlayerid="5" nextobjectid="230">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="128" height="128" tilewidth="16" tileheight="16" infinite="0" nextlayerid="5" nextobjectid="231">
  <properties>
   <property name="area_id" type="int" value="1"/>
   <property name="spawn" value="PlayerStart"/>
@@ -444,6 +444,12 @@
   <object id="228" name="QuarryCrookedCart" x="392" y="1176">
    <properties>
     <property name="handler" value="crooked_cart"/>
+   </properties>
+   <point/>
+  </object>
+  <object id="230" name="QuarryHoist" x="408" y="1144">
+   <properties>
+    <property name="handler" value="quarry_hoist"/>
    </properties>
    <point/>
   </object>

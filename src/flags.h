@@ -9,7 +9,7 @@ inline constexpr uint8_t ENEMY_DEFEAT_EXTRA_END = 32;
 // The slots from index 32 up sit at the end of the world flags, after the southern mine's flags.
 inline constexpr uint8_t ENEMY_DEFEAT_LATE_END = 40;
 inline constexpr uint8_t ENEMY_DEFEAT_KEEP_END = 48;
-inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 55;
+inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 56;
 
 // A dismissed companion's 12-bit slot keeps their level in bits 0–3 and their perk ranks in
 // bits 4–9. Zero denotes an empty slot, and bits 10–11 are reserved.
@@ -167,6 +167,10 @@ enum FLAG : uint16_t {
     FLAG_PIE,
     FLAG_VENLOR_OPEN,
     FLAG_CAMP_TRACKS, // Ask Garrick at home about the trail from the old camp.
+    // The Chains Below. The goblins' defeat bit, spawn 55, sits beside them.
+    FLAG_CHAINS_STARTED,  // Hale asked the traveler to go down the lift for his sister.
+    FLAG_CHAINS_CLEAR,    // The goblins below the lift are beaten: the defeat bit of CHAINS_SPAWN.
+    FLAG_CHAINS_REPORTED, // Hale thanked the traveler: the quest is complete.
     FLAG_COUNT
 };
 
@@ -200,6 +204,9 @@ inline constexpr uint8_t VOSS_DUEL_SPAWN = 35;
 inline constexpr uint8_t BARN_LANE_SPAWN = 46, CROSSING_WAVE_SPAWN = 47, GIANT_SPAWN = 48;
 inline constexpr uint8_t BANQUET_SPAWN = 49, FIRST_SUMMONS_SPAWN = 51, DRAGON_SPAWN = 54;
 inline constexpr uint8_t RUIN_SLIME_SPAWN = 37;
+// The goblins who hold Hale's sister below the quarry lift: an actorless fight, appended after the
+// dragon, whose defeat bit sits at the end of the world flags.
+inline constexpr uint8_t CHAINS_SPAWN = 55;
 
 constexpr FLAG enemy_defeated_flag_at(unsigned index) {
     if(index < ENEMY_DEFEAT_FIRST_COUNT)
@@ -212,8 +219,10 @@ constexpr FLAG enemy_defeated_flag_at(unsigned index) {
         return (FLAG)(FLAG_ENEMY_KEEP_FIRST + index - ENEMY_DEFEAT_LATE_END);
     if(index == GIANT_SPAWN)
         return FLAG_GIANT_DEFEATED;
-    if(index < ENEMY_DEFEAT_CAPACITY)
+    if(index < CHAINS_SPAWN)
         return (FLAG)(FLAG_BANQUET_CLEAR + index - BANQUET_SPAWN);
+    if(index == CHAINS_SPAWN)
+        return FLAG_CHAINS_CLEAR;
     return FLAG_COUNT;
 }
 

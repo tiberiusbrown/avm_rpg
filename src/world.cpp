@@ -719,7 +719,9 @@ bool update_visible_world(uint8_t pressed, bool simulate) {
     discover_player_position();
     if(teleported) {
         companions_regroup();
-        fade_world_in();
+        // A scene that this arrival asked for begins from the black of the passage.
+        if(!game.get_flag(FLAG_CUTSCENE_PENDING))
+            fade_world_in();
     }
     return teleported;
 }

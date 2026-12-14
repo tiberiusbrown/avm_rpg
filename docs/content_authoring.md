@@ -120,6 +120,9 @@ ELIZA: It has teeth like nails.
 - Each option takes one row, and a label wider than the menu is cut off, so keep labels
   under about 25 characters. Three show at a time, and the list scrolls.
 - Curly quotes, long dashes and ellipses become plain ASCII. The font has no other characters.
+- A cutscene shows and does not tell. Walk an actor in, draw a prop, or play an effect for what
+  happens, and keep the words to what a person would say. A `SYSTEM` box in a scene is a prompt,
+  not narration. Monsters never speak, and a person's every line carries a name and a face.
 
 Each beat becomes the C++ function `dialog::<script>::<name>()`, declared in the generated
 `dialog.h`. A statement returns nothing, a yes or no question returns `true` for A, and a
@@ -407,6 +410,21 @@ traveler of `ABBEY`, and begin a few steps before each scene that the three ques
 Each mark's start is on the side that the mark's guards are not on, but the oak's spiders, the quarry's
 ghost and the meadow's ghost and skeleton chase a traveler who goes near, and a fight comes before a
 scene. The story test walks from each of the four mark starts onto its mark.
+
+**The Chains Below starts** (`docs/game_logic.md` §2.19) begin at the quarry with a level 5 traveler
+who has Charge and Reach (movement rank 0, attack rank 2), the Hunter's Blade, Leather Jerkin and
+Moon Shard, Garrick along at level 1, five potions, two elixirs and a revive, because the quarry has
+nowhere to rest. That party is winnable: from `tools/simulate_balance.py --enemies
+brute+goblin+goblin` with the cave boards, Alden alone wins 17 games in 20 and with Garrick, every
+one. Prefix each name with `DEBUG_START_`.
+
+| Start | Where and when | Next step |
+| --- | --- | --- |
+| `CHAINS_OFFER` | East of Hale at the miners' dwelling, facing him, the quest not yet asked | Talk to Hale |
+| `CHAINS_HOIST` | South of the hoist, facing it, with the quest taken and selected | Press A and say yes: the cage goes down, and the fight follows |
+| `CHAINS_REPORT` | The same place as the offer, with the goblins beaten | Talk to Hale: the reward and the apron follow |
+
+Winning the fight from `CHAINS_HOIST` plays the reunion scene at once.
 
 **The Fallen Brother starts** use the abbey traveler with Rubbings and The Reader of Marks
 complete. Prefix each name with `DEBUG_START_`. The standard packages ignore this setting.

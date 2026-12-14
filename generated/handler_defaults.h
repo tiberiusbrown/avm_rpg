@@ -5,27 +5,27 @@
 #include "map_positions.h"
 namespace {
 inline constexpr TilePos GENERATED_TILE_1_70_0{1, 24, 72};
-inline constexpr TilePos GENERATED_TILE_1_75_0{1, 57, 51};
-inline constexpr TilePos GENERATED_TILE_1_76_0{1, 56, 52};
-inline constexpr TilePos GENERATED_TILE_1_77_0{1, 57, 52};
-inline constexpr TilePos GENERATED_TILE_1_78_0{1, 19, 68};
-inline constexpr TilePos GENERATED_TILE_1_79_0{1, 28, 69};
-inline constexpr TilePos GENERATED_TILE_1_80_0{1, 28, 71};
-inline constexpr TilePos GENERATED_TILE_1_81_0{1, 14, 73};
-inline constexpr TilePos GENERATED_TILE_1_82_0{1, 17, 73};
-inline constexpr TilePos GENERATED_TILE_1_83_0{1, 19, 73};
-inline constexpr TilePos GENERATED_TILE_1_84_0{1, 26, 73};
-inline constexpr TilePos GENERATED_TILE_1_85_0{1, 8, 76};
-inline constexpr TilePos GENERATED_TILE_1_86_0{1, 14, 76};
-inline constexpr TilePos GENERATED_TILE_1_167_0{1, 59, 72};
-inline constexpr TilePos GENERATED_TILE_1_168_0{1, 58, 73};
-inline constexpr TilePos GENERATED_TILE_1_169_0{1, 59, 73};
-inline constexpr TilePos GENERATED_TILE_1_171_0{1, 11, 77};
-inline constexpr TilePos GENERATED_TILE_1_172_0{1, 10, 78};
-inline constexpr TilePos GENERATED_TILE_1_173_0{1, 11, 78};
-inline constexpr TilePos GENERATED_TILE_1_175_0{1, 102, 61};
-inline constexpr TilePos GENERATED_TILE_1_176_0{1, 101, 62};
-inline constexpr TilePos GENERATED_TILE_1_177_0{1, 102, 62};
+inline constexpr TilePos GENERATED_TILE_1_76_0{1, 57, 51};
+inline constexpr TilePos GENERATED_TILE_1_77_0{1, 56, 52};
+inline constexpr TilePos GENERATED_TILE_1_78_0{1, 57, 52};
+inline constexpr TilePos GENERATED_TILE_1_79_0{1, 19, 68};
+inline constexpr TilePos GENERATED_TILE_1_80_0{1, 28, 69};
+inline constexpr TilePos GENERATED_TILE_1_81_0{1, 28, 71};
+inline constexpr TilePos GENERATED_TILE_1_82_0{1, 14, 73};
+inline constexpr TilePos GENERATED_TILE_1_83_0{1, 17, 73};
+inline constexpr TilePos GENERATED_TILE_1_84_0{1, 19, 73};
+inline constexpr TilePos GENERATED_TILE_1_85_0{1, 26, 73};
+inline constexpr TilePos GENERATED_TILE_1_86_0{1, 8, 76};
+inline constexpr TilePos GENERATED_TILE_1_87_0{1, 14, 76};
+inline constexpr TilePos GENERATED_TILE_1_168_0{1, 59, 72};
+inline constexpr TilePos GENERATED_TILE_1_169_0{1, 58, 73};
+inline constexpr TilePos GENERATED_TILE_1_170_0{1, 59, 73};
+inline constexpr TilePos GENERATED_TILE_1_172_0{1, 11, 77};
+inline constexpr TilePos GENERATED_TILE_1_173_0{1, 10, 78};
+inline constexpr TilePos GENERATED_TILE_1_174_0{1, 11, 78};
+inline constexpr TilePos GENERATED_TILE_1_176_0{1, 102, 61};
+inline constexpr TilePos GENERATED_TILE_1_177_0{1, 101, 62};
+inline constexpr TilePos GENERATED_TILE_1_178_0{1, 102, 62};
 }
 namespace handler_impl {
 struct EmptyHandler {};
@@ -185,6 +185,8 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler open_chest(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler press_plate(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler quarry_hoist(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler read_town_notice(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -842,6 +844,14 @@ void dispatch_press_plate() {
     press_plate(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_quarry_hoist() {
+    return authored_handler<decltype(quarry_hoist(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_quarry_hoist() {
+    quarry_hoist(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_read_town_notice() {
     return authored_handler<decltype(read_town_notice(Tag<POS, STAGE>{}))>;
 }
@@ -1292,6 +1302,9 @@ struct Handler {
     }
     void press_plate() {
         handler_impl::dispatch_press_plate<POS, STAGE>();
+    }
+    void quarry_hoist() {
+        handler_impl::dispatch_quarry_hoist<POS, STAGE>();
     }
     void read_town_notice() {
         handler_impl::dispatch_read_town_notice<POS, STAGE>();

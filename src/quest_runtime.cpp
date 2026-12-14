@@ -85,6 +85,23 @@ template <std::size_t... I> constexpr FlagWatchTable make_flag_watch_table(std::
 constexpr FlagWatchTable PROGMEM FLAG_WATCHERS =
     make_flag_watch_table(std::make_index_sequence<QUEST_ID_LIMIT - 1>{});
 
+// The quests that any flag notifies: what every flag changing at once would leave pending. It lets
+// a scene or a battle that overwrote the quest workspace ask for everything again in one pass over
+// the quests, not one pass over the flags for each, which grows with every flag that is added.
+struct WatchedQuests {
+    uint8_t bits[QUEST_BYTES];
+};
+
+constexpr WatchedQuests make_watched_quests() {
+    WatchedQuests watched{};
+    for(uint16_t flag = 0; flag < FLAG_COUNT; ++flag)
+        for(uint8_t i = 0; i < QUEST_BYTES; ++i)
+            watched.bits[i] = (uint8_t)(watched.bits[i] | FLAG_WATCHERS.bits[flag][i]);
+    return watched;
+}
+
+constexpr WatchedQuests PROGMEM WATCHED_QUESTS = make_watched_quests();
+
 // A conversation calls only the quests whose Watch names that NPC. Each NPC's delivery is a fixed
 // sequence of direct calls, so an event never scans the catalog for subscribers at run time.
 template <NPC_ID NPC, QUEST_ID ID> void deliver_talk_to() {
@@ -512,8 +529,8 @@ void quest_reset() {
 
 void quest_resume_after_battle() {
     quest_reset();
-    for(uint16_t flag = 0; flag < FLAG_COUNT; ++flag)
-        quest_flag_changed((FLAG)flag);
+    for(uint8_t i = 0; i < QUEST_BYTES; ++i)
+        quest_workspace.pending[i] |= WATCHED_QUESTS.bits[i];
 }
 
 bool quest_saved_state_valid() {

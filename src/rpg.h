@@ -550,16 +550,18 @@ enum CUTSCENE : uint8_t {
     CUTSCENE_OPENING,
     CUTSCENE_MINE_MARK,
     CUTSCENE_RUIN_SLIME,
-    CUTSCENE_RUBBING,     // Alden copies a burned mark, wherever the traveler stands on it.
-    CUTSCENE_FORGING,     // Ulf forges the fang at the smithy's anvil.
+    CUTSCENE_RUBBING, // Alden copies a burned mark, wherever the traveler stands on it.
+    CUTSCENE_FORGING, // Ulf forges the fang at the smithy's anvil.
     CUTSCENE_BRIDGE,
     CUTSCENE_CROSSING,
     CUTSCENE_GIANT,
     CUTSCENE_MADNESS,
     CUTSCENE_KING_SLIME,
     CUTSCENE_BREAKOUT,
-    CUTSCENE_SLIME_AGAIN, // Malrec tries for a dragon at Venlor.
-    CUTSCENE_COPIES_TAKEN // Anselm takes the copies from his desk to the abbot.
+    CUTSCENE_SLIME_AGAIN,    // Malrec tries for a dragon at Venlor.
+    CUTSCENE_COPIES_TAKEN,   // Anselm takes the copies from his desk to the abbot.
+    CUTSCENE_CHAINS_DESCENT, // The cage carries the traveler down the quarry lift.
+    CUTSCENE_CHAINS_REUNION  // Marit is freed, and rides up to her brother.
 };
 // The cutscene that must play before exploration goes on, or CUTSCENE_NONE. It is asked after a
 // title screen or a load, while the screen is black, and after each exploration frame.
@@ -685,9 +687,17 @@ inline constexpr uint8_t FADE_STEPS = 8;
 void draw_fade(uint8_t step);
 void show_fade(uint8_t step);
 void fade_to_black();
+// Fades the world out, unless it already has: a screen that follows another at once begins from
+// black, so a battle that starts after a scene, or a scene after a battle, fades nothing twice.
 void fade_world_out();
 // Requires the destination cache, tiles and actors to be ready. Consumes transition button presses.
+// A caller that knows a scene or a battle follows at once leaves the world hidden instead, and
+// that screen begins from black. The exploration loop reveals a world that nothing took.
 void fade_world_in();
+// Whether the world has faded out and not yet faded back in, and a note that the screen is black
+// and the world not on it, as a scene leaves it.
+bool world_hidden();
+void world_hide();
 // One frame of the title screen. `ticks` counts frames and wraps at TITLE_CYCLE.
 void render_title(uint16_t ticks, uint8_t fade = 0);
 void render_pre_title(uint8_t step);

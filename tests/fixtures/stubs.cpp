@@ -33,6 +33,10 @@ bool reader_of_marks_talk(NPC_ID) {
 
 void story_jory_freed() {}
 
+void chains_hale_talk() {}
+
+void chains_hoist() {}
+
 void story_tower_cleared() {}
 
 void story_garrick_arrived() {}

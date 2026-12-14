@@ -15,6 +15,8 @@ struct EnemyPursuit {
 
 EnemyPursuit enemy_pursuit(NPC_ID id);
 void encounter_contact(NPC_ID id);
+// Whether a battle has been asked for and has not begun.
+bool encounter_pending();
 // The enemy whose battle or return-to-world scene is in progress.
 NPC_ID encounter_active_enemy();
 void encounter_restore();

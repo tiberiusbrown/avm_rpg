@@ -238,6 +238,80 @@ void rat_reply() {
 
 } // namespace bram
 
+namespace chains_below {
+
+bool offer() {
+    ::dialog_show(NPC_HALE, F("Shh. Do you hear that? Three knocks up the lift shaft. A pause. "
+                              "Three more."));
+    ::dialog_show(NPC_HALE, F("That's my sister Marit's signal. She rode the cage down an hour "
+                              "ago to see why the ore carts stopped, and she hasn't come up."));
+    ::dialog_show(NPC_HALE, F("It means \"come get me.\" She says it like an order, but I'm sure "
+                              "she means it nicely."));
+    return ::dialog_ask(NPC_HALE, F("I can't go. Somebody has to work the winch, and the last "
+                                    "time I let go of it, a cart left without me. Will you ride "
+                                    "the cage down and bring her up?"));
+}
+
+void accept() {
+    ::dialog_show(NPC_ALDEN, F("I'll go down and get her."));
+    ::dialog_show(NPC_HALE, F("Bless you. The hoist is east of the work yard. Face it, tell me "
+                              "you're ready, and I'll lower the cage. Mind the chains."));
+}
+
+void decline() {
+    ::dialog_show(NPC_HALE, F("Then I'll go on knocking back. Come and find me if you change "
+                              "your mind."));
+}
+
+void waiting() {
+    ::dialog_show(NPC_HALE, F("The hoist is east of the work yard. Face it, and I'll lower the "
+                              "cage. Three knocks is \"come get me.\" Two is \"I'm working on it.\""));
+}
+
+bool ride() {
+    return ::dialog_ask(NPC_NONE, F("Step into the cage? Hale will work the winch."));
+}
+
+void descent_ready() {
+    ::dialog_show(NPC_ALDEN, F("Ready, Hale!"));
+    ::dialog_show(NPC_HALE, F("Hold the bars, and don't touch the chains! I mean it, they're "
+                              "loud!"));
+}
+
+void descent_call() {
+    ::dialog_show(NPC_ALDEN, F("Marit? Marit, your brother sent me!"));
+}
+
+void reunion_arrive() {
+    ::dialog_show(NPC_MARIT, F("About time. I picked this lock ten minutes ago and have been "
+                               "sitting here ever since."));
+    ::dialog_show(NPC_ALDEN, F("Why not walk to the lift?"));
+    ::dialog_show(NPC_MARIT, F("Because the goblins were in the way. I'm stubborn, not stupid."));
+    ::dialog_show(NPC_ALDEN, F("They're not in the way now."));
+    ::dialog_show(NPC_MARIT, F("So I heard. Come on, before their friends turn up."));
+}
+
+void reunion_meet() {
+    ::dialog_show(NPC_HALE, F("Marit! You're alive!"));
+    ::dialog_show(NPC_MARIT, F("Of course I'm alive. Did you work the winch properly, or did you "
+                               "let go again?"));
+    ::dialog_show(NPC_HALE, F("Define \"let go.\""));
+}
+
+void reward() {
+    ::dialog_show(NPC_HALE, F("She's up, she's fed, and she's telling Brenna how the winch ought "
+                              "to be run. I owe you more than words."));
+    ::dialog_show(NPC_HALE, F("Take this apron. I wore it in the shaft until the goblins started "
+                              "throwing things. It has seen worse than you."));
+}
+
+void thanks() {
+    ::dialog_show(NPC_HALE, F("Marit said thank you. She has never said that before. I'm writing "
+                              "down the date."));
+}
+
+} // namespace chains_below
+
 namespace clear_the_mine {
 
 bool offer() {

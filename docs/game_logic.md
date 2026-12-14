@@ -2,7 +2,7 @@
 
 **Save format:** `SAVE_VERSION = 50`
 
-**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, The Reader of Marks, Clear the Mine, The Lost Explorer, Cold Iron, Rubbings, The Fallen Brother, Beneath Stonehaven, The Fifth Seal, A Shorter Road, The Hollow Mountain, The Last Crossing, and Malrec's Madness.
+**Implemented quests:** Go Home, Eliza's Giant Rat, Trouble Close to Home, The Missing Watchman, The Reader of Marks, Clear the Mine, The Chains Below, The Lost Explorer, Cold Iron, Rubbings, The Fallen Brother, Beneath Stonehaven, The Fifth Seal, A Shorter Road, The Hollow Mountain, The Last Crossing, and Malrec's Madness.
 
 ## 0. Purpose and authority
 
@@ -118,7 +118,7 @@ means no identity.
 | `NPC_GARRICK` | 21 | Fixed character, sprite row 5, step period 2 | The first companion. Absent until `FLAG_WATCHMAN_STARTED`; then the first of these whose condition holds: `GarrickHomeSite` (`WATCHMAN_REPORTED`), `GarrickBesideBridge` (`RUINS_SEEN`), `GarrickRuins` (`GARRICK_AT_RUINS`), `GarrickOutsideTower` (`GARRICK_LEADING`), `GarrickShelter` (`WATCHMAN_STARTED`). Walks between them where he can be seen (§2.6). Recruitment replaces the resident with a follower at the same position. Dismissal restores the residence policy |
 | `NPC_BRENNA` | 22 | Fixed character, standing, sprite row 9 | `BrennaPost`, at the table of the miners' dwelling. She gives Clear the Mine and can join after the report. She returns to her post after dismissal (§2.7) |
 | `NPC_TOBIN` | 23 | Fixed character, wandering, sprite row 3 | `MinerTobinPost`, outside the miners' dwelling. Tells of the mine and sends the traveler to Brenna (§3) |
-| `NPC_HALE` | 24 | Fixed character, wandering, sprite row 6 | `MinerHalePost`, outside the miners' dwelling. As Tobin |
+| `NPC_HALE` | 24 | Fixed character, wandering, sprite row 6 | `MinerHalePost`, outside the miners' dwelling. As Tobin, and gives The Chains Below (§2.19) |
 | `NPC_NESSA` | 25 | Fixed character, wandering, leash 0 across and one tile up and down, sprite row 32, step period 2 | `NessaByRoad` while `FLAG_WATCHMAN_REPORTED && !FLAG_EXPLORER_STARTED`, standing and facing west; otherwise `NessaPost`, pacing outside the barn. Gives The Lost Explorer (§2.8) |
 | `NPC_JORY` | 26 | Fixed character, standing, sprite row 33, step period 2 | The explorer and third companion. `JoryCell`, in the sunken hall, until `FLAG_EXPLORER_THANKED`; then `JoryHomeSite`, in his own house. Recruitment and dismissal as Garrick's (§2.8) |
 | `NPC_OSWIN` | 27 | Fixed character, standing, sprite row 36 | `OswinChurchDoor`. Abbot of the abbey (§7.15) |
@@ -150,8 +150,9 @@ means no identity.
 | `NPC_IVEN` | 53 | Fixed character, standing, sprite row 2, portrait [2, 3] | `IvenOffice` in the tollkeeper's office. Keeps the key (§2.13) |
 | `NPC_TAMSIN` | 54 | Fixed, sprite row 12, portrait [6, 1] | Work yard, west bank, then boatwright's (§2.15) |
 | `NPC_SELLA` | 55 | Fixed, sprite row 14, portrait [14, 2] | Lake path, then old mine (§2.14) |
+| `NPC_MARIT` | 56 | Fixed, standing, sprite row 9, portrait [9, 1] | Hale's sister. A named speaker in the two scenes of §2.19, never placed on a map: her policy is `NO_LOCATION`, as the player's is |
 
-`NPC_ID_LIMIT = 56`. Enemy identities start at 56. Identities 224–255 are reserved for manually
+`NPC_ID_LIMIT = 57`. Enemy identities start at 57. Identities 224–255 are reserved for manually
 managed static objects in the live pool.
 
 The keepers, guests and villagers are **fixed characters**: they never yield to the player. A
@@ -196,8 +197,9 @@ frame casts at most one actor, only off screen.
 | `QUEST_HOLLOW_MOUNTAIN` | 14 | `src/quests/hollow_mountain.h` | `FLAG_BRAM_WARNED` |
 | `QUEST_LAST_CROSSING` | 15 | `src/quests/last_crossing.h` | `FLAG_EDDA_PLAN` |
 | `QUEST_MADNESS` | 16 | `src/quests/madness.h` | `FLAG_PIE` |
+| `QUEST_CHAINS_BELOW` | 17 | `src/quests/chains_below.h` | `FLAG_CHAINS_REPORTED` |
 
-`QUEST_ID_LIMIT = 17`. The Journal lists the tracked quest first, then the other active quests,
+`QUEST_ID_LIMIT = 18`. The Journal lists the tracked quest first, then the other active quests,
 then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
@@ -325,9 +327,12 @@ The world flag indices are for save format 50.
 | 301 | `FLAG_PIE` | Talk to Eliza at home | Requires `CIRCLE_BROKEN`. Completes §2.18 |
 | 302 | `FLAG_VENLOR_OPEN` | Unlock Venlor's keep | Requires `EDDA_PLAN` |
 | 303 | `FLAG_CAMP_TRACKS` | Inspect the camp remains, either set of prints, or the stump without Garrick in the party | Pending account at home (§7.9). Clears when Garrick tells it |
+| 304 | `FLAG_CHAINS_STARTED` | Say yes to Hale's request (`quest_start`) | Starts §2.19. Lets the hoist take the traveler down |
+| 305 | `FLAG_CHAINS_CLEAR` | Defeat spawn 55, the goblins below the lift: this is its defeat bit | Requires `CHAINS_STARTED`. Asks for `CUTSCENE_CHAINS_REUNION` |
+| 306 | `FLAG_CHAINS_REPORTED` | Hale gives the traveler the apron | Requires `CHAINS_CLEAR`. Completes §2.19 |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 138`,
-`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 304`. The flag set occupies 38 bytes.
+`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 307`. The flag set occupies 39 bytes.
 Bit 303 was required to be zero in earlier version 50 saves. Those load with no account pending.
 An earlier build will reject a save while this bit is set.
 The mine's skeleton, goblins, and rats are spawns 30, 31, and 32 (bits 152, 153, and 164).
@@ -378,7 +383,7 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current development format, 50. Earlier saves are rejected. Venlor adds two flag bytes (333 saved bytes).
+  current development format, 50. Earlier saves are rejected. Venlor adds two flag bytes (333 saved bytes). The Chains Below adds a third: three flags, the defeat slot of spawn 55 and `NPC_MARIT`, which moves every enemy identity up by one (334 saved bytes). The version stays 50, because the format is still in development: the changed byte count rejects a save from before.
   In format 49 the defense used two reserved
   defeat slots and three spare bits. In format 48, the five mine flags grew the
   record to 331 bytes. The three mine encounters used reserved defeat slots. In format 47,
@@ -542,8 +547,8 @@ The choice is permanent. Level, HP, AP and perks are unchanged.
 
 `story_cutscene_due()` names the cutscene that must play, from saved facts. It is asked while the
 screen is black after the title or a load, after each exploration frame, and after each conversation
-or other press of A; one that comes due during play shows any waiting quest panels, fades the world
-out, plays, and fades the world back in. A cutscene's own scene never changes the saved game: the
+or other press of A; one that comes due during play waits for the next frame, shows any waiting quest panels, fades the world
+out, plays, and fades the world back in. The wait keeps the frame that found the scene and the fade out apart: together they come close to the frame budget. A cutscene's own scene never changes the saved game: the
 player's area, position and tick counter are as before, and it draws its own random numbers. A
 cutscene records nothing by itself, so each one's due predicate must become false by a story fact.
 
@@ -554,6 +559,20 @@ or has been skipped, `cutscene_play` calls `story_cutscene_played`, which clears
 the scene's own fact once the world and its quests are whole again. A skipped scene therefore leaves
 the story where it would have taken it. The flag is never saved while it stands: the scene follows
 the frame or conversation that set it, before another press can open the menu.
+
+**Screens follow one another from black.** The world fades out once, when a scene or a battle takes
+the screen, and fades in once, when none is left. A scene always ends on black, so a battle that it
+starts begins from that black, and a scene that follows a battle begins from the black that the
+battle leaves: the world does not fade in between and fade out again. `fade_world_out` does nothing
+for a world that is already hidden. `reveal_exploration` (after a scene), `finish_victory` (after a
+battle) and the arrival after a teleport leave the world hidden while a scene is asked for
+(`FLAG_CUTSCENE_PENDING`) or a battle is waiting, and `play_due_scenes` in `src/screens.cpp` runs
+the scenes and battles that are due one after another. The exploration loop reveals a world that
+nothing took, and quest panels and level-up notices reveal it before they show. A victory hook that
+asks for a scene must ask in `victory`, which runs before the reveal; `after_victory` runs once the
+world is back, and is for what the traveler says over it. The Chains Below's reunion asks in
+`victory`. A scene that a handler asks for on the frame after an arrival, such as King Slime's, still
+follows a revealed world.
 
 During cutscene animation, B reveals the B button and **Skip** in the bottom-left corner for three
 seconds. Release B and press it again during that window to cut to black and resume with the normal
@@ -575,6 +594,8 @@ itself, and the prompt stays hidden during dialog while its timer runs.
 | `CUTSCENE_GIANT` | Same bank after the first victory | Accept Bram’s second prompt | `src/logic/cutscene_crossing.cpp` |
 | `CUTSCENE_MADNESS` | `AREA_RITUAL` with the pending bit | Use the center of the circle before beating the dragon | `src/logic/cutscene_madness.cpp` |
 | `CUTSCENE_COPIES_TAKEN` | `FLAG_CUTSCENE_PENDING` in the abbey's rooms | Brother Anselm, after the reward (§2.10) | `src/logic/cutscene_copies.cpp` |
+| `CUTSCENE_CHAINS_DESCENT` | Pending outdoors within one tile of `QuarryHoist`, `FLAG_CHAINS_STARTED` set and `FLAG_CHAINS_CLEAR` clear | Say yes at the hoist (§2.19). Playing or skipping starts encounter 55 | `src/logic/cutscene_chains.cpp` |
+| `CUTSCENE_CHAINS_REUNION` | The same place with `FLAG_CHAINS_CLEAR` set | Victory over the goblins below (§2.19) | `src/logic/cutscene_chains.cpp` |
 
 What each scene records, in `story_cutscene_played`: the rubbing sets the flag of the mark that the
 traveler stands on, which `rubbings_site_here` names; the forging sets `FLAG_COLD_IRON_FORGED`; the
@@ -1028,6 +1049,62 @@ during exploration, including after returning from battle.
    bridge gains `SolesBoard`, even if built later. Talking to Eliza gives **100 XP
    per member** once. Exploration and side quests remain available.
 
+### 2.19 `QUEST_CHAINS_BELOW` — The Chains Below
+
+Logic: `src/quests/chains_below.cpp`, `src/logic/cutscene_chains.cpp`; words:
+`assets/dialog/chains_below.md`. Giver: Hale, at `MinerHalePost` outside the miners' dwelling, beyond
+the landslide (§7.10), so the quest comes after the stone guardian in practice. No flag
+prerequisite. His sister Marit is `NPC_MARIT`, who speaks only in the reunion scene and is never
+placed on a map. The quest has no map of its own: both scenes borrow the southern mine (§7.13) as a
+backdrop, and the fight below the lift is an actorless encounter on the cave boards (§6.3).
+
+| State or transition | Requirements | Action / result |
+|---|---|---|
+| Start | Talk to Hale before `CHAINS_STARTED` | His usual lines (§2.7), then `offer` and a yes/no choice. Yes: `accept`; `quest_start` and `quest_select`; set `FLAG_CHAINS_STARTED`. No: `decline`, and the offer repeats |
+| Waiting | Talk to Hale after the start, before `CHAINS_CLEAR` | One line (`waiting`) |
+| The hoist, before | Press A facing `QuarryHoist`, the base of the hoist in the quarry, before the start | The text `hoist` |
+| The descent | Press A facing `QuarryHoist` after the start, before `CHAINS_CLEAR` | `ride`, a yes/no choice. Yes: set `FLAG_CUTSCENE_PENDING`; `CUTSCENE_CHAINS_DESCENT` follows. No: nothing happens |
+| The fight | The descent scene has played or been skipped | `story_cutscene_played` starts spawn 55 by `encounter_contact`. Victory sets `FLAG_CHAINS_CLEAR` (its defeat bit) and, in `chains_victory`, `FLAG_CUTSCENE_PENDING`. A defeat sets nothing: the hoist offers the ride again |
+| The reunion | `CHAINS_CLEAR` and pending, within one tile of `QuarryHoist` | `CUTSCENE_CHAINS_REUNION` follows the battle. It clears the pending flag and records nothing |
+| The hoist, after | Press A facing `QuarryHoist` after `CHAINS_CLEAR` | The text `hoist_empty` |
+| The apron | Talk to Hale after `CHAINS_CLEAR`, before `CHAINS_REPORTED` | Set `FLAG_CHAINS_REPORTED`; `reward`; the reward, whose panels show as soon as he has spoken; `ITEM_RIVETED_APRON` if it is not owned, with its text; `thanks` |
+| After | Talk to Hale after `CHAINS_REPORTED` | His usual lines (§2.7); no state changes |
+
+**The descent scene.** The scenes show what happens and do not narrate it: nothing is spoken but
+people's own words, and the goblins and the brute never speak. At the hoist the traveler tells Hale
+that they are ready, steps onto the lift, and faces the shaft while Hale walks the winch bar to and
+fro with the chain rattling, and the scene fades. In the mine at `ChainsCage`, the foot of the
+shaft, the cage comes down its chain with the traveler in the left half and lands in a burst of
+dust. The traveler calls out for Marit, and a chain rattles. Two goblins walk in from the left and
+the right and a brute comes down from the dark beside the chain, a step at a time, while the
+traveler turns to each. Playing or skipping it starts spawn 55 (a brute and two goblins, cave
+boards). The cage and the pile of chain in the reunion are drawn pieces, `CAGE_ROW` and
+`CHAIN_PILE_ROW` in `src/cutscene.h`, like the dragon. It is one lift, so it is one size in both
+scenes: a floor plate for two, which the traveler leaves half empty on the way down. The creatures
+are the brute and goblin rows of the actor sheet (25 and 26), cast only for this scene.
+
+**The reunion scene.** In the mine at `ChainsCell`, four tiles above `ChainsCage` in the same
+column, Marit paces beside the chain that she has slipped, with a pile of chain and an open padlock
+at her feet, and the traveler walks in from the south. She went down an hour ago and picked the
+lock ten minutes ago. The two speak. The camera follows them down
+to the same cage, and it carries them up out of the picture. At the hoist, a puff
+of dust, and Hale runs in from four tiles west while the two speak. Alden, Hale and Marit use actor
+rows 0, 6 and 9.
+
+- **Objectives:** "Ride the quarry lift down", then "Tell Hale that Marit is safe" once the goblins
+  are beaten.
+- **Markers:** `QuarryHoist` until the goblins are beaten, then Hale at `MinerHalePost`.
+- **Reward:** 22 XP per party member and 18 G, once, and `ITEM_RIVETED_APRON` if it is not owned
+  already (a notice, "You received a Riveted Apron!", follows the panels).
+- **Invariants:** `CHAINS_REPORTED => CHAINS_CLEAR => CHAINS_STARTED`. A load rejects a save that
+  violates either.
+- **Debug starts:** `DEBUG_START_CHAINS_OFFER` (facing Hale, who has not asked),
+  `DEBUG_START_CHAINS_HOIST` (facing the hoist, the quest taken and selected) and
+  `DEBUG_START_CHAINS_REPORT` (facing Hale, with the goblins beaten). All three start a level 5
+  Alden with Charge and Reach, the Hunter's Blade, Leather Jerkin and Moon Shard, Garrick along at
+  level 1, five potions, two elixirs and a revive: the party that wins the fight in §6.3 every
+  time (`docs/content_authoring.md#debug-starts`).
+
 ## 3. NPC conversations and signs
 
 | Target | Result |
@@ -1037,7 +1114,8 @@ during exploration, including after returning from battle.
 | Garrick | §2.6 |
 | Brenna | §2.7 |
 | Nessa, Jory | §2.8 |
-| Tobin, Hale | Three lines each by the state of Clear the Mine (§2.7). Hale adds the cart story when pending (§7.10). Tobin also answers a traveler sent by Ulf (§2.9) |
+| Tobin, Hale | Three lines each by the state of Clear the Mine (§2.7). Hale adds the cart story when pending (§7.10), and after them gives The Chains Below (§2.19). Tobin also answers a traveler sent by Ulf (§2.9) |
+| `QuarryHoist` | §2.19 |
 | Ulf | §2.9 |
 | Edda | §2.11, then §2.10 |
 | Joss, Hesper, Lowen, Pell, Dara, Corin | §2.11. Before Bram's request, a few words (the same beats), and nothing is learned |
@@ -1234,6 +1312,7 @@ sells all four (§4.4), and what is bought before then waits until the menu open
 | The Missing Watchman | 15 XP per member and 30 G | Once |
 | Cold Iron | 25 XP per member, 40 G and `ITEM_IRON_FANG` | Once |
 | The Reader of Marks | 15 XP per member and 25 G | Once |
+| The Chains Below | 22 XP per member, 18 G and `ITEM_RIVETED_APRON` | Once |
 | Rubbings | 30 XP per member and 60 G | Once |
 | Countryside chest | 15 G and `ITEM_HUNTERS_BLADE` | Once |
 | Lights-out cave chest | 20 G and `ITEM_LEATHER_JERKIN` | Once |
@@ -1623,21 +1702,21 @@ The live unit's AP byte packs AP in bits 0–2, the marked row plus one in bits 
 ### 6.3 Authored map encounters (catalog order is save-sensitive)
 
 The catalog is `VillageEnemies`, `SouthRoadEnemies`, `StoneGuardianEnemies`, `CountrysideEnemies`,
-`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, `UndercroftEnemies`, `BridgeEnemies`, `HollowEnemies`, `SealEnemies`, `CrossingEnemies`, and `VenlorEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
+`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, `UndercroftEnemies`, `BridgeEnemies`, `HollowEnemies`, `SealEnemies`, `CrossingEnemies`, `VenlorEnemies`, and `ChainsEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
 Except where listed, battles use the world boards. Victory gives the ordinary rewards from §6.1.
 
 | Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
 |---|---|---|---|---|
-| **0 / 56** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
-| **1 / 57** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
-| **2 / 58** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
-| **3 / 59** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
-| **4 / 60** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
-| **5 / 61** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
-| **6 / 62** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
-| **7 / 63** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
-| **8 / 64** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
-| **9 / 65** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
+| **0 / 57** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
+| **1 / 58** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
+| **2 / 59** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
+| **3 / 60** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
+| **4 / 61** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
+| **5 / 62** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
+| **6 / 63** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
+| **7 / 64** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
+| **8 / 65** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
+| **9 / 66** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
 
 The following encounters are available with `FLAG_TROUBLE_REPORTED` north of the Stone Guardian
 and with `FLAG_STONE_GUARDIAN_DEFEATED` to the south. All use `RESPAWN_REMEMBER`. Each has one map
@@ -1648,43 +1727,43 @@ actor, using the sprite of the first enemy listed. It moves at `SPEED_NORMAL` an
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **10 / 66** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
-| **11 / 67** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
-| **12 / 68** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
-| **13 / 69** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
-| **14 / 70** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
-| **15 / 71** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
-| **16 / 72** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
-| **17 / 73** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
-| **18 / 74** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
-| **19 / 75** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
-| **20 / 76** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
-| **21 / 77** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
-| **22 / 78** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
-| **23 / 79** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
-| **24 / 80** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
-| **25 / 81** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
-| **26 / 82** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
-| **27 / 83** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
-| **28 / 84** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
-| **29 / 85** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
+| **10 / 67** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
+| **11 / 68** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
+| **12 / 69** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
+| **13 / 70** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
+| **14 / 71** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
+| **15 / 72** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
+| **16 / 73** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
+| **17 / 74** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
+| **18 / 75** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
+| **19 / 76** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
+| **20 / 77** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
+| **21 / 78** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
+| **22 / 79** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
+| **23 / 80** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
+| **24 / 81** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
+| **25 / 82** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
+| **26 / 83** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
+| **27 / 84** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
+| **28 / 85** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
+| **29 / 86** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
 
 The southern mine's three encounters (§7.13) are available from the start of the game, all with
 `RESPAWN_NEVER`, and use the cave boards (`BATTLEFIELDS_CAVE`). Each has one map actor.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **30 / 86** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
-| **31 / 87** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
-| **32 / 88** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
+| **30 / 87** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
+| **31 / 88** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
+| **32 / 89** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
 
 The sunken hall's two spiders (§7.14) are one group: one battle against `ENEMY_GIANT_SPIDER` ×2 on
 the dungeon boards (`BATTLEFIELDS_DUNGEON`), `RESPAWN_NEVER`. Both actors chase.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **33 / 89** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
-| **34 / 90** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
+| **33 / 90** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
+| **34 / 91** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
 
 Spawn 35 is the duel with Voss (§6.5). It has no map actor and is never available as an encounter
 of its own: `veteran_talk` starts it by `encounter_contact`. Spawn 36 is the creatures of the
@@ -1693,28 +1772,31 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **35 / 91** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
-| **36 / 92** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
-| **37 / 93** | `RuinsMark` | No map actor, triggered by the ruin scene (§2.6), `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, world boards |
-| **38 / 94** | `MalrecCellarSlime` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, dungeon boards |
-| **39 / 95** | `MalrecCellarEye` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_FLOATING_EYE` ×1, dungeon boards |
-| **40 / 96** | `UndercroftRat` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Three giant rats, dungeon boards |
-| **41 / 97** | `UndercroftGhost` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost and giant bat, dungeon boards |
-| **42 / 98** | `TimberBeetles` | `FLAG_SEAL_MAP_READ`, wanders 16x16 pixels, `RESPAWN_NEVER` | Two giant beetles, world boards |
-| **43 / 99** | `HollowBats` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Giant bat, mushroom, and giant beetle, cave boards |
-| **44 / 100** | `HollowGhost` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost, snake, and slime, cave boards |
-| **45 / 101** | `SealChamberKing` | Actorless after Malrec's scene, `RESPAWN_NEVER` | King Slime, dungeon boards (§2.16) |
-| **46 / 102** | `BarnLaneBat` | Wanders after the alarm, `RESPAWN_NEVER` | Giant bat, giant rat and mushroom |
-| **47 / 103** | `CrossingWave` | Actorless, `RESPAWN_NEVER` | Brute, snake and up to two others (§2.17) |
-| **48 / 104** | `CrossingGiant` | Actorless, `RESPAWN_NEVER` | Stone giant and optional giant bat (§2.17) |
-| **49 / 105** | `BanquetRats` | Wanders after the statues align | Four giant rats |
-| **50 / 106** | `LooseMonsters` | Wanders after the banquet | Ghost, zombie, and giant spider |
-| **51 / 107** | `FirstSummons` | Actorless | Mushroom, brute, and giant bat |
-| **52 / 108** | `SecondSummons` | Actorless | Floating eye, snake, and giant beetle |
-| **53 / 109** | `WizardDuel` | Actorless | Malrec |
-| **54 / 110** | `LastDragon` | Actorless | Dragon |
+| **35 / 92** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
+| **36 / 93** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
+| **37 / 94** | `RuinsMark` | No map actor, triggered by the ruin scene (§2.6), `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, world boards |
+| **38 / 95** | `MalrecCellarSlime` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, dungeon boards |
+| **39 / 96** | `MalrecCellarEye` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_FLOATING_EYE` ×1, dungeon boards |
+| **40 / 97** | `UndercroftRat` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Three giant rats, dungeon boards |
+| **41 / 98** | `UndercroftGhost` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost and giant bat, dungeon boards |
+| **42 / 99** | `TimberBeetles` | `FLAG_SEAL_MAP_READ`, wanders 16x16 pixels, `RESPAWN_NEVER` | Two giant beetles, world boards |
+| **43 / 100** | `HollowBats` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Giant bat, mushroom, and giant beetle, cave boards |
+| **44 / 101** | `HollowGhost` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost, snake, and slime, cave boards |
+| **45 / 102** | `SealChamberKing` | Actorless after Malrec's scene, `RESPAWN_NEVER` | King Slime, dungeon boards (§2.16) |
+| **46 / 103** | `BarnLaneBat` | Wanders after the alarm, `RESPAWN_NEVER` | Giant bat, giant rat and mushroom |
+| **47 / 104** | `CrossingWave` | Actorless, `RESPAWN_NEVER` | Brute, snake and up to two others (§2.17) |
+| **48 / 105** | `CrossingGiant` | Actorless, `RESPAWN_NEVER` | Stone giant and optional giant bat (§2.17) |
+| **49 / 106** | `BanquetRats` | Wanders after the statues align | Four giant rats |
+| **50 / 107** | `LooseMonsters` | Wanders after the banquet | Ghost, zombie, and giant spider |
+| **51 / 108** | `FirstSummons` | Actorless | Mushroom, brute, and giant bat |
+| **52 / 109** | `SecondSummons` | Actorless | Floating eye, snake, and giant beetle |
+| **53 / 110** | `WizardDuel` | Actorless | Malrec |
+| **54 / 111** | `LastDragon` | Actorless | Dragon |
+| **55 / 112** | `ChainsCell` | Actorless, `RESPAWN_NEVER` | Brute and two goblins, cave boards (§2.19) |
 
 Spawns 49–53 use the random dungeon boards. Spawn 54 uses the ritual circle. All six use `RESPAWN_NEVER`.
+Spawn 55 is the fight below the quarry lift (§2.19). It has no map actor: `CUTSCENE_CHAINS_DESCENT`
+starts it by `encounter_contact` when the scene ends, and its defeat bit is `FLAG_CHAINS_CLEAR`.
 
 Careful-player win rates for the spiders on the dungeon boards, from `tools/simulate_balance.py
 --enemies giant_spider+giant_spider --fields
@@ -1728,8 +1810,15 @@ over every class pair of a lone Alden at level 4: with the Hunter's Blade and Le
 skeleton 100%, the goblins 93% and the rats 80%; with no equipment, 100%, 62% and 38%. With
 Garrick at level 1, every state wins every fight.
 
+The fight below the quarry lift (spawn 55) is a brute and two goblins on those boards. From
+`tools/simulate_balance.py --enemies brute+goblin+goblin` with the same fields, a lone level 5
+Alden with the Hunter's Blade, Leather Jerkin and Moon Shard wins 22% of games as a mean over every
+class pair, with the perk ranks of the debug starts (movement 0, attack 2). With Charge and Reach
+that is 17 games in 20. With Garrick at level 1 the mean is 99%, no pair is below 90%, and Charge
+and Reach win every game.
+
 A **group** fights as one battle whichever member is met: victory sets every member's defeat bit and
-removes all of them (`defeat_enemy_group`). The save reserves 55 defeat bits in six ranges in
+removes all of them (`defeat_enemy_group`). The save reserves 56 defeat bits in seven ranges in
 §1.4. A battle begins when
 a hostile actor comes within a tile of the player: its position and the player's differ by at most
 16 pixels (`ENEMY_CONTACT_RANGE`) along both axes, whichever of the two moved. A solid tile between

@@ -133,6 +133,11 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
                 return CUTSCENE_BRIDGE;
             if(game.player_is_in_region(positions::MineMarkingSightRegion))
                 return CUTSCENE_MINE_MARK;
+            constexpr auto hoist = positions::QuarryHoist;
+            constexpr TileRegion lift{{hoist.area, hoist.x - 1, hoist.y - 1}, 3, 3};
+            if(game.get_flag(FLAG_CHAINS_STARTED) && game.player_is_in_region(lift))
+                return game.get_flag(FLAG_CHAINS_CLEAR) ? CUTSCENE_CHAINS_REUNION
+                                                        : CUTSCENE_CHAINS_DESCENT;
             if(game.get_flag(FLAG_GARRICK_AT_RUINS) && !game.get_flag(FLAG_RUINS_SEEN) &&
                npc_find(NPC_GARRICK))
                 return CUTSCENE_RUIN_SLIME;
@@ -170,6 +175,8 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + KING_SLIME_SPAWN));
     else if(scene == CUTSCENE_RUIN_SLIME)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + RUIN_SLIME_SPAWN));
+    else if(scene == CUTSCENE_CHAINS_DESCENT)
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + CHAINS_SPAWN));
     else if(scene == CUTSCENE_RUBBING)
         rubbings_copied_here();
     else if(scene == CUTSCENE_FORGING)

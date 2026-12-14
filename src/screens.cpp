@@ -628,6 +628,9 @@ __attribute__((noinline)) void class_choice_screen() {
 RPG_NOINLINE static void show_quest_notices() {
     QuestNotice notice;
     while(quest_take_notice(notice)) {
+        // The panel lies over the world, which a hidden one first fades in.
+        if(world_hidden())
+            fade_world_in();
         input_wait_frame();
         rpg_render_world();
         render_quest_notice(notice);
@@ -641,6 +644,8 @@ RPG_NOINLINE static void show_quest_notices() {
 }
 
 RPG_NOINLINE static void show_quest_level_ups(LevelUpNotice notice) {
+    if(world_hidden())
+        fade_world_in();
     rpg_render_world();
     render_level_up_notice(F("LEVEL UP"), notice);
     avm_display(false);
@@ -737,19 +742,35 @@ __attribute__((noinline)) void reveal_exploration() {
     RPG_QA_MARK(rpg_qa_frame_transition());
     bool teleported = update_visible_world(0, false);
     music_play_area();
-    // A teleport reveals its own scene.
-    if(!teleported)
+    // A teleport reveals its own scene. A battle or a scene that follows at once begins from the
+    // black that the scene left, and the exploration loop reveals the world if nothing takes it.
+    if(!teleported && !encounter_pending() && !game.get_flag(FLAG_CUTSCENE_PENDING))
         fade_world_in();
 }
 
 // A cutscene that comes due during play takes the screen between frames.
 static RPG_NOINLINE void play_cutscene_from_exploration(CUTSCENE scene) {
+    // The frame that found the scene is over. Its world work and the fade out together come close
+    // to a frame's budget, so the fade out starts on the next one.
+    input_wait_frame();
     // Waiting quest panels show now: the cutscene takes over the workspace that holds them.
     dialog_close();
     show_quest_updates();
     fade_world_out();
     cutscene_play(scene);
     reveal_exploration();
+}
+
+// A scene that comes due, the battle that it starts, and the scene that follows that battle go on
+// one after another. Each begins from the black that the last one left, so the world fades back in
+// only when none is left. Inlined, because the stack below explore is at its limit.
+static inline __attribute__((always_inline)) PLAY_EXIT play_due_scenes() {
+    while(CUTSCENE scene = story_cutscene_due()) {
+        play_cutscene_from_exploration(scene);
+        if(PLAY_EXIT exit = encounter_run(); exit != PLAY_CONTINUE)
+            return exit;
+    }
+    return PLAY_CONTINUE;
 }
 
 __attribute__((noinline)) PLAY_EXIT explore() {
@@ -759,6 +780,9 @@ __attribute__((noinline)) PLAY_EXIT explore() {
         dialog_close();
         if(story_class_choice_due())
             class_choice_screen();
+        // A world kept hidden for a scene or a battle that did not come is revealed now.
+        if(world_hidden())
+            fade_world_in();
         show_quest_updates();
         input_wait_frame();
         uint8_t pressed = input_pressed();
@@ -798,11 +822,8 @@ __attribute__((noinline)) PLAY_EXIT explore() {
             if(PLAY_EXIT exit = encounter_run(); exit != PLAY_CONTINUE)
                 return exit;
             // A conversation may ask for a scene, which follows at once, before the next press.
-            if(CUTSCENE scene = story_cutscene_due()) {
-                play_cutscene_from_exploration(scene);
-                if(PLAY_EXIT exit = encounter_run(); exit != PLAY_CONTINUE)
-                    return exit;
-            }
+            if(PLAY_EXIT exit = play_due_scenes(); exit != PLAY_CONTINUE)
+                return exit;
             input_sync();
             continue;
         }
@@ -830,10 +851,7 @@ __attribute__((noinline)) PLAY_EXIT explore() {
             return exit;
         if(remember && !game.remember_timer)
             world_remembers();
-        if(CUTSCENE scene = story_cutscene_due()) {
-            play_cutscene_from_exploration(scene);
-            if(PLAY_EXIT exit = encounter_run(); exit != PLAY_CONTINUE)
-                return exit;
-        }
+        if(PLAY_EXIT exit = play_due_scenes(); exit != PLAY_CONTINUE)
+            return exit;
     }
 }

@@ -190,6 +190,43 @@ RPG_NOINLINE static void draw_king(int16_t x, int16_t y) {
         avm_draw_filled_rect_white(x + dx, y - 5, 3, 4);
 }
 
+// A lift cage seen from above: a black floor plate inside iron rails, with bars along its far
+// side, hanging from a chain that climbs to the top of the view. The plate fits two travelers side
+// by side, from the tile at `x` to the next. The chain shows only while the cage is in the view, so
+// a cage that waits below it hangs no chain across the scene.
+RPG_NOINLINE static void draw_cage(int16_t x, int16_t y) {
+    constexpr int16_t width = 38;
+    int16_t const left = (int16_t)(x - 3), top = (int16_t)(y - 5);
+    int16_t const chain = (int16_t)(left + width / 2);
+    if(top > 0 && top < CUTSCENE_VIEW_HEIGHT) {
+        avm_draw_filled_rect_black(chain - 2, 0, 5, top);
+        avm_draw_filled_rect_white(chain - 1, 0, 1, top);
+        avm_draw_filled_rect_white(chain + 1, 0, 1, top);
+        for(int16_t rung = (int16_t)(top - 4); rung > 0; rung = (int16_t)(rung - 8))
+            avm_draw_filled_rect_white(chain - 1, rung, 3, 1);
+    }
+    avm_draw_filled_rect_black(left - 1, top - 1, width + 2, 25);
+    avm_draw_filled_rect_white(left, top, width, 2);
+    avm_draw_filled_rect_white(left, (int16_t)(top + 21), width, 2);
+    avm_draw_filled_rect_white(left, top, 2, 23);
+    avm_draw_filled_rect_white((int16_t)(left + width - 2), top, 2, 23);
+    for(int16_t bar = (int16_t)(left + 6); bar < left + width - 4; bar = (int16_t)(bar + 6))
+        avm_draw_filled_rect_white(bar, (int16_t)(top + 2), 1, 6);
+}
+
+// A loose string of chain, ending in an open padlock.
+RPG_NOINLINE static void draw_chain_pile(int16_t x, int16_t y) {
+    for(uint8_t link = 0; link < 4; ++link) {
+        int16_t lx = (int16_t)(x + 1 + link * 3), ly = (int16_t)(y + 9 + (link & 1) * 2);
+        avm_draw_filled_rect_white(lx, ly, 4, 3);
+        avm_draw_filled_rect_black((int16_t)(lx + 1), (int16_t)(ly + 1), 2, 1);
+    }
+    avm_draw_filled_rect_white((int16_t)(x + 12), (int16_t)(y + 8), 1, 2);
+    avm_draw_filled_rect_white((int16_t)(x + 12), (int16_t)(y + 8), 3, 1);
+    avm_draw_filled_rect_white((int16_t)(x + 11), (int16_t)(y + 10), 5, 4);
+    avm_draw_filled_rect_black((int16_t)(x + 13), (int16_t)(y + 11), 1, 2);
+}
+
 // The actors from the back of the scene to the front, so a lower actor covers a higher one.
 RPG_NOINLINE static void draw_cast(Camera view) {
     uint8_t order[CUTSCENE_ACTORS];
@@ -216,6 +253,14 @@ RPG_NOINLINE static void draw_cast(Camera view) {
         }
         if(shown.row == KING_SLIME_ROW) {
             draw_king(shown.x - view.x, shown.y - view.y);
+            continue;
+        }
+        if(shown.row == CAGE_ROW) {
+            draw_cage((int16_t)(shown.x - view.x), (int16_t)(shown.y - view.y));
+            continue;
+        }
+        if(shown.row == CHAIN_PILE_ROW) {
+            draw_chain_pile((int16_t)(shown.x - view.x), (int16_t)(shown.y - view.y));
             continue;
         }
         Actor actor{shown.x, shown.y, shown.facing,
@@ -460,6 +505,10 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
         case CUTSCENE_COPIES_TAKEN:
             finished = cutscene_copies_taken();
             break;
+        case CUTSCENE_CHAINS_DESCENT:
+        case CUTSCENE_CHAINS_REUNION:
+            finished = cutscene_chains(scene == CUTSCENE_CHAINS_REUNION);
+            break;
         default:
             break;
     }
@@ -470,6 +519,8 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
         draw_fade(FADE_STEPS);
         avm_display(true);
     }
+    // Every scene ends on black, with the world not yet back on the screen.
+    world_hide();
 
     game.area = area;
     game.dimensions = dimensions;

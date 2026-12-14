@@ -47,6 +47,10 @@ struct NpcPolicy<NPC_BRAM>
     : AtOneOf<positions::BramPost, When<positions::BramBesideBridge, bram_beside_bridge>> {};
 template <> struct NpcPolicy<NPC_ALDEN> : AtOneOf<NO_LOCATION> {};
 
+// Hale's sister speaks in the cutscenes of The Chains Below (quests/chains_below.h) and stands in
+// no place of the world.
+template <> struct NpcPolicy<NPC_MARIT> : AtOneOf<NO_LOCATION> {};
+
 template <> struct NpcPolicy<NPC_BOULDER_A> : AtOneOf<positions::BoulderA> {};
 
 template <> struct NpcPolicy<NPC_BOULDER_B> : AtOneOf<positions::BoulderB> {};
@@ -116,6 +120,16 @@ template <> struct NpcContent<NPC_ALDEN> {
     static constexpr auto name = F("Alden");
     static constexpr NpcDefinition PROGMEM definition{
         NPC_STAND, SOUTH, 1, 0, 0, 0, 0, 0, 0, 0, false};
+
+    static void talk() {}
+};
+
+// Hale's sister is a named speaker without a map actor or conversation. The definition's sprite row
+// draws her in the cutscenes.
+template <> struct NpcContent<NPC_MARIT> {
+    static constexpr auto name = F("Marit");
+    static constexpr NpcDefinition PROGMEM definition{NPC_STAND, SOUTH, 1, 0, 0,    0,
+                                                      0,         0,     0, 9, false};
 
     static void talk() {}
 };
@@ -251,8 +265,13 @@ template <> struct NpcContent<NPC_TOBIN> : Resident<NPC_TOBIN, 3> {
     }
 };
 
+// Hale asks the traveler to go down the lift for his sister (quests/chains_below.h).
 template <> struct NpcContent<NPC_HALE> : Resident<NPC_HALE, 6> {
     static constexpr auto name = F("Hale");
+
+    static void talk() {
+        chains_hale_talk();
+    }
 };
 
 // Nessa paces up and down outside the barn, holding their ground. They wander along one axis rather
@@ -523,6 +542,12 @@ template <TilePos POS> void crooked_cart(Dialog<POS>) {
         game.transient_bits.set_flag(OUTDOOR_BIT_CROOKED_CART);
         dialog_show(dialog::signs::crooked_cart());
     }
+}
+
+// The quarry hoist knocks until Hale asks for help, and then takes the traveler down.
+template <TilePos POS> void quarry_hoist(Dialog<POS>) {
+    if(player_just_interacted<POS>())
+        chains_hoist();
 }
 
 // The tracks have both a ground decoration and a remark. The whole trail works in either order.

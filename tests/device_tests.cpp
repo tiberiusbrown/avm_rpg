@@ -3850,8 +3850,25 @@ static void verify_scenes(Device& d, fs::path const& out) {
     face_from_south(positions::Windlass);
     d.capture(out / "scenes" / "windlass.pgm");
     d.tap(BTN_A);
-    bool crossing = false;
-    lines = play_scene(
+    // The last pull speaks over the yard, and the passage to the landing then leads into the scene
+    // from black: the screen comes back from black once, for the scene, and not for the world first.
+    require(d.prompt() != DIALOG_CLOSED, "the last pull said nothing");
+    lines = read_dialog(d);
+    unsigned fade_ins = 0;
+    bool dark = false;
+    for(unsigned i = 0; i < 600 && d.prompt() == DIALOG_CLOSED; ++i) {
+        d.advance(0, 320000);
+        d.ab->advance(0);
+        auto const& pixels = d.ab->peripherals.display.filtered_pixels;
+        bool const lit = std::any_of(pixels.begin(), pixels.end(), [](auto p) { return p != 0; });
+        if(lit && dark)
+            ++fade_ins;
+        dark = !lit;
+    }
+    require(d.prompt() != DIALOG_CLOSED && fade_ins == 1,
+            "the passage to the landing did not lead into the crossing with a single fade in");
+    bool crossing = true;
+    lines += play_scene(
         d,
         [&] {
             if(d.state().get_flag(FLAG_CUTSCENE_PENDING))
@@ -4076,6 +4093,85 @@ static void verify_early_marks(Device& d, fs::path const& out) {
     report_frames("ruin_slime_cutscene", d);
 }
 
+// The two scenes of the Chains Below, with the fight between them: the cage carries the traveler
+// into the mine, the goblins come, and once they are beaten Marit rides up with the traveler. Each
+// screen follows the last from black, so the screen fades in once for the fight and once for the
+// reunion, and never shows the world in between.
+static void verify_chains_scenes(Device& d, fs::path const& out) {
+    fs::create_directories(out / "scenes");
+    constexpr TilePos HOIST = positions::QuarryHoist;
+    // Counts the times that the screen comes back from black, a tenth of a frame apart.
+    unsigned fade_ins = 0;
+    bool dark = true;
+    auto watch = [&] {
+        d.advance(0, 320000);
+        d.ab->advance(0);
+        auto const& pixels = d.ab->peripherals.display.filtered_pixels;
+        bool const lit = std::any_of(pixels.begin(), pixels.end(), [](auto p) { return p != 0; });
+        if(lit && dark)
+            ++fade_ins;
+        dark = !lit;
+    };
+
+    Game travel = d.state();
+    travel.area = AREA_OUTDOOR;
+    travel.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
+    travel.flags.set_flag(FLAG_CHAINS_STARTED);
+    travel.flags.clear_flag(FLAG_CHAINS_CLEAR);
+    travel.npcs = {};
+    d.set_state(travel);
+    place_player(d, {HOIST.area, HOIST.x, (uint8_t)(HOIST.y + 1)}, NORTH);
+    d.advance(0, 1600000);
+    travel = d.state();
+    travel.flags.set_flag(FLAG_CUTSCENE_PENDING);
+    d.set_state(travel);
+    d.measure_frames();
+    unsigned const descent = play_scene(
+        d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); }, "the descent did not end",
+        out / "scenes" / "chains-descent");
+    require(descent >= 1, "the descent did not speak");
+    report_frames("chains_descent_cutscene", d);
+    // The scene ends on black and the fight follows it: one fade in, for the battle. Polling
+    // starts as the scene ends, so the screen counts as dark.
+    for(unsigned i = 0; i < 600 && !(d.battle_address() && d.battle_phase() == BATTLE_QA_FORMATION);
+        ++i)
+        watch();
+    if(fade_ins != 1)
+        std::cerr << "fade ins before the fight: " << fade_ins << '\n';
+    require(d.battle_address() && fade_ins == 1,
+            "the descent did not lead into the fight with a single fade in");
+    d.accept_formation();
+
+    // Win at once: the fight's own rules are the native tests', and what follows it is the point.
+    BattleState fight = d.battle_state();
+    for(uint8_t i = 1; i < fight.unit_count; ++i)
+        fight.units[i].hp = 0;
+    fight.ended = true;
+    fight.result = BATTLE_VICTORY;
+    d.set_battle(fight);
+    for(unsigned i = 0; i < 8 && d.battle_phase() != BATTLE_QA_RESULT; ++i)
+        d.tap(i & 1 ? BTN_A : BTN_B);
+    require(d.battle_phase() == BATTLE_QA_RESULT, "the fight did not end");
+    // Release, press and release again, watching from the press on.
+    d.advance(0);
+    fade_ins = 0;
+    dark = false;
+    d.measure_frames();
+    d.advance(BTN_A, 800000);
+    d.advance(0, 320000);
+    // The reunion follows the victory from black: one fade in, for the scene, before it speaks.
+    for(unsigned i = 0; i < 600 && d.prompt() == DIALOG_CLOSED; ++i)
+        watch();
+    require(d.prompt() != DIALOG_CLOSED && fade_ins == 1,
+            "the victory did not lead into the reunion with a single fade in");
+    unsigned const reunion = play_scene(
+        d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); }, "the reunion did not end",
+        out / "scenes" / "chains-reunion");
+    require(reunion >= 1, "the reunion did not speak");
+    require(d.state().get_flag(FLAG_CHAINS_CLEAR), "the goblins were not beaten");
+    report_frames("chains_reunion_cutscene", d);
+}
+
 static void verify_battle(Device& d, fs::path const& out) {
     // Enter and win while all three followers are active. Later cases use a solo party for defeat.
     add_companions(d);
@@ -4199,6 +4295,13 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_scenes(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "chains") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_chains_scenes(d, out);
         return 0;
     }
     if(std::string(argv[6]) == "battle") {

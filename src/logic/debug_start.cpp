@@ -272,6 +272,40 @@ static void debug_start_cold_iron(bool with_ore) {
     stand_by(positions::UlfForge, -1, 0, EAST);
 }
 
+// The fight below the quarry lift is a Brute and two Goblins on a cave board. The abbey's traveler,
+// the mine's veteran, wins it 17 times in 20 alone, and with Garrick, who joins at level 1, every
+// time (tools/simulate_balance.py with the cave boards, at these ranks).
+static constexpr DebugParty PROGMEM CHAINS_PARTY = {
+    5,
+    MOVEMENT_CHARGE,
+    ATTACK_REACH,
+    0,
+    2,
+    {ITEM_HUNTERS_BLADE, ITEM_LEATHER_JERKIN, ITEM_MOON_SHARD},
+    true};
+
+// Hale works the quarry's winch beside the miners' dwelling, and the hoist stands east of the work
+// yard. The party has supplies for the fight, since the quarry has nowhere to rest.
+static void debug_start_chains(DEBUG_START_POINT point) {
+    DebugParty wanted;
+    memcpy_P(&wanted, &CHAINS_PARTY, sizeof(wanted));
+    start_with_party(wanted);
+    game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
+    supplies_add(game.supplies, SUPPLY_POTION, 5);
+    supplies_add(game.supplies, SUPPLY_ELIXIR, 2);
+    supplies_add(game.supplies, SUPPLY_REVIVE, 1);
+    if(point >= DEBUG_START_CHAINS_HOIST) {
+        game.set_flag(FLAG_CHAINS_STARTED);
+        quest_select(QUEST_CHAINS_BELOW);
+    }
+    if(point == DEBUG_START_CHAINS_REPORT)
+        game.set_flag(FLAG_CHAINS_CLEAR);
+    if(point == DEBUG_START_CHAINS_HOIST)
+        stand_by(positions::QuarryHoist, 0, 1, NORTH);
+    else
+        stand_by(positions::MinerHalePost, 1, 0, WEST);
+}
+
 // The traveler has the paper and charcoal, and has copied the first `copied` marks in the order
 // of the quest's markers: east, oak, quarry, ruins.
 static void debug_start_rubbings_marks(uint8_t site) {
@@ -661,6 +695,11 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
         case DEBUG_START_COLD_IRON_OFFER:
         case DEBUG_START_COLD_IRON_FORGE:
             debug_start_cold_iron(point == DEBUG_START_COLD_IRON_FORGE);
+            break;
+        case DEBUG_START_CHAINS_OFFER:
+        case DEBUG_START_CHAINS_HOIST:
+        case DEBUG_START_CHAINS_REPORT:
+            debug_start_chains(point);
             break;
         case DEBUG_START_STONEHAVEN_GATE:
             // Just south of the sign where the road comes into the town from the northwest.

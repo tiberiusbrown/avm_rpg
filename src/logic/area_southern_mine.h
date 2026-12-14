@@ -42,6 +42,31 @@ using SouthernMineEnemies =
              EnemySpawn<positions::MineRats, &BATTLE_MINE_RATS, 16, ENEMY_WANDER, SPEED_NORMAL, 0,
                         RESPAWN_NEVER, EnemyHooks, MINE_RAT_SETTINGS>>;
 
+// The goblins who hold Hale's sister below the quarry lift (quests/chains_below.h). They never
+// stand in the world: the descent scene starts their fight with encounter_contact, and the scene
+// that follows their defeat sets the sister free. Their catalog place is the last of the enemies.
+inline constexpr BattleEncounter PROGMEM BATTLE_CHAINS =
+    battle_encounter(BATTLEFIELDS_CAVE, ENEMY_BRUTE, ENEMY_GOBLIN, ENEMY_GOBLIN);
+
+void chains_victory();
+
+struct ChainsHooks : EnemyHooks {
+    static constexpr bool actorless = true;
+
+    static bool available() {
+        return false;
+    }
+
+    // The reunion follows the fight at once, so it begins from the black of the battle. The world
+    // does not fade in between, and nobody speaks until the scene.
+    static void victory() {
+        chains_victory();
+    }
+};
+
+using ChainsEnemies = TypeList<EnemySpawn<positions::ChainsCell, &BATTLE_CHAINS, 26, ENEMY_WANDER,
+                                          SPEED_NORMAL, 0, RESPAWN_NEVER, ChainsHooks>>;
+
 // Whether every creature of the mine has been beaten.
 inline bool mine_cleared() {
     return game.get_flag(enemy_defeated_flag_at(MINE_SKELETON_SPAWN)) &&

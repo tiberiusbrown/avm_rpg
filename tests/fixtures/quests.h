@@ -45,3 +45,5 @@ template <> struct Quest<QUEST_SHORTER_ROAD> : FixtureQuest<QUEST_SHORTER_ROAD> 
 template <> struct Quest<QUEST_RUBBINGS> : FixtureQuest<QUEST_RUBBINGS> {};
 
 template <> struct Quest<QUEST_READER_OF_MARKS> : FixtureQuest<QUEST_READER_OF_MARKS> {};
+
+template <> struct Quest<QUEST_CHAINS_BELOW> : FixtureQuest<QUEST_CHAINS_BELOW> {};

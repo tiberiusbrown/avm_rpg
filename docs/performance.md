@@ -1404,6 +1404,55 @@ mark is four overlay sprites drawn under the actors. The stage grew by three byt
 the share of the runtime workspace that the battle fixes, so static RAM stayed at 809 bytes, and the
 complete stack bound stayed at 254 bytes. The 216 world flags still fill 27 bytes.
 
+### A cutscene starts on its own frame (2026-12-14)
+
+The rubbing scene's longest frame was 319,739 of 320,000 cycles. It was the exploration frame
+that stepped onto the mark, followed in the same frame by `story_cutscene_due` and the fade out
+of the world. The Chains Below added a check to `story_cutscene_due`, a branch to
+`story_cutscene_played`, about 3 KB of code and 3 KB of read-only data, and the layout moved a few
+instruction streams across flash-fetch boundaries. That frame cost 666 cycles more and went over the
+budget at 320,405. A profile of the frame by guest PC put the exploration work at about 198,000
+cycles and the fade out, with the start of the scene, at about 120,000.
+
+`play_cutscene_from_exploration` now calls `input_wait_frame` first, so the fade out starts on the
+frame after the one that found the scene. The scene starts one frame (20 ms) later, behind a frame
+that has nothing else to wait for. The rubbing scene's longest frame fell to 214,881 cycles. The
+forging scene's (309,221), the copies scene's and the other measured workloads did not change by
+more than the code layout's noise.
+
+### The Chains Below scenes (2026-12-14)
+
+The two scenes of The Chains Below show their events, so they place more actors and props than the
+other scenes: the descent has a hoist scene with Hale hauling at the winch, then the mine with a
+drawn cage on its chain, the traveler, two goblins and a brute; the reunion has Marit, a pile of
+chain, the cage and its rise, and the surface meeting. The device suite's `chains` scenario
+plays both, with the dialog panels, from the exploration frame that asks for the scene:
+
+| Scene | Frames | Average cycles | Worst frame |
+| --- | ---: | ---: | ---: |
+| Descent (hoist, cage drop, goblins and brute walking in) | 1,035 | 135,163 | 224,422 |
+| Reunion (Marit, the ride up, Hale at the hoist) | 1,123 | 94,597 | 220,987 |
+
+The fade out of the world before each scene is a marked transition frame (345,732 and 381,448
+cycles) and is not in the worst frames. The cage and the chain pile are drawn by hand, like the
+dragon: a black plate, white rails and posts, and a chain whose rungs are drawn only while the chain
+is inside the view. The cage is about twenty draw calls and the chain pile ten, so a scene that holds
+the cage, three actors and the map stays at about 70% of the budget.
+
+### Screens follow one another from black (2026-12-14)
+
+A scene ends on black, and so does a battle. The world used to fade in after each, and fade out
+again if a scene or a battle followed at once: a scene that started a fight showed the world for
+eight frames between them, and so did a fight that ended in a scene. `fade_world_out` now does
+nothing for a world that is already hidden, and the reveals after a scene, a victory, and a teleport
+wait for a scene or a battle that is asked for. The device suite's `chains` scenario counts the
+times that the screen returns from black between the descent and the fight, and between the victory
+and the reunion: each is one. The scenes no longer end with a bright frame after their fade out
+either (the descent and the reunion each held one while they waited for their last actors). The
+change costs one byte of static RAM (826 bytes in the shipping guest, from 825) and no stack, and the frames
+between screens got shorter: the descent's transition frame (the work between the scene and the
+battle) is now the only long frame there, at 478,327 cycles, behind a black screen.
+
 ### Stonehaven's townspeople and The Reader of Marks (2026-12-09)
 
 The six townspeople of Stonehaven are the first residents of a street that move about their sites

@@ -19,5 +19,6 @@
 #include "quests/last_crossing.h"
 #include "quests/madness.h"
 #include "quests/shorter_road.h"
+#include "quests/chains_below.h"
 
 #endif

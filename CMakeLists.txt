@@ -46,7 +46,7 @@ set(RULES src/encounter.cpp src/equipment.cpp src/supplies.cpp src/shop.cpp src/
     src/logic/barn.cpp src/logic/barn_cellar.cpp src/logic/sunken_hall.cpp
     src/overlay.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp src/quests/trouble_close_to_home.cpp
     src/quests/missing_watchman.cpp src/quests/clear_the_mine.cpp src/quests/lost_explorer.cpp
-    src/quests/cold_iron.cpp src/quests/rubbings.cpp src/quests/fallen_brother.cpp src/quests/beneath_stonehaven.cpp src/quests/fifth_seal.cpp src/quests/shorter_road.cpp src/quests/hollow_mountain.cpp src/quests/last_crossing.cpp src/quests/madness.cpp src/quests/reader_of_marks.cpp src/logic/veteran.cpp
+    src/quests/cold_iron.cpp src/quests/rubbings.cpp src/quests/fallen_brother.cpp src/quests/beneath_stonehaven.cpp src/quests/fifth_seal.cpp src/quests/shorter_road.cpp src/quests/hollow_mountain.cpp src/quests/last_crossing.cpp src/quests/madness.cpp src/quests/reader_of_marks.cpp src/quests/chains_below.cpp src/logic/veteran.cpp
     generated/dialog.cpp src/cutscene_stage.cpp src/battle.cpp src/battle_dragon.cpp src/battle_enemies.cpp src/battlefields.cpp src/battle_ai.cpp src/rng.cpp generated/map_assets.cpp src/chunk_dispatch.cpp generated/npc_routes.cpp
     src/quest_runtime.cpp)
 add_library(rpg_rules STATIC ${RULES})
@@ -67,8 +67,8 @@ endif()
 set(FIXTURE_RULES ${RULES})
 list(REMOVE_ITEM FIXTURE_RULES src/logic/story.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp
     src/quests/trouble_close_to_home.cpp src/quests/missing_watchman.cpp src/quests/clear_the_mine.cpp
-    src/quests/lost_explorer.cpp src/quests/cold_iron.cpp src/quests/rubbings.cpp src/quests/fallen_brother.cpp src/quests/beneath_stonehaven.cpp src/quests/fifth_seal.cpp src/quests/shorter_road.cpp src/quests/hollow_mountain.cpp src/quests/last_crossing.cpp src/quests/madness.cpp src/quests/reader_of_marks.cpp src/logic/veteran.cpp generated/npc_routes.cpp)
-set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=64 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
+    src/quests/lost_explorer.cpp src/quests/cold_iron.cpp src/quests/rubbings.cpp src/quests/fallen_brother.cpp src/quests/beneath_stonehaven.cpp src/quests/fifth_seal.cpp src/quests/shorter_road.cpp src/quests/hollow_mountain.cpp src/quests/last_crossing.cpp src/quests/madness.cpp src/quests/reader_of_marks.cpp src/quests/chains_below.cpp src/logic/veteran.cpp generated/npc_routes.cpp)
+set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=65 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
     RPG_NPC_CONTENT_HEADER="fixtures/content.h")
 function(fixture_rules name)
     add_library(${name} STATIC ${FIXTURE_RULES} tests/fixtures/routes.cpp)
@@ -518,7 +518,7 @@ if(RPG_BUILD_GUEST)
     guest(m15_probe ${GUEST_FIXTURE_RULES} tests/world_probe.cpp)
     guest(m16_probe ${GUEST_FIXTURE_RULES} tests/npc_probe.cpp)
     guest(m17_battle_probe ${RULES} src/battle_thinking.cpp tests/battle_probe.cpp)
-    set(PLATFORM src/supplies_ui.cpp src/shop_ui.cpp src/input.cpp src/screens.cpp src/dialog_overlay.cpp src/battle_screen.cpp src/battle_thinking.cpp src/render.cpp src/party_ui.cpp src/class_choice.cpp src/cutscene.cpp src/logic/cutscene_opening.cpp src/logic/cutscene_slime.cpp src/logic/cutscene_bridge.cpp src/logic/cutscene_hollow.cpp src/logic/cutscene_crossing.cpp src/logic/cutscene_madness.cpp src/logic/cutscene_mark.cpp src/logic/cutscene_rubbing.cpp src/logic/cutscene_forging.cpp src/logic/cutscene_copies.cpp src/logic/stone_guardian_scene.cpp src/platform_avm.cpp generated/sprites.cpp)
+    set(PLATFORM src/supplies_ui.cpp src/shop_ui.cpp src/input.cpp src/screens.cpp src/dialog_overlay.cpp src/battle_screen.cpp src/battle_thinking.cpp src/render.cpp src/party_ui.cpp src/class_choice.cpp src/cutscene.cpp src/logic/cutscene_opening.cpp src/logic/cutscene_slime.cpp src/logic/cutscene_bridge.cpp src/logic/cutscene_hollow.cpp src/logic/cutscene_crossing.cpp src/logic/cutscene_madness.cpp src/logic/cutscene_mark.cpp src/logic/cutscene_rubbing.cpp src/logic/cutscene_forging.cpp src/logic/cutscene_copies.cpp src/logic/cutscene_chains.cpp src/logic/stone_guardian_scene.cpp src/platform_avm.cpp generated/sprites.cpp)
     guest(rpg ${RULES} ${PLATFORM})
     add_dependencies(rpg rpg_music)
     # The shipping guest has no markers. Device QA reads this same logic with markers enabled.

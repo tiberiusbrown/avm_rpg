@@ -60,6 +60,10 @@ void encounter_contact(NPC_ID id) {
         pending_enemy = id;
 }
 
+bool encounter_pending() {
+    return pending_enemy != NPC_NONE;
+}
+
 NPC_ID encounter_active_enemy() {
     return active_enemy;
 }
@@ -111,7 +115,9 @@ RPG_NOINLINE static void finish_victory() {
     Hooks::victory(id);
     world_reclaim_workspace();
     companions_regroup();
-    fade_world_in();
+    // A victory that asks for a scene, or for another battle, goes on from black.
+    if(!game.get_flag(FLAG_CUTSCENE_PENDING) && !pending_enemy)
+        fade_world_in();
     Hooks::after(id);
     active_enemy = NPC_NONE;
 }

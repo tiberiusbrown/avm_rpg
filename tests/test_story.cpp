@@ -163,6 +163,15 @@ static void talk(NPC_ID id) {
     frame();
 }
 
+// Hale asks for help with the quarry lift until the traveler has said yes. Conversations that are
+// about something else turn him down, whatever the answer was.
+static void talk_declining(NPC_ID id) {
+    bool const asked = answer_yes;
+    answer_yes = false;
+    talk(id);
+    answer_yes = asked;
+}
+
 static constexpr TilePos tile(uint8_t area, uint8_t x, uint8_t y) {
     return {area, x, y};
 }
@@ -385,19 +394,19 @@ template <size_t... I> static void objects_stand_apart(std::index_sequence<I...>
         bool object;
     };
 
-    Site sites[128] = {};
+    Site sites[160] = {};
     unsigned count = 0;
     auto add = [&](NPC_ID id, auto const& locations) {
         bool object = npc_definition(id)->body == NPC_BODY_STATIC;
         for(TilePos at : locations)
             if(at != NO_LOCATION) {
-                CHECK(count < 128);
+                CHECK(count < 160);
                 sites[count++] = {at, object};
             }
     };
     (add((NPC_ID)(I + 1), LocationPolicy<(NPC_ID)(I + 1)>::locations), ...);
     for(unsigned i = 0; i < ENEMY_SPAWN_COUNT; ++i) {
-        CHECK(count < 128);
+        CHECK(count < 160);
         sites[count++] = {AuthoredEnemies::positions[i], false};
     }
     unsigned objects = 0;
@@ -2301,17 +2310,20 @@ static void roadside_discoveries() {
     line_count = 0;
     walk_to_tile(beside(QuarryCrookedCart, -1, 1));
     CHECK(!line_count);
-    talk(NPC_HALE);
-    CHECK(spoke(dialog::clear_the_mine::hale));
+    talk_declining(NPC_HALE);
+    CHECK(spoke(dialog::clear_the_mine::hale, dialog::chains_below::offer,
+                dialog::chains_below::decline));
     press_from(beside(QuarryCrookedCart, 0, 1), NORTH);
     CHECK(line_count == 1 && said(0, NPC_NONE, dialog::signs::crooked_cart()));
     reload();
     walk_to_tile(beside(MinerHalePost, 1, 0));
     CHECK(npc_find(NPC_HALE));
-    talk(NPC_HALE);
-    CHECK(spoke(dialog::clear_the_mine::hale, dialog::clear_the_mine::hale_wheel));
-    talk(NPC_HALE);
-    CHECK(spoke(dialog::clear_the_mine::hale));
+    talk_declining(NPC_HALE);
+    CHECK(spoke(dialog::clear_the_mine::hale, dialog::clear_the_mine::hale_wheel,
+                dialog::chains_below::offer, dialog::chains_below::decline));
+    talk_declining(NPC_HALE);
+    CHECK(spoke(dialog::clear_the_mine::hale, dialog::chains_below::offer,
+                dialog::chains_below::decline));
 
     // A teleport ends the local conversation, including when the two visits use the same bit.
     press_from(beside(QuarryCrookedCart, 0, 1), NORTH);
@@ -2536,8 +2548,9 @@ static void southern_mine() {
     after_the_rat();
     talk(NPC_TOBIN);
     CHECK(spoke(dialog::clear_the_mine::tobin));
-    talk(NPC_HALE);
-    CHECK(spoke(dialog::clear_the_mine::hale));
+    talk_declining(NPC_HALE);
+    CHECK(spoke(dialog::clear_the_mine::hale, dialog::chains_below::offer,
+                dialog::chains_below::decline));
     CHECK(quest_status(QUEST_CLEAR_THE_MINE) == QUEST_NOT_STARTED);
     stand(beside(MinerDwellingDoor, 0, 1), NORTH);
     frame();
@@ -2570,8 +2583,9 @@ static void southern_mine() {
     stand(beside(MinerTobinPost, 0, 1), NORTH);
     talk(NPC_TOBIN);
     CHECK(spoke(dialog::clear_the_mine::tobin_started));
-    talk(NPC_HALE);
-    CHECK(spoke(dialog::clear_the_mine::hale_started));
+    talk_declining(NPC_HALE);
+    CHECK(spoke(dialog::clear_the_mine::hale_started, dialog::chains_below::offer,
+                dialog::chains_below::decline));
     CHECK(save_valid());
 
     // The entrance leads in to the first chamber, facing north, and the exit leads back out.
@@ -2702,8 +2716,9 @@ static void southern_mine() {
     answer_yes = true;
     talk(NPC_TOBIN);
     CHECK(spoke(dialog::clear_the_mine::tobin_clear));
-    talk(NPC_HALE);
-    CHECK(spoke(dialog::clear_the_mine::hale_clear));
+    talk_declining(NPC_HALE);
+    CHECK(spoke(dialog::clear_the_mine::hale_clear, dialog::chains_below::offer,
+                dialog::chains_below::decline));
     reload();
 
     // A save cannot hold the report without the mine's creatures beaten.
@@ -2878,6 +2893,34 @@ static void debug_starts() {
         CHECK(game.get_flag(FLAG_COLD_IRON_ORE) && !game.get_flag(FLAG_COLD_IRON_FORGED));
         talk(NPC_ULF);
         CHECK(spoke(dialog::cold_iron::forge) && story_cutscene_due() == CUTSCENE_FORGING);
+
+        // The Chains Below: the party that wins the goblins' fight, and each step before it.
+        begin(DEBUG_START_CHAINS_OFFER);
+        CHECK(faces(beside(MinerHalePost, 1, 0), WEST) && at_site(NPC_HALE, MinerHalePost));
+        CHECK(game.party.count == 2 && party_contains(NPC_GARRICK) &&
+              game.party.members[0].level == 5);
+        CHECK(quest_status(QUEST_CHAINS_BELOW) == QUEST_NOT_STARTED);
+        answer_yes = true;
+        talk(NPC_HALE);
+        CHECK(spoke(dialog::clear_the_mine::hale, dialog::chains_below::offer,
+                    dialog::chains_below::accept));
+        CHECK(quest_status(QUEST_CHAINS_BELOW) == QUEST_ACTIVE);
+
+        begin(DEBUG_START_CHAINS_HOIST);
+        CHECK(faces(beside(QuarryHoist, 0, 1), NORTH) && game.party.count == 2);
+        CHECK(quest_status(QUEST_CHAINS_BELOW) == QUEST_ACTIVE &&
+              quest_selected() == QUEST_CHAINS_BELOW && !game.get_flag(FLAG_CHAINS_CLEAR));
+        answer_yes = true;
+        press_from(beside(QuarryHoist, 0, 1), NORTH);
+        CHECK(spoke(dialog::chains_below::ride) && story_cutscene_due() == CUTSCENE_CHAINS_DESCENT);
+
+        begin(DEBUG_START_CHAINS_REPORT);
+        CHECK(faces(beside(MinerHalePost, 1, 0), WEST) && game.get_flag(FLAG_CHAINS_CLEAR));
+        CHECK(quest_status(QUEST_CHAINS_BELOW) == QUEST_ACTIVE &&
+              !equipment_owned(ITEM_RIVETED_APRON));
+        talk(NPC_HALE);
+        CHECK(quest_status(QUEST_CHAINS_BELOW) == QUEST_COMPLETED &&
+              equipment_owned(ITEM_RIVETED_APRON));
 
         // Sent to Stonehaven, the traveler stands inside its gate with no marker, and then outside
         // the village inn with Odile as the marker. The Archive's start names Edda.
@@ -3377,12 +3420,122 @@ static void cold_iron() {
     CHECK(!save_valid());
 }
 
+// The Chains Below: Hale asks for help with the quarry lift, the traveler rides the cage down, the
+// goblins below fight as one battle, and Marit is freed. Hale's next word completes the quest.
+static void chains_below() {
+    using namespace positions;
+    static_assert(QUEST_CHAINS_BELOW + 1 == NUM_QUESTS);
+    static_assert(CHAINS_SPAWN + 1 == ENEMY_SPAWN_COUNT &&
+                  ENEMY_SPAWN_COUNT == ENEMY_DEFEAT_CAPACITY);
+    static_assert(enemy_defeated_flag_at(CHAINS_SPAWN) == FLAG_CHAINS_CLEAR);
+    after_the_rat();
+    CHECK(!strcmp(npc_name(NPC_MARIT), "Marit"));
+    CHECK(npc_location(NPC_MARIT) == NO_LOCATION && !npc_definition(NPC_MARIT)->talkable);
+    stand(beside(MinerHalePost, 1, 0), WEST);
+    frame();
+    CHECK(at_site(NPC_HALE, MinerHalePost));
+    CHECK(quest_status(QUEST_CHAINS_BELOW) == QUEST_NOT_STARTED);
+
+    // The hoist only knocks until Hale has asked.
+    press_from(beside(QuarryHoist, 0, 1), NORTH);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::chains_below::hoist()));
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
+
+    // Hale says what he always says, and then asks; the traveler may refuse.
+    stand(beside(MinerHalePost, 1, 0), WEST);
+    frame();
+    answer_yes = false;
+    talk(NPC_HALE);
+    CHECK(spoke(dialog::clear_the_mine::hale, dialog::chains_below::offer,
+                dialog::chains_below::decline));
+    CHECK(quest_status(QUEST_CHAINS_BELOW) == QUEST_NOT_STARTED);
+    answer_yes = true;
+    talk(NPC_HALE);
+    CHECK(spoke(dialog::clear_the_mine::hale, dialog::chains_below::offer,
+                dialog::chains_below::accept));
+    CHECK(quest_status(QUEST_CHAINS_BELOW) == QUEST_ACTIVE &&
+          quest_selected() == QUEST_CHAINS_BELOW && last_started == QUEST_CHAINS_BELOW);
+    CHECK(game.get_flag(FLAG_CHAINS_STARTED) && !game.get_flag(FLAG_CHAINS_CLEAR));
+    CHECK(!strcmp(quest_objective(QUEST_CHAINS_BELOW), "Ride the quarry lift down"));
+    TilePos marker{};
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == QuarryHoist);
+    talk(NPC_HALE);
+    CHECK(spoke(dialog::chains_below::waiting));
+    CHECK(save_valid());
+
+    // Facing the hoist, the traveler says whether they are ready. No leaves everything as it was.
+    answer_yes = false;
+    press_from(beside(QuarryHoist, 0, 1), NORTH);
+    CHECK(spoke(dialog::chains_below::ride));
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
+    answer_yes = true;
+    press_from(beside(QuarryHoist, 0, 1), NORTH);
+    CHECK(spoke(dialog::chains_below::ride));
+    CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_CHAINS_DESCENT);
+
+    // The cage goes down, and the fight with the goblins follows the scene at once.
+    unsigned const fought = story_stub_battles(), logged = story_stub_count();
+    CHECK(play_due_scene() == CUTSCENE_CHAINS_DESCENT && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    CHECK(!game.get_flag(FLAG_CHAINS_CLEAR));
+    for(unsigned i = 0; i < 200 && story_stub_battles() == fought; ++i) {
+        frame();
+        CHECK(encounter_run() == PLAY_CONTINUE);
+    }
+    CHECK(story_stub_battles() == fought + 1);
+    CHECK(story_stub_event(logged).kind == STORY_EVENT_BATTLE &&
+          story_stub_event(logged).encounter == &BATTLE_CHAINS);
+    CHECK(game.get_flag(FLAG_CHAINS_CLEAR) && game.get_flag(FLAG_CUTSCENE_PENDING));
+    CHECK(quest_status(QUEST_CHAINS_BELOW) == QUEST_ACTIVE && save_valid());
+    CHECK(!strcmp(quest_objective(QUEST_CHAINS_BELOW), "Tell Hale that Marit is safe"));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == MinerHalePost);
+
+    // Marit is freed and taken up, and the cage hangs empty afterwards.
+    CHECK(story_cutscene_due() == CUTSCENE_CHAINS_REUNION);
+    CHECK(play_due_scene() == CUTSCENE_CHAINS_REUNION && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && save_valid());
+    press_from(beside(QuarryHoist, 0, 1), NORTH);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::chains_below::hoist_empty()));
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING));
+    reload();
+    CHECK(game.get_flag(FLAG_CHAINS_CLEAR) && quest_status(QUEST_CHAINS_BELOW) == QUEST_ACTIVE);
+
+    // Hale's next word hands over the apron, once.
+    stand(beside(MinerHalePost, 1, 0), WEST);
+    frame();
+    uint16_t const gold = game.gold;
+    CHECK(!equipment_owned(ITEM_RIVETED_APRON));
+    talk(NPC_HALE);
+    unsigned const before_apron = length_of(dialog::chains_below::reward);
+    CHECK(said(before_apron, NPC_NONE, "You received a Riveted Apron!"));
+    for(unsigned i = before_apron; i + 1 < line_count; ++i)
+        lines[i] = lines[i + 1];
+    --line_count;
+    CHECK(spoke(dialog::chains_below::reward, dialog::chains_below::thanks));
+    CHECK(quest_status(QUEST_CHAINS_BELOW) == QUEST_COMPLETED &&
+          last_completed == QUEST_CHAINS_BELOW && last_experience == 22 && last_gold == 18);
+    CHECK(game.gold == gold + 18 && equipment_owned(ITEM_RIVETED_APRON));
+    CHECK(game.get_flag(FLAG_CHAINS_REPORTED) && save_valid() &&
+          !quest_objective(QUEST_CHAINS_BELOW));
+    talk(NPC_HALE);
+    CHECK(spoke(dialog::clear_the_mine::hale));
+    CHECK(game.gold == gold + 18);
+    reload();
+    CHECK(quest_status(QUEST_CHAINS_BELOW) == QUEST_COMPLETED);
+
+    // A save cannot hold a later fact without the earlier one.
+    game.clear_flag(FLAG_CHAINS_CLEAR);
+    CHECK(!save_valid());
+    game.set_flag(FLAG_CHAINS_CLEAR);
+    game.clear_flag(FLAG_CHAINS_STARTED);
+    CHECK(!save_valid());
+}
+
 // Rubbings: Edda sends the traveler to copy four burned marks, in any order. Her register shows
 // what the copies mean, and Brother Anselm at the abbey reads the hand in them, which ends the
 // quest.
 static void rubbings() {
     using namespace positions;
-    static_assert(QUEST_MADNESS + 1 == NUM_QUESTS);
+    static_assert(QUEST_CHAINS_BELOW + 1 == NUM_QUESTS);
     static_assert(FLAG_RUBBED_EAST + RUBBING_RUINS == FLAG_RUBBED_RUINS);
 
     struct Site {
@@ -4540,6 +4693,7 @@ int main() {
     barn_cellar();
     southern_mine();
     cold_iron();
+    chains_below();
     reader_of_marks();
     rubbings();
     veteran();

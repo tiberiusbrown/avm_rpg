@@ -39,6 +39,11 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_RUBBINGS_QUARRY, // East of the quarry's mark, with two copied.
     DEBUG_START_RUBBINGS_RUINS,  // East of the ruin's mark, with three copied: the last.
     DEBUG_START_RUBBINGS_ANSELM, // In the scriptorium, facing Anselm with all four copies read.
+    // The Chains Below, in story order. Each has the traveler of the abbey start with Garrick
+    // along, a party that wins the goblins' fight, and everything that happened before it.
+    DEBUG_START_CHAINS_OFFER, // At the quarry, facing Hale, who has not yet asked.
+    DEBUG_START_CHAINS_HOIST, // Facing the hoist, the quest taken: say yes, and the cage goes down.
+    DEBUG_START_CHAINS_REPORT, // Facing Hale, the goblins beaten and Marit up: he has the apron.
     // The Fallen Brother, in story order.
     DEBUG_START_FALLEN_OSWIN,    // Face Oswin outside the church after Rubbings.
     DEBUG_START_FALLEN_MATTHIAS, // Ask Matthias about Malrec.
@@ -145,7 +150,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_DRAGON;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_CHAINS_OFFER;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

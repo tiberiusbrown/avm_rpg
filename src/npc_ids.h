@@ -70,11 +70,12 @@ enum NPC_ID : uint8_t {
     NPC_CORIN,  // A clockmaker.
     NPC_IVEN,   // Retired quartermaster, in the tollkeeper's office.
     NPC_TAMSIN, // Boatwright and bridge builder.
-    NPC_SELLA   // Retired watchwoman.
+    NPC_SELLA,  // Retired watchwoman.
+    NPC_MARIT   // Hale's sister, who waits below the quarry lift: a named speaker, never placed.
 };
 // One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
-#define RPG_NPC_ID_LIMIT 56
+#define RPG_NPC_ID_LIMIT 57
 #endif
 inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 

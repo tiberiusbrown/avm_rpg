@@ -110,3 +110,5 @@ template <> struct NpcPolicy<NPC_CORIN> : AtOneOf<NO_LOCATION> {};
 template <> struct NpcPolicy<NPC_TAMSIN> : AtOneOf<NO_LOCATION> {};
 template <> struct NpcPolicy<NPC_SELLA> : AtOneOf<NO_LOCATION> {};
 template <> struct NpcPolicy<NPC_IVEN> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_MARIT> : AtOneOf<NO_LOCATION> {};

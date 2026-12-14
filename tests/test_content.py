@@ -599,6 +599,7 @@ RAIL_DECOR = ("rail_end_north", "rail_end_south", "rail_end_east", "rail_end_wes
 assert {o["handler"] for o in m.objects if o["handler"]} == {
     "venlor_door", "venlor_notice", "soles_board",
     "camp_trail", "decor_camp_footprints", "decor_camp_bootprints", "crooked_cart", "decor_wheel_rut",
+    "quarry_hoist",
     "bridge_deck", "runner", "mine_torch", "bridge_work",
     "enter_house", "garrick_door", "landslide", "lights_out_cave_entrance",
     "nessa_call", "open_chest", "show_message", "sunken_hall_entrance", "take_passage"} | {
@@ -1864,6 +1865,12 @@ assert clear_tiles(southern_mine) <= open_mine, "the mine has walled-off floor"
 # their post blocked, nobody walks up to the chest.
 for post in ("MineSkeleton", "MineGoblins", "MineRats"):
     assert position(post) in shut_mine and names[post]["handler"] is None, post
+# The scenes of The Chains Below borrow the rats' chamber: the cage lands on open floor, and Marit
+# sits four tiles above it with open floor between, for the traveler to walk up.
+chains_cage, chains_cell = position("ChainsCage"), position("ChainsCell")
+assert chains_cage == (chains_cell[0], chains_cell[1] + 4)
+assert all((chains_cell[0], chains_cell[1] + dy) in shut_mine for dy in range(5))
+assert names["ChainsCage"]["handler"] is None and names["ChainsCell"]["handler"] is None
 nook = standing_tiles(Ground(southern_mine, bodies=[position("MineGoblins")]).walk(mine_arrival))
 assert not any(step in nook for step in adjacent(goblin_chest)), "the goblins do not guard the chest"
 # Lights Out, walked on this floor, as in the lights-out cave. No arrangement is a dead end.
@@ -2783,6 +2790,9 @@ assert horse == (boots[0], boots[1] + 1) and at(*horse) == world_symbol["STUMP_H
 assert names["CampHorse"]["handler"] == names["CampRemains"]["handler"] == "camp_trail"
 assert at(*position("QuarryCrookedCart")) == world_symbol["MINECART_CROOKED"]
 assert names["QuarryCrookedCart"]["handler"] == "crooked_cart"
+# The quarry hoist is the cage that The Chains Below rides: its handler stands on the hoist's base.
+assert at(*position("QuarryHoist")) == world_symbol["HOIST_BASE"]
+assert names["QuarryHoist"]["handler"] == "quarry_hoist"
 
 # Track joins: every arm of a rail meets an arm in the next cell. A cart stands on east-west track.
 RAIL_ARMS = {

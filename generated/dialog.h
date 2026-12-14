@@ -133,6 +133,53 @@ DIALOG_BEAT void rat_reply();
 
 } // namespace bram
 
+namespace chains_below {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Chains Below");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Hale's sister Marit rode the quarry lift down an hour ago and has not come up. "
+             "Hale hears her old signal from the shaft: three knocks, which mean \"come get me\". "
+             "He has to work the winch, so I said I would ride the cage down.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_clear() {
+    return F("I beat the goblins below the quarry lift and freed Marit. Hale is waiting at the "
+             "quarry to hear it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("I rode the quarry lift down, beat the goblins who held Marit, and brought her up "
+             "to her brother. Hale gave me a Riveted Apron.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_lift() {
+    return F("Ride the quarry lift down");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
+    return F("Tell Hale that Marit is safe");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hoist() {
+    return F("A cage hangs on a chain over a dark shaft. Far below, something knocks three times.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hoist_empty() {
+    return F("The cage hangs still over the shaft. Nothing knocks.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* riveted_apron() {
+    return F("You received a Riveted Apron!");
+}
+DIALOG_BEAT bool offer();
+DIALOG_BEAT void accept();
+DIALOG_BEAT void decline();
+DIALOG_BEAT void waiting();
+DIALOG_BEAT bool ride();
+DIALOG_BEAT void descent_ready();
+DIALOG_BEAT void descent_call();
+DIALOG_BEAT void reunion_arrive();
+DIALOG_BEAT void reunion_meet();
+DIALOG_BEAT void reward();
+DIALOG_BEAT void thanks();
+
+} // namespace chains_below
+
 namespace chests {
 
 DIALOG_BEAT constexpr char const PROGMEM* barn_cellar() {

@@ -29,4 +29,8 @@ bool cutscene_forging();
 // Brother Anselm takes the copies that he has read to the abbot, at the end of Rubbings.
 bool cutscene_copies_taken();
 
+// The Chains Below (quests/chains_below.h): the cage that lowers the traveler to the goblins who
+// hold Hale's sister, or, once they are beaten, frees her and takes her up to Hale.
+bool cutscene_chains(bool reunion);
+
 #endif

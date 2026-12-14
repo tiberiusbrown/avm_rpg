@@ -634,19 +634,38 @@ void rpg_render_world(uint8_t covered) {
     draw_world(covered);
 }
 
+// Whether the world has faded out and has not yet faded back in. The screen that follows, a battle
+// or a scene, then begins from black and starts no fade out of its own, so a world that is hidden
+// shows no frame of itself until something reveals it.
+static bool world_faded_out;
+
+bool world_hidden() {
+    return world_faded_out;
+}
+
+void world_hide() {
+    world_faded_out = true;
+}
+
 void rpg_present_exploration() {
+    if(world_faded_out)
+        return;
     draw_world(0);
     avm_display(true);
     exploration_buffer_clear = true;
 }
 
 // Rebuild the outgoing image: exploration and dialog normally clear the framebuffer after
-// presenting it. This also removes any overlay before the world is faded away.
+// presenting it. This also removes any overlay before the world is faded away. A world that
+// already faded out has nothing left to fade.
 void fade_world_out() {
     dialog_close();
+    if(world_faded_out)
+        return;
     avm_draw_filled_rect_black(0, 0, DISPLAY_WIDTH, 64);
     rpg_render_world();
     fade_to_black();
+    world_faded_out = true;
 }
 
 // The caller finishes destination cache/tile/NPC updates while the OLED stays black. Re-rendering
@@ -656,6 +675,7 @@ void fade_world_in() {
         rpg_render_world();
         show_fade(step);
     }
+    world_faded_out = false;
     input_sync();
 }
 
