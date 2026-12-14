@@ -1,6 +1,9 @@
 #include "battle.h"
 #include "battle_ai.h"
 #include "battle_cursor.h"
+#include "battle_dragon.h"
+#include "dialog.h"
+#include "tile_ids.h"
 #include "battle_motion.h"
 #include "music_catalog.h"
 #include "party_ui.h"
@@ -136,15 +139,20 @@ RPG_NOINLINE static void draw_actor_info(BattleState const& state, Cursor const&
         "", " 1", " 2", " 3", " 4",
     };
     char classes[32];
-    snprintf_P(classes, sizeof(classes), F("%S%S / %S%S"),
-               party_movement_name(battle_movement_class(unit.id)), RANK_SUFFIX[battle_movement_rank(unit)],
-               party_attack_name(battle_attack_class(unit.id)), RANK_SUFFIX[battle_attack_rank(unit)]);
+    if(unit.large)
+        memcpy_P(classes, F("??? / ???"), sizeof("??? / ???"));
+    else
+        snprintf_P(classes, sizeof(classes), F("%S%S / %S%S"),
+                   party_movement_name(battle_movement_class(unit.id)),
+                   RANK_SUFFIX[battle_movement_rank(unit)],
+                   party_attack_name(battle_attack_class(unit.id)),
+                   RANK_SUFFIX[battle_attack_rank(unit)]);
 
     char stats[sizeof("HP 255/255  AP 255")];
     uint8_t max_hp = battle_max_hp(unit);
     uint8_t ap = battle_ap(unit);
     bool show_ap = unit.team == BATTLE_ENEMY
-                       ? ap != 0
+                       ? unit.large || ap != 0
                        : (unit.id & BATTLE_PARTY_SOURCE) &&
                              game.party.members[unit.id & ~BATTLE_PARTY_SOURCE].level >=
                                  BATTLE_STARTER_LEVEL;
@@ -158,6 +166,8 @@ RPG_NOINLINE static void draw_actor_info(BattleState const& state, Cursor const&
     int16_t width = (class_width > stats_width ? class_width : stats_width) + 6;
     int16_t x = (BATTLE_COLUMNS * TILE - width) / 2;
     int16_t y = battle_row(cursor.cell) < BATTLE_ROWS / 2 ? 45 : 2;
+    // Keep the cursor clear. Both edges of a threatened row remain visible
+    // beyond the panel even if the pointer is on the opposite side.
     draw_panel(x, y, width, 17);
     avm_draw_text(x + 3, y + 7, classes);
     avm_draw_text(x + 3, y + 14, stats);
@@ -258,12 +268,52 @@ static int16_t slide_pixel(int16_t from, int16_t to, uint8_t progress) {
     return (int16_t)(from + (to - from) * progress / SLIDE_FRAMES);
 }
 
+// Center the original seven-by-five circle on the even-sized board. Only
+// the outside eight pixels of the top and bottom tiles are clipped.
+RPG_NOINLINE static void draw_ritual_floor() {
+    // Action enumeration follows terrain drawing and never overlaps it.
+    static_assert(BATTLE_ACTION_SCRATCH_CAPACITY >= 5 * 9);
+    auto* tiles = battle_action_scratch;
+    for(uint8_t y = 0; y < 5; ++y)
+        for(uint8_t x = 0; x < 9; ++x) {
+            bool outside = !x || x == 8 || ((y == 0 || y == 4) && (x == 1 || x == 7));
+            tiles[y * 9 + x] = outside ? DUNGEON_TILE_FLOOR_A
+                                  : DUNGEON_TILE_RITUAL_R0C1 + 16 * y + x - 2;
+        }
+    avm_set_sprite(tileset_sprites(TILESET_DUNGEON));
+    avm_draw_tilemap_u8_overwrite(-8, -8, tiles, 9, 5, 9);
+}
+
 RPG_NOINLINE static void draw_battle_terrain(uint8_t field_id) {
     auto const& field = BATTLEFIELDS[field_id];
     uint8_t tiles[BATTLE_CELLS];
     memcpy_P(tiles, field.tiles, sizeof(tiles));
     avm_set_sprite(tileset_sprites(field.tileset));
     avm_draw_tilemap_u8_overwrite(0, 0, tiles, BATTLE_COLUMNS, BATTLE_ROWS, BATTLE_COLUMNS);
+}
+
+RPG_NOINLINE static void warn_row(uint8_t row, uint8_t clock) {
+    int16_t y = row * TILE;
+    avm_draw_filled_rect_black(0, y, 128, TILE);
+    for(uint8_t x = 0; x < 128; x += TILE) {
+        avm_draw_filled_rect_white(x + 1, y, 14, 1);
+        avm_draw_filled_rect_white(x + 1, y + 15, 14, 1);
+        // Sparks rise between the dashed rails. Only the attack fills the row.
+        uint8_t rise = ((clock >> 1) + (x >> 2)) % 10;
+        avm_draw_filled_rect_white(x + 2, y + 12 - rise, 2, 2);
+        avm_draw_filled_rect_white(x + 12, y + 3 + rise, 1, 1);
+        avm_draw_filled_rect_white(x + 7, y + 3, 2, 6);
+        avm_draw_filled_rect_white(x + 7, y + 11, 2, 2);
+    }
+}
+
+RPG_NOINLINE static void draw_dragon(BattleUnit const& unit, int16_t x, int16_t y, uint8_t clock) {
+    bool east = battle_column(unit.cell) < 3;
+    uint8_t down = (clock >> (dragon::enraged(unit) ? 3 : 4)) & 1;
+    avm_draw_sprite_plus_mask(x, y, BOSS_SPRITES, (uint8_t)(east + 4 * down));
+    if(dragon::fire_row(unit) < BATTLE_ROWS)
+        avm_draw_sprite_plus_mask(x + (east ? 24 : 0), y + 9, BATTLE_FX, ATTACK_CLASS_COUNT);
+    avm_set_sprite(ACTOR_SPRITES);
 }
 
 // Draws the whole board. Terrain covers every pixel, so nothing needs clearing first. The selected
@@ -277,7 +327,12 @@ template <bool MARKERS = true>
 RPG_NOINLINE static void draw_board(BattleScreen const& screen, uint8_t selected,
                                     DIRECTION mover_facing) {
     BattleState const& state = screen.state;
-    draw_battle_terrain(state.field);
+    if(state.field == BATTLEFIELD_RITUAL)
+        draw_ritual_floor();
+    else
+        draw_battle_terrain(state.field);
+    if(dragon::present(state) && dragon::fire_row(dragon::boss(state)) < BATTLE_ROWS)
+        warn_row(dragon::fire_row(dragon::boss(state)), screen.ticks);
 
     if(selected != BATTLE_NO_UNIT && state.units[selected].hp)
         draw_selection(cell_x(state.units[selected].cell), cell_y(state.units[selected].cell));
@@ -298,7 +353,8 @@ RPG_NOINLINE static void draw_board(BattleScreen const& screen, uint8_t selected
         // raised by its arc.
         int16_t x = (int16_t)(cell_x(unit.cell) + (moving ? screen.mover_dx : 0));
         int16_t y = (int16_t)(cell_y(unit.cell) + (moving ? screen.mover_dy : 0));
-        if(screen.slide < SLIDE_FRAMES && !(i == screen.actor && screen.victim == BATTLE_NO_UNIT)) {
+        if(!unit.large && screen.slide < SLIDE_FRAMES &&
+           !(i == screen.actor && screen.victim == BATTLE_NO_UNIT)) {
             uint8_t origin = screen.origin[i];
             x += slide_pixel(cell_x(origin), cell_x(unit.cell), screen.slide) - cell_x(unit.cell);
             y += slide_pixel(cell_y(origin), cell_y(unit.cell), screen.slide) - cell_y(unit.cell);
@@ -311,6 +367,10 @@ RPG_NOINLINE static void draw_board(BattleScreen const& screen, uint8_t selected
         }
         if(moving && (screen.motion == MOTION_LEAP || screen.motion == MOTION_VAULT))
             y = (int16_t)(y - leap_lift(screen));
+        if(unit.large) {
+            draw_dragon(unit, x, y, screen.ticks);
+            continue;
+        }
         Actor const pose{(uint16_t)x, (uint16_t)y, moving ? mover_facing : SOUTH,
                          (uint8_t)(moving && (screen.motion == MOTION_WALK ||
                                               screen.motion == MOTION_CHARGE))};
@@ -560,7 +620,10 @@ RPG_NOINLINE static void draw_damage(BattleScreen const& screen) {
             continue;
         uint8_t cell = screen.state.units[i].cell;
         int16_t x = cell_x(cell), y = cell_y(cell);
-        if(screen.slide < SLIDE_FRAMES && i != screen.actor) {
+        if(screen.state.units[i].large && screen.victim == i) {
+            x = cell_x(screen.origin[i]);
+            y = cell_y(screen.origin[i]);
+        } else if(screen.slide < SLIDE_FRAMES && i != screen.actor) {
             x = slide_pixel(cell_x(screen.origin[i]), x, screen.slide);
             y = slide_pixel(cell_y(screen.origin[i]), y, screen.slide);
         }
@@ -650,8 +713,9 @@ RPG_NOINLINE static void draw_contact(BattleScreen const& screen) {
                 draw_link(cell, to, age / 2);
         }
         if(hit && (age < 12 || (age < 18 && (age & 2)))) {
-            int16_t x = slide_pixel(cell_x(cell), cell_x(unit.cell), screen.slide) + 8;
-            int16_t y = slide_pixel(cell_y(cell), cell_y(unit.cell), screen.slide) + 8;
+            uint8_t end = unit.large ? cell : unit.cell;
+            int16_t x = slide_pixel(cell_x(cell), cell_x(end), screen.slide) + 8;
+            int16_t y = slide_pixel(cell_y(cell), cell_y(end), screen.slide) + 8;
             uint8_t frame = CONTACT_GLYPH[attack];
             if(attack == ATTACK_BLAST && (age < 4 || age >= 12))
                 frame = screen.choice == BATTLE_SIGNATURE && age < 4 ? FX_ORB_CORE : FX_BLAST_RING;
@@ -711,6 +775,8 @@ RPG_NOINLINE static DIRECTION act(BattleScreen& screen, BattleAction action,
     screen.mover = actor;
     screen.actor = actor;
     screen.victim = battle_unit_at(state, action.destination);
+    if(unit.large && screen.victim == actor && action.destination != from)
+        screen.victim = BATTLE_NO_UNIT; // flight overlaps the former footprint
     screen.attack = battle_attack_class(unit.id);
     screen.choice = choice;
     screen.slide = 0;
@@ -727,6 +793,8 @@ RPG_NOINLINE static DIRECTION act(BattleScreen& screen, BattleAction action,
         battle_apply(state, action);
     else
         battle_apply_special(state, action, choice);
+    if(screen.victim < state.unit_count && state.units[screen.victim].large)
+        screen.origin[screen.victim] = action.destination;
     screen.mover_dx = move ? (int8_t)(cell_x(from) - cell_x(unit.cell)) : 0;
     screen.mover_dy = move ? (int8_t)(cell_y(from) - cell_y(unit.cell)) : 0;
 
@@ -805,6 +873,63 @@ RPG_NOINLINE static void fly_projectile(BattleScreen& screen, uint8_t to, DIRECT
     screen.motion = MOTION_STILL;
 }
 
+RPG_NOINLINE static void dragon_action(BattleScreen& screen, BattleAction action,
+                                       dragon::Action kind, uint8_t row, DIRECTION toward) {
+    auto const& unit = dragon::boss(screen.state);
+    input_wait_frame();
+    static constexpr char PROGMEM names[][28] = {
+        "", "Bite!", "Tail Sweep!", "Fireball!", "Leave the marked row!", "Dragon Breath!"
+    };
+    static constexpr SFX PROGMEM sounds[] = {
+        SFX_GLIDE, SFX_BITE, SFX_SWEEP, SFX_ARCANE_SPARK, SFX_GUARDIAN_STIR, SFX_ARCANE_CASCADE
+    };
+    memcpy_P(screen.attack_banner, names[kind], sizeof(names[0]));
+    screen.banner_width = avm_text_width(screen.attack_banner) + 6;
+    uint8_t line = kind == dragon::INHALE ? dragon::fire_row(unit)
+                   : kind == dragon::BREATHE ? row : battle_row(action.destination);
+    screen.banner_y = line < 2 ? 53 : 1;
+    screen.slide = SLIDE_FRAMES;
+    screen.motion = MOTION_STILL;
+    sfx_play(sounds[kind]);
+    for(screen.ticks = 0; screen.ticks < (kind == dragon::INHALE ? 48 : 24); ++screen.ticks) {
+        uint8_t t = screen.ticks;
+        if(kind == dragon::BITE || kind == dragon::SWEEP) {
+            uint8_t near = dragon::nearest(unit.cell, action.destination);
+            toward = battle_direction(near, action.destination);
+            screen.mover_dx = direction_dx(toward) * battle_lunge_pixels(t);
+            screen.mover_dy = direction_dy(toward) * battle_lunge_pixels(t);
+        }
+        draw_board<false>(screen, BATTLE_NO_UNIT, toward);
+        if(kind == dragon::BREATHE) {
+            for(uint8_t x = 0; x < BATTLE_COLUMNS; ++x) {
+                uint8_t d = dragon::distance(unit.cell, battle_cell(x, row));
+                if(t >= 2 * d)
+                    avm_draw_sprite_plus_mask(x * TILE, row * TILE, BREATH_SPRITES,
+                                              ((t >> 2) + x) & 1);
+            }
+        } else if(kind == dragon::FIREBALL) {
+            int16_t x = cell_x(unit.cell) + (battle_column(unit.cell) < 3 ? 28 : 4);
+            int16_t y = cell_y(unit.cell) + 13;
+            draw_fx(FX_ORB, x + (cell_x(action.destination) + 8 - x) * t / 23,
+                    y + (cell_y(action.destination) + 8 - y) * t / 23);
+        } else if(kind == dragon::SWEEP || kind == dragon::BITE) {
+            for(uint8_t i = 0; i < action.unit_index; ++i)
+                if(screen.damage[i])
+                    draw_fx(kind == dragon::BITE ? ATTACK_REND : ATTACK_ARC,
+                            cell_x(screen.origin[i]) + 8, cell_y(screen.origin[i]) + 8);
+        }
+        draw_attack_banner(screen);
+        avm_display(false);
+        input_wait_frame();
+    }
+    screen.mover = screen.victim = BATTLE_NO_UNIT;
+    screen.mover_dx = screen.mover_dy = 0;
+    if(screen.flashing)
+        animate_reaction(screen, BATTLE_NO_UNIT, toward, BATTLE_FLASH_FRAMES,
+                         SFX_BURST);
+    screen.slide = SLIDE_FRAMES;
+}
+
 // Resolves a legal action and plays its motion. A move walks the unit to its new cell. An archer's
 // attack flies an arrow to its victim. Any other attack lunges the attacker at its victim. Every
 // unit the action damages flashes once the motion is done, and the caller waits for the flashes to
@@ -829,6 +954,13 @@ RPG_NOINLINE static void resolve(BattleScreen& screen, BattleAction action,
                              any_fallen(screen) ? BATTLE_FLASH_FRAMES : BATTLE_PRICE_FLASH_FRAMES,
                              SFX_PRICE);
         return;
+    }
+    if(screen.state.units[action.unit_index].large &&
+       !dragon::can_fly(screen.state, action.destination)) {
+        auto kind = dragon::kind(screen.state, action.destination);
+        uint8_t row = dragon::fire_row(dragon::boss(screen.state));
+        auto toward = act(screen, action, BATTLE_NORMAL);
+        return dragon_action(screen, action, kind, row, toward);
     }
     DIRECTION toward = act(screen, action, choice);
     uint8_t actor = action.unit_index;
@@ -955,6 +1087,8 @@ RPG_NOINLINE static BattleAction party_turn(BattleScreen& screen, BATTLE_ATTACK_
     input_sync();
     RPG_QA_MARK(battle_qa_ready = BATTLE_QA_INPUT);
     for(;;) {
+        if(state.field == BATTLEFIELD_RITUAL)
+            ++screen.ticks;
         draw_board(screen, selected, SOUTH);
         if(screen.offer_rows)
             draw_offer(screen, selected);
@@ -992,17 +1126,28 @@ RPG_NOINLINE static BattleAction party_turn(BattleScreen& screen, BATTLE_ATTACK_
     }
 }
 
-// Shows the player's result, then chooses the enemy's action. No input is read here.
-RPG_NOINLINE static BattleAction enemy_turn(BattleScreen const& screen) {
+RPG_NOINLINE static void rage(BattleScreen& screen) {
+    screen.mover = screen.state.unit_count - 1;
+    sfx_play(SFX_GUARDIAN_RISE);
+    for(screen.ticks = 0; screen.ticks < 20; ++screen.ticks) {
+        screen.mover_dx = screen.ticks & 2 ? 2 : -2;
+        draw_board<false>(screen, BATTLE_NO_UNIT, SOUTH);
+        avm_display(false);
+        input_wait_frame();
+    }
+    screen.mover_dx = 0;
+    screen.mover = BATTLE_NO_UNIT;
+    dialog::madness::angry();
+    dialog_close();
+}
+
+RPG_NOINLINE static void announce_enemy_turn(BattleScreen const& screen) {
     draw_board<false>(screen, BATTLE_NO_UNIT, SOUTH);
     avm_display(false);
     sfx_play(SFX_ENEMY_TURN);
     pause(RESULT_FRAMES);
     // The search takes many frames' time and shows its own indicator.
     RPG_QA_MARK(rpg_qa_frame_wait());
-    BattleAction action = battle_enemy_action(screen.state);
-    RPG_QA_MARK(rpg_qa_frame_start());
-    return action;
 }
 
 static void close_battle() {
@@ -1092,7 +1237,12 @@ PLAY_EXIT battle_show(BattleEncounter const PROGMEM* encounter) {
         sfx_play(SFX_BATTLE_START);
     }
 
+    bool roared = false;
     while(!state.ended) {
+        if(!roared && dragon::present(state) && dragon::enraged(dragon::boss(state))) {
+            roared = true;
+            rage(screen);
+        }
         while(!state.ended && !battle_can_act(state))
             resolve(screen, BattleAction{BATTLE_NO_UNIT, 0}, BATTLE_NORMAL);
         if(state.ended)
@@ -1119,7 +1269,9 @@ PLAY_EXIT battle_show(BattleEncounter const PROGMEM* encounter) {
         } else {
             // The party's turn starts on the frame after the enemy's action ends, so the cursor is
             // back at once.
-            BattleAction action = enemy_turn(screen);
+            announce_enemy_turn(screen);
+            BattleAction action = battle_enemy_action(state);
+            RPG_QA_MARK(rpg_qa_frame_start());
             resolve(screen, action, battle_enemy_attack_choice(state, action));
         }
     }

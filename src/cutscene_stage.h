@@ -31,6 +31,7 @@ enum CUTSCENE_WALK : uint8_t {
     CUTSCENE_WALK_STAY = 0,       // across, then up or down, and stay there
     CUTSCENE_WALK_LEAVE = 1,      // leave the scene on arriving
     CUTSCENE_WALK_DOWN_FIRST = 2, // walk the vertical leg first, up or down
+    CUTSCENE_WALK_SLIDE = 4,      // forced motion keeps the actor facing the impact
 };
 
 constexpr CUTSCENE_WALK operator|(CUTSCENE_WALK left, CUTSCENE_WALK right) {

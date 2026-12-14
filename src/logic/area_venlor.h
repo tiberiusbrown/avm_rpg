@@ -17,7 +17,7 @@ inline constexpr BattleEncounter PROGMEM SECOND =
 inline constexpr BattleEncounter PROGMEM WIZARD =
     battle_encounter(BATTLEFIELDS_DUNGEON, ENEMY_MALREC);
 inline constexpr BattleEncounter PROGMEM DRAGON =
-    battle_encounter(BATTLEFIELDS_DUNGEON, ENEMY_DRAGON);
+    battle_encounter(BATTLEFIELDS_RITUAL, ENEMY_DRAGON);
 
 struct Banquet : EnemyHooks {
     static bool available() {

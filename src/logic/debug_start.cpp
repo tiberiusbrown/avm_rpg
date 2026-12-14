@@ -581,6 +581,10 @@ static void start_madness(DEBUG_START_POINT point) {
     game.set_flag(FLAG_CELLS_CLEAR);
     if(point == DEBUG_START_VENLOR_STAIRS)
         return stand_by(RitualDoor, 0, 1, NORTH);
+    if(point == DEBUG_START_DRAGON_SOLO)
+        game.party.count = 1;
+    if(point >= DEBUG_START_DRAGON_SOLO && point <= DEBUG_START_DRAGON_BREATH)
+        point = DEBUG_START_DRAGON;
     for(uint8_t i = 0; i < 4 && point > DEBUG_START_RITUAL + i; ++i)
         game.set_flag(enemy_defeated_flag_at(FIRST_SUMMONS_SPAWN + i));
     if(point <= DEBUG_START_CIRCLE)

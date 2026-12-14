@@ -2113,12 +2113,14 @@ def generate(root=ROOT):
     phase_sheets = read_tileset_phase_frames(root)
     actor_frames, actor_masks = read_sprite_sheet("actors16.png", ACTOR_COLUMNS, root)
     actor_rows = len(actor_frames) // ACTOR_COLUMNS
-    boss_frames, boss_masks = read_sprite_sheet("bosses32.png", 4, root, size=32)
+    boss_frames, boss_masks = read_sprite_sheet("bosses32.png", 6, root, size=32)
     require(
-        len(boss_frames) == 4 and all(any("#" in row for row in frame) for frame in boss_frames),
+        len(boss_frames) == 6 and all(any("#" in row for row in frame) for frame in boss_frames),
         root / "assets" / "images" / "bosses32.png",
-        "expected dragon left and right, then two stone giant strides",
+        "expected two dragon poses, two giant strides, and two folded wings",
     )
+    breath_frames, breath_masks = read_sprite_sheet("breath16.png", 2, root)
+    require(len(breath_frames) == 2, root / "assets/images/breath16.png", "expected two flame frames")
     _, static_frames, static_masks = static_npc_frames(root)
     prompt_frames = read_prompt_frames(root)
     cursor_frames, cursor_masks = read_cursor_frames(root)
@@ -2173,6 +2175,8 @@ def generate(root=ROOT):
     art += sprite_lines("ACTOR_SPRITES", actor_frames, actor_masks)
     art.append("")
     art += sprite_lines("BOSS_SPRITES", boss_frames, boss_masks, 32)
+    art.append("")
+    art += sprite_lines("BREATH_SPRITES", breath_frames, breath_masks)
     art.append("")
     art += sprite_lines("NPC_STATIC_SPRITES", static_frames, static_masks)
     art.append("")

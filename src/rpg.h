@@ -811,6 +811,7 @@ uint8_t const PROGMEM* tileset_phase_sprites(uint8_t tileset, uint8_t phase);
 uint8_t const PROGMEM* overlay_phase_sprites(uint8_t phase);
 extern uint8_t const PROGMEM ACTOR_SPRITES[];
 extern uint8_t const PROGMEM BOSS_SPRITES[];
+extern uint8_t const PROGMEM BREATH_SPRITES[];
 // Static NPC images, npc_static.png: 16x16 plus-mask frames that npc_static.tsx names.
 extern uint8_t const PROGMEM NPC_STATIC_SPRITES[];
 // 32x32 NPC faces, two frames per NPC_ID: frame NPC_ID * 2 is the mouth closed, +1 the mouth open.

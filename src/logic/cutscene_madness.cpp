@@ -9,6 +9,7 @@
 namespace {
 constexpr auto circle = positions::RitualCircle;
 constexpr TilePos left{circle.area, circle.x - 3, circle.y};
+constexpr TilePos blast{circle.area, circle.x + 2, circle.y};
 constexpr TilePos right{circle.area, circle.x + 3, circle.y};
 constexpr TilePos far_wall{circle.area, circle.x + 5, circle.y};
 } // namespace
@@ -52,12 +53,27 @@ RPG_NOINLINE bool cutscene_madness() {
             if(!cutscene_wait(26))
                 return false;
             dialog::madness::wrong_way();
+            // Follow the blast so Malrec stays visible all the way to the wall.
+            cutscene_pan(blast, 32);
+            if(!cutscene_wait_camera())
+                return false;
+            sfx_play(SFX_ARCANE_SURGE);
+            cutscene_effect(0, CUTSCENE_EFFECT_BURST, blast, 12);
+            if(!cutscene_wait(10))
+                return false;
             cutscene_effect(1, CUTSCENE_EFFECT_BURST, right, 12);
-            sfx_play(SFX_GUARDIAN_CRUMBLE);
-            cutscene_walk(1, far_wall, 1);
+            cutscene_walk(1, far_wall, 2, CUTSCENE_WALK_SLIDE);
             if(!cutscene_wait_actors())
                 return false;
+            sfx_play(SFX_GUARDIAN_CRUMBLE);
+            cutscene_effect(1, CUTSCENE_EFFECT_BURST, far_wall, 12);
+            if(!cutscene_wait(36))
+                return false;
             cutscene_face(2, WEST);
+            cutscene_pan(circle, 42);
+            if(!cutscene_wait_camera())
+                return false;
+            return cutscene_wait(60) && cutscene_fade_out(4);
         } else {
             cutscene_place(2, phase ? 29 : 28, circle, WEST, CUTSCENE_ARRIVE_FLASH);
             if(!cutscene_wait(16))

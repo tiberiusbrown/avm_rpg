@@ -146,6 +146,16 @@ static void walks() {
     stage_walk(actor, {AREA, 6, 4}, 1, CUTSCENE_WALK_STAY);
     CHECK(walk_to_rest() == 1);
 
+    // A blast carries Malrec backward, still watching its source.
+    stage_walk(actor, {AREA, 7, 4}, 2, CUTSCENE_WALK_SLIDE);
+    while(stage_busy(stage)) {
+        stage_step(stage);
+        CHECK(actor.facing == WEST);
+    }
+    CHECK(actor.x == 7 * TILE);
+    stage_walk(actor, {AREA, 6, 4}, 1, CUTSCENE_WALK_STAY);
+    walk_to_rest();
+
     // Leaving frees the slot on arrival.
     stage_walk(actor, {AREA, 7, 4}, 1, CUTSCENE_WALK_LEAVE);
     CHECK(walk_to_rest() == TILE);

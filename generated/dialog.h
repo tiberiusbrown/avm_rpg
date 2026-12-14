@@ -810,6 +810,7 @@ DIALOG_BEAT void myself();
 DIALOG_BEAT void underline();
 DIALOG_BEAT void triumph();
 DIALOG_BEAT void wrong_way();
+DIALOG_BEAT void angry();
 DIALOG_BEAT void pause();
 DIALOG_BEAT void fallen();
 DIALOG_BEAT void victory();

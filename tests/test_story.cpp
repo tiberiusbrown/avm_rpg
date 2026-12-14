@@ -4324,11 +4324,16 @@ static void malrecs_madness() {
         begin((DEBUG_START_POINT)i);
 
     TilePos marker;
-    begin(DEBUG_START_DRAGON);
-    CHECK(quest_exploration_marker(marker) && marker == RitualCircle);
-    CHECK(npc_find(NPC_HOODED_FIGURE) && npc_location(NPC_HOODED_FIGURE) == marker);
-    use();
-    CHECK(story_cutscene_due() == CUTSCENE_MADNESS);
+    for(auto point : {DEBUG_START_DRAGON, DEBUG_START_DRAGON_SOLO, DEBUG_START_DRAGON_ENRAGED,
+                      DEBUG_START_DRAGON_BREATH}) {
+        begin(point);
+        CHECK(game.party.count == (point == DEBUG_START_DRAGON_SOLO ? 1 : 3));
+        CHECK(game.get_flag(FLAG_MALREC_BEATEN) && !game.get_flag(FLAG_DRAGON_BEATEN));
+        CHECK(quest_exploration_marker(marker) && marker == RitualCircle);
+        CHECK(npc_find(NPC_HOODED_FIGURE) && npc_location(NPC_HOODED_FIGURE) == marker);
+        use();
+        CHECK(story_cutscene_due() == CUTSCENE_MADNESS);
+    }
     debug_start(DEBUG_START_CROSSING_EDDA);
     update_visible_world(0, false);
     CHECK(quest_status(quest) == QUEST_NOT_STARTED);

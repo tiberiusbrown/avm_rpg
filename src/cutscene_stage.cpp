@@ -158,15 +158,18 @@ void stage_effect(CutsceneEffect& effect, CUTSCENE_EFFECT_KIND kind, TilePos at,
 // One pixel of the walk, on the leg that comes first until it is done. Arriving ends the walk.
 static RPG_NOINLINE void walk_step(CutsceneActor& actor) {
     uint16_t goal_x = (uint16_t)(actor.goal_x * TILE), goal_y = (uint16_t)(actor.goal_y * TILE);
+    bool slide = (actor.flags >> CUTSCENE_ACTOR_WALK_SHIFT) & CUTSCENE_WALK_SLIDE;
     bool down_first =
         (actor.flags >> CUTSCENE_ACTOR_WALK_SHIFT) & CUTSCENE_WALK_DOWN_FIRST;
     if(actor.x != goal_x && !(down_first && actor.y != goal_y)) {
         bool east = actor.x < goal_x;
-        actor.facing = east ? EAST : WEST;
+        if(!slide)
+            actor.facing = east ? EAST : WEST;
         actor.x = (uint16_t)(east ? actor.x + 1 : actor.x - 1);
     } else if(actor.y != goal_y) {
         bool south = actor.y < goal_y;
-        actor.facing = south ? SOUTH : NORTH;
+        if(!slide)
+            actor.facing = south ? SOUTH : NORTH;
         actor.y = (uint16_t)(south ? actor.y + 1 : actor.y - 1);
     }
     if(actor.x != goal_x || actor.y != goal_y)

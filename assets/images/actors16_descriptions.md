@@ -6,8 +6,11 @@ sex, hair colour and style, and head covering. Rows 16-31 are creatures and are
 not covered here, except row 31, the hooded figure at the end, who has a portrait.
 The battle sprites on rows 38, 39, and 40 are the dragon, stone giant, and King Slime.
 Each row has idle and two moving frames for north, east, south, and west, in that order.
-The four frames of `bosses32.png` show the dragon facing west and east, followed by
-the two northbound strides of the stone giant, seen from behind.
+The dragon's 2×2 battle unit uses `bosses32.png` in place of the small row. Frames
+0 and 1 face west and east with raised wings. Frames 2 and 3 show the northbound
+stone giant from behind. Frames 4 and 5 face west and east with folded wings.
+All four dragon poses have an opaque black outline against the ritual circle.
+The two 16×16 flame frames in `breath16.png` alternate along the burning row.
 
 ## How to read this
 

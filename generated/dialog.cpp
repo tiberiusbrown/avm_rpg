@@ -1136,6 +1136,12 @@ void wrong_way() {
     ::dialog_show(NPC_HOODED_FIGURE, F("Oh, dear."));
 }
 
+void angry() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Oh, dear."));
+    ::dialog_show(NPC_ALDEN, F("What?"));
+    ::dialog_show(NPC_HOODED_FIGURE, F("He's stopped playing."));
+}
+
 void pause() {
     ::dialog_show(NPC_ALDEN, F("He's turning the page. I've got a moment to catch my breath."));
 }

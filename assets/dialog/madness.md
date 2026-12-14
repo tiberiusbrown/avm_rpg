@@ -159,6 +159,13 @@ HOODED_FIGURE: ...I'm over here. He's over there.
 
 HOODED_FIGURE: Oh, dear.
 
+## angry
+HOODED_FIGURE: Oh, dear.
+
+ALDEN: What?
+
+HOODED_FIGURE: He's stopped playing.
+
 ## pause
 ALDEN: He's turning the page. I've got a moment to catch my breath.
 

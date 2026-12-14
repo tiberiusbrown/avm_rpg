@@ -765,8 +765,18 @@ The dragon turns toward Malrec.
 >
 > **Malrec** — Oh, dear.
 
-The dragon knocks him across the room. **The dragon is the final boss.** After the fight,
-Alden breaks the summoning circle. The light goes out, and for the first time since the
+The camera follows the blast as Malrec slides backward into the wall. The dragon
+pauses, then turns back to Alden. **The dragon is the final boss.** It takes
+up four squares on the ritual circle. A line of sparks warns the party where it will
+breathe fire. At half health it roars, and Malrec speaks up again.
+
+> **Malrec** — Oh, dear.
+>
+> **Alden** — What?
+>
+> **Malrec** — He's stopped playing.
+
+After the fight, Alden breaks the summoning circle. The light goes out, and for the first time since the
 opening the chamber is quiet.
 
 #### What becomes of Malrec

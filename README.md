@@ -408,9 +408,10 @@ reports are verified by the full-LTO guest link.
   and their names.
 - `assets/images/actors16.png`: 41 rows of people and creatures with 12 frames per row
   and binary alpha. See `assets/images/actors16_descriptions.md` for row assignments.
-- `assets/images/bosses32.png` supplies four 32×32 cutscene frames. The asset pipeline
-  packs the dragon’s west and east poses and the stone giant’s two strides into
-  `BOSS_SPRITES` with a mask for each frame.
+- `assets/images/bosses32.png` supplies six masked 32×32 frames for `BOSS_SPRITES`.
+  The dragon faces west and east with raised wings, followed by two northbound giant
+  strides and the dragon's two folded-wing poses. `assets/images/breath16.png`
+  supplies two flame frames for `BREATH_SPRITES`.
 - `assets/images/cursor22.png`, `battle_targets16.png` and `battle_arrows16.png`: the battle
   cursor, the destination markers, and the archer's arrow, one 16x16 frame per direction in
   north/east/south/west order.
@@ -527,9 +528,10 @@ a narrow stone passage, and furnished rooms. See the
   the opposite side of the screen. The panel disappears over empty cells.
 - Party members store uint8 current HP and AP and independent movement/attack class IDs in saved RAM.
   Their maximum HP and AP are computed for each member rather than stored.
-  An enemy stores only uint8 HP and an enemy ID in its live battle record; its MHP, movement,
-  attack and artwork are read from `EnemyInfo` in program memory. Board placement is separate
-  metadata. Both sides use the same movement and attack rules. Every encounter deploys the
+  Enemy records hold placement, HP, ID, and AP. Most enemies use the same movement and
+  attacks as the party. The dragon occupies four cells on its own open ritual board.
+  It flies one cell per turn and marks a row before breathing fire. Move out of the
+  marked row or take the risk of staying to attack. Every encounter deploys the
   living members of the current saved party against its authored enemy roster. The
   [combat rules and enemy catalog](docs/game_logic.md#6-combat-encounters-and-the-world-remembers) specify the details.
 - Blocking battlefield tiles stop ground movement, ranged attacks, and forced displacement.

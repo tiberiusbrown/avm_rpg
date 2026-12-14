@@ -296,7 +296,8 @@ class Pipeline(unittest.TestCase):
             ("CAVE_TILE_SPRITES", "tiles16_cave.png", counts["cave"], False),
             ("DUNGEON_TILE_SPRITES", "tiles16_dungeon.png", counts["dungeon"], False),
             ("ACTOR_SPRITES", "actors16.png", 492, True),
-            ("BOSS_SPRITES", "bosses32.png", 4, True),
+            ("BOSS_SPRITES", "bosses32.png", 6, True),
+            ("BREATH_SPRITES", "breath16.png", 2, True),
             ("BATTLE_TARGET_SPRITES", "battle_targets16.png", 8, True),
             ("BATTLE_ARROW_SPRITES", "battle_arrows16.png", 4, True),
             ("QUEST_ARROW_SPRITES", "quest_arrows9.png", 8, True),
@@ -326,6 +327,13 @@ class Pipeline(unittest.TestCase):
                 for y in range(size):
                     for x in range(size):
                         r, _, _, a = pixels[cell % columns * size + x, cell // columns * size + y]
+                        if name == "BOSS_SPRITES" and frame in (0, 1, 4, 5) and r and a:
+                            # Each white dragon pixel has opaque neighbors, even at
+                            # the wing tips. Transparent holes reveal the ritual lines.
+                            self.assertTrue(0 < x < size - 1 and 0 < y < size - 1)
+                            for dx in (-1, 0, 1):
+                                for dy in (-1, 0, 1):
+                                    self.assertEqual(pixels[cell * size + x + dx, y + dy][3], 255)
                         offset = (y // 8 * size + x) * (2 if masked else 1)
                         byte = data[2 + frame * stride + offset]
                         if ((byte >> (y % 8)) & 1) != bool(r and a):

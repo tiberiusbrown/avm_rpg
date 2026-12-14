@@ -1,4 +1,5 @@
 #include "battle.h"
+#include "battle_dragon.h"
 #include "battle_fixtures.h"
 #include "battle_ai.h"
 #include "battle_cursor.h"
@@ -2572,7 +2573,9 @@ static void random_battle_deployment() {
         auto const& board = BATTLEFIELDS[field];
         CHECK(board.tileset < TILESET_COUNT);
         ++field_counts[board.tileset];
-        if(field == BATTLEFIELD_VILLAGE_BRIDGE)
+        if(field == BATTLEFIELD_RITUAL)
+            CHECK(board.tileset == TILESET_DUNGEON && !(BATTLEFIELDS_DUNGEON & battlefields(field)));
+        else if(field == BATTLEFIELD_VILLAGE_BRIDGE)
             CHECK(board.tileset == TILESET_WORLD && !(BATTLEFIELDS_WORLD & battlefields(field)));
         else
             CHECK(battlefields_for_tileset(board.tileset) & battlefields(field));
@@ -5109,7 +5112,137 @@ static void malrec_summons() {
     }
 }
 
+static BattleState dragon_fight(uint8_t count) {
+    game = {};
+    game.party.count = count;
+    for(uint8_t i = 0; i < count; ++i) {
+        auto& member = game.party.members[i];
+        member = party_new_member(NPC_ALDEN, MOVEMENT_STEP, ATTACK_STRIKE);
+        member.level = 5;
+        member.hp = 14;
+        member.ap = 5;
+    }
+    BattleState state;
+    constexpr auto encounter = battle_encounter(BATTLEFIELDS_RITUAL, ENEMY_DRAGON);
+    battle_begin(state, &encounter);
+    return state;
+}
+
+static void dragon_battle() {
+    for(uint8_t size = 1; size <= 4; ++size) {
+        auto s = dragon_fight(size);
+        CHECK(s.field == BATTLEFIELD_RITUAL && s.unit_count == size + 1);
+        auto const& boss = s.units[size];
+        CHECK(boss.large && boss.cell == cell(6, 1) && battle_ap(boss) == 6);
+        CHECK(boss.hp == ENEMY_INFO[ENEMY_DRAGON].max_hp && boss.hp == battle_max_hp(boss));
+        CHECK(boss.ap == ENEMY_INFO[ENEMY_DRAGON].starting_ap);
+        CHECK(!dragon::enraged(boss));
+        auto wounded = boss;
+        wounded.hp /= 2;
+        CHECK(dragon::enraged(wounded));
+        ++wounded.hp;
+        CHECK(!dragon::enraged(wounded));
+        for(uint8_t i = 0; i < size; ++i)
+            CHECK(battle_column(s.units[i].cell) < 2);
+        s.units[0].hp = 0;
+        CHECK(battle_max_hp(boss) == boss.hp);
+    }
+    auto solo = dragon_fight(1);
+    for(int y = 0; y < 3; ++y)
+        for(int x = 0; x < 7; ++x) {
+            auto s = solo;
+            s.units[1].cell = cell(x, y);
+            s.units[0].cell = x < 3 ? cell(7, 3) : cell(0, 0);
+            for(int row = 0; row < 4; ++row)
+                for(int col = 0; col < 8; ++col) {
+                    uint8_t c = cell(col, row);
+                    bool covered = col >= x && col <= x + 1 && row >= y && row <= y + 1;
+                    CHECK((battle_unit_at(s, c) == 1) == covered);
+                    CHECK(battle_can_move_to(s, 1, c) ==
+                          (col < 7 && row < 3 && (x != col || y != row) &&
+                           abs(x - col) <= 1 && abs(y - row) <= 1));
+                }
+        }
+
+    // Every corner can receive one attack. A shot may not pass through the near side.
+    for(uint8_t i = 0; i < 4; ++i) {
+        auto s = solo;
+        s.units[1].cell = cell(3, 1);
+        s.units[0].cell = cell(i & 1 ? 5 : 2, 1 + i / 2);
+        auto hit = act(0, 3 + (i & 1), 1 + i / 2);
+        CHECK(battle_legal(s, hit) && battle_can_attack(s, 0, 1));
+        CHECK(!battle_can_move_to(s, 1, s.units[0].cell));
+        uint8_t hp = s.units[1].hp;
+        battle_apply(s, hit);
+        CHECK(s.units[1].cell == cell(3, 1) &&
+              s.units[1].hp == hp - 3 - party_attack_bonus(game.party.members[0]));
+    }
+    auto s = solo;
+    s.units[0].cell = cell(3, 2);
+    game.party.members[0].attack_class = ATTACK_SHOOT;
+    game.party.members[0].perk_ranks = 4 << 3;
+    CHECK(battle_legal(s, act(0, 6, 2)) && !battle_legal(s, act(0, 7, 2)));
+    battle_apply(s, act(0, 6, 2));
+    CHECK(s.units[1].hp + 3 + SHARPSHOOTER_BONUS + party_attack_bonus(game.party.members[0]) ==
+          solo.units[1].hp);
+
+    // Neither displacement nor a signature swap may move the dragon. Check
+    // the visible action list against the same inputs the player can confirm.
+    for(auto attack : {ATTACK_IMPACT, ATTACK_STRIKE, ATTACK_RECOIL, ATTACK_REACH}) {
+        s = dragon_fight(1);
+        game.party.members[0].attack_class = attack;
+        game.party.members[0].perk_ranks = 4 << 3;
+        game.party.members[0].level = BATTLE_SIGNATURE_LEVEL;
+        s.units[0].cell = cell(attack == ATTACK_REACH ? 1 : 2, 2);
+        s.units[1].cell = cell(3, 1);
+        uint8_t list[BATTLE_ACTION_CAPACITY], attacks;
+        uint8_t count = battle_unit_actions(s, 0, list, attacks);
+        CHECK(attacks == 1 && count > attacks);
+        auto hit = act(0, 3, 2);
+        CHECK(same_action(hit, battle_unpack(list[0])));
+        CHECK(battle_special_legal(s, hit, BATTLE_SIGNATURE));
+        battle_apply_special(s, hit, BATTLE_SIGNATURE);
+        CHECK(s.units[1].cell == cell(3, 1) && s.units[1].hp < solo.units[1].hp);
+        CHECK(!dragon::covers(s.units[1].cell, s.units[0].cell));
+    }
+
+    s = dragon_fight(1);
+    s.units[0].cell = cell(4, 2);
+    battle_apply(s, act(0, 5, 2));
+    CHECK(s.units[1].hp + 1 == solo.units[1].hp && s.units[0].hp == 13);
+    auto enemy = [](BattleState& fight) {
+        fight.turn = BATTLE_ENEMY;
+        auto action = battle_enemy_action(fight);
+        CHECK(battle_legal(fight, action));
+        auto kind = dragon::kind(fight, action.destination);
+        battle_simulate_action(fight, action);
+        return kind;
+    };
+    CHECK(enemy(s) == dragon::INHALE);
+    CHECK(dragon::fire_row(s.units[1]) == 2 && battle_ap(s.units[1]) == 4);
+    auto dodge = s;
+    battle_apply(dodge, act(0, 5, 3));
+    CHECK(enemy(dodge) == dragon::BREATHE && dodge.units[0].hp == 12);
+    CHECK(enemy(dodge) == dragon::BITE && dodge.units[0].hp == 7);
+    CHECK(enemy(s) == dragon::BREATHE && s.units[0].hp == 7);
+    s.units[1].hp = 5;
+    CHECK(enemy(s) == dragon::BITE && s.units[0].hp == 1);
+
+    s = dragon_fight(2);
+    s.units[0].cell = cell(5, 0);
+    s.units[1].cell = cell(5, 2);
+    s.units[2].ap &= ~dragon::AP_MASK;
+    CHECK(enemy(s) == dragon::SWEEP && s.units[0].hp == 11 && s.units[1].hp == 11);
+    s.units[0].cell = cell(2, 3);
+    s.units[1].cell = cell(1, 0);
+    CHECK(enemy(s) == dragon::FIREBALL && s.units[0].hp == 8);
+    s.units[0].cell = cell(0, 0);
+    CHECK(enemy(s) == dragon::FLY && battle_column(s.units[2].cell) == 5);
+    CHECK(s.units[2].hp + 1 == battle_max_hp(s.units[2]));
+}
+
 int main() {
+    dragon_battle();
     malrec_summons();
     king_slime();
     equipment_attacks();

@@ -48,7 +48,7 @@ constexpr char const* FIELD_NAMES[] = {
     "grove",       "meadow",       "riverbank",   "mine_gallery", "mine_crossing", "mine_chamber",
     "vault_hall",  "vault_crypt",  "vault_court", "tavern",       "store",         "hall",
     "woodland_path", "quarry", "ruined_wall", "cave_rockfall", "mine_tracks", "crystal_pool",
-    "vault_passage", "vault_shrine", "vault_tombs", "dining_room", "kitchen", "library", "village_bridge",
+    "vault_passage", "vault_shrine", "vault_tombs", "dining_room", "kitchen", "library", "village_bridge", "ritual",
 };
 static_assert(sizeof(FIELD_NAMES) / sizeof(*FIELD_NAMES) == BATTLEFIELD_COUNT, "name every field");
 

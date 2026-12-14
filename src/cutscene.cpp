@@ -220,6 +220,7 @@ RPG_NOINLINE static void draw_cast(Camera view) {
         }
         Actor actor{shown.x, shown.y, shown.facing,
                     (uint8_t)((shown.flags & CUTSCENE_ACTOR_WALKING) &&
+                              !(shown.flags & (CUTSCENE_WALK_SLIDE << CUTSCENE_ACTOR_WALK_SHIFT)) &&
                               shown.age >= CUTSCENE_ARRIVAL_FRAMES)};
         avm_draw_plus_mask((int16_t)(actor.x - view.x), (int16_t)(actor.y - view.y),
                            actor_frame(actor, shown.row, game.ticks));

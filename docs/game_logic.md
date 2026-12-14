@@ -1012,7 +1012,10 @@ during exploration, including after returning from battle.
    starts the next undefeated encounter. The party may save, use supplies, or leave
    between victories. Normal encounter rewards apply. Malrec blinks with Vault and
    summons a 5 HP slime at 14 and 7 HP while alive, using the king’s placement rules.
-   Defeat all surviving summons too. The dragon is the final battle.
+   Defeat all surviving summons too. The dragon is the final battle. The camera
+   follows the dragon’s blast. Malrec slides two tiles backward at two frames
+   per pixel, still facing the dragon. Hold the impact for 36 frames, then turn
+   the dragon toward Alden, pan back over 42 frames, and hold for 60 before fading.
 5. Press A at the center again to break the circle. Choose **Abbey chores** to send
    Malrec to Gilbert or **Stonehaven cell** to lock him in the undercroft. Visit him
    beside Gilbert or talk through the bars at `MalrecBars` from (8,24).
@@ -1548,6 +1551,8 @@ boards (§6.3).
 
 ### 6.2 Enemy type presets
 
+Enemy stats are fixed. Party size, composition, level, and equipment never scale them.
+
 | `ENEMY_ID` | Name | Max HP | Movement | Attack | Starting AP | Sprite row |
 |---|---|---:|---|---|---:|---:|
 | `ENEMY_WOLF` | Wolf | 9 | Charge | Rend | 0 | 17 |
@@ -1570,7 +1575,40 @@ boards (§6.3).
 | `ENEMY_KING_SLIME` | King Slime | 24 | Step 3 | Impact 4 | 3 | 40 |
 | `ENEMY_STONE_GIANT` | Stone Giant | 28 | Step 3 | Impact 4 | 3 | 39 |
 | `ENEMY_MALREC` | Malrec | 22 | Vault 3 | Blast 3 | 5 | 31 |
-| `ENEMY_DRAGON` | Dragon | 36 | Glide 3 | Blast 4 | 5 | 38 |
+| `ENEMY_DRAGON` | Dragon | 32 | Flight | See below | 6 | `BOSS_SPRITES` |
+
+#### The dragon on the ritual circle
+
+The dragon fights alone on `BATTLEFIELD_RITUAL`, an open dungeon board. Heroes deploy
+in the leftmost two columns. The dragon starts at (6,1) and fills a 2×2 square.
+The dragon always starts with 32 HP and 6 AP. Its panel shows `??? / ???`, HP,
+and remaining AP, including zero.
+
+Each reachable part is a valid target for ordinary and special attacks. The near
+side blocks shots through the body. All four cells belong to one unit, so a hit,
+a splash, or a landing can damage it only once per action. Push, pull, and swap
+effects cannot displace it. Movement costs and engagement bonuses still apply.
+
+| Action | Rule |
+|---|---|
+| Flight | Shift the whole square one cell in any direction. The landing must fit and contain no hero. Deal 1 to each orthogonally adjacent hero, then pay 1 HP unless this wins the fight. |
+| Bite | Deal 5 to a lone adjacent hero, including diagonals. |
+| Tail Sweep | If multiple heroes are adjacent, deal 3 to each instead of biting. |
+| Fireball | Deal 3 to one hero two to four cells away in any direction. Other heroes provide no cover. |
+| Dragon Breath | Spend 2 AP to mark the most populated row, preferring the upper row on a tie. After one party action, burn that row for 6 per hero, even if all targets moved away. The attack uses the whole turn. |
+
+`src/battle_dragon.cpp` selects actions independently of the ordinary enemy search.
+Distance is the larger coordinate difference from the nearest occupied cell. Prefer
+the nearest living hero, then the lowest HP, then deployment order. Fly toward a
+hero beyond firing range. In range, prepare breath whenever at least 2 AP remain
+and the last action was not a breath attack. The turn after fire, fly toward a
+hero two cells away if possible and above 1 HP. Otherwise use the applicable
+direct or ranged attack. After three breaths, the dragon can still shoot.
+
+At 16 HP or below, the dragon roars once, Malrec interrupts, and the wings beat
+faster. Bite increases to 6 and breath to 7. A killing hit ends the fight immediately.
+The live unit's AP byte packs AP in bits 0–2, the marked row plus one in bits 3–5
+(0 idle, 5 recovering). Bits 6–7 are unused. This state lasts only for the battle.
 
 ### 6.3 Authored map encounters (catalog order is save-sensitive)
 
@@ -1666,7 +1704,7 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 | **53 / 109** | `WizardDuel` | Actorless | Malrec |
 | **54 / 110** | `LastDragon` | Actorless | Dragon |
 
-Spawns 49–54 use dungeon boards and `RESPAWN_NEVER`.
+Spawns 49–53 use the random dungeon boards. Spawn 54 uses the ritual circle. All six use `RESPAWN_NEVER`.
 
 Careful-player win rates for the spiders on the dungeon boards, from `tools/simulate_balance.py
 --enemies giant_spider+giant_spider --fields

@@ -99,7 +99,7 @@ enum BATTLEFIELD_ID : uint8_t {
     BATTLEFIELD_CAVE_ROCKFALL, BATTLEFIELD_MINE_TRACKS, BATTLEFIELD_CRYSTAL_POOL,
     BATTLEFIELD_VAULT_PASSAGE, BATTLEFIELD_VAULT_SHRINE, BATTLEFIELD_VAULT_TOMBS,
     BATTLEFIELD_HOUSE_DINING_ROOM, BATTLEFIELD_HOUSE_KITCHEN, BATTLEFIELD_HOUSE_LIBRARY,
-    BATTLEFIELD_VILLAGE_BRIDGE,
+    BATTLEFIELD_VILLAGE_BRIDGE, BATTLEFIELD_RITUAL,
     BATTLEFIELD_COUNT
 };
 
@@ -129,8 +129,9 @@ inline constexpr BattlefieldSelection BATTLEFIELDS_HOUSE =
     battlefields(BATTLEFIELD_HOUSE_TAVERN, BATTLEFIELD_HOUSE_STORE, BATTLEFIELD_HOUSE_HALL,
                  BATTLEFIELD_HOUSE_DINING_ROOM, BATTLEFIELD_HOUSE_KITCHEN, BATTLEFIELD_HOUSE_LIBRARY);
 inline constexpr BattlefieldSelection BATTLEFIELDS_BRIDGE = battlefield_bit(BATTLEFIELD_VILLAGE_BRIDGE);
+inline constexpr BattlefieldSelection BATTLEFIELDS_RITUAL = battlefield_bit(BATTLEFIELD_RITUAL);
 inline constexpr BattlefieldSelection BATTLEFIELDS_ALL =
-    BATTLEFIELDS_WORLD | BATTLEFIELDS_CAVE | BATTLEFIELDS_DUNGEON | BATTLEFIELDS_HOUSE | BATTLEFIELDS_BRIDGE;
+    BATTLEFIELDS_WORLD | BATTLEFIELDS_CAVE | BATTLEFIELDS_DUNGEON | BATTLEFIELDS_HOUSE | BATTLEFIELDS_BRIDGE | BATTLEFIELDS_RITUAL;
 
 constexpr BattlefieldSelection battlefields_for_tileset(uint8_t tileset) {
     switch(tileset) {
@@ -355,6 +356,7 @@ constexpr bool battle_in_attack_range(BattleUnitRules const& rules, uint8_t dist
 struct BattleUnit {
     uint8_t cell : 5;
     BATTLE_TEAM team : 1;
+    uint8_t large : 1 = 0; // The dragon occupies a 2x2 square anchored at cell.
     uint8_t hp;
     uint8_t id;
     uint8_t ap = 0;

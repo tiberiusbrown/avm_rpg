@@ -1,4 +1,5 @@
 #include "battle.h"
+#include "battle_dragon.h"
 #include "npc.h"
 #include "runtime_workspace.h"
 #include "tile_ids.h"
@@ -45,7 +46,8 @@ RPG_NOINLINE bool battle_encounter_valid(BattleEncounter const PROGMEM* encounte
 
     for(uint8_t i = 0; i < encounter->enemy_count; ++i)
         if(encounter->enemies[i] >= ENEMY_COUNT ||
-           ((encounter->enemies[i] == ENEMY_KING_SLIME || encounter->enemies[i] == ENEMY_MALREC) &&
+           ((encounter->enemies[i] == ENEMY_KING_SLIME || encounter->enemies[i] == ENEMY_MALREC ||
+             encounter->enemies[i] == ENEMY_DRAGON) &&
             encounter->enemy_count != 1))
             return false;
     return true;
@@ -110,12 +112,16 @@ void battle_begin(BattleState& state, BattleEncounter const PROGMEM* encounter) 
     // New and loaded games already provide a nonzero seed.
     if(!game.rng)
         game.rng = 0xbabe;
-    state.field = select_battlefield(encounter->fields);
+    state.field = encounter->enemies[0] == ENEMY_DRAGON ? (uint8_t)BATTLEFIELD_RITUAL
+                                                       : select_battlefield(encounter->fields);
     auto const& field = BATTLEFIELDS[state.field];
     auto const& party = field.party_area;
     auto const& enemy = field.enemy_area;
     deploy(state, encounter, {party.x, party.y, party.width, party.height}, BATTLE_PARTY);
-    deploy(state, encounter, {enemy.x, enemy.y, enemy.width, enemy.height}, BATTLE_ENEMY);
+    if(encounter->enemies[0] == ENEMY_DRAGON)
+        dragon::deploy(state);
+    else
+        deploy(state, encounter, {enemy.x, enemy.y, enemy.width, enemy.height}, BATTLE_ENEMY);
     if(!battle_living(state, BATTLE_PARTY))
         state.ended = true;
 }
@@ -235,17 +241,23 @@ uint8_t battle_max_hp(BattleUnit const& unit) {
 }
 
 uint8_t battle_ap(BattleUnit const& unit) {
+    if(unit.large)
+        return unit.ap & dragon::AP_MASK;
     return unit.id & BATTLE_PARTY_SOURCE ? game.party.members[unit.id & ~BATTLE_PARTY_SOURCE].ap
                                          : unit.ap;
 }
 
-uint8_t battle_unit_at(BattleState const& state, uint8_t cell) {
-    for(uint8_t i = 0; i < state.unit_count; ++i) {
-        BattleUnit const& unit = state.units[i];
-        if(unit.cell == cell && unit.hp)
+static uint8_t single_cell_unit_at(BattleState const& state, uint8_t cell) {
+    for(uint8_t i = 0; i < state.unit_count; ++i)
+        if(state.units[i].cell == cell && state.units[i].hp)
             return i;
-    }
     return BATTLE_NO_UNIT;
+}
+
+RPG_NOINLINE uint8_t battle_unit_at(BattleState const& state, uint8_t cell) {
+    if(dragon::present(state) && dragon::boss(state).hp && dragon::covers(dragon::boss(state).cell, cell))
+        return state.unit_count - 1;
+    return single_cell_unit_at(state, cell);
 }
 
 bool battle_neighbor(uint8_t cell, DIRECTION dir, uint8_t& neighbor) {
@@ -326,7 +338,7 @@ RPG_NOINLINE bool battle_flank_supported(BattleState const& state, uint8_t attac
     return adjacent_allies(state, attacker, state.units[victim].cell, true);
 }
 
-static bool battle_open_cell(BattleState const& state, uint8_t cell) {
+BATTLE_ALWAYS_INLINE static inline bool battle_open_cell(BattleState const& state, uint8_t cell) {
     return !battle_blocked(state.field, cell) && battle_unit_at(state, cell) == BATTLE_NO_UNIT;
 }
 
@@ -384,6 +396,8 @@ RPG_NOINLINE static uint8_t strike_geometry(BattleState const& state, uint8_t at
     }
     if(attack == ATTACK_RECOIL)
         return recoil_landing(state, actor, to);
+    if(state.units[victim].large)
+        return BATTLE_NO_UNIT;
     if((attack == ATTACK_IMPACT && battle_attack_rank(actor) >= BODY_CHECK_RANK) ||
        (attack == ATTACK_SHOOT && battle_attack_rank(actor) >= PIERCING_SHOT_RANK)) {
         uint8_t behind;
@@ -544,12 +558,13 @@ static uint8_t cell_distance(uint8_t from, uint8_t to) {
 }
 
 RPG_NOINLINE static bool beside_cover(uint8_t field, uint8_t cell) {
-    for(uint8_t dir = NORTH; dir <= WEST; ++dir) {
-        uint8_t neighbor;
-        if(battle_neighbor(cell, (DIRECTION)dir, neighbor) && battle_blocked(field, neighbor))
-            return true;
-    }
-    return false;
+    // Read adjacent bits straight from the row masks on the deepest search path.
+    auto const* rows = BATTLEFIELDS[field].blocked;
+    uint8_t y = battle_row(cell);
+    uint8_t bit = (uint8_t)(1u << battle_column(cell));
+    return (rows[y] & ((bit << 1) | (bit >> 1))) ||
+           (y && (rows[y - 1] & bit)) ||
+           (y + 1 < BATTLE_ROWS && (rows[y + 1] & bit));
 }
 
 static bool at_half_hp(BattleUnit const& unit) {
@@ -647,7 +662,7 @@ struct ArmorGuard {
 };
 
 BATTLE_ALWAYS_INLINE static inline ArmorGuard
-armor_guard(BattleState const& state, uint8_t attacker, uint8_t victim, uint8_t damage) {
+armor_guard(BattleState const& state, uint8_t from, uint8_t victim, uint8_t damage) {
     auto const& target = state.units[victim];
     ITEM_ID armor = battle_equipment(target, SLOT_ARMOR);
     if(armor == ITEM_LEAD_BOOTS || armor == ITEM_IRON_MAIL ||
@@ -655,7 +670,7 @@ armor_guard(BattleState const& state, uint8_t attacker, uint8_t victim, uint8_t 
        (armor == ITEM_WALLGUARD_ARMOR && beside_cover(state.field, target.cell)))
         return {1};
     if(armor == ITEM_RIVETED_APRON) {
-        if(!battle_cells_adjacent(state.units[attacker].cell, target.cell))
+        if(!battle_cells_adjacent(from, target.cell))
             return {-1};
         return target.equipment_used() & slot_bit(SLOT_ARMOR) ? ArmorGuard{} : ArmorGuard{2, true};
     }
@@ -671,7 +686,7 @@ armor_guard(BattleState const& state, uint8_t attacker, uint8_t victim, uint8_t 
                 return {2, true};
             break;
         case ITEM_RIVER_CLOAK:
-            if(cell_distance(state.units[attacker].cell, target.cell) >= 3)
+            if(cell_distance(from, target.cell) >= 3)
                 return {3, true};
             break;
         case ITEM_PADDED_SHAWL:
@@ -709,7 +724,9 @@ RPG_NOINLINE static uint8_t lantern_wick(BattleState const& state, BattleUnit co
 RPG_NOINLINE static HitGuard equipment_guard(BattleState const& state, uint8_t attacker,
                                              uint8_t victim, uint8_t damage) {
     HitGuard guard{damage};
-    ArmorGuard armor = armor_guard(state, attacker, victim, damage);
+    auto const& source = state.units[attacker];
+    uint8_t from = source.large ? dragon::nearest(source.cell, state.units[victim].cell) : source.cell;
+    ArmorGuard armor = armor_guard(state, from, victim, damage);
     guard.spend_armor = armor.spend;
     int8_t reduction = armor.reduction;
     if(game.get_flag(equipment_flag(ITEM_LANTERN_WICK))) {
@@ -721,7 +738,7 @@ RPG_NOINLINE static HitGuard equipment_guard(BattleState const& state, uint8_t a
     auto const& target = state.units[victim];
     if(target.hp > guard.damage && !(target.equipment_used() & slot_bit(SLOT_ARMOR)) &&
        battle_equipment(target, SLOT_ARMOR) == ITEM_THORNMAIL &&
-       battle_cells_adjacent(state.units[attacker].cell, target.cell)) {
+       battle_cells_adjacent(from, target.cell)) {
         guard.reflected = 3;
         guard.spend_armor = true;
     }
@@ -936,7 +953,7 @@ static uint8_t attack_distance(BATTLE_ATTACK_GEOMETRY geometry, uint8_t a, uint8
 }
 
 RPG_NOINLINE static uint8_t capstone_attack_range(BattleState const& state, uint8_t attacker,
-                                                  uint8_t victim, uint8_t distance) {
+                                                  uint8_t victim, uint8_t distance, uint8_t cell) {
     auto const& actor = state.units[attacker];
     auto const& target = state.units[victim];
     switch(battle_attack_class(actor.id)) {
@@ -947,12 +964,12 @@ RPG_NOINLINE static uint8_t capstone_attack_range(BattleState const& state, uint
                            target.hp < (battle_max_hp(target) + 1) / 2
                        ? distance : 0;
         case ATTACK_FLANK:
-            if(distance == 2 || diagonal_distance(actor.cell, target.cell) == 1) {
+            if(distance == 2 || diagonal_distance(actor.cell, cell) == 1) {
                 for(uint8_t i = 0; i < state.unit_count; ++i) {
                     auto const& ally = state.units[i];
                     if(ally.hp && ally.team == actor.team &&
                        battle_cells_adjacent(ally.cell, actor.cell) &&
-                       battle_cells_adjacent(ally.cell, target.cell))
+                       battle_cells_adjacent(ally.cell, cell))
                         return 1; // The supporting ally opens the attack, including through its cell.
                 }
             }
@@ -979,7 +996,7 @@ RPG_NOINLINE bool battle_line_blocked(BattleState const& state, uint8_t a, uint8
     bool same_row = battle_row(a) == battle_row(b);
     for(uint8_t i = 0; i < state.unit_count; ++i) {
         BattleUnit const& unit = state.units[i];
-        uint8_t c = unit.cell;
+        uint8_t c = unit.large ? dragon::nearest(unit.cell, a) : unit.cell;
         if(c <= lo || c >= hi)
             continue;
         // Between two cells of a row lies every cell with a larger index and a smaller one; on a
@@ -1059,6 +1076,8 @@ bool battle_can_move_to(BattleState const& state, uint8_t unit_index, uint8_t de
     if(unit_index >= state.unit_count || destination >= BATTLE_CELLS)
         return false;
     BattleUnit const& actor = state.units[unit_index];
+    if(actor.hp && actor.large)
+        return dragon::can_fly(state, destination);
     if(!actor.hp || !battle_open_cell(state, destination))
         return false;
     uint8_t guards = movement_guards(state, actor.team);
@@ -1111,33 +1130,46 @@ RPG_NOINLINE bool battle_reach_through_ally(BattleState const& state, BattleUnit
     return blocker != BATTLE_NO_UNIT && state.units[blocker].team == attacker.team;
 }
 
-bool battle_can_attack(BattleState const& state, uint8_t attacker, uint8_t victim) {
+static bool can_hit_cell(BattleState const& state, uint8_t attacker, uint8_t victim, uint8_t cell) {
     if(attacker >= state.unit_count || victim >= state.unit_count)
         return false;
     BattleUnit const& actor = state.units[attacker];
     BattleUnit const& target = state.units[victim];
     if(!actor.hp || !target.hp || actor.team == target.team)
         return false;
+    if(actor.large)
+        return dragon::distance(actor.cell, cell) <= 4;
     auto const& attack = ATTACK_INFO[battle_attack_class(actor.id)];
-    uint8_t distance = attack_distance(attack.geometry, actor.cell, target.cell);
+    uint8_t distance = attack_distance(attack.geometry, actor.cell, cell);
     if(attack.geometry == BATTLE_ATTACK_DIAGONAL) {
         if(!distance)
             return battle_attack_rank(actor) >= OPEN_ANGLE_RANK &&
-                   battle_cells_adjacent(actor.cell, target.cell);
+                   battle_cells_adjacent(actor.cell, cell);
         if(distance == CROSSCUT_RANGE)
             return battle_attack_rank(actor) >= CROSSCUT_RANK &&
-                   battle_open_cell(state, (uint8_t)((actor.cell + target.cell) / 2));
+                   battle_open_cell(state, (uint8_t)((actor.cell + cell) / 2));
     }
     if(distance < attack.attack_min || distance > attack.attack_max) {
         if(battle_attack_rank(actor) < PERK_TRACK_RANKS)
             return false;
-        distance = capstone_attack_range(state, attacker, victim, distance);
+        distance = capstone_attack_range(state, attacker, victim, distance, cell);
         if(!distance)
             return false;
     }
-    return distance == 1 || !battle_line_blocked(state, actor.cell, target.cell) ||
+    return distance == 1 || !battle_line_blocked(state, actor.cell, cell) ||
            (distance == THROUGH_THE_RANKS_RANGE &&
-            battle_reach_through_ally(state, actor, target.cell));
+            battle_reach_through_ally(state, actor, cell));
+}
+
+bool battle_can_attack(BattleState const& state, uint8_t attacker, uint8_t victim) {
+    if(victim >= state.unit_count)
+        return false;
+    auto const& target = state.units[victim];
+    if(target.large)
+        for(uint8_t part = 1; part < 4; ++part)
+            if(can_hit_cell(state, attacker, victim, dragon::part(target.cell, part)))
+                return true;
+    return can_hit_cell(state, attacker, victim, target.cell);
 }
 
 // Keep the final legality check off the enemy turn's search frame.
@@ -1147,10 +1179,12 @@ RPG_NOINLINE bool battle_legal(BattleState const& state, BattleAction action) {
     BattleUnit const& actor = state.units[action.unit_index];
     if(!actor.hp || actor.team != state.turn)
         return false;
+    if(actor.large)
+        return action.destination == dragon::choose(state).destination;
     uint8_t occupant = battle_unit_at(state, action.destination);
     if(occupant == BATTLE_NO_UNIT)
         return battle_can_move_to(state, action.unit_index, action.destination);
-    return battle_can_attack(state, action.unit_index, occupant);
+    return can_hit_cell(state, action.unit_index, occupant, action.destination);
 }
 
 // Whether a cell holds a living unit, from one occupancy mask per row: bit x of rows[y].
@@ -1280,7 +1314,7 @@ RPG_NOINLINE static uint8_t append_moves(MovementInfo const& move, uint8_t cell,
 
 // The row occupancy masks are four bytes on the stack, built once per call.
 template <bool moves_only = false>
-static uint8_t battle_enumerate(BattleState const& state, uint8_t first, uint8_t end, uint8_t* out,
+RPG_NOINLINE static uint8_t battle_enumerate(BattleState const& state, uint8_t first, uint8_t end, uint8_t* out,
                                 uint8_t& attacks, bool defer_moves = false) {
     uint8_t count = 0;
     attacks = 0;
@@ -1299,6 +1333,13 @@ static uint8_t battle_enumerate(BattleState const& state, uint8_t first, uint8_t
                 (uint8_t)(rows[battle_row(unit.cell)] | (1 << battle_column(unit.cell)));
     }
 
+    if(dragon::present(state)) {
+        uint8_t cell = dragon::boss(state).cell;
+        uint8_t mask = (uint8_t)(3 << battle_column(cell));
+        rows[battle_row(cell)] |= mask;
+        rows[battle_row(cell) + 1] |= mask;
+    }
+
     if constexpr(!moves_only) {
         // Each acting unit checks the opponents in slot order. A shot longer than one cell
         // usually needs every cell between to be empty.
@@ -1314,6 +1355,14 @@ static uint8_t battle_enumerate(BattleState const& state, uint8_t first, uint8_t
                 BattleUnit const& target = state.units[v];
                 if(!target.hp || target.team == actor.team)
                     continue;
+                if(target.large) {
+                    for(uint8_t part = 0; part < 4; ++part) {
+                        uint8_t cell = dragon::part(target.cell, part);
+                        if(can_hit_cell(state, a, v, cell))
+                            out[count++] = battle_pack({a, cell});
+                    }
+                    continue;
+                }
                 uint8_t distance = attack_distance(geometry, actor.cell, target.cell);
                 if(distance < lo || distance > hi) {
                     if(geometry == BATTLE_ATTACK_DIAGONAL && !distance) {
@@ -1329,7 +1378,7 @@ static uint8_t battle_enumerate(BattleState const& state, uint8_t first, uint8_t
                     }
                     if(rank < PERK_TRACK_RANKS)
                         continue;
-                    distance = capstone_attack_range(state, a, v, distance);
+                    distance = capstone_attack_range(state, a, v, distance, target.cell);
                     if(!distance)
                         continue;
                 }
@@ -1384,18 +1433,37 @@ static uint8_t battle_enumerate(BattleState const& state, uint8_t first, uint8_t
     return count;
 }
 
+// The dragon follows a committed plan. Keep it outside ordinary enumeration
+// so generic search never puts its movement logic below the occupancy masks.
+RPG_NOINLINE static uint8_t dragon_action(BattleState const& state, uint8_t* out,
+                                           uint8_t& attacks) {
+    BattleAction action = dragon::choose(state);
+    attacks = dragon::kind(state, action.destination) != dragon::FLY;
+    out[0] = battle_pack(action);
+    return 1;
+}
+
 RPG_NOINLINE uint8_t battle_actions(BattleState const& state, uint8_t* out, uint8_t& attacks,
                                    bool defer_moves) {
+    if(!state.ended && state.turn == BATTLE_ENEMY && dragon::present(state))
+        return dragon_action(state, out, attacks);
     return battle_enumerate(state, 0, state.unit_count, out, attacks, defer_moves);
 }
 
 RPG_NOINLINE uint8_t battle_moves(BattleState const& state, uint8_t* out) {
     uint8_t attacks;
+    if(!state.ended && state.turn == BATTLE_ENEMY && dragon::present(state)) {
+        dragon_action(state, out, attacks);
+        return attacks ? 0 : 1;
+    }
     return battle_enumerate<true>(state, 0, state.unit_count, out, attacks);
 }
 
 uint8_t battle_unit_actions(BattleState const& state, uint8_t unit_index, uint8_t* out,
                             uint8_t& attacks) {
+    if(!state.ended && state.turn == BATTLE_ENEMY && dragon::present(state) &&
+       unit_index == state.unit_count - 1)
+        return dragon_action(state, out, attacks);
     if(unit_index >= state.unit_count) {
         attacks = 0;
         return 0;
@@ -1406,6 +1474,8 @@ uint8_t battle_unit_actions(BattleState const& state, uint8_t unit_index, uint8_
 // One unit at a time, stopping at the first unit that can act. Kept out of line, so its loop stays
 // off the battle screen's frames.
 RPG_NOINLINE bool battle_can_act(BattleState const& state) {
+    if(!state.ended && state.turn == BATTLE_ENEMY && dragon::present(state))
+        return true;
     uint8_t attacks = 0;
     for(uint8_t u = 0; u < state.unit_count; ++u)
         if(state.units[u].team == state.turn &&
@@ -1588,18 +1658,29 @@ RPG_NOINLINE uint8_t battle_extra_engagement(BattleState const& state, BattleUni
     uint8_t extra = 0;
     for(uint8_t i = 0; i < state.unit_count; ++i) {
         auto const& unit = state.units[i];
-        if(!unit.hp || unit.team == actor.team || battle_cells_adjacent(unit.cell, destination))
+        if(!unit.hp || unit.team == actor.team)
             continue;
-        if(vault ? diagonal_distance(unit.cell, destination) == 1 ||
-                       (high_vault && battle_cells_adjacent(unit.cell, actor.cell) &&
-                        at_range(unit.cell, destination, 2))
-                 : battle_cells_adjacent(unit.cell, actor.cell) ||
-                       battle_cells_adjacent(unit.cell, middle) ||
-                       (diamond && (diagonal_distance(unit.cell, actor.cell) == 1 ||
-                                    diagonal_distance(unit.cell, middle) == 1)))
-            extra |= (uint8_t)(1 << i);
+        const bool large = unit.large;
+        if(battle_cells_adjacent(large ? dragon::nearest(unit.cell, destination) : unit.cell,
+                                 destination))
+            continue;
+        for(uint8_t part = 0; part < (large ? 4 : 1); ++part) {
+            uint8_t cell = dragon::part(unit.cell, part);
+            if(vault ? diagonal_distance(cell, destination) == 1 ||
+                           (high_vault && battle_cells_adjacent(cell, actor.cell) &&
+                            at_range(cell, destination, 2))
+                     : battle_cells_adjacent(cell, actor.cell) ||
+                           battle_cells_adjacent(cell, middle) ||
+                           (diamond && (diagonal_distance(cell, actor.cell) == 1 ||
+                                        diagonal_distance(cell, middle) == 1)))
+                extra |= (uint8_t)(1 << i);
+        }
     }
     return extra;
+}
+
+static uint8_t contact_cell(BattleUnit const& target, uint8_t destination) {
+    return target.large ? dragon::nearest(target.cell, destination) : target.cell;
 }
 
 static uint8_t landing_targets(BattleState const& state, BattleUnit const& actor,
@@ -1607,7 +1688,8 @@ static uint8_t landing_targets(BattleState const& state, BattleUnit const& actor
     uint8_t engaged = 0;
     for(uint8_t i = 0; i < state.unit_count; ++i) {
         BattleUnit const& unit = state.units[i];
-        if(unit.hp && unit.team != actor.team && battle_cells_adjacent(unit.cell, destination))
+        if(unit.hp && unit.team != actor.team &&
+           battle_cells_adjacent(contact_cell(unit, destination), destination))
             engaged |= (uint8_t)(1 << i);
     }
     return engaged;
@@ -1627,7 +1709,7 @@ RPG_NOINLINE BattleEngagement battle_engagement(BattleState const& state, uint8_
         if(!((engaged | extra) & 1))
             continue;
         BattleUnit const& unit = state.units[i];
-        uint8_t amount = damage.at(unit.cell, engaged & 1, i);
+        uint8_t amount = damage.at(contact_cell(unit, destination), engaged & 1, i);
         ++engagement.hits;
         engagement.damage += unit.hp < amount ? unit.hp : amount;
         engagement.kills += unit.hp <= amount;
@@ -1701,6 +1783,8 @@ static bool battle_damage(BattleUnit& unit, uint8_t amount) {
 }
 
 static bool tether_resists(BattleUnit& unit, BATTLE_TEAM attacking_team) {
+    if(unit.large)
+        return true;
     if(unit.team == attacking_team || !(unit.id & BATTLE_PARTY_SOURCE) ||
        (unit.equipment_used() & slot_bit(SLOT_ARMOR)) ||
        battle_equipment(unit, SLOT_ARMOR) != ITEM_TETHER_BELT)
@@ -1752,6 +1836,7 @@ RPG_NOINLINE static bool apply_secondary_damage(BattleState& state, uint8_t atta
 
 RPG_NOINLINE static void wrecking_push(BattleState& state, uint8_t origin, uint8_t end,
                                        uint8_t targets, BATTLE_TEAM attacking_team) {
+    // Wrecking Line only displaces single-cell opponents.
     // Damage affected only units inside the original line, whose end has already been recorded.
     DIRECTION direction = battle_direction(origin, end);
     uint8_t far = end, next;
@@ -1772,7 +1857,7 @@ RPG_NOINLINE static void wrecking_push(BattleState& state, uint8_t origin, uint8
     uint8_t distance = difference(battle_column(far), battle_column(end)) +
                        difference(battle_row(far), battle_row(end));
     for(uint8_t cell = end; cell != origin; battle_neighbor(cell, back, cell)) {
-        uint8_t i = battle_unit_at(state, cell);
+        uint8_t i = single_cell_unit_at(state, cell);
         if(i == BATTLE_NO_UNIT || !(targets & (1 << i)))
             continue;
         auto& unit = state.units[i];
@@ -1874,7 +1959,8 @@ RPG_NOINLINE static bool battle_resolve_attack(BattleState& state, uint8_t attac
     if(guard.wick < BATTLE_NO_UNIT)
         state.units[guard.wick].spend_equipment(slot_bit(SLOT_RELIC));
     uint8_t primary = guard.damage;
-    SecondaryDamage splash = attack_splash(state, attacker, victim, position, raw, special);
+    SecondaryDamage splash = target.large ? SecondaryDamage{}
+        : attack_splash(state, attacker, victim, position, raw, special);
     uint8_t push = attack == ATTACK_BLAST && rank >= CONCUSSION_RANK
                        ? concussion_targets(state, target.cell, splash.targets) : 0;
     uint8_t victim_hp = target.hp;
@@ -1900,6 +1986,8 @@ RPG_NOINLINE static bool battle_resolve_attack(BattleState& state, uint8_t attac
                 target.cell = actor.cell;
             actor.cell = position;
         }
+    } else if(target.large) {
+        return fell;
     } else if(attack == ATTACK_IMPACT && rank >= WRECKING_LINE_RANK) {
         wrecking_push(state, actor.cell, splash.line_end,
                       (uint8_t)(splash.targets | (1 << victim)), actor.team);
@@ -2088,9 +2176,8 @@ RPG_NOINLINE static void move_equipment_push(BattleState& state, BattleUnit& act
 }
 
 RPG_NOINLINE static bool battle_resolve_move(BattleState& state, BattleUnit& actor,
-                                             uint8_t destination) {
+                                             uint8_t destination, uint8_t extra) {
     uint8_t engaged = landing_targets(state, actor, destination);
-    uint8_t extra = battle_extra_engagement(state, actor, destination);
     EngagementDamage damage;
     if(engaged | extra) {
         damage = base_engagement_damage(actor, destination, engaged);
@@ -2110,10 +2197,10 @@ RPG_NOINLINE static bool battle_resolve_move(BattleState& state, BattleUnit& act
     for(uint8_t i = 0; engaged | extra; ++i, engaged >>= 1, extra >>= 1) {
         if((engaged | extra) & 1) {
             auto& unit = state.units[i];
-            uint8_t amount = damage.at(unit.cell, engaged & 1, i);
+            uint8_t amount = damage.at(contact_cell(unit, destination), engaged & 1, i);
             if(battle_damage(unit, amount))
                 fell = true;
-            else if(skyhook && (engaged & 1))
+            else if(skyhook && (engaged & 1) && !unit.large)
                 unit.cell = origin;
         }
     }
@@ -2121,7 +2208,8 @@ RPG_NOINLINE static bool battle_resolve_move(BattleState& state, BattleUnit& act
     if(damage.bonus_cell < BATTLE_CELLS && battle_movement_class(actor.id) == OVERRUN_CLASS &&
        battle_movement_rank(actor) >= OVERRUN_RANK) {
         uint8_t target = battle_unit_at(state, damage.bonus_cell);
-        if(target != BATTLE_NO_UNIT && state.units[target].team != actor.team) {
+        if(target != BATTLE_NO_UNIT && state.units[target].team != actor.team &&
+           !state.units[target].large) {
             uint8_t landing =
                 displacement_cell(state, damage.bonus_cell, battle_direction(origin, destination));
             if(landing < BATTLE_CELLS)
@@ -2129,7 +2217,7 @@ RPG_NOINLINE static bool battle_resolve_move(BattleState& state, BattleUnit& act
         }
     }
 
-    if(engages && (actor.id & BATTLE_PARTY_SOURCE))
+    if(engages && (actor.id & BATTLE_PARTY_SOURCE) && !dragon::present(state))
         move_equipment_push(state, actor, origin);
 
     // Victory from engagement takes precedence over the movement cost.
@@ -2187,19 +2275,87 @@ static void battle_finish_action(BattleState& state, BATTLE_TEAM acting, bool fe
         battle_next_turn(state);
 }
 
+RPG_NOINLINE static void dragon_turn(BattleState& state, BattleAction action) {
+    auto& unit = state.units[action.unit_index];
+    auto kind = dragon::kind(state, action.destination);
+    ++state.activations;
+    if(kind == dragon::INHALE) {
+        unit.ap -= 2;
+        dragon::set_phase(unit, dragon::aim(state) + 1);
+        battle_next_turn(state);
+        return;
+    }
+    uint8_t row = dragon::fire_row(unit);
+    dragon::set_phase(unit, kind == dragon::BREATHE ? dragon::REST : 0);
+    if(kind == dragon::FLY)
+        unit.cell = action.destination;
+    bool angry = dragon::enraged(unit);
+    for(uint8_t i = 0; i < action.unit_index; ++i) {
+        auto& hero = state.units[i];
+        if(!hero.hp)
+            continue;
+        uint8_t amount = 0;
+        switch(kind) {
+            case dragon::FLY:
+                if(battle_cells_adjacent(dragon::nearest(unit.cell, hero.cell), hero.cell))
+                    amount = 1;
+                break;
+            case dragon::SWEEP:
+                if(dragon::distance(unit.cell, hero.cell) == 1)
+                    amount = 3;
+                break;
+            case dragon::BREATHE:
+                if(battle_row(hero.cell) == row)
+                    amount = 6 + angry;
+                break;
+            default:
+                if(hero.cell == action.destination)
+                    amount = kind == dragon::BITE ? 5 + angry : 3;
+                break;
+        }
+        if(!amount)
+            continue;
+        if(kind != dragon::FLY) {
+            HitGuard guard = defend_hit(state, action.unit_index, i, amount);
+            if(guard.spend_armor)
+                hero.spend_equipment(slot_bit(SLOT_ARMOR));
+            if(guard.wick < BATTLE_NO_UNIT)
+                state.units[guard.wick].spend_equipment(slot_bit(SLOT_RELIC));
+            amount = guard.damage;
+            battle_damage(unit, guard.reflected);
+        }
+        battle_damage(hero, amount);
+    }
+    if(kind == dragon::FLY && !battle_check(state, BATTLE_ENEMY))
+        battle_damage(unit, BATTLE_MOVE_COST);
+    battle_finish_action(state, BATTLE_ENEMY, true);
+}
+
 void battle_apply(BattleState& state, BattleAction action) {
     if(action.unit_index == BATTLE_NO_UNIT) {
         battle_pass(state);
         return;
     }
     BattleUnit& actor = state.units[action.unit_index];
+    if(actor.large)
+        return dragon_turn(state, action);
     BATTLE_TEAM acting = actor.team;
     uint8_t destination = action.destination;
     uint8_t occupant = battle_unit_at(state, destination);
     ++state.activations;
-    bool fell = occupant == BATTLE_NO_UNIT
-                    ? battle_resolve_move(state, actor, destination)
-                    : battle_resolve_attack(state, action.unit_index, occupant, false);
+    bool fell;
+    if(occupant == BATTLE_NO_UNIT) {
+        uint8_t extra = battle_extra_engagement(state, actor, destination);
+        fell = battle_resolve_move(state, actor, destination, extra);
+    } else {
+        // Resolve positional bonuses at the selected part, keeping one HP pool.
+        auto& victim = state.units[occupant];
+        uint8_t anchor = victim.cell;
+        victim.cell = destination;
+        fell = battle_resolve_attack(state, action.unit_index, occupant, false);
+        if(victim.large)
+            victim.cell = anchor;
+    }
     battle_finish_action(state, acting, fell);
 }
 
@@ -2246,12 +2402,12 @@ static uint8_t battle_special_target(BattleState const& state, BattleAction acti
     if(state.ended || action.unit_index >= state.unit_count || action.destination >= BATTLE_CELLS)
         return BATTLE_NO_UNIT;
     BattleUnit const& actor = state.units[action.unit_index];
-    if(!actor.hp || actor.team != state.turn)
+    if(!actor.hp || actor.team != state.turn || actor.large)
         return BATTLE_NO_UNIT;
     if(!battle_attack_choice_available(state, actor, action.destination, choice))
         return BATTLE_NO_UNIT;
     uint8_t victim = battle_unit_at(state, action.destination);
-    return victim != BATTLE_NO_UNIT && battle_can_attack(state, action.unit_index, victim)
+    return victim != BATTLE_NO_UNIT && can_hit_cell(state, action.unit_index, victim, action.destination)
                ? victim
                : BATTLE_NO_UNIT;
 }
@@ -2271,7 +2427,8 @@ RPG_NOINLINE static void battle_apply_signature(BattleState& state, uint8_t atta
         plan_signature(state, attacker, victim, plan);
     ++state.activations;
     bool fell = battle_resolve_attack<true>(state, attacker, victim, false, plan.bonus);
-    fell = apply_signature_effects(state, attacker, victim, plan) || fell;
+    if(!state.units[victim].large)
+        fell = apply_signature_effects(state, attacker, victim, plan) || fell;
     battle_finish_action(state, state.turn, fell);
 }
 
@@ -2286,20 +2443,25 @@ void battle_apply_special(BattleState& state, BattleAction action, BATTLE_ATTACK
         game.party.members[actor.id & ~BATTLE_PARTY_SOURCE].ap -= cost;
     else
         actor.ap -= cost;
+    auto& target = state.units[victim];
+    uint8_t anchor = target.cell;
+    target.cell = action.destination;
     if(choice == BATTLE_SIGNATURE) {
         battle_apply_signature(state, action.unit_index, victim);
-        return;
+    } else {
+        ++state.activations;
+        bool fell = battle_resolve_attack(state, action.unit_index, victim, true);
+        battle_finish_action(state, state.turn, fell);
     }
-    ++state.activations;
-    bool fell = battle_resolve_attack(state, action.unit_index, victim, true);
-    battle_finish_action(state, state.turn, fell);
+    if(target.large)
+        target.cell = anchor;
 }
 
 BATTLE_ATTACK_CHOICE battle_enemy_attack_choice(BattleState const& state, BattleAction action) {
     if(action.unit_index >= state.unit_count || state.turn != BATTLE_ENEMY)
         return BATTLE_NORMAL;
     auto const& actor = state.units[action.unit_index];
-    if(actor.ap == 0 || (actor.id & BATTLE_PARTY_SOURCE))
+    if(actor.large || actor.ap == 0 || (actor.id & BATTLE_PARTY_SOURCE))
         return BATTLE_NORMAL;
     if(battle_special_legal(state, action, BATTLE_SIGNATURE))
         return BATTLE_SIGNATURE;

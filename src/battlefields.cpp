@@ -326,4 +326,10 @@ constexpr Battlefield PROGMEM BATTLEFIELDS[BATTLEFIELD_COUNT] = {
         "..ABBC..", {TILE_WATER_LEFT, TILE_WATER, TILE_WATER_RIGHT,
                      TILE_BRIDGE_WEST, TILE_BRIDGE_HORIZONTAL, TILE_BRIDGE_EAST}),
         BattleRect{0, 0, 2, 4}, BattleRect{6, 0, 2, 4}>(),
+    // The circle is a floor decoration, centered independently of the cell grid.
+    battlefield<terrain(TILESET_DUNGEON, BATTLEFIELD_RITUAL,
+        "........",
+        "........",
+        "........",
+        "........"), BattleRect{0, 0, 2, 4}, BattleRect{6, 1, 2, 2}>(),
 };

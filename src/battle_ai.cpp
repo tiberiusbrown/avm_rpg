@@ -1,4 +1,5 @@
 #include "battle_ai.h"
+#include "battle_dragon.h"
 #include "runtime_workspace.h"
 
 // Enemy utility weights, in whole points. The enemy values the damage it deals above the damage it
@@ -1288,6 +1289,8 @@ RPG_NOINLINE uint16_t battle_ai_budget(BattleState const& state) {
 }
 
 BattleAction battle_enemy_action(BattleState const& state) {
+    if(state.turn == BATTLE_ENEMY && dragon::present(state))
+        return dragon::choose(state);
     BattleSearchResult result =
         deepen(state, 1, BATTLE_AI_DEPTH, battle_ai_budget(state), true);
     if(result.depth &&

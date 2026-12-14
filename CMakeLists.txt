@@ -47,7 +47,7 @@ set(RULES src/encounter.cpp src/equipment.cpp src/supplies.cpp src/shop.cpp src/
     src/overlay.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp src/quests/trouble_close_to_home.cpp
     src/quests/missing_watchman.cpp src/quests/clear_the_mine.cpp src/quests/lost_explorer.cpp
     src/quests/cold_iron.cpp src/quests/rubbings.cpp src/quests/fallen_brother.cpp src/quests/beneath_stonehaven.cpp src/quests/fifth_seal.cpp src/quests/shorter_road.cpp src/quests/hollow_mountain.cpp src/quests/last_crossing.cpp src/quests/madness.cpp src/quests/reader_of_marks.cpp src/logic/veteran.cpp
-    generated/dialog.cpp src/cutscene_stage.cpp src/battle.cpp src/battle_enemies.cpp src/battlefields.cpp src/battle_ai.cpp src/rng.cpp generated/map_assets.cpp src/chunk_dispatch.cpp generated/npc_routes.cpp
+    generated/dialog.cpp src/cutscene_stage.cpp src/battle.cpp src/battle_dragon.cpp src/battle_enemies.cpp src/battlefields.cpp src/battle_ai.cpp src/rng.cpp generated/map_assets.cpp src/chunk_dispatch.cpp generated/npc_routes.cpp
     src/quest_runtime.cpp)
 add_library(rpg_rules STATIC ${RULES})
 target_compile_features(rpg_rules PUBLIC cxx_std_20)
@@ -476,11 +476,15 @@ if(RPG_BUILD_GUEST)
         guest_link("${name}" "${package}" "${fxc_package}" ${objects})
 
         if(name STREQUAL "rpg")
-            # Only the title screen needs a different object for the debug start.
+            # The title screen and focused dragon starts depend on the debug selection.
             set(debug_objects ${objects})
             list(REMOVE_ITEM debug_objects "${CMAKE_CURRENT_BINARY_DIR}/rpg/screens.o")
             set(debug_screen "${CMAKE_CURRENT_BINARY_DIR}/rpg.debug/screens.o")
             guest_object(rpg.debug src/screens.cpp "${debug_screen}")
+            list(REMOVE_ITEM debug_objects "${CMAKE_CURRENT_BINARY_DIR}/rpg/battle_dragon.o")
+            set(debug_dragon "${CMAKE_CURRENT_BINARY_DIR}/rpg.debug/battle_dragon.o")
+            guest_object(rpg.debug src/battle_dragon.cpp "${debug_dragon}")
+            list(APPEND debug_objects "${debug_dragon}")
             set(debug_package "${artifacts}/rpg.debug.arduboy")
             guest_link(rpg.debug "${debug_package}" "" ${debug_objects} "${debug_screen}")
 

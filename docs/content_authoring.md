@@ -502,6 +502,9 @@ Each name below takes the `DEBUG_START_` prefix.
 | `VENLOR_STAIRS` | Walk north into the ritual chamber. |
 | `RITUAL`, `RITUAL_SECOND` | Start either wave at the circle. |
 | `MALREC`, `DRAGON` | Face Malrec or see his final spell. |
+| `DRAGON_SOLO` | Face the dragon with Alden alone. |
+| `DRAGON_ENRAGED` | Enter the fight at half dragon HP and see Malrec's reaction. |
+| `DRAGON_BREATH` | Start with a row already marked and one turn to evade. |
 | `CIRCLE` | Break the circle and decide Malrec's fate. |
 | `MALREC_ABBEY`, `MALREC_CELL` | Visit Malrec at either destination. |
 | `PIE` | Speak to Eliza at home. |

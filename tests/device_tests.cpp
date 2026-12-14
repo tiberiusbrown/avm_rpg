@@ -3346,7 +3346,8 @@ static void accept_duel(Device& d) {
 static void finish_single_enemy(Device& d, ENEMY_ID enemy) {
     BattleState fight = d.battle_state();
     require(fight.unit_count == 2 && fight.units[1].id == enemy, "unexpected boss formation");
-    fight.field = BATTLEFIELD_GROVE;
+    if(enemy != ENEMY_DRAGON)
+        fight.field = BATTLEFIELD_GROVE;
     fight.units[0].cell = battle_cell(1, 2);
     fight.units[1].cell = battle_cell(2, 2);
     fight.units[1].hp = 1;
@@ -3982,6 +3983,44 @@ static void verify_scenes(Device& d, fs::path const& out) {
     d.accept_formation();
     report_frames("last_spell", d);
     d.capture(out / "scenes" / "dragon-battle.pgm", true);
+    BattleState fight = d.battle_state();
+    require(fight.field == BATTLEFIELD_RITUAL && fight.units[1].large, "dragon arena missing");
+    require(fight.units[1].hp == 32 && fight.units[1].ap == 6, "solo dragon must use fixed stats");
+    GroveCell cursor{battle_column(fight.units[0].cell), battle_row(fight.units[0].cell)};
+    fight.units[0].cell = battle_cell(1, 2);
+    d.set_battle(fight);
+    d.measure_frames();
+    grove_move_cursor(d, cursor, {1, 2});
+    d.tap(BTN_A);
+    grove_move_cursor(d, cursor, {2, 2});
+    d.tap(BTN_A);
+    d.wait_for_battle(fight.activations);
+    fight = d.battle_state();
+    require(fight.activations == 2 && fight.units[1].cell == battle_cell(6, 1),
+            "dragon did not prepare its breath");
+    d.capture(out / "scenes" / "warning.pgm", true);
+    d.tap(BTN_A);
+    grove_move_cursor(d, cursor, {2, 1});
+    d.tap(BTN_A);
+    d.wait_for_battle(fight.activations);
+    require(d.battle_state().units[0].hp + 1 == fight.units[0].hp,
+            "breath followed the hero off the marked row");
+    report_frames("dragon_breath", d);
+    // Hit the lower-left quarter. The enrage scene must return to the
+    // battle, with the dragon still occupying its original square.
+    fight = d.battle_state();
+    fight.units[1].cell = battle_cell(3, 0);
+    fight.units[1].hp = 17; // One hit above the fixed 16 HP enrage threshold.
+    d.set_battle(fight);
+    d.tap(BTN_A);
+    grove_move_cursor(d, cursor, {3, 1});
+    d.capture(out / "scenes" / "dragon-info.pgm", true);
+    d.tap(BTN_A);
+    wait_for_speech(d);
+    read_dialog(d);
+    d.wait_for_battle(fight.activations);
+    require(d.battle_state().units[1].cell == battle_cell(3, 0),
+            "hitting a wing shifted the dragon");
     finish_single_enemy(d, ENEMY_DRAGON);
     d.tap(BTN_A);
     wait_for_speech(d);
