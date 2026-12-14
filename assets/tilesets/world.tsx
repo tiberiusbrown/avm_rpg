@@ -826,8 +826,8 @@
   <tile id="94">
     <properties>
       <property name="runtime_id" type="int" value="94" />
-      <property name="symbol" type="string" value="ATLAS_5E" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="STUMP_HORSE" />
+      <property name="collision" type="int" value="65280" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
@@ -1714,8 +1714,8 @@
   <tile id="203">
     <properties>
       <property name="runtime_id" type="int" value="203" />
-      <property name="symbol" type="string" value="ATLAS_CB" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="MINECART_CROOKED" />
+      <property name="collision" type="int" value="65478" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>

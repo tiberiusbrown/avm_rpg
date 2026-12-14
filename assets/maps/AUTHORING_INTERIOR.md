@@ -400,6 +400,8 @@ Rules for houses:
 - **A rug is at least 2x2.** For one cell, use `RUG_SMALL` or `DOORMAT`. Lay a rug as a
   complete rectangle with each piece in its place. Only furniture inside the outline may hide a
   center piece, so keep a rug's outline cells free. The content test checks every rug.
+- **Mending box.** House cell `0x00` is `MENDING_BOX` (mask `0xFFC6`). Leave an adjacent floor
+  cell clear for the `inn_mending_box` interaction in the inn hall.
 - **Shop and inn.** A keeper stands behind a counter that has `shop_counter` or `inn_counter` on
   every cell, with the floor south of it clear so the player can face it. The inn's free bed takes
   `inn_bed` and every other guest's bed `inn_taken_bed`, on both cells, and each guest room is

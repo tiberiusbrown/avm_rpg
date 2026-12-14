@@ -44,6 +44,10 @@ RPG_NOINLINE static void report() {
 
 // Garrick at home, who can join the party and rejoin it after being dismissed.
 RPG_NOINLINE static void visit_garrick() {
+    if(game.get_flag(FLAG_CAMP_TRACKS)) {
+        game.clear_flag(FLAG_CAMP_TRACKS);
+        dialog::missing_watchman::carried_home();
+    }
     dialog::missing_watchman::home();
     if(!dialog::missing_watchman::offer()) {
         dialog::missing_watchman::decline();

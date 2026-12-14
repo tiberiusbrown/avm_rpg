@@ -20,6 +20,8 @@ and Bram and Garrick belong to it.
 - The shop sells potions, elixirs and the like over a counter that Maren keeps.
 - The inn, kept by Corwin, lets rooms for 10 gold a night. It has four, off a hall; three are taken
   by travelers whom the closed bridge has stranded or who came on business of their own.
+  A coat in Corwin's mending box has passed through several hands. Fenn wore it here.
+  Come winter, it goes to whoever has the farthest to walk.
 - Nobody has lived in the abandoned house for years. Its furniture lies broken among cobwebs
   behind a boarded window. Under a dresser, a trapdoor leads down to an old shrine.
 
@@ -77,6 +79,10 @@ Rats nose around the old camp and snakes keep to the grass near the fork. Wolves
 spiders pursue travelers who stray too close. The road sees fewer creatures than the meadows
 and the ground around the pond.
 
+At the old camp, small bare footprints run beside a watchman's boots. Where the little tracks
+end, the boot prints deepen. Garrick carried a sleeping boy home from here. The boy left his
+wooden horse on a stump to keep watch, with a mitten to keep it warm.
+
 ## The sunken hall
 
 Among fallen stones south of the river, off the road to the watchtower, a ladder leads down to an
@@ -96,6 +102,9 @@ Foreman Brenna at its head, has since reopened the old southern mine in the clif
 quarry's former equipment shed. Torches burn beside the mine's timbered mouth, a boulder sits
 above it, and rails run from the door past the dwelling. Strange creatures drove the crew out of
 the workings soon after it began digging. Beetles roam the old cutting, and bats and a ghost haunt the ground near the loading terrace.
+
+One quarry cart sits crooked on level rails. Its larger wheel is marked with a miller's stamp.
+Hale says the wheel was borrowed until Monday. The mill is long gone.
 
 ## The southern lowlands
 

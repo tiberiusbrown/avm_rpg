@@ -122,6 +122,11 @@ GARRICK: My leg's mending well. Those marks still bother me, though.
 
 GARRICK: Old monuments like that ruin stand all over the region. Someone in Stonehaven, southeast along the south road, may know what they are.
 
+## carried_home
+GARRICK: Those tracks at the camp are mine. A little lad fell asleep on my shoulder as I carried him home.
+
+GARRICK: He woke up just long enough to ask if his horse could stay and keep watch.
+
 ## offer
 GARRICK?: Want me to come along and help you find out?
 

@@ -737,10 +737,16 @@ class Pipeline(unittest.TestCase):
             self.assertEqual(len(data), 2 + frames * 64)
             file = "overlay16.png" if not phase else f"overlay16_phase{phase}.png"
             image = Image.open(ROOT / "assets/images" / file).convert("RGBA")
+            if not phase:
+                base = image
             for frame in range(frames):
+                # A fully transparent phase cell inherits the whole base frame.
+                left, top = frame % 8 * 16, frame // 8 * 16
+                box = (left, top, left + 16, top + 16)
+                sheet = image if image.crop(box).getchannel("A").getbbox() else base
                 for y in range(16):
                     for x in range(16):
-                        r, _, _, a = image.getpixel((frame % 8 * 16 + x, frame // 8 * 16 + y))
+                        r, _, _, a = sheet.getpixel((left + x, top + y))
                         offset = 2 + frame * 64 + (y // 8 * 16 + x) * 2
                         self.assertEqual((data[offset] >> (y % 8)) & 1, bool(r and a))
                         self.assertEqual((data[offset + 1] >> (y % 8)) & 1, bool(a))
@@ -764,7 +770,13 @@ class Pipeline(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "size of overlay16.png"):
             read_overlay_frames(self.root)
         extra = Image.open(images / "overlay16_phase2.png").convert("RGBA")
-        extra.putpixel((count % 8 * 16, count // 8 * 16), (255, 255, 255, 255))
+        # Remove the last base frame to test an extra phase cell even on a full sheet.
+        left, top = (count - 1) % 8 * 16, (count - 1) // 8 * 16
+        box = (left, top, left + 16, top + 16)
+        base.paste((0, 0, 0, 0), box)
+        base.save(images / "overlay16.png")
+        layer.paste((0, 0, 0, 0), box)
+        extra.putpixel((left, top), (255, 255, 255, 255))
         layer.save(images / "overlay16_phase1.png")
         extra.save(images / "overlay16_phase2.png")
         with self.assertRaisesRegex(ValueError, "only the frames of overlay16.png"):

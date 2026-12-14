@@ -81,7 +81,12 @@ TOBIN: So Foreman Brenna sent you. The entrance is in the cliff just west of us.
 TOBIN: Quiet again, down the mine. I'd forgotten how good that sounds.
 
 ## hale
-HALE: We can't go in the mine any more... something's came up out of nowhere. Talk to the foreman inside the dwelling if you want.
+HALE: We can't go in the mine any more... something came up out of nowhere. Talk to the foreman inside the dwelling if you want.
+
+## hale_wheel
+HALE: That big wheel? Borrowed it from the mill. Promised to bring it back on Monday.
+
+HALE: The mill's gone now. We still argue over which Monday.
 
 ## hale_started
 HALE: If you're going in, keep an eye out for goblins. They hoard anything shiny.

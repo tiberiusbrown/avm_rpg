@@ -354,6 +354,9 @@ template <> struct AreaMessages<AREA_OUTDOOR> {
         {positions::SouthRoadForkSign, dialog::signs::south_road_fork()},
         {positions::WatchtowerSign, dialog::signs::watchtower()},
         {positions::CampRemains, dialog::signs::camp_remains()},
+        {positions::CampFootprints, dialog::signs::camp_footprints()},
+        {positions::CampBootprints, dialog::signs::camp_bootprints()},
+        {positions::CampHorse, dialog::signs::camp_horse()},
         {positions::RuinPillar, dialog::signs::ruin_pillar()},
         // Beyond the stone guardian.
         {positions::SouthmostRoadForkSign, dialog::signs::southmost_road_fork()},
@@ -506,6 +509,41 @@ template <TilePos POS> void garrick_door(Gameplay<POS>) {
 template <TilePos POS> void garrick_door(Dialog<POS>) {
     if(!game.get_flag(FLAG_WATCHMAN_REPORTED) && player_just_interacted<POS>())
         dialog_show(dialog::signs::no_answer());
+}
+
+template <TilePos POS> void inn_mending_box(Dialog<POS>) {
+    if(player_just_interacted<POS>()) {
+        game.transient_bits.set_flag(INN_BIT_MENDING_BOX);
+        dialog_show(dialog::signs::mending_box());
+    }
+}
+
+template <TilePos POS> void crooked_cart(Dialog<POS>) {
+    if(player_just_interacted<POS>()) {
+        game.transient_bits.set_flag(OUTDOOR_BIT_CROOKED_CART);
+        dialog_show(dialog::signs::crooked_cart());
+    }
+}
+
+// The tracks have both a ground decoration and a remark. The whole trail works in either order.
+template <TilePos POS> void camp_trail(Dialog<POS>) {
+    if(!player_just_interacted<POS>())
+        return;
+    dialog_show(message<POS>().words);
+    if(!party_contains(NPC_GARRICK))
+        game.set_flag(FLAG_CAMP_TRACKS);
+    else if constexpr(POS == positions::CampHorse) {
+        game.clear_flag(FLAG_CAMP_TRACKS);
+        dialog::missing_watchman::carried_home();
+    }
+}
+
+template <TilePos POS> void decor_camp_footprints(Dialog<POS> tag) {
+    camp_trail(tag);
+}
+
+template <TilePos POS> void decor_camp_bootprints(Dialog<POS> tag) {
+    camp_trail(tag);
 }
 
 // Facing a counter and pressing A asks its keeper to serve.

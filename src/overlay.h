@@ -38,8 +38,8 @@ inline constexpr uint8_t OVERLAY_EMPTY = 0xFF;
 // The stone guardian of the south road: standing, half gathered from the fallen rock, and the
 // rubble that it falls to.
 //
-// The ground decorations that appear in a place or two: the four quarters of a scorched mark, and
-// the torn ends and one turn of the quarry's track (logic/ground_decor.h). They cover their cells.
+// Ground decorations cover their cells: scorch marks, the quarry track ends, turn, and rut, and
+// the two parts of the trail from the old camp (logic/ground_decor.h).
 enum OVERLAY_FRAME : uint8_t {
     OVERLAY_BEAM_HORIZONTAL,
     OVERLAY_BEAM_VERTICAL,
@@ -102,6 +102,9 @@ enum OVERLAY_FRAME : uint8_t {
     OVERLAY_BEAM_TEE_EAST,
     OVERLAY_BEAM_TEE_SOUTH,
     OVERLAY_BEAM_TEE_WEST,
+    OVERLAY_CAMP_FOOTPRINTS,
+    OVERLAY_CAMP_BOOTPRINTS,
+    OVERLAY_WHEEL_RUT,
     OVERLAY_FRAME_COUNT
 };
 

@@ -96,7 +96,7 @@ inline constexpr uint8_t TILE_CLIFF_RIGHT = 90;
 inline constexpr uint8_t TILE_ATLAS_5B = 91;
 inline constexpr uint8_t TILE_ATLAS_5C = 92;
 inline constexpr uint8_t TILE_STUMP = 93;
-inline constexpr uint8_t TILE_ATLAS_5E = 94;
+inline constexpr uint8_t TILE_STUMP_HORSE = 94;
 inline constexpr uint8_t TILE_ATLAS_5F = 95;
 inline constexpr uint8_t TILE_BRIDGE_WEST = 96;
 inline constexpr uint8_t TILE_BRIDGE_HORIZONTAL = 97;
@@ -205,7 +205,7 @@ inline constexpr uint8_t TILE_ATLAS_C7 = 199;
 inline constexpr uint8_t TILE_FOUNTAIN_BOTTOM_LEFT = 200;
 inline constexpr uint8_t TILE_FOUNTAIN_BOTTOM_RIGHT = 201;
 inline constexpr uint8_t TILE_HOIST_BASE = 202;
-inline constexpr uint8_t TILE_ATLAS_CB = 203;
+inline constexpr uint8_t TILE_MINECART_CROOKED = 203;
 inline constexpr uint8_t TILE_DOOR_ARCHED = 204;
 inline constexpr uint8_t TILE_ATLAS_CD = 205;
 inline constexpr uint8_t TILE_PATH_BROKEN = 206;
@@ -779,7 +779,7 @@ inline constexpr uint8_t DUNGEON_TILE_COUNT = 255;
 // The atlas frames in the tileset's sprite sheets. The sheets stop after the highest
 // tile that has art or is painted on a map, and a wind block follows them.
 inline constexpr uint16_t DUNGEON_TILE_SPRITE_COUNT = 198;
-inline constexpr uint8_t HOUSE_TILE_ATLAS_00 = 0;
+inline constexpr uint8_t HOUSE_TILE_MENDING_BOX = 0;
 inline constexpr uint8_t HOUSE_TILE_EDGE_TOP = 1;
 inline constexpr uint8_t HOUSE_TILE_EDGE_LEFT = 2;
 inline constexpr uint8_t HOUSE_TILE_EDGE_RIGHT = 3;

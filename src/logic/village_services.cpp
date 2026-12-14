@@ -81,7 +81,10 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
                 dialog::inn::isolde();
             break;
         case NPC_FENN:
-            dialog::inn::fenn();
+            if(game.transient_bits.clear_flag(INN_BIT_MENDING_BOX))
+                dialog::inn::fenn_coat();
+            else
+                dialog::inn::fenn();
             break;
         case NPC_ODILE:
             dialog::inn::odile();
@@ -133,6 +136,8 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
                 dialog::clear_the_mine::hale_started();
             else
                 dialog::clear_the_mine::hale();
+            if(game.transient_bits.clear_flag(OUTDOOR_BIT_CROOKED_CART))
+                dialog::clear_the_mine::hale_wheel();
             break;
         case NPC_OSWIN:
             fallen_oswin();

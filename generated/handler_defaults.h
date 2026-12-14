@@ -4,27 +4,28 @@
 #include "chunk.h"
 #include "map_positions.h"
 namespace {
-inline constexpr TilePos GENERATED_TILE_1_70_0{1, 57, 51};
-inline constexpr TilePos GENERATED_TILE_1_71_0{1, 56, 52};
-inline constexpr TilePos GENERATED_TILE_1_72_0{1, 57, 52};
-inline constexpr TilePos GENERATED_TILE_1_73_0{1, 19, 68};
-inline constexpr TilePos GENERATED_TILE_1_74_0{1, 28, 69};
-inline constexpr TilePos GENERATED_TILE_1_75_0{1, 28, 71};
-inline constexpr TilePos GENERATED_TILE_1_76_0{1, 14, 73};
-inline constexpr TilePos GENERATED_TILE_1_77_0{1, 17, 73};
-inline constexpr TilePos GENERATED_TILE_1_78_0{1, 19, 73};
-inline constexpr TilePos GENERATED_TILE_1_79_0{1, 26, 73};
-inline constexpr TilePos GENERATED_TILE_1_80_0{1, 8, 76};
-inline constexpr TilePos GENERATED_TILE_1_81_0{1, 14, 76};
-inline constexpr TilePos GENERATED_TILE_1_162_0{1, 59, 72};
-inline constexpr TilePos GENERATED_TILE_1_163_0{1, 58, 73};
-inline constexpr TilePos GENERATED_TILE_1_164_0{1, 59, 73};
-inline constexpr TilePos GENERATED_TILE_1_166_0{1, 11, 77};
-inline constexpr TilePos GENERATED_TILE_1_167_0{1, 10, 78};
-inline constexpr TilePos GENERATED_TILE_1_168_0{1, 11, 78};
-inline constexpr TilePos GENERATED_TILE_1_170_0{1, 102, 61};
-inline constexpr TilePos GENERATED_TILE_1_171_0{1, 101, 62};
-inline constexpr TilePos GENERATED_TILE_1_172_0{1, 102, 62};
+inline constexpr TilePos GENERATED_TILE_1_70_0{1, 24, 72};
+inline constexpr TilePos GENERATED_TILE_1_75_0{1, 57, 51};
+inline constexpr TilePos GENERATED_TILE_1_76_0{1, 56, 52};
+inline constexpr TilePos GENERATED_TILE_1_77_0{1, 57, 52};
+inline constexpr TilePos GENERATED_TILE_1_78_0{1, 19, 68};
+inline constexpr TilePos GENERATED_TILE_1_79_0{1, 28, 69};
+inline constexpr TilePos GENERATED_TILE_1_80_0{1, 28, 71};
+inline constexpr TilePos GENERATED_TILE_1_81_0{1, 14, 73};
+inline constexpr TilePos GENERATED_TILE_1_82_0{1, 17, 73};
+inline constexpr TilePos GENERATED_TILE_1_83_0{1, 19, 73};
+inline constexpr TilePos GENERATED_TILE_1_84_0{1, 26, 73};
+inline constexpr TilePos GENERATED_TILE_1_85_0{1, 8, 76};
+inline constexpr TilePos GENERATED_TILE_1_86_0{1, 14, 76};
+inline constexpr TilePos GENERATED_TILE_1_167_0{1, 59, 72};
+inline constexpr TilePos GENERATED_TILE_1_168_0{1, 58, 73};
+inline constexpr TilePos GENERATED_TILE_1_169_0{1, 59, 73};
+inline constexpr TilePos GENERATED_TILE_1_171_0{1, 11, 77};
+inline constexpr TilePos GENERATED_TILE_1_172_0{1, 10, 78};
+inline constexpr TilePos GENERATED_TILE_1_173_0{1, 11, 78};
+inline constexpr TilePos GENERATED_TILE_1_175_0{1, 102, 61};
+inline constexpr TilePos GENERATED_TILE_1_176_0{1, 101, 62};
+inline constexpr TilePos GENERATED_TILE_1_177_0{1, 102, 62};
 }
 namespace handler_impl {
 struct EmptyHandler {};
@@ -51,6 +52,8 @@ EmptyHandler bridge_deck(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler bridge_work(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler camp_trail(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler cell_gate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler cell_label(Tag<POS, STAGE>) { return {}; }
@@ -61,6 +64,8 @@ EmptyHandler cellar_desk(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler cellar_mirror(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler crooked_cart(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler crystal_cave_pulse_crystal(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler crystal_cave_shockwaves(Tag<POS, STAGE>) { return {}; }
@@ -68,6 +73,10 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler crystal_cave_spikes(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler crystal_cave_stone(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler decor_camp_bootprints(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler decor_camp_footprints(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler decor_rail_east_north(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -86,6 +95,8 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler decor_scorch_south_east(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler decor_scorch_south_west(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler decor_wheel_rut(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler dormitory_stair(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -106,6 +117,8 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler inn_bed(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler inn_counter(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler inn_mending_box(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler inn_taken_bed(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -293,6 +306,14 @@ void dispatch_bridge_work() {
     bridge_work(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_camp_trail() {
+    return authored_handler<decltype(camp_trail(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_camp_trail() {
+    camp_trail(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_cell_gate() {
     return authored_handler<decltype(cell_gate(Tag<POS, STAGE>{}))>;
 }
@@ -333,6 +354,14 @@ void dispatch_cellar_mirror() {
     cellar_mirror(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_crooked_cart() {
+    return authored_handler<decltype(crooked_cart(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_crooked_cart() {
+    crooked_cart(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_crystal_cave_pulse_crystal() {
     return authored_handler<decltype(crystal_cave_pulse_crystal(Tag<POS, STAGE>{}))>;
 }
@@ -363,6 +392,22 @@ constexpr bool implemented_crystal_cave_stone() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_crystal_cave_stone() {
     crystal_cave_stone(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_decor_camp_bootprints() {
+    return authored_handler<decltype(decor_camp_bootprints(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_decor_camp_bootprints() {
+    decor_camp_bootprints(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_decor_camp_footprints() {
+    return authored_handler<decltype(decor_camp_footprints(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_decor_camp_footprints() {
+    decor_camp_footprints(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_decor_rail_east_north() {
@@ -435,6 +480,14 @@ constexpr bool implemented_decor_scorch_south_west() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_decor_scorch_south_west() {
     decor_scorch_south_west(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_decor_wheel_rut() {
+    return authored_handler<decltype(decor_wheel_rut(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_decor_wheel_rut() {
+    decor_wheel_rut(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_dormitory_stair() {
@@ -515,6 +568,14 @@ constexpr bool implemented_inn_counter() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_inn_counter() {
     inn_counter(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_inn_mending_box() {
+    return authored_handler<decltype(inn_mending_box(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_inn_mending_box() {
+    inn_mending_box(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_inn_taken_bed() {
@@ -1031,6 +1092,9 @@ struct Handler {
     void bridge_work() {
         handler_impl::dispatch_bridge_work<POS, STAGE>();
     }
+    void camp_trail() {
+        handler_impl::dispatch_camp_trail<POS, STAGE>();
+    }
     void cell_gate() {
         handler_impl::dispatch_cell_gate<POS, STAGE>();
     }
@@ -1046,6 +1110,9 @@ struct Handler {
     void cellar_mirror() {
         handler_impl::dispatch_cellar_mirror<POS, STAGE>();
     }
+    void crooked_cart() {
+        handler_impl::dispatch_crooked_cart<POS, STAGE>();
+    }
     void crystal_cave_pulse_crystal() {
         handler_impl::dispatch_crystal_cave_pulse_crystal<POS, STAGE>();
     }
@@ -1057,6 +1124,12 @@ struct Handler {
     }
     void crystal_cave_stone() {
         handler_impl::dispatch_crystal_cave_stone<POS, STAGE>();
+    }
+    void decor_camp_bootprints() {
+        handler_impl::dispatch_decor_camp_bootprints<POS, STAGE>();
+    }
+    void decor_camp_footprints() {
+        handler_impl::dispatch_decor_camp_footprints<POS, STAGE>();
     }
     void decor_rail_east_north() {
         handler_impl::dispatch_decor_rail_east_north<POS, STAGE>();
@@ -1084,6 +1157,9 @@ struct Handler {
     }
     void decor_scorch_south_west() {
         handler_impl::dispatch_decor_scorch_south_west<POS, STAGE>();
+    }
+    void decor_wheel_rut() {
+        handler_impl::dispatch_decor_wheel_rut<POS, STAGE>();
     }
     void dormitory_stair() {
         handler_impl::dispatch_dormitory_stair<POS, STAGE>();
@@ -1114,6 +1190,9 @@ struct Handler {
     }
     void inn_counter() {
         handler_impl::dispatch_inn_counter<POS, STAGE>();
+    }
+    void inn_mending_box() {
+        handler_impl::dispatch_inn_mending_box<POS, STAGE>();
     }
     void inn_taken_bed() {
         handler_impl::dispatch_inn_taken_bed<POS, STAGE>();

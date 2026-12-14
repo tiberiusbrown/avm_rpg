@@ -364,7 +364,8 @@ for index, name, mask in (
     (0x9E, "CUT_BLOCKS", 0xFFC6), (0x9F, "QUARRY_TOOLS", 0xFF00),
     (0xAE, "MINECART_LOADED", 0xFFC6), (0xAF, "MINECART_TIPPED", 0xFFC6),
     (0xBA, "HOIST_TOP", 0x0F0F),
-    (0xBF, "MINECART", 0xFFC6),
+    (0xBF, "MINECART", 0xFFC6), (0xCB, "MINECART_CROOKED", 0xFFC6),
+    (0x5E, "STUMP_HORSE", 0xFF00),
     (0xCA, "HOIST_BASE", 0xFFFF),
     (0xCE, "PATH_BROKEN", 0x0000), (0xDB, "RAIL_HORIZONTAL", 0x0000),
     (0xDC, "RAIL_VERTICAL", 0x0000), (0xDD, "STONE_FLOOR_A", 0x0000), (0xDE, "STONE_FLOOR_B", 0x0000),
@@ -376,7 +377,7 @@ for index, name, mask in (
 ):
     assert tiles[index]["symbol"] == name and tiles[index]["collision"] == mask, name
     assert not tiles[index]["portal"]
-assert sum(not t["symbol"].startswith("ATLAS_") for index, t in tiles.items() if index != 255) == 166
+assert sum(not t["symbol"].startswith("ATLAS_") for index, t in tiles.items() if index != 255) == 168
 # Unnamed cells are solid, except the shaped roof pieces.
 SHAPED_UNNAMED = {0x81: 0xC600, 0x90: 0xF660, 0x92: 0xCF0C}
 for index, tile in tiles.items():
@@ -597,6 +598,7 @@ QUARTERS = ("north_west", "north_east", "south_west", "south_east")
 RAIL_DECOR = ("rail_end_north", "rail_end_south", "rail_end_east", "rail_end_west", "rail_east_north")
 assert {o["handler"] for o in m.objects if o["handler"]} == {
     "venlor_door", "venlor_notice", "soles_board",
+    "camp_trail", "decor_camp_footprints", "decor_camp_bootprints", "crooked_cart", "decor_wheel_rut",
     "bridge_deck", "runner", "mine_torch", "bridge_work",
     "enter_house", "garrick_door", "landslide", "lights_out_cave_entrance",
     "nessa_call", "open_chest", "show_message", "sunken_hall_entrance", "take_passage"} | {
@@ -613,7 +615,8 @@ for o in m.objects:
 # A decoration lies on open ground, and plays as that ground does.
 assert all(tiles[at(*cell)]["collision"] == 0 for cell in decor)
 assert {o["handler"] for o in interiors.objects if o["handler"]} == {
-    "inn_bed", "inn_counter", "inn_taken_bed", "leave_house", "shop_counter", "take_passage"}
+    "inn_bed", "inn_counter", "inn_mending_box", "inn_taken_bed", "leave_house", "shop_counter",
+    "take_passage"}
 # The stone guardian lies across the road south as fallen rock. Its header lists the ground that
 # shows once the rocks have left, which is the map that the ground rules judge: everything must be
 # reachable once it has fallen.
@@ -1266,6 +1269,10 @@ assert keeper[1] == next(iter(counter))[1] - 1 and keeper[0] in {x for x, _ in c
 assert names["InnCounter"]["handler"] == "inn_counter"
 for x, y in counter:
     assert house[inside(x, y)]["symbol"].startswith("COUNTER_") and (x, y + 1) in inn_floor, (x, y)
+box = position("InnMendingBox")
+assert house[inside(*box)]["symbol"] == "MENDING_BOX"
+assert names["InnMendingBox"]["handler"] == "inn_mending_box"
+assert any(step in inn_floor for step in adjacent(box))
 archways = {cell for cell in cells_of("InnRooms") if house[inside(*cell)]["symbol"] == "ARCHWAY"}
 assert len(archways) == 4
 
@@ -1521,7 +1528,7 @@ for chimney, roof in (("ROOF_FLAT_CHIMNEY", 0xB5), ("ROOF_SLOPE_CHIMNEY", 0x92))
 # AUTHORING_DUNGEON.md. The three tilesets share their room pieces, cell for cell.
 INTERIOR_TILESETS = {
     "house": {
-        "named": 127,
+        "named": 128,
         "walkable": {
             "ARCHWAY", "DEBRIS", "FLOOR_SCRATCHES", "DOORMAT", "DOOR_OPEN", "EDGE_TOP_EXIT",
             "FLOOR_CHECKER",
@@ -2766,10 +2773,21 @@ for name, chase in south_spawns.items():
             assert tile_distance(cell, protected) > 2, (name, protected)
 
 
+# The trail runs from the camp south to the horse. It can be followed on foot.
+steps = position("CampFootprints")
+boots = position("CampBootprints")
+horse = position("CampHorse")
+assert steps in adjacent(position("CampRemains")) and decor[steps] == "decor_camp_footprints"
+assert boots == (steps[0], steps[1] + 1) and decor[boots] == "decor_camp_bootprints"
+assert horse == (boots[0], boots[1] + 1) and at(*horse) == world_symbol["STUMP_HORSE"]
+assert names["CampHorse"]["handler"] == names["CampRemains"]["handler"] == "camp_trail"
+assert at(*position("QuarryCrookedCart")) == world_symbol["MINECART_CROOKED"]
+assert names["QuarryCrookedCart"]["handler"] == "crooked_cart"
+
 # Track joins: every arm of a rail meets an arm in the next cell. A cart stands on east-west track.
 RAIL_ARMS = {
     "RAIL_HORIZONTAL": "EW", "RAIL_VERTICAL": "NS", "RAIL_EAST_NORTH": "EN", "RAIL_END_WEST": "E",
-    "RAIL_END_EAST": "W",
+    "RAIL_END_EAST": "W", "MINECART_CROOKED": "EW",
     "RAIL_END_NORTH": "S", "RAIL_END_SOUTH": "N", "MINECART": "EW", "MINECART_LOADED": "EW",
 }
 RAIL_STEPS = {"N": (0, -1, "S"), "E": (1, 0, "W"), "S": (0, 1, "N"), "W": (-1, 0, "E")}

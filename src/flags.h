@@ -166,6 +166,7 @@ enum FLAG : uint16_t {
     FLAG_ABBEY_CUSTODY,
     FLAG_PIE,
     FLAG_VENLOR_OPEN,
+    FLAG_CAMP_TRACKS, // Ask Garrick at home about the trail from the old camp.
     FLAG_COUNT
 };
 

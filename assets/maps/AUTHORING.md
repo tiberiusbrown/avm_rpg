@@ -98,10 +98,11 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 | `0xD7–0xDA` | 215–218 | `RUIN_PILLAR`, `RUIN_PILLAR_BROKEN`, `RUIN_WALL`, `RUIN_BLOCK` | partly | Weathered ruins. `RUIN_WALL` is solid. |
 | `0xDD`, `0xDE`, `0xCE` | 221, 222, 206 | `STONE_FLOOR_A`, `STONE_FLOOR_B`, `PATH_BROKEN` | yes | Quarry floor and overgrown paving. See [The quarry](#the-quarry). |
 | `0xDB`, `0xDC` | 219, 220 | `RAIL_HORIZONTAL`, `RAIL_VERTICAL` | yes | Mine track. Its ends and turn lie on the overlay. See [The quarry](#the-quarry). |
-| `0xBF`, `0xAE`, `0xAF` | 191, 174, 175 | `MINECART`, `MINECART_LOADED`, `MINECART_TIPPED` | partly | Abandoned carts. |
+| `0xBF`, `0xAE`, `0xAF`, `0xCB` | 191, 174, 175, 203 | `MINECART`, `MINECART_LOADED`, `MINECART_TIPPED`, `MINECART_CROOKED` | partly | Abandoned carts. |
 | `0xBA`, `0xCA` | 186, 202 | `HOIST_TOP`, `HOIST_BASE` | partly | A hoist, two cells tall. |
 | `0x9D–0x9F` | 157–159 | `CUT_BLOCK`, `CUT_BLOCKS`, `QUARRY_TOOLS` | partly | Dressed stone and abandoned tools. |
 | `0x6C`, `0x6D`, `0x7C`, `0x7D` | | `TREE_OAK_*` | partly | A great oak, 2x2. See [Landmarks](#landmarks). |
+| `0x5E` | 94 | `STUMP_HORSE` | partly | A carved horse on a stump. The bottom half blocks. |
 | `0x63`, `0x73`, `0x5D` | 99, 115, 93 | `LOG_LEFT`, `LOG_RIGHT`, `STUMP` | partly | A fallen trunk, two cells across, and a stump. |
 | `0x93`, `0x97`, `0xA7` | 147, 151, 167 | `BELFRY`, `ROSE_WINDOW`, `ROOF_FINIAL` | no, no, partly | The church pieces. See [The abbey](#the-abbey). |
 | `0xB8`, `0xB9`, `0xC8`, `0xC9` | 184, 185, 200, 201 | `FOUNTAIN_*` | partly | A fountain, 2x2. See [The abbey](#the-abbey). |
@@ -530,6 +531,10 @@ cells whole. A handler whose name starts with `decor_` lays its frame always, an
 show it; its name after `decor_` is the frame's name. A decoration lies on open ground and plays as
 that ground does, one to a cell. Cutscene scenes do not draw the overlay.
 
+The old camp uses `decor_camp_footprints` and `decor_camp_bootprints` in order heading south
+to `STUMP_HORSE`. Both marks can be examined with A from a neighboring cell. At the quarry,
+`decor_wheel_rut` leads from the crooked cart toward the hoist.
+
 Only walkable art goes here. Anything with collision stays a tile.
 
 ## The quarry
@@ -556,7 +561,7 @@ a `CLIFF_RAMP`, and leave heights without a ramp as scenery.
   | `decor_rail_east_north` | east, north |
   | `decor_rail_end_west`, `decor_rail_end_east` | east; west. The torn west and east ends of a line |
   | `decor_rail_end_north`, `decor_rail_end_south` | south; north. The torn north and south ends of a line |
-  | `MINECART`, `MINECART_LOADED` | east, west. A cart standing on the track |
+  | `MINECART`, `MINECART_LOADED`, `MINECART_CROOKED` | east, west. A cart standing on the track |
 
   Only one corner exists. Draw another, from the same rails, when a map needs it.
 - **Carts** block their cell without its top corners. `MINECART_TIPPED` lies off the track.
@@ -571,7 +576,7 @@ a `CLIFF_RAMP`, and leave heights without a ramp as scenery.
 - **The great oak** is `TREE_OAK_TOP_LEFT`, `TREE_OAK_TOP_RIGHT` over `TREE_OAK_BOTTOM_LEFT`,
   `TREE_OAK_BOTTOM_RIGHT`, in a clearing of its own. It takes no tree seams, and its masks are
   those of a tree clump.
-- **A fallen trunk** is `LOG_LEFT` and `LOG_RIGHT` side by side. It and `STUMP` block the bottom
+- **A fallen trunk** is `LOG_LEFT` and `LOG_RIGHT` side by side. It, `STUMP`, and `STUMP_HORSE` block the bottom
   half of their cells.
 
 ## The abbey
@@ -947,14 +952,14 @@ Check a cell before you rely on it. A cell with no entry here is solid by defaul
 - `0x08` to `0x0A`: sparse grass, walkable. `0x0B`: the hole with a ladder, walkable. See
   [Entrances](#entrances).
 - `0x0C` to `0x0E`: rocks. See [Rocks](#rocks). `0x0F`: a blank black cell. Solid.
-- `0x5D`, `0x63`, `0x6C`, `0x6D`, `0x73`, `0x7C` and `0x7D`: the stump, the fallen trunk and the
+- `0x5D`, `0x5E`, `0x63`, `0x6C`, `0x6D`, `0x73`, `0x7C` and `0x7D`: the stump, the fallen trunk and the
   great oak. See [Landmarks](#landmarks).
-- `0x9D` to `0x9F`, `0xAE`, `0xAF`, `0xBA`, `0xBF`, `0xCA`, `0xCE`, `0xDB` to `0xDE`: the quarry.
+- `0x9D` to `0x9F`, `0xAE`, `0xAF`, `0xBA`, `0xBF`, `0xCA`, `0xCB`, `0xCE`, `0xDB` to `0xDE`: the quarry.
   See [The quarry](#the-quarry).
 - `0x93`, `0x97`, `0xA7`, `0xB8`, `0xB9`, `0xBB`, `0xBD`, `0xBE`, `0xC8` and `0xC9`: the abbey.
   See [The abbey](#the-abbey).
 - **Free cells**, blank and solid: `0x00`, `0x0F`, `0x15`, `0x22`, `0x25`, `0x30`, `0x31`,
-  `0x40`, `0x4D`, `0x5B`, `0x5C`, `0x5E`, `0x5F`, `0x70`, `0x72`, `0xAA`, `0xB7`, `0xC7`, `0xCB`,
+  `0x40`, `0x4D`, `0x5B`, `0x5C`, `0x5F`, `0x70`, `0x72`, `0xAA`, `0xB7`, `0xC7`,
   `0xCD`, `0xCF`, `0xD0` to `0xD6` and `0xDF` to `0xFE`. Draw new art there, after checking that no
   existing terrain or [ground decoration](#ground-decorations) serves.
 - `0x18` to `0x1F`, `0x28` to `0x2F` and `0x38` to `0x3F`: water. Solid. See [Water](#water).

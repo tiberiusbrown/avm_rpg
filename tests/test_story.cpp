@@ -2272,6 +2272,100 @@ static constexpr TilePos beside(TilePos pos, int8_t dx, int8_t dy) {
     return {pos.area, (uint8_t)(pos.x + dx), (uint8_t)(pos.y + dy)};
 }
 
+// The discoveries are optional even with a quest tracked. Only a deliberate inspection
+// gives the nearby resident something new to say.
+static void roadside_discoveries() {
+    using namespace positions;
+    settled_game();
+    CHECK(quest_select(QUEST_GO_HOME));
+    unsigned const panels = notices;
+    Game const before = game;
+
+    stand(beside(InnMendingBox, -1, 1));
+    line_count = 0;
+    walk_to_tile(beside(InnMendingBox, 1, 1));
+    CHECK(!line_count);
+    talk(NPC_FENN);
+    CHECK(spoke(dialog::inn::fenn));
+    press_from(beside(InnMendingBox, 0, 1), NORTH);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::signs::mending_box()));
+    reload();
+    walk_to_tile(beside(InnGuestWandering, 0, 3));
+    CHECK(npc_find(NPC_FENN));
+    talk(NPC_FENN);
+    CHECK(spoke(dialog::inn::fenn_coat));
+    talk(NPC_FENN);
+    CHECK(spoke(dialog::inn::fenn));
+
+    stand(beside(QuarryCrookedCart, 1, 1));
+    line_count = 0;
+    walk_to_tile(beside(QuarryCrookedCart, -1, 1));
+    CHECK(!line_count);
+    talk(NPC_HALE);
+    CHECK(spoke(dialog::clear_the_mine::hale));
+    press_from(beside(QuarryCrookedCart, 0, 1), NORTH);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::signs::crooked_cart()));
+    reload();
+    walk_to_tile(beside(MinerHalePost, 1, 0));
+    CHECK(npc_find(NPC_HALE));
+    talk(NPC_HALE);
+    CHECK(spoke(dialog::clear_the_mine::hale, dialog::clear_the_mine::hale_wheel));
+    talk(NPC_HALE);
+    CHECK(spoke(dialog::clear_the_mine::hale));
+
+    // A teleport ends the local conversation, including when the two visits use the same bit.
+    press_from(beside(QuarryCrookedCart, 0, 1), NORTH);
+    stand(beside(InnGuestWandering, 0, 1));
+    talk(NPC_FENN);
+    CHECK(spoke(dialog::inn::fenn));
+
+    stand(beside(CampFootprints, 0, -1));
+    line_count = 0;
+    walk_to_tile(CampBootprints);
+    CHECK(overlay_shows(CampFootprints, OVERLAY_CAMP_FOOTPRINTS));
+    CHECK(overlay_shows(CampBootprints, OVERLAY_CAMP_BOOTPRINTS));
+    walk_to_tile(beside(CampHorse, 1, 0));
+    CHECK(!line_count && !memcmp(&game.flags, &before.flags, sizeof(WorldFlags)));
+    press_from(CampFootprints, WEST);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::signs::camp_remains()));
+    press_from(CampBootprints, NORTH);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::signs::camp_footprints()));
+    press_from(CampFootprints, SOUTH);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::signs::camp_bootprints()));
+    press_from(CampBootprints, SOUTH);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::signs::camp_horse()));
+    CHECK(game.get_flag(FLAG_CAMP_TRACKS));
+    frame();
+    CHECK(quest_selected() == QUEST_GO_HOME && notices == panels && game.gold == before.gold);
+    CHECK(!memcmp(&game.party, &before.party, sizeof(Party)) &&
+          !memcmp(&game.supplies, &before.supplies, sizeof(Supplies)));
+
+    // The watchman's story travels home, survives a save, and leaves the offer intact.
+    game_new();
+    debug_start(DEBUG_START_GARRICK_HOME);
+    answer_yes = false;
+    talk(NPC_GARRICK);
+    CHECK(spoke(dialog::missing_watchman::home, dialog::missing_watchman::offer,
+                dialog::missing_watchman::decline));
+    press_from(CampBootprints, NORTH);
+    CHECK(game.get_flag(FLAG_CAMP_TRACKS));
+    reload();
+    stand(beside(GarrickHomeSite, 0, 1), NORTH);
+    talk(NPC_GARRICK);
+    CHECK(spoke(dialog::missing_watchman::carried_home, dialog::missing_watchman::home,
+                dialog::missing_watchman::offer, dialog::missing_watchman::decline));
+    CHECK(!game.get_flag(FLAG_CAMP_TRACKS));
+    answer_yes = true;
+    talk(NPC_GARRICK);
+    CHECK(spoke(dialog::missing_watchman::home, dialog::missing_watchman::offer,
+                dialog::missing_watchman::join));
+    CHECK(party_contains(NPC_GARRICK));
+    press_from(CampBootprints, SOUTH);
+    CHECK(spoke([] { dialog_show(dialog::signs::camp_horse()); },
+                dialog::missing_watchman::carried_home));
+    CHECK(!game.get_flag(FLAG_CAMP_TRACKS) && save_valid());
+}
+
 struct BarnCrossing {
     TilePos from, to;
     uint8_t button;
@@ -4441,6 +4535,7 @@ int main() {
     brothers_indoors();
     shop();
     inn();
+    roadside_discoveries();
     inscription_shrine();
     barn_cellar();
     southern_mine();

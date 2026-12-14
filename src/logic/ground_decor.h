@@ -27,6 +27,11 @@ RPG_GROUND_DECOR(decor_rail_end_east, OVERLAY_RAIL_END_EAST)
 RPG_GROUND_DECOR(decor_rail_end_west, OVERLAY_RAIL_END_WEST)
 RPG_GROUND_DECOR(decor_rail_east_north, OVERLAY_RAIL_EAST_NORTH)
 
+RPG_GROUND_DECOR(decor_wheel_rut, OVERLAY_WHEEL_RUT)
+// The two sets of steps beside the camp, then only the watchman's boots.
+RPG_GROUND_DECOR(decor_camp_footprints, OVERLAY_CAMP_FOOTPRINTS)
+RPG_GROUND_DECOR(decor_camp_bootprints, OVERLAY_CAMP_BOOTPRINTS)
+
 #undef RPG_GROUND_DECOR
 
 } // namespace handler_impl

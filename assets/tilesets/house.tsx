@@ -4,8 +4,8 @@
   <tile id="0">
     <properties>
       <property name="runtime_id" type="int" value="0" />
-      <property name="symbol" type="string" value="ATLAS_00" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="MENDING_BOX" />
+      <property name="collision" type="int" value="65478" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>

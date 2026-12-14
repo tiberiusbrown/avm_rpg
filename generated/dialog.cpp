@@ -322,8 +322,14 @@ void tobin_clear() {
 }
 
 void hale() {
-    ::dialog_show(NPC_HALE, F("We can't go in the mine any more... something's came up out of "
+    ::dialog_show(NPC_HALE, F("We can't go in the mine any more... something came up out of "
                               "nowhere. Talk to the foreman inside the dwelling if you want."));
+}
+
+void hale_wheel() {
+    ::dialog_show(NPC_HALE, F("That big wheel? Borrowed it from the mill. Promised to bring it "
+                              "back on Monday."));
+    ::dialog_show(NPC_HALE, F("The mill's gone now. We still argue over which Monday."));
 }
 
 void hale_started() {
@@ -759,6 +765,13 @@ void isolde_open() {
 void fenn() {
     ::dialog_show(NPC_FENN, F("I can't settle. I walked all day to get here, and my feet haven't "
                               "heard that we've stopped."));
+}
+
+void fenn_coat() {
+    ::dialog_show(NPC_FENN, F("That coat in the hall? I wore it here. Come winter, whoever walks "
+                              "farthest gets it next."));
+    ::dialog_show(NPC_FENN, F("Me? I sleep in my leather jerkin. It adds 3 to my maximum HP, but "
+                              "it's the rest that fills them."));
 }
 
 void odile() {
@@ -1328,6 +1341,13 @@ void home() {
     ::dialog_show(NPC_GARRICK, F("Old monuments like that ruin stand all over the region. "
                                  "Someone in Stonehaven, southeast along the south road, may "
                                  "know what they are."));
+}
+
+void carried_home() {
+    ::dialog_show(NPC_GARRICK, F("Those tracks at the camp are mine. A little lad fell asleep on "
+                                 "my shoulder as I carried him home."));
+    ::dialog_show(NPC_GARRICK, F("He woke up just long enough to ask if his horse could stay and "
+                                 "keep watch."));
 }
 
 bool offer() {

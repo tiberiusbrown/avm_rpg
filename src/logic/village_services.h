@@ -11,6 +11,10 @@
 
 inline constexpr uint8_t INN_ROOM_PRICE = 10;
 
+// Each follow-up lasts for the visit to its own area.
+inline constexpr uint8_t INN_BIT_MENDING_BOX = 0;
+inline constexpr uint8_t OUTDOOR_BIT_CROOKED_CART = 0;
+
 namespace crossing {
 void bram();
 void rook();

@@ -35,6 +35,11 @@ ISOLDE: I hear the bridge is open again. With creatures like that about, I'm in 
 ## fenn
 FENN: I can't settle. I walked all day to get here, and my feet haven't heard that we've stopped.
 
+## fenn_coat
+FENN: That coat in the hall? I wore it here. Come winter, whoever walks farthest gets it next.
+
+FENN: Me? I sleep in my leather jerkin. It adds 3 to my maximum HP, but it's the rest that fills them.
+
 ## odile
 ODILE: I came to study old writing. My books speak of a shrine to the study of magic somewhere near this village.
 

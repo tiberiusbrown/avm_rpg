@@ -212,6 +212,7 @@ DIALOG_BEAT void tobin();
 DIALOG_BEAT void tobin_started();
 DIALOG_BEAT void tobin_clear();
 DIALOG_BEAT void hale();
+DIALOG_BEAT void hale_wheel();
 DIALOG_BEAT void hale_started();
 DIALOG_BEAT void hale_clear();
 
@@ -543,6 +544,7 @@ DIALOG_BEAT void rested();
 DIALOG_BEAT void isolde();
 DIALOG_BEAT void isolde_open();
 DIALOG_BEAT void fenn();
+DIALOG_BEAT void fenn_coat();
 DIALOG_BEAT void odile();
 
 } // namespace inn
@@ -883,6 +885,7 @@ DIALOG_BEAT void at_bridge();
 DIALOG_BEAT void report();
 DIALOG_BEAT void report_leave();
 DIALOG_BEAT void home();
+DIALOG_BEAT void carried_home();
 DIALOG_BEAT bool offer();
 DIALOG_BEAT void join();
 DIALOG_BEAT void decline();
@@ -1166,7 +1169,26 @@ DIALOG_BEAT constexpr char const PROGMEM* watchtower() {
     return F("Village watchtower.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* camp_remains() {
-    return F("An abandoned camp. A watchman's boot prints lead south.");
+    return F("An abandoned camp. A watchman's boot prints lead south. Someone small walked "
+             "beside him.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* camp_footprints() {
+    return F("Tiny bare feet beside a pair of boots. Two quick steps for every one of his.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* camp_bootprints() {
+    return F("The little footprints stop here. The boots sink twice as deep all the way to the "
+             "stump.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* camp_horse() {
+    return F("A little wooden horse stands on the stump. A child's mitten keeps it warm.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* mending_box() {
+    return F("A cuff hangs out of Corwin's mending box. Three names, one sewn over the next. "
+             "Under them all, the initials F. B.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* crooked_cart() {
+    return F("Level rails. Uneven wheels. The big one bears a miller's stamp. A rut runs back to "
+             "the hoist.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* ruin_pillar() {
     return F("Weathered carvings circle the old stone.");

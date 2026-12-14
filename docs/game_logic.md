@@ -324,9 +324,12 @@ The world flag indices are for save format 50.
 | 300 | `FLAG_ABBEY_CUSTODY` | Send Malrec to the abbey | Requires `CIRCLE_BROKEN`. Clear after the choice means Stonehaven |
 | 301 | `FLAG_PIE` | Talk to Eliza at home | Requires `CIRCLE_BROKEN`. Completes §2.18 |
 | 302 | `FLAG_VENLOR_OPEN` | Unlock Venlor's keep | Requires `EDDA_PLAN` |
+| 303 | `FLAG_CAMP_TRACKS` | Inspect the camp remains, either set of prints, or the stump without Garrick in the party | Pending account at home (§7.9). Clears when Garrick tells it |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 138`,
-`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 303`. The flag set occupies 38 bytes with one spare bit.
+`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 304`. The flag set occupies 38 bytes.
+Bit 303 was required to be zero in earlier version 50 saves. Those load with no account pending.
+An earlier build will reject a save while this bit is set.
 The mine's skeleton, goblins, and rats are spawns 30, 31, and 32 (bits 152, 153, and 164).
 Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 the Stone Guardian's (§6.3).
 
@@ -347,10 +350,11 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   Each point inside the map reveals its chunk. Interior visits and panning the Map leave
   the grid alone. A save keeps all discoveries.
 - **Transient bits:** `transient_bits` is a `FlagSet` of 64 bits (`RPG_TRANSIENT_BITS`) for the
-  state of one visit to an interior, with bit, run and byte access. Every teleport and new game
+  state of one visit to an area, with bit, run and byte access. Every teleport and new game
   clears it; a teleport does so only after the outgoing world has faded to black. A save keeps it,
   so a load resumes a visit to a friendly interior; a puzzle dungeon allows no saving (§1.6). Battles, menus, dialog and cutscenes leave it alone. The logic of
-  the interior that the player is in decides what the bits mean: the lights-out cave bits 0–8
+  the current area assigns the bits. The inn uses bit 0 for Fenn and outdoors uses bit 0 for Hale (§3).
+  Other uses include the lights-out cave bits 0–8
   (§7.3), the laser vault bits 0–3 (§7.4), the shrine bits 0–4 and the abandoned house bit 8
   (§7.5), the runic cave bits 0–41 (§7.11), the barn and cellar their visit bytes (§7.12), the
   southern mine's board bits 0–15 (§7.13), and the sunken hall bits 0–52 and 55–63 (§7.14).
@@ -1033,14 +1037,15 @@ during exploration, including after returning from battle.
 | Garrick | §2.6 |
 | Brenna | §2.7 |
 | Nessa, Jory | §2.8 |
-| Tobin, Hale | Three lines each, by the state of Clear the Mine (§2.7); no state changes. Tobin also answers a traveler sent by Ulf (§2.9) |
+| Tobin, Hale | Three lines each by the state of Clear the Mine (§2.7). Hale adds the cart story when pending (§7.10). Tobin also answers a traveler sent by Ulf (§2.9) |
 | Ulf | §2.9 |
 | Edda | §2.11, then §2.10 |
 | Joss, Hesper, Lowen, Pell, Dara, Corin | §2.11. Before Bram's request, a few words (the same beats), and nothing is learned |
 | Voss | §6.5 |
 | Maren, the shop counter | The shop (§4.4) |
 | Corwin, the inn counter, the inn's beds | The inn (§4.4) |
-| Isolde, Fenn, Odile | A few words each (`dialog::inn::<name>`); no state changes, except that Odile, asked about the marks while `READER_STARTED` is set and `READER_REPORTED` is not, names Edda (§2.11). Odile speaks of a shrine near the village whose writing ordinary light would not show. Isolde speaks of the open bridge after `TROUBLE_REPORTED` |
+| Isolde, Odile | A few words each (`dialog::inn::<name>`); no state changes, except that Odile, asked about the marks while `READER_STARTED` is set and `READER_REPORTED` is not, names Edda (§2.11). Odile speaks of a shrine near the village whose writing ordinary light would not show. Isolde speaks of the open bridge after `TROUBLE_REPORTED` |
+| `InnMendingBox`, Fenn | Inspecting the box sets visit bit 0 in `AREA_VILLAGE_INTERIORS`. Fenn gives the coat and armor advice instead of his pacing remark on the next conversation, clearing the bit. No bed reservation needed |
 | Oswin, Perrin, Hollis, Wendel, Colm, Ambrose, Linus, Benet, Simeon, Matthias, Odo, Gilbert, Hugh, Fabian, Anselm, Bede, Cuthbert | A few words each (`dialog::abbey::<name>`); no state changes. Anselm reads the copies (§2.10). Oswin, Matthias, and Anselm have quest conversations in §2.12 |
 | Tilda, Rook, Willa, Hamlin, Petra | A few words each (`dialog::village::<name>`); no state changes. Petra speaks of something heavy scraping inside the abandoned house. Rook answers the bat's hunt from `TROUBLE_STARTED` and its end from `TROUBLE_REPORTED`; Willa speaks of prowlers by the mine while the clearing's creatures live; Hamlin speaks of the open bridge after `TROUBLE_REPORTED` |
 | Boulders | §7.1; the cave's boulder, §7.3 |
@@ -1059,6 +1064,11 @@ during exploration, including after returning from battle.
 | The southern mine's chests | §7.13 |
 
 Every character that stands on a map answers when spoken to.
+
+The mending box, camp trail (§7.9), and crooked cart (§7.10) answer only on A while facing
+the cell. All can be inspected repeatedly in any order. They have no quest, marker, reward,
+equipment, rest, or movement effect. Talking before inspection keeps the usual conversations.
+The inn and quarry follow-ups survive saving and loading during the visit and expire on teleport.
 
 One press of A reaches one thing. Doors that open or are entered, levers, turning mirrors, seals and
 the hidden wall act before any character. Next, an object on the faced tile, or a character whose
@@ -2102,6 +2112,13 @@ that Garrick's route is open, and that the mark shows wherever the ruin scene ca
 Twelve repeatable encounters occupy the surrounding ground. Most are single creatures or small
 groups suited to the level-3 traveler. `RidgeBrute` is a stronger optional encounter off the road.
 
+**Camp trail.** `CampRemains`, `CampFootprints`, `CampBootprints`, and `CampHorse` each
+give a different observation. Both tracks are walkable. Without Garrick in the party, any
+inspection sets `FLAG_CAMP_TRACKS`. Garrick tells his account once before his usual home
+conversation after `WATCHMAN_REPORTED` and clears the flag. With Garrick in the party,
+inspecting the horse gives his account immediately. The tower, escort, bridge, and recruitment
+conditions are unchanged.
+
 **Chest.** `SouthRoadChest`, past the pond: **15 G** and the **Hunter's Blade**, once
 (`FLAG_SOUTH_ROAD_CHEST_LOOTED`).
 
@@ -2127,7 +2144,9 @@ and becomes overgrown paving, which runs down a cutting into the quarry and out 
 below the landslide. The quarry has stepped faces, a recessed working yard (`QuarryWorkYard`, one
 8x4 chunk of walkable floor, left for a later puzzle), mine track with carts, a hoist, dressed stone, a
 shut equipment shed and a loading terrace with a ramp. A second path leaves it south to the
-meadow. None of these objects responds to A.
+meadow. Inspecting `QuarryCrookedCart` sets outdoor visit bit 0. Hale adds his account after
+his usual mine conversation on the next visit to him in the same outdoor stay, clearing the bit.
+The other carts and hoist remain scenery.
 
 **Southern lowlands** (rows 64–127). The road crosses a stream below the quarry and runs south
 into the southwestern meadow, where it ends at the abbey (§7.15). East of the road

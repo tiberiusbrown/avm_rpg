@@ -40,7 +40,22 @@ West: Watchtower.\nNorth: Village.\nSouth: Stonehaven.
 Village watchtower.
 
 # camp_remains
-An abandoned camp. A watchman's boot prints lead south.
+An abandoned camp. A watchman's boot prints lead south. Someone small walked beside him.
+
+# camp_footprints
+Tiny bare feet beside a pair of boots. Two quick steps for every one of his.
+
+# camp_bootprints
+The little footprints stop here. The boots sink twice as deep all the way to the stump.
+
+# camp_horse
+A little wooden horse stands on the stump. A child's mitten keeps it warm.
+
+# mending_box
+A cuff hangs out of Corwin's mending box. Three names, one sewn over the next. Under them all, the initials F. B.
+
+# crooked_cart
+Level rails. Uneven wheels. The big one bears a miller's stamp. A rut runs back to the hoist.
 
 # ruin_pillar
 Weathered carvings circle the old stone.

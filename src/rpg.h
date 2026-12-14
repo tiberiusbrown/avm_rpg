@@ -415,7 +415,7 @@ struct Game {
     AudioOptions options;
     // The tracked quest, or QUEST_NONE. Only an active quest is tracked; see quest.h.
     QUEST_ID selected_quest;
-    // The state of the current visit to an interior; see TransientBits.
+    // The state of the current area visit. See TransientBits.
     TransientBits transient_bits;
     ExploredChunks explored;
 
