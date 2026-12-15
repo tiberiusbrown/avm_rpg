@@ -9,7 +9,7 @@ inline constexpr uint8_t ENEMY_DEFEAT_EXTRA_END = 32;
 // The slots from index 32 up sit at the end of the world flags, after the southern mine's flags.
 inline constexpr uint8_t ENEMY_DEFEAT_LATE_END = 40;
 inline constexpr uint8_t ENEMY_DEFEAT_KEEP_END = 48;
-inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 59;
+inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 61;
 
 // A dismissed companion's 16-bit slot keeps their level in bits 0–3, their perk ranks in bits
 // 4–9, and their experience toward the next level in bits 10–15. Zero denotes an empty slot, and
@@ -191,7 +191,14 @@ enum FLAG : uint16_t {
     FLAG_BRIAR_CLEAR,    // The spider and the mushrooms are beaten: the defeat bit of BRIAR_SPAWN.
     FLAG_BRIAR_REPORTED, // Tessa thanked the traveler: the quest is complete.
     FLAG_TESSA_RECORD_FIRST,
-    FLAG_COUNT = FLAG_TESSA_RECORD_FIRST + COMPANION_RECORD_BITS
+    // The Bell of the Dead. The honor guard's defeat bit, spawn 59, and the garden's, spawn 60, sit
+    // beside them.
+    FLAG_BELL_STARTED = FLAG_TESSA_RECORD_FIRST + COMPANION_RECORD_BITS, // Cuthbert or the grave.
+    FLAG_BELL_CLEAR,    // The honor guard is beaten: the defeat bit of BELL_SPAWN.
+    FLAG_BELL_REPORTED, // Cuthbert thanked the traveler: the quest is complete.
+    FLAG_GARDEN_CLEAR,  // The ghost and the slime of the old garden path are beaten.
+    FLAG_CUTHBERT_RECORD_FIRST,
+    FLAG_COUNT = FLAG_CUTHBERT_RECORD_FIRST + COMPANION_RECORD_BITS
 };
 
 static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 2 * COMPANION_RECORD_BITS);
@@ -234,6 +241,10 @@ inline constexpr uint8_t MOON_SPAWN = 56;
 // that hold the orchard: actorless fights, appended after the wolves.
 inline constexpr uint8_t FORD_SPAWN = 57;
 inline constexpr uint8_t BRIAR_SPAWN = 58;
+// The honor guard that rises with a knight's ghost in the abbey's graveyard, and the ghost and
+// slime that haunt the old garden path: appended after the orchard's spider.
+inline constexpr uint8_t BELL_SPAWN = 59;
+inline constexpr uint8_t GARDEN_SPAWN = 60;
 
 constexpr FLAG enemy_defeated_flag_at(unsigned index) {
     if(index < ENEMY_DEFEAT_FIRST_COUNT)
@@ -256,6 +267,10 @@ constexpr FLAG enemy_defeated_flag_at(unsigned index) {
         return FLAG_FORD_CLEAR;
     if(index == BRIAR_SPAWN)
         return FLAG_BRIAR_CLEAR;
+    if(index == BELL_SPAWN)
+        return FLAG_BELL_CLEAR;
+    if(index == GARDEN_SPAWN)
+        return FLAG_GARDEN_CLEAR;
     return FLAG_COUNT;
 }
 

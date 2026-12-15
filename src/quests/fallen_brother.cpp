@@ -59,6 +59,6 @@ RPG_NOINLINE void fallen_anselm() {
     dialog::fallen_brother::anselm();
     game.set_flag(FLAG_FALLEN_REPORTED);
     quest_award_reward(QUEST_FALLEN_BROTHER, 35, 70);
-    quest_track_followup(QUEST_BENEATH_STONEHAVEN);
+    quest_announce_start(QUEST_BENEATH_STONEHAVEN);
     story_show_rewards();
 }

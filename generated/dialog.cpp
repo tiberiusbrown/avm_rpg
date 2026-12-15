@@ -109,6 +109,191 @@ void cuthbert() {
 
 } // namespace abbey
 
+namespace bell_of_the_dead {
+
+void complaint() {
+    ::dialog_show(NPC_CUTHBERT, F("Willow bark for fevers, honey for cuts, and sleep for nearly "
+                                  "everything else. Except this."));
+    ::dialog_show(NPC_CUTHBERT, F("Somebody rings the old bell every midnight. We have no bell "
+                                  "ringer. I checked, twice, in my nightshirt."));
+    ::dialog_show(NPC_CUTHBERT, F("Brother Odo swears it isn't him, and Odo has never lied about "
+                                  "a bell."));
+}
+
+bool ask() {
+    return ::dialog_ask(NPC_CUTHBERT, F("The ringing seems to start in the graveyard. Would you "
+                                        "go and look into it? The oldest grave is the one with "
+                                        "the rusted sword."));
+}
+
+void accept() {
+    ::dialog_show(NPC_ALDEN, F("I'll go and have a look."));
+    ::dialog_show(NPC_CUTHBERT, F("Thank you. Knock softly. Whatever is down there may be a "
+                                  "light sleeper."));
+}
+
+void decline() {
+    ::dialog_show(NPC_CUTHBERT, F("Of course. I'll be here, listening to the bell and not "
+                                  "sleeping."));
+}
+
+void waiting() {
+    ::dialog_show(NPC_CUTHBERT, F("Still every midnight, and still nobody. The oldest grave in "
+                                  "the graveyard, with the rusted sword on it."));
+}
+
+bool knock() {
+    return ::dialog_ask(NPC_NONE, F("The oldest stone in the yard has no name left, only a "
+                                    "rusted sword laid across it and a bell carved at its head. "
+                                    "The soil is warm. Knock on it?"));
+}
+
+void knock_decline() {
+    ::dialog_show(NPC_NONE, F("You leave the stone alone. It does not seem to mind."));
+}
+
+void rising() {
+    ::dialog_show(NPC_AMBROSE, F("Stand back! That is the knight of the oldest grave. I scrub "
+                                 "his stone every spring, and he has never once said thank you."));
+}
+
+void book() {
+    ::dialog_show(NPC_AMBROSE, F("The burial book says that his funeral was announced, and the "
+                                 "invitation went to the wrong abbey. Not one guest came."));
+    ::dialog_show(NPC_AMBROSE, F("So he rings our bell at midnight, to have somebody notice that "
+                                 "he was buried."));
+    ::dialog_show(NPC_ALDEN, F("Then I'll notice him."));
+}
+
+void guard() {
+    ::dialog_show(NPC_AMBROSE, F("And here is his honor guard. Two hundred years late, but in "
+                                 "good order."));
+}
+
+void farewell() {
+    ::dialog_show(NPC_AMBROSE, F("That was a salute. I believe it was also an apology."));
+    ::dialog_show(NPC_AMBROSE, F("He has left something on his stone, and taken the bell with "
+                                 "him, thank heaven."));
+}
+
+void ambrose_quiet() {
+    ::dialog_show(NPC_AMBROSE, F("The stone is quiet, and so is the bell. I keep waiting for it, "
+                                 "and I miss the company a little."));
+}
+
+void odo_quiet() {
+    ::dialog_show(NPC_ODO, F("The rope hangs still. I pulled it myself at noon, to see whether "
+                             "it remembered how."));
+}
+
+void reward() {
+    ::dialog_show(NPC_CUTHBERT, F("The bell is quiet. I slept until the proper bell, and I'm not "
+                                  "sure how I feel about it."));
+    ::dialog_show(NPC_CUTHBERT, F("Take this for the trouble. Sleep would be worth more, but I "
+                                  "can't hand that over."));
+}
+
+void substitute() {
+    ::dialog_show(NPC_CUTHBERT, F("Brother Wilfrid has come from the abbey over the hills, the "
+                                  "one that was sent the knight's invitation. He means to "
+                                  "apologize, and has nothing to do until he has, so I have "
+                                  "given him my beds."));
+}
+
+void thanks() {
+    ::dialog_show(NPC_CUTHBERT, F("Quiet nights, now. I keep waking up to check."));
+}
+
+bool recruit_offer() {
+    return ::dialog_ask(NPC_CUTHBERT, F("Wilfrid has the beds, and the willow bark, and an "
+                                        "apology to deliver. I would like to see something of "
+                                        "the road. Shall I come along?"));
+}
+
+void recruit_join() {
+    ::dialog_show(NPC_CUTHBERT, F("Good. I'll bring the honey. It is for cuts, not for you."));
+}
+
+void recruit_full() {
+    ::dialog_show(NPC_CUTHBERT, F("I'd come, but your party is full. I'll be here in the "
+                                  "infirmary, being tired at nothing. Ask again when there's a "
+                                  "place."));
+}
+
+void recruit_decline() {
+    ::dialog_show(NPC_CUTHBERT, F("Then I'll be here, with the willow bark. Ask whenever you "
+                                  "like."));
+}
+
+void wilfrid() {
+    ::dialog_show(NPC_WILFRID, F("I am Brother Wilfrid, from the abbey over the hills. Our "
+                                 "porter signed for a funeral invitation two hundred years ago, "
+                                 "and it hung on our board as a menu."));
+    ::dialog_show(NPC_WILFRID, F("I came to apologize. Brother Cuthbert gave me his beds, which "
+                                 "is a kind of forgiveness."));
+}
+
+void wilfrid_cabinet() {
+    ::dialog_show(NPC_WILFRID, F("I opened the cabinet to count the bandages, and found this "
+                                 "behind them. A mercy blade, for finishing things gently. It is "
+                                 "no use to a man who only counts bandages. Take it."));
+}
+
+void wilfrid_after() {
+    ::dialog_show(NPC_WILFRID, F("Three beds, one cabinet, and no bell. It is the quietest abbey "
+                                 "I have ever been sent to. I may stay."));
+}
+
+void jerome() {
+    ::dialog_show(NPC_JEROME, F("Welcome to the workshop. Tonics, tinctures, and a lid that does "
+                                "not fit the cauldron."));
+    ::dialog_show(NPC_JEROME, F("Mind the cauldron. It was boiling when I came, and nobody will "
+                                "tell me what."));
+}
+
+bool pillow() {
+    return ::dialog_ask(NPC_NONE, F("The nearest bed is made as neatly as a bed can be, except "
+                                    "for a muddy pillow in the middle of it. Lift the pillow?"));
+}
+
+void pillow_lifted() {
+    ::dialog_show(NPC_NONE, F("Under the pillow lies a clean pair of boots, wrapped in a "
+                              "pillowcase. They are spotless, and a little smug."));
+}
+
+void pillow_left() {
+    ::dialog_show(NPC_NONE, F("You leave the pillow where it lies. The bed looks relieved."));
+}
+
+void fabian_boots() {
+    ::dialog_show(NPC_FABIAN, F("You found the boots. A guest was told to keep his muddy boots "
+                                "off the beds, and took it very seriously."));
+    ::dialog_show(NPC_FABIAN, F("The boots are the only clean thing in that house now. We have "
+                                "decided not to ask."));
+}
+
+bool pendant_offer() {
+    return ::dialog_ask(NPC_ALYS, F("Brother Wilfrid has the infirmary, so I have an hour to "
+                                    "spare for a commission. A pendant of dried willow and "
+                                    "honey-wax, worn against the heart. It lends the wearer four "
+                                    "more hit points. It is 60 G, and I do not make claims that "
+                                    "I cannot test."));
+}
+
+void pendant_sold() {
+    ::dialog_show(NPC_ALYS, F("There. Wear it, and tell me honestly whether it itches."));
+}
+
+void pendant_short() {
+    ::dialog_show(NPC_ALYS, F("Come back with 60 G. The willow keeps."));
+}
+
+void pendant_declined() {
+    ::dialog_show(NPC_ALYS, F("It will be on the shelf, drying, whenever you want it."));
+}
+
+} // namespace bell_of_the_dead
+
 namespace beneath_stonehaven {
 
 void unlock() {

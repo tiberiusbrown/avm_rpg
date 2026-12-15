@@ -96,18 +96,12 @@ void briar_lowen_talk() {
     } else if(dialog::briar_queen::rumor()) {
         dialog::briar_queen::rumor_accept();
         quest_start(QUEST_BRIAR_QUEEN);
-        quest_select(QUEST_BRIAR_QUEEN);
     } else {
         dialog::briar_queen::rumor_decline();
     }
 }
 
-// The scene ends at the spider and the mushrooms. A traveler who went to the gate without being
-// asked is started on the quest here, and tracks it only if nothing else is tracked.
+// The scene ends at the spider and the mushrooms. If the quest starts here, its panel offers tracking.
 void briar_scene_played() {
-    if(!game.get_flag(FLAG_BRIAR_STARTED)) {
-        quest_start(QUEST_BRIAR_QUEEN);
-        if(quest_status(quest_selected()) != QUEST_ACTIVE)
-            quest_select(QUEST_BRIAR_QUEEN);
-    }
+    quest_start(QUEST_BRIAR_QUEEN);
 }

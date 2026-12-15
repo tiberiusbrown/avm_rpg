@@ -45,6 +45,71 @@ DIALOG_BEAT void cuthbert();
 
 } // namespace abbey
 
+namespace bell_of_the_dead {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Bell of the Dead");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Somebody rings the abbey's old bell every midnight, and the abbey has no bell "
+             "ringer. Brother Cuthbert has not slept in a week. The oldest grave in the "
+             "graveyard is the place to start.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_clear() {
+    return F("A knight's ghost rang the bell because nobody came to his funeral: the invitation "
+             "went to the wrong abbey. His late honor guard is beaten and the ghost has gone. "
+             "Brother Cuthbert will want to hear that the bell is quiet.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("The knight in the oldest grave rang the abbey's bell at midnight because his "
+             "funeral invitation went to the wrong abbey. I beat his honor guard when it arrived "
+             "two hundred years late, and he saluted and left. Brother Cuthbert slept through "
+             "the night and paid me for it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_grave() {
+    return F("Go to the oldest grave in the abbey's graveyard");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
+    return F("Tell Brother Cuthbert that the bell is quiet");
+}
+DIALOG_BEAT constexpr char const PROGMEM* mercy_blade() {
+    return F("You received a Mercy Blade!");
+}
+DIALOG_BEAT void complaint();
+DIALOG_BEAT bool ask();
+DIALOG_BEAT void accept();
+DIALOG_BEAT void decline();
+DIALOG_BEAT void waiting();
+DIALOG_BEAT bool knock();
+DIALOG_BEAT void knock_decline();
+DIALOG_BEAT void rising();
+DIALOG_BEAT void book();
+DIALOG_BEAT void guard();
+DIALOG_BEAT void farewell();
+DIALOG_BEAT void ambrose_quiet();
+DIALOG_BEAT void odo_quiet();
+DIALOG_BEAT void reward();
+DIALOG_BEAT void substitute();
+DIALOG_BEAT void thanks();
+DIALOG_BEAT bool recruit_offer();
+DIALOG_BEAT void recruit_join();
+DIALOG_BEAT void recruit_full();
+DIALOG_BEAT void recruit_decline();
+DIALOG_BEAT void wilfrid();
+DIALOG_BEAT void wilfrid_cabinet();
+DIALOG_BEAT void wilfrid_after();
+DIALOG_BEAT void jerome();
+DIALOG_BEAT bool pillow();
+DIALOG_BEAT void pillow_lifted();
+DIALOG_BEAT void pillow_left();
+DIALOG_BEAT void fabian_boots();
+DIALOG_BEAT bool pendant_offer();
+DIALOG_BEAT void pendant_sold();
+DIALOG_BEAT void pendant_short();
+DIALOG_BEAT void pendant_declined();
+
+} // namespace bell_of_the_dead
+
 namespace beneath_stonehaven {
 
 DIALOG_BEAT constexpr char const PROGMEM* title() {
@@ -625,6 +690,33 @@ DIALOG_BEAT constexpr char const PROGMEM* ram_horn_found() {
 }
 DIALOG_BEAT constexpr char const PROGMEM* ram_horn_empty() {
     return F("The grass by the gate is trampled flat where a horn used to lie.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* grave_token_found() {
+    return F("A small iron token lies on the oldest grave, stamped with a bell, where the "
+             "knight's hand rested a moment ago. You found a Grave Token!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* grave_token_empty() {
+    return F("The oldest stone is quiet. A rusted sword lies across it, and a bell is carved at "
+             "its head.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hare_boots_found() {
+    return F("Behind the hives, under the low branches of the old oak, a pair of light boots "
+             "stands tucked into the roots, as if somebody meant to run. You found Hare Boots!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hare_boots_empty() {
+    return F("Dry leaves and an acorn cup lie in the roots of the oak, where a pair of boots "
+             "stood.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* field_robe_found() {
+    return F("A parcel wrapped in oilcloth lies on the workshop bench, tied with a tag that says "
+             "\"For the next dry traveler.\" You found a Field Robe!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* field_robe_empty() {
+    return F("The workshop bench holds a square of oilcloth and a loop of string.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* siphon_tooth_found() {
+    return F("Something small and pointed lies in the wet grass where the slime sat: a tooth, "
+             "longer than a finger and cold to the touch. You found a Siphon Tooth!");
 }
 
 } // namespace finds

@@ -103,6 +103,7 @@ template <class... Beats> static bool spoke(Beats... beats) {
 static unsigned notices;
 static QUEST_ID last_started, last_completed;
 static uint8_t last_experience, last_gold;
+static bool track_start_notices = true;
 
 static void take_notices() {
     QuestNotice notice;
@@ -110,6 +111,8 @@ static void take_notices() {
         ++notices;
         if(notice.started) {
             last_started = notice.quest;
+            if(track_start_notices)
+                quest_select(notice.quest);
         } else {
             last_completed = notice.quest;
             last_experience = notice.experience;
@@ -1970,8 +1973,13 @@ static void brothers_indoors() {
         {NPC_FABIAN, positions::FabianDormitory, 0, -1, dialog::abbey::fabian},
         {NPC_ANSELM, positions::AnselmDesk, 0, 1, dialog::abbey::anselm},
         {NPC_BEDE, positions::BedeShelves, -1, 0, dialog::abbey::bede},
-        {NPC_CUTHBERT, positions::CuthbertInfirmary, 0, 1, dialog::abbey::cuthbert},
+        {NPC_CUTHBERT, positions::CuthbertInfirmary, 0, 1, [] {
+             dialog::bell_of_the_dead::complaint();
+             dialog::bell_of_the_dead::ask();
+             dialog::bell_of_the_dead::decline();
+         }},
     };
+    answer_yes = false;
     for(Brother const& brother : BROTHERS) {
         stand({brother.site.area, (uint8_t)(brother.site.x + brother.dx),
                (uint8_t)(brother.site.y + brother.dy)});
@@ -3736,9 +3744,6 @@ static constexpr ITEM_ID FOUND_ITEMS[] = {
 
 static void chains_below() {
     using namespace positions;
-    static_assert(QUEST_BRIAR_QUEEN + 1 == NUM_QUESTS);
-    static_assert(CHAINS_SPAWN + 4 == ENEMY_SPAWN_COUNT &&
-                  ENEMY_SPAWN_COUNT == ENEMY_DEFEAT_CAPACITY);
     static_assert(enemy_defeated_flag_at(CHAINS_SPAWN) == FLAG_CHAINS_CLEAR);
     after_the_rat();
     CHECK(!strcmp(npc_name(NPC_MARIT), "Marit"));
@@ -4420,7 +4425,6 @@ static void moon_fight() {
 // rewards of the people who heard.
 static void moon_hunt() {
     using namespace positions;
-    static_assert(MOON_SPAWN + 3 == ENEMY_SPAWN_COUNT);
     static_assert(enemy_defeated_flag_at(MOON_SPAWN) == FLAG_MOON_CLEAR);
 
     // Until the bridge is open there is no wagon: the road is bare, the scene never starts, and
@@ -4832,7 +4836,6 @@ static bool arrives_at(NPC_ID id, TilePos site) {
 // clears it. Hamlin pays and gives the bead, and Piers is on the bank by his bench.
 static void serpent_of_the_ford() {
     using namespace positions;
-    static_assert(FORD_SPAWN + 1 == BRIAR_SPAWN && BRIAR_SPAWN + 1 == ENEMY_SPAWN_COUNT);
     static_assert(enemy_defeated_flag_at(FORD_SPAWN) == FLAG_FORD_CLEAR);
     auto begin = [](DEBUG_START_POINT point) {
         story_stub_reset(BATTLE_VICTORY);
@@ -4866,12 +4869,17 @@ static void serpent_of_the_ford() {
               quest_selected() == QUEST_NONE);
         CHECK(!game.get_flag(FLAG_FORD_STARTED) && save_valid());
     }
+    game.set_flag(FLAG_READER_STARTED);
+    CHECK(quest_select(QUEST_READER_OF_MARKS));
     answer_yes = true;
+    track_start_notices = false;
     talk(NPC_HAMLIN);
+    track_start_notices = true;
     CHECK(spoke(dialog::village::hamlin_open, dialog::serpent_ford::ask,
                 dialog::serpent_ford::accept));
     CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_ACTIVE &&
-          quest_selected() == QUEST_SERPENT_FORD && last_started == QUEST_SERPENT_FORD);
+          quest_selected() == QUEST_READER_OF_MARKS && last_started == QUEST_SERPENT_FORD);
+    CHECK(quest_select(last_started));
     CHECK(!strcmp(quest_objective(QUEST_SERPENT_FORD),
                   "Go out to the man on the rock past the bridge"));
     CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == FordRock);
@@ -4956,8 +4964,7 @@ static void serpent_of_the_ford() {
     look_at(FordBenchLog);
     CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::reed_armor_empty()));
 
-    // A traveler who goes out to the rock without being asked is started on the quest by the
-    // scene, and tracks it only when nothing else is tracked.
+    // The scene can start the quest. Closing the panel leaves the current selection intact.
     for(bool busy : {false, true}) {
         begin(DEBUG_START_FORD_OFFER);
         if(busy) {
@@ -4971,9 +4978,12 @@ static void serpent_of_the_ford() {
         talk(NPC_PIERS);
         CHECK(spoke(dialog::serpent_ford::rock, dialog::serpent_ford::ready));
         CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_NOT_STARTED);
+        track_start_notices = false;
         scene_and_fight(CUTSCENE_FORD, BATTLE_FORD, FLAG_FORD_CLEAR);
+        track_start_notices = true;
         CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_ACTIVE && game.get_flag(FLAG_FORD_STARTED));
-        CHECK(quest_selected() == (busy ? QUEST_READER_OF_MARKS : QUEST_SERPENT_FORD));
+        CHECK(last_started == QUEST_SERPENT_FORD &&
+              quest_selected() == (busy ? QUEST_READER_OF_MARKS : QUEST_NONE));
         CHECK(save_valid());
         // Hamlin pays the same for a traveler whom he never asked.
         talk(NPC_HAMLIN);
@@ -5003,7 +5013,8 @@ static void briar_queen() {
     TilePos marker{};
     auto fight = [] { scene_and_fight(CUTSCENE_BRIAR, BATTLE_BRIAR, FLAG_BRIAR_CLEAR); };
 
-    // Lowen's rumor, refused and then taken. It starts and tracks the quest only on a yes.
+    // Lowen's rumor, refused and then taken. A yes starts the quest and offers tracking.
+    track_start_notices = false;
     story_stub_reset(BATTLE_VICTORY);
     settled_game();
     answer_yes = false;
@@ -5019,8 +5030,9 @@ static void briar_queen() {
     CHECK(spoke(dialog::reader_of_marks::lowen, dialog::briar_queen::rumor,
                 dialog::briar_queen::rumor_accept));
     CHECK(quest_status(QUEST_BRIAR_QUEEN) == QUEST_ACTIVE &&
-          quest_selected() == QUEST_BRIAR_QUEEN && last_started == QUEST_BRIAR_QUEEN &&
+          quest_selected() == QUEST_NONE && last_started == QUEST_BRIAR_QUEEN &&
           game.get_flag(FLAG_BRIAR_STARTED));
+    CHECK(quest_select(last_started));
     CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == TessaPost);
     talk(NPC_LOWEN);
     CHECK(spoke(dialog::reader_of_marks::lowen, dialog::briar_queen::rumor_waiting) &&
@@ -5032,6 +5044,9 @@ static void briar_queen() {
     CHECK(at_site(NPC_TESSA, TessaPost) && game.player_is_on_tile(beside(TessaPost, 1, 0)));
     CHECK(!tile_solid(cached_tile(beside(TessaPost, 1, 0))) && game.player.facing == WEST);
     CHECK(game.player_is_in_region(OrchardGateRegion));
+    game.player.x += TILE / 2;
+    game_update(0, BTN_A);
+    CHECK(!line_count && !game.can_interact);
     for(unsigned i = 0; i < 2; ++i) {
         answer_yes = false;
         press_from(beside(TessaPost, 1, 0), WEST);
@@ -5053,7 +5068,7 @@ static void briar_queen() {
     CHECK(quest_status(QUEST_BRIAR_QUEEN) == QUEST_NOT_STARTED);
     fight();
     CHECK(quest_status(QUEST_BRIAR_QUEEN) == QUEST_ACTIVE &&
-          quest_selected() == QUEST_BRIAR_QUEEN && game.get_flag(FLAG_BRIAR_STARTED) &&
+          quest_selected() == QUEST_NONE && game.get_flag(FLAG_BRIAR_STARTED) &&
           !game.get_flag(FLAG_BRIAR_REPORTED));
     CHECK(game.remember_timer == 0 && save_valid());
     CHECK(!strcmp(quest_objective(QUEST_BRIAR_QUEEN), "Speak with Tessa at the orchard gate"));
@@ -5207,6 +5222,145 @@ static void briar_queen() {
     CHECK(equipment_owned(ITEM_THORN_RING) && save_valid());
     look_at(OrchardHollow);
     CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::thorn_ring_empty()));
+
+    // Closing the orchard's start notice leaves the ford tracked.
+    track_start_notices = true;
+    begin(DEBUG_START_FORD_OFFER);
+    answer_yes = true;
+    press_from(beside(HamlinBank, 1, 0), WEST);
+    take_notices();
+    CHECK(last_started == QUEST_SERPENT_FORD && quest_selected() == QUEST_SERPENT_FORD);
+    stand(beside(TessaPost, 2, 0), WEST);
+    line_count = 0;
+    game_update(BTN_LEFT);
+    CHECK(!line_count && story_cutscene_due() == CUTSCENE_NONE);
+    press_from(beside(TessaPost, 1, 0), WEST);
+    CHECK(spoke(dialog::briar_queen::complaint, dialog::briar_queen::ask,
+                dialog::briar_queen::accept));
+    track_start_notices = false;
+    fight();
+    track_start_notices = true;
+    CHECK(last_started == QUEST_BRIAR_QUEEN && quest_selected() == QUEST_SERPENT_FORD);
+    CHECK(quest_select(last_started) && quest_selected() == QUEST_BRIAR_QUEEN);
+}
+
+// The Bell of the Dead: Cuthbert asks in the infirmary, and the oldest grave in the graveyard is
+// the other way in. Both reach the scene and the fight, and neither needs the sound.
+static void bell_of_the_dead() {
+    using namespace positions;
+    static_assert(enemy_defeated_flag_at(BELL_SPAWN) == FLAG_BELL_CLEAR &&
+                  enemy_defeated_flag_at(GARDEN_SPAWN) == FLAG_GARDEN_CLEAR);
+    auto begin = [](DEBUG_START_POINT point, uint8_t area) {
+        story_stub_reset(BATTLE_VICTORY);
+        game_new();
+        debug_start(point);
+        update_visible_world(0, false);
+        frame();
+        CHECK(save_valid() && game.area == area);
+        line_count = 0;
+    };
+    TilePos marker{};
+    // The scene, the fight and the farewell that follows it, from the black of the battle.
+    auto fight_and_farewell = [] {
+        unsigned const fought = story_stub_battles(), logged = story_stub_count();
+        CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_BELL);
+        CHECK(!game.get_flag(FLAG_BELL_CLEAR) && !encounter_pending());
+        CHECK(play_due_scene() == CUTSCENE_BELL && !game.get_flag(FLAG_CUTSCENE_PENDING));
+        CHECK(encounter_pending());
+        update_visible_world(0, false);
+        CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
+        CHECK(encounter_run() == PLAY_CONTINUE);
+        CHECK(story_stub_battles() == fought + 1);
+        CHECK(story_stub_event(logged).kind == STORY_EVENT_BATTLE &&
+              story_stub_event(logged).encounter == &BATTLE_BELL);
+        CHECK(game.get_flag(FLAG_BELL_CLEAR) && !encounter_pending());
+        // Nobody speaks in between: the farewell is due at once, and plays where the fight was.
+        CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_BELL_FAREWELL);
+        CHECK(play_due_scene() == CUTSCENE_BELL_FAREWELL && !game.get_flag(FLAG_CUTSCENE_PENDING));
+        update_visible_world(0, false);
+        frame();
+        CHECK(story_cutscene_due() == CUTSCENE_NONE && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    };
+
+    // Entrance one: Cuthbert asks. The refusal costs nothing, and the same ask is made again.
+    begin(DEBUG_START_BELL_OFFER, AREA_ABBEY_INTERIORS);
+    CHECK(at_site(NPC_CUTHBERT, CuthbertInfirmary) && !npc_find(NPC_WILFRID));
+    CHECK(game.player_is_on_tile(beside(CuthbertInfirmary, 0, 1)) && game.player.facing == NORTH);
+    CHECK(game.player_is_in_region(InfirmaryRoomsRegion));
+    answer_yes = false;
+    for(unsigned i = 0; i < 2; ++i) {
+        talk(NPC_CUTHBERT);
+        CHECK(spoke(dialog::bell_of_the_dead::complaint, dialog::bell_of_the_dead::ask,
+                    dialog::bell_of_the_dead::decline));
+        CHECK(quest_status(QUEST_BELL_DEAD) == QUEST_NOT_STARTED && quest_selected() == QUEST_NONE);
+        CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && save_valid());
+    }
+    // Nothing is offered to a traveler who has not done the deed.
+    CHECK(!party_recruit(NPC_CUTHBERT) && game.party.count == 1);
+    answer_yes = true;
+    talk(NPC_CUTHBERT);
+    CHECK(spoke(dialog::bell_of_the_dead::complaint, dialog::bell_of_the_dead::ask,
+                dialog::bell_of_the_dead::accept));
+    CHECK(quest_status(QUEST_BELL_DEAD) == QUEST_ACTIVE && quest_selected() == QUEST_BELL_DEAD &&
+          last_started == QUEST_BELL_DEAD && game.get_flag(FLAG_BELL_STARTED));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == OldestGrave);
+    CHECK(!strcmp(quest_objective(QUEST_BELL_DEAD), "Go to the oldest grave in the abbey's graveyard"));
+    talk(NPC_CUTHBERT);
+    CHECK(spoke(dialog::bell_of_the_dead::waiting) && save_valid());
+    CHECK(!party_recruit(NPC_CUTHBERT));
+
+    // The brothers say what they said before, while the bell rings.
+    talk(NPC_AMBROSE);
+    CHECK(spoke(dialog::abbey::ambrose));
+    talk(NPC_ODO);
+    CHECK(spoke(dialog::abbey::odo));
+
+    // At the grave a knock is a question, and both answers are safe. Muted or not, a yes leads to
+    // the scene and a fight that ends with the farewell.
+    for(bool muted : {false, true}) {
+        if(muted)
+            begin(DEBUG_START_BELL_GRAVE, AREA_OUTDOOR);
+        else
+            stand(beside(OldestGrave, 0, 1), NORTH);
+        game.options.sfx = muted ? 0 : OPTION_VOLUME_MAX;
+        game.options.disabled = muted;
+        CHECK(game.player_is_in_region(GraveRegion));
+        answer_yes = false;
+        for(unsigned i = 0; i < 2; ++i) {
+            look_at(OldestGrave);
+            CHECK(spoke(dialog::bell_of_the_dead::knock, dialog::bell_of_the_dead::knock_decline));
+            CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && !equipment_owned(ITEM_GRAVE_TOKEN));
+            CHECK(story_cutscene_due() == CUTSCENE_NONE && save_valid());
+        }
+        CHECK(quest_status(QUEST_BELL_DEAD) ==
+              (muted ? QUEST_NOT_STARTED : QUEST_ACTIVE));
+        answer_yes = true;
+        look_at(OldestGrave);
+        CHECK(spoke(dialog::bell_of_the_dead::knock));
+        fight_and_farewell();
+        // The traveler who knocked unasked starts the quest and can track it from the notice.
+        CHECK(quest_status(QUEST_BELL_DEAD) == QUEST_ACTIVE &&
+              quest_selected() == QUEST_BELL_DEAD && game.get_flag(FLAG_BELL_STARTED) &&
+              !game.get_flag(FLAG_BELL_REPORTED));
+        CHECK(game.remember_timer == 0 && save_valid());
+        CHECK(!strcmp(quest_objective(QUEST_BELL_DEAD), "Tell Brother Cuthbert that the bell is quiet"));
+        CHECK(quest_map_marker(AREA_ABBEY_INTERIORS, marker) && marker == CuthbertInfirmary);
+        reload();
+        CHECK(game.get_flag(FLAG_BELL_CLEAR));
+        game.options = {};
+    }
+
+    // The token is on the grave, once. The honor guard never stands in the world.
+    look_at(OldestGrave);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::grave_token_found()));
+    CHECK(equipment_owned(ITEM_GRAVE_TOKEN) && save_valid());
+    look_at(OldestGrave);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::grave_token_empty()));
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING));
+    talk(NPC_AMBROSE);
+    CHECK(spoke(dialog::bell_of_the_dead::ambrose_quiet));
+    talk(NPC_ODO);
+    CHECK(spoke(dialog::bell_of_the_dead::odo_quiet));
 }
 
 // What a quest's standing is, for every quest, so that a lead that started can be told from one
@@ -5297,18 +5451,18 @@ static void story_only_run() {
             stand(beside(MoonRoadNorth, 0, 1), SOUTH);
             frame();
             CHECK(story_cutscene_due() == CUTSCENE_MOON_HUNT);
+            track_start_notices = false;
             moon_fight();
+            track_start_notices = true;
             CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_ACTIVE && quest_listed(QUEST_MOON_HUNT));
             CHECK(QuestStandings().changed_from(before, QUEST_MOON_HUNT) == 0);
             CHECK(game.party.count == members && save_valid());
             if(at.tracked) {
                 CHECK(quest_selected() == at.tracked &&
                       !strcmp(quest_objective(at.tracked), objective));
-            } else {
-                CHECK(quest_selected() == QUEST_MOON_HUNT);
             }
             reload();
-            CHECK(quest_selected() == (at.tracked ? at.tracked : QUEST_MOON_HUNT));
+            CHECK(quest_selected() == at.tracked);
 
             // The traveler walks on, and the story goes on from where it was.
             if(at.start == DEBUG_START_CROSSING_EDDA) {
@@ -5524,7 +5678,6 @@ static void shared_cup() {
 // quest.
 static void rubbings() {
     using namespace positions;
-    static_assert(QUEST_BRIAR_QUEEN + 1 == NUM_QUESTS);
     static_assert(FLAG_RUBBED_EAST + RUBBING_RUINS == FLAG_RUBBED_RUINS);
 
     struct Site {
@@ -6117,6 +6270,7 @@ static void beneath_stonehaven() {
     use();
     CHECK(spoke(lines::reading, lines::road));
     CHECK(quest_status(quest) == QUEST_COMPLETED && story_cutscene_due() == CUTSCENE_SLIME_AGAIN);
+    take_notices();
     CHECK(quest_selected() == QUEST_FIFTH_SEAL && quest_listed(QUEST_SHORTER_ROAD));
     CHECK(play_due_scene() == CUTSCENE_SLIME_AGAIN);
     frame();
@@ -6163,8 +6317,12 @@ static void fifth_seal() {
     CHECK(at_site(NPC_TAMSIN, TamsinYard));
     use(false);
     CHECK(spoke(road::offer_job, road::decline) && !game.get_flag(FLAG_BRIDGE_ACCEPTED));
+    CHECK(quest_select(main));
+    track_start_notices = false;
     use();
-    CHECK(game.get_flag(FLAG_BRIDGE_ACCEPTED) && quest_selected() == side);
+    track_start_notices = true;
+    CHECK(game.get_flag(FLAG_BRIDGE_ACCEPTED) && last_started == side && quest_selected() == main);
+    CHECK(quest_select(side));
     CHECK(quest_exploration_marker(marker) && marker == TimberBeetles);
     use();
     CHECK(spoke(road::bugs) && !game.get_flag(FLAG_PUNT_RETURN));
@@ -6212,7 +6370,8 @@ static void fifth_seal() {
     uint16_t const gold = game.gold;
     press_from(beside(TamsinWest, 0, -1), SOUTH);
     CHECK(bridge::open() && game.gold == gold + 60 && last_completed == side);
-    CHECK(quest_selected() == main && party_contains(NPC_TAMSIN));
+    CHECK(quest_selected() == QUEST_NONE && party_contains(NPC_TAMSIN));
+    CHECK(quest_select(main));
     CHECK(game.party.members[1].movement_class == MOVEMENT_VAULT &&
           game.party.members[1].attack_class == ATTACK_ARC);
     reload();
@@ -6305,6 +6464,7 @@ static void fifth_seal() {
     use();
     CHECK(last_completed == QUEST_NONE && !bridge::open());
     press_from(beside(WorkBell, 0, 1), NORTH);
+    take_notices();
     CHECK(game.player_is_on_tile(EastLanding) && quest_selected() == side);
 }
 
@@ -6388,8 +6548,8 @@ static void hollow_mountain() {
     CHECK(quest_exploration_marker(marker) && marker == BramBesideBridge);
     press_from(beside(BramBesideBridge, 0, 1), NORTH);
     CHECK(spoke(lines::alarm, dialog::last_crossing::orders) && quest_status(quest) == QUEST_COMPLETED);
-    CHECK(quest_selected() == QUEST_LAST_CROSSING);
     frame();
+    CHECK(quest_selected() == QUEST_LAST_CROSSING);
     CHECK(last_completed == quest && last_experience == 60 && last_gold == 0);
     reload();
     talk(NPC_BRAM);

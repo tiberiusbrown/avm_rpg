@@ -269,10 +269,10 @@ hands over the reward calls `story_show_rewards()` right after the award, which 
 and shows the waiting panels before the next line. Put the lines that follow in a beat of their own.
 
 When a report ends one quest and starts the next, derive both statuses from the report flag.
-Call `quest_track_followup(next)` once between `quest_award_reward` and `story_show_rewards`.
-It selects the active successor and queues its start panel after the reward. Give the successor
-a first objective that leads to the next conversation. For example, Anselm's notebook report
-starts Beneath Stonehaven, and Edda advances it by unlocking the vault.
+Call `quest_announce_start(next)` once between `quest_award_reward` and `story_show_rewards`.
+It queues the active successor's start panel after the reward, where the player can choose to
+track it. Give the successor a first objective that leads to the next conversation. Anselm's
+notebook report starts Beneath Stonehaven, and Edda advances it by unlocking the vault.
 
 Three panels (`QUEST_NOTICE_CAPACITY`) can wait at once. A start or completion beyond that is
 not announced; the quest still changes and its reward still applies, and level-ups are always

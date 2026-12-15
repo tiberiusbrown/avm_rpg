@@ -18,7 +18,6 @@ static_assert(enemy_defeated_flag(NPC_GIANT_RAT) == FLAG_RAT_DEFEATED,
 static void greet() {
     dialog::giant_rat::greeting();
     quest_start(QUEST_GIANT_RAT);
-    quest_select(QUEST_GIANT_RAT);
 }
 
 static bool near_rat() {

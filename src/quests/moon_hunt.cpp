@@ -99,7 +99,6 @@ void moon_hunt_isolde_talk() {
         if(dialog::moon_hunt::ask()) {
             dialog::moon_hunt::accept();
             quest_start(QUEST_MOON_HUNT);
-            quest_select(QUEST_MOON_HUNT);
         } else {
             dialog::moon_hunt::decline();
         }
@@ -123,14 +122,7 @@ void moon_hunt_fenn_talk() {
     }
 }
 
-// The scene ends at the wolves. A traveler who found the wagon without being asked is started on
-// the quest here. Nobody chose it, so it takes over the arrow only when nothing else has it: the
-// panel that announces the quest offers to track it, and a traveler on the story's road keeps
-// their objective.
+// The wagon scene may be the traveler's first introduction to the quest.
 void moon_hunt_scene_played() {
-    if(!game.get_flag(FLAG_MOON_STARTED)) {
-        quest_start(QUEST_MOON_HUNT);
-        if(quest_status(quest_selected()) != QUEST_ACTIVE)
-            quest_select(QUEST_MOON_HUNT);
-    }
+    quest_start(QUEST_MOON_HUNT);
 }

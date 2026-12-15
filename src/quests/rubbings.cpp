@@ -15,7 +15,6 @@ static inline void offer_the_kit() {
     if(dialog::rubbings::offer()) {
         dialog::rubbings::accept();
         quest_start(QUEST_RUBBINGS);
-        quest_select(QUEST_RUBBINGS);
     } else {
         dialog::rubbings::decline();
     }
@@ -41,7 +40,7 @@ RPG_NOINLINE static void anselm_reads() {
     game.set_flag(FLAG_RUBBINGS_REPORTED);
     dialog::rubbings::anselm_asks();
     quest_award_reward(QUEST_RUBBINGS, RUBBINGS_EXPERIENCE, RUBBINGS_GOLD);
-    quest_track_followup(QUEST_FALLEN_BROTHER);
+    quest_announce_start(QUEST_FALLEN_BROTHER);
     story_show_rewards();
     dialog::rubbings::anselm_thanks();
     // He takes the copies to the abbot, and the traveler sees him go.

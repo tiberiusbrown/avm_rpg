@@ -370,6 +370,23 @@ static void debug_start_briar(bool report) {
     stand_by(positions::TessaPost, 1, 0, WEST);
 }
 
+// Cuthbert stands at the foot of a sickbed in the infirmary, and the oldest grave is in the
+// graveyard in the west of the abbey. The report start has the quest taken and the fight won, so
+// his first word is the thanks, and his offer to travel follows it.
+static void debug_start_bell(DEBUG_START_POINT point) {
+    start_past_the_guardian();
+    supplies_add(game.supplies, SUPPLY_POTION, 3);
+    if(point == DEBUG_START_BELL_REPORT) {
+        game.set_flag(FLAG_BELL_STARTED);
+        game.set_flag(FLAG_BELL_CLEAR);
+        quest_select(QUEST_BELL_DEAD);
+    }
+    if(point == DEBUG_START_BELL_GRAVE)
+        stand_by(positions::OldestGrave, 0, 1, NORTH);
+    else
+        stand_by(positions::CuthbertInfirmary, 0, 1, NORTH);
+}
+
 static void debug_start_moon_road() {
     DebugParty wanted;
     memcpy_P(&wanted, &MINE_PARTY, sizeof(wanted));
@@ -786,6 +803,11 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
         case DEBUG_START_BRIAR_OFFER:
         case DEBUG_START_BRIAR_REPORT:
             debug_start_briar(point == DEBUG_START_BRIAR_REPORT);
+            break;
+        case DEBUG_START_BELL_OFFER:
+        case DEBUG_START_BELL_GRAVE:
+        case DEBUG_START_BELL_REPORT:
+            debug_start_bell(point);
             break;
         case DEBUG_START_MOON_ROAD:
             debug_start_moon_road();

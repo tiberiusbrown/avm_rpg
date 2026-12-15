@@ -12,6 +12,9 @@ inline constexpr uint8_t DRAGON_ROW = 253, GIANT_ROW = 254, KING_SLIME_ROW = 255
 inline constexpr uint8_t CHAIN_PILE_ROW = 251, CAGE_ROW = 252;
 // A rowing boat, seen from above, that turns where the reeds hold it.
 inline constexpr uint8_t BOAT_ROW = 250;
+// A bell, seen from the front, that hangs in the air where a scene puts it. It swings while its
+// facing is east, and hangs still otherwise.
+inline constexpr uint8_t BELL_ROW = 249;
 
 // The shared cutscene player. A cutscene is a script in src/logic: a function that calls these in
 // order, listed in cutscenes.h and started by cutscene_play when the story says it is due.

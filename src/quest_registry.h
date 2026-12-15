@@ -24,5 +24,6 @@
 #include "quests/moon_hunt.h"
 #include "quests/serpent_ford.h"
 #include "quests/briar_queen.h"
+#include "quests/bell_of_the_dead.h"
 
 #endif

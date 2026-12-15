@@ -27,7 +27,7 @@ constexpr TilePos in_orchard(int8_t dx, int8_t dy) {
 
 bool cutscene_briar() {
     cutscene_set_scene(in_orchard(2, 0));
-    cutscene_place(TESSA, TESSA_ROW, in_orchard(5, 0), WEST);
+    cutscene_place(TESSA, TESSA_ROW, positions::TessaPost, WEST);
     cutscene_place(ALDEN, ALDEN_ROW, in_orchard(4, -1), WEST);
     if(!cutscene_fade_in(5))
         return false;
@@ -36,8 +36,6 @@ bool cutscene_briar() {
     cutscene_walk(ALDEN, in_orchard(1, 0), 2);
     if(!cutscene_wait_actors() || !cutscene_wait(12))
         return false;
-    cutscene_pan(in_orchard(0, 0), 20);
-
     // Something moves in the old tree, and drops. Tessa shouts from the gate.
     cutscene_place(SPIDER, SPIDER_ROW, in_orchard(-1, -2), SOUTH, CUTSCENE_ARRIVE_BLINK);
     sfx_play(SFX_FALL);
@@ -46,6 +44,7 @@ bool cutscene_briar() {
         return false;
     cutscene_walk(SPIDER, in_orchard(-1, 0), 2);
     dialog::briar_queen::fall();
+    cutscene_pan(in_orchard(0, 0), 20);
 
     // The mushrooms come up in the grass on either side, where nothing stood a moment ago.
     cutscene_place(WEST_MUSHROOM, MUSHROOM_ROW, in_orchard(-2, 1), SOUTH, CUTSCENE_ARRIVE_SMOKE);

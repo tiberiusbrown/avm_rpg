@@ -450,7 +450,7 @@ open and three potions. Prefix each name with `DEBUG_START_`.
 | Start | Where and when | Next step |
 | --- | --- | --- |
 | `FORD_OFFER` | On the village bank, east of Hamlin, facing him, the quest not yet asked | Talk to him: the ask. Yes takes the quest, refusal leaves it and the ask repeats |
-| `FORD_ROCK` | On the grass below the causeway, facing Piers on its middle slab, the quest taken and selected | Talk to him and say yes: the scene plays and the fight follows. Afterward Piers stays on his rock until Hamlin has paid, and then he is on the north bank by his bench |
+| `FORD_ROCK` | On the grass below the causeway, facing Piers on his rock, the quest taken and selected | Talk to him and say yes: the scene plays and the fight follows. Afterward Piers stays on his rock until Hamlin has paid, and then he is on the north bank by his bench |
 | `FORD_REPORT` | The same place as the offer, the fight won and the quest selected | Talk to Hamlin: the reward and the Ferry Bead follow |
 | `BRIAR_OFFER` | Outside the orchard's gate, east of Tessa, facing her, the quest not yet asked | Talk to her: the ask. Yes starts the scene and the fight |
 | `BRIAR_REPORT` | The same place, the queen beaten and the quest selected | Talk to Tessa: the thanks, the rosette, her coat for 48 G, and her offer to travel |

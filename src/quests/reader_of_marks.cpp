@@ -14,7 +14,6 @@ RPG_NOINLINE void reader_of_marks_begin() {
         return;
     dialog::reader_of_marks::start();
     quest_start(QUEST_READER_OF_MARKS);
-    quest_select(QUEST_READER_OF_MARKS);
 }
 
 // Pell knows Odile through her letters. The other neighbors send Alden straight to Edda.

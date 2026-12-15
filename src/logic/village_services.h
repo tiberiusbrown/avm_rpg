@@ -20,6 +20,9 @@ inline constexpr uint8_t BOOTS_PRICE = 48;
 // Tessa sells her old work coat once, for about what it cost her, to a traveler who has not bought
 // it (quests/briar_queen.cpp).
 inline constexpr uint8_t THORNMAIL_PRICE = 48;
+// Alys makes a pendant of willow and honey-wax once Wilfrid has the infirmary, for a traveler who
+// has not bought one (quests/bell_of_the_dead.cpp).
+inline constexpr uint8_t PENDANT_PRICE = 60;
 // Ulf sells a mail shirt of the cold iron that was left over, to a traveler who has not bought it
 // (quests/cold_iron.cpp).
 inline constexpr uint8_t IRON_MAIL_PRICE = 54;
@@ -28,6 +31,8 @@ inline constexpr uint8_t IRON_MAIL_PRICE = 54;
 inline constexpr uint8_t INN_BIT_MENDING_BOX = 0;
 // Hugh has told the traveler of the spare place at Gilbert's table, in the refectory and kitchen.
 inline constexpr uint8_t ABBEY_BIT_COOKS = 0;
+// The traveler has lifted the muddy pillow in the guest house, and Fabian has a word to say of it.
+inline constexpr uint8_t ABBEY_BIT_PILLOW = 1;
 inline constexpr uint8_t OUTDOOR_BIT_CROOKED_CART = 0;
 // Isolde has found the stop that the carriers' board does not name, in Stonehaven's interiors.
 inline constexpr uint8_t CARRIERS_BIT_UNMARKED_STOP = 0;
@@ -42,6 +47,9 @@ void edda();
 void shop_serve();
 // The apothecary of Stonehaven greets the traveler, and her shop opens with a stock of its own.
 void apothecary_serve();
+// The brother of the abbey's workshop greets the traveler, and his table opens with a stock of its
+// own.
+void workshop_serve();
 // The innkeeper offers a room for INN_ROOM_PRICE, or shows the way to the one already paid for.
 void inn_serve();
 // The bed of the free room. A paid room is slept in: the party is healed and must pay again.

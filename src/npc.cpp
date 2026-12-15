@@ -1242,7 +1242,7 @@ RPG_NOINLINE NPC_ID npc_interact() {
         int16_t const forward = reverse ? (int16_t)(player_along - along)
                                         : (int16_t)(along - player_along);
         bool const object = (n.policy_pending & NPC_FLAG_STATIC) != 0;
-        if(!object && (uint16_t)(forward - 1) >= 24)
+        if(!object && (uint16_t)(forward - 1) >= NPC_MAX_TALK_RANGE)
             continue;
         uint16_t const across = horizontal ? n.actor.y : n.actor.x;
         int16_t const side = (int16_t)(across - player_across);
@@ -1261,7 +1261,8 @@ RPG_NOINLINE NPC_ID npc_interact() {
         } else if((uint16_t)(side + 10) > 20) {
             continue;
         }
-        if(!npc_definition(n.id)->talkable)
+        auto const* definition = npc_definition(n.id);
+        if(!definition->talkable || (!object && forward > definition->talk_range))
             continue;
         if(!pressed) {
             game.can_interact = true;

@@ -53,6 +53,20 @@ void briar_tessa_talk() {}
 
 void briar_lowen_talk() {}
 
+void bell_cuthbert_talk() {}
+
+void bell_wilfrid_talk() {}
+
+void bell_grave_knock() {}
+
+void bell_scene_played() {}
+
+void bell_victory() {}
+
+void bell_pendant_offer() {}
+
+void bell_garden_won() {}
+
 void chains_hoist() {}
 
 void story_tower_cleared() {}

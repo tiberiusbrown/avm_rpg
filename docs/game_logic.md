@@ -407,9 +407,9 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   static or immovable body comes from the current content. A save is rejected when its pool
   holds an unknown, repeated or party identity, a gap between actors, pursuit without an enemy,
   or an impossible facing, behavior or position.
-- **Quest tracking:** only one active quest may be selected. The Quest Start panel names the
-  quest and its starting objective and offers A (Track) or B (Close). The story selects Go Home and Eliza's Giant Rat when it starts them.
-  A completed quest is untracked. A quest that the traveler said yes to is tracked at once, as are the main quests that follow one another. The quests that a scene can start without being asked, the Moon Hunt at the trader's wagon (§2.21), the Serpent of the Ford at the rock (§2.22) and the Briar Queen at the orchard gate (§2.23), are tracked only if no other active quest is, so no lead takes over the Journal's objective by being passed. Saying yes to Hamlin, Lowen or Tessa is a choice, and tracks the quest.
+- **Quest tracking:** the player may track one active quest. The Quest Start panel names the
+  quest and its objective. A (Track) selects it, and B (Close) keeps the current selection.
+  The Journal can also change the selection. Completion clears tracking for the quest that ends.
 - **Exploration guidance:** the tracked quest's objective, or the local exit toward it (a house's
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
@@ -531,7 +531,7 @@ exploration scene then fades in. On its first simulated frame Alden, facing sout
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Start | Outdoors and outside `NapAreaRegion` | One line, then `quest_start` and `quest_select`; the Quest Start panel |
+| Start | Outdoors and outside `NapAreaRegion` | One line, then `quest_start`; the Quest Start panel |
 | Journal hint | The frame after the start | Set `FLAG_MENU_JOURNAL` and explain the pause menu |
 | Gate noticed | In `BoulderSightRegion` (the gate mouth, where a boulder shows beside the dialog), gate not yet left | Set `FLAG_BOULDERS_NOTICED`; two lines, one explaining A |
 | Clearing left | In `PathEastRegion` | Set `FLAG_LEFT_CLEARING` |
@@ -546,7 +546,7 @@ exploration scene then fades in. On its first simulated frame Alden, facing sout
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Start | In `AldenRoomsRegion` with Eliza present, or talking to her, after `HOME_REACHED` | Eliza's greeting, then `quest_start` and `quest_select`, which set `FLAG_ELIZA_GREETED`. There is no choice: the quest is part of the main story |
+| Start | In `AldenRoomsRegion` with Eliza present, or talking to her, after `HOME_REACHED` | Eliza's greeting, then `quest_start`, which set `FLAG_ELIZA_GREETED`. There is no choice: the quest is part of the main story |
 | Plea | Talk to Eliza before `RAT_ACCEPTED` | Four lines; set `FLAG_RAT_ACCEPTED` |
 | Waiting | Talk to Eliza while accepted and the rat lives | One line |
 | Sighting | In `ElizaBedroomRegion` within three tiles (48 pixels, both axes summed) of the rat | Set `FLAG_RAT_SIGHTED`; one line |
@@ -652,7 +652,7 @@ Giver: Bram. Prerequisite: `FLAG_RAT_REPORTED`.
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Start | Talk to Bram after `RAT_REPORTED` | Alden tells of the rat and Bram asks them to look; `quest_start` and `quest_select`; set `FLAG_TROUBLE_STARTED`. The clearing's creatures and mark appear |
+| Start | Talk to Bram after `RAT_REPORTED` | Alden tells of the rat and Bram asks them to look; `quest_start`; set `FLAG_TROUBLE_STARTED`. The clearing's creatures and mark appear |
 | Reminder | Talk to Bram before `MINE_MARKING_SEEN` | One line |
 | Battle | Contact with the giant bat or the giant rat by `MineBat`/`MineRat` | One battle against both (§6.3). Victory sets both defeat flags and removes both actors |
 | Discovery | In `MineMarkingSightRegion` (where the mark shows beside the dialog) after the creatures fall | `CUTSCENE_MINE_MARK` flashes over the scorch, then two lines. Completion or skip sets `FLAG_MINE_MARKING_SEEN` |
@@ -674,7 +674,7 @@ Prerequisite: completion of Trouble Close to Home, in the same conversation.
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Start | Bram's report conversation | `quest_start` and `quest_select`; set `FLAG_WATCHMAN_STARTED` |
+| Start | Bram's report conversation | `quest_start`; set `FLAG_WATCHMAN_STARTED` |
 | Countryside | Walk south across the bridge | Rows 32–63 of `AREA_OUTDOOR`, with four avoidable roaming creatures (§6.3) |
 | Find Garrick | Talk to Garrick in the watchtower | Set `FLAG_GARRICK_FOUND`. With the tower's creatures alive he asks for help; reminders follow. The cot rests the party at any time (§7.9) |
 | Clear the tower | Contact with the skeleton or the bat by `TowerSkeleton`/`TowerBat` | One battle against both; victory sets both defeat flags, removes both and Alden speaks. May happen before Garrick is found |
@@ -716,7 +716,7 @@ past the Stone Guardian (§7.10).
 | State or transition | Requirements | Action / result |
 |---|---|---|
 | Offer | Talk to Brenna at `BrennaPost` before the quest starts and the mine is not clear | A yes or no question. No: a refusal, and she asks again later |
-| Start | Yes to the offer | Brenna explains; `quest_start` and `quest_select`; set `FLAG_MINE_QUEST_STARTED` |
+| Start | Yes to the offer | Brenna explains; `quest_start`; set `FLAG_MINE_QUEST_STARTED` |
 | Mine | Walk through `MineEntrance` | `AREA_SOUTHERN_MINE` (§7.13): the skeleton, the goblins and the rats, none of which respawn |
 | Reminder | Talk to Brenna after the start, while a creature remains | One line |
 | Report | Talk to Brenna after the start, once `mine_cleared()` | The report; set `FLAG_MINE_QUEST_REPORTED`; reward, whose panels show as soon as Brenna hands it over; then she gives the Lantern Wick |
@@ -745,9 +745,9 @@ is south of the river, past the bridge that Bram holds until Trouble Close to Ho
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Start at the barn | Talk to Nessa before `EXPLORER_STARTED` | One line (`barn`) and the request; `quest_start` and `quest_select`; set `FLAG_EXPLORER_STARTED`. There is no choice |
+| Start at the barn | Talk to Nessa before `EXPLORER_STARTED` | One line (`barn`) and the request; `quest_start`; set `FLAG_EXPLORER_STARTED`. There is no choice |
 | Waiting by the bridge | `WATCHMAN_REPORTED && !EXPLORER_STARTED` | Nessa belongs at `NessaByRoad`, beside the road at the village end of the bridge |
-| The call | Except from obtaining the Venlor key until Edda explains the plan, with Nessa standing in view and the traveler's foot in `NessaCallRegion` (map handler `nessa_call`) | The two face one another; Nessa calls (`call`) and at once makes the request as above (`returned`, `request`). Nobody walks up. Talking to Nessa first gives `returned` and `request` |
+| The call | The traveler's foot is on `NessaCaller` (45, 26) and Nessa is standing in view. Suppressed from obtaining the Venlor key until Edda explains the plan | The two face one another; Nessa calls (`call`) and at once makes the request as above (`returned`, `request`). Nobody walks up. Talking to Nessa first gives `returned` and `request` |
 | The way down | `EXPLORER_STARTED` | `SunkenHallEntrance` shows a hole with a ladder and leads into the hall. Before that it is plain grass |
 | Reminder | Talk to Nessa after the start, before `EXPLORER_THANKED` | One line (`waiting`) |
 | Behind the bars | Talk to Jory before `EXPLORER_FREED` | Two lines (`bars`). No state changes |
@@ -784,7 +784,7 @@ the landslide. Tobin is never a companion, so he is always at his post.
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Start | Talk to Ulf before `COLD_IRON_STARTED` | `offer` and a yes/no choice. Yes: `accept`; `quest_start` and `quest_select`; set `FLAG_COLD_IRON_STARTED`. No: `decline`, and the offer repeats |
+| Start | Talk to Ulf before `COLD_IRON_STARTED` | `offer` and a yes/no choice. Yes: `accept`; `quest_start`; set `FLAG_COLD_IRON_STARTED`. No: `decline`, and the offer repeats |
 | Waiting | Talk to Ulf after the start, before `COLD_IRON_ORE` | One line (`waiting`) |
 | The ore | Talk to Tobin after `COLD_IRON_STARTED`, before `COLD_IRON_ORE` | `from_tobin`; set `FLAG_COLD_IRON_ORE`; the text `ore_received`. Before the start, and after it, Tobin speaks as in §2.7 |
 | The forge | Talk to Ulf after `COLD_IRON_ORE`, before `COLD_IRON_FORGED` | `forge`; set `FLAG_CUTSCENE_PENDING`. `CUTSCENE_FORGING` follows (below), and its end sets `FLAG_COLD_IRON_FORGED` |
@@ -814,7 +814,7 @@ in hand (§7.17). The quest ends at the abbey, with Brother Anselm at `AnselmDes
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Start | Talk to Edda before `RUBBINGS_STARTED` | The first conversation opens with `greeting` and ends The Reader of Marks (§2.11). Then `offer` and a yes/no choice. Yes: `accept`; `quest_start` and `quest_select`; set `FLAG_RUBBINGS_STARTED`. No: `decline`, and the offer repeats without the greeting |
+| Start | Talk to Edda before `RUBBINGS_STARTED` | The first conversation opens with `greeting` and ends The Reader of Marks (§2.11). Then `offer` and a yes/no choice. Yes: `accept`; `quest_start`; set `FLAG_RUBBINGS_STARTED`. No: `decline`, and the offer repeats without the greeting |
 | Waiting | Talk to Edda after the start, before all four are copied | One line (`waiting`) |
 | A copy | After the start, step onto a mark that is not yet copied (§7.17) | `FLAG_CUTSCENE_PENDING`; `CUTSCENE_RUBBING` follows (below) and sets the site's flag. A copied mark does nothing |
 | The reading | Talk to Edda with all four copied, before `RUBBINGS_SHOWN` | `reading`; set `FLAG_RUBBINGS_SHOWN`. She sends the traveler to Anselm |
@@ -823,7 +823,7 @@ in hand (§7.17). The quest ends at the abbey, with Brother Anselm at `AnselmDes
 | Anselm reads | Talk to Anselm after `RUBBINGS_SHOWN`, before `RUBBINGS_REPORTED` | `anselm_reads`; set `FLAG_RUBBINGS_REPORTED`; `anselm_asks`; the reward and The Fallen Brother start notice; `anselm_thanks`; set `FLAG_CUTSCENE_PENDING`, and `CUTSCENE_COPIES_TAKEN` follows |
 | After | Talk to Anselm after `RUBBINGS_REPORTED` and before `FALLEN_NOTEBOOK` | `anselm_after`; no state changes |
 
-The marks may be copied in any order. Anselm's reward starts and tracks The Fallen Brother.
+The marks may be copied in any order. Anselm's reward starts The Fallen Brother and offers tracking.
 The objective to talk to Father Oswin survives watching or skipping the scene.
 
 **The rubbing scene** is the same at all four marks, and plays where the traveler stands. The view
@@ -860,7 +860,7 @@ and the way around it (§7.10) is a reward for exploring that the quest never me
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Start | Bram's report conversation, after the reward and Garrick's line | `start` (Bram); `quest_start` and `quest_select`; set `FLAG_READER_STARTED`. Does nothing if `READER_REPORTED` is already set |
+| Start | Bram's report conversation, after the reward and Garrick's line | `start` (Bram); `quest_start`; set `FLAG_READER_STARTED`. Does nothing if `READER_REPORTED` is already set |
 | The notice | Press A facing `TownHallNotice` (the council table of the Town Hall, §7.16), with or without the quest | The text of `notice` shows. While asking, set `FLAG_READER_EDDA` |
 | A neighbor | Talk to Pell while asking | Their beat, which names Odile; set `FLAG_READER_ODILE` |
 | A neighbor | Talk to Joss, Hesper, Lowen, Dara, or Corin while asking | Their beat, which names Edda; set `FLAG_READER_EDDA` |
@@ -894,8 +894,8 @@ away: a looping route pins its actor to the pool wherever the traveler is (§7.1
 
 The [dialog](../assets/dialog/fallen_brother.md) and [quest](../src/quests/fallen_brother.cpp)
 follow Rubbings. Each flag in §1.4 requires its predecessor. Both reports to Anselm use
-the same flag to complete one quest and activate the next. Each calls `quest_track_followup`
-once after the reward. Saves between conversations retain the objective even if untracked.
+the same flag to complete one quest and activate the next. Each calls `quest_announce_start`
+once after the reward to offer tracking. Saves between conversations retain the objective.
 
 1. Follow the marker to `OswinChurchDoor`. Talk to Oswin to set `FALLEN_OSWIN`.
    The marker points to `ChurchDoor`, then `MatthiasPews`. Matthias explains the footsteps.
@@ -911,7 +911,7 @@ once after the reward. Saves between conversations retain the objective even if 
    and dismissal all leave the offer available. His presence and both fights are optional.
 5. The arrow leads out of the cellar and dormitory, through `ScriptoriumDoor`, and to
    `AnselmDesk`. Talk to Anselm for **35 XP per party member and 70 G** once. His report starts
-   and tracks Beneath Stonehaven (§2.13).
+   and offers to track Beneath Stonehaven (§2.13).
 
 See [debug starts](content_authoring.md#debug-starts) for each step and both party sizes.
 
@@ -965,7 +965,7 @@ points to Sella at `SellaLake` (31,25). Rook, Maren, Eliza, and Willa have new l
 2. Alternatively, go straight to the clearing. Sella is at the mine whenever Alden is in
    `SouthClearingRegion` during this quest. Press A facing the right torch from the mine mouth to hear
    Sella's shorter greeting if needed, open the stair, and earn **45 XP per party member**
-   once. The torch becomes `HOLE_LADDER`. The Hollow Mountain starts and becomes tracked.
+   once. The torch becomes `HOLE_LADDER`. The Hollow Mountain starts and its panel offers tracking.
    Walk onto the stair or press A facing it to descend. The mirror vault has its own entrance.
 
 Neither the crossing nor a companion is required. The bridge job stays available afterward.
@@ -982,7 +982,7 @@ Pell explains the council vote from that point on.
 
 1. Pass `RoadEndSign` beside (90,39) and follow the winding road west through the meadow
    to the crossing at (60,34). Talk to Tamsin at `TamsinYard` on
-   the east bank or ring `WorkBell` on the village bank. Accept to select the quest. The bell
+   the east bank or ring `WorkBell` on the village bank. Accept to see the Quest Start panel. The bell
    calls the boat during construction. A volunteer who came from the village can request a
    return trip even with the runners unfinished. The boat uses a fade between the landings.
    No materials or money change hands.
@@ -997,7 +997,7 @@ Pell explains the council vote from that point on.
    (63,34), (62,34), and (61,34) and its piles on row 35 persist through saves.
 4. The third pull brings Alden to the west landing. Watch or skip Tamsin's walk over the
    bridge. Speak to her at `TamsinWest` for **30 XP per party member and 60 G** once.
-   Construction equipment disappears and tracking returns to The Fifth Seal, The Hollow Mountain, The Last Crossing, or Malrec’s Madness if active.
+   Construction equipment disappears.
    Tamsin offers to join (§5.1). If declined, dismissed, or the party is full, find her
    outside the boatwright's at `TamsinShop` (119,110). Both directions remain free.
 
@@ -1024,7 +1024,7 @@ The Journal points to the stair outdoors until the key is found.
    records possession of the key to Venlor's keep, selects this quest, and cues the breakout.
    Revisiting the chamber never repeats the fight.
 5. Follow the markers south through both exits. Sella directs Alden to Bram. Warn Bram at
-   `BramBesideBridge` to earn **60 XP per member** once and automatically track The Last Crossing.
+   `BramBesideBridge` to earn **60 XP per member** once and see the Quest Start panel for The Last Crossing.
 
 King Slime deploys alone. After an action or pass, a living king at or below 18, 12, or
 6 HP splits off one ordinary slime with 5 starting HP per newly crossed threshold, up to three. Each
@@ -1049,7 +1049,7 @@ rewards apply, including 3 G per deployed enemy.
    Pell arrives late. Skipping either scene still starts its battle.
 5. After the giant falls Edda waits on the north bank, reachable directly across the bridge.
    Speak to her for **75 XP per member** once. She returns to the
-   Archive. Rook has already gone home. Malrec’s Madness starts and becomes tracked.
+   Archive. Rook has already gone home. Malrec’s Madness starts and its panel offers tracking.
 
 ### 2.18 `QUEST_MADNESS` — Malrec’s Madness
 
@@ -1092,7 +1092,7 @@ backdrop, and the fight below the lift is an actorless encounter on the cave boa
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Start | Talk to Hale before `CHAINS_STARTED` | His usual lines (§2.7), then `offer` and a yes/no choice. Yes: `accept`; `quest_start` and `quest_select`; set `FLAG_CHAINS_STARTED`. No: `decline`, and the offer repeats |
+| Start | Talk to Hale before `CHAINS_STARTED` | His usual lines (§2.7), then `offer` and a yes/no choice. Yes: `accept`; `quest_start`; set `FLAG_CHAINS_STARTED`. No: `decline`, and the offer repeats |
 | Waiting | Talk to Hale after the start, before `CHAINS_CLEAR` | One line (`waiting`) |
 | The hoist, before | Press A facing `QuarryHoist`, the base of the hoist in the quarry, before the start | The text `hoist` |
 | The descent | Press A facing `QuarryHoist` after the start, before `CHAINS_CLEAR` | `ride`, a yes/no choice. Yes: set `FLAG_CUTSCENE_PENDING`; `CUTSCENE_CHAINS_DESCENT` follows. No: nothing happens |
@@ -1150,7 +1150,7 @@ The quest has no fight: the puzzle of §7.19 is its middle.
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Start | Talk to Petra before `MIRROR_STARTED` | Her usual lines, then `offer` and a yes/no choice. Yes: `accept`; `quest_start` and `quest_select`; set `FLAG_MIRROR_STARTED`. No: `decline`, and the offer repeats |
+| Start | Talk to Petra before `MIRROR_STARTED` | Her usual lines, then `offer` and a yes/no choice. Yes: `accept`; `quest_start`; set `FLAG_MIRROR_STARTED`. No: `decline`, and the offer repeats |
 | Waiting | Talk to Petra after the start, before `MIRROR_SOLVED` | One line (`waiting`) |
 | The glass, asleep | Press A facing `AbandonedHouseMirror`, the mirror on the north wall of the abandoned house, before the start | The text `glass` |
 | The glass, open | The same, after the start and before `MIRROR_SOLVED` | `ripple`, `SFX_ORB_LIGHT`, and the traveler is carried to the room's arch at `MirrorRoomExit`, facing north (§7.19) |
@@ -1195,8 +1195,8 @@ The trader's wagon, its torn pennants, and its flags are painted into `AREA_OUTD
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Start | Talk to Isolde after `TROUBLE_REPORTED`, before `MOON_STARTED`, owing nothing | Her usual lines, then `ask` and a yes/no choice. Yes: `accept`; `quest_start` and `quest_select`; set `FLAG_MOON_STARTED`. No: `decline`, and the ask repeats |
-| Start, unasked | Walk into `MoonWagonApproachRegion` while the wagon stands, before `MOON_CLEAR` | The `moon_road` dialog handler sets `FLAG_CUTSCENE_PENDING`. After the scene, `moon_hunt_scene_played` starts the quest if it has not been started, and tracks it only when no active quest is tracked: nobody chose it, so a traveler on the story's road keeps their objective, and the start panel offers to track the Moon Hunt (§1.5) |
+| Start | Talk to Isolde after `TROUBLE_REPORTED`, before `MOON_STARTED`, owing nothing | Her usual lines, then `ask` and a yes/no choice. Yes: `accept`; `quest_start`; set `FLAG_MOON_STARTED`. No: `decline`, and the ask repeats |
+| Start, unasked | Walk into `MoonWagonApproachRegion` while the wagon stands, before `MOON_CLEAR` | The `moon_road` dialog handler sets `FLAG_CUTSCENE_PENDING`. After the scene, `moon_hunt_scene_played` starts the quest if it has not been started, and the start panel offers tracking (§1.5) |
 | Waiting | Talk to Isolde after the start, before `MOON_REPORTED` | One line (`waiting`) |
 | The scene | `CUTSCENE_MOON_HUNT` | The wolves circle the wagon while Dunn shouts prices from its roof (`prices`). They turn on the traveler and rush, and the scene fades. `encounter_contact` starts spawn 56 |
 | The fight | The scene has played or been skipped | Victory sets `FLAG_MOON_CLEAR` (the defeat bit of spawn 56). A defeat sets nothing: the next approach plays the scene again |
@@ -1243,20 +1243,23 @@ the rock. A traveler who goes out to the ferryman first is started on the quest 
 ferryman is `NPC_PIERS`. The snake and the slime never speak. The fight is an actorless encounter
 (spawn 57, §6.3) on the riverbank's board (`BATTLEFIELD_RIVERBANK`).
 
-The ford is the stretch of river at (50–52, 26–28), west of the bridge. A causeway of three
-slabs (`TILE_STONE_FLOOR_A`/`B`) at (50–52, 28) reaches out from the south bank's bump of grass,
-and the rock is its middle slab, `FordRock` (51, 28). Two tiles of water (y = 26–27) still lie
-between the stones and the north bank, so the stones are no way across the river and the closed
-bridge stays closed (`tests/test_content.py` holds both). On the north bank two logs at (50, 25)
+The ford is upstream, east of the bridge. Three slabs (`TILE_STONE_FLOOR_A`/`B`) reach out from
+the south bank at (50, 29), (51, 28), and (52, 28). Piers stands on `FordRock` (51, 28). The river
+is three tiles deep immediately west of Piers at x = 50 and two tiles deep north of his rock.
+The bridge is the only crossing (`tests/test_content.py`). On the north bank two logs at (50, 25)
 and (51, 25) are the ferryman's bench. Piers stands at `FordRock` until `FLAG_FORD_REPORTED` and at
 `FordBench` (52, 25) afterward (`ford_home`). Hamlin pays in the village, far from the ford, so Piers
 changes places out of sight: no walk is seen, and none could be, because the way from the rock to the
 bench crosses water.
 
+The boat is visible in exploration at (54, 28) before the scene. It turns every 16 ticks until
+`FLAG_FORD_CLEAR`, then rests there until `FLAG_FORD_REPORTED`, when it is moored one tile south of
+`FordBench` at (52, 26). Both positions are on solid water.
+
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Start | Talk to Hamlin after `TROUBLE_REPORTED`, before `FORD_STARTED` | His usual lines (`hamlin_open`), then `ask` and a yes/no choice. Yes: `accept`; `quest_start` and `quest_select`; set `FLAG_FORD_STARTED`. No: `decline`, and the ask repeats. Before the bridge is open: `hamlin` alone, and no ask |
-| Start, unasked | Talk to Piers on the rock before `FORD_STARTED` and say yes to his prompt | `rock`, `ready`, and `FLAG_CUTSCENE_PENDING`. After the scene `ford_scene_played` starts the quest if it has not been started, and tracks it only when no active quest is tracked (§1.5) |
+| Start | Talk to Hamlin after `TROUBLE_REPORTED`, before `FORD_STARTED` | His usual lines (`hamlin_open`), then `ask` and a yes/no choice. Yes: `accept`; `quest_start`; set `FLAG_FORD_STARTED`. No: `decline`, and the ask repeats. Before the bridge is open: `hamlin` alone, and no ask |
+| Start, unasked | Talk to Piers on the rock before `FORD_STARTED` and say yes to his prompt | `rock`, `ready`, and `FLAG_CUTSCENE_PENDING`. After the scene `ford_scene_played` starts the quest if it has not been started, and the start panel offers tracking (§1.5) |
 | Waiting | Talk to Hamlin after the start, before `FORD_CLEAR` | One line (`waiting`) |
 | Piers, on the rock | Talk to Piers before `FORD_CLEAR`, with the quest taken | `ready` and a yes/no choice. Yes: set `FLAG_CUTSCENE_PENDING`. No: `ready_declined`, and nothing else happens. The prompt repeats |
 | The scene | `CUTSCENE_FORD`, due while `FLAG_CUTSCENE_PENDING` is set and the traveler stands in `FordRegion` (50–53, 28–29) before `FORD_CLEAR` | The boat turns in the reeds, Piers waves, Alden steps onto the stones. Piers says `warning`, a coil slips off the stones and under the boat, and Piers explains (`after`). The snake and the slime come up on either side of Alden and close. `encounter_contact` starts spawn 57 |
@@ -1266,8 +1269,8 @@ bench crosses water.
 | Hamlin's thanks | Talk to Hamlin after `FORD_CLEAR`, before `FORD_REPORTED` | Set `FLAG_FORD_REPORTED`; `report`; the reward, whose panels show as soon as he has spoken; `ITEM_FERRY_BEAD` with the chest sound and its text |
 | After | Talk to Hamlin after `FORD_REPORTED` | One line (`thanks`) |
 
-**The scene.** Alden, Piers, the snake and the slime use actor rows 0, 2, 21 and 22. The boat is a
-drawn prop (`BOAT_ROW`, a hull that turns across and stands up every 16 ticks), not an actor row.
+**The scene.** Alden, Piers, the snake, and the slime use actor rows 0, 2, 21, and 22. The boat
+uses the exploration position and animation through the `BOAT_ROW` prop.
 The creatures splash and slide in with `CUTSCENE_ARRIVE_BLINK` and never speak.
 
 - **Objectives:** "Go out to the man on the rock past the bridge", then "Tell Hamlin that the
@@ -1289,7 +1292,7 @@ The creatures splash and slide in with `CUTSCENE_ARRIVE_BLINK` and never speak.
 Logic: `src/quests/briar_queen.cpp`, `src/logic/orchard.h`, `src/logic/cutscene_briar.cpp`; words:
 `assets/dialog/briar_queen.md`. Givers: Lowen, a shepherd of Stonehaven, who has heard of the
 orchard (a rumor that sends the traveler there), and Tessa, who keeps its gate. Either may start
-the quest, and a traveler who walks to the gate unasked is asked by Tessa. The creatures never
+the quest. Tessa makes her request when the traveler speaks to her at the gate. The creatures never
 speak. The fight is an actorless encounter (spawn 58, §6.3) on the grove's board
 (`BATTLEFIELD_GROVE`). Tessa can then join the party (§5.1), but nothing in the quest needs her to.
 
@@ -1302,19 +1305,22 @@ at (73–81, 55) lies a little north of it.
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Lowen's rumor | Talk to Lowen before `BRIAR_STARTED` | His words about the marks (§2.11, as ever), then `rumor` and a yes/no choice. Yes: `rumor_accept`; `quest_start` and `quest_select`; set `FLAG_BRIAR_STARTED`. No: `rumor_decline`, and the rumor repeats |
+| Lowen's rumor | Talk to Lowen before `BRIAR_STARTED` | His words about the marks (§2.11, as ever), then `rumor` and a yes/no choice. Yes: `rumor_accept`; `quest_start` sets `FLAG_BRIAR_STARTED` and offers tracking (§1.5). No: `rumor_decline`, and the rumor repeats |
 | Waiting | Talk to Lowen after the start, before `BRIAR_CLEAR` | His words about the marks, then `rumor_waiting` |
 | Tessa's ask | Talk to Tessa before `BRIAR_CLEAR` | `complaint` (`waiting` if the quest has started) and `ask`, a yes/no choice. Yes: `accept`, and `FLAG_CUTSCENE_PENDING`. No: `decline`, and the ask repeats |
 | The scene | `CUTSCENE_BRIAR`, due while `FLAG_CUTSCENE_PENDING` is set and the traveler stands in `OrchardGateRegion` (89–91, 58–61) before `BRIAR_CLEAR` | Alden walks in under the trees. A giant spider drops from the old tree and Tessa shouts (`fall`), and two mushrooms come up in the grass beside it. `encounter_contact` starts spawn 58 |
-| Start, unasked | The scene, before `BRIAR_STARTED` | `briar_scene_played` starts the quest, and tracks it only when no active quest is tracked (§1.5) |
+| Start at the gate | The scene, before `BRIAR_STARTED` | `briar_scene_played` starts the quest and offers tracking (§1.5) |
 | The fight | The scene has played or been skipped | Victory sets `FLAG_BRIAR_CLEAR` (the defeat bit of spawn 58). A defeat sets nothing: Tessa asks again |
 | Tessa's thanks | Talk to Tessa after `BRIAR_CLEAR`, before `BRIAR_REPORTED` | Set `FLAG_BRIAR_REPORTED`; `mushrooms`, `reward`; the reward, whose panels show as soon as she has spoken; `ITEM_TESSAS_ROSETTE` with the chest sound and its text. Then the coat and the offer below |
 | The coat | Talk to Tessa after `BRIAR_REPORTED` (or in the same conversation), while `ITEM_THORNMAIL` is not owned | `armor_offer` and a yes/no choice. Yes, with 48 G (`THORNMAIL_PRICE`): the gold is paid, `SFX_PRICE`, the coat, `armor_sold`; with less, `armor_short`. No: `armor_declined`. The offer repeats until it is bought |
 | The offer | After the coat, on every conversation after `BRIAR_REPORTED` | `recruit_offer` and a yes/no choice. Yes, with a place free: `recruit_join` and `party_recruit(NPC_TESSA)`. No: `recruit_decline`. With all four places taken: `recruit_full`, which tells the traveler that she is at her gate. Either way the offer repeats. Later conversations open with `thanks` |
 | Lowen's gifts | Talk to Lowen after `BRIAR_CLEAR` | His words about the marks. Then, while `ITEM_WOLF_FANG` is not owned, `fang`, the chest sound, the fang and its text. Then `horn`, which points at the horn by the upper meadow's gate |
 
-**The scene.** Alden, Tessa, the spider and the mushrooms use actor rows 0, 41, 19 and 28. The
-creatures drop and rise with `CUTSCENE_ARRIVE_BLINK` and `CUTSCENE_ARRIVE_SMOKE`, and never speak.
+Tessa answers A at up to 16 pixels ahead of the player and 10 pixels to either side.
+
+**The scene.** Alden, Tessa, the spider, and the mushrooms use actor rows 0, 41, 19, and 28. The
+camera holds with Tessa in frame for `fall`, then pans into the orchard. The creatures drop and
+rise with `CUTSCENE_ARRIVE_BLINK` and `CUTSCENE_ARRIVE_SMOKE`, and never speak.
 
 - **Objectives:** "Go into the orchard in the east meadow", then "Speak with Tessa at the orchard
   gate".
@@ -3019,9 +3025,9 @@ Two stretches of the lowlands that had nothing in view, between the village and 
 Stonehaven. Both are painted into `assets/maps/outdoor.tmx` with the world tileset and no new tile,
 and both have a debug start (§2.22, §2.23).
 
-- **The ford** (50–52, 26–28), upstream of the bridge. A causeway of three stone slabs reaches
-  into the river from the south bank, with Piers on its middle slab (`FordRock`). Two tiles of
-  water lie between the stones and the north bank. On the north bank two logs are the ferryman's
+- **The ford** (50–52, 26–29), upstream of the bridge. A stepped causeway of three stone slabs
+  reaches into the river from the south bank, with Piers on `FordRock`. The channel is three tiles
+  deep just west of the rock and two tiles deep between it and the north bank. Two logs are the ferryman's
   bench (`FordBenchLog`, the Reed Armor), and a chest stands east of the ford (`RiverChest`). The
   scene's region is `FordRegion` (50, 28, 4x2). Piers, `FordCoil` and the bench stand on tiles
   without collision.

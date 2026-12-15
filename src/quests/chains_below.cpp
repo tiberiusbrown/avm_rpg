@@ -29,7 +29,6 @@ RPG_NOINLINE static void offer() {
     if(dialog::chains_below::offer()) {
         dialog::chains_below::accept();
         quest_start(QUEST_CHAINS_BELOW);
-        quest_select(QUEST_CHAINS_BELOW);
     } else {
         dialog::chains_below::decline();
     }

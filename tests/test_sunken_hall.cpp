@@ -729,11 +729,12 @@ void barn() {
     CHECK(game.area == SunkenHallEntrance.area);
 
     enter(offset(NessaPost, 0, 3), NORTH);
+    QUEST_ID const tracked = quest_selected();
     talk(NPC_NESSA);
     CHECK(spoke(words::barn, words::request));
     CHECK(game.get_flag(FLAG_EXPLORER_STARTED) &&
           quest_status(QUEST_LOST_EXPLORER) == QUEST_ACTIVE &&
-          quest_selected() == QUEST_LOST_EXPLORER);
+          quest_selected() == tracked);
     talk(NPC_NESSA);
     CHECK(spoke(words::waiting));
 
@@ -751,12 +752,20 @@ void by_the_road() {
     lines.clear();
     frames(4);
     CHECK(lines.empty() && quest_status(QUEST_LOST_EXPLORER) == QUEST_NOT_STARTED);
+    QUEST_ID const tracked = quest_selected();
 
+    for(TilePos neighbor : {offset(NessaCaller, -1, 0), offset(NessaCaller, 1, 0),
+                            offset(NessaCaller, 0, -1), offset(NessaCaller, 0, 1)}) {
+        stand(neighbor);
+        frame();
+        CHECK(lines.empty() && quest_status(QUEST_LOST_EXPLORER) == QUEST_NOT_STARTED);
+    }
+    stand(offset(BramPost, 0, 2), NORTH);
     for(unsigned i = 0; i < 10 * TILE && lines.empty(); ++i)
         frame(BTN_UP);
     CHECK(spoke(words::call, words::returned, words::request));
-    CHECK(game.player_is_in_region(NessaCallRegion));
-    CHECK(game.get_flag(FLAG_EXPLORER_STARTED) && quest_selected() == QUEST_LOST_EXPLORER);
+    CHECK(game.player_is_on_tile(NessaCaller));
+    CHECK(game.get_flag(FLAG_EXPLORER_STARTED) && quest_selected() == tracked);
     Npc const* nessa = npc_find(NPC_NESSA);
     CHECK(nessa && nessa->actor.x == NessaByRoad.x * TILE &&
           nessa->actor.y == NessaByRoad.y * TILE);

@@ -15,7 +15,6 @@ RPG_NOINLINE void sella_talk() {
         else
             dialog::fifth_seal::watch();
         game.set_flag(FLAG_SELLA_MET);
-        quest_select(QUEST_FIFTH_SEAL);
     }
 }
 
@@ -32,5 +31,5 @@ RPG_NOINLINE void try_mine_torch() {
     dialog::fifth_seal::latch();
     game.set_flag(FLAG_MINE_STAIR);
     quest_award_reward(QUEST_FIFTH_SEAL, 45, 0);
-    quest_track_followup(QUEST_HOLLOW_MOUNTAIN);
+    quest_announce_start(QUEST_HOLLOW_MOUNTAIN);
 }

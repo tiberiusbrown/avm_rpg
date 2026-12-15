@@ -14,6 +14,8 @@ enum SHOP_RESULT : uint8_t {
 // The apothecary of Stonehaven keeps only the supplies that mend and revive.
 inline constexpr uint8_t SHOP_STOCK_GENERAL = (1 << SUPPLY_COUNT) - 1;
 inline constexpr uint8_t SHOP_STOCK_APOTHECARY = 1 << SUPPLY_POTION | 1 << SUPPLY_REVIVE;
+// The abbey's workshop sells the supplies that bring back a special attack.
+inline constexpr uint8_t SHOP_STOCK_WORKSHOP = 1 << SUPPLY_ETHER;
 
 uint8_t shop_price(SUPPLY_ID item);
 SHOP_RESULT shop_can_buy(uint16_t gold, Supplies const& supplies, SUPPLY_ID item);

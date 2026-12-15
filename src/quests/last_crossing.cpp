@@ -15,7 +15,6 @@ RPG_NOINLINE void rook() {
     } else {
         dialog::last_crossing::found();
         game.set_flag(FLAG_ROOK_SAFE);
-        quest_select(QUEST_LAST_CROSSING);
     }
 }
 
@@ -58,7 +57,6 @@ RPG_NOINLINE void bram() {
     } else if(!game.get_flag(FLAG_ROOK_SAFE)) {
         dialog::last_crossing::find();
     } else if(ready_to_defend()) {
-        quest_select(QUEST_LAST_CROSSING);
         game.set_flag(FLAG_CUTSCENE_PENDING);
     } else {
         dialog::last_crossing::wait();
@@ -92,7 +90,7 @@ RPG_NOINLINE void edda() {
     dialog::last_crossing::notebook();
     game.set_flag(FLAG_EDDA_PLAN);
     quest_award_reward(QUEST_LAST_CROSSING, 75, 0);
-    quest_track_followup(QUEST_MADNESS);
+    quest_announce_start(QUEST_MADNESS);
 }
 
 } // namespace crossing

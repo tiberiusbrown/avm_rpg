@@ -550,7 +550,7 @@ template <TilePos POS> void mine_mark_south_east(Tiles<POS>) {
 // A traveler who comes up from the bridge while Nessa waits there hears them call. The map puts
 // this where dialog handlers already run, so that no walk elsewhere pays for it.
 template <TilePos POS> void nessa_call(Dialog<POS>) {
-    if(nessa_waiting_by_road() && game.player_is_in_region(positions::NessaCallRegion))
+    if(game.player_is_on_tile<POS>() && nessa_waiting_by_road())
         story_nessa_calls();
 }
 

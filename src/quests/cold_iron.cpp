@@ -66,7 +66,6 @@ RPG_NOINLINE static void talk_to_ulf() {
     } else if(dialog::cold_iron::offer()) {
         dialog::cold_iron::accept();
         quest_start(QUEST_COLD_IRON);
-        quest_select(QUEST_COLD_IRON);
     } else {
         dialog::cold_iron::decline();
     }

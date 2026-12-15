@@ -2,6 +2,7 @@
 
 #include "dialog.h"
 #include "equipment.h"
+#include "logic/story.h"
 #include "quests/fallen_brother.h"
 #include "sfx.h"
 #include "shop.h"
@@ -38,7 +39,14 @@ RPG_NOINLINE void shop_serve() {
 // Alys says her piece, and her counter holds the supplies that she keeps.
 RPG_NOINLINE void apothecary_serve() {
     dialog::stonehaven::alys();
+    bell_pendant_offer();
     shop_requested = SHOP_STOCK_APOTHECARY;
+}
+
+// Jerome says his piece, and his table holds the supplies that he keeps.
+RPG_NOINLINE void workshop_serve() {
+    dialog::bell_of_the_dead::jerome();
+    shop_requested = SHOP_STOCK_WORKSHOP;
 }
 
 // Out of line: the keeper and every cell of the counter share it.
@@ -185,7 +193,10 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
             dialog::abbey::colm();
             break;
         case NPC_AMBROSE:
-            dialog::abbey::ambrose();
+            if(game.get_flag(FLAG_BELL_CLEAR))
+                dialog::bell_of_the_dead::ambrose_quiet();
+            else
+                dialog::abbey::ambrose();
             break;
         case NPC_LINUS:
             dialog::abbey::linus();
@@ -200,7 +211,10 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
             fallen_matthias();
             break;
         case NPC_ODO:
-            dialog::abbey::odo();
+            if(game.get_flag(FLAG_BELL_CLEAR))
+                dialog::bell_of_the_dead::odo_quiet();
+            else
+                dialog::abbey::odo();
             break;
         case NPC_GILBERT:
             dialog::abbey::gilbert();
@@ -211,7 +225,10 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
             game.transient_bits.set_flag(ABBEY_BIT_COOKS);
             break;
         case NPC_FABIAN:
-            dialog::abbey::fabian();
+            if(game.transient_bits.clear_flag(ABBEY_BIT_PILLOW))
+                dialog::bell_of_the_dead::fabian_boots();
+            else
+                dialog::abbey::fabian();
             break;
         case NPC_ANSELM:
             dialog::abbey::anselm();
@@ -220,7 +237,10 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
             dialog::abbey::bede();
             break;
         case NPC_CUTHBERT:
-            dialog::abbey::cuthbert();
+            bell_cuthbert_talk();
+            break;
+        case NPC_WILFRID:
+            bell_wilfrid_talk();
             break;
         default:
             break;

@@ -3143,7 +3143,7 @@ static void verify_companions(Device& d) {
     summary("abbey_refectory_with_three_companions", d, 6 * TILE, BTN_RIGHT);
 }
 
-static void verify_explorer_frames(Device& d) {
+static void verify_explorer_frames(Device& d, fs::path const& out) {
     add_companions(d);
     Game travel = d.state();
     for(FLAG flag : {FLAG_TROUBLE_STARTED, FLAG_CLEARING_DEFEATED, FLAG_MINE_MARKING_SEEN,
@@ -3161,6 +3161,10 @@ static void verify_explorer_frames(Device& d) {
         d.frame(BTN_UP);
     }
     report_frames("explorer_bridge_approach", d);
+    require(d.state().player_is_on_tile<positions::NessaCaller>(),
+            "Nessa called from outside the designated tile");
+    d.advance(0, 1600000);
+    d.capture(out / "nessa-call.pgm");
     read_dialog(d);
     d.tap(BTN_A); // Dismiss the quest notice.
     require(d.state().selected_quest == QUEST_LOST_EXPLORER, "Nessa's quest was not tracked");
@@ -3738,16 +3742,20 @@ static void verify_scenes(Device& d, fs::path const& out) {
     require(d.state().area == AREA_ABBEY_INTERIORS, "the cellar did not return to the dormitory");
     leave_house(d, positions::DormitoryExit);
 
-    // Hand the notebook to Anselm and dismiss the reward and new objective.
+    // Hand the notebook to Anselm and close the new objective while another quest is tracked.
     enter_house(d, positions::ScriptoriumDoor, AREA_ABBEY_INTERIORS);
+    Game report = d.state();
+    report.flags.set_flag(FLAG_FORD_STARTED);
+    report.selected_quest = QUEST_SERPENT_FORD;
+    d.set_state(report);
     face_npc(d, NPC_ANSELM);
     d.tap(BTN_A);
     read_dialog(d);
     d.advance(0, 3200000);
     require(d.state().get_flag(FLAG_FALLEN_REPORTED) &&
-                d.state().selected_quest == QUEST_BENEATH_STONEHAVEN &&
+                d.state().selected_quest == QUEST_SERPENT_FORD &&
                 !d.state().get_flag(FLAG_ARCHIVE_OPEN),
-            "the notebook report did not leave Edda tracked");
+            "the notebook report replaced the tracked quest");
     unsigned const report_serial = d.serial();
     d.tap(BTN_A);
     d.advance(0, 3200000);
@@ -3759,8 +3767,8 @@ static void verify_scenes(Device& d, fs::path const& out) {
         d.tap(BTN_A); // A level-up panel can follow the quest notices.
         d.advance(0, 3200000);
     }
-    require(d.serial() != report_serial && d.state().selected_quest == QUEST_BENEATH_STONEHAVEN,
-            "the map search was lost on returning to exploration");
+    require(d.serial() != report_serial && d.state().selected_quest == QUEST_SERPENT_FORD,
+            "closing the map search replaced the tracked quest");
     leave_house(d, positions::ScriptoriumExit);
 
     // Watch the first gate on the actual device, including the sliding stone's actor.
@@ -4381,7 +4389,6 @@ static void verify_lowland_scenes(Device& d, fs::path const& out) {
         travel.area = AREA_OUTDOOR;
         travel.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
         travel.flags.set_flag(FLAG_TROUBLE_REPORTED);
-        travel.flags.set_flag(site.started);
         travel.npcs = {};
         d.set_state(travel);
         place_player(d, site.stand, site.facing);
@@ -4389,8 +4396,16 @@ static void verify_lowland_scenes(Device& d, fs::path const& out) {
         require(!d.state().get_flag(FLAG_CUTSCENE_PENDING),
                 "a scene began before the traveler had said yes");
         d.capture(out / (name + "-site.pgm"));
+        if(site.clear == FLAG_FORD_CLEAR) {
+            d.measure_frames();
+            for(unsigned i = 0; i < 16; ++i)
+                d.frame();
+            report_frames("ford_boat", d);
+            d.capture(out / "ford-boat-turned.pgm");
+        }
 
         Game asked = d.state();
+        asked.flags.set_flag(site.started);
         asked.flags.set_flag(FLAG_CUTSCENE_PENDING);
         d.set_state(asked);
         d.measure_frames();
@@ -4614,7 +4629,7 @@ int main(int argc, char** argv) try {
         d.open_title();
         start_new_game(d);
         skip_story(d);
-        verify_explorer_frames(d);
+        verify_explorer_frames(d, out);
         return 0;
     }
     if(std::string(argv[6]) == "scenes") {

@@ -26,7 +26,6 @@ RPG_NOINLINE static void report() {
     story_show_rewards();
     dialog::missing_watchman::send();
     quest_start(QUEST_MISSING_WATCHMAN);
-    quest_select(QUEST_MISSING_WATCHMAN);
     dialog::missing_watchman::bridge_open();
     npc_follow_route(NPC_BRAM, routes::BramStepsAside);
 }
@@ -37,7 +36,6 @@ bool trouble_talk(NPC_ID id) {
     if(!game.get_flag(FLAG_TROUBLE_STARTED)) {
         dialog::trouble_close_to_home::report_rat();
         quest_start(QUEST_TROUBLE_CLOSE_TO_HOME);
-        quest_select(QUEST_TROUBLE_CLOSE_TO_HOME);
         return true;
     }
     if(!game.get_flag(FLAG_MINE_MARKING_SEEN)) {

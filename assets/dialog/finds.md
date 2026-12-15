@@ -86,3 +86,24 @@ A ram's horn lies in the grass by the upper meadow gate, where somebody dropped 
 
 # ram_horn_empty
 The grass by the gate is trampled flat where a horn used to lie.
+
+# grave_token_found
+A small iron token lies on the oldest grave, stamped with a bell, where the knight's hand rested a moment ago. You found a Grave Token!
+
+# grave_token_empty
+The oldest stone is quiet. A rusted sword lies across it, and a bell is carved at its head.
+
+# hare_boots_found
+Behind the hives, under the low branches of the old oak, a pair of light boots stands tucked into the roots, as if somebody meant to run. You found Hare Boots!
+
+# hare_boots_empty
+Dry leaves and an acorn cup lie in the roots of the oak, where a pair of boots stood.
+
+# field_robe_found
+A parcel wrapped in oilcloth lies on the workshop bench, tied with a tag that says "For the next dry traveler." You found a Field Robe!
+
+# field_robe_empty
+The workshop bench holds a square of oilcloth and a loop of string.
+
+# siphon_tooth_found
+Something small and pointed lies in the wet grass where the slime sat: a tooth, longer than a finger and cold to the touch. You found a Siphon Tooth!

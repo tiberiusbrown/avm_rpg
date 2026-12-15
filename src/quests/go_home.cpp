@@ -20,7 +20,6 @@ bool go_home_update() {
             return false;
         dialog::go_home::which_way();
         quest_start(QUEST_GO_HOME);
-        quest_select(QUEST_GO_HOME);
         return true;
     }
     // The quest's panel appears before this frame, so the Journal hint follows it.

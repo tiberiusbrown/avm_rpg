@@ -21,6 +21,8 @@ enum NPC_BODY : uint8_t {
     NPC_BODY_STATIC     // A kinematic object from npc_static.png, as large as its 16x16 image.
 };
 
+inline constexpr uint8_t NPC_MAX_TALK_RANGE = 24;
+
 struct NpcDefinition {
     NPC_BEHAVIOR behavior;
     DIRECTION facing;
@@ -31,9 +33,10 @@ struct NpcDefinition {
     // Whether A while facing the NPC reaches its content: a conversation, or what an object does.
     bool talkable = true;
     NPC_BODY body = NPC_BODY_CHARACTER;
+    uint8_t talk_range = NPC_MAX_TALK_RANGE; // Forward distance in pixels for a character.
 };
 
-static_assert(sizeof(NpcDefinition) == 12, "compact program-memory NPC definition");
+static_assert(sizeof(NpcDefinition) == 13, "compact program-memory NPC definition");
 
 // Bits of Npc::policy_pending.
 inline constexpr uint8_t NPC_FLAG_PENDING = 1;    // The policy assigned a new site.

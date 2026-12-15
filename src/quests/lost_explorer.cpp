@@ -55,7 +55,6 @@ RPG_NOINLINE static void talk_to_nessa() {
         }
         dialog::lost_explorer::request();
         quest_start(QUEST_LOST_EXPLORER);
-        quest_select(QUEST_LOST_EXPLORER);
     }
 }
 
@@ -108,7 +107,7 @@ bool lost_explorer_talk(NPC_ID id) {
 
 // Waiting by the bridge, Nessa calls to the traveler, and then asks from where they stand.
 void story_nessa_calls() {
-    // Her call region overlaps Edda's post during the bridge defense.
+    // Keep the call quiet near Edda's post during the bridge defense.
     if(game.get_flag(FLAG_VENLOR_KEY) && !game.get_flag(FLAG_EDDA_PLAN))
         return;
     Npc const* nessa = npc_find(NPC_NESSA);

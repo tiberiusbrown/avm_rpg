@@ -2,13 +2,23 @@
 #define LOGIC_AREA_ABBEY_H
 
 #include "area_village.h" // The Resident content.
+#include "container_rewards.h"
+#include "dialog.h"
+#include "mechanisms.h"
 #include "npc_content.h"
 #include "npc_policy.h"
+#include "story.h"
 
 // The abbey in the southwest of the outdoor map, and the brothers who live there. The insides of
 // its buildings share one map, whose doors are among the house links in area_village.h. The
 // brothers hold their ground, as the village's residents do, so none of them may be able to close a
 // way.
+
+// Wilfrid, from the abbey that was sent a knight's funeral invitation, has the infirmary once the
+// traveler has quieted the bell (quests/bell_of_the_dead.h).
+inline bool bell_reported() {
+    return game.get_flag(FLAG_BELL_REPORTED);
+}
 
 #ifndef RPG_NPC_POLICY_HEADER
 template <> struct NpcPolicy<NPC_OSWIN> : AtOneOf<positions::OswinChurchDoor> {};
@@ -53,6 +63,12 @@ template <> struct NpcPolicy<NPC_ANSELM> : AtOneOf<positions::AnselmDesk> {};
 template <> struct NpcPolicy<NPC_BEDE> : AtOneOf<positions::BedeShelves> {};
 
 template <> struct NpcPolicy<NPC_CUTHBERT> : AtOneOf<positions::CuthbertInfirmary> {};
+
+template <> struct NpcPolicy<NPC_JEROME> : AtOneOf<positions::JeromeWorkshop> {};
+
+template <>
+struct NpcPolicy<NPC_WILFRID>
+    : AtOneOf<NO_LOCATION, When<positions::WilfridCabinet, bell_reported>> {};
 #endif
 
 // A brother who stands facing what he attends to.
@@ -140,9 +156,53 @@ template <> struct NpcContent<NPC_BEDE> : Resident<NPC_BEDE, 35, NPC_WANDER, 16,
     static constexpr auto name = F("Brother Bede");
 };
 
-// Cuthbert stands at the foot of a sickbed.
-template <> struct NpcContent<NPC_CUTHBERT> : Watcher<NPC_CUTHBERT, 37, NORTH> {
+// Cuthbert stands at the foot of a sickbed. He has a row of his own, because he may join the party
+// (quests/bell_of_the_dead.cpp).
+template <> struct NpcContent<NPC_CUTHBERT> : Watcher<NPC_CUTHBERT, CUTHBERT_ROW, NORTH> {
     static constexpr auto name = F("Brother Cuthbert");
 };
+
+// Jerome stirs the cauldron behind the workshop's table, and serves from it.
+template <> struct NpcContent<NPC_JEROME> : Keeper<35> {
+    static constexpr auto name = F("Brother Jerome");
+
+    static void talk() {
+        workshop_serve();
+    }
+};
+
+// Wilfrid stands in the nook beside the infirmary's cabinet.
+template <> struct NpcContent<NPC_WILFRID> : Watcher<NPC_WILFRID, 34, SOUTH> {
+    static constexpr auto name = F("Brother Wilfrid");
+};
+
+namespace handler_impl {
+
+// Facing the workshop's table and pressing A asks its keeper to serve.
+template <TilePos POS> void workshop_counter(Dialog<POS>) {
+    if(player_just_interacted<POS>())
+        workshop_serve();
+}
+
+// The nearest bed of the guest house has a muddy pillow on it, and a pair of boots under it. Fabian
+// remarks on them, for as long as the traveler stays in the abbey's buildings.
+template <TilePos POS> void guest_pillow(Dialog<POS>) {
+    if(!player_just_interacted<POS>())
+        return;
+    if(dialog::bell_of_the_dead::pillow()) {
+        game.transient_bits.set_flag(ABBEY_BIT_PILLOW);
+        dialog::bell_of_the_dead::pillow_lifted();
+    } else {
+        dialog::bell_of_the_dead::pillow_left();
+    }
+}
+
+// A parcel lies on the workshop bench, left for the next dry traveler.
+template <> struct FindReward<positions::WorkshopBench> : ItemFind<ITEM_FIELD_ROBE> {
+    static constexpr auto MESSAGE = dialog::finds::field_robe_found();
+    static constexpr auto EMPTY = dialog::finds::field_robe_empty();
+};
+
+} // namespace handler_impl
 
 #endif

@@ -32,7 +32,6 @@ RPG_NOINLINE static void offer() {
     if(dialog::serpent_ford::ask()) {
         dialog::serpent_ford::accept();
         quest_start(QUEST_SERPENT_FORD);
-        quest_select(QUEST_SERPENT_FORD);
     } else {
         dialog::serpent_ford::decline();
     }
@@ -67,13 +66,7 @@ void ford_piers_talk() {
         dialog::serpent_ford::ready_declined();
 }
 
-// The scene ends at the snake and the slime. A traveler who went out to the rock without being
-// asked is started on the quest here. Nobody chose it, so it takes over the arrow only when nothing
-// else has it, as the wagon's scene does.
+// The scene can start the quest for a traveler who found Piers before talking to Hamlin.
 void ford_scene_played() {
-    if(!game.get_flag(FLAG_FORD_STARTED)) {
-        quest_start(QUEST_SERPENT_FORD);
-        if(quest_status(quest_selected()) != QUEST_ACTIVE)
-            quest_select(QUEST_SERPENT_FORD);
-    }
+    quest_start(QUEST_SERPENT_FORD);
 }

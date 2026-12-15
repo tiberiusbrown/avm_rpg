@@ -58,6 +58,7 @@ constexpr Companion PROGMEM COMPANIONS[] = {
     {NPC_VOSS, MOVEMENT_GLIDE, ATTACK_RECOIL, FLAG_VOSS_RECORD_FIRST},
     {NPC_ISOLDE, MOVEMENT_CHARGE, ATTACK_FLANK, FLAG_ISOLDE_RECORD_FIRST},
     {NPC_TESSA, MOVEMENT_LEAP, ATTACK_REND, FLAG_TESSA_RECORD_FIRST},
+    {NPC_CUTHBERT, MOVEMENT_GLIDE, ATTACK_DRAIN, FLAG_CUTHBERT_RECORD_FIRST},
 };
 
 bool companion_find(NPC_ID id, Companion& out) {
@@ -131,7 +132,8 @@ RPG_NOINLINE bool companion_enlist(NPC_ID id) {
        (id == NPC_VOSS && !game.get_flag(enemy_defeated_flag_at(VOSS_DUEL_SPAWN))) ||
        (id == NPC_ISOLDE &&
         !(game.get_flag(FLAG_MOON_REPORTED) && game.get_flag(FLAG_WATCHMAN_REPORTED))) ||
-       (id == NPC_TESSA && !game.get_flag(FLAG_BRIAR_CLEAR)))
+       (id == NPC_TESSA && !game.get_flag(FLAG_BRIAR_CLEAR)) ||
+       (id == NPC_CUTHBERT && !game.get_flag(FLAG_BELL_CLEAR)))
         return false;
     game.party.members[game.party.count++] =
         companion_member(companion, game.flags.read_bits(companion.record, COMPANION_RECORD_BITS));

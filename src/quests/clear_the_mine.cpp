@@ -25,11 +25,6 @@ RPG_NOINLINE static void complete(bool told) {
     }
 }
 
-static void start_quest() {
-    quest_start(QUEST_CLEAR_THE_MINE);
-    quest_select(QUEST_CLEAR_THE_MINE);
-}
-
 RPG_NOINLINE static void visit_brenna() {
     dialog::clear_the_mine::thanks();
     if(game.party.count >= PARTY_CAPACITY) {
@@ -52,11 +47,11 @@ RPG_NOINLINE static void talk_to_brenna() {
             dialog::clear_the_mine::waiting();
     } else if(mine_cleared()) {
         dialog::clear_the_mine::already_clear();
-        start_quest();
+        quest_start(QUEST_CLEAR_THE_MINE);
         complete(false);
     } else if(dialog::clear_the_mine::offer()) {
         dialog::clear_the_mine::accept();
-        start_quest();
+        quest_start(QUEST_CLEAR_THE_MINE);
     } else {
         dialog::clear_the_mine::decline();
     }

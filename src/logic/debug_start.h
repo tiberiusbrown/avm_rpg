@@ -143,6 +143,10 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_BRIAR_OFFER,  // Outside the orchard gate, facing Tessa, who has not yet asked.
     DEBUG_START_BRIAR_REPORT, // The same, the queen beaten: she thanks the traveler and offers to
                               // join.
+    // Points in The Bell of the Dead.
+    DEBUG_START_BELL_OFFER,  // In the infirmary, facing Cuthbert, who has not yet asked.
+    DEBUG_START_BELL_GRAVE,  // South of the oldest grave, the quest not taken: press A to knock.
+    DEBUG_START_BELL_REPORT, // In the infirmary, the honor guard beaten: Cuthbert has his thanks.
     // Points in Trouble Close to Home and The Missing Watchman, in story order: each start has
     // everything that happened before it.
     DEBUG_START_TROUBLE_OFFER,    // Facing Bram on the bridge, with the rat dealt with.
@@ -163,7 +167,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_CHAINS_OFFER;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_FORD_OFFER;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

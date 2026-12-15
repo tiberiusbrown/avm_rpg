@@ -50,4 +50,13 @@ bool cutscene_ford();
 // drops from the branches and two mushrooms come up beside it. Their fight follows the scene.
 bool cutscene_briar();
 
+// The Bell of the Dead (quests/bell_of_the_dead.h): the ground heaves at the oldest grave and a
+// knight's ghost rises with a bell above its head, Brother Ambrose reads why from the burial book,
+// and the knight's honor guard marches in late. Their fight follows the scene.
+bool cutscene_bell();
+
+// The knight's farewell, after his honor guard has fallen: a salute, and he drifts away with his
+// bell.
+bool cutscene_bell_farewell();
+
 #endif

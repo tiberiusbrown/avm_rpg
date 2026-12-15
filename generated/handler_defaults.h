@@ -17,15 +17,15 @@ inline constexpr TilePos GENERATED_TILE_1_84_0{1, 19, 73};
 inline constexpr TilePos GENERATED_TILE_1_85_0{1, 26, 73};
 inline constexpr TilePos GENERATED_TILE_1_86_0{1, 8, 76};
 inline constexpr TilePos GENERATED_TILE_1_87_0{1, 14, 76};
-inline constexpr TilePos GENERATED_TILE_1_168_0{1, 59, 72};
-inline constexpr TilePos GENERATED_TILE_1_169_0{1, 58, 73};
-inline constexpr TilePos GENERATED_TILE_1_170_0{1, 59, 73};
-inline constexpr TilePos GENERATED_TILE_1_172_0{1, 11, 77};
-inline constexpr TilePos GENERATED_TILE_1_173_0{1, 10, 78};
-inline constexpr TilePos GENERATED_TILE_1_174_0{1, 11, 78};
-inline constexpr TilePos GENERATED_TILE_1_176_0{1, 102, 61};
-inline constexpr TilePos GENERATED_TILE_1_177_0{1, 101, 62};
-inline constexpr TilePos GENERATED_TILE_1_178_0{1, 102, 62};
+inline constexpr TilePos GENERATED_TILE_1_167_0{1, 59, 72};
+inline constexpr TilePos GENERATED_TILE_1_168_0{1, 58, 73};
+inline constexpr TilePos GENERATED_TILE_1_169_0{1, 59, 73};
+inline constexpr TilePos GENERATED_TILE_1_171_0{1, 11, 77};
+inline constexpr TilePos GENERATED_TILE_1_172_0{1, 10, 78};
+inline constexpr TilePos GENERATED_TILE_1_173_0{1, 11, 78};
+inline constexpr TilePos GENERATED_TILE_1_175_0{1, 102, 61};
+inline constexpr TilePos GENERATED_TILE_1_176_0{1, 101, 62};
+inline constexpr TilePos GENERATED_TILE_1_177_0{1, 102, 62};
 }
 namespace handler_impl {
 struct EmptyHandler {};
@@ -117,6 +117,8 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler garrick_door(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler gate_stone(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler guest_pillow(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler hall_gate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -261,6 +263,8 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler venlor_notice(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler watchtower_cot(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler workshop_counter(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_abandoned_house_mirror() {
     return authored_handler<decltype(abandoned_house_mirror(Tag<POS, STAGE>{}))>;
@@ -588,6 +592,14 @@ constexpr bool implemented_gate_stone() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_gate_stone() {
     gate_stone(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_guest_pillow() {
+    return authored_handler<decltype(guest_pillow(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_guest_pillow() {
+    guest_pillow(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_hall_gate() {
@@ -1165,6 +1177,14 @@ template <TilePos POS, HandlerStage STAGE>
 void dispatch_watchtower_cot() {
     watchtower_cot(Tag<POS, STAGE>{});
 }
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_workshop_counter() {
+    return authored_handler<decltype(workshop_counter(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_workshop_counter() {
+    workshop_counter(Tag<POS, STAGE>{});
+}
 }
 template <TilePos POS, HandlerStage STAGE>
 struct Handler {
@@ -1290,6 +1310,9 @@ struct Handler {
     }
     void gate_stone() {
         handler_impl::dispatch_gate_stone<POS, STAGE>();
+    }
+    void guest_pillow() {
+        handler_impl::dispatch_guest_pillow<POS, STAGE>();
     }
     void hall_gate() {
         handler_impl::dispatch_hall_gate<POS, STAGE>();
@@ -1506,5 +1529,8 @@ struct Handler {
     }
     void watchtower_cot() {
         handler_impl::dispatch_watchtower_cot<POS, STAGE>();
+    }
+    void workshop_counter() {
+        handler_impl::dispatch_workshop_counter<POS, STAGE>();
     }
 };

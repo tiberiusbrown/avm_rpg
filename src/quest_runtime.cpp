@@ -246,8 +246,8 @@ static void announce_start(QUEST_ID id) {
     queue_notice({id, true, quest_objective(id), 0, 0});
 }
 
-void quest_track_followup(QUEST_ID id) {
-    if(quest_select(id))
+void quest_announce_start(QUEST_ID id) {
+    if(quest_status(id) == QUEST_ACTIVE)
         announce_start(id);
 }
 

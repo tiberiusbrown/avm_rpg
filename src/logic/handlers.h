@@ -10,6 +10,7 @@
 #include "south_road.h"
 #include "riverbank.h"
 #include "orchard.h"
+#include "graveyard.h"
 #include "finds.h"
 #include "area_abbey.h"
 #include "stone_guardian.h"

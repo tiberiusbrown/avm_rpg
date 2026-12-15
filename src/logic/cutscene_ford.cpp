@@ -3,6 +3,7 @@
 #include "cutscene.h"
 #include "dialog.h"
 #include "map_positions.h"
+#include "quests/serpent_ford.h"
 #include "sfx.h"
 
 // The Serpent of the Ford (quests/serpent_ford.h). Piers stands on the rock at the end of the
@@ -43,9 +44,9 @@ RPG_NOINLINE bool wave() {
 
 bool cutscene_ford() {
     cutscene_set_scene(at_rock(0, 1));
-    // The boat turns in the reeds to the north-east of the rock, the coil lies on the stones east
-    // of the traveler's place, and the traveler comes up from the bank.
-    cutscene_place(BOAT, BOAT_ROW, at_rock(2, -1), SOUTH);
+    // The boat turns east of the rock, the coil lies on the stones east of the traveler's place,
+    // and the traveler comes up from the bank.
+    cutscene_place(BOAT, BOAT_ROW, ford::BOAT_ADRIFT, SOUTH);
     cutscene_place(PIERS, PIERS_ROW, at_rock(0, 0), SOUTH);
     cutscene_place(SNAKE, SNAKE_ROW, at_rock(1, 1), WEST);
     cutscene_place(ALDEN, ALDEN_ROW, at_rock(0, 3), NORTH);
@@ -65,7 +66,7 @@ bool cutscene_ford() {
     if(!cutscene_wait_actors())
         return false;
     sfx_play(SFX_WATER_SPLASH);
-    cutscene_walk(SNAKE, at_rock(2, -1), 1, CUTSCENE_WALK_LEAVE);
+    cutscene_walk(SNAKE, ford::BOAT_ADRIFT, 1, CUTSCENE_WALK_LEAVE);
     if(!cutscene_wait_actors() || !cutscene_wait(24))
         return false;
 
@@ -73,7 +74,7 @@ bool cutscene_ford() {
     // from the reeds on the west of the stones.
     cutscene_face(PIERS, EAST);
     dialog::serpent_ford::after();
-    cutscene_place(SNAKE, SNAKE_ROW, at_rock(2, -1), SOUTH, CUTSCENE_ARRIVE_BLINK);
+    cutscene_place(SNAKE, SNAKE_ROW, ford::BOAT_ADRIFT, SOUTH, CUTSCENE_ARRIVE_BLINK);
     cutscene_place(SLIME, SLIME_ROW, at_rock(-2, 0), SOUTH, CUTSCENE_ARRIVE_BLINK);
     sfx_play(SFX_WATER_SPLASH);
     if(!cutscene_wait(CUTSCENE_ARRIVAL_FRAMES))

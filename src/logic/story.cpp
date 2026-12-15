@@ -151,6 +151,8 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
             if(!game.get_flag(FLAG_BRIAR_CLEAR) &&
                game.player_is_in_region(positions::OrchardGateRegion))
                 return CUTSCENE_BRIAR;
+            if(game.player_is_in_region(positions::GraveRegion))
+                return game.get_flag(FLAG_BELL_CLEAR) ? CUTSCENE_BELL_FAREWELL : CUTSCENE_BELL;
             return CUTSCENE_RUBBING;
         }
         case AREA_VILLAGE_INTERIORS:
@@ -201,6 +203,9 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
     } else if(scene == CUTSCENE_BRIAR) {
         briar_scene_played();
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + BRIAR_SPAWN));
+    } else if(scene == CUTSCENE_BELL) {
+        bell_scene_played();
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + BELL_SPAWN));
     } else if(scene == CUTSCENE_RUBBING)
         rubbings_copied_here();
     else if(scene == CUTSCENE_FORGING)

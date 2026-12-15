@@ -40,8 +40,10 @@ using BriarEnemies = TypeList<EnemySpawn<positions::OrchardHeart, &BATTLE_BRIAR,
 template <> struct NpcPolicy<NPC_TESSA> : AtOneOf<positions::TessaPost> {};
 #endif
 
-template <> struct NpcContent<NPC_TESSA> : Resident<NPC_TESSA, TESSA_ROW> {
+template <> struct NpcContent<NPC_TESSA> {
     static constexpr auto name = F("Tessa");
+    static constexpr NpcDefinition PROGMEM definition{
+        NPC_STAND, SOUTH, 2, 64, 32, 0, 0, 3, 0, TESSA_ROW, true, NPC_BODY_FIXED, TILE};
 
     static void talk() {
         briar_tessa_talk();

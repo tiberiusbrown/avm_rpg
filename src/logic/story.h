@@ -47,6 +47,18 @@ void ford_scene_played();
 void briar_tessa_talk();
 void briar_lowen_talk();
 void briar_scene_played();
+// The people of The Bell of the Dead (quests/bell_of_the_dead.h): Cuthbert in the infirmary and his
+// substitute Wilfrid, the traveler's knock at the oldest grave, and Alys's commission in
+// Stonehaven. The graveyard's scene has played and the fight is about to begin, and the honor guard
+// is down.
+void bell_cuthbert_talk();
+void bell_wilfrid_talk();
+void bell_grave_knock();
+void bell_scene_played();
+void bell_victory();
+void bell_pendant_offer();
+// The ghost and slime of the old garden path are beaten: the tooth that the slime sat on is found.
+void bell_garden_won();
 // Rolls a boulder one tile away from the traveler, if the gate or the cave's niche has room.
 void story_push_boulder(NPC_ID id);
 // A reward has just been handed over in a conversation: the dialog closes and the waiting quest

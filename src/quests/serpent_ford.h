@@ -14,6 +14,15 @@
 // out to the rock first is started on the quest by the scene. serpent_ford.cpp plays the story,
 // and assets/dialog/serpent_ford.md holds the words.
 
+namespace ford {
+
+inline constexpr TilePos BOAT_ADRIFT{
+    positions::FordRock.area, positions::FordRock.x + 3, positions::FordRock.y};
+inline constexpr TilePos BOAT_MOORED{
+    positions::FordBench.area, positions::FordBench.x, positions::FordBench.y + 1};
+
+} // namespace ford
+
 template <> struct Quest<QUEST_SERPENT_FORD> {
     static QUEST_STATUS status() {
         if(game.get_flag(FLAG_FORD_REPORTED))

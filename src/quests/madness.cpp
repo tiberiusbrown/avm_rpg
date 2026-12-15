@@ -37,7 +37,6 @@ RPG_NOINLINE void treasure() {
 }
 
 RPG_NOINLINE void won() {
-    quest_select(QUEST_MADNESS);
     if(game.get_flag(FLAG_DRAGON_BEATEN)) {
         npc_leave_scene(NPC_HOODED_FIGURE);
         dialog::madness::victory();
@@ -56,7 +55,6 @@ RPG_NOINLINE void erase_circle() {
 }
 
 RPG_NOINLINE void circle() {
-    quest_select(QUEST_MADNESS);
     if(!game.get_flag(FLAG_DRAGON_BEATEN)) {
         game.set_flag(FLAG_CUTSCENE_PENDING);
         return;

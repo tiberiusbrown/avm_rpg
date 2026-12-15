@@ -13,6 +13,7 @@
 #include "shop_ui.h"
 #include "quest.h"
 #include "quest_arrow.h"
+#include "quests/serpent_ford.h"
 #include "title.h"
 #include "world_assets.h"
 #include "world_map.h"
@@ -610,6 +611,62 @@ void rpg_render_sky(Camera camera) {
         draw_birds(camera);
 }
 
+// The hull and its rotated pose, with an opaque outline to cover the ripples beneath it.
+static constexpr auto BOAT_SPRITE PROGMEM = [] {
+    constexpr uint8_t SIZE = 24;
+    constexpr uint8_t HALF = SIZE / 2;
+    constexpr uint8_t HULL_SPAN[] = {5, 8, 9, 10, 10, 10, 9, 8, 5};
+    struct Sprite {
+        uint8_t width, height;
+        uint8_t frames[2][SIZE * (SIZE / 8) * 2];
+    } sprite{SIZE, SIZE, {}};
+
+    for(uint8_t frame = 0; frame < 2; ++frame) {
+        for(uint8_t y = 0; y < SIZE; ++y) {
+            for(uint8_t x = 0; x < SIZE; ++x) {
+                int8_t const row = (frame ? x : y) - HALF + 4;
+                int8_t const along = (frame ? y : x) - HALF;
+                uint8_t const distance = along < 0 ? -along : along;
+                bool opaque = false;
+                for(int8_t neighbor = row - 1; neighbor <= row + 1; ++neighbor)
+                    if(neighbor >= 0 && neighbor < 9 && distance <= HULL_SPAN[neighbor] + 1)
+                        opaque = true;
+                if(!opaque)
+                    continue;
+
+                bool white = false;
+                if(row >= 0 && row < 9) {
+                    uint8_t const span = HULL_SPAN[row];
+                    white = distance <= span &&
+                            (row < 2 || row > 6 || distance >= span - 1 || !distance);
+                }
+                uint8_t const bit = (uint8_t)(1u << (y % 8));
+                uint8_t const offset = (uint8_t)(((y / 8) * SIZE + x) * 2);
+                if(white)
+                    sprite.frames[frame][offset] |= bit;
+                sprite.frames[frame][offset + 1] |= bit;
+            }
+        }
+    }
+    return sprite;
+}();
+
+RPG_NOINLINE void render_boat(int16_t x, int16_t y, bool spinning) {
+    uint8_t const pose = spinning ? (uint8_t)((game.ticks >> 4) & 1) : 0;
+    avm_draw_sprite_plus_mask(x - 4, y - 4, &BOAT_SPRITE, pose);
+}
+
+RPG_NOINLINE static void draw_ford_boat(Camera shown, uint8_t height) {
+    constexpr int16_t OVERHANG = 4;
+    TilePos const at = game.get_flag(FLAG_FORD_REPORTED) ? ford::BOAT_MOORED : ford::BOAT_ADRIFT;
+    int16_t const x = (int16_t)(at.x * TILE - shown.x);
+    int16_t const y = (int16_t)(at.y * TILE - shown.y);
+    if(x <= -TILE - OVERHANG || x >= (int16_t)DISPLAY_WIDTH + OVERHANG ||
+       y <= -TILE - OVERHANG || y >= height + OVERHANG)
+        return;
+    render_boat(x, y, !game.get_flag(FLAG_FORD_CLEAR));
+}
+
 // Terrain, the effects that lie on it, the overlay, the actors, and then the birds above them. Each
 // pass is out of line, so only one pass's locals are on the stack at a time.
 RPG_NOINLINE static void draw_world(uint8_t covered) {
@@ -620,6 +677,8 @@ RPG_NOINLINE static void draw_world(uint8_t covered) {
     draw_terrain(shown, height);
     if(tile_overlay.used)
         draw_tile_overlay(shown);
+    if(game.area == AREA_OUTDOOR)
+        draw_ford_boat(shown, height);
     uint8_t tileset = cache.tileset;
     draw_actors(shown);
     if(tileset_has_sky(tileset))
@@ -1920,9 +1979,10 @@ void shop_layout(ShopUi& ui) {
 static void render_shop_panel(int16_t x, ShopUi const& ui) {
     draw_menu_frame(x);
     draw_menu_title(x + 4,
-                    ui.page != SHOP_LIST             ? supply_name(ui.item)
-                    : ui.stock == SHOP_STOCK_GENERAL ? F("General Store")
-                                                     : F("Apothecary"),
+                    ui.page != SHOP_LIST              ? supply_name(ui.item)
+                    : ui.stock == SHOP_STOCK_GENERAL  ? F("General Store")
+                    : ui.stock == SHOP_STOCK_WORKSHOP ? F("Workshop")
+                                                      : F("Apothecary"),
                     ui.page == SHOP_LIST ? 81 : 120);
     draw_menu_rule(x, 13);
 

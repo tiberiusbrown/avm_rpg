@@ -27,7 +27,6 @@ RPG_NOINLINE static void offer() {
     if(dialog::hungry_mirror::offer()) {
         dialog::hungry_mirror::accept();
         quest_start(QUEST_HUNGRY_MIRROR);
-        quest_select(QUEST_HUNGRY_MIRROR);
     } else {
         dialog::hungry_mirror::decline();
     }

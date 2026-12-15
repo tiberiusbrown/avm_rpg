@@ -19,7 +19,7 @@ using EnemyEntries =
                   LowlandEnemies, SouthernMineEnemies, SunkenHallEnemies, StonehavenEnemies,
                   RuinEnemies, MalrecCellarEnemies, UndercroftEnemies, BridgeEnemies, HollowEnemies,
                   SealEnemies, CrossingEnemies, VenlorEnemies, ChainsEnemies, MoonEnemies,
-                  FordEnemies, BriarEnemies>::type;
+                  FordEnemies, BriarEnemies, GraveyardEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;
@@ -93,6 +93,16 @@ static_assert(AuthoredEnemies::positions[BRIAR_SPAWN].area == positions::Orchard
                   AuthoredEnemies::positions[BRIAR_SPAWN].y == positions::OrchardHeart.y &&
                   !AuthoredEnemies::remembers[BRIAR_SPAWN],
               "the spider and mushrooms in the orchard's catalog place");
+static_assert(AuthoredEnemies::positions[BELL_SPAWN].area == positions::BellGuard.area &&
+                  AuthoredEnemies::positions[BELL_SPAWN].x == positions::BellGuard.x &&
+                  AuthoredEnemies::positions[BELL_SPAWN].y == positions::BellGuard.y &&
+                  !AuthoredEnemies::remembers[BELL_SPAWN],
+              "the knight's honor guard's catalog place");
+static_assert(AuthoredEnemies::positions[GARDEN_SPAWN].area == positions::GardenGhost.area &&
+                  AuthoredEnemies::positions[GARDEN_SPAWN].x == positions::GardenGhost.x &&
+                  AuthoredEnemies::positions[GARDEN_SPAWN].y == positions::GardenGhost.y &&
+                  !AuthoredEnemies::remembers[GARDEN_SPAWN],
+              "the ghost and slime on the old garden path's catalog place");
 static_assert(AuthoredEnemies::positions[VOSS_DUEL_SPAWN].area == AREA_STONEHAVEN_INTERIORS &&
                   !AuthoredEnemies::remembers[VOSS_DUEL_SPAWN],
               "the veteran's duel's catalog place");

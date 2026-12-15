@@ -649,15 +649,33 @@ closed = Ground(m).walk(start, avoid={position(name) for name, o in names.items(
 seen = standing_tiles(closed)
 assert seen <= opened_seen
 
-# The ford and the orchard (docs/game_logic.md, 2.22 and 2.23). The stones of the causeway reach from
-# the south bank to the rock where Piers stands, and two tiles of water lie between them and the
-# north bank, so they are no way across the river. The bridge is the only crossing.
+# The ford and the orchard (docs/game_logic.md, 2.22 and 2.23). The causeway reaches from
+# the south bank to Piers's rock. The river is three tiles deep west of the rock and two
+# tiles deep above it, so the bridge is the only crossing.
 rock = position("FordRock")
-assert rock in opened_seen and at(*rock) in (symbol_index["STONE_FLOOR_A"], symbol_index["STONE_FLOOR_B"])
-for dx in (-1, 0, 1):
-    assert at(rock[0] + dx, rock[1]) in (symbol_index["STONE_FLOOR_A"], symbol_index["STONE_FLOOR_B"])
+slabs = {symbol_index["STONE_FLOOR_A"], symbol_index["STONE_FLOOR_B"]}
+assert at(*rock) in slabs
+assert at(rock[0] + 1, rock[1]) in slabs
+assert at(rock[0] - 1, rock[1] + 1) in slabs
+for dx in (0, 1):
     assert at(rock[0] + dx, rock[1] + 1) not in WATER | BRIDGES
     assert at(rock[0] + dx, rock[1] - 1) in WATER and at(rock[0] + dx, rock[1] - 2) in WATER
+assert all(at(rock[0] - 1, rock[1] + dy) in WATER for dy in (-2, -1, 0))
+bench = position("FordBench")
+assert at(rock[0] + 3, rock[1]) in WATER and at(bench[0], bench[1] + 1) in WATER
+# Water around the causeway draws its south bank and joins the river's bends.
+for dx, dy, name in (
+    (-3, -2, "WATER_TOP_LEFT"),
+    (-3, -1, "WATER_INNER_TOP_LEFT"),
+    (-2, 0, "WATER_INNER_BOTTOM_RIGHT"),
+    (-1, -1, "WATER_INNER_BOTTOM_RIGHT"),
+    (-1, 0, "WATER_BOTTOM_RIGHT"),
+    (0, -1, "WATER_BOTTOM"),
+    (1, -1, "WATER_BOTTOM"),
+    (2, -1, "WATER_INNER_TOP_RIGHT_BOTTOM_LEFT"),
+    (2, 0, "WATER_BOTTOM_LEFT"),
+):
+    assert at(rock[0] + dx, rock[1] + dy) == symbol_index[name]
 # The ferryman's bench, the cloak's chest and both quests' people stand on ground that holds them,
 # and everything that a traveler takes or talks to has a reachable side.
 for name in ("FordRock", "FordCoil", "FordBench", "TessaPost", "OrchardHeart", "HamlinBank"):
@@ -1101,7 +1119,9 @@ for villager, site in VILLAGERS.items():
                for dx in range(-leash_x, leash_x + 1) for dy in range(-leash_y, leash_y + 1)}
 # Nessa holds their ground too, along the pace outside the barn and at the spot by the bridge.
 nessa = position("NessaPost")
-assert names["NessaCall"]["area"] == m.area
+assert names["NessaCaller"]["area"] == m.area
+assert names["NessaCaller"]["handler"] == "nessa_call"
+assert tiles[at(*position("NessaCaller"))]["collision"] == 0
 for cell in [(nessa[0], nessa[1] + dy) for dy in (-1, 0, 1)] + [position("NessaByRoad")]:
     assert tiles[at(*cell)]["collision"] == 0, f"Nessa stands in something at {cell}"
     roamed.add(cell)

@@ -290,6 +290,13 @@ struct MapOperation_gate_stone {
         Handler<POS, STAGE>{}.gate_stone();
     }
 };
+struct MapOperation_guest_pillow {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_guest_pillow<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.guest_pillow();
+    }
+};
 struct MapOperation_hall_gate {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_hall_gate<POS, STAGE>();
@@ -794,6 +801,13 @@ struct MapOperation_watchtower_cot {
         Handler<POS, STAGE>{}.watchtower_cot();
     }
 };
+struct MapOperation_workshop_counter {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_workshop_counter<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.workshop_counter();
+    }
+};
 template <> struct MapHandlers<1> {
     using type = TypeList<
     MapSite<positions::AbandonedHouseDoor, MapOperation_enter_house>,
@@ -886,7 +900,9 @@ template <> struct MapHandlers<1> {
     MapSite<positions::NorthRunnerRegion.tile_at(1, 1), MapOperation_runner>,
     MapSite<positions::NorthRunnerRegion.tile_at(0, 2), MapOperation_runner>,
     MapSite<positions::NorthRunnerRegion.tile_at(1, 2), MapOperation_runner>,
+    MapSite<positions::OakBoots, MapOperation_take_find>,
     MapSite<positions::OakMark, MapOperation_decor_scorch_north_west>,
+    MapSite<positions::OldestGrave, MapOperation_take_find>,
     MapSite<positions::OrchardBlock, MapOperation_take_find>,
     MapSite<positions::OrchardHollow, MapOperation_take_find>,
     MapSite<positions::OrchardRack, MapOperation_take_find>,
@@ -957,15 +973,15 @@ template <> struct MapHandlers<1> {
     MapSite<GENERATED_TILE_1_85_0, MapOperation_decor_rail_end_east>,
     MapSite<GENERATED_TILE_1_86_0, MapOperation_decor_rail_end_west>,
     MapSite<GENERATED_TILE_1_87_0, MapOperation_decor_rail_end_east>,
-    MapSite<GENERATED_TILE_1_168_0, MapOperation_decor_scorch_north_east>,
-    MapSite<GENERATED_TILE_1_169_0, MapOperation_decor_scorch_south_west>,
-    MapSite<GENERATED_TILE_1_170_0, MapOperation_decor_scorch_south_east>,
-    MapSite<GENERATED_TILE_1_172_0, MapOperation_decor_scorch_north_east>,
-    MapSite<GENERATED_TILE_1_173_0, MapOperation_decor_scorch_south_west>,
-    MapSite<GENERATED_TILE_1_174_0, MapOperation_decor_scorch_south_east>,
-    MapSite<GENERATED_TILE_1_176_0, MapOperation_decor_scorch_north_east>,
-    MapSite<GENERATED_TILE_1_177_0, MapOperation_decor_scorch_south_west>,
-    MapSite<GENERATED_TILE_1_178_0, MapOperation_decor_scorch_south_east>
+    MapSite<GENERATED_TILE_1_167_0, MapOperation_decor_scorch_north_east>,
+    MapSite<GENERATED_TILE_1_168_0, MapOperation_decor_scorch_south_west>,
+    MapSite<GENERATED_TILE_1_169_0, MapOperation_decor_scorch_south_east>,
+    MapSite<GENERATED_TILE_1_171_0, MapOperation_decor_scorch_north_east>,
+    MapSite<GENERATED_TILE_1_172_0, MapOperation_decor_scorch_south_west>,
+    MapSite<GENERATED_TILE_1_173_0, MapOperation_decor_scorch_south_east>,
+    MapSite<GENERATED_TILE_1_175_0, MapOperation_decor_scorch_north_east>,
+    MapSite<GENERATED_TILE_1_176_0, MapOperation_decor_scorch_south_west>,
+    MapSite<GENERATED_TILE_1_177_0, MapOperation_decor_scorch_south_east>
 >;
 };
 template <> struct MapHandlers<2> {
@@ -1894,10 +1910,15 @@ template <> struct MapHandlers<14> {
     MapSite<positions::DormitoryExit, MapOperation_leave_house>,
     MapSite<positions::DormitoryStair, MapOperation_dormitory_stair>,
     MapSite<positions::GuestHouseExit, MapOperation_leave_house>,
+    MapSite<positions::GuestPillow, MapOperation_guest_pillow>,
     MapSite<positions::InfirmaryExit, MapOperation_leave_house>,
     MapSite<positions::RefectoryExit, MapOperation_leave_house>,
     MapSite<positions::RefectorySparePlace, MapOperation_take_find>,
     MapSite<positions::ScriptoriumExit, MapOperation_leave_house>,
+    MapSite<positions::WorkshopBench, MapOperation_take_find>,
+    MapSite<positions::WorkshopCounterRegion.tile_at(0, 0), MapOperation_workshop_counter>,
+    MapSite<positions::WorkshopCounterRegion.tile_at(1, 0), MapOperation_workshop_counter>,
+    MapSite<positions::WorkshopCounterRegion.tile_at(2, 0), MapOperation_workshop_counter>,
     MapSite<positions::WorkshopExit, MapOperation_leave_house>
 >;
 };
