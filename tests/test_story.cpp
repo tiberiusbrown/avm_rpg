@@ -46,6 +46,24 @@ static unsigned checks;
         }                                                                                          \
     } while(0)
 
+// Garrick comes with the party of the starts past the stone guardian (src/logic/debug_start.cpp),
+// to make their fights easy to win. The quests after the guardian are written for a traveler who
+// travels alone, so their tests send him away without a record, as the starts before him leave
+// the party. The starts of the Chains Below and Isolde, which are about him, keep him.
+static void debug_start_alone(DEBUG_START_POINT point) {
+    debug_start(point);
+    if(game.party.count > 1 && game.party.members[1].id == NPC_GARRICK &&
+       point != DEBUG_START_CHAINS_OFFER && point != DEBUG_START_CHAINS_HOIST &&
+       point != DEBUG_START_CHAINS_REPORT && point != DEBUG_START_ISOLDE_OFFER &&
+       point != DEBUG_START_ISOLDE_FULL && point != DEBUG_START_SOUTHERN_MINE &&
+       point != DEBUG_START_FALLEN_FULL && point != DEBUG_START_ROAD_FULL &&
+       point != DEBUG_START_CRYSTAL_CAVE_PARTY && point != DEBUG_START_GUARDIAN_COMPANION) {
+        for(uint8_t i = 1; i + 1 < game.party.count; ++i)
+            game.party.members[i] = game.party.members[i + 1];
+        game.party.members[--game.party.count] = PartyMember{};
+    }
+}
+
 // The spoken lines of the story so far, with their speakers.
 struct Line {
     NPC_ID speaker;
@@ -803,7 +821,7 @@ static void wilderness_encounters() {
     CHECK(npc_location(enemy_id(CAMP_RATS_SPAWN)) == NO_LOCATION);
     CHECK(npc_location(enemy_id(QUARRY_BEETLES)) == NO_LOCATION);
 
-    debug_start(DEBUG_START_WATCHMAN_BRIDGE);
+    debug_start_alone(DEBUG_START_WATCHMAN_BRIDGE);
     story_stub_reset(BATTLE_VICTORY);
     fight_beside(beside_camp, &BATTLE_CAMP_RATS);
     CHECK(game.get_flag(rats_defeated) && !npc_find(enemy_id(CAMP_RATS_SPAWN)));
@@ -832,7 +850,7 @@ static void world_remembers_debug_start() {
     constexpr NPC_ID rats = enemy_id(CAMP_RATS_SPAWN);
     story_stub_reset(BATTLE_VICTORY);
     line_count = 0;
-    debug_start(DEBUG_START_WORLD_REMEMBERS);
+    debug_start_alone(DEBUG_START_WORLD_REMEMBERS);
     update_visible_world(0, false);
     CHECK(save_valid() && story_cutscene_due() == CUTSCENE_NONE);
     CHECK(game.area == AREA_OUTDOOR && player_terrain_clear(game.player.x, game.player.y));
@@ -858,7 +876,7 @@ static void malrec_ends_remembering() {
     constexpr TilePos beside_quarry{quarry.area, quarry.x + 1, quarry.y};
 
     story_stub_reset(BATTLE_VICTORY);
-    debug_start(DEBUG_START_CIRCLE);
+    debug_start_alone(DEBUG_START_CIRCLE);
     CHECK(game.get_flag(FLAG_MALREC_BEATEN) && !game.remember_timer);
 
     // A countdown found with a save made after the wizard fell is cancelled when it loads.
@@ -2582,7 +2600,7 @@ static void roadside_discoveries() {
 
     // The watchman's story travels home, survives a save, and leaves the offer intact.
     game_new();
-    debug_start(DEBUG_START_GARRICK_HOME);
+    debug_start_alone(DEBUG_START_GARRICK_HOME);
     answer_yes = false;
     talk(NPC_GARRICK);
     CHECK(spoke(dialog::missing_watchman::home, dialog::missing_watchman::offer,
@@ -3053,7 +3071,7 @@ static void debug_starts() {
         game_new();
         game.gold = 99;
         game.set_flag(FLAG_LASER_VAULT_SOLVED);
-        debug_start(at.start);
+        debug_start_alone(at.start);
         update_visible_world(0, false);
         CHECK(game.area == at.area && player_terrain_clear(game.player.x, game.player.y));
         CHECK(!game.gold && !game.get_flag(FLAG_LASER_VAULT_SOLVED) && !shrine_solved() &&
@@ -3067,7 +3085,7 @@ static void debug_starts() {
         CHECK(!line_count);
     }
 
-    debug_start(DEBUG_START_CRYSTAL_CAVE_PARTY);
+    debug_start_alone(DEBUG_START_CRYSTAL_CAVE_PARTY);
     update_visible_world(0, false);
     constexpr TilePos entrance = positions::CrystalCaveEntrance;
     CHECK(game.area == entrance.area && game.player.x == entrance.x * TILE &&
@@ -3078,7 +3096,7 @@ static void debug_starts() {
     walk_out(BTN_UP);
     CHECK(game.area == AREA_CRYSTAL_CAVE && game.party.count == PARTY_CAPACITY);
 
-    debug_start(DEBUG_START_ABBEY);
+    debug_start_alone(DEBUG_START_ABBEY);
     update_visible_world(0, false);
     constexpr TilePos court = positions::AbbeyCourt;
     CHECK(game.area == court.area && game.player.x == court.x * TILE &&
@@ -3093,7 +3111,7 @@ static void debug_starts() {
     // the next step is a few moves away, and holds everything before it.
     auto begin = [](DEBUG_START_POINT point) {
         game_new();
-        debug_start(point);
+        debug_start_alone(point);
         update_visible_world(0, false);
         frame();
         CHECK(player_terrain_clear(game.player.x, game.player.y) && save_valid());
@@ -3380,7 +3398,7 @@ static void quest_debug_starts() {
         game_new();
         unsigned const told = notices;
         line_count = 0;
-        debug_start(at.start);
+        debug_start_alone(at.start);
         update_visible_world(0, false);
         CHECK(player_terrain_clear(game.player.x, game.player.y));
         CHECK(save_valid() && story_cutscene_due() == CUTSCENE_NONE && !story_locked_menu_items());
@@ -3436,7 +3454,7 @@ static void guardian_debug_starts() {
         story_stub_reset(BATTLE_VICTORY);
         game_new();
         line_count = 0;
-        debug_start(at.start);
+        debug_start_alone(at.start);
         update_visible_world(0, false);
         PartyMember const& traveler = game.party.members[0];
         CHECK(save_valid() && story_cutscene_due() == CUTSCENE_NONE && !story_locked_menu_items());
@@ -3468,12 +3486,12 @@ static void mine_debug_start() {
     story_stub_reset(BATTLE_VICTORY);
     line_count = 0;
     unsigned const told = notices;
-    debug_start(DEBUG_START_SOUTHERN_MINE);
+    debug_start_alone(DEBUG_START_SOUTHERN_MINE);
     update_visible_world(0, false);
     PartyMember const& traveler = game.party.members[0];
     CHECK(game.area == AREA_SOUTHERN_MINE && player_terrain_clear(game.player.x, game.player.y));
     CHECK(save_valid() && story_cutscene_due() == CUTSCENE_NONE && !story_locked_menu_items());
-    CHECK(game.party.count == 1 && traveler.level == 5 && traveler.hp == party_max_hp(traveler) &&
+    CHECK(game.party.count == 2 && traveler.level == 5 && traveler.hp == party_max_hp(traveler) &&
           traveler.ap == party_max_ap(traveler));
     CHECK(traveler.movement_class == MOVEMENT_CHARGE && traveler.attack_class == ATTACK_REACH &&
           party_movement_perk_rank(traveler) + party_attack_perk_rank(traveler) ==
@@ -3481,6 +3499,14 @@ static void mine_debug_start() {
     CHECK(equipment_get(traveler, SLOT_WEAPON) == ITEM_HUNTERS_BLADE &&
           equipment_get(traveler, SLOT_ARMOR) == ITEM_LEATHER_JERKIN &&
           equipment_get(traveler, SLOT_RELIC) == ITEM_MOON_SHARD);
+    // Garrick is along at level 5 in the things no quest hands out, so that the fights are won.
+    PartyMember const& garrick = game.party.members[1];
+    CHECK(garrick.id == NPC_GARRICK && garrick.level == 5 && !garrick.experience &&
+          party_attack_perk_rank(garrick) == 2 && garrick.hp == party_max_hp(garrick) &&
+          garrick.ap == party_max_ap(garrick) && party_progress_valid(garrick));
+    CHECK(equipment_get(garrick, SLOT_WEAPON) == ITEM_CLEAVER_AXE &&
+          equipment_get(garrick, SLOT_ARMOR) == ITEM_GUARDIAN_CREST &&
+          equipment_get(garrick, SLOT_RELIC) == ITEM_BALANCED_HOURGLASS);
     // Enough to heal between the fights, and the world the quests left: the guardian fallen, the
     // mine untouched and Brenna's request not yet made.
     CHECK(supply_count(game.supplies, SUPPLY_POTION) >= 4 &&
@@ -3494,6 +3520,36 @@ static void mine_debug_start() {
     walk_out(BTN_DOWN);
     quiet_frames(5);
     CHECK(!line_count);
+}
+
+// Every start past the stone guardian brings the party that wins the fights with ease: the level 5
+// traveler, and Garrick at level 5 in the things that no quest hands out
+// (src/logic/debug_start.cpp). The party is the same for all of them, and a recruit of a quest that
+// follows still has a place.
+static void veteran_party_starts() {
+    for(DEBUG_START_POINT point :
+        {DEBUG_START_SOUTHERN_MINE, DEBUG_START_ABBEY, DEBUG_START_MOON_ROAD,
+         DEBUG_START_COLD_IRON_OFFER, DEBUG_START_READER_ODILE, DEBUG_START_RUBBINGS_OFFER,
+         DEBUG_START_FORD_OFFER, DEBUG_START_BRIAR_OFFER, DEBUG_START_BELL_OFFER,
+         DEBUG_START_CHAINS_OFFER, DEBUG_START_ISOLDE_OFFER, DEBUG_START_FALLEN_EDDA}) {
+        game_new();
+        debug_start(point);
+        CHECK(game.party.count == 2 && save_valid() && companion_records_valid());
+        PartyMember const& traveler = game.party.members[0];
+        PartyMember const& garrick = game.party.members[1];
+        CHECK(traveler.level == 5 && equipment_get(traveler, SLOT_WEAPON) == ITEM_HUNTERS_BLADE &&
+              equipment_get(traveler, SLOT_ARMOR) == ITEM_LEATHER_JERKIN &&
+              equipment_get(traveler, SLOT_RELIC) == ITEM_MOON_SHARD);
+        CHECK(garrick.id == NPC_GARRICK && garrick.level == 5 && party_progress_valid(garrick) &&
+              equipment_get(garrick, SLOT_WEAPON) == ITEM_CLEAVER_AXE &&
+              equipment_get(garrick, SLOT_ARMOR) == ITEM_GUARDIAN_CREST &&
+              equipment_get(garrick, SLOT_RELIC) == ITEM_BALANCED_HOURGLASS);
+        CHECK(garrick.hp == party_max_hp(garrick) && garrick.ap == party_max_ap(garrick));
+        // A third and a fourth member can still be hired.
+        CHECK(party_add(party_new_member(NPC_CUTHBERT, MOVEMENT_GLIDE, ATTACK_DRAIN)) &&
+              party_add(party_new_member(NPC_TESSA, MOVEMENT_LEAP, ATTACK_REND)) &&
+              game.party.count == PARTY_CAPACITY);
+    }
 }
 
 // Signs name their buildings, and the other doors only answer.
@@ -4438,7 +4494,7 @@ static void moon_hunt() {
     // Past the bridge the pennants and the wagon stand on the road, and the trader is on its roof.
     story_stub_reset(BATTLE_VICTORY);
     game_new();
-    debug_start(DEBUG_START_MOON_ROAD);
+    debug_start_alone(DEBUG_START_MOON_ROAD);
     update_visible_world(0, false);
     CHECK(save_valid() && game.area == AREA_OUTDOOR && story_cutscene_due() == CUTSCENE_NONE);
     quiet_frames(5);
@@ -4662,7 +4718,7 @@ static void isolde_travels() {
     auto begin = [](DEBUG_START_POINT point) {
         story_stub_reset(BATTLE_VICTORY);
         game_new();
-        debug_start(point);
+        debug_start_alone(point);
         update_visible_world(0, false);
         frame();
         CHECK(save_valid() && at_site(NPC_ISOLDE, InnGuestStanding));
@@ -4836,7 +4892,7 @@ static void serpent_of_the_ford() {
     auto begin = [](DEBUG_START_POINT point) {
         story_stub_reset(BATTLE_VICTORY);
         game_new();
-        debug_start(point);
+        debug_start_alone(point);
         update_visible_world(0, false);
         frame();
         CHECK(save_valid() && game.area == AREA_OUTDOOR);
@@ -4999,7 +5055,7 @@ static void briar_queen() {
     auto begin = [](DEBUG_START_POINT point) {
         story_stub_reset(BATTLE_VICTORY);
         game_new();
-        debug_start(point);
+        debug_start_alone(point);
         update_visible_world(0, false);
         frame();
         CHECK(save_valid() && game.area == AREA_OUTDOOR);
@@ -5248,7 +5304,7 @@ static void bell_of_the_dead() {
     auto begin = [](DEBUG_START_POINT point, uint8_t area) {
         story_stub_reset(BATTLE_VICTORY);
         game_new();
-        debug_start(point);
+        debug_start_alone(point);
         update_visible_world(0, false);
         frame();
         CHECK(save_valid() && game.area == area);
@@ -5359,6 +5415,215 @@ static void bell_of_the_dead() {
     CHECK(spoke(dialog::bell_of_the_dead::odo_quiet));
 }
 
+// The Bell of the Dead afterwards: the thanks and the pay, Cuthbert's offer to travel (a refusal,
+// a full party, a dismissal and a return), Wilfrid and the Mercy Blade, the workshop's counter,
+// the guest house's pillow, the finds about the grounds, and Alys's pendant.
+static void bell_afterwards() {
+    using namespace positions;
+    auto begin = [](DEBUG_START_POINT point, uint8_t area) {
+        story_stub_reset(BATTLE_VICTORY);
+        game_new();
+        debug_start_alone(point);
+        update_visible_world(0, false);
+        frame();
+        CHECK(save_valid() && game.area == area);
+        line_count = 0;
+    };
+    TilePos marker{};
+
+    // The report: the quest is not finished before Cuthbert is told, and nobody stands in
+    // Wilfrid's nook until then.
+    begin(DEBUG_START_BELL_REPORT, AREA_ABBEY_INTERIORS);
+    CHECK(game.get_flag(FLAG_BELL_CLEAR) && !game.get_flag(FLAG_BELL_REPORTED));
+    CHECK(quest_status(QUEST_BELL_DEAD) == QUEST_ACTIVE && !npc_find(NPC_WILFRID));
+    CHECK(!strcmp(quest_objective(QUEST_BELL_DEAD), dialog::bell_of_the_dead::objective_report()));
+    CHECK(quest_map_marker(AREA_ABBEY_INTERIORS, marker) && marker == CuthbertInfirmary);
+    uint16_t const gold = game.gold;
+    answer_yes = false;
+    talk(NPC_CUTHBERT);
+    CHECK(spoke(dialog::bell_of_the_dead::reward, dialog::bell_of_the_dead::substitute,
+                dialog::bell_of_the_dead::recruit_offer,
+                dialog::bell_of_the_dead::recruit_decline));
+    CHECK(quest_status(QUEST_BELL_DEAD) == QUEST_COMPLETED && game.gold == gold + 12);
+    CHECK(last_completed == QUEST_BELL_DEAD && last_experience == 18 && last_gold == 12);
+    CHECK(game.get_flag(FLAG_BELL_REPORTED) && game.party.count == 1 && save_valid());
+    CHECK(quest_objective(QUEST_BELL_DEAD) == nullptr);
+    // The thanks come once, and the offer stands.
+    for(unsigned i = 0; i < 2; ++i) {
+        talk(NPC_CUTHBERT);
+        CHECK(spoke(dialog::bell_of_the_dead::thanks, dialog::bell_of_the_dead::recruit_offer,
+                    dialog::bell_of_the_dead::recruit_decline));
+        CHECK(game.gold == gold + 12 && game.party.count == 1 && !party_contains(NPC_CUTHBERT));
+    }
+
+    // Wilfrid takes the infirmary's cabinet as soon as the report is made, and hands over the
+    // blade once, whether or not Cuthbert travels.
+    quiet_frames(60);
+    reload();
+    stand(beside(WilfridCabinet, 0, 1), NORTH);
+    quiet_frames(60);
+    CHECK(at_site(NPC_WILFRID, WilfridCabinet) && !equipment_owned(ITEM_MERCY_BLADE));
+    talk(NPC_WILFRID);
+    CHECK(spoke(dialog::bell_of_the_dead::wilfrid, dialog::bell_of_the_dead::wilfrid_cabinet,
+                [] { dialog_show(dialog::bell_of_the_dead::mercy_blade()); }));
+    CHECK(equipment_owned(ITEM_MERCY_BLADE) && save_valid());
+    talk(NPC_WILFRID);
+    CHECK(spoke(dialog::bell_of_the_dead::wilfrid, dialog::bell_of_the_dead::wilfrid_after));
+
+    // Yes to the offer takes Cuthbert on the road, and sent home he keeps what he earned and
+    // returns to the infirmary.
+    answer_yes = true;
+    stand(beside(CuthbertInfirmary, 0, 1), NORTH);
+    quiet_frames(60);
+    talk(NPC_CUTHBERT);
+    CHECK(spoke(dialog::bell_of_the_dead::thanks, dialog::bell_of_the_dead::recruit_offer,
+                dialog::bell_of_the_dead::recruit_join));
+    CHECK(party_contains(NPC_CUTHBERT) && story_stub_last_join() == NPC_CUTHBERT);
+    {
+        PartyMember& cuthbert = game.party.members[1];
+        CHECK(cuthbert.id == NPC_CUTHBERT && cuthbert.movement_class == MOVEMENT_GLIDE &&
+              cuthbert.attack_class == ATTACK_DRAIN && cuthbert.hp == party_max_hp(cuthbert));
+        CHECK(!npc_find(NPC_CUTHBERT) && companion_records_valid() && save_valid());
+        reload();
+        CHECK(party_contains(NPC_CUTHBERT) && !npc_find(NPC_CUTHBERT));
+        party_gain_experience(game.party.members[1], 16);
+        PartyMember const left = game.party.members[1];
+        CHECK(party_dismiss(1) && game.party.count == 1 && !party_contains(NPC_CUTHBERT));
+        game.party.members[0].level = 10;
+        game.party.members[0].experience = 0;
+        reload();
+        stand(beside(CuthbertInfirmary, 0, 1), NORTH);
+        quiet_frames(100);
+        CHECK(at_site(NPC_CUTHBERT, CuthbertInfirmary));
+        talk(NPC_CUTHBERT);
+        CHECK(spoke(dialog::bell_of_the_dead::thanks, dialog::bell_of_the_dead::recruit_offer,
+                    dialog::bell_of_the_dead::recruit_join));
+        PartyMember const& back = game.party.members[1];
+        CHECK(party_contains(NPC_CUTHBERT) && back.id == NPC_CUTHBERT && back.level == left.level &&
+              back.experience == left.experience && back.perk_ranks == left.perk_ranks &&
+              back.hp == party_max_hp(back) && companion_records_valid() && save_valid());
+        CHECK(party_dismiss(1));
+    }
+
+    // A full party is told where he is, and the offer waits until a place opens.
+    party_add(party_new_member(NPC_ELIZA, MOVEMENT_STEP, ATTACK_SHOOT));
+    party_add(party_new_member(NPC_BRENNA, MOVEMENT_VAULT, ATTACK_IMPACT));
+    party_add(party_new_member(NPC_GARRICK, MOVEMENT_STEP, ATTACK_STRIKE));
+    CHECK(game.party.count == PARTY_CAPACITY);
+    reload();
+    stand(beside(CuthbertInfirmary, 0, 1), NORTH);
+    quiet_frames(100);
+    talk(NPC_CUTHBERT);
+    CHECK(spoke(dialog::bell_of_the_dead::thanks, dialog::bell_of_the_dead::recruit_full));
+    CHECK(!party_contains(NPC_CUTHBERT) && at_site(NPC_CUTHBERT, CuthbertInfirmary));
+    CHECK(party_dismiss(3) && game.party.count == 3);
+    talk(NPC_CUTHBERT);
+    CHECK(spoke(dialog::bell_of_the_dead::thanks, dialog::bell_of_the_dead::recruit_offer,
+                dialog::bell_of_the_dead::recruit_join));
+    CHECK(party_contains(NPC_CUTHBERT) && game.party.count == PARTY_CAPACITY && save_valid());
+
+    // The report flag is the one that places Wilfrid, and nothing else does.
+    begin(DEBUG_START_BELL_REPORT, AREA_ABBEY_INTERIORS);
+    game.set_flag(FLAG_BELL_REPORTED);
+    reload();
+    stand(beside(WilfridCabinet, 0, 1), NORTH);
+    quiet_frames(60);
+    CHECK(at_site(NPC_WILFRID, WilfridCabinet));
+
+    // Jerome's counter: the cauldron's keeper serves the workshop's one item from his place and
+    // from every cell of his table.
+    begin(DEBUG_START_BELL_OFFER, AREA_ABBEY_INTERIORS);
+    stand(beside(JeromeWorkshop, 0, 3), NORTH);
+    frame();
+    CHECK(at_site(NPC_JEROME, JeromeWorkshop));
+    shop_requested = 0;
+    constexpr TileRegion counter = WorkshopCounterRegion;
+    static_assert(counter.width == 3 && JeromeWorkshop.y + 2 == counter.origin.y);
+    for(uint8_t i = 0; i < counter.width; ++i) {
+        shop_requested = 0;
+        press_from(
+            {counter.origin.area, (uint8_t)(counter.origin.x + i), (uint8_t)(counter.origin.y + 1)},
+            NORTH);
+        CHECK(shop_requested == SHOP_STOCK_WORKSHOP && spoke(dialog::bell_of_the_dead::jerome));
+    }
+    shop_requested = 0;
+    talk(NPC_JEROME);
+    CHECK(shop_requested == SHOP_STOCK_WORKSHOP && spoke(dialog::bell_of_the_dead::jerome));
+    shop_requested = 0;
+
+    // The guest house's pillow: Fabian remarks on the boots only after the pillow has been
+    // lifted, once.
+    talk(NPC_FABIAN);
+    CHECK(spoke(dialog::abbey::fabian));
+    answer_yes = false;
+    look_at(GuestPillow);
+    CHECK(spoke(dialog::bell_of_the_dead::pillow, dialog::bell_of_the_dead::pillow_left));
+    talk(NPC_FABIAN);
+    CHECK(spoke(dialog::abbey::fabian));
+    answer_yes = true;
+    look_at(GuestPillow);
+    CHECK(spoke(dialog::bell_of_the_dead::pillow, dialog::bell_of_the_dead::pillow_lifted));
+    CHECK(game.transient_bits.get_flag(ABBEY_BIT_PILLOW));
+    talk(NPC_FABIAN);
+    CHECK(spoke(dialog::bell_of_the_dead::fabian_boots));
+    CHECK(!game.transient_bits.get_flag(ABBEY_BIT_PILLOW));
+    talk(NPC_FABIAN);
+    CHECK(spoke(dialog::abbey::fabian) && save_valid());
+
+    // The finds about the grounds. Each is claimed once, on the spot where it lies.
+    answer_yes = false;
+    look_at(WorkshopBench);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::field_robe_found()));
+    CHECK(equipment_owned(ITEM_FIELD_ROBE) && save_valid());
+    look_at(WorkshopBench);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::field_robe_empty()));
+    look_at(OakBoots);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::hare_boots_found()));
+    CHECK(equipment_owned(ITEM_HARE_BOOTS) && save_valid());
+    look_at(OakBoots);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::hare_boots_empty()));
+
+    // The ghost and the slime of the garden path leave a tooth, once.
+    CHECK(!equipment_owned(ITEM_SIPHON_TOOTH));
+    line_count = 0;
+    bell_garden_won();
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::siphon_tooth_found()));
+    CHECK(equipment_owned(ITEM_SIPHON_TOOTH) && save_valid());
+    line_count = 0;
+    bell_garden_won();
+    CHECK(line_count == 0);
+
+    // Alys's pendant waits for the report, and costs 60 G. A refusal and a short purse leave it on
+    // the shelf, and a buyer owns it once.
+    begin(DEBUG_START_BELL_REPORT, AREA_ABBEY_INTERIORS);
+    CHECK(!equipment_owned(ITEM_VITAL_PENDANT));
+    line_count = 0;
+    bell_pendant_offer();
+    CHECK(line_count == 0);
+    game.set_flag(FLAG_BELL_REPORTED);
+    game.gold = 100;
+    answer_yes = false;
+    line_count = 0;
+    bell_pendant_offer();
+    CHECK(
+        spoke(dialog::bell_of_the_dead::pendant_offer, dialog::bell_of_the_dead::pendant_declined));
+    CHECK(game.gold == 100 && !equipment_owned(ITEM_VITAL_PENDANT));
+    answer_yes = true;
+    game.gold = PENDANT_PRICE - 1;
+    line_count = 0;
+    bell_pendant_offer();
+    CHECK(spoke(dialog::bell_of_the_dead::pendant_offer, dialog::bell_of_the_dead::pendant_short));
+    CHECK(game.gold == PENDANT_PRICE - 1 && !equipment_owned(ITEM_VITAL_PENDANT));
+    game.gold = 100;
+    line_count = 0;
+    bell_pendant_offer();
+    CHECK(spoke(dialog::bell_of_the_dead::pendant_offer, dialog::bell_of_the_dead::pendant_sold));
+    CHECK(game.gold == 100 - PENDANT_PRICE && equipment_owned(ITEM_VITAL_PENDANT) && save_valid());
+    line_count = 0;
+    bell_pendant_offer();
+    CHECK(line_count == 0 && game.gold == 100 - PENDANT_PRICE);
+}
+
 // What a quest's standing is, for every quest, so that a lead that started can be told from one
 // that was left alone.
 struct QuestStandings {
@@ -5387,7 +5652,7 @@ static void refuse_every_lead(QUEST_ID tracked) {
     bool const asked = answer_yes;
     answer_yes = false;
     for(NPC_ID id : {NPC_PETRA, NPC_HALE, NPC_ISOLDE, NPC_FENN, NPC_HAMLIN, NPC_LOWEN, NPC_TESSA,
-                     NPC_ISOLDE, NPC_PETRA, NPC_HALE, NPC_HAMLIN, NPC_LOWEN}) {
+                     NPC_CUTHBERT, NPC_ISOLDE, NPC_PETRA, NPC_HALE, NPC_HAMLIN, NPC_LOWEN}) {
         // Lowen, asked about the marks, answers that search, which is not a lead to refuse.
         if(id == NPC_LOWEN && tracked == QUEST_READER_OF_MARKS)
             continue;
@@ -5427,7 +5692,7 @@ static void story_only_run() {
         for(bool solo : {false, true}) {
             story_stub_reset(BATTLE_VICTORY);
             game_new();
-            debug_start(at.start);
+            debug_start_alone(at.start);
             update_visible_world(0, false);
             frame();
             while(solo && game.party.count > 1)
@@ -5489,7 +5754,7 @@ static void after_the_pie() {
     using namespace mirror_walk;
     story_stub_reset(BATTLE_VICTORY);
     game_new();
-    debug_start(DEBUG_START_PIE);
+    debug_start_alone(DEBUG_START_PIE);
     update_visible_world(0, false);
     frame();
     CHECK(save_valid() && quest_selected() == QUEST_MADNESS && game.get_flag(FLAG_VENLOR_OPEN));
@@ -6098,7 +6363,7 @@ static void beneath_stonehaven() {
     constexpr QUEST_ID quest = QUEST_BENEATH_STONEHAVEN;
     auto begin = [](DEBUG_START_POINT point) {
         game_new();
-        debug_start(point);
+        debug_start_alone(point);
         update_visible_world(0, false);
         frame();
         CHECK(player_terrain_clear(game.player.x, game.player.y));
@@ -6287,7 +6552,7 @@ static void fifth_seal() {
     constexpr QUEST_ID main = QUEST_FIFTH_SEAL, side = QUEST_SHORTER_ROAD;
     auto begin = [](DEBUG_START_POINT point) {
         story_stub_reset(BATTLE_VICTORY);
-        debug_start(point);
+        debug_start_alone(point);
         update_visible_world(0, false);
         frame();
         CHECK(player_terrain_clear(game.player.x, game.player.y) && save_valid());
@@ -6471,7 +6736,7 @@ static void hollow_mountain() {
     constexpr QUEST_ID quest = QUEST_HOLLOW_MOUNTAIN;
     auto begin = [](DEBUG_START_POINT start) {
         story_stub_reset(BATTLE_VICTORY);
-        debug_start(start);
+        debug_start_alone(start);
         update_visible_world(0, false);
         frame();
         CHECK(player_terrain_clear(game.player.x, game.player.y));
@@ -6484,7 +6749,7 @@ static void hollow_mountain() {
         begin((DEBUG_START_POINT)i);
 
     story_stub_reset(BATTLE_VICTORY);
-    debug_start(DEBUG_START_FIFTH_DIRECT);
+    debug_start_alone(DEBUG_START_FIFTH_DIRECT);
     update_visible_world(0, false);
     frame();
     game_update(0, BTN_A);
@@ -6579,7 +6844,7 @@ static void last_crossing() {
     constexpr QUEST_ID quest = QUEST_LAST_CROSSING;
     auto begin = [](DEBUG_START_POINT point) {
         story_stub_reset(BATTLE_VICTORY);
-        debug_start(point);
+        debug_start_alone(point);
         update_visible_world(0, false);
         CHECK(player_terrain_clear(game.player.x, game.player.y) && save_valid());
         CHECK(quest_selected() == QUEST_LAST_CROSSING && story_cutscene_due() == CUTSCENE_NONE);
@@ -6709,7 +6974,7 @@ static void malrecs_madness() {
     constexpr QUEST_ID quest = QUEST_MADNESS;
     auto begin = [](DEBUG_START_POINT point) {
         story_stub_reset(BATTLE_VICTORY);
-        debug_start(point);
+        debug_start_alone(point);
         update_visible_world(0, false);
         CHECK(player_terrain_clear(game.player.x, game.player.y));
         CHECK(quest_selected() == QUEST_MADNESS && quest_saved_state_valid());
@@ -6736,7 +7001,7 @@ static void malrecs_madness() {
         use();
         CHECK(story_cutscene_due() == CUTSCENE_MADNESS);
     }
-    debug_start(DEBUG_START_CROSSING_EDDA);
+    debug_start_alone(DEBUG_START_CROSSING_EDDA);
     update_visible_world(0, false);
     CHECK(quest_status(quest) == QUEST_NOT_STARTED);
     use();
@@ -6864,6 +7129,8 @@ int main() {
     isolde_travels();
     serpent_of_the_ford();
     briar_queen();
+    bell_of_the_dead();
+    bell_afterwards();
     story_only_run();
     after_the_pie();
     soft_bandages();
@@ -6881,6 +7148,7 @@ int main() {
     malrecs_madness();
     guardian_debug_starts();
     mine_debug_start();
+    veteran_party_starts();
     signs();
     faced_tile_first();
     printf("PASS story: %u checks\n", checks);

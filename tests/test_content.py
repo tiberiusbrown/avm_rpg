@@ -696,6 +696,28 @@ assert gap and post[1] in gap and len(gap) == 2, "the fence's gate must be a gap
 south = cells_of("SouthClearing")
 assert len(seen & south) > 80, "the southern clearing is not open"
 
+# The Bell of the Dead (docs/game_logic.md, 2.24). The oldest grave and the hare-boots oak are
+# solid things with a reachable side. The graveyard region holds the grave and the tile in front of
+# it, where the traveler stands, and the honor guard's and the garden ghost's places are open ground
+# that the traveler reaches.
+grave = position("OldestGrave")
+grave_cells = cells_of("Grave")
+assert grave in grave_cells and (grave[0], grave[1] + 1) in grave_cells & opened_seen
+assert names["OldestGrave"]["handler"] == names["OakBoots"]["handler"] == "take_find"
+for name in ("OldestGrave", "OakBoots"):
+    cell = position(name)
+    assert tiles[at(*cell)]["collision"] != 0, f"{name} must stand on a solid thing"
+    assert any(side in opened_seen for side in adjacent(cell)), f"{name} cannot be reached"
+for name in ("BellGuard", "GardenGhost"):
+    cell = position(name)
+    assert tiles[at(*cell)]["collision"] == 0 and cell in opened_seen, name
+# The scene walks the honor guard in from the east along the grave's row and raises the ghost one
+# tile north of the grave, so that row and the tiles above the grave are open ground.
+guard = position("BellGuard")
+assert guard[1] == grave[1] and guard[0] > grave[0]
+assert all(tiles[at(x, grave[1])]["collision"] == 0 for x in range(grave[0] + 1, guard[0] + 1))
+assert tiles[at(grave[0], grave[1] - 1)]["collision"] == 0
+
 # The boulder gate. The boulders are the only thing between the clearing and the village, and no
 # order of pushes can ever trap the player in the clearing.
 gate = cells_of("BoulderGate")
@@ -1185,12 +1207,13 @@ INDOORS = {"SIMEON": ("Church", "SimeonAltar"), "MATTHIAS": ("Church", "Matthias
            "ODO": ("Church", "OdoBellRope"), "GILBERT": ("Refectory", "GilbertTable"),
            "HUGH": ("Refectory", "HughKitchen"), "FABIAN": ("Dormitory", "FabianDormitory"),
            "ANSELM": ("Scriptorium", "AnselmDesk"), "BEDE": ("Scriptorium", "BedeShelves"),
-           "CUTHBERT": ("Infirmary", "CuthbertInfirmary")}
+           "CUTHBERT": ("Infirmary", "CuthbertInfirmary"), "JEROME": ("Workshop", "JeromeWorkshop"),
+           "WILFRID": ("Infirmary", "WilfridCabinet")}
 occupied = {name: set() for name in ABBEY_BUILDINGS}
 for brother, (building, site) in INDOORS.items():
     found = re.search(
-        rf"(?:Resident|Watcher)<NPC_{brother}, (?:\d+|{brother}_ROW)"
-        rf"(?:, NPC_WANDER, (\d+), (\d+)|, [A-Z]+)?>", abbey_logic)
+        rf"(?:(?:Resident|Watcher)<NPC_{brother}, (?:\d+|{brother}_ROW)"
+        rf"(?:, NPC_WANDER, (\d+), (\d+)|, [A-Z]+)?>|NpcContent<NPC_{brother}> : Keeper<\d+>)", abbey_logic)
     assert found, f"{brother} is not placed"
     leash_x, leash_y = (int(value or 0) for value in found.groups())
     x, y = position(site)
@@ -1207,6 +1230,25 @@ for building, taken in occupied.items():
     reach = standing_tiles(Ground(abbey, blocked=taken).walk((way_out[0], way_out[1] - 1)))
     lost = floor_cells - taken - reach
     assert not lost, f"a brother closes a way in {building} to {sorted(lost)}"
+# The workshop's bench and the guest house's pillow are solid things with a reachable side in their
+# own rooms. The counter is the table two rows in front of Jerome, with a side that the traveler can
+# stand on.
+for site, building in (("WorkshopBench", "Workshop"), ("GuestPillow", "GuestHouse")):
+    x, y = position(site)
+    assert names[site]["area"] == abbey.area and (x, y) in abbey_owner and abbey_owner[(x, y)] == building
+    assert abbey.tiles[abbey.data[y * abbey.width + x]]["collision"] != 0, f"{site} must stand on a solid thing"
+    assert any(side in abbey_rooms[building] for side in adjacent((x, y))), f"{site} cannot be reached"
+counter = cells_of("WorkshopCounter")
+assert names["WorkshopCounter"]["handler"] == "workshop_counter"
+assert counter and counter <= abbey_rooms["Workshop"] | {c for c in abbey_owner if abbey_owner[c] == "Workshop"}
+keeper = position("JeromeWorkshop")
+assert (keeper[0], keeper[1] + 2) in counter, "Jerome does not stand behind the counter"
+assert all(abbey.tiles[abbey.data[y * abbey.width + x]]["collision"] != 0 for x, y in counter), (
+    "the counter is not a table"
+)
+assert any(side in abbey_rooms["Workshop"] for x, y in counter for side in adjacent((x, y))), (
+    "the counter cannot be reached"
+)
 # Every room has something that moves and some bare floor, and the abbey's own pieces are all used.
 abbey_animated = {index for index, tile in abbey.tiles.items()
                   if any(rows is not None for rows in tile["phases"])}

@@ -134,26 +134,39 @@ static void start_in_quests(DEBUG_START_POINT point) {
 }
 
 // A party for a start where the fights matter: the traveler's classes, level and perk ranks, what
-// they wear, and whether Garrick came along.
+// they wear, and Garrick's level and clothes if they came along.
 struct DebugParty {
     uint8_t level;
     MOVEMENT_CLASS movement;
     ATTACK_CLASS attack;
     uint8_t movement_rank, attack_rank;
     ITEM_ID items[SLOT_COUNT];
-    bool companion;
+    uint8_t companion_level; // zero leaves Garrick at home
+    ITEM_ID companion_items[SLOT_COUNT];
 };
 
 // In the order of the guardian's starts. The perks are the better way of spending them in the
 // balance simulator (tools/simulate_balance.py).
 static constexpr DebugParty PROGMEM GUARDIAN_PARTIES[] = {
-    {3, MOVEMENT_STEP, ATTACK_STRIKE, 0, 1, {ITEM_NONE, ITEM_NONE, ITEM_NONE}, false},
-    {3, MOVEMENT_LEAP, ATTACK_REND, 0, 1, {ITEM_NONE, ITEM_LEATHER_JERKIN, ITEM_NONE}, false},
-    {4, MOVEMENT_CHARGE, ATTACK_STRIKE, 1, 1,
-     {ITEM_HUNTERS_BLADE, ITEM_LEATHER_JERKIN, ITEM_NONE}, false},
-    {4, MOVEMENT_CHARGE, ATTACK_REACH, 0, 2,
-     {ITEM_HUNTERS_BLADE, ITEM_LEATHER_JERKIN, ITEM_MOON_SHARD}, false},
-    {3, MOVEMENT_GLIDE, ATTACK_ARC, 1, 0, {ITEM_NONE, ITEM_NONE, ITEM_NONE}, true},
+    {3, MOVEMENT_STEP, ATTACK_STRIKE, 0, 1, {ITEM_NONE, ITEM_NONE, ITEM_NONE}, 0, {}},
+    {3, MOVEMENT_LEAP, ATTACK_REND, 0, 1, {ITEM_NONE, ITEM_LEATHER_JERKIN, ITEM_NONE}, 0, {}},
+    {4,
+     MOVEMENT_CHARGE,
+     ATTACK_STRIKE,
+     1,
+     1,
+     {ITEM_HUNTERS_BLADE, ITEM_LEATHER_JERKIN, ITEM_NONE},
+     0,
+     {}},
+    {4,
+     MOVEMENT_CHARGE,
+     ATTACK_REACH,
+     0,
+     2,
+     {ITEM_HUNTERS_BLADE, ITEM_LEATHER_JERKIN, ITEM_MOON_SHARD},
+     0,
+     {}},
+    {3, MOVEMENT_GLIDE, ATTACK_ARC, 1, 0, {ITEM_NONE, ITEM_NONE, ITEM_NONE}, 1, {}},
 };
 static_assert(sizeof(GUARDIAN_PARTIES) / sizeof(*GUARDIAN_PARTIES) ==
                   DEBUG_START_GUARDIAN_COMPANION - DEBUG_START_GUARDIAN_UNPREPARED + 1,
@@ -178,8 +191,17 @@ static void start_with_party(DebugParty const& wanted) {
             equipment_acquire(item);
             equipment_equip(0, item);
         }
-    if(wanted.companion)
-        party_add(party_new_member(NPC_GARRICK, MOVEMENT_CHARGE, ATTACK_REACH));
+    if(wanted.companion_level) {
+        PartyMember garrick = party_new_member(NPC_GARRICK, MOVEMENT_CHARGE, ATTACK_REACH);
+        garrick.level = wanted.companion_level;
+        garrick.perk_ranks = (uint8_t)(garrick.level / 2 << 3);
+        party_add(garrick);
+        for(ITEM_ID item : wanted.companion_items)
+            if(item != ITEM_NONE) {
+                equipment_acquire(item);
+                equipment_equip(1, item);
+            }
+    }
     party_rest(game.party);
 }
 
@@ -189,21 +211,29 @@ static void start_at_guardian(DEBUG_START_POINT point) {
     start_with_party(wanted);
 }
 
-// The southern mine lies past the guardian, and its three fights come one after another with no
-// place to rest. The traveler is the guardian's veteran a level on, who wins each in the balance
-// simulator (tools/simulate_balance.py with the cave boards), with supplies to heal between them.
-static constexpr DebugParty PROGMEM MINE_PARTY = {
+// The party of every start past the stone guardian, built so that a player who is only testing the
+// story wins its fights easily. The traveler is the level 5 veteran of the road: Charge and Reach,
+// the Hunter's Blade, Leather Jerkin and Moon Shard. Garrick is along at level 5 with the best
+// things that no quest hands out (Cleaver Axe, Guardian Crest, Balanced Hourglass). The balance
+// simulator (tools/simulate_balance.py, 30,000 positions, 20 games, Charge and Reach) has this
+// pair win every time against the honor guard, the golem, the veteran, a stone giant, Malrec, the
+// king slime and three hooded cultists, and 15 times in 20 against two stone giants. The veteran
+// alone wins the honor guard 8 times in 20.
+static constexpr DebugParty PROGMEM VETERAN_PARTY = {
     5,
     MOVEMENT_CHARGE,
     ATTACK_REACH,
     0,
     2,
     {ITEM_HUNTERS_BLADE, ITEM_LEATHER_JERKIN, ITEM_MOON_SHARD},
-    false};
+    5,
+    {ITEM_CLEAVER_AXE, ITEM_GUARDIAN_CREST, ITEM_BALANCED_HOURGLASS}};
 
+// The southern mine lies past the guardian, and its three fights come one after another with no
+// place to rest, so the party has supplies to heal between them.
 void debug_start_southern_mine() {
     DebugParty wanted;
-    memcpy_P(&wanted, &MINE_PARTY, sizeof(wanted));
+    memcpy_P(&wanted, &VETERAN_PARTY, sizeof(wanted));
     start_with_party(wanted);
     game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
     supplies_add(game.supplies, SUPPLY_POTION, 5);
@@ -231,21 +261,22 @@ static void stand_by(TilePos at, int8_t dx, int8_t dy, DIRECTION facing) {
     world_place(at.area, (at.x + dx) * TILE, (at.y + dy) * TILE, facing);
 }
 
-// The abbey lies past the guardian too, among the lowland creatures, so its visitor is the mine's
-// veteran.
+// The abbey lies past the guardian too, among the lowland creatures, so its visitor is the
+// veteran party.
 static void debug_start_abbey() {
     DebugParty wanted;
-    memcpy_P(&wanted, &MINE_PARTY, sizeof(wanted));
+    memcpy_P(&wanted, &VETERAN_PARTY, sizeof(wanted));
     start_with_party(wanted);
     game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
     stand_by(positions::AbbeyCourt, 0, 0, WEST);
 }
 
-// The traveler of the abbey start, for the places the south road leads to: Stonehaven, the lowland
-// marks and the abbey. The stone guardian has fallen.
+// The traveler of the starts for the places the south road leads to: Stonehaven, the lowland marks
+// and the abbey. The stone guardian has fallen. Garrick is along, as in every start past the
+// guardian.
 static void start_past_the_guardian() {
     DebugParty wanted;
-    memcpy_P(&wanted, &MINE_PARTY, sizeof(wanted));
+    memcpy_P(&wanted, &VETERAN_PARTY, sizeof(wanted));
     start_with_party(wanted);
     game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
 }
@@ -272,23 +303,11 @@ static void debug_start_cold_iron(bool with_ore) {
     stand_by(positions::UlfForge, -1, 0, EAST);
 }
 
-// The fight below the quarry lift is a Brute and two Goblins on a cave board. The abbey's traveler,
-// the mine's veteran, wins it 17 times in 20 alone, and with Garrick, who joins at level 1, every
-// time (tools/simulate_balance.py with the cave boards, at these ranks).
-static constexpr DebugParty PROGMEM CHAINS_PARTY = {
-    5,
-    MOVEMENT_CHARGE,
-    ATTACK_REACH,
-    0,
-    2,
-    {ITEM_HUNTERS_BLADE, ITEM_LEATHER_JERKIN, ITEM_MOON_SHARD},
-    true};
-
 // Hale works the quarry's winch beside the miners' dwelling, and the hoist stands east of the work
 // yard. The party has supplies for the fight, since the quarry has nowhere to rest.
 static void debug_start_chains(DEBUG_START_POINT point) {
     DebugParty wanted;
-    memcpy_P(&wanted, &CHAINS_PARTY, sizeof(wanted));
+    memcpy_P(&wanted, &VETERAN_PARTY, sizeof(wanted));
     start_with_party(wanted);
     game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
     supplies_add(game.supplies, SUPPLY_POTION, 5);
@@ -316,14 +335,14 @@ static void debug_start_mirror_room() {
 }
 
 // The bridge is open, and the traveler stands on the road two tiles above the first pennant.
-// Walking south starts the scene at the wagon, and its two wolves. The party is the mine's veteran,
-// who has the supplies of the southern road.
+// Walking south starts the scene at the wagon, and its two wolves. The party is the veteran
+// party, which has the supplies of the southern road.
 // Isolde stands in the inn's first guest room for a traveler who has seen the wagon home and
 // Garrick home, and who has the knife and the blanket already, so that her first word is the offer.
-// The traveler is the abbey's, with Garrick along. A full party adds Eliza and Brenna.
+// The party is the veteran party, with Garrick along. A full party adds Eliza and Brenna.
 static void debug_start_isolde(bool full) {
     DebugParty wanted;
-    memcpy_P(&wanted, &CHAINS_PARTY, sizeof(wanted));
+    memcpy_P(&wanted, &VETERAN_PARTY, sizeof(wanted));
     start_with_party(wanted);
     game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
     for(FLAG flag : {FLAG_MOON_STARTED, FLAG_MOON_CLEAR, FLAG_MOON_REPORTED})
@@ -338,7 +357,7 @@ static void debug_start_isolde(bool full) {
 }
 
 // Hamlin sits on the village bank, and Piers waits on the stones of the ford, upstream of the
-// bridge. The traveler is the mine's veteran, with the supplies of a fight that has nowhere to
+// bridge. The party is the veteran party, with the supplies of a fight that has nowhere to
 // rest.
 static void debug_start_ford(DEBUG_START_POINT point) {
     start_past_the_guardian();
@@ -389,7 +408,7 @@ static void debug_start_bell(DEBUG_START_POINT point) {
 
 static void debug_start_moon_road() {
     DebugParty wanted;
-    memcpy_P(&wanted, &MINE_PARTY, sizeof(wanted));
+    memcpy_P(&wanted, &VETERAN_PARTY, sizeof(wanted));
     start_with_party(wanted);
     game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
     game.set_flag(FLAG_TROUBLE_REPORTED);

@@ -99,7 +99,7 @@ empty pair between two portraits.
 | 40 `NPC_FABIAN` | Brother Fabian | 17 (pair 1) | The same face as Perrin's. Follows actor sprite row 35. |
 | 41 `NPC_ANSELM` | Brother Anselm | 17 (pair 2) | The same face as Ambrose's. Follows actor sprite row 36. |
 | 42 `NPC_BEDE` | Brother Bede | 17 (pair 3) | The same face as Hollis's. Follows actor sprite row 35. |
-| 43 `NPC_CUTHBERT` | Brother Cuthbert | 17 (pair 0) | The same face as Wendel's. Follows actor sprite row 37. |
+| 43 `NPC_CUTHBERT` | Brother Cuthbert | 18 (pair 1) | Wendel's face with dark bags under the eyes, for the brother who has not slept for a week. His mouth is level like every other face. Follows actor sprite row 42. |
 | 44 `NPC_ULF` | Ulf | 6 (pair 3) | Male. Dense short curls and a wide brow, like Rook's and Hale's. Follows actor sprite row 6. |
 | 45 `NPC_VOSS` | Voss | 4 (pair 3) | Male. An eyepatch whose strap runs straight across the brow, where Fenn's runs diagonally. Follows actor sprite row 4. |
 | 46 `NPC_EDDA` | Edda | 15 (pair 1) | Female. Long silver waves, long cheeks and a folded collar, like Odile's. Follows actor sprite row 15. |
@@ -111,6 +111,8 @@ empty pair between two portraits.
 | 61 `NPC_DUNN` | Dunn | 1 (pair 0) | Male. Hamlin's black fringe, for a trader who shouts prices. Follows actor sprite row 1. |
 | 62 `NPC_PIERS` | Piers | 2 (pair 0) | Male. Corwin's white hair and thick brows, for a ferryman who is old enough to have outlasted the bridge. Follows actor sprite row 2. |
 | 63 `NPC_TESSA` | Tessa | 18 (pair 0) | Female. Eliza's face with the long hair cut away at the sides and two braided pigtails that hang from ribbons at the temples. Follows actor sprite row 41. |
+| 64 `NPC_JEROME` | Brother Jerome | 17 (pair 3) | The same face as Hollis's. Follows actor sprite row 35. |
+| 65 `NPC_WILFRID` | Brother Wilfrid | 17 (pair 1) | The same face as Perrin's. Follows actor sprite row 34. |
 
 The brothers of the abbey wear one habit: a rounded hood with a turned hem around the face and
 a cowl over the shoulders. Their faces are fully lit and look kind and good with neutral
@@ -145,6 +147,7 @@ Coordinates start at zero. Pairs 0–3 use frame columns 0–1, 2–3, 4–5, an
 | 15 | Odile | Long silver waves, long cheeks, folded collar | Long symmetric silver waves, round neckline | Long center-parted silver hair, angular jaw |
 | 16 | Hooded Figure | Nessa | Jory | Monk: long beard, arched brows |
 | 17 | Monk: round face, full cheeks | Monk: young, freckled | Monk: moustache and square beard | Monk: broad face, wide brows |
+| 18 | Tessa | Cuthbert: Wendel's face with eye bags | | |
 
 ## Art style
 

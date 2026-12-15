@@ -1612,6 +1612,56 @@ words over his portrait, and the orchard's spider and mushrooms with Tessa's por
 elsewhere are as they were (the gate road with three companions at 308,538, the girl's scene at
 309,199).
 
+### The Bell of the Dead (2026-12-15)
+
+The Bell of the Dead adds three fixed characters (Cuthbert's new sprite, Jerome and Wilfrid), an
+actorless fight with its scene and farewell, a garden fight with a lowland ghost and slime, the
+workshop's table, the guest house's pillow and six equipment sources. Static RAM is 837 bytes in the
+shipping guest (from 834), 845 in QA (from 842) and 889 in the probe image (from 886), with 345
+saved bytes (from 342: three more flag bytes for four flags and Cuthbert's 16-bit record), and the
+complete stack bound is 256 bytes in every image of the game (QA included), with no change to
+the code to hold it. The suite takes 28.3 s in all (the `graveyard` scenario takes 9.9 s of it, in
+parallel with the others), under 30.
+
+The device suite's `graveyard` scenario plays the scene from the pending flag, follows it into the
+fight with one fade in, wins the fight, and follows the victory into the farewell from black with one
+fade in and no word before it. It runs twice. The first pass has the quest asked and the sound on; the
+second has it unasked, so the scene starts the quest, whose notice offers tracking and holds the fight
+until the player closes it, and has the sound turned off on the Audio screen first:
+
+| Workload | Frames | Worst frame |
+| --- | ---: | ---: |
+| The scene, sound on, from the pending flag to the fight | 1,025 | 291,880 |
+| The farewell, sound on | 580 | 239,113 |
+| After the fight, 48 frames south, sound on | 48 | 190,233 |
+| The scene, sound off | 1,024 | 252,541 |
+| The farewell, sound off | 578 | 289,043 |
+| After the fight, 48 frames south, sound off | 48 | 181,456 |
+| Three companions walking west past Ambrose at the graves | 48 | 209,536 |
+| Three companions walking east along the garden path with the ghost in view | 80 | 258,079 |
+| Three companions in the workshop, walking north toward Jerome | 48 | 210,940 |
+| Three companions in the infirmary with Cuthbert and Wilfrid | 48 | 237,543 |
+
+The scene runs for 1,025 frames (the bell swings throughout) and its worst frame, 291,880 cycles,
+is 91.2% of the budget, lower than the worst frames of more than a dozen other workloads, such as
+the forging scene (312,320) and the girl's scene in the mirror room (309,585). The fade-out frames that begin each scene are marked transitions of 499,109
+cycles at most. The farewell's worst frame is higher with the sound off than with it on (289,043
+against 239,113). I did not isolate why: both passes stay under the budget, and the second pass
+begins from the world that the first one left.
+
+**A finding in the dialog.** With the sound off, the device run still showed the audio hardware
+running during the scene. It was the typing blips: `reveal_letter` (`src/dialog_overlay.cpp`) called
+`avm_audio_tone` for every letter whatever the Audio screen said, and a tone starts the audio
+hardware, which the Enable toggle had stopped. Every other effect goes through `sfx_play`, which is
+silent when the sound is off or the SFX volume is zero; the blip now has the same condition.
+The scenario asserts that the audio hardware never runs from the grave to the farewell with the sound
+off, and that effects play with it on.
+
+A capture of each scene on the guest shows the ghost rising behind the stone, the bell above it,
+Ambrose's words over his portrait, and the honor guard coming in from the east, and the farewell shows
+the ghost and the bell leaving. The longest frames elsewhere are as they were (the forging scene at
+312,320, the bridge approach at 310,680 and the gate road with three companions at 310,041).
+
 ### Stonehaven's townspeople and The Reader of Marks (2026-12-09)
 
 The six townspeople of Stonehaven are the first residents of a street that move about their sites

@@ -1,6 +1,6 @@
 # actors16 people: physical descriptions
 
-Rows 0-15, 32-37 and 41 of `actors16.png` are the people. This file describes each row so that
+Rows 0-15, 32-37, 41 and 42 of `actors16.png` are the people. This file describes each row so that
 per-NPC face portraits (`dialog_show(NPC_ID, ...)`) can match the sprite in
 sex, hair colour and style, and head covering. Rows 16-31 are creatures and are
 not covered here, except row 31, the hooded figure at the end, who has a portrait.
@@ -78,11 +78,12 @@ south-facing idle frame (column 6).
 | 15 | female | silver-gray, long, centre parting | none | no brows | Odile (`NPC_ODILE`), Edda (`NPC_EDDA`) |
 | 32 | female | dark brown, long, ruffled | white headband | none | Nessa (`NPC_NESSA`) |
 | 33 | male | medium brown, short | wide-brimmed hat | satchel strap | Jory (`NPC_JORY`) |
-| 34 | male | hidden by the hood | white pointed hood | rope belt with a hanging end | Perrin, Colm, Odo, Hugh |
-| 35 | male | hidden by the hood | white pointed hood | scapular seams down the robe | Hollis, Linus, Fabian, Bede |
+| 34 | male | hidden by the hood | white pointed hood | rope belt with a hanging end | Perrin, Colm, Odo, Hugh, Wilfrid |
+| 35 | male | hidden by the hood | white pointed hood | scapular seams down the robe | Hollis, Linus, Fabian, Bede, Jerome |
 | 36 | male | white beard; the rest hidden | white pointed hood | long beard and moustache | Oswin, Ambrose, Simeon, Anselm |
-| 37 | male | hidden by the hood | white pointed hood | mantle over the shoulders | Wendel, Benet, Matthias, Gilbert, Cuthbert |
+| 37 | male | hidden by the hood | white pointed hood | mantle over the shoulders | Wendel, Benet, Matthias, Gilbert |
 | 41 | female | medium brown, long, centre parting, two braided pigtails | none | pigtails beside the head | Tessa (`NPC_TESSA`) |
+| 42 | male | hidden by the hood | white pointed hood | mantle over the shoulders, a black diagonal strap and bag marks | Cuthbert (`NPC_CUTHBERT`) |
 
 ## Rows
 
@@ -352,3 +353,15 @@ Used by Tessa (`NPC_TESSA`).
 - **Basis:** row 8 with a zigzag braid of white pixels outlined in black on each side of the
   head on pixel rows 3-7 of the front and back frames (one pixel lower in the walking poses).
   The side frames are row 8's.
+
+### Row 42: the infirmarian's hood
+
+Used by Cuthbert (`NPC_CUTHBERT`).
+
+- **Sex:** male.
+- **Hair:** hidden by the hood.
+- **Head covering:** the white pointed hood of row 37.
+- **Clothing:** row 37's robe and mantle, with a black diagonal strap across the chest and black
+  marks lower down for the bag of willow bark and bandages that he carries.
+- **Basis:** row 37 with the strap and the bag marks drawn over it, five to nine pixels on each
+  frame.

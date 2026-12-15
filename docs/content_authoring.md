@@ -403,6 +403,25 @@ done, the menus open and the party rested. The win rates are those of a careful 
 | `GUARDIAN_VETERAN` | Alden 4, Charge / Reach, Hunter's Blade, Leather Jerkin and Moon Shard | 95% |
 | `GUARDIAN_COMPANION` | Alden 3, Glide / Arc, nothing equipped, with Garrick at level 1 | 89% |
 
+**The veteran party.** Every start past the stone guardian (the southern mine, the abbey, the
+Chains Below, the moon road, Isolde, the ford, the orchard, the bell, Cold Iron, the Reader of
+Marks and Rubbings, The Fallen Brother, Beneath Stonehaven and the quarry starts of the fifth
+seal) brings the party of `VETERAN_PARTY` in [`src/logic/debug_start.cpp`](../src/logic/debug_start.cpp), built so
+that a player who is only testing the story wins its fights with ease. Alden is level 5 with Charge
+and Reach (movement rank 0, attack rank 2), the Hunter's Blade, Leather Jerkin and Moon Shard, and
+Garrick is along at level 5 (attack rank 2) with the Cleaver Axe, Guardian Crest and Balanced
+Hourglass, which no quest hands out, so no reward is taken early. From `tools/simulate_balance.py`
+(Charge and Reach, 30,000 positions, 20 games) this pair wins every time against the honor guard,
+the golem, the veteran, a stone giant, Malrec, the king slime and three hooded cultists, and 15
+times in 20 against two stone giants. Alden alone wins the honor guard 8 times in 20. A quest
+that hires a companion still has two places for them. The hollow mountain's starts put Tamsin and
+Matthias in Garrick's place. The stone guardian's starts above keep their
+own parties, because those are the calibration of a real player's preparation; so do the starts
+before the guardian, whose party is the one the story has earned by then. The story test's
+`debug_start_alone` sends Garrick away from a start, so that the tests of the later quests, which
+are written for a traveler who travels alone, keep their baseline, and `veteran_party_starts`
+checks the party itself.
+
 **The Lost Explorer starts** (each name begins `DEBUG_START_`), in story order:
 
 | Start | Where and when | Next step |
@@ -428,15 +447,13 @@ closed.
 
 **`DEBUG_START_SOUTHERN_MINE`** starts just inside the southern mine, in the skeleton's gallery, with
 both gates shut and no creature defeated. Every quest is done and the stone guardian has fallen. The
-mine's three fights come one after another with no place to save or rest, so Alden is the guardian's
-veteran a level on: level 5, Charge and Reach with two ranks of attack perks, the Hunter's Blade,
-Leather Jerkin and Moon Shard, and six Potions, two Elixirs, a Revive and two Ethers for healing
-between the fights. The balance simulator (`tools/simulate_balance.py --fields` with the cave boards)
-has this party winning the goblins and the rats every time.
+mine's three fights come one after another with no place to save or rest, so the party is the
+veteran party above, with five Potions, two Elixirs, a Revive and two Ethers for healing between
+the fights.
 
 **`DEBUG_START_ABBEY`** starts in the abbey's court, east of the fountain and facing west, with every
-quest done and the stone guardian fallen. Alden is the traveler of `SOUTHERN_MINE`, without that
-start's extra supplies.
+quest done and the stone guardian fallen. The party is the veteran party, without the mine start's
+extra supplies.
 
 **The Cold Iron, Reader of Marks and Rubbings starts** (each name begins `DEBUG_START_`) have the
 traveler of `ABBEY`, and begin a few steps before each scene that the three quests added
@@ -459,12 +476,9 @@ Each mark's start is on the side that the mark's guards are not on, but the oak'
 ghost and the meadow's ghost and skeleton chase a traveler who goes near, and a fight comes before a
 scene. The story test walks from each of the four mark starts onto its mark.
 
-**The Chains Below starts** (`docs/game_logic.md` §2.19) begin at the quarry with a level 5 traveler
-who has Charge and Reach (movement rank 0, attack rank 2), the Hunter's Blade, Leather Jerkin and
-Moon Shard, Garrick along at level 1, five potions, two elixirs and a revive, because the quarry has
-nowhere to rest. That party is winnable: from `tools/simulate_balance.py --enemies
-brute+goblin+goblin` with the cave boards, Alden alone wins 17 games in 20 and with Garrick, every
-one. Prefix each name with `DEBUG_START_`.
+**The Chains Below starts** (`docs/game_logic.md` §2.19) begin at the quarry with the veteran party,
+five potions, two elixirs and a revive, because the quarry has nowhere to rest. Prefix each name
+with `DEBUG_START_`.
 
 | Start | Where and when | Next step |
 | --- | --- | --- |
@@ -480,8 +494,8 @@ with `DEBUG_START_`.
 | Start | Where and when | Next step |
 | --- | --- | --- |
 | `MIRROR_ROOM` | Just inside the room of mirrors, at the arch in its south wall, with Petra's request taken and selected | Solve the room (`docs/game_logic.md` §7.19), then walk out through the arch: the girl's scene follows in the house |
-| `MOON_ROAD` | On the south road, two tiles north of the first pennant, with the bridge open and the mine's veteran party (level 5, Charge and Reach, three potions) | Walk south: the wagon scene starts, and the fight follows it |
-| `ISOLDE_OFFER` | In the inn, facing Isolde, with the wagon and Garrick home, the knife and shawl given, and the mine's veteran with Garrick along | Talk to her: the offer. Yes brings her at level 3, refusal leaves her where she is |
+| `MOON_ROAD` | On the south road, two tiles north of the first pennant, with the bridge open and the veteran party and three potions | Walk south: the wagon scene starts, and the fight follows it |
+| `ISOLDE_OFFER` | In the inn, facing Isolde, with the wagon and Garrick home, the knife and shawl given, and the veteran party | Talk to her: the offer. Yes brings her at level 3, refusal leaves her where she is |
 | `ISOLDE_FULL` | The same place, with Eliza and Brenna along so that all four places are taken | Talk to her: she gives the way to her room and keeps the offer. Dismiss Brenna and ask again |
 
 The mirror room has no saving, so its start is how it is played. A start in the room is also how to
@@ -489,9 +503,8 @@ check a change to its map: the content test and the story test prove the rules, 
 the room as drawn. The moon start's party wins the fight more often than the traveler who finds
 the wagon at level 3 or 4 (§6.3).
 
-**The Serpent of the Ford and The Briar Queen starts** (`docs/game_logic.md` §2.22, §2.23) use the mine's
-veteran (level 5, Charge and Reach, the Hunter's Blade, Leather Jerkin and Moon Shard) with the bridge
-open and three potions. Prefix each name with `DEBUG_START_`.
+**The Serpent of the Ford, The Briar Queen and The Bell of the Dead starts** (`docs/game_logic.md` §2.22, §2.23, §2.24) use the veteran
+party with the bridge open and three potions. Prefix each name with `DEBUG_START_`.
 
 | Start | Where and when | Next step |
 | --- | --- | --- |
@@ -500,13 +513,19 @@ open and three potions. Prefix each name with `DEBUG_START_`.
 | `FORD_REPORT` | The same place as the offer, the fight won and the quest selected | Talk to Hamlin: the reward and the Ferry Bead follow |
 | `BRIAR_OFFER` | Outside the orchard's gate, east of Tessa, facing her, the quest not yet asked | Talk to her: the ask. Yes starts the scene and the fight |
 | `BRIAR_REPORT` | The same place, the queen beaten and the quest selected | Talk to Tessa: the thanks, the rosette, her coat for 48 G, and her offer to travel |
+| `BELL_OFFER` | In the abbey infirmary, south of Cuthbert, facing him, the quest not yet asked | Talk to him: the ask. Yes takes the quest and sends the traveler to the grave |
+| `BELL_GRAVE` | In the graveyard, south of the oldest grave, facing it, the quest not yet asked | Press A on the grave: the knock. Yes starts the scene, the fight and the farewell |
+| `BELL_REPORT` | The same place as the offer, the honor guard beaten and the quest selected | Talk to Cuthbert: the thanks, the pay, Wilfrid's arrival, and his offer to travel |
 
-Winning either fight from its start plays the scene first. Tessa's offer can be refused and stands,
-waits while the party is full, and brings her back as she left when she is dismissed and asked
-again. `tests/test_story.cpp` (`serpent_of_the_ford`, `briar_queen`) plays all of it, and
-a party of `tessa:level=1` in `tools/simulate_balance.py --party` includes her in a balance run.
+Winning the ford's or the orchard's fight from its start plays the scene first. Tessa's offer can be
+refused and stands, waits while the party is full, and brings her back as she left when she is
+dismissed and asked again, and Cuthbert's offer does the same. `tests/test_story.cpp`
+(`serpent_of_the_ford`, `briar_queen`, `bell_of_the_dead`, `bell_afterwards`) plays all of it, and a
+party of `tessa:level=1` or `cuthbert:level=1` in `tools/simulate_balance.py --party` includes them in
+a balance run. The Bell of the Dead's device scenario (`graveyard`) plays the scene, the fight and
+the farewell twice, with the sound on and with it off.
 
-**The Fallen Brother starts** use the abbey traveler with Rubbings and The Reader of Marks
+**The Fallen Brother starts** use the veteran party with Rubbings and The Reader of Marks
 complete. Prefix each name with `DEBUG_START_`. The standard packages ignore this setting.
 
 | Start | Next action |
@@ -524,7 +543,7 @@ complete. Prefix each name with `DEBUG_START_`. The standard packages ignore thi
 | `FALLEN_EDDA` | Beneath Stonehaven is tracked after the reward. Ask Edda for the map. |
 
 **Beneath Stonehaven starts** follow The Fallen Brother. Use the prefix `DEBUG_START_BENEATH_`.
-The level 5 traveler starts alone except at `BOOTS`. From `ARMORY` onward, Alden has four extra Potions.
+The party is the veteran party, with Voss added at `BOOTS`. From `ARMORY` onward, Alden has four extra Potions.
 
 | Start | Next action |
 |---|---|

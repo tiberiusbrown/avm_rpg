@@ -19,6 +19,7 @@
 #include "battle_fixtures.h"
 #include "logic/area_runic_cave.h"
 #include "logic/area_village.h"
+#include "logic/stone_guardian.h"
 #include "logic/sunken_hall.h"
 #include "music_catalog.h"
 
@@ -228,6 +229,9 @@ struct Device {
     bool frame_waited = false;
     // Set to leave the next frame out of the budget: it prepares a scene that a test injected.
     bool prepare_next = false;
+    // Set whenever the effect stream is seen playing or the audio hardware is seen running, and
+    // cleared by the test that listens.
+    bool sfx_heard = false, audio_on = false;
     uint64_t begin = 0, render_begin = 0;
     // The guest's mark from a frame's start to its wait, and the frames measured since the last
     // measure_frames(). The proof guest has no mark, only its frame markers.
@@ -358,6 +362,10 @@ struct Device {
 
         auto const& cpu = ab->core_state.cpu;
         require(!cpu.should_autobreak(), "native interpreter fault");
+        if(cpu.data[AUDIO_SFX_STATUS])
+            sfx_heard = true;
+        if(cpu.data[absim::reg::addr::TCCR4B])
+            audio_on = true;
         if(trace && trace.instruction_profile && previous_marker &&
            trace.active_pc < trace.cycles.size()) {
             uint64_t elapsed = cpu.cycle_count - before_cycle;
@@ -4450,6 +4458,171 @@ static void verify_lowland_scenes(Device& d, fs::path const& out) {
     }
 }
 
+// The Bell of the Dead on the device, with the sound on and then with it off. A conversation or a
+// knock sets the scene pending, and here the flag is set directly: the scene plays on the
+// exploration loop and ends on black, the fight follows with one fade in, and the farewell follows
+// the fight from black with one more. The scene's cost is measured. With the sound off, set on the
+// Audio screen, the audio hardware must never run, and the scene must run just the same: it shows
+// the bell, the ghost and the guard.
+static void verify_graveyard_scenes(Device& d, fs::path const& out) {
+    fs::create_directories(out / "scenes");
+    constexpr TilePos GRAVE = positions::OldestGrave;
+
+    unsigned fade_ins = 0;
+    bool dark = true;
+    auto watch = [&] {
+        d.advance(0, 320000);
+        d.ab->advance(0);
+        auto const& pixels = d.ab->peripherals.display.filtered_pixels;
+        bool const lit = std::any_of(pixels.begin(), pixels.end(), [](auto p) { return p != 0; });
+        if(lit && dark)
+            ++fade_ins;
+        dark = !lit;
+    };
+    auto pending = [&] { return d.state().get_flag(FLAG_CUTSCENE_PENDING); };
+
+    for(bool muted : {false, true}) {
+        std::string const name = muted ? "bell-muted" : "bell";
+        // The first pass is the traveler whom Cuthbert has asked, and the second one knocks
+        // unasked: both ways in reach the same scene.
+        // Sound off is the player's own setting, made on the Audio screen: its first item turns the
+        // audio hardware off, and the guest then starts nothing.
+        if(muted) {
+            open_audio(d);
+            d.tap(BTN_A);
+            d.tap(BTN_B);
+            d.frame();
+            require(d.state().options.disabled && !d.music_enabled(),
+                    "the Audio screen did not turn the sound off");
+        }
+        Game travel = d.state();
+        travel.area = AREA_OUTDOOR;
+        travel.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
+        travel.flags.set_flag(FLAG_TROUBLE_REPORTED);
+        for(FLAG flag : {FLAG_BELL_STARTED, FLAG_BELL_CLEAR, FLAG_BELL_REPORTED})
+            travel.flags.clear_flag(flag);
+        if(!muted)
+            travel.flags.set_flag(FLAG_BELL_STARTED);
+        travel.npcs = {};
+        d.set_state(travel);
+        place_player(d, {GRAVE.area, GRAVE.x, (uint8_t)(GRAVE.y + 1)}, NORTH);
+        d.advance(0, 1600000);
+        require(!pending(), "a scene began before the traveler had knocked");
+        d.capture(out / (name + "-grave.pgm"));
+
+        travel = d.state();
+        travel.flags.set_flag(FLAG_CUTSCENE_PENDING);
+        d.set_state(travel);
+        // An effect of the last pass may still be sounding. The listening starts from silence.
+        wait_for_quiet_sfx(d);
+        d.sfx_heard = d.audio_on = false;
+        d.measure_frames();
+        unsigned const scene = play_scene(
+            d, [&] { return !pending(); }, "the scene at the grave did not end",
+            out / "scenes" / name);
+        require(scene >= 2, "Ambrose did not speak in the scene");
+        report_frames(muted ? "bell_muted_cutscene" : "bell_cutscene", d);
+        require(d.state().get_flag(FLAG_BELL_STARTED), "the scene did not start the quest");
+
+        // A traveler who knocked unasked has just been started on the quest: its notice waits for
+        // the player and offers to track it, and the fight follows once it is closed.
+        fade_ins = 0;
+        dark = true;
+        if(muted) {
+            d.advance(0, 3200000);
+            require(!d.battle_address(), "the fight began before the quest notice was closed");
+            d.tap(BTN_A);
+            require(d.state().selected_quest == QUEST_BELL_DEAD,
+                    "the quest notice did not offer to track the quest");
+            dark = false;
+        }
+        // The scene ends on black, and the fight follows: one fade in, for the battle.
+        for(unsigned i = 0;
+            i < 600 && !(d.battle_address() && d.battle_phase() == BATTLE_QA_FORMATION); ++i)
+            watch();
+        if(fade_ins != 1)
+            std::cerr << "fade ins before the fight: " << fade_ins << '\n';
+        require(d.battle_address() && fade_ins == 1,
+                "the scene did not lead into the fight with a single fade in");
+        d.accept_formation();
+        BattleState fight = d.battle_state();
+        require(fight.unit_count >= 4, "the honor guard did not take the field");
+        for(uint8_t i = 1; i < fight.unit_count; ++i)
+            fight.units[i].hp = 0;
+        fight.ended = true;
+        fight.result = BATTLE_VICTORY;
+        d.set_battle(fight);
+        for(unsigned i = 0; i < 8 && d.battle_phase() != BATTLE_QA_RESULT; ++i)
+            d.tap(i & 1 ? BTN_A : BTN_B);
+        require(d.battle_phase() == BATTLE_QA_RESULT, "the fight did not end");
+
+        // The farewell follows the victory from black: one fade in, for the scene, and nobody
+        // speaks before it. The world is not shown in between.
+        d.advance(0);
+        fade_ins = 0;
+        dark = false;
+        d.measure_frames();
+        d.advance(BTN_A, 800000);
+        d.advance(0, 320000);
+        for(unsigned i = 0; i < 1200 && d.prompt() == DIALOG_CLOSED; ++i)
+            watch();
+        require(d.prompt() != DIALOG_CLOSED && fade_ins == 1,
+                "the victory did not lead into the farewell with a single fade in");
+        unsigned const farewell = play_scene(
+            d, [&] { return !pending(); }, "the farewell did not end",
+            out / "scenes" / (name + "-farewell"));
+        require(farewell >= 1, "Ambrose did not speak in the farewell");
+        report_frames(muted ? "bell_muted_farewell" : "bell_farewell", d);
+        d.advance(0, 4800000);
+        Game const won = d.state();
+        require(!d.battle_address() && won.area == AREA_OUTDOOR && won.get_flag(FLAG_BELL_CLEAR) &&
+                    !won.get_flag(FLAG_CUTSCENE_PENDING),
+                "the victory did not return to the world with the honor guard beaten");
+        d.capture(out / (name + "-after.pgm"));
+
+        // Sound on, the bell and the steps are heard. Sound off, the audio hardware never runs
+        // from the grave to the farewell, and the scene was just as long.
+        if(muted)
+            require(!d.audio_on, "the audio hardware ran with the sound disabled");
+        else
+            require(d.sfx_heard && d.audio_on, "no effect played in the scene with the sound on");
+        summary((name + "_after").c_str(), d, 48, BTN_DOWN);
+    }
+
+    // The places that the quest adds, with the whole party in tow and the stone guardian fallen, as
+    // the lowland creatures need: the graveyard with Ambrose, the garden path with its ghost, and
+    // the workshop and the infirmary with their brothers.
+    add_companions(d);
+    Game party = d.state();
+    party.flags.set_flag(enemy_defeated_flag_at(STONE_GUARDIAN_SPAWN));
+    for(FLAG flag : {FLAG_BELL_STARTED, FLAG_BELL_CLEAR, FLAG_BELL_REPORTED})
+        party.flags.set_flag(flag);
+    party.npcs = {};
+    d.set_state(party);
+
+    place_player(d, {GRAVE.area, (uint8_t)(GRAVE.x + 4), (uint8_t)(GRAVE.y - 1)}, WEST);
+    d.advance(0, 48000000); // The companions catch up.
+    require(find_actor(d, NPC_AMBROSE).id == NPC_AMBROSE, "Ambrose is not at the graves");
+    summary("graveyard_with_three_companions", d, 3 * TILE, BTN_LEFT);
+
+    constexpr TilePos ghost = positions::GardenGhost;
+    place_player(d, {ghost.area, (uint8_t)(ghost.x - 9), ghost.y}, EAST);
+    d.advance(0, 48000000);
+    summary("garden_path_with_three_companions", d, 5 * TILE, BTN_RIGHT);
+    require(!d.battle_address(), "the garden ghost caught the traveler on the path");
+
+    enter_house(d, positions::WorkshopDoor, AREA_ABBEY_INTERIORS);
+    require(find_actor(d, NPC_JEROME).id == NPC_JEROME, "Jerome is not at the workshop table");
+    summary("workshop_with_three_companions", d, 3 * TILE, BTN_UP);
+    leave_house(d, positions::WorkshopExit);
+
+    enter_house(d, positions::InfirmaryDoor, AREA_ABBEY_INTERIORS);
+    require(find_actor(d, NPC_CUTHBERT).id == NPC_CUTHBERT &&
+                find_actor(d, NPC_WILFRID).id == NPC_WILFRID,
+            "Cuthbert and Wilfrid are not both in the infirmary");
+    summary("infirmary_with_three_companions", d, 3 * TILE, BTN_UP);
+}
+
 // Isolde, from the question in her room to the carriers' hall, in the real guest: the offer and the
 // announcement, the follower in the street, and her exchange with Dunn. The traveler is level 7, so
 // that the first-hire rule has something to do.
@@ -4665,6 +4838,13 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_lowland_scenes(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "graveyard") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_graveyard_scenes(d, out);
         return 0;
     }
     if(std::string(argv[6]) == "isolde") {

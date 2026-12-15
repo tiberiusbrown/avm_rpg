@@ -155,6 +155,15 @@ Of the houses along the lane, one is kept for guests, one is a library where boo
 and mended, one is a workshop with herbs drying and a cauldron on, and one is an infirmary.
 The maps and game logic call the library the scriptorium.
 
+The oldest grave in the graveyard has a rusted sword across it and no name. A knight lies there
+whose funeral invitation went to the wrong abbey two hundred years ago, so nobody came, and every
+midnight his ghost rings the old bell to say so. Brother Ambrose, who keeps the graves, has the
+burial book that says so. When the knight's honor guard finally arrives, late and in good order, and
+is beaten, he salutes and leaves, and the bell goes with him. Brother Wilfrid, from the abbey that
+was sent the invitation, comes to apologize and stays to look after the infirmary's beds.
+Jerome keeps the workshop's table, where a lidless cauldron sometimes boils over, and a muddy
+pillow lies on the nearest bed of the guest house, over the clean boots that a guest hid there.
+
 ## Stonehaven
 
 Where the south road ends in the southeast, a market town of about two dozen buildings stands around
@@ -230,7 +239,9 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Brother Fabian | Sweeps the dormitory while the others are out. |
 | Brother Anselm | Copies an old book of herbs, one page a day. |
 | Brother Bede | Looks after the books in the abbey library and asks visitors to handle the oldest ones gently. |
-| Brother Cuthbert | The infirmarian, who treats with willow bark, honey from Wendel, and sleep. |
+| Brother Cuthbert | The infirmarian, who treats with willow bark, honey from Wendel, and sleep, and has not slept for a week because of a bell at midnight. Asks a traveler to look at the oldest grave, and offers to come along once the bell is quiet. |
+| Brother Jerome | Keeps the abbey workshop's table, and sells the ether that his cauldron makes. Warns visitors that the lid does not fit. |
+| Brother Wilfrid | Comes from the abbey over the hills, where the knight's funeral invitation was taken for a menu. Apologizes, minds the infirmary's beds for Cuthbert, and gives a traveler the blade that he found in the cabinet. |
 | Joss | A carter of Stonehaven, whose horses shy at the burned ring on the east road. Sends a stranger to Edda. |
 | Hesper | A resident who walks the road in from the gate, and knows the way to the Archive. Sends a stranger to Edda. |
 | Lowen | A shepherd whose flock turned back from a burned ring in the east meadow. Sends a stranger to Edda. Has heard what is eating Tessa's apples and asks a traveler to go and look, and gives his father's wolf fang to whoever clears the orchard. He knows where a ram's horn lies. |

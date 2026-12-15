@@ -38,6 +38,7 @@ CASES = [
     ("rpg_qa", "", "mirror"),  # The Hungry Mirror: the glass, the room's beams, and the girl's scene.
     ("rpg_qa", "", "moon"),  # The Moon Hunt: the wagon scene and the fight that follows it.
     ("rpg_qa", "", "lowland"),  # The ford and the orchard: both scenes and the fights that follow.
+    ("rpg_qa", "", "graveyard"),  # The Bell of the Dead: scene, fight and farewell, sound on and off.
     ("rpg_qa", "", "isolde"),  # Isolde's offer, her place in the party and her words in the hall.
     ("rpg_qa", "", "boot"),  # Title, audio and every frame of the opening.
     ("rpg_qa", "", "gate"),  # The longest exploration frames.

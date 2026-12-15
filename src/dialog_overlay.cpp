@@ -320,8 +320,10 @@ __attribute__((noinline)) static void reveal_letter(char const PROGMEM* words, b
     tick_mouth(typing);
     avm_display(false);
     // Each letter blips for its own frame, with a pitch chosen from its character
-    // code. Zero duration latches until the explicit stop after that frame.
-    if(blips && (c & 1))
+    // code. Zero duration latches until the explicit stop after that frame. A tone starts the
+    // audio hardware, so it stays silent when the player has turned the sound off or its volume to
+    // zero, as every effect does (sfx_play).
+    if(blips && (c & 1) && !game.options.disabled && game.options.sfx)
         avm_audio_tone(BLIP_NOTES[((uint8_t)c >> 1) & 7], BLIP_AMPLITUDE, 32);
     type_frame();
 }
