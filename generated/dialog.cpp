@@ -1627,6 +1627,39 @@ void hall_again() {
     ::dialog_show(NPC_DUNN, F("Anything else? No? Then I'll go back to shouting at the ledger."));
 }
 
+bool recruit_offer() {
+    return ::dialog_ask(NPC_ISOLDE, F("The horn has stopped and the bridge is open. I plan the "
+                                      "way out before the way in. Shall I come along?"));
+}
+
+void recruit_full() {
+    ::dialog_show(NPC_ISOLDE, F("I'd come, but your party is full. I'm in the first room down "
+                                "the hall at the west end of the inn. Ask again when there's a "
+                                "place."));
+}
+
+void recruit_join() {
+    ::dialog_show(NPC_ISOLDE, F("Good. I've already found three ways out of this inn."));
+}
+
+void recruit_decline() {
+    ::dialog_show(NPC_ISOLDE, F("Suit yourself. I'll be in the first room down the hall, with "
+                                "the door ajar."));
+}
+
+void fenn_travels() {
+    ::dialog_show(NPC_FENN, F("Isolde went with you? She counted the doors on her first night, "
+                              "and the windows. I think she'll like a road."));
+}
+
+void unmarked_stop() {
+    ::dialog_show(NPC_ISOLDE, F("Dunn, your route board lists every stop but one. There's a peg "
+                                "with no name."));
+    ::dialog_show(NPC_DUNN, F("That's the unmarked stop. It's where the wagon goes when a "
+                              "customer wants a refund."));
+    ::dialog_show(NPC_ISOLDE, F("Good. A hall should have one exit that doesn't ask questions."));
+}
+
 } // namespace moon_hunt
 
 namespace opening {

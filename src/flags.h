@@ -11,9 +11,10 @@ inline constexpr uint8_t ENEMY_DEFEAT_LATE_END = 40;
 inline constexpr uint8_t ENEMY_DEFEAT_KEEP_END = 48;
 inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 57;
 
-// A dismissed companion's 12-bit slot keeps their level in bits 0–3 and their perk ranks in
-// bits 4–9. Zero denotes an empty slot, and bits 10–11 are reserved.
-inline constexpr uint8_t COMPANION_RECORD_BITS = 12;
+// A dismissed companion's 16-bit slot keeps their level in bits 0–3, their perk ranks in bits
+// 4–9, and their experience toward the next level in bits 10–15. Zero denotes an empty slot, and
+// a level of zero never appears in a slot that holds anything.
+inline constexpr uint8_t COMPANION_RECORD_BITS = 16;
 
 // Stable bit indices, not masks. Append new flags before FLAG_COUNT.
 enum FLAG : uint16_t {
@@ -66,7 +67,7 @@ enum FLAG : uint16_t {
     FLAG_RUINS_SEEN,              // The traveler saw the ruin, and Garrick left for the village.
     FLAG_WATCHMAN_REPORTED,       // Bram heard of it: the quest is complete and Garrick is home.
     FLAG_SOUTH_ROAD_CHEST_LOOTED, // The traveler opened the chest left by the south road.
-    // Dismissed companions share the 24 bits originally reserved for Garrick's progress.
+    // Dismissed companions each keep one record. Garrick's and Brenna's lie together here.
     FLAG_GARRICK_RECORD_FIRST,
     FLAG_BRENNA_RECORD_FIRST = FLAG_GARRICK_RECORD_FIRST + COMPANION_RECORD_BITS,
     FLAG_ENEMY_EXTRA_FIRST = FLAG_BRENNA_RECORD_FIRST + COMPANION_RECORD_BITS,
@@ -179,10 +180,11 @@ enum FLAG : uint16_t {
     FLAG_MOON_STARTED,  // Isolde pointed the traveler down the south road toward the horn.
     FLAG_MOON_CLEAR,    // The wolves are beaten: the defeat bit of MOON_SPAWN.
     FLAG_MOON_REPORTED, // The trader thanked the traveler: the quest is complete.
-    FLAG_COUNT
+    FLAG_ISOLDE_RECORD_FIRST,
+    FLAG_COUNT = FLAG_ISOLDE_RECORD_FIRST + COMPANION_RECORD_BITS
 };
 
-static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 24);
+static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 2 * COMPANION_RECORD_BITS);
 
 inline constexpr uint8_t TIMBER_BEETLES_SPAWN = 42;
 inline constexpr uint8_t UNDERCROFT_RAT_SPAWN = 40, UNDERCROFT_GHOST_SPAWN = 41;
@@ -289,18 +291,40 @@ template <uint16_t COUNT> struct FlagSet {
 
     // `width` bits from `first` up, up to RUN_LIMIT of them, with bit `first` in bit 0 of the
     // result.
+    // It reads whole bytes: the bits past the end of the set are always clear, so a run that
+    // reaches past it reads zeros, and a call costs the same however long the run.
     uint16_t read_bits(uint16_t first, uint8_t width) const {
-        uint16_t value = 0, mask = 1;
-        for(uint8_t i = 0; i < width && i < RUN_LIMIT; ++i, mask = (uint16_t)(mask << 1))
-            if(get_flag((uint16_t)(first + i)))
-                value |= mask;
-        return value;
+        uint16_t const index = first >> 3;
+        uint8_t const shift = first & 7;
+        uint16_t value = (uint16_t)((uint16_t)read_byte(index) |
+                                    (uint16_t)((uint16_t)read_byte(index + 1) << 8)) >>
+                         shift;
+        if(shift)
+            value |= (uint16_t)((uint16_t)read_byte(index + 2) << (16 - shift));
+        return width >= RUN_LIMIT ? value : (uint16_t)(value & (uint16_t)((1u << width) - 1));
     }
 
-    // Stores the low `width` bits of `value` from bit `first` up, up to RUN_LIMIT of them.
+    // Stores the low `width` bits of `value` from bit `first` up, up to RUN_LIMIT of them. It
+    // writes whole bytes, so a call costs the same however long the run, and the bits that lie
+    // past the end of the set stay clear.
     void write_bits(uint16_t first, uint8_t width, uint16_t value) {
-        for(uint8_t i = 0; i < width && i < RUN_LIMIT; ++i, value >>= 1)
-            write_flag((uint16_t)(first + i), (value & 1) != 0);
+        uint16_t const mask = width >= RUN_LIMIT ? (uint16_t)0xffff : (uint16_t)((1u << width) - 1);
+        value &= mask;
+        uint16_t const index = first >> 3;
+        uint8_t const shift = first & 7;
+        put_masked(index, (uint16_t)(mask << shift), (uint16_t)(value << shift));
+        if(shift)
+            put_masked(index + 2, (uint16_t)(mask >> (16 - shift)),
+                       (uint16_t)(value >> (16 - shift)));
+    }
+
+    // Replaces the bits of `mask` in the two bytes from `index` with those of `value`.
+    void put_masked(uint16_t index, uint16_t mask, uint16_t value) {
+        for(uint8_t i = 0; i < 2; ++i, ++index, mask >>= 8, value >>= 8) {
+            uint8_t const keep = (uint8_t)mask;
+            if(keep && index < BYTE_COUNT)
+                write_byte(index, (uint8_t)((bytes[index] & ~keep) | ((uint8_t)value & keep)));
+        }
     }
 
     // Toggles bit `first + i` for every bit i that is set in `mask`.

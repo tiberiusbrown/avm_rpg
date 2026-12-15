@@ -1134,6 +1134,12 @@ DIALOG_BEAT void boots_sold();
 DIALOG_BEAT void boots_short();
 DIALOG_BEAT void boots_declined();
 DIALOG_BEAT void hall_again();
+DIALOG_BEAT bool recruit_offer();
+DIALOG_BEAT void recruit_full();
+DIALOG_BEAT void recruit_join();
+DIALOG_BEAT void recruit_decline();
+DIALOG_BEAT void fenn_travels();
+DIALOG_BEAT void unmarked_stop();
 
 } // namespace moon_hunt
 

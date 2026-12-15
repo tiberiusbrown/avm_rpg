@@ -56,6 +56,7 @@ constexpr Companion PROGMEM COMPANIONS[] = {
     {NPC_MATTHIAS, MOVEMENT_STEP, ATTACK_BLAST, FLAG_MATTHIAS_RECORD_FIRST},
     {NPC_TAMSIN, MOVEMENT_VAULT, ATTACK_ARC, FLAG_TAMSIN_RECORD_FIRST},
     {NPC_VOSS, MOVEMENT_GLIDE, ATTACK_RECOIL, FLAG_VOSS_RECORD_FIRST},
+    {NPC_ISOLDE, MOVEMENT_CHARGE, ATTACK_FLANK, FLAG_ISOLDE_RECORD_FIRST},
 };
 
 bool companion_find(NPC_ID id, Companion& out) {
@@ -67,15 +68,31 @@ bool companion_find(NPC_ID id, Companion& out) {
     return false;
 }
 
-constexpr uint8_t COMPANION_LEVEL_MASK = 0x0f;
+constexpr uint8_t COMPANION_LEVEL_MASK = 0x0f, COMPANION_RANK_MASK = 0x3f;
+constexpr uint8_t COMPANION_RANK_SHIFT = 4, COMPANION_EXPERIENCE_SHIFT = 10;
 
+// A first hire's level: two below the traveler's, no lower than 1 and no higher than 5. The perk
+// choices that level has earned are derived, so they start unspent.
+uint8_t companion_first_level() {
+    uint8_t level = game.party.members[0].level;
+    if(level > 7)
+        level = 7;
+    return level > 3 ? (uint8_t)(level - 2) : 1;
+}
+
+// A first hire joins at the first-hire level, and a companion who was dismissed returns exactly as
+// they left, whatever the traveler's level has since become. Either way they arrive at full HP and
+// AP.
 PartyMember companion_member(Companion const& companion, uint16_t record) {
     PartyMember member = party_new_member(companion.id, companion.movement, companion.attack);
     if(record) {
         member.level = (uint8_t)(record & COMPANION_LEVEL_MASK);
-        member.perk_ranks = (uint8_t)(record >> 4);
-        member.hp = party_max_hp(member);
+        member.perk_ranks = (uint8_t)((record >> COMPANION_RANK_SHIFT) & COMPANION_RANK_MASK);
+        member.experience = (uint8_t)(record >> COMPANION_EXPERIENCE_SHIFT);
+    } else {
+        member.level = companion_first_level();
     }
+    member.hp = party_max_hp(member);
     return member;
 }
 } // namespace
@@ -89,7 +106,8 @@ RPG_NOINLINE bool party_dismiss(uint8_t index) {
     if(!party_can_dismiss(member) || !companion_find(member.id, companion))
         return false;
     game.flags.write_bits(companion.record, COMPANION_RECORD_BITS,
-                          (uint16_t)(member.level | member.perk_ranks << 4));
+                          (uint16_t)(member.level | (member.perk_ranks << COMPANION_RANK_SHIFT) |
+                                     (member.experience << COMPANION_EXPERIENCE_SHIFT)));
     companion_remove((uint8_t)(index - 1));
     --game.party.count;
     for(uint8_t i = index; i < game.party.count; ++i)
@@ -109,7 +127,9 @@ RPG_NOINLINE bool companion_enlist(NPC_ID id) {
        (id == NPC_JORY && !game.get_flag(FLAG_EXPLORER_THANKED)) ||
        (id == NPC_TAMSIN && !game.get_flag(FLAG_BRIDGE_BUILT)) ||
        (id == NPC_MATTHIAS && !game.get_flag(FLAG_FALLEN_NOTEBOOK)) ||
-       (id == NPC_VOSS && !game.get_flag(enemy_defeated_flag_at(VOSS_DUEL_SPAWN))))
+       (id == NPC_VOSS && !game.get_flag(enemy_defeated_flag_at(VOSS_DUEL_SPAWN))) ||
+       (id == NPC_ISOLDE &&
+        !(game.get_flag(FLAG_MOON_REPORTED) && game.get_flag(FLAG_WATCHMAN_REPORTED))))
         return false;
     game.party.members[game.party.count++] =
         companion_member(companion, game.flags.read_bits(companion.record, COMPANION_RECORD_BITS));

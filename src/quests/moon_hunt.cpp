@@ -30,6 +30,8 @@ RPG_NOINLINE static void offer_boots() {
 }
 
 // The hall of the carriers: Dunn gives a Pack Totem to whoever saw the wagon home, and then sells.
+// A traveler who has Isolde along hears her find the stop that the board does not name, once per
+// visit.
 RPG_NOINLINE static void keep_the_hall() {
     if(!equipment_owned(ITEM_PACK_TOTEM)) {
         dialog::moon_hunt::hall();
@@ -40,6 +42,8 @@ RPG_NOINLINE static void keep_the_hall() {
     } else {
         dialog::moon_hunt::hall_again();
     }
+    if(party_contains(NPC_ISOLDE) && game.transient_bits.set_flag(CARRIERS_BIT_UNMARKED_STOP))
+        dialog::moon_hunt::unmarked_stop();
     if(!equipment_owned(ITEM_TRAVELERS_BOOTS))
         offer_boots();
 }
@@ -53,8 +57,23 @@ void moon_hunt_dunn_talk() {
         dialog::moon_hunt::prices();
 }
 
+// Once the wagon is home and Garrick is, Isolde offers to travel, and the offer stands until she is
+// in the party. A full party gets the way to her room instead, for the day that a place opens. Her
+// room stays hers while she travels, and she returns to it when she is dismissed.
+RPG_NOINLINE static void offer_to_travel() {
+    if(game.party.count >= PARTY_CAPACITY) {
+        dialog::moon_hunt::recruit_full();
+    } else if(dialog::moon_hunt::recruit_offer()) {
+        dialog::moon_hunt::recruit_join();
+        party_recruit(NPC_ISOLDE);
+    } else {
+        dialog::moon_hunt::recruit_decline();
+    }
+}
+
 // Isolde, in the inn, in the order that her news came: the knife for the traveler who saw the
-// wagon home, then the blanket for the one who brought Garrick home, then the horn.
+// wagon home, then the blanket for the one who brought Garrick home, then the horn, and last the
+// offer to travel.
 void moon_hunt_isolde_talk() {
     if(game.get_flag(FLAG_MOON_REPORTED) && !equipment_owned(ITEM_PATHFINDERS_KNIFE)) {
         dialog::moon_hunt::knife();
@@ -67,7 +86,10 @@ void moon_hunt_isolde_talk() {
         sfx_play(SFX_CHEST_OPEN);
         dialog_show(dialog::moon_hunt::padded_shawl());
     } else if(game.get_flag(FLAG_MOON_REPORTED)) {
-        dialog::moon_hunt::knife_again();
+        if(game.get_flag(FLAG_WATCHMAN_REPORTED))
+            offer_to_travel();
+        else
+            dialog::moon_hunt::knife_again();
     } else if(game.get_flag(FLAG_MOON_STARTED)) {
         dialog::moon_hunt::waiting();
     } else if(!game.get_flag(FLAG_TROUBLE_REPORTED)) {
@@ -84,12 +106,16 @@ void moon_hunt_isolde_talk() {
     }
 }
 
+// Fenn gives the ribbon first, and afterward remarks on Isolde's absence if she has gone with the
+// traveler. A traveler who never asks her along hears the same lines from Fenn as ever.
 void moon_hunt_fenn_talk() {
     if(game.get_flag(FLAG_MOON_REPORTED) && !equipment_owned(ITEM_SURVIVORS_RIBBON)) {
         dialog::moon_hunt::ribbon();
         equipment_acquire(ITEM_SURVIVORS_RIBBON);
         sfx_play(SFX_CHEST_OPEN);
         dialog_show(dialog::moon_hunt::survivors_ribbon());
+    } else if(party_contains(NPC_ISOLDE)) {
+        dialog::moon_hunt::fenn_travels();
     } else if(game.get_flag(FLAG_MOON_REPORTED)) {
         dialog::moon_hunt::ribbon_again();
     } else {

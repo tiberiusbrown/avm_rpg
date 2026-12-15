@@ -186,7 +186,7 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Garrick | A watchman whom Bram sent to look into sightings near the old watchtower. Garrick was clawed in the leg and pinned there by a walking skeleton and a giant bat. Once home and mending, Garrick offers to help Alden look into the marks. Garrick fights with a charge and a long reach. |
 | Maren | The shopkeeper. |
 | Corwin | The innkeeper. |
-| Isolde | A guest at the inn who meant to stay one night, until the bridge closed. Once the bridge is open she hears a hunting horn on the south road, and sends a traveler to see who is blowing it. Her spare blanket and a pathfinder's knife go to whoever helps. |
+| Isolde | A guest at the inn who meant to stay one night, until the bridge closed. Once the bridge is open she hears a hunting horn on the south road, and sends a traveler to see who is blowing it. Her spare blanket and a pathfinder's knife go to whoever helps. Once the wagon and the watchman are both home, she offers to travel: she plans the way out before the way in, and in the carriers' hall she notices the stop that the board does not name. Dismissed, she returns to her room. |
 | Fenn | A restless guest who walked all day to get to the village. The trader on the south road is his cousin, and he ties a ribbon on the traveler who saved the wagon. |
 | Odile | A scholar at the inn, studying old writing. Their books speak of a shrine to the study of magic somewhere near the village, whose inscriptions ordinary light would not show. |
 | Tilda | Enjoys the beautiful days and watching the clouds in the square. |

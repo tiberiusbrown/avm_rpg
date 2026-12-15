@@ -108,7 +108,7 @@ means no identity.
 | `NPC_LIGHTS_OUT_CAVE_BOULDER` | 9 | Static object | `LightsOutCaveEntrance` until `FLAG_LIGHTS_OUT_CAVE_OPENED`, then `LightsOutCaveBoulderAside`. Unnamed; pushed with A (§7.3) |
 | `NPC_MAREN` | 10 | Fixed character | `ShopkeeperPost`, behind the shop counter. Keeps the shop (§4.4) |
 | `NPC_CORWIN` | 11 | Fixed character | `InnkeeperPost`, behind the inn counter. Keeps the inn (§4.4) |
-| `NPC_ISOLDE` | 12 | Fixed character, standing | `InnGuestStanding`, a guest room of the inn |
+| `NPC_ISOLDE` | 12 | Fixed character, standing, sprite row 12 | `InnGuestStanding`, the inn's first guest room. She asks for the Moon Hunt (§2.21) and may join once the wagon and Garrick are home. She returns to her room after dismissal, and her bed stays taken whether she is there or in the party |
 | `NPC_FENN` | 13 | Fixed character, wandering 16x16 pixels | `InnGuestWandering`, a guest room |
 | `NPC_ODILE` | 14 | Fixed character, route `InnGuestPace` | `InnGuestPacing`, a guest room |
 | `NPC_TILDA` | 15 | Fixed character, wandering 16x8 pixels | `TildaSquare` |
@@ -253,104 +253,109 @@ The world flag indices are for save format 50.
 | 111 | `FLAG_RUINS_SEEN` | Victory over the slime at the ruin | Garrick moves beside the bridge; requires `GARRICK_AT_RUINS` |
 | 112 | `FLAG_WATCHMAN_REPORTED` | Bram's conversation after the ruin | Completes the quest; Garrick goes home and may join; requires `RUINS_SEEN` |
 | 113 | `FLAG_SOUTH_ROAD_CHEST_LOOTED` | Opening the countryside's chest | The chest stays open and empty; requires `TROUBLE_REPORTED` |
-| 114–125 | `FLAG_GARRICK_RECORD_FIRST` + 0–11 | `party_dismiss`; cleared by `party_recruit` | Garrick's level and perk ranks while out of the party (§5.1) |
-| 126–137 | `FLAG_BRENNA_RECORD_FIRST` + 0–11 | `party_dismiss`; cleared by `party_recruit` | Brenna's level and perk ranks while out of the party (§5.1) |
-| 138–153 | `FLAG_ENEMY_EXTRA_FIRST` + 0–15 | Victory against an authored map enemy | Defeat slots for spawn indices 16–31, cleared by The World Remembers for repeatable encounters |
-| 154 | `FLAG_RUNIC_CAVE_SOLVED` | The royal sarcophagus finishes a slide over both destination runes | Locks the blocks and opens the treasure gate permanently |
-| 155 | `FLAG_RUNIC_CAVE_LOOTED` | Opening the runic cave chest | The chest stays open and empty |
-| 156 | `FLAG_BARN_HATCH_REVEALED` | The barn crate completes its slide | The crate stays aside and the way down stays open |
-| 157 | `FLAG_BARN_CELLAR_SHORTCUT` | Stepping on the cellar's plate | The plate stays down and the shortcut gate stays retracted |
-| 158 | `FLAG_MINE_QUEST_STARTED` | Accepting Brenna's request (`quest_start`) | Clear the Mine active until `FLAG_MINE_QUEST_REPORTED` |
-| 159 | `FLAG_MINE_QUEST_REPORTED` | Telling Brenna that the mine is clear | Completes the quest; requires `MINE_QUEST_STARTED` |
-| 160 | `FLAG_MINE_GOBLIN_CHEST_LOOTED` | Opening the chest in the goblins' nook | The chest stays open and empty; opens only once the goblins' defeat flag is set |
-| 161 | `FLAG_MINE_LIGHTS_OUT_SOLVED` | All sixteen plates of the mine's lights-out board down at once | Opens the side gate and locks the board (§7.13) |
-| 162 | `FLAG_MINE_LIGHTS_OUT_LOOTED` | Opening the chest behind the side gate | The chest stays open and empty |
-| 163 | `FLAG_MINE_SHORTCUT` | Stepping on the plate of the rats' chamber | The plate stays down and the shortcut gate stays open |
-| 164–171 | `FLAG_ENEMY_LATE_FIRST` + 0–7 | Victory against an authored map enemy | Defeat slots for spawn indices 32–39, after the mine's flags. The rats' group is spawn 32 (bit 164), the sunken hall's spiders are spawns 33 and 34 (bits 165 and 166), the duel with Voss is spawn 35 (bit 167), which is the record that Voss was beaten (§6.5), the meadow mark is spawn 36 (bit 168), the ruin slime is spawn 37 (bit 169), and the cellar slime and eye are spawns 38 and 39 (bits 170 and 171) |
-| 172 | `FLAG_EXPLORER_STARTED` | Nessa's request (`quest_start`) | The Lost Explorer active; shows and opens the way into the sunken hall; moves Nessa back to the barn |
-| 173 | `FLAG_SUNKEN_BLOCKS_SOLVED` | The push that sets the third block on a seal | Opens the block chamber's gate and holds the blocks on their seals; requires `EXPLORER_STARTED` |
-| 174 | `FLAG_SUNKEN_LIGHT_SOLVED` | The turn or push that lights both crystals | Opens the light chamber's gate and holds the mirrors and shutters; requires `SUNKEN_BLOCKS_SOLVED` |
-| 175 | `FLAG_EXPLORER_FREED` | The step that makes the plates' pattern | Opens the cell and both gates of the way back, and locks the plates; requires `SUNKEN_LIGHT_SOLVED` |
-| 176 | `FLAG_EXPLORER_THANKED` | Jory's thanks outside the cell | Moves Jory home; Jory may join; requires `EXPLORER_FREED` |
-| 177 | `FLAG_EXPLORER_REPORTED` | Telling Nessa that Jory is safe | Completes the quest; requires `EXPLORER_THANKED` |
-| 178 | `FLAG_SUNKEN_CHEST_LOOTED` | Opening the chest in the cell | The chest stays open and empty; requires `EXPLORER_FREED` |
-| 179–190 | `FLAG_JORY_RECORD_FIRST` + 0–11 | `party_dismiss`; cleared by `party_recruit` | Jory's level and perk ranks while out of the party (§5.1) |
-| 191 | `FLAG_COLD_IRON_STARTED` | Accepting Ulf's request (`quest_start`) | Cold Iron active until `FLAG_COLD_IRON_REPORTED`; lets Tobin hand over the ore |
-| 192 | `FLAG_COLD_IRON_ORE` | Tobin hands over the cold iron ore | The ore is in hand; requires `COLD_IRON_STARTED` |
-| 193 | `FLAG_COLD_IRON_REPORTED` | Ulf forges the Iron Fang from the ore | Completes the quest; requires `COLD_IRON_ORE` |
-| 194 | `FLAG_VOSS_MET` | The first conversation with Voss | Later conversations skip his introduction |
-| 195–206 | `FLAG_VOSS_RECORD_FIRST` + 0–11 | `party_dismiss`; cleared by `party_recruit` | Voss's level and perk ranks while out of the party (§5.1) |
-| 207 | `FLAG_RUBBINGS_STARTED` | Accepting Edda's paper (`quest_start`) | Rubbings active until `FLAG_RUBBINGS_REPORTED`; the marks take copies; the creatures of the meadow mark appear |
-| 208 | `FLAG_RUBBED_EAST` | The rubbing scene at the mark in the meadow north of Stonehaven ends | The mark is copied; requires `RUBBINGS_STARTED` |
-| 209 | `FLAG_RUBBED_OAK` | The rubbing scene at the mark by the great oak ends | As above |
-| 210 | `FLAG_RUBBED_QUARRY` | The rubbing scene at the mark on the quarry's terrace ends | As above |
-| 211 | `FLAG_RUBBED_RUINS` | The rubbing scene at the mark among the ruin's stones ends | As above |
-| 212 | `FLAG_RUBBINGS_SHOWN` | Edda reads the four copies against her register | Requires all four copies |
-| 213 | `FLAG_RUBBINGS_REPORTED` | Brother Anselm reads them | Requires `RUBBINGS_SHOWN`. Completes Rubbings and starts The Fallen Brother |
-| 214 | `FLAG_CUTSCENE_PENDING` | A mark's handler, Ulf's forge conversation or Anselm's reward conversation | The exploration loop plays the scene of the traveler's area, and `story_cutscene_played` clears it (§2.4) |
-| 215 | `FLAG_COLD_IRON_FORGED` | The forging scene ends or is skipped | The fang waits in Ulf's hand; requires `COLD_IRON_ORE`; `COLD_IRON_REPORTED` requires it |
-| 216 | `FLAG_READER_STARTED` | Bram's request after the Watchman's report (`quest_start`) | The Reader of Marks active until `FLAG_READER_REPORTED`; the townspeople of Stonehaven name someone |
-| 217 | `FLAG_READER_ODILE` | Pell names Odile, while asking | The marker leads to the inn; requires `READER_STARTED` |
-| 218 | `FLAG_READER_EDDA` | A townsperson, Odile or the notice names Edda, while asking | The marker leads to the Archive and replaces Odile's; requires `READER_STARTED` |
-| 219 | `FLAG_READER_REPORTED` | The first conversation with Edda | Completes the quest; requires `READER_STARTED` |
-| 220 | `FLAG_FALLEN_OSWIN` | Oswin names the stolen book | Requires `RUBBINGS_REPORTED` |
-| 221 | `FLAG_FALLEN_CLUE` | Matthias recalls the footsteps | Requires `FALLEN_OSWIN` |
-| 222 | `FLAG_FALLEN_STAIR` | Examine the scratches | Requires `FALLEN_CLUE` |
-| 223 | `FLAG_FALLEN_LIT` | Light the desk lock | Requires `FALLEN_STAIR` |
-| 224 | `FLAG_FALLEN_NOTEBOOK` | Read the notebook | Requires `FALLEN_LIT`. Enables Matthias's recruitment and dismissal record |
-| 225 | `FLAG_FALLEN_REPORTED` | Anselm identifies Venlor | Requires `FALLEN_NOTEBOOK`. Completes The Fallen Brother and starts Beneath Stonehaven |
-| 226–237 | `FLAG_MATTHIAS_RECORD_FIRST` + 0–11 | Dismiss Matthias | Level and perk ranks (§5.1). Recruiting him clears the record |
-| 238 | `FLAG_ARCHIVE_OPEN` | Ask Edda for the map | Requires `FALLEN_REPORTED`. Opens the vault |
-| 239 | `FLAG_ARCHIVE_RECEIPT` | Search the vault case | Requires `ARCHIVE_OPEN`. Iven accepts the receipt |
-| 240 | `FLAG_UNDERCROFT_KEY` | Give Iven the receipt | Requires `ARCHIVE_RECEIPT`. Opens the armory door |
-| 241 | `FLAG_SOUTH_GATE_WEDGED` | Finish the first slide | Requires `UNDERCROFT_KEY` |
-| 242 | `FLAG_NORTH_GATE_WEDGED` | Finish the second slide | Requires `SOUTH_GATE_WEDGED`. Both encounters become available |
-| 243 | `FLAG_SEAL_MAP` | Open the storeroom case | Requires both victories. Retracts the spikes |
-| 244 | `FLAG_SEAL_MAP_READ` | Show Edda the map | Completes Beneath Stonehaven, activates both §2.14 and §2.15, and selects The Fifth Seal. Requires `SEAL_MAP` |
-| 245–252 | `FLAG_ENEMY_KEEP_FIRST` + 0–7 | Defeat slots for spawns 40–47 | Bits 245 and 246 require `NORTH_GATE_WEDGED`. Bit 247 requires `SEAL_MAP_READ`. Bits 248 and 249 are the old mine groups. Bit 250 is `FLAG_VENLOR_KEY`, the King Slime victory, and requires `HOLLOW_SHORTCUT`. Bit 251 is `FLAG_LANE_CLEAR` and requires `BRAM_WARNED`. Bit 252 is `FLAG_WAVE_HELD` and requires `ROOK_SAFE` |
-| 253 | `FLAG_SELLA_MET` | Talk to Sella or go straight to the torch | Requires `SEAL_MAP_READ`. Moves Sella to the mine |
-| 254 | `FLAG_MINE_STAIR` | Lift the right torch | Requires `SELLA_MET`. Reveals the stair |
-| 255 | `FLAG_BRIDGE_ACCEPTED` | Accept at either bank | Requires `SEAL_MAP_READ` |
-| 256–259 | `FLAG_NORTH_RUNNER`, `FLAG_SOUTH_RUNNER` | Two bits each, 0–2 pushes | Nonzero requires acceptance and bit 247 |
-| 260 | `FLAG_HAULING_LINE` | Take the line in the punt | Requires both runners at 2. Locks the lever |
-| 261 | `FLAG_LINE_LOOPED` | Use the post | Requires the line |
-| 262–263 | `FLAG_DECK_LENGTH` | Windlass, 0–3 sections | Nonzero requires the loop |
-| 264 | `FLAG_BRIDGE_BUILT` | Speak to Tamsin after crossing | Requires length 3. Enables recruitment |
-| 265–276 | `FLAG_TAMSIN_RECORD_FIRST` + 0–11 | Dismiss Tamsin | Requires the completed bridge. Recruitment clears her record |
-| 277 | `FLAG_PUNT_RETURN` | Row east from the bell | Requires acceptance. Clears when Tamsin rows back or the job ends |
-| 278 | `FLAG_MINE_POINTS` | Set the points east | Requires `MINE_STAIR` |
-| 279 | `FLAG_TIMBER_BROKEN` | Cart hits the barricade | Requires `MINE_POINTS` |
-| 280 | `FLAG_MINE_DRAINED` | Open the sluice | Requires `TIMBER_BROKEN` |
-| 281 | `FLAG_HOLLOW_SHORTCUT` | Reach the west bank | Requires `MINE_DRAINED` |
-| 282 | `FLAG_BRAM_WARNED` | Warn Bram | Requires `VENLOR_KEY`. Completes §2.16 and starts §2.17 |
-| 283 | `FLAG_GIANT_DEFEATED` | Defeat spawn 48 | Requires `WAVE_HELD` |
-| 284 | `FLAG_ROOK_SAFE` | Rescue Rook | Requires `LANE_CLEAR` |
-| 285 | `FLAG_EDDA_PLAN` | Speak to Edda on the bank | Requires `GIANT_DEFEATED`. Starts §2.18 |
-| 286–291 | `FLAG_WEST_IDOL`, `FLAG_EAST_IDOL`, `FLAG_SOUTH_IDOL` | Two bits each for clockwise turns from south | Any turns require `VENLOR_OPEN`. Solved at 3, 1, 2 respectively |
-| 292 | `FLAG_ROYAL_CHEST` | Open the treasury chest | Requires the solved statues |
-| 293 | `FLAG_BANQUET_CLEAR` | Defeat spawn 49 | Requires the solved statues |
-| 294 | `FLAG_CELLS_CLEAR` | Defeat spawn 50 | Requires `BANQUET_CLEAR` |
-| 295–298 | `FLAG_FIRST_SUMMONS`, `FLAG_SECOND_SUMMONS`, `FLAG_MALREC_BEATEN`, `FLAG_DRAGON_BEATEN` | Defeat spawns 51–54 | Each requires the preceding victory starting with `CELLS_CLEAR` |
-| 299 | `FLAG_CIRCLE_BROKEN` | Break the circle | Requires `DRAGON_BEATEN`. Starts the walk home |
-| 300 | `FLAG_ABBEY_CUSTODY` | Send Malrec to the abbey | Requires `CIRCLE_BROKEN`. Clear after the choice means Stonehaven |
-| 301 | `FLAG_PIE` | Talk to Eliza at home | Requires `CIRCLE_BROKEN`. Completes §2.18 |
-| 302 | `FLAG_VENLOR_OPEN` | Unlock Venlor's keep | Requires `EDDA_PLAN` |
-| 303 | `FLAG_CAMP_TRACKS` | Inspect the camp remains, either set of prints, or the stump without Garrick in the party | Pending account at home (§7.9). Clears when Garrick tells it |
-| 304 | `FLAG_CHAINS_STARTED` | Say yes to Hale's request (`quest_start`) | Starts §2.19. Lets the hoist take the traveler down |
-| 305 | `FLAG_CHAINS_CLEAR` | Defeat spawn 55, the goblins below the lift: this is its defeat bit | Requires `CHAINS_STARTED`. Asks for `CUTSCENE_CHAINS_REUNION` |
-| 306 | `FLAG_CHAINS_REPORTED` | Hale gives the traveler the apron | Requires `CHAINS_CLEAR`. Completes §2.19 |
-| 307 | `FLAG_MIRROR_STARTED` | Say yes to Petra's request (`quest_start`) | Starts §2.20. Lets the glass of the abandoned house carry the traveler in |
-| 308 | `FLAG_MIRROR_SOLVED` | Light both crystals of the mirror room | Requires `MIRROR_STARTED`. Holds the room in its solving arrangement for good, and asks for `CUTSCENE_MIRROR` |
-| 309 | `FLAG_MIRROR_REPORTED` | Petra gives the traveler the robe | Requires `MIRROR_SOLVED`. Completes §2.20 |
-| 310 | `FLAG_MOON_STARTED` | Say yes to Isolde, or let the scene at the wagon start the quest | Starts §2.21 |
-| 311 | `FLAG_MOON_CLEAR` | Defeat spawn 56, the wolves at the wagon: this is its defeat bit | Requires `MOON_STARTED` |
-| 312 | `FLAG_MOON_REPORTED` | Dunn thanks the traveler | Requires `MOON_CLEAR`. Completes §2.21, opens the carriers' hall, and takes the wagon off the road |
+| 114–129 | `FLAG_GARRICK_RECORD_FIRST` + 0–15 | `party_dismiss`; cleared by `party_recruit` | Garrick's level, perk ranks and experience while out of the party (§5.1) |
+| 130–145 | `FLAG_BRENNA_RECORD_FIRST` + 0–15 | `party_dismiss`; cleared by `party_recruit` | Brenna's level, perk ranks and experience while out of the party (§5.1) |
+| 146–161 | `FLAG_ENEMY_EXTRA_FIRST` + 0–15 | Victory against an authored map enemy | Defeat slots for spawn indices 16–31, cleared by The World Remembers for repeatable encounters |
+| 162 | `FLAG_RUNIC_CAVE_SOLVED` | The royal sarcophagus finishes a slide over both destination runes | Locks the blocks and opens the treasure gate permanently |
+| 163 | `FLAG_RUNIC_CAVE_LOOTED` | Opening the runic cave chest | The chest stays open and empty |
+| 164 | `FLAG_BARN_HATCH_REVEALED` | The barn crate completes its slide | The crate stays aside and the way down stays open |
+| 165 | `FLAG_BARN_CELLAR_SHORTCUT` | Stepping on the cellar's plate | The plate stays down and the shortcut gate stays retracted |
+| 166 | `FLAG_MINE_QUEST_STARTED` | Accepting Brenna's request (`quest_start`) | Clear the Mine active until `FLAG_MINE_QUEST_REPORTED` |
+| 167 | `FLAG_MINE_QUEST_REPORTED` | Telling Brenna that the mine is clear | Completes the quest; requires `MINE_QUEST_STARTED` |
+| 168 | `FLAG_MINE_GOBLIN_CHEST_LOOTED` | Opening the chest in the goblins' nook | The chest stays open and empty; opens only once the goblins' defeat flag is set |
+| 169 | `FLAG_MINE_LIGHTS_OUT_SOLVED` | All sixteen plates of the mine's lights-out board down at once | Opens the side gate and locks the board (§7.13) |
+| 170 | `FLAG_MINE_LIGHTS_OUT_LOOTED` | Opening the chest behind the side gate | The chest stays open and empty |
+| 171 | `FLAG_MINE_SHORTCUT` | Stepping on the plate of the rats' chamber | The plate stays down and the shortcut gate stays open |
+| 172–179 | `FLAG_ENEMY_LATE_FIRST` + 0–7 | Victory against an authored map enemy | Defeat slots for spawn indices 32–39, after the mine's flags. The rats' group is spawn 32 (bit 172), the sunken hall's spiders are spawns 33 and 34 (bits 173 and 174), the duel with Voss is spawn 35 (bit 175), which is the record that Voss was beaten (§6.5), the meadow mark is spawn 36 (bit 176), the ruin slime is spawn 37 (bit 177), and the cellar slime and eye are spawns 38 and 39 (bits 178 and 179) |
+| 180 | `FLAG_EXPLORER_STARTED` | Nessa's request (`quest_start`) | The Lost Explorer active; shows and opens the way into the sunken hall; moves Nessa back to the barn |
+| 181 | `FLAG_SUNKEN_BLOCKS_SOLVED` | The push that sets the third block on a seal | Opens the block chamber's gate and holds the blocks on their seals; requires `EXPLORER_STARTED` |
+| 182 | `FLAG_SUNKEN_LIGHT_SOLVED` | The turn or push that lights both crystals | Opens the light chamber's gate and holds the mirrors and shutters; requires `SUNKEN_BLOCKS_SOLVED` |
+| 183 | `FLAG_EXPLORER_FREED` | The step that makes the plates' pattern | Opens the cell and both gates of the way back, and locks the plates; requires `SUNKEN_LIGHT_SOLVED` |
+| 184 | `FLAG_EXPLORER_THANKED` | Jory's thanks outside the cell | Moves Jory home; Jory may join; requires `EXPLORER_FREED` |
+| 185 | `FLAG_EXPLORER_REPORTED` | Telling Nessa that Jory is safe | Completes the quest; requires `EXPLORER_THANKED` |
+| 186 | `FLAG_SUNKEN_CHEST_LOOTED` | Opening the chest in the cell | The chest stays open and empty; requires `EXPLORER_FREED` |
+| 187–202 | `FLAG_JORY_RECORD_FIRST` + 0–15 | `party_dismiss`; cleared by `party_recruit` | Jory's level, perk ranks and experience while out of the party (§5.1) |
+| 203 | `FLAG_COLD_IRON_STARTED` | Accepting Ulf's request (`quest_start`) | Cold Iron active until `FLAG_COLD_IRON_REPORTED`; lets Tobin hand over the ore |
+| 204 | `FLAG_COLD_IRON_ORE` | Tobin hands over the cold iron ore | The ore is in hand; requires `COLD_IRON_STARTED` |
+| 205 | `FLAG_COLD_IRON_REPORTED` | Ulf forges the Iron Fang from the ore | Completes the quest; requires `COLD_IRON_ORE` |
+| 206 | `FLAG_VOSS_MET` | The first conversation with Voss | Later conversations skip his introduction |
+| 207–222 | `FLAG_VOSS_RECORD_FIRST` + 0–15 | `party_dismiss`; cleared by `party_recruit` | Voss's level, perk ranks and experience while out of the party (§5.1) |
+| 223 | `FLAG_RUBBINGS_STARTED` | Accepting Edda's paper (`quest_start`) | Rubbings active until `FLAG_RUBBINGS_REPORTED`; the marks take copies; the creatures of the meadow mark appear |
+| 224 | `FLAG_RUBBED_EAST` | The rubbing scene at the mark in the meadow north of Stonehaven ends | The mark is copied; requires `RUBBINGS_STARTED` |
+| 225 | `FLAG_RUBBED_OAK` | The rubbing scene at the mark by the great oak ends | As above |
+| 226 | `FLAG_RUBBED_QUARRY` | The rubbing scene at the mark on the quarry's terrace ends | As above |
+| 227 | `FLAG_RUBBED_RUINS` | The rubbing scene at the mark among the ruin's stones ends | As above |
+| 228 | `FLAG_RUBBINGS_SHOWN` | Edda reads the four copies against her register | Requires all four copies |
+| 229 | `FLAG_RUBBINGS_REPORTED` | Brother Anselm reads them | Requires `RUBBINGS_SHOWN`. Completes Rubbings and starts The Fallen Brother |
+| 230 | `FLAG_CUTSCENE_PENDING` | A mark's handler, Ulf's forge conversation or Anselm's reward conversation | The exploration loop plays the scene of the traveler's area, and `story_cutscene_played` clears it (§2.4) |
+| 231 | `FLAG_COLD_IRON_FORGED` | The forging scene ends or is skipped | The fang waits in Ulf's hand; requires `COLD_IRON_ORE`; `COLD_IRON_REPORTED` requires it |
+| 232 | `FLAG_READER_STARTED` | Bram's request after the Watchman's report (`quest_start`) | The Reader of Marks active until `FLAG_READER_REPORTED`; the townspeople of Stonehaven name someone |
+| 233 | `FLAG_READER_ODILE` | Pell names Odile, while asking | The marker leads to the inn; requires `READER_STARTED` |
+| 234 | `FLAG_READER_EDDA` | A townsperson, Odile or the notice names Edda, while asking | The marker leads to the Archive and replaces Odile's; requires `READER_STARTED` |
+| 235 | `FLAG_READER_REPORTED` | The first conversation with Edda | Completes the quest; requires `READER_STARTED` |
+| 236 | `FLAG_FALLEN_OSWIN` | Oswin names the stolen book | Requires `RUBBINGS_REPORTED` |
+| 237 | `FLAG_FALLEN_CLUE` | Matthias recalls the footsteps | Requires `FALLEN_OSWIN` |
+| 238 | `FLAG_FALLEN_STAIR` | Examine the scratches | Requires `FALLEN_CLUE` |
+| 239 | `FLAG_FALLEN_LIT` | Light the desk lock | Requires `FALLEN_STAIR` |
+| 240 | `FLAG_FALLEN_NOTEBOOK` | Read the notebook | Requires `FALLEN_LIT`. Enables Matthias's recruitment and dismissal record |
+| 241 | `FLAG_FALLEN_REPORTED` | Anselm identifies Venlor | Requires `FALLEN_NOTEBOOK`. Completes The Fallen Brother and starts Beneath Stonehaven |
+| 242–257 | `FLAG_MATTHIAS_RECORD_FIRST` + 0–15 | Dismiss Matthias | Level, perk ranks and experience (§5.1). Recruiting him clears the record |
+| 258 | `FLAG_ARCHIVE_OPEN` | Ask Edda for the map | Requires `FALLEN_REPORTED`. Opens the vault |
+| 259 | `FLAG_ARCHIVE_RECEIPT` | Search the vault case | Requires `ARCHIVE_OPEN`. Iven accepts the receipt |
+| 260 | `FLAG_UNDERCROFT_KEY` | Give Iven the receipt | Requires `ARCHIVE_RECEIPT`. Opens the armory door |
+| 261 | `FLAG_SOUTH_GATE_WEDGED` | Finish the first slide | Requires `UNDERCROFT_KEY` |
+| 262 | `FLAG_NORTH_GATE_WEDGED` | Finish the second slide | Requires `SOUTH_GATE_WEDGED`. Both encounters become available |
+| 263 | `FLAG_SEAL_MAP` | Open the storeroom case | Requires both victories. Retracts the spikes |
+| 264 | `FLAG_SEAL_MAP_READ` | Show Edda the map | Completes Beneath Stonehaven, activates both §2.14 and §2.15, and selects The Fifth Seal. Requires `SEAL_MAP` |
+| 265–272 | `FLAG_ENEMY_KEEP_FIRST` + 0–7 | Defeat slots for spawns 40–47 | Bits 265 and 266 require `NORTH_GATE_WEDGED`. Bit 267 requires `SEAL_MAP_READ`. Bits 268 and 269 are the old mine groups. Bit 270 is `FLAG_VENLOR_KEY`, the King Slime victory, and requires `HOLLOW_SHORTCUT`. Bit 271 is `FLAG_LANE_CLEAR` and requires `BRAM_WARNED`. Bit 272 is `FLAG_WAVE_HELD` and requires `ROOK_SAFE` |
+| 273 | `FLAG_SELLA_MET` | Talk to Sella or go straight to the torch | Requires `SEAL_MAP_READ`. Moves Sella to the mine |
+| 274 | `FLAG_MINE_STAIR` | Lift the right torch | Requires `SELLA_MET`. Reveals the stair |
+| 275 | `FLAG_BRIDGE_ACCEPTED` | Accept at either bank | Requires `SEAL_MAP_READ` |
+| 276–279 | `FLAG_NORTH_RUNNER`, `FLAG_SOUTH_RUNNER` | Two bits each, 0–2 pushes | Nonzero requires acceptance and bit 267 |
+| 280 | `FLAG_HAULING_LINE` | Take the line in the punt | Requires both runners at 2. Locks the lever |
+| 281 | `FLAG_LINE_LOOPED` | Use the post | Requires the line |
+| 282–283 | `FLAG_DECK_LENGTH` | Windlass, 0–3 sections | Nonzero requires the loop |
+| 284 | `FLAG_BRIDGE_BUILT` | Speak to Tamsin after crossing | Requires length 3. Enables recruitment |
+| 285–300 | `FLAG_TAMSIN_RECORD_FIRST` + 0–15 | Dismiss Tamsin | Requires the completed bridge. Recruitment clears her record |
+| 301 | `FLAG_PUNT_RETURN` | Row east from the bell | Requires acceptance. Clears when Tamsin rows back or the job ends |
+| 302 | `FLAG_MINE_POINTS` | Set the points east | Requires `MINE_STAIR` |
+| 303 | `FLAG_TIMBER_BROKEN` | Cart hits the barricade | Requires `MINE_POINTS` |
+| 304 | `FLAG_MINE_DRAINED` | Open the sluice | Requires `TIMBER_BROKEN` |
+| 305 | `FLAG_HOLLOW_SHORTCUT` | Reach the west bank | Requires `MINE_DRAINED` |
+| 306 | `FLAG_BRAM_WARNED` | Warn Bram | Requires `VENLOR_KEY`. Completes §2.16 and starts §2.17 |
+| 307 | `FLAG_GIANT_DEFEATED` | Defeat spawn 48 | Requires `WAVE_HELD` |
+| 308 | `FLAG_ROOK_SAFE` | Rescue Rook | Requires `LANE_CLEAR` |
+| 309 | `FLAG_EDDA_PLAN` | Speak to Edda on the bank | Requires `GIANT_DEFEATED`. Starts §2.18 |
+| 310–315 | `FLAG_WEST_IDOL`, `FLAG_EAST_IDOL`, `FLAG_SOUTH_IDOL` | Two bits each for clockwise turns from south | Any turns require `VENLOR_OPEN`. Solved at 3, 1, 2 respectively |
+| 316 | `FLAG_ROYAL_CHEST` | Open the treasury chest | Requires the solved statues |
+| 317 | `FLAG_BANQUET_CLEAR` | Defeat spawn 49 | Requires the solved statues |
+| 318 | `FLAG_CELLS_CLEAR` | Defeat spawn 50 | Requires `BANQUET_CLEAR` |
+| 319–322 | `FLAG_FIRST_SUMMONS`, `FLAG_SECOND_SUMMONS`, `FLAG_MALREC_BEATEN`, `FLAG_DRAGON_BEATEN` | Defeat spawns 51–54 | Each requires the preceding victory starting with `CELLS_CLEAR` |
+| 323 | `FLAG_CIRCLE_BROKEN` | Break the circle | Requires `DRAGON_BEATEN`. Starts the walk home |
+| 324 | `FLAG_ABBEY_CUSTODY` | Send Malrec to the abbey | Requires `CIRCLE_BROKEN`. Clear after the choice means Stonehaven |
+| 325 | `FLAG_PIE` | Talk to Eliza at home | Requires `CIRCLE_BROKEN`. Completes §2.18 |
+| 326 | `FLAG_VENLOR_OPEN` | Unlock Venlor's keep | Requires `EDDA_PLAN` |
+| 327 | `FLAG_CAMP_TRACKS` | Inspect the camp remains, either set of prints, or the stump without Garrick in the party | Pending account at home (§7.9). Clears when Garrick tells it |
+| 328 | `FLAG_CHAINS_STARTED` | Say yes to Hale's request (`quest_start`) | Starts §2.19. Lets the hoist take the traveler down |
+| 329 | `FLAG_CHAINS_CLEAR` | Defeat spawn 55, the goblins below the lift: this is its defeat bit | Requires `CHAINS_STARTED`. Asks for `CUTSCENE_CHAINS_REUNION` |
+| 330 | `FLAG_CHAINS_REPORTED` | Hale gives the traveler the apron | Requires `CHAINS_CLEAR`. Completes §2.19 |
+| 331 | `FLAG_MIRROR_STARTED` | Say yes to Petra's request (`quest_start`) | Starts §2.20. Lets the glass of the abandoned house carry the traveler in |
+| 332 | `FLAG_MIRROR_SOLVED` | Light both crystals of the mirror room | Requires `MIRROR_STARTED`. Holds the room in its solving arrangement for good, and asks for `CUTSCENE_MIRROR` |
+| 333 | `FLAG_MIRROR_REPORTED` | Petra gives the traveler the robe | Requires `MIRROR_SOLVED`. Completes §2.20 |
+| 334 | `FLAG_MOON_STARTED` | Say yes to Isolde, or let the scene at the wagon start the quest | Starts §2.21 |
+| 335 | `FLAG_MOON_CLEAR` | Defeat spawn 56, the wolves at the wagon: this is its defeat bit | Requires `MOON_STARTED` |
+| 336 | `FLAG_MOON_REPORTED` | Dunn thanks the traveler | Requires `MOON_CLEAR`. Completes §2.21, opens the carriers' hall, and takes the wagon off the road |
+| 337–352 | `FLAG_ISOLDE_RECORD_FIRST` + 0–15 | `party_dismiss`; cleared by `party_recruit` | Isolde's level, perk ranks and experience while out of the party (§5.1). She may join once `MOON_REPORTED` and `WATCHMAN_REPORTED` are both set |
 
-`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 138`,
-`FLAG_ENEMY_LATE_FIRST = 164`, and `FLAG_COUNT = 313`. The flag set occupies 40 bytes.
-Bit 303 was required to be zero in earlier version 50 saves. Those load with no account pending.
+`FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 146`,
+`FLAG_ENEMY_LATE_FIRST = 172`, and `FLAG_COUNT = 353`. The flag set occupies 45 bytes.
+`FlagSet::read_bits` and `write_bits` (runs of up to 16 flags, such as the companion records) work on
+whole bytes: a call costs the same at any width, where a call of `get_flag` for each bit cost about
+1,400 guest cycles a bit and put the load of a save past the transition budget. Bits past the end of
+the set stay clear and read as zero, and `tests/test_flags.cpp` holds both to a bit-by-bit reference.
+Bit 327 was required to be zero in earlier version 50 saves. Those load with no account pending.
 An earlier build will reject a save while this bit is set.
-The mine's skeleton, goblins, and rats are spawns 30, 31, and 32 (bits 152, 153, and 164).
+The mine's skeleton, goblins, and rats are spawns 30, 31, and 32 (bits 160, 161, and 172).
 Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 the Stone Guardian's (§6.3).
 
 ### 1.5 Saved fields and transient state
@@ -398,7 +403,7 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current development format, 50. Earlier saves are rejected. Venlor adds two flag bytes (333 saved bytes). The Chains Below adds a third: three flags, the defeat slot of spawn 55 and `NPC_MARIT`, which moves every enemy identity up by one (334 saved bytes). The version stays 50, because the format is still in development: the changed byte count rejects a save from before. The cooper, the apothecary and the scholar of Stonehaven (`NPC_NIM`, `NPC_ALYS`, `NPC_ORRIN`) move every enemy identity up by three more and add no saved byte: they are fixed characters with no record, flag or defeat slot, so the record stays 334 bytes and the version stays 50. The Hungry Mirror and the Moon Hunt add six flags, which widen the flag set to a fortieth byte, the defeat slot of spawn 56 and two more fixed characters (`NPC_MIRRA`, `NPC_DUNN`), which move every enemy identity up by two (335 saved bytes). The version stays 50 again.
+  current development format, 50. Earlier saves are rejected. Venlor adds two flag bytes (333 saved bytes). The Chains Below adds a third: three flags, the defeat slot of spawn 55 and `NPC_MARIT`, which moves every enemy identity up by one (334 saved bytes). The version stays 50, because the format is still in development: the changed byte count rejects a save from before. The cooper, the apothecary and the scholar of Stonehaven (`NPC_NIM`, `NPC_ALYS`, `NPC_ORRIN`) move every enemy identity up by three more and add no saved byte: they are fixed characters with no record, flag or defeat slot, so the record stays 334 bytes and the version stays 50. The Hungry Mirror and the Moon Hunt add six flags, which widen the flag set to a fortieth byte, the defeat slot of spawn 56 and two more fixed characters (`NPC_MIRRA`, `NPC_DUNN`), which move every enemy identity up by two (335 saved bytes). The version stays 50 again. Isolde's record and the experience that every record now keeps widen each of the seven companion records from 12 to 16 bits: the flag set grows from 313 to 353 bits, a fortieth to a forty-fifth byte (340 saved bytes), and every flag after Garrick's record moves up by four for each record before it. The version stays 50 a third time.
   In format 49 the defense used two reserved
   defeat slots and three spare bits. In format 48, the five mine flags grew the
   record to 331 bytes. The three mine encounters used reserved defeat slots. In format 47,
@@ -685,7 +690,7 @@ the ruin waits for the traveler out of sight.
 - **Reward:** 15 XP per party member and 30 G, once; Garrick as an optional companion; the lead
   that someone in Stonehaven may know of the monuments (Journal summary), which Bram and Garrick
   give as "southeast along the south road". The next quest is The Reader of Marks (§2.11).
-- **Save compatibility:** Spawn 37 uses reserved bit 169. Its defeat requires `RUINS_SEEN`.
+- **Save compatibility:** Spawn 37 uses reserved bit 177. Its defeat requires `RUINS_SEEN`.
   The reverse implication is unnecessary because the scene can precede combat.
 - **Invariants:** `WATCHMAN_REPORTED => RUINS_SEEN => GARRICK_AT_RUINS => GARRICK_LEADING =>
   (GARRICK_FOUND` and tower defeated`) => WATCHMAN_STARTED => TROUBLE_REPORTED`; the tower's two
@@ -1170,7 +1175,7 @@ Logic: `src/quests/moon_hunt.cpp`, `src/logic/cutscene_moon.cpp`, `src/logic/sou
 `assets/dialog/moon_hunt.md`. Giver: Isolde, at the inn, once the bridge is open
 (`FLAG_TROUBLE_REPORTED`), though a traveler who finds the wagon first is started on the quest by
 the scene. The trader is `NPC_DUNN`. The wolves never speak. The fight is an actorless encounter
-(spawn 56, §6.3).
+(spawn 56, §6.3). Isolde can then join the party (§5.1), but nothing in the quest needs her to.
 
 The trader's wagon, its torn pennants, and its flags are painted into `AREA_OUTDOOR` at `MoonWagon`
 (35, 45), on the south road below the fork, so that the scene (which runs no handlers) draws them.
@@ -1187,9 +1192,10 @@ The trader's wagon, its torn pennants, and its flags are painted into `AREA_OUTD
 | Dunn, before | Talk to Dunn at `MoonTrader` before `MOON_CLEAR` | `prices` |
 | Dunn's thanks | Talk to Dunn at `MoonTrader` after `MOON_CLEAR`, before `MOON_REPORTED` | Set `FLAG_MOON_REPORTED`; `thanks`; the reward, whose panels show as soon as he has spoken. The wagon leaves the road (§7.9) and his hall opens (§7.16) |
 | The knife | Talk to Isolde after `MOON_REPORTED`, while `ITEM_PATHFINDERS_KNIFE` is not owned | `knife`, chest sound, the knife and its text. Afterward, `knife_again` |
+| The offer | Talk to Isolde after both `MOON_REPORTED` and `WATCHMAN_REPORTED`, with the knife and shawl already given | `recruit_offer` and a yes/no choice. Yes, with a place free: `recruit_join` and `party_recruit(NPC_ISOLDE)`. No: `recruit_decline`. With all four places taken: `recruit_full`, which tells the traveler to find her in the first room down the hall at the west end of the inn. Either way the offer repeats on the next conversation. With only one of the two reported, she says `knife_again` and cannot be recruited |
 | The shawl | Talk to Isolde after `WATCHMAN_REPORTED` (Garrick is home), while `ITEM_PADDED_SHAWL` is not owned, and no knife is due | `shawl`, chest sound, the shawl and its text. One gift to a conversation: the knife is first |
-| The ribbon | Talk to Fenn after `MOON_REPORTED`, while `ITEM_SURVIVORS_RIBBON` is not owned | `ribbon`, chest sound, the ribbon and its text. Afterward, `ribbon_again`. Before, his usual lines (§3) |
-| The hall | Talk to Dunn at `CarriersHallCounter` after `MOON_REPORTED` | The first time: `hall`, `totem`, `ITEM_PACK_TOTEM` with the chest sound and its text. Later: `hall_again`. Then, while `ITEM_TRAVELERS_BOOTS` is not owned, `boots` and a yes/no choice. Yes: with 48 G, the gold is paid, `SFX_PRICE`, the boots, `boots_sold`; with less, `boots_short`. No: `boots_declined` |
+| The ribbon | Talk to Fenn after `MOON_REPORTED`, while `ITEM_SURVIVORS_RIBBON` is not owned | `ribbon`, chest sound, the ribbon and its text. Afterward, `ribbon_again`, or `fenn_travels` while Isolde is in the party. Before, his usual lines (§3) |
+| The hall | Talk to Dunn at `CarriersHallCounter` after `MOON_REPORTED` | The first time: `hall`, `totem`, `ITEM_PACK_TOTEM` with the chest sound and its text. Later: `hall_again`. Then, while `ITEM_TRAVELERS_BOOTS` is not owned, `boots` and a yes/no choice. Yes: with 48 G, the gold is paid, `SFX_PRICE`, the boots, `boots_sold`; with less, `boots_short`. No: `boots_declined`. While Isolde is in the party, the first conversation of each visit adds `unmarked_stop` (Isolde, Dunn, Isolde) after the greeting, once, using visit bit 0 (`CARRIERS_BIT_UNMARKED_STOP`) of `AREA_STONEHAVEN_INTERIORS` |
 
 **The scene.** Alden walks down the road from the first pennant and stops where it comes nearest the
 wagon, while the two wolves pad round it in opposite directions and Dunn calls out from the roof.
@@ -1205,9 +1211,17 @@ stand on solid terrain (§7.9). Alden, Dunn and the wolves use actor rows 0, 1 a
   (§7.18), and the knife, shawl and ribbon are the inn's.
 - **Invariants:** `MOON_REPORTED => MOON_CLEAR => MOON_STARTED`. A load rejects a save that violates
   either.
-- **Debug start:** `DEBUG_START_MOON_ROAD`, on the road two tiles above the first pennant, with the
+- **Without Isolde.** Every row above except the offer, `fenn_travels` and `unmarked_stop` is the
+  same for a traveler who never asks her along. The knife, the shawl, the ribbon, the totem and
+  the boots do not depend on her, the wagon rescue needs no companion, and the hall stays open with
+  her away. Her bed is one of the inn's taken beds (`inn_taken_bed`), a handler of the map that
+  reads no party state.
+- **Debug starts:** `DEBUG_START_MOON_ROAD`, on the road two tiles above the first pennant, with the
   bridge open (`STONE_GUARDIAN_DEFEATED` and `TROUBLE_REPORTED`), three potions and the party of the
-  mine's veteran: walking south starts the scene (`docs/content_authoring.md#debug-starts`).
+  mine's veteran: walking south starts the scene. `DEBUG_START_ISOLDE_OFFER` stands in the inn
+  facing Isolde with the wagon and Garrick home, the knife and the shawl in hand, and Garrick along;
+  `DEBUG_START_ISOLDE_FULL` adds Eliza and Brenna so that the party is full
+  (`docs/content_authoring.md#debug-starts`).
 
 ## 3. NPC conversations and signs
 
@@ -1228,7 +1242,7 @@ stand on solid terrain (§7.9). Alden, Dunn and the wolves use actor rows 0, 1 a
 | Alys, the apothecary counter | The apothecary (§4.4) |
 | Maren, the shop counter | The shop (§4.4) |
 | Corwin, the inn counter, the inn's beds | The inn (§4.4) |
-| Isolde | §2.21. Her usual words (`dialog::inn::isolde`) come before the Moon Hunt's ask, and speak of the open bridge after `TROUBLE_REPORTED` |
+| Isolde | §2.21. Her usual words (`dialog::inn::isolde`) come before the Moon Hunt's ask, and speak of the open bridge after `TROUBLE_REPORTED`. After the Moon Hunt and Garrick's return she offers to travel (§5.1) |
 | Odile | A few words (`dialog::inn::odile`); no state changes, except that Odile, asked about the marks while `READER_STARTED` is set and `READER_REPORTED` is not, names Edda (§2.11). Odile speaks of a shrine near the village whose writing ordinary light would not show |
 | `InnMendingBox`, Fenn | Inspecting the box sets visit bit 0 in `AREA_VILLAGE_INTERIORS`, and gives `ITEM_SPLIT_BUTTON` once (§7.18). Fenn gives the coat and armor advice instead of his pacing remark on the next conversation, clearing the bit, and after the Moon Hunt his ribbon (§2.21). No bed reservation needed |
 | Oswin, Perrin, Hollis, Wendel, Colm, Ambrose, Linus, Benet, Simeon, Matthias, Odo, Gilbert, Hugh, Fabian, Anselm, Bede, Cuthbert | A few words each (`dialog::abbey::<name>`); no state changes, except that Hugh sets visit bit 0 (`ABBEY_BIT_COOKS`) in `AREA_ABBEY_INTERIORS`, which lets the spare place at Gilbert's table give its cup (§7.18). Anselm reads the copies (§2.10). Oswin, Matthias, and Anselm have quest conversations in §2.12 |
@@ -1533,19 +1547,34 @@ A reservation is saved and lasts until the party sleeps. The next night must be 
 - The chooser lists each track from simpler to more demanding in class ID order. Its descriptions
   explain the base action and where the class shines. Step, Strike, and Reach are marked
   `[Easy]`. Leap, Arc, and Flank are marked `[Hard]`.
-- Party capacity: **4**. Identities are unique. A recruit begins at full derived HP/AP and level 1.
+- Party capacity: **4**. Identities are unique. A recruit begins at full derived HP/AP, at the
+  first-hire level below.
 - **Companions** (`src/game.cpp`): Garrick, `MOVEMENT_CHARGE` / `ATTACK_REACH`;
   Brenna, `MOVEMENT_VAULT` / `ATTACK_IMPACT`; Jory, `MOVEMENT_LEAP` / `ATTACK_SHOOT`; Voss,
-  `MOVEMENT_GLIDE` / `ATTACK_RECOIL`; Matthias, `MOVEMENT_STEP` / `ATTACK_BLAST`, and
-  Tamsin, `MOVEMENT_VAULT` / `ATTACK_ARC`. Tamsin requires `FLAG_BRIDGE_BUILT`.
+  `MOVEMENT_GLIDE` / `ATTACK_RECOIL`; Matthias, `MOVEMENT_STEP` / `ATTACK_BLAST`;
+  Tamsin, `MOVEMENT_VAULT` / `ATTACK_ARC`, and Isolde, `MOVEMENT_CHARGE` / `ATTACK_FLANK`.
+  Tamsin requires `FLAG_BRIDGE_BUILT`.
   Matthias requires `FLAG_FALLEN_NOTEBOOK`. Brenna can join only after `FLAG_MINE_QUEST_REPORTED`, Jory only
-  after `FLAG_EXPLORER_THANKED`, and Voss only after the duel with him is won (§6.5).
+  after `FLAG_EXPLORER_THANKED`, and Voss only after the duel with him is won (§6.5). Isolde
+  needs both `FLAG_MOON_REPORTED` and `FLAG_WATCHMAN_REPORTED` (§2.21). No story step needs any
+  companion, a living companion, or a dismissal.
+- **First hire.** A companion who has never been dismissed (an empty record) joins at level
+  `max(1, min(5, Alden level - 2))`, which is 1 up to Alden's level 3, 2 at level 4, and 5 from
+  level 7. The perk choices that level has earned (`floor(level / 2)`) start unspent. The rule is
+  applied by `companion_member` in `src/game.cpp`, so it holds for every companion, and only on
+  the first hire: a returning companion never scales up.
 - **Dismissal** (Party panel, only for companions, `party_dismiss`) sends the companion home and
-  returns their equipment to the party. Each 12-bit record holds the level (bits 0–3, zero for an
-  empty record) and the ranks for both perk tracks (bits 4–9). Bits 10–11 must stay clear.
-  Recruiting them again at home restores their level and ranks and clears the record. They join
-  with full unequipped HP and AP and zero XP toward the next level. A load rejects a record with
-  an invalid level or ranks, an invalid empty record, or a record for a current party member.
+  returns their equipment to the party. Each 16-bit record holds the level (bits 0–3, zero for an
+  empty record), the ranks for both perk tracks (bits 4–9) and the XP toward the next level
+  (bits 10–15, 0–49, which a level 9 member needs at most). Recruiting them again at home
+  restores their level, ranks and XP exactly, whatever Alden's level has become, and clears the
+  record. They join with full unequipped HP and AP. A load rejects a record with an invalid
+  level, ranks or XP (XP at or above `5 × (L + 1)`, or any XP at level 10), an invalid empty
+  record, or a record for a current party member.
+- **Roster rotation** is not a healing exploit worth closing. A return refills only the
+  returning member's HP and AP, revives a member who was down, and happens only at that
+  companion's home, so it never beats the free cot in the watchtower (§7.9), and it leaves the
+  traveler and the others as they were. `companion_records` in `tests/test_story.cpp` pins it.
 - Party member levels: **1–10**. XP to the next level from level `L`: `5 × (L + 1)` (10 at level 1,
   15 at level 2). XP counts toward the next level, carries over, and is discarded at level 10.
 - Maximum HP: **12** for every member, **+2 at level 3**, **+2 more at level 7**, plus equipped HP

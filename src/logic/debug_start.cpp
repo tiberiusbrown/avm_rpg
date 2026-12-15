@@ -318,6 +318,25 @@ static void debug_start_mirror_room() {
 // The bridge is open, and the traveler stands on the road two tiles above the first pennant.
 // Walking south starts the scene at the wagon, and its two wolves. The party is the mine's veteran,
 // who has the supplies of the southern road.
+// Isolde stands in the inn's first guest room for a traveler who has seen the wagon home and
+// Garrick home, and who has the knife and the blanket already, so that her first word is the offer.
+// The traveler is the abbey's, with Garrick along. A full party adds Eliza and Brenna.
+static void debug_start_isolde(bool full) {
+    DebugParty wanted;
+    memcpy_P(&wanted, &CHAINS_PARTY, sizeof(wanted));
+    start_with_party(wanted);
+    game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
+    for(FLAG flag : {FLAG_MOON_STARTED, FLAG_MOON_CLEAR, FLAG_MOON_REPORTED})
+        game.set_flag(flag);
+    equipment_acquire(ITEM_PATHFINDERS_KNIFE);
+    equipment_acquire(ITEM_PADDED_SHAWL);
+    if(full) {
+        party_add(party_new_member(NPC_ELIZA, MOVEMENT_STEP, ATTACK_SHOOT));
+        party_add(party_new_member(NPC_BRENNA, MOVEMENT_VAULT, ATTACK_IMPACT));
+    }
+    stand_by(positions::InnGuestStanding, 0, 1, NORTH);
+}
+
 static void debug_start_moon_road() {
     DebugParty wanted;
     memcpy_P(&wanted, &MINE_PARTY, sizeof(wanted));
@@ -728,6 +747,10 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
             break;
         case DEBUG_START_MOON_ROAD:
             debug_start_moon_road();
+            break;
+        case DEBUG_START_ISOLDE_OFFER:
+        case DEBUG_START_ISOLDE_FULL:
+            debug_start_isolde(point == DEBUG_START_ISOLDE_FULL);
             break;
         case DEBUG_START_STONEHAVEN_GATE:
             // Just south of the sign where the road comes into the town from the northwest.

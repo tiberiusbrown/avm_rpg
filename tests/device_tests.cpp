@@ -4333,6 +4333,70 @@ static void verify_moon_scenes(Device& d, fs::path const& out) {
     summary("moon_wagon_north", d, 48, BTN_UP);
 }
 
+// Isolde, from the question in her room to the carriers' hall, in the real guest: the offer and the
+// announcement, the follower in the street, and her exchange with Dunn. The traveler is level 7, so
+// that the first-hire rule has something to do.
+static void verify_isolde_scenes(Device& d, fs::path const& out) {
+    auto below = [](TilePos at) { return TilePos{at.area, at.x, (uint8_t)(at.y + 1)}; };
+    Game story = d.state();
+    for(FLAG flag : {FLAG_TROUBLE_REPORTED, FLAG_WATCHMAN_REPORTED, FLAG_MOON_STARTED,
+                     FLAG_MOON_CLEAR, FLAG_MOON_REPORTED})
+        story.flags.set_flag(flag);
+    for(ITEM_ID item :
+        {ITEM_PATHFINDERS_KNIFE, ITEM_PADDED_SHAWL, ITEM_PACK_TOTEM, ITEM_TRAVELERS_BOOTS})
+        story.flags.set_flag(equipment_flag(item));
+    story.party.members[0].level = 7;
+    story.party.members[0].hp = party_max_hp(story.party.members[0]);
+    story.npcs = {};
+    d.set_state(story);
+
+    // She stands in the first guest room, and the question comes after her own words.
+    enter_house(d, positions::InnDoor);
+    place_player(d, below(positions::InnGuestStanding), NORTH);
+    d.advance(0, 1600000);
+    require(d.state().can_interact, "Isolde could not be faced in her room");
+    d.measure_frames();
+    d.tap(BTN_A);
+    read_to_question(d);
+    d.capture(out / "isolde-offer.pgm");
+    d.tap(BTN_A);
+    read_dialog(d);
+    d.advance(0, 4800000);
+    report_frames("isolde_offer", d);
+    Game const joined = d.state();
+    require(joined.party.count == 2 && joined.party.members[1].id == NPC_ISOLDE &&
+                joined.party.members[1].level == 5 && !joined.party.members[1].experience &&
+                joined.party.members[1].movement_class == MOVEMENT_CHARGE &&
+                joined.party.members[1].attack_class == ATTACK_FLANK &&
+                joined.party.members[1].hp == party_max_hp(joined.party.members[1]) &&
+                !d.battle_address(),
+            "the offer did not bring Isolde at level 5, with her classes and full health");
+
+    // Out in the street she follows.
+    leave_house(d, positions::InnExit);
+    summary("isolde_street_south", d, 48, BTN_DOWN);
+    d.capture(out / "isolde-street.pgm");
+    summary("isolde_street_north", d, 48, BTN_UP);
+
+    // Dunn's hall: her exchange comes once, with the greeting.
+    enter_house(d, positions::CarriersHallDoor, AREA_STONEHAVEN_INTERIORS);
+    place_player(d, below(positions::CarriersHallCounter), NORTH);
+    d.advance(0, 1600000);
+    require(d.state().can_interact, "Dunn could not be faced at his counter");
+    d.measure_frames();
+    d.tap(BTN_A);
+    unsigned const first = read_dialog(d);
+    d.advance(0, 1600000);
+    d.capture(out / "isolde-hall.pgm");
+    d.tap(BTN_A);
+    unsigned const second = read_dialog(d);
+    report_frames("isolde_hall", d);
+    require(first >= 3 && second == 1 && first > second,
+            "Isolde did not find the unmarked stop once, with the greeting");
+    std::cout << "{\"result\":\"PASS\",\"scenario\":\"Isolde joins, follows and speaks in the "
+                 "carriers' hall\"}\n";
+}
+
 static void verify_battle(Device& d, fs::path const& out) {
     // Enter and win while all three followers are active. Later cases use a solo party for defeat.
     add_companions(d);
@@ -4477,6 +4541,13 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_moon_scenes(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "isolde") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_isolde_scenes(d, out);
         return 0;
     }
     if(std::string(argv[6]) == "battle") {

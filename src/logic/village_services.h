@@ -26,6 +26,8 @@ inline constexpr uint8_t INN_BIT_MENDING_BOX = 0;
 // Hugh has told the traveler of the spare place at Gilbert's table, in the refectory and kitchen.
 inline constexpr uint8_t ABBEY_BIT_COOKS = 0;
 inline constexpr uint8_t OUTDOOR_BIT_CROOKED_CART = 0;
+// Isolde has found the stop that the carriers' board does not name, in Stonehaven's interiors.
+inline constexpr uint8_t CARRIERS_BIT_UNMARKED_STOP = 0;
 
 namespace crossing {
 void bram();

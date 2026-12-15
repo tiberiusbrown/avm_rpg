@@ -1510,6 +1510,53 @@ The three identities move the enemy identities up by three, which the fixture li
 (`RPG_NPC_ID_LIMIT=68`) absorbs. A capture of each room and of the shop screen on the guest shows the portraits, names
 and one-line boxes, and the list with two rows under an "Apothecary" title.
 
+### Isolde and the companion records (2026-12-14)
+
+Each dismissed companion's record grew from 12 to 16 bits, so that it keeps the experience toward
+the next level, and Isolde added a seventh. The flag set went from 313 to 353 bits, a fortieth to a
+forty-fifth byte: static RAM is 832 bytes in the shipping guest (from 827) and 840 in QA (from 835),
+with 340 saved bytes (from 335), and the complete stack bound is still 256 bytes in every image.
+
+The first build of it failed the device suite. `FlagSet::read_bits` read a run one bit at a time
+through `get_flag`, and a call on the guest costs about 1,400 cycles, so the load of a save spent
+`companion_records_valid` on 112 calls (72 before). The load frame rose from 588,565 to 643,709
+cycles, past the 640,000 that a marked transition may take. `read_bits` and `write_bits` now work on
+whole bytes, so a run costs the same at any width. The save's load frame fell to **510,744** cycles
+(78,000 below what it was before this change), and every user of the runs (the sliding blocks, the
+mirror room, the lights-out board, the companion records) is cheaper. `tests/test_flags.cpp` holds
+both to a bit-by-bit reference at every position and width, past the end of the set included.
+
+**Recruiting against declining.** The release's balance check, with the simulator
+(`tools/simulate_balance.py`; `isolde` is now a member there): level-6 Alden with Hunter's Blade,
+Leather Jerkin and Moon Shard, Garrick at level 5, and Isolde at level 4, the first-hire level for a
+traveler of level 6. On three ordinary boards (a skeleton, a zombie and a bat; a brute, a goblin and a
+beetle; a brute with three goblins), across all 50 traveler class pairs, the party that declines her
+wins 100%, 100% and 99% on average (95% in its worst pair), and the party that recruits her wins 100% of
+all three. A veteran with two brutes is 20 of 20 either way, so declining her locks nobody out of a
+fight. Against the hardest board tried, two golems and a ghost on the ruined wall, her third body is the
+difference. Wins in 20 battles, at 30,000 positions a choice:
+
+| Traveler's class pair | Without Isolde | With Isolde |
+| --- | ---: | ---: |
+| Step / Strike | 1 | 18 |
+| Leap / Shoot | 12 | 20 |
+| Charge / Reach | 7 | 20 |
+
+The device suite's `isolde` scenario plays the offer in her room (level 7 traveler, so the first hire
+is level 5), walks the street with her following, and speaks to Dunn in the carriers' hall:
+
+| Workload | Frames | Worst frame |
+| --- | ---: | ---: |
+| The offer, the announcement and the dialog in her room | 279 | 226,092 |
+| The street with Isolde following, walking south and north | 48, 48 | 245,787 / 247,475 |
+| The carriers' hall, both conversations | 483 | 230,921 |
+
+The scenario adds under a second to the suite (25.5 s in all, 24.7 s before). The longest frames
+are as they were: the forging scene at 309,352, the girl's scene at 308,886, and the gate road with
+three companions at 308,869 (from 308,893). A first hire's level (`companion_first_level`) and the
+record's experience bits add a few instructions to the recruit and the dismissal, which are dialog and
+menu frames.
+
 ### Stonehaven's townspeople and The Reader of Marks (2026-12-09)
 
 The six townspeople of Stonehaven are the first residents of a street that move about their sites

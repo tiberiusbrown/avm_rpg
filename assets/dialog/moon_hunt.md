@@ -103,3 +103,25 @@ DUNN: They're on the shelf when you want them.
 
 ## hall_again
 DUNN: Anything else? No? Then I'll go back to shouting at the ledger.
+
+## recruit_offer
+ISOLDE?: The horn has stopped and the bridge is open. I plan the way out before the way in. Shall I come along?
+
+## recruit_full
+ISOLDE: I'd come, but your party is full. I'm in the first room down the hall at the west end of the inn. Ask again when there's a place.
+
+## recruit_join
+ISOLDE: Good. I've already found three ways out of this inn.
+
+## recruit_decline
+ISOLDE: Suit yourself. I'll be in the first room down the hall, with the door ajar.
+
+## fenn_travels
+FENN: Isolde went with you? She counted the doors on her first night, and the windows. I think she'll like a road.
+
+## unmarked_stop
+ISOLDE: Dunn, your route board lists every stop but one. There's a peg with no name.
+
+DUNN: That's the unmarked stop. It's where the wagon goes when a customer wants a refund.
+
+ISOLDE: Good. A hall should have one exit that doesn't ask questions.

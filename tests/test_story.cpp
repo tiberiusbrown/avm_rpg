@@ -1186,22 +1186,144 @@ static void companions() {
     CHECK(game.party.count == 2);
     PartyMember const& back = game.party.members[1];
     CHECK(back.id == NPC_GARRICK && back.level == left.level &&
-          !back.experience && back.perk_ranks == left.perk_ranks &&
+          back.experience == left.experience && back.perk_ranks == left.perk_ranks &&
           back.hp == party_max_hp(back) && back.ap == party_max_ap(back) &&
           !back.equipment[SLOT_ARMOR]);
     CHECK(save_valid());
 
-    // A record must describe a possible member who is away.
+    // A record must describe a possible member who is away. Garrick left at level 4, with 7 of the
+    // 25 experience that the next level needs.
     CHECK(party_dismiss(1) && save_valid());
-    game.flags.set_flag(FLAG_GARRICK_RECORD_FIRST + 10);
+    uint16_t const record = game.flags.read_bits(FLAG_GARRICK_RECORD_FIRST, COMPANION_RECORD_BITS);
+    CHECK((record >> 10) == 7);
+    uint16_t const progress = record & 0x3ff;
+    game.flags.write_bits(FLAG_GARRICK_RECORD_FIRST, COMPANION_RECORD_BITS,
+                          (uint16_t)(progress | 24 << 10));
+    CHECK(save_valid());
+    game.flags.write_bits(FLAG_GARRICK_RECORD_FIRST, COMPANION_RECORD_BITS,
+                          (uint16_t)(progress | 25 << 10));
     CHECK(!save_valid());
-    game.flags.clear_flag(FLAG_GARRICK_RECORD_FIRST + 10);
+    game.flags.write_bits(FLAG_GARRICK_RECORD_FIRST, COMPANION_RECORD_BITS, record);
+    CHECK(save_valid());
     game.flags.write_bits(FLAG_GARRICK_RECORD_FIRST, 4, 15);
     CHECK(!save_valid());
     game.flags.write_bits(FLAG_GARRICK_RECORD_FIRST, 4, 0);
     CHECK(!save_valid()); // The other bits are left behind.
     game.flags.write_bits(FLAG_GARRICK_RECORD_FIRST, COMPANION_RECORD_BITS, 0);
     CHECK(save_valid());
+}
+
+// A first hire joins two levels below the traveler, from level 1 to level 5, with the perk choices
+// that their level has earned still to make. A companion who was dismissed returns as they left,
+// with their experience, however far the traveler has come, and nothing scales them up.
+static void companion_records() {
+    auto isolde_ready = [] {
+        settled_game();
+        game.set_flag(FLAG_MOON_REPORTED);
+        game.set_flag(FLAG_WATCHMAN_REPORTED);
+    };
+
+    // Neither of Isolde's two pieces of news is enough alone, and both are.
+    settled_game();
+    game.set_flag(FLAG_MOON_REPORTED);
+    CHECK(!party_recruit(NPC_ISOLDE) && game.party.count == 1);
+    settled_game();
+    game.set_flag(FLAG_WATCHMAN_REPORTED);
+    CHECK(!party_recruit(NPC_ISOLDE) && game.party.count == 1);
+    isolde_ready();
+    CHECK(party_recruit(NPC_ISOLDE) && party_contains(NPC_ISOLDE) && !party_recruit(NPC_ISOLDE));
+
+    static constexpr uint8_t FIRST_LEVELS[][2] = {{1, 1}, {2, 1}, {3, 1}, {4, 2}, {5, 3},
+                                                  {6, 4}, {7, 5}, {8, 5}, {10, 5}};
+    for(auto const& pair : FIRST_LEVELS) {
+        isolde_ready();
+        game.party.members[0].level = pair[0];
+        CHECK(party_recruit(NPC_ISOLDE));
+        PartyMember const& hire = game.party.members[1];
+        CHECK(hire.level == pair[1] && !hire.experience && !hire.perk_ranks &&
+              party_unspent_perks(hire) == pair[1] / 2 && party_progress_valid(hire) &&
+              hire.movement_class == MOVEMENT_CHARGE && hire.attack_class == ATTACK_FLANK &&
+              hire.hp == party_max_hp(hire) && hire.ap == party_max_ap(hire));
+        CHECK(companion_records_valid());
+        // Every companion joins by the same rule.
+        CHECK(party_recruit(NPC_GARRICK) && game.party.members[2].level == pair[1]);
+    }
+
+    // Every level and every amount of experience toward the next level survives a dismissal.
+    isolde_ready();
+    uint16_t round_trips = 0;
+    for(uint8_t level = 1; level <= PARTY_MAX_LEVEL; ++level) {
+        uint8_t const span = level < PARTY_MAX_LEVEL ? party_experience_needed(level) : 1;
+        for(uint8_t experience = 0; experience < span; ++experience) {
+            CHECK(party_recruit(NPC_ISOLDE));
+            PartyMember& hire = game.party.members[1];
+            hire.level = level;
+            hire.experience = experience;
+            hire.perk_ranks = 0;
+            for(uint8_t i = 0; i < level / 2; ++i)
+                party_learn_perk(hire, i % 2 ? PERK_ATTACK : PERK_MOVEMENT);
+            PartyMember const left = hire;
+            CHECK(party_progress_valid(left) && party_dismiss(1) && game.party.count == 1);
+            CHECK(party_recruit(NPC_ISOLDE));
+            PartyMember const& back = game.party.members[1];
+            CHECK(back.level == left.level && back.experience == left.experience &&
+                  back.perk_ranks == left.perk_ranks);
+            CHECK(party_dismiss(1));
+            ++round_trips;
+        }
+    }
+    CHECK(round_trips == 271 && companion_records_valid());
+
+    // A companion who left at level 2 does not return at the first-hire level of a stronger
+    // traveler, and neither does one who left at level 1 without a point of experience.
+    isolde_ready();
+    game.party.members[0].level = 3;
+    CHECK(party_recruit(NPC_ISOLDE) && game.party.members[1].level == 1);
+    party_gain_experience(game.party.members[1], 12);
+    CHECK(game.party.members[1].level == 2 && game.party.members[1].experience == 2);
+    CHECK(party_dismiss(1) && party_recruit(NPC_GARRICK) && game.party.members[1].level == 1);
+    CHECK(party_dismiss(1));
+    game.party.members[0].level = 10;
+    CHECK(party_recruit(NPC_ISOLDE) && party_recruit(NPC_GARRICK));
+    CHECK(game.party.members[1].level == 2 && game.party.members[1].experience == 2);
+    CHECK(game.party.members[2].level == 1 && !game.party.members[2].experience);
+    CHECK(companion_records_valid());
+
+    // Rotating the roster heals only the member who is swapped, and only where they live. The
+    // traveler and everyone else keep their wounds, so it never beats the free cot in the tower.
+    game.party.members[0].hp = 1;
+    game.party.members[1].hp = 0;
+    game.party.members[1].ap = 0;
+    CHECK(party_dismiss(1) && party_recruit(NPC_ISOLDE));
+    PartyMember const& rested = game.party.members[2];
+    CHECK(rested.id == NPC_ISOLDE && rested.hp == party_max_hp(rested) &&
+          rested.ap == party_max_ap(rested) && game.party.members[0].hp == 1);
+
+    // A record that cannot belong to a member is rejected, whichever field is wrong.
+    isolde_ready();
+    CHECK(party_recruit(NPC_ISOLDE));
+    PartyMember& hire = game.party.members[1];
+    hire.level = 4;
+    hire.experience = 9;
+    CHECK(party_dismiss(1) && companion_records_valid());
+    constexpr FLAG record = FLAG_ISOLDE_RECORD_FIRST;
+    uint16_t const kept = game.flags.read_bits(record, COMPANION_RECORD_BITS);
+    CHECK(kept == (4 | 9 << 10));
+    auto invalid = [&](uint16_t bits) {
+        game.flags.write_bits(record, COMPANION_RECORD_BITS, bits);
+        return !companion_records_valid();
+    };
+    CHECK(!invalid(4 | 24 << 10) && invalid(4 | 25 << 10) && invalid(4 | 63 << 10));
+    CHECK(invalid(10 | 1 << 10) && !invalid(10) && !invalid(9 | 49 << 10) && invalid(9 | 50 << 10));
+    CHECK(invalid(11) && invalid(15) && invalid(0x3f0) && invalid(0x400));
+    CHECK(invalid(4 | 5 << 4) && !invalid(4 | 1 << 4) && !invalid(4 | 1 << 4 | 1 << 7));
+    CHECK(invalid(4 | 1 << 4 | 1 << 7 | 1 << 8));
+    game.flags.write_bits(record, COMPANION_RECORD_BITS, kept);
+    CHECK(companion_records_valid());
+    // A record is invalid while its owner is in the party.
+    CHECK(party_recruit(NPC_ISOLDE) && companion_records_valid());
+    game.flags.write_bits(record, COMPANION_RECORD_BITS, kept);
+    CHECK(!companion_records_valid());
 }
 
 // Walks the player a pixel a frame to a tile, east or west first, and lets one more frame see the
@@ -2823,7 +2945,7 @@ static void southern_mine() {
     CHECK(at_site(NPC_BRENNA, BrennaPost));
     talk(NPC_BRENNA);
     CHECK(game.party.count == 2 && brenna.id == NPC_BRENNA && brenna.level == progress.level &&
-          !brenna.experience && brenna.perk_ranks == progress.perk_ranks &&
+          brenna.experience == progress.experience && brenna.perk_ranks == progress.perk_ranks &&
           brenna.hp == party_max_hp(brenna) && brenna.ap == party_max_ap(brenna));
     CHECK(!npc_find(NPC_BRENNA) && game.gold == gold_report + 40 && save_valid());
 
@@ -4437,8 +4559,14 @@ static void moon_hunt() {
     CHECK(spoke(dialog::moon_hunt::knife));
     CHECK(equipment_owned(ITEM_PATHFINDERS_KNIFE));
     CHECK(sfx_stub_count() && sfx_stub_record(0).effect == SFX_CHEST_OPEN);
+    // Garrick is home, so she offers to travel. This traveler never asks her along, and everything
+    // that follows is as it would be without her.
+    bool const asked = answer_yes;
+    answer_yes = false;
     talk(NPC_ISOLDE);
-    CHECK(spoke(dialog::moon_hunt::knife_again));
+    CHECK(spoke(dialog::moon_hunt::recruit_offer, dialog::moon_hunt::recruit_decline));
+    CHECK(!party_contains(NPC_ISOLDE) && at_site(NPC_ISOLDE, InnGuestStanding));
+    answer_yes = asked;
 
     stand(beside(InnGuestWandering, 0, 3), NORTH);
     frame();
@@ -4473,6 +4601,153 @@ static void moon_hunt_blanket() {
     CHECK(said(before_shawl, NPC_NONE, "You received a Padded Shawl!"));
     CHECK(equipment_owned(ITEM_PADDED_SHAWL) && !equipment_owned(ITEM_PATHFINDERS_KNIFE));
     CHECK(!game.get_flag(FLAG_MOON_STARTED));
+}
+
+// Isolde offers to travel once the wagon is home and Garrick is. The traveler may refuse and be
+// asked again, may hold a full party and be told where to find her, and may send her home and bring
+// her back. Her room stays taken while she travels, Fenn remarks on her absence, and in the
+// carriers' hall she finds the stop that the board does not name, once a visit.
+static void isolde_travels() {
+    using namespace positions;
+    auto begin = [](DEBUG_START_POINT point) {
+        story_stub_reset(BATTLE_VICTORY);
+        game_new();
+        debug_start(point);
+        update_visible_world(0, false);
+        frame();
+        CHECK(save_valid() && at_site(NPC_ISOLDE, InnGuestStanding));
+        CHECK(game.player_is_on_tile(beside(InnGuestStanding, 0, 1)) &&
+              game.player.facing == NORTH);
+        line_count = 0;
+    };
+    auto offer = [](auto answer) {
+        answer_yes = answer;
+        talk(NPC_ISOLDE);
+    };
+
+    // A refusal leaves her where she is, and the offer stands.
+    begin(DEBUG_START_ISOLDE_OFFER);
+    CHECK(game.party.count == 2 && equipment_owned(ITEM_PATHFINDERS_KNIFE) &&
+          equipment_owned(ITEM_PADDED_SHAWL));
+    for(unsigned i = 0; i < 2; ++i) {
+        offer(false);
+        CHECK(spoke(dialog::moon_hunt::recruit_offer, dialog::moon_hunt::recruit_decline));
+        CHECK(game.party.count == 2 && at_site(NPC_ISOLDE, InnGuestStanding) && save_valid());
+    }
+    // Fenn has nothing to say of her while she is at home.
+    equipment_acquire(ITEM_SURVIVORS_RIBBON);
+    stand(beside(InnGuestWandering, 0, 3), NORTH);
+    frame();
+    talk(NPC_FENN);
+    CHECK(spoke(dialog::moon_hunt::ribbon_again));
+    stand(beside(InnGuestStanding, 0, 1), NORTH);
+    frame();
+
+    // Yes brings her, at two levels below the traveler's five, with her choices to make.
+    unsigned joins = story_stub_joins();
+    offer(true);
+    CHECK(spoke(dialog::moon_hunt::recruit_offer, dialog::moon_hunt::recruit_join));
+    CHECK(party_contains(NPC_ISOLDE) && !npc_find(NPC_ISOLDE) && game.party.count == 3);
+    CHECK(story_stub_joins() == joins + 1 && story_stub_last_join() == NPC_ISOLDE);
+    PartyMember& isolde = game.party.members[2];
+    CHECK(isolde.id == NPC_ISOLDE && isolde.level == 3 && !isolde.experience &&
+          isolde.movement_class == MOVEMENT_CHARGE && isolde.attack_class == ATTACK_FLANK &&
+          party_unspent_perks(isolde) == 1 && isolde.hp == party_max_hp(isolde));
+    CHECK(save_valid());
+    quiet_frames(60);
+    CHECK(!npc_find(NPC_ISOLDE) && save_valid());
+    reload();
+    CHECK(party_contains(NPC_ISOLDE) && !npc_find(NPC_ISOLDE));
+
+    // Her bed is still taken while she is away. It is the first of the inn's guest rooms.
+    constexpr TilePos bed = InnBedARegion.tile_at(0, 1);
+    press_from({bed.area, bed.x, (uint8_t)(bed.y + 1)}, NORTH);
+    CHECK(spoke(dialog::inn::taken) && !game.get_flag(FLAG_INN_ROOM_RESERVED));
+
+    // Fenn notices that she has gone.
+    stand(beside(InnGuestWandering, 0, 3), NORTH);
+    frame();
+    talk(NPC_FENN);
+    CHECK(spoke(dialog::moon_hunt::fenn_travels));
+
+    // In the hall she finds the stop that the board does not name, once on each visit.
+    equipment_acquire(ITEM_PACK_TOTEM);
+    equipment_acquire(ITEM_TRAVELERS_BOOTS);
+    auto enter_hall = [] {
+        stand(beside(CarriersHallDoor, 0, 1), NORTH);
+        frame();
+        game_update(0, BTN_A);
+        CHECK(game.area == AREA_STONEHAVEN_INTERIORS);
+        stand(beside(CarriersHallCounter, 0, 1), NORTH);
+        frame();
+        CHECK(at_site(NPC_DUNN, CarriersHallCounter));
+    };
+    for(unsigned visit = 0; visit < 2; ++visit) {
+        enter_hall();
+        talk(NPC_DUNN);
+        CHECK(spoke(dialog::moon_hunt::hall_again, dialog::moon_hunt::unmarked_stop));
+        talk(NPC_DUNN);
+        CHECK(spoke(dialog::moon_hunt::hall_again));
+        stand(beside(CarriersHallExit, 0, -1), SOUTH);
+        walk_out(BTN_DOWN);
+        CHECK(game.area == AREA_OUTDOOR);
+    }
+
+    // Sent home, she keeps what she earned and waits in her room, and Fenn forgets the remark.
+    party_gain_experience(game.party.members[2], 16);
+    PartyMember const left = game.party.members[2];
+    CHECK(left.level == 3 && left.experience == 16);
+    CHECK(party_dismiss(2) && game.party.count == 2 && save_valid());
+    game.party.members[0].level = 10;
+    reload();
+    quiet_frames(100);
+    stand(beside(InnGuestStanding, 0, 1), NORTH);
+    frame();
+    CHECK(at_site(NPC_ISOLDE, InnGuestStanding));
+    stand(beside(InnGuestWandering, 0, 3), NORTH);
+    frame();
+    talk(NPC_FENN);
+    CHECK(spoke(dialog::moon_hunt::ribbon_again));
+    stand(beside(InnGuestStanding, 0, 1), NORTH);
+    frame();
+    // The offer stands, and she returns as she left, not as a traveler of level 10 would hire her.
+    offer(false);
+    CHECK(spoke(dialog::moon_hunt::recruit_offer, dialog::moon_hunt::recruit_decline));
+    offer(true);
+    CHECK(spoke(dialog::moon_hunt::recruit_offer, dialog::moon_hunt::recruit_join));
+    PartyMember const& back = game.party.members[2];
+    CHECK(party_contains(NPC_ISOLDE) && back.level == left.level &&
+          back.experience == left.experience && back.perk_ranks == left.perk_ranks &&
+          back.hp == party_max_hp(back) && back.ap == party_max_ap(back) && save_valid());
+
+    // A full party is told where to find her, and the offer waits until a place opens.
+    begin(DEBUG_START_ISOLDE_FULL);
+    CHECK(game.party.count == PARTY_CAPACITY && party_contains(NPC_BRENNA));
+    for(unsigned i = 0; i < 2; ++i) {
+        offer(true);
+        CHECK(spoke(dialog::moon_hunt::recruit_full));
+        CHECK(!party_contains(NPC_ISOLDE) && at_site(NPC_ISOLDE, InnGuestStanding) &&
+              game.party.count == PARTY_CAPACITY && save_valid());
+    }
+    CHECK(party_dismiss(3) && game.party.count == 3);
+    offer(true);
+    CHECK(spoke(dialog::moon_hunt::recruit_offer, dialog::moon_hunt::recruit_join));
+    CHECK(party_contains(NPC_ISOLDE) && game.party.count == PARTY_CAPACITY && save_valid());
+    CHECK(story_stub_last_join() == NPC_ISOLDE);
+
+    // Without the recruit's news, the offer is not made: the wagon alone leaves her with the knife.
+    story_stub_reset(BATTLE_VICTORY);
+    settled_game();
+    game.set_flag(FLAG_TROUBLE_REPORTED);
+    game.set_flag(FLAG_MOON_STARTED);
+    game.set_flag(FLAG_MOON_CLEAR);
+    game.set_flag(FLAG_MOON_REPORTED);
+    equipment_acquire(ITEM_PATHFINDERS_KNIFE);
+    stand(beside(InnGuestStanding, 0, 1), NORTH);
+    frame();
+    answer_yes = true;
+    talk(NPC_ISOLDE);
+    CHECK(spoke(dialog::moon_hunt::knife_again) && !party_contains(NPC_ISOLDE));
 }
 
 // Presses A at a place from whichever side can be stood on, without entering the area anew, so
@@ -5680,6 +5955,7 @@ int main() {
     trouble_close_to_home();
     missing_watchman();
     companions();
+    companion_records();
     stone_guardian();
     wilderness_encounters();
     world_remembers_debug_start();
@@ -5700,6 +5976,7 @@ int main() {
     hungry_mirror();
     moon_hunt();
     moon_hunt_blanket();
+    isolde_travels();
     soft_bandages();
     equipment_finds();
     reader_of_marks();

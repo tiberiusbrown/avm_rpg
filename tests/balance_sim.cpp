@@ -4,8 +4,9 @@
 //
 // Usage:
 //   rpg_balance_sim --enemies golem --member alden:level=3:items=hunters_blade+leather_jerkin
-//                   [--member garrick:level=1] [--fields grove+meadow+riverbank] [--games 20]
-//                   [--nodes 60000] [--pairs 0-49] [--seed 1000]
+//                   [--member garrick:level=1] [--member isolde:level=1]
+//                   [--fields grove+meadow+riverbank] [--games 20] [--nodes 60000]
+//                   [--pairs 0-49] [--seed 1000]
 //
 // The traveler's class pair is movement * 10 + attack in the simulator's original class order.
 // Each pair prints one line:
@@ -77,6 +78,7 @@ static_assert(sizeof(ITEM_NAMES) / sizeof(*ITEM_NAMES) == ITEM_DEFINED_COUNT, "n
 
 struct Member {
     bool traveler = false;
+    NPC_ID companion = NPC_GARRICK; // who joins, for a member who is not the traveler
     int level = 1;
     std::vector<int> items;
 };
@@ -363,8 +365,12 @@ void prepare_party(Setup const& setup, int pair, std::vector<int> const& movemen
                 party_new_member(NPC_ALDEN, SIM_MOVEMENTS[pair / ATTACK_CLASS_COUNT],
                                  SIM_ATTACKS[pair % ATTACK_CLASS_COUNT]);
             game.party.count = 1;
-        } else if(!party_recruit(NPC_GARRICK)) {
-            fail("cannot recruit the companion");
+        } else {
+            // Isolde offers once the wagon is home and Garrick is.
+            game.set_flag(FLAG_MOON_REPORTED);
+            game.set_flag(FLAG_WATCHMAN_REPORTED);
+            if(!party_recruit(wanted.companion))
+                fail("cannot recruit the companion");
         }
         PartyMember& member = game.party.members[i];
         member.level = (uint8_t)wanted.level;
@@ -642,8 +648,10 @@ Member parse_member(std::string const& text) {
     Member member;
     if(parts[0] == "alden")
         member.traveler = true;
+    else if(parts[0] == "isolde")
+        member.companion = NPC_ISOLDE;
     else if(parts[0] != "garrick")
-        fail("a member is alden or garrick");
+        fail("a member is alden, garrick or isolde");
     for(size_t i = 1; i < parts.size(); ++i) {
         auto const field = split(parts[i], '=');
         if(field.size() != 2)

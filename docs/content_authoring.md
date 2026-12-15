@@ -428,13 +428,15 @@ one. Prefix each name with `DEBUG_START_`.
 
 Winning the fight from `CHAINS_HOIST` plays the reunion scene at once.
 
-**The Hungry Mirror and The Moon Hunt starts** (`docs/game_logic.md` §2.20, §2.21). Prefix each name
+**The Hungry Mirror, The Moon Hunt and Isolde starts** (`docs/game_logic.md` §2.20, §2.21). Prefix each name
 with `DEBUG_START_`.
 
 | Start | Where and when | Next step |
 | --- | --- | --- |
 | `MIRROR_ROOM` | Just inside the room of mirrors, at the arch in its south wall, with Petra's request taken and selected | Solve the room (`docs/game_logic.md` §7.19), then walk out through the arch: the girl's scene follows in the house |
 | `MOON_ROAD` | On the south road, two tiles north of the first pennant, with the bridge open and the mine's veteran party (level 5, Charge and Reach, three potions) | Walk south: the wagon scene starts, and the fight follows it |
+| `ISOLDE_OFFER` | In the inn, facing Isolde, with the wagon and Garrick home, the knife and shawl given, and the mine's veteran with Garrick along | Talk to her: the offer. Yes brings her at level 3, refusal leaves her where she is |
+| `ISOLDE_FULL` | The same place, with Eliza and Brenna along so that all four places are taken | Talk to her: she gives the way to her room and keeps the offer. Dismiss Brenna and ask again |
 
 The mirror room has no saving, so its start is how it is played. A start in the room is also how to
 check a change to its map: the content test and the story test prove the rules, and the start shows
