@@ -107,6 +107,8 @@ empty pair between two portraits.
 | 57 `NPC_NIM` | Nim | 1 (pair 3) | Male. A shaggy black fringe and an oval face, unlike Hamlin's. Follows actor sprite row 1. |
 | 58 `NPC_ALYS` | Alys | 8 (pair 2) | Female. Long hatched hair tucked behind an ear and a rounded face, unlike Eliza's. Follows actor sprite row 8. |
 | 59 `NPC_ORRIN` | Orrin | 7 (pair 3) | Male. Bald, with a drooping moustache and a broad chin. Follows actor sprite row 7. |
+| 60 `NPC_MIRRA` | Mirra | 10 (pair 0) | Female. The pale blond girl of Tilda's portrait, who wears sprite row 10. |
+| 61 `NPC_DUNN` | Dunn | 1 (pair 0) | Male. Hamlin's black fringe, for a trader who shouts prices. Follows actor sprite row 1. |
 
 The brothers of the abbey wear one habit: a rounded hood with a turned hem around the face and
 a cowl over the shoulders. Their faces are fully lit and look kind and good with neutral

@@ -1,0 +1,136 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="16" height="12" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="26">
+ <properties>
+  <property name="area_id" type="int" value="23" />
+  <property name="symbol" type="string" value="MIRROR_ROOM" />
+  <property name="spawn" type="string" value="MirrorRoomSpawn" />
+ </properties>
+ <tileset firstgid="1" source="../tilesets/dungeon.tsx" />
+ <layer id="1" name="Ground" width="16" height="12">
+  <data encoding="csv">
+0,4,17,22,17,36,17,17,66,17,17,36,17,22,17,3,
+0,4,41,37,38,84,38,37,38,37,38,37,38,41,51,3,
+0,4,37,38,37,38,37,38,37,38,103,38,37,38,106,3,
+0,4,38,37,38,37,38,37,38,37,80,37,39,37,49,3,
+0,4,105,125,37,38,37,38,37,39,84,38,37,103,38,3,
+0,4,38,37,38,37,39,37,38,104,38,37,38,37,49,3,
+0,4,37,102,37,38,37,38,37,80,37,38,37,38,106,3,
+0,4,38,37,38,37,38,41,38,37,102,37,38,103,51,3,
+0,4,22,33,74,22,5,2,2,2,2,2,2,2,2,9,
+0,4,37,38,37,38,3,0,0,0,0,0,0,0,0,0,
+0,4,38,37,38,37,3,0,0,0,0,0,0,0,0,0,
+0,10,2,14,2,2,9,0,0,0,0,0,0,0,0,0
+</data>
+ </layer>
+ <objectgroup id="3" name="Companion Exclusions" color="#ff0000">
+  <object id="2" x="16" y="16" width="224" height="112" />
+ </objectgroup>
+ <objectgroup id="2" name="Logic" color="#0080ff">
+  <object id="3" name="MirrorRoomExit" x="56" y="184">
+   <properties>
+    <property name="handler" value="take_passage" />
+   </properties>
+   <point />
+  </object>
+  <object id="4" name="MirrorRoomSource" x="40" y="72">
+   <point />
+  </object>
+  <object id="5" name="MirrorRoomCrystalNorth" x="232" y="40">
+   <point />
+  </object>
+  <object id="6" name="MirrorRoomCrystalSouth" x="232" y="104">
+   <point />
+  </object>
+  <object id="7" name="MirrorRoomGirl" x="232" y="72">
+   <point />
+  </object>
+  <object id="8" name="MirrorRoomSplitter" x="56" y="72">
+   <properties>
+    <property name="handler" value="show_message" />
+   </properties>
+   <point />
+  </object>
+  <object id="9" name="MirrorRoomMirrorA" x="216" y="72">
+   <properties>
+    <property name="handler" value="mirror_room_mirror" />
+   </properties>
+   <point />
+  </object>
+  <object id="10" name="MirrorRoomMirrorB" x="216" y="120">
+   <properties>
+    <property name="handler" value="mirror_room_mirror" />
+   </properties>
+   <point />
+  </object>
+  <object id="11" name="MirrorRoomMirrorC" x="168" y="120">
+   <properties>
+    <property name="handler" value="mirror_room_mirror" />
+   </properties>
+   <point />
+  </object>
+  <object id="12" name="MirrorRoomMirrorD" x="168" y="40">
+   <properties>
+    <property name="handler" value="mirror_room_mirror" />
+   </properties>
+   <point />
+  </object>
+  <object id="13" name="MirrorRoomMirrorE" x="56" y="104">
+   <properties>
+    <property name="handler" value="mirror_room_mirror" />
+   </properties>
+   <point />
+  </object>
+  <object id="14" name="MirrorRoomFixedMirror" x="152" y="88">
+   <properties>
+    <property name="handler" value="show_message" />
+   </properties>
+   <point />
+  </object>
+  <object id="15" name="MirrorRoomPlateA" x="216" y="24">
+   <properties>
+    <property name="handler" value="mirror_room_plate" />
+   </properties>
+   <point />
+  </object>
+  <object id="16" name="MirrorRoomPlateB" x="120" y="120">
+   <properties>
+    <property name="handler" value="mirror_room_plate" />
+   </properties>
+   <point />
+  </object>
+  <object id="17" name="MirrorRoomPlateC" x="40" y="24">
+   <properties>
+    <property name="handler" value="mirror_room_plate" />
+   </properties>
+   <point />
+  </object>
+  <object id="18" name="MirrorRoomPillarA" x="168" y="56">
+   <point />
+  </object>
+  <object id="19" name="MirrorRoomPillarB" x="168" y="72">
+   <point />
+  </object>
+  <object id="20" name="MirrorRoomPillarC" x="152" y="104">
+   <point />
+  </object>
+  <object id="21" name="MirrorRoomPillarD" x="88" y="24">
+   <point />
+  </object>
+  <object id="22" name="MirrorRoomPlaque" x="72" y="136">
+   <properties>
+    <property name="handler" value="show_message" />
+   </properties>
+   <point />
+  </object>
+  <object id="23" name="MirrorRoomBeam" x="16" y="0" width="224" height="144">
+   <properties>
+    <property name="handler" value="mirror_room_beam" />
+   </properties>
+  </object>
+  <object id="24" name="MirrorRoomFloor" x="32" y="16" width="192" height="112">
+  </object>
+  <object id="25" name="MirrorRoomSpawn" x="56" y="168">
+   <point />
+  </object>
+ </objectgroup>
+</map>

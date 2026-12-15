@@ -27,6 +27,16 @@ bool reader_of_marks_talk(NPC_ID id);
 // (quests/chains_below.h).
 void chains_hale_talk();
 void chains_hoist();
+// Petra's conversation, and what the glass of the abandoned house says when it does not carry the
+// traveler in, which belong to The Hungry Mirror (quests/hungry_mirror.h).
+void hungry_mirror_petra_talk();
+void hungry_mirror_glass();
+// The people of The Moon Hunt (quests/moon_hunt.h): Isolde and Fenn at the inn, and Dunn.
+void moon_hunt_isolde_talk();
+void moon_hunt_fenn_talk();
+void moon_hunt_dunn_talk();
+// The wagon's scene has played and the wolves' fight is about to begin.
+void moon_hunt_scene_played();
 // Rolls a boulder one tile away from the traveler, if the gate or the cave's niche has room.
 void story_push_boulder(NPC_ID id);
 // A reward has just been handed over in a conversation: the dialog closes and the waiting quest
@@ -36,6 +46,16 @@ void story_show_rewards();
 // Nessa has a request for a traveler who has proved themself, and waits by the bridge to make it.
 inline bool nessa_waiting_by_road() {
     return game.get_flag(FLAG_WATCHMAN_REPORTED) && !game.get_flag(FLAG_EXPLORER_STARTED);
+}
+
+// The trader's wagon stands on the south road from the moment the bridge opens until the trader has
+// been heard out (quests/moon_hunt.h), and his carriers' hall in Stonehaven opens after.
+inline bool moon_wagon_standing() {
+    return game.get_flag(FLAG_TROUBLE_REPORTED) && !game.get_flag(FLAG_MOON_REPORTED);
+}
+
+inline bool moon_hall_open() {
+    return game.get_flag(FLAG_MOON_REPORTED);
 }
 
 // Jory's cell is open and Jory has not yet had their say.

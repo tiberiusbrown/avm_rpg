@@ -26,7 +26,7 @@ assert set(by_symbol) == {
     "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "LASER_VAULT",
     "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE", "BARN", "BARN_CELLAR", "SOUTHERN_MINE",
     "SUNKEN_HALL", "ABBEY_INTERIORS", "STONEHAVEN_INTERIORS", "STONEHAVEN_FORTRESS", "MALREC_CELLAR",
-    "ARCHIVE_VAULT", "UNDERCROFT", "HOLLOW_MOUNTAIN", "SEAL_CHAMBER", "VENLOR"}
+    "ARCHIVE_VAULT", "UNDERCROFT", "HOLLOW_MOUNTAIN", "SEAL_CHAMBER", "VENLOR", "MIRROR_ROOM"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -607,7 +607,8 @@ assert {o["handler"] for o in m.objects if o["handler"]} == {
     "camp_trail", "decor_camp_footprints", "decor_camp_bootprints", "crooked_cart", "decor_wheel_rut",
     "quarry_hoist",
     "bridge_deck", "runner", "mine_torch", "bridge_work",
-    "enter_house", "garrick_door", "landslide", "lights_out_cave_entrance",
+    "carriers_hall_door", "enter_house", "garrick_door", "landslide", "lights_out_cave_entrance",
+    "moon_road", "moon_road_north",
     "nessa_call", "open_chest", "show_message", "sunken_hall_entrance", "take_find",
     "take_passage"} | {
     f"decor_{name}" for name in RAIL_DECOR} | {
@@ -623,8 +624,8 @@ for o in m.objects:
 # A decoration lies on open ground, and plays as that ground does.
 assert all(tiles[at(*cell)]["collision"] == 0 for cell in decor)
 assert {o["handler"] for o in interiors.objects if o["handler"]} == {
-    "inn_bed", "inn_counter", "inn_mending_box", "inn_taken_bed", "leave_house", "open_chest",
-    "shop_counter", "take_passage"}
+    "abandoned_house_mirror", "inn_bed", "inn_counter", "inn_mending_box", "inn_taken_bed",
+    "leave_house", "open_chest", "shop_counter", "take_passage"}
 # The stone guardian lies across the road south as fallen rock. Its header lists the ground that
 # shows once the rocks have left, which is the map that the ground rules judge: everything must be
 # reachable once it has fallen.
@@ -1175,21 +1176,22 @@ for symbol, moves in (("PEW_LEFT", False), ("PEW_RIGHT", False), ("ALTAR_LEFT", 
     assert (house_symbol[symbol] in abbey_animated) == moves, symbol
     assert house[house_symbol[symbol]]["collision"] != 0, symbol
 
-# Stonehaven's twenty-four doors: nine open onto the rooms of one shared map, the keep opens onto a
-# map of its own, and the other fourteen stay locked and only answer. The buildings that serve the
-# traveler have a sign beside the door, and a signpost stands where the old road comes in.
+# Stonehaven's twenty-four doors: ten open onto the rooms of one shared map (the carriers' hall only
+# once the trader has been heard), the keep opens onto a map of its own, and the other thirteen stay
+# locked and only answer. The buildings that serve the traveler have a sign beside the door, and a
+# signpost stands where the old road comes in.
 stonehaven = by_symbol["STONEHAVEN_INTERIORS"]
 keep_map = by_symbol["STONEHAVEN_FORTRESS"]
 assert stonehaven.tileset == "house" and keep_map.tileset == "house"
-STONEHAVEN_BUILDINGS = ("Apothecary", "Archive", "Cooper", "Fisher", "Scholar", "Smithy", "Tollkeeper",
-                        "TownHall", "Veteran")
+STONEHAVEN_BUILDINGS = ("Apothecary", "Archive", "CarriersHall", "Cooper", "Fisher", "Scholar", "Smithy",
+                        "Tollkeeper", "TownHall", "Veteran")
 STONEHAVEN_SIGNED = ("Apothecary", "Archive", "Smithy", "TownHall")
-STONEHAVEN_LOCKED = ("Baker", "Boatwright", "CarriersHall", "Carter", "Chandler", "Clockmaker", "Ferryman",
+STONEHAVEN_LOCKED = ("Baker", "Boatwright", "Carter", "Chandler", "Clockmaker", "Ferryman",
                      "Gatehouse", "Granary", "Shepherd", "StonehavenInn", "Undertaker", "Weaver", "Widow")
-# Six of the shut doors carry a notice of their own. The others only say that they are locked.
-STONEHAVEN_NOTICES = {"Baker": "baker_closed", "CarriersHall": "carriers_hall_closed",
-                      "Clockmaker": "clockmaker_closed", "Ferryman": "ferryman_closed",
-                      "Gatehouse": "gatehouse_closed", "StonehavenInn": "stonehaven_inn_closed"}
+# Five of the shut doors carry a notice of their own. The others only say that they are locked.
+STONEHAVEN_NOTICES = {"Baker": "baker_closed", "Clockmaker": "clockmaker_closed",
+                      "Ferryman": "ferryman_closed", "Gatehouse": "gatehouse_closed",
+                      "StonehavenInn": "stonehaven_inn_closed"}
 assert sorted(name[:-4] for name, o in names.items()
               if name.endswith("Exit") and o["area"] == stonehaven.area) == sorted(STONEHAVEN_BUILDINGS)
 assert [name for name, o in names.items() if name.endswith("Exit") and o["area"] == keep_map.area] == ["KeepExit"]
@@ -1199,7 +1201,8 @@ assert {position(name) for name in stonehaven_doors} == settlement_doors, "a set
 assert len(stonehaven_doors) == len(settlement_doors) == 24
 for name in STONEHAVEN_BUILDINGS + ("Keep",):
     door = position(f"{name}Door")
-    assert names[f"{name}Door"]["area"] == m.area and names[f"{name}Door"]["handler"] == "enter_house"
+    assert names[f"{name}Door"]["area"] == m.area and names[f"{name}Door"]["handler"] == (
+        "carriers_hall_door" if name == "CarriersHall" else "enter_house")
     assert at(*door) in door_tiles, f"{name}Door is not on a door tile"
     assert (door[0], door[1] + 1) in open_abbey, f"the ground in front of {name}Door is not reachable"
 for name in STONEHAVEN_LOCKED:
@@ -2206,6 +2209,156 @@ for x, y in opened:
         for cy in range(chunk_y, chunk_y + CHUNK_HEIGHT)
     ), f"no ambient tile in the chunk of {(x, y)}"
 
+# The mirror room, behind the glass of the abandoned house: five turning mirrors, a fixed one, a pane
+# of smoked glass that splits the beam, three plates and four blocks that the plates raise and
+# lower. One arrangement of the eight toggles lights both crystals.
+mirror_room = by_symbol["MIRROR_ROOM"]
+assert mirror_room.tileset == "dungeon" and (mirror_room.width, mirror_room.height) == (16, 12)
+assert {o["handler"] for o in mirror_room.objects if o["handler"]} == {
+    "mirror_room_beam", "mirror_room_mirror", "mirror_room_plate", "show_message", "take_passage"}
+mirror_logic = (ROOT / "src/logic/mirror_room.h").read_text()
+mirror_area = " ".join((ROOT / "src/logic/area_mirror_room.h").read_text().split())
+assert "{positions::AbandonedHouseMirror, positions::MirrorRoomExit, -1}" in mirror_area
+assert "AREA_EXIT<AREA_MIRROR_ROOM> = positions::MirrorRoomExit;" in mirror_area
+assert names["AbandonedHouseMirror"]["handler"] == "abandoned_house_mirror"
+assert names["MirrorRoomExit"]["handler"] == "take_passage"
+
+
+def mirror_tile(x, y):
+    if not (0 <= x < mirror_room.width and 0 <= y < mirror_room.height):
+        return None
+    return mirror_room.tiles[mirror_room.data[y * mirror_room.width + x]]
+
+
+# The geometry as the C++ declares it.
+m_turning = [(position(name), backslash == "true") for name, backslash in
+             re.findall(r"\{positions::(MirrorRoomMirror\w+), (true|false)\}", mirror_logic)]
+m_plates = [position(name) for name in re.findall(r"positions::(MirrorRoomPlate\w)", mirror_logic)]
+m_pillars = [(position(name), int(mask, 2), int(lowered)) for name, mask, lowered in
+             re.findall(r"\{positions::(MirrorRoomPillar\w), 0b([01]+), (\d)\}", mirror_logic)]
+assert len(m_turning) == 5 and len(m_plates) == 3 and len(m_pillars) == 4
+assert [cell for cell, _ in m_turning] == [position(f"MirrorRoomMirror{k}") for k in "ABCDE"]
+m_source, m_splitter, m_fixed = (position(f"MirrorRoom{k}") for k in ("Source", "Splitter", "FixedMirror"))
+m_crystals = [position("MirrorRoomCrystalNorth"), position("MirrorRoomCrystalSouth")]
+m_girl, m_plaque, m_exit = position("MirrorRoomGirl"), position("MirrorRoomPlaque"), position("MirrorRoomExit")
+m_floor, m_beam = cells_of("MirrorRoomFloor"), cells_of("MirrorRoomBeam")
+for cell, backslash in m_turning:
+    assert mirror_tile(*cell)["symbol"] == ("MIRROR_BACKSLASH" if backslash else "MIRROR_SLASH"), cell
+    assert names[next(n for n in names if position(n) == cell and n.startswith("MirrorRoomMirror"))][
+        "handler"] == "mirror_room_mirror"
+for cells, symbol_name in (([m_fixed], "MIRROR_FIXED"), ([m_splitter], "SPLITTER"), ([m_source], "LASER_SOURCE"),
+                           (m_crystals, "RECEPTOR"), (m_plates, "PRESSURE_PLATE"),
+                           ([m_plaque], "PLAQUE"), ([m_exit], "EDGE_TOP_EXIT")):
+    assert cells and all(mirror_tile(*cell)["symbol"] == symbol_name for cell in cells), symbol_name
+assert all(names[f"MirrorRoomPlate{k}"]["handler"] == "mirror_room_plate" for k in "ABC")
+assert names["MirrorRoomBeam"]["handler"] == "mirror_room_beam"
+assert len({x // CHUNK_WIDTH for x, y in m_beam}) > 1 and len({y // CHUNK_HEIGHT for x, y in m_beam}) > 1
+# The girl stands in her niche between the crystals, which the beam does not reach.
+assert m_girl == (m_crystals[0][0], (m_crystals[0][1] + m_crystals[1][1]) // 2)
+assert mirror_tile(*m_girl)["collision"] == 0
+# The east wall holds the crystals, with the girl's niche between them. A brazier stands in each
+# corner and a column on either side of the niche, solid things on which the beam ends, so that
+# every cell has a wall or another thing north of it (see check_north_walls).
+m_east = {(m_crystals[0][0], y): symbol_name for y, symbol_name in
+          ((m_crystals[0][1] - 1, "BRAZIER"), (m_crystals[0][1] + 1, "COLUMN"),
+           (m_crystals[1][1] - 1, "COLUMN"), (m_crystals[1][1] + 1, "BRAZIER"))}
+assert all(mirror_tile(*cell)["symbol"] == symbol_name and mirror_tile(*cell)["collision"] != 0
+           for cell, symbol_name in m_east.items())
+assert all(cell in m_beam and cell not in m_floor for cell in (*m_east, *m_crystals, m_girl))
+# Nothing solid stands on the floor but what the beam and the traveler know of.
+m_things = {m_source, m_splitter, m_fixed, *(cell for cell, _ in m_turning),
+            *(cell for cell, _, _ in m_pillars)}
+assert m_things <= m_floor
+assert {cell for cell in m_floor if mirror_tile(*cell)["collision"]} == m_things - {
+    cell for cell, _, _ in m_pillars if mirror_tile(*cell)["symbol"] == "BLOCK_LOWERED"}
+# The beam's region is the floor with the walls around it, so that it ends on a wall in view.
+assert m_beam == {(x + dx, y + dy) for x, y in m_floor for dx in (-1, 0, 1) for dy in (-1, 0, 1)
+                  if 0 <= y + dy < 9}
+
+
+def m_raised(state, i):
+    """Whether block `i` is raised with the plates of `state` (bits 5 to 7) as they are."""
+    _, mask, lowered = m_pillars[i]
+    return bin((state >> 5) & mask).count("1") % 2 != lowered
+
+
+# The map shows the blocks as the resting plates have them, which the tile pass redraws.
+for i, (cell, _, _) in enumerate(m_pillars):
+    assert mirror_tile(*cell)["symbol"] == ("BLOCK_RAISED" if m_raised(0, i) else "BLOCK_LOWERED"), cell
+
+
+def m_beam_lit(state):
+    """The crystals that the beams light in arrangement `state`, and the cells that they cross."""
+    def reflect(direction, backslash):
+        return 3 - direction if backslash else direction ^ 1
+
+    step = {0: (0, -1), 1: (1, 0), 2: (0, 1), 3: (-1, 0)}
+    branches, lit, crossed = [(m_source, 1)], set(), set()
+    while branches:
+        (x, y), direction = branches.pop()
+        for _ in range(2 * len(m_floor)):
+            x, y = x + step[direction][0], y + step[direction][1]
+            if (x, y) not in m_beam:
+                break
+            if (x, y) in m_crystals:
+                lit.add((x, y))
+                break
+            turn = next((i for i, (cell, _) in enumerate(m_turning) if cell == (x, y)), None)
+            if turn is not None:
+                direction = reflect(direction, m_turning[turn][1] != bool(state >> turn & 1))
+                crossed.add((x, y))
+                continue
+            if (x, y) == m_fixed:
+                direction = reflect(direction, False)
+                crossed.add((x, y))
+                continue
+            if (x, y) == m_splitter:
+                branches.append(((x, y), reflect(direction, True)))
+                continue
+            if (x, y) not in m_floor or (x, y) == m_source or any(
+                    (x, y) == cell and m_raised(state, i) for i, (cell, _, _) in enumerate(m_pillars)):
+                break
+            crossed.add((x, y))
+        else:
+            raise AssertionError(f"the beam of arrangement {state} does not end")
+    return lit, crossed
+
+
+m_states = {state: m_beam_lit(state) for state in range(256)}
+m_solving = [state for state, (lit, _) in m_states.items() if len(lit) == 2]
+assert len(m_solving) == 1 and m_solving[0] != 0, m_solving
+m_solution = m_solving[0]
+# The puzzle is not a matter of a few turns: the answer differs from rest in at least six of the
+# eight toggles, so that no arrangement within five toggles of the start lights both crystals.
+assert bin(m_solution).count("1") >= 6, m_solution
+# Wrong arrangements light one crystal and not the other, and the splitter alone lights some.
+assert sum(len(lit) == 1 for lit, _ in m_states.values()) >= 32
+assert not m_states[0][0]
+
+# The room never traps the traveler, whatever the plates are down. Every arrangement of the plates
+# leaves the whole floor in one piece, every plate and mirror within reach of it, and the way out.
+m_arrival = m_exit[0], m_exit[1] - 1
+assert m_arrival not in {position(n) for n, o in names.items()
+                         if o["handler"] and o["area"] == mirror_room.area and len(o["points"]) == 1}
+for plates in range(8):
+    lowered = {cell for i, (cell, _, _) in enumerate(m_pillars) if not m_raised(plates << 5, i)}
+    raised = {cell for cell, _, _ in m_pillars} - lowered
+    reach = standing_tiles(Ground(mirror_room, blocked=raised, opened=lowered).walk(m_arrival))
+    assert (clear_tiles(mirror_room) | lowered) - raised - {m_girl} <= reach, f"plates {plates:03b}: walled-off floor"
+    assert all(cell in reach for cell in m_plates), plates
+    for cell in (*(cell for cell, _ in m_turning), m_fixed, m_splitter):
+        assert any(step in reach for step in adjacent(cell)), (plates, cell)
+    assert (m_plaque[0], m_plaque[1] + 1) in reach
+# A plate is never beside a block that rises under the traveler's feet, so no step onto one moves
+# the ground from under it.
+for cell in m_plates:
+    assert all(abs(cell[0] - b[0]) + abs(cell[1] - b[1]) > 1 for b, _, _ in m_pillars), cell
+# Each plate answers for at least one block, so that none is a decoration, and the three plates
+# and the blocks are tied together: no block follows a single plate alone.
+assert all(any(mask >> i & 1 for _, mask, _ in m_pillars) for i in range(3))
+assert all(bin(mask).count("1") >= 1 for _, mask, _ in m_pillars)
+assert any(bin(mask).count("1") >= 2 for _, mask, _ in m_pillars)
+
 # The inscription shrine, under the abandoned house. The trapdoor and the ladder are its passage.
 shrine = by_symbol["INSCRIPTION_SHRINE"]
 assert shrine.tileset == "dungeon"
@@ -2871,7 +3024,10 @@ RAIL_STEPS = {"N": (0, -1, "S"), "E": (1, 0, "W"), "S": (0, 1, "N"), "W": (-1, 0
 
 
 def track_arms(x, y):
-    """The arms of the track on a cell, whether it is a tile or lies on the overlay."""
+    """The arms of the track on a cell, whether it is a tile or lies on the overlay. The trader's
+    wagon on the south road reuses the loaded cart's picture and stands on no track."""
+    if (x, y) == position("MoonWagon"):
+        return ""
     handler = decor.get((x, y), "")
     return RAIL_ARMS.get(handler.removeprefix("decor_").upper() if handler.startswith("decor_rail")
                          else tiles[at(x, y)]["symbol"], "")

@@ -47,6 +47,8 @@ GILBERT: We eat in silence, so I do all my talking beforehand. There is always r
 ## hugh
 HUGH: Mind the pot. Colm bakes, I stew, and we have not agreed about salt in seven years.
 
+HUGH: There's a spare place laid at the end of Gilbert's table. The cup is yours, if you're hungry. I wasn't supposed to say so.
+
 ## fabian
 FABIAN: Five beds, and not one of them quiet. I sweep while the others are out, to have the room to myself.
 

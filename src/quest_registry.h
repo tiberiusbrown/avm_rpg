@@ -20,5 +20,7 @@
 #include "quests/madness.h"
 #include "quests/shorter_road.h"
 #include "quests/chains_below.h"
+#include "quests/hungry_mirror.h"
+#include "quests/moon_hunt.h"
 
 #endif

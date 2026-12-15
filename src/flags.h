@@ -9,7 +9,7 @@ inline constexpr uint8_t ENEMY_DEFEAT_EXTRA_END = 32;
 // The slots from index 32 up sit at the end of the world flags, after the southern mine's flags.
 inline constexpr uint8_t ENEMY_DEFEAT_LATE_END = 40;
 inline constexpr uint8_t ENEMY_DEFEAT_KEEP_END = 48;
-inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 56;
+inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 57;
 
 // A dismissed companion's 12-bit slot keeps their level in bits 0–3 and their perk ranks in
 // bits 4–9. Zero denotes an empty slot, and bits 10–11 are reserved.
@@ -171,6 +171,14 @@ enum FLAG : uint16_t {
     FLAG_CHAINS_STARTED,  // Hale asked the traveler to go down the lift for his sister.
     FLAG_CHAINS_CLEAR,    // The goblins below the lift are beaten: the defeat bit of CHAINS_SPAWN.
     FLAG_CHAINS_REPORTED, // Hale thanked the traveler: the quest is complete.
+    // The Hungry Mirror. The wolves' defeat bit, spawn 56, sits beside the Moon Hunt's flags.
+    FLAG_MIRROR_STARTED,  // Petra asked the traveler about the glass in the abandoned house.
+    FLAG_MIRROR_SOLVED,   // The light reached the girl in the mirror room.
+    FLAG_MIRROR_REPORTED, // Petra thanked the traveler: the quest is complete.
+    // The Moon Hunt.
+    FLAG_MOON_STARTED,  // Isolde pointed the traveler down the south road toward the horn.
+    FLAG_MOON_CLEAR,    // The wolves are beaten: the defeat bit of MOON_SPAWN.
+    FLAG_MOON_REPORTED, // The trader thanked the traveler: the quest is complete.
     FLAG_COUNT
 };
 
@@ -207,6 +215,9 @@ inline constexpr uint8_t RUIN_SLIME_SPAWN = 37;
 // The goblins who hold Hale's sister below the quarry lift: an actorless fight, appended after the
 // dragon, whose defeat bit sits at the end of the world flags.
 inline constexpr uint8_t CHAINS_SPAWN = 55;
+// The wolves that circle the trader's wagon on the south road: an actorless fight, appended after
+// the goblins below the lift.
+inline constexpr uint8_t MOON_SPAWN = 56;
 
 constexpr FLAG enemy_defeated_flag_at(unsigned index) {
     if(index < ENEMY_DEFEAT_FIRST_COUNT)
@@ -223,6 +234,8 @@ constexpr FLAG enemy_defeated_flag_at(unsigned index) {
         return (FLAG)(FLAG_BANQUET_CLEAR + index - BANQUET_SPAWN);
     if(index == CHAINS_SPAWN)
         return FLAG_CHAINS_CLEAR;
+    if(index == MOON_SPAWN)
+        return FLAG_MOON_CLEAR;
     return FLAG_COUNT;
 }
 

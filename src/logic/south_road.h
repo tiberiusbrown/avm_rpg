@@ -45,6 +45,24 @@ using RuinEnemies =
     TypeList<EnemySpawn<positions::RuinsMark, &BATTLE_ROAD_SLIME, 22, ENEMY_WANDER,
                         SPEED_NORMAL, 0, RESPAWN_NEVER, RuinSlimeHooks>>;
 
+// The wolves that circle the trader's wagon (quests/moon_hunt.h). They never stand in the world:
+// the scene at the wagon starts their fight with encounter_contact, on the woodland path's board,
+// whose trees and broken path give cover. Their defeat bit is FLAG_MOON_CLEAR, and the catalog
+// place of the spawn is the last of the enemies.
+inline constexpr BattleEncounter PROGMEM BATTLE_MOON_WOLVES =
+    battle_encounter(battlefield_bit(BATTLEFIELD_WOODLAND_PATH), ENEMY_WOLF, ENEMY_WOLF);
+
+struct MoonHooks : EnemyHooks {
+    static constexpr bool actorless = true;
+
+    static bool available() {
+        return false;
+    }
+};
+
+using MoonEnemies = TypeList<EnemySpawn<positions::MoonWagon, &BATTLE_MOON_WOLVES, 17, ENEMY_WANDER,
+                                        SPEED_NORMAL, 0, RESPAWN_NEVER, MoonHooks>>;
+
 #ifndef RPG_NPC_POLICY_HEADER
 // Where Garrick belongs, following the story from its latest step back.
 inline bool garrick_home() {
@@ -67,6 +85,14 @@ inline bool garrick_sheltering() {
     return game.get_flag(FLAG_WATCHMAN_STARTED);
 }
 
+// Dunn climbs down from the roof of his wagon on the south road, which the scene shows him on, and
+// stands beside it until the traveler has seen it home. Then he keeps his carriers' hall in
+// Stonehaven.
+template <>
+struct NpcPolicy<NPC_DUNN>
+    : AtOneOf<NO_LOCATION, When<positions::CarriersHallCounter, moon_hall_open>,
+              When<positions::MoonTrader, moon_wagon_standing>> {};
+
 template <>
 struct NpcPolicy<NPC_GARRICK> : AtOneOf<NO_LOCATION, When<positions::GarrickHomeSite, garrick_home>,
                                         When<positions::GarrickBesideBridge, garrick_returned>,
@@ -84,6 +110,15 @@ template <> struct NpcContent<NPC_GARRICK> {
 
     static void talk() {
         story_talk(NPC_GARRICK);
+    }
+};
+
+// Dunn holds his ground, beside his wagon or behind his counter, and turns to whoever speaks.
+template <> struct NpcContent<NPC_DUNN> : Keeper<1> {
+    static constexpr auto name = F("Dunn");
+
+    static void talk() {
+        moon_hunt_dunn_talk();
     }
 };
 
@@ -216,6 +251,34 @@ struct ChestReward<positions::SouthRoadChest>
     : ContainerReward<15, ItemReward{ITEM_HUNTERS_BLADE}> {
     static constexpr auto MESSAGE = dialog::chests::south_road();
 };
+
+// The trader's wagon and the pennants that lead to it are painted into the map, so that the scene
+// at the wagon (CUTSCENE_MOON_HUNT), which runs no handlers, shows them. The road stands as it was
+// before and after the wagon, with the grass that the map has under each.
+template <TilePos POS> void moon_road(Tiles<POS>) {
+    if(moon_wagon_standing())
+        return;
+    set_tile<POS>(TILE_GRASS_16);
+    set_tile<TilePos{POS.area, (uint8_t)(POS.x + 1), POS.y}>(TILE_GRASS_59);
+    set_tile<TilePos{POS.area, POS.x, (uint8_t)(POS.y - 1)}>(TILE_GRASS_17);
+}
+
+template <TilePos POS> void moon_road_north(Tiles<POS>) {
+    if(moon_wagon_standing())
+        return;
+    set_tile<TilePos{POS.area, POS.x, (uint8_t)(POS.y - 1)}>(TILE_GRASS_08);
+    set_tile<TilePos{POS.area, (uint8_t)(POS.x - 2), (uint8_t)(POS.y + 1)}>(TILE_GRASS_16);
+}
+
+// A traveler who comes down the road to the wagon hears the trader. The map puts this where dialog
+// handlers already run, so that no walk elsewhere pays for it. The world is refreshed once more
+// between the scene and the fight that it starts, with the traveler still in the region, and the
+// scene must not ask for itself again then.
+template <TilePos POS> void moon_road(Dialog<POS>) {
+    if(!game.get_flag(FLAG_MOON_CLEAR) && moon_wagon_standing() && !encounter_pending() &&
+       game.player_is_in_region(positions::MoonWagonApproachRegion))
+        game.set_flag(FLAG_CUTSCENE_PENDING);
+}
 
 // Facing the cot and pressing A rests the party.
 template <TilePos POS> void watchtower_cot(Dialog<POS>) {

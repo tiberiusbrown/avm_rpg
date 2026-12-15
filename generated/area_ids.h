@@ -25,8 +25,9 @@ inline constexpr uint8_t AREA_UNDERCROFT = 19;
 inline constexpr uint8_t AREA_HOLLOW_MOUNTAIN = 20;
 inline constexpr uint8_t AREA_SEAL_CHAMBER = 21;
 inline constexpr uint8_t AREA_VENLOR = 22;
+inline constexpr uint8_t AREA_MIRROR_ROOM = 23;
 // Area IDs run from 1 to NUM_AREAS, with no gaps.
-inline constexpr uint8_t NUM_AREAS = 22;
+inline constexpr uint8_t NUM_AREAS = 23;
 inline constexpr uint8_t TILESET_WORLD = 0;
 inline constexpr uint8_t TILESET_CAVE = 1;
 inline constexpr uint8_t TILESET_DUNGEON = 2;
@@ -56,6 +57,7 @@ constexpr uint8_t area_tileset(uint8_t area) {
         case 20: return TILESET_CAVE;
         case 21: return TILESET_DUNGEON;
         case 22: return TILESET_DUNGEON;
+        case 23: return TILESET_DUNGEON;
         default: return TILESET_WORLD;
     }
 }

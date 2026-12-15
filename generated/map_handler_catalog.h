@@ -3,6 +3,13 @@
 #pragma once
 #include "logic/handlers.h"
 #include "static_chunk_dispatch.h"
+struct MapOperation_abandoned_house_mirror {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_abandoned_house_mirror<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.abandoned_house_mirror();
+    }
+};
 struct MapOperation_apothecary_counter {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_apothecary_counter<POS, STAGE>();
@@ -71,6 +78,13 @@ struct MapOperation_camp_trail {
         handler_impl::implemented_camp_trail<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.camp_trail();
+    }
+};
+struct MapOperation_carriers_hall_door {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_carriers_hall_door<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.carriers_hall_door();
     }
 };
 struct MapOperation_cell_gate {
@@ -514,6 +528,41 @@ struct MapOperation_mine_torch {
         Handler<POS, STAGE>{}.mine_torch();
     }
 };
+struct MapOperation_mirror_room_beam {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mirror_room_beam<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mirror_room_beam();
+    }
+};
+struct MapOperation_mirror_room_mirror {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mirror_room_mirror<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mirror_room_mirror();
+    }
+};
+struct MapOperation_mirror_room_plate {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mirror_room_plate<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mirror_room_plate();
+    }
+};
+struct MapOperation_moon_road {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_moon_road<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.moon_road();
+    }
+};
+struct MapOperation_moon_road_north {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_moon_road_north<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.moon_road_north();
+    }
+};
 struct MapOperation_nessa_call {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_nessa_call<POS, STAGE>();
@@ -773,7 +822,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::CampHorse, MapOperation_camp_trail>,
     MapSite<positions::CampPot, MapOperation_take_find>,
     MapSite<positions::CampRemains, MapOperation_camp_trail>,
-    MapSite<positions::CarriersHallDoor, MapOperation_show_message>,
+    MapSite<positions::CarriersHallDoor, MapOperation_carriers_hall_door>,
     MapSite<positions::CarterDoor, MapOperation_show_message>,
     MapSite<positions::ChandlerDoor, MapOperation_show_message>,
     MapSite<positions::ChurchDoor, MapOperation_enter_house>,
@@ -826,6 +875,8 @@ template <> struct MapHandlers<1> {
     MapSite<positions::MineMarkingSouthWest, MapOperation_mine_mark_south_west>,
     MapSite<positions::MineTorch, MapOperation_mine_torch>,
     MapSite<positions::MinerDwellingDoor, MapOperation_enter_house>,
+    MapSite<positions::MoonRoadNorth, MapOperation_moon_road_north>,
+    MapSite<positions::MoonWagon, MapOperation_moon_road>,
     MapSite<positions::NessaCaller, MapOperation_nessa_call>,
     MapSite<positions::NorthRunnerRegion.tile_at(0, 0), MapOperation_runner>,
     MapSite<positions::NorthRunnerRegion.tile_at(1, 0), MapOperation_runner>,
@@ -913,6 +964,7 @@ template <> struct MapHandlers<1> {
 template <> struct MapHandlers<2> {
     using type = TypeList<
     MapSite<positions::AbandonedHouseExit, MapOperation_leave_house>,
+    MapSite<positions::AbandonedHouseMirror, MapOperation_abandoned_house_mirror>,
     MapSite<positions::AbandonedHouseTrapdoor, MapOperation_take_passage>,
     MapSite<positions::AldenExit, MapOperation_leave_house>,
     MapSite<positions::ElizaExit, MapOperation_leave_house>,
@@ -1837,6 +1889,7 @@ template <> struct MapHandlers<14> {
     MapSite<positions::GuestHouseExit, MapOperation_leave_house>,
     MapSite<positions::InfirmaryExit, MapOperation_leave_house>,
     MapSite<positions::RefectoryExit, MapOperation_leave_house>,
+    MapSite<positions::RefectorySparePlace, MapOperation_take_find>,
     MapSite<positions::ScriptoriumExit, MapOperation_leave_house>,
     MapSite<positions::WorkshopExit, MapOperation_leave_house>
 >;
@@ -1850,6 +1903,7 @@ template <> struct MapHandlers<15> {
     MapSite<positions::ApothecaryExit, MapOperation_leave_house>,
     MapSite<positions::ArchiveExit, MapOperation_leave_house>,
     MapSite<positions::ArchiveVaultDoor, MapOperation_archive_vault_door>,
+    MapSite<positions::CarriersHallExit, MapOperation_leave_house>,
     MapSite<positions::CooperExit, MapOperation_leave_house>,
     MapSite<positions::FisherExit, MapOperation_leave_house>,
     MapSite<positions::ScholarExit, MapOperation_leave_house>,
@@ -2048,5 +2102,147 @@ template <> struct MapHandlers<22> {
     MapSite<positions::SouthIdol, MapOperation_turn_idol>,
     MapSite<positions::VenlorExit, MapOperation_take_passage>,
     MapSite<positions::WestIdol, MapOperation_turn_idol>
+>;
+};
+template <> struct MapHandlers<23> {
+    using type = TypeList<
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(0, 0), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(1, 0), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(2, 0), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(3, 0), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(4, 0), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(5, 0), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(6, 0), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(7, 0), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(8, 0), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(9, 0), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(10, 0), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(11, 0), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(12, 0), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(13, 0), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(0, 1), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(1, 1), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(2, 1), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(3, 1), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(4, 1), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(5, 1), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(6, 1), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(7, 1), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(8, 1), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(9, 1), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(10, 1), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(11, 1), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(12, 1), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(13, 1), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(0, 2), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(1, 2), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(2, 2), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(3, 2), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(4, 2), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(5, 2), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(6, 2), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(7, 2), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(8, 2), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(9, 2), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(10, 2), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(11, 2), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(12, 2), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(13, 2), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(0, 3), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(1, 3), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(2, 3), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(3, 3), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(4, 3), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(5, 3), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(6, 3), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(7, 3), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(8, 3), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(9, 3), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(10, 3), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(11, 3), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(12, 3), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(13, 3), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(0, 4), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(1, 4), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(2, 4), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(3, 4), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(4, 4), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(5, 4), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(6, 4), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(7, 4), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(8, 4), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(9, 4), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(10, 4), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(11, 4), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(12, 4), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(13, 4), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(0, 5), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(1, 5), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(2, 5), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(3, 5), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(4, 5), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(5, 5), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(6, 5), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(7, 5), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(8, 5), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(9, 5), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(10, 5), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(11, 5), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(12, 5), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(13, 5), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(0, 6), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(1, 6), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(2, 6), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(3, 6), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(4, 6), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(5, 6), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(6, 6), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(7, 6), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(8, 6), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(9, 6), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(10, 6), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(11, 6), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(12, 6), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(13, 6), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(0, 7), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(1, 7), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(2, 7), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(3, 7), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(4, 7), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(5, 7), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(6, 7), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(7, 7), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(8, 7), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(9, 7), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(10, 7), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(11, 7), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(12, 7), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(13, 7), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(0, 8), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(1, 8), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(2, 8), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(3, 8), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(4, 8), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(5, 8), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(6, 8), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(7, 8), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(8, 8), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(9, 8), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(10, 8), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(11, 8), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(12, 8), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomBeamRegion.tile_at(13, 8), MapOperation_mirror_room_beam>,
+    MapSite<positions::MirrorRoomExit, MapOperation_take_passage>,
+    MapSite<positions::MirrorRoomFixedMirror, MapOperation_show_message>,
+    MapSite<positions::MirrorRoomMirrorA, MapOperation_mirror_room_mirror>,
+    MapSite<positions::MirrorRoomMirrorB, MapOperation_mirror_room_mirror>,
+    MapSite<positions::MirrorRoomMirrorC, MapOperation_mirror_room_mirror>,
+    MapSite<positions::MirrorRoomMirrorD, MapOperation_mirror_room_mirror>,
+    MapSite<positions::MirrorRoomMirrorE, MapOperation_mirror_room_mirror>,
+    MapSite<positions::MirrorRoomPlaque, MapOperation_show_message>,
+    MapSite<positions::MirrorRoomPlateA, MapOperation_mirror_room_plate>,
+    MapSite<positions::MirrorRoomPlateB, MapOperation_mirror_room_plate>,
+    MapSite<positions::MirrorRoomPlateC, MapOperation_mirror_room_plate>,
+    MapSite<positions::MirrorRoomSplitter, MapOperation_show_message>
 >;
 };

@@ -562,7 +562,9 @@ enum CUTSCENE : uint8_t {
     CUTSCENE_SLIME_AGAIN,    // Malrec tries for a dragon at Venlor.
     CUTSCENE_COPIES_TAKEN,   // Anselm takes the copies from his desk to the abbot.
     CUTSCENE_CHAINS_DESCENT, // The cage carries the traveler down the quarry lift.
-    CUTSCENE_CHAINS_REUNION  // Marit is freed, and rides up to her brother.
+    CUTSCENE_CHAINS_REUNION, // Marit is freed, and rides up to her brother.
+    CUTSCENE_MIRROR,         // The girl in the glass steps out of the old house's mirror.
+    CUTSCENE_MOON_HUNT       // Wolves circle a trader's wagon on the south road.
 };
 // The cutscene that must play before exploration goes on, or CUTSCENE_NONE. It is asked after a
 // title screen or a load, while the screen is black, and after each exploration frame.

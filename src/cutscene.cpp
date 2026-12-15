@@ -509,6 +509,12 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
         case CUTSCENE_CHAINS_REUNION:
             finished = cutscene_chains(scene == CUTSCENE_CHAINS_REUNION);
             break;
+        case CUTSCENE_MIRROR:
+            finished = cutscene_mirror();
+            break;
+        case CUTSCENE_MOON_HUNT:
+            finished = cutscene_moon_hunt();
+            break;
         default:
             break;
     }

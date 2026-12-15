@@ -83,6 +83,8 @@ void gilbert() {
 void hugh() {
     ::dialog_show(NPC_HUGH, F("Mind the pot. Colm bakes, I stew, and we have not agreed about "
                               "salt in seven years."));
+    ::dialog_show(NPC_HUGH, F("There's a spare place laid at the end of Gilbert's table. The cup "
+                              "is yours, if you're hungry. I wasn't supposed to say so."));
 }
 
 void fabian() {
@@ -483,6 +485,20 @@ void farewell() {
     ::dialog_show(NPC_ULF, F("There's a fire in the forge again. Come back when you need an edge."));
 }
 
+bool iron_mail() {
+    return ::dialog_ask(NPC_ULF, F("One more thing. There was cold iron left over, so I hammered "
+                                   "it into a mail shirt: 54 G, and it's yours. Will you take it?"));
+}
+
+void iron_mail_sold() {
+    ::dialog_show(NPC_ULF, F("Wear it snug. It's heavy, and forgives nothing, so it will forgive "
+                             "you."));
+}
+
+void iron_mail_short() {
+    ::dialog_show(NPC_ULF, F("I can't give it away. Come back with 54 G."));
+}
+
 } // namespace cold_iron
 
 namespace fallen_brother {
@@ -788,6 +804,58 @@ void hurry() {
 }
 
 } // namespace hollow_mountain
+
+namespace hungry_mirror {
+
+bool offer() {
+    ::dialog_show(NPC_PETRA, F("And I went in there anyway, to look at that old mirror. There "
+                               "was a girl in the glass, so I waved at her."));
+    ::dialog_show(NPC_PETRA, F("She waved back. Then my sandwich was gone."));
+    return ::dialog_ask(NPC_PETRA, F("Will you go and look at the mirror for me?"));
+}
+
+void accept() {
+    ::dialog_show(NPC_ALDEN, F("I'll see who's in the glass."));
+    ::dialog_show(NPC_PETRA, F("Bless you. It's on the north wall of the old house, by the "
+                               "window. Don't bring a sandwich."));
+}
+
+void decline() {
+    ::dialog_show(NPC_PETRA, F("Then I'll eat my lunch indoors, and keep my hands in my pockets."));
+}
+
+void waiting() {
+    ::dialog_show(NPC_PETRA, F("The mirror is on the north wall of the old house, by the window. "
+                               "Press up to it and say hello. Don't wave first."));
+}
+
+void ripple() {
+    ::dialog_show(NPC_ALDEN, F("The glass ripples like water. Something inside is waving."));
+    ::dialog_show(NPC_ALDEN, F("...I'd better wave back."));
+}
+
+void sandwich() {
+    ::dialog_show(NPC_MIRRA, F("Oh! It worked. Nobody ever turns the mirrors the right way round."));
+    ::dialog_show(NPC_MIRRA, F("I only wanted one bite. Then another. I am so sorry about the "
+                               "sandwich."));
+    ::dialog_show(NPC_MIRRA, F("Here. It has a bite out of it. Tell the lady the jam was lovely."));
+    ::dialog_show(NPC_ALDEN, F("I'll tell her."));
+}
+
+void reward() {
+    ::dialog_show(NPC_ALDEN, F("I found the girl in the glass. She said she was sorry, and gave "
+                               "me this."));
+    ::dialog_show(NPC_PETRA, F("With a bite out of it? Keep it. I couldn't."));
+    ::dialog_show(NPC_PETRA, F("Take this instead. It's moonweave, and it has sat in my chest "
+                               "for years, waiting for someone who walks about at night."));
+}
+
+void thanks() {
+    ::dialog_show(NPC_PETRA, F("From now on I'll have my lunch indoors. The girl can have the "
+                               "crusts."));
+}
+
+} // namespace hungry_mirror
 
 namespace inn {
 
@@ -1453,6 +1521,113 @@ void rested() {
 }
 
 } // namespace missing_watchman
+
+namespace moon_hunt {
+
+bool ask() {
+    ::dialog_show(NPC_ISOLDE, F("Do you hear that? A hunting horn, out on the south road. No "
+                                "hunter blows a horn that badly."));
+    ::dialog_show(NPC_ISOLDE, F("That's a merchant. He's shouting prices at something with teeth."));
+    return ::dialog_ask(NPC_ISOLDE, F("There are torn pennants all down the road to his wagon. "
+                                      "Will you go and see?"));
+}
+
+void accept() {
+    ::dialog_show(NPC_ALDEN, F("I'll go and see."));
+    ::dialog_show(NPC_ISOLDE, F("Follow the pennants south from the fork. Whatever you do, don't "
+                                "haggle."));
+}
+
+void decline() {
+    ::dialog_show(NPC_ISOLDE, F("Somebody should. The horn will go on until someone listens, or "
+                                "the wolves get hoarse."));
+}
+
+void waiting() {
+    ::dialog_show(NPC_ISOLDE, F("The pennants start at the fork, south of the bridge, and the "
+                                "shouting is easy to follow."));
+}
+
+void prices() {
+    ::dialog_show(NPC_DUNN, F("Six for the lot, and not a copper less!"));
+    ::dialog_show(NPC_DUNN, F("Did you hear that? It's an excellent offer, and they won't even "
+                              "look at it."));
+    ::dialog_show(NPC_ALDEN, F("They're wolves."));
+    ::dialog_show(NPC_DUNN, F("Then they have no taste. Would you mind discussing it with them?"));
+}
+
+void thanks() {
+    ::dialog_show(NPC_DUNN, F("You... did you just... they've gone. And I'm down, if you're "
+                              "wondering. I climbed down while you fought. It took three tries."));
+    ::dialog_show(NPC_DUNN, F("Ten gold, and don't spend it all in one town. One of my carriers "
+                              "will run on to the inn and tell them I'm alive."));
+    ::dialog_show(NPC_DUNN, F("My hall in Stonehaven is open to you. Say my name, and mind the "
+                              "prices."));
+}
+
+void knife() {
+    ::dialog_show(NPC_ISOLDE, F("Dunn's carrier came through an hour ago. He was out of breath, "
+                                "and out of sandwiches, and full of your name."));
+    ::dialog_show(NPC_ISOLDE, F("You've earned this. It's a pathfinder's knife, for stepping out "
+                                "of cover with some manners."));
+}
+
+void knife_again() {
+    ::dialog_show(NPC_ISOLDE, F("The road's quieter since the horn stopped. I miss it already."));
+}
+
+void shawl() {
+    ::dialog_show(NPC_ISOLDE, F("Garrick's home? Then you've done more for this town than the "
+                                "bridge ever did."));
+    ::dialog_show(NPC_ISOLDE, F("Here. It's my spare blanket, and it is warmer than it looks."));
+}
+
+void ribbon() {
+    ::dialog_show(NPC_FENN, F("That was my cousin's wagon you saved. He's the one who blew the "
+                              "horn, and he's never been so loud, or so late."));
+    ::dialog_show(NPC_FENN, F("Here. They tie these on whoever walks home. It's yours."));
+}
+
+void ribbon_again() {
+    ::dialog_show(NPC_FENN, F("My cousin says he'll stand you a drink. I told him it'd be a very "
+                              "small drink."));
+}
+
+void hall() {
+    ::dialog_show(NPC_DUNN, F("Welcome to the carriers' hall. We carry anything, to anyone, for "
+                              "a fee. Mostly for a fee."));
+}
+
+void totem() {
+    ::dialog_show(NPC_DUNN, F("Before I forget. The carriers have a rule: whoever sees a wagon "
+                              "home gets one of these. It's been round every town I've ever sold "
+                              "in."));
+}
+
+bool boots() {
+    return ::dialog_ask(NPC_DUNN, F("And I'll let a pair of road boots go for 48 G, which is "
+                                    "nearly what I paid. Will you take them?"));
+}
+
+void boots_sold() {
+    ::dialog_show(NPC_DUNN, F("There you go. They've walked further than you have, and they know "
+                              "a few shortcuts."));
+}
+
+void boots_short() {
+    ::dialog_show(NPC_DUNN, F("Come back with 48 G. I don't haggle, which is the first time I've "
+                              "said that."));
+}
+
+void boots_declined() {
+    ::dialog_show(NPC_DUNN, F("They're on the shelf when you want them."));
+}
+
+void hall_again() {
+    ::dialog_show(NPC_DUNN, F("Anything else? No? Then I'll go back to shouting at the ledger."));
+}
+
+} // namespace moon_hunt
 
 namespace opening {
 

@@ -92,9 +92,9 @@ inline constexpr uint8_t ABBEY_INTERIORS_CHUNK_COLUMNS = 15;
 inline constexpr uint8_t ABBEY_INTERIORS_CHUNK_ROWS = 3;
 extern uint8_t const PROGMEM ABBEY_INTERIORS_TILES[];
 extern Area const PROGMEM ABBEY_INTERIORS_AREA;
-inline constexpr uint8_t STONEHAVEN_INTERIORS_WIDTH = 128;
+inline constexpr uint8_t STONEHAVEN_INTERIORS_WIDTH = 141;
 inline constexpr uint8_t STONEHAVEN_INTERIORS_HEIGHT = 13;
-inline constexpr uint8_t STONEHAVEN_INTERIORS_CHUNK_COLUMNS = 16;
+inline constexpr uint8_t STONEHAVEN_INTERIORS_CHUNK_COLUMNS = 18;
 inline constexpr uint8_t STONEHAVEN_INTERIORS_CHUNK_ROWS = 4;
 extern uint8_t const PROGMEM STONEHAVEN_INTERIORS_TILES[];
 extern Area const PROGMEM STONEHAVEN_INTERIORS_AREA;
@@ -140,6 +140,12 @@ inline constexpr uint8_t VENLOR_CHUNK_COLUMNS = 2;
 inline constexpr uint8_t VENLOR_CHUNK_ROWS = 8;
 extern uint8_t const PROGMEM VENLOR_TILES[];
 extern Area const PROGMEM VENLOR_AREA;
+inline constexpr uint8_t MIRROR_ROOM_WIDTH = 16;
+inline constexpr uint8_t MIRROR_ROOM_HEIGHT = 12;
+inline constexpr uint8_t MIRROR_ROOM_CHUNK_COLUMNS = 2;
+inline constexpr uint8_t MIRROR_ROOM_CHUNK_ROWS = 3;
+extern uint8_t const PROGMEM MIRROR_ROOM_TILES[];
+extern Area const PROGMEM MIRROR_ROOM_AREA;
 inline constexpr uint8_t WORLD_MAP_SCALE = 2;
 inline constexpr uint8_t WORLD_MAP_PANEL_SIZE = 128;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
@@ -158,7 +164,7 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {12, 46, 26, 6, 7},
     {13, 41, 29, 6, 8},
     {14, 115, 12, 15, 3},
-    {15, 128, 13, 16, 4},
+    {15, 141, 13, 18, 4},
     {16, 30, 13, 4, 4},
     {17, 14, 15, 2, 4},
     {18, 9, 6, 2, 2},
@@ -166,4 +172,5 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {20, 24, 20, 3, 5},
     {21, 11, 10, 2, 3},
     {22, 15, 31, 2, 8},
+    {23, 16, 12, 2, 3},
 };

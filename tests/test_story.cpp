@@ -30,6 +30,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <vector>
 
 // Where the Light Ends returns in Venlor after the opening cutscene.
 static_assert(area_music(AREA_OUTDOOR) != MUSIC_CREEPY &&
@@ -536,10 +537,11 @@ static void settled_game() {
 }
 
 // Activating a door enters its house, and walking onto the exit returns to the door. Garrick's
-// door opens once Garrick is home.
+// door opens once Garrick is home, and the carriers' hall once the trader has been heard.
 static void houses() {
     settled_game();
     game.set_flag(FLAG_WATCHMAN_REPORTED);
+    game.set_flag(FLAG_MOON_REPORTED);
     for(auto const& link : handler_impl::HOUSE_LINKS) {
         stand({link.door.area, link.door.x, (uint8_t)(link.door.y + 1)}, NORTH);
         frame();
@@ -929,8 +931,12 @@ static void trouble_close_to_home() {
     CHECK(spoke(dialog::village::rook_relieved));
     talk(NPC_HAMLIN);
     CHECK(spoke(dialog::village::hamlin_open));
+    // Isolde now has an errand for a traveler who may cross the bridge. They are not asked to take
+    // it here.
+    answer_yes = false;
     talk(NPC_ISOLDE);
-    CHECK(spoke(dialog::inn::isolde_open));
+    CHECK(spoke(dialog::inn::isolde_open, dialog::moon_hunt::ask, dialog::moon_hunt::decline));
+    CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_NOT_STARTED);
     CHECK(save_valid());
     reload();
 
@@ -1723,7 +1729,6 @@ static void residents() {
         {NPC_ROOK, positions::RookCorner, dialog::village::rook},
         {NPC_WILLA, positions::WillaPath, dialog::village::willa},
         {NPC_HAMLIN, positions::HamlinBank, dialog::village::hamlin},
-        {NPC_PETRA, positions::PetraLane, dialog::village::petra},
         {NPC_ISOLDE, positions::InnGuestStanding, dialog::inn::isolde},
         {NPC_FENN, positions::InnGuestWandering, dialog::inn::fenn},
         {NPC_ODILE, positions::InnGuestPacing, dialog::inn::odile},
@@ -1736,6 +1741,19 @@ static void residents() {
         CHECK(spoke(resident.beat));
         CHECK(game.gold == before.gold && !memcmp(&game.flags, &before.flags, sizeof(WorldFlags)));
     }
+
+    // Petra's few words come with the Hungry Mirror's offer, which declining leaves as it was.
+    stand(
+        {positions::PetraLane.area, positions::PetraLane.x, (uint8_t)(positions::PetraLane.y + 1)},
+        NORTH);
+    CHECK(npc_find(NPC_PETRA));
+    Game before = game;
+    answer_yes = false;
+    talk(NPC_PETRA);
+    CHECK(spoke(dialog::village::petra, dialog::hungry_mirror::offer,
+                dialog::hungry_mirror::decline));
+    CHECK(game.gold == before.gold && !memcmp(&game.flags, &before.flags, sizeof(WorldFlags)));
+    CHECK(quest_status(QUEST_HUNGRY_MIRROR) == QUEST_NOT_STARTED);
 
     // Each guest keeps to its room while the traveler watches from the hall below it, and the
     // pacer walks the whole of its route. The rooms lie on rows 1 to 3, four columns wide.
@@ -2318,7 +2336,7 @@ static void roadside_discoveries() {
     settled_game();
     CHECK(quest_select(QUEST_GO_HOME));
     unsigned const panels = notices;
-    Game const before = game;
+    Game before = game;
 
     stand(beside(InnMendingBox, -1, 1));
     line_count = 0;
@@ -2326,6 +2344,14 @@ static void roadside_discoveries() {
     CHECK(!line_count);
     talk(NPC_FENN);
     CHECK(spoke(dialog::inn::fenn));
+    // The box is the inn's find, a Split Button for whoever looks and takes no job. Nothing else
+    // changes, and a second look finds the cuff as it was.
+    CHECK(!equipment_owned(ITEM_SPLIT_BUTTON));
+    press_from(beside(InnMendingBox, 0, 1), NORTH);
+    CHECK(line_count == 2 && said(0, NPC_NONE, dialog::signs::mending_box()) &&
+          said(1, NPC_NONE, dialog::finds::split_button_found()));
+    CHECK(equipment_owned(ITEM_SPLIT_BUTTON));
+    before.set_flag(equipment_flag(ITEM_SPLIT_BUTTON));
     press_from(beside(InnMendingBox, 0, 1), NORTH);
     CHECK(line_count == 1 && said(0, NPC_NONE, dialog::signs::mending_box()));
     reload();
@@ -2844,6 +2870,7 @@ static void debug_starts() {
 
     for(Start const& at : {Start{DEBUG_START_LIGHTS_OUT_CAVE, AREA_VILLAGE_CAVES, BTN_UP},
                            Start{DEBUG_START_LASER_VAULT, AREA_LASER_VAULT, BTN_DOWN},
+                           Start{DEBUG_START_MIRROR_ROOM, AREA_MIRROR_ROOM, BTN_DOWN},
                            Start{DEBUG_START_INSCRIPTION_SHRINE, AREA_INSCRIPTION_SHRINE, BTN_UP},
                            Start{DEBUG_START_CRYSTAL_CAVE, AREA_CRYSTAL_CAVE, BTN_DOWN},
                            Start{DEBUG_START_RUNIC_CAVE, AREA_RUNIC_CAVE, BTN_DOWN},
@@ -3495,9 +3522,32 @@ static void cold_iron() {
     CHECK(game.get_flag(FLAG_COLD_IRON_REPORTED) && save_valid());
     CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
     CHECK(!quest_objective(QUEST_COLD_IRON));
+    // With the work done, Ulf offers the mail shirt left over from the iron, once and for 54 G.
+    // A refusal costs nothing, and so does an offer the traveler cannot pay for.
+    bool const was_yes = answer_yes;
+    answer_yes = false;
+    talk(NPC_ULF);
+    CHECK(spoke(dialog::cold_iron::farewell, dialog::cold_iron::iron_mail));
+    CHECK(game.gold == gold + 40 && !equipment_owned(ITEM_IRON_MAIL));
+    answer_yes = true;
+    uint16_t const purse = game.gold;
+    game.gold = IRON_MAIL_PRICE - 1;
+    talk(NPC_ULF);
+    CHECK(spoke(dialog::cold_iron::farewell, dialog::cold_iron::iron_mail,
+                dialog::cold_iron::iron_mail_short));
+    CHECK(game.gold == IRON_MAIL_PRICE - 1 && !equipment_owned(ITEM_IRON_MAIL));
+    game.gold = IRON_MAIL_PRICE + 6;
+    sfx_stub_reset();
+    talk(NPC_ULF);
+    CHECK(spoke(dialog::cold_iron::farewell, dialog::cold_iron::iron_mail,
+                dialog::cold_iron::iron_mail_sold));
+    CHECK(game.gold == 6 && equipment_owned(ITEM_IRON_MAIL) && save_valid());
+    CHECK(sfx_stub_count() && sfx_stub_record(sfx_stub_count() - 1).effect == SFX_PRICE);
     talk(NPC_ULF);
     CHECK(spoke(dialog::cold_iron::farewell));
-    CHECK(game.gold == gold + 40);
+    CHECK(game.gold == 6);
+    game.gold = purse;
+    answer_yes = was_yes;
     reload();
     CHECK(quest_status(QUEST_COLD_IRON) == QUEST_COMPLETED);
 
@@ -3523,8 +3573,8 @@ static constexpr ITEM_ID FOUND_ITEMS[] = {
 
 static void chains_below() {
     using namespace positions;
-    static_assert(QUEST_CHAINS_BELOW + 1 == NUM_QUESTS);
-    static_assert(CHAINS_SPAWN + 1 == ENEMY_SPAWN_COUNT &&
+    static_assert(QUEST_MOON_HUNT + 1 == NUM_QUESTS);
+    static_assert(CHAINS_SPAWN + 2 == ENEMY_SPAWN_COUNT &&
                   ENEMY_SPAWN_COUNT == ENEMY_DEFEAT_CAPACITY);
     static_assert(enemy_defeated_flag_at(CHAINS_SPAWN) == FLAG_CHAINS_CLEAR);
     after_the_rat();
@@ -3801,12 +3851,692 @@ static void equipment_finds() {
     }
 }
 
+// The Hungry Mirror's puzzle, solved by walking. The model is the real game: the floor is read from
+// the map as the tile pass leaves it for each arrangement of the plates, and the mirrors and plates
+// are worked by walking and pressing A. A search over every place to stand and every arrangement of
+// the room finds the shortest way to the light that burns both crystals.
+namespace mirror_walk {
+
+constexpr unsigned WIDTH = 16, HEIGHT = 12, CELLS = WIDTH * HEIGHT, STATES = 256;
+constexpr int8_t DX[4] = {0, 1, 0, -1}, DY[4] = {-1, 0, 1, 0};
+constexpr uint8_t BUTTONS[4] = {BTN_UP, BTN_RIGHT, BTN_DOWN, BTN_LEFT};
+
+static bool clear_cell[8][CELLS];
+
+constexpr unsigned cell_of(TilePos pos) {
+    return pos.y * WIDTH + pos.x;
+}
+
+static unsigned plate_cell(unsigned plate) {
+    return cell_of(mirror_room::PLATES[plate]);
+}
+
+static unsigned mirror_cell(unsigned mirror) {
+    return cell_of(mirror_room::TURNING[mirror].pos);
+}
+
+// Whether block `i` stands raised with the plates as the arrangement `state` has them.
+static bool raised(uint8_t state, unsigned i) {
+    unsigned down = (state >> mirror_room::PLATE_BIT) & mirror_room::PILLARS[i].mask, parity = 0;
+    for(; down; down >>= 1)
+        parity ^= down & 1;
+    return parity != mirror_room::PILLARS[i].lowered_when;
+}
+
+// Where a walker may stand when the plates are as `mask` has them (bit 0 is plate A).
+static void read_floor() {
+    for(unsigned mask = 0; mask < 8; ++mask) {
+        uint8_t const state = (uint8_t)(mask << mirror_room::PLATE_BIT);
+        game.transient_bits.write_byte(0, state);
+        bool seen[mirror_room::PILLAR_COUNT + mirror_room::PLATE_COUNT] = {};
+        for(unsigned cell = 0; cell < CELLS; ++cell) {
+            game.player = {(uint16_t)(cell % WIDTH * TILE), (uint16_t)(cell / WIDTH * TILE), SOUTH,
+                           0};
+            // The exit leads out of the room as soon as it is walked onto, and is no floor here.
+            if(cell == cell_of(positions::MirrorRoomExit))
+                continue;
+            game_update(0);
+            CHECK(game.area == AREA_MIRROR_ROOM);
+            clear_cell[mask][cell] = player_terrain_clear((uint16_t)(cell % WIDTH * TILE),
+                                                          (uint16_t)(cell / WIDTH * TILE));
+            // The tile pass draws the blocks and plates as the plates have them, wherever they are
+            // in the cache. Each is seen from some cell for every setting of the plates.
+            for(unsigned i = 0; i < mirror_room::PILLAR_COUNT; ++i) {
+                TilePos const pos = mirror_room::PILLARS[i].pos;
+                if(cached_tile(pos) == TILE_OUTSIDE)
+                    continue;
+                CHECK(cached_tile(pos) ==
+                      (raised(state, i) ? DUNGEON_TILE_BLOCK_RAISED : DUNGEON_TILE_BLOCK_LOWERED));
+                seen[i] = true;
+            }
+            for(unsigned i = 0; i < mirror_room::PLATE_COUNT; ++i) {
+                TilePos const pos = mirror_room::PLATES[i];
+                if(cached_tile(pos) == TILE_OUTSIDE)
+                    continue;
+                CHECK(cached_tile(pos) == ((mask >> i & 1) ? DUNGEON_TILE_PRESSURE_PLATE_DOWN
+                                                           : DUNGEON_TILE_PRESSURE_PLATE));
+                seen[mirror_room::PILLAR_COUNT + i] = true;
+            }
+        }
+        for(bool drawn : seen)
+            CHECK(drawn);
+    }
+    game.transient_bits.write_byte(0, 0);
+}
+
+// The arrangement that lights both crystals, found by turning the room's bits one at a time with
+// the game's own check.
+static uint8_t find_solution() {
+    Game const saved = game;
+    uint8_t found = 0;
+    unsigned count = 0;
+    for(unsigned state = 0; state < STATES; ++state) {
+        game.clear_flag(FLAG_MIRROR_SOLVED);
+        game.transient_bits.write_byte(0, (uint8_t)(state ^ 1));
+        mirror_room::turn_mirror(0);
+        if(game.get_flag(FLAG_MIRROR_SOLVED)) {
+            found = (uint8_t)state;
+            ++count;
+        }
+    }
+    CHECK(count == 1);
+    game = saved;
+    return found;
+}
+
+struct Action {
+    uint8_t kind; // 0 to 3: step that way. 4 to 8: turn that mirror.
+    unsigned cell;
+    uint8_t state;
+};
+
+// The shortest way, as steps and turns, from standing on `from` in arrangement `state` to a place
+// and arrangement that `done` accepts. A step onto a plate presses it, unless `plates_press` is
+// false, as in a room that is solved. Blocks are in the way as the plates say.
+template <class Done>
+static std::vector<Action> shortest(unsigned from, uint8_t state, bool plates_press, Done done) {
+    std::vector<int32_t> before(CELLS * STATES, -1);
+    std::vector<uint8_t> how(CELLS * STATES, 0);
+    std::vector<uint32_t> queue;
+    uint32_t const start = (uint32_t)(from * STATES + state);
+    before[start] = (int32_t)start;
+    queue.push_back(start);
+    int32_t reached = -1;
+    for(size_t head = 0; head < queue.size() && reached < 0; ++head) {
+        uint32_t const node = queue[head];
+        unsigned const cell = node / STATES;
+        uint8_t const now = (uint8_t)(node % STATES);
+        auto visit = [&](unsigned next_cell, uint8_t next_state, uint8_t kind) {
+            uint32_t const next = (uint32_t)(next_cell * STATES + next_state);
+            if(before[next] >= 0)
+                return;
+            before[next] = (int32_t)node;
+            how[next] = kind;
+            queue.push_back(next);
+            if(reached < 0 && done(next_cell, next_state))
+                reached = (int32_t)next;
+        };
+        for(uint8_t dir = 0; dir < 4; ++dir) {
+            int const x = (int)(cell % WIDTH) + DX[dir], y = (int)(cell / WIDTH) + DY[dir];
+            if(x < 0 || y < 0 || x >= (int)WIDTH || y >= (int)HEIGHT)
+                continue;
+            unsigned const next = (unsigned)y * WIDTH + (unsigned)x;
+            if(next == cell_of(positions::MirrorRoomExit) ||
+               !clear_cell[(now >> mirror_room::PLATE_BIT) & 7][next])
+                continue;
+            uint8_t after = now;
+            for(unsigned plate = 0; plate < mirror_room::PLATE_COUNT; ++plate)
+                if(plates_press && next == plate_cell(plate))
+                    after ^= (uint8_t)(1u << (mirror_room::PLATE_BIT + plate));
+            visit(next, after, dir);
+        }
+        if(!plates_press)
+            continue;
+        for(unsigned mirror = 0; mirror < mirror_room::MIRROR_COUNT; ++mirror) {
+            unsigned const at = mirror_cell(mirror);
+            for(uint8_t dir = 0; dir < 4; ++dir)
+                if((int)(cell % WIDTH) + DX[dir] == (int)(at % WIDTH) &&
+                   (int)(cell / WIDTH) + DY[dir] == (int)(at / WIDTH))
+                    visit(cell, (uint8_t)(now ^ (1u << mirror)), (uint8_t)(4 + mirror));
+        }
+    }
+    std::vector<Action> path;
+    if(reached < 0)
+        return path;
+    for(int32_t node = reached; (uint32_t)node != start; node = before[(size_t)node])
+        path.push_back({how[(size_t)node], (unsigned)node / STATES, (uint8_t)(node % STATES)});
+    return {path.rbegin(), path.rend()};
+}
+
+// Walks one action in the real game, and checks that the room is where the search said it would be.
+static void perform(Action const& action, unsigned& cell) {
+    if(action.kind < 4) {
+        uint16_t const x = (uint16_t)(action.cell % WIDTH * TILE),
+                       y = (uint16_t)(action.cell / WIDTH * TILE);
+        for(unsigned i = 0; i < 2 * TILE && (game.player.x != x || game.player.y != y); ++i)
+            game_update(BUTTONS[action.kind]);
+        CHECK(game.player.x == x && game.player.y == y);
+        frame();
+    } else {
+        unsigned const at = mirror_cell(action.kind - 4u);
+        for(uint8_t dir = 0; dir < 4; ++dir)
+            if((int)(cell % WIDTH) + DX[dir] == (int)(at % WIDTH) &&
+               (int)(cell / WIDTH) + DY[dir] == (int)(at / WIDTH))
+                game.player.facing = (DIRECTION)dir;
+        game_update(0, BTN_A);
+        frame();
+    }
+    cell = action.cell;
+    CHECK(mirror_room::state() == action.state);
+}
+
+} // namespace mirror_walk
+
+// What the overlay holds at a tile of the view that the player's place on the map has put on
+// screen.
+static uint8_t overlay_frame_at(TilePos pos) {
+    int const column = pos.x - (camera.x >> TILE_SHIFT), row = pos.y - (camera.y >> TILE_SHIFT);
+    if(!tile_overlay.used || column < 0 || row < 0 || column >= VIEW_SPAN_WIDTH ||
+       row >= VIEW_SPAN_HEIGHT)
+        return OVERLAY_EMPTY;
+    return tile_overlay.frames[row * VIEW_SPAN_WIDTH + column];
+}
+
+// The Hungry Mirror: Petra asks, the glass carries the traveler into the mirror room, the light
+// that burns both crystals ends the puzzle, and the girl's scene and Petra's thanks follow.
+static void hungry_mirror() {
+    using namespace positions;
+    using namespace mirror_walk;
+    static_assert(area_music(AREA_MIRROR_ROOM) == MUSIC_CAVE);
+    static_assert(!area_allows_saving(AREA_MIRROR_ROOM));
+
+    // Before Petra has asked, the glass is only a mirror.
+    settled_game();
+    press_from(beside(AbandonedHouseMirror, 0, 1), NORTH);
+    CHECK(game.area == AREA_VILLAGE_INTERIORS && line_count == 1 &&
+          said(0, NPC_NONE, dialog::hungry_mirror::glass()));
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && !npc_find(NPC_MIRRA));
+
+    // Petra asks once, and the traveler may refuse.
+    stand(beside(PetraLane, 0, 1), NORTH);
+    frame();
+    CHECK(npc_find(NPC_PETRA) && quest_status(QUEST_HUNGRY_MIRROR) == QUEST_NOT_STARTED);
+    answer_yes = false;
+    talk(NPC_PETRA);
+    CHECK(spoke(dialog::village::petra, dialog::hungry_mirror::offer,
+                dialog::hungry_mirror::decline));
+    CHECK(quest_status(QUEST_HUNGRY_MIRROR) == QUEST_NOT_STARTED &&
+          !game.get_flag(FLAG_MIRROR_STARTED));
+    answer_yes = true;
+    talk(NPC_PETRA);
+    CHECK(
+        spoke(dialog::village::petra, dialog::hungry_mirror::offer, dialog::hungry_mirror::accept));
+    CHECK(quest_status(QUEST_HUNGRY_MIRROR) == QUEST_ACTIVE &&
+          quest_selected() == QUEST_HUNGRY_MIRROR && last_started == QUEST_HUNGRY_MIRROR);
+    CHECK(game.get_flag(FLAG_MIRROR_STARTED) && !game.get_flag(FLAG_MIRROR_SOLVED));
+    CHECK(!strcmp(quest_objective(QUEST_HUNGRY_MIRROR), "Look into the mirror in the old house"));
+    TilePos marker{};
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == AbandonedHouseDoor);
+    CHECK(quest_map_marker(AREA_VILLAGE_INTERIORS, marker) && marker == AbandonedHouseMirror);
+    talk(NPC_PETRA);
+    CHECK(spoke(dialog::hungry_mirror::waiting) && save_valid());
+
+    // The glass ripples and carries the traveler into the room of mirrors, which cannot be saved
+    // in.
+    press_from(beside(AbandonedHouseMirror, 0, 1), NORTH);
+    CHECK(spoke(dialog::hungry_mirror::ripple));
+    CHECK(game.area == AREA_MIRROR_ROOM && !area_allows_saving(game.area));
+    CHECK(game.player.x == MirrorRoomSpawn.x * TILE && game.player.y == MirrorRoomSpawn.y * TILE &&
+          game.player.facing == NORTH);
+    CHECK(game.transient_bits.read_byte(0) == 0 && !game.get_flag(FLAG_MIRROR_SOLVED));
+    CHECK(quest_map_marker(AREA_MIRROR_ROOM, marker) && marker == MirrorRoomGirl);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    // The girl waves from her wall, out of sight of the doorway.
+    CHECK(!npc_find(NPC_MIRRA));
+    stand(beside(MirrorRoomGirl, -2, 0), EAST);
+    CHECK(at_site(NPC_MIRRA, MirrorRoomGirl) && !game.get_flag(FLAG_CUTSCENE_PENDING));
+
+    // The plaque, the pane of smoked glass and the fixed mirror speak.
+    look_at(MirrorRoomPlaque);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::signs::mirror_room_plaque()));
+    look_at(MirrorRoomSplitter);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::signs::sunken_splitter()));
+    look_at(MirrorRoomFixedMirror);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::signs::laser_vault_fixed_mirror()));
+
+    // Leaving puts the room back at rest.
+    stand(MirrorRoomSpawn, NORTH);
+    game.transient_bits.write_byte(0, 0b10100101);
+    walk_out(BTN_DOWN);
+    CHECK(game.area == AREA_VILLAGE_INTERIORS && story_cutscene_due() == CUTSCENE_NONE);
+    press_from(beside(AbandonedHouseMirror, 0, 1), NORTH);
+    CHECK(game.area == AREA_MIRROR_ROOM && game.transient_bits.read_byte(0) == 0);
+
+    // The floor as the tile pass leaves it, for every setting of the plates.
+    read_floor();
+    stand(MirrorRoomSpawn, NORTH);
+    frame();
+    unsigned cell = cell_of(MirrorRoomSpawn);
+    CHECK(clear_cell[0][cell]);
+    for(unsigned mask = 0; mask < 8; ++mask) {
+        // Standing blocks, a mirror, a plate, a crystal or a wall are not floor to stand on.
+        CHECK(!clear_cell[mask][cell_of(MirrorRoomMirrorA)] &&
+              !clear_cell[mask][cell_of(MirrorRoomCrystalNorth)]);
+        CHECK(clear_cell[mask][plate_cell(0)] && clear_cell[mask][plate_cell(1)] &&
+              clear_cell[mask][plate_cell(2)]);
+    }
+
+    // The room can be solved by walking, and not in a few steps.
+    uint8_t const solution = find_solution();
+    auto const solving =
+        shortest(cell, 0, true, [&](unsigned, uint8_t state) { return state == solution; });
+    CHECK(!solving.empty());
+    unsigned turns = 0;
+    for(Action const& action : solving)
+        turns += action.kind >= 4;
+    CHECK(solving.size() >= 30 && turns == 4);
+
+    sfx_stub_reset();
+    for(Action const& action : solving) {
+        CHECK(!game.get_flag(FLAG_MIRROR_SOLVED));
+        perform(action, cell);
+    }
+    CHECK(game.get_flag(FLAG_MIRROR_SOLVED) && game.get_flag(FLAG_CUTSCENE_PENDING));
+    CHECK(mirror_room::state() == solution && save_valid());
+    CHECK(sfx_stub_count() && sfx_stub_record(sfx_stub_count() - 1).effect == SFX_ORB_LIGHT &&
+          sfx_stub_record(sfx_stub_count() - 1).then == SFX_GRIND_OPEN);
+    CHECK(!strcmp(quest_objective(QUEST_HUNGRY_MIRROR), "Tell Petra about the girl in the glass"));
+    // The scene belongs to the house, and the girl has left her wall.
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
+    frame();
+    CHECK(!npc_find(NPC_MIRRA));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == PetraLane);
+
+    // Both crystals burn, and the room's turns are over.
+    game.player = {(uint16_t)(12 * TILE), (uint16_t)(4 * TILE), EAST, 0};
+    game_update(0);
+    CHECK(overlay_frame_at(MirrorRoomCrystalNorth) != OVERLAY_EMPTY &&
+          overlay_frame_at(MirrorRoomCrystalSouth) != OVERLAY_EMPTY);
+    cell = cell_of({AREA_MIRROR_ROOM, 12, 4});
+    sfx_stub_reset();
+    game_update(0, BTN_A);
+    CHECK(mirror_room::state() == solution && !sfx_stub_count());
+
+    // The way out is open from wherever the traveler stands, and the girl's scene waits in the
+    // house.
+    unsigned const spawn = cell_of(MirrorRoomSpawn);
+    auto const leaving =
+        shortest(cell, solution, false, [&](unsigned at, uint8_t) { return at == spawn; });
+    CHECK(!leaving.empty());
+    for(Action const& action : leaving)
+        perform(action, cell);
+    walk_out(BTN_DOWN);
+    CHECK(game.area == AREA_VILLAGE_INTERIORS &&
+          game.player_is_in_region(AbandonedHouseRoomsRegion));
+    CHECK(story_cutscene_due() == CUTSCENE_MIRROR);
+    CHECK(play_due_scene() == CUTSCENE_MIRROR && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && save_valid());
+    reload();
+    CHECK(game.get_flag(FLAG_MIRROR_SOLVED) && story_cutscene_due() == CUTSCENE_NONE);
+
+    // The glass is quiet, and carries no one in again.
+    press_from(beside(AbandonedHouseMirror, 0, 1), NORTH);
+    CHECK(game.area == AREA_VILLAGE_INTERIORS && line_count == 1 &&
+          said(0, NPC_NONE, dialog::hungry_mirror::glass_quiet()));
+
+    // Petra will not touch the sandwich, and gives the robe, once.
+    stand(beside(PetraLane, 0, 1), NORTH);
+    frame();
+    uint16_t const gold = game.gold;
+    CHECK(!equipment_owned(ITEM_MOONWEAVE_ROBE));
+    talk(NPC_PETRA);
+    unsigned const before_robe = length_of(dialog::hungry_mirror::reward);
+    CHECK(said(before_robe, NPC_NONE, "You received a Moonweave Robe!"));
+    for(unsigned i = before_robe; i + 1 < line_count; ++i)
+        lines[i] = lines[i + 1];
+    --line_count;
+    CHECK(spoke(dialog::hungry_mirror::reward, dialog::hungry_mirror::thanks));
+    CHECK(quest_status(QUEST_HUNGRY_MIRROR) == QUEST_COMPLETED &&
+          last_completed == QUEST_HUNGRY_MIRROR && last_experience == 12 && last_gold == 8);
+    CHECK(game.gold == gold + 8 && equipment_owned(ITEM_MOONWEAVE_ROBE));
+    CHECK(game.get_flag(FLAG_MIRROR_REPORTED) && save_valid() &&
+          !quest_objective(QUEST_HUNGRY_MIRROR));
+    talk(NPC_PETRA);
+    CHECK(spoke(dialog::hungry_mirror::thanks) && game.gold == gold + 8);
+    reload();
+    CHECK(quest_status(QUEST_HUNGRY_MIRROR) == QUEST_COMPLETED);
+
+    // Afterward a portrait of the girl hangs where the glass was.
+    press_from(beside(AbandonedHouseMirror, 0, 1), NORTH);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::hungry_mirror::portrait()));
+    quiet_frames(1);
+    CHECK(cached_tile(AbandonedHouseMirror) == HOUSE_TILE_PAINTING_PORTRAIT);
+    CHECK(game.area == AREA_VILLAGE_INTERIORS);
+
+    // A save cannot hold a later fact without the earlier one.
+    game.clear_flag(FLAG_MIRROR_SOLVED);
+    CHECK(!save_valid());
+    game.set_flag(FLAG_MIRROR_SOLVED);
+    game.clear_flag(FLAG_MIRROR_STARTED);
+    CHECK(!save_valid());
+}
+
+// Plays the wagon scene and its fight from the road above the wagon, as the exploration loop would,
+// and returns once the wolves are beaten.
+static void moon_fight() {
+    unsigned const fought = story_stub_battles(), logged = story_stub_count();
+    CHECK(play_due_scene() == CUTSCENE_MOON_HUNT && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    CHECK(!game.get_flag(FLAG_MOON_CLEAR));
+    // The world is refreshed between the scene and the fight, with the traveler still in the
+    // wagon's region, and the scene does not ask for itself again: the fight is pending.
+    CHECK(encounter_pending());
+    update_visible_world(0, false);
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
+    // The fight follows the scene at once, as the exploration loop has it.
+    CHECK(encounter_run() == PLAY_CONTINUE);
+    CHECK(story_stub_battles() == fought + 1);
+    CHECK(story_stub_event(logged).kind == STORY_EVENT_BATTLE &&
+          story_stub_event(logged).encounter == &BATTLE_MOON_WOLVES);
+    CHECK(game.get_flag(FLAG_MOON_CLEAR) && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    // The road is clear, so the world's next frame has no scene to ask for.
+    frame();
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING));
+}
+
+// The Moon Hunt: Isolde hears a horn, the road's pennants lead to a wagon with a trader on its roof
+// and two wolves around it, the fight clears the road, and the carriers' hall opens with the
+// rewards of the people who heard.
+static void moon_hunt() {
+    using namespace positions;
+    static_assert(MOON_SPAWN + 1 == ENEMY_SPAWN_COUNT);
+    static_assert(enemy_defeated_flag_at(MOON_SPAWN) == FLAG_MOON_CLEAR);
+
+    // Until the bridge is open there is no wagon: the road is bare, the scene never starts, and
+    // Isolde has no errand.
+    story_stub_reset(BATTLE_VICTORY);
+    settled_game();
+    stand(MoonRoadNorth, SOUTH);
+    quiet_frames(3);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    CHECK(cached_tile(MoonWagon) == TILE_GRASS_16 &&
+          cached_tile(beside(MoonWagon, 1, 0)) == TILE_GRASS_59);
+    CHECK(!npc_find(NPC_DUNN));
+
+    // Past the bridge the pennants and the wagon stand on the road, and the trader is on its roof.
+    story_stub_reset(BATTLE_VICTORY);
+    game_new();
+    debug_start(DEBUG_START_MOON_ROAD);
+    update_visible_world(0, false);
+    CHECK(save_valid() && game.area == AREA_OUTDOOR && story_cutscene_due() == CUTSCENE_NONE);
+    quiet_frames(5);
+    CHECK(!line_count && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    // A traveler who goes down the road unasked is started on the quest by the scene.
+    Game const unasked = game;
+    stand(beside(MoonRoadNorth, 0, 1), SOUTH);
+    CHECK(cached_tile(MoonWagon) == TILE_MINECART_LOADED &&
+          cached_tile(beside(MoonWagon, 1, 0)) == TILE_MINECART_TIPPED &&
+          cached_tile(beside(MoonWagon, 0, -1)) == TILE_FLAG &&
+          cached_tile(beside(MoonRoadNorth, 0, -1)) == TILE_FLAG &&
+          cached_tile(beside(MoonRoadNorth, -2, 1)) == TILE_FLAG);
+    frame();
+    CHECK(at_site(NPC_DUNN, MoonTrader));
+    CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_MOON_HUNT);
+    CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_NOT_STARTED);
+    moon_fight();
+    CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_ACTIVE && quest_selected() == QUEST_MOON_HUNT &&
+          last_started == QUEST_MOON_HUNT && game.get_flag(FLAG_MOON_STARTED) && save_valid());
+    game = unasked;
+    reload();
+    CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_NOT_STARTED && !game.get_flag(FLAG_MOON_CLEAR));
+
+    // Isolde's blanket comes first, for the traveler who brought Garrick home. Then she asks, and
+    // the traveler may refuse. The pennants wait for an answer of yes.
+    stand(beside(InnGuestStanding, 0, 1), NORTH);
+    frame();
+    CHECK(!equipment_owned(ITEM_PADDED_SHAWL));
+    talk(NPC_ISOLDE);
+    unsigned const before_shawl = length_of(dialog::moon_hunt::shawl);
+    CHECK(said(before_shawl, NPC_NONE, "You received a Padded Shawl!"));
+    for(unsigned i = before_shawl; i + 1 < line_count; ++i)
+        lines[i] = lines[i + 1];
+    --line_count;
+    CHECK(spoke(dialog::moon_hunt::shawl) && equipment_owned(ITEM_PADDED_SHAWL));
+    CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_NOT_STARTED);
+    answer_yes = false;
+    talk(NPC_ISOLDE);
+    CHECK(spoke(dialog::inn::isolde_open, dialog::moon_hunt::ask, dialog::moon_hunt::decline));
+    CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_NOT_STARTED && !game.get_flag(FLAG_MOON_STARTED));
+    answer_yes = true;
+    talk(NPC_ISOLDE);
+    CHECK(spoke(dialog::inn::isolde_open, dialog::moon_hunt::ask, dialog::moon_hunt::accept));
+    CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_ACTIVE && quest_selected() == QUEST_MOON_HUNT &&
+          last_started == QUEST_MOON_HUNT && game.get_flag(FLAG_MOON_STARTED));
+    CHECK(
+        !strcmp(quest_objective(QUEST_MOON_HUNT), "Follow the torn pennants down the south road"));
+    TilePos marker{};
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == MoonWagon);
+    talk(NPC_ISOLDE);
+    CHECK(spoke(dialog::moon_hunt::waiting) && save_valid());
+
+    // The trader shouts at the wolves, and the hall stays shut.
+    stand(beside(MoonTrader, 1, -2), SOUTH);
+    frame();
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && at_site(NPC_DUNN, MoonTrader));
+    talk(NPC_DUNN);
+    CHECK(spoke(dialog::moon_hunt::prices));
+    CHECK(!game.get_flag(FLAG_MOON_CLEAR));
+    stand(beside(CarriersHallDoor, 0, 1), NORTH);
+    frame();
+    press_from(beside(CarriersHallDoor, 0, 1), NORTH);
+    CHECK(game.area == AREA_OUTDOOR && line_count == 1 &&
+          said(0, NPC_NONE, dialog::signs::carriers_hall_closed()));
+
+    // Walking down the road to the wagon begins the scene, and the fight follows at once.
+    stand(beside(MoonRoadNorth, 0, -3), SOUTH);
+    quiet_frames(5);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
+    stand(beside(MoonRoadNorth, 0, 1), SOUTH);
+    frame();
+    CHECK(story_cutscene_due() == CUTSCENE_MOON_HUNT);
+    moon_fight();
+    CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_ACTIVE && save_valid());
+    CHECK(!strcmp(quest_objective(QUEST_MOON_HUNT), "Speak with Dunn at his wagon"));
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    reload();
+    CHECK(game.get_flag(FLAG_MOON_CLEAR) && at_site(NPC_DUNN, MoonTrader));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == MoonTrader);
+    // The wolves are beaten, and the scene does not play again.
+    stand(beside(MoonRoadNorth, 0, -1), SOUTH);
+    stand(MoonRoadNorth, SOUTH);
+    quiet_frames(3);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && !story_stub_battles() == false);
+
+    // Dunn climbs down for the traveler, and pays.
+    stand(beside(MoonTrader, 0, -1), SOUTH);
+    frame();
+    uint16_t const gold = game.gold;
+    talk(NPC_DUNN);
+    CHECK(spoke(dialog::moon_hunt::thanks));
+    CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_COMPLETED && last_completed == QUEST_MOON_HUNT &&
+          last_experience == 12 && last_gold == 10 && game.gold == gold + 10);
+    CHECK(game.get_flag(FLAG_MOON_REPORTED) && save_valid() && !quest_objective(QUEST_MOON_HUNT));
+    reload();
+
+    // The road stands as it was, and the trader is gone from it.
+    stand(beside(MoonRoadNorth, 0, 1), SOUTH);
+    quiet_frames(3);
+    CHECK(cached_tile(MoonWagon) == TILE_GRASS_16 &&
+          cached_tile(beside(MoonWagon, 1, 0)) == TILE_GRASS_59 &&
+          cached_tile(beside(MoonWagon, 0, -1)) == TILE_GRASS_17 &&
+          cached_tile(beside(MoonRoadNorth, 0, -1)) == TILE_GRASS_08 &&
+          cached_tile(beside(MoonRoadNorth, -2, 1)) == TILE_GRASS_16);
+    CHECK(!npc_find(NPC_DUNN) && story_cutscene_due() == CUTSCENE_NONE);
+    stand(MoonRoadNorth, SOUTH);
+    quiet_frames(3);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
+
+    // The hall opens for a traveler who has been thanked: Dunn is at his counter, and gives a Pack
+    // Totem once. He offers the boots until they are bought, and sells them for 48 G.
+    stand(beside(CarriersHallDoor, 0, 1), NORTH);
+    frame();
+    game_update(0, BTN_A);
+    CHECK(game.area == AREA_STONEHAVEN_INTERIORS &&
+          game.player_is_in_region(CarriersHallRoomsRegion));
+    stand(beside(CarriersHallCounter, 0, 1), NORTH);
+    frame();
+    CHECK(at_site(NPC_DUNN, CarriersHallCounter));
+    answer_yes = false;
+    CHECK(!equipment_owned(ITEM_PACK_TOTEM) && !equipment_owned(ITEM_TRAVELERS_BOOTS));
+    sfx_stub_reset();
+    talk(NPC_DUNN);
+    unsigned const before_totem =
+        length_of(dialog::moon_hunt::hall) + length_of(dialog::moon_hunt::totem);
+    CHECK(said(before_totem, NPC_NONE, "You received a Pack Totem!"));
+    for(unsigned i = before_totem; i + 1 < line_count; ++i)
+        lines[i] = lines[i + 1];
+    --line_count;
+    CHECK(spoke(dialog::moon_hunt::hall, dialog::moon_hunt::totem, dialog::moon_hunt::boots,
+                dialog::moon_hunt::boots_declined));
+    CHECK(equipment_owned(ITEM_PACK_TOTEM) && !equipment_owned(ITEM_TRAVELERS_BOOTS) &&
+          game.gold == gold + 10);
+    CHECK(sfx_stub_count() && sfx_stub_record(0).effect == SFX_CHEST_OPEN && save_valid());
+    answer_yes = true;
+    game.gold = BOOTS_PRICE - 1;
+    talk(NPC_DUNN);
+    CHECK(spoke(dialog::moon_hunt::hall_again, dialog::moon_hunt::boots,
+                dialog::moon_hunt::boots_short));
+    CHECK(game.gold == BOOTS_PRICE - 1 && !equipment_owned(ITEM_TRAVELERS_BOOTS));
+    game.gold = BOOTS_PRICE + 4;
+    sfx_stub_reset();
+    talk(NPC_DUNN);
+    CHECK(spoke(dialog::moon_hunt::hall_again, dialog::moon_hunt::boots,
+                dialog::moon_hunt::boots_sold));
+    CHECK(game.gold == 4 && equipment_owned(ITEM_TRAVELERS_BOOTS));
+    CHECK(sfx_stub_count() && sfx_stub_record(0).effect == SFX_PRICE && save_valid());
+    talk(NPC_DUNN);
+    CHECK(spoke(dialog::moon_hunt::hall_again) && game.gold == 4);
+    reload();
+    CHECK(equipment_owned(ITEM_PACK_TOTEM) && equipment_owned(ITEM_TRAVELERS_BOOTS));
+    // The way out leads back to the door.
+    stand(beside(CarriersHallExit, 0, -1), SOUTH);
+    walk_out(BTN_DOWN);
+    CHECK(game.area == AREA_OUTDOOR);
+
+    // Isolde and Fenn reward the traveler who saw the wagon home. Isolde gives the knife, and then
+    // only talks of the horn.
+    stand(beside(InnGuestStanding, 0, 1), NORTH);
+    frame();
+    CHECK(!equipment_owned(ITEM_PATHFINDERS_KNIFE));
+    sfx_stub_reset();
+    talk(NPC_ISOLDE);
+    unsigned const before_knife = length_of(dialog::moon_hunt::knife);
+    CHECK(said(before_knife, NPC_NONE, "You received a Pathfinder's Knife!"));
+    for(unsigned i = before_knife; i + 1 < line_count; ++i)
+        lines[i] = lines[i + 1];
+    --line_count;
+    CHECK(spoke(dialog::moon_hunt::knife));
+    CHECK(equipment_owned(ITEM_PATHFINDERS_KNIFE));
+    CHECK(sfx_stub_count() && sfx_stub_record(0).effect == SFX_CHEST_OPEN);
+    talk(NPC_ISOLDE);
+    CHECK(spoke(dialog::moon_hunt::knife_again));
+
+    stand(beside(InnGuestWandering, 0, 3), NORTH);
+    frame();
+    CHECK(!equipment_owned(ITEM_SURVIVORS_RIBBON));
+    talk(NPC_FENN);
+    unsigned const before_ribbon = length_of(dialog::moon_hunt::ribbon);
+    CHECK(said(before_ribbon, NPC_NONE, "You received a Survivor's Ribbon!"));
+    for(unsigned i = before_ribbon; i + 1 < line_count; ++i)
+        lines[i] = lines[i + 1];
+    --line_count;
+    CHECK(spoke(dialog::moon_hunt::ribbon) && equipment_owned(ITEM_SURVIVORS_RIBBON));
+    talk(NPC_FENN);
+    CHECK(spoke(dialog::moon_hunt::ribbon_again));
+    reload();
+
+    // A save cannot hold a later fact without the earlier one.
+    game.clear_flag(FLAG_MOON_CLEAR);
+    CHECK(!save_valid());
+    game.set_flag(FLAG_MOON_CLEAR);
+    game.clear_flag(FLAG_MOON_STARTED);
+    CHECK(!save_valid());
+}
+
+// Isolde's blanket is hers to give as soon as Garrick is home, with or without the Moon Hunt.
+static void moon_hunt_blanket() {
+    settled_game();
+    game.set_flag(FLAG_WATCHMAN_REPORTED);
+    stand(beside(positions::InnGuestStanding, 0, 1), NORTH);
+    frame();
+    talk(NPC_ISOLDE);
+    unsigned const before_shawl = length_of(dialog::moon_hunt::shawl);
+    CHECK(said(before_shawl, NPC_NONE, "You received a Padded Shawl!"));
+    CHECK(equipment_owned(ITEM_PADDED_SHAWL) && !equipment_owned(ITEM_PATHFINDERS_KNIFE));
+    CHECK(!game.get_flag(FLAG_MOON_STARTED));
+}
+
+// Presses A at a place from whichever side can be stood on, without entering the area anew, so
+// that what the visit has gathered (transient bits) is kept.
+static void look_here_at(TilePos place) {
+    struct Side {
+        int8_t dx, dy;
+        DIRECTION facing;
+    };
+
+    for(Side const& side :
+        {Side{0, 1, NORTH}, Side{0, -1, SOUTH}, Side{-1, 0, EAST}, Side{1, 0, WEST}}) {
+        TilePos const from = beside(place, side.dx, side.dy);
+        game.player = {(uint16_t)(from.x * TILE), (uint16_t)(from.y * TILE), side.facing, 0};
+        game_update(0);
+        if(game.player.x == from.x * TILE && game.player.y == from.y * TILE) {
+            line_count = 0;
+            sfx_stub_reset();
+            game.player.facing = side.facing;
+            game_update(0, BTN_A);
+            return;
+        }
+    }
+    CHECK(!"a side to stand on");
+}
+
+// The Shared Cup is laid at the spare place of Gilbert's table, for a traveler whom Hugh in the
+// kitchen has told. It needs no quest.
+static void shared_cup() {
+    using namespace positions;
+    settled_game();
+    stand(beside(RefectorySparePlace, 0, 1), NORTH);
+    frame();
+    CHECK(game.area == AREA_ABBEY_INTERIORS && !equipment_owned(ITEM_SHARED_CUP));
+    look_here_at(RefectorySparePlace);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::shared_cup_wait()));
+    CHECK(!equipment_owned(ITEM_SHARED_CUP) && !sfx_stub_count());
+    // The cooks tell of it, and the place is theirs to show.
+    talk(NPC_HUGH);
+    CHECK(spoke(dialog::abbey::hugh));
+    CHECK(game.transient_bits.get_flag(ABBEY_BIT_COOKS) && !equipment_owned(ITEM_SHARED_CUP));
+    uint16_t const gold = game.gold;
+    look_here_at(RefectorySparePlace);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::shared_cup_found()));
+    CHECK(equipment_owned(ITEM_SHARED_CUP) && game.gold == gold && save_valid());
+    CHECK(sfx_stub_count() && sfx_stub_record(0).effect == SFX_CHEST_OPEN);
+    look_here_at(RefectorySparePlace);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::shared_cup_empty()));
+    reload();
+    CHECK(equipment_owned(ITEM_SHARED_CUP));
+
+    // A cup that came by any other road leaves the place empty, with or without Hugh's word.
+    settled_game();
+    CHECK(equipment_acquire(ITEM_SHARED_CUP));
+    look_at(RefectorySparePlace);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::shared_cup_empty()));
+}
+
 // Rubbings: Edda sends the traveler to copy four burned marks, in any order. Her register shows
 // what the copies mean, and Brother Anselm at the abbey reads the hand in them, which ends the
 // quest.
 static void rubbings() {
     using namespace positions;
-    static_assert(QUEST_CHAINS_BELOW + 1 == NUM_QUESTS);
+    static_assert(QUEST_MOON_HUNT + 1 == NUM_QUESTS);
     static_assert(FLAG_RUBBED_EAST + RUBBING_RUINS == FLAG_RUBBED_RUINS);
 
     struct Site {
@@ -4966,6 +5696,10 @@ int main() {
     cold_iron();
     stonehaven_trades();
     chains_below();
+    shared_cup();
+    hungry_mirror();
+    moon_hunt();
+    moon_hunt_blanket();
     soft_bandages();
     equipment_finds();
     reader_of_marks();

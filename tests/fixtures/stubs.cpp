@@ -35,6 +35,16 @@ void story_jory_freed() {}
 
 void chains_hale_talk() {}
 
+void hungry_mirror_petra_talk() {}
+
+void hungry_mirror_glass() {}
+
+void moon_hunt_isolde_talk() {}
+
+void moon_hunt_fenn_talk() {}
+
+void moon_hunt_dunn_talk() {}
+
 void chains_hoist() {}
 
 void story_tower_cleared() {}

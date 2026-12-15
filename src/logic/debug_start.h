@@ -44,6 +44,9 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_CHAINS_OFFER, // At the quarry, facing Hale, who has not yet asked.
     DEBUG_START_CHAINS_HOIST, // Facing the hoist, the quest taken: say yes, and the cage goes down.
     DEBUG_START_CHAINS_REPORT, // Facing Hale, the goblins beaten and Marit up: he has the apron.
+    // Points in The Hungry Mirror and The Moon Hunt, whose fights and puzzle have no saving.
+    DEBUG_START_MIRROR_ROOM, // Just inside the room of mirrors, the quest taken.
+    DEBUG_START_MOON_ROAD,   // On the south road, two tiles north of the pennants, bridge open.
     // The Fallen Brother, in story order.
     DEBUG_START_FALLEN_OSWIN,    // Face Oswin outside the church after Rubbings.
     DEBUG_START_FALLEN_MATTHIAS, // Ask Matthias about Malrec.
@@ -150,7 +153,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_CHAINS_OFFER;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_MOON_ROAD;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

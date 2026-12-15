@@ -207,6 +207,8 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
             break;
         case NPC_HUGH:
             dialog::abbey::hugh();
+            // The cooks have been met: the spare place at Gilbert's table is theirs to show.
+            game.transient_bits.set_flag(ABBEY_BIT_COOKS);
             break;
         case NPC_FABIAN:
             dialog::abbey::fabian();

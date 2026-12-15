@@ -75,11 +75,14 @@ enum NPC_ID : uint8_t {
     // The trades of Stonehaven, each in a room of its own.
     NPC_NIM,  // The cooper, in the cooperage.
     NPC_ALYS, // The apothecary, behind the counter of the apothecary's shop.
-    NPC_ORRIN // The scholar, in the scholar's study.
+    NPC_ORRIN, // The scholar, in the scholar's study.
+    // The Hungry Mirror and the Moon Hunt.
+    NPC_MIRRA, // The pale girl in the mirror room: a named speaker of one scene, and a stander.
+    NPC_DUNN   // The trader on the wagon, and then the carriers' hall's keeper.
 };
 // One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
-#define RPG_NPC_ID_LIMIT 60
+#define RPG_NPC_ID_LIMIT 62
 #endif
 inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 

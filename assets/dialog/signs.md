@@ -125,3 +125,6 @@ Surround the center.
 
 # shrine_pedestal_empty
 The pedestal is empty.
+
+# mirror_room_plaque
+Both crystals must burn at once. Each plate answers every step onto it, and the blocks in the light's way follow the plates. The smoked glass at the near end sends a share of the light aside.

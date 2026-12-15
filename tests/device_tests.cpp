@@ -4187,6 +4187,152 @@ static void verify_chains_scenes(Device& d, fs::path const& out) {
     report_frames("chains_reunion_cutscene", d);
 }
 
+// The Hungry Mirror on the device: the glass of the abandoned house carries the traveler into the
+// room of mirrors, whose beams are the costliest tile pass of any puzzle room, the last turn lights
+// both crystals, and the girl steps out of the glass when the traveler walks out. The native tests
+// hold the puzzle's rules; this shows the frames and the hand-offs.
+static void verify_mirror_scenes(Device& d, fs::path const& out) {
+    fs::create_directories(out / "scenes");
+    constexpr TilePos GLASS = positions::AbandonedHouseMirror;
+    constexpr TilePos TURN = positions::MirrorRoomMirrorE;
+    Game g = d.state();
+    g.flags.set_flag(FLAG_MIRROR_STARTED);
+    d.set_state(g);
+    enter_house(d, positions::AbandonedHouseDoor);
+
+    // Facing the glass, press A: the glass speaks, and the traveler is carried in.
+    place_player(d, {GLASS.area, GLASS.x, (uint8_t)(GLASS.y + 1)}, NORTH);
+    d.advance(0, 1600000);
+    d.tap(BTN_A);
+    require(read_dialog(d) >= 1, "the glass did not speak");
+    d.advance(0, 4800000);
+    Game const inside = d.state();
+    require(inside.area == AREA_MIRROR_ROOM && !inside.get_flag(FLAG_MIRROR_SOLVED) &&
+                inside.player.x == positions::MirrorRoomSpawn.x * TILE &&
+                inside.player.y == positions::MirrorRoomSpawn.y * TILE,
+            "the glass did not carry the traveler to the room's arch");
+    d.capture(out / "mirror-room-entry.pgm");
+
+    // The last turn: the room stands one turn short of the solving arrangement (the mirrors B to D
+    // turned, and all three plates down), and the splitter's second beam is on the fifth mirror.
+    g = d.state();
+    g.transient_bits.write_bits(0, 8, 0xEE);
+    d.set_state(g);
+    place_player(d, {TURN.area, TURN.x, (uint8_t)(TURN.y - 1)}, SOUTH);
+    d.advance(0, 1600000);
+    require(!d.state().get_flag(FLAG_MIRROR_SOLVED), "the room was solved before the last turn");
+    d.capture(out / "mirror-room-last-turn.pgm");
+    d.measure_frames();
+    d.tap(BTN_A);
+    d.advance(0, 1600000);
+    require(d.state().get_flag(FLAG_MIRROR_SOLVED) &&
+                d.state().transient_bits.read_bits(0, 8) == 0xFE,
+            "the last turn did not light both crystals");
+    d.capture(out / "mirror-room-solved.pgm");
+    report_frames("mirror_room_solving_turn", d);
+
+    // The room with its longest beams in view, walked in every direction.
+    summary("mirror_room_east", d, 80, BTN_RIGHT);
+    summary("mirror_room_south", d, 48, BTN_DOWN);
+    summary("mirror_room_west", d, 80, BTN_LEFT);
+    summary("mirror_room_north", d, 48, BTN_UP);
+
+    // Out through the arch, and the girl steps out of the glass.
+    leave_house(d, positions::MirrorRoomExit);
+    require(d.state().area == AREA_VILLAGE_INTERIORS && d.state().get_flag(FLAG_MIRROR_SOLVED),
+            "the arch did not lead back to the house");
+    d.measure_frames();
+    unsigned const lines = play_scene(
+        d,
+        [&] {
+            return d.state().get_flag(FLAG_MIRROR_SOLVED) &&
+                   !d.state().get_flag(FLAG_CUTSCENE_PENDING) && d.prompt() == DIALOG_CLOSED;
+        },
+        "the girl's scene did not end", out / "scenes" / "mirror-girl");
+    require(lines >= 1 && !d.state().get_flag(FLAG_MIRROR_REPORTED),
+            "the girl did not speak, or the quest was reported before Petra heard of it");
+    report_frames("mirror_girl_cutscene", d);
+}
+
+// The Moon Hunt on the device: walking down the road to the wagon plays the scene, the scene ends
+// on black, and the fight follows it from there with one fade in.
+static void verify_moon_scenes(Device& d, fs::path const& out) {
+    fs::create_directories(out / "scenes");
+    constexpr TilePos ROAD = positions::MoonRoadNorth;
+    unsigned fade_ins = 0;
+    bool dark = true;
+    auto watch = [&] {
+        d.advance(0, 320000);
+        d.ab->advance(0);
+        auto const& pixels = d.ab->peripherals.display.filtered_pixels;
+        bool const lit = std::any_of(pixels.begin(), pixels.end(), [](auto p) { return p != 0; });
+        if(lit && dark)
+            ++fade_ins;
+        dark = !lit;
+    };
+
+    Game travel = d.state();
+    travel.area = AREA_OUTDOOR;
+    travel.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
+    travel.flags.set_flag(FLAG_TROUBLE_REPORTED);
+    travel.flags.set_flag(FLAG_MOON_STARTED);
+    travel.npcs = {};
+    d.set_state(travel);
+    place_player(d, {ROAD.area, (uint8_t)(ROAD.x - 1), (uint8_t)(ROAD.y - 2)}, SOUTH);
+    d.advance(0, 1600000);
+    require(!d.state().get_flag(FLAG_CUTSCENE_PENDING),
+            "the scene began before the wagon was near");
+    d.capture(out / "moon-road.pgm");
+
+    // Walk south until the road comes near the wagon. The scene begins by itself.
+    d.measure_frames();
+    for(unsigned frames = 0; frames < 12 * TILE && !d.state().get_flag(FLAG_CUTSCENE_PENDING);
+        ++frames)
+        d.advance(BTN_DOWN, 320000);
+    require(d.state().get_flag(FLAG_CUTSCENE_PENDING),
+            "walking down the road did not begin the scene");
+    unsigned const lines = play_scene(
+        d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); },
+        "the wagon scene did not end", out / "scenes" / "moon-wagon");
+    require(lines >= 1, "the trader did not speak");
+    report_frames("moon_wagon_cutscene", d);
+
+    // The scene ends on black, and the fight follows: one fade in, for the battle.
+    for(unsigned i = 0; i < 600 && !(d.battle_address() && d.battle_phase() == BATTLE_QA_FORMATION);
+        ++i)
+        watch();
+    if(fade_ins != 1)
+        std::cerr << "fade ins before the fight: " << fade_ins << '\n';
+    require(d.battle_address() && fade_ins == 1,
+            "the wagon scene did not lead into the fight with a single fade in");
+    d.accept_formation();
+
+    // Win at once: the fight's own rules are the native tests', and what follows it is the point.
+    BattleState fight = d.battle_state();
+    for(uint8_t i = 1; i < fight.unit_count; ++i)
+        fight.units[i].hp = 0;
+    fight.ended = true;
+    fight.result = BATTLE_VICTORY;
+    d.set_battle(fight);
+    for(unsigned i = 0; i < 8 && d.battle_phase() != BATTLE_QA_RESULT; ++i)
+        d.tap(i & 1 ? BTN_A : BTN_B);
+    require(d.battle_phase() == BATTLE_QA_RESULT, "the fight did not end");
+    d.advance(0);
+    d.advance(BTN_A, 800000);
+    d.advance(0, 4800000);
+    Game const won = d.state();
+    require(!d.battle_address() && won.area == AREA_OUTDOOR && won.get_flag(FLAG_MOON_CLEAR) &&
+                !won.get_flag(FLAG_MOON_REPORTED) && !won.get_flag(FLAG_CUTSCENE_PENDING),
+            "the victory did not return to the road with the wolves beaten");
+
+    // The road with the wagon and its trader in view.
+    place_player(d, {ROAD.area, (uint8_t)(ROAD.x - 1), (uint8_t)(ROAD.y + 1)}, SOUTH);
+    d.advance(0, 1600000);
+    d.capture(out / "moon-trader.pgm");
+    summary("moon_wagon_south", d, 48, BTN_DOWN);
+    summary("moon_wagon_north", d, 48, BTN_UP);
+}
+
 static void verify_battle(Device& d, fs::path const& out) {
     // Enter and win while all three followers are active. Later cases use a solo party for defeat.
     add_companions(d);
@@ -4317,6 +4463,20 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_chains_scenes(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "mirror") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_mirror_scenes(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "moon") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_moon_scenes(d, out);
         return 0;
     }
     if(std::string(argv[6]) == "battle") {

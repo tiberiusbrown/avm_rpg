@@ -18,7 +18,7 @@ using EnemyEntries =
     typename Join<VillageEnemies, SouthRoadEnemies, StoneGuardianEnemies, CountrysideEnemies,
                   LowlandEnemies, SouthernMineEnemies, SunkenHallEnemies, StonehavenEnemies,
                   RuinEnemies, MalrecCellarEnemies, UndercroftEnemies, BridgeEnemies, HollowEnemies,
-                  SealEnemies, CrossingEnemies, VenlorEnemies, ChainsEnemies>::type;
+                  SealEnemies, CrossingEnemies, VenlorEnemies, ChainsEnemies, MoonEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;
@@ -77,6 +77,11 @@ static_assert(AuthoredEnemies::positions[CHAINS_SPAWN].area == AREA_SOUTHERN_MIN
                   AuthoredEnemies::positions[CHAINS_SPAWN].y == positions::ChainsCell.y &&
                   !AuthoredEnemies::remembers[CHAINS_SPAWN],
               "the goblins below the quarry lift's catalog place");
+static_assert(AuthoredEnemies::positions[MOON_SPAWN].area == positions::MoonWagon.area &&
+                  AuthoredEnemies::positions[MOON_SPAWN].x == positions::MoonWagon.x &&
+                  AuthoredEnemies::positions[MOON_SPAWN].y == positions::MoonWagon.y &&
+                  !AuthoredEnemies::remembers[MOON_SPAWN],
+              "the wolves at the trader's wagon's catalog place");
 static_assert(AuthoredEnemies::positions[VOSS_DUEL_SPAWN].area == AREA_STONEHAVEN_INTERIORS &&
                   !AuthoredEnemies::remembers[VOSS_DUEL_SPAWN],
               "the veteran's duel's catalog place");

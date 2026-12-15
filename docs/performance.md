@@ -1453,6 +1453,32 @@ change costs one byte of static RAM (826 bytes in the shipping guest, from 825) 
 between screens got shorter: the descent's transition frame (the work between the scene and the
 battle) is now the only long frame there, at 478,327 cycles, behind a black screen.
 
+### The mirror room and the wagon (2026-12-14)
+
+The Hungry Mirror's room draws its beams from a table built at compile time, one picture per
+arrangement of its eight bits of state, and The Moon Hunt paints its wagon into the south road. The
+device suite's `mirror` and `moon` scenarios walk both and play their scenes:
+
+| Workload | Frames | Worst frame |
+| --- | ---: | ---: |
+| Mirror room, the solving turn | 15 | 231,914 |
+| Mirror room, solved, walking east, south, west and north | 80, 48, 80, 48 | 267,377 / 267,446 / 247,684 / 282,139 |
+| The girl's scene in the house | 689 | 308,886 |
+| The wagon scene (the wolves circling, the traveler walking in) | 705 | 249,984 |
+| South road beside the wagon and its trader, walking south and north | 48, 48 | 273,046 / 260,716 |
+
+The room's worst frame is the walk north, at 88% of the budget, with all of the beams in view. The
+scenes cost no more than the other cutscenes (the forging scene's worst frame is 309,352 cycles).
+The fade out of the world before each scene is a marked transition frame.
+
+The scene at the wagon found a fault that the native tests could not: the exploration loop
+refreshes the world between a scene and the fight that it starts, with the traveler still in the
+wagon's region, and the region's handler asked for the scene again. A stale request would have
+played the rubbing scene, which is what `story_cutscene_due` falls back to, after the victory. The
+handler now waits while the fight is pending, and the story test refreshes the world there. Static RAM is 827 bytes in the shipping guest (from 826) and 835 in the QA
+guest, with 335 saved bytes (from 334), and the complete stack bound is still 256 bytes. The extra byte is the flag ledger, which
+the six flags of the two quests grow to 313 bits.
+
 ### Stonehaven's trades (2026-12-14)
 
 The apothecary, cooperage and study each gained a resident (Alys, Nim and Orrin), and the

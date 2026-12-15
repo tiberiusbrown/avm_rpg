@@ -341,6 +341,9 @@ DIALOG_BEAT void forge();
 DIALOG_BEAT void forged();
 DIALOG_BEAT void thanks();
 DIALOG_BEAT void farewell();
+DIALOG_BEAT bool iron_mail();
+DIALOG_BEAT void iron_mail_sold();
+DIALOG_BEAT void iron_mail_short();
 
 } // namespace cold_iron
 
@@ -496,6 +499,22 @@ DIALOG_BEAT constexpr char const PROGMEM* ruin_niche_found() {
 DIALOG_BEAT constexpr char const PROGMEM* ruin_niche_empty() {
     return F("The niche behind the loose stone is empty.");
 }
+DIALOG_BEAT constexpr char const PROGMEM* split_button_found() {
+    return F("Under the three names, a split button holds the cuff shut by a single thread. It "
+             "has been cut off and sewn back on more times than the names. You found a Split "
+             "Button!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* shared_cup_wait() {
+    return F("A place is laid at the end of the table: a bowl, a spoon, and a cup, with nobody "
+             "sitting there. Someone in the kitchen would know whose.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* shared_cup_found() {
+    return F("Gilbert nods at the empty place, and the cup beside the bowl is warm. There is "
+             "always room at this table. You found a Shared Cup!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* shared_cup_empty() {
+    return F("The spare place is laid for the next traveler. The bowl is clean.");
+}
 
 } // namespace finds
 
@@ -649,6 +668,53 @@ DIALOG_BEAT void alarm();
 DIALOG_BEAT void hurry();
 
 } // namespace hollow_mountain
+
+namespace hungry_mirror {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Hungry Mirror");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Petra says she waved at the girl in the old house's mirror, the girl waved back, "
+             "and then her sandwich was gone. I said I would look at the glass.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_solved() {
+    return F("I led the light across the mirror room to the girl in the glass. She gave back a "
+             "sandwich with a bite out of it, said sorry, and faded. Petra is waiting to hear.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("I got Petra's sandwich back from the girl in the old house's mirror. Petra "
+             "wouldn't touch it, and gave me a Moonweave Robe instead.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_mirror() {
+    return F("Look into the mirror in the old house");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
+    return F("Tell Petra about the girl in the glass");
+}
+DIALOG_BEAT constexpr char const PROGMEM* moonweave_robe() {
+    return F("You received a Moonweave Robe!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* glass() {
+    return F("Your reflection waves. You wave back, and then feel a little foolish.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* glass_quiet() {
+    return F("The glass is only glass now. Your reflection waves, and keeps its hands to itself.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* portrait() {
+    return F("A framed portrait of a pale girl, looking well fed. A few crumbs have gathered "
+             "beneath the frame.");
+}
+DIALOG_BEAT bool offer();
+DIALOG_BEAT void accept();
+DIALOG_BEAT void decline();
+DIALOG_BEAT void waiting();
+DIALOG_BEAT void ripple();
+DIALOG_BEAT void sandwich();
+DIALOG_BEAT void reward();
+DIALOG_BEAT void thanks();
+
+} // namespace hungry_mirror
 
 namespace inn {
 
@@ -1013,6 +1079,63 @@ DIALOG_BEAT void rest();
 DIALOG_BEAT void rested();
 
 } // namespace missing_watchman
+
+namespace moon_hunt {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Moon Hunt");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("A hunting horn keeps sounding down the south road. Isolde says it's a merchant "
+             "shouting prices at something with teeth. I said I would follow the torn pennants "
+             "and see.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_clear() {
+    return F("I beat the wolves that circled the trader's wagon on the south road. Dunn climbed "
+             "down from the roof, and is waiting beside the wagon to say his piece.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("I drove the wolves off Dunn's wagon on the south road. He tipped me, and sent a "
+             "carrier on to the inn. His carriers' hall in Stonehaven is open now.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_road() {
+    return F("Follow the torn pennants down the south road");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
+    return F("Speak with Dunn at his wagon");
+}
+DIALOG_BEAT constexpr char const PROGMEM* pathfinders_knife() {
+    return F("You received a Pathfinder's Knife!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* survivors_ribbon() {
+    return F("You received a Survivor's Ribbon!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* padded_shawl() {
+    return F("You received a Padded Shawl!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* pack_totem() {
+    return F("You received a Pack Totem!");
+}
+DIALOG_BEAT bool ask();
+DIALOG_BEAT void accept();
+DIALOG_BEAT void decline();
+DIALOG_BEAT void waiting();
+DIALOG_BEAT void prices();
+DIALOG_BEAT void thanks();
+DIALOG_BEAT void knife();
+DIALOG_BEAT void knife_again();
+DIALOG_BEAT void shawl();
+DIALOG_BEAT void ribbon();
+DIALOG_BEAT void ribbon_again();
+DIALOG_BEAT void hall();
+DIALOG_BEAT void totem();
+DIALOG_BEAT bool boots();
+DIALOG_BEAT void boots_sold();
+DIALOG_BEAT void boots_short();
+DIALOG_BEAT void boots_declined();
+DIALOG_BEAT void hall_again();
+
+} // namespace moon_hunt
 
 namespace opening {
 
@@ -1380,6 +1503,11 @@ DIALOG_BEAT constexpr char const PROGMEM* sunken_inscription() {
 }
 DIALOG_BEAT constexpr char const PROGMEM* shrine_pedestal_empty() {
     return F("The pedestal is empty.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* mirror_room_plaque() {
+    return F("Both crystals must burn at once. Each plate answers every step onto it, and the "
+             "blocks in the light's way follow the plates. The smoked glass at the near end "
+             "sends a share of the light aside.");
 }
 
 } // namespace signs

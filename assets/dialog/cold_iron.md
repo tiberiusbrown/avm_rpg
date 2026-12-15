@@ -72,3 +72,12 @@ ULF: The wards were pinned with it, the Archive's books say, in the days before 
 
 ## farewell
 ULF: There's a fire in the forge again. Come back when you need an edge.
+
+## iron_mail
+ULF?: One more thing. There was cold iron left over, so I hammered it into a mail shirt: 54 G, and it's yours. Will you take it?
+
+## iron_mail_sold
+ULF: Wear it snug. It's heavy, and forgives nothing, so it will forgive you.
+
+## iron_mail_short
+ULF: I can't give it away. Come back with 54 G.

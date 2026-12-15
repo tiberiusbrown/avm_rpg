@@ -33,4 +33,12 @@ bool cutscene_copies_taken();
 // hold Hale's sister, or, once they are beaten, frees her and takes her up to Hale.
 bool cutscene_chains(bool reunion);
 
+// The Hungry Mirror (quests/hungry_mirror.h): the girl in the glass steps out into the abandoned
+// house, hands back the sandwich that she took, apologizes and fades.
+bool cutscene_mirror();
+
+// The Moon Hunt (quests/moon_hunt.h): the trader shouts prices from the roof of his wagon while
+// two wolves circle it, and the traveler walks up. The wolves' fight follows the scene.
+bool cutscene_moon_hunt();
+
 #endif

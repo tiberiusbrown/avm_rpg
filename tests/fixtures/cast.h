@@ -4,15 +4,15 @@
 #include "rpg.h"
 
 // A synthetic cast for engine tests, independent of the game's characters. Engine tests compile
-// with RPG_NPC_ID_LIMIT=68, so these identities follow the game's.
-inline constexpr NPC_ID NPC_VILLAGER = (NPC_ID)(NPC_ORRIN + 1);
-inline constexpr NPC_ID NPC_WANDERER = (NPC_ID)(NPC_ORRIN + 2);
-inline constexpr NPC_ID NPC_ARCHER = (NPC_ID)(NPC_ORRIN + 3);
-inline constexpr NPC_ID NPC_INNKEEPER = (NPC_ID)(NPC_ORRIN + 4);
-inline constexpr NPC_ID NPC_SMITH = (NPC_ID)(NPC_ORRIN + 5);
-inline constexpr NPC_ID NPC_WATCHER = (NPC_ID)(NPC_ORRIN + 6);
-inline constexpr NPC_ID NPC_MERCHANT = (NPC_ID)(NPC_ORRIN + 7);
-inline constexpr NPC_ID NPC_SURVEY = (NPC_ID)(NPC_ORRIN + 8);
+// with RPG_NPC_ID_LIMIT=70, so these identities follow the game's.
+inline constexpr NPC_ID NPC_VILLAGER = (NPC_ID)(NPC_DUNN + 1);
+inline constexpr NPC_ID NPC_WANDERER = (NPC_ID)(NPC_DUNN + 2);
+inline constexpr NPC_ID NPC_ARCHER = (NPC_ID)(NPC_DUNN + 3);
+inline constexpr NPC_ID NPC_INNKEEPER = (NPC_ID)(NPC_DUNN + 4);
+inline constexpr NPC_ID NPC_SMITH = (NPC_ID)(NPC_DUNN + 5);
+inline constexpr NPC_ID NPC_WATCHER = (NPC_ID)(NPC_DUNN + 6);
+inline constexpr NPC_ID NPC_MERCHANT = (NPC_ID)(NPC_DUNN + 7);
+inline constexpr NPC_ID NPC_SURVEY = (NPC_ID)(NPC_DUNN + 8);
 
 // Flags that engine tests toggle to move fixture policies. Equipment ownership flags have no other
 // effect while nobody wears the item.

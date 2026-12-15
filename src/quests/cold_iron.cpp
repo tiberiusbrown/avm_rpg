@@ -3,8 +3,10 @@
 #include "dialog.h"
 #include "equipment.h"
 #include "logic/story.h"
+#include "logic/village_services.h"
 #include "map_positions.h"
 #include "npc.h"
+#include "sfx.h"
 
 static constexpr uint8_t COLD_IRON_EXPERIENCE = 25, COLD_IRON_GOLD = 40;
 
@@ -33,9 +35,26 @@ RPG_NOINLINE static void hand_over_the_fang() {
     dialog::cold_iron::thanks();
 }
 
+// There was cold iron left over, and Ulf has hammered it into a mail shirt for whoever brought the
+// ore. He sells it once, at what the iron cost him.
+RPG_NOINLINE static void offer_iron_mail() {
+    if(!dialog::cold_iron::iron_mail())
+        return;
+    if(game.gold < IRON_MAIL_PRICE) {
+        dialog::cold_iron::iron_mail_short();
+        return;
+    }
+    game.gold -= IRON_MAIL_PRICE;
+    equipment_acquire(ITEM_IRON_MAIL);
+    sfx_play(SFX_PRICE);
+    dialog::cold_iron::iron_mail_sold();
+}
+
 RPG_NOINLINE static void talk_to_ulf() {
     if(game.get_flag(FLAG_COLD_IRON_REPORTED)) {
         dialog::cold_iron::farewell();
+        if(!equipment_owned(ITEM_IRON_MAIL))
+            offer_iron_mail();
         return;
     }
     if(game.get_flag(FLAG_COLD_IRON_FORGED)) {

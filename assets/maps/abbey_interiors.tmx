@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="115" height="12" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="27">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="115" height="12" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="28">
   <properties>
     <property name="area_id" type="int" value="14" />
     <property name="symbol" type="string" value="ABBEY_INTERIORS" />
@@ -118,5 +118,11 @@
     <object id="26" name="MalrecAbbey" x="504" y="88">
    <point/>
   </object>
+    <object id="27" name="RefectorySparePlace" x="424" y="72">
+      <properties>
+        <property name="handler" value="take_find" />
+      </properties>
+      <point />
+    </object>
 </objectgroup>
 </map>

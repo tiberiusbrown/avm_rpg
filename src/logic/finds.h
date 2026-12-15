@@ -5,6 +5,7 @@
 #include "dialog.h"
 #include "map_positions.h"
 #include "mechanisms.h"
+#include "village_services.h"
 
 // The pieces of equipment that lie about the village, the countryside and the quarry for a traveler
 // who looks. Each is a find (take_find) or a chest (open_chest), and the ownership bit of its item
@@ -22,6 +23,8 @@
 //   Tether Belt      the winch hook beside the lift, once Marit is up (quests/chains_below.cpp)
 //   Winch Hook       Hale's locker in the miners' dwelling, once Marit is up
 //   Soft Bandages    Maren sells them after the rat is reported (village_services.cpp)
+//   Shared Cup       the spare place at Gilbert's table, once Hugh has mentioned it
+//   Split Button     the inn's mending box (area_village.h)
 //
 // The rescue at the quarry pays one headline reward, Hale's Riveted Apron. The rest wait for a
 // traveler who looks, fights or returns.
@@ -58,6 +61,21 @@ template <> struct FindReward<positions::RuinNiche> : ItemFind<ITEM_WALLGUARD_AR
 template <> struct FindReward<positions::QuarryTools> : ItemFind<ITEM_JAGGED_HALBERD> {
     static constexpr auto MESSAGE = dialog::finds::quarry_tools_found();
     static constexpr auto EMPTY = dialog::finds::quarry_tools_empty();
+};
+
+// The spare place at the end of Gilbert's table is laid for a traveler that the kitchen has told
+// about it. Hugh does (village_services.cpp), and the visit remembers that he did.
+template <> struct FindReward<positions::RefectorySparePlace> : ItemFind<ITEM_SHARED_CUP> {
+    static constexpr auto MESSAGE = dialog::finds::shared_cup_found();
+    static constexpr auto EMPTY = dialog::finds::shared_cup_empty();
+
+    static bool claim() {
+        if(!game.transient_bits.get_flag(ABBEY_BIT_COOKS)) {
+            dialog_show(dialog::finds::shared_cup_wait());
+            return false;
+        }
+        return ItemFind::claim();
+    }
 };
 
 template <>

@@ -14,8 +14,17 @@ inline constexpr uint8_t INN_ROOM_PRICE = 10;
 // traveler who owns them is not asked again, and one who refuses or is short is asked next time.
 inline constexpr uint8_t BANDAGES_PRICE = 18;
 
+// Dunn sells his road boots once, for about what he paid, to a traveler who has none
+// (quests/moon_hunt.cpp).
+inline constexpr uint8_t BOOTS_PRICE = 48;
+// Ulf sells a mail shirt of the cold iron that was left over, to a traveler who has not bought it
+// (quests/cold_iron.cpp).
+inline constexpr uint8_t IRON_MAIL_PRICE = 54;
+
 // Each follow-up lasts for the visit to its own area.
 inline constexpr uint8_t INN_BIT_MENDING_BOX = 0;
+// Hugh has told the traveler of the spare place at Gilbert's table, in the refectory and kitchen.
+inline constexpr uint8_t ABBEY_BIT_COOKS = 0;
 inline constexpr uint8_t OUTDOOR_BIT_CROOKED_CART = 0;
 
 namespace crossing {

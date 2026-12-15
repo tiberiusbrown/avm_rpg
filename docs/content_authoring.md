@@ -428,6 +428,19 @@ one. Prefix each name with `DEBUG_START_`.
 
 Winning the fight from `CHAINS_HOIST` plays the reunion scene at once.
 
+**The Hungry Mirror and The Moon Hunt starts** (`docs/game_logic.md` §2.20, §2.21). Prefix each name
+with `DEBUG_START_`.
+
+| Start | Where and when | Next step |
+| --- | --- | --- |
+| `MIRROR_ROOM` | Just inside the room of mirrors, at the arch in its south wall, with Petra's request taken and selected | Solve the room (`docs/game_logic.md` §7.19), then walk out through the arch: the girl's scene follows in the house |
+| `MOON_ROAD` | On the south road, two tiles north of the first pennant, with the bridge open and the mine's veteran party (level 5, Charge and Reach, three potions) | Walk south: the wagon scene starts, and the fight follows it |
+
+The mirror room has no saving, so its start is how it is played. A start in the room is also how to
+check a change to its map: the content test and the story test prove the rules, and the start shows
+the room as drawn. The moon start's party wins the fight more often than the traveler who finds
+the wagon at level 3 or 4 (§6.3).
+
 **The Fallen Brother starts** use the abbey traveler with Rubbings and The Reader of Marks
 complete. Prefix each name with `DEBUG_START_`. The standard packages ignore this setting.
 

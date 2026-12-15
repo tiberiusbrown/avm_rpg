@@ -207,10 +207,18 @@ template <> struct NpcContent<NPC_CORWIN> : Keeper<2> {
 // The inn's guests: one stands, one wanders and one paces its room.
 template <> struct NpcContent<NPC_ISOLDE> : Resident<NPC_ISOLDE, 12> {
     static constexpr auto name = F("Isolde");
+
+    static void talk() {
+        moon_hunt_isolde_talk();
+    }
 };
 
 template <> struct NpcContent<NPC_FENN> : Resident<NPC_FENN, 4, NPC_WANDER, 16, 16> {
     static constexpr auto name = F("Fenn");
+
+    static void talk() {
+        moon_hunt_fenn_talk();
+    }
 };
 
 // Odile paces her room, and names the Archive to a traveler who asks about the marks
@@ -241,8 +249,13 @@ template <> struct NpcContent<NPC_HAMLIN> : Resident<NPC_HAMLIN, 1> {
     static constexpr auto name = F("Hamlin");
 };
 
+// Petra lost a sandwich to the mirror in the abandoned house (quests/hungry_mirror.h).
 template <> struct NpcContent<NPC_PETRA> : Resident<NPC_PETRA, 13> {
     static constexpr auto name = F("Petra");
+
+    static void talk() {
+        hungry_mirror_petra_talk();
+    }
 };
 
 // Brenna holds her post at the table, and turns to whoever speaks.
@@ -398,7 +411,6 @@ template <> struct AreaMessages<AREA_OUTDOOR> {
         {positions::FerrymanDoor, dialog::signs::ferryman_closed()},
         {positions::ClockmakerDoor, dialog::signs::clockmaker_closed()},
         {positions::UndertakerDoor, dialog::signs::locked_door()},
-        {positions::CarriersHallDoor, dialog::signs::carriers_hall_closed()},
     };
 };
 
@@ -478,6 +490,7 @@ inline constexpr HouseLink HOUSE_LINKS[] = {
     {positions::VeteranDoor, positions::VeteranExit, positions::VeteranRoomsRegion},
     {positions::CooperDoor, positions::CooperExit, positions::CooperRoomsRegion},
     {positions::ScholarDoor, positions::ScholarExit, positions::ScholarRoomsRegion},
+    {positions::CarriersHallDoor, positions::CarriersHallExit, positions::CarriersHallRoomsRegion},
     // The keep at the center of Stonehaven, whose insides are a map of their own.
     {positions::KeepDoor, positions::KeepExit},
 };
@@ -554,11 +567,49 @@ template <TilePos POS> void garrick_door(Dialog<POS>) {
         dialog_show(dialog::signs::no_answer());
 }
 
+// The carriers' hall opens once the trader at the wagon has been heard out and sent his carrier
+// to the inn (quests/moon_hunt.h). Until then it only answers.
+template <TilePos POS> void carriers_hall_door(Gameplay<POS>) {
+    if(moon_hall_open())
+        enter_house<POS>(Gameplay<POS>{});
+}
+
+template <TilePos POS> void carriers_hall_door(Dialog<POS>) {
+    if(!moon_hall_open() && player_just_interacted<POS>())
+        dialog_show(dialog::signs::carriers_hall_closed());
+}
+
+// The box is a find as well, for a traveler who looks at the inn's things and takes no job from
+// its guests: the cuff's split button comes away in the hand.
 template <TilePos POS> void inn_mending_box(Dialog<POS>) {
     if(player_just_interacted<POS>()) {
         game.transient_bits.set_flag(INN_BIT_MENDING_BOX);
         dialog_show(dialog::signs::mending_box());
+        if(equipment_acquire(ITEM_SPLIT_BUTTON)) {
+            sfx_play(SFX_CHEST_OPEN);
+            dialog_show(dialog::finds::split_button_found());
+        }
     }
+}
+
+// The glass in the abandoned house. Once Petra has asked, and until the girl in it has her light,
+// it carries the traveler into the room of mirrors. Otherwise it is a mirror, and a portrait of
+// the girl hangs in its place when the sandwich is settled (quests/hungry_mirror.h).
+template <TilePos POS> void abandoned_house_mirror(Dialog<POS>) {
+    if(!player_just_interacted<POS>())
+        return;
+    if(game.get_flag(FLAG_MIRROR_STARTED) && !game.get_flag(FLAG_MIRROR_SOLVED)) {
+        dialog::hungry_mirror::ripple();
+        sfx_play(SFX_ORB_LIGHT);
+        teleport_player<passage_arrival<POS>()>(passage_facing<POS>());
+    } else {
+        hungry_mirror_glass();
+    }
+}
+
+template <TilePos POS> void abandoned_house_mirror(Tiles<POS>) {
+    if(game.get_flag(FLAG_MIRROR_REPORTED))
+        set_tile<POS>(HOUSE_TILE_PAINTING_PORTRAIT);
 }
 
 template <TilePos POS> void crooked_cart(Dialog<POS>) {

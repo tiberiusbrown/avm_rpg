@@ -11,8 +11,10 @@
 #include "quests/cold_iron.h"
 #include "quests/giant_rat.h"
 #include "quests/go_home.h"
+#include "quests/hungry_mirror.h"
 #include "quests/lost_explorer.h"
 #include "quests/missing_watchman.h"
+#include "quests/moon_hunt.h"
 #include "quests/reader_of_marks.h"
 #include "quests/rubbings.h"
 #include "quests/trouble_close_to_home.h"
@@ -141,8 +143,16 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
             if(game.get_flag(FLAG_GARRICK_AT_RUINS) && !game.get_flag(FLAG_RUINS_SEEN) &&
                npc_find(NPC_GARRICK))
                 return CUTSCENE_RUIN_SLIME;
+            if(!game.get_flag(FLAG_MOON_CLEAR) && moon_wagon_standing() &&
+               game.player_is_in_region(positions::MoonWagonApproachRegion))
+                return CUTSCENE_MOON_HUNT;
             return CUTSCENE_RUBBING;
         }
+        case AREA_VILLAGE_INTERIORS:
+            if(game.get_flag(FLAG_MIRROR_SOLVED) && !game.get_flag(FLAG_MIRROR_REPORTED) &&
+               game.player_is_in_region(positions::AbandonedHouseRoomsRegion))
+                return CUTSCENE_MIRROR;
+            return CUTSCENE_NONE;
         case AREA_STONEHAVEN_INTERIORS:
             if(game.player_is_in_region(positions::ArchiveRoomsRegion))
                 return CUTSCENE_SLIME_AGAIN;
@@ -177,7 +187,10 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + RUIN_SLIME_SPAWN));
     else if(scene == CUTSCENE_CHAINS_DESCENT)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + CHAINS_SPAWN));
-    else if(scene == CUTSCENE_RUBBING)
+    else if(scene == CUTSCENE_MOON_HUNT) {
+        moon_hunt_scene_played();
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + MOON_SPAWN));
+    } else if(scene == CUTSCENE_RUBBING)
         rubbings_copied_here();
     else if(scene == CUTSCENE_FORGING)
         game.set_flag(FLAG_COLD_IRON_FORGED);

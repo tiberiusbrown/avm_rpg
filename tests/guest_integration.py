@@ -35,6 +35,8 @@ CASES = [
     ("rpg_qa", "", "battle-classes"),  # Battle entry and every attack animation.
     ("rpg_qa", "", "battle"),  # Victory, the battle menu, Game Over, Load and New Game.
     ("rpg_qa", "", "chains"),  # The Chains Below scenes, with the cage, goblins, and a pair in it.
+    ("rpg_qa", "", "mirror"),  # The Hungry Mirror: the glass, the room's beams, and the girl's scene.
+    ("rpg_qa", "", "moon"),  # The Moon Hunt: the wagon scene and the fight that follows it.
     ("rpg_qa", "", "boot"),  # Title, audio and every frame of the opening.
     ("rpg_qa", "", "gate"),  # The longest exploration frames.
     ("rpg_qa", "", "smoke"),  # Input, menus, save and restart.

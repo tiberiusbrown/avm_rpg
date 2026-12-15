@@ -306,6 +306,28 @@ static void debug_start_chains(DEBUG_START_POINT point) {
         stand_by(positions::MinerHalePost, 1, 0, WEST);
 }
 
+// The room of mirrors is entered through the glass of the abandoned house once Petra has asked,
+// and the traveler comes in at its arch, with nothing solved and no saving to fall back on.
+static void debug_start_mirror_room() {
+    start_after_story();
+    game.set_flag(FLAG_MIRROR_STARTED);
+    quest_select(QUEST_HUNGRY_MIRROR);
+    arrive<positions::AbandonedHouseMirror>();
+}
+
+// The bridge is open, and the traveler stands on the road two tiles above the first pennant.
+// Walking south starts the scene at the wagon, and its two wolves. The party is the mine's veteran,
+// who has the supplies of the southern road.
+static void debug_start_moon_road() {
+    DebugParty wanted;
+    memcpy_P(&wanted, &MINE_PARTY, sizeof(wanted));
+    start_with_party(wanted);
+    game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
+    game.set_flag(FLAG_TROUBLE_REPORTED);
+    supplies_add(game.supplies, SUPPLY_POTION, 3);
+    stand_by(positions::MoonRoadNorth, -1, -2, SOUTH);
+}
+
 // The traveler has the paper and charcoal, and has copied the first `copied` marks in the order
 // of the quest's markers: east, oak, quarry, ruins.
 static void debug_start_rubbings_marks(uint8_t site) {
@@ -700,6 +722,12 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
         case DEBUG_START_CHAINS_HOIST:
         case DEBUG_START_CHAINS_REPORT:
             debug_start_chains(point);
+            break;
+        case DEBUG_START_MIRROR_ROOM:
+            debug_start_mirror_room();
+            break;
+        case DEBUG_START_MOON_ROAD:
+            debug_start_moon_road();
             break;
         case DEBUG_START_STONEHAVEN_GATE:
             // Just south of the sign where the road comes into the town from the northwest.

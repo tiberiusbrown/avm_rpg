@@ -186,15 +186,16 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Garrick | A watchman whom Bram sent to look into sightings near the old watchtower. Garrick was clawed in the leg and pinned there by a walking skeleton and a giant bat. Once home and mending, Garrick offers to help Alden look into the marks. Garrick fights with a charge and a long reach. |
 | Maren | The shopkeeper. |
 | Corwin | The innkeeper. |
-| Isolde | A guest at the inn who meant to stay one night, until the bridge closed. |
-| Fenn | A restless guest who walked all day to get to the village. |
+| Isolde | A guest at the inn who meant to stay one night, until the bridge closed. Once the bridge is open she hears a hunting horn on the south road, and sends a traveler to see who is blowing it. Her spare blanket and a pathfinder's knife go to whoever helps. |
+| Fenn | A restless guest who walked all day to get to the village. The trader on the south road is his cousin, and he ties a ribbon on the traveler who saved the wagon. |
 | Odile | A scholar at the inn, studying old writing. Their books speak of a shrine to the study of magic somewhere near the village, whose inscriptions ordinary light would not show. |
 | Tilda | Enjoys the beautiful days and watching the clouds in the square. |
 | Rook | Swears they saw a bat the size of a dog flapping over the rooftops one night, and has not slept right since. |
 | Willa | Follows a lantern before dawn and learns who keeps the torches by the old mine burning. |
 | Sella | Taught Bram to stand watch. She still sees to the mine lamps every morning. |
 | Hamlin | Watches the high river, whose far bank only the fish can reach. |
-| Petra | Says nobody has lived in the old house for years, yet some nights hears something heavy scraping across its floor. |
+| Petra | Says nobody has lived in the old house for years, yet some nights hears something heavy scraping across its floor. She went in to look at its mirror, waved at the girl in the glass, and lost her sandwich. She asks a traveler to see to it, and gives a moonweave robe that has waited in her chest for someone who walks at night. |
+| Mirra | A pale girl who lives in the old house's mirror, and has never been fed by anyone. She waves at whoever looks in, and took one bite of a sandwich, and then another. She is sorry. |
 | Brenna | The foreman of the crew that reopened the southern mine. Keeps the table of the former equipment shed, and asks Alden to clear the mine of the creatures that drove her crew out. Once the crew is back at work, she offers to help Alden find out what drove the creatures up from below. She vaults obstacles and fights with the impact of her pick. |
 | Tobin | A miner of Brenna's crew, who waits outside the dwelling. Heard the creatures in the mine before anyone saw them, and sends Alden to the foreman. Keeps the crew's ore sacks, and owes Ulf for a hundred picks, which is why he gives a traveler Ulf sent a sack of cold iron ore. |
 | Hale | A miner of Brenna's crew, who keeps watch outside the dwelling. Left the mine with a lantern still lit, and wants to know whether the work can start again. |
@@ -228,6 +229,7 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Corin | A neighbor on the east bank, who has seen a drawing of the like in the Archive. Sends a stranger to Edda. |
 | Edda | The archivist of Stonehaven, quiet and exact, who keeps the damaged Register of Wards in the Archive. She cannot judge a ring from a description, since a ring drawn a hair off is another ring, and she gives Alden paper and charcoal to copy four of the marks. Laid against her register, the copies show the same ring broken at the same stroke in each, in a scribe's hand. She sends Alden to the abbey's scriptorium. |
 | Ulf | The smith of Stonehaven, curt and sparing, who works a forge in his fireplace behind a counter. His iron comes out soft against what crawls up out of the ground, and he asks Alden for cold iron ore, which comes from deep seams that never saw the sun and which the miners of the old quarry set aside. He forges Alden a fang of it, and holds that it is better with someone heading into trouble than hanging on his wall. |
+| Dunn | A trader whose wagon was circled by two wolves on the south road. He shouts his prices at them from the roof, and cannot climb down. He thanks the traveler with ten gold, and keeps the carriers' hall in Stonehaven, where he gives a pack totem to whoever saw a wagon home, and sells road boots at what he paid. |
 | Voss | A veteran of the Old Garrison, who served thirty years on the Keep's wall until the town let it go to pigeons, and lives in a bunk at the end of the road on a pension. He challenges a traveler to a duel, one against one, with nothing at stake, and stops when they can't stand. Once beaten he is glad of the lesson, and takes the road with Alden. He glides across the board and fights by recoil. |
 
 ## Story so far

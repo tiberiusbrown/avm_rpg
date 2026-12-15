@@ -32,3 +32,15 @@ A loose stone in the broken wall hides a niche. A guard's plate lies inside, mad
 
 # ruin_niche_empty
 The niche behind the loose stone is empty.
+
+# split_button_found
+Under the three names, a split button holds the cuff shut by a single thread. It has been cut off and sewn back on more times than the names. You found a Split Button!
+
+# shared_cup_wait
+A place is laid at the end of the table: a bowl, a spoon, and a cup, with nobody sitting there. Someone in the kitchen would know whose.
+
+# shared_cup_found
+Gilbert nods at the empty place, and the cup beside the bowl is warm. There is always room at this table. You found a Shared Cup!
+
+# shared_cup_empty
+The spare place is laid for the next traveler. The bowl is clean.

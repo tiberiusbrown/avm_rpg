@@ -36,6 +36,8 @@ template <TilePos POS> using Gameplay = Tag<POS, STAGE_GAMEPLAY>;
 template <TilePos POS> using Tiles = Tag<POS, STAGE_TILES>;
 template <TilePos POS> using Dialog = Tag<POS, STAGE_DIALOG>;
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler abandoned_house_mirror(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler apothecary_counter(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler archive_case(Tag<POS, STAGE>) { return {}; }
@@ -55,6 +57,8 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler bridge_work(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler camp_trail(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler carriers_hall_door(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler cell_gate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -182,6 +186,16 @@ EmptyHandler mine_timber(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_torch(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mirror_room_beam(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mirror_room_mirror(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mirror_room_plate(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler moon_road(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler moon_road_north(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler nessa_call(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler open_chest(Tag<POS, STAGE>) { return {}; }
@@ -247,6 +261,14 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler venlor_notice(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler watchtower_cot(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_abandoned_house_mirror() {
+    return authored_handler<decltype(abandoned_house_mirror(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_abandoned_house_mirror() {
+    abandoned_house_mirror(Tag<POS, STAGE>{});
+}
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_apothecary_counter() {
     return authored_handler<decltype(apothecary_counter(Tag<POS, STAGE>{}))>;
@@ -326,6 +348,14 @@ constexpr bool implemented_camp_trail() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_camp_trail() {
     camp_trail(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_carriers_hall_door() {
+    return authored_handler<decltype(carriers_hall_door(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_carriers_hall_door() {
+    carriers_hall_door(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_cell_gate() {
@@ -832,6 +862,46 @@ void dispatch_mine_torch() {
     mine_torch(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mirror_room_beam() {
+    return authored_handler<decltype(mirror_room_beam(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mirror_room_beam() {
+    mirror_room_beam(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mirror_room_mirror() {
+    return authored_handler<decltype(mirror_room_mirror(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mirror_room_mirror() {
+    mirror_room_mirror(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mirror_room_plate() {
+    return authored_handler<decltype(mirror_room_plate(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mirror_room_plate() {
+    mirror_room_plate(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_moon_road() {
+    return authored_handler<decltype(moon_road(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_moon_road() {
+    moon_road(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_moon_road_north() {
+    return authored_handler<decltype(moon_road_north(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_moon_road_north() {
+    moon_road_north(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_nessa_call() {
     return authored_handler<decltype(nessa_call(Tag<POS, STAGE>{}))>;
 }
@@ -1098,6 +1168,9 @@ void dispatch_watchtower_cot() {
 }
 template <TilePos POS, HandlerStage STAGE>
 struct Handler {
+    void abandoned_house_mirror() {
+        handler_impl::dispatch_abandoned_house_mirror<POS, STAGE>();
+    }
     void apothecary_counter() {
         handler_impl::dispatch_apothecary_counter<POS, STAGE>();
     }
@@ -1127,6 +1200,9 @@ struct Handler {
     }
     void camp_trail() {
         handler_impl::dispatch_camp_trail<POS, STAGE>();
+    }
+    void carriers_hall_door() {
+        handler_impl::dispatch_carriers_hall_door<POS, STAGE>();
     }
     void cell_gate() {
         handler_impl::dispatch_cell_gate<POS, STAGE>();
@@ -1316,6 +1392,21 @@ struct Handler {
     }
     void mine_torch() {
         handler_impl::dispatch_mine_torch<POS, STAGE>();
+    }
+    void mirror_room_beam() {
+        handler_impl::dispatch_mirror_room_beam<POS, STAGE>();
+    }
+    void mirror_room_mirror() {
+        handler_impl::dispatch_mirror_room_mirror<POS, STAGE>();
+    }
+    void mirror_room_plate() {
+        handler_impl::dispatch_mirror_room_plate<POS, STAGE>();
+    }
+    void moon_road() {
+        handler_impl::dispatch_moon_road<POS, STAGE>();
+    }
+    void moon_road_north() {
+        handler_impl::dispatch_moon_road_north<POS, STAGE>();
     }
     void nessa_call() {
         handler_impl::dispatch_nessa_call<POS, STAGE>();
