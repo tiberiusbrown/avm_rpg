@@ -8,8 +8,8 @@ namespace dialog {
 namespace abandoned_house {
 
 void stuck() {
-    ::dialog_show(NPC_ALDEN, F("It won't budge from this side. Long scratches run across the "
-                               "floor beside it...."));
+    ::dialog_show(NPC_ALDEN, F("It won't budge from this side. There are long scratches on the "
+                               "floor next to it."));
 }
 
 } // namespace abandoned_house
@@ -17,94 +17,87 @@ void stuck() {
 namespace abbey {
 
 void oswin() {
-    ::dialog_show(NPC_OSWIN, F("Welcome, traveler. You have walked a long road to reach us."));
-    ::dialog_show(NPC_OSWIN, F("Rest in our gardens as long as you like. You will find nothing "
-                               "here but quiet."));
+    ::dialog_show(NPC_OSWIN, F("Welcome to the abbey. You're welcome to rest in the gardens if "
+                               "you've come a long way."));
 }
 
 void perrin() {
-    ::dialog_show(NPC_PERRIN, F("Listen to that water. It rises from a deep spring, cold even in "
-                                "high summer."));
+    ::dialog_show(NPC_PERRIN, F("The fountain comes from a spring. The water stays cold even in "
+                                "summer."));
 }
 
 void hollis() {
-    ::dialog_show(NPC_HOLLIS, F("Beans, leeks, cabbages. A garden never asks you to hurry, only "
-                                "to come back."));
+    ::dialog_show(NPC_HOLLIS, F("The beans and leeks have done well this year. I just hope the "
+                                "rabbits leave us some cabbage."));
 }
 
 void wendel() {
-    ::dialog_show(NPC_WENDEL, F("Step softly near the hives. The bees are gentle if you are."));
-    ::dialog_show(NPC_WENDEL, F("Their wax gives us light, and their honey sweetens our bread."));
+    ::dialog_show(NPC_WENDEL, F("Give the hives a little room when you pass. The bees are "
+                                "usually quiet if you leave them alone."));
+    ::dialog_show(NPC_WENDEL, F("We use their wax for candles and put the honey on our bread."));
 }
 
 void colm() {
-    ::dialog_show(NPC_COLM, F("There's bread cooling and broth on the fire. No one leaves this "
-                              "house hungry."));
+    ::dialog_show(NPC_COLM, F("There's bread cooling and broth on the fire. You're welcome to "
+                              "eat with us."));
 }
 
 void ambrose() {
-    ::dialog_show(NPC_AMBROSE, F("The brothers who came before us rest here. I keep their stones "
-                                 "clean."));
-    ::dialog_show(NPC_AMBROSE, F("We still say each of their names."));
+    ::dialog_show(NPC_AMBROSE, F("I look after these graves. We still remember the brothers "
+                                 "buried here in our prayers."));
 }
 
 void linus() {
-    ::dialog_show(NPC_LINUS, F("I walk this path to and fro all day. My best thoughts come "
-                               "halfway along it."));
+    ::dialog_show(NPC_LINUS, F("I walk this path every day. If you're looking for the church, "
+                               "it's just down by the fountain."));
 }
 
 void benet() {
-    ::dialog_show(NPC_BENET, F("Our houses are plain, but the roofs are sound and the evenings "
-                               "are very still."));
+    ::dialog_show(NPC_BENET, F("We keep one of these houses for guests. It's usually quiet here "
+                               "after supper."));
 }
 
 void simeon() {
-    ::dialog_show(NPC_SIMEON, F("I trim the wicks before the altar every morning and every "
-                                "night, so it is never dark in here."));
-    ::dialog_show(NPC_SIMEON, F("Stay as long as you like. The quiet belongs to anyone who comes "
-                                "in."));
+    ::dialog_show(NPC_SIMEON, F("I trim the altar candles twice a day so there's always a light "
+                                "in here."));
+    ::dialog_show(NPC_SIMEON, F("You're welcome to stay and pray if you like."));
 }
 
 void matthias() {
-    ::dialog_show(NPC_MATTHIAS, F("Forgive me, my mind was elsewhere. May your road be a safe "
-                                  "one."));
+    ::dialog_show(NPC_MATTHIAS, F("Oh, hello. I was just finishing my prayers. Are you here to "
+                                  "rest?"));
 }
 
 void odo() {
-    ::dialog_show(NPC_ODO, F("One bell for morning, one for noon, and one when the light goes. "
-                             "My arms keep better time than my head does."));
+    ::dialog_show(NPC_ODO, F("I ring the bell in the morning, at noon, and at dusk. It lets the "
+                             "brothers know when it's time to come in."));
 }
 
 void gilbert() {
-    ::dialog_show(NPC_GILBERT, F("We eat in silence, so I do all my talking beforehand. There is "
-                                 "always room at this table."));
+    ::dialog_show(NPC_GILBERT, F("You can join us for supper. We eat in silence, so if you want "
+                                 "to talk, come a little early."));
 }
 
 void hugh() {
-    ::dialog_show(NPC_HUGH, F("Mind the pot. Colm bakes, I stew, and we have not agreed about "
-                              "salt in seven years."));
-    ::dialog_show(NPC_HUGH, F("There's a spare place laid at the end of Gilbert's table. The cup "
-                              "is yours, if you're hungry. I wasn't supposed to say so."));
+    ::dialog_show(NPC_HUGH, F("Colm bakes the bread, and I make the stew. He always says I use "
+                              "too much salt."));
+    ::dialog_show(NPC_HUGH, F("There's a spare place at the end of Gilbert's table. If you're "
+                              "hungry, the bowl and cup are for you."));
 }
 
 void fabian() {
-    ::dialog_show(NPC_FABIAN, F("Five beds, and not one of them quiet. I sweep while the others "
-                                "are out, to have the room to myself."));
+    ::dialog_show(NPC_FABIAN, F("I sweep the dormitory while the others are out. It's easier to "
+                                "clean when nobody's trying to sleep."));
 }
 
 void anselm() {
-    ::dialog_show(NPC_ANSELM, F("I am copying an old herbal, one leaf a day. Please don't lean "
-                                "on the desk."));
+    ::dialog_show(NPC_ANSELM, F("I'm copying an old book of herbs, one page a day. Please don't "
+                                "lean on the desk while the ink's wet."));
 }
 
 void bede() {
-    ::dialog_show(NPC_BEDE, F("Some of these books are older than the roof over them. We mend "
-                              "the roof so that the books will keep."));
-}
-
-void cuthbert() {
-    ::dialog_show(NPC_CUTHBERT, F("Willow bark for fevers, honey for cuts, and sleep for nearly "
-                                  "everything else. Wendel brings me the honey."));
+    ::dialog_show(NPC_BEDE, F("You're welcome to look around. Be careful with the older books. "
+                              "Some of the pages are coming loose."));
 }
 
 } // namespace abbey
@@ -112,57 +105,55 @@ void cuthbert() {
 namespace bell_of_the_dead {
 
 void complaint() {
-    ::dialog_show(NPC_CUTHBERT, F("Willow bark for fevers, honey for cuts, and sleep for nearly "
-                                  "everything else. Except this."));
-    ::dialog_show(NPC_CUTHBERT, F("Somebody rings the old bell every midnight. We have no bell "
-                                  "ringer. I checked, twice, in my nightshirt."));
-    ::dialog_show(NPC_CUTHBERT, F("Brother Odo swears it isn't him, and Odo has never lied about "
-                                  "a bell."));
+    ::dialog_show(NPC_CUTHBERT, F("I give people willow bark for fevers and honey for cuts. "
+                                  "Usually I tell them to get some sleep, too. I'd like some "
+                                  "myself."));
+    ::dialog_show(NPC_CUTHBERT, F("The old bell rings every midnight. Brother Odo swears it "
+                                  "isn't him, and I've checked the tower twice. I haven't slept "
+                                  "through the night all week."));
 }
 
 bool ask() {
-    return ::dialog_ask(NPC_CUTHBERT, F("The ringing seems to start in the graveyard. Would you "
-                                        "go and look into it? The oldest grave is the one with "
-                                        "the rusted sword."));
+    return ::dialog_ask(NPC_CUTHBERT, F("The ringing seems to come from the graveyard. Would you "
+                                        "look at the oldest grave? It's the one with the rusted "
+                                        "sword."));
 }
 
 void accept() {
     ::dialog_show(NPC_ALDEN, F("I'll go and have a look."));
-    ::dialog_show(NPC_CUTHBERT, F("Thank you. Knock softly. Whatever is down there may be a "
-                                  "light sleeper."));
+    ::dialog_show(NPC_CUTHBERT, F("Thanks. Come back and tell me if you find anything."));
 }
 
 void decline() {
-    ::dialog_show(NPC_CUTHBERT, F("Of course. I'll be here, listening to the bell and not "
-                                  "sleeping."));
+    ::dialog_show(NPC_CUTHBERT, F("All right. I'll ask around again in the morning."));
 }
 
 void waiting() {
-    ::dialog_show(NPC_CUTHBERT, F("Still every midnight, and still nobody. The oldest grave in "
-                                  "the graveyard, with the rusted sword on it."));
+    ::dialog_show(NPC_CUTHBERT, F("The bell's still ringing at midnight. Try the grave with the "
+                                  "rusted sword in the graveyard."));
 }
 
 bool knock() {
-    return ::dialog_ask(NPC_NONE, F("The oldest stone in the yard has no name left, only a "
-                                    "rusted sword laid across it and a bell carved at its head. "
-                                    "The soil is warm. Knock on it?"));
+    return ::dialog_ask(NPC_NONE, F("The name has worn off the oldest gravestone. A rusted sword "
+                                    "lies across it, and a bell is carved at the head. The soil "
+                                    "is warm. Knock on the stone?"));
 }
 
 void knock_decline() {
-    ::dialog_show(NPC_NONE, F("You leave the stone alone. It does not seem to mind."));
+    ::dialog_show(NPC_NONE, F("You leave the gravestone alone."));
 }
 
 void rising() {
-    ::dialog_show(NPC_AMBROSE, F("Stand back! That is the knight of the oldest grave. I scrub "
-                                 "his stone every spring, and he has never once said thank you."));
+    ::dialog_show(NPC_AMBROSE, F("Stand back! That's the knight buried here. I've tended his "
+                                 "grave for years."));
 }
 
 void book() {
-    ::dialog_show(NPC_AMBROSE, F("The burial book says that his funeral was announced, and the "
-                                 "invitation went to the wrong abbey. Not one guest came."));
-    ::dialog_show(NPC_AMBROSE, F("So he rings our bell at midnight, to have somebody notice that "
-                                 "he was buried."));
-    ::dialog_show(NPC_ALDEN, F("Then I'll notice him."));
+    ::dialog_show(NPC_AMBROSE, F("The burial book says they sent his funeral invitation to the "
+                                 "wrong abbey. Nobody came to see him buried."));
+    ::dialog_show(NPC_AMBROSE, F("Maybe he's been ringing the bell because he's still waiting "
+                                 "for someone to come."));
+    ::dialog_show(NPC_ALDEN, F("Then I'll stay. He should have someone here this time."));
 }
 
 void guard() {
@@ -171,121 +162,114 @@ void guard() {
 }
 
 void farewell() {
-    ::dialog_show(NPC_AMBROSE, F("That was a salute. I believe it was also an apology."));
-    ::dialog_show(NPC_AMBROSE, F("He has left something on his stone, and taken the bell with "
-                                 "him, thank heaven."));
+    ::dialog_show(NPC_AMBROSE, F("I think that was a salute. Look, he's left something on the "
+                                 "stone."));
+    ::dialog_show(NPC_AMBROSE, F("The bell's gone with him. You'd better tell Brother Cuthbert."));
 }
 
 void ambrose_quiet() {
-    ::dialog_show(NPC_AMBROSE, F("The stone is quiet, and so is the bell. I keep waiting for it, "
-                                 "and I miss the company a little."));
+    ::dialog_show(NPC_AMBROSE, F("I've been thinking about that knight. I'll put some flowers by "
+                                 "his stone when I do my rounds."));
 }
 
 void odo_quiet() {
-    ::dialog_show(NPC_ODO, F("The rope hangs still. I pulled it myself at noon, to see whether "
-                             "it remembered how."));
+    ::dialog_show(NPC_ODO, F("The only bell you'll hear now is the one I ring at morning, noon, "
+                             "and dusk."));
 }
 
 void reward() {
-    ::dialog_show(NPC_CUTHBERT, F("The bell is quiet. I slept until the proper bell, and I'm not "
-                                  "sure how I feel about it."));
-    ::dialog_show(NPC_CUTHBERT, F("Take this for the trouble. Sleep would be worth more, but I "
-                                  "can't hand that over."));
+    ::dialog_show(NPC_CUTHBERT, F("I slept straight through to the morning bell. It's the first "
+                                  "time in a week."));
+    ::dialog_show(NPC_CUTHBERT, F("Here, take this. You did us all a kindness."));
 }
 
 void substitute() {
-    ::dialog_show(NPC_CUTHBERT, F("Brother Wilfrid has come from the abbey over the hills, the "
-                                  "one that was sent the knight's invitation. He means to "
-                                  "apologize, and has nothing to do until he has, so I have "
-                                  "given him my beds."));
+    ::dialog_show(NPC_CUTHBERT, F("Brother Wilfrid came from the abbey over the hills to "
+                                  "apologize about the invitation. While he's here, I've asked "
+                                  "him to look after the infirmary beds."));
 }
 
 void thanks() {
-    ::dialog_show(NPC_CUTHBERT, F("Quiet nights, now. I keep waking up to check."));
+    ::dialog_show(NPC_CUTHBERT, F("I'm sleeping better now. I still wake up around midnight out "
+                                  "of habit."));
 }
 
 bool recruit_offer() {
-    return ::dialog_ask(NPC_CUTHBERT, F("Wilfrid has the beds, and the willow bark, and an "
-                                        "apology to deliver. I would like to see something of "
-                                        "the road. Shall I come along?"));
+    return ::dialog_ask(NPC_CUTHBERT, F("Wilfrid can look after the infirmary. I've been here a "
+                                        "long time, and I'd like to see a little more of the "
+                                        "road. Shall I join you?"));
 }
 
 void recruit_join() {
-    ::dialog_show(NPC_CUTHBERT, F("Good. I'll bring the honey. It is for cuts, not for you."));
+    ::dialog_show(NPC_CUTHBERT, F("I'll fetch the bandages and a jar of honey before we go."));
 }
 
 void recruit_full() {
-    ::dialog_show(NPC_CUTHBERT, F("I'd come, but your party is full. I'll be here in the "
-                                  "infirmary, being tired at nothing. Ask again when there's a "
-                                  "place."));
+    ::dialog_show(NPC_CUTHBERT, F("Your party's already full. I'll be at the infirmary if you "
+                                  "need me."));
 }
 
 void recruit_decline() {
-    ::dialog_show(NPC_CUTHBERT, F("Then I'll be here, with the willow bark. Ask whenever you "
-                                  "like."));
+    ::dialog_show(NPC_CUTHBERT, F("I'll stay here with Wilfrid for now."));
 }
 
 void wilfrid() {
-    ::dialog_show(NPC_WILFRID, F("I am Brother Wilfrid, from the abbey over the hills. Our "
-                                 "porter signed for a funeral invitation two hundred years ago, "
-                                 "and it hung on our board as a menu."));
-    ::dialog_show(NPC_WILFRID, F("I came to apologize. Brother Cuthbert gave me his beds, which "
-                                 "is a kind of forgiveness."));
+    ::dialog_show(NPC_WILFRID, F("I'm Brother Wilfrid, from the abbey over the hills. Our porter "
+                                 "put the knight's funeral invitation on the board two hundred "
+                                 "years ago. He thought it was a menu."));
+    ::dialog_show(NPC_WILFRID, F("I came to apologize. Brother Cuthbert has asked me to help in "
+                                 "the infirmary while I'm here."));
 }
 
 void wilfrid_cabinet() {
-    ::dialog_show(NPC_WILFRID, F("I opened the cabinet to count the bandages, and found this "
-                                 "behind them. A mercy blade, for finishing things gently. It is "
-                                 "no use to a man who only counts bandages. Take it."));
+    ::dialog_show(NPC_WILFRID, F("I found this Mercy Blade behind the bandages in the cabinet. I "
+                                 "won't need it in the infirmary. Would you take it?"));
 }
 
 void wilfrid_after() {
-    ::dialog_show(NPC_WILFRID, F("Three beds, one cabinet, and no bell. It is the quietest abbey "
-                                 "I have ever been sent to. I may stay."));
+    ::dialog_show(NPC_WILFRID, F("I've got three beds and a cabinet of bandages to look after. "
+                                 "I'm getting used to the quiet here."));
 }
 
 void jerome() {
-    ::dialog_show(NPC_JEROME, F("Welcome to the workshop. Tonics, tinctures, and a lid that does "
-                                "not fit the cauldron."));
-    ::dialog_show(NPC_JEROME, F("Mind the cauldron. It was boiling when I came, and nobody will "
-                                "tell me what."));
+    ::dialog_show(NPC_JEROME, F("Welcome to the workshop. We make tonics and dry herbs here."));
+    ::dialog_show(NPC_JEROME, F("Keep clear of the cauldron. The lid doesn't fit, and it "
+                                "sometimes boils over."));
 }
 
 bool pillow() {
-    return ::dialog_ask(NPC_NONE, F("The nearest bed is made as neatly as a bed can be, except "
-                                    "for a muddy pillow in the middle of it. Lift the pillow?"));
+    return ::dialog_ask(NPC_NONE, F("The nearest bed is neatly made, except for a muddy pillow. "
+                                    "Lift the pillow?"));
 }
 
 void pillow_lifted() {
-    ::dialog_show(NPC_NONE, F("Under the pillow lies a clean pair of boots, wrapped in a "
-                              "pillowcase. They are spotless, and a little smug."));
+    ::dialog_show(NPC_NONE, F("A clean pair of boots lies under the pillow, wrapped in a "
+                              "pillowcase."));
 }
 
 void pillow_left() {
-    ::dialog_show(NPC_NONE, F("You leave the pillow where it lies. The bed looks relieved."));
+    ::dialog_show(NPC_NONE, F("You leave the pillow where it is."));
 }
 
 void fabian_boots() {
-    ::dialog_show(NPC_FABIAN, F("You found the boots. A guest was told to keep his muddy boots "
-                                "off the beds, and took it very seriously."));
-    ::dialog_show(NPC_FABIAN, F("The boots are the only clean thing in that house now. We have "
-                                "decided not to ask."));
+    ::dialog_show(NPC_FABIAN, F("You found the boots. I asked a guest to keep his muddy boots "
+                                "off the beds, so he cleaned them and tucked them under his "
+                                "pillow."));
 }
 
 bool pendant_offer() {
-    return ::dialog_ask(NPC_ALYS, F("Brother Wilfrid has the infirmary, so I have an hour to "
-                                    "spare for a commission. A pendant of dried willow and "
-                                    "honey-wax, worn against the heart. It lends the wearer four "
-                                    "more hit points. It is 60 G, and I do not make claims that "
-                                    "I cannot test."));
+    ::dialog_show(NPC_NONE, F("The Vital Pendant adds 4 to the wearer's maximum HP."));
+    return ::dialog_ask(NPC_ALYS, F("I've made a pendant from dried willow and honey wax while "
+                                    "Brother Wilfrid looks after the infirmary. Would you like "
+                                    "it for 60 G?"));
 }
 
 void pendant_sold() {
-    ::dialog_show(NPC_ALYS, F("There. Wear it, and tell me honestly whether it itches."));
+    ::dialog_show(NPC_ALYS, F("Here you are. Wear it close to your chest."));
 }
 
 void pendant_short() {
-    ::dialog_show(NPC_ALYS, F("Come back with 60 G. The willow keeps."));
+    ::dialog_show(NPC_ALYS, F("The pendant costs 60 G."));
 }
 
 void pendant_declined() {
@@ -297,16 +281,17 @@ void pendant_declined() {
 namespace beneath_stonehaven {
 
 void unlock() {
-    ::dialog_show(NPC_EDDA, F("Here we are. The vault's open. Straight through the arch behind "
-                              "me, then the door between the lamps."));
-    ::dialog_show(NPC_EDDA, F("The long case against the back wall. Clean hands, please."));
+    ::dialog_show(NPC_EDDA, F("I've unlocked the vault. Go through the arch behind me and look "
+                              "for the door between the lamps."));
+    ::dialog_show(NPC_EDDA, F("The map should be in the long case against the back wall."));
 }
 
 void receipt() {
-    ::dialog_show(NPC_ALDEN, F("It's empty. Wait, there's a slip of paper."));
-    ::dialog_show(NPC_ALDEN, F("\"One map, five seals. Removed to the Keep's undercroft on "
-                               "account of rain. Received by Iven, Quartermaster.\""));
-    ::dialog_show(NPC_ALDEN, F("\"Condition on receipt: slightly damp.\""));
+    ::dialog_show(NPC_ALDEN, F("The case is empty, but there's a receipt inside."));
+    ::dialog_show(NPC_ALDEN, F("\"Map of the five seals. Moved to the cellar under the Keep after "
+                               "the roof leaked. Received by Iven, Quartermaster.\""));
+    ::dialog_show(NPC_ALDEN, F("The receipt says it was already a little damp. I hope it's still "
+                               "readable."));
 }
 
 void empty() {
@@ -314,21 +299,21 @@ void empty() {
 }
 
 void lead() {
-    ::dialog_show(NPC_EDDA, F("Oh, that leak. We had a bucket under it for so long someone gave "
-                              "it a shelf number."));
-    ::dialog_show(NPC_EDDA, F("Iven minds the tollkeeper's office now. Northeast of the Keep."));
+    ::dialog_show(NPC_EDDA, F("I remember that leak. Iven must have moved the map to keep it "
+                              "dry. He's at the tollkeeper's office northeast of the Keep."));
 }
 
 void greeting() {
-    ::dialog_show(NPC_IVEN, F("If you're here about the toll, you'll want Dara. If you've paid "
-                              "it and want proof, you've come to the right man."));
+    ::dialog_show(NPC_IVEN, F("If you need to pay the toll, speak with Dara. I keep the records "
+                              "here."));
 }
 
 void request() {
     ::dialog_show(NPC_ALDEN, F("Did you move a map of the five seals to the Keep?"));
-    ::dialog_show(NPC_IVEN, F("I might have. Have you got a receipt?"));
-    ::dialog_show(NPC_ALDEN, F("Yes."));
-    ::dialog_show(NPC_IVEN, F("Oh, splendid. Nobody ever does."));
+    ::dialog_show(NPC_IVEN, F("I moved quite a few things when the roof leaked. Have you got the "
+                              "receipt?"));
+    ::dialog_show(NPC_ALDEN, F("It was in the case at the Archive."));
+    ::dialog_show(NPC_IVEN, F("Right, I remember this one. It's in the old storeroom."));
 }
 
 void boots() {
@@ -340,20 +325,21 @@ void boots() {
 }
 
 void key() {
-    ::dialog_show(NPC_IVEN, F("Here. The key to the undercroft. Enter the Keep and turn right at "
-                              "the long tables. The door's behind the armory counter."));
-    ::dialog_show(NPC_IVEN, F("Push a stone under each gate when it rises. Watch the spikes. And "
-                              "if anything in the storeroom squeaks, it isn't the hinges."));
+    ::dialog_show(NPC_IVEN, F("Here's the cellar key. Go into the Keep and turn right at the "
+                              "long tables. The door is behind the armory counter."));
+    ::dialog_show(NPC_IVEN, F("Push a stone under each gate when the bars rise, and cross just "
+                              "after the spikes go down."));
+    ::dialog_show(NPC_IVEN, F("Watch for creatures in the storeroom."));
 }
 
 void waiting() {
-    ::dialog_show(NPC_IVEN, F("East wing of the Keep, behind the counter. Mind the spikes."));
+    ::dialog_show(NPC_IVEN, F("The cellar door is behind the armory counter in the Keep's east "
+                              "wing. Be careful of the floor spikes."));
 }
 
 void returned() {
-    ::dialog_show(NPC_IVEN, F("I'll need a receipt for that map."));
-    ::dialog_show(NPC_ALDEN, F("Can you give me a receipt for the receipt?"));
-    ::dialog_show(NPC_IVEN, F("I was hoping you'd ask."));
+    ::dialog_show(NPC_IVEN, F("So the map was still there. Good. I'll note that you've taken it "
+                              "back to the Archive."));
 }
 
 void bars() {
@@ -361,34 +347,31 @@ void bars() {
 }
 
 void guard() {
-    ::dialog_show(NPC_ALDEN, F("I'd better clear the room before I unroll anything."));
+    ::dialog_show(NPC_ALDEN, F("I'd better clear the storeroom before I open the case."));
 }
 
 void dry() {
-    ::dialog_show(NPC_ALDEN, F("The map! Dry as a bone. Even the ink's good."));
-    ::dialog_show(NPC_ALDEN, F("\"One bucket, badly rusted.\" He's put a receipt in here, too."));
+    ::dialog_show(NPC_ALDEN, F("Here's the map. It's dry, and I can still read the ink."));
 }
 
 void reading() {
-    ::dialog_show(NPC_EDDA, F("Hold that corner down. Now, here's the fifth seal."));
-    ::dialog_show(NPC_EDDA, F("A small lake. A clearing. An old mine with two torches beside the "
-                              "entrance."));
-    ::dialog_show(NPC_ALDEN, F("Wait a minute..."));
-    ::dialog_show(NPC_EDDA, F("You know the place?"));
-    ::dialog_show(NPC_ALDEN, F("That's practically in my backyard!"));
-    ::dialog_show(NPC_ALDEN, F("There's a burn by that mine. I saw it myself."));
-    ::dialog_show(NPC_EDDA, F("Look at the depth marked here. The seal is well below the "
-                              "clearing. Malrec's already tried to get at it from above."));
-    ::dialog_show(NPC_EDDA, F("You can still beat him home. Who keeps the lamps lit at that mine?"));
-    ::dialog_show(NPC_ALDEN, F("Sella. She taught Bram to stand watch. I'll find her by the lake."));
-    ::dialog_show(NPC_EDDA, F("Then you'd better get moving."));
+    ::dialog_show(NPC_EDDA, F("Hold down that corner, would you? The map puts the fifth seal "
+                              "under a clearing by a small lake. See the two torches at this old "
+                              "mine?"));
+    ::dialog_show(NPC_ALDEN, F("That's just west of my village. I saw a burn outside that mine."));
+    ::dialog_show(NPC_EDDA, F("The seal is deep below the clearing. If he's already tried from "
+                              "the surface, he'll be looking for another way in."));
+    ::dialog_show(NPC_ALDEN, F("Sella tends those torches. She taught Bram to stand watch. If "
+                               "there's a way down, she'll know it."));
+    ::dialog_show(NPC_EDDA, F("Then go and find her. You may still get there first."));
 }
 
 void road() {
-    ::dialog_show(NPC_EDDA, F("Take the north road. Cross the river and follow the bend west to "
-                              "the bridge works."));
-    ::dialog_show(NPC_ALDEN, F("That brings me to the wrong bank."));
-    ::dialog_show(NPC_EDDA, F("Yes. Tamsin is doing something about that."));
+    ::dialog_show(NPC_EDDA, F("Take the north road out of Stonehaven, cross the river, and "
+                              "follow the bend west to the bridge works."));
+    ::dialog_show(NPC_ALDEN, F("That puts me across the river from the village, doesn't it?"));
+    ::dialog_show(NPC_EDDA, F("Yes. Tamsin's building a crossing there. Ask her if she can get "
+                              "you across."));
 }
 
 void boast() {
@@ -405,8 +388,8 @@ void slime() {
 }
 
 void keep() {
-    ::dialog_show(NPC_EDDA, F("You have the key? Good. Try the armory in the east wing of the "
-                              "Keep."));
+    ::dialog_show(NPC_EDDA, F("If you have Iven's key, look behind the armory counter in the "
+                              "Keep's east wing."));
 }
 
 } // namespace beneath_stonehaven
@@ -414,13 +397,13 @@ void keep() {
 namespace bram {
 
 void blocked() {
-    ::dialog_show(NPC_BRAM, F("Sorry, I can't let you pass right now. There's some strange "
-                              "creatures beyond the river... nasty kinds."));
+    ::dialog_show(NPC_BRAM, F("Sorry, Alden. I can't let anyone cross while those creatures are "
+                              "out there."));
 }
 
 void rat_reply() {
-    ::dialog_show(NPC_ALDEN, F("I know! I just fought a giant rat in Eliza's house. I'd never "
-                               "seen anything like it!"));
+    ::dialog_show(NPC_ALDEN, F("I just fought a giant rat in Eliza's house. I've never seen one "
+                               "that big."));
 }
 
 } // namespace bram
@@ -428,12 +411,11 @@ void rat_reply() {
 namespace briar_queen {
 
 bool rumor() {
-    ::dialog_show(NPC_LOWEN, F("Tessa's orchard, out in the east meadow past the bridge works, "
-                               "has lost its apples. And its ladder."));
-    ::dialog_show(NPC_LOWEN, F("And, for an afternoon, her brother-in-law. Whatever took them "
-                               "has a lot of legs and no manners."));
-    return ::dialog_ask(NPC_LOWEN, F("Will you go and have a look? Tessa has a pruning hook, and "
-                                     "she is running out of ladders."));
+    ::dialog_show(NPC_LOWEN, F("Something's been eating the apples in Tessa's orchard, out in "
+                               "the east meadow past the bridge works. It even took her ladder "
+                               "and stranded her brother-in-law in a tree for an afternoon."));
+    return ::dialog_ask(NPC_LOWEN, F("He's down now, but Tessa still can't go in safely. Will "
+                                     "you see what you can do?"));
 }
 
 void rumor_accept() {
@@ -443,51 +425,51 @@ void rumor_accept() {
 }
 
 void rumor_decline() {
-    ::dialog_show(NPC_LOWEN, F("I'll tell the sheep. They're the only ones who listen."));
+    ::dialog_show(NPC_LOWEN, F("All right. I'll tell Tessa to keep clear of the trees."));
 }
 
 void rumor_waiting() {
-    ::dialog_show(NPC_LOWEN, F("Tessa's orchard is out in the east meadow, past the bridge "
-                               "works. Look for the fence, and whatever apples are left."));
+    ::dialog_show(NPC_LOWEN, F("The orchard is behind a fence in the east meadow, past the "
+                               "bridge works."));
 }
 
 void fang() {
-    ::dialog_show(NPC_LOWEN, F("Tessa's brother-in-law is out of the tree and into a bad mood, "
-                               "and the orchard has its apples back. That's your doing."));
-    ::dialog_show(NPC_LOWEN, F("Here. A wolf's fang. It was my father's, and it has never once "
-                               "been useful on a sheep."));
+    ::dialog_show(NPC_LOWEN, F("Tessa can get to her apples again. Her brother-in-law says he'll "
+                               "pick the low branches from now on."));
+    ::dialog_show(NPC_LOWEN, F("Take this wolf's fang. It was my father's. I think you'll find "
+                               "more use for it than I have."));
 }
 
 void horn() {
-    ::dialog_show(NPC_LOWEN, F("There's a ram's horn lying by the gate of the upper meadow, east "
-                               "of the road. Nobody wants it. The ram least of all."));
+    ::dialog_show(NPC_LOWEN, F("There's a ram's horn lying in the grass by the gate of the upper "
+                               "meadow, east of the road."));
 }
 
 void complaint() {
-    ::dialog_show(NPC_TESSA, F("Something is eating my apples. And my ladder. And, briefly, my "
-                               "brother-in-law."));
-    ::dialog_show(NPC_TESSA, F("He's fine. He's insulted."));
-    ::dialog_show(NPC_TESSA, F("It lives in the old trees at the back. It drops out of the "
-                               "branches, and it chews."));
+    ::dialog_show(NPC_TESSA, F("Something's been eating the apples, and it pulled my ladder out "
+                               "from under my brother-in-law. He's all right, but he won't go "
+                               "near the trees now."));
+    ::dialog_show(NPC_TESSA, F("It drops out of the branches of the old trees at the back. I "
+                               "haven't been able to get close enough to see what it is."));
 }
 
 bool ask() {
-    return ::dialog_ask(NPC_TESSA, F("Will you go in and have it out with it? I'll keep the gate."));
+    return ::dialog_ask(NPC_TESSA, F("Would you go in and see if you can drive it off? I'll keep "
+                                     "watch at the gate."));
 }
 
 void accept() {
     ::dialog_show(NPC_ALDEN, F("I'll go in."));
-    ::dialog_show(NPC_TESSA, F("Mind the branches. And my ladder, if you find it. It's the long "
-                               "one."));
+    ::dialog_show(NPC_TESSA, F("Watch the branches overhead. That's where it came from last time."));
 }
 
 void decline() {
-    ::dialog_show(NPC_TESSA, F("Take your time. It'll still be eating when you get back."));
+    ::dialog_show(NPC_TESSA, F("I'll wait at the gate. I can't send anybody else under those "
+                               "trees."));
 }
 
 void waiting() {
-    ::dialog_show(NPC_TESSA, F("Whatever it is, it's still in the trees at the back. I'll keep "
-                               "the gate."));
+    ::dialog_show(NPC_TESSA, F("It's still in the old trees at the back. I'll keep watch here."));
 }
 
 void fall() {
@@ -495,32 +477,33 @@ void fall() {
 }
 
 void mushrooms() {
-    ::dialog_show(NPC_TESSA, F("Those mushrooms weren't there yesterday. I'd swear it on my "
-                               "pruning hook."));
+    ::dialog_show(NPC_TESSA, F("I knew something was in the trees, but I hadn't seen those "
+                               "mushrooms before."));
 }
 
 void reward() {
-    ::dialog_show(NPC_TESSA, F("It's gone. The apples are still here, mostly, and so is the gate."));
-    ::dialog_show(NPC_TESSA, F("Take this. It's the rosette from the orchard show, the year I "
-                               "won it. My brother-in-law says it was a pity vote."));
+    ::dialog_show(NPC_TESSA, F("Thanks. I can get back to the trees now and see how many apples "
+                               "we have left."));
+    ::dialog_show(NPC_TESSA, F("Take this rosette. I won it at the orchard show. It's the best "
+                               "thing I've got to give you."));
 }
 
 void thanks() {
-    ::dialog_show(NPC_TESSA, F("The trees are quiet. I can hear them thinking about apples."));
+    ::dialog_show(NPC_TESSA, F("I was able to pick a whole basket of apples this morning."));
 }
 
 bool armor_offer() {
-    return ::dialog_ask(NPC_TESSA, F("My old work coat hangs on the rack, a thorn-cut leather "
-                                     "one that nothing has bitten through. It's 48 G, and it's "
-                                     "yours if you like."));
+    return ::dialog_ask(NPC_TESSA, F("My old thorn-cut leather work coat is on the rack. It held "
+                                     "up through years of pruning. Would you like it for 48 G?"));
 }
 
 void armor_sold() {
-    ::dialog_show(NPC_TESSA, F("There. It knows what a bite feels like, and it has opinions."));
+    ::dialog_show(NPC_TESSA, F("There you are. Fasten it all the way up when you go into the "
+                               "brush."));
 }
 
 void armor_short() {
-    ::dialog_show(NPC_TESSA, F("Come back with 48 G. The coat will wait, and so will I."));
+    ::dialog_show(NPC_TESSA, F("I need 48 G for the coat. I'll keep it on the rack."));
 }
 
 void armor_declined() {
@@ -528,21 +511,21 @@ void armor_declined() {
 }
 
 bool recruit_offer() {
-    return ::dialog_ask(NPC_TESSA, F("I know a sick tree from a hungry one, and I'm tired of "
-                                     "being the one who stays at the gate. Shall I come along?"));
+    return ::dialog_ask(NPC_TESSA, F("The orchard's safe, and I'm tired of standing at the gate. "
+                                     "Could you use someone who knows how to swing a pruning "
+                                     "hook?"));
 }
 
 void recruit_join() {
-    ::dialog_show(NPC_TESSA, F("Good. I'll bring the hook. Don't stand under any branches."));
+    ::dialog_show(NPC_TESSA, F("I'll bring the hook. Let me fetch it."));
 }
 
 void recruit_full() {
-    ::dialog_show(NPC_TESSA, F("I'd come, but your party is full. I'll be here by the gate. Ask "
-                               "again when there's a place."));
+    ::dialog_show(NPC_TESSA, F("Looks like your party's full. You can find me here at the gate."));
 }
 
 void recruit_decline() {
-    ::dialog_show(NPC_TESSA, F("Then I'll be here by the gate, with the hook, and the apples."));
+    ::dialog_show(NPC_TESSA, F("All right. I'll be here looking after the orchard."));
 }
 
 } // namespace briar_queen
@@ -550,31 +533,28 @@ void recruit_decline() {
 namespace chains_below {
 
 bool offer() {
-    ::dialog_show(NPC_HALE, F("Shh. Do you hear that? Three knocks up the lift shaft. A pause. "
-                              "Three more."));
-    ::dialog_show(NPC_HALE, F("That's my sister Marit's signal. She rode the cage down an hour "
-                              "ago to see why the ore carts stopped, and she hasn't come up."));
-    ::dialog_show(NPC_HALE, F("It means \"come get me.\" She says it like an order, but I'm sure "
-                              "she means it nicely."));
-    return ::dialog_ask(NPC_HALE, F("I can't go. Somebody has to work the winch, and the last "
-                                    "time I let go of it, a cart left without me. Will you ride "
-                                    "the cage down and bring her up?"));
+    ::dialog_show(NPC_HALE, F("Hear those three knocks from the shaft? That's my sister Marit. "
+                              "It means she needs me to come and get her."));
+    ::dialog_show(NPC_HALE, F("She rode down an hour ago to see why the ore carts stopped, and "
+                              "she hasn't come up."));
+    return ::dialog_ask(NPC_HALE, F("Someone has to stay up here and work the winch. Will you go "
+                                    "down and bring her back?"));
 }
 
 void accept() {
     ::dialog_show(NPC_ALDEN, F("I'll go down and get her."));
-    ::dialog_show(NPC_HALE, F("Bless you. The hoist is east of the work yard. Face it, tell me "
-                              "you're ready, and I'll lower the cage. Mind the chains."));
+    ::dialog_show(NPC_HALE, F("The hoist is east of the work yard. Face it and tell me when "
+                              "you're ready. I'll lower the cage."));
 }
 
 void decline() {
-    ::dialog_show(NPC_HALE, F("Then I'll go on knocking back. Come and find me if you change "
-                              "your mind."));
+    ::dialog_show(NPC_HALE, F("I'll knock back so she knows I'm still here."));
 }
 
 void waiting() {
-    ::dialog_show(NPC_HALE, F("The hoist is east of the work yard. Face it, and I'll lower the "
-                              "cage. Three knocks is \"come get me.\" Two is \"I'm working on it.\""));
+    ::dialog_show(NPC_HALE, F("The hoist is east of the work yard. Face it and tell me when "
+                              "you're ready. Three knocks means \"come get me,\" and two means "
+                              "\"I'm working on it.\""));
 }
 
 bool ride() {
@@ -583,8 +563,7 @@ bool ride() {
 
 void descent_ready() {
     ::dialog_show(NPC_ALDEN, F("Ready, Hale!"));
-    ::dialog_show(NPC_HALE, F("Hold the bars, and don't touch the chains! I mean it, they're "
-                              "loud!"));
+    ::dialog_show(NPC_HALE, F("Hold on to the bars and keep your hands away from the chains!"));
 }
 
 void descent_call() {
@@ -592,31 +571,30 @@ void descent_call() {
 }
 
 void reunion_arrive() {
-    ::dialog_show(NPC_MARIT, F("About time. I picked this lock ten minutes ago and have been "
-                               "sitting here ever since."));
-    ::dialog_show(NPC_ALDEN, F("Why not walk to the lift?"));
-    ::dialog_show(NPC_MARIT, F("Because the goblins were in the way. I'm stubborn, not stupid."));
-    ::dialog_show(NPC_ALDEN, F("They're not in the way now."));
-    ::dialog_show(NPC_MARIT, F("So I heard. Come on, before their friends turn up."));
+    ::dialog_show(NPC_MARIT, F("Thank goodness someone's here. I picked the lock ten minutes "
+                               "ago, but the goblins were between me and the lift."));
+    ::dialog_show(NPC_ALDEN, F("I dealt with them. Are you hurt?"));
+    ::dialog_show(NPC_MARIT, F("Just a few scrapes. Let's get to the lift before anything else "
+                               "comes down."));
 }
 
 void reunion_meet() {
-    ::dialog_show(NPC_HALE, F("Marit! You're alive!"));
-    ::dialog_show(NPC_MARIT, F("Of course I'm alive. Did you work the winch properly, or did you "
-                               "let go again?"));
-    ::dialog_show(NPC_HALE, F("Define \"let go.\""));
+    ::dialog_show(NPC_HALE, F("Marit! I thought I'd lost you."));
+    ::dialog_show(NPC_MARIT, F("I'm all right, Hale. I heard you knock back. I knew you'd find a "
+                               "way to get me out."));
 }
 
 void reward() {
-    ::dialog_show(NPC_HALE, F("She's up, she's fed, and she's telling Brenna how the winch ought "
-                              "to be run. I owe you more than words."));
-    ::dialog_show(NPC_HALE, F("Take this apron. I wore it in the shaft until the goblins started "
-                              "throwing things. It has seen worse than you."));
+    ::dialog_show(NPC_HALE, F("She's had something to eat, and she's already telling Brenna how "
+                              "to run the winch. I haven't seen her this cross since we were "
+                              "children."));
+    ::dialog_show(NPC_HALE, F("Take this apron. I wore it down the shaft for years. It should "
+                              "give you some protection."));
 }
 
 void thanks() {
-    ::dialog_show(NPC_HALE, F("Marit said thank you. She has never said that before. I'm writing "
-                              "down the date."));
+    ::dialog_show(NPC_HALE, F("Marit asked me to thank you. She was too shaken up to say it at "
+                              "the lift."));
 }
 
 } // namespace chains_below
@@ -624,75 +602,68 @@ void thanks() {
 namespace clear_the_mine {
 
 bool offer() {
-    ::dialog_show(NPC_BRENNA, F("Hey! You're not one of my crew. What are you doing here? Who "
-                                "sent you?"));
-    ::dialog_show(NPC_ALDEN, F("Nobody sent me! I just wanted to know what's going on here.... "
-                               "The miners outside seem restless."));
-    ::dialog_show(NPC_BRENNA, F("We've worked the old mine in the cliff for years. Good ore, if "
-                                "we can get at it."));
-    ::dialog_show(NPC_BRENNA, F("But recently, strange creatures have come up from the deep ores "
-                                "and driven us out. I've never seen the like."));
-    return ::dialog_ask(NPC_BRENNA, F("You look like you can fight. Will you clear them out of "
+    ::dialog_show(NPC_BRENNA, F("If you're looking for work, you've come at a bad time."));
+    ::dialog_show(NPC_ALDEN, F("I saw your crew waiting outside. What happened?"));
+    ::dialog_show(NPC_BRENNA, F("We reopened the old mine in the cliff for its ore. We'd barely "
+                                "got to work when creatures came up from below and drove us out."));
+    return ::dialog_ask(NPC_BRENNA, F("I need to get my crew back to work safely. Can you clear "
                                       "the mine?"));
 }
 
 void accept() {
-    ::dialog_show(NPC_ALDEN, F("I'll clear them out."));
-    ::dialog_show(NPC_BRENNA, F("Bless you. The entrance is in the cliff just west of here."));
+    ::dialog_show(NPC_ALDEN, F("I'll see what I can do."));
+    ::dialog_show(NPC_BRENNA, F("Good. The entrance is in the cliff just west of here."));
 }
 
 void decline() {
-    ::dialog_show(NPC_BRENNA, F("Then keep clear of the mine. Come back if you change your mind."));
+    ::dialog_show(NPC_BRENNA, F("All right. Stay out of the mine until we've made it safe."));
 }
 
 void waiting() {
-    ::dialog_show(NPC_BRENNA, F("The mine is in the cliff just west of the dwelling. Our ore is "
-                                "still down there with the creatures."));
+    ::dialog_show(NPC_BRENNA, F("The entrance is in the cliff west of the dwelling. We left the "
+                                "ore down there when we ran."));
 }
 
 void already_clear() {
-    ::dialog_show(NPC_ALDEN, F("I've been in your mine already. I've defeated all of the "
-                               "creatures."));
-    ::dialog_show(NPC_BRENNA, F("All of them? Then my crew can go back to work!"));
+    ::dialog_show(NPC_ALDEN, F("I've already been through the mine and cleared out the creatures."));
+    ::dialog_show(NPC_BRENNA, F("That's good news. I was about to ask you to do just that."));
 }
 
 void report() {
-    ::dialog_show(NPC_ALDEN, F("The mine is clear, Brenna. The creatures are all gone."));
-    ::dialog_show(NPC_BRENNA, F("Gone! Then my crew can go back to work. I can't thank you "
-                                "enough."));
-    ::dialog_show(NPC_BRENNA, F("Here, take something for your trouble."));
+    ::dialog_show(NPC_ALDEN, F("The southern mine's clear, Brenna."));
+    ::dialog_show(NPC_BRENNA, F("I'll tell the crew they can go back in. Here, that was work "
+                                "worth paying for."));
 }
 
 void wick() {
-    ::dialog_show(NPC_BRENNA, F("And this is the best I own. It's a lantern wick that burns slow "
-                                "and bright. Down a mine, it saves lives."));
+    ::dialog_show(NPC_BRENNA, F("Take this lantern wick, too. It burns bright and lasts a long "
+                                "time. I always carry a spare underground."));
 }
 
 void thanks() {
-    ::dialog_show(NPC_BRENNA, F("The crew is back in the galleries. Thank you again."));
+    ::dialog_show(NPC_BRENNA, F("The crew's back at work. It's good to hear the picks again."));
 }
 
 bool recruit_offer() {
-    return ::dialog_ask(NPC_BRENNA, F("My crew can mind the mine. I'd like to find out what "
-                                      "drove those creatures up from below. Have you room for me?"));
+    return ::dialog_ask(NPC_BRENNA, F("My crew can run the mine now. I'd like to find out where "
+                                      "those creatures came from. Have you got room for me?"));
 }
 
 void recruit_full() {
-    ::dialog_show(NPC_BRENNA, F("I'd like to travel with you, but you've a full crew. Come find "
-                                "me if a place opens."));
+    ::dialog_show(NPC_BRENNA, F("Your party's full. You can find me here if a place opens."));
 }
 
 void recruit_join() {
-    ::dialog_show(NPC_BRENNA, F("I'll fetch my pick. It's good for more than breaking rock."));
+    ::dialog_show(NPC_BRENNA, F("Let me get my pick. I know how to use it in a fight."));
 }
 
 void recruit_decline() {
-    ::dialog_show(NPC_BRENNA, F("Fair enough. I'll be here if you change your mind."));
+    ::dialog_show(NPC_BRENNA, F("Fair enough. I've got plenty to do here."));
 }
 
 void tobin() {
-    ::dialog_show(NPC_TOBIN, F("We can't work the seam with those things down there. The foreman "
-                               "is inside the dwelling. Talk to her."));
+    ::dialog_show(NPC_TOBIN, F("We can't go back down with those things in the mine. The "
+                               "foreman's inside if you want to know what happened."));
 }
 
 void tobin_started() {
@@ -701,16 +672,17 @@ void tobin_started() {
 }
 
 void tobin_clear() {
-    ::dialog_show(NPC_TOBIN, F("Quiet again, down the mine. I'd forgotten how good that sounds."));
+    ::dialog_show(NPC_TOBIN, F("I went down to check the seam this morning. It's just as we left "
+                               "it."));
 }
 
 void hale() {
-    ::dialog_show(NPC_HALE, F("We can't go in the mine any more... something came up out of "
-                              "nowhere. Talk to the foreman inside the dwelling if you want."));
+    ::dialog_show(NPC_HALE, F("We had to leave in such a hurry I left my lantern burning. The "
+                              "foreman can tell you what happened. She's inside."));
 }
 
 void hale_wheel() {
-    ::dialog_show(NPC_HALE, F("That big wheel? Borrowed it from the mill. Promised to bring it "
+    ::dialog_show(NPC_HALE, F("We borrowed the big wheel from the mill and promised to bring it "
                               "back on Monday."));
     ::dialog_show(NPC_HALE, F("The mill's gone now. We still argue over which Monday."));
 }
@@ -729,81 +701,72 @@ void hale_clear() {
 namespace cold_iron {
 
 bool offer() {
-    ::dialog_show(NPC_ULF, F("Mind the sparks. Hm. You're not from the Keep, and you're not here "
-                             "for a horseshoe."));
-    ::dialog_show(NPC_ALDEN, F("I'm traveling south. People tell me you're the best smith for a "
-                               "day in any direction."));
-    ::dialog_show(NPC_ULF, F("The only smith for a day in any direction, so that's no great "
-                             "praise. And it's no good to me today either."));
-    ::dialog_show(NPC_ULF, F("My iron comes out soft. It bends, it chips, it won't hold an edge "
-                             "against what's crawling up out of the ground these days."));
-    return ::dialog_ask(NPC_ULF, F("What I need is cold iron: ore from the deep seams, which has "
-                                   "never seen the sun. The miners at the old quarry pulled some "
-                                   "from the southern mine. Will you fetch me a sack?"));
+    ::dialog_show(NPC_ULF, F("Careful of the sparks. What brings you to my forge?"));
+    ::dialog_show(NPC_ALDEN, F("I'm traveling south, and I could use a good weapon. People told "
+                               "me to ask you."));
+    ::dialog_show(NPC_ULF, F("The iron I've got bends or chips. It won't hold an edge against "
+                             "the creatures people have been seeing."));
+    return ::dialog_ask(NPC_ULF, F("I need cold iron ore from a deep seam that's never seen "
+                                   "sunlight. The crew at the old quarry took some out of the "
+                                   "southern mine. Will you fetch me a sack?"));
 }
 
 void accept() {
-    ::dialog_show(NPC_ALDEN, F("I'll ask them."));
-    ::dialog_show(NPC_ULF, F("Ask for Tobin. He keeps the ore sacks at the old quarry, west of "
-                             "the road, back past the landslide. Tell him Ulf sent you. He owes "
-                             "me for a hundred picks."));
+    ::dialog_show(NPC_ALDEN, F("I'll ask the miners."));
+    ::dialog_show(NPC_ULF, F("Talk to Tobin at the old quarry, west of the road beyond the "
+                             "landslide. Tell him I sent you. He owes me for a hundred picks."));
 }
 
 void decline() {
-    ::dialog_show(NPC_ULF, F("Then I'll go on making horseshoes. Come back if you change your "
-                             "mind."));
+    ::dialog_show(NPC_ULF, F("I'll stick to horseshoes for now. The iron I've got is good enough "
+                             "for those."));
 }
 
 void waiting() {
-    ::dialog_show(NPC_ULF, F("Ask Tobin at the old quarry, west of the road, back past the "
-                             "landslide. A sack of cold iron ore, mind. Dark, and heavy as a "
-                             "grudge."));
+    ::dialog_show(NPC_ULF, F("Ask Tobin at the old quarry, west of the road beyond the "
+                             "landslide. You want a sack of cold iron ore. It's nearly black and "
+                             "quite heavy."));
 }
 
 void from_tobin() {
-    ::dialog_show(NPC_ALDEN, F("Ulf sent me. He says you owe him for a hundred picks, and he "
-                               "needs cold iron ore."));
-    ::dialog_show(NPC_TOBIN, F("A hundred and four! That old thief. Well, we've a sack of the "
-                               "deep seam's ore set aside, from before those things came up."));
-    ::dialog_show(NPC_TOBIN, F("Dark, heavy, and it rings when you strike it. Take it to him, "
-                               "and tell him we're square."));
+    ::dialog_show(NPC_ALDEN, F("Ulf needs a sack of cold iron ore. He says you owe him for a "
+                               "hundred picks."));
+    ::dialog_show(NPC_TOBIN, F("A hundred and four! I counted them myself. We've got a sack from "
+                               "the deep seam that we put aside before the creatures came up."));
+    ::dialog_show(NPC_TOBIN, F("It's dark and heavy, and it rings when you strike it. Take it to "
+                               "Ulf and tell him we're even."));
 }
 
 void forge() {
-    ::dialog_show(NPC_ULF, F("That's the stuff. It rings like a bell. Give me a moment at the "
-                             "forge."));
+    ::dialog_show(NPC_ULF, F("That's the stuff. Hear it ring? Give me a moment at the forge."));
 }
 
 void forged() {
-    ::dialog_show(NPC_ULF, F("There. Look at that: the grain runs true. A fang of cold iron. It "
-                             "will bite where nothing else will."));
-    ::dialog_show(NPC_ULF, F("Take it. I'd rather it went with someone who is heading into "
-                             "trouble than sit on my wall."));
+    ::dialog_show(NPC_ULF, F("Here. I made you a fang from the cold iron. It should hold an edge "
+                             "where ordinary iron won't."));
+    ::dialog_show(NPC_ULF, F("Take it with you. I'd like to know how it does in a fight."));
 }
 
 void thanks() {
-    ::dialog_show(NPC_ULF, F("Good work in the forge, and worth the wait. Cold iron, and an old "
-                             "smith is useful again."));
-    ::dialog_show(NPC_ULF, F("The wards were pinned with it, the Archive's books say, in the "
-                             "days before the wall fell. Now I understand why."));
+    ::dialog_show(NPC_ULF, F("The books in the Archive say the old wards were pinned with cold "
+                             "iron before the wall fell. I can see why they'd choose it."));
 }
 
 void farewell() {
-    ::dialog_show(NPC_ULF, F("There's a fire in the forge again. Come back when you need an edge."));
+    ::dialog_show(NPC_ULF, F("Good to see you. Let me know how that fang's holding up."));
 }
 
 bool iron_mail() {
-    return ::dialog_ask(NPC_ULF, F("One more thing. There was cold iron left over, so I hammered "
-                                   "it into a mail shirt: 54 G, and it's yours. Will you take it?"));
+    return ::dialog_ask(NPC_ULF, F("I made a mail shirt from the cold iron we had left. Do you "
+                                   "want it for 54 G?"));
 }
 
 void iron_mail_sold() {
-    ::dialog_show(NPC_ULF, F("Wear it snug. It's heavy, and forgives nothing, so it will forgive "
-                             "you."));
+    ::dialog_show(NPC_ULF, F("It's heavy, but it'll keep you alive. Make sure it fits snugly."));
 }
 
 void iron_mail_short() {
-    ::dialog_show(NPC_ULF, F("I can't give it away. Come back with 54 G."));
+    ::dialog_show(NPC_ULF, F("The shirt costs 54 G. I'll keep it here for you."));
 }
 
 } // namespace cold_iron
@@ -824,26 +787,25 @@ void oswin() {
 }
 
 void reminder() {
-    ::dialog_show(NPC_OSWIN, F("Matthias is inside, between the pews. Give him a moment. "
-                               "Sometimes he's quite a long way away."));
+    ::dialog_show(NPC_OSWIN, F("You'll find Matthias inside the church, between the pews. Give "
+                               "him a moment if he's praying."));
 }
 
 void clue() {
-    ::dialog_show(NPC_MATTHIAS, F("Malrec? We used to stay up all night trying to make a candle "
-                                  "burn underwater."));
-    ::dialog_show(NPC_ALDEN, F("Did it work?"));
-    ::dialog_show(NPC_MATTHIAS, F("Once. We set the pond on fire."));
-    ::dialog_show(NPC_MATTHIAS, F("He kept working after I went to bed. I'd hear his footsteps "
-                                  "right under my pillow."));
-    ::dialog_show(NPC_ALDEN, F("The dormitory has a cellar?"));
-    ::dialog_show(NPC_MATTHIAS, F("No. Oh. That is odd."));
-    ::dialog_show(NPC_MATTHIAS, F("Try the dormitory southwest of the church. His bed was the "
-                                  "last on the right. Check the floor beside it."));
+    ::dialog_show(NPC_MATTHIAS, F("Malrec and I used to stay up trying to make a candle burn "
+                                  "underwater. We did get it to work once, though we set the "
+                                  "pond on fire."));
+    ::dialog_show(NPC_MATTHIAS, F("He used to get up again after I went to bed. I could hear his "
+                                  "footsteps right under my pillow."));
+    ::dialog_show(NPC_ALDEN, F("Is there a cellar under the dormitory?"));
+    ::dialog_show(NPC_MATTHIAS, F("There isn't supposed to be. Try the dormitory southwest of "
+                                  "the church. His bed was the last on the right. Check the "
+                                  "floor beside it."));
 }
 
 void search() {
-    ::dialog_show(NPC_ALDEN, F("These scratches lead under the bed. One loose board and... "
-                               "stairs!"));
+    ::dialog_show(NPC_ALDEN, F("There's a loose board where the scratches end. I can see stairs "
+                               "underneath."));
 }
 
 void locked() {
@@ -852,52 +814,49 @@ void locked() {
 }
 
 void notebook() {
-    ::dialog_show(NPC_ALDEN, F("Malrec's notebook. \"My Plan for World Domination.\""));
+    ::dialog_show(NPC_ALDEN, F("Here's Malrec's notebook. He's called it \"My Plan for World "
+                               "Domination.\""));
     ::dialog_show(NPC_ALDEN, F("\"Step one. Summon an enormous dragon.\" He's underlined "
                                "\"enormous\" six times."));
-    ::dialog_show(NPC_ALDEN, F("There's a drawing of a castle on an island. Tall spires, a "
-                               "wooden bridge..."));
-    ::dialog_show(NPC_ALDEN, F("Four seals crossed out. And a much bigger fifth one. \"FIND THIS "
-                               "ONE!\""));
-    ::dialog_show(NPC_ALDEN, F("I'll show Anselm in the scriptorium. I should tell Matthias at "
-                               "the church, too."));
+    ::dialog_show(NPC_ALDEN, F("He's drawn a castle with tall spires on an island. There's a "
+                               "wooden bridge leading up to it."));
+    ::dialog_show(NPC_ALDEN, F("He's crossed out four seals. Beside the big one he's written "
+                               "\"FIND THIS ONE!\""));
+    ::dialog_show(NPC_ALDEN, F("Anselm might know the castle. I'll show him at the library, and "
+                               "I should tell Matthias at the church, too."));
 }
 
 void found() {
-    ::dialog_show(NPC_ALDEN, F("I've got the notebook."));
+    ::dialog_show(NPC_ALDEN, F("I should show the notebook to Anselm at the abbey library."));
 }
 
 bool recruit() {
-    ::dialog_show(NPC_MATTHIAS, F("He used to draw those dragons in the margins of my books. I "
-                                  "thought he just liked dragons."));
+    ::dialog_show(NPC_MATTHIAS, F("He used to draw dragons in the margins of my books. I never "
+                                  "thought he'd try to summon one."));
     ::dialog_show(NPC_MATTHIAS, F("I'd like to help put this right. I've been practicing a few "
                                   "spells of my own."));
-    ::dialog_show(NPC_ALDEN, F("Are they safe?"));
-    ::dialog_show(NPC_MATTHIAS, F("Considerably safer than Malrec's."));
-    return ::dialog_ask(NPC_MATTHIAS, F("Shall I come with you?"));
+    return ::dialog_ask(NPC_MATTHIAS, F("Would you like me to come with you?"));
 }
 
 void full() {
-    ::dialog_show(NPC_MATTHIAS, F("I'd like to help. Come back to the pews when you've room for "
-                                  "a spellcaster."));
+    ::dialog_show(NPC_MATTHIAS, F("If you need a spellcaster later, you'll find me here between "
+                                  "the pews."));
 }
 
 void decline() {
-    ::dialog_show(NPC_MATTHIAS, F("I'll be here. Now, where did I put that candle?"));
+    ::dialog_show(NPC_MATTHIAS, F("All right. I'll be here at the church."));
 }
 
 void join() {
-    ::dialog_show(NPC_MATTHIAS, F("I'll bring the dry matches."));
+    ::dialog_show(NPC_MATTHIAS, F("I'll fetch my things. Thank you for taking me along."));
 }
 
 void anselm() {
-    ::dialog_show(NPC_ANSELM, F("Those spires! That's Venlor, the castle on the island to the "
-                                "northeast. So that's where Malrec's hiding."));
-    ::dialog_show(NPC_ALDEN, F("What about this last seal?"));
-    ::dialog_show(NPC_ANSELM, F("He's still looking for it. If we get there first, we can stop "
-                                "him breaking it."));
-    ::dialog_show(NPC_ANSELM, F("The castle can wait. Ask Edda at the Stonehaven Archive for a "
-                                "map of the five seals."));
+    ::dialog_show(NPC_ANSELM, F("I know those spires. That's Venlor, the castle on the island to "
+                                "the northeast. That must be where he's hiding."));
+    ::dialog_show(NPC_ALDEN, F("Do you know where to find this last seal?"));
+    ::dialog_show(NPC_ANSELM, F("I don't. If we reach it first, we can stop him from breaking it."));
+    ::dialog_show(NPC_ANSELM, F("Ask Edda at the Stonehaven Archive for a map of the five seals."));
 }
 
 void next() {
@@ -930,35 +889,32 @@ void rook() {
 }
 
 void maren() {
-    ::dialog_show(NPC_MAREN, F("I've got slime in the storeroom. Take all the time you like. I'm "
-                               "in no hurry to go back in there."));
+    ::dialog_show(NPC_MAREN, F("There's slime in the storeroom, so I've moved the stock out "
+                               "here. What do you need?"));
 }
 
 void eliza() {
-    ::dialog_show(NPC_ELIZA, F("I've nailed my bedroom window shut."));
-    ::dialog_show(NPC_ALDEN, F("Another rat?"));
-    ::dialog_show(NPC_ELIZA, F("No. This one knocked."));
+    ::dialog_show(NPC_ELIZA, F("I've nailed my bedroom window shut. I heard something scratching "
+                               "at it last night, and one giant rat was enough for me."));
 }
 
 void willa() {
-    ::dialog_show(NPC_WILLA, F("I did it! I got up before the sun and followed that lantern all "
-                               "the way to the mine."));
-    ::dialog_show(NPC_ALDEN, F("Who was carrying it?"));
-    ::dialog_show(NPC_WILLA, F("Sella. She caught me following her and made me carry it back. "
-                               "She's down by the lake."));
+    ::dialog_show(NPC_WILLA, F("I followed that lantern before dawn and found out who's been "
+                               "keeping the torches lit. It was Sella. She's down by the lake "
+                               "now."));
 }
 
 void watch() {
     ::dialog_show(NPC_SELLA, F("Bram says you're looking for a way under the old mine."));
     ::dialog_show(NPC_ALDEN, F("I thought the miners closed it."));
-    ::dialog_show(NPC_SELLA, F("They did. Things kept coming up at the end of the shift that "
-                               "hadn't gone down at the start."));
-    ::dialog_show(NPC_SELLA, F("My first morning on watch, they gave me a spear, a flask of oil, "
-                               "and two orders. Keep the road clear. Keep both lights burning."));
+    ::dialog_show(NPC_SELLA, F("They did. At the end of a shift, things started coming up that "
+                               "nobody had seen go down."));
+    ::dialog_show(NPC_SELLA, F("On my first morning on watch, they gave me a spear and a flask "
+                               "of oil. They told me to keep the road clear and both torches lit."));
     ::dialog_show(NPC_ALDEN, F("What happens if one goes out?"));
     ::dialog_show(NPC_SELLA, F("Well, lad, I'm eighty-three. Shall we find out?"));
-    ::dialog_show(NPC_SELLA, F("Meet me at the mine, west of the village. Try the torch on the "
-                               "right."));
+    ::dialog_show(NPC_SELLA, F("Meet me at the mine west of the village. Give the torch on the "
+                               "right a tug."));
 }
 
 void hint() {
@@ -966,22 +922,21 @@ void hint() {
 }
 
 void shortcut() {
-    ::dialog_show(NPC_SELLA, F("There you are. I've been keeping an eye on that light since I "
-                               "saw the grass burn."));
-    ::dialog_show(NPC_ALDEN, F("Is there a way down?"));
+    ::dialog_show(NPC_SELLA, F("I've been watching the mine since the grass burned. I thought "
+                               "someone might come looking for the way down."));
+    ::dialog_show(NPC_ALDEN, F("Can you show me?"));
     ::dialog_show(NPC_SELLA, F("Stand back a bit."));
 }
 
 void latch() {
-    ::dialog_show(NPC_SELLA, F("Lift the torch out of its bracket, and there's your catch."));
-    ::dialog_show(NPC_ALDEN, F("Stairs! How far down do they go?"));
-    ::dialog_show(NPC_SELLA, F("Far enough that Bram was a boy when I sent him down for a look."));
-    ::dialog_show(NPC_ALDEN, F("How long was he down there?"));
-    ::dialog_show(NPC_SELLA, F("About six seconds."));
+    ::dialog_show(NPC_SELLA, F("Lift the torch out of its bracket and you'll find the catch."));
+    ::dialog_show(NPC_ALDEN, F("How far down do the stairs go?"));
+    ::dialog_show(NPC_SELLA, F("I sent Bram down for a look when he was a boy. He was back in "
+                               "about six seconds."));
 }
 
 void below() {
-    ::dialog_show(NPC_SELLA, F("Mind the first step. The rest of them aren't much better."));
+    ::dialog_show(NPC_SELLA, F("Watch your footing. The steps are narrow."));
 }
 
 } // namespace fifth_seal
@@ -989,31 +944,29 @@ void below() {
 namespace giant_rat {
 
 void greeting() {
-    ::dialog_show(NPC_ELIZA, F("Alden! I've been looking for you everywhere! Please, I really "
-                               "need your help!"));
+    ::dialog_show(NPC_ELIZA, F("Alden, there you are. I need your help."));
 }
 
 void plea() {
-    ::dialog_show(NPC_ELIZA, F("Alden... you have to help me! There's a giant rat inside my "
-                               "home... bigger than anything I've ever seen! Please get rid of "
-                               "it!"));
-    ::dialog_show(NPC_ALDEN, F("A giant rat? Leave it to me."));
+    ::dialog_show(NPC_ELIZA, F("There's an enormous rat in my bedroom, and I can't get it to "
+                               "leave."));
+    ::dialog_show(NPC_ALDEN, F("How big are we talking?"));
+    ::dialog_show(NPC_ELIZA, F("It was halfway across the bedroom before I could shut the door. "
+                               "I didn't stop to measure it."));
+    ::dialog_show(NPC_ALDEN, F("I'll go and take care of it. Wait here until I get back."));
 }
 
 void thanks() {
-    ::dialog_show(NPC_ELIZA, F("Thank you so much! I'll just wait here.... You're a much better "
-                               "fighter than I am."));
+    ::dialog_show(NPC_ELIZA, F("Thanks, Alden. Please be careful when you open that door."));
 }
 
 void waiting() {
-    ::dialog_show(NPC_ELIZA, F("I'll just wait here.... You're a much better fighter than I am."));
+    ::dialog_show(NPC_ELIZA, F("I'll be here when you're done. It's in the bedroom."));
 }
 
 void sighting() {
-    ::dialog_show(NPC_ALDEN, F("Wow! That must be the giant rat Eliza mentioned. I've never seen "
-                               "a rat so big!"));
-    ::dialog_show(NPC_ALDEN, F("I wonder how effective my fighting style would be against such a "
-                               "beast...."));
+    ::dialog_show(NPC_ALDEN, F("Eliza wasn't exaggerating. I'd better think about how I'm going "
+                               "to fight it."));
 }
 
 void party_hint() {
@@ -1022,18 +975,19 @@ void party_hint() {
 }
 
 void report() {
-    ::dialog_show(NPC_ALDEN, F("The rat is gone, Eliza."));
-    ::dialog_show(NPC_ELIZA, F("Oh, thank goodness! I knew you could do it."));
+    ::dialog_show(NPC_ALDEN, F("The rat's gone. You can go home now."));
+    ::dialog_show(NPC_ELIZA, F("Oh, thank goodness. Are you all right?"));
+    ::dialog_show(NPC_ALDEN, F("I'm fine. I don't think it's coming back."));
     ::dialog_show(NPC_ELIZA, F("Where on earth did a rat that size come from?"));
     ::dialog_show(NPC_ALDEN, F("I don't know. What have you been feeding it?"));
     ::dialog_show(NPC_ELIZA, F("Alden!"));
-    ::dialog_show(NPC_ELIZA, F("I hope you didn't get too scratched up in the fight. Here, take "
-                               "this potion, just in case."));
+    ::dialog_show(NPC_ELIZA, F("Here, take this potion. You might need it the next time you run "
+                               "into something like that."));
 }
 
 void advice() {
-    ::dialog_show(NPC_ELIZA, F("You should tell Bram about this. He's been fretting over strange "
-                               "creatures for days."));
+    ::dialog_show(NPC_ELIZA, F("You should tell Bram. He's been worried about the creatures "
+                               "people have been seeing."));
 }
 
 void supplies_hint() {
@@ -1042,10 +996,9 @@ void supplies_hint() {
 }
 
 void grateful() {
-    ::dialog_show(NPC_ELIZA, F("Thank you again, Alden. That giant rat was really scary, but now "
-                               "I can tend my garden in peace."));
-    ::dialog_show(NPC_ELIZA, F("If you're ever worn out, Corwin lets rooms at the inn. Don't "
-                               "push yourself too hard."));
+    ::dialog_show(NPC_ELIZA, F("It's good to be back in my garden. Thanks again, Alden."));
+    ::dialog_show(NPC_ELIZA, F("Corwin lets rooms at the inn if you need a rest. You look like "
+                               "you could use one."));
 }
 
 } // namespace giant_rat
@@ -1053,20 +1006,20 @@ void grateful() {
 namespace go_home {
 
 void waking() {
-    ::dialog_show(NPC_ALDEN, F("Wow, I sure slept a while...."));
+    ::dialog_show(NPC_ALDEN, F("I must've slept longer than I meant to."));
 }
 
 void which_way() {
-    ::dialog_show(NPC_ALDEN, F("Now which way was home again?"));
+    ::dialog_show(NPC_ALDEN, F("I'd better head home."));
 }
 
 void journal_hint() {
-    ::dialog_show(NPC_NONE, F("Press B to pause the game and access your journal."));
+    ::dialog_show(NPC_NONE, F("Press B to pause the game and open your Journal."));
 }
 
 void boulders() {
-    ::dialog_show(NPC_ALDEN, F("Hey! Those boulders must have rolled while I slept. The way out "
-                               "is blocked! Maybe I can push them back?"));
+    ::dialog_show(NPC_ALDEN, F("Those boulders weren't there before I fell asleep. Maybe I can "
+                               "push them out of the way."));
     ::dialog_show(NPC_NONE, F("Press A while facing something to interact with it."));
 }
 
@@ -1075,10 +1028,10 @@ void boulders() {
 namespace hollow_mountain {
 
 void meeting() {
-    ::dialog_show(NPC_HOODED_FIGURE, F("Who dares interrupt the great Malrec?!"));
-    ::dialog_show(NPC_ALDEN, F("I'm Alden."));
-    ::dialog_show(NPC_HOODED_FIGURE, F("..."));
-    ::dialog_show(NPC_HOODED_FIGURE, F("That was a rhetorical question."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Who dares interrupt the great Malrec?"));
+    ::dialog_show(NPC_ALDEN, F("I'm Alden. Step away from the seal."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("I wasn't asking for your name."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Now stand back and watch."));
 }
 
 void triumph() {
@@ -1090,19 +1043,20 @@ void disappointment() {
 }
 
 void key() {
-    ::dialog_show(NPC_ALDEN, F("There's something in the puddle."));
-    ::dialog_show(NPC_ALDEN, F("A key! It's got Venlor's crest on it. Malrec must've dropped it."));
+    ::dialog_show(NPC_ALDEN, F("There's a key in the puddle."));
+    ::dialog_show(NPC_ALDEN, F("It's got Venlor's crest on it. Malrec must've dropped it."));
 }
 
 void escape() {
-    ::dialog_show(NPC_ALDEN, F("They're heading up the rails! That's the way to the village!"));
+    ::dialog_show(NPC_ALDEN, F("They're heading up the rails toward the village!"));
 }
 
 void alarm() {
-    ::dialog_show(NPC_ALDEN, F("Bram! There's a whole pack coming up from the mine!"));
+    ::dialog_show(NPC_ALDEN, F("Bram! A whole pack of monsters came up out of the mine. They're "
+                               "heading this way."));
     ::dialog_show(NPC_BRAM, F("How many?"));
     ::dialog_show(NPC_ALDEN, F("I counted twelve before I had to get out of the way."));
-    ::dialog_show(NPC_BRAM, F("Right. I'll ring the bell. Get everyone indoors!"));
+    ::dialog_show(NPC_BRAM, F("I'll ring the bell. We need to get everyone indoors."));
 }
 
 void hurry() {
@@ -1115,51 +1069,51 @@ void hurry() {
 namespace hungry_mirror {
 
 bool offer() {
-    ::dialog_show(NPC_PETRA, F("And I went in there anyway, to look at that old mirror. There "
-                               "was a girl in the glass, so I waved at her."));
-    ::dialog_show(NPC_PETRA, F("She waved back. Then my sandwich was gone."));
-    return ::dialog_ask(NPC_PETRA, F("Will you go and look at the mirror for me?"));
+    ::dialog_show(NPC_PETRA, F("I went inside to look at the old mirror. There was a girl in the "
+                               "glass, so I waved at her."));
+    ::dialog_show(NPC_PETRA, F("She waved back, and the next thing I knew, my sandwich was gone."));
+    return ::dialog_ask(NPC_PETRA, F("Would you go and see if she's still there?"));
 }
 
 void accept() {
-    ::dialog_show(NPC_ALDEN, F("I'll see who's in the glass."));
-    ::dialog_show(NPC_PETRA, F("Bless you. It's on the north wall of the old house, by the "
-                               "window. Don't bring a sandwich."));
+    ::dialog_show(NPC_ALDEN, F("I'll have a look."));
+    ::dialog_show(NPC_PETRA, F("The mirror's on the north wall of the old house, by the window. "
+                               "I'd leave your lunch here."));
 }
 
 void decline() {
-    ::dialog_show(NPC_PETRA, F("Then I'll eat my lunch indoors, and keep my hands in my pockets."));
+    ::dialog_show(NPC_PETRA, F("I suppose the mirror can wait. I'll eat my lunch at home from "
+                               "now on."));
 }
 
 void waiting() {
-    ::dialog_show(NPC_PETRA, F("The mirror is on the north wall of the old house, by the window. "
-                               "Press up to it and say hello. Don't wave first."));
+    ::dialog_show(NPC_PETRA, F("Go right up to the mirror on the north wall, by the window. "
+                               "That's where I saw her."));
 }
 
 void ripple() {
-    ::dialog_show(NPC_ALDEN, F("The glass ripples like water. Something inside is waving."));
-    ::dialog_show(NPC_ALDEN, F("...I'd better wave back."));
+    ::dialog_show(NPC_ALDEN, F("The glass is rippling. Is someone waving at me?"));
 }
 
 void sandwich() {
-    ::dialog_show(NPC_MIRRA, F("Oh! It worked. Nobody ever turns the mirrors the right way round."));
-    ::dialog_show(NPC_MIRRA, F("I only wanted one bite. Then another. I am so sorry about the "
-                               "sandwich."));
-    ::dialog_show(NPC_MIRRA, F("Here. It has a bite out of it. Tell the lady the jam was lovely."));
-    ::dialog_show(NPC_ALDEN, F("I'll tell her."));
+    ::dialog_show(NPC_MIRRA, F("Oh! You got both crystals lit. I've been waiting for someone to "
+                               "get the mirrors right."));
+    ::dialog_show(NPC_MIRRA, F("I'm sorry I took your sandwich. I meant to have one bite, but I "
+                               "liked the jam."));
+    ::dialog_show(NPC_MIRRA, F("Here, you can have the rest. Will you tell the lady I'm sorry?"));
+    ::dialog_show(NPC_ALDEN, F("I will."));
 }
 
 void reward() {
-    ::dialog_show(NPC_ALDEN, F("I found the girl in the glass. She said she was sorry, and gave "
-                               "me this."));
-    ::dialog_show(NPC_PETRA, F("With a bite out of it? Keep it. I couldn't."));
-    ::dialog_show(NPC_PETRA, F("Take this instead. It's moonweave, and it has sat in my chest "
-                               "for years, waiting for someone who walks about at night."));
+    ::dialog_show(NPC_ALDEN, F("I found the girl in the glass. She asked me to say she was "
+                               "sorry. Here's your sandwich."));
+    ::dialog_show(NPC_PETRA, F("Oh, you can keep it. I've already had lunch."));
+    ::dialog_show(NPC_PETRA, F("Take this Moonweave Robe, though. It's been in my chest for "
+                               "years. You'll get more use out of it than I will."));
 }
 
 void thanks() {
-    ::dialog_show(NPC_PETRA, F("From now on I'll have my lunch indoors. The girl can have the "
-                               "crusts."));
+    ::dialog_show(NPC_PETRA, F("I wonder if she'd like her own sandwich next time."));
 }
 
 } // namespace hungry_mirror
@@ -1172,8 +1126,8 @@ bool offer() {
 }
 
 void directions() {
-    ::dialog_show(NPC_CORWIN, F("Thank you kindly. Yours is the only free room: the last one "
-                                "down the hall, at the east end."));
+    ::dialog_show(NPC_CORWIN, F("Thanks. Your room is the last one down the hall, at the east "
+                                "end."));
 }
 
 void declined() {
@@ -1185,8 +1139,8 @@ void short_of_gold() {
 }
 
 void reserved() {
-    ::dialog_show(NPC_CORWIN, F("Your room is waiting: the last one down the hall, at the east "
-                                "end. Get some rest."));
+    ::dialog_show(NPC_CORWIN, F("Your room's ready. It's the last one down the hall, at the east "
+                                "end."));
 }
 
 void unpaid() {
@@ -1198,12 +1152,12 @@ void taken() {
 }
 
 void rested() {
-    ::dialog_show(NPC_ALDEN, F("Ahh... that's much better. We're all rested up."));
+    ::dialog_show(NPC_ALDEN, F("We all feel better after some sleep."));
 }
 
 void isolde() {
-    ::dialog_show(NPC_ISOLDE, F("I only meant to stay one night. Then the bridge closed, and "
-                                "here I still am."));
+    ::dialog_show(NPC_ISOLDE, F("I only meant to stay one night, but I'm still here because the "
+                                "bridge closed."));
 }
 
 void isolde_open() {
@@ -1212,22 +1166,23 @@ void isolde_open() {
 }
 
 void fenn() {
-    ::dialog_show(NPC_FENN, F("I can't settle. I walked all day to get here, and my feet haven't "
-                              "heard that we've stopped."));
+    ::dialog_show(NPC_FENN, F("I walked all day to get here, and my feet are still aching. I "
+                              "don't think I'll go anywhere tomorrow."));
 }
 
 void fenn_coat() {
-    ::dialog_show(NPC_FENN, F("That coat in the hall? I wore it here. Come winter, whoever walks "
-                              "farthest gets it next."));
-    ::dialog_show(NPC_FENN, F("Me? I sleep in my leather jerkin. It adds 3 to my maximum HP, but "
-                              "it's the rest that fills them."));
+    ::dialog_show(NPC_FENN, F("That coat in the hall is the one I wore here. Come winter, it "
+                              "goes to whoever has the farthest to walk."));
+    ::dialog_show(NPC_FENN, F("I usually sleep in my leather jerkin when I'm traveling. You "
+                              "never know when you'll have to get up in a hurry."));
+    ::dialog_show(NPC_NONE, F("A Leather Jerkin raises maximum HP by 3. Resting restores HP."));
 }
 
 void odile() {
-    ::dialog_show(NPC_ODILE, F("I came to study old writing. My books speak of a shrine to the "
-                               "study of magic somewhere near this village."));
-    ::dialog_show(NPC_ODILE, F("If its inscriptions survive, I doubt ordinary light would show "
-                               "them."));
+    ::dialog_show(NPC_ODILE, F("I came to study old writing. One of my books mentions a shrine "
+                               "near this village where people used to study magic."));
+    ::dialog_show(NPC_ODILE, F("If the writing is still there, you may need a special light to "
+                               "see it."));
 }
 
 } // namespace inn
@@ -1235,7 +1190,7 @@ void odile() {
 namespace inscription_shrine {
 
 void lantern() {
-    ::dialog_show(NPC_ALDEN, F("A magic lantern.... Wait, what's happening?"));
+    ::dialog_show(NPC_ALDEN, F("A lantern? Wait, what's happening?"));
     ::dialog_show(NPC_NONE, F("Magical light swirls around you!"));
 }
 
@@ -1244,27 +1199,28 @@ void lantern() {
 namespace last_crossing {
 
 void orders() {
-    ::dialog_show(NPC_BRAM, F("Alden! Rook ran into the barn. There's a bat the size of a pony "
-                              "in the lane."));
-    ::dialog_show(NPC_ALDEN, F("I know whose bat that is."));
-    ::dialog_show(NPC_BRAM, F("Get it out of the way and get them to the inn!"));
+    ::dialog_show(NPC_BRAM, F("Alden! A giant bat came down by the barn and Rook ran inside."));
+    ::dialog_show(NPC_ALDEN, F("Is anyone else in there?"));
+    ::dialog_show(NPC_BRAM, F("I only saw Rook. Clear the lane and get them to the inn. Corwin's "
+                              "taking people in."));
 }
 
 void find() {
-    ::dialog_show(NPC_BRAM, F("The lane's clear. Try the barn. If I know Rook, they'll be behind "
-                              "the crates."));
+    ::dialog_show(NPC_BRAM, F("Look behind the crates in the barn. That's where Rook's likely to "
+                              "be hiding."));
 }
 
 void shelter() {
-    ::dialog_show(NPC_ELIZA, F("Four families in my front room and six children in my bed."));
-    ::dialog_show(NPC_ALDEN, F("Where are you sleeping?"));
-    ::dialog_show(NPC_ELIZA, F("Alden, there's a mushroom trying to get in through the chimney. "
-                               "Nobody's sleeping."));
+    ::dialog_show(NPC_ELIZA, F("I've got four families in my front room, and there are six "
+                               "children sharing my bed."));
+    ::dialog_show(NPC_ALDEN, F("Is there anything else you need?"));
+    ::dialog_show(NPC_ELIZA, F("Just get the road clear, Alden. A mushroom's been trying to get "
+                               "down the chimney, and everyone in here can hear it."));
 }
 
 void beds() {
-    ::dialog_show(NPC_CORWIN, F("I've put the mattresses on the floor. Anyone who can walk gets "
-                                "a blanket. Anyone who can't gets my bed."));
+    ::dialog_show(NPC_CORWIN, F("I've laid mattresses on the floor. If you find anyone who's "
+                                "hurt, bring them to me. I've kept my bed free."));
 }
 
 void hidden() {
@@ -1274,13 +1230,9 @@ void hidden() {
 
 void found() {
     ::dialog_show(NPC_ALDEN, F("Rook? You can come out. The bat's gone."));
-    ::dialog_show(NPC_ROOK, F("Did you see it?"));
-    ::dialog_show(NPC_ALDEN, F("Everybody saw it."));
-    ::dialog_show(NPC_ROOK, F("Even Bram?"));
-    ::dialog_show(NPC_ALDEN, F("Bram rang a bell."));
-    ::dialog_show(NPC_ROOK, F("I've been telling him about that bat for weeks."));
-    ::dialog_show(NPC_ALDEN, F("Tell him later. Straight to the inn, now. I'll meet him at the "
-                               "bridge."));
+    ::dialog_show(NPC_ROOK, F("It came right at me, Alden. I barely made it inside."));
+    ::dialog_show(NPC_ALDEN, F("You're safe now. Go straight to the inn. Corwin's there, and "
+                               "I'll meet Bram at the bridge."));
 }
 
 void safe() {
@@ -1289,9 +1241,8 @@ void safe() {
 }
 
 void thanks() {
-    ::dialog_show(NPC_ROOK, F("Bram says he's sorry he didn't believe me about the bat."));
-    ::dialog_show(NPC_ALDEN, F("Good."));
-    ::dialog_show(NPC_ROOK, F("Now, about that second bat."));
+    ::dialog_show(NPC_ROOK, F("Bram came by to see how I was doing. He said he was sorry he "
+                              "hadn't believed me about the bat."));
 }
 
 void pledge() {
@@ -1301,74 +1252,76 @@ void pledge() {
 }
 
 void inn_open() {
-    ::dialog_show(NPC_BRAM, F("There's a goblin heading for the inn. Tell Brenna when you've "
-                              "cleared the southern mine and her crew can block the lane."));
+    ::dialog_show(NPC_BRAM, F("A goblin's heading for the inn. If you clear the southern mine "
+                              "and tell Brenna, her crew can help block the lane."));
 }
 
 void inn_guarded() {
-    ::dialog_show(NPC_BRAM, F("You cleared the mine. Brenna's crew can spare the timber to stop "
-                              "that goblin at the inn."));
+    ::dialog_show(NPC_BRAM, F("Brenna's crew can spare some timber now that the mine is clear. "
+                              "They'll block the lane to the inn before the goblin gets there."));
 }
 
 void pond_open() {
-    ::dialog_show(NPC_BRAM, F("A slime's coming round the pond. Once Jory's out of the sunken "
-                              "hall, tell Nessa he's safe. Then he can net it for us."));
+    ::dialog_show(NPC_BRAM, F("There's a slime coming round the pond. If you get Jory out of the "
+                              "sunken hall and tell Nessa he's safe, he can help us net it."));
 }
 
 void pond_guarded() {
-    ::dialog_show(NPC_BRAM, F("Nessa says you got Jory home. He's got a net ready for that slime "
-                              "by the pond."));
+    ::dialog_show(NPC_BRAM, F("Nessa says you got Jory home. He's ready with a net to catch the "
+                              "slime by the pond."));
 }
 
 void duel() {
-    ::dialog_show(NPC_BRAM, F("Beat Voss in a duel in Stonehaven and he'll take the next watch. "
-                              "We'll all be back to full strength for the next fight."));
+    ::dialog_show(NPC_BRAM, F("If you beat Voss in a duel in Stonehaven, he'll take the watch "
+                              "after the first fight. That'll give us time to recover fully."));
 }
 
 void relief() {
-    ::dialog_show(NPC_BRAM, F("Voss says anyone who can beat him deserves a rest. He'll take the "
-                              "next watch so we're all back to full strength."));
+    ::dialog_show(NPC_BRAM, F("Voss heard we're in trouble. Since you beat him in a duel, he's "
+                              "agreed to take the watch after the first fight so we can recover."));
 }
 
 void smith_offer() {
-    ::dialog_show(NPC_BRAM, F("Help Ulf in Stonehaven forge that cold iron fang and he'll send "
-                              "medicine for us after the first fight."));
+    ::dialog_show(NPC_BRAM, F("If you help Ulf forge the Iron Fang in Stonehaven, he'll send "
+                              "medicine for after the first fight."));
 }
 
 void smith_ready() {
-    ::dialog_show(NPC_BRAM, F("Ulf sent a parcel for helping him forge that fang. Says to open "
-                              "it after the first fight."));
+    ::dialog_show(NPC_BRAM, F("Ulf sent a parcel because you helped him forge the Iron Fang. "
+                              "We'll open it after the first fight."));
 }
 
 bool defend() {
-    return ::dialog_ask(NPC_BRAM, F("That brute and the snake are ours either way. Ready to "
-                                    "stand with me?"));
+    return ::dialog_ask(NPC_BRAM, F("The brute and the snake are coming our way. Are you ready "
+                                    "to hold the bridge with me?"));
 }
 
 void east_open() {
-    ::dialog_show(NPC_BRAM, F("A giant bat's coming in from the east. Finish Tamsin's bridge and "
-                              "Pell can get here in time to take it off our hands."));
+    ::dialog_show(NPC_BRAM, F("A giant bat's coming in from the east. If you finish Tamsin's "
+                              "bridge, Pell can get here in time to stop it."));
 }
 
 void east_guarded() {
-    ::dialog_show(NPC_BRAM, F("Thanks to that bridge you built with Tamsin, Pell can get here in "
-                              "time to stop the bat. That leaves us the giant."));
+    ::dialog_show(NPC_BRAM, F("Pell can get here in time to stop the bat now that Tamsin's "
+                              "bridge is finished. We'll have to handle the giant."));
 }
 
 void wait() {
-    ::dialog_show(NPC_BRAM, F("Go on, then. I'll stay here till you're ready."));
+    ::dialog_show(NPC_BRAM, F("Take the time you need. I'll keep watch here."));
 }
 
 void pell() {
-    ::dialog_show(NPC_PELL, F("Stonehaven watch! Take the east road!"));
-    ::dialog_show(NPC_BRAM, F("Thank goodness! Tell your sister that bridge was worth every nail."));
+    ::dialog_show(NPC_PELL, F("Stonehaven watch! We'll take the east road!"));
+    ::dialog_show(NPC_BRAM, F("Thank goodness you made it. There's a bat coming in from that "
+                              "side."));
 }
 
 void miners() {
-    ::dialog_show(NPC_BRENNA, F("Put the long beams across the lane to the inn. Wedge the little "
-                                "ones underneath."));
+    ::dialog_show(NPC_BRENNA, F("Put the long beams across the lane to the inn and wedge the "
+                                "short ones underneath."));
     ::dialog_show(NPC_BRAM, F("Will that hold?"));
-    ::dialog_show(NPC_BRENNA, F("It held up a mountain."));
+    ::dialog_show(NPC_BRENNA, F("Aye, if we get the braces tight. Keep everyone back until we're "
+                                "finished."));
 }
 
 void pond() {
@@ -1377,8 +1330,8 @@ void pond() {
 }
 
 void watch() {
-    ::dialog_show(NPC_VOSS, F("You two, take the watch. Everyone who's hurt goes indoors. If you "
-                              "can argue with me, you can walk."));
+    ::dialog_show(NPC_VOSS, F("You two, take the watch. Bring anyone who's hurt indoors so we "
+                              "can get a look at them."));
 }
 
 void charge() {
@@ -1386,15 +1339,13 @@ void charge() {
 }
 
 void rumble() {
-    ::dialog_show(NPC_ALDEN, F("Why's the bridge still shaking?"));
-    ::dialog_show(NPC_BRAM, F("Look up the road."));
-    ::dialog_show(NPC_ALDEN, F("Is that a hill?"));
-    ::dialog_show(NPC_BRAM, F("It was a lot farther away a minute ago."));
+    ::dialog_show(NPC_ALDEN, F("The bridge is still shaking. Can you see what's coming?"));
+    ::dialog_show(NPC_BRAM, F("Look up the road. That thing's taller than the barn."));
 }
 
 void supplies() {
-    ::dialog_show(NPC_BRAM, F("Here's Ulf's parcel. Two potions, a revive, and a note."));
-    ::dialog_show(NPC_ALDEN, F("\"Try ducking.\""));
+    ::dialog_show(NPC_BRAM, F("Here's Ulf's parcel. There are two potions and a revive inside."));
+    ::dialog_show(NPC_ALDEN, F("I'll keep them handy for the next fight."));
 }
 
 void aid() {
@@ -1402,21 +1353,23 @@ void aid() {
 }
 
 bool ready() {
-    return ::dialog_ask(NPC_BRAM, F("One stone giant. One perfectly good bridge. Shall we try to "
-                                    "keep the bridge?"));
+    ::dialog_show(NPC_BRAM, F("If that thing gets across the bridge, I don't know how we'll stop "
+                              "it from reaching the village."));
+    return ::dialog_ask(NPC_BRAM, F("We'll have to bring it down right here. Are you ready?"));
 }
 
 void late() {
-    ::dialog_show(NPC_PELL, F("Stonehaven watch, reporting for duty!"));
-    ::dialog_show(NPC_BRAM, F("You're late."));
-    ::dialog_show(NPC_PELL, F("We ran all the way round by the quarry!"));
-    ::dialog_show(NPC_BRAM, F("Good. You'll be warmed up for clearing the road."));
+    ::dialog_show(NPC_PELL, F("Stonehaven watch, reporting for duty! We came round by the quarry "
+                              "as fast as we could."));
+    ::dialog_show(NPC_BRAM, F("I'm glad you're here. Can you help us clear the road and check if "
+                              "anyone's hurt?"));
 }
 
 void held() {
     ::dialog_show(NPC_ALDEN, F("Are you all right?"));
-    ::dialog_show(NPC_BRAM, F("Ask me when I've stopped shaking."));
-    ::dialog_show(NPC_BRAM, F("Edda's here. She's on the north bank, waving a book at us."));
+    ::dialog_show(NPC_BRAM, F("I will be. Give me a moment to catch my breath."));
+    ::dialog_show(NPC_BRAM, F("Edda's waiting for you on the north bank. I think she brought "
+                              "Malrec's notebook."));
 }
 
 void bank() {
@@ -1424,22 +1377,20 @@ void bank() {
 }
 
 void quiet() {
-    ::dialog_show(NPC_BRAM, F("First time in years I've been pleased to see an empty road."));
+    ::dialog_show(NPC_BRAM, F("The road's quiet. I think we can tell people it's safe to come "
+                              "out."));
 }
 
 void notebook() {
-    ::dialog_show(NPC_EDDA, F("I found it! Look at the bottom of the page."));
-    ::dialog_show(NPC_ALDEN, F("A drawing of Malrec riding a dragon?"));
-    ::dialog_show(NPC_EDDA, F("The other page."));
-    ::dialog_show(NPC_EDDA, F("A rat, a bat, a giant. Different spells, but every one starts in "
-                              "the same circle. It's on the floor of his chamber at Venlor."));
-    ::dialog_show(NPC_ALDEN, F("So if I break the circle..."));
-    ::dialog_show(NPC_EDDA, F("He can't summon so much as a flea. The trouble is getting into "
-                              "the keep."));
-    ::dialog_show(NPC_ALDEN, F("Will this do?"));
-    ::dialog_show(NPC_EDDA, F("Where did you get his key?"));
-    ::dialog_show(NPC_ALDEN, F("It was in a puddle."));
-    ::dialog_show(NPC_EDDA, F("I'm going to leave that bit out of the history."));
+    ::dialog_show(NPC_EDDA, F("I've been through Malrec's notebook. Look at the diagrams at the "
+                              "bottom of this page."));
+    ::dialog_show(NPC_ALDEN, F("These are the creatures we've been fighting."));
+    ::dialog_show(NPC_EDDA, F("There's a different spell for each one, but they all start with "
+                              "the same circle. It's drawn on the floor of his chamber at Venlor."));
+    ::dialog_show(NPC_ALDEN, F("If I break the circle, can he still summon them?"));
+    ::dialog_show(NPC_EDDA, F("No. Can you get into the keep?"));
+    ::dialog_show(NPC_ALDEN, F("I found his key after he fled the mine. I'll go to Venlor and "
+                               "finish this."));
 }
 
 } // namespace last_crossing
@@ -1447,90 +1398,89 @@ void notebook() {
 namespace lost_explorer {
 
 void barn() {
-    ::dialog_show(NPC_NESSA, F("Oh! Forgive me. I can't stand still today."));
+    ::dialog_show(NPC_NESSA, F("Oh, Alden. Have you got a moment?"));
 }
 
 void call() {
-    ::dialog_show(NPC_NESSA, F("Wait! Please, wait a moment!"));
+    ::dialog_show(NPC_NESSA, F("Alden! Can I speak to you?"));
 }
 
 void returned() {
-    ::dialog_show(NPC_NESSA, F("You went south of the river and came back safe. You might be "
-                               "just who I need."));
+    ::dialog_show(NPC_NESSA, F("I'm glad you made it back from across the river. I need your "
+                               "help."));
 }
 
 void request() {
-    ::dialog_show(NPC_NESSA, F("My friend Jory is an adventurer. He's always off exploring "
-                               "around the village."));
-    ::dialog_show(NPC_NESSA, F("He crossed the southern bridge before the creatures started to "
-                               "appear, and he hasn't come back."));
-    ::dialog_show(NPC_NESSA, F("Will you find him? Please."));
-    ::dialog_show(NPC_ALDEN, F("I'll find him."));
-    ::dialog_show(NPC_NESSA, F("Thank you. He talked about some fallen stones south of the "
-                               "river, not far from the road to the old watchtower."));
+    ::dialog_show(NPC_NESSA, F("My friend Jory went exploring across the bridge before the "
+                               "creatures appeared. He should've been back by now."));
+    ::dialog_show(NPC_ALDEN, F("Do you know where he was going?"));
+    ::dialog_show(NPC_NESSA, F("He talked about some fallen stones south of the river, off the "
+                               "road to the old watchtower. Will you look for him?"));
+    ::dialog_show(NPC_ALDEN, F("I'll find him, Nessa."));
 }
 
 void waiting() {
-    ::dialog_show(NPC_NESSA, F("Any sign of Jory? He talked about fallen stones south of the "
-                               "river."));
+    ::dialog_show(NPC_NESSA, F("Have you found Jory? He was looking for fallen stones off the "
+                               "road to the old watchtower."));
 }
 
 void report() {
-    ::dialog_show(NPC_ALDEN, F("I found Jory. He was shut in a cell under those fallen stones, "
-                               "but he's safe now."));
-    ::dialog_show(NPC_NESSA, F("He's alive! Oh, thank you. I've hardly slept."));
-    ::dialog_show(NPC_NESSA, F("Here. It isn't much, but you've earned it."));
+    ::dialog_show(NPC_ALDEN, F("I found Jory in a cell under those fallen stones. He's out and "
+                               "he's safe."));
+    ::dialog_show(NPC_NESSA, F("Oh, thank goodness. I was beginning to think I'd never see him "
+                               "again."));
+    ::dialog_show(NPC_NESSA, F("Here, take this. I'm glad I asked you to go."));
 }
 
 void farewell() {
-    ::dialog_show(NPC_NESSA, F("Jory's safe, and that's what matters. Thank you again."));
+    ::dialog_show(NPC_NESSA, F("I'll sleep better now that I know Jory's safe."));
 }
 
 void bars() {
-    ::dialog_show(NPC_JORY, F("Hello? Someone's there! I'm Jory. The bars came down behind me."));
-    ::dialog_show(NPC_JORY, F("Those nine plates must work them. I couldn't try them from in "
-                              "here."));
+    ::dialog_show(NPC_JORY, F("Is someone there? I'm Jory. The bars dropped behind me."));
+    ::dialog_show(NPC_JORY, F("I think those nine plates open the cell, but I can't reach them "
+                              "from in here."));
 }
 
 void freed() {
-    ::dialog_show(NPC_JORY, F("The bars! You've done it! Hold on, I'm coming out."));
+    ::dialog_show(NPC_JORY, F("The bars are up! I'm coming out."));
 }
 
 void thanks() {
-    ::dialog_show(NPC_JORY, F("I thought I'd grow old in that cell. Thank you. I'm Jory."));
-    ::dialog_show(NPC_ALDEN, F("I'm Alden. Nessa sent me to find you."));
-    ::dialog_show(NPC_JORY, F("Nessa! Of course she did. I came down to map this place, and the "
-                              "gate dropped behind me."));
-    ::dialog_show(NPC_JORY, F("There's a chest in the cell. Take what's in it; you've earned it."));
-    ::dialog_show(NPC_JORY, F("You got past the stones, the spiders, and that light. You're a "
-                              "far better adventurer than I am."));
+    ::dialog_show(NPC_JORY, F("Thanks. I was starting to wonder if anyone would find me down "
+                              "here."));
+    ::dialog_show(NPC_ALDEN, F("I'm Alden. Nessa sent me. Are you all right?"));
+    ::dialog_show(NPC_JORY, F("A bit stiff, that's all. I came down to map the hall, and I "
+                              "didn't see the trap until it was too late."));
+    ::dialog_show(NPC_JORY, F("You can have what's in the chest in the cell. After the stones, "
+                              "the spiders, and that beam of light, I'm just glad you made it "
+                              "this far."));
 }
 
 bool offer() {
-    return ::dialog_ask(NPC_JORY, F("I'm handy with a bow, and quick on my feet. Will you let me "
-                                    "come with you?"));
+    return ::dialog_ask(NPC_JORY, F("I'm quick on my feet and handy with a bow. Would you like "
+                                    "some company?"));
 }
 
 void full() {
-    ::dialog_show(NPC_JORY, F("I'd travel with you, but your company is full. Find me at home if "
-                              "a place opens."));
+    ::dialog_show(NPC_JORY, F("You've already got a full party. You can find me at home if you "
+                              "need me."));
 }
 
 void join() {
-    ::dialog_show(NPC_JORY, F("Wonderful. Lead the way, and I'll watch your back."));
+    ::dialog_show(NPC_JORY, F("Lead the way. I'll watch your back."));
 }
 
 void decline() {
-    ::dialog_show(NPC_JORY, F("I understand. I'll head home to the village. Come find me if you "
-                              "change your mind."));
+    ::dialog_show(NPC_JORY, F("I'll head home to the village, then. Stop by anytime."));
 }
 
 void leaving() {
-    ::dialog_show(NPC_JORY, F("Go on. I know the way out now. Come see me at home."));
+    ::dialog_show(NPC_JORY, F("I know the way out now. I'll see you back in the village."));
 }
 
 void home() {
-    ::dialog_show(NPC_JORY, F("Good to see you! I've had enough of cells, but not of exploring."));
+    ::dialog_show(NPC_JORY, F("Good to see you, Alden. Where are you headed next?"));
 }
 
 } // namespace lost_explorer
@@ -1538,8 +1488,8 @@ void home() {
 namespace madness {
 
 void treasure() {
-    ::dialog_show(NPC_ALDEN, F("One gold piece. And a crown the size of a washbasin."));
-    ::dialog_show(NPC_ALDEN, F("It's nailed to the cushion."));
+    ::dialog_show(NPC_ALDEN, F("There's one gold piece and a crown. The crown's nailed to the "
+                               "cushion."));
 }
 
 void aligned() {
@@ -1547,8 +1497,7 @@ void aligned() {
 }
 
 void opened() {
-    ::dialog_show(NPC_ALDEN, F("There. Three people who think Malrec should be king. All of them "
-                               "Malrec."));
+    ::dialog_show(NPC_ALDEN, F("All three statues are facing the throne. That opened the gate."));
 }
 
 void cleared() {
@@ -1556,36 +1505,37 @@ void cleared() {
 }
 
 void missing() {
-    ::dialog_show(NPC_ALDEN, F("That cage says \"DRAGONS\"."));
-    ::dialog_show(NPC_ALDEN, F("It's empty. Good."));
+    ::dialog_show(NPC_ALDEN, F("The cage marked \"DRAGONS\" is empty."));
 }
 
 void challenge() {
-    ::dialog_show(NPC_HOODED_FIGURE, F("You again?!"));
-    ::dialog_show(NPC_ALDEN, F("You've caused enough trouble, Malrec."));
-    ::dialog_show(NPC_HOODED_FIGURE, F("Trouble? TROUBLE?!"));
-    ::dialog_show(NPC_HOODED_FIGURE, F("I am on the verge of conquering the entire world!"));
+    ::dialog_show(NPC_HOODED_FIGURE, F("How did you get in here? I could have sworn I locked "
+                                       "that door!"));
+    ::dialog_show(NPC_ALDEN, F("It's over, Malrec. I'm here to stop you from summoning any more "
+                               "monsters."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("You think you can stop me? I'm about to conquer the "
+                                       "world!"));
     ::dialog_show(NPC_ALDEN, F("You haven't even conquered my village."));
-    ::dialog_show(NPC_HOODED_FIGURE, F("..."));
-    ::dialog_show(NPC_HOODED_FIGURE, F("Get him!"));
+    ::dialog_show(NPC_HOODED_FIGURE, F("That's it! Get him!"));
 }
 
 void again() {
-    ::dialog_show(NPC_HOODED_FIGURE, F("I have an endless supply of monsters!"));
-    ::dialog_show(NPC_ALDEN, F("You've got your finger in the book to keep your place."));
-    ::dialog_show(NPC_HOODED_FIGURE, F("It's a very long book."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("I have an endless supply of monsters. If I can just find "
+                                       "the right page..."));
+    ::dialog_show(NPC_ALDEN, F("Put the book down, Malrec."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Ah. Here we are."));
 }
 
 void myself() {
     ::dialog_show(NPC_HOODED_FIGURE, F("Fine! I'll do it myself!"));
-    ::dialog_show(NPC_ALDEN, F("That's the first sensible thing you've said."));
+    ::dialog_show(NPC_ALDEN, F("I'd better keep moving."));
     ::dialog_show(NPC_HOODED_FIGURE, F("Try hitting me when I'm over HERE!"));
 }
 
 void underline() {
-    ::dialog_show(NPC_HOODED_FIGURE, F("One last spell."));
-    ::dialog_show(NPC_ALDEN, F("You've underlined that one."));
-    ::dialog_show(NPC_HOODED_FIGURE, F("Seven times."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("One last spell. I've been saving this one."));
+    ::dialog_show(NPC_ALDEN, F("Malrec, what are you doing?"));
+    ::dialog_show(NPC_HOODED_FIGURE, F("What I should have done the first time."));
 }
 
 void triumph() {
@@ -1594,14 +1544,14 @@ void triumph() {
 }
 
 void wrong_way() {
-    ::dialog_show(NPC_HOODED_FIGURE, F("...I'm over here. He's over there."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Turn around. He's over there!"));
     ::dialog_show(NPC_HOODED_FIGURE, F("Oh, dear."));
 }
 
 void angry() {
     ::dialog_show(NPC_HOODED_FIGURE, F("Oh, dear."));
-    ::dialog_show(NPC_ALDEN, F("What?"));
-    ::dialog_show(NPC_HOODED_FIGURE, F("He's stopped playing."));
+    ::dialog_show(NPC_ALDEN, F("What is it?"));
+    ::dialog_show(NPC_HOODED_FIGURE, F("I think you've made him angry."));
 }
 
 void pause() {
@@ -1613,17 +1563,15 @@ void fallen() {
 }
 
 void victory() {
-    ::dialog_show(NPC_ALDEN, F("That was a dragon."));
-    ::dialog_show(NPC_HOODED_FIGURE, F("A rather good one, too."));
-    ::dialog_show(NPC_ALDEN, F("Stay there. I'm breaking that circle."));
+    ::dialog_show(NPC_ALDEN, F("Is it down?"));
+    ::dialog_show(NPC_HOODED_FIGURE, F("My dragon. I finally got a dragon."));
+    ::dialog_show(NPC_ALDEN, F("Stay there. I'm breaking the circle."));
 }
 
 void quiet() {
-    ::dialog_show(NPC_ALDEN, F("There."));
-    ::dialog_show(NPC_HOODED_FIGURE, F("..."));
-    ::dialog_show(NPC_ALDEN, F("Hear that?"));
-    ::dialog_show(NPC_HOODED_FIGURE, F("I can't hear anything."));
-    ::dialog_show(NPC_ALDEN, F("Exactly."));
+    ::dialog_show(NPC_ALDEN, F("The light's gone out."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("What have you done?"));
+    ::dialog_show(NPC_ALDEN, F("It's over, Malrec."));
 }
 
 SENTENCE sentence() {
@@ -1638,16 +1586,16 @@ SENTENCE sentence() {
 }
 
 void abbey() {
-    ::dialog_show(NPC_ALDEN, F("You're going back to the abbey. Gilbert's got a list of jobs for "
-                               "you."));
-    ::dialog_show(NPC_HOODED_FIGURE, F("How long is it?"));
-    ::dialog_show(NPC_ALDEN, F("He had to borrow a second roll of paper."));
+    ::dialog_show(NPC_ALDEN, F("You're going back to the abbey. Brother Gilbert will put you to "
+                               "work."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Gilbert? I had rather hoped he'd forgotten about the "
+                                       "frogs."));
 }
 
 void prison() {
-    ::dialog_show(NPC_ALDEN, F("Stonehaven. There's a cell under the Keep with your name on it."));
+    ::dialog_show(NPC_ALDEN, F("You're going to Stonehaven. They'll keep you in a cell beneath "
+                               "the Keep."));
     ::dialog_show(NPC_HOODED_FIGURE, F("I shall write a letter of complaint."));
-    ::dialog_show(NPC_ALDEN, F("You'll have time."));
 }
 
 void chores() {
@@ -1679,51 +1627,44 @@ void after() {
 namespace missing_watchman {
 
 void send() {
-    ::dialog_show(NPC_BRAM, F("I sent Garrick the watchman to look into sightings like these."));
-    ::dialog_show(NPC_BRAM, F("He left for the old watchtower beyond the river, but he hasn't "
-                              "come back yet."));
-    ::dialog_show(NPC_BRAM, F("I see that you can handle yourself against these creatures, so "
-                              "I'm asking you: please find Garrick. I'll stand aside and let you "
-                              "cross."));
-    ::dialog_show(NPC_ALDEN, F("I'll find him."));
+    ::dialog_show(NPC_BRAM, F("Garrick should've been back by now. I sent him to the old "
+                              "watchtower beyond the river to look into those sightings."));
+    ::dialog_show(NPC_BRAM, F("I need someone who can handle those creatures. Will you go and "
+                              "find him? I'll open the bridge for you."));
+    ::dialog_show(NPC_ALDEN, F("I'll bring him back."));
 }
 
 void bridge_open() {
-    ::dialog_show(NPC_BRAM, F("Follow the south road; the old watchtower isn't far."));
-    ::dialog_show(NPC_BRAM, F("We villagers aren't warriors, but if you've found any old armor "
-                              "or weapons, I suggest you use them."));
+    ::dialog_show(NPC_BRAM, F("The tower's a short way down the south road. If you've found any "
+                              "old armor or weapons, put them on before you go."));
 }
 
 void waiting() {
-    ::dialog_show(NPC_BRAM, F("Garrick went to the old watchtower, a short way down the south "
-                              "road. Please find him."));
+    ::dialog_show(NPC_BRAM, F("The old watchtower is a short way down the south road. That's "
+                              "where I sent Garrick."));
 }
 
 void found() {
-    ::dialog_show(NPC_GARRICK, F("Who's there? Oh, thank goodness. Did Bram send you?"));
-    ::dialog_show(NPC_ALDEN, F("Yes, Bram sent me. My name's Alden. You must be Garrick; are you "
-                               "hurt?"));
-    ::dialog_show(NPC_GARRICK, F("Yeah, I got clawed up bad. I came to look into the sightings, "
-                                 "but... well, they're everywhere! They closed in around the "
-                                 "tower."));
-    ::dialog_show(NPC_GARRICK, F("Whenever I try to slip away, they're on me again. A walking "
-                                 "skeleton and a giant bat! What infernal magic is this?"));
-    ::dialog_show(NPC_ALDEN, F("Stay here. I'll deal with them."));
+    ::dialog_show(NPC_GARRICK, F("Who's there? Did Bram send you?"));
+    ::dialog_show(NPC_ALDEN, F("He did. I'm Alden. What happened to your leg?"));
+    ::dialog_show(NPC_GARRICK, F("One of those creatures clawed me. I've tried to get out a few "
+                                 "times, but I can barely walk."));
+    ::dialog_show(NPC_ALDEN, F("What kind of creatures are they?"));
+    ::dialog_show(NPC_GARRICK, F("A giant bat and a walking skeleton. I've been on watch for "
+                                 "years, and I've never seen anything like them."));
+    ::dialog_show(NPC_ALDEN, F("Rest your leg. I'll make sure it's safe before we go anywhere."));
 }
 
 void found_clear() {
-    ::dialog_show(NPC_GARRICK, F("Who's there? Oh, thank goodness. Did Bram send you? Was that "
-                                 "you fighting outside?"));
-    ::dialog_show(NPC_ALDEN, F("Yes, Bram sent me. Those creatures around the tower are gone. My "
-                               "name's Alden. You must be Garrick; are you hurt?"));
-    ::dialog_show(NPC_GARRICK, F("Yeah, I got clawed up bad. I owe you my life, Alden. With my "
-                                 "injuries, I couldn't get past them."));
+    ::dialog_show(NPC_GARRICK, F("Was that you fighting outside?"));
+    ::dialog_show(NPC_ALDEN, F("Yes. Bram sent me to find you. I'm Alden. Are you hurt?"));
+    ::dialog_show(NPC_GARRICK, F("One of them clawed my leg. I couldn't get past them on my own. "
+                                 "Thanks for coming, Alden."));
 }
 
 void still_there() {
-    ::dialog_show(NPC_GARRICK, F("I've seen some strange things on watch, but I've never seen a "
-                                 "skeleton walk around without anyone inside it."));
-    ::dialog_show(NPC_GARRICK, F("Use my cot if you need to rest first."));
+    ::dialog_show(NPC_GARRICK, F("The bat and the skeleton are still out there. You can use my "
+                                 "cot if you need to rest before you go."));
 }
 
 void cleared() {
@@ -1732,15 +1673,15 @@ void cleared() {
 }
 
 void cleared_unmet() {
-    ::dialog_show(NPC_ALDEN, F("Those creatures were circling the old tower. Someone might be "
-                               "inside."));
+    ::dialog_show(NPC_ALDEN, F("Those creatures were circling the tower. I'd better check if "
+                               "anyone's inside."));
 }
 
 void lead() {
-    ::dialog_show(NPC_GARRICK, F("They're gone.... Well done. Before we head back to the "
-                                 "village, there's something you need to see."));
-    ::dialog_show(NPC_GARRICK, F("East of here is a ruin. I saw those things appear there out of "
-                                 "thin air. Follow me and I'll show you."));
+    ::dialog_show(NPC_GARRICK, F("Thanks, Alden. I can manage the walk if we take it slowly. "
+                                 "There's something I want to show you before we go back."));
+    ::dialog_show(NPC_GARRICK, F("I saw those creatures appear out of thin air at a ruin east of "
+                                 "here. Come with me."));
 }
 
 void walking() {
@@ -1753,46 +1694,41 @@ void flash() {
 }
 
 void slime() {
-    ::dialog_show(NPC_GARRICK, F("...that."));
+    ::dialog_show(NPC_GARRICK, F("There! Just like that."));
 }
 
 void ruins() {
-    ::dialog_show(NPC_ALDEN, F("Look, a mark is burned into the ground. It's just like the one "
-                               "in the clearing west of the village!"));
-    ::dialog_show(NPC_GARRICK, F("That's how they get here! I've seen stones like these all over "
-                                 "the region."));
-    ::dialog_show(NPC_GARRICK, F("Bram needs to hear this. We need to go back now."));
+    ::dialog_show(NPC_ALDEN, F("Look at the ground. That's the same kind of mark I saw by the "
+                               "old mine!"));
+    ::dialog_show(NPC_GARRICK, F("I've seen stones like these all over the countryside. If this "
+                                 "can happen here, it can happen elsewhere. We need to tell Bram."));
 }
 
 void at_bridge() {
-    ::dialog_show(NPC_GARRICK, F("Go on, tell Bram what you saw. I'll back you up."));
+    ::dialog_show(NPC_GARRICK, F("Go ahead and tell Bram what happened at the ruin. I'll be here "
+                                 "if he has questions."));
 }
 
 void report() {
-    ::dialog_show(NPC_BRAM, F("Garrick told me what you found. Creatures stepping out of thin "
-                              "air, and the same marks burned into the ground."));
-    ::dialog_show(NPC_BRAM, F("These aren't just overgrown animals, are they? Some far worse "
-                              "magic is involved."));
-    ::dialog_show(NPC_GARRICK, F("There are monuments like that ruin all over, Bram. Someone in "
-                                 "a neighboring settlement may know more. Stonehaven, southeast "
-                                 "along the south road, is the nearest town."));
-    ::dialog_show(NPC_BRAM, F("Then that's where to look. For now, you've both earned a rest. "
-                              "Take this, Alden."));
+    ::dialog_show(NPC_BRAM, F("Garrick says a creature appeared right in front of you. There "
+                              "must be some kind of magic at work."));
+    ::dialog_show(NPC_GARRICK, F("There are ruins like that all over the countryside. Someone in "
+                                 "Stonehaven might know what they were built for."));
+    ::dialog_show(NPC_BRAM, F("We'll look into it. For now, take this, Alden. I'm glad you both "
+                              "got back safely."));
 }
 
 void report_leave() {
-    ::dialog_show(NPC_GARRICK, F("I'm going home to patch up this leg. Come by if you'd like "
-                                 "some company."));
-    ::dialog_show(NPC_GARRICK, F("The key to my locker at the tower is in the lock. There are "
-                                 "brass knuckles inside. They're no use to a man with a bad leg, "
-                                 "so take them."));
+    ::dialog_show(NPC_GARRICK, F("I'm going home to get this leg looked at. Come by if you'd "
+                                 "like some company."));
+    ::dialog_show(NPC_GARRICK, F("I left the key in my locker at the tower. Take the Brass "
+                                 "Knuckle inside if you can use it."));
 }
 
 void home() {
-    ::dialog_show(NPC_GARRICK, F("My leg's mending well. Those marks still bother me, though."));
-    ::dialog_show(NPC_GARRICK, F("Old monuments like that ruin stand all over the region. "
-                                 "Someone in Stonehaven, southeast along the south road, may "
-                                 "know what they are."));
+    ::dialog_show(NPC_GARRICK, F("My leg's healing well, and I'm ready to get out of the house."));
+    ::dialog_show(NPC_GARRICK, F("I'm still thinking about those old ruins. If anyone knows what "
+                                 "they are, I'd try Stonehaven, southeast along the south road."));
 }
 
 void carried_home() {
@@ -1803,15 +1739,15 @@ void carried_home() {
 }
 
 bool offer() {
-    return ::dialog_ask(NPC_GARRICK, F("Want me to come along and help you find out?"));
+    return ::dialog_ask(NPC_GARRICK, F("Would you like me to come with you?"));
 }
 
 void join() {
-    ::dialog_show(NPC_GARRICK, F("Good. Let's get to the bottom of this."));
+    ::dialog_show(NPC_GARRICK, F("Good. I'll get my things."));
 }
 
 void decline() {
-    ::dialog_show(NPC_GARRICK, F("As you like. You know where to find me."));
+    ::dialog_show(NPC_GARRICK, F("All right. I'll be home if you need me."));
 }
 
 void farewell() {
@@ -1820,11 +1756,11 @@ void farewell() {
 }
 
 void rest() {
-    ::dialog_show(NPC_ALDEN, F("A short rest on Garrick's cot will do me good."));
+    ::dialog_show(NPC_ALDEN, F("I'll rest a bit on Garrick's cot."));
 }
 
 void rested() {
-    ::dialog_show(NPC_ALDEN, F("Much better. All rested up."));
+    ::dialog_show(NPC_ALDEN, F("I feel better now."));
 }
 
 } // namespace missing_watchman
@@ -1832,139 +1768,134 @@ void rested() {
 namespace moon_hunt {
 
 bool ask() {
-    ::dialog_show(NPC_ISOLDE, F("Do you hear that? A hunting horn, out on the south road. No "
-                                "hunter blows a horn that badly."));
-    ::dialog_show(NPC_ISOLDE, F("That's a merchant. He's shouting prices at something with teeth."));
-    return ::dialog_ask(NPC_ISOLDE, F("There are torn pennants all down the road to his wagon. "
-                                      "Will you go and see?"));
+    ::dialog_show(NPC_ISOLDE, F("There's a hunting horn out on the south road. I heard someone "
+                                "shouting, too. It sounded like a trader."));
+    return ::dialog_ask(NPC_ISOLDE, F("There are torn pennants leading to a wagon. Will you "
+                                      "follow them and see if he needs help?"));
 }
 
 void accept() {
-    ::dialog_show(NPC_ALDEN, F("I'll go and see."));
-    ::dialog_show(NPC_ISOLDE, F("Follow the pennants south from the fork. Whatever you do, don't "
-                                "haggle."));
+    ::dialog_show(NPC_ALDEN, F("I'll see what happened."));
+    ::dialog_show(NPC_ISOLDE, F("The pennants start at the fork south of the bridge. Follow them "
+                                "south."));
 }
 
 void decline() {
-    ::dialog_show(NPC_ISOLDE, F("Somebody should. The horn will go on until someone listens, or "
-                                "the wolves get hoarse."));
+    ::dialog_show(NPC_ISOLDE, F("I'll let Corwin know. Someone else at the inn may be heading "
+                                "that way."));
 }
 
 void waiting() {
-    ::dialog_show(NPC_ISOLDE, F("The pennants start at the fork, south of the bridge, and the "
-                                "shouting is easy to follow."));
+    ::dialog_show(NPC_ISOLDE, F("Start at the fork south of the bridge and follow the torn "
+                                "pennants down the road."));
 }
 
 void prices() {
     ::dialog_show(NPC_DUNN, F("Six for the lot, and not a copper less!"));
-    ::dialog_show(NPC_DUNN, F("Did you hear that? It's an excellent offer, and they won't even "
-                              "look at it."));
-    ::dialog_show(NPC_ALDEN, F("They're wolves."));
-    ::dialog_show(NPC_DUNN, F("Then they have no taste. Would you mind discussing it with them?"));
+    ::dialog_show(NPC_DUNN, F("You there! I offered them a fair price for leaving me alone, and "
+                              "they won't even look at me."));
+    ::dialog_show(NPC_ALDEN, F("Those are wolves. Stay on the roof until I get them away from "
+                               "the wagon."));
+    ::dialog_show(NPC_DUNN, F("Of course. If they change their minds, the offer still stands."));
 }
 
 void thanks() {
-    ::dialog_show(NPC_DUNN, F("You... did you just... they've gone. And I'm down, if you're "
-                              "wondering. I climbed down while you fought. It took three tries."));
-    ::dialog_show(NPC_DUNN, F("Ten gold, and don't spend it all in one town. One of my carriers "
-                              "will run on to the inn and tell them I'm alive."));
-    ::dialog_show(NPC_DUNN, F("My hall in Stonehaven is open to you. Say my name, and mind the "
-                              "prices."));
+    ::dialog_show(NPC_DUNN, F("Thanks for stopping. I climbed down while you were fighting. I "
+                              "don't think I'd have managed it with those wolves still there."));
+    ::dialog_show(NPC_DUNN, F("Here's ten gold. I'll send one of my carriers ahead to the "
+                              "village inn so they know I'm all right."));
+    ::dialog_show(NPC_DUNN, F("If you're ever in Stonehaven, come by my carriers' hall and give "
+                              "them my name."));
 }
 
 void knife() {
-    ::dialog_show(NPC_ISOLDE, F("Dunn's carrier came through an hour ago. He was out of breath, "
-                                "and out of sandwiches, and full of your name."));
-    ::dialog_show(NPC_ISOLDE, F("You've earned this. It's a pathfinder's knife, for stepping out "
-                                "of cover with some manners."));
+    ::dialog_show(NPC_ISOLDE, F("Dunn's carrier told me what happened. I'm glad you made it "
+                                "back. Take this Pathfinder's Knife. I keep it handy when I'm on "
+                                "the road."));
 }
 
 void knife_again() {
-    ::dialog_show(NPC_ISOLDE, F("The road's quieter since the horn stopped. I miss it already."));
+    ::dialog_show(NPC_ISOLDE, F("It's been quiet out on the south road since you helped Dunn."));
 }
 
 void shawl() {
-    ::dialog_show(NPC_ISOLDE, F("Garrick's home? Then you've done more for this town than the "
-                                "bridge ever did."));
-    ::dialog_show(NPC_ISOLDE, F("Here. It's my spare blanket, and it is warmer than it looks."));
+    ::dialog_show(NPC_ISOLDE, F("I heard Garrick made it home. I'm glad to hear it. Take this "
+                                "spare blanket with you. It'll keep the cold out."));
 }
 
 void ribbon() {
-    ::dialog_show(NPC_FENN, F("That was my cousin's wagon you saved. He's the one who blew the "
-                              "horn, and he's never been so loud, or so late."));
-    ::dialog_show(NPC_FENN, F("Here. They tie these on whoever walks home. It's yours."));
+    ::dialog_show(NPC_FENN, F("That was my cousin Dunn's wagon you saved. I should've known it "
+                              "was him when I heard about the horn."));
+    ::dialog_show(NPC_FENN, F("Here. We give these ribbons to people who make it home after a "
+                              "close call. I think you should have this one."));
 }
 
 void ribbon_again() {
-    ::dialog_show(NPC_FENN, F("My cousin says he'll stand you a drink. I told him it'd be a very "
-                              "small drink."));
+    ::dialog_show(NPC_FENN, F("Dunn says he'll buy you a drink when he sees you again. I'll "
+                              "remind him if he forgets."));
 }
 
 void hall() {
-    ::dialog_show(NPC_DUNN, F("Welcome to the carriers' hall. We carry anything, to anyone, for "
-                              "a fee. Mostly for a fee."));
+    ::dialog_show(NPC_DUNN, F("Welcome to the carriers' hall. Tell me where you want a parcel "
+                              "sent, and I'll tell you what it'll cost."));
 }
 
 void totem() {
-    ::dialog_show(NPC_DUNN, F("Before I forget. The carriers have a rule: whoever sees a wagon "
-                              "home gets one of these. It's been round every town I've ever sold "
-                              "in."));
+    ::dialog_show(NPC_DUNN, F("I almost forgot. We give one of these to anyone who sees a wagon "
+                              "safely home. This one's been on more roads than I have."));
 }
 
 bool boots() {
-    return ::dialog_ask(NPC_DUNN, F("And I'll let a pair of road boots go for 48 G, which is "
-                                    "nearly what I paid. Will you take them?"));
+    return ::dialog_ask(NPC_DUNN, F("I've got a pair of road boots for 48 G, which is nearly "
+                                    "what I paid. Interested?"));
 }
 
 void boots_sold() {
-    ::dialog_show(NPC_DUNN, F("There you go. They've walked further than you have, and they know "
-                              "a few shortcuts."));
+    ::dialog_show(NPC_DUNN, F("There you are. They'll hold up well on a long walk."));
 }
 
 void boots_short() {
-    ::dialog_show(NPC_DUNN, F("Come back with 48 G. I don't haggle, which is the first time I've "
-                              "said that."));
+    ::dialog_show(NPC_DUNN, F("I need 48 G for them. I'm barely making anything at that price."));
 }
 
 void boots_declined() {
-    ::dialog_show(NPC_DUNN, F("They're on the shelf when you want them."));
+    ::dialog_show(NPC_DUNN, F("I'll keep them on the shelf."));
 }
 
 void hall_again() {
-    ::dialog_show(NPC_DUNN, F("Anything else? No? Then I'll go back to shouting at the ledger."));
+    ::dialog_show(NPC_DUNN, F("Good to see you again. Have you got something that needs carrying?"));
 }
 
 bool recruit_offer() {
-    return ::dialog_ask(NPC_ISOLDE, F("The horn has stopped and the bridge is open. I plan the "
-                                      "way out before the way in. Shall I come along?"));
+    return ::dialog_ask(NPC_ISOLDE, F("With Dunn safe and Garrick home, I'd like to get back on "
+                                      "the road. I know how to spot a good way out if we get "
+                                      "into trouble. Want me to come along?"));
 }
 
 void recruit_full() {
-    ::dialog_show(NPC_ISOLDE, F("I'd come, but your party is full. I'm in the first room down "
-                                "the hall at the west end of the inn. Ask again when there's a "
-                                "place."));
+    ::dialog_show(NPC_ISOLDE, F("Looks like all your places are taken. If one opens, I'm in the "
+                                "first room at the west end of the inn hall."));
 }
 
 void recruit_join() {
-    ::dialog_show(NPC_ISOLDE, F("Good. I've already found three ways out of this inn."));
+    ::dialog_show(NPC_ISOLDE, F("Good. I've had my bag packed all morning."));
 }
 
 void recruit_decline() {
-    ::dialog_show(NPC_ISOLDE, F("Suit yourself. I'll be in the first room down the hall, with "
-                                "the door ajar."));
+    ::dialog_show(NPC_ISOLDE, F("I'll stay in the first room at the west end of the hall for now."));
 }
 
 void fenn_travels() {
-    ::dialog_show(NPC_FENN, F("Isolde went with you? She counted the doors on her first night, "
-                              "and the windows. I think she'll like a road."));
+    ::dialog_show(NPC_FENN, F("I'm glad Isolde went with you. She only meant to stay one night, "
+                              "and she was getting restless."));
 }
 
 void unmarked_stop() {
-    ::dialog_show(NPC_ISOLDE, F("Dunn, your route board lists every stop but one. There's a peg "
-                                "with no name."));
+    ::dialog_show(NPC_ISOLDE, F("Dunn, there's a peg on your route board with no name. Where "
+                                "does that one go?"));
     ::dialog_show(NPC_DUNN, F("That's the unmarked stop. It's where the wagon goes when a "
                               "customer wants a refund."));
-    ::dialog_show(NPC_ISOLDE, F("Good. A hall should have one exit that doesn't ask questions."));
+    ::dialog_show(NPC_ISOLDE, F("I'll remember to ask about that before I send anything."));
 }
 
 } // namespace moon_hunt
@@ -2000,62 +1931,51 @@ void rat() {
 namespace reader_of_marks {
 
 void start() {
-    ::dialog_show(NPC_BRAM, F("Stonehaven lies southeast of here, at the far end of the south "
-                              "road. Ask there who can make sense of these marks."));
-    ::dialog_show(NPC_BRAM, F("Somebody there must read old writing, or know who does. Go "
-                              "carefully, and come back if you find nothing."));
+    ::dialog_show(NPC_BRAM, F("Ask around in Stonehaven. It's southeast of here, at the end of "
+                              "the south road. Someone there may know what those marks mean."));
 }
 
 void odile() {
-    ::dialog_show(NPC_ALDEN, F("Odile, a neighbor in Stonehaven said you read old writing. I "
-                               "need to know what burned rings and a pointed figure mean."));
-    ::dialog_show(NPC_ODILE, F("Rings and a pointed figure? Those are wards, or what is left of "
-                               "them. I have seen the like only in a register, in Stonehaven."));
-    ::dialog_show(NPC_ODILE, F("The Register of Wards is in the Archive, on the east bank of the "
-                               "river. Its keeper is Edda, and she reads that hand better than "
-                               "anyone I know."));
-    ::dialog_show(NPC_ODILE, F("Tell her I sent you. And mind where you go, Alden. Wards are "
-                               "drawn for a reason."));
+    ::dialog_show(NPC_ALDEN, F("Pell said you can read old writing. I've seen rings and a "
+                               "pointed shape burned into the ground. Do they mean anything to "
+                               "you?"));
+    ::dialog_show(NPC_ODILE, F("They sound like old wards. I've seen drawings like that in the "
+                               "Register of Wards in Stonehaven."));
+    ::dialog_show(NPC_ODILE, F("Ask Edda at the Archive on the east bank. She knows that book "
+                               "well. Tell her I sent you, and keep clear of the marks in the "
+                               "meantime."));
 }
 
 void joss() {
-    ::dialog_show(NPC_JOSS, F("Rings burned into the grass? My horses shy at one on the east "
-                              "road."));
-    ::dialog_show(NPC_JOSS, F("Ask Edda at the Archive. I cart her books across the river to the "
-                              "east bank."));
+    ::dialog_show(NPC_JOSS, F("There's a burned ring on the east road, and my horses won't go "
+                              "near it. If you want to know what it is, ask Edda. I take books "
+                              "to her at the Archive across the river."));
 }
 
 void hesper() {
-    ::dialog_show(NPC_HESPER, F("Burned marks? Edda keeps the old books in the Archive. Cross "
-                                "the river and look for the sign."));
+    ::dialog_show(NPC_HESPER, F("Edda might know about the burns. Cross the river and look for "
+                                "the Archive sign."));
 }
 
 void lowen() {
-    ::dialog_show(NPC_LOWEN, F("One of those burned rings turned my flock off the east meadow, "
-                               "and they would not go back."));
-    ::dialog_show(NPC_LOWEN, F("I told Edda about it. She keeps a book of those rings at the "
-                               "Archive, east of the river."));
+    ::dialog_show(NPC_LOWEN, F("My sheep turned back from that burned ring in the east meadow. I "
+                               "told Edda, at the Archive east of the river. She has a book with "
+                               "drawings of rings like it."));
 }
 
 void pell() {
-    ::dialog_show(NPC_PELL, F("I carry the post across the river, and Odile's letters from the "
-                              "village inn pass through my hands."));
-    ::dialog_show(NPC_PELL, F("She writes to the Archive, so she must know old writing. Ask her "
-                              "about your marks."));
+    ::dialog_show(NPC_PELL, F("I carry letters from Odile at the village inn to the Archive. She "
+                              "studies old writing. You could ask her about the marks."));
 }
 
 void dara() {
-    ::dialog_show(NPC_DARA, F("Burned marks? The Town Hall has put up a notice about them, on "
-                              "the council table."));
-    ::dialog_show(NPC_DARA, F("The Archive keeps the register of old wards, east of the river. "
-                              "Edda keeps it, and nobody else in town reads that hand."));
+    ::dialog_show(NPC_DARA, F("There's a notice about the burns on the council table at Town "
+                              "Hall. It says to speak to Edda at the Archive across the river."));
 }
 
 void corin() {
-    ::dialog_show(NPC_CORIN, F("Burned rings, in the meadow? The Archive keeps the old registers "
-                               "of marks and wards, if anyone does."));
-    ::dialog_show(NPC_CORIN, F("Ask Edda, over the east bridge. Tell her I sent you, and mind "
-                               "you touch nothing."));
+    ::dialog_show(NPC_CORIN, F("I've seen a drawing like that in the Archive. Ask Edda just over "
+                               "the east bridge. She'll know which book it was."));
 }
 
 } // namespace reader_of_marks
@@ -2063,117 +1983,112 @@ void corin() {
 namespace rubbings {
 
 void greeting() {
-    ::dialog_show(NPC_EDDA, F("Quiet, please. Hm. You smell of smoke and a long road. What "
-                              "brings a traveler to the Archive?"));
-    ::dialog_show(NPC_ALDEN, F("I'm looking for anyone who can tell me what the burned marks in "
-                               "the ground are. Rings, a pointed figure, small symbols. "
-                               "Creatures step out of them."));
+    ::dialog_show(NPC_EDDA, F("Welcome to the Archive. Can I help you find something?"));
+    ::dialog_show(NPC_ALDEN, F("I'm trying to find out what the burned marks mean. There are "
+                               "rings around a pointed shape, and I think they might have "
+                               "something to do with the creatures people have been seeing."));
 }
 
 bool offer() {
-    ::dialog_show(NPC_EDDA, F("Marks. Yes. The Register of Wards has drawings like that, though "
-                              "the damp has eaten most of them. I can't judge a ring from a "
-                              "description, though. A ring drawn a hair off is another ring."));
-    return ::dialog_ask(NPC_EDDA, F("I have paper and charcoal. Press the paper to a burn and "
-                                    "rub, the way you would copy a gravestone. Four marks, no "
-                                    "fewer; one alone proves nothing. Will you bring me copies?"));
+    ::dialog_show(NPC_EDDA, F("The Register of Wards has drawings that sound like what you've "
+                              "seen. There are several kinds, so I'll need to see how each one "
+                              "is drawn."));
+    ::dialog_show(NPC_EDDA, F("I've got paper and charcoal. Stand on a mark, lay the paper flat "
+                              "over it, and rub the charcoal across the paper to make a copy."));
+    return ::dialog_ask(NPC_EDDA, F("If you bring me copies of all four marks, I can compare "
+                                    "them with the drawings. Will you do that?"));
 }
 
 void accept() {
-    ::dialog_show(NPC_ALDEN, F("I'll bring you copies."));
-    ::dialog_show(NPC_EDDA, F("Good. You know the one in the ruin by the watchtower. Look for "
-                              "the others by the great oak in the southern lowlands, on the "
-                              "terrace above the quarry's river, and in the meadow east of the "
-                              "road, north of town."));
-    ::dialog_show(NPC_EDDA, F("Stand on a burn, lay the paper flat and rub until the charcoal "
-                              "takes. Keep your shadow off it. And be careful: whatever burned "
-                              "those has not finished with them."));
+    ::dialog_show(NPC_ALDEN, F("I'll bring you the copies."));
+    ::dialog_show(NPC_EDDA, F("Start wherever you like. There's a mark in the ruin by the "
+                              "watchtower, one by the great oak in the southern lowlands, and "
+                              "one on the terrace above the quarry's river."));
+    ::dialog_show(NPC_EDDA, F("The last is in the meadow east of the road, north of town. Be "
+                              "careful near the marks. There may still be creatures about."));
 }
 
 void decline() {
-    ::dialog_show(NPC_EDDA, F("Then you will go on guessing. Come back when you want an answer "
-                              "more than you want a rest."));
+    ::dialog_show(NPC_EDDA, F("All right. I'll keep the paper and charcoal here if you decide to "
+                              "go."));
 }
 
 void waiting() {
-    ::dialog_show(NPC_EDDA, F("Four copies, mind: the ruin, the great oak, the quarry's terrace "
-                              "and the meadow north of here. Copies, not memories."));
+    ::dialog_show(NPC_EDDA, F("Look for the four marks in the ruin by the watchtower, by the "
+                              "great oak in the southern lowlands, on the quarry's terrace, and "
+                              "in the meadow north of town."));
 }
 
 void reading() {
-    ::dialog_show(NPC_ALDEN, F("I have all four."));
-    ::dialog_show(NPC_EDDA, F("Let me see. Hm. Hold the corner while I fetch the register."));
-    ::dialog_show(NPC_EDDA, F("These are seals. Old magic, meant to keep monsters out of our "
-                              "world."));
-    ::dialog_show(NPC_ALDEN, F("They don't seem to be working very well."));
-    ::dialog_show(NPC_EDDA, F("Someone has broken every one of them."));
-    ::dialog_show(NPC_ALDEN, F("Can you tell who?"));
-    ::dialog_show(NPC_EDDA, F("Someone who learned to write at the abbey. I'd recognize that "
-                              "flourish anywhere."));
-    ::dialog_show(NPC_EDDA, F("Take these to Brother Anselm, in the abbey's scriptorium, and "
-                              "tell him I sent you. He keeps the abbey's own register."));
+    ::dialog_show(NPC_ALDEN, F("I've brought all four copies."));
+    ::dialog_show(NPC_EDDA, F("Let's lay them next to the drawing in the register. See the ring "
+                              "around that pointed shape? It's part of an old seal that keeps "
+                              "monsters out of our world."));
+    ::dialog_show(NPC_EDDA, F("Someone broke the ring in the same place on all four seals. I "
+                              "recognize the way they turned the pen, too. They teach that "
+                              "stroke at the abbey."));
+    ::dialog_show(NPC_ALDEN, F("Is there someone there who could tell us who wrote it?"));
+    ::dialog_show(NPC_EDDA, F("Take the copies to Brother Anselm in the abbey library. He keeps "
+                              "their own register and may recognize the writing."));
 }
 
 void farewell() {
-    ::dialog_show(NPC_EDDA, F("Brother Anselm will know more of that stroke than I do. Hm. Come "
-                              "and tell me what he says."));
+    ::dialog_show(NPC_EDDA, F("Take the copies to Anselm in the abbey library. I'd like to hear "
+                              "what he makes of them."));
 }
 
 void rub_east() {
-    ::dialog_show(NPC_ALDEN, F("Rings and a pointed figure, burned into the meadow. Time to "
-                               "record this marking."));
+    ::dialog_show(NPC_ALDEN, F("The grass is burned all the way around the ring."));
 }
 
 void rub_oak() {
-    ::dialog_show(NPC_ALDEN, F("Another one, right under the great oak. I'd better get the "
-                               "rubbing for this marking."));
+    ::dialog_show(NPC_ALDEN, F("The burn goes right up to the oak."));
 }
 
 void rub_quarry() {
-    ::dialog_show(NPC_ALDEN, F("The burn has cracked the quarry stone. Time to take a careful "
-                               "rubbing of this marking."));
+    ::dialog_show(NPC_ALDEN, F("The burn has cracked the stone beneath it."));
 }
 
 void rub_ruins() {
-    ::dialog_show(NPC_ALDEN, F("An older ring is carved under the burn. Edda will want both in "
-                               "the rubbing."));
+    ::dialog_show(NPC_ALDEN, F("There's an older ring carved into the stone under the burn. I'll "
+                               "copy both so Edda can see the difference."));
 }
 
 void rubbed_all() {
-    ::dialog_show(NPC_ALDEN, F("That makes four. Edda will want to see these."));
+    ::dialog_show(NPC_ALDEN, F("That's all four. I can take them back to Edda now."));
 }
 
 void anselm_reads() {
-    ::dialog_show(NPC_ALDEN, F("Brother Anselm, Edda of Stonehaven sent me. She says you keep "
-                               "the abbey's register, and that you will know a stroke when you "
-                               "see it."));
-    ::dialog_show(NPC_ANSELM, F("Edda? I have not heard that name in years. Hm. Show me."));
-    ::dialog_show(NPC_ANSELM, F("Rings, and a pointed figure, and each ring broken in the same "
-                                "place."));
-    ::dialog_show(NPC_ANSELM, F("This is no scrawl. The stroke that closes each ring is how we "
-                                "teach novices to finish a border: turn the pen, and never lift "
-                                "it. Whoever broke these learned to write in this house."));
+    ::dialog_show(NPC_ALDEN, F("Brother Anselm, Edda at the Stonehaven Archive sent me. She "
+                               "thought you might recognize the writing on these copies."));
+    ::dialog_show(NPC_ANSELM, F("Edda? I haven't heard from her in years. Let me see what you've "
+                                "brought."));
+    ::dialog_show(NPC_ANSELM, F("See how the line turns here without lifting off the paper? We "
+                                "teach our young monks to turn the pen that way when they finish "
+                                "a border."));
+    ::dialog_show(NPC_ANSELM, F("Whoever broke these seals must have studied here."));
 }
 
 void anselm_asks() {
-    ::dialog_show(NPC_ALDEN, F("Who?"));
-    ::dialog_show(NPC_ANSELM, F("I have a very good idea. Father Oswin ought to see these."));
-    ::dialog_show(NPC_ANSELM, F("Here, for your trouble."));
+    ::dialog_show(NPC_ALDEN, F("Do you have someone in mind?"));
+    ::dialog_show(NPC_ANSELM, F("I do. Father Oswin should see these first."));
+    ::dialog_show(NPC_ANSELM, F("Before we go, take this. You've come a long way to bring us "
+                                "these copies."));
 }
 
 void anselm_thanks() {
-    ::dialog_show(NPC_ANSELM, F("Thank you, traveler. You've saved me a very long walk."));
+    ::dialog_show(NPC_ANSELM, F("I'm glad Edda sent you to us."));
 }
 
 void copies_taken() {
-    ::dialog_show(NPC_ANSELM, F("Come along. Let's show the abbot."));
-    ::dialog_show(NPC_ALDEN, F("Where do we find him?"));
-    ::dialog_show(NPC_ANSELM, F("At the church door. This way."));
+    ::dialog_show(NPC_ANSELM, F("Come with me. We should show these to Father Oswin."));
+    ::dialog_show(NPC_ALDEN, F("Where can we find him?"));
+    ::dialog_show(NPC_ANSELM, F("At the church door. It's just across the court."));
 }
 
 void copies_arrive() {
-    ::dialog_show(NPC_ANSELM, F("Father Abbot, I believe we have a problem."));
-    ::dialog_show(NPC_OSWIN, F("Is it the bees again?"));
+    ::dialog_show(NPC_ANSELM, F("Father Oswin, could you look at these copies?"));
+    ::dialog_show(NPC_OSWIN, F("Of course. Where did they come from?"));
 }
 
 void copies_read() {
@@ -2181,12 +2096,12 @@ void copies_read() {
 }
 
 void copies_charge() {
-    ::dialog_show(NPC_OSWIN, F("Oh, dear. I was rather hoping it was the bees."));
+    ::dialog_show(NPC_OSWIN, F("I was afraid we'd hear from him again."));
 }
 
 void anselm_after() {
-    ::dialog_show(NPC_ANSELM, F("Malrec was one of my pupils. I wish he'd stuck to copying "
-                                "books. Talk to Father Oswin at the church door."));
+    ::dialog_show(NPC_ANSELM, F("Malrec was one of my pupils. Talk to Father Oswin at the church "
+                                "door. He'll tell you what happened."));
 }
 
 } // namespace rubbings
@@ -2202,13 +2117,11 @@ bool ask() {
 }
 
 void accept() {
-    ::dialog_show(NPC_ALDEN, F("I'll go and wave back."));
-    ::dialog_show(NPC_HAMLIN, F("He's on the south bank, on the stones that reach out into the "
-                                "river. Mind the reeds."));
+    ::dialog_show(NPC_ALDEN, F("I'll see if he needs help."));
 }
 
 void decline() {
-    ::dialog_show(NPC_HAMLIN, F("Fair enough. I'll wave at him some more."));
+    ::dialog_show(NPC_HAMLIN, F("I'll keep an eye on him. His boat still hasn't come free."));
 }
 
 void waiting() {
@@ -2217,51 +2130,43 @@ void waiting() {
 }
 
 void report() {
-    ::dialog_show(NPC_HAMLIN, F("Piers has poled in to his bench, soaked, and swearing he was "
+    ::dialog_show(NPC_HAMLIN, F("Piers is back at his bench. He's soaked, but he insists he was "
                                 "never in danger."));
-    ::dialog_show(NPC_HAMLIN, F("He says he was between customers. I've known him twenty years, "
-                                "and he has never had one."));
-    ::dialog_show(NPC_HAMLIN, F("Here. It's a bead off his ferry rope, for luck. He wanted you "
-                                "to have it."));
+    ::dialog_show(NPC_HAMLIN, F("He says he had a little time between customers. Here, he wanted "
+                                "you to have this bead from his ferry rope."));
 }
 
 void thanks() {
-    ::dialog_show(NPC_HAMLIN, F("The ferry runs again. Piers says the river is the same as ever, "
-                                "only quieter."));
+    ::dialog_show(NPC_HAMLIN, F("Piers has his boat back, and the ferry's running again."));
 }
 
 void rock() {
-    ::dialog_show(NPC_PIERS, F("Hello! Wave back, would you? Nobody waves back. They look, and "
-                               "then they walk on."));
+    ::dialog_show(NPC_PIERS, F("Hello! Over here, on the stones. I've been trying to catch "
+                               "someone's eye."));
 }
 
 bool ready() {
-    ::dialog_show(NPC_PIERS, F("I'm perfectly well. It's only that my boat has gone for a spin, "
-                               "and the water is, ah, occupied."));
-    ::dialog_show(NPC_PIERS, F("Please don't make any sudden moves."));
-    return ::dialog_ask(NPC_PIERS, F("Would you keep me company for a moment, while I think of "
-                                     "what to do?"));
+    ::dialog_show(NPC_PIERS, F("My boat's slipped into the reeds, and there's something moving "
+                               "in the water. Best not to make any sudden moves."));
+    return ::dialog_ask(NPC_PIERS, F("Would you stay a moment while I work out how to get off "
+                                     "this rock?"));
 }
 
 void ready_declined() {
-    ::dialog_show(NPC_PIERS, F("Of course. Take your time. I have all day. I have, it seems, "
-                               "nothing but day."));
+    ::dialog_show(NPC_PIERS, F("All right. I'll stay on the rock until it's safe."));
 }
 
 void warning() {
-    ::dialog_show(NPC_PIERS, F("Alden. Lovely. Whatever you do, don't look at the rock beside "
-                               "you."));
+    ::dialog_show(NPC_PIERS, F("Alden, keep still. There's something on the rock beside you."));
 }
 
 void after() {
-    ::dialog_show(NPC_PIERS, F("That's what I was waving at. I did say that I was between "
-                               "customers."));
+    ::dialog_show(NPC_PIERS, F("That's what I was waving about. Look out, it's coming back!"));
 }
 
 void rescued() {
     ::dialog_show(NPC_PIERS, F("Rescued? I was never in danger. I was between customers."));
-    ::dialog_show(NPC_PIERS, F("Hamlin will want to thank you. He worries. Tell him I'm dry. "
-                               "Tell him I'm nearly dry."));
+    ::dialog_show(NPC_PIERS, F("Let Hamlin know I'm all right, will you? He worries about me."));
 }
 
 void bench() {
@@ -2274,7 +2179,8 @@ void bench() {
 namespace shop {
 
 void welcome() {
-    ::dialog_show(NPC_MAREN, F("Welcome in! Potions, elixirs and the like. Have a look."));
+    ::dialog_show(NPC_MAREN, F("Welcome in! I've got potions, elixirs, and a few other things. "
+                               "Have a look."));
 }
 
 bool bandages() {
@@ -2296,60 +2202,60 @@ void bandages_short() {
 namespace shorter_road {
 
 void pell() {
-    ::dialog_show(NPC_PELL, F("I got the council to pay for my sister's bridge."));
-    ::dialog_show(NPC_ALDEN, F("How?"));
-    ::dialog_show(NPC_PELL, F("Took a councilman on my rounds. He voted yes on the way out. On "
-                              "the way back he voted yes twice."));
+    ::dialog_show(NPC_PELL, F("The council agreed to pay for my sister's bridge after I took one "
+                              "of them on my rounds. By the time we got back, he was asking when "
+                              "we could start."));
 }
 
 bool offer_job() {
-    ::dialog_show(NPC_TAMSIN, F("Village? See that bit of road across the water?"));
-    ::dialog_show(NPC_ALDEN, F("I can almost see Bram from here."));
-    ::dialog_show(NPC_TAMSIN, F("Walk the long way and he'll have a beard by the time you get "
-                                "there."));
-    return ::dialog_ask(NPC_TAMSIN, F("Give me a hand and we'll be across by supper. What do you "
+    ::dialog_show(NPC_TAMSIN, F("Are you heading for the village? That road on the far bank "
+                                "leads straight there."));
+    ::dialog_show(NPC_ALDEN, F("I could use a quicker way home. How far along is the bridge?"));
+    return ::dialog_ask(NPC_TAMSIN, F("The crew's ready, and we've got the timber. If you give "
+                                      "us a hand, we can get you across by supper. What do you "
                                       "say?"));
 }
 
 bool bell() {
-    ::dialog_show(NPC_TAMSIN, F("You rang?"));
-    ::dialog_show(NPC_ALDEN, F("That was quick."));
-    ::dialog_show(NPC_TAMSIN, F("I've had two springs to practice."));
-    return ::dialog_ask(NPC_TAMSIN, F("Want to help build the bridge? I'll row you over to the "
-                                      "yard."));
+    ::dialog_show(NPC_TAMSIN, F("I heard the bell. Do you need to get across?"));
+    ::dialog_show(NPC_ALDEN, F("I thought I'd see how the bridge was coming along."));
+    return ::dialog_ask(NPC_TAMSIN, F("We've got the timber ready on the other side. Want to "
+                                      "help? I'll row you to the yard."));
 }
 
 void decline() {
-    ::dialog_show(NPC_TAMSIN, F("I'll be here. At this rate, so will my grandchildren."));
+    ::dialog_show(NPC_TAMSIN, F("All right. I'll keep the boat here in case you need it."));
 }
 
 void bugs() {
-    ::dialog_show(NPC_TAMSIN, F("First, get those beetles off the stack just east of here. I've "
-                                "got enough holes in my timber."));
-    ::dialog_show(NPC_TAMSIN, F("Then roll the two logs toward each other onto the white marks. "
-                                "The lever just west of the logs rolls them back."));
+    ::dialog_show(NPC_TAMSIN, F("First we need to get those beetles off the timber stack just "
+                                "east of here."));
+    ::dialog_show(NPC_TAMSIN, F("Then push the logs toward each other until their ends are on "
+                                "the white marks. The lever just west of the logs rolls them "
+                                "back if you need to try again."));
 }
 
 void early() {
-    ::dialog_show(NPC_TAMSIN, F("You got rid of the beetles! Good. I was running out of things "
-                                "to throw at them."));
+    ::dialog_show(NPC_TAMSIN, F("Thanks for clearing the beetles. We can get to the timber now."));
 }
 
 void instructions() {
-    ::dialog_show(NPC_TAMSIN, F("Push the top log south and the bottom one north. Line both up "
-                                "with the white marks. The lever by the sign resets them."));
+    ::dialog_show(NPC_TAMSIN, F("Push the top log south and the bottom one north until both ends "
+                                "line up with the white marks. The lever by the sign resets both "
+                                "logs."));
 }
 
 void wrong() {
-    ::dialog_show(NPC_TAMSIN, F("Other side! Push toward the middle."));
+    ::dialog_show(NPC_TAMSIN, F("Try the other side. Push it toward the middle."));
 }
 
 void first() {
-    ::dialog_show(NPC_TAMSIN, F("Straight as a die. Now the other one."));
+    ::dialog_show(NPC_TAMSIN, F("That one's lined up. Now do the other one."));
 }
 
 void second() {
-    ::dialog_show(NPC_TAMSIN, F("That's both! Come down to the landing. I'll get the boat."));
+    ::dialog_show(NPC_TAMSIN, F("Both runners are ready. Meet me down at the landing and I'll "
+                                "get the boat."));
 }
 
 bool ride() {
@@ -2379,37 +2285,37 @@ void wait() {
 
 void last() {
     ::dialog_show(NPC_TAMSIN, F("HOLD IT!"));
-    ::dialog_show(NPC_ALDEN, F("Was that the loud one?"));
-    ::dialog_show(NPC_TAMSIN, F("No. That's perfect. Pin it there!"));
+    ::dialog_show(NPC_ALDEN, F("Is it lined up?"));
+    ::dialog_show(NPC_TAMSIN, F("Yes. Pin it there!"));
 }
 
 void inspect() {
-    ::dialog_show(NPC_TAMSIN, F("That's half a day's walk down to six steps."));
-    ::dialog_show(NPC_ALDEN, F("Seven."));
-    ::dialog_show(NPC_TAMSIN, F("Pell takes longer strides."));
+    ::dialog_show(NPC_TAMSIN, F("I used to watch Pell take the long way round every morning. "
+                                "This'll save him half a day's walk."));
+    ::dialog_show(NPC_ALDEN, F("Can people start using it today?"));
+    ::dialog_show(NPC_TAMSIN, F("Yes. The crew will clear the tools, and we're done."));
 }
 
 bool recruit() {
-    ::dialog_show(NPC_TAMSIN, F("My brother's going to walk this road alone tomorrow. I'd like a "
-                                "word with whatever's been leaving those tracks."));
-    ::dialog_show(NPC_ALDEN, F("Can you fight?"));
-    ::dialog_show(NPC_TAMSIN, F("Ever tried to get between two boats in a swell? I can keep my "
-                                "feet."));
+    ::dialog_show(NPC_TAMSIN, F("My brother's taking this road alone tomorrow. I've seen tracks "
+                                "along his route, and I'd like to find out what's leaving them."));
+    ::dialog_show(NPC_ALDEN, F("Can you handle yourself if we run into one of those creatures?"));
+    ::dialog_show(NPC_TAMSIN, F("I've spent years keeping my feet on wet decks. I can handle a "
+                                "boat hook, too."));
     return ::dialog_ask(NPC_TAMSIN, F("Room for a boatwright?"));
 }
 
 bool again() {
-    return ::dialog_ask(NPC_TAMSIN, F("My boat's tied up and my boots are on. Shall we go?"));
+    return ::dialog_ask(NPC_TAMSIN, F("The boat's tied up. Shall we go?"));
 }
 
 void full() {
-    ::dialog_show(NPC_TAMSIN, F("Full up, eh? Come find me outside the boatwright's in "
-                                "Stonehaven when you've got room."));
+    ::dialog_show(NPC_TAMSIN, F("You've got a full party. Look for me outside the boatwright's "
+                                "in Stonehaven when you've got room."));
 }
 
 void stay() {
-    ::dialog_show(NPC_TAMSIN, F("I'll be outside the boatwright's in Stonehaven. Mind the wet "
-                                "paint."));
+    ::dialog_show(NPC_TAMSIN, F("I'll be outside the boatwright's in Stonehaven if you need me."));
 }
 
 void join() {
@@ -2421,23 +2327,21 @@ void join() {
 namespace stonehaven {
 
 void nim() {
-    ::dialog_show(NPC_NIM, F("I carve my initials inside every barrel. A signed barrel is a "
-                             "proud barrel."));
-    ::dialog_show(NPC_ALDEN, F("Who sees them in there?"));
-    ::dialog_show(NPC_NIM, F("The fish. Every one of them, and not one has ever said a word."));
+    ::dialog_show(NPC_NIM, F("I put my initials inside every barrel I make. If one comes back "
+                             "with a leak, I can tell whether it's mine."));
 }
 
 void alys() {
-    ::dialog_show(NPC_ALYS, F("Potions and revives, the honest kind. Cuthbert at the abbey will "
-                              "tell you otherwise."));
-    ::dialog_show(NPC_ALYS, F("He's wrong about everything except sleep. Have a look."));
+    ::dialog_show(NPC_ALYS, F("I've got potions and revives on the counter. Brother Cuthbert "
+                              "would send you straight to bed, and sometimes he's right."));
+    ::dialog_show(NPC_ALYS, F("Have a look if you need something for the road."));
 }
 
 void orrin() {
-    ::dialog_show(NPC_ORRIN, F("I'm writing a history of the town's weights and measures. I've "
-                               "reached the bushel."));
-    ::dialog_show(NPC_ALDEN, F("How long have you been at the bushel?"));
-    ::dialog_show(NPC_ORRIN, F("Three years. Nobody warned me how deep it goes."));
+    ::dialog_show(NPC_ORRIN, F("I'm writing a history of the town's weights and measures. I'm on "
+                               "the chapter about the bushel."));
+    ::dialog_show(NPC_ALDEN, F("How long have you been working on that chapter?"));
+    ::dialog_show(NPC_ORRIN, F("Three years. I thought a bushel would take a week."));
 }
 
 } // namespace stonehaven
@@ -2445,35 +2349,32 @@ void orrin() {
 namespace trouble_close_to_home {
 
 void report_rat() {
-    ::dialog_show(NPC_ALDEN, F("Bram, I just chased a giant rat out of Eliza's house. I'd never "
-                               "seen anything like it!"));
-    ::dialog_show(NPC_BRAM, F("A giant rat? Then maybe Rook wasn't dreaming about that bat the "
-                              "size of a dog."));
-    ::dialog_show(NPC_BRAM, F("Folks say other creatures are prowling by the old mine, in the "
-                              "clearing southwest of the village."));
-    ::dialog_show(NPC_BRAM, F("I can't leave my post, Alden. Will you go and take a look? Be "
-                              "careful out there."));
-    ::dialog_show(NPC_ALDEN, F("I'll see what's out there."));
+    ::dialog_show(NPC_ALDEN, F("Bram, there was a giant rat in Eliza's house. I got rid of it, "
+                               "but I've never seen one that size."));
+    ::dialog_show(NPC_BRAM, F("So Rook might've seen a giant bat after all. People have seen "
+                              "creatures by the old mine, in the clearing southwest of the "
+                              "village."));
+    ::dialog_show(NPC_BRAM, F("I can't leave the bridge unguarded. Will you go and see what's "
+                              "there?"));
+    ::dialog_show(NPC_ALDEN, F("I'll take the path by the lake."));
 }
 
 void waiting() {
-    ::dialog_show(NPC_BRAM, F("The old mine is in the southwest clearing. Follow the path south "
-                              "of the lake, and watch yourself."));
+    ::dialog_show(NPC_BRAM, F("Follow the path south of the lake to the old mine in the "
+                              "southwest clearing. Be careful when you get there."));
 }
 
 void marking() {
-    ::dialog_show(NPC_ALDEN, F("What in the world...?"));
-    ::dialog_show(NPC_ALDEN, F("I think I'd better tell Bram about this."));
+    ::dialog_show(NPC_ALDEN, F("Did that mark just flash?"));
+    ::dialog_show(NPC_ALDEN, F("I'd better tell Bram what I saw."));
 }
 
 void report() {
-    ::dialog_show(NPC_ALDEN, F("There was a giant bat by the old mine, Bram, and it wasn't "
-                               "alone. They're gone now."));
-    ::dialog_show(NPC_ALDEN, F("There's something else. Strange markings are burned into the "
-                               "ground there."));
-    ::dialog_show(NPC_BRAM, F("Burned markings? I've never seen anything like that. And Garrick "
-                              "should have been back by now."));
-    ::dialog_show(NPC_BRAM, F("You handled yourself well, Alden. Here, you've earned this."));
+    ::dialog_show(NPC_ALDEN, F("There was a giant bat and another giant rat by the mine. I drove "
+                               "them off, then found a mark burned into the ground. It flashed "
+                               "when I got close."));
+    ::dialog_show(NPC_BRAM, F("I've never heard of anything like that. I'm glad you made it "
+                              "back. Here, take this."));
 }
 
 } // namespace trouble_close_to_home
@@ -2481,75 +2382,63 @@ void report() {
 namespace veteran {
 
 void meet() {
-    ::dialog_show(NPC_VOSS, F("Knock next time. Hm. No, you're no thief. They knock too."));
-    ::dialog_show(NPC_ALDEN, F("I was told a soldier lives here. A man who served in the "
-                               "garrison."));
-    ::dialog_show(NPC_VOSS, F("Served. The Old Garrison, at the Keep. Thirty years on that wall, "
-                              "before the town let it go to pigeons."));
-    ::dialog_show(NPC_VOSS, F("They kept me in a bunk at the end of the road and called it a "
-                              "pension. Now what do you want?"));
+    ::dialog_show(NPC_VOSS, F("Knock next time. What do you want?"));
+    ::dialog_show(NPC_ALDEN, F("I heard a soldier from the garrison lived here."));
+    ::dialog_show(NPC_VOSS, F("Used to be a soldier. I spent thirty years on the Keep wall with "
+                              "the Old Garrison. The town gave me this bunk when they closed it "
+                              "down."));
 }
 
 bool challenge() {
-    ::dialog_show(NPC_VOSS, F("I'll tell you what I think. You carry that blade like someone who "
-                              "has been lucky. Luck runs out on the wall."));
-    return ::dialog_ask(NPC_VOSS, F("Let's see what you have without your friends to stand "
-                                    "behind. One duel. No coin, no glory, and I'll stop when you "
-                                    "can't stand. Well?"));
+    ::dialog_show(NPC_VOSS, F("You leave yourself wide open with that blade. Come and see how "
+                              "you do against someone who's had a bit of practice."));
+    return ::dialog_ask(NPC_VOSS, F("Just you and me. No wager, and we'll stop as soon as one of "
+                                    "us can't stand. Ready?"));
 }
 
 bool rematch() {
-    return ::dialog_ask(NPC_VOSS, F("Back for another? Same terms: just you and me, and nothing "
-                                    "at stake but your pride."));
+    return ::dialog_ask(NPC_VOSS, F("Ready to try again? Same terms as before, just you and me."));
 }
 
 void accept() {
-    ::dialog_show(NPC_ALDEN, F("One duel."));
-    ::dialog_show(NPC_VOSS, F("Good. Draw when you're ready. I'll go easy on you for the first "
-                              "moment."));
+    ::dialog_show(NPC_ALDEN, F("I'm ready."));
+    ::dialog_show(NPC_VOSS, F("Draw when you're ready."));
 }
 
 void decline() {
-    ::dialog_show(NPC_VOSS, F("Hm. Walk about a little. Come back when your legs stop asking "
-                              "questions."));
+    ::dialog_show(NPC_VOSS, F("Come back when you feel ready for a fight."));
 }
 
 void lost() {
-    ::dialog_show(NPC_VOSS, F("Up. You did well to last that long. Nobody's hurt who can't get "
-                              "up."));
-    ::dialog_show(NPC_VOSS, F("You stand too far away from your enemy and too close to your "
-                              "friends. Think about that."));
+    ::dialog_show(NPC_VOSS, F("Up you get. You held out longer than I expected."));
+    ::dialog_show(NPC_VOSS, F("You stand too far from your enemy when you're on your own. Close "
+                              "the gap and make them move."));
 }
 
 void won() {
-    ::dialog_show(NPC_VOSS, F("Ha! Well fought. You've the legs and you've the nerve, which is "
-                              "most of it."));
-    ::dialog_show(NPC_VOSS, F("I haven't been put down in ten years. That was a good lesson, and "
-                              "I'm glad it was you who gave it."));
+    ::dialog_show(NPC_VOSS, F("Well fought. I haven't been knocked down in ten years."));
+    ::dialog_show(NPC_VOSS, F("Show me how you got past my guard sometime, will you?"));
 }
 
 void home() {
-    ::dialog_show(NPC_VOSS, F("Back for another look at the old man? Hm. I haven't stopped "
-                              "thinking of that last exchange."));
+    ::dialog_show(NPC_VOSS, F("I've been thinking about that last exchange. You fought well."));
 }
 
 bool join_offer() {
-    return ::dialog_ask(NPC_VOSS, F("This bunk was never a home. Take an old soldier along, and "
-                                    "I'll show you what thirty years on a wall teaches."));
+    return ::dialog_ask(NPC_VOSS, F("I could do with some time away from this bunk. Want an old "
+                                    "soldier along?"));
 }
 
 void join_full() {
-    ::dialog_show(NPC_VOSS, F("I'd march with you, but you have a full company. Come find me "
-                              "when there's a place."));
+    ::dialog_show(NPC_VOSS, F("You've got a full party. I'll be here if a place opens."));
 }
 
 void join_yes() {
-    ::dialog_show(NPC_VOSS, F("Let me fetch my kit. It's still in good order. I've kept it that "
-                              "way for thirty years."));
+    ::dialog_show(NPC_VOSS, F("Let me get my kit. It's been ready for thirty years."));
 }
 
 void join_no() {
-    ::dialog_show(NPC_VOSS, F("Hm. As you like. I'll be here, polishing the same sword."));
+    ::dialog_show(NPC_VOSS, F("All right. I've got a sword to sharpen anyway."));
 }
 
 } // namespace veteran
@@ -2589,13 +2478,13 @@ void willa_creatures() {
 }
 
 void hamlin() {
-    ::dialog_show(NPC_HAMLIN, F("The river's running high. With nobody allowed over the bridge, "
-                                "the fish have the far bank all to themselves."));
+    ::dialog_show(NPC_HAMLIN, F("The river's running high. I'd fish from the far bank, but "
+                                "Bram's closed the bridge."));
 }
 
 void hamlin_open() {
-    ::dialog_show(NPC_HAMLIN, F("So Bram's opened the bridge. The fish were getting used to "
-                                "having the far bank to themselves."));
+    ::dialog_show(NPC_HAMLIN, F("Now that the bridge is open, I can get back to my fishing spot "
+                                "on the far bank."));
 }
 
 void petra() {

@@ -2,16 +2,16 @@
 The Fifth Seal
 
 # home
-The fifth seal is under the old mine west of home. Sella tends the lights there. I'll ask her by the village lake. For a shortcut home, follow the north road out of Stonehaven and help Tamsin build her bridge.
+I learned the fifth seal is under the old mine west of home. Sella tends the torches and should be by the village lake. For a shorter way home, I can follow the north road out of Stonehaven and help Tamsin build her bridge.
 
 # home_bridge
-The fifth seal is under the old mine west of home. From the bridge, follow the road west and turn north at the fork. Sella tends the mine lights. I should ask her by the village lake.
+The fifth seal is under the old mine west of home. From Tamsin's bridge, I should follow the road west and turn north at the fork. I can ask Sella about the mine torches by the village lake.
 
 # lights
-Sella says the miners hid a stair behind the right-hand torch at the old mine. The clearing is west of the village. Malrec may already be on his way.
+Sella told me there's a hidden stair behind the right-hand torch at the old mine west of the village. I need to get down there before Malrec finds the seal.
 
 # found
-The right torch was a handle. Sella showed me the stairs down to the deeper workings. Somewhere below us is the last seal.
+Sella showed me how the right torch opens a stair into the deeper workings. I should follow it down to the fifth seal.
 
 # lake
 Find Sella by the village lake
@@ -27,60 +27,48 @@ ALDEN: The same one?
 ROOK: Well, I didn't get its name the first time.
 
 ## maren
-MAREN: I've got slime in the storeroom. Take all the time you like. I'm in no hurry to go back in there.
+MAREN: There's slime in the storeroom, so I've moved the stock out here. What do you need?
 
 ## eliza
-ELIZA: I've nailed my bedroom window shut.
-
-ALDEN: Another rat?
-
-ELIZA: No. This one knocked.
+ELIZA: I've nailed my bedroom window shut. I heard something scratching at it last night, and one giant rat was enough for me.
 
 ## willa
-WILLA: I did it! I got up before the sun and followed that lantern all the way to the mine.
-
-ALDEN: Who was carrying it?
-
-WILLA: Sella. She caught me following her and made me carry it back. She's down by the lake.
+WILLA: I followed that lantern before dawn and found out who's been keeping the torches lit. It was Sella. She's down by the lake now.
 
 ## watch
 SELLA: Bram says you're looking for a way under the old mine.
 
 ALDEN: I thought the miners closed it.
 
-SELLA: They did. Things kept coming up at the end of the shift that hadn't gone down at the start.
+SELLA: They did. At the end of a shift, things started coming up that nobody had seen go down.
 
-SELLA: My first morning on watch, they gave me a spear, a flask of oil, and two orders. Keep the road clear. Keep both lights burning.
+SELLA: On my first morning on watch, they gave me a spear and a flask of oil. They told me to keep the road clear and both torches lit.
 
 ALDEN: What happens if one goes out?
 
 SELLA: Well, lad, I'm eighty-three. Shall we find out?
 
-SELLA: Meet me at the mine, west of the village. Try the torch on the right.
+SELLA: Meet me at the mine west of the village. Give the torch on the right a tug.
 
 ## hint
 SELLA: The one on the right, lad. Give it a good tug.
 
 ## shortcut
-SELLA: There you are. I've been keeping an eye on that light since I saw the grass burn.
+SELLA: I've been watching the mine since the grass burned. I thought someone might come looking for the way down.
 
-ALDEN: Is there a way down?
+ALDEN: Can you show me?
 
 SELLA: Stand back a bit.
 
 ## latch
-SELLA: Lift the torch out of its bracket, and there's your catch.
+SELLA: Lift the torch out of its bracket and you'll find the catch.
 
-ALDEN: Stairs! How far down do they go?
+ALDEN: How far down do the stairs go?
 
-SELLA: Far enough that Bram was a boy when I sent him down for a look.
-
-ALDEN: How long was he down there?
-
-SELLA: About six seconds.
+SELLA: I sent Bram down for a look when he was a boy. He was back in about six seconds.
 
 ## below
-SELLA: Mind the first step. The rest of them aren't much better.
+SELLA: Watch your footing. The steps are narrow.
 
 # stair
 A narrow stair descends into the old workings. A cold draft stirs the lamp below.

@@ -2,31 +2,31 @@
 A Shorter Road
 
 # offer
-Tamsin is building a bridge home. Follow the north road out of Stonehaven, then follow the bend west. From the village, take the east fork below Bram and ring the bell.
+Tamsin is building a bridge that could get me home faster. From Stonehaven, I should take the north road and follow the bend west. From the village, I can take the east fork below Bram and ring the work bell.
 
 # timber
-Two giant beetles have taken over the timber stack just east of Tamsin. I need to clear them out before we can move the runners.
+I need to clear two giant beetles from the timber stack just east of Tamsin before we can move the runners.
 
 # yard
-Push the two logs toward the gap between them. Stand behind each and press A until both ends sit on the white marks. The lever by the river resets both.
+I need to push both logs toward the gap between them. Stand behind each one and press A until both ends are on the white marks. The lever west of the logs resets them.
 
 # ready
-Both runners are in place. Tamsin can row me across with the hauling line. I can ring the bell on the west bank to call her back.
+I've lined up both runners. Tamsin can row me across with the hauling line. If I need a ride back, I can ring the bell on the west bank.
 
 # line
-Take the line around the stone post on the west bank. Then turn the windlass beside it to draw the bridge across.
+I need to loop the line around the stone post on the west bank, then turn the windlass beside it to pull the bridge across.
 
 # hauling
-One pull on the windlass for each section of deck. Tamsin is waiting to pin the last plank.
+Each pull on the windlass brings another section of the bridge across. I need to keep going until Tamsin can pin the last plank.
 
 # across
-The deck is across! Tamsin wants a word on the village side.
+We've pulled the bridge across. I should speak to Tamsin on the village side.
 
 # done
-The bridge is open both ways. The road west joins the village road just south of Bram. Tamsin keeps her tools at the boatwright's in Stonehaven.
+Tamsin and I finished the bridge. The road west joins the village road just south of Bram. I can find Tamsin at the boatwright's in Stonehaven.
 
 # find
-Find Tamsin north of Stonehaven
+Find Tamsin at the crossing
 
 # clear
 Clear the timber stack
@@ -59,52 +59,44 @@ West to the village. Follow the road east to Stonehaven. For Venlor, turn north 
 Bridge works. Ask Tamsin by the east landing. No swimming. That means you, Pell.
 
 ## pell
-PELL: I got the council to pay for my sister's bridge.
-
-ALDEN: How?
-
-PELL: Took a councilman on my rounds. He voted yes on the way out. On the way back he voted yes twice.
+PELL: The council agreed to pay for my sister's bridge after I took one of them on my rounds. By the time we got back, he was asking when we could start.
 
 ## offer_job
-TAMSIN: Village? See that bit of road across the water?
+TAMSIN: Are you heading for the village? That road on the far bank leads straight there.
 
-ALDEN: I can almost see Bram from here.
+ALDEN: I could use a quicker way home. How far along is the bridge?
 
-TAMSIN: Walk the long way and he'll have a beard by the time you get there.
-
-TAMSIN?: Give me a hand and we'll be across by supper. What do you say?
+TAMSIN?: The crew's ready, and we've got the timber. If you give us a hand, we can get you across by supper. What do you say?
 
 ## bell
-TAMSIN: You rang?
+TAMSIN: I heard the bell. Do you need to get across?
 
-ALDEN: That was quick.
+ALDEN: I thought I'd see how the bridge was coming along.
 
-TAMSIN: I've had two springs to practice.
-
-TAMSIN?: Want to help build the bridge? I'll row you over to the yard.
+TAMSIN?: We've got the timber ready on the other side. Want to help? I'll row you to the yard.
 
 ## decline
-TAMSIN: I'll be here. At this rate, so will my grandchildren.
+TAMSIN: All right. I'll keep the boat here in case you need it.
 
 ## bugs
-TAMSIN: First, get those beetles off the stack just east of here. I've got enough holes in my timber.
+TAMSIN: First we need to get those beetles off the timber stack just east of here.
 
-TAMSIN: Then roll the two logs toward each other onto the white marks. The lever just west of the logs rolls them back.
+TAMSIN: Then push the logs toward each other until their ends are on the white marks. The lever just west of the logs rolls them back if you need to try again.
 
 ## early
-TAMSIN: You got rid of the beetles! Good. I was running out of things to throw at them.
+TAMSIN: Thanks for clearing the beetles. We can get to the timber now.
 
 ## instructions
-TAMSIN: Push the top log south and the bottom one north. Line both up with the white marks. The lever by the sign resets them.
+TAMSIN: Push the top log south and the bottom one north until both ends line up with the white marks. The lever by the sign resets both logs.
 
 ## wrong
-TAMSIN: Other side! Push toward the middle.
+TAMSIN: Try the other side. Push it toward the middle.
 
 ## first
-TAMSIN: Straight as a die. Now the other one.
+TAMSIN: That one's lined up. Now do the other one.
 
 ## second
-TAMSIN: That's both! Come down to the landing. I'll get the boat.
+TAMSIN: Both runners are ready. Meet me down at the landing and I'll get the boat.
 
 # reset
 The runners roll back to the ends of the yard.
@@ -151,34 +143,34 @@ One more turn. The far end is almost within reach.
 ## last
 TAMSIN: HOLD IT!
 
-ALDEN: Was that the loud one?
+ALDEN: Is it lined up?
 
-TAMSIN: No. That's perfect. Pin it there!
+TAMSIN: Yes. Pin it there!
 
 ## inspect
-TAMSIN: That's half a day's walk down to six steps.
+TAMSIN: I used to watch Pell take the long way round every morning. This'll save him half a day's walk.
 
-ALDEN: Seven.
+ALDEN: Can people start using it today?
 
-TAMSIN: Pell takes longer strides.
+TAMSIN: Yes. The crew will clear the tools, and we're done.
 
 ## recruit
-TAMSIN: My brother's going to walk this road alone tomorrow. I'd like a word with whatever's been leaving those tracks.
+TAMSIN: My brother's taking this road alone tomorrow. I've seen tracks along his route, and I'd like to find out what's leaving them.
 
-ALDEN: Can you fight?
+ALDEN: Can you handle yourself if we run into one of those creatures?
 
-TAMSIN: Ever tried to get between two boats in a swell? I can keep my feet.
+TAMSIN: I've spent years keeping my feet on wet decks. I can handle a boat hook, too.
 
 TAMSIN?: Room for a boatwright?
 
 ## again
-TAMSIN?: My boat's tied up and my boots are on. Shall we go?
+TAMSIN?: The boat's tied up. Shall we go?
 
 ## full
-TAMSIN: Full up, eh? Come find me outside the boatwright's in Stonehaven when you've got room.
+TAMSIN: You've got a full party. Look for me outside the boatwright's in Stonehaven when you've got room.
 
 ## stay
-TAMSIN: I'll be outside the boatwright's in Stonehaven. Mind the wet paint.
+TAMSIN: I'll be outside the boatwright's in Stonehaven if you need me.
 
 ## join
 TAMSIN: I'll bring the hook.

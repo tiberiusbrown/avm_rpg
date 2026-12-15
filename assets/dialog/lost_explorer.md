@@ -2,16 +2,16 @@
 The Lost Explorer
 
 # summary_start
-Nessa's friend Jory crossed the southern bridge before the creatures appeared, and never came back. He spoke of fallen stones south of the river.
+Nessa asked me to find her friend Jory. He crossed the bridge before the creatures appeared. He was looking for fallen stones south of the river, off the road to the old watchtower.
 
 # summary_freed
-I opened the cell that Jory was shut in, under the fallen stones.
+I've opened Jory's cell under the fallen stones. I should talk to him before I leave.
 
 # summary_found
-Jory is out of the cell and safe. Nessa should hear of it.
+I got Jory out of the cell. I should tell Nessa he's safe.
 
 # summary_done
-I found Jory shut in a cell under the fallen stones and let him out. Nessa knows that he is safe.
+I freed Jory from a cell under the fallen stones and told Nessa he's safe.
 
 # objective_find
 Find Jory
@@ -23,71 +23,67 @@ Speak with Jory
 Tell Nessa
 
 ## barn
-NESSA: Oh! Forgive me. I can't stand still today.
+NESSA: Oh, Alden. Have you got a moment?
 
 ## call
-NESSA: Wait! Please, wait a moment!
+NESSA: Alden! Can I speak to you?
 
 ## returned
-NESSA: You went south of the river and came back safe. You might be just who I need.
+NESSA: I'm glad you made it back from across the river. I need your help.
 
 ## request
-NESSA: My friend Jory is an adventurer. He's always off exploring around the village.
+NESSA: My friend Jory went exploring across the bridge before the creatures appeared. He should've been back by now.
 
-NESSA: He crossed the southern bridge before the creatures started to appear, and he hasn't come back.
+ALDEN: Do you know where he was going?
 
-NESSA: Will you find him? Please.
+NESSA: He talked about some fallen stones south of the river, off the road to the old watchtower. Will you look for him?
 
-ALDEN: I'll find him.
-
-NESSA: Thank you. He talked about some fallen stones south of the river, not far from the road to the old watchtower.
+ALDEN: I'll find him, Nessa.
 
 ## waiting
-NESSA: Any sign of Jory? He talked about fallen stones south of the river.
+NESSA: Have you found Jory? He was looking for fallen stones off the road to the old watchtower.
 
 ## report
-ALDEN: I found Jory. He was shut in a cell under those fallen stones, but he's safe now.
+ALDEN: I found Jory in a cell under those fallen stones. He's out and he's safe.
 
-NESSA: He's alive! Oh, thank you. I've hardly slept.
+NESSA: Oh, thank goodness. I was beginning to think I'd never see him again.
 
-NESSA: Here. It isn't much, but you've earned it.
+NESSA: Here, take this. I'm glad I asked you to go.
 
 ## farewell
-NESSA: Jory's safe, and that's what matters. Thank you again.
+NESSA: I'll sleep better now that I know Jory's safe.
 
 ## bars
-JORY: Hello? Someone's there! I'm Jory. The bars came down behind me.
+JORY: Is someone there? I'm Jory. The bars dropped behind me.
 
-JORY: Those nine plates must work them. I couldn't try them from in here.
+JORY: I think those nine plates open the cell, but I can't reach them from in here.
 
 ## freed
-JORY: The bars! You've done it! Hold on, I'm coming out.
+JORY: The bars are up! I'm coming out.
 
 ## thanks
-JORY: I thought I'd grow old in that cell. Thank you. I'm Jory.
+JORY: Thanks. I was starting to wonder if anyone would find me down here.
 
-ALDEN: I'm Alden. Nessa sent me to find you.
+ALDEN: I'm Alden. Nessa sent me. Are you all right?
 
-JORY: Nessa! Of course she did. I came down to map this place, and the gate dropped behind me.
+JORY: A bit stiff, that's all. I came down to map the hall, and I didn't see the trap until it was too late.
 
-JORY: There's a chest in the cell. Take what's in it; you've earned it.
-
-JORY: You got past the stones, the spiders, and that light. You're a far better adventurer than I am.
+JORY: You can have what's in the chest in the cell. After the stones, the spiders, and that beam of light, I'm just glad you made it this far.
 
 ## offer
-JORY?: I'm handy with a bow, and quick on my feet. Will you let me come with you?
+JORY?: I'm quick on my feet and handy with a bow. Would you like some company?
 
 ## full
-JORY: I'd travel with you, but your company is full. Find me at home if a place opens.
+JORY: You've already got a full party. You can find me at home if you need me.
 
 ## join
-JORY: Wonderful. Lead the way, and I'll watch your back.
+JORY: Lead the way. I'll watch your back.
 
 ## decline
-JORY: I understand. I'll head home to the village. Come find me if you change your mind.
+JORY: I'll head home to the village, then. Stop by anytime.
 
 ## leaving
-JORY: Go on. I know the way out now. Come see me at home.
+JORY: I know the way out now. I'll see you back in the village.
 
 ## home
-JORY: Good to see you! I've had enough of cells, but not of exploring.
+JORY: Good to see you, Alden. Where are you headed next?

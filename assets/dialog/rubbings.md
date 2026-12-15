@@ -2,13 +2,13 @@
 Rubbings
 
 # summary_start
-Edda, the archivist of Stonehaven, cannot judge the burned marks from a description. She gave me paper and charcoal to copy four of them: by the ruin, by the great oak in the lowlands, on the quarry's terrace, and in the meadow north of town.
+Edda gave me paper and charcoal to copy four marks: at the ruin by the watchtower, by the great oak in the southern lowlands, on the terrace above the quarry's river, and in the meadow east of the road north of Stonehaven.
 
 # summary_shown
-Edda laid the four copies against her register of wards, and every ring in them is broken. She says the hand is a scribe's, and sent me to Brother Anselm in the abbey's scriptorium.
+Edda compared my copies with the Register of Wards. Someone broke all four seals, and she recognized the pen stroke from the abbey. I should take the copies to Brother Anselm in the abbey library.
 
 # summary_done
-Brother Anselm recognized the hand that broke the seals. He suspects someone called Malrec.
+Brother Anselm recognized the pen stroke on the broken seals. He suspects a former pupil named Malrec.
 
 # objective_copy
 Copy the four marks
@@ -20,99 +20,95 @@ Show Edda the copies
 Take the copies to Anselm
 
 ## greeting
-EDDA: Quiet, please. Hm. You smell of smoke and a long road. What brings a traveler to the Archive?
+EDDA: Welcome to the Archive. Can I help you find something?
 
-ALDEN: I'm looking for anyone who can tell me what the burned marks in the ground are. Rings, a pointed figure, small symbols. Creatures step out of them.
+ALDEN: I'm trying to find out what the burned marks mean. There are rings around a pointed shape, and I think they might have something to do with the creatures people have been seeing.
 
 ## offer
-EDDA: Marks. Yes. The Register of Wards has drawings like that, though the damp has eaten most of them. I can't judge a ring from a description, though. A ring drawn a hair off is another ring.
+EDDA: The Register of Wards has drawings that sound like what you've seen. There are several kinds, so I'll need to see how each one is drawn.
 
-EDDA?: I have paper and charcoal. Press the paper to a burn and rub, the way you would copy a gravestone. Four marks, no fewer; one alone proves nothing. Will you bring me copies?
+EDDA: I've got paper and charcoal. Stand on a mark, lay the paper flat over it, and rub the charcoal across the paper to make a copy.
+
+EDDA?: If you bring me copies of all four marks, I can compare them with the drawings. Will you do that?
 
 ## accept
-ALDEN: I'll bring you copies.
+ALDEN: I'll bring you the copies.
 
-EDDA: Good. You know the one in the ruin by the watchtower. Look for the others by the great oak in the southern lowlands, on the terrace above the quarry's river, and in the meadow east of the road, north of town.
+EDDA: Start wherever you like. There's a mark in the ruin by the watchtower, one by the great oak in the southern lowlands, and one on the terrace above the quarry's river.
 
-EDDA: Stand on a burn, lay the paper flat and rub until the charcoal takes. Keep your shadow off it. And be careful: whatever burned those has not finished with them.
+EDDA: The last is in the meadow east of the road, north of town. Be careful near the marks. There may still be creatures about.
 
 ## decline
-EDDA: Then you will go on guessing. Come back when you want an answer more than you want a rest.
+EDDA: All right. I'll keep the paper and charcoal here if you decide to go.
 
 ## waiting
-EDDA: Four copies, mind: the ruin, the great oak, the quarry's terrace and the meadow north of here. Copies, not memories.
+EDDA: Look for the four marks in the ruin by the watchtower, by the great oak in the southern lowlands, on the quarry's terrace, and in the meadow north of town.
 
 ## reading
-ALDEN: I have all four.
+ALDEN: I've brought all four copies.
 
-EDDA: Let me see. Hm. Hold the corner while I fetch the register.
+EDDA: Let's lay them next to the drawing in the register. See the ring around that pointed shape? It's part of an old seal that keeps monsters out of our world.
 
-EDDA: These are seals. Old magic, meant to keep monsters out of our world.
+EDDA: Someone broke the ring in the same place on all four seals. I recognize the way they turned the pen, too. They teach that stroke at the abbey.
 
-ALDEN: They don't seem to be working very well.
+ALDEN: Is there someone there who could tell us who wrote it?
 
-EDDA: Someone has broken every one of them.
-
-ALDEN: Can you tell who?
-
-EDDA: Someone who learned to write at the abbey. I'd recognize that flourish anywhere.
-
-EDDA: Take these to Brother Anselm, in the abbey's scriptorium, and tell him I sent you. He keeps the abbey's own register.
+EDDA: Take the copies to Brother Anselm in the abbey library. He keeps their own register and may recognize the writing.
 
 ## farewell
-EDDA: Brother Anselm will know more of that stroke than I do. Hm. Come and tell me what he says.
+EDDA: Take the copies to Anselm in the abbey library. I'd like to hear what he makes of them.
 
 ## rub_east
-ALDEN: Rings and a pointed figure, burned into the meadow. Time to record this marking.
+ALDEN: The grass is burned all the way around the ring.
 
 ## rub_oak
-ALDEN: Another one, right under the great oak. I'd better get the rubbing for this marking.
+ALDEN: The burn goes right up to the oak.
 
 ## rub_quarry
-ALDEN: The burn has cracked the quarry stone. Time to take a careful rubbing of this marking.
+ALDEN: The burn has cracked the stone beneath it.
 
 ## rub_ruins
-ALDEN: An older ring is carved under the burn. Edda will want both in the rubbing.
+ALDEN: There's an older ring carved into the stone under the burn. I'll copy both so Edda can see the difference.
 
 ## rubbed_all
-ALDEN: That makes four. Edda will want to see these.
+ALDEN: That's all four. I can take them back to Edda now.
 
 ## anselm_reads
-ALDEN: Brother Anselm, Edda of Stonehaven sent me. She says you keep the abbey's register, and that you will know a stroke when you see it.
+ALDEN: Brother Anselm, Edda at the Stonehaven Archive sent me. She thought you might recognize the writing on these copies.
 
-ANSELM: Edda? I have not heard that name in years. Hm. Show me.
+ANSELM: Edda? I haven't heard from her in years. Let me see what you've brought.
 
-ANSELM: Rings, and a pointed figure, and each ring broken in the same place.
+ANSELM: See how the line turns here without lifting off the paper? We teach our young monks to turn the pen that way when they finish a border.
 
-ANSELM: This is no scrawl. The stroke that closes each ring is how we teach novices to finish a border: turn the pen, and never lift it. Whoever broke these learned to write in this house.
+ANSELM: Whoever broke these seals must have studied here.
 
 ## anselm_asks
-ALDEN: Who?
+ALDEN: Do you have someone in mind?
 
-ANSELM: I have a very good idea. Father Oswin ought to see these.
+ANSELM: I do. Father Oswin should see these first.
 
-ANSELM: Here, for your trouble.
+ANSELM: Before we go, take this. You've come a long way to bring us these copies.
 
 ## anselm_thanks
-ANSELM: Thank you, traveler. You've saved me a very long walk.
+ANSELM: I'm glad Edda sent you to us.
 
 ## copies_taken
-ANSELM: Come along. Let's show the abbot.
+ANSELM: Come with me. We should show these to Father Oswin.
 
-ALDEN: Where do we find him?
+ALDEN: Where can we find him?
 
-ANSELM: At the church door. This way.
+ANSELM: At the church door. It's just across the court.
 
 ## copies_arrive
-ANSELM: Father Abbot, I believe we have a problem.
+ANSELM: Father Oswin, could you look at these copies?
 
-OSWIN: Is it the bees again?
+OSWIN: Of course. Where did they come from?
 
 ## copies_read
 ANSELM: Malrec.
 
 ## copies_charge
-OSWIN: Oh, dear. I was rather hoping it was the bees.
+OSWIN: I was afraid we'd hear from him again.
 
 ## anselm_after
-ANSELM: Malrec was one of my pupils. I wish he'd stuck to copying books. Talk to Father Oswin at the church door.
+ANSELM: Malrec was one of my pupils. Talk to Father Oswin at the church door. He'll tell you what happened.

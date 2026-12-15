@@ -2,19 +2,19 @@
 The Briar Queen
 
 # summary_start
-Something has been eating the apples of the orchard in the east meadow, and its ladder, and for an afternoon Tessa's brother-in-law. I said I would go in and have it out with whatever it is.
+Something in Tessa's orchard has been eating her apples and even got hold of her ladder. I should look in the east meadow past the bridge works.
 
 # summary_clear
-A giant spider and a pair of mushrooms held Tessa's orchard. I drove them out of the trees. Tessa is waiting at the gate to say her piece.
+I drove a giant spider and two mushrooms out of Tessa's orchard. I should speak to Tessa at the gate.
 
 # summary_done
-I cleared a giant spider and two mushrooms out of Tessa's orchard in the east meadow. She gave me her rosette from the orchard show.
+I cleared the creatures out of Tessa's orchard in the east meadow. She gave me her rosette from the orchard show.
 
 # objective_orchard
-Go into the orchard in the east meadow
+Investigate Tessa's orchard
 
 # objective_report
-Speak with Tessa at the orchard gate
+Meet Tessa at the gate
 
 # tessas_rosette
 You received Tessa's Rosette!
@@ -23,11 +23,9 @@ You received Tessa's Rosette!
 You received a Wolf Fang!
 
 ## rumor
-LOWEN: Tessa's orchard, out in the east meadow past the bridge works, has lost its apples. And its ladder.
+LOWEN: Something's been eating the apples in Tessa's orchard, out in the east meadow past the bridge works. It even took her ladder and stranded her brother-in-law in a tree for an afternoon.
 
-LOWEN: And, for an afternoon, her brother-in-law. Whatever took them has a lot of legs and no manners.
-
-LOWEN?: Will you go and have a look? Tessa has a pruning hook, and she is running out of ladders.
+LOWEN?: He's down now, but Tessa still can't go in safely. Will you see what you can do?
 
 ## rumor_accept
 ALDEN: I'll go and look.
@@ -35,74 +33,72 @@ ALDEN: I'll go and look.
 LOWEN: Follow the road past the bridge works. The orchard is behind a fence, a little way off the road.
 
 ## rumor_decline
-LOWEN: I'll tell the sheep. They're the only ones who listen.
+LOWEN: All right. I'll tell Tessa to keep clear of the trees.
 
 ## rumor_waiting
-LOWEN: Tessa's orchard is out in the east meadow, past the bridge works. Look for the fence, and whatever apples are left.
+LOWEN: The orchard is behind a fence in the east meadow, past the bridge works.
 
 ## fang
-LOWEN: Tessa's brother-in-law is out of the tree and into a bad mood, and the orchard has its apples back. That's your doing.
+LOWEN: Tessa can get to her apples again. Her brother-in-law says he'll pick the low branches from now on.
 
-LOWEN: Here. A wolf's fang. It was my father's, and it has never once been useful on a sheep.
+LOWEN: Take this wolf's fang. It was my father's. I think you'll find more use for it than I have.
 
 ## horn
-LOWEN: There's a ram's horn lying by the gate of the upper meadow, east of the road. Nobody wants it. The ram least of all.
+LOWEN: There's a ram's horn lying in the grass by the gate of the upper meadow, east of the road.
 
 ## complaint
-TESSA: Something is eating my apples. And my ladder. And, briefly, my brother-in-law.
+TESSA: Something's been eating the apples, and it pulled my ladder out from under my brother-in-law. He's all right, but he won't go near the trees now.
 
-TESSA: He's fine. He's insulted.
-
-TESSA: It lives in the old trees at the back. It drops out of the branches, and it chews.
+TESSA: It drops out of the branches of the old trees at the back. I haven't been able to get close enough to see what it is.
 
 ## ask
-TESSA?: Will you go in and have it out with it? I'll keep the gate.
+TESSA?: Would you go in and see if you can drive it off? I'll keep watch at the gate.
 
 ## accept
 ALDEN: I'll go in.
 
-TESSA: Mind the branches. And my ladder, if you find it. It's the long one.
+TESSA: Watch the branches overhead. That's where it came from last time.
 
 ## decline
-TESSA: Take your time. It'll still be eating when you get back.
+TESSA: I'll wait at the gate. I can't send anybody else under those trees.
 
 ## waiting
-TESSA: Whatever it is, it's still in the trees at the back. I'll keep the gate.
+TESSA: It's still in the old trees at the back. I'll keep watch here.
 
 ## fall
 TESSA: Above you!
 
 ## mushrooms
-TESSA: Those mushrooms weren't there yesterday. I'd swear it on my pruning hook.
+TESSA: I knew something was in the trees, but I hadn't seen those mushrooms before.
 
 ## reward
-TESSA: It's gone. The apples are still here, mostly, and so is the gate.
+TESSA: Thanks. I can get back to the trees now and see how many apples we have left.
 
-TESSA: Take this. It's the rosette from the orchard show, the year I won it. My brother-in-law says it was a pity vote.
+TESSA: Take this rosette. I won it at the orchard show. It's the best thing I've got to give you.
 
 ## thanks
-TESSA: The trees are quiet. I can hear them thinking about apples.
+TESSA: I was able to pick a whole basket of apples this morning.
 
 ## armor_offer
-TESSA?: My old work coat hangs on the rack, a thorn-cut leather one that nothing has bitten through. It's 48 G, and it's yours if you like.
+TESSA?: My old thorn-cut leather work coat is on the rack. It held up through years of pruning. Would you like it for 48 G?
 
 ## armor_sold
-TESSA: There. It knows what a bite feels like, and it has opinions.
+TESSA: There you are. Fasten it all the way up when you go into the brush.
 
 ## armor_short
-TESSA: Come back with 48 G. The coat will wait, and so will I.
+TESSA: I need 48 G for the coat. I'll keep it on the rack.
 
 ## armor_declined
 TESSA: It's on the rack when you want it.
 
 ## recruit_offer
-TESSA?: I know a sick tree from a hungry one, and I'm tired of being the one who stays at the gate. Shall I come along?
+TESSA?: The orchard's safe, and I'm tired of standing at the gate. Could you use someone who knows how to swing a pruning hook?
 
 ## recruit_join
-TESSA: Good. I'll bring the hook. Don't stand under any branches.
+TESSA: I'll bring the hook. Let me fetch it.
 
 ## recruit_full
-TESSA: I'd come, but your party is full. I'll be here by the gate. Ask again when there's a place.
+TESSA: Looks like your party's full. You can find me here at the gate.
 
 ## recruit_decline
-TESSA: Then I'll be here by the gate, with the hook, and the apples.
+TESSA: All right. I'll be here looking after the orchard.

@@ -8,19 +8,19 @@ Malrec is still looking for the fifth seal. Anselm sent me to Edda at the Stoneh
 Ask Edda for the map
 
 # start
-Edda has unlocked the Archive vault. The map of the five seals should be in the long case behind the stacks.
+Edda unlocked the Archive vault for me. I should look in the long case against the back wall, behind the stacks.
 
 # missing
-The case held a receipt. Iven signed for the map when the Archive roof leaked. He works in the tollkeeper's office, northeast of the Keep.
+I found a receipt in the empty case. Iven moved the map to the cellar under the Keep after the Archive roof leaked. I can find him at the tollkeeper's office northeast of the Keep.
 
 # below
-Iven gave me the key to the undercroft. The locked door is in the east wing of the Keep. The map is in the old storeroom beyond the gates and floor traps.
+Iven gave me the cellar key. The door is behind the armory counter in the Keep's east wing. The map is in the storeroom past the gates and floor spikes.
 
 # carrying
-The map is dry, and the ink is clear. I should take it back to Edda at the Archive.
+I found the map intact in the storeroom. I should bring it back to Edda at the Archive.
 
 # done
-The fifth seal lies beneath the clearing by the old mine near home. Malrec already tried to reach it. Edda says Tamsin is working on a crossing north of Stonehaven.
+I learned the fifth seal is under the clearing by the old mine near home. Malrec has already tried to reach it. Edda pointed me toward Tamsin's bridge works north of Stonehaven.
 
 # vault
 Search the Archive vault
@@ -32,7 +32,7 @@ Find Iven at the toll office
 Enter the Keep's east armory
 
 # gates
-Wedge both gates
+Hold both gates open
 
 # creatures
 Clear the storeroom
@@ -47,39 +47,37 @@ Bring the map to Edda
 Locked.
 
 # instructions
-When the bars rise, the stone lights up. Push it north. Cross the spikes just after they sink. If you lose a boot, see the quartermaster.
+The stone lights up when the bars rise. Push it north while the gate is open. Cross the spikes just after they sink.
 
 ## unlock
-EDDA: Here we are. The vault's open. Straight through the arch behind me, then the door between the lamps.
+EDDA: I've unlocked the vault. Go through the arch behind me and look for the door between the lamps.
 
-EDDA: The long case against the back wall. Clean hands, please.
+EDDA: The map should be in the long case against the back wall.
 
 ## receipt
-ALDEN: It's empty. Wait, there's a slip of paper.
+ALDEN: The case is empty, but there's a receipt inside.
 
-ALDEN: "One map, five seals. Removed to the Keep's undercroft on account of rain. Received by Iven, Quartermaster."
+ALDEN: "Map of the five seals. Moved to the cellar under the Keep after the roof leaked. Received by Iven, Quartermaster."
 
-ALDEN: "Condition on receipt: slightly damp."
+ALDEN: The receipt says it was already a little damp. I hope it's still readable.
 
 ## empty
 ALDEN: Just the mark where the paper lay.
 
 ## lead
-EDDA: Oh, that leak. We had a bucket under it for so long someone gave it a shelf number.
-
-EDDA: Iven minds the tollkeeper's office now. Northeast of the Keep.
+EDDA: I remember that leak. Iven must have moved the map to keep it dry. He's at the tollkeeper's office northeast of the Keep.
 
 ## greeting
-IVEN: If you're here about the toll, you'll want Dara. If you've paid it and want proof, you've come to the right man.
+IVEN: If you need to pay the toll, speak with Dara. I keep the records here.
 
 ## request
 ALDEN: Did you move a map of the five seals to the Keep?
 
-IVEN: I might have. Have you got a receipt?
+IVEN: I moved quite a few things when the roof leaked. Have you got the receipt?
 
-ALDEN: Yes.
+ALDEN: It was in the case at the Archive.
 
-IVEN: Oh, splendid. Nobody ever does.
+IVEN: Right, I remember this one. It's in the old storeroom.
 
 ## boots
 VOSS: While you're looking, Iven, you owe me a pair of boots.
@@ -93,58 +91,44 @@ IVEN: And the right?
 VOSS: You're wearing it.
 
 ## key
-IVEN: Here. The key to the undercroft. Enter the Keep and turn right at the long tables. The door's behind the armory counter.
+IVEN: Here's the cellar key. Go into the Keep and turn right at the long tables. The door is behind the armory counter.
 
-IVEN: Push a stone under each gate when it rises. Watch the spikes. And if anything in the storeroom squeaks, it isn't the hinges.
+IVEN: Push a stone under each gate when the bars rise, and cross just after the spikes go down.
+
+IVEN: Watch for creatures in the storeroom.
 
 ## waiting
-IVEN: East wing of the Keep, behind the counter. Mind the spikes.
+IVEN: The cellar door is behind the armory counter in the Keep's east wing. Be careful of the floor spikes.
 
 ## returned
-IVEN: I'll need a receipt for that map.
-
-ALDEN: Can you give me a receipt for the receipt?
-
-IVEN: I was hoping you'd ask.
+IVEN: So the map was still there. Good. I'll note that you've taken it back to the Archive.
 
 ## bars
 ALDEN: I can slide this under the gate when the bars lift.
 
 ## guard
-ALDEN: I'd better clear the room before I unroll anything.
+ALDEN: I'd better clear the storeroom before I open the case.
 
 ## dry
-ALDEN: The map! Dry as a bone. Even the ink's good.
-
-ALDEN: "One bucket, badly rusted." He's put a receipt in here, too.
+ALDEN: Here's the map. It's dry, and I can still read the ink.
 
 ## reading
-EDDA: Hold that corner down. Now, here's the fifth seal.
+EDDA: Hold down that corner, would you? The map puts the fifth seal under a clearing by a small lake. See the two torches at this old mine?
 
-EDDA: A small lake. A clearing. An old mine with two torches beside the entrance.
+ALDEN: That's just west of my village. I saw a burn outside that mine.
 
-ALDEN: Wait a minute...
+EDDA: The seal is deep below the clearing. If he's already tried from the surface, he'll be looking for another way in.
 
-EDDA: You know the place?
+ALDEN: Sella tends those torches. She taught Bram to stand watch. If there's a way down, she'll know it.
 
-ALDEN: That's practically in my backyard!
-
-ALDEN: There's a burn by that mine. I saw it myself.
-
-EDDA: Look at the depth marked here. The seal is well below the clearing. Malrec's already tried to get at it from above.
-
-EDDA: You can still beat him home. Who keeps the lamps lit at that mine?
-
-ALDEN: Sella. She taught Bram to stand watch. I'll find her by the lake.
-
-EDDA: Then you'd better get moving.
+EDDA: Then go and find her. You may still get there first.
 
 ## road
-EDDA: Take the north road. Cross the river and follow the bend west to the bridge works.
+EDDA: Take the north road out of Stonehaven, cross the river, and follow the bend west to the bridge works.
 
-ALDEN: That brings me to the wrong bank.
+ALDEN: That puts me across the river from the village, doesn't it?
 
-EDDA: Yes. Tamsin is doing something about that.
+EDDA: Yes. Tamsin's building a crossing there. Ask her if she can get you across.
 
 ## boast
 HOODED_FIGURE: Four seals broken! One more, and I shall have enough monsters to conquer the world!
@@ -156,4 +140,4 @@ HOODED_FIGURE: And this time, I shall summon a DRAGON!
 HOODED_FIGURE: I am beginning to dislike you.
 
 ## keep
-EDDA: You have the key? Good. Try the armory in the east wing of the Keep.
+EDDA: If you have Iven's key, look behind the armory counter in the Keep's east wing.

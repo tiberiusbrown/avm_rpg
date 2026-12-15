@@ -11,7 +11,7 @@ There's a strange mark burned into the ground by the old mine. Bram should know.
 The creatures by the old mine are gone. I should look around the clearing.
 
 # summary_start
-Creatures were seen by the old mine, in the clearing southwest of the village. Bram asked me to look.
+Bram sent me to look for creatures by the old mine in the clearing southwest of the village.
 
 # objective_report
 Report to Bram
@@ -23,29 +23,23 @@ Search the clearing
 Search the old mine
 
 ## report_rat
-ALDEN: Bram, I just chased a giant rat out of Eliza's house. I'd never seen anything like it!
+ALDEN: Bram, there was a giant rat in Eliza's house. I got rid of it, but I've never seen one that size.
 
-BRAM: A giant rat? Then maybe Rook wasn't dreaming about that bat the size of a dog.
+BRAM: So Rook might've seen a giant bat after all. People have seen creatures by the old mine, in the clearing southwest of the village.
 
-BRAM: Folks say other creatures are prowling by the old mine, in the clearing southwest of the village.
+BRAM: I can't leave the bridge unguarded. Will you go and see what's there?
 
-BRAM: I can't leave my post, Alden. Will you go and take a look? Be careful out there.
-
-ALDEN: I'll see what's out there.
+ALDEN: I'll take the path by the lake.
 
 ## waiting
-BRAM: The old mine is in the southwest clearing. Follow the path south of the lake, and watch yourself.
+BRAM: Follow the path south of the lake to the old mine in the southwest clearing. Be careful when you get there.
 
 ## marking
-ALDEN: What in the world...?
+ALDEN: Did that mark just flash?
 
-ALDEN: I think I'd better tell Bram about this.
+ALDEN: I'd better tell Bram what I saw.
 
 ## report
-ALDEN: There was a giant bat by the old mine, Bram, and it wasn't alone. They're gone now.
+ALDEN: There was a giant bat and another giant rat by the mine. I drove them off, then found a mark burned into the ground. It flashed when I got close.
 
-ALDEN: There's something else. Strange markings are burned into the ground there.
-
-BRAM: Burned markings? I've never seen anything like that. And Garrick should have been back by now.
-
-BRAM: You handled yourself well, Alden. Here, you've earned this.
+BRAM: I've never heard of anything like that. I'm glad you made it back. Here, take this.

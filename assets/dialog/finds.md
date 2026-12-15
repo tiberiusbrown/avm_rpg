@@ -4,46 +4,46 @@
 > it, so the place needs only the words for taking it and the words for looking again.
 
 # barn_rack_found
-A rack of old farm tools hangs behind a slumped sack. One is a long, thin spear for prodding rats. You found a Needle Spear!
+A long, thin spear hangs on the tool rack behind a sack. It looks like it was used to prod rats. You found a Needle Spear!
 
 # barn_rack_empty
 The rack holds only rusty hooks now.
 
 # camp_pot_found
-The camp's cookpot is too heavy to lift. Under its lid, wrapped in oilcloth, lies a saber with a crack down the blade. It hits hard, but it saps whoever swings it. You found a Cracked Saber!
+The cookpot is too heavy to lift. Under the lid is a cracked saber wrapped in oilcloth. It hits hard, but it drains the wielder's strength. You found a Cracked Saber!
 
 # camp_pot_empty
 The pot is cracked and empty.
 
 # hollow_log_found
-A leather strap sticks out of the hollow trunk. Someone stashed a shield inside and never came back for it. You found an Oak Shield!
+A leather strap sticks out of the hollow trunk. There's a shield on the other end. You found an Oak Shield!
 
 # hollow_log_empty
-The hollow trunk holds a few beetles and no more shields.
+A few beetles crawl inside the hollow trunk.
 
 # quarry_tools_found
-The crew's old tool rack still holds pickaxes, shovels, and a jagged halberd that someone sharpened for the rats below. You found a Jagged Halberd!
+A jagged halberd hangs among the pickaxes and shovels. Someone sharpened it for the rats below. You found a Jagged Halberd!
 
 # quarry_tools_empty
-Rusty pickaxes and shovels. The halberd's hook on the rack is bare.
+Rusty pickaxes and shovels hang on either side of the halberd's empty hook.
 
 # ruin_niche_found
-A loose stone in the broken wall hides a niche. A guard's plate lies inside, made to stand against a wall. You found Wallguard Armor!
+A loose stone in the broken wall hides a guard's plate armor. It's made for fighting with your back to a wall. You found Wallguard Armor!
 
 # ruin_niche_empty
 The niche behind the loose stone is empty.
 
 # split_button_found
-Under the three names, a split button holds the cuff shut by a single thread. It has been cut off and sewn back on more times than the names. You found a Split Button!
+A cracked button hangs from the cuff by a single thread. There are old stitch holes around it. You found a Split Button!
 
 # shared_cup_wait
-A place is laid at the end of the table: a bowl, a spoon, and a cup, with nobody sitting there. Someone in the kitchen would know whose.
+A bowl, a spoon, and a cup are set out at an empty place. Someone in the kitchen may know who it's for.
 
 # shared_cup_found
-Gilbert nods at the empty place, and the cup beside the bowl is warm. There is always room at this table. You found a Shared Cup!
+Gilbert nods toward the spare place at the table. The cup beside the bowl is still warm. You found a Shared Cup!
 
 # shared_cup_empty
-The spare place is laid for the next traveler. The bowl is clean.
+A clean bowl is laid out for the next traveler.
 
 # reed_armor_found
 A coat of woven reeds lies folded on the bench, with a note: "For whoever waves back." You found Reed Armor!
@@ -55,49 +55,49 @@ The bench holds a bait tin and a note that says "Taken. Thank you for waving."
 The bench holds a bait tin and a note that says "Back soon. Gone to wave at the river."
 
 # thorn_pike_found
-A long pole with a thorned iron head is wedged between the roots of this old trunk, beside a curtain of web. Someone braced it here and ran. You found a Thorn Pike!
+A long pole with a thorned iron head is wedged between the roots beside a curtain of web. You found a Thorn Pike!
 
 # thorn_pike_empty
-The roots hold a few torn strands of web, and no more poles.
+A few torn strands of web cling to the roots.
 
 # thorn_ring_found
-A ring of hawthorn twigs hangs in the web in the hollow of the old tree, as if the spider had been keeping it. You found a Thorn Ring!
+A ring of hawthorn twigs is caught in the web inside the hollow tree. You found a Thorn Ring!
 
 # thorn_ring_empty
-The hollow in the old tree is empty. A few dry strands of web stir in it.
+A few dry strands of web hang inside the hollow tree.
 
 # thorn_ring_wait
-The hollow of this old tree is thick with web, and something in the web is watching. Not yet.
+The hollow is thick with web. Something moves behind it.
 
 # woodcut_axe_found
-A woodcutter's axe stands in the chopping block at the orchard's far edge, as if its owner meant to come back for it. You found a Woodcut Axe!
+A woodcutter's axe is stuck in the chopping block at the edge of the orchard. You found a Woodcut Axe!
 
 # woodcut_axe_empty
-The chopping block is scarred with cuts, and holds no more axes.
+The chopping block is covered with old cuts.
 
 # hopper_vest_found
-Beside the gate, a rack of picking gear holds baskets, a short ladder, and a vest with a great many pockets. You found a Hopper Vest!
+A vest with deep pockets hangs on the rack by the gate, next to the baskets and a short ladder. You found a Hopper Vest!
 
 # hopper_vest_empty
-Baskets, a short ladder, and a hook for a vest that has gone.
+The rack holds baskets and a short ladder. The vest's hook is empty.
 
 # ram_horn_found
-A ram's horn lies in the grass by the upper meadow gate, where somebody dropped it. You found a Ram Horn!
+A ram's horn lies in the grass by the upper meadow gate. You found a Ram Horn!
 
 # ram_horn_empty
-The grass by the gate is trampled flat where a horn used to lie.
+The grass by the gate is flattened where the horn lay.
 
 # grave_token_found
-A small iron token lies on the oldest grave, stamped with a bell, where the knight's hand rested a moment ago. You found a Grave Token!
+An iron token stamped with a bell lies where the knight rested his hand. You found a Grave Token!
 
 # grave_token_empty
-The oldest stone is quiet. A rusted sword lies across it, and a bell is carved at its head.
+A rusted sword lies across the oldest grave. A bell is carved at its head.
 
 # hare_boots_found
-Behind the hives, under the low branches of the old oak, a pair of light boots stands tucked into the roots, as if somebody meant to run. You found Hare Boots!
+A pair of light boots is tucked among the roots of the oak behind the hives. You found Hare Boots!
 
 # hare_boots_empty
-Dry leaves and an acorn cup lie in the roots of the oak, where a pair of boots stood.
+The roots of the oak behind the hives are bare save for a few dry leaves and an acorn cap.
 
 # field_robe_found
 A parcel wrapped in oilcloth lies on the workshop bench, tied with a tag that says "For the next dry traveler." You found a Field Robe!
@@ -106,4 +106,4 @@ A parcel wrapped in oilcloth lies on the workshop bench, tied with a tag that sa
 The workshop bench holds a square of oilcloth and a loop of string.
 
 # siphon_tooth_found
-Something small and pointed lies in the wet grass where the slime sat: a tooth, longer than a finger and cold to the touch. You found a Siphon Tooth!
+A tooth longer than a finger lies in the wet grass where the slime sat. It's cold to the touch. You found a Siphon Tooth!

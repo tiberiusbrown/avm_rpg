@@ -2,25 +2,25 @@
 The Fallen Brother
 
 # summary_request
-Anselm recognized the pen strokes on the four marks. I should ask Father Oswin about them at the abbey church door.
+Anselm recognized the pen stroke on the four marks. I should speak to Father Oswin at the abbey church door.
 
 # request
 Talk to Father Oswin
 
 # summary_start
-Malrec stole a book of summoning spells from the abbey. Brother Matthias studied with him. I'll find him between the pews in the church.
+A book of summoning spells disappeared when Malrec left the abbey. I should speak to Brother Matthias, who studied with him. He's between the pews in the church.
 
 # summary_stair
-Matthias heard footsteps under the dormitory. Malrec slept in the last bed on the right. I should examine the floor beside it.
+Matthias heard footsteps under the dormitory. I should check the floor beside Malrec's bed, the last one on the right.
 
 # summary_cellar
-A hidden stair leads down from the east end of the dormitory. Malrec left his experiments running.
+I found a hidden stair under the east end of the dormitory. I need to turn the cellar mirrors to light the lock on Malrec's desk.
 
 # summary_book
-Malrec drew an island castle and a fifth seal in his notebook. Anselm might know the castle. Matthias will want to see this, too.
+I found a drawing of an island castle and a fifth seal in Malrec's notebook. I should show Anselm in the abbey library. Matthias may want to see it, too.
 
 # summary_done
-Malrec is hiding at Venlor. He's still looking for the fifth seal. Anselm sent me to Edda at the Stonehaven Archive for a map.
+Anselm recognized Venlor in the notebook. Malrec is hiding there and still looking for the fifth seal. Edda at the Stonehaven Archive may have a map.
 
 # pews
 Find Matthias in the church
@@ -56,71 +56,61 @@ OSWIN: The day he left, a book of summoning spells vanished from our library.
 OSWIN: Would you look into it? Brother Matthias studied with him. He's usually at prayer in the church.
 
 ## reminder
-OSWIN: Matthias is inside, between the pews. Give him a moment. Sometimes he's quite a long way away.
+OSWIN: You'll find Matthias inside the church, between the pews. Give him a moment if he's praying.
 
 ## clue
-MATTHIAS: Malrec? We used to stay up all night trying to make a candle burn underwater.
+MATTHIAS: Malrec and I used to stay up trying to make a candle burn underwater. We did get it to work once, though we set the pond on fire.
 
-ALDEN: Did it work?
+MATTHIAS: He used to get up again after I went to bed. I could hear his footsteps right under my pillow.
 
-MATTHIAS: Once. We set the pond on fire.
+ALDEN: Is there a cellar under the dormitory?
 
-MATTHIAS: He kept working after I went to bed. I'd hear his footsteps right under my pillow.
-
-ALDEN: The dormitory has a cellar?
-
-MATTHIAS: No. Oh. That is odd.
-
-MATTHIAS: Try the dormitory southwest of the church. His bed was the last on the right. Check the floor beside it.
+MATTHIAS: There isn't supposed to be. Try the dormitory southwest of the church. His bed was the last on the right. Check the floor beside it.
 
 ## search
-ALDEN: These scratches lead under the bed. One loose board and... stairs!
+ALDEN: There's a loose board where the scratches end. I can see stairs underneath.
 
 ## locked
 ALDEN: A crystal lock. I need to turn the mirrors to get the light over here.
 
 ## notebook
-ALDEN: Malrec's notebook. "My Plan for World Domination."
+ALDEN: Here's Malrec's notebook. He's called it "My Plan for World Domination."
 
 ALDEN: "Step one. Summon an enormous dragon." He's underlined "enormous" six times.
 
-ALDEN: There's a drawing of a castle on an island. Tall spires, a wooden bridge...
+ALDEN: He's drawn a castle with tall spires on an island. There's a wooden bridge leading up to it.
 
-ALDEN: Four seals crossed out. And a much bigger fifth one. "FIND THIS ONE!"
+ALDEN: He's crossed out four seals. Beside the big one he's written "FIND THIS ONE!"
 
-ALDEN: I'll show Anselm in the scriptorium. I should tell Matthias at the church, too.
+ALDEN: Anselm might know the castle. I'll show him at the library, and I should tell Matthias at the church, too.
 
 ## found
-ALDEN: I've got the notebook.
+ALDEN: I should show the notebook to Anselm at the abbey library.
 
 ## recruit
-MATTHIAS: He used to draw those dragons in the margins of my books. I thought he just liked dragons.
+MATTHIAS: He used to draw dragons in the margins of my books. I never thought he'd try to summon one.
 
 MATTHIAS: I'd like to help put this right. I've been practicing a few spells of my own.
 
-ALDEN: Are they safe?
-
-MATTHIAS: Considerably safer than Malrec's.
-
-MATTHIAS?: Shall I come with you?
+MATTHIAS?: Would you like me to come with you?
 
 ## full
-MATTHIAS: I'd like to help. Come back to the pews when you've room for a spellcaster.
+MATTHIAS: If you need a spellcaster later, you'll find me here between the pews.
 
 ## decline
-MATTHIAS: I'll be here. Now, where did I put that candle?
+MATTHIAS: All right. I'll be here at the church.
 
 ## join
-MATTHIAS: I'll bring the dry matches.
+MATTHIAS: I'll fetch my things. Thank you for taking me along.
 
 ## anselm
-ANSELM: Those spires! That's Venlor, the castle on the island to the northeast. So that's where Malrec's hiding.
+ANSELM: I know those spires. That's Venlor, the castle on the island to the northeast. That must be where he's hiding.
 
-ALDEN: What about this last seal?
+ALDEN: Do you know where to find this last seal?
 
-ANSELM: He's still looking for it. If we get there first, we can stop him breaking it.
+ANSELM: I don't. If we reach it first, we can stop him from breaking it.
 
-ANSELM: The castle can wait. Ask Edda at the Stonehaven Archive for a map of the five seals.
+ANSELM: Ask Edda at the Stonehaven Archive for a map of the five seals.
 
 ## next
 ANSELM: Edda keeps the maps at the Archive in Stonehaven. Find that fifth seal before Malrec does.

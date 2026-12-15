@@ -2,43 +2,43 @@
 Malrec's Madness
 
 # journey
-I've got the key. Venlor is on the island in the northeast. Take the north fork between Stonehaven and the village crossing. Follow the road over the timber bridge. Malrec's circle is somewhere inside.
+I have the key to Venlor, on the island to the northeast. I need to take the north fork between Stonehaven and the village crossing, then follow the road over the timber bridge to the keep.
 
 # idols
-Three statues of Malrec. One throne. Press A to turn each statue toward the throne. Even his own statues have to admire him.
+Three statues of Malrec stand around the throne. I need to face each statue and press A to turn it toward the throne.
 
 # dinner
-The door beyond the throne has opened. Giant rats have taken over the banquet hall. Clear the hall to reach the cells.
+I've opened the door beyond the throne. I need to clear the giant rats out of the banquet hall to reach the cells.
 
 # cells
-The rats have gone. Head north past the library and treasury. The prisoners have broken out of the cells.
+I've cleared the banquet hall. The prisoners have broken out of their cells north of the library and treasury.
 
 # chamber
-The door beyond the cells leads to Malrec. Face the middle of the circle and press A. I can leave to rest between fights.
+The door beyond the cells leads to Malrec's chamber. I need to face the center of the circle and press A. I can leave to rest between fights.
 
 # more
-Malrec's got another page of monsters. Face the center of the circle when I'm ready for the next lot.
+Malrec is getting ready to summon more creatures. When I'm ready, I should face the center of the circle and press A again.
 
 # duel
-Malrec's fighting me himself. He can vanish, throw spells, and summon help. Face the center of the circle when I'm ready.
+Malrec is fighting me himself. He can teleport, cast spells, and summon help. I should face the center of the circle when I'm ready.
 
 # last
-Malrec's down. He's reaching for the book again. Somehow I don't like the look of that page. Face Malrec and press A to stop him.
+I've defeated Malrec, but he's reaching for the book again. I need to face him and press A before he can cast another spell.
 
 # break_it
-The dragon's gone. I need to break the circle before Malrec can summon anything else. Press A facing its center.
+I've beaten the dragon. I need to face the center of the circle and press A to break it before Malrec can summon anything else.
 
 # home
-The book is going back to the abbey. The brothers can mend the seals. There's only one place I want to go. Home.
+I've broken the circle. The abbey is getting the book back so the brothers can mend the seals. Now I'm going home.
 
 # done
-The circle is broken. Malrec won't be summoning any more monsters. The ones already here are still out there. But first, pie.
+I broke the circle and came home. Malrec can't summon any more monsters through it, though the ones he already summoned are still out there.
 
 # enter
 Unlock Venlor's keep
 
 # turn
-Turn statues toward the throne
+Turn statues to the throne
 
 # feast
 Clear the banquet hall
@@ -74,7 +74,7 @@ I have the key, but the village needs me. I'd better find out how to stop the sp
 VENLOR\nFuture capital of the world.\nNo visitors.
 
 # plaque
-By royal decree, all eyes upon the throne. Turn each likeness a quarter turn with A. No touching the throne.
+By royal decree, all eyes on the throne. Press A to turn a statue a quarter turn. Do not touch the throne.
 
 # book
 The Life of Malrec, by Malrec. Volume I ends with his coronation. The next eleven volumes are blank.
@@ -95,59 +95,51 @@ The crown is still here. It's nailed to the cushion.
 Village, six miles. Someone's crossed it out and written "Half a pair of soles."
 
 ## treasure
-ALDEN: One gold piece. And a crown the size of a washbasin.
-
-ALDEN: It's nailed to the cushion.
+ALDEN: There's one gold piece and a crown. The crown's nailed to the cushion.
 
 ## aligned
 ALDEN: That one's looking at the throne.
 
 ## opened
-ALDEN: There. Three people who think Malrec should be king. All of them Malrec.
+ALDEN: All three statues are facing the throne. That opened the gate.
 
 ## cleared
 ALDEN: The bars are up. What's that scratching downstairs?
 
 ## missing
-ALDEN: That cage says "DRAGONS".
-
-ALDEN: It's empty. Good.
+ALDEN: The cage marked "DRAGONS" is empty.
 
 ## challenge
-HOODED_FIGURE: You again?!
+HOODED_FIGURE: How did you get in here? I could have sworn I locked that door!
 
-ALDEN: You've caused enough trouble, Malrec.
+ALDEN: It's over, Malrec. I'm here to stop you from summoning any more monsters.
 
-HOODED_FIGURE: Trouble? TROUBLE?!
-
-HOODED_FIGURE: I am on the verge of conquering the entire world!
+HOODED_FIGURE: You think you can stop me? I'm about to conquer the world!
 
 ALDEN: You haven't even conquered my village.
 
-HOODED_FIGURE: ...
-
-HOODED_FIGURE: Get him!
+HOODED_FIGURE: That's it! Get him!
 
 ## again
-HOODED_FIGURE: I have an endless supply of monsters!
+HOODED_FIGURE: I have an endless supply of monsters. If I can just find the right page...
 
-ALDEN: You've got your finger in the book to keep your place.
+ALDEN: Put the book down, Malrec.
 
-HOODED_FIGURE: It's a very long book.
+HOODED_FIGURE: Ah. Here we are.
 
 ## myself
 HOODED_FIGURE: Fine! I'll do it myself!
 
-ALDEN: That's the first sensible thing you've said.
+ALDEN: I'd better keep moving.
 
 HOODED_FIGURE: Try hitting me when I'm over HERE!
 
 ## underline
-HOODED_FIGURE: One last spell.
+HOODED_FIGURE: One last spell. I've been saving this one.
 
-ALDEN: You've underlined that one.
+ALDEN: Malrec, what are you doing?
 
-HOODED_FIGURE: Seven times.
+HOODED_FIGURE: What I should have done the first time.
 
 ## triumph
 HOODED_FIGURE: A DRAGON! I DID IT!
@@ -155,16 +147,16 @@ HOODED_FIGURE: A DRAGON! I DID IT!
 HOODED_FIGURE: Now, my magnificent beast! Destroy my enemies!
 
 ## wrong_way
-HOODED_FIGURE: ...I'm over here. He's over there.
+HOODED_FIGURE: Turn around. He's over there!
 
 HOODED_FIGURE: Oh, dear.
 
 ## angry
 HOODED_FIGURE: Oh, dear.
 
-ALDEN: What?
+ALDEN: What is it?
 
-HOODED_FIGURE: He's stopped playing.
+HOODED_FIGURE: I think you've made him angry.
 
 ## pause
 ALDEN: He's turning the page. I've got a moment to catch my breath.
@@ -173,22 +165,18 @@ ALDEN: He's turning the page. I've got a moment to catch my breath.
 ALDEN: Malrec? Put the book down.
 
 ## victory
-ALDEN: That was a dragon.
+ALDEN: Is it down?
 
-HOODED_FIGURE: A rather good one, too.
+HOODED_FIGURE: My dragon. I finally got a dragon.
 
-ALDEN: Stay there. I'm breaking that circle.
+ALDEN: Stay there. I'm breaking the circle.
 
 ## quiet
-ALDEN: There.
+ALDEN: The light's gone out.
 
-HOODED_FIGURE: ...
+HOODED_FIGURE: What have you done?
 
-ALDEN: Hear that?
-
-HOODED_FIGURE: I can't hear anything.
-
-ALDEN: Exactly.
+ALDEN: It's over, Malrec.
 
 ## sentence
 ALDEN: The book goes back to the abbey. The brothers can mend the seals.
@@ -200,18 +188,14 @@ ALDEN? (must choose): Where should I send Malrec?
 - keep: Stonehaven cell
 
 ## abbey
-ALDEN: You're going back to the abbey. Gilbert's got a list of jobs for you.
+ALDEN: You're going back to the abbey. Brother Gilbert will put you to work.
 
-HOODED_FIGURE: How long is it?
-
-ALDEN: He had to borrow a second roll of paper.
+HOODED_FIGURE: Gilbert? I had rather hoped he'd forgotten about the frogs.
 
 ## prison
-ALDEN: Stonehaven. There's a cell under the Keep with your name on it.
+ALDEN: You're going to Stonehaven. They'll keep you in a cell beneath the Keep.
 
 HOODED_FIGURE: I shall write a letter of complaint.
-
-ALDEN: You'll have time.
 
 ## chores
 HOODED_FIGURE: Brother Gilbert has given me a broom.

@@ -5,7 +5,7 @@ Clear the Mine
 I cleared the southern mine of the skeleton, the goblins, and the giant rats. Brenna's crew can work again.
 
 # summary_cleared
-The southern mine is clear. Foreman Brenna should hear of it.
+I've cleared the southern mine. I should report to Brenna at the miners' dwelling.
 
 # summary_start
 Foreman Brenna's crew reopened the southern mine, and strange creatures drove them out. I said I would clear it.
@@ -20,71 +20,67 @@ Clear the southern mine
 You received a Lantern Wick!
 
 ## offer
-BRENNA: Hey! You're not one of my crew. What are you doing here? Who sent you?
+BRENNA: If you're looking for work, you've come at a bad time.
 
-ALDEN: Nobody sent me! I just wanted to know what's going on here.... The miners outside seem restless.
+ALDEN: I saw your crew waiting outside. What happened?
 
-BRENNA: We've worked the old mine in the cliff for years. Good ore, if we can get at it.
+BRENNA: We reopened the old mine in the cliff for its ore. We'd barely got to work when creatures came up from below and drove us out.
 
-BRENNA: But recently, strange creatures have come up from the deep ores and driven us out. I've never seen the like.
-
-BRENNA?: You look like you can fight. Will you clear them out of the mine?
+BRENNA?: I need to get my crew back to work safely. Can you clear the mine?
 
 ## accept
-ALDEN: I'll clear them out.
+ALDEN: I'll see what I can do.
 
-BRENNA: Bless you. The entrance is in the cliff just west of here.
+BRENNA: Good. The entrance is in the cliff just west of here.
 
 ## decline
-BRENNA: Then keep clear of the mine. Come back if you change your mind.
+BRENNA: All right. Stay out of the mine until we've made it safe.
 
 ## waiting
-BRENNA: The mine is in the cliff just west of the dwelling. Our ore is still down there with the creatures.
+BRENNA: The entrance is in the cliff west of the dwelling. We left the ore down there when we ran.
 
 ## already_clear
-ALDEN: I've been in your mine already. I've defeated all of the creatures.
+ALDEN: I've already been through the mine and cleared out the creatures.
 
-BRENNA: All of them? Then my crew can go back to work!
+BRENNA: That's good news. I was about to ask you to do just that.
 
 ## report
-ALDEN: The mine is clear, Brenna. The creatures are all gone.
+ALDEN: The southern mine's clear, Brenna.
 
-BRENNA: Gone! Then my crew can go back to work. I can't thank you enough.
-
-BRENNA: Here, take something for your trouble.
+BRENNA: I'll tell the crew they can go back in. Here, that was work worth paying for.
 
 ## wick
-BRENNA: And this is the best I own. It's a lantern wick that burns slow and bright. Down a mine, it saves lives.
+BRENNA: Take this lantern wick, too. It burns bright and lasts a long time. I always carry a spare underground.
 
 ## thanks
-BRENNA: The crew is back in the galleries. Thank you again.
+BRENNA: The crew's back at work. It's good to hear the picks again.
 
 ## recruit_offer
-BRENNA?: My crew can mind the mine. I'd like to find out what drove those creatures up from below. Have you room for me?
+BRENNA?: My crew can run the mine now. I'd like to find out where those creatures came from. Have you got room for me?
 
 ## recruit_full
-BRENNA: I'd like to travel with you, but you've a full crew. Come find me if a place opens.
+BRENNA: Your party's full. You can find me here if a place opens.
 
 ## recruit_join
-BRENNA: I'll fetch my pick. It's good for more than breaking rock.
+BRENNA: Let me get my pick. I know how to use it in a fight.
 
 ## recruit_decline
-BRENNA: Fair enough. I'll be here if you change your mind.
+BRENNA: Fair enough. I've got plenty to do here.
 
 ## tobin
-TOBIN: We can't work the seam with those things down there. The foreman is inside the dwelling. Talk to her.
+TOBIN: We can't go back down with those things in the mine. The foreman's inside if you want to know what happened.
 
 ## tobin_started
 TOBIN: So Foreman Brenna sent you. The entrance is in the cliff just west of us.
 
 ## tobin_clear
-TOBIN: Quiet again, down the mine. I'd forgotten how good that sounds.
+TOBIN: I went down to check the seam this morning. It's just as we left it.
 
 ## hale
-HALE: We can't go in the mine any more... something came up out of nowhere. Talk to the foreman inside the dwelling if you want.
+HALE: We had to leave in such a hurry I left my lantern burning. The foreman can tell you what happened. She's inside.
 
 ## hale_wheel
-HALE: That big wheel? Borrowed it from the mill. Promised to bring it back on Monday.
+HALE: We borrowed the big wheel from the mill and promised to bring it back on Monday.
 
 HALE: The mill's gone now. We still argue over which Monday.
 

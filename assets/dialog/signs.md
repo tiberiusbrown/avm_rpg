@@ -31,7 +31,7 @@ A storehouse.
 The door is locked.
 
 # baker_closed
-The baker's. Closed. Out of flour, and the baker is in a mood.
+Baker's. Closed until we get more flour.
 
 # clockmaker_closed
 Back in an hour. The notice has said so since spring.
@@ -58,22 +58,22 @@ West: Watchtower.\nNorth: Village.\nSouth: Stonehaven.
 Village watchtower.
 
 # camp_remains
-An abandoned camp. A watchman's boot prints lead south. Someone small walked beside him.
+A watchman's boot prints lead south from the abandoned camp. Smaller prints run beside them.
 
 # camp_footprints
-Tiny bare feet beside a pair of boots. Two quick steps for every one of his.
+Small, bare footprints run beside the boot prints, two steps for every one.
 
 # camp_bootprints
-The little footprints stop here. The boots sink twice as deep all the way to the stump.
+The little footprints stop here. The boot prints sink twice as deep all the way to the stump.
 
 # camp_horse
-A little wooden horse stands on the stump. A child's mitten keeps it warm.
+A little wooden horse stands on the stump with a child's mitten tucked around it.
 
 # mending_box
-A cuff hangs out of Corwin's mending box. Three names, one sewn over the next. Under them all, the initials F. B.
+A cuff hangs out of Corwin's mending box. Three names are sewn over one another, with the initials F. B. underneath.
 
 # crooked_cart
-Level rails. Uneven wheels. The big one bears a miller's stamp. A rut runs back to the hoist.
+The cart sits crooked on level rails. Its larger wheel bears a miller's stamp, and a rut leads back to the hoist.
 
 # ruin_pillar
 Weathered carvings circle the old stone.
@@ -88,7 +88,7 @@ Watch the tracks. Let the blades pass before you cross.
 Turn the mirrors until the light finds its crystal.
 
 # laser_vault_fixed_mirror
-This mirror is set fast in stone.
+This mirror is fixed in the stone.
 
 # shrine_entrance_plaque
 Some words show only by their own light.
@@ -118,7 +118,7 @@ Apothecary.
 Set each stone upon a seal.
 
 # sunken_splitter
-A pane of smoked glass. Light both passes through it and glances off it.
+The dark glass lets part of the beam through and reflects the rest.
 
 # sunken_inscription
 Surround the center.
@@ -127,4 +127,4 @@ Surround the center.
 The pedestal is empty.
 
 # mirror_room_plaque
-Both crystals must burn at once. Each plate answers every step onto it, and the blocks in the light's way follow the plates. The smoked glass at the near end sends a share of the light aside.
+Light both crystals at once. The blocks move each time you step onto a plate. The dark glass at the near end reflects part of the beam and lets the rest through.

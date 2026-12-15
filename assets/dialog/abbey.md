@@ -1,62 +1,55 @@
 # The brothers of the abbey
 
 ## oswin
-OSWIN: Welcome, traveler. You have walked a long road to reach us.
-
-OSWIN: Rest in our gardens as long as you like. You will find nothing here but quiet.
+OSWIN: Welcome to the abbey. You're welcome to rest in the gardens if you've come a long way.
 
 ## perrin
-PERRIN: Listen to that water. It rises from a deep spring, cold even in high summer.
+PERRIN: The fountain comes from a spring. The water stays cold even in summer.
 
 ## hollis
-HOLLIS: Beans, leeks, cabbages. A garden never asks you to hurry, only to come back.
+HOLLIS: The beans and leeks have done well this year. I just hope the rabbits leave us some cabbage.
 
 ## wendel
-WENDEL: Step softly near the hives. The bees are gentle if you are.
+WENDEL: Give the hives a little room when you pass. The bees are usually quiet if you leave them alone.
 
-WENDEL: Their wax gives us light, and their honey sweetens our bread.
+WENDEL: We use their wax for candles and put the honey on our bread.
 
 ## colm
-COLM: There's bread cooling and broth on the fire. No one leaves this house hungry.
+COLM: There's bread cooling and broth on the fire. You're welcome to eat with us.
 
 ## ambrose
-AMBROSE: The brothers who came before us rest here. I keep their stones clean.
-
-AMBROSE: We still say each of their names.
+AMBROSE: I look after these graves. We still remember the brothers buried here in our prayers.
 
 ## linus
-LINUS: I walk this path to and fro all day. My best thoughts come halfway along it.
+LINUS: I walk this path every day. If you're looking for the church, it's just down by the fountain.
 
 ## benet
-BENET: Our houses are plain, but the roofs are sound and the evenings are very still.
+BENET: We keep one of these houses for guests. It's usually quiet here after supper.
 
 ## simeon
-SIMEON: I trim the wicks before the altar every morning and every night, so it is never dark in here.
+SIMEON: I trim the altar candles twice a day so there's always a light in here.
 
-SIMEON: Stay as long as you like. The quiet belongs to anyone who comes in.
+SIMEON: You're welcome to stay and pray if you like.
 
 ## matthias
-MATTHIAS: Forgive me, my mind was elsewhere. May your road be a safe one.
+MATTHIAS: Oh, hello. I was just finishing my prayers. Are you here to rest?
 
 ## odo
-ODO: One bell for morning, one for noon, and one when the light goes. My arms keep better time than my head does.
+ODO: I ring the bell in the morning, at noon, and at dusk. It lets the brothers know when it's time to come in.
 
 ## gilbert
-GILBERT: We eat in silence, so I do all my talking beforehand. There is always room at this table.
+GILBERT: You can join us for supper. We eat in silence, so if you want to talk, come a little early.
 
 ## hugh
-HUGH: Mind the pot. Colm bakes, I stew, and we have not agreed about salt in seven years.
+HUGH: Colm bakes the bread, and I make the stew. He always says I use too much salt.
 
-HUGH: There's a spare place laid at the end of Gilbert's table. The cup is yours, if you're hungry. I wasn't supposed to say so.
+HUGH: There's a spare place at the end of Gilbert's table. If you're hungry, the bowl and cup are for you.
 
 ## fabian
-FABIAN: Five beds, and not one of them quiet. I sweep while the others are out, to have the room to myself.
+FABIAN: I sweep the dormitory while the others are out. It's easier to clean when nobody's trying to sleep.
 
 ## anselm
-ANSELM: I am copying an old herbal, one leaf a day. Please don't lean on the desk.
+ANSELM: I'm copying an old book of herbs, one page a day. Please don't lean on the desk while the ink's wet.
 
 ## bede
-BEDE: Some of these books are older than the roof over them. We mend the roof so that the books will keep.
-
-## cuthbert
-CUTHBERT: Willow bark for fevers, honey for cuts, and sleep for nearly everything else. Wendel brings me the honey.
+BEDE: You're welcome to look around. Be careful with the older books. Some of the pages are coming loose.

@@ -2,16 +2,16 @@
 The Moon Hunt
 
 # summary_start
-A hunting horn keeps sounding down the south road. Isolde says it's a merchant shouting prices at something with teeth. I said I would follow the torn pennants and see.
+There's a wagon in trouble on the south road. I should follow the torn pennants from the fork south of the bridge and find out what's happened.
 
 # summary_clear
-I beat the wolves that circled the trader's wagon on the south road. Dunn climbed down from the roof, and is waiting beside the wagon to say his piece.
+I drove off the wolves surrounding Dunn's wagon on the south road. He's beside the wagon, and I should speak to him.
 
 # summary_done
-I drove the wolves off Dunn's wagon on the south road. He tipped me, and sent a carrier on to the inn. His carriers' hall in Stonehaven is open now.
+I drove the wolves away from Dunn's wagon. He paid me, sent a carrier to the inn, and opened his carriers' hall in Stonehaven.
 
 # objective_road
-Follow the torn pennants down the south road
+Follow the torn pennants
 
 # objective_report
 Speak with Dunn at his wagon
@@ -29,99 +29,93 @@ You received a Padded Shawl!
 You received a Pack Totem!
 
 ## ask
-ISOLDE: Do you hear that? A hunting horn, out on the south road. No hunter blows a horn that badly.
+ISOLDE: There's a hunting horn out on the south road. I heard someone shouting, too. It sounded like a trader.
 
-ISOLDE: That's a merchant. He's shouting prices at something with teeth.
-
-ISOLDE?: There are torn pennants all down the road to his wagon. Will you go and see?
+ISOLDE?: There are torn pennants leading to a wagon. Will you follow them and see if he needs help?
 
 ## accept
-ALDEN: I'll go and see.
+ALDEN: I'll see what happened.
 
-ISOLDE: Follow the pennants south from the fork. Whatever you do, don't haggle.
+ISOLDE: The pennants start at the fork south of the bridge. Follow them south.
 
 ## decline
-ISOLDE: Somebody should. The horn will go on until someone listens, or the wolves get hoarse.
+ISOLDE: I'll let Corwin know. Someone else at the inn may be heading that way.
 
 ## waiting
-ISOLDE: The pennants start at the fork, south of the bridge, and the shouting is easy to follow.
+ISOLDE: Start at the fork south of the bridge and follow the torn pennants down the road.
 
 ## prices
 DUNN: Six for the lot, and not a copper less!
 
-DUNN: Did you hear that? It's an excellent offer, and they won't even look at it.
+DUNN: You there! I offered them a fair price for leaving me alone, and they won't even look at me.
 
-ALDEN: They're wolves.
+ALDEN: Those are wolves. Stay on the roof until I get them away from the wagon.
 
-DUNN: Then they have no taste. Would you mind discussing it with them?
+DUNN: Of course. If they change their minds, the offer still stands.
 
 ## thanks
-DUNN: You... did you just... they've gone. And I'm down, if you're wondering. I climbed down while you fought. It took three tries.
+DUNN: Thanks for stopping. I climbed down while you were fighting. I don't think I'd have managed it with those wolves still there.
 
-DUNN: Ten gold, and don't spend it all in one town. One of my carriers will run on to the inn and tell them I'm alive.
+DUNN: Here's ten gold. I'll send one of my carriers ahead to the village inn so they know I'm all right.
 
-DUNN: My hall in Stonehaven is open to you. Say my name, and mind the prices.
+DUNN: If you're ever in Stonehaven, come by my carriers' hall and give them my name.
 
 ## knife
-ISOLDE: Dunn's carrier came through an hour ago. He was out of breath, and out of sandwiches, and full of your name.
-
-ISOLDE: You've earned this. It's a pathfinder's knife, for stepping out of cover with some manners.
+ISOLDE: Dunn's carrier told me what happened. I'm glad you made it back. Take this Pathfinder's Knife. I keep it handy when I'm on the road.
 
 ## knife_again
-ISOLDE: The road's quieter since the horn stopped. I miss it already.
+ISOLDE: It's been quiet out on the south road since you helped Dunn.
 
 ## shawl
-ISOLDE: Garrick's home? Then you've done more for this town than the bridge ever did.
-
-ISOLDE: Here. It's my spare blanket, and it is warmer than it looks.
+ISOLDE: I heard Garrick made it home. I'm glad to hear it. Take this spare blanket with you. It'll keep the cold out.
 
 ## ribbon
-FENN: That was my cousin's wagon you saved. He's the one who blew the horn, and he's never been so loud, or so late.
+FENN: That was my cousin Dunn's wagon you saved. I should've known it was him when I heard about the horn.
 
-FENN: Here. They tie these on whoever walks home. It's yours.
+FENN: Here. We give these ribbons to people who make it home after a close call. I think you should have this one.
 
 ## ribbon_again
-FENN: My cousin says he'll stand you a drink. I told him it'd be a very small drink.
+FENN: Dunn says he'll buy you a drink when he sees you again. I'll remind him if he forgets.
 
 ## hall
-DUNN: Welcome to the carriers' hall. We carry anything, to anyone, for a fee. Mostly for a fee.
+DUNN: Welcome to the carriers' hall. Tell me where you want a parcel sent, and I'll tell you what it'll cost.
 
 ## totem
-DUNN: Before I forget. The carriers have a rule: whoever sees a wagon home gets one of these. It's been round every town I've ever sold in.
+DUNN: I almost forgot. We give one of these to anyone who sees a wagon safely home. This one's been on more roads than I have.
 
 ## boots
-DUNN?: And I'll let a pair of road boots go for 48 G, which is nearly what I paid. Will you take them?
+DUNN?: I've got a pair of road boots for 48 G, which is nearly what I paid. Interested?
 
 ## boots_sold
-DUNN: There you go. They've walked further than you have, and they know a few shortcuts.
+DUNN: There you are. They'll hold up well on a long walk.
 
 ## boots_short
-DUNN: Come back with 48 G. I don't haggle, which is the first time I've said that.
+DUNN: I need 48 G for them. I'm barely making anything at that price.
 
 ## boots_declined
-DUNN: They're on the shelf when you want them.
+DUNN: I'll keep them on the shelf.
 
 ## hall_again
-DUNN: Anything else? No? Then I'll go back to shouting at the ledger.
+DUNN: Good to see you again. Have you got something that needs carrying?
 
 ## recruit_offer
-ISOLDE?: The horn has stopped and the bridge is open. I plan the way out before the way in. Shall I come along?
+ISOLDE?: With Dunn safe and Garrick home, I'd like to get back on the road. I know how to spot a good way out if we get into trouble. Want me to come along?
 
 ## recruit_full
-ISOLDE: I'd come, but your party is full. I'm in the first room down the hall at the west end of the inn. Ask again when there's a place.
+ISOLDE: Looks like all your places are taken. If one opens, I'm in the first room at the west end of the inn hall.
 
 ## recruit_join
-ISOLDE: Good. I've already found three ways out of this inn.
+ISOLDE: Good. I've had my bag packed all morning.
 
 ## recruit_decline
-ISOLDE: Suit yourself. I'll be in the first room down the hall, with the door ajar.
+ISOLDE: I'll stay in the first room at the west end of the hall for now.
 
 ## fenn_travels
-FENN: Isolde went with you? She counted the doors on her first night, and the windows. I think she'll like a road.
+FENN: I'm glad Isolde went with you. She only meant to stay one night, and she was getting restless.
 
 ## unmarked_stop
-ISOLDE: Dunn, your route board lists every stop but one. There's a peg with no name.
+ISOLDE: Dunn, there's a peg on your route board with no name. Where does that one go?
 
 DUNN: That's the unmarked stop. It's where the wagon goes when a customer wants a refund.
 
-ISOLDE: Good. A hall should have one exit that doesn't ask questions.
+ISOLDE: I'll remember to ask about that before I send anything.

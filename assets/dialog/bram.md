@@ -1,7 +1,7 @@
 # Bram
 
 ## blocked
-BRAM: Sorry, I can't let you pass right now. There's some strange creatures beyond the river... nasty kinds.
+BRAM: Sorry, Alden. I can't let anyone cross while those creatures are out there.
 
 ## rat_reply
-ALDEN: I know! I just fought a giant rat in Eliza's house. I'd never seen anything like it!
+ALDEN: I just fought a giant rat in Eliza's house. I've never seen one that big.

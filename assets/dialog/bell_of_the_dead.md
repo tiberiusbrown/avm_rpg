@@ -2,135 +2,133 @@
 The Bell of the Dead
 
 # summary_start
-Somebody rings the abbey's old bell every midnight, and the abbey has no bell ringer. Brother Cuthbert has not slept in a week. The oldest grave in the graveyard is the place to start.
+Brother Cuthbert hasn't slept in a week because a bell rings at midnight. I agreed to check the oldest grave, the one with the rusted sword, in the abbey graveyard.
 
 # summary_clear
-A knight's ghost rang the bell because nobody came to his funeral: the invitation went to the wrong abbey. His late honor guard is beaten and the ghost has gone. Brother Cuthbert will want to hear that the bell is quiet.
+I learned a knight rang the bell because nobody came to his funeral. His honor guard arrived two hundred years late, and I defeated them. I should tell Brother Cuthbert the bell is quiet.
 
 # summary_done
-The knight in the oldest grave rang the abbey's bell at midnight because his funeral invitation went to the wrong abbey. I beat his honor guard when it arrived two hundred years late, and he saluted and left. Brother Cuthbert slept through the night and paid me for it.
+I defeated the knight's honor guard and saw him salute before he left. I told Brother Cuthbert the midnight ringing had stopped.
 
 # objective_grave
-Go to the oldest grave in the abbey's graveyard
+Inspect the oldest grave
 
 # objective_report
-Tell Brother Cuthbert that the bell is quiet
+Report to Brother Cuthbert
 
 # mercy_blade
 You received a Mercy Blade!
 
 ## complaint
-CUTHBERT: Willow bark for fevers, honey for cuts, and sleep for nearly everything else. Except this.
+CUTHBERT: I give people willow bark for fevers and honey for cuts. Usually I tell them to get some sleep, too. I'd like some myself.
 
-CUTHBERT: Somebody rings the old bell every midnight. We have no bell ringer. I checked, twice, in my nightshirt.
-
-CUTHBERT: Brother Odo swears it isn't him, and Odo has never lied about a bell.
+CUTHBERT: The old bell rings every midnight. Brother Odo swears it isn't him, and I've checked the tower twice. I haven't slept through the night all week.
 
 ## ask
-CUTHBERT?: The ringing seems to start in the graveyard. Would you go and look into it? The oldest grave is the one with the rusted sword.
+CUTHBERT?: The ringing seems to come from the graveyard. Would you look at the oldest grave? It's the one with the rusted sword.
 
 ## accept
 ALDEN: I'll go and have a look.
 
-CUTHBERT: Thank you. Knock softly. Whatever is down there may be a light sleeper.
+CUTHBERT: Thanks. Come back and tell me if you find anything.
 
 ## decline
-CUTHBERT: Of course. I'll be here, listening to the bell and not sleeping.
+CUTHBERT: All right. I'll ask around again in the morning.
 
 ## waiting
-CUTHBERT: Still every midnight, and still nobody. The oldest grave in the graveyard, with the rusted sword on it.
+CUTHBERT: The bell's still ringing at midnight. Try the grave with the rusted sword in the graveyard.
 
 ## knock
-SYSTEM?: The oldest stone in the yard has no name left, only a rusted sword laid across it and a bell carved at its head. The soil is warm. Knock on it?
+SYSTEM?: The name has worn off the oldest gravestone. A rusted sword lies across it, and a bell is carved at the head. The soil is warm. Knock on the stone?
 
 ## knock_decline
-SYSTEM: You leave the stone alone. It does not seem to mind.
+SYSTEM: You leave the gravestone alone.
 
 ## rising
-AMBROSE: Stand back! That is the knight of the oldest grave. I scrub his stone every spring, and he has never once said thank you.
+AMBROSE: Stand back! That's the knight buried here. I've tended his grave for years.
 
 ## book
-AMBROSE: The burial book says that his funeral was announced, and the invitation went to the wrong abbey. Not one guest came.
+AMBROSE: The burial book says they sent his funeral invitation to the wrong abbey. Nobody came to see him buried.
 
-AMBROSE: So he rings our bell at midnight, to have somebody notice that he was buried.
+AMBROSE: Maybe he's been ringing the bell because he's still waiting for someone to come.
 
-ALDEN: Then I'll notice him.
+ALDEN: Then I'll stay. He should have someone here this time.
 
 ## guard
 AMBROSE: And here is his honor guard. Two hundred years late, but in good order.
 
 ## farewell
-AMBROSE: That was a salute. I believe it was also an apology.
+AMBROSE: I think that was a salute. Look, he's left something on the stone.
 
-AMBROSE: He has left something on his stone, and taken the bell with him, thank heaven.
+AMBROSE: The bell's gone with him. You'd better tell Brother Cuthbert.
 
 ## ambrose_quiet
-AMBROSE: The stone is quiet, and so is the bell. I keep waiting for it, and I miss the company a little.
+AMBROSE: I've been thinking about that knight. I'll put some flowers by his stone when I do my rounds.
 
 ## odo_quiet
-ODO: The rope hangs still. I pulled it myself at noon, to see whether it remembered how.
+ODO: The only bell you'll hear now is the one I ring at morning, noon, and dusk.
 
 ## reward
-CUTHBERT: The bell is quiet. I slept until the proper bell, and I'm not sure how I feel about it.
+CUTHBERT: I slept straight through to the morning bell. It's the first time in a week.
 
-CUTHBERT: Take this for the trouble. Sleep would be worth more, but I can't hand that over.
+CUTHBERT: Here, take this. You did us all a kindness.
 
 ## substitute
-CUTHBERT: Brother Wilfrid has come from the abbey over the hills, the one that was sent the knight's invitation. He means to apologize, and has nothing to do until he has, so I have given him my beds.
+CUTHBERT: Brother Wilfrid came from the abbey over the hills to apologize about the invitation. While he's here, I've asked him to look after the infirmary beds.
 
 ## thanks
-CUTHBERT: Quiet nights, now. I keep waking up to check.
+CUTHBERT: I'm sleeping better now. I still wake up around midnight out of habit.
 
 ## recruit_offer
-CUTHBERT?: Wilfrid has the beds, and the willow bark, and an apology to deliver. I would like to see something of the road. Shall I come along?
+CUTHBERT?: Wilfrid can look after the infirmary. I've been here a long time, and I'd like to see a little more of the road. Shall I join you?
 
 ## recruit_join
-CUTHBERT: Good. I'll bring the honey. It is for cuts, not for you.
+CUTHBERT: I'll fetch the bandages and a jar of honey before we go.
 
 ## recruit_full
-CUTHBERT: I'd come, but your party is full. I'll be here in the infirmary, being tired at nothing. Ask again when there's a place.
+CUTHBERT: Your party's already full. I'll be at the infirmary if you need me.
 
 ## recruit_decline
-CUTHBERT: Then I'll be here, with the willow bark. Ask whenever you like.
+CUTHBERT: I'll stay here with Wilfrid for now.
 
 ## wilfrid
-WILFRID: I am Brother Wilfrid, from the abbey over the hills. Our porter signed for a funeral invitation two hundred years ago, and it hung on our board as a menu.
+WILFRID: I'm Brother Wilfrid, from the abbey over the hills. Our porter put the knight's funeral invitation on the board two hundred years ago. He thought it was a menu.
 
-WILFRID: I came to apologize. Brother Cuthbert gave me his beds, which is a kind of forgiveness.
+WILFRID: I came to apologize. Brother Cuthbert has asked me to help in the infirmary while I'm here.
 
 ## wilfrid_cabinet
-WILFRID: I opened the cabinet to count the bandages, and found this behind them. A mercy blade, for finishing things gently. It is no use to a man who only counts bandages. Take it.
+WILFRID: I found this Mercy Blade behind the bandages in the cabinet. I won't need it in the infirmary. Would you take it?
 
 ## wilfrid_after
-WILFRID: Three beds, one cabinet, and no bell. It is the quietest abbey I have ever been sent to. I may stay.
+WILFRID: I've got three beds and a cabinet of bandages to look after. I'm getting used to the quiet here.
 
 ## jerome
-JEROME: Welcome to the workshop. Tonics, tinctures, and a lid that does not fit the cauldron.
+JEROME: Welcome to the workshop. We make tonics and dry herbs here.
 
-JEROME: Mind the cauldron. It was boiling when I came, and nobody will tell me what.
+JEROME: Keep clear of the cauldron. The lid doesn't fit, and it sometimes boils over.
 
 ## pillow
-SYSTEM?: The nearest bed is made as neatly as a bed can be, except for a muddy pillow in the middle of it. Lift the pillow?
+SYSTEM?: The nearest bed is neatly made, except for a muddy pillow. Lift the pillow?
 
 ## pillow_lifted
-SYSTEM: Under the pillow lies a clean pair of boots, wrapped in a pillowcase. They are spotless, and a little smug.
+SYSTEM: A clean pair of boots lies under the pillow, wrapped in a pillowcase.
 
 ## pillow_left
-SYSTEM: You leave the pillow where it lies. The bed looks relieved.
+SYSTEM: You leave the pillow where it is.
 
 ## fabian_boots
-FABIAN: You found the boots. A guest was told to keep his muddy boots off the beds, and took it very seriously.
-
-FABIAN: The boots are the only clean thing in that house now. We have decided not to ask.
+FABIAN: You found the boots. I asked a guest to keep his muddy boots off the beds, so he cleaned them and tucked them under his pillow.
 
 ## pendant_offer
-ALYS?: Brother Wilfrid has the infirmary, so I have an hour to spare for a commission. A pendant of dried willow and honey-wax, worn against the heart. It lends the wearer four more hit points. It is 60 G, and I do not make claims that I cannot test.
+SYSTEM: The Vital Pendant adds 4 to the wearer's maximum HP.
+
+ALYS?: I've made a pendant from dried willow and honey wax while Brother Wilfrid looks after the infirmary. Would you like it for 60 G?
 
 ## pendant_sold
-ALYS: There. Wear it, and tell me honestly whether it itches.
+ALYS: Here you are. Wear it close to your chest.
 
 ## pendant_short
-ALYS: Come back with 60 G. The willow keeps.
+ALYS: The pendant costs 60 G.
 
 ## pendant_declined
 ALYS: It will be on the shelf, drying, whenever you want it.

@@ -1189,7 +1189,8 @@ INDOORS = {"SIMEON": ("Church", "SimeonAltar"), "MATTHIAS": ("Church", "Matthias
 occupied = {name: set() for name in ABBEY_BUILDINGS}
 for brother, (building, site) in INDOORS.items():
     found = re.search(
-        rf"(?:Resident|Watcher)<NPC_{brother}, \d+(?:, NPC_WANDER, (\d+), (\d+)|, [A-Z]+)?>", abbey_logic)
+        rf"(?:Resident|Watcher)<NPC_{brother}, (?:\d+|{brother}_ROW)"
+        rf"(?:, NPC_WANDER, (\d+), (\d+)|, [A-Z]+)?>", abbey_logic)
     assert found, f"{brother} is not placed"
     leash_x, leash_y = (int(value or 0) for value in found.groups())
     x, y = position(site)

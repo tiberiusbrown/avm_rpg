@@ -553,7 +553,7 @@ exploration scene then fades in. On its first simulated frame Alden, facing sout
 | Class choice | `RAT_SIGHTED && !CLASSES_CHOSEN && !RAT_DEFEATED` | Fade to the class panel; confirming sets Alden's movement and attack classes and `CLASSES_CHOSEN` |
 | Party hint | After the choice | Set `FLAG_MENU_PARTY`; the rat starts its pursuit |
 | Battle | Contact with the rat | §6.3 |
-| Report | Talk to Eliza after `RAT_DEFEATED` | Six lines (`giant_rat::report`); set `FLAG_RAT_REPORTED`; reward, whose panels show at once; one line sending Alden to Bram (`giant_rat::advice`); Eliza belongs at `ElizaGarden` |
+| Report | Talk to Eliza after `RAT_DEFEATED` | `giant_rat::report`; set `FLAG_RAT_REPORTED`; reward, whose panels show at once; `giant_rat::advice` sends Alden to Bram; Eliza belongs at `ElizaGarden` |
 | Potion | `RAT_REPORTED && !MENU_SUPPLIES` | Add **1** Potion; set `FLAG_MENU_SUPPLIES`; Supplies hint (`giant_rat::supplies_hint`) |
 | After completion | Talk to Eliza | Two lines (`giant_rat::grateful`); no state changes |
 
@@ -699,8 +699,8 @@ the ruin waits for the traveler out of sight.
   they lead (from `GarrickOutsideTower`, then `GarrickRuins`), and Bram on the way back. The
   watchtower points at Garrick while talking to them is the next step.
 - **Reward:** 15 XP per party member and 30 G, once; Garrick as an optional companion; the lead
-  that someone in Stonehaven may know of the monuments (Journal summary), which Bram and Garrick
-  give as "southeast along the south road". The next quest is The Reader of Marks (§2.11).
+  that someone in Stonehaven may know of the monuments. Bram gives the route southeast along the
+  south road when starting The Reader of Marks (§2.11).
 - **Save compatibility:** Spawn 37 uses reserved bit 177. Its defeat requires `RUINS_SEEN`.
   The reverse implication is unnecessary because the scene can precede combat.
 - **Invariants:** `WATCHMAN_REPORTED => RUINS_SEEN => GARRICK_AT_RUINS => GARRICK_LEADING =>
@@ -828,15 +828,14 @@ The objective to talk to Father Oswin survives watching or skipping the scene.
 
 **The rubbing scene** is the same at all four marks, and plays where the traveler stands. The view
 centers on the mark, whose four scorch frames the scene lays itself, and the traveler stands on its
-lower left cell. The traveler first says what is to be done with the mark, in the third person and
-in the traveler's own voice (`rub_east`, `rub_oak`, `rub_quarry` or `rub_ruins`: "Time to record this
-marking"), then rubs: six strokes, the traveler facing east and west in turn, each with a scrape. The
-fourth copy ends with `rubbed_all`. The scene has no creatures; those beside a mark are the
-world's, and a fight with them comes first, since a contact battle is fought before a scene plays.
+lower left cell. The traveler first remarks on something visible at the mark (`rub_east`, `rub_oak`,
+`rub_quarry`, or `rub_ruins`), then makes six charcoal strokes, facing east and west in turn.
+Each stroke sounds a scrape, and the fourth copy ends with `rubbed_all`. Contact battles
+with creatures guarding a mark take place before the scene.
 
 **The copies scene** starts with `copies_taken` at Anselm's desk. Alden follows him out
 of the scriptorium, across the court, and up to Oswin at the church. They speak about the
-bees and Anselm names Malrec (`copies_arrive`, `copies_read`, `copies_charge`). Both monks
+copies before Anselm names Malrec (`copies_arrive`, `copies_read`, `copies_charge`). Both monks
 enter the church. The scene returns the traveler to the scriptorium without another reward.
 
 - **Objectives:** "Copy the four marks", then "Show Edda the copies", then "Take the copies to Anselm".
@@ -878,7 +877,7 @@ sprite rows and faces the village already has, so each shares a portrait with a 
 portrait is drawn. A wanderer, unlike a route that loops, leaves the pool when the traveler moves
 away: a looping route pins its actor to the pool wherever the traveler is (§7.16).
 
-- **Objectives:** "Ask in Stonehaven about the marks"; once Odile is the lead, "Ask Odile at the
+- **Objectives:** "Ask around in Stonehaven"; once Odile is the lead, "Ask Odile at the
   village inn"; once Edda is, "Find Edda at the Archive".
 - **Markers:** none for the journey. With the Odile lead: outdoors the inn's door (`InnDoor`), and
   Odile in the inn (`InnGuestPacing`). With the Edda lead: outdoors the Archive's door
@@ -935,7 +934,7 @@ See [debug starts](content_authoring.md#debug-starts) for each step and both par
 5. Return to Edda for **40 XP per party member and 80 G** once. The reward panels precede
    `CUTSCENE_SLIME_AGAIN`. At Venlor, Malrec summons a slime. Watching or skipping returns
    Alden to the Archive with the quest complete. Edda repeats the directions to Tamsin.
-   The bridge and the journey home remain future content.
+   The map points to Sella and unlocks the optional bridge work (§2.14–2.15).
 
 **Undercroft mechanisms.** The [area handlers](../src/logic/area_undercroft.h) use the
 shared obstacle clock. A stone fills the approach to each portcullis and lights up while
@@ -1167,8 +1166,7 @@ blink, walks down to the traveler, and gives back what is left of the sandwich w
 gone before she reaches it, in a second burst, and the traveler turns toward the window. Alden and
 Mirra use actor rows 0 and 10. Nothing is drawn for the sandwich: it is in the words.
 
-- **Objectives:** "Look into the mirror in the old house", then "Tell Petra about the girl in the
-  glass" once the room is solved.
+- **Objectives:** "Inspect the old house mirror", then "Report back to Petra" once the room is solved.
 - **Markers:** `AbandonedHouseDoor` outdoors (the quest's marker needs an outdoor place, and the
   house's interior is another area), `AbandonedHouseMirror` in the house, `MirrorRoomGirl` in the
   mirror room, and Petra at `PetraLane` once the room is solved.
@@ -1210,12 +1208,11 @@ The trader's wagon, its torn pennants, and its flags are painted into `AREA_OUTD
 
 **The scene.** Alden walks down the road from the first pennant and stops where it comes nearest the
 wagon, while the two wolves pad round it in opposite directions and Dunn calls out from the roof.
-The scene ends with the traveler facing east: the wolves turn toward the one who spoke up (Dunn's
-`prices` ends in "Would you mind discussing it with them?"), step in, and leap. The scene shows
-Dunn on the roof, and afterward he is cast beside the wagon at `MoonTrader`, because a person cannot
-stand on solid terrain (§7.9). Alden, Dunn and the wolves use actor rows 0, 1 and 17.
+After `prices`, Alden faces east, and the wolves turn toward him, step in, and leap.
+The scene shows Dunn on the roof. Afterward he is cast beside the wagon at `MoonTrader`,
+where the terrain is walkable (§7.9). Alden, Dunn, and the wolves use actor rows 0, 1, and 17.
 
-- **Objectives:** "Follow the torn pennants down the south road", then "Speak with Dunn at his
+- **Objectives:** "Follow the torn pennants", then "Speak with Dunn at his
   wagon" once the wolves are beaten.
 - **Markers:** `MoonWagon` until the wolves are beaten, and then Dunn at `MoonTrader`.
 - **Reward:** 12 XP per party member and 10 G, once. Dunn's gifts and his boots are in the hall
@@ -1273,8 +1270,7 @@ The boat is visible in exploration at (54, 28) before the scene. It turns every 
 uses the exploration position and animation through the `BOAT_ROW` prop.
 The creatures splash and slide in with `CUTSCENE_ARRIVE_BLINK` and never speak.
 
-- **Objectives:** "Go out to the man on the rock past the bridge", then "Tell Hamlin that the
-  ferryman is safe".
+- **Objectives:** "Reach the man on the rock", then "Tell Hamlin Piers is safe".
 - **Markers:** `FordRock` until the creatures are beaten, and then Hamlin at `HamlinBank`.
 - **Reward:** 10 XP per party member and 8 G, once, and the Ferry Bead.
 - **Items.** The Ferry Bead is Hamlin's. `FordBenchLog` (51, 25) holds `ITEM_REED_ARMOR`, a find
@@ -1322,8 +1318,7 @@ Tessa answers A at up to 16 pixels ahead of the player and 10 pixels to either s
 camera holds with Tessa in frame for `fall`, then pans into the orchard. The creatures drop and
 rise with `CUTSCENE_ARRIVE_BLINK` and `CUTSCENE_ARRIVE_SMOKE`, and never speak.
 
-- **Objectives:** "Go into the orchard in the east meadow", then "Speak with Tessa at the orchard
-  gate".
+- **Objectives:** "Investigate Tessa's orchard", then "Meet Tessa at the gate".
 - **Marker:** Tessa at `TessaPost`.
 - **Reward:** 14 XP per party member and 10 G, once, and Tessa's Rosette. Thornmail costs 48 G, and
   the fang is Lowen's.
@@ -1356,14 +1351,15 @@ rise with `CUTSCENE_ARRIVE_BLINK` and `CUTSCENE_ARRIVE_SMOKE`, and never speak.
 | Edda | §2.11, then §2.10 |
 | Joss, Hesper, Lowen, Pell, Dara, Corin | §2.11. Before Bram's request, a few words (the same beats), and nothing is learned |
 | Voss | §6.5 |
-| Nim, Orrin | A few words each (`dialog::stonehaven::nim`, `orrin`): a short exchange with Alden. No state changes. Nim carves his initials inside every barrel, and Orrin has been writing the history of the town's weights and measures for three years |
+| Nim, Orrin | A few words each (`dialog::stonehaven::nim`, `orrin`), with no state changes. Nim marks his barrels to identify his work. Orrin has spent three years writing about the bushel for his history of weights and measures |
 | Alys, the apothecary counter | The apothecary (§4.4) |
 | Maren, the shop counter | The shop (§4.4) |
 | Corwin, the inn counter, the inn's beds | The inn (§4.4) |
 | Isolde | §2.21. Her usual words (`dialog::inn::isolde`) come before the Moon Hunt's ask, and speak of the open bridge after `TROUBLE_REPORTED`. After the Moon Hunt and Garrick's return she offers to travel (§5.1) |
 | Odile | A few words (`dialog::inn::odile`); no state changes, except that Odile, asked about the marks while `READER_STARTED` is set and `READER_REPORTED` is not, names Edda (§2.11). Odile speaks of a shrine near the village whose writing ordinary light would not show |
-| `InnMendingBox`, Fenn | Inspecting the box sets visit bit 0 in `AREA_VILLAGE_INTERIORS`, and gives `ITEM_SPLIT_BUTTON` once (§7.18). Fenn gives the coat and armor advice instead of his pacing remark on the next conversation, clearing the bit, and after the Moon Hunt his ribbon (§2.21). No bed reservation needed |
-| Oswin, Perrin, Hollis, Wendel, Colm, Ambrose, Linus, Benet, Simeon, Matthias, Odo, Gilbert, Hugh, Fabian, Anselm, Bede, Cuthbert | A few words each (`dialog::abbey::<name>`); no state changes, except that Hugh sets visit bit 0 (`ABBEY_BIT_COOKS`) in `AREA_ABBEY_INTERIORS`, which lets the spare place at Gilbert's table give its cup (§7.18). Anselm reads the copies (§2.10). Oswin, Matthias, and Anselm have quest conversations in §2.12 |
+| `InnMendingBox`, Fenn | Inspecting the box sets visit bit 0 in `AREA_VILLAGE_INTERIORS`, and gives `ITEM_SPLIT_BUTTON` once (§7.18). Fenn talks about the coat and his jerkin, with a system box explaining the armor bonus and rest, in place of his pacing remark on the next conversation, clearing the bit, and after the Moon Hunt his ribbon (§2.21). No bed reservation needed |
+| Oswin, Perrin, Hollis, Wendel, Colm, Ambrose, Linus, Benet, Simeon, Matthias, Odo, Gilbert, Hugh, Fabian, Anselm, Bede | A few words each (`dialog::abbey::<name>`); no state changes, except that Hugh sets visit bit 0 (`ABBEY_BIT_COOKS`) in `AREA_ABBEY_INTERIORS`, which lets the spare place at Gilbert's table give its cup (§7.18). Anselm reads the copies (§2.10). Oswin, Matthias, and Anselm have quest conversations in §2.12 |
+| Cuthbert | Offers The Bell of the Dead in the infirmary. His conversation is in `dialog::bell_of_the_dead` |
 | Petra | §2.20: her words about the abandoned house, the request, and the robe |
 | Dunn | §2.21: his prices at the wagon, his thanks, and the carriers' hall |
 | Tilda, Rook, Willa, Hamlin | A few words each (`dialog::village::<name>`); no state changes. Rook answers the bat's hunt from `TROUBLE_STARTED` and its end from `TROUBLE_REPORTED`; Willa speaks of prowlers by the mine while the clearing's creatures live; Hamlin speaks of the open bridge after `TROUBLE_REPORTED` |
@@ -2715,7 +2711,7 @@ game saves nowhere in it.
 - **Access.** `SunkenHallEntrance` is among the fallen stones south of the river, off the road to
   the watchtower. With `FLAG_EXPLORER_STARTED` it shows a hole with a ladder, and walking onto it
   leads to the entrance chamber. Walking onto `SunkenHallExit` goes back out. `SunkenHallPlaque`
-  reads "Set each stone upon a seal. The drains will not bear them."
+  reads "Set each stone upon a seal."
 - **Ring.** Entrance chamber, block chamber, spiders' chamber, light chamber and the cell's hall, in
   that order, then a hallway back down to the entrance chamber, shut by `SunkenReturnTopGate` and
   `SunkenReturnGate` until `FLAG_EXPLORER_FREED`. Nobody has to walk back through the chambers.
@@ -2739,7 +2735,7 @@ game saves nowhere in it.
   - four mirrors that A turns (`SunkenMirrorA`–`D`), which rest as `\`, `/`, `/` and `\`;
   - two fixed `/` mirrors (`SunkenFixedWest`, `SunkenFixedEast`);
   - a fixed splitter (`SunkenSplitter`), which passes the beam on and also turns it as a `\` mirror
-    would, and says "A pane of smoked glass. Light passes through it, and glances off it too.";
+    would, and says "The dark glass lets part of the beam through and reflects the rest.";
   - a sliding `/` mirror on a rail of three cells (`SunkenMirrorRailRegion`, starting in the
     middle);
   - two shutter stones on rails of two cells, which stop the beam: `SunkenShutterWest` slides east
@@ -2969,8 +2965,7 @@ and four mechanisms act on it together.
 - **Five turning mirrors**, `MirrorRoomMirrorA`–`E`, turn between `/` and `\` when the traveler
   faces them and presses A (`SFX_LEVER_ON` from rest, `SFX_LEVER_OFF` back to it), as in the laser vault
   (§7.4). They rest as `\` at A (13, 4), B (13, 7) and D (10, 2), and as `/` at C (10, 7) and E (3, 6).
-  `MirrorRoomFixedMirror` (9, 5) is a sixth, fixed as `/`, and answers "This mirror is set fast in
-  stone."
+  `MirrorRoomFixedMirror` (9, 5) is a sixth, fixed as `/`, and answers "This mirror is fixed in the stone."
 - **A pane of smoked glass**, `MirrorRoomSplitter` (3, 4), at the beam's start. The light passes on to
   the east, and a second beam leaves the pane to the south, onto E. Its text is the sunken hall's
   splitter text (§7.14).

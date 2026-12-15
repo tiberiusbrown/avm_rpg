@@ -2,19 +2,19 @@
 The Reader of Marks
 
 # summary_start
-Bram wants to know who can make sense of the burned marks. Stonehaven lies southeast, at the end of the south road, and someone there may know.
+Bram asked me to find someone who can explain the burned marks. I should ask around in Stonehaven, southeast at the end of the south road.
 
 # summary_odile
-A neighbor in Stonehaven says that Odile, who lodges at the village inn, reads old writing and may know what the marks mean.
+Pell told me to ask Odile at the village inn. She reads old writing and might know what the marks mean.
 
 # summary_edda
-Edda, the archivist of Stonehaven, keeps the Register of Wards in the Archive, on the east bank. She may be able to read the marks.
+I've heard that Edda can read old wards. She keeps the Register of Wards in the Archive on Stonehaven's east bank.
 
 # summary_done
-Edda keeps the Register of Wards in Stonehaven's Archive, and will judge the marks if I bring her copies.
+I found Edda at the Stonehaven Archive. She'll need copies of the burned marks to work out what they mean.
 
 # objective_stonehaven
-Ask in Stonehaven about the marks
+Ask around in Stonehaven
 
 # objective_odile
 Ask Odile at the village inn
@@ -23,46 +23,32 @@ Ask Odile at the village inn
 Find Edda at the Archive
 
 # notice
-Burned marks have been found on the east road and in the meadow north of town. Touch nothing, and keep stock away.\nThose who can read the old wards: ask at the Archive, east of the river. Edda keeps the Register of Wards.
+Burned marks have been found on the east road and in the meadow north of town. Keep away, and keep your animals clear.\nAnyone who recognizes the marks should speak to Edda at the Archive, east of the river. She keeps the Register of Wards.
 
 ## start
-BRAM: Stonehaven lies southeast of here, at the far end of the south road. Ask there who can make sense of these marks.
-
-BRAM: Somebody there must read old writing, or know who does. Go carefully, and come back if you find nothing.
+BRAM: Ask around in Stonehaven. It's southeast of here, at the end of the south road. Someone there may know what those marks mean.
 
 ## odile
-ALDEN: Odile, a neighbor in Stonehaven said you read old writing. I need to know what burned rings and a pointed figure mean.
+ALDEN: Pell said you can read old writing. I've seen rings and a pointed shape burned into the ground. Do they mean anything to you?
 
-ODILE: Rings and a pointed figure? Those are wards, or what is left of them. I have seen the like only in a register, in Stonehaven.
+ODILE: They sound like old wards. I've seen drawings like that in the Register of Wards in Stonehaven.
 
-ODILE: The Register of Wards is in the Archive, on the east bank of the river. Its keeper is Edda, and she reads that hand better than anyone I know.
-
-ODILE: Tell her I sent you. And mind where you go, Alden. Wards are drawn for a reason.
+ODILE: Ask Edda at the Archive on the east bank. She knows that book well. Tell her I sent you, and keep clear of the marks in the meantime.
 
 ## joss
-JOSS: Rings burned into the grass? My horses shy at one on the east road.
-
-JOSS: Ask Edda at the Archive. I cart her books across the river to the east bank.
+JOSS: There's a burned ring on the east road, and my horses won't go near it. If you want to know what it is, ask Edda. I take books to her at the Archive across the river.
 
 ## hesper
-HESPER: Burned marks? Edda keeps the old books in the Archive. Cross the river and look for the sign.
+HESPER: Edda might know about the burns. Cross the river and look for the Archive sign.
 
 ## lowen
-LOWEN: One of those burned rings turned my flock off the east meadow, and they would not go back.
-
-LOWEN: I told Edda about it. She keeps a book of those rings at the Archive, east of the river.
+LOWEN: My sheep turned back from that burned ring in the east meadow. I told Edda, at the Archive east of the river. She has a book with drawings of rings like it.
 
 ## pell
-PELL: I carry the post across the river, and Odile's letters from the village inn pass through my hands.
-
-PELL: She writes to the Archive, so she must know old writing. Ask her about your marks.
+PELL: I carry letters from Odile at the village inn to the Archive. She studies old writing. You could ask her about the marks.
 
 ## dara
-DARA: Burned marks? The Town Hall has put up a notice about them, on the council table.
-
-DARA: The Archive keeps the register of old wards, east of the river. Edda keeps it, and nobody else in town reads that hand.
+DARA: There's a notice about the burns on the council table at Town Hall. It says to speak to Edda at the Archive across the river.
 
 ## corin
-CORIN: Burned rings, in the meadow? The Archive keeps the old registers of marks and wards, if anyone does.
-
-CORIN: Ask Edda, over the east bridge. Tell her I sent you, and mind you touch nothing.
+CORIN: I've seen a drawing like that in the Archive. Ask Edda just over the east bridge. She'll know which book it was.

@@ -172,6 +172,52 @@ the `rpg` target. The build also picks up a new or removed script. Removing or r
 beat or text that the code calls fails the build, and the content test rejects one that
 nothing uses. A test of the story checks which beats it speaks, not their words.
 
+#### Dialog style
+
+Write in plain, conversational English for an approachable fantasy RPG. Let most people talk
+about their work, the place they live, and what they need. Aim for roughly 65% ordinary
+conversation and information, 25% serious, mysterious, dramatic, or emotional dialog, and
+10% humor. Use that balance as a guide across the game. Malrec can be much funnier than most
+people because his grand plans and frequent setbacks suit his personality.
+
+Read each exchange aloud in your head. Use complete sentences that flow naturally, with
+conjunctions and contractions where the speaker would use them. The engine wraps and pages
+longer sentences. Save fragments and pauses for urgency, surprise, strong emotion, or comic
+timing. Use familiar words such as “cellar” and “book of herbs.” Keep established names and
+useful fantasy words such as “ward,” “rune,” and “abbey.”
+
+Let a character's concerns, experience, and relationships shape their voice. A miner can
+talk about the seam, or a monk can tell a visitor when supper starts. Use jokes that follow
+from the situation or the people involved, and let an ordinary conversation end without
+a punchline. Give danger, injury, and loss room to matter. Keep aphorisms, elaborate
+metaphors, and cryptic remarks rare in everyday speech. Ancient inscriptions and spells
+can use a more formal or mysterious voice while still giving the player a fair clue.
+
+| Edit | Before | After |
+| --- | --- | --- |
+| Let the sentence flow | “The vault's open. Through the arch. Between the lamps.” | “I've opened the vault. Go through the arch behind me and look for the door between the lamps.” |
+| Ground the line in daily life | “A garden never asks you to hurry, only to come back.” | “The beans and leeks have done well this year. I just hope the rabbits leave us some cabbage.” |
+| Use familiar words | “Ask in the scriptorium who reads that hand.” | “Ask at the library who can read that writing.” |
+| Give danger its weight | “One stone giant. One perfectly good bridge. Shall we try to keep the bridge?” | “If that thing gets across the bridge, I don't know how we'll stop it from reaching the village.” |
+
+Read the entire quest or cutscene in play order, including refusals, reminders, early
+discoveries, and return visits. Give each speaker only what they can know at that point.
+Keep discoveries easy to follow and let the characters react to them. Carry useful directions
+forward into reminders, and trim exposition the player just heard or saw. Check details against
+the [world bible](world_bible.md), [game logic](game_logic.md), and the map or implementation.
+Keep established names, clues, directions, prices, rewards, choice meanings, and action cues.
+
+Use system boxes, tutorials, or other interface text for button presses and numerical rules.
+Keep spoken advice grounded in what someone in the world could observe. Write Journal summaries
+in Alden's first-person voice. Give him enough information to pick up after a break, including what
+he learned, what to do next, and where to go when he knows. Keep objective labels short and
+actionable.
+
+Describe what the player can see on signs, plaques, containers, and other objects. Keep clues
+specific enough to use, without explaining connections the player can work out. Check directions,
+choice labels, and long boxes on the game display, including the page breaks and the moment
+each cutscene line appears.
+
 ## Quests
 
 Vary play across investigation, exploration, conversation, decisions, combat,

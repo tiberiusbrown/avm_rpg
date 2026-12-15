@@ -2,22 +2,22 @@
 The Missing Watchman
 
 # summary_done
-Garrick is safe. Monuments like the ruin stand across the region; someone in Stonehaven may know more.
+I brought Garrick back safely. We saw a creature appear at a ruin with a burned mark. Someone in Stonehaven may know what those marks mean.
 
 # summary_ruin
-The ruin bears a mark like the one by the mine. Garrick went to Bram, and I should join them.
+I saw a slime appear over a burned mark at the ruin. It looked like the one by the old mine. Garrick went back to Bram, and I should join them.
 
 # summary_leading
 Garrick is showing me a ruin where he saw creatures appear out of thin air.
 
 # summary_start
-Garrick went to the old watchtower down the south road and hasn't come back.
+Bram sent Garrick to investigate sightings at the old watchtower down the south road. He hasn't come back, and I need to find him.
 
 # summary_cleared
 The creatures around the watchtower are gone. I should tell Garrick.
 
 # summary_pinned
-Garrick is hurt in the watchtower, pinned down by the creatures around it.
+I found Garrick hurt in the watchtower. I need to drive off the creatures outside so he can leave.
 
 # objective_return
 Return to Bram
@@ -35,55 +35,51 @@ Tell Garrick it's safe
 Drive off the creatures
 
 ## send
-BRAM: I sent Garrick the watchman to look into sightings like these.
+BRAM: Garrick should've been back by now. I sent him to the old watchtower beyond the river to look into those sightings.
 
-BRAM: He left for the old watchtower beyond the river, but he hasn't come back yet.
+BRAM: I need someone who can handle those creatures. Will you go and find him? I'll open the bridge for you.
 
-BRAM: I see that you can handle yourself against these creatures, so I'm asking you: please find Garrick. I'll stand aside and let you cross.
-
-ALDEN: I'll find him.
+ALDEN: I'll bring him back.
 
 ## bridge_open
-BRAM: Follow the south road; the old watchtower isn't far.
-
-BRAM: We villagers aren't warriors, but if you've found any old armor or weapons, I suggest you use them.
+BRAM: The tower's a short way down the south road. If you've found any old armor or weapons, put them on before you go.
 
 ## waiting
-BRAM: Garrick went to the old watchtower, a short way down the south road. Please find him.
+BRAM: The old watchtower is a short way down the south road. That's where I sent Garrick.
 
 ## found
-GARRICK: Who's there? Oh, thank goodness. Did Bram send you?
+GARRICK: Who's there? Did Bram send you?
 
-ALDEN: Yes, Bram sent me. My name's Alden. You must be Garrick; are you hurt?
+ALDEN: He did. I'm Alden. What happened to your leg?
 
-GARRICK: Yeah, I got clawed up bad. I came to look into the sightings, but... well, they're everywhere! They closed in around the tower.
+GARRICK: One of those creatures clawed me. I've tried to get out a few times, but I can barely walk.
 
-GARRICK: Whenever I try to slip away, they're on me again. A walking skeleton and a giant bat! What infernal magic is this?
+ALDEN: What kind of creatures are they?
 
-ALDEN: Stay here. I'll deal with them.
+GARRICK: A giant bat and a walking skeleton. I've been on watch for years, and I've never seen anything like them.
+
+ALDEN: Rest your leg. I'll make sure it's safe before we go anywhere.
 
 ## found_clear
-GARRICK: Who's there? Oh, thank goodness. Did Bram send you? Was that you fighting outside?
+GARRICK: Was that you fighting outside?
 
-ALDEN: Yes, Bram sent me. Those creatures around the tower are gone. My name's Alden. You must be Garrick; are you hurt?
+ALDEN: Yes. Bram sent me to find you. I'm Alden. Are you hurt?
 
-GARRICK: Yeah, I got clawed up bad. I owe you my life, Alden. With my injuries, I couldn't get past them.
+GARRICK: One of them clawed my leg. I couldn't get past them on my own. Thanks for coming, Alden.
 
 ## still_there
-GARRICK: I've seen some strange things on watch, but I've never seen a skeleton walk around without anyone inside it.
-
-GARRICK: Use my cot if you need to rest first.
+GARRICK: The bat and the skeleton are still out there. You can use my cot if you need to rest before you go.
 
 ## cleared
 ALDEN: That's the last of them. I should tell Garrick it's safe to leave.
 
 ## cleared_unmet
-ALDEN: Those creatures were circling the old tower. Someone might be inside.
+ALDEN: Those creatures were circling the tower. I'd better check if anyone's inside.
 
 ## lead
-GARRICK: They're gone.... Well done. Before we head back to the village, there's something you need to see.
+GARRICK: Thanks, Alden. I can manage the walk if we take it slowly. There's something I want to show you before we go back.
 
-GARRICK: East of here is a ruin. I saw those things appear there out of thin air. Follow me and I'll show you.
+GARRICK: I saw those creatures appear out of thin air at a ruin east of here. Come with me.
 
 ## walking
 GARRICK: The ruin isn't far. Stay close.
@@ -92,37 +88,32 @@ GARRICK: The ruin isn't far. Stay close.
 GARRICK: This is where I saw them. There was a flash of light, and then...
 
 ## slime
-GARRICK: ...that.
+GARRICK: There! Just like that.
 
 ## ruins
+ALDEN: Look at the ground. That's the same kind of mark I saw by the old mine!
 
-ALDEN: Look, a mark is burned into the ground. It's just like the one in the clearing west of the village!
-
-GARRICK: That's how they get here! I've seen stones like these all over the region.
-
-GARRICK: Bram needs to hear this. We need to go back now.
+GARRICK: I've seen stones like these all over the countryside. If this can happen here, it can happen elsewhere. We need to tell Bram.
 
 ## at_bridge
-GARRICK: Go on, tell Bram what you saw. I'll back you up.
+GARRICK: Go ahead and tell Bram what happened at the ruin. I'll be here if he has questions.
 
 ## report
-BRAM: Garrick told me what you found. Creatures stepping out of thin air, and the same marks burned into the ground.
+BRAM: Garrick says a creature appeared right in front of you. There must be some kind of magic at work.
 
-BRAM: These aren't just overgrown animals, are they? Some far worse magic is involved.
+GARRICK: There are ruins like that all over the countryside. Someone in Stonehaven might know what they were built for.
 
-GARRICK: There are monuments like that ruin all over, Bram. Someone in a neighboring settlement may know more. Stonehaven, southeast along the south road, is the nearest town.
-
-BRAM: Then that's where to look. For now, you've both earned a rest. Take this, Alden.
+BRAM: We'll look into it. For now, take this, Alden. I'm glad you both got back safely.
 
 ## report_leave
-GARRICK: I'm going home to patch up this leg. Come by if you'd like some company.
+GARRICK: I'm going home to get this leg looked at. Come by if you'd like some company.
 
-GARRICK: The key to my locker at the tower is in the lock. There are brass knuckles inside. They're no use to a man with a bad leg, so take them.
+GARRICK: I left the key in my locker at the tower. Take the Brass Knuckle inside if you can use it.
 
 ## home
-GARRICK: My leg's mending well. Those marks still bother me, though.
+GARRICK: My leg's healing well, and I'm ready to get out of the house.
 
-GARRICK: Old monuments like that ruin stand all over the region. Someone in Stonehaven, southeast along the south road, may know what they are.
+GARRICK: I'm still thinking about those old ruins. If anyone knows what they are, I'd try Stonehaven, southeast along the south road.
 
 ## carried_home
 GARRICK: Those tracks at the camp are mine. A little lad fell asleep on my shoulder as I carried him home.
@@ -130,19 +121,19 @@ GARRICK: Those tracks at the camp are mine. A little lad fell asleep on my shoul
 GARRICK: He woke up just long enough to ask if his horse could stay and keep watch.
 
 ## offer
-GARRICK?: Want me to come along and help you find out?
+GARRICK?: Would you like me to come with you?
 
 ## join
-GARRICK: Good. Let's get to the bottom of this.
+GARRICK: Good. I'll get my things.
 
 ## decline
-GARRICK: As you like. You know where to find me.
+GARRICK: All right. I'll be home if you need me.
 
 ## farewell
 BRAM: I'll watch over the village. If you learn anything about those marks, come and tell me.
 
 ## rest
-ALDEN: A short rest on Garrick's cot will do me good.
+ALDEN: I'll rest a bit on Garrick's cot.
 
 ## rested
-ALDEN: Much better. All rested up.
+ALDEN: I feel better now.

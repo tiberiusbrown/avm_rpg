@@ -4,20 +4,16 @@
 > a few words and no errand. Alys's words come before her shop opens.
 
 ## nim
-NIM: I carve my initials inside every barrel. A signed barrel is a proud barrel.
-
-ALDEN: Who sees them in there?
-
-NIM: The fish. Every one of them, and not one has ever said a word.
+NIM: I put my initials inside every barrel I make. If one comes back with a leak, I can tell whether it's mine.
 
 ## alys
-ALYS: Potions and revives, the honest kind. Cuthbert at the abbey will tell you otherwise.
+ALYS: I've got potions and revives on the counter. Brother Cuthbert would send you straight to bed, and sometimes he's right.
 
-ALYS: He's wrong about everything except sleep. Have a look.
+ALYS: Have a look if you need something for the road.
 
 ## orrin
-ORRIN: I'm writing a history of the town's weights and measures. I've reached the bushel.
+ORRIN: I'm writing a history of the town's weights and measures. I'm on the chapter about the bushel.
 
-ALDEN: How long have you been at the bushel?
+ALDEN: How long have you been working on that chapter?
 
-ORRIN: Three years. Nobody warned me how deep it goes.
+ORRIN: Three years. I thought a bushel would take a week.

@@ -1147,7 +1147,8 @@ static void missing_watchman() {
     // Bram sends the traveler southeast to ask in Stonehaven, with no marker for the way there.
     CHECK(quest_status(QUEST_READER_OF_MARKS) == QUEST_ACTIVE &&
           quest_selected() == QUEST_READER_OF_MARKS && game.get_flag(FLAG_READER_STARTED));
-    CHECK(!strcmp(quest_objective(QUEST_READER_OF_MARKS), "Ask in Stonehaven about the marks"));
+    CHECK(!strcmp(quest_objective(QUEST_READER_OF_MARKS),
+                  dialog::reader_of_marks::objective_stonehaven()));
     CHECK(!quest_map_marker(AREA_OUTDOOR, marker));
     CHECK(game.gold == gold + 30);
     CHECK(npc_location(NPC_GARRICK) == positions::GarrickHomeSite);
@@ -1760,7 +1761,7 @@ static void laser_vault() {
     game.player.facing = EAST;
     line_count = 0;
     game_update(0, BTN_A);
-    CHECK(line_count == 1 && said(0, NPC_NONE, "This mirror is set fast"));
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::signs::laser_vault_fixed_mirror()));
     CHECK(!mirrors_turned());
     walk_to(9, 4);
 
@@ -3515,7 +3516,7 @@ static void signs() {
         {positions::GarrickDoor, "No one answers."},
         // Stonehaven: six of the shut doors have a notice, and the rest only say that they are
         // locked.
-        {positions::BakerDoor, "The baker's. Closed."},
+        {positions::BakerDoor, dialog::signs::baker_closed()},
         {positions::ClockmakerDoor, "Back in an hour."},
         {positions::CarriersHallDoor, "Carriers' Hall. No parcels today."},
         {positions::GatehouseDoor, "Gatehouse. Closed."},
@@ -3556,15 +3557,12 @@ static void stonehaven_trades() {
     CHECK(game.area == AREA_STONEHAVEN_INTERIORS && at_site(NPC_NIM, NimBench));
     talk(NPC_NIM);
     CHECK(spoke(dialog::stonehaven::nim) && !shop_requested);
-    CHECK(said(0, NPC_NIM, "I carve") && said(1, NPC_ALDEN, "Who sees") &&
-          said(2, NPC_NIM, "The fish"));
 
     stand(beside(OrrinDesk, 0, 1), NORTH);
     frame();
     CHECK(at_site(NPC_ORRIN, OrrinDesk));
     talk(NPC_ORRIN);
     CHECK(spoke(dialog::stonehaven::orrin) && !shop_requested);
-    CHECK(said(0, NPC_ORRIN, "I'm writing") && said(2, NPC_ORRIN, "Three years"));
 
     // Alys answers from her post and from every cell of the counter, with the apothecary's stock.
     stand(beside(AlysPost, 0, 2), NORTH);
@@ -3572,7 +3570,6 @@ static void stonehaven_trades() {
     CHECK(at_site(NPC_ALYS, AlysPost));
     talk(NPC_ALYS);
     CHECK(shop_requested == SHOP_STOCK_APOTHECARY && spoke(dialog::stonehaven::alys));
-    CHECK(said(0, NPC_ALYS, "Potions and revives"));
     constexpr TileRegion counter = ApothecaryCounterRegion;
     static_assert(counter.width == 4 && AlysPost.y == counter.origin.y - 1);
     for(uint8_t i = 0; i < counter.width; ++i) {
@@ -4251,7 +4248,7 @@ static void hungry_mirror() {
     CHECK(quest_status(QUEST_HUNGRY_MIRROR) == QUEST_ACTIVE &&
           quest_selected() == QUEST_HUNGRY_MIRROR && last_started == QUEST_HUNGRY_MIRROR);
     CHECK(game.get_flag(FLAG_MIRROR_STARTED) && !game.get_flag(FLAG_MIRROR_SOLVED));
-    CHECK(!strcmp(quest_objective(QUEST_HUNGRY_MIRROR), "Look into the mirror in the old house"));
+    CHECK(!strcmp(quest_objective(QUEST_HUNGRY_MIRROR), dialog::hungry_mirror::objective_mirror()));
     TilePos marker{};
     CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == AbandonedHouseDoor);
     CHECK(quest_map_marker(AREA_VILLAGE_INTERIORS, marker) && marker == AbandonedHouseMirror);
@@ -4322,7 +4319,7 @@ static void hungry_mirror() {
     CHECK(mirror_room::state() == solution && save_valid());
     CHECK(sfx_stub_count() && sfx_stub_record(sfx_stub_count() - 1).effect == SFX_ORB_LIGHT &&
           sfx_stub_record(sfx_stub_count() - 1).then == SFX_GRIND_OPEN);
-    CHECK(!strcmp(quest_objective(QUEST_HUNGRY_MIRROR), "Tell Petra about the girl in the glass"));
+    CHECK(!strcmp(quest_objective(QUEST_HUNGRY_MIRROR), dialog::hungry_mirror::objective_report()));
     // The scene belongs to the house, and the girl has left her wall.
     CHECK(story_cutscene_due() == CUTSCENE_NONE);
     frame();
@@ -4487,8 +4484,7 @@ static void moon_hunt() {
     CHECK(spoke(dialog::inn::isolde_open, dialog::moon_hunt::ask, dialog::moon_hunt::accept));
     CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_ACTIVE && quest_selected() == QUEST_MOON_HUNT &&
           last_started == QUEST_MOON_HUNT && game.get_flag(FLAG_MOON_STARTED));
-    CHECK(
-        !strcmp(quest_objective(QUEST_MOON_HUNT), "Follow the torn pennants down the south road"));
+    CHECK(!strcmp(quest_objective(QUEST_MOON_HUNT), dialog::moon_hunt::objective_road()));
     TilePos marker{};
     CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == MoonWagon);
     talk(NPC_ISOLDE);
@@ -4880,8 +4876,7 @@ static void serpent_of_the_ford() {
     CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_ACTIVE &&
           quest_selected() == QUEST_READER_OF_MARKS && last_started == QUEST_SERPENT_FORD);
     CHECK(quest_select(last_started));
-    CHECK(!strcmp(quest_objective(QUEST_SERPENT_FORD),
-                  "Go out to the man on the rock past the bridge"));
+    CHECK(!strcmp(quest_objective(QUEST_SERPENT_FORD), dialog::serpent_ford::objective_rock()));
     CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == FordRock);
     talk(NPC_HAMLIN);
     CHECK(spoke(dialog::serpent_ford::waiting) && save_valid());
@@ -4909,7 +4904,7 @@ static void serpent_of_the_ford() {
     scene_and_fight(CUTSCENE_FORD, BATTLE_FORD, FLAG_FORD_CLEAR);
     CHECK(game.get_flag(FLAG_FORD_STARTED) && !game.get_flag(FLAG_FORD_REPORTED));
     CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_ACTIVE && game.gold == gold && save_valid());
-    CHECK(!strcmp(quest_objective(QUEST_SERPENT_FORD), "Tell Hamlin that the ferryman is safe"));
+    CHECK(!strcmp(quest_objective(QUEST_SERPENT_FORD), dialog::serpent_ford::objective_report()));
     CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == HamlinBank);
     CHECK(!game.get_flag(FLAG_BRIAR_CLEAR) && !npc_find(enemy_id(FORD_SPAWN)));
     // The world does not remember the fight: no creature returns while the story goes on.
@@ -5071,7 +5066,7 @@ static void briar_queen() {
           quest_selected() == QUEST_NONE && game.get_flag(FLAG_BRIAR_STARTED) &&
           !game.get_flag(FLAG_BRIAR_REPORTED));
     CHECK(game.remember_timer == 0 && save_valid());
-    CHECK(!strcmp(quest_objective(QUEST_BRIAR_QUEEN), "Speak with Tessa at the orchard gate"));
+    CHECK(!strcmp(quest_objective(QUEST_BRIAR_QUEEN), dialog::briar_queen::objective_report()));
     reload();
     CHECK(game.get_flag(FLAG_BRIAR_CLEAR) && at_site(NPC_TESSA, TessaPost));
 
@@ -5304,7 +5299,7 @@ static void bell_of_the_dead() {
     CHECK(quest_status(QUEST_BELL_DEAD) == QUEST_ACTIVE && quest_selected() == QUEST_BELL_DEAD &&
           last_started == QUEST_BELL_DEAD && game.get_flag(FLAG_BELL_STARTED));
     CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == OldestGrave);
-    CHECK(!strcmp(quest_objective(QUEST_BELL_DEAD), "Go to the oldest grave in the abbey's graveyard"));
+    CHECK(!strcmp(quest_objective(QUEST_BELL_DEAD), dialog::bell_of_the_dead::objective_grave()));
     talk(NPC_CUTHBERT);
     CHECK(spoke(dialog::bell_of_the_dead::waiting) && save_valid());
     CHECK(!party_recruit(NPC_CUTHBERT));
@@ -5343,7 +5338,8 @@ static void bell_of_the_dead() {
               quest_selected() == QUEST_BELL_DEAD && game.get_flag(FLAG_BELL_STARTED) &&
               !game.get_flag(FLAG_BELL_REPORTED));
         CHECK(game.remember_timer == 0 && save_valid());
-        CHECK(!strcmp(quest_objective(QUEST_BELL_DEAD), "Tell Brother Cuthbert that the bell is quiet"));
+        CHECK(!strcmp(quest_objective(QUEST_BELL_DEAD),
+                      dialog::bell_of_the_dead::objective_report()));
         CHECK(quest_map_marker(AREA_ABBEY_INTERIORS, marker) && marker == CuthbertInfirmary);
         reload();
         CHECK(game.get_flag(FLAG_BELL_CLEAR));
@@ -5999,7 +5995,8 @@ static void reader_of_marks() {
     quest_start(QUEST_READER_OF_MARKS);
     quest_select(QUEST_READER_OF_MARKS);
     CHECK(quest_status(QUEST_READER_OF_MARKS) == QUEST_ACTIVE && save_valid());
-    CHECK(!strcmp(quest_objective(QUEST_READER_OF_MARKS), "Ask in Stonehaven about the marks"));
+    CHECK(!strcmp(quest_objective(QUEST_READER_OF_MARKS),
+                  dialog::reader_of_marks::objective_stonehaven()));
     for(uint8_t area : {AREA_OUTDOOR, AREA_VILLAGE_INTERIORS, AREA_STONEHAVEN_INTERIORS})
         CHECK(!quest_map_marker(area, marker));
 

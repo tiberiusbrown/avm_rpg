@@ -151,8 +151,9 @@ marks the gravestones. Travelers are welcome to rest and eat, and every door is 
 Inside the church, three stained windows bearing the ring-cross stand over an altar and its candles,
 with a lectern, pews, and a long carpet down the nave, and the bell rope hangs in the tower beside
 it. The refectory has one long table and a kitchen beside it, and the dormitory a row of five beds.
-Of the houses along the lane, one is kept for guests, one is a scriptorium where books are copied
+Of the houses along the lane, one is kept for guests, one is a library where books are copied
 and mended, one is a workshop with herbs drying and a cauldron on, and one is an infirmary.
+The maps and game logic call the library the scriptorium.
 
 ## Stonehaven
 
@@ -168,13 +169,14 @@ Ten buildings stand open. The Archive stands on the east bank, with a long readi
 and stone stacks behind it, where Edda the archivist keeps her register, and a locked iron door at the back of them. The Town Hall, south of the
 Keep, is a stone chamber with a council table, and an office above it. The smithy has a forge in its
 fireplace, where Ulf the smith works behind his counter, and the apothecary has herbs hanging over a
-counter and a cauldron on, where Alys the apothecary measures out potions and revives, and disagrees with
-Cuthbert at the abbey about everything except sleep. The rest are a tollkeeper's office, a fisher's home,
-a veteran's bunk, where Voss lives, a cooper's shop, where Nim signs the inside of every barrel, and a
-scholar's study, where Orrin is three years into a history of the town's weights and measures and has reached the
-bushel. Six of the closed doors carry notices: the baker is out of flour and in a mood, the clockmaker
-has been back in an hour since spring, and the ferryman is gone to the river. The Keep holds a barracks, an armory with a locked door to an undercroft, and a great hall with a war
-room above it.
+counter and a cauldron on, where Alys measures out potions and revives. Brother Cuthbert favors
+rest, and Alys agrees that sometimes it helps. The rest are a tollkeeper's office, a fisher's home,
+a veteran's bunk where Voss lives, a cooper's shop where Nim marks the inside of each barrel so
+he can identify his work, and a scholar's study where Orrin has spent three years on the bushel
+chapter of his history of weights and measures. Six of the closed doors carry notices. The baker
+is out of flour, the clockmaker has been back in an hour since spring, and the ferryman is gone
+to the river. The Keep holds a barracks, an armory with a locked door to the cellar, and a great
+hall with a war room above it.
 
 ## The marks
 
@@ -207,27 +209,27 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Petra | Says nobody has lived in the old house for years, yet some nights hears something heavy scraping across its floor. She went in to look at its mirror, waved at the girl in the glass, and lost her sandwich. She asks a traveler to see to it, and gives a moonweave robe that has waited in her chest for someone who walks at night. |
 | Mirra | A pale girl who lives in the old house's mirror, and has never been fed by anyone. She waves at whoever looks in, and took one bite of a sandwich, and then another. She is sorry. |
 | Brenna | The foreman of the crew that reopened the southern mine. Keeps the table of the former equipment shed, and asks Alden to clear the mine of the creatures that drove her crew out. Once the crew is back at work, she offers to help Alden find out what drove the creatures up from below. She vaults obstacles and fights with the impact of her pick. |
-| Tobin | A miner of Brenna's crew, who waits outside the dwelling. Heard the creatures in the mine before anyone saw them, and sends Alden to the foreman. Keeps the crew's ore sacks, and owes Ulf for a hundred picks, which is why he gives a traveler Ulf sent a sack of cold iron ore. |
+| Tobin | A miner of Brenna's crew, who waits outside the dwelling. Heard the creatures in the mine before anyone saw them, and sends Alden to the foreman. Keeps the crew's ore sacks, and gives Alden a sack of cold iron ore for Ulf. Ulf says Tobin owes him for a hundred picks. Tobin counted a hundred and four. |
 | Hale | A miner of Brenna's crew, who keeps watch outside the dwelling. Left the mine with a lantern still lit, and wants to know whether the work can start again. |
 | Marit | Hale's sister. Rode the quarry's hoist down to see why the ore carts had stopped, and was held below by goblins until Alden came for her. She had already picked her lock, and was stuck behind the goblins that stood between her and the lift. |
 | Nessa | Jory's friend, who paces outside the barn, unable to stand still until there is word of him. Once Alden has been south and back with Garrick, waits just inside the village by the bridge and calls out to ask for help. |
 | Jory | An adventurer who is always off exploring around the village. He crossed the southern bridge before the creatures appeared, and the bars of a cell came down behind him in the sunken hall. Once out, he offers to travel with Alden, or goes home to his house. He is quick on his feet, leaps, and shoots a bow. |
 | Abbot Oswin | The head of the abbey, who greets travelers at the church door. |
 | Brother Perrin | Stands by the fountain, listening to its spring. |
-| Brother Hollis | Works the vegetable garden. |
+| Brother Hollis | Works the vegetable garden and keeps an eye out for rabbits. |
 | Brother Wendel | Keeps the bees, for wax and honey. |
 | Brother Colm | Looks after the refectory, and lets no one leave hungry. |
 | Brother Ambrose | Keeps the graves clean, and the brothers still say each name. |
-| Brother Linus | Walks the road above the court to and fro, where his best thoughts come to him. |
-| Brother Benet | Strolls among the houses and likes the still evenings. |
+| Brother Linus | Walks the path above the court and can direct visitors to the church. |
+| Brother Benet | Strolls among the houses and can tell visitors about the guest house. |
 | Brother Simeon | The sacristan, who trims the wicks before the altar so that it is never dark there. |
 | Brother Matthias | Malrec’s old study partner. He prays between the pews and can join Alden as a spellcaster. |
 | Brother Odo | Rings the bell for morning, noon, and dusk. |
 | Brother Gilbert | Stands by the refectory table, and does his talking before the silent meals. |
-| Brother Hugh | Cooks the stews, and has disagreed with Colm about salt for seven years. |
+| Brother Hugh | Makes the stew. Colm thinks he puts in too much salt. |
 | Brother Fabian | Sweeps the dormitory while the others are out. |
-| Brother Anselm | Copies an old herbal, one leaf a day. |
-| Brother Bede | Keeps the books of the scriptorium, and the roof over them. |
+| Brother Anselm | Copies an old book of herbs, one page a day. |
+| Brother Bede | Looks after the books in the abbey library and asks visitors to handle the oldest ones gently. |
 | Brother Cuthbert | The infirmarian, who treats with willow bark, honey from Wendel, and sleep. |
 | Joss | A carter of Stonehaven, whose horses shy at the burned ring on the east road. Sends a stranger to Edda. |
 | Hesper | A resident who walks the road in from the gate, and knows the way to the Archive. Sends a stranger to Edda. |
@@ -239,10 +241,28 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Iven | The retired quartermaster keeps receipts in the tollkeeper’s office. Voss still wants his right boot. |
 | Dara | A neighbor on the west bank of the river, who knows that the Town Hall has put up a notice. Sends a stranger to Edda. |
 | Corin | A neighbor on the east bank, who has seen a drawing of the like in the Archive. Sends a stranger to Edda. |
-| Edda | The archivist of Stonehaven, quiet and exact, who keeps the damaged Register of Wards in the Archive. She cannot judge a ring from a description, since a ring drawn a hair off is another ring, and she gives Alden paper and charcoal to copy four of the marks. Laid against her register, the copies show the same ring broken at the same stroke in each, in a scribe's hand. She sends Alden to the abbey's scriptorium. |
+| Edda | The archivist of Stonehaven, quiet and exact, who keeps the damaged Register of Wards in the Archive. She needs to see exactly how the marks were drawn, so she gives Alden paper and charcoal to copy four of them. Laid against her register, the copies show the same ring broken at the same stroke in each, in a scribe's hand. She sends Alden to the abbey library. |
 | Ulf | The smith of Stonehaven, curt and sparing, who works a forge in his fireplace behind a counter. His iron comes out soft against what crawls up out of the ground, and he asks Alden for cold iron ore, which comes from deep seams that never saw the sun and which the miners of the old quarry set aside. He forges Alden a fang of it, and holds that it is better with someone heading into trouble than hanging on his wall. |
-| Dunn | A trader whose wagon was circled by two wolves on the south road. He shouts his prices at them from the roof, and cannot climb down. He thanks the traveler with ten gold, and keeps the carriers' hall in Stonehaven, where he gives a pack totem to whoever saw a wagon home, and sells road boots at what he paid. |
-| Voss | A veteran of the Old Garrison, who served thirty years on the Keep's wall until the town let it go to pigeons, and lives in a bunk at the end of the road on a pension. He challenges a traveler to a duel, one against one, with nothing at stake, and stops when they can't stand. Once beaten he is glad of the lesson, and takes the road with Alden. He glides across the board and fights by recoil. |
+| Dunn | A trader whose wagon was circled by two wolves on the south road. He shouts his prices at them from the roof, and cannot climb down. He thanks the traveler with ten gold, and keeps the carriers' hall in Stonehaven, where he gives a pack totem to whoever saw a wagon home, and offers to sell road boots for nearly what he paid. |
+| Voss | A veteran of the Old Garrison, who served thirty years on the Keep's wall. The town gave him a bunk at the end of the road when the garrison disbanded. He challenges a traveler to a duel, one against one, with nothing at stake, and stops when they can't stand. Once beaten he is glad of the lesson, and takes the road with Alden. He glides across the board and fights by recoil. |
+
+### Recurring voices
+
+| Character | Voice |
+| --- | --- |
+| Alden | Friendly and curious. He asks what people need, takes danger seriously, and can be dry when someone he knows gives him an opening. |
+| Eliza | Warm, expressive, and familiar with Alden. She worries about him even when he's the one coming to help. |
+| Bram | Practical, protective, and used to making decisions under pressure. He gives a clear order when people are in danger. |
+| Garrick | Approachable and dependable. He describes what he saw as an experienced watchman and admits when something is new to him. |
+| Brenna | Direct and hardworking. She thinks first about her crew, their safety, and getting back to work. |
+| Edda | Curious and precise. She explains what she noticed and how it led her to a conclusion. |
+| Voss | Gruff, experienced, and difficult to impress. He gives plain advice and respects a good fight. |
+| Ulf | Proud of his work and stubborn about the quality of his materials. |
+| Tamsin | Confident, resourceful, and good-humored under pressure. She explains the job in the order it needs doing. |
+| Sella | Fearless and matter-of-fact after years on watch. Her dry humor comes from experience. |
+| Dunn | Talkative, quick to spot an opportunity, and always thinking about the price. |
+| Anselm | Patient and knowledgeable. He lets people see the evidence before telling them what he suspects. |
+| Malrec | Grandiose, theatrical, and sure of his own brilliance. He loses his patience whenever a spell gives him the wrong monster. |
 
 ## Story so far
 
@@ -280,17 +300,17 @@ anvil beside the hearth while Alden watches, and puts the fang in Alden's hand. 
 veteran's rooms and offers a duel to any traveler who comes: Alden alone against him, no pay and no
 harm done. Alden can try again as often as he likes, and once he wins, Voss joins him.
 
-In the Archive, Edda sends Alden to copy four of the burned marks: by the ruin, the great oak, the
-quarry's terrace and the meadow north of Stonehaven. Alden lays the paper over a mark by standing on
-it and rubbing the charcoal back and forth until it takes. Her register shows an unbroken ring around a
-pointed figure, and every copy has one ring broken at the same stroke. Brother Anselm, shown the copies
-at the abbey, knows the stroke: it is how the scriptorium teaches novices to finish a border. He
-takes the papers straight to Abbot Oswin and names Malrec.
+In the Archive, Edda sends Alden to copy four of the burned marks by the ruin, the great oak,
+the quarry's terrace, and the meadow north of Stonehaven. Alden stands on a mark, lays the
+paper over it, and rubs charcoal across the paper. Her register shows an unbroken ring around a
+pointed figure, and every copy has one ring broken at the same stroke. Brother Anselm recognizes
+how the writer turned the pen without lifting it. That's how the abbey's young monks learn to
+finish a border. Anselm takes the papers straight to Abbot Oswin and names Malrec.
 
 Matthias remembers hearing steps under the dormitory. In the hidden cellar Alden finds
 Malrec's notebook. Anselm recognizes Venlor and sends Alden to Edda for a map of the five seals.
 
-The receipt in the Archive vault leads Alden to Iven and the Keep's undercroft. Back at
+The receipt in the Archive vault leads Alden to Iven and the cellar under the Keep. Back at
 the Archive, Edda traces the fifth seal to the ground below the old mine near home.
 Alden remembers that Sella tends the lamps. Edda sends him north toward Tamsin. At Venlor, Malrec tries for a dragon and gets a slime.
 
@@ -353,9 +373,9 @@ clearing and a young man waking from a nap.
 
 Alden wakes among the boulders.
 
-> **Alden** — Wow, I sure slept a while....
+> **Alden** — I must've slept longer than I meant to.
 >
-> **Alden** — Now which way was home again?
+> **Alden** — I'd better head home.
 
 ### 2. Eliza's Giant Rat
 
@@ -375,9 +395,9 @@ Eliza sends him to Bram. She'll be looking for him again when this is all over.
 After the fight by the mine, the mark flashes, crackles, and goes dark as Alden approaches.
 The scorch stays visible.
 
-> **Alden** — What in the world...?
+> **Alden** — Did that mark just flash?
 >
-> **Alden** — I think I'd better tell Bram about this.
+> **Alden** — I'd better tell Bram what I saw.
 
 Bram takes the sighting seriously. He admits he's never seen anything like it and goes
 straight to what worries him most. Garrick should have been back by now.
@@ -387,10 +407,8 @@ straight to what worries him most. Garrick should have been back by now.
 If Alden speaks to Garrick again while the creatures are still outside the tower, Garrick
 reminds him about his cot.
 
-> **Garrick** — I've seen some strange things on watch, but I've never seen a skeleton walk
-> around without anyone inside it.
->
-> **Garrick** — Use my cot if you need to rest first.
+> **Garrick** — The bat and the skeleton are still out there. You can use my cot if you need
+> to rest before you go.
 
 At the ruin, Garrick starts to describe what he saw.
 
@@ -398,7 +416,7 @@ At the ruin, Garrick starts to describe what he saw.
 
 The mark flashes. A slime appears.
 
-> **Garrick** — ...that.
+> **Garrick** — There! Just like that.
 
 After a short fight, Alden recognizes the mark from the clearing. Garrick takes him back
 to Bram. They now know exactly how the monsters arrive.
@@ -415,27 +433,11 @@ Edda gives Alden paper and charcoal to copy the four burns she knows about, in a
 She has never seen the one outside the village mine. When Alden brings her the copies,
 she lays them side by side with the unbroken ring in her register.
 
-> **Edda** — These are seals. Old magic, meant to keep monsters out of our world.
->
-> **Alden** — They don't seem to be working very well.
->
-> **Edda** — Someone has broken every one of them.
->
-> **Alden** — Can you tell who?
->
-> **Edda** — Someone who learned to write at the abbey. I'd recognize that flourish anywhere.
+> **Edda** — Someone broke the ring in the same place on all four seals. I recognize the way
+> they turned the pen, too. They teach that stroke at the abbey.
 
-Edda sends Alden to Brother Anselm in the scriptorium. He recognizes the pen stroke he
-teaches novices and hurries across the court with the papers, Alden in tow.
-At the church door they speak briefly.
-
-> **Anselm** — Father Abbot, I believe we have a problem.
->
-> **Oswin** — Is it the bees again?
->
-> **Anselm** — Malrec.
->
-> **Oswin** — Oh, dear. I was rather hoping it was the bees.
+Edda sends Alden to Brother Anselm in the abbey library. Anselm takes the copies across
+the court to the church door with Alden. After Oswin reads them, Anselm names Malrec.
 
 ### 7. The Fallen Brother
 
@@ -474,10 +476,6 @@ and **Blast**. If Alden declines, has a full party, or dismisses him later, Matt
 can be found again between the pews.
 
 > **Matthias** — I've been practicing a few spells of my own.
->
-> **Alden** — Are they safe?
->
-> **Matthias** — Considerably safer than Malrec's.
 
 The [quest script](../assets/dialog/fallen_brother.md) also covers the pond fire,
 Malrec's escaped slime, and the first request for a map at the Archive.
@@ -486,33 +484,20 @@ Malrec's escaped slime, and the first request for a map at the Archive.
 
 **Find the map of the five seals.** When Anselm recognizes Venlor in the notebook,
 the Journal directs Alden to Edda in Stonehaven. She unlocks the Archive vault. The map's case is empty
-except for a receipt. Someone moved the map to the Keep's undercroft when the roof leaked.
+except for a receipt. Iven moved the map to the cellar under the Keep when the roof leaked.
 
 **Iven**, the retired quartermaster, now minds the tollkeeper's office. He still has the key
-to the undercroft and a receipt for everything the town ever took out of it. If Voss is
+to the cellar and a receipt for everything the town ever took out of it. If Voss is
 along, the two men resume a thirty-year disagreement over who owes whom a pair of boots.
 
 Iven gives Alden the key to the locked door in the armory. Beyond it, slide stones under
 the falling gates, dodge the floor traps, and clear the creatures out of the old storeroom.
 The map is still dry in its case. Back at the Archive, Edda spreads it across the table.
 
-> **Edda** — A small lake. A clearing. An old mine with two torches beside the entrance.
->
-> **Alden** — Wait a minute...
->
-> **Edda** — You know the place?
->
-> **Alden** — That's practically in my backyard!
-
-Alden tells her about the burn by the mine. Edda points to the fifth seal on the map.
-It's well below the clearing. The scorch on the surface shows that Malrec has already tried
-to reach it. She knows a way Alden might beat him home.
-
-> **Edda** — Take the north road. Cross the river and follow the bend west to the bridge works.
->
-> **Alden** — That brings me to the wrong bank.
->
-> **Edda** — Yes. Tamsin is doing something about that.
+Edda points out the clearing by a small lake and the two torches at the mine entrance.
+Alden recognizes the place and tells her about the burn. The map shows the fifth seal
+deep below the clearing, so Malrec's attempt from the surface failed. Edda directs Alden
+along the north road, across the river, and around the bend west to Tamsin's bridge works.
 
 Cut to Malrec in the chamber at Venlor.
 
@@ -544,12 +529,8 @@ the road bends west and runs between the two runners to Tamsin's landing. The cr
 everything it needs on the east bank. Pell got the town to pay for the job by taking a
 councilman along on his rounds.
 
-> **Tamsin** — Village? See that bit of road across the water?
->
-> **Alden** — I can almost see Bram from here.
->
-> **Tamsin** — Walk the long way and he'll have a beard by the time you get there.
-> Give me a hand and we'll be across by supper.
+> **Tamsin** — The crew's ready, and we've got the timber. If you give us a hand, we can get
+> you across by supper. What do you say?
 
 1. **Free the timber.** A pair of giant beetles has driven the crew off the stack just east
    of the landing. Drive them out. If Alden cleared them on the way in, Tamsin thanks him
@@ -581,12 +562,8 @@ chased her crew away have been following Pell's route. She fights with **Vault**
 stepping over trouble and catching an opponent at an angle with her boat hook. If turned down,
 dismissed, or met with a full party, she can be found again at the boatwright's in Stonehaven.
 
-> **Tamsin** — My brother's going to walk this road alone tomorrow. I'd like a word with
-> whatever's been leaving those tracks.
->
-> **Alden** — Can you fight?
->
-> **Tamsin** — Ever tried to get between two boats in a swell? I can keep my feet.
+Tamsin has seen tracks along the route Pell is about to walk alone. She wants to find
+out what's leaving them and trusts her footing and her boat hook in a fight.
 
 #### Back in the village
 
@@ -599,8 +576,8 @@ path and has lit those torches before dawn for most of her life. The miners clos
 deeper workings years ago when peculiar creatures started turning up underground. Sella
 still keeps the entrance lit so nobody stumbles down the shaft in the dark.
 
-> **Sella** — My first morning on watch, they gave me a spear, a flask of oil, and two
-> orders. Keep the road clear. Keep both lights burning.
+> **Sella** — On my first morning on watch, they gave me a spear and a flask of oil.
+> They told me to keep the road clear and both torches lit.
 >
 > **Alden** — What happens if one goes out?
 >
@@ -627,13 +604,13 @@ last chamber, where the fifth seal covers most of the floor.
 
 Malrec is already there. This is the first time Alden has met him.
 
-> **Malrec** — Who dares interrupt the great Malrec?!
+> **Malrec** — Who dares interrupt the great Malrec?
 >
-> **Alden** — I'm Alden.
+> **Alden** — I'm Alden. Step away from the seal.
 >
-> **Malrec** — ...
+> **Malrec** — I wasn't asking for your name.
 >
-> **Malrec** — That was a rhetorical question.
+> **Malrec** — Now stand back and watch.
 
 Malrec finishes the stroke that breaks the ring. The ground shakes. Something enormous
 rises through the floor.
@@ -658,7 +635,7 @@ At the village bridge, Bram asks how many monsters came through.
 
 > **Alden** — I counted twelve before I had to get out of the way.
 >
-> **Bram** — Right. I'll ring the bell. Get everyone indoors!
+> **Bram** — I'll ring the bell. We need to get everyone indoors.
 
 The [mine and chamber script](../assets/dialog/hollow_mountain.md) ends here.
 Bram raises the alarm and sends Alden straight to the barn.
@@ -703,13 +680,8 @@ during the defense. Required story beats never grant a defense bonus.
 
 Edda arrives with the answer she found in Malrec's notebook. Every spell starts in the
 same circle, drawn on the floor of his chamber at Venlor. Destroy it and he can never
-summon another monster through it. Alden has the key.
-
-> **Edda** — Where did you get his key?
->
-> **Alden** — It was in a puddle.
->
-> **Edda** — I'm going to leave that bit out of the history.
+summon another monster through it. Alden tells her he took the key from the mine after
+Malrec fled.
 
 Edda's plan starts **Malrec's Madness**. [The Last Crossing script](../assets/dialog/last_crossing.md)
 includes the rescue, both stands at the bridge and the exchange on the north bank.
@@ -762,17 +734,15 @@ Venlor is an old castle. Malrec has been busy redecorating.
 Beyond the cells, the player recognizes the candles, tombs, and skulls from the opening.
 Malrec is standing in exactly the same spot.
 
-> **Malrec** — You again?!
+> **Malrec** — How did you get in here? I could have sworn I locked that door!
 >
-> **Alden** — You've caused enough trouble, Malrec.
+> **Alden** — It's over, Malrec. I'm here to stop you from summoning any more monsters.
 >
-> **Malrec** — Trouble? TROUBLE?!
->
-> **Malrec** — I am on the verge of conquering the entire world!
+> **Malrec** — You think you can stop me? I'm about to conquer the world!
 >
 > **Alden** — You haven't even conquered my village.
 >
-> **Malrec** — ...
+> **Malrec** — That's it! Get him!
 
 1. **Malrec's minions.** The circle spits out a mushroom, a brute, and a giant bat.
    A floating eye, a snake, and a beetle follow. Malrec has just enough time to get out of their way.
@@ -789,7 +759,7 @@ A dragon unfolds its wings.
 
 The dragon turns toward Malrec.
 
-> **Malrec** — ...I'm over here. He's over there.
+> **Malrec** — Turn around. He's over there!
 >
 > **Malrec** — Oh, dear.
 
@@ -800,9 +770,9 @@ breathe fire. At half health it roars, and Malrec speaks up again.
 
 > **Malrec** — Oh, dear.
 >
-> **Alden** — What?
+> **Alden** — What is it?
 >
-> **Malrec** — He's stopped playing.
+> **Malrec** — I think you've made him angry.
 
 After the fight, Alden breaks the summoning circle. The light goes out, and for the first time since the
 opening the chamber is quiet.

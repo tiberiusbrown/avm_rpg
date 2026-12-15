@@ -1,7 +1,7 @@
 # The village shop
 
 ## welcome
-MAREN: Welcome in! Potions, elixirs and the like. Have a look.
+MAREN: Welcome in! I've got potions, elixirs, and a few other things. Have a look.
 
 ## bandages
 MAREN?: Eliza says the rat is gone. I owe you a favor. I rolled these soft bandages myself, and they're yours for 18 G. Will you take them?

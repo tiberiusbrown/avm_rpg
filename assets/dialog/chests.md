@@ -34,16 +34,16 @@ You found 30 G and a Guard Vest!
 You found 30 G and a Firststrike Sword!
 
 # plateau
-A pair of lead boots sits in this chest. Whoever climbed up here with them gave up and left them. You found Lead Boots!
+A pair of heavy boots sits in the chest. You found Lead Boots!
 
 # lakeshore
-The sluice keeper's chest holds a notched tally stick for counting coins, and nothing else. You found a Sluice Tally!
+The sluice keeper's chest holds a notched stick for counting coins. You found a Sluice Tally!
 
 # quarry_far
-Whoever cut this terrace left their biggest hammer behind. You found a Siege Hammer!
+A heavy hammer lies in the chest on the quarry terrace. You found a Siege Hammer!
 
 # watchtower_locker
-Garrick left the key in the lock. Inside lie his old brass knuckles. You found a Brass Knuckle!
+Garrick left the key in the lock. You found a Brass Knuckle!
 
 # watchtower_locker_shut
 The locker is padlocked. GARRICK is scratched into the lid, and Garrick has the key.
@@ -55,4 +55,4 @@ Hale's padlock hangs open, and a note lies inside: "For the lift. Pull hard." Yo
 HALE is burned into the lid of this tool locker. It is padlocked.
 
 # river_cloak
-Somebody tucked this chest into the reeds on the north bank, below the ford, and left a dry cloak in it. The river has been at the lid. You found a River Cloak!
+The river has splashed over the lid, but the cloak inside is still dry. You found a River Cloak!

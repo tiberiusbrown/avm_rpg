@@ -27,7 +27,8 @@ implemented).
 - Before editing maps or tiles, read `assets/maps/AUTHORING.md`.
 - Spoken words go in `assets/dialog/<script>.md`, which holds only words and choices. The owner edits
   these by hand: one line per box, never hard-wrapped. Quest logic stays in C++, in
-  `src/quests/<quest>.cpp`. See [writing dialog](docs/content_authoring.md#writing-dialog).
+  `src/quests/<quest>.cpp`. See [writing dialog](docs/content_authoring.md#writing-dialog) for script
+  syntax and [dialog style](docs/content_authoring.md#dialog-style) for editing spoken and player-facing text.
 - Any other text that an author may want to reword without touching code also goes in a script, as a
   `# name` text: quest titles, summaries and objectives, signs, plaques and chest messages. Code
   calls `dialog::<script>::<name>()`. Engine feedback, menus, names and other interface strings stay

@@ -2,31 +2,31 @@
 The Hollow Mountain
 
 # rails
-Malrec's after the last seal. Sella's stair leads down to the old workings. The rails run east, straight into a wall of planks.
+I need to reach the last seal before Malrec. Sella's stair leads into the old mine, where the rails run east to a wooden barricade.
 
 # loaded
-The points are set. A cart full of rocks ought to make a fine door.
+I've set the rail switch so the loaded cart will roll toward the wooden barricade. It should be heavy enough to break through.
 
 # water
-The cart made short work of those boards. Somewhere near the flooded rails there's got to be a way to let the water out.
+I broke through the barricade with the cart. I need to find a way to drain the water from the rails ahead.
 
 # river
-The rails come out of the water and turn west. Stones rise out of the river when the crystal flashes. I'll have to move before they sink.
+I've drained the rails. They turn west toward an underground river. When the crystal flashes, stepping stones rise out of the water for a short time.
 
 # chamber
-The rail gate's open. It's a straight run south to Sella's stair. The seal is through the north tunnel.
+I've opened the rail gate back south to Sella's stair. I should take the north tunnel to the seal.
 
 # pack
-Malrec broke the last seal. A pack of monsters ran up the rails toward home! I've got the key to Venlor, but first I've got to warn Bram at the village bridge.
+Malrec broke the last seal, and monsters ran up the rails toward home. I found the key to Venlor, but I need to warn Bram at the village bridge first.
 
 # done
-Bram's raising the alarm. Malrec got away, but I have the key to his keep at Venlor. And I finally got to see his face when he summoned a slime.
+I warned Bram about the monsters, and he's ringing the alarm. Malrec escaped, but I have the key to his keep at Venlor.
 
 # stairs
 Descend the stair by Sella
 
 # points
-Turn the switch by the cart
+Turn the rail switch
 
 # release
 Release the loaded cart
@@ -35,19 +35,19 @@ Release the loaded cart
 Drain the flooded rails
 
 # cross
-Cross the river west
+Cross the river to the west
 
 # enter
 Enter the north tunnel
 
 # warn
-Warn Bram at the village bridge
+Warn Bram at the bridge
 
 # siding
-The rails curve into a stack of crates. Better set the points first.
+The rails lead into a stack of crates. I should set the switch before I release the cart.
 
 # click
-The rails snap into place. The cart now points straight at the barricade.
+The rails snap into place. The cart now faces the barricade.
 
 # sluice
 Water rushes down a shaft. The rails north are clear.
@@ -56,16 +56,16 @@ Water rushes down a shaft. The rails north are clear.
 The gate opens from the other side.
 
 # shortcut
-The gate slides up. South to the stair, north to the seal.
+The gate slides up. The stair is south of here, and the seal is to the north.
 
 ## meeting
-HOODED_FIGURE: Who dares interrupt the great Malrec?!
+HOODED_FIGURE: Who dares interrupt the great Malrec?
 
-ALDEN: I'm Alden.
+ALDEN: I'm Alden. Step away from the seal.
 
-HOODED_FIGURE: ...
+HOODED_FIGURE: I wasn't asking for your name.
 
-HOODED_FIGURE: That was a rhetorical question.
+HOODED_FIGURE: Now stand back and watch.
 
 ## triumph
 HOODED_FIGURE: YES! At last! My magnificent, terrible...
@@ -74,21 +74,21 @@ HOODED_FIGURE: YES! At last! My magnificent, terrible...
 HOODED_FIGURE: Oh, for goodness' sake.
 
 ## key
-ALDEN: There's something in the puddle.
+ALDEN: There's a key in the puddle.
 
-ALDEN: A key! It's got Venlor's crest on it. Malrec must've dropped it.
+ALDEN: It's got Venlor's crest on it. Malrec must've dropped it.
 
 ## escape
-ALDEN: They're heading up the rails! That's the way to the village!
+ALDEN: They're heading up the rails toward the village!
 
 ## alarm
-ALDEN: Bram! There's a whole pack coming up from the mine!
+ALDEN: Bram! A whole pack of monsters came up out of the mine. They're heading this way.
 
 BRAM: How many?
 
 ALDEN: I counted twelve before I had to get out of the way.
 
-BRAM: Right. I'll ring the bell. Get everyone indoors!
+BRAM: I'll ring the bell. We need to get everyone indoors.
 
 ## hurry
 SELLA: Six seconds, lad. That's all it took them to get up those stairs. Go warn Bram!

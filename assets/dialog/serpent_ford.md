@@ -2,19 +2,19 @@
 The Serpent of the Ford
 
 # summary_start
-A man has stood on a rock in the river past the bridge for an hour, waving. Hamlin thought he was being friendly. His boat is spinning in the reeds. I said I would find out what he wants.
+A man's waving from a rock past the bridge, and his boat is caught in the reeds. I can reach him along the stones from the south bank.
 
 # summary_clear
-A snake and a slime had the ferryman Piers cornered on his rock. I drove them off, and he says he was never in danger. Hamlin is waiting to hear.
+I drove off a snake and a slime that had Piers cornered on a rock. I should tell Hamlin the ferryman is safe.
 
 # summary_done
-I got the ferryman Piers off his rock in the river, away from a snake and a slime. He says he was never in danger, only between customers. Hamlin gave me a Ferry Bead.
+I helped Piers get back from the rock, and his ferry is running again. Hamlin gave me a Ferry Bead.
 
 # objective_rock
-Go out to the man on the rock past the bridge
+Reach the man on the rock
 
 # objective_report
-Tell Hamlin that the ferryman is safe
+Tell Hamlin Piers is safe
 
 # ferry_bead
 You received a Ferry Bead!
@@ -27,49 +27,43 @@ HAMLIN: I thought he was being friendly. Then his boat started spinning in the r
 HAMLIN?: Will you go out and see what he wants?
 
 ## accept
-ALDEN: I'll go and wave back.
-
-HAMLIN: He's on the south bank, on the stones that reach out into the river. Mind the reeds.
+ALDEN: I'll see if he needs help.
 
 ## decline
-HAMLIN: Fair enough. I'll wave at him some more.
+HAMLIN: I'll keep an eye on him. His boat still hasn't come free.
 
 ## waiting
 HAMLIN: He's on the south bank, out on the stones past the bridge. Still waving, last I looked.
 
 ## report
-HAMLIN: Piers has poled in to his bench, soaked, and swearing he was never in danger.
+HAMLIN: Piers is back at his bench. He's soaked, but he insists he was never in danger.
 
-HAMLIN: He says he was between customers. I've known him twenty years, and he has never had one.
-
-HAMLIN: Here. It's a bead off his ferry rope, for luck. He wanted you to have it.
+HAMLIN: He says he had a little time between customers. Here, he wanted you to have this bead from his ferry rope.
 
 ## thanks
-HAMLIN: The ferry runs again. Piers says the river is the same as ever, only quieter.
+HAMLIN: Piers has his boat back, and the ferry's running again.
 
 ## rock
-PIERS: Hello! Wave back, would you? Nobody waves back. They look, and then they walk on.
+PIERS: Hello! Over here, on the stones. I've been trying to catch someone's eye.
 
 ## ready
-PIERS: I'm perfectly well. It's only that my boat has gone for a spin, and the water is, ah, occupied.
+PIERS: My boat's slipped into the reeds, and there's something moving in the water. Best not to make any sudden moves.
 
-PIERS: Please don't make any sudden moves.
-
-PIERS?: Would you keep me company for a moment, while I think of what to do?
+PIERS?: Would you stay a moment while I work out how to get off this rock?
 
 ## ready_declined
-PIERS: Of course. Take your time. I have all day. I have, it seems, nothing but day.
+PIERS: All right. I'll stay on the rock until it's safe.
 
 ## warning
-PIERS: Alden. Lovely. Whatever you do, don't look at the rock beside you.
+PIERS: Alden, keep still. There's something on the rock beside you.
 
 ## after
-PIERS: That's what I was waving at. I did say that I was between customers.
+PIERS: That's what I was waving about. Look out, it's coming back!
 
 ## rescued
 PIERS: Rescued? I was never in danger. I was between customers.
 
-PIERS: Hamlin will want to thank you. He worries. Tell him I'm dry. Tell him I'm nearly dry.
+PIERS: Let Hamlin know I'm all right, will you? He worries about me.
 
 ## bench
 PIERS: The ferry is running. Same price as ever, and slightly fewer snakes.

@@ -5,13 +5,13 @@ Go Home
 I made it home.
 
 # summary_left_clearing
-I'm out of the clearing. My home is in the village to the east.
+I've left the clearing. My house is in the village to the east.
 
 # summary_boulders
-Boulders rolled into the way out while I slept. I have to push them aside to make an exit.
+Some boulders rolled across the path while I slept. I need to push them aside to get out.
 
 # summary_start
-I dozed off in the forest clearing west of the village. The way out is to the east.
+I fell asleep in the clearing west of the village. I should head east to get home.
 
 # objective_home
 Go to your home
@@ -23,15 +23,15 @@ Push the boulders aside
 Leave the clearing
 
 ## waking
-ALDEN: Wow, I sure slept a while....
+ALDEN: I must've slept longer than I meant to.
 
 ## which_way
-ALDEN: Now which way was home again?
+ALDEN: I'd better head home.
 
 ## journal_hint
-SYSTEM: Press B to pause the game and access your journal.
+SYSTEM: Press B to pause the game and open your Journal.
 
 ## boulders
-ALDEN: Hey! Those boulders must have rolled while I slept. The way out is blocked! Maybe I can push them back?
+ALDEN: Those boulders weren't there before I fell asleep. Maybe I can push them out of the way.
 
 SYSTEM: Press A while facing something to interact with it.
