@@ -56,3 +56,9 @@ HALE is burned into the lid of this tool locker. It is padlocked.
 
 # river_cloak
 The river has splashed over the lid, but the cloak inside is still dry. You found a River Cloak!
+
+# quarry_shed
+The crew's chest holds a flask marked DRINK BEFORE THE LIFT. You found a Fortifying Draught!
+
+# abandoned_house
+A tin of tea sits in the dust of the old chest, and it still smells of mint. You found Clearbell Tea!

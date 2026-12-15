@@ -3,7 +3,7 @@
 #include "rpg.h"
 
 uint8_t shop_price(SUPPLY_ID item) {
-    static constexpr uint8_t PROGMEM PRICES[] = {12, 22, 30, 18};
+    static constexpr uint8_t PROGMEM PRICES[] = {12, 22, 30, 18, 14, 12};
     static_assert(sizeof(PRICES) == SUPPLY_COUNT);
     return supply_valid(item) ? PRICES[item] : 0;
 }

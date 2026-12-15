@@ -2493,6 +2493,61 @@ static void verify_supplies(Device& d, fs::path const& out) {
     d.set_state(original);
 }
 
+// The drinks lift current HP and AP above the maximum. The list holds six rows once both are
+// carried, and scrolls to the last two, which the Potion's four rows did not need.
+static void verify_drinks(Device& d, fs::path const& out) {
+    Game original = d.state();
+    Game carrying = original;
+    carrying.supplies = {{2, 1, 1, 1, 2, 2}};
+    PartyMember& alden = carrying.party.members[0];
+    alden.hp = party_max_hp(alden);
+    alden.ap = party_max_ap(alden);
+    d.set_state(carrying);
+    d.tap(BTN_B);
+    unsigned serial = d.serial();
+    for(unsigned i = 0; i < 3; ++i)
+        d.tap(BTN_DOWN);
+    d.tap(BTN_A);
+    d.advance(0, 3200000);
+    d.capture(out / "drinks-list-top.pgm");
+    for(unsigned i = 0; i < SUPPLY_CLEARBELL; ++i)
+        d.tap(BTN_DOWN);
+    d.capture(out / "drinks-list.pgm");
+    d.tap(BTN_A);
+    d.capture(out / "drinks-details.pgm");
+    d.tap(BTN_A);
+    d.capture(out / "drinks-target.pgm");
+    d.advance(BTN_A, 3200000);
+    d.advance(0);
+    require(d.state().party.members[0].ap == party_max_ap(alden) + 1 &&
+                d.state().supplies.quantity[SUPPLY_CLEARBELL] == 1 &&
+                d.state().party.members[0].hp == party_max_hp(alden),
+            "Clearbell Tea did not add one AP above the maximum");
+    d.tap(BTN_UP);
+    d.tap(BTN_A);
+    d.tap(BTN_A);
+    d.capture(out / "drinks-draught-target.pgm");
+    d.advance(BTN_A, 3200000);
+    d.advance(0);
+    require(d.state().party.members[0].hp == party_hp_ceiling(alden) &&
+                d.state().supplies.quantity[SUPPLY_FORTIFYING] == 1,
+            "the Fortifying Draught did not add three HP above the maximum");
+    // At the ceiling, nobody can drink another: the list says so, and nothing is spent.
+    d.tap(BTN_A);
+    d.tap(BTN_A);
+    require(d.state().supplies.quantity[SUPPLY_FORTIFYING] == 1 &&
+                d.state().party.members[0].hp == party_hp_ceiling(alden),
+            "a draught was drunk at the ceiling");
+    d.capture(out / "drinks-limit.pgm");
+    require(d.serial() == serial, "Supplies advanced exploration");
+    d.tap(BTN_B);
+    d.tap(BTN_B);
+    d.tap(BTN_B);
+    d.frame();
+    require(d.serial() != serial, "Supplies did not resume exploration");
+    d.set_state(original);
+}
+
 static void enter_exploration_with_fade(Device& d, uint8_t button) {
     auto serial = d.serial();
     FadeTrace trace(d);
@@ -2682,6 +2737,7 @@ static void verify_smoke(Device& d, fs::path const& package, fs::path const& out
     require(d.state().player.y > initial.player.y, "smoke movement failed");
     d.capture(out / "exploration.pgm");
     verify_supplies(d, out);
+    verify_drinks(d, out);
     verify_quest_level_up(d, out);
     verify_perk_choice(d, out);
     verify_equipment(d, out);

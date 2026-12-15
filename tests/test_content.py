@@ -1474,6 +1474,16 @@ assert west in covered and trapdoor not in covered
 uncovered = standing_tiles(Ground(interiors, blocked={aside}).walk(way_in))
 assert trapdoor in uncovered and (trapdoor[0], trapdoor[1] + 1) in uncovered
 
+# The corner chest holds the first Clearbell Tea and nothing else. It stands on a cell that the
+# visitor can face, with the dresser either way.
+tea_chest = position("AbandonedHouseChest")
+assert house[inside(*tea_chest)]["symbol"] == "CHEST_CLOSED"
+assert names["AbandonedHouseChest"]["handler"] == "open_chest"
+assert tea_chest in cells_of("AbandonedHouseRooms")
+for shut in ({trapdoor}, {aside}):
+    reachable = standing_tiles(Ground(interiors, blocked=shut).walk(way_in))
+    assert any(step in reachable for step in adjacent(tea_chest)), "the chest cannot be faced"
+
 
 def walk_length(first, last):
     """The fewest steps between two cells of the open outdoor ground."""
@@ -2811,7 +2821,8 @@ assert tiles[at(*position("SouthRoadChest"))]["symbol"] == "CHEST_CLOSED"
 FINDS = {"CampPot": ("POT", "take_find"), "HollowLogWest": ("LOG_LEFT", "take_find"),
          "HollowLogEast": ("LOG_RIGHT", "take_find"), "RuinNiche": ("RUIN_WALL", "take_find"),
          "QuarryTools": ("QUARRY_TOOLS", "take_find"), "LakeshoreChest": ("CHEST_CLOSED", "open_chest"),
-         "PlateauChest": ("CHEST_CLOSED", "open_chest"), "QuarryFarChest": ("CHEST_CLOSED", "open_chest")}
+         "PlateauChest": ("CHEST_CLOSED", "open_chest"), "QuarryFarChest": ("CHEST_CLOSED", "open_chest"),
+         "QuarryShedChest": ("CHEST_CLOSED", "open_chest")}
 for name, (find_symbol, find_handler) in FINDS.items():
     find = position(name)
     assert tiles[at(*find)]["symbol"] == find_symbol and names[name]["handler"] == find_handler, name

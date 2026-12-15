@@ -61,7 +61,8 @@ void shop_feedback(ShopUi& ui, SHOP_RESULT result) {
             ui.feedback = F("Not enough gold");
             break;
         case SHOP_STACK_FULL:
-            ui.feedback = F("Already carrying 15");
+            ui.feedback =
+                supply_is_drink(ui.item) ? F("Already carrying 2") : F("Already carrying 15");
             break;
         case SHOP_INVALID_ITEM:
             ui.feedback = F("Cannot purchase");

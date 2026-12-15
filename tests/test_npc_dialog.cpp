@@ -180,8 +180,8 @@ static void party_limits() {
     game = recruited;
     Party before = game.party;
     CHECK(!party_add({1, 1, MOVEMENT_STEP, ATTACK_SHOOT, NPC_ARCHER, 1, 0}));
-    CHECK(!party_add({13, 4, MOVEMENT_STEP, ATTACK_SHOOT, NPC_VILLAGER, 1, 0}));
-    CHECK(!party_add({12, 5, MOVEMENT_STEP, ATTACK_SHOOT, NPC_VILLAGER, 1, 0}));
+    CHECK(!party_add({16, 4, MOVEMENT_STEP, ATTACK_SHOOT, NPC_VILLAGER, 1, 0}));
+    CHECK(!party_add({12, 6, MOVEMENT_STEP, ATTACK_SHOOT, NPC_VILLAGER, 1, 0}));
     CHECK(!party_add({1, 1, MOVEMENT_CLASS_COUNT, ATTACK_SHOOT, NPC_VILLAGER, 1, 0}));
     CHECK(!party_add({1, 1, MOVEMENT_STEP, ATTACK_CLASS_COUNT, NPC_VILLAGER, 1, 0}));
     CHECK(!party_add({1, 1, MOVEMENT_STEP, ATTACK_SHOOT, (NPC_ID)NPC_ID_LIMIT, 1, 0}));

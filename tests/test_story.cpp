@@ -3967,6 +3967,106 @@ static void soft_bandages() {
     shop_requested = false;
 }
 
+// The first of each drink lies in a chest of its own (finds.h). A sample is a supply and not an
+// item, so each chest keeps a flag, and a full pack refuses the sample without spending it.
+static void drink_samples() {
+    using namespace positions;
+
+    struct Cache {
+        TilePos where;
+        FLAG taken;
+        SUPPLY_ID drink;
+        char const* found;
+        uint8_t open;
+    };
+
+    for(Cache const& cache : {Cache{QuarryShedChest, FLAG_DRAUGHT_SAMPLE_TAKEN, SUPPLY_FORTIFYING,
+                                    dialog::chests::quarry_shed(), TILE_CHEST_OPEN},
+                              Cache{AbandonedHouseChest, FLAG_TEA_SAMPLE_TAKEN, SUPPLY_CLEARBELL,
+                                    dialog::chests::abandoned_house(), HOUSE_TILE_CHEST_OPEN}}) {
+        settled_game();
+        Game const before = game;
+        CHECK(!supply_count(game.supplies, cache.drink) && !game.get_flag(cache.taken));
+
+        // A full stack refuses the sample, and the chest keeps it.
+        game.supplies.quantity[cache.drink] = DRINK_LIMIT;
+        look_at(cache.where);
+        CHECK(line_count == 1 && said(0, NPC_NONE, "You cannot carry all the supplies."));
+        CHECK(!game.get_flag(cache.taken) && game.supplies.quantity[cache.drink] == DRINK_LIMIT);
+        game.supplies.quantity[cache.drink] = 0;
+
+        // The sample is one drink. Nothing else changes but the chest's flag.
+        look_at(cache.where);
+        CHECK(line_count == 1 && said(0, NPC_NONE, cache.found));
+        CHECK(supply_count(game.supplies, cache.drink) == 1 && game.get_flag(cache.taken));
+        CHECK(game.gold == before.gold && save_valid());
+        CHECK(cached_tile(cache.where) == cache.open);
+        for(uint8_t id = 0; id < SUPPLY_COUNT; ++id)
+            CHECK(id == cache.drink || game.supplies.quantity[id] == before.supplies.quantity[id]);
+        game.clear_flag(cache.taken);
+        CHECK(!memcmp(&game.flags, &before.flags, sizeof(WorldFlags)));
+        game.set_flag(cache.taken);
+
+        // The chest stays empty after the drink is drunk, and across a save.
+        look_at(cache.where);
+        CHECK(line_count == 1 && said(0, NPC_NONE, "The chest is empty."));
+        game.supplies.quantity[cache.drink] = 0;
+        reload();
+        look_at(cache.where);
+        CHECK(line_count == 1 && said(0, NPC_NONE, "The chest is empty."));
+        CHECK(!supply_count(game.supplies, cache.drink) && game.get_flag(cache.taken));
+        quiet_frames(1);
+        CHECK(cached_tile(cache.where) == cache.open);
+    }
+}
+
+// Alys brews the draught once the traveler has brought Marit up, and Jerome the tea once the
+// knight's bell is laid to rest or the mirror is fed (src/logic/village_services.cpp).
+static void drink_shops() {
+    using namespace positions;
+    after_the_rat();
+    stand(beside(AlysPost, 0, 2), NORTH);
+    frame();
+    CHECK(at_site(NPC_ALYS, AlysPost));
+    shop_requested = 0;
+    talk(NPC_ALYS);
+    CHECK(shop_requested == SHOP_STOCK_APOTHECARY && spoke(dialog::stonehaven::alys));
+    game.set_flag(FLAG_CHAINS_REPORTED);
+    shop_requested = 0;
+    talk(NPC_ALYS);
+    CHECK(shop_requested == (SHOP_STOCK_APOTHECARY | SHOP_STOCK_FORTIFYING));
+    CHECK(spoke(dialog::stonehaven::alys, dialog::stonehaven::alys_draught));
+    // The Black Knight is not implemented, and the other drink is not for sale here.
+    CHECK(!(shop_requested >> SUPPLY_CLEARBELL & 1) && !(shop_requested >> SUPPLY_ETHER & 1));
+    shop_requested = 0;
+
+    auto jerome = [](DEBUG_START_POINT point, uint8_t area) {
+        story_stub_reset(BATTLE_VICTORY);
+        debug_start(point);
+        CHECK(game.area == area);
+        reload();
+    };
+    jerome(DEBUG_START_BELL_OFFER, AREA_ABBEY_INTERIORS);
+    stand(beside(JeromeWorkshop, 0, 3), NORTH);
+    frame();
+    CHECK(at_site(NPC_JEROME, JeromeWorkshop));
+    CHECK(!game.get_flag(FLAG_BELL_REPORTED) && !game.get_flag(FLAG_MIRROR_REPORTED));
+    for(FLAG key : {FLAG_BELL_REPORTED, FLAG_MIRROR_REPORTED}) {
+        game.clear_flag(FLAG_BELL_REPORTED);
+        game.clear_flag(FLAG_MIRROR_REPORTED);
+        shop_requested = 0;
+        talk(NPC_JEROME);
+        CHECK(shop_requested == SHOP_STOCK_WORKSHOP && spoke(dialog::bell_of_the_dead::jerome));
+        game.set_flag(key);
+        shop_requested = 0;
+        talk(NPC_JEROME);
+        CHECK(shop_requested == (SHOP_STOCK_WORKSHOP | SHOP_STOCK_CLEARBELL));
+        CHECK(spoke(dialog::bell_of_the_dead::jerome, dialog::bell_of_the_dead::jerome_tea));
+        CHECK(!(shop_requested >> SUPPLY_FORTIFYING & 1));
+    }
+    shop_requested = 0;
+}
+
 // A piece of equipment lies in each of the places of src/logic/finds.h. Taking it is a few words
 // and the item, and the item's own ownership bit is the whole record: looking again finds the place
 // empty, a save keeps it so, and an item that came by any other road empties its place as well.
@@ -7134,6 +7234,8 @@ int main() {
     story_only_run();
     after_the_pie();
     soft_bandages();
+    drink_samples();
+    drink_shops();
     equipment_finds();
     reader_of_marks();
     rubbings();

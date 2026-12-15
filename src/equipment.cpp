@@ -172,14 +172,24 @@ uint8_t equipment_wearer(ITEM_ID item) {
     return PARTY_CAPACITY;
 }
 
+// What a change of equipment does to a current value. A lower maximum clamps the member to it,
+// except for a member above the old maximum, who keeps the same margin above the new one: a hero at
+// 21/18 who takes off a +4 piece is at 17/14. A raised maximum leaves the current value alone, so
+// that dressing a hero never heals them and a margin is spent by wearing more.
+static uint8_t after_change(uint8_t current, uint8_t before, uint8_t now) {
+    if(now >= before)
+        return current;
+    if(current > before)
+        return (uint8_t)(now + (current - before));
+    return current > now ? now : current;
+}
+
 static void set_slot(PartyMember& member, EQUIPMENT_SLOT slot, ITEM_ID item) {
-    member.equipment[slot] = equipment_encode(item);
     uint8_t hp = party_max_hp(member);
     uint8_t ap = party_max_ap(member);
-    if(member.hp > hp)
-        member.hp = hp;
-    if(member.ap > ap)
-        member.ap = ap;
+    member.equipment[slot] = equipment_encode(item);
+    member.hp = after_change(member.hp, hp, party_max_hp(member));
+    member.ap = after_change(member.ap, ap, party_max_ap(member));
 }
 
 bool equipment_can_change(uint8_t member) {

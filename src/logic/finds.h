@@ -25,6 +25,8 @@
 //   Soft Bandages    Maren sells them after the rat is reported (village_services.cpp)
 //   Shared Cup       the spare place at Gilbert's table, once Hugh has mentioned it
 //   Split Button     the inn's mending box (area_village.h)
+//   Fortifying Draught  one, in the crew's chest south of the quarry's work shed (a flag)
+//   Clearbell Tea       one, in the chest in the abandoned house (a flag)
 //
 // The rescue at the quarry pays one headline reward, Hale's Riveted Apron. The rest wait for a
 // traveler who looks, fights or returns.
@@ -120,6 +122,22 @@ struct ChestReward<positions::MinerLocker> : ContainerReward<0, ItemReward{ITEM_
         }
         return ContainerReward::claim();
     }
+};
+
+// The first of each drink lies in a chest of its own, with nothing else in it, so that a full pack
+// cannot keep back an item or a quest's progress. The chest says that it cannot be emptied until
+// there is room, and keeps what it holds until then. Neither is behind a quest: the sample comes
+// before the shop that sells more.
+template <>
+struct ChestReward<positions::QuarryShedChest>
+    : ContainerReward<0, ItemReward{}, SupplyReward{SUPPLY_FORTIFYING, 1}> {
+    static constexpr auto MESSAGE = dialog::chests::quarry_shed();
+};
+
+template <>
+struct ChestReward<positions::AbandonedHouseChest>
+    : ContainerReward<0, ItemReward{}, SupplyReward{SUPPLY_CLEARBELL, 1}> {
+    static constexpr auto MESSAGE = dialog::chests::abandoned_house();
 };
 
 } // namespace handler_impl

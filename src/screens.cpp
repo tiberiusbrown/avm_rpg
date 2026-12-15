@@ -228,6 +228,8 @@ RPG_NOINLINE static void supplies_screen() {
                     continue;
                 }
                 ui.page = SUPPLIES_LIST;
+                // The last drink leaves the list, and the selection moves to a row that is left.
+                supplies_settle(ui, game.supplies);
                 ui.feedback = F("Used");
                 sfx_play(SFX_SELECT);
                 break;

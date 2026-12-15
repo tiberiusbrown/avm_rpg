@@ -37,16 +37,24 @@ RPG_NOINLINE void shop_serve() {
 }
 
 // Alys says her piece, and her counter holds the supplies that she keeps.
+// She brews the Fortifying Draught for the quarry crew once the traveler has brought Marit up.
 RPG_NOINLINE void apothecary_serve() {
     dialog::stonehaven::alys();
+    bool draught = game.get_flag(FLAG_CHAINS_REPORTED);
+    if(draught)
+        dialog::stonehaven::alys_draught();
     bell_pendant_offer();
-    shop_requested = SHOP_STOCK_APOTHECARY;
+    shop_requested = SHOP_STOCK_APOTHECARY | (draught ? SHOP_STOCK_FORTIFYING : 0);
 }
 
-// Jerome says his piece, and his table holds the supplies that he keeps.
+// Jerome says his piece, and his table holds the supplies that he keeps. He brews Clearbell Tea
+// once the traveler has laid the knight's bell to rest or fed the mirror.
 RPG_NOINLINE void workshop_serve() {
     dialog::bell_of_the_dead::jerome();
-    shop_requested = SHOP_STOCK_WORKSHOP;
+    bool tea = game.get_flag(FLAG_BELL_REPORTED) || game.get_flag(FLAG_MIRROR_REPORTED);
+    if(tea)
+        dialog::bell_of_the_dead::jerome_tea();
+    shop_requested = SHOP_STOCK_WORKSHOP | (tea ? SHOP_STOCK_CLEARBELL : 0);
 }
 
 // Out of line: the keeper and every cell of the counter share it.

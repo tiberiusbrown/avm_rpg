@@ -1662,6 +1662,32 @@ Ambrose's words over his portrait, and the honor guard coming in from the east, 
 the ghost and the bell leaving. The longest frames elsewhere are as they were (the forging scene at
 312,320, the bridge approach at 310,680 and the gate road with three companions at 310,041).
 
+### The two drinks (2026-12-15)
+
+The Fortifying Draught and Clearbell Tea add two supplies, two sample chests (two flags) and two
+shop stocks, and let a hero hold current HP and AP above the maximum. `Supplies` grows from four
+quantities to six, so the saved record is 347 bytes (from 345); the two flags still fit the flag
+set's fiftieth byte (397 of 400 bits). Static RAM is 839 bytes in the shipping guest (from 837), 847
+in QA (from 845) and 891 in the probe image (from 889): the two bytes are the supplies'. The complete
+stack bound is 256 bytes in every image, with no change to the code to hold it. The suite takes
+27.4 s and 28.2 s in two runs (28.3 s before), under 30.
+
+Nothing here runs in a frame of exploration. A drink is used on the Supplies screen, where the work
+is a few comparisons, and the chests are ordinary `open_chest` and tile-stage handlers, which the
+content test's chunk limit of six accepts in both places.
+The worst frames of the device suite are as they were: the forging scene at 312,320 cycles, the
+girl's scene in the mirror room at 311,789 (from 309,585, which is the noise of code layout, as at
+every stream restart), the bridge approach at 310,680 and the gate road with three companions at
+310,041.
+
+The Supplies list now holds six rows. A list of more than four rows draws four, with the journal's
+scroll arrows (`draw_menu_scroll`), and a drink is listed only while one is carried, so a player
+with no drink draws the four rows that they always did. The device suite's `smoke` case carries both
+drinks, scrolls to the last row, drinks a tea and a draught, and refuses a second draught at the
+ceiling, with a capture of each page. The first capture showed the target page's "Choose target"
+hint overlapping the title of both drinks, whose names are 44 and 63 pixels wide in a 110-pixel
+title: the hint is left out for a drink.
+
 ### Stonehaven's townspeople and The Reader of Marks (2026-12-09)
 
 The six townspeople of Stonehaven are the first residents of a street that move about their sites

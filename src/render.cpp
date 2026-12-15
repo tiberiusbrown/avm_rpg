@@ -1897,14 +1897,18 @@ void supplies_layout(SuppliesUi& ui) {
 
 static void render_supplies_rows(int16_t x, SuppliesUi const& ui) {
     bool targets = ui.page == SUPPLIES_TARGET;
-    uint8_t count = targets ? game.party.count : SUPPLY_COUNT;
+    uint8_t listed = supplies_listed(game.supplies);
+    // A list of more than four rows scrolls, and leaves the right edge to its arrows.
+    bool scrolls = !targets && listed > SUPPLIES_ROWS;
+    uint8_t count = targets ? game.party.count : scrolls ? SUPPLIES_ROWS : listed;
     for(uint8_t row = 0; row < count; ++row) {
         int16_t y = 22 + row * 8;
-        bool selected = row == (targets ? (uint8_t)ui.target : (uint8_t)ui.supply);
-        begin_menu_row(x, y, selected, 120);
+        auto id = targets ? ui.supply : supplies_at_row(game.supplies, ui.first + row);
+        bool selected = targets ? row == (uint8_t)ui.target : id == ui.supply;
+        begin_menu_row(x, y, selected, scrolls ? 112 : 120);
         if(targets) {
             PartyMember const& member = game.party.members[row];
-            bool ap = ui.supply == SUPPLY_ETHER;
+            bool ap = ui.supply == SUPPLY_ETHER || ui.supply == SUPPLY_CLEARBELL;
             bool valid = supply_can_use(ui.supply, game.party, row);
             if(!valid)
                 avm_draw_text(x + 7, y, F("-"));
@@ -1913,19 +1917,21 @@ static void render_supplies_rows(int16_t x, SuppliesUi const& ui) {
                            ap ? member.ap : member.hp,
                            ap ? party_max_ap(member) : party_max_hp(member));
         } else {
-            auto id = (SUPPLY_ID)row;
             avm_draw_text(x + 7, y, supply_name(id));
-            avm_draw_textf(x + 104, y, F("x%u"), supply_count(game.supplies, id));
+            avm_draw_textf(x + (scrolls ? 96 : 104), y, F("x%u"), supply_count(game.supplies, id));
         }
         avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
     }
+    if(scrolls)
+        draw_menu_scroll(x, 22, 46, ui.first > 0, ui.first + SUPPLIES_ROWS < listed);
 }
 
 static void render_supplies_panel(int16_t x, SuppliesUi const& ui) {
     draw_menu_frame(x);
     draw_menu_title(x + 4, ui.page == SUPPLIES_LIST ? F("Supplies") : supply_name(ui.supply), 120);
     draw_menu_rule(x, 13);
-    if(ui.page == SUPPLIES_TARGET)
+    // A drink's name fills the title, so its target page leaves the hint out.
+    if(ui.page == SUPPLIES_TARGET && !supply_is_drink(ui.supply))
         avm_draw_text(x + 65, 10, F("Choose target"));
 
     switch(ui.page) {
@@ -1979,10 +1985,10 @@ void shop_layout(ShopUi& ui) {
 static void render_shop_panel(int16_t x, ShopUi const& ui) {
     draw_menu_frame(x);
     draw_menu_title(x + 4,
-                    ui.page != SHOP_LIST              ? supply_name(ui.item)
-                    : ui.stock == SHOP_STOCK_GENERAL  ? F("General Store")
-                    : ui.stock == SHOP_STOCK_WORKSHOP ? F("Workshop")
-                                                      : F("Apothecary"),
+                    ui.page != SHOP_LIST            ? supply_name(ui.item)
+                    : ui.stock >> SUPPLY_ELIXIR & 1 ? F("General Store")
+                    : ui.stock >> SUPPLY_ETHER & 1  ? F("Workshop")
+                                                    : F("Apothecary"),
                     ui.page == SHOP_LIST ? 81 : 120);
     draw_menu_rule(x, 13);
 
@@ -2025,7 +2031,7 @@ static void render_shop_panel(int16_t x, ShopUi const& ui) {
     }
     avm_draw_textf(x + 4, 47, F("Price: %u G"), shop_price(ui.item));
     avm_draw_textf(x + 70, 47, F("Owned: %u/%u"), supply_count(game.supplies, ui.item),
-                   SUPPLY_LIMIT);
+                   supply_limit(ui.item));
 }
 
 void render_shop(uint8_t revealed, bool closing, ShopUi const& ui) {

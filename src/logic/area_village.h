@@ -419,9 +419,9 @@ template <> struct AreaMessages<AREA_OUTDOOR> {
     };
 };
 
-// The chests of the countryside and the quarry. The chest south of the river has a flag of its
-// own. The others hold one item each, and the ownership bit of that item says that they are empty
-// (finds.h).
+// The chests of the countryside and the quarry. The chest south of the river and the crew's chest
+// at the quarry shed have a flag of their own. The others hold one item each, and the ownership bit
+// of that item says that they are empty (finds.h).
 template <> struct AreaMechanisms<AREA_OUTDOOR> {
     static constexpr Mechanism TABLE[] = {
         {MECHANISM_CHEST, one_cell(positions::SouthRoadChest), FLAG_SOUTH_ROAD_CHEST_LOOTED,
@@ -434,6 +434,8 @@ template <> struct AreaMechanisms<AREA_OUTDOOR> {
          TILE_CHEST_OPEN},
         {MECHANISM_CHEST, one_cell(positions::RiverChest), equipment_flag(ITEM_RIVER_CLOAK),
          TILE_CHEST_OPEN},
+        {MECHANISM_CHEST, one_cell(positions::QuarryShedChest), FLAG_DRAUGHT_SAMPLE_TAKEN,
+         TILE_CHEST_OPEN},
     };
 };
 
@@ -445,10 +447,13 @@ template <> struct AreaMechanisms<AREA_WATCHTOWER> {
     };
 };
 
-// Hale's locker in the miners' dwelling.
+// Hale's locker in the miners' dwelling, and the chest in the corner of the abandoned house, which
+// holds a supply and has a flag of its own.
 template <> struct AreaMechanisms<AREA_VILLAGE_INTERIORS> {
     static constexpr Mechanism TABLE[] = {
         {MECHANISM_CHEST, one_cell(positions::MinerLocker), equipment_flag(ITEM_WINCH_HOOK),
+         HOUSE_TILE_CHEST_OPEN},
+        {MECHANISM_CHEST, one_cell(positions::AbandonedHouseChest), FLAG_TEA_SAMPLE_TAKEN,
          HOUSE_TILE_CHEST_OPEN},
     };
 };

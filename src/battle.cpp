@@ -127,9 +127,7 @@ void battle_begin(BattleState& state, BattleEncounter const PROGMEM* encounter) 
 }
 
 static void victory_heal(PartyMember& member, uint8_t amount) {
-    uint8_t maximum = party_max_hp(member);
-    uint16_t healed = (uint16_t)member.hp + amount;
-    member.hp = healed < maximum ? (uint8_t)healed : maximum;
+    member.hp = recover(member.hp, party_max_hp(member), amount);
 }
 
 RPG_NOINLINE static void victory_heal_ally(BattleState const& state, BattleUnit const& wearer,
@@ -216,10 +214,9 @@ BattleRewards battle_finish(BattleState const& state) {
     // Every member recovers and earns experience, including one that fell or did not deploy.
     for(uint8_t i = 0; i < game.party.count; ++i) {
         PartyMember& member = game.party.members[i];
-        uint16_t ap = member.ap + PARTY_VICTORY_AP +
-                      (equipment_get(member, SLOT_RELIC) == ITEM_DAWN_PENDANT);
-        uint8_t maximum = party_max_ap(member);
-        member.ap = ap < maximum ? (uint8_t)ap : maximum;
+        member.ap =
+            recover(member.ap, party_max_ap(member),
+                    PARTY_VICTORY_AP + (equipment_get(member, SLOT_RELIC) == ITEM_DAWN_PENDANT));
         rewards.levels.award(game.party, i, party_victory_experience(member));
     }
     // The traveler leads the party, and comes round from a fall once the battle is won.
@@ -230,7 +227,9 @@ BattleRewards battle_finish(BattleState const& state) {
 
 void battle_finish_duel(uint8_t ap_before) {
     PartyMember& traveler = game.party.members[0];
-    traveler.hp = party_max_hp(traveler);
+    // The duel fights on a copy, so the traveler's HP is still what it was when it began: restored
+    // to the maximum, and a surplus that they entered with is not taken away.
+    traveler.hp = recover(traveler.hp, party_max_hp(traveler), party_max_hp(traveler));
     traveler.ap = ap_before;
 }
 
@@ -446,7 +445,7 @@ RPG_NOINLINE static uint8_t primary_damage(BattleState const& state, uint8_t att
     if(rank) {
         switch(attack) {
             case ATTACK_STRIKE:
-                if(victim.hp == battle_max_hp(victim))
+                if(victim.hp >= battle_max_hp(victim))
                     damage += KEEN_EDGE_BONUS;
                 if(rank >= SWORD_MASTERY_RANK)
                     damage += SWORD_MASTERY_BONUS;
@@ -510,7 +509,7 @@ RPG_NOINLINE static uint8_t primary_damage(BattleState const& state, uint8_t att
 
 static uint8_t special_damage_bonus(uint8_t attack, BattleUnit const& victim) {
     SpecialInfo const& info = SPECIAL_INFO[attack];
-    if(info.bonus_full == info.bonus_injured || victim.hp == battle_max_hp(victim))
+    if(info.bonus_full == info.bonus_injured || victim.hp >= battle_max_hp(victim))
         return info.bonus_full;
     return info.bonus_injured;
 }
@@ -590,7 +589,7 @@ RPG_NOINLINE static WeaponHit weapon_hit(BattleState const& state, uint8_t attac
         case ITEM_HUNTERS_BLADE:
             return ready && target.hp < battle_max_hp(target) ? WeaponHit{3, true} : WeaponHit{};
         case ITEM_NEEDLE_SPEAR:
-            return {(uint8_t)(target.hp == battle_max_hp(target))};
+            return {(uint8_t)(target.hp >= battle_max_hp(target))};
         case ITEM_CRACKED_SABER:
             return ready && at_half_hp(actor) ? WeaponHit{3, true} : WeaponHit{1};
         case ITEM_BRASS_KNUCKLE:
@@ -609,7 +608,7 @@ RPG_NOINLINE static WeaponHit weapon_hit(BattleState const& state, uint8_t attac
                                   ? 2
                                   : 0)};
         case ITEM_BARN_FORK:
-            return {(uint8_t)(actor.hp == battle_max_hp(actor))};
+            return {(uint8_t)(actor.hp >= battle_max_hp(actor))};
         case ITEM_IRON_FANG:
         case ITEM_MERCY_BLADE:
             return {1};
@@ -1874,9 +1873,7 @@ RPG_NOINLINE static void wrecking_push(BattleState& state, uint8_t origin, uint8
 }
 
 static void battle_heal(BattleUnit& unit, uint8_t amount) {
-    uint16_t healed = (uint16_t)unit.hp + amount;
-    uint8_t maximum = battle_max_hp(unit);
-    unit.hp = healed < maximum ? (uint8_t)healed : maximum;
+    unit.hp = recover(unit.hp, battle_max_hp(unit), amount);
 }
 
 RPG_NOINLINE static void normal_kill_healing(BattleUnit& actor, uint8_t victim_hp) {

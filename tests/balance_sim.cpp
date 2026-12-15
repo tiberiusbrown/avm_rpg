@@ -5,9 +5,19 @@
 // Usage:
 //   rpg_balance_sim --enemies golem --member alden:level=3:items=hunters_blade+leather_jerkin
 //                   [--member garrick:level=1] [--member isolde:level=1] [--member tessa:level=1]
-//                   [--member cuthbert:level=1]
+//                   [--member cuthbert:level=1] [--member eliza:level=1] [--member brenna:level=1]
+//                   [--member tamsin:level=1] [--member matthias:level=1] [--member voss:level=1]
 //                   [--fields grove+meadow+riverbank] [--games 20] [--nodes 60000]
 //                   [--pairs 0-49] [--seed 1000]
+//                   [--then stone_giant+giant_bat ...] [--between potion+draught:0+tea:1]
+//
+// A member may start a fight with a drink drunk: alden:level=5:drink=draught+tea starts at the
+// ceiling above the maximum (three HP, one AP). Each --then adds a fight that follows the last
+// with the party as it stands, and the game's own recovery and experience between them. --between
+// lists the supplies used before each of those fights, in order: potion, elixir, revive, ether,
+// draught and tea, each with an optional member index (draught:1), or else the member who needs
+// it most. The chain is won only when every fight is. This is how the two drinks are compared with
+// the supplies that cost the same.
 //
 // The traveler's class pair is movement * 10 + attack in the simulator's original class order.
 // Each pair prints one line:
@@ -80,12 +90,20 @@ static_assert(sizeof(ITEM_NAMES) / sizeof(*ITEM_NAMES) == ITEM_DEFINED_COUNT, "n
 struct Member {
     bool traveler = false;
     NPC_ID companion = NPC_GARRICK; // who joins, for a member who is not the traveler
+    // For a companion with no saved record (Eliza, Brenna, Tamsin, Matthias and Voss), the classes
+    // that they join with. A recruit with a record is hired by party_recruit.
+    bool fixed = false;
+    MOVEMENT_CLASS movement = MOVEMENT_STEP;
+    ATTACK_CLASS attack = ATTACK_STRIKE;
     int level = 1;
     std::vector<int> items;
+    bool draught = false, tea = false; // The drinks drunk before the first fight.
 };
 
 struct Setup {
     BattleEncounter encounter{};
+    std::vector<BattleEncounter> later; // The fights that follow, on the same fields.
+    std::vector<std::string> between;   // The supplies used before each of them.
     std::vector<Member> members;
     int games = 20;
     uint32_t nodes = 60000;
@@ -366,6 +384,10 @@ void prepare_party(Setup const& setup, int pair, std::vector<int> const& movemen
                 party_new_member(NPC_ALDEN, SIM_MOVEMENTS[pair / ATTACK_CLASS_COUNT],
                                  SIM_ATTACKS[pair % ATTACK_CLASS_COUNT]);
             game.party.count = 1;
+        } else if(wanted.fixed) {
+            game.party.members[i] =
+                party_new_member(wanted.companion, wanted.movement, wanted.attack);
+            game.party.count = (uint8_t)(i + 1);
         } else {
             // Isolde offers once the wagon is home and Garrick is, Tessa once the orchard is
             // clear, and Cuthbert once the honor guard is beaten.
@@ -386,26 +408,77 @@ void prepare_party(Setup const& setup, int pair, std::vector<int> const& movemen
             equip((uint8_t)i, item);
         member.hp = party_max_hp(member);
         member.ap = party_max_ap(member);
+        // The drinks come last, after the equipment that sets the maximum.
+        if(wanted.draught)
+            member.hp = party_hp_ceiling(member);
+        if(wanted.tea)
+            member.ap = party_ap_ceiling(member);
     }
+}
+
+constexpr char const* SUPPLY_NAMES[] = {"potion", "elixir", "revive", "ether", "draught", "tea"};
+static_assert(sizeof(SUPPLY_NAMES) / sizeof(*SUPPLY_NAMES) == SUPPLY_COUNT, "name every supply");
+
+// Uses one supply as a careful player would between fights, from a stack that holds it. A supply
+// with nobody to help is left in the pack, which is what a player would do.
+void use_supply(std::string const& entry) {
+    auto const parts = split(entry, ':');
+    auto const id = (SUPPLY_ID)named(SUPPLY_NAMES, parts[0]);
+    uint8_t target = SUPPLY_NO_TARGET;
+    if(parts.size() > 1) {
+        target = (uint8_t)std::stoi(parts[1]);
+    } else if(id != SUPPLY_ELIXIR) {
+        int best = -1;
+        for(uint8_t i = 0; i < game.party.count; ++i) {
+            PartyMember const& member = game.party.members[i];
+            // Potions go to the member who is furthest from full, an Ether to the one with the
+            // most AP missing, and a Revive to the first who has fallen.
+            int need = 0;
+            if(id == SUPPLY_POTION && member.hp && member.hp < party_max_hp(member))
+                need = 1 + 100 * (party_max_hp(member) - member.hp) / party_max_hp(member);
+            else if(id == SUPPLY_REVIVE && !member.hp)
+                need = 1;
+            else if(id == SUPPLY_ETHER && member.ap < party_max_ap(member))
+                need = 1 + party_max_ap(member) - member.ap;
+            else if(id == SUPPLY_FORTIFYING || id == SUPPLY_CLEARBELL)
+                need = i == 0;
+            if(need > best) {
+                best = need;
+                target = i;
+            }
+        }
+    }
+    game.supplies.quantity[id] = 1;
+    supply_use(game.supplies, game.party, id, target);
 }
 
 bool play(Setup const& setup, int pair, std::vector<int> const& movement_ranks, STYLE style,
           int number) {
     prepare_party(setup, pair, movement_ranks);
     game.rng = (uint16_t)(((setup.seed + (uint32_t)number) * 2654435761u) >> 8) | 1;
-    BattleState state;
-    battle_begin(state, &setup.encounter);
-    arrange(state, style);
-    while(!state.ended) {
-        if(!battle_can_act(state)) {
-            battle_pass(state);
-        } else if(state.turn == BATTLE_PARTY) {
-            apply(state, player_choice(state, setup.nodes, style));
-        } else {
-            battle_simulate_action(state, battle_enemy_action(state));
+    for(size_t fight = 0; fight <= setup.later.size(); ++fight) {
+        if(fight)
+            for(auto const& entry : setup.between)
+                use_supply(entry);
+        BattleState state;
+        battle_begin(state, fight ? &setup.later[fight - 1] : &setup.encounter);
+        arrange(state, style);
+        while(!state.ended) {
+            if(!battle_can_act(state)) {
+                battle_pass(state);
+            } else if(state.turn == BATTLE_PARTY) {
+                apply(state, player_choice(state, setup.nodes, style));
+            } else {
+                battle_simulate_action(state, battle_enemy_action(state));
+            }
         }
+        if(state.result != BATTLE_VICTORY)
+            return false;
+        // The party carries what it has left into the next fight, with the recovery and the
+        // experience that a victory gives.
+        battle_finish(state);
     }
-    return state.result == BATTLE_VICTORY;
+    return true;
 }
 
 struct StudyMember {
@@ -658,8 +731,19 @@ Member parse_member(std::string const& text) {
         member.companion = NPC_TESSA;
     else if(parts[0] == "cuthbert")
         member.companion = NPC_CUTHBERT;
+    else if(parts[0] == "eliza")
+        member = Member{false, NPC_ELIZA, true, MOVEMENT_STEP, ATTACK_SHOOT};
+    else if(parts[0] == "brenna")
+        member = Member{false, NPC_BRENNA, true, MOVEMENT_VAULT, ATTACK_IMPACT};
+    else if(parts[0] == "tamsin")
+        member = Member{false, NPC_TAMSIN, true, MOVEMENT_VAULT, ATTACK_ARC};
+    else if(parts[0] == "matthias")
+        member = Member{false, NPC_MATTHIAS, true, MOVEMENT_STEP, ATTACK_BLAST};
+    else if(parts[0] == "voss")
+        member = Member{false, NPC_VOSS, true, MOVEMENT_GLIDE, ATTACK_RECOIL};
     else if(parts[0] != "garrick")
-        fail("a member is alden, garrick, isolde, tessa or cuthbert");
+        fail("a member is alden, garrick, isolde, tessa, cuthbert, eliza, brenna, tamsin, matthias "
+             "or voss");
     for(size_t i = 1; i < parts.size(); ++i) {
         auto const field = split(parts[i], '=');
         if(field.size() != 2)
@@ -669,6 +753,12 @@ Member parse_member(std::string const& text) {
         else if(field[0] == "items")
             for(auto const& item : split(field[1], '+'))
                 member.items.push_back(named(ITEM_NAMES, item));
+        else if(field[0] == "drink")
+            for(auto const& drink : split(field[1], '+')) {
+                if(drink != "draught" && drink != "tea")
+                    fail("a drink is draught or tea: " + drink);
+                (drink == "draught" ? member.draught : member.tea) = true;
+            }
         else
             fail("unknown member setting: " + field[0]);
     }
@@ -698,6 +788,16 @@ int main(int argc, char** argv) {
                 setup.encounter.enemies[setup.encounter.enemy_count++] =
                     (uint8_t)named(ENEMY_NAMES, name);
             }
+        } else if(option == "--then") {
+            BattleEncounter next{};
+            for(auto const& name : split(value, '+')) {
+                if(next.enemy_count == BATTLE_SIDE_CAPACITY)
+                    fail("too many enemies");
+                next.enemies[next.enemy_count++] = (uint8_t)named(ENEMY_NAMES, name);
+            }
+            setup.later.push_back(next);
+        } else if(option == "--between") {
+            setup.between = split(value, '+');
         } else if(option == "--fields") {
             setup.encounter.fields = 0;
             for(auto const& name : split(value, '+'))
@@ -718,6 +818,8 @@ int main(int argc, char** argv) {
             fail("unknown option: " + option);
         }
     }
+    for(auto& next : setup.later)
+        next.fields = setup.encounter.fields;
     if(!setup.encounter.enemy_count || setup.members.empty() || !setup.members[0].traveler)
         fail("give --enemies, and --member alden first");
     if(setup.members.size() > PARTY_CAPACITY || setup.games < 1 || !setup.nodes ||

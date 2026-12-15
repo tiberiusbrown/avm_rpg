@@ -325,6 +325,28 @@ constexpr uint8_t party_max_ap(PartyMember const& member) {
            (equipment_get(member, SLOT_ARMOR) == ITEM_MOONWEAVE_ROBE);
 }
 
+// The Fortifying Draught and Clearbell Tea lift a member's current HP and AP above the maximum, by
+// at most this much, and nothing else does. The surplus is ordinary current HP or AP: only damage
+// and spending take it away, and recovery never lowers it (recover).
+inline constexpr uint8_t PARTY_HP_MARGIN = 3, PARTY_AP_MARGIN = 1;
+
+constexpr uint8_t party_hp_ceiling(PartyMember const& member) {
+    return (uint8_t)(party_max_hp(member) + PARTY_HP_MARGIN);
+}
+
+constexpr uint8_t party_ap_ceiling(PartyMember const& member) {
+    return (uint8_t)(party_max_ap(member) + PARTY_AP_MARGIN);
+}
+
+// The value after a recovery of `amount`: up to the maximum, and never lower than it was. A member
+// at or above the maximum keeps what they have, so a heal cannot refill a lost surplus and cannot
+// take one away either.
+constexpr uint8_t recover(uint8_t current, uint8_t maximum, uint16_t amount) {
+    if(current >= maximum)
+        return current;
+    return current + amount < maximum ? (uint8_t)(current + amount) : maximum;
+}
+
 // Base AP recovery after each victory, capped at the member's maximum.
 inline constexpr uint8_t PARTY_VICTORY_AP = 1;
 

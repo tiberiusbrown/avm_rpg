@@ -107,6 +107,11 @@ JEROME: Welcome to the workshop. We make tonics and dry herbs here.
 
 JEROME: Keep clear of the cauldron. The lid doesn't fit, and it sometimes boils over.
 
+## jerome_tea
+JEROME: I've started brewing Clearbell Tea. Twelve gold a cup, and you can carry two.
+
+JEROME: Drink one before a fight and you'll start with one more point of energy than a full night's sleep gives you.
+
 ## pillow
 SYSTEM?: The nearest bed is neatly made, except for a muddy pillow. Lift the pillow?
 

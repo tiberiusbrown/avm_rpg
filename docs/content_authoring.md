@@ -422,6 +422,25 @@ before the guardian, whose party is the one the story has earned by then. The st
 are written for a traveler who travels alone, keep their baseline, and `veteran_party_starts`
 checks the party itself.
 
+**Other starts before a fight** were checked with the same simulator (20 games, 30,000 positions, the
+class pair that the start gives) and win every one, so they keep their parties. Before the guardian,
+Step and Strike: the clearing's bat and rat (level 2), the tower's skeleton and bat (level 3, Leather
+Jerkin), the ruin's slime (alone or with Garrick), the sunken hall's two spiders (level 3 or 4 in the
+Jerkin) and the giant rat at level 1. From the hollow mountain on, Charge and Reach with Alden at
+level 5 and Tamsin and Matthias at level 1: the King Slime, the crossing's wave and its stone giant
+with the bat, the banquet rats, the loose monsters, both summonings, Malrec and the dragon. Alden alone
+at level 5 beats the dragon every time, and Voss's duel (Alden alone) every time. The starts named
+`ALONE` have no Brenna, Jory or Voss at the bridge, but Garrick is along. Without him, Alden alone
+wins the stone giant and the bat 5 times in 20, so a test that wants a traveler alone sends him away.
+The stone guardian's starts are not changed: they are a ladder of preparation, from a fight that cannot
+be won to one that is, and that is their use. `tools/simulate_balance.py --party` names Alden, Garrick,
+Isolde, Tessa, Cuthbert, Eliza, Brenna, Tamsin, Matthias and Voss. To study the drinks or a chain
+of fights, `rpg_balance_sim` takes `--member alden:level=5:drink=draught+tea` (a member who starts at
+the ceiling above the maximum), `--then stone_giant+giant_bat` (a second fight with the party as the
+first left it, with the game's recovery and experience) and `--between potion+draught:0` (supplies
+used before each later fight, each with an optional member index); the results are in
+`docs/suggestions.md` §9.
+
 **The Lost Explorer starts** (each name begins `DEBUG_START_`), in story order:
 
 | Start | Where and when | Next step |

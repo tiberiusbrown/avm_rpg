@@ -912,6 +912,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::QuarryFarChest, MapOperation_open_chest>,
     MapSite<positions::QuarryHoist, MapOperation_quarry_hoist>,
     MapSite<positions::QuarryMark, MapOperation_decor_scorch_north_west>,
+    MapSite<positions::QuarryShedChest, MapOperation_open_chest>,
     MapSite<positions::QuarryTools, MapOperation_take_find>,
     MapSite<positions::RefectoryDoor, MapOperation_enter_house>,
     MapSite<positions::RiverChest, MapOperation_open_chest>,
@@ -986,6 +987,7 @@ template <> struct MapHandlers<1> {
 };
 template <> struct MapHandlers<2> {
     using type = TypeList<
+    MapSite<positions::AbandonedHouseChest, MapOperation_open_chest>,
     MapSite<positions::AbandonedHouseExit, MapOperation_leave_house>,
     MapSite<positions::AbandonedHouseMirror, MapOperation_abandoned_house_mirror>,
     MapSite<positions::AbandonedHouseTrapdoor, MapOperation_take_passage>,

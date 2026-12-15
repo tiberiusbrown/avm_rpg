@@ -456,14 +456,22 @@ static void saves() {
     reject();
     for(uint8_t i = 0; i < SUPPLY_COUNT; ++i) {
         game = saved;
-        game.supplies.quantity[i] = SUPPLY_LIMIT + 1;
+        game.supplies.quantity[i] = supply_limit((SUPPLY_ID)i) + 1;
         reject();
+        // A full stack is a valid save, and a drink stack holds two.
+        game = saved;
+        game.supplies.quantity[i] = supply_limit((SUPPLY_ID)i);
+        CHECK(save_valid());
     }
+    // A hero may carry three HP and one AP above the maximum, and no more.
     game = saved;
-    game.party.members[0].hp = party_max_hp(game.party.members[0]) + 1;
+    game.party.members[0].hp = party_hp_ceiling(game.party.members[0]);
+    game.party.members[0].ap = party_ap_ceiling(game.party.members[0]);
+    CHECK(save_valid());
+    game.party.members[0].hp = party_max_hp(game.party.members[0]) + PARTY_HP_MARGIN + 1;
     reject();
     game = saved;
-    game.party.members[0].ap = party_max_ap(game.party.members[0]) + 1;
+    game.party.members[0].ap = party_max_ap(game.party.members[0]) + PARTY_AP_MARGIN + 1;
     reject();
     game = saved;
     game.party.count = 0;
@@ -571,12 +579,16 @@ static void party_statistics() {
     CHECK(rowan.movement_class == MOVEMENT_STEP && rowan.attack_class == ATTACK_SHOOT);
     CHECK(party_max_hp({0, 0, MOVEMENT_LEAP, ATTACK_REND, NPC_VILLAGER, 1, 0}) == 12);
 
-    // HP or AP above the member's maximum is rejected, and the party does not change.
+    // HP or AP more than the margin above the member's maximum is rejected, and the party does
+    // not change.
     Party before = game.party;
-    CHECK(!party_add({13, 4, MOVEMENT_STEP, ATTACK_STRIKE, NPC_VILLAGER, 1, 0}));
-    CHECK(!party_add({12, 5, MOVEMENT_STEP, ATTACK_STRIKE, NPC_VILLAGER, 1, 0}));
+    CHECK(!party_add({16, 4, MOVEMENT_STEP, ATTACK_STRIKE, NPC_VILLAGER, 1, 0}));
+    CHECK(!party_add({12, 6, MOVEMENT_STEP, ATTACK_STRIKE, NPC_VILLAGER, 1, 0}));
     CHECK(!memcmp(&before, &game.party, sizeof(Party)));
     CHECK(save_valid());
+    // The margin itself is a valid member: three HP and one AP above the maximum.
+    CHECK(party_add({15, 5, MOVEMENT_STEP, ATTACK_STRIKE, NPC_VILLAGER, 1, 0}));
+    CHECK(game.party.members[game.party.count - 1].hp == 15 && save_valid());
 }
 
 // Experience is per level and resets at each level-up. Completed levels are processed at once.
@@ -734,6 +746,44 @@ static void equipment_operations() {
     CHECK(save_valid());
 }
 
+// Taking a piece off keeps the margin above the maximum; putting one on never heals.
+static void equipment_margin() {
+    game_start();
+    auto& leader = game.party.members[0];
+    CHECK(equipment_acquire(ITEM_LEATHER_JERKIN) && equipment_acquire(ITEM_MOON_SHARD));
+    uint8_t bare_hp = party_max_hp(leader), bare_ap = party_max_ap(leader);
+    CHECK(leader.hp == bare_hp && leader.ap == bare_ap);
+    CHECK(equipment_equip(0, ITEM_LEATHER_JERKIN) && equipment_equip(0, ITEM_MOON_SHARD));
+    uint8_t hp = party_max_hp(leader), ap = party_max_ap(leader);
+    CHECK(hp > bare_hp && ap > bare_ap);
+    // Dressing raised the maximum and left the current values where they were.
+    CHECK(leader.hp == bare_hp && leader.ap == bare_ap && save_valid());
+
+    // A hero at the ceiling who takes a piece off is three above the lower maximum.
+    leader.hp = hp + PARTY_HP_MARGIN;
+    leader.ap = ap + PARTY_AP_MARGIN;
+    CHECK(equipment_unequip(0, SLOT_ARMOR));
+    CHECK(party_max_hp(leader) == bare_hp && leader.hp == bare_hp + PARTY_HP_MARGIN);
+    CHECK(equipment_unequip(0, SLOT_RELIC));
+    CHECK(party_max_ap(leader) == bare_ap && leader.ap == bare_ap + PARTY_AP_MARGIN);
+    CHECK(leader.hp <= party_hp_ceiling(leader) && leader.ap <= party_ap_ceiling(leader));
+    CHECK(save_valid());
+
+    // Putting the pieces back leaves the surplus where it was.
+    CHECK(equipment_equip(0, ITEM_LEATHER_JERKIN) && equipment_equip(0, ITEM_MOON_SHARD));
+    CHECK(leader.hp == bare_hp + PARTY_HP_MARGIN && leader.ap == bare_ap + PARTY_AP_MARGIN);
+
+    // A hero below the maximum who takes a piece off follows the old clamp.
+    leader.hp = hp - 1;
+    leader.ap = ap - 1;
+    CHECK(equipment_unequip(0, SLOT_ARMOR) && leader.hp == bare_hp);
+    CHECK(equipment_unequip(0, SLOT_RELIC) && leader.ap == bare_ap);
+    // A hero a little above the old maximum keeps only what they had above it.
+    CHECK(equipment_equip(0, ITEM_LEATHER_JERKIN));
+    leader.hp = hp + 1;
+    CHECK(equipment_unequip(0, SLOT_ARMOR) && leader.hp == bare_hp + 1);
+}
+
 static void equipment_saves() {
     game_start();
     CHECK(party_add(party_new_member(NPC_ARCHER, MOVEMENT_LEAP, ATTACK_SHOOT)));
@@ -761,7 +811,7 @@ static void equipment_saves() {
     reject();
     game.party.members[2].equipment[SLOT_WEAPON] = equipment_encode(ITEM_FIRSTSTRIKE_SWORD);
     reject();
-    game.party.members[0].hp = 14;
+    game.party.members[0].hp = party_hp_ceiling(game.party.members[0]) + 1;
     reject();
     if constexpr(FLAG_COUNT % 8 != 0) {
         game.flags.bytes[WorldFlags::BYTE_COUNT - 1] |= 0x80;
@@ -876,6 +926,7 @@ int main() {
     permanent_perks();
     equipment_operations();
     equipment_saves();
+    equipment_margin();
     obstacle_clocks();
     printf("PASS 16x16 core: %u checks\n", checks);
 }

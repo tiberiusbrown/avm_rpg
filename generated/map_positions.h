@@ -3,6 +3,7 @@
 #pragma once
 #include "world_types.h"
 namespace positions {
+inline constexpr TilePos AbandonedHouseChest{2, 95, 5};
 inline constexpr TilePos AbandonedHouseDoor{1, 48, 22};
 inline constexpr TilePos AbandonedHouseDresserAside{2, 95, 3};
 inline constexpr TileRegion AbandonedHouseDresserSlideRegion{{2, 94, 3}, 2, 1};
@@ -424,6 +425,7 @@ inline constexpr TilePos QuarryFarChest{1, 23, 80};
 inline constexpr TilePos QuarryGhost{1, 9, 78};
 inline constexpr TilePos QuarryHoist{1, 25, 71};
 inline constexpr TilePos QuarryMark{1, 10, 77};
+inline constexpr TilePos QuarryShedChest{1, 15, 75};
 inline constexpr TilePos QuarryTools{1, 12, 71};
 inline constexpr TileRegion QuarryWorkYardRegion{{1, 16, 68}, 8, 4};
 inline constexpr TilePos RatNest{2, 31, 5};

@@ -364,9 +364,11 @@ The world flag indices are for save format 50.
 | 377 | `FLAG_BELL_REPORTED` | Cuthbert thanks the traveler | Requires `BELL_CLEAR`. Completes §2.24, places Wilfrid in the infirmary, and lets Alys offer the pendant |
 | 378 | `FLAG_GARDEN_CLEAR` | Defeat spawn 60, the ghost and slime of the old garden path: this is its defeat bit | Not part of the quest. Gives the Siphon Tooth once (§7.15) |
 | 379–394 | `FLAG_CUTHBERT_RECORD_FIRST` + 0–15 | `party_dismiss`; cleared by `party_recruit` | Cuthbert's level, perk ranks and experience while out of the party (§5.1). He may join once `BELL_CLEAR` is set, and offers once `BELL_REPORTED` is |
+| 395 | `FLAG_DRAUGHT_SAMPLE_TAKEN` | Open the crew's chest south of the quarry's work shed (`QuarryShedChest`) | The chest is empty from then on. Not tied to a quest (§7.18) |
+| 396 | `FLAG_TEA_SAMPLE_TAKEN` | Open the chest in the abandoned house (`AbandonedHouseChest`) | The chest is empty from then on. Not tied to a quest (§7.18) |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 146`,
-`FLAG_ENEMY_LATE_FIRST = 172`, and `FLAG_COUNT = 395`. The flag set occupies 50 bytes.
+`FLAG_ENEMY_LATE_FIRST = 172`, and `FLAG_COUNT = 397`. The flag set occupies 50 bytes.
 `FlagSet::read_bits` and `write_bits` (runs of up to 16 flags, such as the companion records) work on
 whole bytes: a call costs the same at any width, where a call of `get_flag` for each bit cost about
 1,400 guest cycles a bit and put the load of a save past the transition budget. Bits past the end of
@@ -421,7 +423,7 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current development format, 50. Earlier saves are rejected. Venlor adds two flag bytes (333 saved bytes). The Chains Below adds a third: three flags, the defeat slot of spawn 55 and `NPC_MARIT`, which moves every enemy identity up by one (334 saved bytes). The version stays 50, because the format is still in development: the changed byte count rejects a save from before. The cooper, the apothecary and the scholar of Stonehaven (`NPC_NIM`, `NPC_ALYS`, `NPC_ORRIN`) move every enemy identity up by three more and add no saved byte: they are fixed characters with no record, flag or defeat slot, so the record stays 334 bytes and the version stays 50. The Hungry Mirror and the Moon Hunt add six flags, which widen the flag set to a fortieth byte, the defeat slot of spawn 56 and two more fixed characters (`NPC_MIRRA`, `NPC_DUNN`), which move every enemy identity up by two (335 saved bytes). The version stays 50 again. Isolde's record and the experience that every record now keeps widen each of the seven companion records from 12 to 16 bits: the flag set grows from 313 to 353 bits, a fortieth to a forty-fifth byte (340 saved bytes), and every flag after Garrick's record moves up by four for each record before it. The version stays 50 a third time. The Serpent of the Ford and The Briar Queen add six flags and Tessa's 16-bit record, which widen the flag set from 353 to 375 bits, a forty-fifth to a forty-seventh byte (342 saved bytes), the defeat slots of spawns 57 and 58, and two more fixed characters (`NPC_PIERS`, `NPC_TESSA`), which move every enemy identity up by two. Isolde's record keeps its place, because the new flags follow it. The version stays 50 a fourth time. The Bell of the Dead adds four flags and Cuthbert's 16-bit record, which widen the flag set from 375 to 395 bits, a forty-seventh to a fiftieth byte (345 saved bytes), the defeat slots of spawns 59 and 60, and two more fixed characters (`NPC_JEROME`, `NPC_WILFRID`), which move every enemy identity up by two. Tessa's record keeps its place, because the new flags follow it. The version stays 50 a fifth time.
+  current development format, 50. Earlier saves are rejected. Venlor adds two flag bytes (333 saved bytes). The Chains Below adds a third: three flags, the defeat slot of spawn 55 and `NPC_MARIT`, which moves every enemy identity up by one (334 saved bytes). The version stays 50, because the format is still in development: the changed byte count rejects a save from before. The cooper, the apothecary and the scholar of Stonehaven (`NPC_NIM`, `NPC_ALYS`, `NPC_ORRIN`) move every enemy identity up by three more and add no saved byte: they are fixed characters with no record, flag or defeat slot, so the record stays 334 bytes and the version stays 50. The Hungry Mirror and the Moon Hunt add six flags, which widen the flag set to a fortieth byte, the defeat slot of spawn 56 and two more fixed characters (`NPC_MIRRA`, `NPC_DUNN`), which move every enemy identity up by two (335 saved bytes). The version stays 50 again. Isolde's record and the experience that every record now keeps widen each of the seven companion records from 12 to 16 bits: the flag set grows from 313 to 353 bits, a fortieth to a forty-fifth byte (340 saved bytes), and every flag after Garrick's record moves up by four for each record before it. The version stays 50 a third time. The Serpent of the Ford and The Briar Queen add six flags and Tessa's 16-bit record, which widen the flag set from 353 to 375 bits, a forty-fifth to a forty-seventh byte (342 saved bytes), the defeat slots of spawns 57 and 58, and two more fixed characters (`NPC_PIERS`, `NPC_TESSA`), which move every enemy identity up by two. Isolde's record keeps its place, because the new flags follow it. The version stays 50 a fourth time. The Bell of the Dead adds four flags and Cuthbert's 16-bit record, which widen the flag set from 375 to 395 bits, a forty-seventh to a fiftieth byte (345 saved bytes), the defeat slots of spawns 59 and 60, and two more fixed characters (`NPC_JEROME`, `NPC_WILFRID`), which move every enemy identity up by two. Tessa's record keeps its place, because the new flags follow it. The version stays 50 a fifth time. The two drinks add two flags, which fit the fiftieth byte (397 of 400 bits), and two bytes to `Supplies`, which grows from four quantities to six (347 saved bytes). Cuthbert's record keeps its place, because the flags follow it. The version stays 50 a sixth time.
   In format 49 the defense used two reserved
   defeat slots and three spare bits. In format 48, the five mine flags grew the
   record to 331 bytes. The three mine encounters used reserved defeat slots. In format 47,
@@ -1109,6 +1111,7 @@ backdrop, and the fight below the lift is an actorless encounter on the cave boa
 | Hale's locker | Press A facing `MinerLocker`, the chest in the miners' dwelling | Before `CHAINS_REPORTED`: `miner_locker_shut`. After: `ITEM_WINCH_HOOK` once, with `miner_locker`; later, "The chest is empty." (§7.18) |
 | The apron | Talk to Hale after `CHAINS_CLEAR`, before `CHAINS_REPORTED` | Set `FLAG_CHAINS_REPORTED`; `reward`; the reward, whose panels show as soon as he has spoken; `ITEM_RIVETED_APRON` if it is not owned, with its text; `thanks` |
 | After | Talk to Hale after `CHAINS_REPORTED` | His usual lines (§2.7); no state changes |
+| The draught | Talk to Alys, or face her counter, after `CHAINS_REPORTED` | She adds `alys_draught`, and the shop stocks the Fortifying Draught at 14 G (§4.4) |
 
 **The descent scene.** The scenes show what happens and do not narrate it: nothing is spoken but
 people's own words, and the goblins and the brute never speak. At the hoist the traveler tells Hale
@@ -1180,6 +1183,8 @@ Mirra use actor rows 0 and 10. Nothing is drawn for the sandwich: it is in the w
   mirror room, and Petra at `PetraLane` once the room is solved.
 - **Reward:** 12 XP per party member and 8 G, once, and `ITEM_MOONWEAVE_ROBE` if it is not owned
   already (a notice, "You received a Moonweave Robe!", follows the panels).
+- **The tea.** Once Petra has thanked the traveler, Jerome stocks Clearbell Tea at 12 G in the
+  abbey's workshop, as he does once the knight's bell is laid to rest (§2.24, §4.4).
 - **Invariants:** `MIRROR_REPORTED => MIRROR_SOLVED => MIRROR_STARTED`. A load rejects a save that
   violates either.
 - **Debug start:** `DEBUG_START_MIRROR_ROOM`, just inside the room's arch with the quest taken and
@@ -1385,6 +1390,8 @@ drawn, and no line is needed to start the fight.
 - **Marker:** `OldestGrave` before `BELL_CLEAR`, then Cuthbert at `CuthbertInfirmary`.
 - **Reward:** 18 XP per party member and 12 G, once, and the Grave Token at the grave. The Mercy Blade
   is Wilfrid's, and Alys's pendant is a purchase (§7.15).
+- **The tea.** Once Cuthbert has thanked the traveler, Jerome stocks Clearbell Tea at 12 G in the
+  workshop, as he does once Petra has thanked the traveler (§2.20, §4.4).
 - **Invariants:** `BELL_REPORTED => BELL_CLEAR => BELL_STARTED`. A load rejects a save that
   violates either.
 - **Without Cuthbert.** Every row above except the offer is the same for a traveler who never asks
@@ -1463,7 +1470,10 @@ one weapon, armor, and relic slot. A slot stores zero for empty or the item ID p
 Each owned item has at most one wearer. A transfer clears the previous wearer's slot.
 Both members must be conscious for a transfer. Equipping and unequipping also require a
 conscious member. When an equipment change lowers maximum HP or AP, clamp the current
-value to the new maximum.
+value to the new maximum, except for a member above the old maximum (§4.2), who keeps the same
+margin above the new one: a member at 21/18 who removes a +4 piece is at 17/14. A change that
+raises the maximum leaves the current value alone, so dressing a member never heals them
+(`after_change` in `src/equipment.cpp`).
 
 A deployed party member has one transient used bit for each slot in `BattleUnit`.
 These share the byte holding enemy AP. All three clear at deployment, and each battle
@@ -1602,8 +1612,9 @@ Ideas only. See the [endgame proposals](ideas_for_items_perks_abilities.md#endga
 
 ### 4.2 Consumable supplies
 
-A supply is an owned **stack quantity**, not an equipment flag. Each has a maximum stack size of
-**15**. Using an invalid supply or targeting an ineligible member consumes nothing.
+A supply is an owned **stack quantity**, not an equipment flag. Each of the four ordinary supplies
+has a maximum stack size of **15**, and each drink of **2**. Using an invalid supply or targeting an
+ineligible member consumes nothing.
 
 | `SUPPLY_ID` | Effect when used outside combat | Eligible target / condition |
 |---|---|---|
@@ -1611,10 +1622,42 @@ A supply is an owned **stack quantity**, not an equipment flag. Each has a maxim
 | `SUPPLY_ELIXIR` | Heal up to **4 HP** to each eligible member | Whole party; at least one living injured member; does not revive |
 | `SUPPLY_REVIVE` | Set a fallen member to up to **5 HP** | One member at 0 HP |
 | `SUPPLY_ETHER` | Restore up to **3 AP** | One member below max AP, including one at 0 HP |
+| `SUPPLY_FORTIFYING` (Fortifying Draught) | Add **3 HP** to the current value, up to **3 above the maximum** | One living member below `max HP + 3`. Refused at the ceiling |
+| `SUPPLY_CLEARBELL` (Clearbell Tea) | Add **1 AP** to the current value, up to **1 above the maximum** | One living member below `max AP + 1`. Refused at the ceiling |
 
 A new game has none. Eliza gives the first Potion and opens the Supplies menu (§2.3); the shop
-sells all four (§4.4), and what is bought before then waits until the menu opens. Chest rewards use
-`src/logic/container_rewards.h`.
+sells the four ordinary supplies (§4.4), and what is bought before then waits until the menu opens.
+Chest rewards use `src/logic/container_rewards.h`. The drinks are sold by the apothecary and the
+workshop once their quests are done (§4.4), and one of each lies in a chest of its own (§7.18).
+
+**Above the maximum.** The two drinks are the only way to hold more than the maximum, and the surplus
+is ordinary current HP or AP: nothing is temporary, and nothing expires with a battle. A member may
+hold up to `PARTY_HP_MARGIN` (3) HP and `PARTY_AP_MARGIN` (1) AP above the equipped maximum
+(`party_hp_ceiling`, `party_ap_ceiling`). Drinks are used from the Supplies screen outside combat,
+as a Potion is; the battle pause menu has no Supplies row, and there is no Prepare action.
+
+- **Recovery never lowers a member.** `recover(current, maximum, amount)` returns `current` at or
+  above the maximum and `min(current + amount, maximum)` below it. Potion, Elixir, Revive, Ether,
+  `party_rest` (the inn and the watchtower cot), the victory healing and AP recovery, the relics'
+  victory heals, kill and drain healing in battle and Voss's duel all use it. A heal at 15/12 leaves
+  15, and a rest at 15/12 leaves 15/12. A Potion, an Elixir and an Ether are refused for a member who
+  is not below the maximum, as before.
+- **Only damage and spending remove it.** A member at 15/12 hit for 2 is at 13/12 and stays there
+  after the fight; hit for 5 they are at 10/12, and the margin is gone for good.
+- **Equipment.** Removing a piece keeps the margin (§4.1). Wearing one never heals, so a member at
+  15/12 who puts on a +4 piece is at 15/16, and removing it clamps them to 12/12.
+- **Battle rules read the maximum.** "Full health" tests in `src/battle.cpp` are `>=` the maximum
+  (Keen Edge, the Needle Spear, the Barn Fork and `special_damage_bonus`). Half-health and injury
+  tests use the equipped maximum, so a member at 15/12 is neither injured nor at half. The duel
+  with Voss restores at least the maximum and keeps a surplus that the traveler entered with.
+- **Save and load.** `save_valid` and `party_add` accept up to 3 HP and 1 AP above the maximum that
+  the saved level and equipment give, and reject anything beyond. A drink stack of more than 2 is
+  rejected. `PartyMember` stores HP and AP in plain bytes, so a member's record is unchanged.
+- **The list.** The Supplies list shows the four ordinary supplies, and a drink only while one is
+  carried, so a player who has none sees the same four rows. Six rows scroll four at a time, with the
+  scroll arrows of the journal. A target page lists every member, with `-` for one who cannot drink
+  it. The drinks' names fill the title, so their target page omits the "Choose target" hint. The
+  feedback is "HP at the limit" or "AP at the limit" when nobody can drink.
 
 ### 4.3 Rewards
 
@@ -1674,8 +1717,9 @@ Both are in `src/logic/village_services.cpp`. A keeper is served by speaking to 
 any cell of their counter and pressing A.
 
 **Shop.** Maren says one line, and the shop screen opens once it closes. It sells one supply at a
-time while the party has the gold and the stack is below 15: Potion **12 G**, Elixir **22 G**,
-Revive **30 G**, Ether **18 G** (`src/shop.cpp`).
+time while the party has the gold and the stack is below its limit (15, or 2 for a drink): Potion
+**12 G**, Elixir **22 G**, Revive **30 G**, Ether **18 G**, Fortifying Draught **14 G** and Clearbell
+Tea **12 G** (`src/shop.cpp`). Maren sells the first four only (`SHOP_STOCK_GENERAL`).
 
 Once `FLAG_RAT_REPORTED` is set, and until the traveler owns `ITEM_SOFT_BANDAGES`, Maren follows
 her welcome with an offer of the bandages for **18 G** (`BANDAGES_PRICE`, `offer_bandages`). No
@@ -1686,25 +1730,31 @@ price sound and `bandages_sold`. The shop screen opens afterwards in every case.
 **Apothecary.** Alys keeps the counter of Stonehaven's apothecary (`AlysPost`). Speaking to her, or
 facing any of the four cells of the counter (`ApothecaryCounter`, handler `apothecary_counter`) and
 pressing A, runs `apothecary_serve`: she says her two lines (`dialog::stonehaven::alys`), and the
-shop screen opens once they close, titled "Apothecary". It is the same screen as Maren's, and it
-sells on the same terms, but only two of its four supplies: Potion at **12 G** and Revive at
+shop screen opens once the talk closes, titled "Apothecary". It is the same screen as Maren's, and it
+sells on the same terms, but only two of the four ordinary supplies: Potion at **12 G** and Revive at
 **30 G**, with the same stack limit of 15. Elixir and Ether are not stocked, and are neither listed
-nor selectable. Splint Roll and Fortifying Draught are not stocked either: they wait on the supplies
-and shops of `docs/suggestions.md` §9. What a screen sells is a bitmask of supplies, `shop_requested`
-(`uint8_t`, zero for none): `SHOP_STOCK_GENERAL` (every supply) for Maren and `SHOP_STOCK_APOTHECARY`
-for Alys, both in `src/shop.h`. `shop_screen(stock)` passes it to `shop_stock`, which picks the
+nor selectable. Once `FLAG_CHAINS_REPORTED` is set (Hale has thanked the traveler), she adds a second
+paragraph (`dialog::stonehaven::alys_draught`: the quarry crew has her brew Fortifying Draughts, 14 G,
+two at most) and stocks the **Fortifying Draught** at **14 G** (`SHOP_STOCK_FORTIFYING`). The Black
+Knight, which does not exist yet, will open it as well. Splint Roll is not stocked: it waits on
+`docs/suggestions.md` §9. What a screen sells is a bitmask of supplies, `shop_requested`
+(`uint8_t`, zero for none): `SHOP_STOCK_GENERAL` (the four ordinary supplies) for Maren, and
+`SHOP_STOCK_APOTHECARY` for Alys, both in `src/shop.h`. `shop_screen(stock)` passes it to `shop_stock`, which picks the
 first stocked item, and Up and Down skip what is not stocked. The request is not saved, and static RAM
 is unchanged: `shop_requested` was already one byte, and `ShopUi::stock` is one more byte in the
-stack frame of `shop_screen`, whose bound stays 256 B. Alys sets no flag and offers
-nothing else: her lines are the same on every visit.
+stack frame of `shop_screen`, whose bound stays 256 B. Alys sets no flag. She speaks her lines, then
+the draught's two once Hale has thanked the traveler, then the pendant's offer below, and the shop
+opens last.
 
 **Workshop.** Brother Jerome keeps the table of the abbey's workshop (`JeromeWorkshop`). Speaking
 to him, or facing any of the three cells of the table (`WorkshopCounter`, handler
 `workshop_counter`) and pressing A, runs `workshop_serve`: he says his two lines
 (`dialog::bell_of_the_dead::jerome`), and the shop screen opens once they close, titled
-"Workshop". It stocks one supply, Ether at **18 G** (`SHOP_STOCK_WORKSHOP`, the same screen and
-terms as the others, with the same stack limit of 15). Peppermint Cordial and Clearbell Tea wait on
-`docs/suggestions.md` §9. He sets no flag, and his lines are the same on every visit.
+"Workshop". It stocks Ether at **18 G** (`SHOP_STOCK_WORKSHOP`, the same screen and terms as the
+others, with the same stack limit of 15). Once `FLAG_BELL_REPORTED` **or** `FLAG_MIRROR_REPORTED` is
+set, he adds a second paragraph (`dialog::bell_of_the_dead::jerome_tea`) and stocks **Clearbell Tea**
+at **12 G** (`SHOP_STOCK_CLEARBELL`, a stack of 2). Peppermint Cordial waits on
+`docs/suggestions.md` §9. He sets no flag.
 
 **Pendant.** Once `FLAG_BELL_REPORTED` is set, and until the traveler owns `ITEM_VITAL_PENDANT`,
 Alys follows her lines with an offer of the pendant for **60 G** (`PENDANT_PRICE`,
@@ -1772,7 +1822,7 @@ A reservation is saved and lasts until the party sleeps. The next night must be 
 - Party member levels: **1–10**. XP to the next level from level `L`: `5 × (L + 1)` (10 at level 1,
   15 at level 2). XP counts toward the next level, carries over, and is discarded at level 10.
 - Maximum HP: **12** for every member, **+2 at level 3**, **+2 more at level 7**, plus equipped HP
-  bonuses. Leveling does not restore current HP.
+  bonuses. Leveling does not restore current HP, and does not lower a member above the maximum.
 - Normal and special direct attack base damage gains **+1 at level 5** and **+1 more at level 9**.
   Engagement and secondary damage use their own base damage and perks.
 - Maximum AP: **4**, plus 1 with Moon Shard.
@@ -2993,8 +3043,8 @@ Twenty-four pieces of equipment wait for a traveler who looks, or who comes back
 `src/logic/riverbank.h`, `src/logic/orchard.h`, `src/logic/graveyard.h`, `src/logic/area_abbey.h`).
 A rescue pays a headline reward, such as Hale's apron (§2.19); these are the smaller finds, and a
 trip that goes straight to its quest's end meets none of them (the tower's locker and Hale's belt
-and hook follow those quests, but the traveler still has to ask). No place keeps a flag of its own: **the item's ownership bit is the
-claim** (§4.1). An item that the party holds, by any road, including a debug start, leaves its place
+and hook follow those quests, but the traveler still has to ask). No place of equipment keeps a flag of its own: **the item's ownership bit is the
+claim** (§4.1). The two drink samples below hold a supply and have flags of their own. An item that the party holds, by any road, including a debug start, leaves its place
 empty, and a place that is taken shows the empty text for a traveler who looks again.
 
 - **Find** (`take_find`, `FindReward<POS>` in `src/logic/mechanisms.h`): press A facing the cell.
@@ -3035,6 +3085,25 @@ empty, and a place that is taken shows the empty text for a traveler who looks a
 | `ITEM_HARE_BOOTS` | The oak behind the abbey's beehives | `OakBoots` (27, 117) | None |
 | `ITEM_FIELD_ROBE` | The bench against the west wall of the abbey workshop | `WorkshopBench` (88, 5) in the abbey interiors | None |
 
+**Drink samples.** The first of each drink lies in a chest of its own, with nothing else in it, so
+that a full pack can never keep back an item or a quest's progress. They are `MECHANISM_CHEST` rows
+with their own flag, because the ownership bit that claims an equipment find does not exist for a
+supply. `ContainerReward<0, ItemReward{}, SupplyReward{id, 1}>` refuses with "You cannot carry all
+the supplies." while the stack holds two, and the chest keeps its drink until there is room. Neither
+is behind a quest: a sample comes before the shop that sells more, so a traveler can try a drink
+before paying for it.
+
+| Supply | Where | Cell | Flag |
+|---|---|---|---|
+| Fortifying Draught ×1 | The crew's chest south of the quarry's work shed, along the route of The Chains Below | `QuarryShedChest` (15, 75) | `FLAG_DRAUGHT_SAMPLE_TAKEN`; `dialog::chests::quarry_shed` |
+| Clearbell Tea ×1 | The old chest in the corner of the abandoned house, along the route of The Hungry Mirror | `AbandonedHouseChest` (95, 5) in the village interiors | `FLAG_TEA_SAMPLE_TAKEN`; `dialog::chests::abandoned_house` |
+
+The quarry chest replaces a plain stretch of the work yard, three rows below the crew's tool rack
+and out of the tool rack's view, and the house chest replaces the crate in the corner. The content
+test treats the quarry chest as a find (it stands on a chest tile, can be reached and shares no view
+with another find) and checks that the house chest stands in the house's rooms and can be faced with
+the dresser either way. A debug start hands out no drink, so a chest is full in every one.
+
 Seven more pieces of the three lowland quests are given, not found: the Ferry Bead by Hamlin
 (§2.22), Tessa's Rosette by Tessa at her thanks, Thornmail by Tessa for 48 G, and the Wolf Fang by
 Lowen once the orchard is clear (§2.23), and the Mercy Blade by Wilfrid, the Vital Pendant by Alys
@@ -3053,7 +3122,7 @@ the quarry's block of chunks has room.
 **Tests.** `tests/test_story.cpp` (`equipment_finds`: found, again, saved, no other state;
 `soft_bandages`; the hoist and the locker in `chains_below`; Garrick's key in `missing_watchman`;
 the gated bench and hollow in `serpent_of_the_ford` and `briar_queen`; the grave, the oak, the
-robe, the blade, the pendant and the tooth in `bell_of_the_dead` and `bell_afterwards`) and `tests/test_content.py` (`FINDS`, the far terrace, and the watchtower's and barn's cells).
+robe, the blade, the pendant and the tooth in `bell_of_the_dead` and `bell_afterwards`) and `tests/test_content.py` (`FINDS`, the far terrace, the abandoned house's chest, and the watchtower's and barn's cells). `drink_samples` and `drink_shops` in `tests/test_story.cpp` play both chests (refused at a full stack, one drink, empty after, saved) and both counters.
 
 ### 7.19 The mirror room
 
@@ -3173,9 +3242,9 @@ and both have a debug start (§2.22, §2.23).
 3. **Enemy flags.** Defeat flag meaning follows spawn-index order. A quest group's bits are equal.
    The World Remembers clears only the ordinary wilderness defeats.
 4. **Equipment:** an owned item has at most one wearer; changing equipment requires conscious
-   wearers and clamps current HP/AP.
+   wearers and clamps current HP/AP, keeping a surplus's margin (§4.1).
 5. **Party/perks:** no duplicate members; party size ≤ 4; ranks bounded by earned milestones;
-   current HP/AP ≤ derived maxima; Alden is always the first member and cannot be dismissed, and
+   current HP ≤ derived maximum + 3 and current AP ≤ derived maximum + 1 (§4.2); Alden is always the first member and cannot be dismissed, and
    after a victory Alden has at least 1 HP; a companion record exists only for a member away.
 6. **Quests:** status, objectives and markers are read-only derivations; loads never replay
    rewards. Clear the Mine's completion requires every creature of the mine to be defeated.

@@ -198,7 +198,12 @@ enum FLAG : uint16_t {
     FLAG_BELL_REPORTED, // Cuthbert thanked the traveler: the quest is complete.
     FLAG_GARDEN_CLEAR,  // The ghost and the slime of the old garden path are beaten.
     FLAG_CUTHBERT_RECORD_FIRST,
-    FLAG_COUNT = FLAG_CUTHBERT_RECORD_FIRST + COMPANION_RECORD_BITS
+    // The first drinks, one of each, lie in a chest that holds nothing else, so that a full pack
+    // cannot keep back a reward or a quest's progress (finds.h). Each chest keeps its own flag,
+    // because the ownership bit that records an equipment find does not apply to a supply.
+    FLAG_DRAUGHT_SAMPLE_TAKEN = FLAG_CUTHBERT_RECORD_FIRST + COMPANION_RECORD_BITS,
+    FLAG_TEA_SAMPLE_TAKEN,
+    FLAG_COUNT
 };
 
 static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 2 * COMPANION_RECORD_BITS);

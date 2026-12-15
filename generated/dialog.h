@@ -95,6 +95,7 @@ DIALOG_BEAT void wilfrid();
 DIALOG_BEAT void wilfrid_cabinet();
 DIALOG_BEAT void wilfrid_after();
 DIALOG_BEAT void jerome();
+DIALOG_BEAT void jerome_tea();
 DIALOG_BEAT bool pillow();
 DIALOG_BEAT void pillow_lifted();
 DIALOG_BEAT void pillow_left();
@@ -364,6 +365,14 @@ DIALOG_BEAT constexpr char const PROGMEM* miner_locker_shut() {
 DIALOG_BEAT constexpr char const PROGMEM* river_cloak() {
     return F("The river has splashed over the lid, but the cloak inside is still dry. You found "
              "a River Cloak!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* quarry_shed() {
+    return F("The crew's chest holds a flask marked DRINK BEFORE THE LIFT. You found a "
+             "Fortifying Draught!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* abandoned_house() {
+    return F("A tin of tea sits in the dust of the old chest, and it still smells of mint. You "
+             "found Clearbell Tea!");
 }
 
 } // namespace chests
@@ -1755,6 +1764,7 @@ namespace stonehaven {
 
 DIALOG_BEAT void nim();
 DIALOG_BEAT void alys();
+DIALOG_BEAT void alys_draught();
 DIALOG_BEAT void orrin();
 
 } // namespace stonehaven

@@ -237,6 +237,13 @@ void jerome() {
                                 "sometimes boils over."));
 }
 
+void jerome_tea() {
+    ::dialog_show(NPC_JEROME, F("I've started brewing Clearbell Tea. Twelve gold a cup, and you "
+                                "can carry two."));
+    ::dialog_show(NPC_JEROME, F("Drink one before a fight and you'll start with one more point "
+                                "of energy than a full night's sleep gives you."));
+}
+
 bool pillow() {
     return ::dialog_ask(NPC_NONE, F("The nearest bed is neatly made, except for a muddy pillow. "
                                     "Lift the pillow?"));
@@ -2335,6 +2342,13 @@ void alys() {
     ::dialog_show(NPC_ALYS, F("I've got potions and revives on the counter. Brother Cuthbert "
                               "would send you straight to bed, and sometimes he's right."));
     ::dialog_show(NPC_ALYS, F("Have a look if you need something for the road."));
+}
+
+void alys_draught() {
+    ::dialog_show(NPC_ALYS, F("The quarry crew has me brew Fortifying Draughts now. Fourteen "
+                              "gold, and you can carry two."));
+    ::dialog_show(NPC_ALYS, F("Drink one before a fight. It puts three extra hit points on you, "
+                              "and a hit takes those first."));
 }
 
 void orrin() {

@@ -10,8 +10,8 @@ bool save_valid() {
         return false;
     if(game.save_version != SAVE_VERSION || game.player.facing > WEST || !game.level || !game.rng)
         return false;
-    for(uint8_t quantity : game.supplies.quantity)
-        if(quantity > SUPPLY_LIMIT)
+    for(uint8_t id = 0; id < SUPPLY_COUNT; ++id)
+        if(game.supplies.quantity[id] > supply_limit((SUPPLY_ID)id))
             return false;
     if(!game.party.count || game.party.count > PARTY_CAPACITY ||
        game.party.members[0].id != NPC_ALDEN)
@@ -21,8 +21,9 @@ bool save_valid() {
         if(member.id == NPC_NONE || member.id >= NPC_ID_LIMIT ||
            member.movement_class >= MOVEMENT_CLASS_COUNT || member.attack_class >= ATTACK_CLASS_COUNT)
             return false;
-        if(!party_progress_valid(member) || member.hp > party_max_hp(member) ||
-           member.ap > party_max_ap(member))
+        // A drink lifts HP and AP a little above the maximum, and nothing lifts them further.
+        if(!party_progress_valid(member) || member.hp > party_hp_ceiling(member) ||
+           member.ap > party_ap_ceiling(member))
             return false;
         for(uint8_t j = 0; j < i; ++j)
             if(game.party.members[j].id == member.id)

@@ -11,6 +11,11 @@ ALYS: I've got potions and revives on the counter. Brother Cuthbert would send y
 
 ALYS: Have a look if you need something for the road.
 
+## alys_draught
+ALYS: The quarry crew has me brew Fortifying Draughts now. Fourteen gold, and you can carry two.
+
+ALYS: Drink one before a fight. It puts three extra hit points on you, and a hit takes those first.
+
 ## orrin
 ORRIN: I'm writing a history of the town's weights and measures. I'm on the chapter about the bushel.
 

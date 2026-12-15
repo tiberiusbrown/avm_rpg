@@ -29,8 +29,8 @@ bool party_add(PartyMember member) {
             return false;
     if(game.party.count >= PARTY_CAPACITY || member.id == NPC_NONE || member.id >= NPC_ID_LIMIT ||
        !party_progress_valid(member) || member.movement_class >= MOVEMENT_CLASS_COUNT ||
-       member.attack_class >= ATTACK_CLASS_COUNT || member.hp > party_max_hp(member) ||
-       member.ap > party_max_ap(member) || party_contains(member.id))
+       member.attack_class >= ATTACK_CLASS_COUNT || member.hp > party_hp_ceiling(member) ||
+       member.ap > party_ap_ceiling(member) || party_contains(member.id))
         return false;
     game.party.members[game.party.count++] = member;
     companion_join();

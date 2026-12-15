@@ -16,6 +16,8 @@
 
 // A few of each supply to work with.
 static constexpr Supplies STOCK{{2, 1, 1, 1}};
+// The same, carrying both drinks, which the list shows only while one is carried.
+static constexpr Supplies CARRYING{{2, 1, 1, 1, 2, 2}};
 
 static Party make_party() {
     Party party{};
@@ -123,10 +125,116 @@ static void recovery() {
     CHECK(!memcmp(&party, &expected, sizeof(Party)));
 }
 
+// A drink adds to the current value, up to a ceiling above the maximum, and is for the living.
+static void drinks() {
+    Supplies supplies = STOCK;
+    Party party = make_party();
+    auto& first = party.members[0];
+    auto& second = party.members[1];
+    uint8_t hp = party_max_hp(first), ap = party_max_ap(first);
+    CHECK(party_hp_ceiling(first) == hp + 3 && party_ap_ceiling(first) == ap + 1);
+
+    // Two of each are carried, and the supplies are refused when none are.
+    CHECK(!supply_use(supplies, party, SUPPLY_FORTIFYING, 0));
+    CHECK(!supply_use(supplies, party, SUPPLY_CLEARBELL, 0));
+    CHECK(supplies_add(supplies, SUPPLY_FORTIFYING, 2) &&
+          supplies_add(supplies, SUPPLY_CLEARBELL, 2));
+    CHECK(!supplies_can_add(supplies, SUPPLY_FORTIFYING, 1) &&
+          !supplies_can_add(supplies, SUPPLY_CLEARBELL, 1));
+    CHECK(!supplies_add(supplies, SUPPLY_FORTIFYING, 1) &&
+          !supplies_add(supplies, SUPPLY_CLEARBELL, 1));
+    CHECK(supply_count(supplies, SUPPLY_FORTIFYING) == 2 &&
+          supply_count(supplies, SUPPLY_CLEARBELL) == 2);
+
+    // The draught adds three, and stops three above the maximum, where it is refused and kept.
+    CHECK(supply_use(supplies, party, SUPPLY_FORTIFYING, 0) && first.hp == hp + 3);
+    CHECK(!supply_use(supplies, party, SUPPLY_FORTIFYING, 0) && first.hp == hp + 3);
+    CHECK(supply_count(supplies, SUPPLY_FORTIFYING) == 1);
+    CHECK(!supply_can_use(SUPPLY_FORTIFYING, party, 0));
+    second.hp = hp - 5;
+    CHECK(supply_can_use(SUPPLY_FORTIFYING, party, 1));
+    CHECK(supply_use(supplies, party, SUPPLY_FORTIFYING, 1) && second.hp == hp - 2);
+    CHECK(!supply_use(supplies, party, SUPPLY_FORTIFYING, 1) && second.hp == hp - 2);
+    second.hp = hp - 1;
+    CHECK(supplies_add(supplies, SUPPLY_FORTIFYING, 1));
+    CHECK(supply_use(supplies, party, SUPPLY_FORTIFYING, 1) && second.hp == hp + 2);
+    // The draught raises the HP of a member who is one short of the ceiling by one.
+    second.hp = hp + 2;
+    CHECK(supply_can_use(SUPPLY_FORTIFYING, party, 1));
+    CHECK(supplies_add(supplies, SUPPLY_FORTIFYING, 1));
+    CHECK(supply_use(supplies, party, SUPPLY_FORTIFYING, 1) && second.hp == hp + 3);
+
+    // The tea adds one AP, and stops one above the maximum.
+    CHECK(supply_use(supplies, party, SUPPLY_CLEARBELL, 0) && first.ap == ap + 1);
+    CHECK(!supply_use(supplies, party, SUPPLY_CLEARBELL, 0) && first.ap == ap + 1);
+    CHECK(supply_count(supplies, SUPPLY_CLEARBELL) == 1);
+    second.ap = 0;
+    CHECK(supply_use(supplies, party, SUPPLY_CLEARBELL, 1) && second.ap == 1);
+
+    // Neither drink revives, and a drink is never drunk without a target.
+    second.hp = 0;
+    CHECK(!supply_can_use(SUPPLY_FORTIFYING, party, 1) &&
+          !supply_can_use(SUPPLY_CLEARBELL, party, 1));
+    CHECK(supplies_add(supplies, SUPPLY_FORTIFYING, 1) &&
+          supplies_add(supplies, SUPPLY_CLEARBELL, 1));
+    CHECK(!supply_use(supplies, party, SUPPLY_FORTIFYING, 1) && second.hp == 0);
+    CHECK(!supply_use(supplies, party, SUPPLY_CLEARBELL, 1) && second.ap == 1);
+    CHECK(!supply_use(supplies, party, SUPPLY_FORTIFYING, SUPPLY_NO_TARGET));
+    CHECK(!supply_use(supplies, party, SUPPLY_CLEARBELL, party.count));
+    CHECK(!supply_can_use(SUPPLY_FORTIFYING, party, 1) &&
+          !supply_can_use(SUPPLY_CLEARBELL, party, 99));
+}
+
+// Surplus is ordinary current HP and AP: no recovery adds to it or takes it away.
+static void surplus() {
+    CHECK(recover(5, 10, 3) == 8 && recover(5, 10, 9) == 10 && recover(10, 10, 4) == 10);
+    CHECK(recover(13, 10, 4) == 13 && recover(11, 10, 255) == 11 && recover(0, 0, 3) == 0);
+
+    Supplies supplies = STOCK;
+    supplies.quantity[SUPPLY_FORTIFYING] = 2;
+    Party party = make_party();
+    auto& member = party.members[0];
+    uint8_t hp = party_max_hp(member), ap = party_max_ap(member);
+
+    // A hero above the maximum is not healed, and is not lowered, by anything that heals.
+    member.hp = hp + 3;
+    member.ap = ap + 1;
+    CHECK(!supply_can_use(SUPPLY_POTION, party, 0) && !supply_can_use(SUPPLY_ETHER, party, 0));
+    CHECK(!supply_use(supplies, party, SUPPLY_ELIXIR, SUPPLY_NO_TARGET));
+    CHECK(!supply_use(supplies, party, SUPPLY_POTION, 0) &&
+          !supply_use(supplies, party, SUPPLY_ETHER, 0));
+    party_rest(party);
+    CHECK(member.hp == hp + 3 && member.ap == ap + 1);
+
+    // Resting fills what is missing, and keeps a surplus of the other kind.
+    member.hp = hp + 2;
+    member.ap = 0;
+    party_rest(party);
+    CHECK(member.hp == hp + 2 && member.ap == ap);
+    member.hp = 1;
+    member.ap = ap + 1;
+    party_rest(party);
+    CHECK(member.hp == hp && member.ap == ap + 1);
+
+    // The first point of damage after a drink comes out of the surplus: 18 of 15 is 17 of 15.
+    member.hp = hp + 3;
+    --member.hp;
+    CHECK(member.hp == hp + 2 && !supply_can_use(SUPPLY_POTION, party, 0));
+    CHECK(supply_can_use(SUPPLY_FORTIFYING, party, 0));
+    // A Potion given to a member below the maximum stops at the maximum, never above it.
+    member.hp = hp - 1;
+    CHECK(supply_use(supplies, party, SUPPLY_POTION, 0) && member.hp == hp);
+    // Revive stops at the maximum, as it always did.
+    member.hp = 0;
+    CHECK(supplies_add(supplies, SUPPLY_REVIVE, 1) &&
+          supply_use(supplies, party, SUPPLY_REVIVE, 0));
+    CHECK(member.hp == (hp < 5 ? hp : 5));
+}
+
 static void supplies_navigation() {
     for(uint8_t count = 1; count <= PARTY_CAPACITY; ++count) {
         for(uint8_t id = 0; id < SUPPLY_COUNT; ++id) {
-            Supplies supplies = STOCK;
+            Supplies supplies = CARRYING;
             Party party = make_party();
             party.count = count;
             auto& member = party.members[count - 1];
@@ -134,7 +242,15 @@ static void supplies_navigation() {
                 member.hp = 0;
             else if(id == SUPPLY_ETHER)
                 member.ap = 0;
-            else
+            else if(id == SUPPLY_FORTIFYING || id == SUPPLY_CLEARBELL) {
+                // Only the last member is below the limit.
+                for(auto& other : party.members) {
+                    other.hp = party_hp_ceiling(other);
+                    other.ap = party_ap_ceiling(other);
+                }
+                member.hp = party_max_hp(member);
+                member.ap = party_max_ap(member);
+            } else
                 member.hp = 1;
 
             Party before = party;
@@ -226,7 +342,7 @@ static void pause_navigation() {
 }
 
 static void shop_transactions() {
-    constexpr uint8_t prices[] = {12, 22, 30, 18};
+    constexpr uint8_t prices[] = {12, 22, 30, 18, 14, 12};
     for(uint8_t i = 0; i < SUPPLY_COUNT; ++i) {
         auto item = (SUPPLY_ID)i;
         Supplies supplies = STOCK;
@@ -243,8 +359,8 @@ static void shop_transactions() {
         CHECK(shop_buy(gold, supplies, item) == SHOP_NOT_ENOUGH_GOLD);
         CHECK(gold == 0 && !memcmp(&supplies, &expected, sizeof(supplies)));
 
-        supplies.quantity[i] = SUPPLY_LIMIT - 1;
-        expected.quantity[i] = SUPPLY_LIMIT;
+        supplies.quantity[i] = supply_limit(item) - 1;
+        expected.quantity[i] = supply_limit(item);
         gold = UINT16_MAX;
         CHECK(shop_buy(gold, supplies, item) == SHOP_SUCCESS);
         CHECK(gold == UINT16_MAX - prices[i] && !memcmp(&supplies, &expected, sizeof(supplies)));
@@ -280,6 +396,10 @@ static void shop_navigation() {
     CHECK(ui.page == SHOP_CONFIRM && !strcmp(ui.feedback, "Not enough gold"));
     shop_feedback(ui, SHOP_STACK_FULL);
     CHECK(ui.page == SHOP_CONFIRM && !strcmp(ui.feedback, "Already carrying 15"));
+    ui.item = SUPPLY_FORTIFYING;
+    shop_feedback(ui, SHOP_STACK_FULL);
+    CHECK(!strcmp(ui.feedback, "Already carrying 2"));
+    ui.item = SUPPLY_ELIXIR;
     shop_feedback(ui, SHOP_SUCCESS);
     CHECK(ui.page == SHOP_LIST && ui.item == SUPPLY_ELIXIR && !strcmp(ui.feedback, "Purchased!"));
     CHECK(shop_press(ui, BTN_B) == SHOP_CLOSE);
@@ -304,6 +424,19 @@ static void shop_stock_navigation() {
     ShopUi general{};
     shop_stock(general, SHOP_STOCK_GENERAL);
     CHECK(general.item == SUPPLY_POTION && general.stock == 0x0F);
+
+    // The drinks are each sold on their own, and the stock bits follow the supply ids.
+    ShopUi drink{};
+    shop_stock(drink, SHOP_STOCK_APOTHECARY | SHOP_STOCK_FORTIFYING);
+    CHECK(shop_press(drink, BTN_DOWN) == SHOP_MOVE && drink.item == SUPPLY_REVIVE);
+    CHECK(shop_press(drink, BTN_DOWN) == SHOP_MOVE && drink.item == SUPPLY_FORTIFYING);
+    CHECK(shop_press(drink, BTN_DOWN) == SHOP_MOVE && drink.item == SUPPLY_POTION);
+    CHECK(shop_press(drink, BTN_UP) == SHOP_MOVE && drink.item == SUPPLY_FORTIFYING);
+    ShopUi tea{};
+    shop_stock(tea, SHOP_STOCK_WORKSHOP | SHOP_STOCK_CLEARBELL);
+    CHECK(tea.item == SUPPLY_ETHER && shop_press(tea, BTN_DOWN) == SHOP_MOVE &&
+          tea.item == SUPPLY_CLEARBELL);
+    CHECK(shop_press(tea, BTN_DOWN) == SHOP_MOVE && tea.item == SUPPLY_ETHER);
 }
 
 int main() {
@@ -312,6 +445,8 @@ int main() {
     shop_stock_navigation();
     supplies_model();
     equipment_supply_modifiers();
+    drinks();
+    surplus();
     recovery();
     supplies_navigation();
     pause_navigation();
