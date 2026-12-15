@@ -648,6 +648,33 @@ closed = Ground(m).walk(start, avoid={position(name) for name, o in names.items(
                                       if o["area"] == m.area and o["handler"] == "take_passage"})
 seen = standing_tiles(closed)
 assert seen <= opened_seen
+
+# The ford and the orchard (docs/game_logic.md, 2.22 and 2.23). The stones of the causeway reach from
+# the south bank to the rock where Piers stands, and two tiles of water lie between them and the
+# north bank, so they are no way across the river. The bridge is the only crossing.
+rock = position("FordRock")
+assert rock in opened_seen and at(*rock) in (symbol_index["STONE_FLOOR_A"], symbol_index["STONE_FLOOR_B"])
+for dx in (-1, 0, 1):
+    assert at(rock[0] + dx, rock[1]) in (symbol_index["STONE_FLOOR_A"], symbol_index["STONE_FLOOR_B"])
+    assert at(rock[0] + dx, rock[1] + 1) not in WATER | BRIDGES
+    assert at(rock[0] + dx, rock[1] - 1) in WATER and at(rock[0] + dx, rock[1] - 2) in WATER
+# The ferryman's bench, the cloak's chest and both quests' people stand on ground that holds them,
+# and everything that a traveler takes or talks to has a reachable side.
+for name in ("FordRock", "FordCoil", "FordBench", "TessaPost", "OrchardHeart", "HamlinBank"):
+    cell = position(name)
+    assert tiles[at(*cell)]["collision"] == 0 and cell in opened_seen, name
+for name in ("FordBenchLog", "RiverChest", "OrchardRoots", "OrchardHollow", "OrchardBlock",
+             "OrchardRack", "MeadowGateHorn"):
+    cell = position(name)
+    assert tiles[at(*cell)]["collision"] != 0, f"{name} must stand on a solid thing"
+    assert any(side in opened_seen for side in adjacent(cell)), f"{name} cannot be reached"
+# Tessa waits outside the orchard's fence, east of the gap that is its gate, with the road behind
+# her. The gate is the one way through the fence, and the orchard inside is open ground.
+heart, post = position("OrchardHeart"), position("TessaPost")
+assert post[0] > heart[0] and post in opened_seen and heart in opened_seen
+fence_x = post[0] - 1
+gap = [y for y in range(heart[1] - 4, heart[1] + 4) if tiles[at(fence_x, y)]["collision"] == 0]
+assert gap and post[1] in gap and len(gap) == 2, "the fence's gate must be a gap two tiles tall"
 south = cells_of("SouthClearing")
 assert len(seen & south) > 80, "the southern clearing is not open"
 

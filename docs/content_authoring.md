@@ -443,6 +443,23 @@ check a change to its map: the content test and the story test prove the rules, 
 the room as drawn. The moon start's party wins the fight more often than the traveler who finds
 the wagon at level 3 or 4 (§6.3).
 
+**The Serpent of the Ford and The Briar Queen starts** (`docs/game_logic.md` §2.22, §2.23) use the mine's
+veteran (level 5, Charge and Reach, the Hunter's Blade, Leather Jerkin and Moon Shard) with the bridge
+open and three potions. Prefix each name with `DEBUG_START_`.
+
+| Start | Where and when | Next step |
+| --- | --- | --- |
+| `FORD_OFFER` | On the village bank, east of Hamlin, facing him, the quest not yet asked | Talk to him: the ask. Yes takes the quest, refusal leaves it and the ask repeats |
+| `FORD_ROCK` | On the grass below the causeway, facing Piers on its middle slab, the quest taken and selected | Talk to him and say yes: the scene plays and the fight follows. Afterward Piers stays on his rock until Hamlin has paid, and then he is on the north bank by his bench |
+| `FORD_REPORT` | The same place as the offer, the fight won and the quest selected | Talk to Hamlin: the reward and the Ferry Bead follow |
+| `BRIAR_OFFER` | Outside the orchard's gate, east of Tessa, facing her, the quest not yet asked | Talk to her: the ask. Yes starts the scene and the fight |
+| `BRIAR_REPORT` | The same place, the queen beaten and the quest selected | Talk to Tessa: the thanks, the rosette, her coat for 48 G, and her offer to travel |
+
+Winning either fight from its start plays the scene first. Tessa's offer can be refused and stands,
+waits while the party is full, and brings her back as she left when she is dismissed and asked
+again. `tests/test_story.cpp` (`serpent_of_the_ford`, `briar_queen`) plays all of it, and
+a party of `tessa:level=1` in `tools/simulate_balance.py --party` includes her in a balance run.
+
 **The Fallen Brother starts** use the abbey traveler with Rubbings and The Reader of Marks
 complete. Prefix each name with `DEBUG_START_`. The standard packages ignore this setting.
 
@@ -569,7 +586,7 @@ shortly before it, and the story test follows the start to the scene.
 
 Reveal Venlor in small pieces through work, turns of phrase, inscriptions,
 ruins, and objects. Let clues gain significance when players encounter other
-evidence. Defeated enemies sometimes return under **The World Remembers**.
+evidence. Defeated enemies sometimes return under **The World Remembers**, until Malrec falls.
 Residents can have differing accounts of what comes back and why. Preserve
 room for later stories about old magic and the world's changing behavior.
 

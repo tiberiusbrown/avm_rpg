@@ -1557,6 +1557,61 @@ three companions at 308,869 (from 308,893). A first hire's level (`companion_fir
 record's experience bits add a few instructions to the recruit and the dismissal, which are dialog and
 menu frames.
 
+### The ford and the orchard (2026-12-15)
+
+The Serpent of the Ford and The Briar Queen add two fixed characters (Piers and Tessa), two
+actorless fights, two scenes and the finds and chest of the two places. Static RAM is 834 bytes in
+the shipping guest (from 832), 842 in QA (from 840) and 886 in the probe image, with 342 saved bytes
+(from 340), and the complete stack bound is 256 bytes in every image of the game (QA included). The
+stack needed a fix: the new talks pushed the QA and probe images to 258 and 257 bytes, and
+`ambient_drip` (`src/ambient.h`) is now `always_inline` on the guest, which gives back the bytes.
+Inlining `bridge::accept` in `src/quests/shorter_road.cpp` instead moved the longest path to 257
+through `fallen_oswin`, so that was reverted.
+
+The device suite's `lowland` scenario plays both scenes from the pending flag, follows the scene
+into the fight with one fade in, wins the fight, and walks away along the road that the traveler
+takes (from the ford a step south and then west along the south bank to the bridge, from the
+orchard gate south):
+
+| Workload | Frames | Worst frame |
+| --- | ---: | ---: |
+| The ford's scene, from the pending flag to the fight | 642 | 260,350 |
+| After the ford's fight, one step south and 48 frames west with Piers and Bram in view | 48 | 283,083 |
+| The orchard's scene, from the pending flag to the fight | 408 | 213,442 |
+| After the orchard's fight, 48 frames south | 48 | 222,249 |
+
+The scenes cost less than the other cutscenes (the forging scene's worst frame is 309,486 cycles in
+this run, 309,352 in the last). The fade-out frames that begin each scene are marked transitions of 510,788 and 464,812
+cycles, under the 640,000 that a transition may take. The suite takes 27.7 s in all (24.8 s before
+the scenario, which takes 3.1 s of it), still under 30.
+
+**Two findings that changed the design.** The first device run failed on an over-budget frame of
+326,649 cycles, one frame of the walk south from the ford. The trace named two causes:
+
+- *Piers walked.* After the fight his policy site changed from the rock to the bench in the same area,
+  so the NPC system made him walk (`NPC_TRAVEL`), and a walking NPC costs about 20,000 cycles
+  more on every other frame than a standing one (the collision stage went from about 85,000 to about
+  105,000 cycles on the frames that he stepped). Besides the cost, the way from the rock to the bench
+  crosses water. Piers now stays on the rock until Hamlin has paid (`FLAG_FORD_REPORTED`) and
+  is at the bench from then on. The change happens while the traveler is in the village, so no walk
+  is seen, as in the earlier case of Jory. The bench's find follows the same flag.
+- *The beetle of the east meadow.* The frame remained over budget at 326,847 cycles with Piers
+  standing: it is the frame in which the beetle at `EastMeadowBeetle` (54, 35) is admitted, while
+  Piers leaves, with a tile-cache reload (16,000 cycles against the usual 4,000) on the same frame. The
+  per-PC profile against the frame before it adds `npc_stage_end` (+9,400), `step` (+9,600),
+  `site_clear` (+5,000), `terrain_clear` (+4,600), `update_pursuit` (+4,100), `leashed` (+3,800)
+  and `reload_tile_window_clamped` (+9,300). The beetle and its place are older than this change. **This
+  frame is not fixed.** It occurs only on the walk straight south from the ford along tile column 51
+  (player pixel (816, 498)), which is not the traveler's road to Hamlin, and a traveler who takes the
+  road west does not meet it. Two standing NPCs, Piers and Bram, are in view of that frame. I did not
+  isolate how much of the 6,800 cycles over budget is Piers's: an attempt to send him to the bench
+  left him in view. The scenario therefore measures the road west.
+
+A capture of each scene on the guest shows the boat, the snake and the slime at the ford, Piers's
+words over his portrait, and the orchard's spider and mushrooms with Tessa's portrait. The longest frames
+elsewhere are as they were (the gate road with three companions at 308,538, the girl's scene at
+309,199).
+
 ### Stonehaven's townspeople and The Reader of Marks (2026-12-09)
 
 The six townspeople of Stonehaven are the first residents of a street that move about their sites

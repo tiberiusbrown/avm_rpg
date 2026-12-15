@@ -51,3 +51,7 @@ template <> struct Quest<QUEST_CHAINS_BELOW> : FixtureQuest<QUEST_CHAINS_BELOW> 
 template <> struct Quest<QUEST_HUNGRY_MIRROR> : FixtureQuest<QUEST_HUNGRY_MIRROR> {};
 
 template <> struct Quest<QUEST_MOON_HUNT> : FixtureQuest<QUEST_MOON_HUNT> {};
+
+template <> struct Quest<QUEST_SERPENT_FORD> : FixtureQuest<QUEST_SERPENT_FORD> {};
+
+template <> struct Quest<QUEST_BRIAR_QUEEN> : FixtureQuest<QUEST_BRIAR_QUEEN> {};

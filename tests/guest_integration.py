@@ -37,6 +37,7 @@ CASES = [
     ("rpg_qa", "", "chains"),  # The Chains Below scenes, with the cage, goblins, and a pair in it.
     ("rpg_qa", "", "mirror"),  # The Hungry Mirror: the glass, the room's beams, and the girl's scene.
     ("rpg_qa", "", "moon"),  # The Moon Hunt: the wagon scene and the fight that follows it.
+    ("rpg_qa", "", "lowland"),  # The ford and the orchard: both scenes and the fights that follow.
     ("rpg_qa", "", "isolde"),  # Isolde's offer, her place in the party and her words in the hall.
     ("rpg_qa", "", "boot"),  # Title, audio and every frame of the opening.
     ("rpg_qa", "", "gate"),  # The longest exploration frames.

@@ -133,6 +133,62 @@ DIALOG_BEAT void rat_reply();
 
 } // namespace bram
 
+namespace briar_queen {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Briar Queen");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Something has been eating the apples of the orchard in the east meadow, and its "
+             "ladder, and for an afternoon Tessa's brother-in-law. I said I would go in and have "
+             "it out with whatever it is.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_clear() {
+    return F("A giant spider and a pair of mushrooms held Tessa's orchard. I drove them out of "
+             "the trees. Tessa is waiting at the gate to say her piece.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("I cleared a giant spider and two mushrooms out of Tessa's orchard in the east "
+             "meadow. She gave me her rosette from the orchard show.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_orchard() {
+    return F("Go into the orchard in the east meadow");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
+    return F("Speak with Tessa at the orchard gate");
+}
+DIALOG_BEAT constexpr char const PROGMEM* tessas_rosette() {
+    return F("You received Tessa's Rosette!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* wolf_fang() {
+    return F("You received a Wolf Fang!");
+}
+DIALOG_BEAT bool rumor();
+DIALOG_BEAT void rumor_accept();
+DIALOG_BEAT void rumor_decline();
+DIALOG_BEAT void rumor_waiting();
+DIALOG_BEAT void fang();
+DIALOG_BEAT void horn();
+DIALOG_BEAT void complaint();
+DIALOG_BEAT bool ask();
+DIALOG_BEAT void accept();
+DIALOG_BEAT void decline();
+DIALOG_BEAT void waiting();
+DIALOG_BEAT void fall();
+DIALOG_BEAT void mushrooms();
+DIALOG_BEAT void reward();
+DIALOG_BEAT void thanks();
+DIALOG_BEAT bool armor_offer();
+DIALOG_BEAT void armor_sold();
+DIALOG_BEAT void armor_short();
+DIALOG_BEAT void armor_declined();
+DIALOG_BEAT bool recruit_offer();
+DIALOG_BEAT void recruit_join();
+DIALOG_BEAT void recruit_full();
+DIALOG_BEAT void recruit_decline();
+
+} // namespace briar_queen
+
 namespace chains_below {
 
 DIALOG_BEAT constexpr char const PROGMEM* title() {
@@ -245,6 +301,10 @@ DIALOG_BEAT constexpr char const PROGMEM* miner_locker() {
 }
 DIALOG_BEAT constexpr char const PROGMEM* miner_locker_shut() {
     return F("HALE is burned into the lid of this tool locker. It is padlocked.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* river_cloak() {
+    return F("Somebody tucked this chest into the reeds on the north bank, below the ford, and "
+             "left a dry cloak in it. The river has been at the lid. You found a River Cloak!");
 }
 
 } // namespace chests
@@ -514,6 +574,57 @@ DIALOG_BEAT constexpr char const PROGMEM* shared_cup_found() {
 }
 DIALOG_BEAT constexpr char const PROGMEM* shared_cup_empty() {
     return F("The spare place is laid for the next traveler. The bowl is clean.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* reed_armor_found() {
+    return F("A coat of woven reeds lies folded on the bench, with a note: \"For whoever waves "
+             "back.\" You found Reed Armor!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* reed_armor_empty() {
+    return F("The bench holds a bait tin and a note that says \"Taken. Thank you for waving.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* reed_armor_wait() {
+    return F("The bench holds a bait tin and a note that says \"Back soon. Gone to wave at the "
+             "river.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* thorn_pike_found() {
+    return F("A long pole with a thorned iron head is wedged between the roots of this old "
+             "trunk, beside a curtain of web. Someone braced it here and ran. You found a Thorn "
+             "Pike!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* thorn_pike_empty() {
+    return F("The roots hold a few torn strands of web, and no more poles.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* thorn_ring_found() {
+    return F("A ring of hawthorn twigs hangs in the web in the hollow of the old tree, as if the "
+             "spider had been keeping it. You found a Thorn Ring!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* thorn_ring_empty() {
+    return F("The hollow in the old tree is empty. A few dry strands of web stir in it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* thorn_ring_wait() {
+    return F("The hollow of this old tree is thick with web, and something in the web is "
+             "watching. Not yet.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* woodcut_axe_found() {
+    return F("A woodcutter's axe stands in the chopping block at the orchard's far edge, as if "
+             "its owner meant to come back for it. You found a Woodcut Axe!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* woodcut_axe_empty() {
+    return F("The chopping block is scarred with cuts, and holds no more axes.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hopper_vest_found() {
+    return F("Beside the gate, a rack of picking gear holds baskets, a short ladder, and a vest "
+             "with a great many pockets. You found a Hopper Vest!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hopper_vest_empty() {
+    return F("Baskets, a short ladder, and a hook for a vest that has gone.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ram_horn_found() {
+    return F("A ram's horn lies in the grass by the upper meadow gate, where somebody dropped "
+             "it. You found a Ram Horn!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ram_horn_empty() {
+    return F("The grass by the gate is trampled flat where a horn used to lie.");
 }
 
 } // namespace finds
@@ -1250,6 +1361,50 @@ DIALOG_BEAT void copies_charge();
 DIALOG_BEAT void anselm_after();
 
 } // namespace rubbings
+
+namespace serpent_ford {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Serpent of the Ford");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("A man has stood on a rock in the river past the bridge for an hour, waving. Hamlin "
+             "thought he was being friendly. His boat is spinning in the reeds. I said I would "
+             "find out what he wants.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_clear() {
+    return F("A snake and a slime had the ferryman Piers cornered on his rock. I drove them off, "
+             "and he says he was never in danger. Hamlin is waiting to hear.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("I got the ferryman Piers off his rock in the river, away from a snake and a slime. "
+             "He says he was never in danger, only between customers. Hamlin gave me a Ferry "
+             "Bead.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_rock() {
+    return F("Go out to the man on the rock past the bridge");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
+    return F("Tell Hamlin that the ferryman is safe");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ferry_bead() {
+    return F("You received a Ferry Bead!");
+}
+DIALOG_BEAT bool ask();
+DIALOG_BEAT void accept();
+DIALOG_BEAT void decline();
+DIALOG_BEAT void waiting();
+DIALOG_BEAT void report();
+DIALOG_BEAT void thanks();
+DIALOG_BEAT void rock();
+DIALOG_BEAT bool ready();
+DIALOG_BEAT void ready_declined();
+DIALOG_BEAT void warning();
+DIALOG_BEAT void after();
+DIALOG_BEAT void rescued();
+DIALOG_BEAT void bench();
+
+} // namespace serpent_ford
 
 namespace shop {
 

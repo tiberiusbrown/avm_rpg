@@ -17,6 +17,9 @@ inline constexpr uint8_t BANDAGES_PRICE = 18;
 // Dunn sells his road boots once, for about what he paid, to a traveler who has none
 // (quests/moon_hunt.cpp).
 inline constexpr uint8_t BOOTS_PRICE = 48;
+// Tessa sells her old work coat once, for about what it cost her, to a traveler who has not bought
+// it (quests/briar_queen.cpp).
+inline constexpr uint8_t THORNMAIL_PRICE = 48;
 // Ulf sells a mail shirt of the cold iron that was left over, to a traveler who has not bought it
 // (quests/cold_iron.cpp).
 inline constexpr uint8_t IRON_MAIL_PRICE = 54;

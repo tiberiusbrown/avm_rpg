@@ -45,6 +45,14 @@ void moon_hunt_fenn_talk() {}
 
 void moon_hunt_dunn_talk() {}
 
+void ford_hamlin_talk() {}
+
+void ford_piers_talk() {}
+
+void briar_tessa_talk() {}
+
+void briar_lowen_talk() {}
+
 void chains_hoist() {}
 
 void story_tower_cleared() {}

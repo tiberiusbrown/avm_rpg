@@ -17,6 +17,10 @@ Alden has proven capable of handling them, Bram opens the bridge and keeps watch
 Eliza's home is in the northeast of the village, across it from Alden's. The village keeps a watch,
 and Bram and Garrick belong to it.
 
+- Upstream of the bridge a causeway of flat stones reaches into the river from the south bank,
+  and a ferryman has stood on its end for an hour, waving, while his boat spins in the reeds. On the
+  near bank two logs make his bench. A chest of the river's own lies in the grass east of it.
+
 - The shop sells potions, elixirs and the like over a counter that Maren keeps.
 - The inn, kept by Corwin, lets rooms for 10 gold a night. It has four, off a hall; three are taken
   by travelers whom the closed bridge has stranded or who came on business of their own.
@@ -82,6 +86,12 @@ and the ground around the pond.
 At the old camp, small bare footprints run beside a watchman's boots. Where the little tracks
 end, the boot prints deepen. Garrick carried a sleeping boy home from here. The boy left his
 wooden horse on a stump to keep watch, with a mitten to keep it warm.
+
+East of the road, below the bridge works, a fenced orchard of loose apple trees stands in the
+meadow with a gate gap in its east side, and its keeper stands outside it. Something with a lot of
+legs has taken the apples, a ladder and, for an afternoon, her brother-in-law. A rack of picking gear
+hangs by the gate and a chopping block lies outside the west fence. A ram's horn lies by the gate of
+the upper meadow, a little north of it, where nobody wants it.
 
 ## The sunken hall
 
@@ -193,7 +203,7 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Rook | Swears they saw a bat the size of a dog flapping over the rooftops one night, and has not slept right since. |
 | Willa | Follows a lantern before dawn and learns who keeps the torches by the old mine burning. |
 | Sella | Taught Bram to stand watch. She still sees to the mine lamps every morning. |
-| Hamlin | Watches the high river, whose far bank only the fish can reach. |
+| Hamlin | Watches the high river, whose far bank only the fish can reach. Once the bridge is open he asks a traveler to find out what a man on a rock past it keeps waving about, and pays with a bead from the ferry rope. |
 | Petra | Says nobody has lived in the old house for years, yet some nights hears something heavy scraping across its floor. She went in to look at its mirror, waved at the girl in the glass, and lost her sandwich. She asks a traveler to see to it, and gives a moonweave robe that has waited in her chest for someone who walks at night. |
 | Mirra | A pale girl who lives in the old house's mirror, and has never been fed by anyone. She waves at whoever looks in, and took one bite of a sandwich, and then another. She is sorry. |
 | Brenna | The foreman of the crew that reopened the southern mine. Keeps the table of the former equipment shed, and asks Alden to clear the mine of the creatures that drove her crew out. Once the crew is back at work, she offers to help Alden find out what drove the creatures up from below. She vaults obstacles and fights with the impact of her pick. |
@@ -221,7 +231,9 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Brother Cuthbert | The infirmarian, who treats with willow bark, honey from Wendel, and sleep. |
 | Joss | A carter of Stonehaven, whose horses shy at the burned ring on the east road. Sends a stranger to Edda. |
 | Hesper | A resident who walks the road in from the gate, and knows the way to the Archive. Sends a stranger to Edda. |
-| Lowen | A shepherd whose flock turned back from a burned ring in the east meadow. Sends a stranger to Edda. |
+| Lowen | A shepherd whose flock turned back from a burned ring in the east meadow. Sends a stranger to Edda. Has heard what is eating Tessa's apples and asks a traveler to go and look, and gives his father's wolf fang to whoever clears the orchard. He knows where a ram's horn lies. |
+| Piers | A ferryman who stands on a rock in the river insisting that he is between customers, which is what he says of every day. On the rock afterward, and then back on the bank by his bench, soaked, he insists that he was never in danger. |
+| Tessa | Keeps the orchard in the east meadow, wears her braids pinned with ribbons, and is tired of being the one who stays at the gate. Gives a rosette for the orchard, sells her old thorn-cut work coat once, and offers to come along. |
 | Pell | Carries the post, knows Odile through her letters to the Archive, and persuaded the council to pay for the bridge. |
 | Tamsin | Boatwright, bridge builder, and Pell's older sister. Once the bridge is open, she offers to come along. |
 | Iven | The retired quartermaster keeps receipts in the tollkeeper’s office. Voss still wants his right boot. |

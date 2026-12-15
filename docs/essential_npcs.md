@@ -420,7 +420,9 @@ always false so that nothing admits it on its own.
 The shared countdown starts at 15,000 exploration frames after each respawnable victory.
 At zero, the next safe exploration frame plays The World Remembers. The reset clears only
 defeats marked `RESPAWN_REMEMBER` and leaves re-admission to the normal chunk stage.
-`RESPAWN_NEVER` flags survive. The countdown adds two saved bytes, with defeated flags
+`RESPAWN_NEVER` flags survive. Once Malrec has fallen (`FLAG_MALREC_BEATEN`) the countdown never
+starts and a saved one is cleared on load, so the reset never runs and the defeats stay.
+The countdown adds two saved bytes, with defeated flags
 using one bit per authored spawn within the reserved range. The live actor remains 22 bytes and the pool remains 180 bytes.
 
 ### Battlefield selection

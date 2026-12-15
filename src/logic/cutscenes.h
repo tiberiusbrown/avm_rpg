@@ -41,4 +41,13 @@ bool cutscene_mirror();
 // two wolves circle it, and the traveler walks up. The wolves' fight follows the scene.
 bool cutscene_moon_hunt();
 
+// The Serpent of the Ford (quests/serpent_ford.h): the ferryman waves from his rock while his boat
+// turns in the reeds, a coil slips off the stones and under the boat, and a snake and a slime come
+// ashore on either side of the traveler. Their fight follows the scene.
+bool cutscene_ford();
+
+// The Briar Queen (quests/briar_queen.h): the traveler walks into the orchard, a giant spider
+// drops from the branches and two mushrooms come up beside it. Their fight follows the scene.
+bool cutscene_briar();
+
 #endif

@@ -9,7 +9,7 @@ inline constexpr uint8_t ENEMY_DEFEAT_EXTRA_END = 32;
 // The slots from index 32 up sit at the end of the world flags, after the southern mine's flags.
 inline constexpr uint8_t ENEMY_DEFEAT_LATE_END = 40;
 inline constexpr uint8_t ENEMY_DEFEAT_KEEP_END = 48;
-inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 57;
+inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 59;
 
 // A dismissed companion's 16-bit slot keeps their level in bits 0–3, their perk ranks in bits
 // 4–9, and their experience toward the next level in bits 10–15. Zero denotes an empty slot, and
@@ -181,7 +181,17 @@ enum FLAG : uint16_t {
     FLAG_MOON_CLEAR,    // The wolves are beaten: the defeat bit of MOON_SPAWN.
     FLAG_MOON_REPORTED, // The trader thanked the traveler: the quest is complete.
     FLAG_ISOLDE_RECORD_FIRST,
-    FLAG_COUNT = FLAG_ISOLDE_RECORD_FIRST + COMPANION_RECORD_BITS
+    // The Serpent of the Ford. The snake and slime's defeat bit, spawn 57, sits beside them.
+    FLAG_FORD_STARTED =
+        FLAG_ISOLDE_RECORD_FIRST + COMPANION_RECORD_BITS, // Hamlin pointed to the man on the rock.
+    FLAG_FORD_CLEAR,    // The snake and the slime are beaten: the defeat bit of FORD_SPAWN.
+    FLAG_FORD_REPORTED, // Hamlin thanked the traveler: the quest is complete.
+    // The Briar Queen. The spider and mushrooms' defeat bit, spawn 58, sits beside them.
+    FLAG_BRIAR_STARTED,  // Lowen or Tessa sent the traveler into the orchard.
+    FLAG_BRIAR_CLEAR,    // The spider and the mushrooms are beaten: the defeat bit of BRIAR_SPAWN.
+    FLAG_BRIAR_REPORTED, // Tessa thanked the traveler: the quest is complete.
+    FLAG_TESSA_RECORD_FIRST,
+    FLAG_COUNT = FLAG_TESSA_RECORD_FIRST + COMPANION_RECORD_BITS
 };
 
 static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 2 * COMPANION_RECORD_BITS);
@@ -220,6 +230,10 @@ inline constexpr uint8_t CHAINS_SPAWN = 55;
 // The wolves that circle the trader's wagon on the south road: an actorless fight, appended after
 // the goblins below the lift.
 inline constexpr uint8_t MOON_SPAWN = 56;
+// The snake and slime that hold the ferryman's rock in the river, and the spider and mushrooms
+// that hold the orchard: actorless fights, appended after the wolves.
+inline constexpr uint8_t FORD_SPAWN = 57;
+inline constexpr uint8_t BRIAR_SPAWN = 58;
 
 constexpr FLAG enemy_defeated_flag_at(unsigned index) {
     if(index < ENEMY_DEFEAT_FIRST_COUNT)
@@ -238,6 +252,10 @@ constexpr FLAG enemy_defeated_flag_at(unsigned index) {
         return FLAG_CHAINS_CLEAR;
     if(index == MOON_SPAWN)
         return FLAG_MOON_CLEAR;
+    if(index == FORD_SPAWN)
+        return FLAG_FORD_CLEAR;
+    if(index == BRIAR_SPAWN)
+        return FLAG_BRIAR_CLEAR;
     return FLAG_COUNT;
 }
 

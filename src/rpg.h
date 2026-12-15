@@ -86,7 +86,9 @@ struct Actor {
 inline constexpr uint16_t WALK_POSE_TICKS = 8;
 
 // Character rows in actors16.png; the generated sprite sheet asserts this count.
-inline constexpr uint8_t ACTOR_ROW_COUNT = 41;
+inline constexpr uint8_t ACTOR_ROW_COUNT = 42;
+// Tessa's row, drawn for her because she joins the party. The orchard scene draws her in it too.
+inline constexpr uint8_t TESSA_ROW = 41;
 
 constexpr uint8_t actor_walk_pose(uint16_t ticks) {
     uint8_t phase = (ticks / WALK_POSE_TICKS) & 3;
@@ -564,7 +566,9 @@ enum CUTSCENE : uint8_t {
     CUTSCENE_CHAINS_DESCENT, // The cage carries the traveler down the quarry lift.
     CUTSCENE_CHAINS_REUNION, // Marit is freed, and rides up to her brother.
     CUTSCENE_MIRROR,         // The girl in the glass steps out of the old house's mirror.
-    CUTSCENE_MOON_HUNT       // Wolves circle a trader's wagon on the south road.
+    CUTSCENE_MOON_HUNT,      // Wolves circle a trader's wagon on the south road.
+    CUTSCENE_FORD, // A snake and a slime come ashore where a ferryman waves from his rock.
+    CUTSCENE_BRIAR // A spider drops from the orchard's branches.
 };
 // The cutscene that must play before exploration goes on, or CUTSCENE_NONE. It is asked after a
 // title screen or a load, while the screen is black, and after each exploration frame.

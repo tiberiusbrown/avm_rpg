@@ -317,7 +317,13 @@ constexpr AmbientSprite ambient_visit(AmbientSlot slot, uint16_t ticks) {
 }
 
 // A drop of water falls from the roof onto the tile and rings where it lands.
-constexpr AmbientSprite ambient_drip(AmbientSlot slot) {
+#ifdef RPG_AVM
+// Inline in the one function that draws an effect: its own call level costs the deepest stack path
+// a return address and a frame.
+__attribute__((always_inline))
+#endif
+constexpr AmbientSprite
+ambient_drip(AmbientSlot slot) {
     uint8_t age = slot.age;
     int8_t dx = (int8_t)(((slot.vary >> 3) & 7) - 4), dy = (int8_t)(((slot.vary >> 6) & 3) + 1);
     if(age < DRIP_FALL_TICKS)

@@ -8,6 +8,8 @@
 #include "area_marks.h"
 #include "area_village.h"
 #include "south_road.h"
+#include "riverbank.h"
+#include "orchard.h"
 #include "finds.h"
 #include "area_abbey.h"
 #include "stone_guardian.h"

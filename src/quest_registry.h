@@ -22,5 +22,7 @@
 #include "quests/chains_below.h"
 #include "quests/hungry_mirror.h"
 #include "quests/moon_hunt.h"
+#include "quests/serpent_ford.h"
+#include "quests/briar_queen.h"
 
 #endif

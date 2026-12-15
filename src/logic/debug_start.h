@@ -45,8 +45,8 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_CHAINS_HOIST, // Facing the hoist, the quest taken: say yes, and the cage goes down.
     DEBUG_START_CHAINS_REPORT, // Facing Hale, the goblins beaten and Marit up: he has the apron.
     // Points in The Hungry Mirror and The Moon Hunt, whose fights and puzzle have no saving.
-    DEBUG_START_MIRROR_ROOM, // Just inside the room of mirrors, the quest taken.
-    DEBUG_START_MOON_ROAD,   // On the south road, two tiles north of the pennants, bridge open.
+    DEBUG_START_MIRROR_ROOM,  // Just inside the room of mirrors, the quest taken.
+    DEBUG_START_MOON_ROAD,    // On the south road, two tiles north of the pennants, bridge open.
     DEBUG_START_ISOLDE_OFFER, // In the inn, facing Isolde, with the wagon and the watchman home.
     DEBUG_START_ISOLDE_FULL,  // The same, with all four party slots taken.
     // The Fallen Brother, in story order.
@@ -95,24 +95,24 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_FIFTH_TORCH,        // Open the hidden stair.
     DEBUG_START_FIFTH_DIRECT,       // Go straight to the mine by the old road.
     // The Hollow Mountain.
-    DEBUG_START_HOLLOW_MOUNTAIN,   // Inside Sella's stair.
-    DEBUG_START_HOLLOW_CART,       // The points are set.
-    DEBUG_START_HOLLOW_DRAIN,      // West of the flooded rails.
-    DEBUG_START_HOLLOW_RIVER,      // The first pulse stone.
-    DEBUG_START_HOLLOW_TUNNEL,     // Beyond the river, gate open.
-    DEBUG_START_SEAL_CHAMBER,      // Meet Malrec.
-    DEBUG_START_HOLLOW_ESCAPE,     // King Slime defeated, the pack escapes.
-    DEBUG_START_HOLLOW_BRAM,       // Report at the village bridge.
+    DEBUG_START_HOLLOW_MOUNTAIN, // Inside Sella's stair.
+    DEBUG_START_HOLLOW_CART,     // The points are set.
+    DEBUG_START_HOLLOW_DRAIN,    // West of the flooded rails.
+    DEBUG_START_HOLLOW_RIVER,    // The first pulse stone.
+    DEBUG_START_HOLLOW_TUNNEL,   // Beyond the river, gate open.
+    DEBUG_START_SEAL_CHAMBER,    // Meet Malrec.
+    DEBUG_START_HOLLOW_ESCAPE,   // King Slime defeated, the pack escapes.
+    DEBUG_START_HOLLOW_BRAM,     // Report at the village bridge.
     // The Last Crossing.
-    DEBUG_START_CROSSING_LANE,     // Face the bat by the barn.
-    DEBUG_START_CROSSING_HIDING,   // Visit Rook before clearing the lane.
-    DEBUG_START_CROSSING_ROOK,     // Get Rook out.
-    DEBUG_START_CROSSING_INN,      // Visit the infirmary.
-    DEBUG_START_CROSSING_ALONE,    // No optional help at the bridge.
+    DEBUG_START_CROSSING_LANE,   // Face the bat by the barn.
+    DEBUG_START_CROSSING_HIDING, // Visit Rook before clearing the lane.
+    DEBUG_START_CROSSING_ROOK,   // Get Rook out.
+    DEBUG_START_CROSSING_INN,    // Visit the infirmary.
+    DEBUG_START_CROSSING_ALONE,  // No optional help at the bridge.
     DEBUG_START_CROSSING_GIANT_ALONE,
-    DEBUG_START_CROSSING_WATCH,    // Everyone answered the bell.
-    DEBUG_START_CROSSING_GIANT,    // The east road is covered.
-    DEBUG_START_CROSSING_EDDA,     // Hear the plan for Venlor.
+    DEBUG_START_CROSSING_WATCH, // Everyone answered the bell.
+    DEBUG_START_CROSSING_GIANT, // The east road is covered.
+    DEBUG_START_CROSSING_EDDA,  // Hear the plan for Venlor.
     DEBUG_START_VENLOR_DOOR,
     DEBUG_START_VENLOR,
     DEBUG_START_VENLOR_BANQUET,
@@ -135,6 +135,14 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_EXPLORER_ENTRANCE, // By the way down to the sunken hall, with the quest taken.
     DEBUG_START_SUNKEN_HALL,       // Just inside the sunken hall.
     DEBUG_START_WORLD_REMEMBERS,   // Near the defeated camp rats, five seconds before the reset.
+    // Points in The Serpent of the Ford and The Briar Queen.
+    DEBUG_START_FORD_OFFER,   // Beside Hamlin on the village bank, who has not yet asked.
+    DEBUG_START_FORD_ROCK,    // On the stones before Piers, the quest taken: say yes, and the scene
+                              // runs.
+    DEBUG_START_FORD_REPORT,  // Beside Hamlin, the snake and slime beaten: he has the bead.
+    DEBUG_START_BRIAR_OFFER,  // Outside the orchard gate, facing Tessa, who has not yet asked.
+    DEBUG_START_BRIAR_REPORT, // The same, the queen beaten: she thanks the traveler and offers to
+                              // join.
     // Points in Trouble Close to Home and The Missing Watchman, in story order: each start has
     // everything that happened before it.
     DEBUG_START_TROUBLE_OFFER,    // Facing Bram on the bridge, with the rat dealt with.

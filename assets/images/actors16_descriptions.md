@@ -1,6 +1,6 @@
 # actors16 people: physical descriptions
 
-Rows 0-15 and 32-37 of `actors16.png` are the people. This file describes each row so that
+Rows 0-15, 32-37 and 41 of `actors16.png` are the people. This file describes each row so that
 per-NPC face portraits (`dialog_show(NPC_ID, ...)`) can match the sprite in
 sex, hair colour and style, and head covering. Rows 16-31 are creatures and are
 not covered here, except row 31, the hooded figure at the end, who has a portrait.
@@ -62,7 +62,7 @@ south-facing idle frame (column 6).
 | --- | --- | --- | --- | --- | --- |
 | 0 | male | medium brown, short, fringe | none | none | player (`NPC_ALDEN`) |
 | 1 | male | black, short, heavy fringe | none | none | Hamlin (`NPC_HAMLIN`) |
-| 2 | male | white, short | none | thick dark brows | Corwin (`NPC_CORWIN`) |
+| 2 | male | white, short | none | thick dark brows | Corwin (`NPC_CORWIN`), Piers (`NPC_PIERS`) |
 | 3 | male | hidden by the hood | white pointed hood | strap or lacing marks | Tobin (`NPC_TOBIN`) |
 | 4 | male | black, short, heavy fringe | none | black eyepatch with strap; pin at the collar | Fenn (`NPC_FENN`), Voss (`NPC_VOSS`) |
 | 5 | male | medium brown, short | white headband | none | Garrick (`NPC_GARRICK`) |
@@ -82,6 +82,7 @@ south-facing idle frame (column 6).
 | 35 | male | hidden by the hood | white pointed hood | scapular seams down the robe | Hollis, Linus, Fabian, Bede |
 | 36 | male | white beard; the rest hidden | white pointed hood | long beard and moustache | Oswin, Ambrose, Simeon, Anselm |
 | 37 | male | hidden by the hood | white pointed hood | mantle over the shoulders | Wendel, Benet, Matthias, Gilbert, Cuthbert |
+| 41 | female | medium brown, long, centre parting, two braided pigtails | none | pigtails beside the head | Tessa (`NPC_TESSA`) |
 
 ## Rows
 
@@ -110,7 +111,7 @@ Used by Hamlin (`NPC_HAMLIN`).
 
 ### Row 2: white short hair
 
-Used by Corwin (`NPC_CORWIN`).
+Used by Corwin (`NPC_CORWIN`) and Piers (`NPC_PIERS`).
 
 - **Sex:** male.
 - **Hair:** white (reads as white or silver), short and smooth with two dark specks.
@@ -338,3 +339,16 @@ Used by the brothers of the abbey (`NPC_OSWIN`, `NPC_PERRIN`, `NPC_HOLLIS`, `NPC
   eyes, and row 37 the edge of a mantle across the shoulders and a banded hem. Seen from
   behind, all four show the hood's rounded lower edge across the shoulders. The walking
   poses sink one pixel, as row 31's do.
+
+### Row 41: brown, long, braided pigtails
+
+Used by Tessa (`NPC_TESSA`).
+
+- **Sex:** female.
+- **Hair:** medium brown, long, with a centre parting as on row 8, and two short braided
+  pigtails that hang beside the head.
+- **Head covering:** none.
+- **Clothing:** the plain dress of row 8.
+- **Basis:** row 8 with a zigzag braid of white pixels outlined in black on each side of the
+  head on pixel rows 3-7 of the front and back frames (one pixel lower in the walking poses).
+  The side frames are row 8's.

@@ -37,6 +37,16 @@ void moon_hunt_fenn_talk();
 void moon_hunt_dunn_talk();
 // The wagon's scene has played and the wolves' fight is about to begin.
 void moon_hunt_scene_played();
+// The people of The Serpent of the Ford (quests/serpent_ford.h): Hamlin, and the ferryman Piers on
+// his rock and then at his bench. The rock's scene has played and the fight is about to begin.
+void ford_hamlin_talk();
+void ford_piers_talk();
+void ford_scene_played();
+// The people of The Briar Queen (quests/briar_queen.h): Tessa at the orchard gate, and Lowen in
+// Stonehaven. The orchard's scene has played and the fight is about to begin.
+void briar_tessa_talk();
+void briar_lowen_talk();
+void briar_scene_played();
 // Rolls a boulder one tile away from the traveler, if the gate or the cave's niche has room.
 void story_push_boulder(NPC_ID id);
 // A reward has just been handed over in a conversation: the dialog closes and the waiting quest

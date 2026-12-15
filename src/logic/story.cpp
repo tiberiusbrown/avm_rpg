@@ -146,6 +146,11 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
             if(!game.get_flag(FLAG_MOON_CLEAR) && moon_wagon_standing() &&
                game.player_is_in_region(positions::MoonWagonApproachRegion))
                 return CUTSCENE_MOON_HUNT;
+            if(!game.get_flag(FLAG_FORD_CLEAR) && game.player_is_in_region(positions::FordRegion))
+                return CUTSCENE_FORD;
+            if(!game.get_flag(FLAG_BRIAR_CLEAR) &&
+               game.player_is_in_region(positions::OrchardGateRegion))
+                return CUTSCENE_BRIAR;
             return CUTSCENE_RUBBING;
         }
         case AREA_VILLAGE_INTERIORS:
@@ -190,6 +195,12 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
     else if(scene == CUTSCENE_MOON_HUNT) {
         moon_hunt_scene_played();
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + MOON_SPAWN));
+    } else if(scene == CUTSCENE_FORD) {
+        ford_scene_played();
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + FORD_SPAWN));
+    } else if(scene == CUTSCENE_BRIAR) {
+        briar_scene_played();
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + BRIAR_SPAWN));
     } else if(scene == CUTSCENE_RUBBING)
         rubbings_copied_here();
     else if(scene == CUTSCENE_FORGING)

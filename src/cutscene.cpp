@@ -214,6 +214,38 @@ RPG_NOINLINE static void draw_cage(int16_t x, int16_t y) {
         avm_draw_filled_rect_white(bar, (int16_t)(top + 2), 1, 6);
 }
 
+// A rowing boat seen from above, with its thwart across the middle, which the reeds hold and
+// turn: its hull lies across the view and then stands in it, every sixteen ticks.
+RPG_NOINLINE static void draw_boat(int16_t x, int16_t y) {
+    static constexpr uint8_t PROGMEM spans[] = {5, 8, 9, 10, 10, 10, 9, 8, 5};
+    bool const across = !((game.ticks >> 4) & 1);
+    int16_t const cx = (int16_t)(x + TILE / 2), cy = (int16_t)(y + TILE / 2);
+    for(uint8_t i = 0; i < sizeof(spans); ++i) {
+        int16_t const w = spans[i], d = (int16_t)(i - 4);
+        if(across)
+            avm_draw_filled_rect_black(cx - w - 1, cy + d - 1, w * 2 + 3, 3);
+        else
+            avm_draw_filled_rect_black(cx + d - 1, cy - w - 1, 3, w * 2 + 3);
+    }
+    for(uint8_t i = 0; i < sizeof(spans); ++i) {
+        int16_t const w = spans[i], d = (int16_t)(i - 4);
+        bool const rim = i < 2 || i > 6;
+        if(across) {
+            avm_draw_filled_rect_white(cx - w, cy + d, w * 2 + 1, 1);
+            if(!rim)
+                avm_draw_filled_rect_black(cx - w + 2, cy + d, w * 2 - 3, 1);
+        } else {
+            avm_draw_filled_rect_white(cx + d, cy - w, 1, w * 2 + 1);
+            if(!rim)
+                avm_draw_filled_rect_black(cx + d, cy - w + 2, 1, w * 2 - 3);
+        }
+    }
+    if(across)
+        avm_draw_filled_rect_white(cx, cy - 2, 1, 5);
+    else
+        avm_draw_filled_rect_white(cx - 2, cy, 5, 1);
+}
+
 // A loose string of chain, ending in an open padlock.
 RPG_NOINLINE static void draw_chain_pile(int16_t x, int16_t y) {
     for(uint8_t link = 0; link < 4; ++link) {
@@ -261,6 +293,10 @@ RPG_NOINLINE static void draw_cast(Camera view) {
         }
         if(shown.row == CHAIN_PILE_ROW) {
             draw_chain_pile((int16_t)(shown.x - view.x), (int16_t)(shown.y - view.y));
+            continue;
+        }
+        if(shown.row == BOAT_ROW) {
+            draw_boat((int16_t)(shown.x - view.x), (int16_t)(shown.y - view.y));
             continue;
         }
         Actor actor{shown.x, shown.y, shown.facing,
@@ -514,6 +550,12 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
             break;
         case CUTSCENE_MOON_HUNT:
             finished = cutscene_moon_hunt();
+            break;
+        case CUTSCENE_FORD:
+            finished = cutscene_ford();
+            break;
+        case CUTSCENE_BRIAR:
+            finished = cutscene_briar();
             break;
         default:
             break;

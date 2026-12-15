@@ -846,6 +846,43 @@ static void world_remembers_debug_start() {
     CHECK(game.get_flag(FLAG_RAT_DEFEATED));
 }
 
+// Malrec's fall ends the world's remembering: a countdown that runs stops, one found in a save
+// stops on load, and no later victory starts another, so the dead stay down.
+static void malrec_ends_remembering() {
+    constexpr FLAG rats = enemy_defeated_flag_at(CAMP_RATS_SPAWN);
+    constexpr FLAG beetles = enemy_defeated_flag_at(18);
+    constexpr TilePos quarry = positions::QuarryBeetles;
+    constexpr TilePos beside_quarry{quarry.area, quarry.x + 1, quarry.y};
+
+    story_stub_reset(BATTLE_VICTORY);
+    debug_start(DEBUG_START_CIRCLE);
+    CHECK(game.get_flag(FLAG_MALREC_BEATEN) && !game.remember_timer);
+
+    // A countdown found with a save made after the wizard fell is cancelled when it loads.
+    game.set_flag(rats);
+    game.remember_timer = 250;
+    reload();
+    CHECK(!game.remember_timer && game.get_flag(rats));
+    for(unsigned i = 0; i < 300; ++i)
+        CHECK(!remember_tick());
+
+    // Wilderness creatures beaten afterward start no countdown, and none is due on a later load.
+    game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
+    fight_beside(beside_quarry, &BATTLE_QUARRY_BEETLES);
+    CHECK(game.get_flag(beetles) && !game.remember_timer);
+    reload();
+    for(unsigned i = 0; i < 300; ++i)
+        CHECK(!remember_tick());
+    CHECK(game.get_flag(rats) && game.get_flag(beetles) && !game.remember_timer);
+
+    // Before the wizard falls, the same victory starts the countdown.
+    game.clear_flag(FLAG_MALREC_BEATEN);
+    game.clear_flag(beetles);
+    fight_beside(beside_quarry, &BATTLE_QUARRY_BEETLES);
+    CHECK(game.remember_timer == REMEMBER_DELAY_FRAMES);
+    remember_reset();
+}
+
 // Nothing of the first of Bram's quests shows before it starts; its creatures fight as one group,
 // the mark is noticed where it shows, and the report opens the bridge.
 static void trouble_close_to_home() {
@@ -929,8 +966,12 @@ static void trouble_close_to_home() {
     CHECK(npc_find(NPC_BRAM)->behavior == NPC_STAND);
     talk(NPC_ROOK);
     CHECK(spoke(dialog::village::rook_relieved));
+    // Hamlin has an errand of his own once the bridge is open. It is not taken here either.
+    answer_yes = false;
     talk(NPC_HAMLIN);
-    CHECK(spoke(dialog::village::hamlin_open));
+    CHECK(spoke(dialog::village::hamlin_open, dialog::serpent_ford::ask,
+                dialog::serpent_ford::decline));
+    CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_NOT_STARTED);
     // Isolde now has an errand for a traveler who may cross the bridge. They are not asked to take
     // it here.
     answer_yes = false;
@@ -3695,8 +3736,8 @@ static constexpr ITEM_ID FOUND_ITEMS[] = {
 
 static void chains_below() {
     using namespace positions;
-    static_assert(QUEST_MOON_HUNT + 1 == NUM_QUESTS);
-    static_assert(CHAINS_SPAWN + 2 == ENEMY_SPAWN_COUNT &&
+    static_assert(QUEST_BRIAR_QUEEN + 1 == NUM_QUESTS);
+    static_assert(CHAINS_SPAWN + 4 == ENEMY_SPAWN_COUNT &&
                   ENEMY_SPAWN_COUNT == ENEMY_DEFEAT_CAPACITY);
     static_assert(enemy_defeated_flag_at(CHAINS_SPAWN) == FLAG_CHAINS_CLEAR);
     after_the_rat();
@@ -3901,6 +3942,15 @@ static void equipment_finds() {
         {PlateauChest, ITEM_LEAD_BOOTS, dialog::chests::plateau(), CHEST_EMPTY, TILE_CHEST_OPEN},
         {QuarryFarChest, ITEM_SIEGE_HAMMER, dialog::chests::quarry_far(), CHEST_EMPTY,
          TILE_CHEST_OPEN},
+        {RiverChest, ITEM_RIVER_CLOAK, dialog::chests::river_cloak(), CHEST_EMPTY, TILE_CHEST_OPEN},
+        {OrchardRoots, ITEM_THORN_PIKE, dialog::finds::thorn_pike_found(),
+         dialog::finds::thorn_pike_empty(), 0},
+        {OrchardBlock, ITEM_WOODCUT_AXE, dialog::finds::woodcut_axe_found(),
+         dialog::finds::woodcut_axe_empty(), 0},
+        {OrchardRack, ITEM_HOPPER_VEST, dialog::finds::hopper_vest_found(),
+         dialog::finds::hopper_vest_empty(), 0},
+        {MeadowGateHorn, ITEM_RAM_HORN, dialog::finds::ram_horn_found(),
+         dialog::finds::ram_horn_empty(), 0},
     };
 
     settled_game();
@@ -4370,7 +4420,7 @@ static void moon_fight() {
 // rewards of the people who heard.
 static void moon_hunt() {
     using namespace positions;
-    static_assert(MOON_SPAWN + 1 == ENEMY_SPAWN_COUNT);
+    static_assert(MOON_SPAWN + 3 == ENEMY_SPAWN_COUNT);
     static_assert(enemy_defeated_flag_at(MOON_SPAWN) == FLAG_MOON_CLEAR);
 
     // Until the bridge is open there is no wagon: the road is bare, the scene never starts, and
@@ -4750,6 +4800,415 @@ static void isolde_travels() {
     CHECK(spoke(dialog::moon_hunt::knife_again) && !party_contains(NPC_ISOLDE));
 }
 
+// The scene that a talk starts, and the fight that follows it at once, as the exploration loop has
+// them.
+static void scene_and_fight(CUTSCENE scene, BattleEncounter const& fight, FLAG clear) {
+    unsigned const fought = story_stub_battles(), logged = story_stub_count();
+    CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == scene);
+    CHECK(!game.get_flag(clear) && !encounter_pending());
+    CHECK(play_due_scene() == scene && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    CHECK(encounter_pending());
+    // The world is refreshed between the scene and the fight, and the scene does not ask again.
+    update_visible_world(0, false);
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
+    CHECK(encounter_run() == PLAY_CONTINUE);
+    CHECK(story_stub_battles() == fought + 1);
+    CHECK(story_stub_event(logged).kind == STORY_EVENT_BATTLE &&
+          story_stub_event(logged).encounter == &fight);
+    CHECK(game.get_flag(clear) && !encounter_pending());
+    frame();
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING));
+}
+
+// Runs frames, with the traveler out of sight of `place` first, until the actor is at the site.
+static bool arrives_at(NPC_ID id, TilePos site) {
+    for(unsigned i = 0; i < 400 && !at_site(id, site); ++i)
+        frame();
+    return at_site(id, site);
+}
+
+// The Serpent of the Ford: Hamlin asks once the bridge is open, Piers waits on a rock in the river
+// and asks for company, the scene shows what he was waving at, and one fight on the riverbank
+// clears it. Hamlin pays and gives the bead, and Piers is on the bank by his bench.
+static void serpent_of_the_ford() {
+    using namespace positions;
+    static_assert(FORD_SPAWN + 1 == BRIAR_SPAWN && BRIAR_SPAWN + 1 == ENEMY_SPAWN_COUNT);
+    static_assert(enemy_defeated_flag_at(FORD_SPAWN) == FLAG_FORD_CLEAR);
+    auto begin = [](DEBUG_START_POINT point) {
+        story_stub_reset(BATTLE_VICTORY);
+        game_new();
+        debug_start(point);
+        update_visible_world(0, false);
+        frame();
+        CHECK(save_valid() && game.area == AREA_OUTDOOR);
+        line_count = 0;
+    };
+    TilePos marker{};
+
+    // While the bridge is shut nobody can reach the rock, and Hamlin only says what he did.
+    story_stub_reset(BATTLE_VICTORY);
+    settled_game();
+    answer_yes = true;
+    talk(NPC_HAMLIN);
+    CHECK(spoke(dialog::village::hamlin) && quest_status(QUEST_SERPENT_FORD) == QUEST_NOT_STARTED);
+    CHECK(!game.get_flag(FLAG_FORD_STARTED));
+
+    // A refusal leaves the quest alone, and he asks again.
+    begin(DEBUG_START_FORD_OFFER);
+    CHECK(at_site(NPC_HAMLIN, HamlinBank) && game.player_is_on_tile(beside(HamlinBank, 1, 0)));
+    CHECK(!tile_solid(cached_tile(beside(HamlinBank, 1, 0))) && game.player.facing == WEST);
+    for(unsigned i = 0; i < 2; ++i) {
+        answer_yes = false;
+        press_from(beside(HamlinBank, 1, 0), WEST);
+        CHECK(spoke(dialog::village::hamlin_open, dialog::serpent_ford::ask,
+                    dialog::serpent_ford::decline));
+        CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_NOT_STARTED &&
+              quest_selected() == QUEST_NONE);
+        CHECK(!game.get_flag(FLAG_FORD_STARTED) && save_valid());
+    }
+    answer_yes = true;
+    talk(NPC_HAMLIN);
+    CHECK(spoke(dialog::village::hamlin_open, dialog::serpent_ford::ask,
+                dialog::serpent_ford::accept));
+    CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_ACTIVE &&
+          quest_selected() == QUEST_SERPENT_FORD && last_started == QUEST_SERPENT_FORD);
+    CHECK(!strcmp(quest_objective(QUEST_SERPENT_FORD),
+                  "Go out to the man on the rock past the bridge"));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == FordRock);
+    talk(NPC_HAMLIN);
+    CHECK(spoke(dialog::serpent_ford::waiting) && save_valid());
+    reload();
+    CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_ACTIVE);
+
+    // Piers is on his rock, in reach from the stones, and asks for company. A refusal ends it.
+    begin(DEBUG_START_FORD_ROCK);
+    CHECK(quest_selected() == QUEST_SERPENT_FORD && game.player_is_on_tile(beside(FordRock, 0, 1)));
+    CHECK(!tile_solid(cached_tile(beside(FordRock, 0, 1))) && at_site(NPC_PIERS, FordRock));
+    CHECK(game.player_is_in_region(FordRegion));
+    CHECK(!tile_solid(cached_tile(FordRock)));
+    answer_yes = false;
+    press_from(beside(FordRock, 0, 1), NORTH);
+    CHECK(spoke(dialog::serpent_ford::ready, dialog::serpent_ford::ready_declined));
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
+    quiet_frames(30);
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && at_site(NPC_PIERS, FordRock));
+    // Yes starts the scene, which ends at the fight. Nothing else starts it.
+    answer_yes = true;
+    talk(NPC_PIERS);
+    CHECK(spoke(dialog::serpent_ford::ready));
+    Game const asked = game;
+    uint16_t const gold = game.gold;
+    scene_and_fight(CUTSCENE_FORD, BATTLE_FORD, FLAG_FORD_CLEAR);
+    CHECK(game.get_flag(FLAG_FORD_STARTED) && !game.get_flag(FLAG_FORD_REPORTED));
+    CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_ACTIVE && game.gold == gold && save_valid());
+    CHECK(!strcmp(quest_objective(QUEST_SERPENT_FORD), "Tell Hamlin that the ferryman is safe"));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == HamlinBank);
+    CHECK(!game.get_flag(FLAG_BRIAR_CLEAR) && !npc_find(enemy_id(FORD_SPAWN)));
+    // The world does not remember the fight: no creature returns while the story goes on.
+    CHECK(game.remember_timer == 0);
+    reload();
+    CHECK(game.get_flag(FLAG_FORD_CLEAR) && !encounter_pending());
+
+    // The ferryman is still on his rock, and the bench holds only his note: no walk across the
+    // river is ever seen.
+    CHECK(at_site(NPC_PIERS, FordRock));
+    talk(NPC_PIERS);
+    CHECK(spoke(dialog::serpent_ford::rescued));
+    look_at(FordBenchLog);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::reed_armor_wait()));
+    CHECK(!equipment_owned(ITEM_REED_ARMOR));
+
+    // Hamlin pays once, with a bead from the ferry rope.
+    CHECK(!equipment_owned(ITEM_FERRY_BEAD));
+    notices = 0;
+    talk(NPC_HAMLIN);
+    CHECK(lines_before_panels <= line_count && quest_status(QUEST_SERPENT_FORD) == QUEST_COMPLETED);
+    CHECK(spoke(dialog::serpent_ford::report,
+                [] { dialog_show(dialog::serpent_ford::ferry_bead()); }));
+    CHECK(equipment_owned(ITEM_FERRY_BEAD) && game.gold == gold + 8);
+    CHECK(last_completed == QUEST_SERPENT_FORD && last_experience == 10 && last_gold == 8);
+    CHECK(game.get_flag(FLAG_FORD_REPORTED) && save_valid());
+    talk(NPC_HAMLIN);
+    CHECK(spoke(dialog::serpent_ford::thanks) && game.gold == gold + 8);
+    // Out of sight of the rock, Piers goes home to his bench on the north bank.
+    stand(beside(FordBench, 0, -3), SOUTH);
+    CHECK(arrives_at(NPC_PIERS, FordBench));
+    CHECK(!tile_solid(cached_tile(FordBench)));
+    talk(NPC_PIERS);
+    CHECK(spoke(dialog::serpent_ford::bench));
+    reload();
+    CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_COMPLETED && equipment_owned(ITEM_FERRY_BEAD));
+
+    // The ferryman's bench holds a find that is the river's to give once he is home, and the
+    // chest on the south bank is never shut by the quest.
+    begin(DEBUG_START_FORD_OFFER);
+    look_at(FordBenchLog);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::reed_armor_wait()));
+    CHECK(!equipment_owned(ITEM_REED_ARMOR) && !sfx_stub_count());
+    game.set_flag(FLAG_FORD_STARTED);
+    game.set_flag(FLAG_FORD_CLEAR);
+    look_at(FordBenchLog);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::reed_armor_wait()));
+    game.set_flag(FLAG_FORD_REPORTED);
+    look_at(FordBenchLog);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::reed_armor_found()));
+    CHECK(equipment_owned(ITEM_REED_ARMOR) && save_valid());
+    look_at(FordBenchLog);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::reed_armor_empty()));
+
+    // A traveler who goes out to the rock without being asked is started on the quest by the
+    // scene, and tracks it only when nothing else is tracked.
+    for(bool busy : {false, true}) {
+        begin(DEBUG_START_FORD_OFFER);
+        if(busy) {
+            game.set_flag(FLAG_READER_STARTED);
+            CHECK(quest_select(QUEST_READER_OF_MARKS));
+        }
+        stand(beside(FordRock, 0, 1), NORTH);
+        frame();
+        CHECK(at_site(NPC_PIERS, FordRock));
+        answer_yes = true;
+        talk(NPC_PIERS);
+        CHECK(spoke(dialog::serpent_ford::rock, dialog::serpent_ford::ready));
+        CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_NOT_STARTED);
+        scene_and_fight(CUTSCENE_FORD, BATTLE_FORD, FLAG_FORD_CLEAR);
+        CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_ACTIVE && game.get_flag(FLAG_FORD_STARTED));
+        CHECK(quest_selected() == (busy ? QUEST_READER_OF_MARKS : QUEST_SERPENT_FORD));
+        CHECK(save_valid());
+        // Hamlin pays the same for a traveler whom he never asked.
+        talk(NPC_HAMLIN);
+        CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_COMPLETED &&
+              equipment_owned(ITEM_FERRY_BEAD));
+    }
+    (void)asked;
+}
+
+// The Briar Queen: a shepherd in Stonehaven has heard of the orchard, Tessa keeps its gate and has
+// lost it to a spider and its mushrooms, the scene shows the queen, and one fight on the grove
+// board clears it. Tessa thanks the traveler, sells her coat once, and offers to travel. The offer
+// can be refused and stands, waits while the party is full, and a dismissed Tessa returns to her
+// gate as she left it.
+static void briar_queen() {
+    using namespace positions;
+    static_assert(enemy_defeated_flag_at(BRIAR_SPAWN) == FLAG_BRIAR_CLEAR);
+    auto begin = [](DEBUG_START_POINT point) {
+        story_stub_reset(BATTLE_VICTORY);
+        game_new();
+        debug_start(point);
+        update_visible_world(0, false);
+        frame();
+        CHECK(save_valid() && game.area == AREA_OUTDOOR);
+        line_count = 0;
+    };
+    TilePos marker{};
+    auto fight = [] { scene_and_fight(CUTSCENE_BRIAR, BATTLE_BRIAR, FLAG_BRIAR_CLEAR); };
+
+    // Lowen's rumor, refused and then taken. It starts and tracks the quest only on a yes.
+    story_stub_reset(BATTLE_VICTORY);
+    settled_game();
+    answer_yes = false;
+    for(unsigned i = 0; i < 2; ++i) {
+        talk(NPC_LOWEN);
+        CHECK(spoke(dialog::reader_of_marks::lowen, dialog::briar_queen::rumor,
+                    dialog::briar_queen::rumor_decline));
+        CHECK(quest_status(QUEST_BRIAR_QUEEN) == QUEST_NOT_STARTED &&
+              quest_selected() == QUEST_NONE);
+    }
+    answer_yes = true;
+    talk(NPC_LOWEN);
+    CHECK(spoke(dialog::reader_of_marks::lowen, dialog::briar_queen::rumor,
+                dialog::briar_queen::rumor_accept));
+    CHECK(quest_status(QUEST_BRIAR_QUEEN) == QUEST_ACTIVE &&
+          quest_selected() == QUEST_BRIAR_QUEEN && last_started == QUEST_BRIAR_QUEEN &&
+          game.get_flag(FLAG_BRIAR_STARTED));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == TessaPost);
+    talk(NPC_LOWEN);
+    CHECK(spoke(dialog::reader_of_marks::lowen, dialog::briar_queen::rumor_waiting) &&
+          save_valid());
+    reload();
+
+    // Tessa at her gate asks, and the traveler who agreed in town is asked the same.
+    begin(DEBUG_START_BRIAR_OFFER);
+    CHECK(at_site(NPC_TESSA, TessaPost) && game.player_is_on_tile(beside(TessaPost, 1, 0)));
+    CHECK(!tile_solid(cached_tile(beside(TessaPost, 1, 0))) && game.player.facing == WEST);
+    CHECK(game.player_is_in_region(OrchardGateRegion));
+    for(unsigned i = 0; i < 2; ++i) {
+        answer_yes = false;
+        press_from(beside(TessaPost, 1, 0), WEST);
+        CHECK(spoke(dialog::briar_queen::complaint, dialog::briar_queen::ask,
+                    dialog::briar_queen::decline));
+        CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
+        CHECK(quest_status(QUEST_BRIAR_QUEEN) == QUEST_NOT_STARTED && save_valid());
+    }
+    quiet_frames(30);
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && at_site(NPC_TESSA, TessaPost));
+    // The recruit is not available before the orchard is clear.
+    CHECK(!party_recruit(NPC_TESSA) && game.party.count == 1);
+
+    // Yes starts the scene and the fight, and starts the quest for a traveler who was not told.
+    answer_yes = true;
+    talk(NPC_TESSA);
+    CHECK(spoke(dialog::briar_queen::complaint, dialog::briar_queen::ask,
+                dialog::briar_queen::accept));
+    CHECK(quest_status(QUEST_BRIAR_QUEEN) == QUEST_NOT_STARTED);
+    fight();
+    CHECK(quest_status(QUEST_BRIAR_QUEEN) == QUEST_ACTIVE &&
+          quest_selected() == QUEST_BRIAR_QUEEN && game.get_flag(FLAG_BRIAR_STARTED) &&
+          !game.get_flag(FLAG_BRIAR_REPORTED));
+    CHECK(game.remember_timer == 0 && save_valid());
+    CHECK(!strcmp(quest_objective(QUEST_BRIAR_QUEEN), "Speak with Tessa at the orchard gate"));
+    reload();
+    CHECK(game.get_flag(FLAG_BRIAR_CLEAR) && at_site(NPC_TESSA, TessaPost));
+
+    // Her thanks come once, with a rosette. She offers her coat (a refusal costs nothing) and then
+    // a place in the party, and both offers stand.
+    uint16_t const gold = game.gold;
+    answer_yes = false;
+    talk(NPC_TESSA);
+    CHECK(spoke(
+        dialog::briar_queen::mushrooms, dialog::briar_queen::reward,
+        [] { dialog_show(dialog::briar_queen::tessas_rosette()); },
+        dialog::briar_queen::armor_offer, dialog::briar_queen::armor_declined,
+        dialog::briar_queen::recruit_offer, dialog::briar_queen::recruit_decline));
+    CHECK(quest_status(QUEST_BRIAR_QUEEN) == QUEST_COMPLETED && game.gold == gold + 10);
+    CHECK(last_completed == QUEST_BRIAR_QUEEN && last_experience == 14 && last_gold == 10);
+    CHECK(equipment_owned(ITEM_TESSAS_ROSETTE) && !equipment_owned(ITEM_THORNMAIL) && save_valid());
+    for(unsigned i = 0; i < 2; ++i) {
+        talk(NPC_TESSA);
+        CHECK(spoke(dialog::briar_queen::thanks, dialog::briar_queen::armor_offer,
+                    dialog::briar_queen::armor_declined, dialog::briar_queen::recruit_offer,
+                    dialog::briar_queen::recruit_decline));
+        CHECK(game.gold == gold + 10 && game.party.count == 1 && !party_contains(NPC_TESSA));
+    }
+
+    // Yes to the coat, which costs more than the traveler has, is told so. The coat sells when the
+    // traveler can pay, once. Then only the offer to travel is made.
+    answer_yes = true;
+    game.party.members[0].level = 5;
+    game.gold = THORNMAIL_PRICE - 1;
+    {
+        story_stub_reset(BATTLE_VICTORY);
+        talk(NPC_TESSA);
+        CHECK(spoke(dialog::briar_queen::thanks, dialog::briar_queen::armor_offer,
+                    dialog::briar_queen::armor_short, dialog::briar_queen::recruit_offer,
+                    dialog::briar_queen::recruit_join));
+        // That was a yes to joining too: put her back for the next check.
+        CHECK(party_contains(NPC_TESSA) && story_stub_last_join() == NPC_TESSA);
+        CHECK(!equipment_owned(ITEM_THORNMAIL) && game.gold == THORNMAIL_PRICE - 1);
+        PartyMember& tessa = game.party.members[1];
+        CHECK(tessa.id == NPC_TESSA && tessa.level == 3 && !tessa.experience &&
+              tessa.movement_class == MOVEMENT_LEAP && tessa.attack_class == ATTACK_REND &&
+              party_unspent_perks(tessa) == 1 && tessa.hp == party_max_hp(tessa));
+        CHECK(!npc_find(NPC_TESSA) && companion_records_valid() && save_valid());
+        quiet_frames(60);
+        CHECK(!npc_find(NPC_TESSA));
+        reload();
+        CHECK(party_contains(NPC_TESSA) && !npc_find(NPC_TESSA));
+
+        // Sent home, she keeps what she earned and waits at her gate.
+        party_gain_experience(game.party.members[1], 16);
+        PartyMember const left = game.party.members[1];
+        CHECK(party_dismiss(1) && game.party.count == 1 && !party_contains(NPC_TESSA) &&
+              save_valid());
+        game.party.members[0].level = 10;
+        game.party.members[0].experience = 0;
+        reload();
+        stand(beside(TessaPost, 1, 0), WEST);
+        quiet_frames(100);
+        CHECK(at_site(NPC_TESSA, TessaPost));
+        // She returns as she left, not as a traveler of level 10 would hire her. The coat has been
+        // sold in the meantime, so the offer to travel is the whole of it.
+        game.gold = 100;
+        answer_yes = false;
+        talk(NPC_TESSA);
+        CHECK(spoke(dialog::briar_queen::thanks, dialog::briar_queen::armor_offer,
+                    dialog::briar_queen::armor_declined, dialog::briar_queen::recruit_offer,
+                    dialog::briar_queen::recruit_decline));
+        answer_yes = true;
+        talk(NPC_TESSA);
+        CHECK(spoke(dialog::briar_queen::thanks, dialog::briar_queen::armor_offer,
+                    dialog::briar_queen::armor_sold, dialog::briar_queen::recruit_offer,
+                    dialog::briar_queen::recruit_join));
+        CHECK(equipment_owned(ITEM_THORNMAIL) && game.gold == 100 - THORNMAIL_PRICE);
+        PartyMember const& back = game.party.members[1];
+        CHECK(party_contains(NPC_TESSA) && back.id == NPC_TESSA && back.level == left.level &&
+              back.experience == left.experience && back.perk_ranks == left.perk_ranks &&
+              back.hp == party_max_hp(back) && back.ap == party_max_ap(back) &&
+              companion_records_valid() && save_valid());
+        CHECK(party_dismiss(1));
+        reload();
+        stand(beside(TessaPost, 1, 0), WEST);
+        quiet_frames(100);
+        // With the coat owned, only the offer to travel remains, and it can be refused again.
+        answer_yes = false;
+        talk(NPC_TESSA);
+        CHECK(spoke(dialog::briar_queen::thanks, dialog::briar_queen::recruit_offer,
+                    dialog::briar_queen::recruit_decline));
+        CHECK(!party_contains(NPC_TESSA) && at_site(NPC_TESSA, TessaPost));
+    }
+
+    // A full party is told where to find her, and the offer waits until a place opens.
+    begin(DEBUG_START_BRIAR_REPORT);
+    CHECK(quest_status(QUEST_BRIAR_QUEEN) == QUEST_ACTIVE && quest_selected() == QUEST_BRIAR_QUEEN);
+    party_add(party_new_member(NPC_ELIZA, MOVEMENT_STEP, ATTACK_SHOOT));
+    party_add(party_new_member(NPC_BRENNA, MOVEMENT_VAULT, ATTACK_IMPACT));
+    party_add(party_new_member(NPC_GARRICK, MOVEMENT_STEP, ATTACK_STRIKE));
+    CHECK(game.party.count == PARTY_CAPACITY);
+    equipment_acquire(ITEM_THORNMAIL);
+    answer_yes = true;
+    for(unsigned i = 0; i < 2; ++i) {
+        talk(NPC_TESSA);
+        CHECK(i ? spoke(dialog::briar_queen::thanks, dialog::briar_queen::recruit_full)
+                : spoke(
+                      dialog::briar_queen::mushrooms, dialog::briar_queen::reward,
+                      [] { dialog_show(dialog::briar_queen::tessas_rosette()); },
+                      dialog::briar_queen::recruit_full));
+        CHECK(!party_contains(NPC_TESSA) && at_site(NPC_TESSA, TessaPost) &&
+              game.party.count == PARTY_CAPACITY && save_valid());
+    }
+    CHECK(party_dismiss(3) && game.party.count == 3);
+    talk(NPC_TESSA);
+    CHECK(spoke(dialog::briar_queen::thanks, dialog::briar_queen::recruit_offer,
+                dialog::briar_queen::recruit_join));
+    CHECK(party_contains(NPC_TESSA) && game.party.count == PARTY_CAPACITY && save_valid());
+    CHECK(story_stub_last_join() == NPC_TESSA);
+
+    // Nothing makes the offer before the orchard is clear, however the traveler asks.
+    settled_game();
+    CHECK(!party_recruit(NPC_TESSA));
+    game.set_flag(FLAG_BRIAR_CLEAR);
+    CHECK(party_recruit(NPC_TESSA) && party_contains(NPC_TESSA) && !party_recruit(NPC_TESSA));
+
+    // Lowen's gifts follow the fight: the fang once, and the horn that he knows of.
+    story_stub_reset(BATTLE_VICTORY);
+    settled_game();
+    game.set_flag(FLAG_BRIAR_STARTED);
+    game.set_flag(FLAG_BRIAR_CLEAR);
+    answer_yes = true;
+    talk(NPC_LOWEN);
+    CHECK(spoke(
+        dialog::reader_of_marks::lowen, dialog::briar_queen::fang,
+        [] { dialog_show(dialog::briar_queen::wolf_fang()); }, dialog::briar_queen::horn));
+    CHECK(equipment_owned(ITEM_WOLF_FANG) && save_valid());
+    talk(NPC_LOWEN);
+    CHECK(spoke(dialog::reader_of_marks::lowen, dialog::briar_queen::horn));
+
+    // The orchard's things lie where the old tree, the block, the rack and the meadow gate are. The
+    // ring in the hollow is the queen's to keep until she is beaten.
+    story_stub_reset(BATTLE_VICTORY);
+    settled_game();
+    look_at(OrchardHollow);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::thorn_ring_wait()));
+    CHECK(!equipment_owned(ITEM_THORN_RING) && !sfx_stub_count());
+    game.set_flag(FLAG_BRIAR_STARTED);
+    game.set_flag(FLAG_BRIAR_CLEAR);
+    look_at(OrchardHollow);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::thorn_ring_found()));
+    CHECK(equipment_owned(ITEM_THORN_RING) && save_valid());
+    look_at(OrchardHollow);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::thorn_ring_empty()));
+}
+
 // What a quest's standing is, for every quest, so that a lead that started can be told from one
 // that was left alone.
 struct QuestStandings {
@@ -4777,7 +5236,11 @@ static void refuse_every_lead(QUEST_ID tracked) {
     uint16_t const gold = game.gold;
     bool const asked = answer_yes;
     answer_yes = false;
-    for(NPC_ID id : {NPC_PETRA, NPC_HALE, NPC_ISOLDE, NPC_FENN, NPC_ISOLDE, NPC_PETRA, NPC_HALE}) {
+    for(NPC_ID id : {NPC_PETRA, NPC_HALE, NPC_ISOLDE, NPC_FENN, NPC_HAMLIN, NPC_LOWEN, NPC_TESSA,
+                     NPC_ISOLDE, NPC_PETRA, NPC_HALE, NPC_HAMLIN, NPC_LOWEN}) {
+        // Lowen, asked about the marks, answers that search, which is not a lead to refuse.
+        if(id == NPC_LOWEN && tracked == QUEST_READER_OF_MARKS)
+            continue;
         talk(id);
         CHECK(quest_selected() == tracked &&
               QuestStandings().changed_from(before, QUEST_NONE) == 0);
@@ -4987,7 +5450,8 @@ static void after_the_pie() {
         CHECK(equipment_owned(find.item) && save_valid());
     }
 
-    // The world forgets the wilderness and nothing that these quests settled.
+    // The reset, which no victory starts after Malrec's fall, clears the wilderness and nothing
+    // that these quests settled.
     remember_reset();
     frame();
     for(FLAG flag : {FLAG_CHAINS_CLEAR, FLAG_CHAINS_REPORTED, FLAG_MIRROR_SOLVED,
@@ -5060,7 +5524,7 @@ static void shared_cup() {
 // quest.
 static void rubbings() {
     using namespace positions;
-    static_assert(QUEST_MOON_HUNT + 1 == NUM_QUESTS);
+    static_assert(QUEST_BRIAR_QUEEN + 1 == NUM_QUESTS);
     static_assert(FLAG_RUBBED_EAST + RUBBING_RUINS == FLAG_RUBBED_RUINS);
 
     struct Site {
@@ -5354,6 +5818,15 @@ static void reader_of_marks() {
         {NPC_CORIN, CorinBank, dialog::reader_of_marks::corin, false},
     };
 
+    // Lowen, after his words about the marks, mentions the orchard and asks whether the traveler
+    // will see to it. The traveler says no here, and the search goes on as it did.
+    answer_yes = false;
+    auto heard = [](Neighbor const& neighbor) {
+        if(neighbor.id != NPC_LOWEN)
+            return spoke(neighbor.beat);
+        return spoke(neighbor.beat, dialog::briar_queen::rumor, dialog::briar_queen::rumor_decline);
+    };
+
     // Before Bram's request, a neighbor only speaks, and nothing is learned.
     after_the_rat();
     for(auto const& neighbor : NEIGHBORS) {
@@ -5364,7 +5837,7 @@ static void reader_of_marks() {
         CHECK(person && std::abs((int)person->actor.x - neighbor.site.x * TILE) <= 2 * TILE &&
               std::abs((int)person->actor.y - neighbor.site.y * TILE) <= 2 * TILE);
         talk(neighbor.id);
-        CHECK(spoke(neighbor.beat));
+        CHECK(heard(neighbor));
         CHECK(!game.get_flag(FLAG_READER_ODILE) && !game.get_flag(FLAG_READER_EDDA));
     }
     CHECK(quest_status(QUEST_READER_OF_MARKS) == QUEST_NOT_STARTED && save_valid());
@@ -5384,7 +5857,7 @@ static void reader_of_marks() {
         game.clear_flag(FLAG_READER_ODILE);
         game.clear_flag(FLAG_READER_EDDA);
         talk(neighbor.id);
-        CHECK(spoke(neighbor.beat));
+        CHECK(heard(neighbor));
         if(neighbor.names_odile) {
             ++odile;
             CHECK(game.get_flag(FLAG_READER_ODILE) && !game.get_flag(FLAG_READER_EDDA));
@@ -6142,8 +6615,12 @@ static void malrecs_madness() {
     CHECK(game.area == AREA_RITUAL && scene_allows_saving());
     CHECK(quest_exploration_marker(marker) && marker == RitualCircle);
     walk_to_tile(beside(RitualCircle, 0, 1));
+    game.set_flag(enemy_defeated_flag_at(CAMP_RATS_SPAWN));
+    game.remember_timer = REMEMBER_DELAY_FRAMES;
     for(auto battle : {&madness::FIRST, &madness::SECOND, &madness::WIZARD, &madness::DRAGON}) {
         CHECK(npc_find(NPC_HOODED_FIGURE));
+        CHECK(game.remember_timer ==
+              (game.get_flag(FLAG_MALREC_BEATEN) ? 0 : REMEMBER_DELAY_FRAMES));
         use();
         CHECK(play_due_scene() == CUTSCENE_MADNESS);
         update_visible_world(0, false);
@@ -6153,6 +6630,7 @@ static void malrecs_madness() {
         frame();
         reload();
     }
+    CHECK(!game.remember_timer && game.get_flag(enemy_defeated_flag_at(CAMP_RATS_SPAWN)));
     CHECK(game.get_flag(FLAG_DRAGON_BEATEN) && !game.get_flag(FLAG_CIRCLE_BROKEN));
     CHECK(!npc_find(NPC_HOODED_FIGURE));
     story_stub_set_choice(1);
@@ -6208,6 +6686,7 @@ int main() {
     stone_guardian();
     wilderness_encounters();
     world_remembers_debug_start();
+    malrec_ends_remembering();
     lights_out_cave();
     laser_vault();
     residents();
@@ -6226,6 +6705,8 @@ int main() {
     moon_hunt();
     moon_hunt_blanket();
     isolde_travels();
+    serpent_of_the_ford();
+    briar_queen();
     story_only_run();
     after_the_pie();
     soft_bandages();

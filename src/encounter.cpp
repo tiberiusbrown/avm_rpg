@@ -8,6 +8,11 @@ NPC_ID pending_enemy;
 NPC_ID active_enemy;
 bool remember_due;
 
+// The curse that lets the world remember its dead ends with Malrec: after his fall nothing returns.
+bool remembering() {
+    return !game.get_flag(FLAG_MALREC_BEATEN);
+}
+
 bool defeated_respawnable() {
     for(unsigned i = 0; i < ENEMY_SPAWN_COUNT; ++i)
         if(AuthoredEnemies::remembers[i] && game.get_flag(enemy_defeated_flag_at(i)))
@@ -71,7 +76,12 @@ NPC_ID encounter_active_enemy() {
 void encounter_restore() {
     pending_enemy = NPC_NONE;
     active_enemy = NPC_NONE;
-    remember_due = !game.remember_timer && defeated_respawnable();
+    if(remembering()) {
+        remember_due = !game.remember_timer && defeated_respawnable();
+    } else {
+        game.remember_timer = 0;
+        remember_due = false;
+    }
 }
 
 bool encounter_save_valid() {
@@ -107,7 +117,10 @@ void defeat_reset() {
 RPG_NOINLINE static void finish_victory() {
     NPC_ID const id = active_enemy;
     game.set_flag(enemy_defeated_flag(id));
-    if(AuthoredEnemies::remembers[id - NPC_ENEMY_FIRST]) {
+    if(!remembering()) {
+        game.remember_timer = 0;
+        remember_due = false;
+    } else if(AuthoredEnemies::remembers[id - NPC_ENEMY_FIRST]) {
         game.remember_timer = REMEMBER_DELAY_FRAMES;
         remember_due = false;
     }

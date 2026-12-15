@@ -119,8 +119,13 @@ template <> struct NpcContent<NPC_HESPER> : Townsperson<NPC_HESPER, 12, 16, 0> {
     static constexpr auto name = F("Hesper");
 };
 
+// Lowen has heard about Tessa's orchard in the east meadow (quests/briar_queen.h).
 template <> struct NpcContent<NPC_LOWEN> : Townsperson<NPC_LOWEN, 3, 16, 0> {
     static constexpr auto name = F("Lowen");
+
+    static void talk() {
+        briar_lowen_talk();
+    }
 };
 
 template <> struct NpcContent<NPC_PELL> : Townsperson<NPC_PELL, 1, 16, 0> {

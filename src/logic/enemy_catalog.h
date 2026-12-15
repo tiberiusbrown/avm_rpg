@@ -18,7 +18,8 @@ using EnemyEntries =
     typename Join<VillageEnemies, SouthRoadEnemies, StoneGuardianEnemies, CountrysideEnemies,
                   LowlandEnemies, SouthernMineEnemies, SunkenHallEnemies, StonehavenEnemies,
                   RuinEnemies, MalrecCellarEnemies, UndercroftEnemies, BridgeEnemies, HollowEnemies,
-                  SealEnemies, CrossingEnemies, VenlorEnemies, ChainsEnemies, MoonEnemies>::type;
+                  SealEnemies, CrossingEnemies, VenlorEnemies, ChainsEnemies, MoonEnemies,
+                  FordEnemies, BriarEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;
@@ -82,6 +83,16 @@ static_assert(AuthoredEnemies::positions[MOON_SPAWN].area == positions::MoonWago
                   AuthoredEnemies::positions[MOON_SPAWN].y == positions::MoonWagon.y &&
                   !AuthoredEnemies::remembers[MOON_SPAWN],
               "the wolves at the trader's wagon's catalog place");
+static_assert(AuthoredEnemies::positions[FORD_SPAWN].area == positions::FordCoil.area &&
+                  AuthoredEnemies::positions[FORD_SPAWN].x == positions::FordCoil.x &&
+                  AuthoredEnemies::positions[FORD_SPAWN].y == positions::FordCoil.y &&
+                  !AuthoredEnemies::remembers[FORD_SPAWN],
+              "the snake and slime at the ferryman's rock's catalog place");
+static_assert(AuthoredEnemies::positions[BRIAR_SPAWN].area == positions::OrchardHeart.area &&
+                  AuthoredEnemies::positions[BRIAR_SPAWN].x == positions::OrchardHeart.x &&
+                  AuthoredEnemies::positions[BRIAR_SPAWN].y == positions::OrchardHeart.y &&
+                  !AuthoredEnemies::remembers[BRIAR_SPAWN],
+              "the spider and mushrooms in the orchard's catalog place");
 static_assert(AuthoredEnemies::positions[VOSS_DUEL_SPAWN].area == AREA_STONEHAVEN_INTERIORS &&
                   !AuthoredEnemies::remembers[VOSS_DUEL_SPAWN],
               "the veteran's duel's catalog place");

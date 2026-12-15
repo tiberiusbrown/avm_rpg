@@ -53,3 +53,6 @@ Hale's padlock hangs open, and a note lies inside: "For the lift. Pull hard." Yo
 
 # miner_locker_shut
 HALE is burned into the lid of this tool locker. It is padlocked.
+
+# river_cloak
+Somebody tucked this chest into the reeds on the north bank, below the ford, and left a dry cloak in it. The river has been at the lid. You found a River Cloak!

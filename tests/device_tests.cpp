@@ -4333,6 +4333,108 @@ static void verify_moon_scenes(Device& d, fs::path const& out) {
     summary("moon_wagon_north", d, 48, BTN_UP);
 }
 
+// The Serpent of the Ford and The Briar Queen on the device. A conversation sets the scene pending,
+// and here the flag is set directly: the scene plays from the exploration loop, ends on black, and
+// the fight follows it from there with one fade in. The scene's frames are measured.
+static void verify_lowland_scenes(Device& d, fs::path const& out) {
+    fs::create_directories(out / "scenes");
+
+    struct Site {
+        char const* name;
+        TilePos stand;
+        DIRECTION facing;
+        FLAG started, clear;
+        // The road that the traveler takes from the site: a step off it, and then the walk.
+        uint8_t step_off, leave;
+    };
+
+    unsigned fade_ins = 0;
+    bool dark = true;
+    auto watch = [&] {
+        d.advance(0, 320000);
+        d.ab->advance(0);
+        auto const& pixels = d.ab->peripherals.display.filtered_pixels;
+        bool const lit = std::any_of(pixels.begin(), pixels.end(), [](auto p) { return p != 0; });
+        if(lit && dark)
+            ++fade_ins;
+        dark = !lit;
+    };
+
+    for(Site const& site : {Site{"ford",
+                                 {positions::FordRock.area, positions::FordRock.x,
+                                  (uint8_t)(positions::FordRock.y + 1)},
+                                 NORTH,
+                                 FLAG_FORD_STARTED,
+                                 FLAG_FORD_CLEAR,
+                                 BTN_DOWN,
+                                 BTN_LEFT},
+                            Site{"briar",
+                                 {positions::TessaPost.area, (uint8_t)(positions::TessaPost.x + 1),
+                                  positions::TessaPost.y},
+                                 WEST,
+                                 FLAG_BRIAR_STARTED,
+                                 FLAG_BRIAR_CLEAR,
+                                 0,
+                                 BTN_DOWN}}) {
+        std::string const name = site.name;
+        Game travel = d.state();
+        travel.area = AREA_OUTDOOR;
+        travel.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
+        travel.flags.set_flag(FLAG_TROUBLE_REPORTED);
+        travel.flags.set_flag(site.started);
+        travel.npcs = {};
+        d.set_state(travel);
+        place_player(d, site.stand, site.facing);
+        d.advance(0, 1600000);
+        require(!d.state().get_flag(FLAG_CUTSCENE_PENDING),
+                "a scene began before the traveler had said yes");
+        d.capture(out / (name + "-site.pgm"));
+
+        Game asked = d.state();
+        asked.flags.set_flag(FLAG_CUTSCENE_PENDING);
+        d.set_state(asked);
+        d.measure_frames();
+        unsigned const lines = play_scene(
+            d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); }, "the scene did not end",
+            out / "scenes" / name);
+        require(lines >= 1, "nobody spoke in the scene");
+        report_frames((name + "_cutscene").c_str(), d);
+
+        // The scene ends on black, and the fight follows: one fade in, for the battle.
+        fade_ins = 0;
+        dark = true;
+        for(unsigned i = 0;
+            i < 600 && !(d.battle_address() && d.battle_phase() == BATTLE_QA_FORMATION); ++i)
+            watch();
+        if(fade_ins != 1)
+            std::cerr << "fade ins before the fight: " << fade_ins << '\n';
+        require(d.battle_address() && fade_ins == 1,
+                "the scene did not lead into the fight with a single fade in");
+        d.accept_formation();
+
+        BattleState fight = d.battle_state();
+        for(uint8_t i = 1; i < fight.unit_count; ++i)
+            fight.units[i].hp = 0;
+        fight.ended = true;
+        fight.result = BATTLE_VICTORY;
+        d.set_battle(fight);
+        for(unsigned i = 0; i < 8 && d.battle_phase() != BATTLE_QA_RESULT; ++i)
+            d.tap(i & 1 ? BTN_A : BTN_B);
+        require(d.battle_phase() == BATTLE_QA_RESULT, "the fight did not end");
+        d.advance(0);
+        d.advance(BTN_A, 800000);
+        d.advance(0, 4800000);
+        Game const won = d.state();
+        require(!d.battle_address() && won.area == AREA_OUTDOOR && won.get_flag(site.clear) &&
+                    !won.get_flag(FLAG_CUTSCENE_PENDING),
+                "the victory did not return to the world with the creatures beaten");
+        d.capture(out / (name + "-after.pgm"));
+        for(unsigned i = 0; site.step_off && i < 16; ++i)
+            d.frame(site.step_off);
+        summary((name + "_after").c_str(), d, 48, site.leave);
+    }
+}
+
 // Isolde, from the question in her room to the carriers' hall, in the real guest: the offer and the
 // announcement, the follower in the street, and her exchange with Dunn. The traveler is level 7, so
 // that the first-hire rule has something to do.
@@ -4541,6 +4643,13 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_moon_scenes(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "lowland") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_lowland_scenes(d, out);
         return 0;
     }
     if(std::string(argv[6]) == "isolde") {

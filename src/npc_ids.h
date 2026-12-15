@@ -14,7 +14,7 @@ enum NPC_ID : uint8_t {
     NPC_BOULDER_B,
     NPC_BOULDER_C,
     NPC_BOULDER_D,
-    NPC_HOODED_FIGURE, // Malrec, also visitable after his defeat.
+    NPC_HOODED_FIGURE,           // Malrec, also visitable after his defeat.
     NPC_LIGHTS_OUT_CAVE_BOULDER, // A static object: the boulder over the lights-out cave.
     // The shop and the inn: the keepers, and the guests in three of the inn's four rooms.
     NPC_MAREN,
@@ -73,16 +73,19 @@ enum NPC_ID : uint8_t {
     NPC_SELLA,  // Retired watchwoman.
     NPC_MARIT,  // Hale's sister, who waits below the quarry lift: a named speaker, never placed.
     // The trades of Stonehaven, each in a room of its own.
-    NPC_NIM,  // The cooper, in the cooperage.
-    NPC_ALYS, // The apothecary, behind the counter of the apothecary's shop.
+    NPC_NIM,   // The cooper, in the cooperage.
+    NPC_ALYS,  // The apothecary, behind the counter of the apothecary's shop.
     NPC_ORRIN, // The scholar, in the scholar's study.
     // The Hungry Mirror and the Moon Hunt.
     NPC_MIRRA, // The pale girl in the mirror room: a named speaker of one scene, and a stander.
-    NPC_DUNN   // The trader on the wagon, and then the carriers' hall's keeper.
+    NPC_DUNN,  // The trader on the wagon, and then the carriers' hall's keeper.
+    // The Serpent of the Ford and the Briar Queen.
+    NPC_PIERS, // The ferryman on the rock in the river, and then on the bank by his bench.
+    NPC_TESSA  // The orchard keeper, who may travel with the traveler: a companion.
 };
 // One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
-#define RPG_NPC_ID_LIMIT 62
+#define RPG_NPC_ID_LIMIT 64
 #endif
 inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 

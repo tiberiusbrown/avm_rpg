@@ -337,6 +337,39 @@ static void debug_start_isolde(bool full) {
     stand_by(positions::InnGuestStanding, 0, 1, NORTH);
 }
 
+// Hamlin sits on the village bank, and Piers waits on the stones of the ford, upstream of the
+// bridge. The traveler is the mine's veteran, with the supplies of a fight that has nowhere to
+// rest.
+static void debug_start_ford(DEBUG_START_POINT point) {
+    start_past_the_guardian();
+    game.set_flag(FLAG_TROUBLE_REPORTED);
+    supplies_add(game.supplies, SUPPLY_POTION, 3);
+    if(point != DEBUG_START_FORD_OFFER) {
+        game.set_flag(FLAG_FORD_STARTED);
+        quest_select(QUEST_SERPENT_FORD);
+    }
+    if(point == DEBUG_START_FORD_REPORT)
+        game.set_flag(FLAG_FORD_CLEAR);
+    if(point == DEBUG_START_FORD_ROCK)
+        stand_by(positions::FordRock, 0, 1, NORTH);
+    else
+        stand_by(positions::HamlinBank, 1, 0, WEST);
+}
+
+// Tessa keeps the orchard's gate, east of the fence, with the road at her back. The report start
+// has the quest taken and the fight won, so her first word is the thanks and the offer to travel.
+static void debug_start_briar(bool report) {
+    start_past_the_guardian();
+    game.set_flag(FLAG_TROUBLE_REPORTED);
+    supplies_add(game.supplies, SUPPLY_POTION, 3);
+    if(report) {
+        game.set_flag(FLAG_BRIAR_STARTED);
+        game.set_flag(FLAG_BRIAR_CLEAR);
+        quest_select(QUEST_BRIAR_QUEEN);
+    }
+    stand_by(positions::TessaPost, 1, 0, WEST);
+}
+
 static void debug_start_moon_road() {
     DebugParty wanted;
     memcpy_P(&wanted, &MINE_PARTY, sizeof(wanted));
@@ -744,6 +777,15 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
             break;
         case DEBUG_START_MIRROR_ROOM:
             debug_start_mirror_room();
+            break;
+        case DEBUG_START_FORD_OFFER:
+        case DEBUG_START_FORD_ROCK:
+        case DEBUG_START_FORD_REPORT:
+            debug_start_ford(point);
+            break;
+        case DEBUG_START_BRIAR_OFFER:
+        case DEBUG_START_BRIAR_REPORT:
+            debug_start_briar(point == DEBUG_START_BRIAR_REPORT);
             break;
         case DEBUG_START_MOON_ROAD:
             debug_start_moon_road();

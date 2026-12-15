@@ -109,6 +109,8 @@ empty pair between two portraits.
 | 59 `NPC_ORRIN` | Orrin | 7 (pair 3) | Male. Bald, with a drooping moustache and a broad chin. Follows actor sprite row 7. |
 | 60 `NPC_MIRRA` | Mirra | 10 (pair 0) | Female. The pale blond girl of Tilda's portrait, who wears sprite row 10. |
 | 61 `NPC_DUNN` | Dunn | 1 (pair 0) | Male. Hamlin's black fringe, for a trader who shouts prices. Follows actor sprite row 1. |
+| 62 `NPC_PIERS` | Piers | 2 (pair 0) | Male. Corwin's white hair and thick brows, for a ferryman who is old enough to have outlasted the bridge. Follows actor sprite row 2. |
+| 63 `NPC_TESSA` | Tessa | 18 (pair 0) | Female. Eliza's face with the long hair cut away at the sides and two braided pigtails that hang from ribbons at the temples. Follows actor sprite row 41. |
 
 The brothers of the abbey wear one habit: a rounded hood with a turned hem around the face and
 a cowl over the shoulders. Their faces are fully lit and look kind and good with neutral

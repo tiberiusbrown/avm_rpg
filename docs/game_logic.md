@@ -158,8 +158,10 @@ means no identity.
 | `NPC_ORRIN` | 59 | Fixed character, standing, sprite row 7, portrait [7, 3] | `OrrinDesk`, in the nook between the bed and the writing desk of the Stonehaven study. A few words (§3) |
 | `NPC_MIRRA` | 60 | Fixed character, standing and facing west, sprite row 10, portrait [10, 0] | `MirrorRoomGirl` while the mirror room is unsolved: the pale girl on the far wall (§2.20). She also speaks in the scene that ends the quest |
 | `NPC_DUNN` | 61 | Fixed character, keeper standing and facing south, sprite row 1, portrait [1, 0] | `MoonWagon`, on the roof of the trader's wagon, while `moon_wagon_standing()`; then `CarriersHallCounter` in the carriers' hall once `FLAG_MOON_REPORTED`. Gives the Moon Hunt's thanks and keeps the hall (§2.21) |
+| `NPC_PIERS` | 62 | Fixed character, sprite row 2, portrait [2, 0] | `FordRock`, on the causeway in the river, until `FLAG_FORD_REPORTED`; then `FordBench`, on the north bank. Asks for company and starts the scene at the rock (§2.22) |
+| `NPC_TESSA` | 63 | Fixed character, sprite row 41, portrait [18, 0] | `TessaPost`, outside the orchard's gate, always: a dismissed companion returns to it. Asks the traveler into the orchard, thanks them, sells Thornmail and may join the party (§2.23, §5.1) |
 
-`NPC_ID_LIMIT = 62`. Enemy identities start at 62. Identities 224–255 are reserved for manually
+`NPC_ID_LIMIT = 64`. Enemy identities start at 64. Identities 224–255 are reserved for manually
 managed static objects in the live pool.
 
 The keepers, guests and villagers are **fixed characters**: they never yield to the player. A
@@ -207,8 +209,10 @@ frame casts at most one actor, only off screen.
 | `QUEST_CHAINS_BELOW` | 17 | `src/quests/chains_below.h` | `FLAG_CHAINS_REPORTED` |
 | `QUEST_HUNGRY_MIRROR` | 18 | `src/quests/hungry_mirror.h` | `FLAG_MIRROR_REPORTED` |
 | `QUEST_MOON_HUNT` | 19 | `src/quests/moon_hunt.h` | `FLAG_MOON_REPORTED` |
+| `QUEST_SERPENT_FORD` | 20 | `src/quests/serpent_ford.h` | `FLAG_FORD_REPORTED` |
+| `QUEST_BRIAR_QUEEN` | 21 | `src/quests/briar_queen.h` | `FLAG_BRIAR_REPORTED` |
 
-`QUEST_ID_LIMIT = 20`. The Journal lists the tracked quest first, then the other active quests,
+`QUEST_ID_LIMIT = 22`. The Journal lists the tracked quest first, then the other active quests,
 then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
@@ -346,9 +350,16 @@ The world flag indices are for save format 50.
 | 335 | `FLAG_MOON_CLEAR` | Defeat spawn 56, the wolves at the wagon: this is its defeat bit | Requires `MOON_STARTED` |
 | 336 | `FLAG_MOON_REPORTED` | Dunn thanks the traveler | Requires `MOON_CLEAR`. Completes §2.21, opens the carriers' hall, and takes the wagon off the road |
 | 337–352 | `FLAG_ISOLDE_RECORD_FIRST` + 0–15 | `party_dismiss`; cleared by `party_recruit` | Isolde's level, perk ranks and experience while out of the party (§5.1). She may join once `MOON_REPORTED` and `WATCHMAN_REPORTED` are both set |
+| 353 | `FLAG_FORD_STARTED` | Say yes to Hamlin, or let the scene at the rock start the quest | Starts §2.22 |
+| 354 | `FLAG_FORD_CLEAR` | Defeat spawn 57, the snake and slime of the ford: this is its defeat bit | Requires `FORD_STARTED`. Lets Hamlin pay (§2.22) |
+| 355 | `FLAG_FORD_REPORTED` | Hamlin pays the traveler | Requires `FORD_CLEAR`. Completes §2.22, moves Piers from the rock to his bench and lets the bench's find be taken |
+| 356 | `FLAG_BRIAR_STARTED` | Say yes to Lowen or to Tessa, or let the scene at the gate start the quest | Starts §2.23 |
+| 357 | `FLAG_BRIAR_CLEAR` | Defeat spawn 58, the spider and mushrooms of the orchard: this is its defeat bit | Requires `BRIAR_STARTED`. Lets the hollow's find be taken, lets Lowen give the fang, and lets `party_recruit` take Tessa |
+| 358 | `FLAG_BRIAR_REPORTED` | Tessa thanks the traveler | Requires `BRIAR_CLEAR`. Completes §2.23 |
+| 359–374 | `FLAG_TESSA_RECORD_FIRST` + 0–15 | `party_dismiss`; cleared by `party_recruit` | Tessa's level, perk ranks and experience while out of the party (§5.1). She may join once `BRIAR_CLEAR` is set, and offers once `BRIAR_REPORTED` is |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 146`,
-`FLAG_ENEMY_LATE_FIRST = 172`, and `FLAG_COUNT = 353`. The flag set occupies 45 bytes.
+`FLAG_ENEMY_LATE_FIRST = 172`, and `FLAG_COUNT = 375`. The flag set occupies 47 bytes.
 `FlagSet::read_bits` and `write_bits` (runs of up to 16 flags, such as the companion records) work on
 whole bytes: a call costs the same at any width, where a call of `get_flag` for each bit cost about
 1,400 guest cycles a bit and put the load of a save past the transition budget. Bits past the end of
@@ -398,12 +409,12 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   or an impossible facing, behavior or position.
 - **Quest tracking:** only one active quest may be selected. The Quest Start panel names the
   quest and its starting objective and offers A (Track) or B (Close). The story selects Go Home and Eliza's Giant Rat when it starts them.
-  A completed quest is untracked. A quest that the traveler said yes to is tracked at once, as are the main quests that follow one another. The one quest that starts without being asked, the Moon Hunt at the trader's wagon (§2.21), is tracked only if no other active quest is, so no lead takes over the Journal's objective by being passed.
+  A completed quest is untracked. A quest that the traveler said yes to is tracked at once, as are the main quests that follow one another. The quests that a scene can start without being asked, the Moon Hunt at the trader's wagon (§2.21), the Serpent of the Ford at the rock (§2.22) and the Briar Queen at the orchard gate (§2.23), are tracked only if no other active quest is, so no lead takes over the Journal's objective by being passed. Saying yes to Hamlin, Lowen or Tessa is a choice, and tracks the quest.
 - **Exploration guidance:** the tracked quest's objective, or the local exit toward it (a house's
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current development format, 50. Earlier saves are rejected. Venlor adds two flag bytes (333 saved bytes). The Chains Below adds a third: three flags, the defeat slot of spawn 55 and `NPC_MARIT`, which moves every enemy identity up by one (334 saved bytes). The version stays 50, because the format is still in development: the changed byte count rejects a save from before. The cooper, the apothecary and the scholar of Stonehaven (`NPC_NIM`, `NPC_ALYS`, `NPC_ORRIN`) move every enemy identity up by three more and add no saved byte: they are fixed characters with no record, flag or defeat slot, so the record stays 334 bytes and the version stays 50. The Hungry Mirror and the Moon Hunt add six flags, which widen the flag set to a fortieth byte, the defeat slot of spawn 56 and two more fixed characters (`NPC_MIRRA`, `NPC_DUNN`), which move every enemy identity up by two (335 saved bytes). The version stays 50 again. Isolde's record and the experience that every record now keeps widen each of the seven companion records from 12 to 16 bits: the flag set grows from 313 to 353 bits, a fortieth to a forty-fifth byte (340 saved bytes), and every flag after Garrick's record moves up by four for each record before it. The version stays 50 a third time.
+  current development format, 50. Earlier saves are rejected. Venlor adds two flag bytes (333 saved bytes). The Chains Below adds a third: three flags, the defeat slot of spawn 55 and `NPC_MARIT`, which moves every enemy identity up by one (334 saved bytes). The version stays 50, because the format is still in development: the changed byte count rejects a save from before. The cooper, the apothecary and the scholar of Stonehaven (`NPC_NIM`, `NPC_ALYS`, `NPC_ORRIN`) move every enemy identity up by three more and add no saved byte: they are fixed characters with no record, flag or defeat slot, so the record stays 334 bytes and the version stays 50. The Hungry Mirror and the Moon Hunt add six flags, which widen the flag set to a fortieth byte, the defeat slot of spawn 56 and two more fixed characters (`NPC_MIRRA`, `NPC_DUNN`), which move every enemy identity up by two (335 saved bytes). The version stays 50 again. Isolde's record and the experience that every record now keeps widen each of the seven companion records from 12 to 16 bits: the flag set grows from 313 to 353 bits, a fortieth to a forty-fifth byte (340 saved bytes), and every flag after Garrick's record moves up by four for each record before it. The version stays 50 a third time. The Serpent of the Ford and The Briar Queen add six flags and Tessa's 16-bit record, which widen the flag set from 353 to 375 bits, a forty-fifth to a forty-seventh byte (342 saved bytes), the defeat slots of spawns 57 and 58, and two more fixed characters (`NPC_PIERS`, `NPC_TESSA`), which move every enemy identity up by two. Isolde's record keeps its place, because the new flags follow it. The version stays 50 a fourth time.
   In format 49 the defense used two reserved
   defeat slots and three spare bits. In format 48, the five mine flags grew the
   record to 331 bytes. The three mine encounters used reserved defeat slots. In format 47,
@@ -1223,6 +1234,107 @@ stand on solid terrain (§7.9). Alden, Dunn and the wolves use actor rows 0, 1 a
   `DEBUG_START_ISOLDE_FULL` adds Eliza and Brenna so that the party is full
   (`docs/content_authoring.md#debug-starts`).
 
+### 2.22 `QUEST_SERPENT_FORD` — The Serpent of the Ford
+
+Logic: `src/quests/serpent_ford.cpp`, `src/logic/riverbank.h`, `src/logic/cutscene_ford.cpp`; words:
+`assets/dialog/serpent_ford.md`. Giver: Hamlin, on the village bank, once the bridge is open
+(`FLAG_TROUBLE_REPORTED`); until then he says only what he said before, because nobody can reach
+the rock. A traveler who goes out to the ferryman first is started on the quest by the scene. The
+ferryman is `NPC_PIERS`. The snake and the slime never speak. The fight is an actorless encounter
+(spawn 57, §6.3) on the riverbank's board (`BATTLEFIELD_RIVERBANK`).
+
+The ford is the stretch of river at (50–52, 26–28), west of the bridge. A causeway of three
+slabs (`TILE_STONE_FLOOR_A`/`B`) at (50–52, 28) reaches out from the south bank's bump of grass,
+and the rock is its middle slab, `FordRock` (51, 28). Two tiles of water (y = 26–27) still lie
+between the stones and the north bank, so the stones are no way across the river and the closed
+bridge stays closed (`tests/test_content.py` holds both). On the north bank two logs at (50, 25)
+and (51, 25) are the ferryman's bench. Piers stands at `FordRock` until `FLAG_FORD_REPORTED` and at
+`FordBench` (52, 25) afterward (`ford_home`). Hamlin pays in the village, far from the ford, so Piers
+changes places out of sight: no walk is seen, and none could be, because the way from the rock to the
+bench crosses water.
+
+| State or transition | Requirements | Action / result |
+|---|---|---|
+| Start | Talk to Hamlin after `TROUBLE_REPORTED`, before `FORD_STARTED` | His usual lines (`hamlin_open`), then `ask` and a yes/no choice. Yes: `accept`; `quest_start` and `quest_select`; set `FLAG_FORD_STARTED`. No: `decline`, and the ask repeats. Before the bridge is open: `hamlin` alone, and no ask |
+| Start, unasked | Talk to Piers on the rock before `FORD_STARTED` and say yes to his prompt | `rock`, `ready`, and `FLAG_CUTSCENE_PENDING`. After the scene `ford_scene_played` starts the quest if it has not been started, and tracks it only when no active quest is tracked (§1.5) |
+| Waiting | Talk to Hamlin after the start, before `FORD_CLEAR` | One line (`waiting`) |
+| Piers, on the rock | Talk to Piers before `FORD_CLEAR`, with the quest taken | `ready` and a yes/no choice. Yes: set `FLAG_CUTSCENE_PENDING`. No: `ready_declined`, and nothing else happens. The prompt repeats |
+| The scene | `CUTSCENE_FORD`, due while `FLAG_CUTSCENE_PENDING` is set and the traveler stands in `FordRegion` (50–53, 28–29) before `FORD_CLEAR` | The boat turns in the reeds, Piers waves, Alden steps onto the stones. Piers says `warning`, a coil slips off the stones and under the boat, and Piers explains (`after`). The snake and the slime come up on either side of Alden and close. `encounter_contact` starts spawn 57 |
+| The fight | The scene has played or been skipped | Victory sets `FLAG_FORD_CLEAR` (the defeat bit of spawn 57). A defeat sets nothing: Piers is still on the rock, and the next yes plays the scene again |
+| Piers, on the rock | Talk to Piers at `FordRock` after `FORD_CLEAR`, before `FORD_REPORTED` | `rescued` |
+| Piers, on the bank | Talk to Piers at `FordBench` after `FORD_REPORTED` | `bench` |
+| Hamlin's thanks | Talk to Hamlin after `FORD_CLEAR`, before `FORD_REPORTED` | Set `FLAG_FORD_REPORTED`; `report`; the reward, whose panels show as soon as he has spoken; `ITEM_FERRY_BEAD` with the chest sound and its text |
+| After | Talk to Hamlin after `FORD_REPORTED` | One line (`thanks`) |
+
+**The scene.** Alden, Piers, the snake and the slime use actor rows 0, 2, 21 and 22. The boat is a
+drawn prop (`BOAT_ROW`, a hull that turns across and stands up every 16 ticks), not an actor row.
+The creatures splash and slide in with `CUTSCENE_ARRIVE_BLINK` and never speak.
+
+- **Objectives:** "Go out to the man on the rock past the bridge", then "Tell Hamlin that the
+  ferryman is safe".
+- **Markers:** `FordRock` until the creatures are beaten, and then Hamlin at `HamlinBank`.
+- **Reward:** 10 XP per party member and 8 G, once, and the Ferry Bead.
+- **Items.** The Ferry Bead is Hamlin's. `FordBenchLog` (51, 25) holds `ITEM_REED_ARMOR`, a find
+  that is refused (`reed_armor_wait`, and nothing is taken) until `FORD_REPORTED`, and `RiverChest`
+  (58, 27), a chest on the north bank east of the ford, holds `ITEM_RIVER_CLOAK` whatever the
+  quest's state (§7.18).
+- **Invariants:** `FORD_REPORTED => FORD_CLEAR => FORD_STARTED`. A load rejects a save that
+  violates either.
+- **Debug starts:** `DEBUG_START_FORD_OFFER` (beside Hamlin, who has not asked), `FORD_ROCK` (on
+  the stones before Piers, the quest taken) and `FORD_REPORT` (beside Hamlin, the fight won), all
+  with the bridge open and the party of the mine's veteran (`docs/content_authoring.md#debug-starts`).
+
+### 2.23 `QUEST_BRIAR_QUEEN` — The Briar Queen
+
+Logic: `src/quests/briar_queen.cpp`, `src/logic/orchard.h`, `src/logic/cutscene_briar.cpp`; words:
+`assets/dialog/briar_queen.md`. Givers: Lowen, a shepherd of Stonehaven, who has heard of the
+orchard (a rumor that sends the traveler there), and Tessa, who keeps its gate. Either may start
+the quest, and a traveler who walks to the gate unasked is asked by Tessa. The creatures never
+speak. The fight is an actorless encounter (spawn 58, §6.3) on the grove's board
+(`BATTLEFIELD_GROVE`). Tessa can then join the party (§5.1), but nothing in the quest needs her to.
+
+The orchard is a fenced ring of loose apple trees at (82–89, 56–63) in the east meadow, off the
+road below the bridge works. Its gate is a gap in the east fence at (89, 59–60), and Tessa stands
+outside it at `TessaPost` (90, 60). The old tree with the spider's web is at (83, 58) and
+`OrchardHeart` (85, 60) is the middle. A tool rack at (90, 58) stands beside the gate, a chopping
+block (a stump) at (80, 60) outside the fence on its west side, and the gate of the upper meadow
+at (73–81, 55) lies a little north of it.
+
+| State or transition | Requirements | Action / result |
+|---|---|---|
+| Lowen's rumor | Talk to Lowen before `BRIAR_STARTED` | His words about the marks (§2.11, as ever), then `rumor` and a yes/no choice. Yes: `rumor_accept`; `quest_start` and `quest_select`; set `FLAG_BRIAR_STARTED`. No: `rumor_decline`, and the rumor repeats |
+| Waiting | Talk to Lowen after the start, before `BRIAR_CLEAR` | His words about the marks, then `rumor_waiting` |
+| Tessa's ask | Talk to Tessa before `BRIAR_CLEAR` | `complaint` (`waiting` if the quest has started) and `ask`, a yes/no choice. Yes: `accept`, and `FLAG_CUTSCENE_PENDING`. No: `decline`, and the ask repeats |
+| The scene | `CUTSCENE_BRIAR`, due while `FLAG_CUTSCENE_PENDING` is set and the traveler stands in `OrchardGateRegion` (89–91, 58–61) before `BRIAR_CLEAR` | Alden walks in under the trees. A giant spider drops from the old tree and Tessa shouts (`fall`), and two mushrooms come up in the grass beside it. `encounter_contact` starts spawn 58 |
+| Start, unasked | The scene, before `BRIAR_STARTED` | `briar_scene_played` starts the quest, and tracks it only when no active quest is tracked (§1.5) |
+| The fight | The scene has played or been skipped | Victory sets `FLAG_BRIAR_CLEAR` (the defeat bit of spawn 58). A defeat sets nothing: Tessa asks again |
+| Tessa's thanks | Talk to Tessa after `BRIAR_CLEAR`, before `BRIAR_REPORTED` | Set `FLAG_BRIAR_REPORTED`; `mushrooms`, `reward`; the reward, whose panels show as soon as she has spoken; `ITEM_TESSAS_ROSETTE` with the chest sound and its text. Then the coat and the offer below |
+| The coat | Talk to Tessa after `BRIAR_REPORTED` (or in the same conversation), while `ITEM_THORNMAIL` is not owned | `armor_offer` and a yes/no choice. Yes, with 48 G (`THORNMAIL_PRICE`): the gold is paid, `SFX_PRICE`, the coat, `armor_sold`; with less, `armor_short`. No: `armor_declined`. The offer repeats until it is bought |
+| The offer | After the coat, on every conversation after `BRIAR_REPORTED` | `recruit_offer` and a yes/no choice. Yes, with a place free: `recruit_join` and `party_recruit(NPC_TESSA)`. No: `recruit_decline`. With all four places taken: `recruit_full`, which tells the traveler that she is at her gate. Either way the offer repeats. Later conversations open with `thanks` |
+| Lowen's gifts | Talk to Lowen after `BRIAR_CLEAR` | His words about the marks. Then, while `ITEM_WOLF_FANG` is not owned, `fang`, the chest sound, the fang and its text. Then `horn`, which points at the horn by the upper meadow's gate |
+
+**The scene.** Alden, Tessa, the spider and the mushrooms use actor rows 0, 41, 19 and 28. The
+creatures drop and rise with `CUTSCENE_ARRIVE_BLINK` and `CUTSCENE_ARRIVE_SMOKE`, and never speak.
+
+- **Objectives:** "Go into the orchard in the east meadow", then "Speak with Tessa at the orchard
+  gate".
+- **Marker:** Tessa at `TessaPost`.
+- **Reward:** 14 XP per party member and 10 G, once, and Tessa's Rosette. Thornmail costs 48 G, and
+  the fang is Lowen's.
+- **Items.** `OrchardRoots` (84, 58) holds `ITEM_THORN_PIKE`, `OrchardBlock` (80, 60)
+  `ITEM_WOODCUT_AXE`, `OrchardRack` (90, 58) `ITEM_HOPPER_VEST` and `MeadowGateHorn` (78, 56)
+  `ITEM_RAM_HORN`, each a find that any traveler may take. `OrchardHollow` (83, 58) holds
+  `ITEM_THORN_RING`, refused (`thorn_ring_wait`, and nothing is taken) until `BRIAR_CLEAR`
+  (§7.18).
+- **Invariants:** `BRIAR_REPORTED => BRIAR_CLEAR => BRIAR_STARTED`. A load rejects a save that
+  violates either.
+- **Without Tessa.** Every row above except the offer is the same for a traveler who never asks
+  her along: the rosette, the coat and the fang do not depend on her, and the fight needs no
+  companion.
+- **Debug starts:** `DEBUG_START_BRIAR_OFFER` (outside the gate, facing Tessa, who has not asked)
+  and `BRIAR_REPORT` (the same, the queen beaten), with the bridge open and the party of the mine's
+  veteran (`docs/content_authoring.md#debug-starts`).
+
 ## 3. NPC conversations and signs
 
 | Target | Result |
@@ -1552,12 +1664,14 @@ A reservation is saved and lasts until the party sleeps. The next night must be 
 - **Companions** (`src/game.cpp`): Garrick, `MOVEMENT_CHARGE` / `ATTACK_REACH`;
   Brenna, `MOVEMENT_VAULT` / `ATTACK_IMPACT`; Jory, `MOVEMENT_LEAP` / `ATTACK_SHOOT`; Voss,
   `MOVEMENT_GLIDE` / `ATTACK_RECOIL`; Matthias, `MOVEMENT_STEP` / `ATTACK_BLAST`;
-  Tamsin, `MOVEMENT_VAULT` / `ATTACK_ARC`, and Isolde, `MOVEMENT_CHARGE` / `ATTACK_FLANK`.
-  Tamsin requires `FLAG_BRIDGE_BUILT`.
+  Tamsin, `MOVEMENT_VAULT` / `ATTACK_ARC`, Isolde, `MOVEMENT_CHARGE` / `ATTACK_FLANK`, and Tessa,
+  `MOVEMENT_LEAP` / `ATTACK_REND`. Tamsin requires `FLAG_BRIDGE_BUILT`.
   Matthias requires `FLAG_FALLEN_NOTEBOOK`. Brenna can join only after `FLAG_MINE_QUEST_REPORTED`, Jory only
   after `FLAG_EXPLORER_THANKED`, and Voss only after the duel with him is won (§6.5). Isolde
-  needs both `FLAG_MOON_REPORTED` and `FLAG_WATCHMAN_REPORTED` (§2.21). No story step needs any
-  companion, a living companion, or a dismissal.
+  needs both `FLAG_MOON_REPORTED` and `FLAG_WATCHMAN_REPORTED` (§2.21), and Tessa
+  `FLAG_BRIAR_CLEAR` (§2.23): `party_recruit` refuses her before then, and she offers after
+  `FLAG_BRIAR_REPORTED`. She waits at `TessaPost`, and a dismissed Tessa returns there. No story
+  step needs any companion, a living companion, or a dismissal.
 - **First hire.** A companion who has never been dismissed (an empty record) joins at level
   `max(1, min(5, Alden level - 2))`, which is 1 up to Alden's level 3, 2 at level 4, and 5 from
   level 7. The perk choices that level has earned (`floor(level / 2)`) start unspent. The rule is
@@ -1893,21 +2007,21 @@ The live unit's AP byte packs AP in bits 0–2, the marked row plus one in bits 
 ### 6.3 Authored map encounters (catalog order is save-sensitive)
 
 The catalog is `VillageEnemies`, `SouthRoadEnemies`, `StoneGuardianEnemies`, `CountrysideEnemies`,
-`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, `UndercroftEnemies`, `BridgeEnemies`, `HollowEnemies`, `SealEnemies`, `CrossingEnemies`, `VenlorEnemies`, `ChainsEnemies`, and `MoonEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
+`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, `UndercroftEnemies`, `BridgeEnemies`, `HollowEnemies`, `SealEnemies`, `CrossingEnemies`, `VenlorEnemies`, `ChainsEnemies`, `MoonEnemies`, `FordEnemies`, and `BriarEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
 Except where listed, battles use the world boards. Victory gives the ordinary rewards from §6.1.
 
 | Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
 |---|---|---|---|---|
-| **0 / 62** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
-| **1 / 63** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
-| **2 / 64** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
-| **3 / 65** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
-| **4 / 66** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
-| **5 / 67** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
-| **6 / 68** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
-| **7 / 69** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
-| **8 / 70** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
-| **9 / 71** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
+| **0 / 64** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
+| **1 / 65** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
+| **2 / 66** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
+| **3 / 67** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
+| **4 / 68** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
+| **5 / 69** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
+| **6 / 70** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
+| **7 / 71** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
+| **8 / 72** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
+| **9 / 73** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
 
 The following encounters are available with `FLAG_TROUBLE_REPORTED` north of the Stone Guardian
 and with `FLAG_STONE_GUARDIAN_DEFEATED` to the south. All use `RESPAWN_REMEMBER`. Each has one map
@@ -1918,43 +2032,43 @@ actor, using the sprite of the first enemy listed. It moves at `SPEED_NORMAL` an
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **10 / 72** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
-| **11 / 73** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
-| **12 / 74** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
-| **13 / 75** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
-| **14 / 76** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
-| **15 / 77** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
-| **16 / 78** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
-| **17 / 79** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
-| **18 / 80** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
-| **19 / 81** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
-| **20 / 82** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
-| **21 / 83** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
-| **22 / 84** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
-| **23 / 85** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
-| **24 / 86** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
-| **25 / 87** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
-| **26 / 88** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
-| **27 / 89** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
-| **28 / 90** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
-| **29 / 91** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
+| **10 / 74** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
+| **11 / 75** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
+| **12 / 76** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
+| **13 / 77** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
+| **14 / 78** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
+| **15 / 79** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
+| **16 / 80** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
+| **17 / 81** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
+| **18 / 82** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
+| **19 / 83** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
+| **20 / 84** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
+| **21 / 85** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
+| **22 / 86** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
+| **23 / 87** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
+| **24 / 88** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
+| **25 / 89** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
+| **26 / 90** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
+| **27 / 91** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
+| **28 / 92** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
+| **29 / 93** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
 
 The southern mine's three encounters (§7.13) are available from the start of the game, all with
 `RESPAWN_NEVER`, and use the cave boards (`BATTLEFIELDS_CAVE`). Each has one map actor.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **30 / 92** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
-| **31 / 93** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
-| **32 / 94** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
+| **30 / 94** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
+| **31 / 95** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
+| **32 / 96** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
 
 The sunken hall's two spiders (§7.14) are one group: one battle against `ENEMY_GIANT_SPIDER` ×2 on
 the dungeon boards (`BATTLEFIELDS_DUNGEON`), `RESPAWN_NEVER`. Both actors chase.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **33 / 95** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
-| **34 / 96** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
+| **33 / 97** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
+| **34 / 98** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
 
 Spawn 35 is the duel with Voss (§6.5). It has no map actor and is never available as an encounter
 of its own: `veteran_talk` starts it by `encounter_contact`. Spawn 36 is the creatures of the
@@ -1963,28 +2077,30 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **35 / 97** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
-| **36 / 98** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
-| **37 / 99** | `RuinsMark` | No map actor, triggered by the ruin scene (§2.6), `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, world boards |
-| **38 / 100** | `MalrecCellarSlime` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, dungeon boards |
-| **39 / 101** | `MalrecCellarEye` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_FLOATING_EYE` ×1, dungeon boards |
-| **40 / 102** | `UndercroftRat` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Three giant rats, dungeon boards |
-| **41 / 103** | `UndercroftGhost` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost and giant bat, dungeon boards |
-| **42 / 104** | `TimberBeetles` | `FLAG_SEAL_MAP_READ`, wanders 16x16 pixels, `RESPAWN_NEVER` | Two giant beetles, world boards |
-| **43 / 105** | `HollowBats` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Giant bat, mushroom, and giant beetle, cave boards |
-| **44 / 106** | `HollowGhost` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost, snake, and slime, cave boards |
-| **45 / 107** | `SealChamberKing` | Actorless after Malrec's scene, `RESPAWN_NEVER` | King Slime, dungeon boards (§2.16) |
-| **46 / 108** | `BarnLaneBat` | Wanders after the alarm, `RESPAWN_NEVER` | Giant bat, giant rat and mushroom |
-| **47 / 109** | `CrossingWave` | Actorless, `RESPAWN_NEVER` | Brute, snake and up to two others (§2.17) |
-| **48 / 110** | `CrossingGiant` | Actorless, `RESPAWN_NEVER` | Stone giant and optional giant bat (§2.17) |
-| **49 / 111** | `BanquetRats` | Wanders after the statues align | Four giant rats |
-| **50 / 112** | `LooseMonsters` | Wanders after the banquet | Ghost, zombie, and giant spider |
-| **51 / 113** | `FirstSummons` | Actorless | Mushroom, brute, and giant bat |
-| **52 / 114** | `SecondSummons` | Actorless | Floating eye, snake, and giant beetle |
-| **53 / 115** | `WizardDuel` | Actorless | Malrec |
-| **54 / 116** | `LastDragon` | Actorless | Dragon |
-| **55 / 117** | `ChainsCell` | Actorless, `RESPAWN_NEVER` | Brute and two goblins, cave boards (§2.19) |
-| **56 / 118** | `MoonWagon` | Actorless, `RESPAWN_NEVER` | Two wolves, on the woodland path's board (§2.21) |
+| **35 / 99** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
+| **36 / 100** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
+| **37 / 101** | `RuinsMark` | No map actor, triggered by the ruin scene (§2.6), `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, world boards |
+| **38 / 102** | `MalrecCellarSlime` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, dungeon boards |
+| **39 / 103** | `MalrecCellarEye` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_FLOATING_EYE` ×1, dungeon boards |
+| **40 / 104** | `UndercroftRat` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Three giant rats, dungeon boards |
+| **41 / 105** | `UndercroftGhost` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost and giant bat, dungeon boards |
+| **42 / 106** | `TimberBeetles` | `FLAG_SEAL_MAP_READ`, wanders 16x16 pixels, `RESPAWN_NEVER` | Two giant beetles, world boards |
+| **43 / 107** | `HollowBats` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Giant bat, mushroom, and giant beetle, cave boards |
+| **44 / 108** | `HollowGhost` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost, snake, and slime, cave boards |
+| **45 / 109** | `SealChamberKing` | Actorless after Malrec's scene, `RESPAWN_NEVER` | King Slime, dungeon boards (§2.16) |
+| **46 / 110** | `BarnLaneBat` | Wanders after the alarm, `RESPAWN_NEVER` | Giant bat, giant rat and mushroom |
+| **47 / 111** | `CrossingWave` | Actorless, `RESPAWN_NEVER` | Brute, snake and up to two others (§2.17) |
+| **48 / 112** | `CrossingGiant` | Actorless, `RESPAWN_NEVER` | Stone giant and optional giant bat (§2.17) |
+| **49 / 113** | `BanquetRats` | Wanders after the statues align | Four giant rats |
+| **50 / 114** | `LooseMonsters` | Wanders after the banquet | Ghost, zombie, and giant spider |
+| **51 / 115** | `FirstSummons` | Actorless | Mushroom, brute, and giant bat |
+| **52 / 116** | `SecondSummons` | Actorless | Floating eye, snake, and giant beetle |
+| **53 / 117** | `WizardDuel` | Actorless | Malrec |
+| **54 / 118** | `LastDragon` | Actorless | Dragon |
+| **55 / 119** | `ChainsCell` | Actorless, `RESPAWN_NEVER` | Brute and two goblins, cave boards (§2.19) |
+| **56 / 120** | `MoonWagon` | Actorless, `RESPAWN_NEVER` | Two wolves, on the woodland path's board (§2.21) |
+| **57 / 121** | `FordCoil` | Actorless, `RESPAWN_NEVER` | Snake and slime, on the riverbank's board (§2.22) |
+| **58 / 122** | `OrchardHeart` | Actorless, `RESPAWN_NEVER` | Giant spider and two mushrooms, on the grove's board (§2.23) |
 
 Spawns 49–53 use the random dungeon boards. Spawn 54 uses the ritual circle. All six use `RESPAWN_NEVER`.
 Spawn 55 is the fight below the quarry lift (§2.19). It has no map actor: `CUTSCENE_CHAINS_DESCENT`
@@ -1993,6 +2109,19 @@ Spawn 56 is the fight at the trader's wagon (§2.21). It has no map actor either
 `CUTSCENE_MOON_HUNT` starts it by `encounter_contact` when the scene ends, and its defeat bit is
 `FLAG_MOON_CLEAR`. Its board is `BATTLEFIELD_WOODLAND_PATH` alone, whose trees and broken path give
 the cover.
+Spawns 57 and 58 are the fights at the ford (§2.22) and in the orchard (§2.23). Neither has a map
+actor: `CUTSCENE_FORD` and `CUTSCENE_BRIAR` start them by `encounter_contact` when the scene ends,
+and their defeat bits are `FLAG_FORD_CLEAR` and `FLAG_BRIAR_CLEAR`. The ford's board is
+`BATTLEFIELD_RIVERBANK` alone, a narrow strip that keeps the snake and the slime to one or two at a
+time. The orchard's is `BATTLEFIELD_GROVE` alone, whose trees give the spider cover to leap behind.
+Careful-player win rates for the two fights, from `tools/simulate_balance.py` as a mean over every
+class pair: at the ford (`--enemies snake+slime --fields riverbank`), a lone level-3 Alden wins 75%
+with no equipment, 79% with the Hunter's Blade, 100% with the Blade and the Leather Jerkin, and
+100% with the Moon Shard added. At the orchard (`--enemies giant_spider+mushroom+mushroom --fields
+grove`), a lone level-3 Alden with no equipment wins 25%, a level-4 Alden with the Hunter's Blade and
+the Leather Jerkin wins 61%, and a level-3 Alden with a level-1 Garrick wins 100%. The orchard is
+the harder fight, and nothing gates it: a traveler who loses is asked again (§2.23), and may come
+back with more levels, equipment or a companion.
 
 Careful-player win rates for the wolves, from `tools/simulate_balance.py --enemies wolf+wolf
 --fields woodland_path`, as a mean over every class pair of a lone Alden: with no equipment, 67% at
@@ -2020,7 +2149,7 @@ that is 17 games in 20. With Garrick at level 1 the mean is 99%, no pair is belo
 and Reach win every game.
 
 A **group** fights as one battle whichever member is met: victory sets every member's defeat bit and
-removes all of them (`defeat_enemy_group`). The save reserves 57 defeat bits in eight ranges in
+removes all of them (`defeat_enemy_group`). The save reserves 59 defeat bits in eight ranges in
 §1.4. A battle begins when
 a hostile actor comes within a tile of the player: its position and the player's differ by at most
 16 pixels (`ENEMY_CONTACT_RANGE`) along both axes, whichever of the two moved. A solid tile between
@@ -2034,6 +2163,10 @@ other.
 - When the countdown ends, the next safe opportunity runs the reset cutscene. Its message
   appears with a blinking A button in the bottom right. Pressing A clears the defeat bits of
   respawnable spawns and returns to exploration.
+- Malrec's fall (`FLAG_MALREC_BEATEN`, the defeat bit of spawn 53) ends the remembering for good.
+  The victory that sets it clears a running countdown, no later victory starts one, and loading
+  a game with the flag set clears a countdown that it holds. Whatever the wilderness has lost stays
+  lost: the defeat bits that are set remain set, and the creatures never return.
 - All 24 wilderness encounters from §6.3 return. The giant rat quest, clearing and tower groups,
   the Stone Guardian, the southern mine's creatures and the sunken hall's spiders keep their defeat
   flags. The duel with Voss (spawn 35), the creatures of the meadow mark (spawn 36), the ruin slime (spawn 37), the cellar and undercroft groups (38–41), the timber beetles (42), and the old mine and seal chamber groups (43–45) are `RESPAWN_NEVER`.
@@ -2753,7 +2886,8 @@ for the forging and 305,576 for the copies (docs/performance.md).
 
 ### 7.18 Finds, lockers and the equipment that lies about
 
-Fourteen pieces of equipment wait for a traveler who looks, or who comes back (`src/logic/finds.h`).
+Twenty-one pieces of equipment wait for a traveler who looks, or who comes back (`src/logic/finds.h`,
+`src/logic/riverbank.h`, `src/logic/orchard.h`).
 A rescue pays a headline reward, such as Hale's apron (§2.19); these are the smaller finds, and a
 trip that goes straight to its quest's end meets none of them (the tower's locker and Hale's belt
 and hook follow those quests, but the traveler still has to ask). No place keeps a flag of its own: **the item's ownership bit is the
@@ -2787,6 +2921,19 @@ empty, and a place that is taken shows the empty text for a traveler who looks a
 | `ITEM_SOFT_BANDAGES` | Maren's counter, for 18 G | `shop_serve` | `FLAG_RAT_REPORTED` |
 | `ITEM_SHARED_CUP` | The spare place at the end of Gilbert's table in the abbey refectory | `RefectorySparePlace` (26, 4) in the abbey interiors | Hugh has told the traveler of it: the visit bit `ABBEY_BIT_COOKS` (§3). Before that, `shared_cup_wait` and nothing is taken |
 | `ITEM_SPLIT_BUTTON` | The inn's mending box, for a traveler who looks at the inn and takes no job from it | `InnMendingBox` (67, 5) in the village interiors | None. The first look gives the button with its text; later looks only describe the box (`mending_box`). It also sets the inn's visit bit (§3) |
+| `ITEM_REED_ARMOR` | The ferryman's bench: a log on the north bank | `FordBenchLog` (51, 25) | `FLAG_FORD_REPORTED`. Before it, `reed_armor_wait` and nothing is taken (§2.22) |
+| `ITEM_RIVER_CLOAK` | A chest on the north bank, east of the ford | `RiverChest` (58, 27) | None (§2.22) |
+| `ITEM_THORN_PIKE` | The roots of the old tree where the web hangs, in the orchard | `OrchardRoots` (84, 58) | None (§2.23) |
+| `ITEM_THORN_RING` | The web in the old tree's hollow | `OrchardHollow` (83, 58) | `FLAG_BRIAR_CLEAR`. Before it, `thorn_ring_wait` and nothing is taken (§2.23) |
+| `ITEM_WOODCUT_AXE` | The chopping block outside the orchard's west fence, reached by going round it | `OrchardBlock` (80, 60) | None (§2.23) |
+| `ITEM_HOPPER_VEST` | The picking rack beside the orchard's gate | `OrchardRack` (90, 58) | None (§2.23) |
+| `ITEM_RAM_HORN` | By the gate of the upper meadow, which Lowen points to | `MeadowGateHorn` (78, 56) | None (§2.23) |
+
+Four more pieces of the two lowland quests are given, not found: the Ferry Bead by Hamlin
+(§2.22), Tessa's Rosette by Tessa at her thanks, Thornmail by Tessa for 48 G, and the Wolf Fang by
+Lowen once the orchard is clear (§2.23). Each is the quest's own reward or trade, so the finds'
+rule that ownership is the whole claim holds for the gifts as well: Lowen gives the fang once, and
+a traveler who has it by any road is not given it again.
 
 **Placement rules.** The finds lie in stretches that had nothing else in view (a house, a resident,
 a creature or a feature), so the countryside's density of content stays even
@@ -2797,8 +2944,8 @@ of six: the far chest stands one chunk row south of the terrace's back row for t
 the quarry's block of chunks has room.
 
 **Tests.** `tests/test_story.cpp` (`equipment_finds`: found, again, saved, no other state;
-`soft_bandages`; the hoist and the locker in `chains_below`; Garrick's key in `missing_watchman`)
-and `tests/test_content.py` (`FINDS`, the far terrace, and the watchtower's and barn's cells).
+`soft_bandages`; the hoist and the locker in `chains_below`; Garrick's key in `missing_watchman`;
+the gated bench and hollow in `serpent_of_the_ford` and `briar_queen`) and `tests/test_content.py` (`FINDS`, the far terrace, and the watchtower's and barn's cells).
 
 ### 7.19 The mirror room
 
@@ -2865,6 +3012,32 @@ real game, with plates, turns and every block, and the checks of every arrangeme
 `tests/test_content.py` (the mirror room's section: a second implementation of the beam, the
 single solution, the connected floor in all eight plate arrangements, the tiles and regions) and
 the device scenario `mirror` in `tests/device_tests.cpp`.
+
+### 7.20 The ford and the orchard
+
+Two stretches of the lowlands that had nothing in view, between the village and the road to
+Stonehaven. Both are painted into `assets/maps/outdoor.tmx` with the world tileset and no new tile,
+and both have a debug start (§2.22, §2.23).
+
+- **The ford** (50–52, 26–28), upstream of the bridge. A causeway of three stone slabs reaches
+  into the river from the south bank, with Piers on its middle slab (`FordRock`). Two tiles of
+  water lie between the stones and the north bank. On the north bank two logs are the ferryman's
+  bench (`FordBenchLog`, the Reed Armor), and a chest stands east of the ford (`RiverChest`). The
+  scene's region is `FordRegion` (50, 28, 4x2). Piers, `FordCoil` and the bench stand on tiles
+  without collision.
+- **The orchard** (82–89, 56–63) in the east meadow, off the road at its bend. A fence of
+  `TILE_FENCE_*` pieces surrounds loose trees and stumps, with a gate gap two tiles tall at
+  (89, 59–60), and Tessa stands outside it at `TessaPost`. `OrchardGateRegion` (89, 58, 3x4) is
+  the scene's region. The old tree and its web are at the northwest corner of the rows. A tool rack
+  (`TILE_QUARRY_TOOLS`) hangs beside the gate. The upper meadow's gate is a fence across the
+  meadow at (73–81, 55), with the horn on a small rock beside it.
+- **Handlers.** The seven finds and the chest are `take_find` and `open_chest` points, which are
+  tile- and dialog-stage handlers: with the ford, the orchard and the road between them the
+  compiler's chunk limit of six holds in every block of nine chunks (`src/chunk_limit.h`), and
+  neither quest has an exploration hook. The scenes start from conversations, so no region
+  handler runs for them.
+- **Cost.** The scenes' worst frames, and the stack, RAM and save sizes of the build with both
+  quests, are in docs/performance.md.
 
 ## 8. Global invariants and design extension checklist
 

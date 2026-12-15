@@ -122,3 +122,7 @@ template <> struct NpcPolicy<NPC_ORRIN> : AtOneOf<NO_LOCATION> {};
 template <> struct NpcPolicy<NPC_MIRRA> : AtOneOf<NO_LOCATION> {};
 
 template <> struct NpcPolicy<NPC_DUNN> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_PIERS> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_TESSA> : AtOneOf<NO_LOCATION> {};

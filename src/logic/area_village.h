@@ -245,8 +245,13 @@ template <> struct NpcContent<NPC_WILLA> : Resident<NPC_WILLA, 11, NPC_WANDER, 1
     static constexpr auto name = F("Willa");
 };
 
+// Hamlin watches the river, and a man who waves from a rock in it (quests/serpent_ford.h).
 template <> struct NpcContent<NPC_HAMLIN> : Resident<NPC_HAMLIN, 1> {
     static constexpr auto name = F("Hamlin");
+
+    static void talk() {
+        ford_hamlin_talk();
+    }
 };
 
 // Petra lost a sandwich to the mirror in the abandoned house (quests/hungry_mirror.h).
@@ -426,6 +431,8 @@ template <> struct AreaMechanisms<AREA_OUTDOOR> {
         {MECHANISM_CHEST, one_cell(positions::PlateauChest), equipment_flag(ITEM_LEAD_BOOTS),
          TILE_CHEST_OPEN},
         {MECHANISM_CHEST, one_cell(positions::QuarryFarChest), equipment_flag(ITEM_SIEGE_HAMMER),
+         TILE_CHEST_OPEN},
+        {MECHANISM_CHEST, one_cell(positions::RiverChest), equipment_flag(ITEM_RIVER_CLOAK),
          TILE_CHEST_OPEN},
     };
 };

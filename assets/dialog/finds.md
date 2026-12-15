@@ -44,3 +44,45 @@ Gilbert nods at the empty place, and the cup beside the bowl is warm. There is a
 
 # shared_cup_empty
 The spare place is laid for the next traveler. The bowl is clean.
+
+# reed_armor_found
+A coat of woven reeds lies folded on the bench, with a note: "For whoever waves back." You found Reed Armor!
+
+# reed_armor_empty
+The bench holds a bait tin and a note that says "Taken. Thank you for waving."
+
+# reed_armor_wait
+The bench holds a bait tin and a note that says "Back soon. Gone to wave at the river."
+
+# thorn_pike_found
+A long pole with a thorned iron head is wedged between the roots of this old trunk, beside a curtain of web. Someone braced it here and ran. You found a Thorn Pike!
+
+# thorn_pike_empty
+The roots hold a few torn strands of web, and no more poles.
+
+# thorn_ring_found
+A ring of hawthorn twigs hangs in the web in the hollow of the old tree, as if the spider had been keeping it. You found a Thorn Ring!
+
+# thorn_ring_empty
+The hollow in the old tree is empty. A few dry strands of web stir in it.
+
+# thorn_ring_wait
+The hollow of this old tree is thick with web, and something in the web is watching. Not yet.
+
+# woodcut_axe_found
+A woodcutter's axe stands in the chopping block at the orchard's far edge, as if its owner meant to come back for it. You found a Woodcut Axe!
+
+# woodcut_axe_empty
+The chopping block is scarred with cuts, and holds no more axes.
+
+# hopper_vest_found
+Beside the gate, a rack of picking gear holds baskets, a short ladder, and a vest with a great many pockets. You found a Hopper Vest!
+
+# hopper_vest_empty
+Baskets, a short ladder, and a hook for a vest that has gone.
+
+# ram_horn_found
+A ram's horn lies in the grass by the upper meadow gate, where somebody dropped it. You found a Ram Horn!
+
+# ram_horn_empty
+The grass by the gate is trampled flat where a horn used to lie.

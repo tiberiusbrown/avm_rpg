@@ -240,6 +240,128 @@ void rat_reply() {
 
 } // namespace bram
 
+namespace briar_queen {
+
+bool rumor() {
+    ::dialog_show(NPC_LOWEN, F("Tessa's orchard, out in the east meadow past the bridge works, "
+                               "has lost its apples. And its ladder."));
+    ::dialog_show(NPC_LOWEN, F("And, for an afternoon, her brother-in-law. Whatever took them "
+                               "has a lot of legs and no manners."));
+    return ::dialog_ask(NPC_LOWEN, F("Will you go and have a look? Tessa has a pruning hook, and "
+                                     "she is running out of ladders."));
+}
+
+void rumor_accept() {
+    ::dialog_show(NPC_ALDEN, F("I'll go and look."));
+    ::dialog_show(NPC_LOWEN, F("Follow the road past the bridge works. The orchard is behind a "
+                               "fence, a little way off the road."));
+}
+
+void rumor_decline() {
+    ::dialog_show(NPC_LOWEN, F("I'll tell the sheep. They're the only ones who listen."));
+}
+
+void rumor_waiting() {
+    ::dialog_show(NPC_LOWEN, F("Tessa's orchard is out in the east meadow, past the bridge "
+                               "works. Look for the fence, and whatever apples are left."));
+}
+
+void fang() {
+    ::dialog_show(NPC_LOWEN, F("Tessa's brother-in-law is out of the tree and into a bad mood, "
+                               "and the orchard has its apples back. That's your doing."));
+    ::dialog_show(NPC_LOWEN, F("Here. A wolf's fang. It was my father's, and it has never once "
+                               "been useful on a sheep."));
+}
+
+void horn() {
+    ::dialog_show(NPC_LOWEN, F("There's a ram's horn lying by the gate of the upper meadow, east "
+                               "of the road. Nobody wants it. The ram least of all."));
+}
+
+void complaint() {
+    ::dialog_show(NPC_TESSA, F("Something is eating my apples. And my ladder. And, briefly, my "
+                               "brother-in-law."));
+    ::dialog_show(NPC_TESSA, F("He's fine. He's insulted."));
+    ::dialog_show(NPC_TESSA, F("It lives in the old trees at the back. It drops out of the "
+                               "branches, and it chews."));
+}
+
+bool ask() {
+    return ::dialog_ask(NPC_TESSA, F("Will you go in and have it out with it? I'll keep the gate."));
+}
+
+void accept() {
+    ::dialog_show(NPC_ALDEN, F("I'll go in."));
+    ::dialog_show(NPC_TESSA, F("Mind the branches. And my ladder, if you find it. It's the long "
+                               "one."));
+}
+
+void decline() {
+    ::dialog_show(NPC_TESSA, F("Take your time. It'll still be eating when you get back."));
+}
+
+void waiting() {
+    ::dialog_show(NPC_TESSA, F("Whatever it is, it's still in the trees at the back. I'll keep "
+                               "the gate."));
+}
+
+void fall() {
+    ::dialog_show(NPC_TESSA, F("Above you!"));
+}
+
+void mushrooms() {
+    ::dialog_show(NPC_TESSA, F("Those mushrooms weren't there yesterday. I'd swear it on my "
+                               "pruning hook."));
+}
+
+void reward() {
+    ::dialog_show(NPC_TESSA, F("It's gone. The apples are still here, mostly, and so is the gate."));
+    ::dialog_show(NPC_TESSA, F("Take this. It's the rosette from the orchard show, the year I "
+                               "won it. My brother-in-law says it was a pity vote."));
+}
+
+void thanks() {
+    ::dialog_show(NPC_TESSA, F("The trees are quiet. I can hear them thinking about apples."));
+}
+
+bool armor_offer() {
+    return ::dialog_ask(NPC_TESSA, F("My old work coat hangs on the rack, a thorn-cut leather "
+                                     "one that nothing has bitten through. It's 48 G, and it's "
+                                     "yours if you like."));
+}
+
+void armor_sold() {
+    ::dialog_show(NPC_TESSA, F("There. It knows what a bite feels like, and it has opinions."));
+}
+
+void armor_short() {
+    ::dialog_show(NPC_TESSA, F("Come back with 48 G. The coat will wait, and so will I."));
+}
+
+void armor_declined() {
+    ::dialog_show(NPC_TESSA, F("It's on the rack when you want it."));
+}
+
+bool recruit_offer() {
+    return ::dialog_ask(NPC_TESSA, F("I know a sick tree from a hungry one, and I'm tired of "
+                                     "being the one who stays at the gate. Shall I come along?"));
+}
+
+void recruit_join() {
+    ::dialog_show(NPC_TESSA, F("Good. I'll bring the hook. Don't stand under any branches."));
+}
+
+void recruit_full() {
+    ::dialog_show(NPC_TESSA, F("I'd come, but your party is full. I'll be here by the gate. Ask "
+                               "again when there's a place."));
+}
+
+void recruit_decline() {
+    ::dialog_show(NPC_TESSA, F("Then I'll be here by the gate, with the hook, and the apples."));
+}
+
+} // namespace briar_queen
+
 namespace chains_below {
 
 bool offer() {
@@ -1883,6 +2005,86 @@ void anselm_after() {
 }
 
 } // namespace rubbings
+
+namespace serpent_ford {
+
+bool ask() {
+    ::dialog_show(NPC_HAMLIN, F("See the man on the rock out past the bridge? He's been waving "
+                                "at me for an hour."));
+    ::dialog_show(NPC_HAMLIN, F("I thought he was being friendly. Then his boat started spinning "
+                                "in the reeds."));
+    return ::dialog_ask(NPC_HAMLIN, F("Will you go out and see what he wants?"));
+}
+
+void accept() {
+    ::dialog_show(NPC_ALDEN, F("I'll go and wave back."));
+    ::dialog_show(NPC_HAMLIN, F("He's on the south bank, on the stones that reach out into the "
+                                "river. Mind the reeds."));
+}
+
+void decline() {
+    ::dialog_show(NPC_HAMLIN, F("Fair enough. I'll wave at him some more."));
+}
+
+void waiting() {
+    ::dialog_show(NPC_HAMLIN, F("He's on the south bank, out on the stones past the bridge. "
+                                "Still waving, last I looked."));
+}
+
+void report() {
+    ::dialog_show(NPC_HAMLIN, F("Piers has poled in to his bench, soaked, and swearing he was "
+                                "never in danger."));
+    ::dialog_show(NPC_HAMLIN, F("He says he was between customers. I've known him twenty years, "
+                                "and he has never had one."));
+    ::dialog_show(NPC_HAMLIN, F("Here. It's a bead off his ferry rope, for luck. He wanted you "
+                                "to have it."));
+}
+
+void thanks() {
+    ::dialog_show(NPC_HAMLIN, F("The ferry runs again. Piers says the river is the same as ever, "
+                                "only quieter."));
+}
+
+void rock() {
+    ::dialog_show(NPC_PIERS, F("Hello! Wave back, would you? Nobody waves back. They look, and "
+                               "then they walk on."));
+}
+
+bool ready() {
+    ::dialog_show(NPC_PIERS, F("I'm perfectly well. It's only that my boat has gone for a spin, "
+                               "and the water is, ah, occupied."));
+    ::dialog_show(NPC_PIERS, F("Please don't make any sudden moves."));
+    return ::dialog_ask(NPC_PIERS, F("Would you keep me company for a moment, while I think of "
+                                     "what to do?"));
+}
+
+void ready_declined() {
+    ::dialog_show(NPC_PIERS, F("Of course. Take your time. I have all day. I have, it seems, "
+                               "nothing but day."));
+}
+
+void warning() {
+    ::dialog_show(NPC_PIERS, F("Alden. Lovely. Whatever you do, don't look at the rock beside "
+                               "you."));
+}
+
+void after() {
+    ::dialog_show(NPC_PIERS, F("That's what I was waving at. I did say that I was between "
+                               "customers."));
+}
+
+void rescued() {
+    ::dialog_show(NPC_PIERS, F("Rescued? I was never in danger. I was between customers."));
+    ::dialog_show(NPC_PIERS, F("Hamlin will want to thank you. He worries. Tell him I'm dry. "
+                               "Tell him I'm nearly dry."));
+}
+
+void bench() {
+    ::dialog_show(NPC_PIERS, F("The ferry is running. Same price as ever, and slightly fewer "
+                               "snakes."));
+}
+
+} // namespace serpent_ford
 
 namespace shop {
 
