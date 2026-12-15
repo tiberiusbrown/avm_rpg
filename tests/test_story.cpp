@@ -4750,6 +4750,255 @@ static void isolde_travels() {
     CHECK(spoke(dialog::moon_hunt::knife_again) && !party_contains(NPC_ISOLDE));
 }
 
+// What a quest's standing is, for every quest, so that a lead that started can be told from one
+// that was left alone.
+struct QuestStandings {
+    QUEST_STATUS status[NUM_QUESTS];
+
+    QuestStandings() {
+        for(unsigned id = 1; id < NUM_QUESTS; ++id)
+            status[id] = quest_status((QUEST_ID)id);
+    }
+
+    // The quests whose standing is not what it was, other than `except`.
+    unsigned changed_from(QuestStandings const& before, QUEST_ID except) const {
+        unsigned changed = 0;
+        for(unsigned id = 1; id < NUM_QUESTS; ++id)
+            changed += id != except && status[id] != before.status[id];
+        return changed;
+    }
+};
+
+// The leads that the release adds, asked for the answer that leaves them alone. Each one that asks
+// is asked again, and nothing about the story, the Journal's objective or the party changes.
+static void refuse_every_lead(QUEST_ID tracked) {
+    QuestStandings const before;
+    unsigned const members = game.party.count;
+    uint16_t const gold = game.gold;
+    bool const asked = answer_yes;
+    answer_yes = false;
+    for(NPC_ID id : {NPC_PETRA, NPC_HALE, NPC_ISOLDE, NPC_FENN, NPC_ISOLDE, NPC_PETRA, NPC_HALE}) {
+        talk(id);
+        CHECK(quest_selected() == tracked &&
+              QuestStandings().changed_from(before, QUEST_NONE) == 0);
+        CHECK(game.party.count == members && game.gold == gold);
+    }
+    answer_yes = asked;
+}
+
+// The story's road walked by a traveler who passes every new lead by. At each stop of the main
+// line, the Journal keeps the objective that the traveler chose, each offer is refused and stands,
+// and the one scene that the road begins by itself, at the trader's wagon, starts its quest without
+// taking the objective away. The last stop is Edda's plan, after which the keep opens as ever.
+static void story_only_run() {
+    using namespace positions;
+
+    struct Stop {
+        DEBUG_START_POINT start;
+        QUEST_ID tracked;
+    };
+
+    for(Stop const& at : {Stop{DEBUG_START_WATCHMAN_REPORT, QUEST_MISSING_WATCHMAN},
+                          Stop{DEBUG_START_GARRICK_HOME, QUEST_NONE},
+                          Stop{DEBUG_START_STONEHAVEN_GATE, QUEST_READER_OF_MARKS},
+                          Stop{DEBUG_START_RUBBINGS_OFFER, QUEST_READER_OF_MARKS},
+                          Stop{DEBUG_START_FALLEN_OSWIN, QUEST_FALLEN_BROTHER},
+                          Stop{DEBUG_START_BENEATH_EDDA, QUEST_BENEATH_STONEHAVEN},
+                          Stop{DEBUG_START_FIFTH_WILLA, QUEST_FIFTH_SEAL},
+                          Stop{DEBUG_START_HOLLOW_BRAM, QUEST_HOLLOW_MOUNTAIN},
+                          Stop{DEBUG_START_CROSSING_LANE, QUEST_LAST_CROSSING},
+                          Stop{DEBUG_START_CROSSING_EDDA, QUEST_LAST_CROSSING},
+                          Stop{DEBUG_START_VENLOR_DOOR, QUEST_MADNESS}})
+        // Once with the party that the story has gathered by then, and once with Alden alone: the
+        // run that never asks anyone along.
+        for(bool solo : {false, true}) {
+            story_stub_reset(BATTLE_VICTORY);
+            game_new();
+            debug_start(at.start);
+            update_visible_world(0, false);
+            frame();
+            while(solo && game.party.count > 1)
+                CHECK(party_dismiss(game.party.count - 1));
+            CHECK(save_valid() && quest_selected() == at.tracked &&
+                  (!solo || game.party.count == 1));
+            CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_NOT_STARTED && moon_wagon_standing());
+            char const* const objective = at.tracked ? quest_objective(at.tracked) : nullptr;
+            CHECK(!at.tracked || objective);
+            QuestStandings const before;
+            unsigned const members = game.party.count;
+
+            refuse_every_lead(at.tracked);
+
+            // The road is the way to Stonehaven, and the wagon stands on it. Its scene starts the
+            // Moon Hunt, and the quest the traveler was on is still the one on the arrow.
+            stand(beside(MoonRoadNorth, 0, 1), SOUTH);
+            frame();
+            CHECK(story_cutscene_due() == CUTSCENE_MOON_HUNT);
+            moon_fight();
+            CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_ACTIVE && quest_listed(QUEST_MOON_HUNT));
+            CHECK(QuestStandings().changed_from(before, QUEST_MOON_HUNT) == 0);
+            CHECK(game.party.count == members && save_valid());
+            if(at.tracked) {
+                CHECK(quest_selected() == at.tracked &&
+                      !strcmp(quest_objective(at.tracked), objective));
+            } else {
+                CHECK(quest_selected() == QUEST_MOON_HUNT);
+            }
+            reload();
+            CHECK(quest_selected() == (at.tracked ? at.tracked : QUEST_MOON_HUNT));
+
+            // The traveler walks on, and the story goes on from where it was.
+            if(at.start == DEBUG_START_CROSSING_EDDA) {
+                stand(beside(EddaBridge, 0, 1), NORTH);
+                line_count = 0;
+                answer_yes = true;
+                game_update(0, BTN_A);
+                take_notices();
+                CHECK(quest_selected() == QUEST_MADNESS && last_started == QUEST_MADNESS);
+                CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_ACTIVE &&
+                      game.get_flag(FLAG_EDDA_PLAN));
+                reload();
+                press_from(beside(VenlorDoor, 0, 1), NORTH);
+                CHECK(game.area == AREA_VENLOR && game.get_flag(FLAG_VENLOR_OPEN));
+                CHECK(quest_selected() == QUEST_MADNESS &&
+                      quest_status(QUEST_MOON_HUNT) == QUEST_ACTIVE);
+                CHECK(save_valid());
+            }
+            CHECK(!solo || game.party.count == 1);
+        }
+}
+
+// The story is over and the pie is eaten, and every lead that was passed by is still there. Hale's
+// lift, Petra's mirror, the trader's wagon and Isolde's inn each ask and answer as they did, and
+// the world's reset leaves what they have paid for alone.
+static void after_the_pie() {
+    using namespace positions;
+    using namespace mirror_walk;
+    story_stub_reset(BATTLE_VICTORY);
+    game_new();
+    debug_start(DEBUG_START_PIE);
+    update_visible_world(0, false);
+    frame();
+    CHECK(save_valid() && quest_selected() == QUEST_MADNESS && game.get_flag(FLAG_VENLOR_OPEN));
+    press_from(beside(ElizaAtAlden, -1, 0), EAST);
+    take_notices();
+    CHECK(quest_status(QUEST_MADNESS) == QUEST_COMPLETED && quest_selected() == QUEST_NONE);
+    CHECK(save_valid());
+    for(QUEST_ID lead : {QUEST_CHAINS_BELOW, QUEST_HUNGRY_MIRROR, QUEST_MOON_HUNT})
+        CHECK(quest_status(lead) == QUEST_NOT_STARTED && !quest_listed(lead));
+    CHECK(moon_wagon_standing() && !moon_hall_open());
+    reload();
+    answer_yes = true;
+
+    // Hale asks, the lift goes down, and the goblins below are the same fight as ever.
+    stand(beside(MinerHalePost, 1, 0), WEST);
+    frame();
+    CHECK(at_site(NPC_HALE, MinerHalePost));
+    talk(NPC_HALE);
+    CHECK(quest_status(QUEST_CHAINS_BELOW) == QUEST_ACTIVE &&
+          quest_selected() == QUEST_CHAINS_BELOW);
+    press_from(beside(QuarryHoist, 0, 1), NORTH);
+    CHECK(story_cutscene_due() == CUTSCENE_CHAINS_DESCENT);
+    CHECK(play_due_scene() == CUTSCENE_CHAINS_DESCENT);
+    unsigned const fought = story_stub_battles();
+    for(unsigned i = 0; i < 200 && story_stub_battles() == fought; ++i) {
+        frame();
+        CHECK(encounter_run() == PLAY_CONTINUE);
+    }
+    CHECK(story_stub_battles() == fought + 1 && game.get_flag(FLAG_CHAINS_CLEAR));
+    CHECK(play_due_scene() == CUTSCENE_CHAINS_REUNION && save_valid());
+    stand(beside(MinerHalePost, 1, 0), WEST);
+    frame();
+    talk(NPC_HALE);
+    CHECK(quest_status(QUEST_CHAINS_BELOW) == QUEST_COMPLETED &&
+          equipment_owned(ITEM_RIVETED_APRON));
+    CHECK(quest_selected() == QUEST_NONE && save_valid());
+
+    // Petra asks, the room of mirrors is solved by walking, and the girl's scene and the robe
+    // follow.
+    stand(beside(PetraLane, 0, 1), NORTH);
+    frame();
+    talk(NPC_PETRA);
+    CHECK(quest_status(QUEST_HUNGRY_MIRROR) == QUEST_ACTIVE &&
+          quest_selected() == QUEST_HUNGRY_MIRROR);
+    press_from(beside(AbandonedHouseMirror, 0, 1), NORTH);
+    CHECK(game.area == AREA_MIRROR_ROOM);
+    read_floor();
+    stand(MirrorRoomSpawn, NORTH);
+    frame();
+    unsigned cell = cell_of(MirrorRoomSpawn);
+    uint8_t const solution = find_solution();
+    for(Action const& action :
+        shortest(cell, 0, true, [&](unsigned, uint8_t state) { return state == solution; }))
+        perform(action, cell);
+    CHECK(game.get_flag(FLAG_MIRROR_SOLVED));
+    unsigned const spawn = cell_of(MirrorRoomSpawn);
+    for(Action const &action :
+        shortest(cell, solution, false, [&](unsigned at, uint8_t) { return at == spawn; }))
+        perform(action, cell);
+    walk_out(BTN_DOWN);
+    CHECK(game.area == AREA_VILLAGE_INTERIORS && story_cutscene_due() == CUTSCENE_MIRROR);
+    CHECK(play_due_scene() == CUTSCENE_MIRROR && save_valid());
+    stand(beside(PetraLane, 0, 1), NORTH);
+    frame();
+    talk(NPC_PETRA);
+    CHECK(quest_status(QUEST_HUNGRY_MIRROR) == QUEST_COMPLETED &&
+          equipment_owned(ITEM_MOONWEAVE_ROBE));
+
+    // Isolde asks, and the wagon is still on the road. The trader is thanked, the hall opens, and
+    // a traveler who goes alone is let go with her knife and her blessing.
+    stand(beside(InnGuestStanding, 0, 1), NORTH);
+    frame();
+    talk(NPC_ISOLDE);
+    CHECK(equipment_owned(ITEM_PADDED_SHAWL));
+    talk(NPC_ISOLDE);
+    CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_ACTIVE && quest_selected() == QUEST_MOON_HUNT);
+    stand(beside(MoonRoadNorth, 0, 1), SOUTH);
+    frame();
+    CHECK(story_cutscene_due() == CUTSCENE_MOON_HUNT);
+    moon_fight();
+    stand(beside(MoonTrader, 0, -1), SOUTH);
+    frame();
+    talk(NPC_DUNN);
+    CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_COMPLETED && moon_hall_open() &&
+          !moon_wagon_standing());
+    stand(beside(InnGuestStanding, 0, 1), NORTH);
+    frame();
+    talk(NPC_ISOLDE);
+    CHECK(equipment_owned(ITEM_PATHFINDERS_KNIFE));
+    answer_yes = false;
+    talk(NPC_ISOLDE);
+    CHECK(spoke(dialog::moon_hunt::recruit_offer, dialog::moon_hunt::recruit_decline));
+    CHECK(game.party.count == 3 && !party_contains(NPC_ISOLDE) && save_valid());
+
+    // The finds that nobody looked at wait where they were, and each gives its piece once.
+    struct Find {
+        TilePos where;
+        ITEM_ID item;
+    };
+
+    for(Find const& find :
+        {Find{BarnToolRack, ITEM_NEEDLE_SPEAR}, Find{CampPot, ITEM_CRACKED_SABER},
+         Find{HollowLogWest, ITEM_OAK_SHIELD}, Find{RuinNiche, ITEM_WALLGUARD_ARMOR},
+         Find{QuarryTools, ITEM_JAGGED_HALBERD}, Find{LakeshoreChest, ITEM_SLUICE_TALLY},
+         Find{PlateauChest, ITEM_LEAD_BOOTS}, Find{QuarryFarChest, ITEM_SIEGE_HAMMER}}) {
+        CHECK(!equipment_owned(find.item));
+        look_at(find.where);
+        CHECK(equipment_owned(find.item) && save_valid());
+    }
+
+    // The world forgets the wilderness and nothing that these quests settled.
+    remember_reset();
+    frame();
+    for(FLAG flag : {FLAG_CHAINS_CLEAR, FLAG_CHAINS_REPORTED, FLAG_MIRROR_SOLVED,
+                     FLAG_MIRROR_REPORTED, FLAG_MOON_CLEAR, FLAG_MOON_REPORTED, FLAG_PIE})
+        CHECK(game.get_flag(flag));
+    CHECK(quest_status(QUEST_MADNESS) == QUEST_COMPLETED && save_valid());
+    reload();
+    for(QUEST_ID lead : {QUEST_CHAINS_BELOW, QUEST_HUNGRY_MIRROR, QUEST_MOON_HUNT})
+        CHECK(quest_status(lead) == QUEST_COMPLETED);
+}
+
 // Presses A at a place from whichever side can be stood on, without entering the area anew, so
 // that what the visit has gathered (transient bits) is kept.
 static void look_here_at(TilePos place) {
@@ -5977,6 +6226,8 @@ int main() {
     moon_hunt();
     moon_hunt_blanket();
     isolde_travels();
+    story_only_run();
+    after_the_pie();
     soft_bandages();
     equipment_finds();
     reader_of_marks();

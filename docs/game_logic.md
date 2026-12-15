@@ -398,7 +398,7 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   or an impossible facing, behavior or position.
 - **Quest tracking:** only one active quest may be selected. The Quest Start panel names the
   quest and its starting objective and offers A (Track) or B (Close). The story selects Go Home and Eliza's Giant Rat when it starts them.
-  A completed quest is untracked.
+  A completed quest is untracked. A quest that the traveler said yes to is tracked at once, as are the main quests that follow one another. The one quest that starts without being asked, the Moon Hunt at the trader's wagon (§2.21), is tracked only if no other active quest is, so no lead takes over the Journal's objective by being passed.
 - **Exploration guidance:** the tracked quest's objective, or the local exit toward it (a house's
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
@@ -1185,7 +1185,7 @@ The trader's wagon, its torn pennants, and its flags are painted into `AREA_OUTD
 | State or transition | Requirements | Action / result |
 |---|---|---|
 | Start | Talk to Isolde after `TROUBLE_REPORTED`, before `MOON_STARTED`, owing nothing | Her usual lines, then `ask` and a yes/no choice. Yes: `accept`; `quest_start` and `quest_select`; set `FLAG_MOON_STARTED`. No: `decline`, and the ask repeats |
-| Start, unasked | Walk into `MoonWagonApproachRegion` while the wagon stands, before `MOON_CLEAR` | The `moon_road` dialog handler sets `FLAG_CUTSCENE_PENDING`. After the scene, `moon_hunt_scene_played` starts and selects the quest if it has not been started |
+| Start, unasked | Walk into `MoonWagonApproachRegion` while the wagon stands, before `MOON_CLEAR` | The `moon_road` dialog handler sets `FLAG_CUTSCENE_PENDING`. After the scene, `moon_hunt_scene_played` starts the quest if it has not been started, and tracks it only when no active quest is tracked: nobody chose it, so a traveler on the story's road keeps their objective, and the start panel offers to track the Moon Hunt (§1.5) |
 | Waiting | Talk to Isolde after the start, before `MOON_REPORTED` | One line (`waiting`) |
 | The scene | `CUTSCENE_MOON_HUNT` | The wolves circle the wagon while Dunn shouts prices from its roof (`prices`). They turn on the traveler and rush, and the scene fades. `encounter_contact` starts spawn 56 |
 | The fight | The scene has played or been skipped | Victory sets `FLAG_MOON_CLEAR` (the defeat bit of spawn 56). A defeat sets nothing: the next approach plays the scene again |

@@ -124,10 +124,13 @@ void moon_hunt_fenn_talk() {
 }
 
 // The scene ends at the wolves. A traveler who found the wagon without being asked is started on
-// the quest here.
+// the quest here. Nobody chose it, so it takes over the arrow only when nothing else has it: the
+// panel that announces the quest offers to track it, and a traveler on the story's road keeps
+// their objective.
 void moon_hunt_scene_played() {
     if(!game.get_flag(FLAG_MOON_STARTED)) {
         quest_start(QUEST_MOON_HUNT);
-        quest_select(QUEST_MOON_HUNT);
+        if(quest_status(quest_selected()) != QUEST_ACTIVE)
+            quest_select(QUEST_MOON_HUNT);
     }
 }
