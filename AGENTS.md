@@ -95,6 +95,8 @@ implemented).
 
 - Build and test in RelWithDebInfo, and keep the playable `rpg.arduboy` in the repository root
   updated.
+- Set an explicit CMake build job limit of four or fewer (`--parallel 4` at most). Higher
+  parallelism can exhaust memory under WSL.
 - Preserve deterministic rules, fixed capacities, AVM memory and stack budgets, 24-bit code pointers
   and complete stack bounds.
 - Keep guest full LTO, and verify the single global `Game`, no game-reference helper arguments and no

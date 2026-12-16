@@ -557,11 +557,11 @@ Prefix each name with `DEBUG_START_`.
 | `KNIGHT_OFFER` | In the gate hall, west of Maud, facing her, the quest not yet asked | Talk to her: the ask. Yes takes the quest |
 | `KNIGHT_STAND` | Before the armor's stand, facing it, the quest taken | Press A and say yes: the scene plays and the bout follows. A loss costs nothing |
 | `KNIGHT_REPORT` | The same place as the offer, the armor beaten and the quest selected | Talk to Maud: the thanks, the crest, and her offer to travel. The sword, the lance, the boot and the yard's mace are the finds of the hall |
-| `HOUR_BAKERY` | In the bakery, south of Hesper at her oven, the quest not yet asked | Talk to her: the scene plays and the quest starts |
-| `HOUR_CLOCKS` | Before the clockmaker's wall of clocks, the quest taken | Press A on the wall: the backward clock lets the hour out, and shaking it fights the imp's cousin |
+| `HOUR_BAKERY` | In the bakery, south of Hesper at her oven, the quest not yet asked | Talk to her, then check Corin's workbench for the key |
+| `HOUR_CLOCKS` | Before the clockmaker's wall of clocks with the key | Press A on the wall: the backward clock lets the hour out, and shaking it fights the imp's cousin |
 | `HOUR_REPORT` | On the east bank, south of Corin, with the hour restored | Talk to Corin: the thanks and the pendant. Hesper's cleaver is for sale in the bakery |
-| `SHIP_OFFER` | On the street, south of Pell, the quest not yet asked | Talk to him: the letter. Yes takes the quest |
-| `SHIP_SHORE` | On the path to the headland, west of the shore, the quest taken | Walk east to the fog: the scene plays and the fight follows |
+| `SHIP_OFFER` | On the street, south of Pell, the quest not yet asked | Accept the errand and read the signals on the stove in the galley hut |
+| `SHIP_SHORE` | Facing the mooring stump with the signals learned | Knock twice for the post to call the crew and start the fight |
 | `SHIP_REPORT` | The same place as the offer, the crew beaten and the quest selected | Talk to Pell: the thanks and the pay. The compass and the hut's stove are the finds |
 
 Maud's offer can be refused and stands, waits while the party is full, and brings her back as she

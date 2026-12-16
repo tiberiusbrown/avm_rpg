@@ -242,6 +242,10 @@ template <TilePos POS> struct FindReward;
 template <TilePos POS> void take_find(Dialog<POS>) {
     if(!player_just_interacted<POS>())
         return;
+    // A quest interaction at the same spot takes priority even if the party brought the item.
+    if constexpr(requires { FindReward<POS>::inspect(); })
+        if(FindReward<POS>::inspect())
+            return;
     if(equipment_owned(FindReward<POS>::ITEM)) {
         dialog_show(FindReward<POS>::EMPTY);
         return;

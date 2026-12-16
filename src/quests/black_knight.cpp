@@ -29,10 +29,9 @@ RPG_NOINLINE static void offer_to_travel() {
 RPG_NOINLINE static void thank_the_traveler() {
     game.set_flag(FLAG_KNIGHT_REPORTED);
     dialog::black_knight::reward();
-    if(equipment_acquire(ITEM_GUARDIAN_CREST)) {
-        sfx_play(SFX_CHEST_OPEN);
-        dialog_show(dialog::black_knight::guardian_crest());
-    }
+    equipment_acquire(ITEM_GUARDIAN_CREST);
+    sfx_play(SFX_CHEST_OPEN);
+    dialog::black_knight::guardian_crest();
     quest_award_reward(QUEST_BLACK_KNIGHT, KNIGHT_EXPERIENCE, KNIGHT_GOLD);
     story_show_rewards();
     dialog::black_knight::relief();

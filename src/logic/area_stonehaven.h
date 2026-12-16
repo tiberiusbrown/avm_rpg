@@ -147,11 +147,12 @@ template <> struct NpcContent<NPC_PELL> : Townsperson<NPC_PELL, 1, 16, 0> {
     static constexpr auto name = F("Pell");
 
     static void talk() {
-        if(game.get_flag(FLAG_SEAL_MAP_READ))
+        if(game.get_flag(FLAG_GIANT_DEFEATED))
+            ship_pell_talk();
+        else if(game.get_flag(FLAG_SEAL_MAP_READ))
             dialog::shorter_road::pell();
         else
             reader_of_marks_talk(NPC_PELL);
-        ship_pell_talk();
     }
 };
 

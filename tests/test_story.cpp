@@ -2,6 +2,7 @@
 #include "chunk.h"
 #include "dialog.h"
 #include "encounter.h"
+#include "journal.h"
 #include "logic/debug_start.h"
 #include "equipment.h"
 #include "logic/enemy_catalog.h"
@@ -3607,6 +3608,7 @@ static void black_knight() {
     // taking.
     look_at(ArmorStand);
     CHECK(spoke(dialog::black_knight::stand_plain));
+    CHECK(cached_tile(ArmorStand) == HOUSE_TILE_ARMOR_STAND);
     CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING));
     look_at(ArmoryRack);
     CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::armory_rack_wait()));
@@ -3634,7 +3636,17 @@ static void black_knight() {
           quest_selected() == QUEST_BLACK_KNIGHT && last_started == QUEST_BLACK_KNIGHT &&
           game.get_flag(FLAG_KNIGHT_STARTED));
     CHECK(!strcmp(quest_objective(QUEST_BLACK_KNIGHT), dialog::black_knight::objective_armory()));
-    CHECK(quest_map_marker(AREA_STONEHAVEN_INTERIORS, marker) && marker == ArmorStand);
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == GatehouseDoor);
+    CHECK(quest_exploration_marker(marker) && marker == ArmorStand);
+
+    // Scrolling the opening summary must reach its end, past byte 255.
+    QuestJournal quests;
+    JournalView view{quests};
+    auto summary = quest_summary(QUEST_BLACK_KNIGHT);
+    auto width = [](char const*, uint16_t from, uint16_t to) { return 3 * (to - from); };
+    view.line_count = journal_wrap(summary, width, view.starts, JOURNAL_SUMMARY_LINES);
+    CHECK(view.starts[view.line_count] == strlen(summary));
+
     talk(NPC_MAUD);
     CHECK(spoke(dialog::black_knight::waiting) && save_valid());
 
@@ -3661,6 +3673,7 @@ static void black_knight() {
     CHECK(spoke(dialog::black_knight::lost));
     CHECK(!game.get_flag(FLAG_KNIGHT_CLEAR) && !game.get_flag(FLAG_CUTSCENE_PENDING) &&
           !encounter_pending() && save_valid());
+    CHECK(cached_tile(ArmorStand) == HOUSE_TILE_ARMOR_STAND);
     CHECK(game.party.members[0].hp == party_max_hp(game.party.members[0]));
 
     // Again, and won: the scene of the armor's end follows the fight, the flag is the defeat bit,
@@ -3683,9 +3696,10 @@ static void black_knight() {
           game.party.members[0].experience == experience);
     CHECK(quest_status(QUEST_BLACK_KNIGHT) == QUEST_ACTIVE && !game.get_flag(FLAG_KNIGHT_REPORTED));
     CHECK(!strcmp(quest_objective(QUEST_BLACK_KNIGHT), dialog::black_knight::objective_report()));
-    CHECK(quest_map_marker(AREA_STONEHAVEN_INTERIORS, marker) && marker == MaudPost);
+    CHECK(quest_exploration_marker(marker) && marker == MaudPost);
     reload();
     CHECK(game.get_flag(FLAG_KNIGHT_CLEAR) && save_valid());
+    CHECK(cached_tile(ArmorStand) == HOUSE_TILE_WALL_STONE);
 
     // The stand gives up the sword once; the rack and the crate open; the yard's rack waits for the
     // relief.
@@ -3712,7 +3726,7 @@ static void black_knight() {
     CHECK(!equipment_owned(ITEM_GUARDIAN_CREST));
     talk(NPC_MAUD);
     CHECK(spoke(
-        dialog::black_knight::reward, [] { dialog_show(dialog::black_knight::guardian_crest()); },
+        dialog::black_knight::reward, dialog::black_knight::guardian_crest,
         dialog::black_knight::relief, dialog::black_knight::recruit_offer,
         dialog::black_knight::recruit_decline));
     CHECK(equipment_owned(ITEM_GUARDIAN_CREST) && game.get_flag(FLAG_KNIGHT_REPORTED) &&
@@ -3781,19 +3795,19 @@ static void black_knight() {
     CHECK(spoke(dialog::black_knight::thanks, dialog::black_knight::recruit_full));
     CHECK(!party_contains(NPC_MAUD) && at_site(NPC_MAUD, MaudPost));
 
-    // The report start: Maud has the thanks to give, and the crest comes with them for the one
-    // who asks no questions.
+    // Maud announces the reward even when the debug party already has the crest.
     begin_after_the_giant(DEBUG_START_KNIGHT_REPORT, AREA_STONEHAVEN_INTERIORS);
-    forget_garrick_things();
     CHECK(game.get_flag(FLAG_KNIGHT_CLEAR) && quest_status(QUEST_BLACK_KNIGHT) == QUEST_ACTIVE);
+    CHECK(equipment_get(game.party.members[1], SLOT_ARMOR) == ITEM_GUARDIAN_CREST);
     CHECK(story_cutscene_due() == CUTSCENE_NONE);
     answer_yes = false;
     talk(NPC_MAUD);
     CHECK(spoke(
-        dialog::black_knight::reward, [] { dialog_show(dialog::black_knight::guardian_crest()); },
+        dialog::black_knight::reward, dialog::black_knight::guardian_crest,
         dialog::black_knight::relief, dialog::black_knight::recruit_offer,
         dialog::black_knight::recruit_decline));
-    CHECK(equipment_owned(ITEM_GUARDIAN_CREST));
+    CHECK(equipment_owned(ITEM_GUARDIAN_CREST) &&
+          equipment_get(game.party.members[1], SLOT_ARMOR) == ITEM_GUARDIAN_CREST);
 
     // The challenge start stands before the stand, with the quest taken.
     begin_after_the_giant(DEBUG_START_KNIGHT_STAND, AREA_STONEHAVEN_INTERIORS);
@@ -3806,6 +3820,8 @@ static void black_knight() {
 // back by the backward clock or by a fight. Both pay the same.
 static void stolen_hour() {
     using namespace positions;
+    constexpr TilePos CLOCKS = ClockWallRegion.tile_at(1, 0);
+    static_assert(ClockmakerRoomsRegion.contains(CLOCKS));
     static_assert(enemy_defeated_flag_at(HOUR_SPAWN) == FLAG_HOUR_CLEAR);
     static_assert(BakerRoomsRegion.origin.area == AREA_STONEHAVEN_INTERIORS &&
                   ClockmakerRoomsRegion.origin.area == AREA_STONEHAVEN_INTERIORS);
@@ -3850,25 +3866,51 @@ static void stolen_hour() {
     CHECK(quest_status(QUEST_STOLEN_HOUR) == QUEST_ACTIVE &&
           quest_selected() == QUEST_STOLEN_HOUR && last_started == QUEST_STOLEN_HOUR &&
           game.get_flag(FLAG_HOUR_STARTED) && save_valid());
-    CHECK(!strcmp(quest_objective(QUEST_STOLEN_HOUR), dialog::stolen_hour::objective_clock()));
+    CHECK(!strcmp(quest_objective(QUEST_STOLEN_HOUR), dialog::stolen_hour::objective_bench()));
+    CHECK(quest_exploration_marker(marker) && marker == BakerExit);
     CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == ClockmakerDoor);
     CHECK(quest_map_marker(AREA_STONEHAVEN_INTERIORS, marker) && marker == CorinBench);
     stand(beside(HesperBakery, 0, 1), NORTH);
     talk(NPC_HESPER);
     CHECK(spoke(dialog::stolen_hour::hesper_frozen) && !game.get_flag(FLAG_CUTSCENE_PENDING));
 
-    // Corin on the east bank is shut out of his own shop until the traveler has been to the bakery,
-    // and waits afterward.
+    // A veteran already has the glass. The key is still there, and the marker moves onto the
+    // wall, even after leaving the room and reloading.
+    CHECK(equipment_acquire(ITEM_BALANCED_HOURGLASS));
+    look_at(CLOCKS);
+    CHECK(spoke(dialog::stolen_hour::wall_locked) && !game.get_flag(FLAG_HOUR_KEY));
+    CHECK(quest_exploration_marker(marker) && marker == CorinBench);
+    look_at(CorinBench);
+    CHECK(spoke(dialog::stolen_hour::key) && game.get_flag(FLAG_HOUR_KEY));
+    CHECK(quest_exploration_marker(marker) && marker == CLOCKS);
+    CHECK(!strcmp(quest_summary(QUEST_STOLEN_HOUR), dialog::stolen_hour::summary_key()));
+    CHECK(!strcmp(quest_objective(QUEST_STOLEN_HOUR), dialog::stolen_hour::objective_clock()));
+    reload();
+    CHECK(quest_exploration_marker(marker) && marker == CLOCKS);
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == ClockmakerDoor);
+    stand(beside(CorinBank, 0, 1), NORTH);
+    talk(NPC_CORIN);
+    CHECK(spoke(dialog::stolen_hour::corin_hint));
+    stand(beside(CLOCKS, 0, 1), NORTH);
+    CHECK(quest_exploration_marker(marker) && marker == CLOCKS);
+
+    // An older save with the hour already restored needs no key. The key alone needs the start.
     begin_after_the_giant(DEBUG_START_HOUR_REPORT, AREA_OUTDOOR);
+    game.clear_flag(FLAG_HOUR_KEY);
+    reload();
     CHECK(game.get_flag(FLAG_HOUR_CLEAR) && quest_status(QUEST_STOLEN_HOUR) == QUEST_ACTIVE);
+    CHECK(!strcmp(quest_objective(QUEST_STOLEN_HOUR), dialog::stolen_hour::objective_report()));
     game.clear_flag(FLAG_HOUR_CLEAR);
     game.clear_flag(FLAG_HOUR_STARTED);
-    quest_select(QUEST_NONE);
+    quest_deselect();
+    game.set_flag(FLAG_HOUR_KEY);
+    CHECK(!save_valid());
+    game.clear_flag(FLAG_HOUR_KEY);
     talk(NPC_CORIN);
-    CHECK(spoke(dialog::reader_of_marks::corin, dialog::stolen_hour::corin_locked));
+    CHECK(spoke(dialog::stolen_hour::corin_locked));
     game.set_flag(FLAG_HOUR_STARTED);
     talk(NPC_CORIN);
-    CHECK(spoke(dialog::reader_of_marks::corin, dialog::stolen_hour::corin_waiting));
+    CHECK(spoke(dialog::stolen_hour::corin_waiting));
     CHECK(!game.get_flag(FLAG_HOUR_REPORTED) && save_valid());
 
     // The clock wall. A wrong clock costs nothing, and a cancel leaves it as it was.
@@ -3876,18 +3918,22 @@ static void stolen_hour() {
     forget_garrick_things();
     CHECK(game.player_is_in_region(ClockmakerRoomsRegion));
     CHECK(quest_status(QUEST_STOLEN_HOUR) == QUEST_ACTIVE && !game.get_flag(FLAG_HOUR_CLEAR));
+    CHECK(game.get_flag(FLAG_HOUR_KEY) && quest_exploration_marker(marker) && marker == CLOCKS);
+    game.clear_flag(FLAG_HOUR_KEY);
+    look_at(CorinBench);
+    CHECK(spoke(dialog::stolen_hour::key) && game.get_flag(FLAG_HOUR_KEY));
     look_at(CorinBench);
     CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::hourglass_wait()));
     CHECK(!equipment_owned(ITEM_BALANCED_HOURGLASS));
     for(uint8_t choice :
         {(uint8_t)dialog::stolen_hour::WALL::FAST, (uint8_t)dialog::stolen_hour::WALL::SLOW}) {
         story_stub_set_choice(choice);
-        look_at({AREA_STONEHAVEN_INTERIORS, 192, 1});
+        look_at(CLOCKS);
         CHECK(spoke(dialog::stolen_hour::wall, dialog::stolen_hour::wall_wrong));
         CHECK(!game.get_flag(FLAG_HOUR_CLEAR) && !game.get_flag(FLAG_CUTSCENE_PENDING));
     }
     story_stub_set_choice((uint8_t)dialog::stolen_hour::WALL::CANCEL);
-    look_at({AREA_STONEHAVEN_INTERIORS, 192, 1});
+    look_at(CLOCKS);
     CHECK(spoke(dialog::stolen_hour::wall));
     CHECK(!game.get_flag(FLAG_HOUR_CLEAR) && !game.get_flag(FLAG_CUTSCENE_PENDING) && save_valid());
 
@@ -3895,7 +3941,7 @@ static void stolen_hour() {
     Game const at_wall = game;
     story_stub_set_choice((uint8_t)dialog::stolen_hour::WALL::BACKWARD);
     unsigned fought = story_stub_battles();
-    look_at({AREA_STONEHAVEN_INTERIORS, 192, 1});
+    look_at(CLOCKS);
     CHECK(spoke(dialog::stolen_hour::wall, dialog::stolen_hour::wall_right));
     CHECK(game.get_flag(FLAG_HOUR_CLEAR) && game.get_flag(FLAG_CUTSCENE_PENDING) &&
           story_cutscene_due() == CUTSCENE_HOUR_RESTORED);
@@ -3907,7 +3953,7 @@ static void stolen_hour() {
     CHECK(quest_status(QUEST_STOLEN_HOUR) == QUEST_ACTIVE &&
           !strcmp(quest_objective(QUEST_STOLEN_HOUR), dialog::stolen_hour::objective_report()));
     CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == CorinBank);
-    look_at({AREA_STONEHAVEN_INTERIORS, 192, 1});
+    look_at(CLOCKS);
     CHECK(spoke(dialog::stolen_hour::wall_done));
     // The glass on the bench and Corin's pendant wait the same way for either way of letting the
     // hour out.
@@ -3922,7 +3968,7 @@ static void stolen_hour() {
     story_stub_reset(BATTLE_VICTORY);
     reload();
     story_stub_set_choice((uint8_t)dialog::stolen_hour::WALL::SHAKE);
-    look_at({AREA_STONEHAVEN_INTERIORS, 192, 1});
+    look_at(CLOCKS);
     CHECK(spoke(dialog::stolen_hour::wall, dialog::stolen_hour::wall_shake));
     CHECK(!game.get_flag(FLAG_HOUR_CLEAR) && game.get_flag(FLAG_CUTSCENE_PENDING) &&
           story_cutscene_due() == CUTSCENE_HOUR_FIGHT);
@@ -3956,22 +4002,22 @@ static void stolen_hour() {
     game.gold = 10;
     answer_yes = true;
     talk(NPC_HESPER);
-    CHECK(spoke(dialog::reader_of_marks::hesper, dialog::stolen_hour::hesper_clear,
-                dialog::stolen_hour::cleaver_offer, dialog::stolen_hour::cleaver_short));
+    CHECK(spoke(dialog::stolen_hour::hesper_clear, dialog::stolen_hour::cleaver_offer,
+                dialog::stolen_hour::cleaver_short));
     CHECK(game.gold == 10 && !equipment_owned(ITEM_CLEAVER_AXE));
     answer_yes = false;
     game.gold = 100;
     talk(NPC_HESPER);
-    CHECK(spoke(dialog::reader_of_marks::hesper, dialog::stolen_hour::hesper_clear,
-                dialog::stolen_hour::cleaver_offer, dialog::stolen_hour::cleaver_declined));
+    CHECK(spoke(dialog::stolen_hour::hesper_clear, dialog::stolen_hour::cleaver_offer,
+                dialog::stolen_hour::cleaver_declined));
     CHECK(game.gold == 100 && !equipment_owned(ITEM_CLEAVER_AXE));
     answer_yes = true;
     talk(NPC_HESPER);
-    CHECK(spoke(dialog::reader_of_marks::hesper, dialog::stolen_hour::hesper_clear,
-                dialog::stolen_hour::cleaver_offer, dialog::stolen_hour::cleaver_sold));
+    CHECK(spoke(dialog::stolen_hour::hesper_clear, dialog::stolen_hour::cleaver_offer,
+                dialog::stolen_hour::cleaver_sold));
     CHECK(game.gold == 64 && equipment_owned(ITEM_CLEAVER_AXE) && save_valid());
     talk(NPC_HESPER);
-    CHECK(spoke(dialog::reader_of_marks::hesper) && game.gold == 64);
+    CHECK(spoke(dialog::stolen_hour::hesper_thanks) && game.gold == 64);
 
     // Corin's report: the pendant and the pay, once.
     uint8_t const experience = game.party.members[0].experience;
@@ -3979,7 +4025,7 @@ static void stolen_hour() {
     stand(beside(CorinBank, 0, 1), NORTH);
     quiet_frames(30);
     talk(NPC_CORIN);
-    CHECK(spoke(dialog::reader_of_marks::corin, dialog::stolen_hour::corin_report,
+    CHECK(spoke(dialog::stolen_hour::corin_report,
                 [] { dialog_show(dialog::stolen_hour::dawn_pendant()); }));
     CHECK(equipment_owned(ITEM_DAWN_PENDANT) && game.get_flag(FLAG_HOUR_REPORTED) &&
           game.gold == 72);
@@ -3987,14 +4033,12 @@ static void stolen_hour() {
           last_completed == QUEST_STOLEN_HOUR && last_experience == 10 && last_gold == 8 &&
           game.party.members[0].experience != experience);
     talk(NPC_CORIN);
-    CHECK(spoke(dialog::reader_of_marks::corin, dialog::stolen_hour::corin_thanks) &&
-          game.gold == 72);
+    CHECK(spoke(dialog::stolen_hour::corin_thanks) && game.gold == 72);
     CHECK(save_valid());
 }
 
-// The Ghost Ship: Pell has a letter for a traveler who has beaten the giant, the headland's shore
-// is fogged for a traveler who has taken it, and the crew's fight ends in a farewell. The chests
-// along the headland path are for any traveler.
+// The Ghost Ship: the cook's signals lead to the mail call on the headland. Only the right
+// signal starts the fight. The chests along the path are for any traveler.
 static void ghost_ship() {
     using namespace positions;
     static_assert(enemy_defeated_flag_at(SHIP_SPAWN) == FLAG_SHIP_CLEAR);
@@ -4023,10 +4067,14 @@ static void ghost_ship() {
     answer_yes = false;
     for(unsigned i = 0; i < 2; ++i) {
         talk(NPC_PELL);
-        CHECK(spoke(dialog::shorter_road::pell, dialog::ghost_ship::letter, dialog::ghost_ship::ask,
+        CHECK(spoke(dialog::ghost_ship::letter, dialog::ghost_ship::ask,
                     dialog::ghost_ship::decline));
         CHECK(quest_status(QUEST_GHOST_SHIP) == QUEST_NOT_STARTED && save_valid());
     }
+
+    game.set_flag(FLAG_SHIP_SIGNAL);
+    CHECK(!save_valid());
+    game.clear_flag(FLAG_SHIP_SIGNAL);
 
     // The shore is only a shore until the quest is taken, and the finds wait for the crew.
     stand(ShipSite);
@@ -4042,27 +4090,58 @@ static void ghost_ship() {
     answer_yes = true;
     stand(beside(PellStreet, 0, 1), NORTH);
     talk(NPC_PELL);
-    CHECK(spoke(dialog::shorter_road::pell, dialog::ghost_ship::letter, dialog::ghost_ship::ask,
-                dialog::ghost_ship::accept));
+    CHECK(spoke(dialog::ghost_ship::letter, dialog::ghost_ship::ask, dialog::ghost_ship::accept));
     CHECK(quest_status(QUEST_GHOST_SHIP) == QUEST_ACTIVE && quest_selected() == QUEST_GHOST_SHIP &&
           last_started == QUEST_GHOST_SHIP && game.get_flag(FLAG_SHIP_STARTED));
-    CHECK(!strcmp(quest_objective(QUEST_GHOST_SHIP), dialog::ghost_ship::objective_headland()));
-    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == ShipSite);
+    CHECK(!strcmp(quest_objective(QUEST_GHOST_SHIP), dialog::ghost_ship::objective_stove()));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == HutDoor);
+    CHECK(quest_map_marker(AREA_VILLAGE_INTERIORS, marker) && marker == HutStove);
     talk(NPC_PELL);
-    CHECK(spoke(dialog::shorter_road::pell, dialog::ghost_ship::waiting) && save_valid());
+    CHECK(spoke(dialog::ghost_ship::waiting) && save_valid());
 
-    // The path from the road leads on foot to the fog, which closes in at the shore's edge and not
-    // before it.
+    // Visiting the shore early gives directions. The stove keeps the clue until the fight.
+    look_at(ShipCompass);
+    CHECK(spoke(dialog::ghost_ship::signal_needed) && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    stand(beside(HutStove, 0, 1), NORTH);
+    CHECK(quest_exploration_marker(marker) && marker == HutStove);
+    look_at(HutStove);
+    CHECK(spoke(dialog::ghost_ship::stove) && game.get_flag(FLAG_SHIP_SIGNAL));
+    CHECK(!equipment_owned(ITEM_HEARTH_EMBER) && !equipment_owned(ITEM_LUNAR_DIAL));
+    CHECK(quest_exploration_marker(marker) && marker == HutExit);
+    reload();
+    look_at(HutStove);
+    CHECK(spoke(dialog::ghost_ship::stove));
+    CHECK(!strcmp(quest_summary(QUEST_GHOST_SHIP), dialog::ghost_ship::summary_signal()));
+    CHECK(!strcmp(quest_objective(QUEST_GHOST_SHIP), dialog::ghost_ship::objective_headland()));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == ShipCompass);
+    talk(NPC_PELL);
+    CHECK(spoke(dialog::ghost_ship::reminder));
+    using Signal = dialog::ghost_ship::SIGNAL;
+    for(auto signal : {Signal::ONE, Signal::THREE, Signal::CANCEL}) {
+        story_stub_set_choice((uint8_t)signal);
+        look_at(ShipCompass);
+        if(signal == Signal::CANCEL)
+            CHECK(spoke(dialog::ghost_ship::signal));
+        else
+            CHECK(spoke(dialog::ghost_ship::signal, signal == Signal::ONE
+                                                        ? dialog::ghost_ship::water
+                                                        : dialog::ghost_ship::danger));
+        CHECK(!game.get_flag(FLAG_SHIP_CLEAR) && !game.get_flag(FLAG_CUTSCENE_PENDING));
+        CHECK(!encounter_pending() && save_valid());
+    }
+
+    // The debug start is in reach of the stump, with the signal known.
     begin_after_the_giant(DEBUG_START_SHIP_SHORE, AREA_OUTDOOR);
     forget_garrick_things();
-    CHECK(quest_status(QUEST_GHOST_SHIP) == QUEST_ACTIVE && !game.get_flag(FLAG_SHIP_CLEAR));
-    CHECK(!game.player_is_in_region(ShipRegion) && game.player.facing == EAST);
+    CHECK(game.get_flag(FLAG_SHIP_SIGNAL) && quest_status(QUEST_GHOST_SHIP) == QUEST_ACTIVE);
+    CHECK(game.player_is_in_region(ShipRegion) && game.player.facing == EAST);
+    CHECK(quest_exploration_marker(marker) && marker == ShipCompass);
     quiet_frames(10);
     CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING));
-    for(unsigned i = 0; i < 4 * TILE && !game.player_is_in_region(ShipRegion); ++i)
-        game_update(BTN_RIGHT);
-    CHECK(game.player_is_in_region(ShipRegion));
-    frame();
+    story_stub_set_choice((uint8_t)Signal::TWO);
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(spoke(dialog::ghost_ship::signal));
     CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_SHIP);
     CHECK(!game.get_flag(FLAG_SHIP_CLEAR) && !encounter_pending());
 
@@ -4106,15 +4185,18 @@ static void ghost_ship() {
     stand(beside(PellStreet, 0, 1), NORTH);
     quiet_frames(30);
     talk(NPC_PELL);
-    CHECK(spoke(dialog::shorter_road::pell, dialog::ghost_ship::report));
+    CHECK(spoke(dialog::ghost_ship::report));
     CHECK(game.get_flag(FLAG_SHIP_REPORTED) && quest_status(QUEST_GHOST_SHIP) == QUEST_COMPLETED &&
           last_completed == QUEST_GHOST_SHIP && last_experience == 20 && last_gold == 15 &&
           game.gold == gold + 15 && save_valid());
     talk(NPC_PELL);
-    CHECK(spoke(dialog::shorter_road::pell, dialog::ghost_ship::thanks) && game.gold == gold + 15);
+    CHECK(spoke(dialog::ghost_ship::thanks) && game.gold == gold + 15);
 
-    // The report start has the fight won, and Pell's reply waits.
+    // Older saves with the fight won can still report.
     begin_after_the_giant(DEBUG_START_SHIP_REPORT, AREA_OUTDOOR);
+    game.clear_flag(FLAG_SHIP_SIGNAL);
+    reload();
+    CHECK(!strcmp(quest_objective(QUEST_GHOST_SHIP), dialog::ghost_ship::objective_report()));
     CHECK(game.get_flag(FLAG_SHIP_CLEAR) && quest_status(QUEST_GHOST_SHIP) == QUEST_ACTIVE);
     CHECK(game.player_is_on_tile(beside(PellStreet, 0, 1)) &&
           story_cutscene_due() == CUTSCENE_NONE);
@@ -6943,10 +7025,7 @@ static void reader_of_marks() {
     // Lowen, after his words about the marks, mentions the orchard and asks whether the traveler
     // will see to it. The traveler says no here, and the search goes on as it did.
     answer_yes = false;
-    // Corin, after his words about the marks, says that every clock in his shop has stopped.
     auto heard = [](Neighbor const& neighbor) {
-        if(neighbor.id == NPC_CORIN)
-            return spoke(neighbor.beat, dialog::stolen_hour::corin_locked);
         if(neighbor.id != NPC_LOWEN)
             return spoke(neighbor.beat);
         return spoke(neighbor.beat, dialog::briar_queen::rumor, dialog::briar_queen::rumor_decline);

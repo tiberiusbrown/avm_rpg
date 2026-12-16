@@ -2,69 +2,90 @@
 The Stolen Hour
 
 # summary_start
-Hesper's bakery was frozen in the middle of a word, with her loaf hanging in the air above the oven. Something small ran out past me with an hourglass. Corin, the clockmaker, will know what it was, and his shop is open now.
+Hesper froze in the middle of a shout. A little thief ran off with her hourglass and left floury tracks to Corin's shop, southeast of the bakery. I'll start at the workbench on the left.
+
+# summary_key
+I found a clock key and Corin's notes on time imps. The imp is trying to undo the last hour. I should watch which way the hands move on the three clocks on the north wall.
 
 # summary_clear
-The imp's hour is back where it belongs, and the bakery is ticking again. I should tell Corin.
+I freed the hour from Corin's clocks. The hourglass landed on his bench. I should tell Corin what happened. He's by the river on Stonehaven's east bank.
 
 # summary_done
-Corin has his hourglass back, and I have his thanks and a pendant. Hesper is baking again, and she has a cleaver axe if I want one.
+Hesper caught her loaf, and Corin gave me a Dawn Pendant. He said I could keep the hourglass on his bench. Hesper has a cleaver axe for sale at the bakery.
+
+# objective_bench
+Check Corin's workbench
 
 # objective_clock
-Search the clockmaker's shop
+Examine the north wall clocks
 
 # objective_report
-Tell Corin the hour is back
+Find Corin on the east bank
 
 # dawn_pendant
-You received a Dawn Pendant!
+You got the Dawn Pendant!
 
 ## frozen_entry
-ALDEN: Hesper? Your loaf is stuck in the air.
+HESPER: Thi—
+
+ALDEN: Hesper? How's that loaf staying up there?
 
 ## imp_runs
-ALDEN: Something small just ran past me with an hourglass. It was out the door before I could grab it.
+ALDEN: Hey! Come back with that hourglass!
 
-ALDEN: Corin keeps the town's clocks. If anyone knows what that was, he does.
+ALDEN: It ran toward Corin's clock shop, southeast of here. I'll check his workbench for more of those floury prints.
 
 ## fight_cousin
-ALDEN: That's the imp, and it brought a cousin.
+ALDEN: There's the hourglass on the bench! And now there are two of you?
 
 ## hesper_finish
-HESPER: —EF!
+HESPER: —ef!
+
+HESPER: Oh! Nearly dropped the bread.
 
 ## oven_stopped
-SYSTEM: The coals under the oven glow without flickering, and a loaf hangs in the air above them. Nothing in the shop is moving.
+SYSTEM: A loaf hangs over the oven. Even the sparks above the coals are still.
 
 ## oven_lit
-SYSTEM: The oven is warm and the whole shop smells like bread.
+SYSTEM: A fresh loaf is browning in the oven.
 
 ## hesper_frozen
-SYSTEM: Hesper's mouth is open on a word that never finished. She isn't breathing, and her loaf is still hanging in the air.
+SYSTEM: Hesper's lips are still forming the first half of a word.
+
+## key
+SYSTEM: Tiny footprints cross a page of Corin's notebook. A brass clock key holds the page down.
+
+SYSTEM: "A time imp can hide a stolen hour inside a clock. Watch the hands. The imp will try to undo the last hour."
+
+ALDEN: The prints go right up the north wall. I'll take the key and try it on those clocks.
+
+## wall_locked
+SYSTEM: The three clock cases are locked. Floury prints lead back to the workbench on the left.
 
 ## wall
-SYSTEM?: Three clocks hang side by side on the wall, and each one is wrong in its own way. Which do you open?
+SYSTEM?: The clocks start ticking as you raise the key. Which one will you open?
 - fast: The fast clock
 - slow: The slow clock
 - backward: The backward clock
 - shake: Shake the wall
 
 ## wall_wrong
-SYSTEM: The clock is full of gears and nothing else. Somewhere in the wall, a tiny giggle fades out.
+SYSTEM: The gears turn forward behind the dial. A giggle comes from another clock.
 
 ## wall_right
-SYSTEM: The backward clock ticks forward once, then back twice, and something inside it squeaks. A small door pops open and a glass hourglass rolls out onto the bench.
+SYSTEM: You turn the key. The hands spring forward an hour, and the hourglass tumbles onto the bench.
 
 ## wall_shake
-SYSTEM: You grab the wall and shake it. The clocks swing, and the wall shakes back.
+SYSTEM: The clocks swing on their hooks. Something inside bangs back.
 
 ## wall_done
-SYSTEM: The clocks tick along together, all three of them right for the first time in a week.
+SYSTEM: All three clocks tick in time.
 
 ## hesper_clear
-HESPER: Thief! That's the word I was saying. I'd been saving it for hours.
+HESPER: I was just shouting for someone to catch that thief. How did you get back so fast?
 
-HESPER: It's a good oven and a better loaf. I'm going to enjoy both.
+## hesper_thanks
+HESPER: I keep a closer eye on the bread now. And on the door.
 
 ## cleaver_offer
 HESPER?: My grandfather's cleaver axe is hanging on the wall, and I only ever use it on kindling. Would you like it for 36 G?
@@ -79,17 +100,22 @@ HESPER: The cleaver axe costs 36 G.
 HESPER: It'll be on the wall when you want it.
 
 ## corin_locked
-CORIN: Every clock in my shop stopped at once this morning, and not one of them agrees on the time. I'd be in there now, but the door won't open.
+CORIN: I lent Hesper an hourglass for timing her bread. Now every clock in my shop has stopped, and I can't get the door open.
 
 ## corin_waiting
-CORIN: A stolen hour is hiding in one of my clocks. If I know them, it's the one that runs backward, so it can sit on the hour it took.
+ALDEN: Something stole Hesper's hourglass. It ran right into your shop.
 
-CORIN: The shop's open now. Careful with the hands on the big one. They're sharp.
+CORIN: A time imp! I've dealt with one before. My notes and a key to the clocks are on the workbench on the left.
+
+## corin_hint
+CORIN: Watch the hands on the north wall. Even a slow clock runs forward. A time imp needs to go the other way.
 
 ## corin_report
-CORIN: The ticking is back. I could weep, if I weren't busy checking all the rest.
+ALDEN: I got the hour back. Your clocks are ticking again.
 
-CORIN: It was a time imp. They steal an hour and sit on it like a hen on an egg. Take this pendant. It was in the window the day I opened, and it's been waiting for someone who wasn't late.
+CORIN: I heard them strike one from here. And Hesper just shouted so loud I heard her across the river!
+
+CORIN: The hourglass is yours. I'll make her another. Take this pendant too, for getting her out of trouble.
 
 ## corin_thanks
-CORIN: The clocks haven't been wrong since. I check them every hour, which is the right amount of times.
+CORIN: Hesper came by with a warm loaf this morning. She says it only took a minute.

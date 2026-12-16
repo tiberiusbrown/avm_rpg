@@ -25,7 +25,7 @@ constexpr TilePos at_stand(int8_t dx, int8_t dy) {
     return {from.area, (uint8_t)(from.x + dx), (uint8_t)(from.y + dy)};
 }
 
-// The armor in front of its stand, the traveler before it and Maud to one side.
+// The traveler before the stand, and Maud to one side.
 void stand_in_niche() {
     cutscene_place(MAUD, MAUD_ROW, at_stand(2, 2), WEST);
     cutscene_place(ALDEN, ALDEN_ROW, at_stand(0, 2), NORTH);
@@ -36,6 +36,7 @@ void stand_in_niche() {
 bool cutscene_knight() {
     cutscene_set_scene(at_stand(1, 2));
     stand_in_niche();
+    cutscene_place(KNIGHT, KNIGHT_ROW, positions::ArmorStand, SOUTH);
     if(!cutscene_fade_in(5) || !cutscene_wait(14))
         return false;
 
@@ -44,9 +45,9 @@ bool cutscene_knight() {
     cutscene_effect(EFFECT, CUTSCENE_EFFECT_SWIRL, at_stand(0, 1), 36);
     if(!cutscene_wait(30))
         return false;
-    cutscene_place(KNIGHT, KNIGHT_ROW, at_stand(0, 1), SOUTH, CUTSCENE_ARRIVE_BLINK);
+    cutscene_walk(KNIGHT, at_stand(0, 1), 1);
     sfx_play(SFX_CHAIN_RATTLE);
-    if(!cutscene_wait(CUTSCENE_ARRIVAL_FRAMES))
+    if(!cutscene_wait_actors())
         return false;
 
     // It bows to the traveler, once, the way a duelist does, and rises.

@@ -204,9 +204,9 @@ header and sources.
   cell.
 - **Link each room to its door.** Put a point named `<House>Exit` on the room's
   `EDGE_TOP_EXIT`, with the handler `leave_house`, and a rectangle named `<House>Rooms` over
-  its floor. The outdoor door carries a point named `<House>Door` with the handler
-  `enter_house`. Add `{door, exit, <House>RoomsRegion}` to `HOUSE_LINKS` in
-  `src/logic/area_village.h`.
+  its floor and any wall tiles that serve as quest marker targets. The outdoor door carries a
+  point named `<House>Door` with the handler `enter_house`. Add `{door, exit, <House>RoomsRegion}`
+  to `HOUSE_LINKS` in `src/logic/area_village.h`.
 - **Entering and leaving.** `enter_house` runs when the player faces the door and presses
   A. It moves the player to the floor cell above the exit, facing north. `leave_house`
   runs when the player walks onto the exit. It moves the player to the cell below the
@@ -389,6 +389,8 @@ Rules for houses:
   counters, stoves, barrels and crates that fill their cells.
 - **Tall furniture belongs in the wall row.** `BOOKCASE`, `CUPBOARD`, `WARDROBE` and the
   fireplaces stand against the north wall and take no floor space.
+- The gatehouse `ArmorStand` uses a solid stone wall tile. Its tile handler shows `ARMOR_STAND`
+  (`0x81`) until the armor is beaten.
 - **Leave plain wall between decorations.** Two or three decorated cells in a wall of six
   is enough. Put a `SCONCE`, a window or a lit fireplace in every room.
 - **Long tables and counters run left to right.** A table is `TABLE_LEFT`, any number of

@@ -1051,7 +1051,7 @@
   <tile id="129">
     <properties>
       <property name="runtime_id" type="int" value="129" />
-      <property name="symbol" type="string" value="ATLAS_81" />
+      <property name="symbol" type="string" value="ARMOR_STAND" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>

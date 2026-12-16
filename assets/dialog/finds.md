@@ -142,13 +142,13 @@ The practice rack holds wooden swords and a note about returning them.
 The practice rack is chained shut. A tag reads: "Relief only. Back soon, Maud."
 
 # hourglass_found
-The clockmaker's bench has a small glass on it with the sand running evenly in both directions. You found a Balanced Hourglass!
+Sand runs evenly in both directions through the glass on Corin's bench. You found a Balanced Hourglass!
 
 # hourglass_empty
-The bench is covered in springs, screws and tiny brass tweezers. A pale ring marks where something small used to sit.
+The bench is covered in springs, screws, and tiny brass tweezers. A pale ring marks where something small used to sit.
 
 # hourglass_wait
-The bench is bare except for a ring of dust where something small should be. Whatever Corin keeps here is out of his reach.
+Corin's notebook is open to a sketch of three clocks. "A time imp tries to undo the last hour. Watch which way the hands turn."
 
 # lunar_dial_found
 A brass compass sits on the mooring stump with its needle pointing at the sky. You found a Lunar Dial!
@@ -166,7 +166,7 @@ The old stove still holds a single coal that glows without any fuel. You found a
 The old stove is warm and smells of tar and stew.
 
 # hearth_ember_wait
-The stove is cold, and the ashes are damp. Somebody left in a hurry and meant to come back.
+The stove is cold. A thick layer of soot covers the door.
 
 # foreman_crate_found
 The crate in the corner is stenciled with a foreman's mark and a note: "Return after the shift." The shift is long over. Under a coil of rope lies a short axe with a stained grip. You found a Rage Axe!

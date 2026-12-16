@@ -155,9 +155,9 @@ current goal beneath the quest title. Its footer shows the tracking action when 
 centered quest status, and Back, in that order. Chevron icons appear when more entries or summary
 lines are available.
 
-The summary is wrapped once, when the quest opens. The wrap records line offsets into the summary
-in program memory, and it keeps at most `JOURNAL_SUMMARY_LINES` lines. Nothing is copied, so the
-Journal has no text buffer. Measurement and drawing use small chunks on the stack.
+The summary is wrapped once, when the quest opens. The wrap records 16-bit line offsets into the
+summary in program memory, and it keeps at most `JOURNAL_SUMMARY_LINES` lines. Measurement and
+drawing use small chunks on the stack.
 The native tests check the wrap with a fixed-width stand-in font, which
 confirms that lines fit their width and that no text is lost. The device suite opens the Journal
 with a listed quest, opens its detail view, captures it for review, and checks that the view

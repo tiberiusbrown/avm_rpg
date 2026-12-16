@@ -703,13 +703,6 @@ struct MapOperation_seal_exit {
         Handler<POS, STAGE>{}.seal_exit();
     }
 };
-struct MapOperation_ship_fog {
-    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
-        handler_impl::implemented_ship_fog<POS, STAGE>();
-    template <TilePos POS, HandlerStage STAGE> static void run() {
-        Handler<POS, STAGE>{}.ship_fog();
-    }
-};
 struct MapOperation_shop_counter {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_shop_counter<POS, STAGE>();
@@ -977,31 +970,6 @@ template <> struct MapHandlers<1> {
     MapSite<positions::ScholarDoor, MapOperation_enter_house>,
     MapSite<positions::ScriptoriumDoor, MapOperation_enter_house>,
     MapSite<positions::ShepherdDoor, MapOperation_show_message>,
-    MapSite<positions::ShipRegion.tile_at(0, 0), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(1, 0), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(2, 0), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(3, 0), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(4, 0), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(0, 1), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(1, 1), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(2, 1), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(3, 1), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(4, 1), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(0, 2), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(1, 2), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(2, 2), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(3, 2), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(4, 2), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(0, 3), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(1, 3), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(2, 3), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(3, 3), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(4, 3), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(0, 4), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(1, 4), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(2, 4), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(3, 4), MapOperation_ship_fog>,
-    MapSite<positions::ShipRegion.tile_at(4, 4), MapOperation_ship_fog>,
     MapSite<positions::ShipCompass, MapOperation_take_find>,
     MapSite<positions::ShopDoor, MapOperation_enter_house>,
     MapSite<positions::ShopSign, MapOperation_show_message>,

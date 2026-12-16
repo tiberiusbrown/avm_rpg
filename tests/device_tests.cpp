@@ -4825,6 +4825,7 @@ static void verify_gatehouse_scenes(Device& d, fs::path const& out) {
     d.advance(0, 1600000);
     require(!pending(), "a scene began before the traveler had shaken the wall");
     Game shaken = d.state();
+    shaken.flags.set_flag(FLAG_HOUR_KEY);
     shaken.flags.set_flag(FLAG_CUTSCENE_PENDING);
     d.set_state(shaken);
     d.measure_frames();
@@ -4841,20 +4842,25 @@ static void verify_gatehouse_scenes(Device& d, fs::path const& out) {
             "the fight did not return to the world with the hour out");
     d.capture(out / "hour-after.pgm");
 
-    // The headland: the shore's fog starts the scene, with nobody having set it pending.
+    // On the headland, call for the mail at the stump. Just approaching it is safe.
     leave_house(d, positions::ClockmakerExit);
     Game coast = d.state();
     coast.flags.set_flag(FLAG_SHIP_STARTED);
+    coast.flags.set_flag(FLAG_SHIP_SIGNAL);
     coast.npcs = {};
     d.set_state(coast);
-    constexpr TilePos SHORE = positions::ShipRegion.origin;
-    place_player(d, {SHORE.area, (uint8_t)(SHORE.x - 6), (uint8_t)(SHORE.y + 2)}, EAST);
+    constexpr TilePos STUMP = positions::ShipCompass;
+    place_player(d, {STUMP.area, (uint8_t)(STUMP.x - 1), STUMP.y}, EAST);
     d.advance(0, 1600000);
-    require(!pending(), "the fog came in before the traveler reached the shore");
+    require(!pending(), "the fog came in before the signal");
     d.measure_frames();
-    for(unsigned i = 0; i < 6 * TILE && !pending(); ++i)
-        d.frame(BTN_RIGHT);
-    require(pending(), "the shore's fog did not start the scene");
+    d.tap(BTN_A);
+    read_to_question(d);
+    require(d.prompt() == DIALOG_OPTIONS, "the stump did not offer the signals");
+    d.capture(out / "ship-signal.pgm");
+    d.tap(BTN_DOWN);
+    d.tap(BTN_A);
+    require(pending(), "the mail signal did not summon the crew");
     play_scene(
         d, [&] { return d.battle_address() || !pending(); }, "the fog's scene did not end",
         out / "scenes" / "ship");

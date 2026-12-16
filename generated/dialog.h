@@ -217,9 +217,6 @@ DIALOG_BEAT constexpr char const PROGMEM* objective_armory() {
 DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
     return F("Tell Maud the armor is beaten");
 }
-DIALOG_BEAT constexpr char const PROGMEM* guardian_crest() {
-    return F("You received a Guardian Crest!");
-}
 DIALOG_BEAT void greeting();
 DIALOG_BEAT void shield();
 DIALOG_BEAT bool ask();
@@ -233,6 +230,7 @@ DIALOG_BEAT void bow();
 DIALOG_BEAT void lost();
 DIALOG_BEAT void victory();
 DIALOG_BEAT void reward();
+DIALOG_BEAT void guardian_crest();
 DIALOG_BEAT void relief();
 DIALOG_BEAT bool recruit_offer();
 DIALOG_BEAT void recruit_join();
@@ -815,16 +813,16 @@ DIALOG_BEAT constexpr char const PROGMEM* yard_rack_wait() {
     return F("The practice rack is chained shut. A tag reads: \"Relief only. Back soon, Maud.\"");
 }
 DIALOG_BEAT constexpr char const PROGMEM* hourglass_found() {
-    return F("The clockmaker's bench has a small glass on it with the sand running evenly in "
-             "both directions. You found a Balanced Hourglass!");
+    return F("Sand runs evenly in both directions through the glass on Corin's bench. You found "
+             "a Balanced Hourglass!");
 }
 DIALOG_BEAT constexpr char const PROGMEM* hourglass_empty() {
-    return F("The bench is covered in springs, screws and tiny brass tweezers. A pale ring marks "
-             "where something small used to sit.");
+    return F("The bench is covered in springs, screws, and tiny brass tweezers. A pale ring "
+             "marks where something small used to sit.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* hourglass_wait() {
-    return F("The bench is bare except for a ring of dust where something small should be. "
-             "Whatever Corin keeps here is out of his reach.");
+    return F("Corin's notebook is open to a sketch of three clocks. \"A time imp tries to undo "
+             "the last hour. Watch which way the hands turn.\"");
 }
 DIALOG_BEAT constexpr char const PROGMEM* lunar_dial_found() {
     return F("A brass compass sits on the mooring stump with its needle pointing at the sky. You "
@@ -845,8 +843,7 @@ DIALOG_BEAT constexpr char const PROGMEM* hearth_ember_empty() {
     return F("The old stove is warm and smells of tar and stew.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* hearth_ember_wait() {
-    return F("The stove is cold, and the ashes are damp. Somebody left in a hurry and meant to "
-             "come back.");
+    return F("The stove is cold. A thick layer of soot covers the door.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* foreman_crate_found() {
     return F("The crate in the corner is stenciled with a foreman's mark and a note: \"Return "
@@ -866,31 +863,47 @@ DIALOG_BEAT constexpr char const PROGMEM* title() {
     return F("The Ghost Ship");
 }
 DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
-    return F("Pell showed me a letter from the captain of a ship that sank off the headland. It "
-             "was all moaning and no commas, and the crew wants something settled on the shore. "
-             "I said I'd go.");
+    return F("Pell got a letter from a captain who went down with his ship. The crew still "
+             "guards the mail. I need their signal. It's scratched on the stove in the hut on "
+             "the headland path, east of the road past the bridge.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_signal() {
+    return F("I found the crew's signals under the soot. One knock for water, two for mail, "
+             "three for danger. I'll follow the path east and knock on the mooring stump by the "
+             "flag. The fog may turn the crew against me.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* summary_clear() {
-    return F("The ghost crew has gone into the mist, and the captain tipped his hat. I should "
-             "tell Pell.");
+    return F("The captain handed me his crew's last letters before they disappeared into the "
+             "mist. I promised to get them home. Pell is on the market street in Stonehaven.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
-    return F("Pell has the captain's reply, and the crew is at rest. The hut by the headland "
-             "path was their galley, and its stove is warm again.");
+    return F("I brought the letters to Pell. He's delivering them to the families himself. The "
+             "captain left his compass on the stump, and the stove in the galley is warm again.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_stove() {
+    return F("Check the galley stove");
 }
 DIALOG_BEAT constexpr char const PROGMEM* objective_headland() {
-    return F("Reach the headland shore");
+    return F("Knock on the mooring stump");
 }
 DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
-    return F("Tell Pell the crew is at rest");
+    return F("Bring the letters to Pell");
 }
 DIALOG_BEAT void letter();
 DIALOG_BEAT bool ask();
 DIALOG_BEAT void accept();
 DIALOG_BEAT void decline();
 DIALOG_BEAT void waiting();
+DIALOG_BEAT void reminder();
+DIALOG_BEAT void stove();
+DIALOG_BEAT void signal_needed();
+enum class SIGNAL : uint8_t { ONE, TWO, THREE, CANCEL = 255 };
+DIALOG_BEAT SIGNAL signal();
+DIALOG_BEAT void water();
+DIALOG_BEAT void danger();
 DIALOG_BEAT void shore();
-DIALOG_BEAT void shore_toll();
+DIALOG_BEAT void attack();
+DIALOG_BEAT void handover();
 DIALOG_BEAT void farewell();
 DIALOG_BEAT void report();
 DIALOG_BEAT void thanks();
@@ -1944,26 +1957,34 @@ DIALOG_BEAT constexpr char const PROGMEM* title() {
     return F("The Stolen Hour");
 }
 DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
-    return F("Hesper's bakery was frozen in the middle of a word, with her loaf hanging in the "
-             "air above the oven. Something small ran out past me with an hourglass. Corin, the "
-             "clockmaker, will know what it was, and his shop is open now.");
+    return F("Hesper froze in the middle of a shout. A little thief ran off with her hourglass "
+             "and left floury tracks to Corin's shop, southeast of the bakery. I'll start at the "
+             "workbench on the left.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_key() {
+    return F("I found a clock key and Corin's notes on time imps. The imp is trying to undo the "
+             "last hour. I should watch which way the hands move on the three clocks on the "
+             "north wall.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* summary_clear() {
-    return F("The imp's hour is back where it belongs, and the bakery is ticking again. I should "
-             "tell Corin.");
+    return F("I freed the hour from Corin's clocks. The hourglass landed on his bench. I should "
+             "tell Corin what happened. He's by the river on Stonehaven's east bank.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
-    return F("Corin has his hourglass back, and I have his thanks and a pendant. Hesper is "
-             "baking again, and she has a cleaver axe if I want one.");
+    return F("Hesper caught her loaf, and Corin gave me a Dawn Pendant. He said I could keep the "
+             "hourglass on his bench. Hesper has a cleaver axe for sale at the bakery.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_bench() {
+    return F("Check Corin's workbench");
 }
 DIALOG_BEAT constexpr char const PROGMEM* objective_clock() {
-    return F("Search the clockmaker's shop");
+    return F("Examine the north wall clocks");
 }
 DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
-    return F("Tell Corin the hour is back");
+    return F("Find Corin on the east bank");
 }
 DIALOG_BEAT constexpr char const PROGMEM* dawn_pendant() {
-    return F("You received a Dawn Pendant!");
+    return F("You got the Dawn Pendant!");
 }
 DIALOG_BEAT void frozen_entry();
 DIALOG_BEAT void imp_runs();
@@ -1972,6 +1993,8 @@ DIALOG_BEAT void hesper_finish();
 DIALOG_BEAT void oven_stopped();
 DIALOG_BEAT void oven_lit();
 DIALOG_BEAT void hesper_frozen();
+DIALOG_BEAT void key();
+DIALOG_BEAT void wall_locked();
 enum class WALL : uint8_t { FAST, SLOW, BACKWARD, SHAKE, CANCEL = 255 };
 DIALOG_BEAT WALL wall();
 DIALOG_BEAT void wall_wrong();
@@ -1979,12 +2002,14 @@ DIALOG_BEAT void wall_right();
 DIALOG_BEAT void wall_shake();
 DIALOG_BEAT void wall_done();
 DIALOG_BEAT void hesper_clear();
+DIALOG_BEAT void hesper_thanks();
 DIALOG_BEAT bool cleaver_offer();
 DIALOG_BEAT void cleaver_sold();
 DIALOG_BEAT void cleaver_short();
 DIALOG_BEAT void cleaver_declined();
 DIALOG_BEAT void corin_locked();
 DIALOG_BEAT void corin_waiting();
+DIALOG_BEAT void corin_hint();
 DIALOG_BEAT void corin_report();
 DIALOG_BEAT void corin_thanks();
 

@@ -11,7 +11,7 @@ inline constexpr uint8_t JOURNAL_WIDTH = 128;
 inline constexpr uint8_t JOURNAL_ROWS = 4;
 inline constexpr uint8_t JOURNAL_DETAIL_LINES = 4;
 inline constexpr uint8_t JOURNAL_TEXT_WIDTH = 110;
-// Summaries longer than this many lines are truncated. Native tests check the shipped summaries.
+// Summaries longer than this many lines are truncated.
 inline constexpr uint8_t JOURNAL_SUMMARY_LINES = 10;
 
 struct JournalView {
@@ -22,12 +22,12 @@ struct JournalView {
     QUEST_ID open = QUEST_NONE;
     uint8_t scroll = 0; // first visible summary line
     uint8_t line_count = 0;
-    uint8_t starts[JOURNAL_SUMMARY_LINES + 1]{};
+    uint16_t starts[JOURNAL_SUMMARY_LINES + 1]{};
 };
 
 // The Journal's summaries wrap at JOURNAL_TEXT_WIDTH. See text_wrap.
 template <typename RangeWidth>
-uint8_t journal_wrap(char const PROGMEM* text, RangeWidth range_width, uint8_t* starts,
+uint8_t journal_wrap(char const PROGMEM* text, RangeWidth range_width, uint16_t* starts,
                      uint8_t capacity) {
     return text_wrap(text, JOURNAL_TEXT_WIDTH, range_width, starts, capacity);
 }

@@ -87,7 +87,12 @@ template <TilePos POS> void gatehouse_door(Dialog<POS>) {
         dialog_show(dialog::signs::gatehouse_closed());
 }
 
-// The armor's niche.
+// The armor waits in the wall niche until the bout is won.
+template <TilePos POS> void black_knight_stand(Tiles<POS>) {
+    if(!game.get_flag(FLAG_KNIGHT_CLEAR))
+        set_tile<POS>(HOUSE_TILE_ARMOR_STAND);
+}
+
 template <TilePos POS> void black_knight_stand(Dialog<POS>) {
     if(player_just_interacted<POS>())
         ::black_knight_stand();

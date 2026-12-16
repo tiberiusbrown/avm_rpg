@@ -5,7 +5,6 @@
 #include "area_village.h" // The outdoor area's tables.
 #include "container_rewards.h"
 #include "dialog.h"
-#include "encounter.h"
 #include "enemy_spawn.h"
 #include "mechanisms.h"
 #include "story.h"
@@ -46,16 +45,6 @@ using HeadlandEnemies = TypeList<EnemySpawn<positions::ShipSite, &BATTLE_SHIP, 2
 
 namespace handler_impl {
 
-// A traveler who has taken the errand and comes down to the shore finds the fog closing in. The map
-// puts this where dialog handlers already run, so that no walk elsewhere pays for it. The world is
-// refreshed once more between the scene and the fight that it starts, with the traveler still in the
-// region, and the scene must not ask for itself again then.
-template <TilePos POS> void ship_fog(Dialog<POS>) {
-    if(game.get_flag(FLAG_SHIP_STARTED) && !game.get_flag(FLAG_SHIP_CLEAR) && !encounter_pending() &&
-       game.player_is_in_region(positions::ShipRegion))
-        game.set_flag(FLAG_CUTSCENE_PENDING);
-}
-
 template <>
 struct ChestReward<positions::LookoutChest> : ContainerReward<0, ItemReward{ITEM_CRAG_BOW}> {
     static constexpr auto MESSAGE = dialog::chests::lookout();
@@ -66,32 +55,28 @@ struct ChestReward<positions::FarChest> : ContainerReward<0, ItemReward{ITEM_HER
     static constexpr auto MESSAGE = dialog::chests::hermit();
 };
 
-// The compass lies on the mooring stump where the crew's ship came ashore, and cannot be reached
-// while the crew is still there.
+// The crew's signals and the mail call precede the two equipment finds.
 template <> struct FindReward<positions::ShipCompass> : ItemFind<ITEM_LUNAR_DIAL> {
     static constexpr auto MESSAGE = dialog::finds::lunar_dial_found();
     static constexpr auto EMPTY = dialog::finds::lunar_dial_empty();
 
-    static bool claim() {
-        if(!game.get_flag(FLAG_SHIP_CLEAR)) {
-            dialog_show(dialog::finds::lunar_dial_wait());
+    static bool inspect() {
+        if(game.get_flag(FLAG_SHIP_CLEAR))
             return false;
-        }
-        return ItemFind::claim();
+        ship_stump();
+        return true;
     }
 };
 
-// The hut's stove is cold until the crew has gone.
 template <> struct FindReward<positions::HutStove> : ItemFind<ITEM_HEARTH_EMBER> {
     static constexpr auto MESSAGE = dialog::finds::hearth_ember_found();
     static constexpr auto EMPTY = dialog::finds::hearth_ember_empty();
 
-    static bool claim() {
-        if(!game.get_flag(FLAG_SHIP_CLEAR)) {
-            dialog_show(dialog::finds::hearth_ember_wait());
+    static bool inspect() {
+        if(game.get_flag(FLAG_SHIP_CLEAR))
             return false;
-        }
-        return ItemFind::claim();
+        ship_stove();
+        return true;
     }
 };
 

@@ -3,7 +3,6 @@
 #include "dialog.h"
 #include "equipment.h"
 #include "logic/story.h"
-#include "map_positions.h"
 #include "sfx.h"
 
 static constexpr uint8_t HOUR_EXPERIENCE = 10, HOUR_GOLD = 8;
@@ -12,8 +11,6 @@ static constexpr uint8_t CLEAVER_PRICE = 36;
 // Hesper's cleaver axe is for sale once her oven is going again, and the offer stands until it is
 // bought.
 RPG_NOINLINE static void cleaver_offer() {
-    if(equipment_owned(ITEM_CLEAVER_AXE))
-        return;
     if(!dialog::stolen_hour::cleaver_offer())
         return dialog::stolen_hour::cleaver_declined();
     if(game.gold < CLEAVER_PRICE)
@@ -35,9 +32,9 @@ void hour_hesper_talk() {
     } else if(!game.get_flag(FLAG_HOUR_CLEAR)) {
         dialog::stolen_hour::hesper_frozen();
     } else {
-        reader_of_marks_talk(NPC_HESPER);
-        if(!equipment_owned(ITEM_CLEAVER_AXE))
-            dialog::stolen_hour::hesper_clear();
+        if(equipment_owned(ITEM_CLEAVER_AXE))
+            return dialog::stolen_hour::hesper_thanks();
+        dialog::stolen_hour::hesper_clear();
         cleaver_offer();
     }
 }
@@ -55,11 +52,14 @@ RPG_NOINLINE static void thank_the_traveler() {
 }
 
 void hour_corin_talk() {
-    reader_of_marks_talk(NPC_CORIN);
-    if(game.get_flag(FLAG_HOUR_REPORTED))
+    if(!game.get_flag(FLAG_GIANT_DEFEATED))
+        reader_of_marks_talk(NPC_CORIN);
+    else if(game.get_flag(FLAG_HOUR_REPORTED))
         dialog::stolen_hour::corin_thanks();
     else if(game.get_flag(FLAG_HOUR_CLEAR))
         thank_the_traveler();
+    else if(game.get_flag(FLAG_HOUR_KEY))
+        dialog::stolen_hour::corin_hint();
     else if(game.get_flag(FLAG_HOUR_STARTED))
         dialog::stolen_hour::corin_waiting();
     else
@@ -71,6 +71,16 @@ void hour_scene_played() {
     quest_start(QUEST_STOLEN_HOUR);
 }
 
+void hour_bench() {
+    if(game.get_flag(FLAG_HOUR_STARTED) && !game.get_flag(FLAG_HOUR_KEY)) {
+        game.set_flag(FLAG_HOUR_KEY);
+        sfx_play(SFX_CHEST_OPEN);
+        dialog::stolen_hour::key();
+    } else {
+        dialog_show(dialog::finds::hourglass_wait());
+    }
+}
+
 // The wall of clocks in the clockmaker's shop. The hour is in the clock that runs backward. A wrong
 // clock costs nothing, and the wall may be shaken for a fight. Either way the hour is let out, and
 // the scene that follows shows the bakery start again.
@@ -79,6 +89,8 @@ void hour_clock_wall() {
         dialog::stolen_hour::wall_done();
         return;
     }
+    if(!game.get_flag(FLAG_HOUR_KEY))
+        return dialog::stolen_hour::wall_locked();
     switch(dialog::stolen_hour::wall()) {
         case dialog::stolen_hour::WALL::BACKWARD:
             dialog::stolen_hour::wall_right();

@@ -148,9 +148,9 @@ means no identity.
 | `NPC_JOSS` | 47 | Fixed character, wandering 16 pixels up and down, sprite row 7 | `JossRoad`, on the road in from the gate of Stonehaven. Names Edda (§2.11) |
 | `NPC_HESPER` | 48 | Fixed character, standing, sprite row 12 | `HesperStreet`, east along the same road, until `FLAG_GIANT_DEFEATED`, and `HesperBakery`, at her oven, from then on. Names Edda before the giant falls; after it, begins The Stolen Hour and sells the Cleaver Axe (§2.26) |
 | `NPC_LOWEN` | 49 | Fixed character, wandering 16 pixels across, sprite row 3 | `LowenStreet`, in the market street. Names Edda |
-| `NPC_PELL` | 50 | Fixed character, wandering 16 pixels across, sprite row 1 | `PellStreet`, in the market street. Names Odile. Once the giant has fallen, gives The Ghost Ship (§2.27) |
+| `NPC_PELL` | 50 | Fixed character, wandering 16 pixels across, sprite row 1 | `PellStreet`, in the market street. Names Odile before the seal map and discusses the bridge afterward. Once the giant has fallen, gives The Ghost Ship (§2.27) |
 | `NPC_DARA` | 51 | Fixed character, wandering 16 pixels up and down, sprite row 13 | `DaraBank`, on the west bank of the river, until `FLAG_KNIGHT_REPORTED`, and `DaraGate`, in the gate hall of the gatehouse, from then on. Names Edda (§2.11); at the gate she says `dara_gate` instead (§2.25) |
-| `NPC_CORIN` | 52 | Fixed character, wandering 16 pixels up and down, sprite row 10 | `CorinBank`, on the east bank of the river. Names Edda; shut out of his own shop until the bakery's scene has played, and thanks the traveler for the hour (§2.26) |
+| `NPC_CORIN` | 52 | Fixed character, wandering 16 pixels up and down, sprite row 10 | `CorinBank`, on the east bank of the river. Names Edda before the giant falls, then gives advice about the clocks and thanks the traveler for the hour (§2.26) |
 | `NPC_IVEN` | 53 | Fixed character, standing, sprite row 2, portrait [2, 3] | `IvenOffice` in the tollkeeper's office. Keeps the key (§2.13) |
 | `NPC_TAMSIN` | 54 | Fixed, sprite row 12, portrait [6, 1] | Work yard, west bank, then boatwright's (§2.15) |
 | `NPC_SELLA` | 55 | Fixed, sprite row 14, portrait [14, 2] | Lake path, then old mine (§2.14) |
@@ -377,15 +377,21 @@ The world flag indices are for save format 50.
 | 398 | `FLAG_KNIGHT_CLEAR` | Win the bout against spawn 61, the armor: this is its defeat bit | Requires `KNIGHT_STARTED`. Plays the scene after the bout, leaves the armor's sword on its stand, opens the armory's finds and lets `party_recruit` take Maud |
 | 399 | `FLAG_KNIGHT_REPORTED` | Maud thanks the traveler | Requires `KNIGHT_CLEAR`. Completes §2.25, puts Dara at the gate, opens the yard's rack and the draught at Alys's counter |
 | 400–415 | `FLAG_MAUD_RECORD_FIRST` + 0–15 | `party_dismiss`; cleared by `party_recruit` | Maud's level, perk ranks and experience while out of the party (§5.1). She may join once `KNIGHT_CLEAR` is set, and offers once `KNIGHT_REPORTED` is |
-| 416 | `FLAG_HOUR_STARTED` | The scene in the bakery has played (`quest_start`) | Starts §2.26. Opens the clockmaker's door and lets Corin say that he is waiting |
+| 416 | `FLAG_HOUR_STARTED` | The scene in the bakery has played (`quest_start`) | Starts §2.26. Opens the clockmaker's door and makes the clock key available |
 | 417 | `FLAG_HOUR_CLEAR` | The wall of clocks lets the hour out by the backward clock, or the imps' fight (spawn 62) is won: this is its defeat bit | Requires `HOUR_STARTED`. Lights the bakery's oven, frees Hesper and lets her sell the cleaver, lets the glass on Corin's bench be taken and lets him pay |
 | 418 | `FLAG_HOUR_REPORTED` | Corin thanks the traveler | Requires `HOUR_CLEAR`. Completes §2.26 |
-| 419 | `FLAG_SHIP_STARTED` | Say yes to Pell (`quest_start`) | Starts §2.27. Lets the fog close in on the shore |
-| 420 | `FLAG_SHIP_CLEAR` | Win the fight against spawn 63, the ghost captain and his crew: this is its defeat bit | Requires `SHIP_STARTED`. Plays the farewell and lets the compass and the hut's stove be taken |
-| 421 | `FLAG_SHIP_REPORTED` | Pell thanks the traveler | Requires `SHIP_CLEAR`. Completes §2.27 |
+| 419 | `FLAG_SHIP_STARTED` | Say yes to Pell (`quest_start`) | Starts §2.27. Makes the signals on the galley stove readable |
+| 420 | `FLAG_SHIP_CLEAR` | Win the fight against spawn 63, the ghost captain and his crew: this is its defeat bit | Requires `SHIP_STARTED`. Plays the handover and farewell, supplies the letters for Pell, and unlocks the compass and stove finds |
+| 421 | `FLAG_SHIP_REPORTED` | Pell takes the letters | Requires `SHIP_CLEAR`. Completes §2.27 |
+| 422 | `FLAG_HOUR_KEY` | Inspect `CorinBench` during §2.26 before `HOUR_CLEAR` | Requires `HOUR_STARTED`. Enables the choices at `ClockWallRegion` |
+| 423 | `FLAG_SHIP_SIGNAL` | Inspect `HutStove` during §2.27 before `SHIP_CLEAR` | Requires `SHIP_STARTED`. Enables the knocks at `ShipCompass` |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 146`,
-`FLAG_ENEMY_LATE_FIRST = 172`, and `FLAG_COUNT = 422`. The flag set occupies 53 bytes.
+`FLAG_ENEMY_LATE_FIRST = 172`, and `FLAG_COUNT = 424`. The flag set occupies 53 bytes.
+Bits 422 and 423 use the last two previously zero bits of the 350-byte version 50 save.
+Earlier saves at this size resume active investigations at the bench or stove. A `CLEAR` or
+`REPORTED` save keeps its progress even when the corresponding clue bit is absent. Earlier
+builds reject saves with either bit set.
 `FlagSet::read_bits` and `write_bits` (runs of up to 16 flags, such as the companion records) work on
 whole bytes: a call costs the same at any width, where a call of `get_flag` for each bit cost about
 1,400 guest cycles a bit and put the load of a save past the transition budget. Bits past the end of
@@ -1430,10 +1436,11 @@ gatehouse (`stonehaven_doors_open()` is `FLAG_GIANT_DEFEATED`; before it the doo
 (§6.6) on the house boards, an actorless encounter (spawn 61, §6.3), and may be tried as often as
 the traveler likes.
 
-The gatehouse is `GatehouseRoomsRegion` (149, 2 of the Stonehaven interiors, 9×7). Maud stands at
-`MaudPost` (155, 6), `ArmorStand` (153, 1) is the armor's niche, `ArmoryRack` (150, 1) the rack
-beside it, `ArmoryCrate` (156, 3) the crate of lost property, and `GateYardRack` (150, 4) the
-practice rack in the yard of the hall.
+The gatehouse is `GatehouseRoomsRegion` (149, 1 of the Stonehaven interiors, 9×8), including the
+north wall. Maud stands at `MaudPost` (155, 6). `ArmorStand` (153, 1) shows the suit of armor in
+the north wall until `KNIGHT_CLEAR`. `ArmoryRack` (150, 1) is the rack beside it, `ArmoryCrate`
+(156, 3) is the crate of lost property, and `GateYardRack` (150, 4) is the practice rack in the yard
+of the hall.
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
@@ -1445,7 +1452,7 @@ practice rack in the yard of the hall.
 | The scene after | `CUTSCENE_KNIGHT_DOWN`, due while `FLAG_CUTSCENE_PENDING` is set after `KNIGHT_CLEAR` | It plays from the black of the battle: the visor lifts, a wisp of blue fire rises out of the armor and goes out, and the armor is quiet (`victory`) |
 | The sword | A facing `ArmorStand` after `KNIGHT_CLEAR` | `ITEM_DUELISTS_RAPIER`, once, with the chest sound and `armor_blade_found`; then `armor_blade_empty` |
 | The armory | A facing `ArmoryRack` or `ArmoryCrate` | Before `KNIGHT_CLEAR`: `armory_rack_wait` or `lost_crate_wait`, and nothing is taken. After it: `ITEM_VANGUARD_LANCE` and `ITEM_TURNSHOE` (Iven's left boot, in the crate marked "Lost property") |
-| Maud's thanks | Talk to Maud after `KNIGHT_CLEAR`, before `KNIGHT_REPORTED` | Set `FLAG_KNIGHT_REPORTED`; `reward`; `ITEM_GUARDIAN_CREST` with the chest sound and `guardian_crest`; the reward, whose panels show as soon as she has spoken; `relief`; then the offer below |
+| Maud's thanks | Talk to Maud after `KNIGHT_CLEAR`, before `KNIGHT_REPORTED` | Set `FLAG_KNIGHT_REPORTED`; `reward`; grant `ITEM_GUARDIAN_CREST` with the chest sound and the `guardian_crest` system box, including if the debug party already has the crest; show the XP and gold panels; play `relief` and the offer below |
 | The yard | A facing `GateYardRack` | Before `KNIGHT_REPORTED`: `yard_rack_wait`. After it: `ITEM_SPARRING_MACE` (the relief has come, and the rack is unchained) |
 | The offer | On every conversation after `KNIGHT_REPORTED` | `thanks` on the later ones, then `recruit_offer` and a yes/no choice. Yes, with a place free: `recruit_join` and `party_recruit(NPC_MAUD)`. No: `recruit_decline`. With all four places taken: `recruit_full`, which tells the traveler that she is at the gatehouse. Either way the offer repeats |
 | Dara at the gate | `FLAG_KNIGHT_REPORTED` | `NPC_DARA` leaves `DaraBank` for `DaraGate` (156, 7) in the gate hall, wandering 16 pixels up and down, and says `dara_gate` in place of her words about the marks (§2.11). The same flag places her |
@@ -1453,7 +1460,8 @@ practice rack in the yard of the hall.
 
 - **Objectives:** "Answer the armor's challenge" (`objective_armory`), then
   "Tell Maud the armor is beaten".
-- **Marker:** `GatehouseDoor` outdoors, then `ArmorStand` until `KNIGHT_CLEAR`, then Maud at `MaudPost`.
+- **Marker:** `GatehouseDoor` outdoors, then `ArmorStand` on the north wall until `KNIGHT_CLEAR`,
+  then Maud at `MaudPost`.
 - **Reward:** 18 XP per party member and 12 G, once, the Guardian Crest at Maud's thanks, and the
   Duelist's Rapier, the Vanguard Lance, the Turnshoe and the Sparring Mace as finds (§7.18).
 - **Invariants:** `KNIGHT_REPORTED => KNIGHT_CLEAR => KNIGHT_STARTED`. A load rejects a save that
@@ -1471,52 +1479,44 @@ practice rack in the yard of the hall.
 ### 2.26 `QUEST_STOLEN_HOUR` — The Stolen Hour
 
 Logic: `src/quests/stolen_hour.cpp`, `src/logic/stolen_hour.h`, `src/logic/cutscene_hour.cpp`; words:
-`assets/dialog/stolen_hour.md`. Givers: Hesper, the baker, and Corin, the clockmaker. Her oven has
-been stopped in the middle of a word, with a loaf in the air above its coals, since a small imp took
-the hour out of it; Corin is locked out of his shop. No creature speaks. The giant's fall opens the
-baker's door (`BakerDoor` (92, 111), `baker_closed` before it), and `FLAG_HOUR_STARTED` opens the
-clockmaker's (`ClockmakerDoor` (107, 118), `clockmaker_closed` before it, §7.16). Hesper keeps the
-street at `HesperStreet` until the giant falls and her oven at `HesperBakery` (173, 2) after it. She
-stands, so that she can stand caught in the middle of a word.
-
-The bakery is `BakerRoomsRegion` (169, 2 of the Stonehaven interiors, 8×4) and the clockmaker's shop
-`ClockmakerRoomsRegion` (189, 2, 8×4), with `CorinBench` (190, 3) and the wall of clocks
-`ClockWallRegion` (191–193, 1). Corin waits at `CorinBank`, on the east bank.
+`assets/dialog/stolen_hour.md`. Hesper keeps to `HesperStreet` until `FLAG_GIANT_DEFEATED`.
+Afterward `BakerDoor` (92, 111) opens and she stands at `HesperBakery` (173, 2).
+`ClockmakerDoor` (107, 118) opens with `FLAG_HOUR_STARTED` (§7.16). The bakery occupies
+`BakerRoomsRegion` (169, 2, 8×4) in the Stonehaven interiors. `ClockmakerRoomsRegion`
+(189, 1, 8×5) includes the shop's floor and north wall. Corin stays at `CorinBank` on the east bank.
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| The oven | A facing `BakeryOven` (172, 2) | `oven_stopped` while the hour is out, `oven_lit` after `HOUR_CLEAR`. The oven's tile is `HOUSE_TILE_OVEN_STOPPED` before and `HOUSE_TILE_FIREPLACE_LIT` after (a tile-stage handler) |
-| The scene | Talk to Hesper after the giant, before `HOUR_STARTED` | Sets `FLAG_CUTSCENE_PENDING` and says nothing. `CUTSCENE_HOUR` shows the bakery as the traveler finds it (`frozen_entry`), a small imp that runs out past the traveler (`imp_runs`), and the traveler's follow-up. `hour_scene_played` starts the quest (`FLAG_HOUR_STARTED`) and offers tracking (§1.5) |
-| Hesper frozen | Talk to Hesper after `HOUR_STARTED`, before `HOUR_CLEAR` | `hesper_frozen` |
-| Corin's door | Talk to Corin | His usual beat (§2.11), then `corin_locked` before `HOUR_STARTED` and `corin_waiting` after it, before `HOUR_CLEAR` |
-| The wall of clocks | A facing the wall, before `HOUR_CLEAR` | `wall` offers three clocks and a shake: the fast clock and the slow clock (`wall_wrong`: nothing changes), the clock that runs backward (`wall_right`) and shaking the wall (`wall_shake`). Cancel leaves the wall as it was. After `HOUR_CLEAR`: `wall_done` |
-| The backward clock | The clock that runs backward | Sets `FLAG_HOUR_CLEAR` and `FLAG_CUTSCENE_PENDING`. No fight |
-| The shaken wall | Shake | Sets `FLAG_CUTSCENE_PENDING` only. `CUTSCENE_HOUR_FIGHT` shows the imp's cousin falling out of the clocks (`fight_cousin`) and starts spawn 62 (`encounter_contact`): two goblins on the store's board. Victory sets `FLAG_HOUR_CLEAR` (the defeat bit of spawn 62) and `FLAG_CUTSCENE_PENDING`. A defeat sets nothing: the wall is shaken again |
-| The hour is out | `CUTSCENE_HOUR_RESTORED`, due while `FLAG_CUTSCENE_PENDING` is set after `HOUR_CLEAR` and the traveler stands in the clockmaker's shop | The bakery starts again from black: Hesper finishes her word (`hesper_finish`). The same scene follows either way of letting the hour out |
-| The glass | A facing `CorinBench` | Before `HOUR_CLEAR`: `hourglass_wait`. After it: `ITEM_BALANCED_HOURGLASS` (Corin's spare), once; then `hourglass_empty` |
-| Hesper's cleaver | Talk to Hesper after `HOUR_CLEAR` | Her usual beat (§2.11), `hesper_clear` while `ITEM_CLEAVER_AXE` is not owned, and `cleaver_offer`, a yes/no choice. Yes with 36 G or more: pay, receive the axe, the price sound and `cleaver_sold`. Yes with less: `cleaver_short`. No: `cleaver_declined`. The offer repeats until the axe is bought |
-| Corin's thanks | Talk to Corin after `HOUR_CLEAR`, before `HOUR_REPORTED` | Set `FLAG_HOUR_REPORTED`; `corin_report`; `ITEM_DAWN_PENDANT` with the chest sound and `dawn_pendant`; the reward, whose panels show as soon as he has spoken. Later: `corin_thanks` |
+| Oven | A facing `BakeryOven` (172, 2) | `oven_stopped` and `HOUSE_TILE_OVEN_STOPPED` until `HOUR_CLEAR`, then `oven_lit` and `HOUSE_TILE_FIREPLACE_LIT` |
+| Start | Talk to Hesper after the giant falls, before `HOUR_STARTED` | Set `FLAG_CUTSCENE_PENDING` for `CUTSCENE_HOUR` (`frozen_entry`, `imp_runs`). Playing or skipping calls `hour_scene_played`, which starts the quest and offers tracking (§1.5). Repeated talks give `hesper_frozen` until `HOUR_CLEAR` |
+| Advice | Talk to Corin before `HOUR_CLEAR` | §2.11 before the giant falls. Afterward `corin_locked` until the bakery scene, `corin_waiting` until the key, then `corin_hint`. Advice is optional |
+| Key | A facing `CorinBench` (190, 3) after `HOUR_STARTED`, before `HOUR_CLEAR` | Set `FLAG_HOUR_KEY`, play the chest sound, and show `key`. Subsequent inspections repeat the clue (`hourglass_wait`). The key works even if the party owns `ITEM_BALANCED_HOURGLASS` |
+| Clocks | A facing any tile of `ClockWallRegion` (191–193, 1) | Before the key, `wall_locked` directs the player to the bench. With the key, `wall` offers three clocks and a shake. Fast and slow give `wall_wrong`. Neither a wrong answer nor cancel changes anything. After `HOUR_CLEAR`, show `wall_done` |
+| Backward clock | Pick backward | `wall_right` sets `FLAG_HOUR_CLEAR` and `FLAG_CUTSCENE_PENDING` without a fight |
+| Shaken wall | Pick shake | `wall_shake` sets `FLAG_CUTSCENE_PENDING` for `CUTSCENE_HOUR_FIGHT` (`fight_cousin`). Playing or skipping starts spawn 62, two goblins on the store board. Only victory sets `FLAG_HOUR_CLEAR` (its defeat bit) and queues the restoring scene |
+| Restoration | Pending scene in the shop after `HOUR_CLEAR` | `CUTSCENE_HOUR_RESTORED` shows Hesper finishing her word (`hesper_finish`) on either route |
+| Hourglass | A facing `CorinBench` after `HOUR_CLEAR` | `ITEM_BALANCED_HOURGLASS` once, then `hourglass_empty` |
+| Cleaver | Talk to Hesper after `HOUR_CLEAR` | `hesper_clear` and `cleaver_offer` until the party owns `ITEM_CLEAVER_AXE`. Yes with 36 G or more buys it for 36 G with the price sound and `cleaver_sold`. Otherwise `cleaver_short` for insufficient funds or `cleaver_declined` for no. Once owned, `hesper_thanks` |
+| Report | Talk to Corin after `HOUR_CLEAR`, before `HOUR_REPORTED` | Set `FLAG_HOUR_REPORTED`, play `corin_report`, grant `ITEM_DAWN_PENDANT` with the chest sound and `dawn_pendant` on acquisition, and show reward panels. Later, `corin_thanks` |
 
-- **Objectives:** "Search the clockmaker's shop" (`objective_clock`), then "Tell
-  Corin the hour is back".
-- **Marker:** `ClockmakerDoor` outdoors, `CorinBench` inside the Stonehaven rooms until
-  `HOUR_CLEAR`, then Corin at `CorinBank`.
+- **Objectives and markers.** `objective_bench` points to `CorinBench`, then `objective_clock`
+  points to the middle wall clock at `ClockWallRegion.tile_at(1, 0)`. Both point to
+  `ClockmakerDoor` outdoors. After `HOUR_CLEAR`, `objective_report` tracks Corin at `CorinBank`.
 - **Reward:** 10 XP per party member and 8 G, once, the Dawn Pendant at Corin's thanks, the Balanced
   Hourglass as a find and the Cleaver Axe for 36 G (§4.4, §7.18).
-- **Invariants:** `HOUR_REPORTED => HOUR_CLEAR => HOUR_STARTED`. A load rejects a save that
-  violates either.
+- **Invariants.** `HOUR_REPORTED => HOUR_CLEAR => HOUR_STARTED` and `HOUR_KEY => HOUR_STARTED`.
+  The key is a quest fact independent of equipment. Earlier cleared saves remain valid (§1).
 - **Both ways out.** The riddle and the fight give the same restoring scene, and everything after it
   is the same: the glass, the cleaver, the pendant and the pay (tested in `stolen_hour`).
 - **Debug starts:** `DEBUG_START_HOUR_BAKERY` (in the bakery, facing Hesper, who has not asked),
-  `HOUR_CLOCKS` (before the clockmaker's wall, the quest taken) and `HOUR_REPORT` (on the east bank,
+  `HOUR_CLOCKS` (at the wall with the key) and `HOUR_REPORT` (on the east bank,
   facing Corin, with the hour restored), each with the veteran party.
 
 ### 2.27 `QUEST_GHOST_SHIP` — The Ghost Ship
 
 Logic: `src/quests/ghost_ship.cpp`, `src/logic/headland.h`, `src/logic/cutscene_ship.cpp`; words:
-`assets/dialog/ghost_ship.md`. Giver: Pell, the ferryman who carries the post, who has a letter from
-a ship's captain lost on the headland east of the road. The ghost captain never speaks: the scenes
-show what he does, and he holds out a hand for the toll that his letter spoke of.
+`assets/dialog/ghost_ship.md`. Pell carries the post in Stonehaven. He needs a carrier to collect
+the lost crew's letters. The captain and crew never speak.
 
 The headland lies east of the road past the bridge, in `AREA_OUTDOOR`. A path leads from the road to
 `HutDoor` (97, 39), a hut that the lost crew used for a galley (its room `HutRoomsRegion` shares the
@@ -1527,32 +1527,32 @@ place `ShipSite` (120, 41) and the captain's compass on the mooring stump `ShipC
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Pell's ask | Talk to Pell after `FLAG_GIANT_DEFEATED`, before `SHIP_STARTED` | His usual beat (§2.11, or `shorter_road::pell` once the seal map is read), then `letter` and `ask`, a yes/no choice. Yes: `accept`, and `quest_start` sets `FLAG_SHIP_STARTED` and offers tracking (§1.5). No: `decline`, and the ask repeats. Before the giant falls he says only his usual words |
-| Waiting | Talk to Pell after the start, before `SHIP_CLEAR` | `waiting` |
-| The fog | The traveler in `ShipRegion` after `SHIP_STARTED`, before `SHIP_CLEAR`, with no encounter pending | `ship_fog`, a dialog-stage handler on the shore, sets `FLAG_CUTSCENE_PENDING` |
-| The scene | `CUTSCENE_SHIP` | The fog closes in, the ghost captain and two skeletons of his crew come out of it, and the captain holds out a hand (`shore`, `shore_toll`). It ends as the fight begins (`encounter_contact`, spawn 63) |
-| The fight | The scene has played | A ghost and two skeletons on the meadow and riverbank boards. Victory sets `FLAG_SHIP_CLEAR` (the defeat bit of spawn 63) and `FLAG_CUTSCENE_PENDING`. A defeat sets nothing: the fog closes in again |
-| The farewell | `CUTSCENE_SHIP_FAREWELL`, due while `FLAG_CUTSCENE_PENDING` is set after `SHIP_CLEAR` | It plays from the black of the battle: the crew trudge off into the mist, and the captain tips his hat to the traveler before he goes (`farewell`) |
-| The finds | A facing `ShipCompass` or `HutStove` | Before `SHIP_CLEAR`: `lunar_dial_wait` or `hearth_ember_wait`, and nothing is taken. After it: `ITEM_LUNAR_DIAL` and `ITEM_HEARTH_EMBER`, each once |
-| The chests | A facing `LookoutChest` or `FarChest` | `ITEM_CRAG_BOW` and `ITEM_HERMITS_COIN`, for any traveler, with no quest and no gold (§7.18) |
-| Pell's thanks | Talk to Pell after `SHIP_CLEAR`, before `SHIP_REPORTED` | Set `FLAG_SHIP_REPORTED`; `report`; the reward, whose panels show as soon as he has spoken. Later: `thanks` |
+| Offer | Talk to Pell before `SHIP_STARTED` | Before the giant falls, §2.11 or `shorter_road::pell` after `FLAG_SEAL_MAP_READ`. After the giant falls, `letter` and `ask`. No plays `decline` and leaves the offer open. Yes plays `accept`, sets `FLAG_SHIP_STARTED` through `quest_start`, and offers tracking (§1.5) |
+| Reminder | Talk to Pell during the investigation | `waiting` before `SHIP_SIGNAL`, then `reminder` until `SHIP_CLEAR` |
+| Galley | A facing `HutStove` before `SHIP_CLEAR` | `hearth_ember_wait` before acceptance. Afterward `stove` sets `FLAG_SHIP_SIGNAL` and shows the code on every inspection |
+| Mooring stump | A facing `ShipCompass` before `SHIP_CLEAR` | `lunar_dial_wait` before acceptance, then `signal_needed` until the clue is read. With the clue and no encounter pending, `signal` offers three knocks. One gives `water`, three give `danger`, and B cancels. All leave the signal available |
+| Mail call | Two knocks | Play two step sounds and set `FLAG_CUTSCENE_PENDING`. Entering `ShipRegion` alone is safe. `CUTSCENE_SHIP` shows the crew advancing through the fog (`shore`, `attack`). Playing or skipping starts spawn 63 |
+| Fight | Spawn 63 | A ghost and two skeletons on the meadow and riverbank boards. Only victory sets `FLAG_SHIP_CLEAR` (the defeat bit) and `FLAG_CUTSCENE_PENDING` |
+| Handover | Pending scene on the shore after `SHIP_CLEAR` | In `CUTSCENE_SHIP_FAREWELL` the captain delivers the letters (`handover`) before the crew leaves (`farewell`). Possession of the letters follows from `SHIP_CLEAR && !SHIP_REPORTED`, including when skipped |
+| Finds | A facing `ShipCompass` or `HutStove` after `SHIP_CLEAR` | `ITEM_LUNAR_DIAL` and `ITEM_HEARTH_EMBER`, each once. Owning either item early cannot block the signals |
+| Chests | A facing `LookoutChest` or `FarChest` | `ITEM_CRAG_BOW` and `ITEM_HERMITS_COIN`, for any traveler, with no quest and no gold (§7.18) |
+| Report | Talk to Pell after `SHIP_CLEAR`, before `SHIP_REPORTED` | Set `FLAG_SHIP_REPORTED`, play `report`, and show the reward panels. Later, `thanks` |
 
-- **Objectives:** "Reach the headland shore" (`objective_headland`), then "Tell
-  Pell the crew is at rest".
-- **Marker:** `ShipSite` until `SHIP_CLEAR`, then Pell at `PellStreet`.
+- **Objectives and markers.** `objective_stove` points to `HutDoor` outside and `HutStove` inside.
+  After `SHIP_SIGNAL`, `objective_headland` points to `ShipCompass`. After `SHIP_CLEAR`,
+  `objective_report` tracks Pell at `PellStreet`.
 - **Reward:** 20 XP per party member and 15 G, once, and the compass and the stove's ember as finds.
   The chests hold the Crag Bow and the Hermit's Coin (§7.18).
-- **Invariants:** `SHIP_REPORTED => SHIP_CLEAR => SHIP_STARTED`. A load rejects a save that violates
-  either.
+- **Invariants.** `SHIP_REPORTED => SHIP_CLEAR => SHIP_STARTED` and `SHIP_SIGNAL => SHIP_STARTED`.
+  Earlier cleared saves remain valid (§1).
 - **Without a companion.** The fight is the hardest of the three: a ghost with two skeletons wins
   against a lone level-5 Alden with no equipment 0 games in 20, and in the Hunter's Blade, Leather
   Jerkin and Moon Shard 6 in 20 (a lone level-8 Alden, 9 in 20). Alden and Garrick at level 5 in the
   veteran gear (Cleaver Axe, Guardian Crest and Balanced Hourglass for Garrick) win 20 in 20, and a
   level-8 Alden with Maud at level 6 wins 20 in 20 (`tools/simulate_balance.py`, Charge and Reach,
-  house boards by default, 20 games). A defeat costs nothing, and the fog closes in on the next walk
-  to the shore.
+  house boards by default, 20 games). After reloading a pre-fight save, repeat the signal at the stump.
 - **Debug starts:** `DEBUG_START_SHIP_OFFER` (on the street, facing Pell, who has not asked),
-  `SHIP_SHORE` (on the path to the headland, the quest taken) and `SHIP_REPORT` (facing Pell, the
+  `SHIP_SHORE` (at the stump with the signal learned) and `SHIP_REPORT` (facing Pell, the
   ghost beaten), each with the veteran party.
 
 ## 3. NPC conversations and signs
@@ -3142,7 +3142,7 @@ the south road. Its twenty-four doors are all placed. Fourteen open: eleven alwa
   | `CarriersHall` | 100, 120 | Dunn's hall: a counter of tables with Dunn behind it at `CarriersHallCounter` (137, 3), crates, sacks, a barrel, a plant, a banner and a window with curtains. It is the easternmost room of the map, at columns 133–140, with nothing near it, and opens only after `FLAG_MOON_REPORTED` (§2.21). Its exit is `CarriersHallExit` at (136, 6) and its floor `CarriersHallRooms`, six columns by four rows |
   | `Gatehouse` | 80, 91 | The guards' gate hall (9×7 at (149, 2)): an armory niche with a suit of armor on a stand (`ArmorStand`), a rack and a crate, and the practice rack `GateYardRack`. Maud stands in the hall at `MaudPost`, and Dara has it after the armor is beaten. Opens once `FLAG_GIANT_DEFEATED` is set (§2.25) |
   | `Baker` | 92, 111 | The bakery (8×4 at (169, 2)), with its oven `BakeryOven`. Hesper stands at her oven at `HesperBakery` once the giant has fallen. Opens once `FLAG_GIANT_DEFEATED` is set (§2.26) |
-  | `Clockmaker` | 107, 118 | The clockmaker's shop (8×4 at (189, 2)): the bench `CorinBench` and the wall of clocks `ClockWallRegion`. Opens once `FLAG_HOUR_STARTED` is set (§2.26) |
+  | `Clockmaker` | 107, 118 | The clockmaker's shop (8×4 floor at (189, 2), marker region includes row 1) with the bench `CorinBench` and the wall of clocks `ClockWallRegion`. Opens once `FLAG_HOUR_STARTED` is set (§2.26) |
   | `Keep` | 99, 96 | A barracks to the west, an armory with a counter to the east and a locked door to an undercroft, and a great hall between them with a rug, tables, and a war room above, behind an archway |
 - **Doors that stay shut.** Ten doors answer through `AreaMessages<AREA_OUTDOOR>`: `Carter`
   (97, 81), `Chandler` (90, 82), `Granary` (103, 83), `Weaver` (84, 85), `Shepherd` (119, 86),
@@ -3272,9 +3272,9 @@ empty, and a place that is taken shows the empty text for a traveler who looks a
 | `ITEM_VANGUARD_LANCE` | The armory's rack beside the armor | `ArmoryRack` (150, 1) | `FLAG_KNIGHT_CLEAR`. Before it, `armory_rack_wait` (§2.25) |
 | `ITEM_TURNSHOE` | The crate of lost property in the armory | `ArmoryCrate` (156, 3) | `FLAG_KNIGHT_CLEAR`. Before it, `lost_crate_wait` (§2.25) |
 | `ITEM_SPARRING_MACE` | The practice rack in the gate hall | `GateYardRack` (150, 4) | `FLAG_KNIGHT_REPORTED`. Before it, `yard_rack_wait`, because the rack is chained until the relief has come (§2.25) |
-| `ITEM_BALANCED_HOURGLASS` | Corin's spare glass on his bench in the clockmaker's shop | `CorinBench` (190, 3) | `FLAG_HOUR_CLEAR`. Before it, `hourglass_wait` (§2.26) |
-| `ITEM_LUNAR_DIAL` | The captain's compass on the mooring stump at the shore | `ShipCompass` (121, 41) | `FLAG_SHIP_CLEAR`. Before it, `lunar_dial_wait` (§2.27) |
-| `ITEM_HEARTH_EMBER` | The old stove in the hut on the headland path | `HutStove` (146, 3) in the village interiors | `FLAG_SHIP_CLEAR`. Before it, `hearth_ember_wait` (§2.27) |
+| `ITEM_BALANCED_HOURGLASS` | The recovered glass on Corin's bench in the clockmaker's shop | `CorinBench` (190, 3) | `FLAG_HOUR_CLEAR`. Before it, the key and notebook (§2.26) |
+| `ITEM_LUNAR_DIAL` | The captain's compass on the mooring stump at the shore | `ShipCompass` (121, 41) | `FLAG_SHIP_CLEAR`. Before it, `lunar_dial_wait`, directions, or the mail call (§2.27) |
+| `ITEM_HEARTH_EMBER` | The old stove in the hut on the headland path | `HutStove` (146, 3) in the village interiors | `FLAG_SHIP_CLEAR`. Before it, `hearth_ember_wait` or the signals (§2.27) |
 | `ITEM_CRAG_BOW` | A chest on the crag over the shore | `LookoutChest` (109, 40) | None (§2.27) |
 | `ITEM_HERMITS_COIN` | A chest at the far end of the headland path | `FarChest` (122, 48) | None (§2.27) |
 

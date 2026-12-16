@@ -217,7 +217,9 @@ enum FLAG : uint16_t {
     // The Ghost Ship. The crew's defeat bit, spawn 63, sits beside them.
     FLAG_SHIP_STARTED,  // Pell showed the traveler the captain's letter.
     FLAG_SHIP_CLEAR,    // The crew is beaten: the defeat bit of SHIP_SPAWN.
-    FLAG_SHIP_REPORTED, // Pell has the captain's reply: the quest is complete.
+    FLAG_SHIP_REPORTED, // Pell has the crew's letters.
+    FLAG_HOUR_KEY,      // The traveler found Corin's clock key on the bench.
+    FLAG_SHIP_SIGNAL,   // The traveler read the signals on the galley stove.
     FLAG_COUNT
 };
 

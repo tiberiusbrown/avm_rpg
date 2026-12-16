@@ -65,17 +65,16 @@ template <TilePos POS> void clockmaker_door(Dialog<POS>) {
         dialog_show(dialog::signs::clockmaker_closed());
 }
 
-// The glass that the imp took from the clockmaker's bench is on it again, once time has resumed.
+// The key and notebook are here even if a veteran already owns a Balanced Hourglass.
 template <> struct FindReward<positions::CorinBench> : ItemFind<ITEM_BALANCED_HOURGLASS> {
     static constexpr auto MESSAGE = dialog::finds::hourglass_found();
     static constexpr auto EMPTY = dialog::finds::hourglass_empty();
 
-    static bool claim() {
-        if(!game.get_flag(FLAG_HOUR_CLEAR)) {
-            dialog_show(dialog::finds::hourglass_wait());
+    static bool inspect() {
+        if(game.get_flag(FLAG_HOUR_CLEAR))
             return false;
-        }
-        return ItemFind::claim();
+        hour_bench();
+        return true;
     }
 };
 

@@ -774,6 +774,8 @@ static void debug_start_knight(DEBUG_START_POINT point) {
 static void debug_start_hour(DEBUG_START_POINT point) {
     start_after_giant(DEBUG_START_HOUR_BAKERY, point, QUEST_STOLEN_HOUR, FLAG_HOUR_STARTED,
                       FLAG_HOUR_CLEAR);
+    if(point != DEBUG_START_HOUR_BAKERY)
+        game.set_flag(FLAG_HOUR_KEY);
     if(point == DEBUG_START_HOUR_BAKERY)
         stand_by(positions::HesperBakery, 0, 1, NORTH);
     else if(point == DEBUG_START_HOUR_CLOCKS)
@@ -786,8 +788,10 @@ static void debug_start_hour(DEBUG_START_POINT point) {
 static void debug_start_ship(DEBUG_START_POINT point) {
     start_after_giant(DEBUG_START_SHIP_OFFER, point, QUEST_GHOST_SHIP, FLAG_SHIP_STARTED,
                       FLAG_SHIP_CLEAR);
+    if(point != DEBUG_START_SHIP_OFFER)
+        game.set_flag(FLAG_SHIP_SIGNAL);
     if(point == DEBUG_START_SHIP_SHORE)
-        stand_by(positions::ShipRegion.origin, -1, 1, EAST);
+        stand_by(positions::ShipCompass, -1, 0, EAST);
     else
         stand_by(positions::PellStreet, 0, 1, NORTH);
 }

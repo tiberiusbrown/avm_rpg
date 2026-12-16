@@ -85,12 +85,15 @@ void hour_corin_talk() {}
 
 void hour_scene_played() {}
 
+void hour_bench() {}
 void hour_clock_wall() {}
 
 void hour_victory() {}
 
 void ship_pell_talk() {}
 
+void ship_stove() {}
+void ship_stump() {}
 void ship_victory() {}
 
 void chains_hoist() {}

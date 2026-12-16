@@ -9,18 +9,19 @@
 // the width of text[from, to) as it will be drawn. It must hold no state, and the caller measures
 // in short chunks, as the dialog does. Widths must be additive, so a line is measured once, word by
 // word. Returns the number of lines, which is at most `capacity`; longer text is truncated.
-template <typename RangeWidth>
-uint8_t text_wrap(char const PROGMEM* text, uint16_t width, RangeWidth range_width, uint8_t* starts,
+template <typename RangeWidth, typename Offset>
+uint8_t text_wrap(char const PROGMEM* text, uint16_t width, RangeWidth range_width, Offset* starts,
                   uint8_t capacity) {
-    uint8_t count = 0, start = 0;
+    uint8_t count = 0;
+    Offset start = 0;
     while(text[start] == ' ')
         ++start;
     while(text[start] && count < capacity) {
         starts[count++] = start;
-        uint8_t end = start;
+        Offset end = start;
         uint16_t used = 0; // The width of text[start, end).
         for(;;) {
-            uint8_t word = end;
+            Offset word = end;
             while(text[word] == ' ')
                 ++word;
             if(!text[word])
@@ -38,7 +39,7 @@ uint8_t text_wrap(char const PROGMEM* text, uint16_t width, RangeWidth range_wid
             end = start + 1;
             used = range_width(text, start, end);
             while(text[end] && text[end] != ' ') {
-                uint16_t extended = used + range_width(text, end, (uint8_t)(end + 1));
+                uint16_t extended = used + range_width(text, end, (Offset)(end + 1));
                 if(extended > width)
                     break;
                 used = extended;

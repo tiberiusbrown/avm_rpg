@@ -1147,14 +1147,14 @@ void render_audio(uint8_t revealed, OPTION_ITEM selection, bool closing,
 // Measures text[from, to) four characters at a time, as the dialog measures words. Each chunk is
 // a short NUL-terminated scratch string on the stack, and the text itself stays in program memory.
 // Advances are additive, so the width of a range is the sum of its chunks.
-__attribute__((noinline)) static uint16_t text_range_width(char const PROGMEM* text, uint8_t from,
-                                                           uint8_t to) {
+__attribute__((noinline)) static uint16_t text_range_width(char const PROGMEM* text, uint16_t from,
+                                                           uint16_t to) {
     char chunk[5];
     uint16_t width = 0;
     while(from < to) {
         uint8_t count = (uint8_t)(to - from < 4 ? to - from : 4);
         memcpy_P(chunk, text + from, count);
-        from = (uint8_t)(from + count);
+        from += count;
         chunk[count] = 0;
         width += avm_text_width(chunk);
     }
@@ -1164,12 +1164,12 @@ __attribute__((noinline)) static uint16_t text_range_width(char const PROGMEM* t
 // Draws text[from, to) in chunks from the pen at (x, y), and returns the pen's x after the last
 // one.
 __attribute__((noinline)) static int16_t
-text_draw_range(int16_t x, int16_t y, char const PROGMEM* text, uint8_t from, uint8_t to) {
+text_draw_range(int16_t x, int16_t y, char const PROGMEM* text, uint16_t from, uint16_t to) {
     char chunk[25];
     while(from < to) {
         uint8_t count = (uint8_t)(to - from < 24 ? to - from : 24);
         memcpy_P(chunk, text + from, count);
-        from = (uint8_t)(from + count);
+        from += count;
         chunk[count] = 0;
         x = avm_draw_text(x, y, chunk).x;
     }
@@ -1180,7 +1180,7 @@ text_draw_range(int16_t x, int16_t y, char const PROGMEM* text, uint8_t from, ui
 // captured or passed by value. A captured flash pointer was truncated to 16 bits when the closure
 // was coerced.
 struct TextRangeWidth {
-    uint16_t operator()(char const PROGMEM* text, uint8_t from, uint8_t to) const {
+    uint16_t operator()(char const PROGMEM* text, uint16_t from, uint16_t to) const {
         return text_range_width(text, from, to);
     }
 };
@@ -1273,7 +1273,7 @@ static void render_journal_detail(int16_t x, JournalView const& view) {
     char const PROGMEM* summary = quest_summary(id);
     for(uint8_t row = 0; row < JOURNAL_DETAIL_LINES && view.scroll + row < view.line_count; ++row) {
         uint8_t line = view.scroll + row;
-        uint8_t from = view.starts[line], to = view.starts[line + 1];
+        uint16_t from = view.starts[line], to = view.starts[line + 1];
         while(to > from && summary[to - 1] == ' ')
             --to;
         text_draw_range(x + 4, 28 + 7 * row, summary, from, to);

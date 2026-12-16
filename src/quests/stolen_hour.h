@@ -5,15 +5,8 @@
 #include "map_positions.h"
 #include "quests/quest_markers.h"
 
-// Once the giant is beaten, the baker's door opens on a shop in which time has stopped: Hesper
-// stands at her oven with her mouth open on the first half of a word, a loaf hangs in the air above
-// the coals, and nothing moves but a small imp that runs out with the clockmaker's hourglass. It
-// runs for the clockmaker's shop, whose door opens for the traveler from then on. In the shop the
-// hour is hiding in the one of Corin's three clocks that runs backward, and the traveler may open
-// it, or may shake the wall and fight the imp and its cousin. Both ways pay the same and both let
-// the hour out: Hesper finishes her word, and her oven starts again. Corin gives the traveler a
-// pendant for the trouble. The imp never speaks: Corin tells what it is, and what it does. 
-// stolen_hour.cpp plays the story, and assets/dialog/stolen_hour.md holds the words.
+// The imp's floury tracks lead from the bakery to Corin's workbench. The clock key opens the
+// cases on the north wall. The riddle and the fight both return the hour to Hesper.
 
 template <> struct Quest<QUEST_STOLEN_HOUR> {
     static QUEST_STATUS status() {
@@ -31,21 +24,26 @@ template <> struct Quest<QUEST_STOLEN_HOUR> {
             return dialog::stolen_hour::summary_done();
         if(game.get_flag(FLAG_HOUR_CLEAR))
             return dialog::stolen_hour::summary_clear();
+        if(game.get_flag(FLAG_HOUR_KEY))
+            return dialog::stolen_hour::summary_key();
         return dialog::stolen_hour::summary_start();
     }
 
     static char const PROGMEM* objective() {
         if(status() != QUEST_ACTIVE)
             return nullptr;
-        return game.get_flag(FLAG_HOUR_CLEAR) ? dialog::stolen_hour::objective_report()
-                                              : dialog::stolen_hour::objective_clock();
+        if(game.get_flag(FLAG_HOUR_CLEAR))
+            return dialog::stolen_hour::objective_report();
+        return game.get_flag(FLAG_HOUR_KEY) ? dialog::stolen_hour::objective_clock()
+                                            : dialog::stolen_hour::objective_bench();
     }
 
-    // The marker names the clockmaker's door, then the clock wall, and then Corin.
     static bool marker(uint8_t area, TilePos& out) {
         if(!game.get_flag(FLAG_HOUR_CLEAR)) {
             if(quest_fixed_marker<positions::ClockmakerDoor>(area, out))
                 return true;
+            if(game.get_flag(FLAG_HOUR_KEY))
+                return quest_fixed_marker<positions::ClockWallRegion.tile_at(1, 0)>(area, out);
             return quest_fixed_marker<positions::CorinBench>(area, out);
         }
         return quest_actor_marker<positions::CorinBank>(NPC_CORIN, area, out);
@@ -56,7 +54,8 @@ template <> struct Quest<QUEST_STOLEN_HOUR> {
     }
 
     static bool consistent() {
-        return quest_follows(FLAG_HOUR_CLEAR, FLAG_HOUR_STARTED) &&
+        return quest_follows(FLAG_HOUR_KEY, FLAG_HOUR_STARTED) &&
+               quest_follows(FLAG_HOUR_CLEAR, FLAG_HOUR_STARTED) &&
                quest_follows(FLAG_HOUR_REPORTED, FLAG_HOUR_CLEAR);
     }
 };

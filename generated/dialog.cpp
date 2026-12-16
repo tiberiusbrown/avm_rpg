@@ -477,6 +477,10 @@ void reward() {
                               "think the guard would rather you had it than the rack."));
 }
 
+void guardian_crest() {
+    ::dialog_show(NPC_NONE, F("You got the Guardian Crest!"));
+}
+
 void relief() {
     ::dialog_show(NPC_MAUD, F("And look, my relief is here at last. Dara has the gate, so I can "
                               "take a breath and strike something off my list."));
@@ -1065,59 +1069,103 @@ void below() {
 namespace ghost_ship {
 
 void letter() {
-    ::dialog_show(NPC_PELL, F("I delivered this letter to a captain the day his ship went down. "
-                              "He's written back. His handwriting has improved."));
-    ::dialog_show(NPC_PELL, F("He says the crew are stuck on the headland shore and they're "
-                              "behind on a toll. Not that kind of toll. The moaning kind."));
-    ::dialog_show(NPC_PELL, F("I can't take it back out there. The last time, I got a hat tipped "
-                              "at me."));
+    ::dialog_show(NPC_PELL, F("I found this in my postbag this morning. I'd know the captain's "
+                              "handwriting anywhere."));
+    ::dialog_show(NPC_ALDEN, F("What's wrong?"));
+    ::dialog_show(NPC_PELL, F("His ship sank off the headland years ago. He says his crew can't "
+                              "leave until someone takes their last letters home."));
+    ::dialog_show(NPC_PELL, F("I went out there. In that fog they took me for a thief. I barely "
+                              "got away."));
 }
 
 bool ask() {
-    return ::dialog_ask(NPC_PELL, F("Would you take the headland path and see to them?"));
+    return ::dialog_ask(NPC_PELL, F("Will you bring me their letters? I'll see that the families "
+                                    "get them."));
 }
 
 void accept() {
-    ::dialog_show(NPC_ALDEN, F("I'll see what they want."));
-    ::dialog_show(NPC_PELL, F("The path starts east of the road, past the bridge. Mind the fog."));
+    ::dialog_show(NPC_ALDEN, F("I'll try. How do I call them?"));
+    ::dialog_show(NPC_PELL, F("The captain mentions a special knock for the post. The cook "
+                              "scratched the signals on the stove in their old galley."));
+    ::dialog_show(NPC_PELL, F("Past the bridge, take the path east off the road. The galley's "
+                              "the little hut along that path. Be ready to defend yourself."));
 }
 
 void decline() {
-    ::dialog_show(NPC_PELL, F("That's fair. The letter will keep. They've had a long time to "
-                              "practice patience."));
+    ::dialog_show(NPC_PELL, F("I understand. I'll keep the letter here in case you change your "
+                              "mind."));
 }
 
 void waiting() {
-    ::dialog_show(NPC_PELL, F("The headland shore is east of the road, past the bridge. The "
-                              "captain is expecting someone, and I suspect he's been expecting "
-                              "you."));
+    ::dialog_show(NPC_PELL, F("Look for the hut on the headland path, east of the road past the "
+                              "bridge. The cook scratched their signals on the stove."));
+}
+
+void reminder() {
+    ::dialog_show(NPC_PELL, F("Follow the path east from the hut. Knock on the mooring stump by "
+                              "the flag. Keep your guard up, even if you get the signal right."));
+}
+
+void stove() {
+    ::dialog_show(NPC_NONE, F("Under a smear of soot on the stove door is a drawing of a mooring "
+                              "stump and a list of signals."));
+    ::dialog_show(NPC_NONE, F("\"One knock for water. Two for mail. Three for danger.\""));
+    ::dialog_show(NPC_ALDEN, F("There's a little flag beside the stump on this drawing. I'll "
+                               "follow the path east to the shore."));
+}
+
+void signal_needed() {
+    ::dialog_show(NPC_ALDEN, F("This must be where the crew waits for the post. I'd better check "
+                               "the stove in the hut west of here for the signal."));
+}
+
+SIGNAL signal() {
+    ::dialog_show(NPC_NONE, F("The captain's compass rests on the mooring stump. How will you "
+                              "call for the mail?"));
+    static constexpr char PROGMEM ONE_LABEL[] = "Knock once";
+    static constexpr char PROGMEM TWO_LABEL[] = "Knock twice";
+    static constexpr char PROGMEM THREE_LABEL[] = "Knock three times";
+    static constexpr char const PROGMEM* const PROGMEM OPTIONS[] = {
+        ONE_LABEL, TWO_LABEL, THREE_LABEL};
+    return (SIGNAL)::dialog_options_ex(NPC_NONE, OPTIONS, 3, true);
+}
+
+void water() {
+    ::dialog_show(NPC_NONE, F("A bucket bumps against the shore. The crew stays out of sight."));
+}
+
+void danger() {
+    ::dialog_show(NPC_NONE, F("A warning horn sounds far out in the fog. No one comes ashore."));
 }
 
 void shore() {
-    ::dialog_show(NPC_ALDEN, F("The fog just closed in around the shore. That's the captain, and "
-                               "he brought his crew."));
+    ::dialog_show(NPC_ALDEN, F("Captain! Pell sent me for the letters."));
 }
 
-void shore_toll() {
-    ::dialog_show(NPC_ALDEN, F("Pell said they want a toll, the moaning kind. I think they want "
-                               "to be heard, and then I think they want a fight."));
+void attack() {
+    ::dialog_show(NPC_ALDEN, F("Wait! I'm here to help!"));
+}
+
+void handover() {
+    ::dialog_show(NPC_ALDEN, F("Can you see me now, Captain? I'm here for the post."));
+    ::dialog_show(NPC_NONE, F("You got the crew's letters!"));
 }
 
 void farewell() {
-    ::dialog_show(NPC_ALDEN, F("Safe travels, Captain. I hope the next harbor is a kind one."));
+    ::dialog_show(NPC_ALDEN, F("I'll make sure they get home."));
 }
 
 void report() {
-    ::dialog_show(NPC_PELL, F("You settled them? I felt the hat tip from here."));
-    ::dialog_show(NPC_PELL, F("Here, the captain left a reply for you to read. \"Thanks. We're on "
-                              "our way. Our hut by the path is yours.\" He sounds so much better."));
-    ::dialog_show(NPC_PELL, F("The hut by the headland path was their galley. The stove should "
-                              "be warm again."));
+    ::dialog_show(NPC_ALDEN, F("The fog lifted after the fight. The captain gave me these before "
+                               "he left."));
+    ::dialog_show(NPC_PELL, F("He wrapped them in sailcloth. Look at that. The paper's still dry."));
+    ::dialog_show(NPC_PELL, F("I know every family on these envelopes. I'll take these round "
+                              "myself."));
 }
 
 void thanks() {
-    ::dialog_show(NPC_PELL, F("The headland's quiet now. I take it as a compliment that the "
-                              "captain sent his regards by letter."));
+    ::dialog_show(NPC_PELL, F("The cook's daughter read hers to me twice. He'd finally written "
+                              "down how he made that stew."));
 }
 
 } // namespace ghost_ship
@@ -2508,41 +2556,55 @@ void join() {
 namespace stolen_hour {
 
 void frozen_entry() {
-    ::dialog_show(NPC_ALDEN, F("Hesper? Your loaf is stuck in the air."));
+    ::dialog_show(NPC_HESPER, F("Thi--"));
+    ::dialog_show(NPC_ALDEN, F("Hesper? How's that loaf staying up there?"));
 }
 
 void imp_runs() {
-    ::dialog_show(NPC_ALDEN, F("Something small just ran past me with an hourglass. It was out "
-                               "the door before I could grab it."));
-    ::dialog_show(NPC_ALDEN, F("Corin keeps the town's clocks. If anyone knows what that was, he "
-                               "does."));
+    ::dialog_show(NPC_ALDEN, F("Hey! Come back with that hourglass!"));
+    ::dialog_show(NPC_ALDEN, F("It ran toward Corin's clock shop, southeast of here. I'll check "
+                               "his workbench for more of those floury prints."));
 }
 
 void fight_cousin() {
-    ::dialog_show(NPC_ALDEN, F("That's the imp, and it brought a cousin."));
+    ::dialog_show(NPC_ALDEN, F("There's the hourglass on the bench! And now there are two of you?"));
 }
 
 void hesper_finish() {
-    ::dialog_show(NPC_HESPER, F("--EF!"));
+    ::dialog_show(NPC_HESPER, F("--ef!"));
+    ::dialog_show(NPC_HESPER, F("Oh! Nearly dropped the bread."));
 }
 
 void oven_stopped() {
-    ::dialog_show(NPC_NONE, F("The coals under the oven glow without flickering, and a loaf "
-                              "hangs in the air above them. Nothing in the shop is moving."));
+    ::dialog_show(NPC_NONE, F("A loaf hangs over the oven. Even the sparks above the coals are "
+                              "still."));
 }
 
 void oven_lit() {
-    ::dialog_show(NPC_NONE, F("The oven is warm and the whole shop smells like bread."));
+    ::dialog_show(NPC_NONE, F("A fresh loaf is browning in the oven."));
 }
 
 void hesper_frozen() {
-    ::dialog_show(NPC_NONE, F("Hesper's mouth is open on a word that never finished. She isn't "
-                              "breathing, and her loaf is still hanging in the air."));
+    ::dialog_show(NPC_NONE, F("Hesper's lips are still forming the first half of a word."));
+}
+
+void key() {
+    ::dialog_show(NPC_NONE, F("Tiny footprints cross a page of Corin's notebook. A brass clock "
+                              "key holds the page down."));
+    ::dialog_show(NPC_NONE, F("\"A time imp can hide a stolen hour inside a clock. Watch the "
+                              "hands. The imp will try to undo the last hour.\""));
+    ::dialog_show(NPC_ALDEN, F("The prints go right up the north wall. I'll take the key and try "
+                               "it on those clocks."));
+}
+
+void wall_locked() {
+    ::dialog_show(NPC_NONE, F("The three clock cases are locked. Floury prints lead back to the "
+                              "workbench on the left."));
 }
 
 WALL wall() {
-    ::dialog_show(NPC_NONE, F("Three clocks hang side by side on the wall, and each one is wrong "
-                              "in its own way. Which do you open?"));
+    ::dialog_show(NPC_NONE, F("The clocks start ticking as you raise the key. Which one will you "
+                              "open?"));
     static constexpr char PROGMEM FAST_LABEL[] = "The fast clock";
     static constexpr char PROGMEM SLOW_LABEL[] = "The slow clock";
     static constexpr char PROGMEM BACKWARD_LABEL[] = "The backward clock";
@@ -2553,30 +2615,30 @@ WALL wall() {
 }
 
 void wall_wrong() {
-    ::dialog_show(NPC_NONE, F("The clock is full of gears and nothing else. Somewhere in the "
-                              "wall, a tiny giggle fades out."));
+    ::dialog_show(NPC_NONE, F("The gears turn forward behind the dial. A giggle comes from "
+                              "another clock."));
 }
 
 void wall_right() {
-    ::dialog_show(NPC_NONE, F("The backward clock ticks forward once, then back twice, and "
-                              "something inside it squeaks. A small door pops open and a glass "
-                              "hourglass rolls out onto the bench."));
+    ::dialog_show(NPC_NONE, F("You turn the key. The hands spring forward an hour, and the "
+                              "hourglass tumbles onto the bench."));
 }
 
 void wall_shake() {
-    ::dialog_show(NPC_NONE, F("You grab the wall and shake it. The clocks swing, and the wall "
-                              "shakes back."));
+    ::dialog_show(NPC_NONE, F("The clocks swing on their hooks. Something inside bangs back."));
 }
 
 void wall_done() {
-    ::dialog_show(NPC_NONE, F("The clocks tick along together, all three of them right for the "
-                              "first time in a week."));
+    ::dialog_show(NPC_NONE, F("All three clocks tick in time."));
 }
 
 void hesper_clear() {
-    ::dialog_show(NPC_HESPER, F("Thief! That's the word I was saying. I'd been saving it for "
-                                "hours."));
-    ::dialog_show(NPC_HESPER, F("It's a good oven and a better loaf. I'm going to enjoy both."));
+    ::dialog_show(NPC_HESPER, F("I was just shouting for someone to catch that thief. How did "
+                                "you get back so fast?"));
+}
+
+void hesper_thanks() {
+    ::dialog_show(NPC_HESPER, F("I keep a closer eye on the bread now. And on the door."));
 }
 
 bool cleaver_offer() {
@@ -2598,30 +2660,32 @@ void cleaver_declined() {
 }
 
 void corin_locked() {
-    ::dialog_show(NPC_CORIN, F("Every clock in my shop stopped at once this morning, and not one "
-                               "of them agrees on the time. I'd be in there now, but the door "
-                               "won't open."));
+    ::dialog_show(NPC_CORIN, F("I lent Hesper an hourglass for timing her bread. Now every clock "
+                               "in my shop has stopped, and I can't get the door open."));
 }
 
 void corin_waiting() {
-    ::dialog_show(NPC_CORIN, F("A stolen hour is hiding in one of my clocks. If I know them, "
-                               "it's the one that runs backward, so it can sit on the hour it "
-                               "took."));
-    ::dialog_show(NPC_CORIN, F("The shop's open now. Careful with the hands on the big one. "
-                               "They're sharp."));
+    ::dialog_show(NPC_ALDEN, F("Something stole Hesper's hourglass. It ran right into your shop."));
+    ::dialog_show(NPC_CORIN, F("A time imp! I've dealt with one before. My notes and a key to "
+                               "the clocks are on the workbench on the left."));
+}
+
+void corin_hint() {
+    ::dialog_show(NPC_CORIN, F("Watch the hands on the north wall. Even a slow clock runs "
+                               "forward. A time imp needs to go the other way."));
 }
 
 void corin_report() {
-    ::dialog_show(NPC_CORIN, F("The ticking is back. I could weep, if I weren't busy checking "
-                               "all the rest."));
-    ::dialog_show(NPC_CORIN, F("It was a time imp. They steal an hour and sit on it like a hen "
-                               "on an egg. Take this pendant. It was in the window the day I "
-                               "opened, and it's been waiting for someone who wasn't late."));
+    ::dialog_show(NPC_ALDEN, F("I got the hour back. Your clocks are ticking again."));
+    ::dialog_show(NPC_CORIN, F("I heard them strike one from here. And Hesper just shouted so "
+                               "loud I heard her across the river!"));
+    ::dialog_show(NPC_CORIN, F("The hourglass is yours. I'll make her another. Take this pendant "
+                               "too, for getting her out of trouble."));
 }
 
 void corin_thanks() {
-    ::dialog_show(NPC_CORIN, F("The clocks haven't been wrong since. I check them every hour, "
-                               "which is the right amount of times."));
+    ::dialog_show(NPC_CORIN, F("Hesper came by with a warm loaf this morning. She says it only "
+                               "took a minute."));
 }
 
 } // namespace stolen_hour

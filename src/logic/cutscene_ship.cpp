@@ -5,11 +5,8 @@
 #include "map_positions.h"
 #include "sfx.h"
 
-// The Ghost Ship (quests/ghost_ship.h). The traveler comes down to the shore where a ship was lost.
-// The fog closes in, the ghost captain and two skeletons of his crew come out of it, and the
-// captain holds out a hand for the toll that his letter spoke of: shown, because the ghost never
-// speaks. The fight follows the scene. The farewell that follows the fight shows the crew trudging
-// off into the mist, and the captain tipping his hat to the traveler before he goes.
+// The mail signal brings the crew out of the fog. Once the fight is over, the captain
+// delivers the letters and follows the crew into the mist.
 
 namespace {
 
@@ -26,7 +23,7 @@ constexpr TilePos at_shore(int8_t dx, int8_t dy) {
 } // namespace
 
 bool cutscene_ship() {
-    cutscene_set_scene(at_shore(0, 0));
+    cutscene_set_scene(at_shore(-1, 0));
     cutscene_place(ALDEN, ALDEN_ROW, at_shore(-2, 0), EAST);
     if(!cutscene_fade_in(5) || !cutscene_wait(20))
         return false;
@@ -47,27 +44,34 @@ bool cutscene_ship() {
     if(!cutscene_wait(CUTSCENE_ARRIVAL_FRAMES))
         return false;
 
-    // The captain holds out his hand, and waits for the toll. Alden says what he makes of it.
-    sfx_play(SFX_STEP);
-    if(!cutscene_wait(24))
-        return false;
+    // The guards close on the carrier before the captain can hand over the mail.
     dialog::ghost_ship::shore();
-    if(!cutscene_wait(16))
+    cutscene_walk(SKELETON_A, at_shore(-1, -1), 2);
+    cutscene_walk(SKELETON_B, at_shore(-1, 1), 2);
+    sfx_play(SFX_STEP);
+    if(!cutscene_wait_actors())
         return false;
-    dialog::ghost_ship::shore_toll();
+    dialog::ghost_ship::attack();
     sfx_play(SFX_CLASH);
     cutscene_effect(MIST, CUTSCENE_EFFECT_BURST, at_shore(0, 0), 12);
     return cutscene_wait(20) && cutscene_fade_out(6);
 }
 
 bool cutscene_ship_farewell() {
-    cutscene_set_scene(at_shore(0, 0));
+    cutscene_set_scene(at_shore(-1, 0));
     cutscene_place(ALDEN, ALDEN_ROW, at_shore(-2, 0), EAST);
     cutscene_place(CAPTAIN, CAPTAIN_ROW, at_shore(1, -1), WEST);
-    cutscene_place(SKELETON_A, SKELETON_ROW, at_shore(0, -1), WEST);
-    cutscene_place(SKELETON_B, SKELETON_ROW, at_shore(1, 1), WEST);
+    cutscene_place(SKELETON_A, SKELETON_ROW, at_shore(-1, -1), WEST);
+    cutscene_place(SKELETON_B, SKELETON_ROW, at_shore(-1, 1), WEST);
     if(!cutscene_fade_in(5) || !cutscene_wait(24))
         return false;
+
+    // The captain steps between the guards to hand over the mail.
+    cutscene_walk(CAPTAIN, at_shore(-1, 0), 2);
+    if(!cutscene_wait_actors())
+        return false;
+    cutscene_face(CAPTAIN, WEST);
+    dialog::ghost_ship::handover();
 
     // The crew turns and trudges off into the mist, one after the other.
     cutscene_effect(MIST, CUTSCENE_EFFECT_CASCADE, at_shore(3, 0), 120);
@@ -89,7 +93,7 @@ bool cutscene_ship_farewell() {
     if(!cutscene_wait(24))
         return false;
     sfx_play(SFX_SUMMON_BLINK);
-    cutscene_walk(CAPTAIN, at_shore(4, -1), 3, CUTSCENE_WALK_LEAVE);
+    cutscene_walk(CAPTAIN, at_shore(4, 0), 3, CUTSCENE_WALK_LEAVE);
     if(!cutscene_wait_actors() || !cutscene_wait(16))
         return false;
     dialog::ghost_ship::farewell();

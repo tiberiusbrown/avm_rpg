@@ -73,11 +73,14 @@ void black_knight_lost();
 void hour_hesper_talk();
 void hour_corin_talk();
 void hour_scene_played();
+void hour_bench();
 void hour_clock_wall();
 void hour_victory();
 // Pell's letter from the captain of the sunken ship (quests/ghost_ship.h), and the crew down on the
 // headland shore.
 void ship_pell_talk();
+void ship_stove();
+void ship_stump();
 void ship_victory();
 // Rolls a boulder one tile away from the traveler, if the gate or the cave's niche has room.
 void story_push_boulder(NPC_ID id);

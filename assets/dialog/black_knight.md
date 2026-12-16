@@ -16,9 +16,6 @@ Answer the armor's challenge
 # objective_report
 Tell Maud the armor is beaten
 
-# guardian_crest
-You received a Guardian Crest!
-
 ## greeting
 MAUD: Halt! Oh, it's you. Sorry, I'm still practicing that. I'm Maud, the newest guard at the gatehouse.
 
@@ -67,6 +64,9 @@ MAUD: I'd like to file that under "not my problem."
 MAUD: It's gone. Thank you, Alden. I'd like to say it was nothing, but the nothing was very well made.
 
 MAUD: Take this crest. It hung in the armory long before I came, and I think the guard would rather you had it than the rack.
+
+## guardian_crest
+SYSTEM: You got the Guardian Crest!
 
 ## relief
 MAUD: And look, my relief is here at last. Dara has the gate, so I can take a breath and strike something off my list.

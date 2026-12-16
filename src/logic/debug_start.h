@@ -152,10 +152,10 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_KNIGHT_STAND,  // Before the armor's stand, the quest taken: press A to challenge.
     DEBUG_START_KNIGHT_REPORT, // Facing Maud, the armor beaten: she has her thanks.
     DEBUG_START_HOUR_BAKERY,   // In the bakery, facing Hesper, who has not yet asked.
-    DEBUG_START_HOUR_CLOCKS,   // Before the clockmaker's wall, the quest taken: set it right.
+    DEBUG_START_HOUR_CLOCKS,   // At the clock wall with Corin's key.
     DEBUG_START_HOUR_REPORT,   // On the east bank, facing Corin, with the hour restored.
     DEBUG_START_SHIP_OFFER,    // On the street, facing Pell, who has not yet asked.
-    DEBUG_START_SHIP_SHORE,    // On the path to the headland, the quest taken: walk on to the fog.
+    DEBUG_START_SHIP_SHORE,    // Facing the mooring stump, with the signals learned.
     DEBUG_START_SHIP_REPORT,   // Facing Pell, the ghost beaten: he has his thanks.
     // Points in Trouble Close to Home and The Missing Watchman, in story order: each start has
     // everything that happened before it.
@@ -177,7 +177,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_KNIGHT_OFFER;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_SHIP_SHORE;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

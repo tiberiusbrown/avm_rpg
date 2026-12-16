@@ -609,7 +609,7 @@ assert {o["handler"] for o in m.objects if o["handler"]} == {
     "bridge_deck", "runner", "mine_torch", "bridge_work",
     "baker_door", "carriers_hall_door", "clockmaker_door", "enter_house", "garrick_door", "gatehouse_door", "landslide", "lights_out_cave_entrance",
     "moon_road", "moon_road_north",
-    "nessa_call", "open_chest", "ship_fog", "show_message", "sunken_hall_entrance", "take_find",
+    "nessa_call", "open_chest", "show_message", "sunken_hall_entrance", "take_find",
     "take_passage"} | {
     f"decor_{name}" for name in RAIL_DECOR} | {
     f"{kind}_{quarter}" for kind in ("decor_scorch", "mine_mark") for quarter in QUARTERS}
@@ -1552,7 +1552,7 @@ def check_rugs(area):
 # The room model's walls, by tileset: the cells of the north wall row, which show a wall face
 # from the front, and the edge pieces around a room.
 WALL_ROWS = {
-    "house": set(range(0x10, 0x1C)) | set(range(0x20, 0x30)) | set(range(0x30, 0x3B)) | {0x3E},
+    "house": set(range(0x10, 0x1C)) | set(range(0x20, 0x30)) | set(range(0x30, 0x3B)) | {0x3E, 0x81},
     "cave": set(range(0x10, 0x20)),
     "dungeon": (set(range(0x10, 0x24)) | set(range(0x40, 0x4A)) | {0x7B}) - {0x1C, 0x44},
 }
@@ -1674,7 +1674,7 @@ for chimney, roof in (("ROOF_FLAT_CHIMNEY", 0xB5), ("ROOF_SLOPE_CHIMNEY", 0x92))
 # AUTHORING_DUNGEON.md. The three tilesets share their room pieces, cell for cell.
 INTERIOR_TILESETS = {
     "house": {
-        "named": 129,
+        "named": 130,
         "walkable": {
             "ARCHWAY", "DEBRIS", "FLOOR_SCRATCHES", "DOORMAT", "DOOR_OPEN", "EDGE_TOP_EXIT",
             "FLOOR_CHECKER",

@@ -1306,11 +1306,7 @@
     </properties>
     <point/>
   </object>
-  <object id="267" name="Ship" x="1888" y="624" width="80" height="80">
-    <properties>
-      <property name="handler" value="ship_fog"/>
-    </properties>
-  </object>
+  <object id="267" name="Ship" x="1888" y="624" width="80" height="80"/>
   <object id="268" name="ShipSite" x="1928" y="664">
     <point/>
   </object>

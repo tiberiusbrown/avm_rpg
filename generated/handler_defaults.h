@@ -236,8 +236,6 @@ EmptyHandler seal_door(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler seal_exit(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
-EmptyHandler ship_fog(Tag<POS, STAGE>) { return {}; }
-template <TilePos POS, HandlerStage STAGE>
 EmptyHandler shop_counter(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler show_message(Tag<POS, STAGE>) { return {}; }
@@ -1080,14 +1078,6 @@ void dispatch_seal_exit() {
     seal_exit(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
-constexpr bool implemented_ship_fog() {
-    return authored_handler<decltype(ship_fog(Tag<POS, STAGE>{}))>;
-}
-template <TilePos POS, HandlerStage STAGE>
-void dispatch_ship_fog() {
-    ship_fog(Tag<POS, STAGE>{});
-}
-template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_shop_counter() {
     return authored_handler<decltype(shop_counter(Tag<POS, STAGE>{}))>;
 }
@@ -1557,9 +1547,6 @@ struct Handler {
     }
     void seal_exit() {
         handler_impl::dispatch_seal_exit<POS, STAGE>();
-    }
-    void ship_fog() {
-        handler_impl::dispatch_ship_fog<POS, STAGE>();
     }
     void shop_counter() {
         handler_impl::dispatch_shop_counter<POS, STAGE>();
