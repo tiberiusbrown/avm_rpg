@@ -401,6 +401,120 @@ void keep() {
 
 } // namespace beneath_stonehaven
 
+namespace black_knight {
+
+void greeting() {
+    ::dialog_show(NPC_MAUD, F("Halt! Oh, it's you. Sorry, I'm still practicing that. I'm Maud, "
+                              "the newest guard at the gatehouse."));
+    ::dialog_show(NPC_MAUD, F("I keep a list of things that never arrived. A relief guard, a "
+                              "delivery of lamp oil, and now this."));
+}
+
+void shield() {
+    ::dialog_show(NPC_MAUD, F("Someone left this shield on the doorstep last night. A "
+                              "challenger, I think. It's split neatly in two, and the note says "
+                              "it's for the next volunteer."));
+    ::dialog_show(NPC_MAUD, F("The note was polite, and every word was spelled correctly. That's "
+                              "what scared me."));
+}
+
+bool ask() {
+    return ::dialog_ask(NPC_MAUD, F("The suit of armor in the armory has been standing very "
+                                    "straight ever since. I think it's waiting for an answer. "
+                                    "Will you give it one?"));
+}
+
+void accept() {
+    ::dialog_show(NPC_ALDEN, F("I'll see what the armor wants."));
+    ::dialog_show(NPC_MAUD, F("Thank you. The armory is through the arch. I'll stay here and "
+                              "keep my list."));
+}
+
+void decline() {
+    ::dialog_show(NPC_MAUD, F("That's fair. I'll put it on the list."));
+}
+
+void waiting() {
+    ::dialog_show(NPC_MAUD, F("The armor's through the arch behind me. It hasn't moved, which is "
+                              "somehow worse."));
+}
+
+void stand_plain() {
+    ::dialog_show(NPC_NONE, F("A suit of armor stands in the niche, empty and very straight. Its "
+                              "visor is down."));
+}
+
+bool challenge() {
+    return ::dialog_ask(NPC_NONE, F("The armor stands at attention, one gauntlet resting on the "
+                                    "hilt of its sword. Take up its challenge?"));
+}
+
+void challenge_no() {
+    ::dialog_show(NPC_NONE, F("You step back. The armor doesn't move, but its visor seems to "
+                              "follow you."));
+}
+
+void bow() {
+    ::dialog_show(NPC_MAUD, F("It bowed. It's drawing its sword, Alden. I think that means it "
+                              "wants an answer."));
+}
+
+void lost() {
+    ::dialog_show(NPC_MAUD, F("Are you all right? It bowed again as you left, as if it were "
+                              "sorry. We can try it again when you're ready."));
+}
+
+void victory() {
+    ::dialog_show(NPC_MAUD, F("The visor's lifted. There's nothing inside but blue fire, and now "
+                              "there's nothing at all."));
+    ::dialog_show(NPC_MAUD, F("I'd like to file that under \"not my problem.\""));
+}
+
+void reward() {
+    ::dialog_show(NPC_MAUD, F("It's gone. Thank you, Alden. I'd like to say it was nothing, but "
+                              "the nothing was very well made."));
+    ::dialog_show(NPC_MAUD, F("Take this crest. It hung in the armory long before I came, and I "
+                              "think the guard would rather you had it than the rack."));
+}
+
+void relief() {
+    ::dialog_show(NPC_MAUD, F("And look, my relief is here at last. Dara has the gate, so I can "
+                              "take a breath and strike something off my list."));
+}
+
+bool recruit_offer() {
+    return ::dialog_ask(NPC_MAUD, F("I've kept this post tidy for months, and Dara has it now. "
+                                    "Would you like a guard along?"));
+}
+
+void recruit_join() {
+    ::dialog_show(NPC_MAUD, F("Good. I'll bring my list, and I won't mention it more than twice "
+                              "a day."));
+}
+
+void recruit_decline() {
+    ::dialog_show(NPC_MAUD, F("Understood. I'll be at the gatehouse if you change your mind."));
+}
+
+void recruit_full() {
+    ::dialog_show(NPC_MAUD, F("Your party's full. Come find me at the gatehouse when there's "
+                              "room, and I'll be ready."));
+}
+
+void thanks() {
+    ::dialog_show(NPC_MAUD, F("The gatehouse is quiet now. Dara keeps the gate, and I keep the "
+                              "list."));
+}
+
+void dara_gate() {
+    ::dialog_show(NPC_DARA, F("Maud has been the gate for months, until somebody beat a suit of "
+                              "armor in my gatehouse. Now I have the table by the door, and she "
+                              "has her list."));
+    ::dialog_show(NPC_DARA, F("Tolls are still due here, but not from you."));
+}
+
+} // namespace black_knight
+
 namespace bram {
 
 void blocked() {
@@ -947,6 +1061,66 @@ void below() {
 }
 
 } // namespace fifth_seal
+
+namespace ghost_ship {
+
+void letter() {
+    ::dialog_show(NPC_PELL, F("I delivered this letter to a captain the day his ship went down. "
+                              "He's written back. His handwriting has improved."));
+    ::dialog_show(NPC_PELL, F("He says the crew are stuck on the headland shore and they're "
+                              "behind on a toll. Not that kind of toll. The moaning kind."));
+    ::dialog_show(NPC_PELL, F("I can't take it back out there. The last time, I got a hat tipped "
+                              "at me."));
+}
+
+bool ask() {
+    return ::dialog_ask(NPC_PELL, F("Would you take the headland path and see to them?"));
+}
+
+void accept() {
+    ::dialog_show(NPC_ALDEN, F("I'll see what they want."));
+    ::dialog_show(NPC_PELL, F("The path starts east of the road, past the bridge. Mind the fog."));
+}
+
+void decline() {
+    ::dialog_show(NPC_PELL, F("That's fair. The letter will keep. They've had a long time to "
+                              "practice patience."));
+}
+
+void waiting() {
+    ::dialog_show(NPC_PELL, F("The headland shore is east of the road, past the bridge. The "
+                              "captain is expecting someone, and I suspect he's been expecting "
+                              "you."));
+}
+
+void shore() {
+    ::dialog_show(NPC_ALDEN, F("The fog just closed in around the shore. That's the captain, and "
+                               "he brought his crew."));
+}
+
+void shore_toll() {
+    ::dialog_show(NPC_ALDEN, F("Pell said they want a toll, the moaning kind. I think they want "
+                               "to be heard, and then I think they want a fight."));
+}
+
+void farewell() {
+    ::dialog_show(NPC_ALDEN, F("Safe travels, Captain. I hope the next harbor is a kind one."));
+}
+
+void report() {
+    ::dialog_show(NPC_PELL, F("You settled them? I felt the hat tip from here."));
+    ::dialog_show(NPC_PELL, F("Here, the captain left a reply for you to read. \"Thanks. We're on "
+                              "our way. Our hut by the path is yours.\" He sounds so much better."));
+    ::dialog_show(NPC_PELL, F("The hut by the headland path was their galley. The stove should "
+                              "be warm again."));
+}
+
+void thanks() {
+    ::dialog_show(NPC_PELL, F("The headland's quiet now. I take it as a compliment that the "
+                              "captain sent his regards by letter."));
+}
+
+} // namespace ghost_ship
 
 namespace giant_rat {
 
@@ -2331,6 +2505,127 @@ void join() {
 
 } // namespace shorter_road
 
+namespace stolen_hour {
+
+void frozen_entry() {
+    ::dialog_show(NPC_ALDEN, F("Hesper? Your loaf is stuck in the air."));
+}
+
+void imp_runs() {
+    ::dialog_show(NPC_ALDEN, F("Something small just ran past me with an hourglass. It was out "
+                               "the door before I could grab it."));
+    ::dialog_show(NPC_ALDEN, F("Corin keeps the town's clocks. If anyone knows what that was, he "
+                               "does."));
+}
+
+void fight_cousin() {
+    ::dialog_show(NPC_ALDEN, F("That's the imp, and it brought a cousin."));
+}
+
+void hesper_finish() {
+    ::dialog_show(NPC_HESPER, F("--EF!"));
+}
+
+void oven_stopped() {
+    ::dialog_show(NPC_NONE, F("The coals under the oven glow without flickering, and a loaf "
+                              "hangs in the air above them. Nothing in the shop is moving."));
+}
+
+void oven_lit() {
+    ::dialog_show(NPC_NONE, F("The oven is warm and the whole shop smells like bread."));
+}
+
+void hesper_frozen() {
+    ::dialog_show(NPC_NONE, F("Hesper's mouth is open on a word that never finished. She isn't "
+                              "breathing, and her loaf is still hanging in the air."));
+}
+
+WALL wall() {
+    ::dialog_show(NPC_NONE, F("Three clocks hang side by side on the wall, and each one is wrong "
+                              "in its own way. Which do you open?"));
+    static constexpr char PROGMEM FAST_LABEL[] = "The fast clock";
+    static constexpr char PROGMEM SLOW_LABEL[] = "The slow clock";
+    static constexpr char PROGMEM BACKWARD_LABEL[] = "The backward clock";
+    static constexpr char PROGMEM SHAKE_LABEL[] = "Shake the wall";
+    static constexpr char const PROGMEM* const PROGMEM OPTIONS[] = {
+        FAST_LABEL, SLOW_LABEL, BACKWARD_LABEL, SHAKE_LABEL};
+    return (WALL)::dialog_options_ex(NPC_NONE, OPTIONS, 4, true);
+}
+
+void wall_wrong() {
+    ::dialog_show(NPC_NONE, F("The clock is full of gears and nothing else. Somewhere in the "
+                              "wall, a tiny giggle fades out."));
+}
+
+void wall_right() {
+    ::dialog_show(NPC_NONE, F("The backward clock ticks forward once, then back twice, and "
+                              "something inside it squeaks. A small door pops open and a glass "
+                              "hourglass rolls out onto the bench."));
+}
+
+void wall_shake() {
+    ::dialog_show(NPC_NONE, F("You grab the wall and shake it. The clocks swing, and the wall "
+                              "shakes back."));
+}
+
+void wall_done() {
+    ::dialog_show(NPC_NONE, F("The clocks tick along together, all three of them right for the "
+                              "first time in a week."));
+}
+
+void hesper_clear() {
+    ::dialog_show(NPC_HESPER, F("Thief! That's the word I was saying. I'd been saving it for "
+                                "hours."));
+    ::dialog_show(NPC_HESPER, F("It's a good oven and a better loaf. I'm going to enjoy both."));
+}
+
+bool cleaver_offer() {
+    return ::dialog_ask(NPC_HESPER, F("My grandfather's cleaver axe is hanging on the wall, and "
+                                      "I only ever use it on kindling. Would you like it for 36 "
+                                      "G?"));
+}
+
+void cleaver_sold() {
+    ::dialog_show(NPC_HESPER, F("There you go. Go easy on the kindling."));
+}
+
+void cleaver_short() {
+    ::dialog_show(NPC_HESPER, F("The cleaver axe costs 36 G."));
+}
+
+void cleaver_declined() {
+    ::dialog_show(NPC_HESPER, F("It'll be on the wall when you want it."));
+}
+
+void corin_locked() {
+    ::dialog_show(NPC_CORIN, F("Every clock in my shop stopped at once this morning, and not one "
+                               "of them agrees on the time. I'd be in there now, but the door "
+                               "won't open."));
+}
+
+void corin_waiting() {
+    ::dialog_show(NPC_CORIN, F("A stolen hour is hiding in one of my clocks. If I know them, "
+                               "it's the one that runs backward, so it can sit on the hour it "
+                               "took."));
+    ::dialog_show(NPC_CORIN, F("The shop's open now. Careful with the hands on the big one. "
+                               "They're sharp."));
+}
+
+void corin_report() {
+    ::dialog_show(NPC_CORIN, F("The ticking is back. I could weep, if I weren't busy checking "
+                               "all the rest."));
+    ::dialog_show(NPC_CORIN, F("It was a time imp. They steal an hour and sit on it like a hen "
+                               "on an egg. Take this pendant. It was in the window the day I "
+                               "opened, and it's been waiting for someone who wasn't late."));
+}
+
+void corin_thanks() {
+    ::dialog_show(NPC_CORIN, F("The clocks haven't been wrong since. I check them every hour, "
+                               "which is the right amount of times."));
+}
+
+} // namespace stolen_hour
+
 namespace stonehaven {
 
 void nim() {
@@ -2347,6 +2642,13 @@ void alys() {
 void alys_draught() {
     ::dialog_show(NPC_ALYS, F("The quarry crew has me brew Fortifying Draughts now. Fourteen "
                               "gold, and you can carry two."));
+    ::dialog_show(NPC_ALYS, F("Drink one before a fight. It puts three extra hit points on you, "
+                              "and a hit takes those first."));
+}
+
+void alys_draught_guard() {
+    ::dialog_show(NPC_ALYS, F("The gatehouse guards have me brew Fortifying Draughts now. "
+                              "Fourteen gold, and you can carry two."));
     ::dialog_show(NPC_ALYS, F("Drink one before a fight. It puts three extra hit points on you, "
                               "and a hit takes those first."));
 }

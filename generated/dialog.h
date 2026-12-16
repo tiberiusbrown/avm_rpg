@@ -191,6 +191,58 @@ DIALOG_BEAT void keep();
 
 } // namespace beneath_stonehaven
 
+namespace black_knight {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Black Knight");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Maud, the newest guard at the Stonehaven gatehouse, showed me a shield split "
+             "neatly in two. A challenger left it for the next volunteer, with a polite note "
+             "that was spelled perfectly. The suit of armor in the gatehouse armory has been "
+             "standing very straight ever since. I said I'd answer its challenge.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_clear() {
+    return F("I beat the empty armor in the armory. When the visor lifted, a wisp of blue fire "
+             "rose out of it and was gone. I should tell Maud.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("I beat the armor in the gatehouse armory, and Maud thanked me with the guard's "
+             "crest. Dara has taken over the gate, so Maud has time to go with me if I want her "
+             "along.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_armory() {
+    return F("Answer the armor's challenge");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
+    return F("Tell Maud the armor is beaten");
+}
+DIALOG_BEAT constexpr char const PROGMEM* guardian_crest() {
+    return F("You received a Guardian Crest!");
+}
+DIALOG_BEAT void greeting();
+DIALOG_BEAT void shield();
+DIALOG_BEAT bool ask();
+DIALOG_BEAT void accept();
+DIALOG_BEAT void decline();
+DIALOG_BEAT void waiting();
+DIALOG_BEAT void stand_plain();
+DIALOG_BEAT bool challenge();
+DIALOG_BEAT void challenge_no();
+DIALOG_BEAT void bow();
+DIALOG_BEAT void lost();
+DIALOG_BEAT void victory();
+DIALOG_BEAT void reward();
+DIALOG_BEAT void relief();
+DIALOG_BEAT bool recruit_offer();
+DIALOG_BEAT void recruit_join();
+DIALOG_BEAT void recruit_decline();
+DIALOG_BEAT void recruit_full();
+DIALOG_BEAT void thanks();
+DIALOG_BEAT void dara_gate();
+
+} // namespace black_knight
+
 namespace bram {
 
 DIALOG_BEAT void blocked();
@@ -373,6 +425,14 @@ DIALOG_BEAT constexpr char const PROGMEM* quarry_shed() {
 DIALOG_BEAT constexpr char const PROGMEM* abandoned_house() {
     return F("A tin of tea sits in the dust of the old chest, and it still smells of mint. You "
              "found Clearbell Tea!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* lookout() {
+    return F("The chest on the crag is stiff with salt. Inside lies a short bow with a deep "
+             "curve. You found a Crag Bow!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hermit() {
+    return F("Behind the driftwood sits a small chest with a note on the lid: \"Not stolen, only "
+             "borrowed from the sea.\" You found a Hermit's Coin!");
 }
 
 } // namespace chests
@@ -716,8 +776,126 @@ DIALOG_BEAT constexpr char const PROGMEM* siphon_tooth_found() {
     return F("A tooth longer than a finger lies in the wet grass where the slime sat. It's cold "
              "to the touch. You found a Siphon Tooth!");
 }
+DIALOG_BEAT constexpr char const PROGMEM* armor_blade_found() {
+    return F("The armor's sword lies across its stand, laid down politely. You found a Duelist's "
+             "Rapier!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* armor_blade_empty() {
+    return F("The stand is bare now. A faint chill hangs in the niche.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* armory_rack_found() {
+    return F("The rack behind the armor holds a lance with a long, plain head. Whoever polished "
+             "it cared. You found a Vanguard Lance!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* armory_rack_empty() {
+    return F("The armory rack is empty, except for a rag and a tin of polish.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* armory_rack_wait() {
+    return F("The armor's visor turns toward the rack as you reach for it. You think better of "
+             "it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* lost_crate_found() {
+    return F("A crate marked \"Lost property: Iven\" holds a single left boot of good leather. You "
+             "found a Turnshoe!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* lost_crate_empty() {
+    return F("The crate is stamped \"Lost property: Iven\" and holds nothing but straw.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* lost_crate_wait() {
+    return F("The crate sits in the armor's line of sight. It would be rude to rummage.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* yard_rack_found() {
+    return F("The practice rack holds blunted weapons for the new guards. One mace has a handle "
+             "worn to fit a smaller hand. You found a Sparring Mace!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* yard_rack_empty() {
+    return F("The practice rack holds wooden swords and a note about returning them.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* yard_rack_wait() {
+    return F("The practice rack is chained shut. A tag reads: \"Relief only. Back soon, Maud.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hourglass_found() {
+    return F("The clockmaker's bench has a small glass on it with the sand running evenly in "
+             "both directions. You found a Balanced Hourglass!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hourglass_empty() {
+    return F("The bench is covered in springs, screws and tiny brass tweezers. A pale ring marks "
+             "where something small used to sit.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hourglass_wait() {
+    return F("The bench is bare except for a ring of dust where something small should be. "
+             "Whatever Corin keeps here is out of his reach.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* lunar_dial_found() {
+    return F("A brass compass sits on the mooring stump with its needle pointing at the sky. You "
+             "found a Lunar Dial!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* lunar_dial_empty() {
+    return F("The mooring stump is bare, with a pale ring where the compass sat.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* lunar_dial_wait() {
+    return F("Someone has set a brass compass on the stump, but the fog is too thick to see it "
+             "clearly. You decide to leave it alone for now.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hearth_ember_found() {
+    return F("The old stove still holds a single coal that glows without any fuel. You found a "
+             "Hearth Ember!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hearth_ember_empty() {
+    return F("The old stove is warm and smells of tar and stew.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hearth_ember_wait() {
+    return F("The stove is cold, and the ashes are damp. Somebody left in a hurry and meant to "
+             "come back.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* foreman_crate_found() {
+    return F("The crate in the corner is stenciled with a foreman's mark and a note: \"Return "
+             "after the shift.\" The shift is long over. Under a coil of rope lies a short axe "
+             "with a stained grip. You found a Rage Axe!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* foreman_crate_empty() {
+    return F("The foreman's crate holds a coil of rope and a tally of shifts that nobody "
+             "finished.");
+}
 
 } // namespace finds
+
+namespace ghost_ship {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Ghost Ship");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Pell showed me a letter from the captain of a ship that sank off the headland. It "
+             "was all moaning and no commas, and the crew wants something settled on the shore. "
+             "I said I'd go.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_clear() {
+    return F("The ghost crew has gone into the mist, and the captain tipped his hat. I should "
+             "tell Pell.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("Pell has the captain's reply, and the crew is at rest. The hut by the headland "
+             "path was their galley, and its stove is warm again.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_headland() {
+    return F("Reach the headland shore");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
+    return F("Tell Pell the crew is at rest");
+}
+DIALOG_BEAT void letter();
+DIALOG_BEAT bool ask();
+DIALOG_BEAT void accept();
+DIALOG_BEAT void decline();
+DIALOG_BEAT void waiting();
+DIALOG_BEAT void shore();
+DIALOG_BEAT void shore_toll();
+DIALOG_BEAT void farewell();
+DIALOG_BEAT void report();
+DIALOG_BEAT void thanks();
+
+} // namespace ghost_ship
 
 namespace giant_rat {
 
@@ -1760,11 +1938,64 @@ DIALOG_BEAT constexpr char const PROGMEM* mirror_room_plaque() {
 
 } // namespace signs
 
+namespace stolen_hour {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Stolen Hour");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Hesper's bakery was frozen in the middle of a word, with her loaf hanging in the "
+             "air above the oven. Something small ran out past me with an hourglass. Corin, the "
+             "clockmaker, will know what it was, and his shop is open now.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_clear() {
+    return F("The imp's hour is back where it belongs, and the bakery is ticking again. I should "
+             "tell Corin.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("Corin has his hourglass back, and I have his thanks and a pendant. Hesper is "
+             "baking again, and she has a cleaver axe if I want one.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_clock() {
+    return F("Search the clockmaker's shop");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
+    return F("Tell Corin the hour is back");
+}
+DIALOG_BEAT constexpr char const PROGMEM* dawn_pendant() {
+    return F("You received a Dawn Pendant!");
+}
+DIALOG_BEAT void frozen_entry();
+DIALOG_BEAT void imp_runs();
+DIALOG_BEAT void fight_cousin();
+DIALOG_BEAT void hesper_finish();
+DIALOG_BEAT void oven_stopped();
+DIALOG_BEAT void oven_lit();
+DIALOG_BEAT void hesper_frozen();
+enum class WALL : uint8_t { FAST, SLOW, BACKWARD, SHAKE, CANCEL = 255 };
+DIALOG_BEAT WALL wall();
+DIALOG_BEAT void wall_wrong();
+DIALOG_BEAT void wall_right();
+DIALOG_BEAT void wall_shake();
+DIALOG_BEAT void wall_done();
+DIALOG_BEAT void hesper_clear();
+DIALOG_BEAT bool cleaver_offer();
+DIALOG_BEAT void cleaver_sold();
+DIALOG_BEAT void cleaver_short();
+DIALOG_BEAT void cleaver_declined();
+DIALOG_BEAT void corin_locked();
+DIALOG_BEAT void corin_waiting();
+DIALOG_BEAT void corin_report();
+DIALOG_BEAT void corin_thanks();
+
+} // namespace stolen_hour
+
 namespace stonehaven {
 
 DIALOG_BEAT void nim();
 DIALOG_BEAT void alys();
 DIALOG_BEAT void alys_draught();
+DIALOG_BEAT void alys_draught_guard();
 DIALOG_BEAT void orrin();
 
 } // namespace stonehaven

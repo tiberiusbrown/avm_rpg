@@ -151,6 +151,8 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
             if(!game.get_flag(FLAG_BRIAR_CLEAR) &&
                game.player_is_in_region(positions::OrchardGateRegion))
                 return CUTSCENE_BRIAR;
+            if(game.player_is_in_region(positions::ShipRegion))
+                return game.get_flag(FLAG_SHIP_CLEAR) ? CUTSCENE_SHIP_FAREWELL : CUTSCENE_SHIP;
             if(game.player_is_in_region(positions::GraveRegion))
                 return game.get_flag(FLAG_BELL_CLEAR) ? CUTSCENE_BELL_FAREWELL : CUTSCENE_BELL;
             return CUTSCENE_RUBBING;
@@ -163,6 +165,13 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
         case AREA_STONEHAVEN_INTERIORS:
             if(game.player_is_in_region(positions::ArchiveRoomsRegion))
                 return CUTSCENE_SLIME_AGAIN;
+            if(game.player_is_in_region(positions::GatehouseRoomsRegion))
+                return game.get_flag(FLAG_KNIGHT_CLEAR) ? CUTSCENE_KNIGHT_DOWN : CUTSCENE_KNIGHT;
+            if(game.player_is_in_region(positions::BakerRoomsRegion))
+                return CUTSCENE_HOUR;
+            if(game.player_is_in_region(positions::ClockmakerRoomsRegion))
+                return game.get_flag(FLAG_HOUR_CLEAR) ? CUTSCENE_HOUR_RESTORED
+                                                      : CUTSCENE_HOUR_FIGHT;
             return CUTSCENE_FORGING;
         case AREA_ABBEY_INTERIORS:
             return CUTSCENE_COPIES_TAKEN;
@@ -206,7 +215,15 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
     } else if(scene == CUTSCENE_BELL) {
         bell_scene_played();
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + BELL_SPAWN));
-    } else if(scene == CUTSCENE_RUBBING)
+    } else if(scene == CUTSCENE_KNIGHT)
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + KNIGHT_SPAWN));
+    else if(scene == CUTSCENE_HOUR)
+        hour_scene_played();
+    else if(scene == CUTSCENE_HOUR_FIGHT)
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + HOUR_SPAWN));
+    else if(scene == CUTSCENE_SHIP)
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + SHIP_SPAWN));
+    else if(scene == CUTSCENE_RUBBING)
         rubbings_copied_here();
     else if(scene == CUTSCENE_FORGING)
         game.set_flag(FLAG_COLD_IRON_FORGED);

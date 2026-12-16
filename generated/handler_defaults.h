@@ -46,11 +46,17 @@ EmptyHandler archive_vault_door(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler autobiography(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler baker_door(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler bakery_oven(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler barn_cellar_saw(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler barn_crate_aside(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler barn_hatch(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler black_knight_stand(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler bridge_deck(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -69,6 +75,10 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler cellar_desk(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler cellar_mirror(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler clock_wall(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler clockmaker_door(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler crooked_cart(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -117,6 +127,8 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler garrick_door(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler gate_stone(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler gatehouse_door(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler guest_pillow(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -224,6 +236,8 @@ EmptyHandler seal_door(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler seal_exit(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler ship_fog(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler shop_counter(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler show_message(Tag<POS, STAGE>) { return {}; }
@@ -306,6 +320,22 @@ void dispatch_autobiography() {
     autobiography(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_baker_door() {
+    return authored_handler<decltype(baker_door(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_baker_door() {
+    baker_door(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_bakery_oven() {
+    return authored_handler<decltype(bakery_oven(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_bakery_oven() {
+    bakery_oven(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_barn_cellar_saw() {
     return authored_handler<decltype(barn_cellar_saw(Tag<POS, STAGE>{}))>;
 }
@@ -328,6 +358,14 @@ constexpr bool implemented_barn_hatch() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_barn_hatch() {
     barn_hatch(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_black_knight_stand() {
+    return authored_handler<decltype(black_knight_stand(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_black_knight_stand() {
+    black_knight_stand(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_bridge_deck() {
@@ -400,6 +438,22 @@ constexpr bool implemented_cellar_mirror() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_cellar_mirror() {
     cellar_mirror(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_clock_wall() {
+    return authored_handler<decltype(clock_wall(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_clock_wall() {
+    clock_wall(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_clockmaker_door() {
+    return authored_handler<decltype(clockmaker_door(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_clockmaker_door() {
+    clockmaker_door(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_crooked_cart() {
@@ -592,6 +646,14 @@ constexpr bool implemented_gate_stone() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_gate_stone() {
     gate_stone(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_gatehouse_door() {
+    return authored_handler<decltype(gatehouse_door(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_gatehouse_door() {
+    gatehouse_door(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_guest_pillow() {
@@ -1018,6 +1080,14 @@ void dispatch_seal_exit() {
     seal_exit(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_ship_fog() {
+    return authored_handler<decltype(ship_fog(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_ship_fog() {
+    ship_fog(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_shop_counter() {
     return authored_handler<decltype(shop_counter(Tag<POS, STAGE>{}))>;
 }
@@ -1203,6 +1273,12 @@ struct Handler {
     void autobiography() {
         handler_impl::dispatch_autobiography<POS, STAGE>();
     }
+    void baker_door() {
+        handler_impl::dispatch_baker_door<POS, STAGE>();
+    }
+    void bakery_oven() {
+        handler_impl::dispatch_bakery_oven<POS, STAGE>();
+    }
     void barn_cellar_saw() {
         handler_impl::dispatch_barn_cellar_saw<POS, STAGE>();
     }
@@ -1211,6 +1287,9 @@ struct Handler {
     }
     void barn_hatch() {
         handler_impl::dispatch_barn_hatch<POS, STAGE>();
+    }
+    void black_knight_stand() {
+        handler_impl::dispatch_black_knight_stand<POS, STAGE>();
     }
     void bridge_deck() {
         handler_impl::dispatch_bridge_deck<POS, STAGE>();
@@ -1238,6 +1317,12 @@ struct Handler {
     }
     void cellar_mirror() {
         handler_impl::dispatch_cellar_mirror<POS, STAGE>();
+    }
+    void clock_wall() {
+        handler_impl::dispatch_clock_wall<POS, STAGE>();
+    }
+    void clockmaker_door() {
+        handler_impl::dispatch_clockmaker_door<POS, STAGE>();
     }
     void crooked_cart() {
         handler_impl::dispatch_crooked_cart<POS, STAGE>();
@@ -1310,6 +1395,9 @@ struct Handler {
     }
     void gate_stone() {
         handler_impl::dispatch_gate_stone<POS, STAGE>();
+    }
+    void gatehouse_door() {
+        handler_impl::dispatch_gatehouse_door<POS, STAGE>();
     }
     void guest_pillow() {
         handler_impl::dispatch_guest_pillow<POS, STAGE>();
@@ -1469,6 +1557,9 @@ struct Handler {
     }
     void seal_exit() {
         handler_impl::dispatch_seal_exit<POS, STAGE>();
+    }
+    void ship_fog() {
+        handler_impl::dispatch_ship_fog<POS, STAGE>();
     }
     void shop_counter() {
         handler_impl::dispatch_shop_counter<POS, STAGE>();

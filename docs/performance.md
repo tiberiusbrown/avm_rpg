@@ -1688,6 +1688,66 @@ ceiling, with a capture of each page. The first capture showed the target page's
 hint overlapping the title of both drinks, whose names are 44 and 63 pixels wide in a 110-pixel
 title: the hint is left out for a drink.
 
+### The gatehouse and the coast (2026-12-15)
+
+The Black Knight, The Stolen Hour and The Ghost Ship add Maud, three scenes with their fights and
+a bout, a hut and two chests on the headland, three Stonehaven interiors in use, a nine-row debug
+start list and thirteen equipment sources. Twenty-five flags (397 to 422 bits, 50 to 53 bytes, with
+Maud's 16-bit record among them) and a three-byte bout array widen the guest. Static RAM is 847 bytes
+in the shipping guest (from 839) and 855 in QA (from 847): three saved bytes (350, from 347) and five
+ordinary ones. The journal probe image is 897 and the battle probe image 917. The complete stack bound
+is 254 bytes in the shipping, QA and journal-probe images (the battle probe's is 238), with no change
+to the code to hold it. The suite takes 27.7 s and 27.0 s in two runs (28.3 s before), under 30, and the `gatehouse`
+scenario takes about 8 s of its own, in parallel with the others.
+
+The device suite's `gatehouse` scenario plays all three quests as the player would meet them. It sets
+each scene pending as the conversation or the handler would, follows the knight's scene into the bout
+with one fade in, wins it, follows the victory into the scene after it from black, and then does the
+same for the bakery, the shaken clock wall (the fight and the restoring scene) and the fog on the
+headland (the fight and the farewell). Three companions then walk the gate hall, the headland path
+and the hut:
+
+| Workload | Frames | Worst frame |
+| --- | ---: | ---: |
+| The armor's scene, from the pending flag to the bout | 353 | 222,377 |
+| The scene after the bout, from black | 400 | 315,435 |
+| Three companions walking west through the gate hall, Maud and Dara in view | 48 | 289,494 |
+| The bakery's scene | 550 | 213,717 |
+| The shaken wall's scene, to the fight | 284 | 258,568 |
+| The restoring scene | 237 | 212,994 |
+| The fog's scene, to the fight | 616 | 265,632 |
+| The farewell | 507 | 220,118 |
+| Three companions walking east along the headland path | 96 | 251,565 |
+| Three companions in the hut | 48 | 270,102 |
+
+The scene after the bout is the longest frame of the whole suite now, at 98.6% of the budget (the
+forging scene, 312,441, was before it). It is a scene with Maud, the armor and its blue flame over the
+gate hall's tiles, and the frame stays under the budget with 4,565 cycles to spare; I did not
+look for what it spends. The fade-outs that begin each scene and the battle entries are marked
+transitions of 336,723 to 451,551 cycles.
+
+**A finding in the notices.** The first run of the scenario failed on one frame of 343,277 cycles, in
+the bakery just after its scene. The scene starts the quest, and the Quest Start notice that waits for
+the player draws the quest's objective in the frame that shows it: it wraps the text and draws every
+character, and each character costs several reads from flash. The three new quests' objectives were
+52, 45 and 41 characters, against 29 for the longest before them, and that frame was 343,277 cycles.
+They are 28, 28 and 24 characters now (`Answer the armor's challenge`, `Search the clockmaker's
+shop` and `Reach the headland shore`), the frame is under the budget, and the content guide says to
+keep an objective label to about 30 characters. The scenario closes the notice with A, which also
+checks that it offers to track the quest.
+
+An unmarked change of area showed up the same way while the scenario was being built. A `set_state`
+that moved the player from an interior to the open country was a reload of the whole view in one frame
+(336,683 to 337,977 cycles) and failed the check; the scenario now leaves each house through its exit
+with `leave_house`, which marks the transition as a door does.
+
+A capture of each scene on the guest shows the armor stepping out of its niche beside Maud, Hesper
+cut off in the middle of a word (`--EF!`), the imps by the wall of clocks, and the ghost captain and
+his crew coming out of the fog on the headland shore, with Alden's words over his portrait. The
+longest frames elsewhere
+are as they were (the forging scene at 312,441, the girl's scene in the mirror room at 312,181 and the
+bridge approach at 310,760).
+
 ### Stonehaven's townspeople and The Reader of Marks (2026-12-09)
 
 The six townspeople of Stonehaven are the first residents of a street that move about their sites

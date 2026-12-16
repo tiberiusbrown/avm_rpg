@@ -19,7 +19,8 @@ using EnemyEntries =
                   LowlandEnemies, SouthernMineEnemies, SunkenHallEnemies, StonehavenEnemies,
                   RuinEnemies, MalrecCellarEnemies, UndercroftEnemies, BridgeEnemies, HollowEnemies,
                   SealEnemies, CrossingEnemies, VenlorEnemies, ChainsEnemies, MoonEnemies,
-                  FordEnemies, BriarEnemies, GraveyardEnemies>::type;
+                  FordEnemies, BriarEnemies, GraveyardEnemies, GatehouseEnemies, ClockmakerEnemies,
+                  HeadlandEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;
@@ -103,6 +104,21 @@ static_assert(AuthoredEnemies::positions[GARDEN_SPAWN].area == positions::Garden
                   AuthoredEnemies::positions[GARDEN_SPAWN].y == positions::GardenGhost.y &&
                   !AuthoredEnemies::remembers[GARDEN_SPAWN],
               "the ghost and slime on the old garden path's catalog place");
+static_assert(AuthoredEnemies::positions[KNIGHT_SPAWN].area == positions::ArmorStand.area &&
+                  AuthoredEnemies::positions[KNIGHT_SPAWN].x == positions::ArmorStand.x &&
+                  AuthoredEnemies::positions[KNIGHT_SPAWN].y == positions::ArmorStand.y &&
+                  !AuthoredEnemies::remembers[KNIGHT_SPAWN],
+              "the armor's bout's catalog place");
+static_assert(AuthoredEnemies::positions[HOUR_SPAWN].area == positions::CorinBench.area &&
+                  AuthoredEnemies::positions[HOUR_SPAWN].x == positions::CorinBench.x &&
+                  AuthoredEnemies::positions[HOUR_SPAWN].y == positions::CorinBench.y &&
+                  !AuthoredEnemies::remembers[HOUR_SPAWN],
+              "the imp and its cousin's catalog place");
+static_assert(AuthoredEnemies::positions[SHIP_SPAWN].area == positions::ShipSite.area &&
+                  AuthoredEnemies::positions[SHIP_SPAWN].x == positions::ShipSite.x &&
+                  AuthoredEnemies::positions[SHIP_SPAWN].y == positions::ShipSite.y &&
+                  !AuthoredEnemies::remembers[SHIP_SPAWN],
+              "the ghost crew's catalog place");
 static_assert(AuthoredEnemies::positions[VOSS_DUEL_SPAWN].area == AREA_STONEHAVEN_INTERIORS &&
                   !AuthoredEnemies::remembers[VOSS_DUEL_SPAWN],
               "the veteran's duel's catalog place");

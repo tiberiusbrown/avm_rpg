@@ -554,6 +554,27 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
         case CUTSCENE_BELL_FAREWELL:
             finished = cutscene_bell_farewell();
             break;
+        case CUTSCENE_KNIGHT:
+            finished = cutscene_knight();
+            break;
+        case CUTSCENE_KNIGHT_DOWN:
+            finished = cutscene_knight_down();
+            break;
+        case CUTSCENE_HOUR:
+            finished = cutscene_hour();
+            break;
+        case CUTSCENE_HOUR_FIGHT:
+            finished = cutscene_hour_fight();
+            break;
+        case CUTSCENE_HOUR_RESTORED:
+            finished = cutscene_hour_restored();
+            break;
+        case CUTSCENE_SHIP:
+            finished = cutscene_ship();
+            break;
+        case CUTSCENE_SHIP_FAREWELL:
+            finished = cutscene_ship_farewell();
+            break;
         default:
             break;
     }

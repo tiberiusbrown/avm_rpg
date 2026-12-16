@@ -211,7 +211,8 @@ Use system boxes, tutorials, or other interface text for button presses and nume
 Keep spoken advice grounded in what someone in the world could observe. Write Journal summaries
 in Alden's first-person voice. Give him enough information to pick up after a break, including what
 he learned, what to do next, and where to go when he knows. Keep objective labels short and
-actionable.
+actionable, no longer than about 30 characters: the Quest Start panel wraps and draws the label in
+the frame that shows it, and a 41-character label pushed that frame past the 320,000-cycle budget.
 
 Describe what the player can see on signs, plaques, containers, and other objects. Keep clues
 specific enough to use, without explaining connections the player can work out. Check directions,
@@ -410,7 +411,9 @@ seal) brings the party of `VETERAN_PARTY` in [`src/logic/debug_start.cpp`](../sr
 that a player who is only testing the story wins its fights with ease. Alden is level 5 with Charge
 and Reach (movement rank 0, attack rank 2), the Hunter's Blade, Leather Jerkin and Moon Shard, and
 Garrick is along at level 5 (attack rank 2) with the Cleaver Axe, Guardian Crest and Balanced
-Hourglass, which no quest hands out, so no reward is taken early. From `tools/simulate_balance.py`
+Hourglass. These were the items that no quest handed out; The Black Knight, The Stolen Hour and the
+rest of step 12 now do (Maud, Corin and Hesper), so a start holds them early, and a test of those
+gifts takes them back first (`forget_garrick_things` in `tests/test_story.cpp`). From `tools/simulate_balance.py`
 (Charge and Reach, 30,000 positions, 20 games) this pair wins every time against the honor guard,
 the golem, the veteran, a stone giant, Malrec, the king slime and three hooded cultists, and 15
 times in 20 against two stone giants. Alden alone wins the honor guard 8 times in 20. A quest
@@ -434,7 +437,7 @@ at level 5 beats the dragon every time, and Voss's duel (Alden alone) every time
 wins the stone giant and the bat 5 times in 20, so a test that wants a traveler alone sends him away.
 The stone guardian's starts are not changed: they are a ladder of preparation, from a fight that cannot
 be won to one that is, and that is their use. `tools/simulate_balance.py --party` names Alden, Garrick,
-Isolde, Tessa, Cuthbert, Eliza, Brenna, Tamsin, Matthias and Voss. To study the drinks or a chain
+Isolde, Tessa, Cuthbert, Maud, Eliza, Brenna, Tamsin, Matthias and Voss. To study the drinks or a chain
 of fights, `rpg_balance_sim` takes `--member alden:level=5:drink=draught+tea` (a member who starts at
 the ceiling above the maximum), `--then stone_giant+giant_bat` (a second fight with the party as the
 first left it, with the game's recovery and experience) and `--between potion+draught:0` (supplies
@@ -543,6 +546,28 @@ dismissed and asked again, and Cuthbert's offer does the same. `tests/test_story
 party of `tessa:level=1` or `cuthbert:level=1` in `tools/simulate_balance.py --party` includes them in
 a balance run. The Bell of the Dead's device scenario (`graveyard`) plays the scene, the fight and
 the farewell twice, with the sound on and with it off.
+
+**The Black Knight, The Stolen Hour and The Ghost Ship starts** (`docs/game_logic.md` §2.25, §2.26,
+§2.27) are built on the crossing's start with the giant down, so each has everything that the story
+needs for the quest, with the veteran party (Alden and Garrick), three Potions and the bridge open.
+Prefix each name with `DEBUG_START_`.
+
+| Start | Where and when | Next step |
+| --- | --- | --- |
+| `KNIGHT_OFFER` | In the gate hall, west of Maud, facing her, the quest not yet asked | Talk to her: the ask. Yes takes the quest |
+| `KNIGHT_STAND` | Before the armor's stand, facing it, the quest taken | Press A and say yes: the scene plays and the bout follows. A loss costs nothing |
+| `KNIGHT_REPORT` | The same place as the offer, the armor beaten and the quest selected | Talk to Maud: the thanks, the crest, and her offer to travel. The sword, the lance, the boot and the yard's mace are the finds of the hall |
+| `HOUR_BAKERY` | In the bakery, south of Hesper at her oven, the quest not yet asked | Talk to her: the scene plays and the quest starts |
+| `HOUR_CLOCKS` | Before the clockmaker's wall of clocks, the quest taken | Press A on the wall: the backward clock lets the hour out, and shaking it fights the imp's cousin |
+| `HOUR_REPORT` | On the east bank, south of Corin, with the hour restored | Talk to Corin: the thanks and the pendant. Hesper's cleaver is for sale in the bakery |
+| `SHIP_OFFER` | On the street, south of Pell, the quest not yet asked | Talk to him: the letter. Yes takes the quest |
+| `SHIP_SHORE` | On the path to the headland, west of the shore, the quest taken | Walk east to the fog: the scene plays and the fight follows |
+| `SHIP_REPORT` | The same place as the offer, the crew beaten and the quest selected | Talk to Pell: the thanks and the pay. The compass and the hut's stove are the finds |
+
+Maud's offer can be refused and stands, waits while the party is full, and brings her back as she
+left when she is dismissed and asked again. `tests/test_story.cpp` (`black_knight`, `stolen_hour`,
+`ghost_ship`, `all_pieces`) plays all of it, and `maud:level=1` in `tools/simulate_balance.py --party`
+includes her in a balance run.
 
 **The Fallen Brother starts** use the veteran party with Rubbings and The Reader of Marks
 complete. Prefix each name with `DEBUG_START_`. The standard packages ignore this setting.

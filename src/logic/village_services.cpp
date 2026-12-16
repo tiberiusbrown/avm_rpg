@@ -37,12 +37,15 @@ RPG_NOINLINE void shop_serve() {
 }
 
 // Alys says her piece, and her counter holds the supplies that she keeps.
-// She brews the Fortifying Draught for the quarry crew once the traveler has brought Marit up.
+// She brews the Fortifying Draught for the quarry crew once the traveler has brought Marit up, or
+// for the gatehouse guards once the traveler has beaten the armor.
 RPG_NOINLINE void apothecary_serve() {
     dialog::stonehaven::alys();
-    bool draught = game.get_flag(FLAG_CHAINS_REPORTED);
-    if(draught)
+    bool draught = game.get_flag(FLAG_CHAINS_REPORTED) || game.get_flag(FLAG_KNIGHT_REPORTED);
+    if(game.get_flag(FLAG_CHAINS_REPORTED))
         dialog::stonehaven::alys_draught();
+    else if(draught)
+        dialog::stonehaven::alys_draught_guard();
     bell_pendant_offer();
     shop_requested = SHOP_STOCK_APOTHECARY | (draught ? SHOP_STOCK_FORTIFYING : 0);
 }

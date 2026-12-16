@@ -25,5 +25,8 @@
 #include "quests/serpent_ford.h"
 #include "quests/briar_queen.h"
 #include "quests/bell_of_the_dead.h"
+#include "quests/black_knight.h"
+#include "quests/stolen_hour.h"
+#include "quests/ghost_ship.h"
 
 #endif

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="24" height="20" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="23">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="24" height="20" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="24">
   <properties>
     <property name="area_id" type="int" value="20" />
     <property name="symbol" type="string" value="HOLLOW_MOUNTAIN" />
@@ -133,6 +133,12 @@
     <object id="18" name="HollowStoneE" x="152" y="72">
       <properties>
         <property name="handler" value="mine_stone" />
+      </properties>
+      <point />
+    </object>
+    <object id="23" name="ForemanCrate" x="40" y="40">
+      <properties>
+        <property name="handler" value="take_find" />
       </properties>
       <point />
     </object>

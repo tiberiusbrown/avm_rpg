@@ -5,7 +5,8 @@
 // Usage:
 //   rpg_balance_sim --enemies golem --member alden:level=3:items=hunters_blade+leather_jerkin
 //                   [--member garrick:level=1] [--member isolde:level=1] [--member tessa:level=1]
-//                   [--member cuthbert:level=1] [--member eliza:level=1] [--member brenna:level=1]
+//                   [--member cuthbert:level=1] [--member maud:level=1] [--member eliza:level=1]
+//                   [--member brenna:level=1]
 //                   [--member tamsin:level=1] [--member matthias:level=1] [--member voss:level=1]
 //                   [--fields grove+meadow+riverbank] [--games 20] [--nodes 60000]
 //                   [--pairs 0-49] [--seed 1000]
@@ -390,11 +391,12 @@ void prepare_party(Setup const& setup, int pair, std::vector<int> const& movemen
             game.party.count = (uint8_t)(i + 1);
         } else {
             // Isolde offers once the wagon is home and Garrick is, Tessa once the orchard is
-            // clear, and Cuthbert once the honor guard is beaten.
+            // clear, Cuthbert once the honor guard is beaten, and Maud once the armor is.
             game.set_flag(FLAG_MOON_REPORTED);
             game.set_flag(FLAG_WATCHMAN_REPORTED);
             game.set_flag(FLAG_BRIAR_CLEAR);
             game.set_flag(FLAG_BELL_CLEAR);
+            game.set_flag(FLAG_KNIGHT_REPORTED);
             if(!party_recruit(wanted.companion))
                 fail("cannot recruit the companion");
         }
@@ -731,6 +733,8 @@ Member parse_member(std::string const& text) {
         member.companion = NPC_TESSA;
     else if(parts[0] == "cuthbert")
         member.companion = NPC_CUTHBERT;
+    else if(parts[0] == "maud")
+        member.companion = NPC_MAUD;
     else if(parts[0] == "eliza")
         member = Member{false, NPC_ELIZA, true, MOVEMENT_STEP, ATTACK_SHOOT};
     else if(parts[0] == "brenna")
@@ -742,8 +746,8 @@ Member parse_member(std::string const& text) {
     else if(parts[0] == "voss")
         member = Member{false, NPC_VOSS, true, MOVEMENT_GLIDE, ATTACK_RECOIL};
     else if(parts[0] != "garrick")
-        fail("a member is alden, garrick, isolde, tessa, cuthbert, eliza, brenna, tamsin, matthias "
-             "or voss");
+        fail("a member is alden, garrick, isolde, tessa, cuthbert, maud, eliza, brenna, tamsin, "
+             "matthias or voss");
     for(size_t i = 1; i < parts.size(); ++i) {
         auto const field = split(parts[i], '=');
         if(field.size() != 2)

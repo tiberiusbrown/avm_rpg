@@ -38,6 +38,20 @@ struct MapOperation_autobiography {
         Handler<POS, STAGE>{}.autobiography();
     }
 };
+struct MapOperation_baker_door {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_baker_door<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.baker_door();
+    }
+};
+struct MapOperation_bakery_oven {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_bakery_oven<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.bakery_oven();
+    }
+};
 struct MapOperation_barn_cellar_saw {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_barn_cellar_saw<POS, STAGE>();
@@ -57,6 +71,13 @@ struct MapOperation_barn_hatch {
         handler_impl::implemented_barn_hatch<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.barn_hatch();
+    }
+};
+struct MapOperation_black_knight_stand {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_black_knight_stand<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.black_knight_stand();
     }
 };
 struct MapOperation_bridge_deck {
@@ -120,6 +141,20 @@ struct MapOperation_cellar_mirror {
         handler_impl::implemented_cellar_mirror<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.cellar_mirror();
+    }
+};
+struct MapOperation_clock_wall {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_clock_wall<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.clock_wall();
+    }
+};
+struct MapOperation_clockmaker_door {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_clockmaker_door<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.clockmaker_door();
     }
 };
 struct MapOperation_crooked_cart {
@@ -288,6 +323,13 @@ struct MapOperation_gate_stone {
         handler_impl::implemented_gate_stone<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.gate_stone();
+    }
+};
+struct MapOperation_gatehouse_door {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_gatehouse_door<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.gatehouse_door();
     }
 };
 struct MapOperation_guest_pillow {
@@ -661,6 +703,13 @@ struct MapOperation_seal_exit {
         Handler<POS, STAGE>{}.seal_exit();
     }
 };
+struct MapOperation_ship_fog {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_ship_fog<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.ship_fog();
+    }
+};
 struct MapOperation_shop_counter {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_shop_counter<POS, STAGE>();
@@ -818,7 +867,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::ApothecarySign, MapOperation_show_message>,
     MapSite<positions::ArchiveDoor, MapOperation_enter_house>,
     MapSite<positions::ArchiveSign, MapOperation_show_message>,
-    MapSite<positions::BakerDoor, MapOperation_show_message>,
+    MapSite<positions::BakerDoor, MapOperation_baker_door>,
     MapSite<positions::BarnDoor, MapOperation_enter_house>,
     MapSite<positions::BarnSign, MapOperation_show_message>,
     MapSite<positions::BoatwrightDoor, MapOperation_show_message>,
@@ -840,23 +889,25 @@ template <> struct MapHandlers<1> {
     MapSite<positions::CarterDoor, MapOperation_show_message>,
     MapSite<positions::ChandlerDoor, MapOperation_show_message>,
     MapSite<positions::ChurchDoor, MapOperation_enter_house>,
-    MapSite<positions::ClockmakerDoor, MapOperation_show_message>,
+    MapSite<positions::ClockmakerDoor, MapOperation_clockmaker_door>,
     MapSite<positions::CooperDoor, MapOperation_enter_house>,
     MapSite<positions::CrystalCaveEntrance, MapOperation_take_passage>,
     MapSite<positions::DormitoryDoor, MapOperation_enter_house>,
     MapSite<positions::EastMark, MapOperation_decor_scorch_north_west>,
     MapSite<positions::ElizaDoor, MapOperation_enter_house>,
     MapSite<positions::ElizaSign, MapOperation_show_message>,
+    MapSite<positions::FarChest, MapOperation_open_chest>,
     MapSite<positions::FerrymanDoor, MapOperation_show_message>,
     MapSite<positions::FisherDoor, MapOperation_enter_house>,
     MapSite<positions::FordBenchLog, MapOperation_take_find>,
     MapSite<positions::GarrickDoor, MapOperation_garrick_door>,
     MapSite<positions::GarrickSign, MapOperation_show_message>,
-    MapSite<positions::GatehouseDoor, MapOperation_show_message>,
+    MapSite<positions::GatehouseDoor, MapOperation_gatehouse_door>,
     MapSite<positions::GranaryDoor, MapOperation_show_message>,
     MapSite<positions::GuestHouseDoor, MapOperation_enter_house>,
     MapSite<positions::HollowLogEast, MapOperation_take_find>,
     MapSite<positions::HollowLogWest, MapOperation_take_find>,
+    MapSite<positions::HutDoor, MapOperation_enter_house>,
     MapSite<positions::InfirmaryDoor, MapOperation_enter_house>,
     MapSite<positions::InnDoor, MapOperation_enter_house>,
     MapSite<positions::InnSign, MapOperation_show_message>,
@@ -883,6 +934,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::LaserVaultEntrance, MapOperation_take_passage>,
     MapSite<positions::LightsOutCaveEntrance, MapOperation_lights_out_cave_entrance>,
     MapSite<positions::LinePost, MapOperation_bridge_work>,
+    MapSite<positions::LookoutChest, MapOperation_open_chest>,
     MapSite<positions::MeadowGateHorn, MapOperation_take_find>,
     MapSite<positions::MineEntrance, MapOperation_take_passage>,
     MapSite<positions::MineMarking, MapOperation_mine_mark_north_west>,
@@ -925,6 +977,32 @@ template <> struct MapHandlers<1> {
     MapSite<positions::ScholarDoor, MapOperation_enter_house>,
     MapSite<positions::ScriptoriumDoor, MapOperation_enter_house>,
     MapSite<positions::ShepherdDoor, MapOperation_show_message>,
+    MapSite<positions::ShipRegion.tile_at(0, 0), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(1, 0), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(2, 0), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(3, 0), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(4, 0), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(0, 1), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(1, 1), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(2, 1), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(3, 1), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(4, 1), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(0, 2), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(1, 2), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(2, 2), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(3, 2), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(4, 2), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(0, 3), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(1, 3), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(2, 3), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(3, 3), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(4, 3), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(0, 4), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(1, 4), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(2, 4), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(3, 4), MapOperation_ship_fog>,
+    MapSite<positions::ShipRegion.tile_at(4, 4), MapOperation_ship_fog>,
+    MapSite<positions::ShipCompass, MapOperation_take_find>,
     MapSite<positions::ShopDoor, MapOperation_enter_house>,
     MapSite<positions::ShopSign, MapOperation_show_message>,
     MapSite<positions::SmithyDoor, MapOperation_enter_house>,
@@ -994,6 +1072,8 @@ template <> struct MapHandlers<2> {
     MapSite<positions::AldenExit, MapOperation_leave_house>,
     MapSite<positions::ElizaExit, MapOperation_leave_house>,
     MapSite<positions::GarrickExit, MapOperation_leave_house>,
+    MapSite<positions::HutExit, MapOperation_leave_house>,
+    MapSite<positions::HutStove, MapOperation_take_find>,
     MapSite<positions::InnBedRegion.tile_at(0, 0), MapOperation_inn_bed>,
     MapSite<positions::InnBedRegion.tile_at(0, 1), MapOperation_inn_bed>,
     MapSite<positions::InnBedARegion.tile_at(0, 0), MapOperation_inn_taken_bed>,
@@ -1933,9 +2013,21 @@ template <> struct MapHandlers<15> {
     MapSite<positions::ApothecaryExit, MapOperation_leave_house>,
     MapSite<positions::ArchiveExit, MapOperation_leave_house>,
     MapSite<positions::ArchiveVaultDoor, MapOperation_archive_vault_door>,
+    MapSite<positions::ArmorStand, MapOperation_black_knight_stand>,
+    MapSite<positions::ArmoryCrate, MapOperation_take_find>,
+    MapSite<positions::ArmoryRack, MapOperation_take_find>,
+    MapSite<positions::BakerExit, MapOperation_leave_house>,
+    MapSite<positions::BakeryOven, MapOperation_bakery_oven>,
     MapSite<positions::CarriersHallExit, MapOperation_leave_house>,
+    MapSite<positions::ClockWallRegion.tile_at(0, 0), MapOperation_clock_wall>,
+    MapSite<positions::ClockWallRegion.tile_at(1, 0), MapOperation_clock_wall>,
+    MapSite<positions::ClockWallRegion.tile_at(2, 0), MapOperation_clock_wall>,
+    MapSite<positions::ClockmakerExit, MapOperation_leave_house>,
     MapSite<positions::CooperExit, MapOperation_leave_house>,
+    MapSite<positions::CorinBench, MapOperation_take_find>,
     MapSite<positions::FisherExit, MapOperation_leave_house>,
+    MapSite<positions::GateYardRack, MapOperation_take_find>,
+    MapSite<positions::GatehouseExit, MapOperation_leave_house>,
     MapSite<positions::ScholarExit, MapOperation_leave_house>,
     MapSite<positions::SmithyExit, MapOperation_leave_house>,
     MapSite<positions::TollkeeperExit, MapOperation_leave_house>,
@@ -2095,6 +2187,7 @@ template <> struct MapHandlers<19> {
 };
 template <> struct MapHandlers<20> {
     using type = TypeList<
+    MapSite<positions::ForemanCrate, MapOperation_take_find>,
     MapSite<positions::HollowCart, MapOperation_mine_cart>,
     MapSite<positions::HollowCrystal, MapOperation_mine_pulse>,
     MapSite<positions::HollowDoor, MapOperation_seal_door>,

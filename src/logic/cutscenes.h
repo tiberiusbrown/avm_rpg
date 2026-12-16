@@ -59,4 +59,22 @@ bool cutscene_bell();
 // bell.
 bool cutscene_bell_farewell();
 
+// The Black Knight (quests/black_knight.h): the armor in the gatehouse armory steps out of its
+// stand, bows and draws its sword, and the bout follows the scene. After the armor falls, its visor
+// lifts to a wisp of blue fire, and Maud files the matter.
+bool cutscene_knight();
+bool cutscene_knight_down();
+
+// The Stolen Hour (quests/stolen_hour.h): the bakery stopped in the middle of a word, with an imp
+// that runs out with the clockmaker's hourglass; the clockmaker's wall of clocks shaken, and the
+// imp and its cousin fallen out; and the bakery started again.
+bool cutscene_hour();
+bool cutscene_hour_fight();
+bool cutscene_hour_restored();
+
+// The Ghost Ship (quests/ghost_ship.h): the fog closes in on the headland shore and a ghost
+// captain's crew comes out of it; and the crew's farewell, after their fight.
+bool cutscene_ship();
+bool cutscene_ship_farewell();
+
 #endif

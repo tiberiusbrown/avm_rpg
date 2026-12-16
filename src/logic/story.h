@@ -59,6 +59,26 @@ void bell_victory();
 void bell_pendant_offer();
 // The ghost and slime of the old garden path are beaten: the tooth that the slime sat on is found.
 void bell_garden_won();
+// The people of The Black Knight (quests/black_knight.h): Maud in the gate hall, Dara at the gate
+// once the relief has come, and the armor's stand. The traveler beat the armor, and the armor's
+// bout was lost.
+void black_knight_maud_talk();
+bool black_knight_dara_talk();
+void black_knight_stand();
+void black_knight_victory();
+void black_knight_lost();
+// The people of The Stolen Hour (quests/stolen_hour.h): Hesper in her bakery, Corin on the bank,
+// the clockmaker's wall of clocks. The bakery's scene has played, and the imp and its cousin are
+// down.
+void hour_hesper_talk();
+void hour_corin_talk();
+void hour_scene_played();
+void hour_clock_wall();
+void hour_victory();
+// Pell's letter from the captain of the sunken ship (quests/ghost_ship.h), and the crew down on the
+// headland shore.
+void ship_pell_talk();
+void ship_victory();
 // Rolls a boulder one tile away from the traveler, if the gate or the cave's niche has room.
 void story_push_boulder(NPC_ID id);
 // A reward has just been handed over in a conversation: the dialog closes and the waiting quest

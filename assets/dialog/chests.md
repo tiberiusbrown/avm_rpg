@@ -62,3 +62,9 @@ The crew's chest holds a flask marked DRINK BEFORE THE LIFT. You found a Fortify
 
 # abandoned_house
 A tin of tea sits in the dust of the old chest, and it still smells of mint. You found Clearbell Tea!
+
+# lookout
+The chest on the crag is stiff with salt. Inside lies a short bow with a deep curve. You found a Crag Bow!
+
+# hermit
+Behind the driftwood sits a small chest with a note on the lid: "Not stolen, only borrowed from the sea." You found a Hermit's Coin!

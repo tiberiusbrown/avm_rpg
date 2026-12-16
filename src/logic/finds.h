@@ -15,18 +15,17 @@
 //   Cracked Saber    the cookpot at the old camp
 //   Oak Shield       the hollow trunk in the western meadow
 //   Wallguard Armor  the niche in the ruin's broken wall
-//   Sluice Tally     the chest on the lake's south shore
-//   Lead Boots       the chest on the plateau in the northeast
-//   Brass Knuckle    Garrick's locker in the tower, once he is home
-//   Jagged Halberd   the crew's tool rack beside the miners' shed
-//   Siege Hammer     the chest on the far terrace at the quarry's south edge, up its ramp
-//   Tether Belt      the winch hook beside the lift, once Marit is up (quests/chains_below.cpp)
-//   Winch Hook       Hale's locker in the miners' dwelling, once Marit is up
-//   Soft Bandages    Maren sells them after the rat is reported (village_services.cpp)
-//   Shared Cup       the spare place at Gilbert's table, once Hugh has mentioned it
-//   Split Button     the inn's mending box (area_village.h)
-//   Fortifying Draught  one, in the crew's chest south of the quarry's work shed (a flag)
-//   Clearbell Tea       one, in the chest in the abandoned house (a flag)
+//   Rage Axe         the foreman's crate in the Hollow Mountain's northwest corner, past the
+//   landing Sluice Tally     the chest on the lake's south shore Lead Boots       the chest on the
+//   plateau in the northeast Brass Knuckle    Garrick's locker in the tower, once he is home Jagged
+//   Halberd   the crew's tool rack beside the miners' shed Siege Hammer     the chest on the far
+//   terrace at the quarry's south edge, up its ramp Tether Belt      the winch hook beside the
+//   lift, once Marit is up (quests/chains_below.cpp) Winch Hook       Hale's locker in the miners'
+//   dwelling, once Marit is up Soft Bandages    Maren sells them after the rat is reported
+//   (village_services.cpp) Shared Cup       the spare place at Gilbert's table, once Hugh has
+//   mentioned it Split Button     the inn's mending box (area_village.h) Fortifying Draught  one,
+//   in the crew's chest south of the quarry's work shed (a flag) Clearbell Tea       one, in the
+//   chest in the abandoned house (a flag)
 //
 // The rescue at the quarry pays one headline reward, Hale's Riveted Apron. The rest wait for a
 // traveler who looks, fights or returns.
@@ -54,6 +53,13 @@ struct HollowLogFind : ItemFind<ITEM_OAK_SHIELD> {
 template <> struct FindReward<positions::HollowLogWest> : HollowLogFind {};
 
 template <> struct FindReward<positions::HollowLogEast> : HollowLogFind {};
+
+// The foreman's crate stands in the northwest corner of the old mine, past the stones. It is no
+// part of the way through, and the way through needs nothing from it.
+template <> struct FindReward<positions::ForemanCrate> : ItemFind<ITEM_RAGE_AXE> {
+    static constexpr auto MESSAGE = dialog::finds::foreman_crate_found();
+    static constexpr auto EMPTY = dialog::finds::foreman_crate_empty();
+};
 
 template <> struct FindReward<positions::RuinNiche> : ItemFind<ITEM_WALLGUARD_ARMOR> {
     static constexpr auto MESSAGE = dialog::finds::ruin_niche_found();

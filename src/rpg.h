@@ -86,11 +86,13 @@ struct Actor {
 inline constexpr uint16_t WALK_POSE_TICKS = 8;
 
 // Character rows in actors16.png; the generated sprite sheet asserts this count.
-inline constexpr uint8_t ACTOR_ROW_COUNT = 43;
+inline constexpr uint8_t ACTOR_ROW_COUNT = 44;
 // Tessa's row, drawn for her because she joins the party. The orchard scene draws her in it too.
 inline constexpr uint8_t TESSA_ROW = 41;
 // Cuthbert's row, drawn for him because he joins the party.
 inline constexpr uint8_t CUTHBERT_ROW = 42;
+// Maud's row, drawn for her because she joins the party.
+inline constexpr uint8_t MAUD_ROW = 43;
 
 constexpr uint8_t actor_walk_pose(uint16_t ticks) {
     uint8_t phase = (ticks / WALK_POSE_TICKS) & 3;
@@ -591,10 +593,17 @@ enum CUTSCENE : uint8_t {
     CUTSCENE_CHAINS_REUNION, // Marit is freed, and rides up to her brother.
     CUTSCENE_MIRROR,         // The girl in the glass steps out of the old house's mirror.
     CUTSCENE_MOON_HUNT,      // Wolves circle a trader's wagon on the south road.
-    CUTSCENE_FORD,         // A snake and a slime come ashore where a ferryman waves from his rock.
-    CUTSCENE_BRIAR,        // A spider drops from the orchard's branches.
-    CUTSCENE_BELL,         // A knight's ghost rises from the oldest grave, and his guard with him.
-    CUTSCENE_BELL_FAREWELL // The ghost salutes the traveler and fades.
+    CUTSCENE_FORD,          // A snake and a slime come ashore where a ferryman waves from his rock.
+    CUTSCENE_BRIAR,         // A spider drops from the orchard's branches.
+    CUTSCENE_BELL,          // A knight's ghost rises from the oldest grave, and his guard with him.
+    CUTSCENE_BELL_FAREWELL, // The ghost salutes the traveler and fades.
+    CUTSCENE_KNIGHT,        // The armor in the gatehouse armory steps out, bows and draws.
+    CUTSCENE_KNIGHT_DOWN,   // The armor's visor lifts to a wisp of blue fire, and it falls quiet.
+    CUTSCENE_HOUR,          // The bakery is stopped mid-word, and an imp runs out with a hourglass.
+    CUTSCENE_HOUR_FIGHT,    // The wall of clocks is shaken, and the imp and its cousin fall out.
+    CUTSCENE_HOUR_RESTORED, // The hour is out: Hesper finishes her word and the oven starts.
+    CUTSCENE_SHIP, // Fog closes in on the headland shore, and a ghost captain's crew comes out.
+    CUTSCENE_SHIP_FAREWELL // The crew trudges into the mist, and the captain tips his hat.
 };
 // The cutscene that must play before exploration goes on, or CUTSCENE_NONE. It is asked after a
 // title screen or a load, while the screen is black, and after each exploration frame.
@@ -624,7 +633,7 @@ inline constexpr int8_t CAMERA_OFFSET_STEP = 1;
 // Frame the player and the current look-ahead in the uncovered viewport, clamped to the map.
 Camera game_camera(uint8_t view_height = 64);
 void render_battle_result(bool victory, uint8_t gold_gained);
-void render_duel_result(bool won);
+void render_duel_result(bool won, bool bout);
 void render_battle_offer(uint8_t attack, uint8_t rows, uint8_t choice, bool at_bottom);
 void render_level_up_notice(char const PROGMEM* title, LevelUpNotice notice);
 

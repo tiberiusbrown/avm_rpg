@@ -907,7 +907,7 @@ inline constexpr uint8_t HOUSE_TILE_BUCKET = 124;
 inline constexpr uint8_t HOUSE_TILE_CAULDRON = 125;
 inline constexpr uint8_t HOUSE_TILE_CRATE_STACK = 126;
 inline constexpr uint8_t HOUSE_TILE_HOLE_LADDER = 127;
-inline constexpr uint8_t HOUSE_TILE_ATLAS_80 = 128;
+inline constexpr uint8_t HOUSE_TILE_OVEN_STOPPED = 128;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_81 = 129;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_82 = 130;
 inline constexpr uint8_t HOUSE_TILE_ATLAS_83 = 131;
@@ -1037,7 +1037,7 @@ inline constexpr uint8_t HOUSE_TILE_ATLAS_FE = 254;
 inline constexpr uint8_t HOUSE_TILE_COUNT = 255;
 // The atlas frames in the tileset's sprite sheets. The sheets stop after the highest
 // tile that has art or is painted on a map, and a wind block follows them.
-inline constexpr uint16_t HOUSE_TILE_SPRITE_COUNT = 128;
+inline constexpr uint16_t HOUSE_TILE_SPRITE_COUNT = 129;
 inline constexpr uint8_t TILESET_BLOCKED[] = {
     63, 240, 63, 255, 63, 255, 255, 255, 15, 255, 0, 253, 8, 255, 13, 248,
     255, 191, 255, 255, 255, 255, 255, 255, 255, 191, 255, 135, 255, 255, 255, 255,

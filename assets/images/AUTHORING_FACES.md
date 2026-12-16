@@ -113,6 +113,7 @@ empty pair between two portraits.
 | 63 `NPC_TESSA` | Tessa | 18 (pair 0) | Female. Eliza's face with the long hair cut away at the sides and two braided pigtails that hang from ribbons at the temples. Follows actor sprite row 41. |
 | 64 `NPC_JEROME` | Brother Jerome | 17 (pair 3) | The same face as Hollis's. Follows actor sprite row 35. |
 | 65 `NPC_WILFRID` | Brother Wilfrid | 17 (pair 1) | The same face as Perrin's. Follows actor sprite row 34. |
+| 66 `NPC_MAUD` | Maud | 18 (pair 2) | Female. Nessa's face and long dark curls under a plain steel helmet: a solid dome with a black ridge, and a rim band across the brow. Follows actor sprite row 43. |
 
 The brothers of the abbey wear one habit: a rounded hood with a turned hem around the face and
 a cowl over the shoulders. Their faces are fully lit and look kind and good with neutral
@@ -147,7 +148,7 @@ Coordinates start at zero. Pairs 0–3 use frame columns 0–1, 2–3, 4–5, an
 | 15 | Odile | Long silver waves, long cheeks, folded collar | Long symmetric silver waves, round neckline | Long center-parted silver hair, angular jaw |
 | 16 | Hooded Figure | Nessa | Jory | Monk: long beard, arched brows |
 | 17 | Monk: round face, full cheeks | Monk: young, freckled | Monk: moustache and square beard | Monk: broad face, wide brows |
-| 18 | Tessa | Cuthbert: Wendel's face with eye bags | | |
+| 18 | Tessa | Cuthbert: Wendel's face with eye bags | Maud: Nessa's face under a plain helmet | |
 
 ## Art style
 

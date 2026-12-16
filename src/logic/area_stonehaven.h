@@ -3,6 +3,8 @@
 
 #include "area_village.h" // The Keeper content.
 #include "enemy_spawn.h"
+#include "gatehouse.h"
+#include "stolen_hour.h"
 #include "npc_content.h"
 #include "npc_policy.h"
 #include "quests/reader_of_marks.h"
@@ -36,13 +38,20 @@ template <> struct NpcPolicy<NPC_EDDA>
 // The townspeople keep to their streets: each belongs to the start of a short stretch of road.
 template <> struct NpcPolicy<NPC_JOSS> : AtOneOf<positions::JossRoad> {};
 
-template <> struct NpcPolicy<NPC_HESPER> : AtOneOf<positions::HesperStreet> {};
+// Hesper keeps to the street until the giant is beaten, and is in her bakery after that
+// (quests/stolen_hour.h).
+template <>
+struct NpcPolicy<NPC_HESPER>
+    : AtOneOf<positions::HesperStreet, When<positions::HesperBakery, stonehaven_doors_open>> {};
 
 template <> struct NpcPolicy<NPC_LOWEN> : AtOneOf<positions::LowenStreet> {};
 
 template <> struct NpcPolicy<NPC_PELL> : AtOneOf<positions::PellStreet> {};
 
-template <> struct NpcPolicy<NPC_DARA> : AtOneOf<positions::DaraBank> {};
+// Dara takes the gate hall from Maud once the armor is beaten (quests/black_knight.h).
+template <>
+struct NpcPolicy<NPC_DARA> : AtOneOf<positions::DaraBank, When<positions::DaraGate, dara_at_gate>> {
+};
 
 template <> struct NpcPolicy<NPC_CORIN> : AtOneOf<positions::CorinBank> {};
 
@@ -115,8 +124,14 @@ template <> struct NpcContent<NPC_JOSS> : Townsperson<NPC_JOSS, 7, 0, 16> {
     static constexpr auto name = F("Joss");
 };
 
-template <> struct NpcContent<NPC_HESPER> : Townsperson<NPC_HESPER, 12, 16, 0> {
+// Hesper stands where she is put, on the street and at her oven, so that she can stand caught in
+// the middle of a word.
+template <> struct NpcContent<NPC_HESPER> : Resident<NPC_HESPER, 12> {
     static constexpr auto name = F("Hesper");
+
+    static void talk() {
+        hour_hesper_talk();
+    }
 };
 
 // Lowen has heard about Tessa's orchard in the east meadow (quests/briar_queen.h).
@@ -136,15 +151,25 @@ template <> struct NpcContent<NPC_PELL> : Townsperson<NPC_PELL, 1, 16, 0> {
             dialog::shorter_road::pell();
         else
             reader_of_marks_talk(NPC_PELL);
+        ship_pell_talk();
     }
 };
 
 template <> struct NpcContent<NPC_DARA> : Townsperson<NPC_DARA, 13, 0, 16> {
     static constexpr auto name = F("Dara");
+
+    static void talk() {
+        if(!black_knight_dara_talk())
+            reader_of_marks_talk(NPC_DARA);
+    }
 };
 
 template <> struct NpcContent<NPC_CORIN> : Townsperson<NPC_CORIN, 10, 0, 16> {
     static constexpr auto name = F("Corin");
+
+    static void talk() {
+        hour_corin_talk();
+    }
 };
 
 // The cooper, the apothecary and the scholar have a few words and no errand. Nim and Orrin hold

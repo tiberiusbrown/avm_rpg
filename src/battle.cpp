@@ -86,9 +86,9 @@ RPG_NOINLINE static void deploy(BattleState& state, BattleEncounter const PROGME
         }
 
     // A duel leaves the traveler to fight alone.
-    uint8_t count = team == BATTLE_ENEMY ? encounter->enemy_count
-                    : encounter->duel    ? 1
-                                         : game.party.count;
+    uint8_t count = team == BATTLE_ENEMY                   ? encounter->enemy_count
+                    : encounter->duel == BATTLE_DUEL_ALONE ? 1
+                                                           : game.party.count;
     for(uint8_t i = 0; i < count; ++i) {
         uint8_t id = team == BATTLE_PARTY ? battle_party_id(i) : encounter->enemies[i];
         uint8_t hp = team == BATTLE_PARTY ? game.party.members[i].hp : ENEMY_INFO[id].max_hp;
@@ -231,6 +231,12 @@ void battle_finish_duel(uint8_t ap_before) {
     // to the maximum, and a surplus that they entered with is not taken away.
     traveler.hp = recover(traveler.hp, party_max_hp(traveler), party_max_hp(traveler));
     traveler.ap = ap_before;
+}
+
+void battle_finish_bout(uint8_t const* ap_before) {
+    // The bout fights on copies, so only the AP that specials spend has changed.
+    for(uint8_t i = 0; i < game.party.count; ++i)
+        game.party.members[i].ap = ap_before[i];
 }
 
 uint8_t battle_max_hp(BattleUnit const& unit) {

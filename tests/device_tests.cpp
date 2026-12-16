@@ -4679,6 +4679,208 @@ static void verify_graveyard_scenes(Device& d, fs::path const& out) {
     summary("infirmary_with_three_companions", d, 3 * TILE, BTN_UP);
 }
 
+// The three quests that the giant's fall opens, on the device: the armor's bout and the scene after
+// it in the gatehouse, the bakery's scene, the shaken clocks and the restoring scene in the
+// clockmaker's shop, and the fog, the fight and the farewell on the headland. Each is set pending
+// as the conversation or the handler would, and the world around them is walked with the whole
+// party in tow.
+static void verify_gatehouse_scenes(Device& d, fs::path const& out) {
+    fs::create_directories(out / "scenes");
+
+    unsigned fade_ins = 0;
+    bool dark = true;
+    auto watch = [&] {
+        d.advance(0, 320000);
+        d.ab->advance(0);
+        auto const& pixels = d.ab->peripherals.display.filtered_pixels;
+        bool const lit = std::any_of(pixels.begin(), pixels.end(), [](auto p) { return p != 0; });
+        if(lit && dark)
+            ++fade_ins;
+        dark = !lit;
+    };
+    auto pending = [&] { return d.state().get_flag(FLAG_CUTSCENE_PENDING); };
+
+    // A scene that ends on black leads into its fight with one fade in, for the battle.
+    auto fight_follows = [&](char const* what) {
+        fade_ins = 0;
+        dark = true;
+        for(unsigned i = 0;
+            i < 600 && !(d.battle_address() && d.battle_phase() == BATTLE_QA_FORMATION); ++i)
+            watch();
+        if(fade_ins != 1)
+            std::cerr << "fade ins before the fight: " << fade_ins << '\n';
+        require(d.battle_address() && fade_ins == 1, what);
+        d.accept_formation();
+    };
+    // The party wins the fight outright, and the result is acknowledged.
+    auto win_fight = [&] {
+        BattleState fight = d.battle_state();
+        for(uint8_t i = 0; i < fight.unit_count; ++i)
+            if(fight.units[i].team == BATTLE_ENEMY)
+                fight.units[i].hp = 0;
+        fight.ended = true;
+        fight.result = BATTLE_VICTORY;
+        d.set_battle(fight);
+        for(unsigned i = 0; i < 8 && d.battle_phase() != BATTLE_QA_RESULT; ++i)
+            d.tap(i & 1 ? BTN_A : BTN_B);
+        require(d.battle_phase() == BATTLE_QA_RESULT, "the fight did not end");
+    };
+    // The scene that follows a victory begins from black with one fade in, and nobody speaks first.
+    auto scene_follows = [&](char const* name, char const* fade_message, char const* end_message) {
+        d.advance(0);
+        fade_ins = 0;
+        dark = false;
+        d.measure_frames();
+        d.advance(BTN_A, 800000);
+        d.advance(0, 320000);
+        for(unsigned i = 0; i < 1200 && d.prompt() == DIALOG_CLOSED; ++i)
+            watch();
+        require(d.prompt() != DIALOG_CLOSED && fade_ins == 1, fade_message);
+        play_scene(d, [&] { return !pending(); }, end_message, out / "scenes" / name);
+        report_frames(name, d);
+        d.advance(0, 4800000);
+    };
+
+    Game story = d.state();
+    story.area = AREA_OUTDOOR;
+    story.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
+    for(FLAG flag : {FLAG_TROUBLE_REPORTED, FLAG_GIANT_DEFEATED})
+        story.flags.set_flag(flag);
+    story.npcs = {};
+    d.set_state(story);
+
+    // The gatehouse: the door opens, the armor answers, the bout is fought and won, and the armor
+    // falls quiet.
+    Game knight = d.state();
+    knight.flags.set_flag(FLAG_KNIGHT_STARTED);
+    d.set_state(knight);
+    enter_house(d, positions::GatehouseDoor, AREA_STONEHAVEN_INTERIORS);
+    require(find_actor(d, NPC_MAUD).id == NPC_MAUD, "Maud is not in the gate hall");
+    d.capture(out / "gatehouse-hall.pgm");
+    constexpr TilePos STAND = positions::ArmorStand;
+    place_player(d, {STAND.area, STAND.x, (uint8_t)(STAND.y + 1)}, NORTH);
+    d.advance(0, 1600000);
+    require(!pending(), "a scene began before the traveler had answered the armor");
+    knight = d.state();
+    knight.flags.set_flag(FLAG_CUTSCENE_PENDING);
+    d.set_state(knight);
+    d.measure_frames();
+    play_scene(
+        d, [&] { return !pending(); }, "the armor's scene did not end", out / "scenes" / "knight");
+    report_frames("knight_cutscene", d);
+    fight_follows("the armor's scene did not lead into the bout with a single fade in");
+    require(d.battle_state().unit_count >= 2, "the bout did not take the field");
+    win_fight();
+    scene_follows("knight_down",
+                  "the bout did not lead into the scene after it with a single fade in",
+                  "the scene after the bout did not end");
+    require(!d.battle_address() && d.state().get_flag(FLAG_KNIGHT_CLEAR) &&
+                d.state().area == AREA_STONEHAVEN_INTERIORS,
+            "the bout did not return to the gate hall with the armor beaten");
+    d.capture(out / "knight-after.pgm");
+
+    // The hall with the whole party, Maud at her post and Dara at the gate once she is thanked.
+    add_companions(d);
+    Game thanked = d.state();
+    thanked.flags.set_flag(FLAG_KNIGHT_REPORTED);
+    thanked.npcs = {};
+    d.set_state(thanked);
+    place_player(d, {STAND.area, (uint8_t)(STAND.x + 3), (uint8_t)(STAND.y + 4)}, NORTH);
+    d.advance(0, 48000000);
+    summary("gatehouse_with_three_companions", d, 3 * TILE, BTN_LEFT);
+
+    // The bakery: Hesper caught in the middle of a word, and the imp that runs out past the
+    // traveler.
+    leave_house(d, positions::GatehouseExit);
+    Game bakery = d.state();
+    bakery.party.count = 1;
+    bakery.npcs = {};
+    d.set_state(bakery);
+    enter_house(d, positions::BakerDoor, AREA_STONEHAVEN_INTERIORS);
+    require(find_actor(d, NPC_HESPER).id == NPC_HESPER, "Hesper is not at her oven");
+    constexpr TilePos HESPER = positions::HesperBakery;
+    place_player(d, {HESPER.area, HESPER.x, (uint8_t)(HESPER.y + 1)}, NORTH);
+    d.advance(0, 1600000);
+    require(!pending(), "a scene began before the traveler had spoken to Hesper");
+    d.capture(out / "bakery-stopped.pgm");
+    Game spoken = d.state();
+    spoken.flags.set_flag(FLAG_CUTSCENE_PENDING);
+    d.set_state(spoken);
+    d.measure_frames();
+    play_scene(
+        d, [&] { return !pending(); }, "the bakery's scene did not end", out / "scenes" / "hour");
+    report_frames("hour_cutscene", d);
+    require(d.state().get_flag(FLAG_HOUR_STARTED), "the bakery's scene did not start the quest");
+    // The scene started the quest, and its notice waits for the traveler.
+    d.advance(0, 3200000);
+    d.tap(BTN_A);
+    require(d.state().selected_quest == QUEST_STOLEN_HOUR,
+            "the quest notice did not offer to track the quest");
+
+    // The clockmaker's wall, shaken: the cousin falls out, the fight is won, and the hour is out.
+    leave_house(d, positions::BakerExit);
+    enter_house(d, positions::ClockmakerDoor, AREA_STONEHAVEN_INTERIORS);
+    constexpr TilePos BENCH = positions::CorinBench;
+    place_player(d, {BENCH.area, (uint8_t)(BENCH.x + 2), (uint8_t)(BENCH.y + 1)}, NORTH);
+    d.advance(0, 1600000);
+    require(!pending(), "a scene began before the traveler had shaken the wall");
+    Game shaken = d.state();
+    shaken.flags.set_flag(FLAG_CUTSCENE_PENDING);
+    d.set_state(shaken);
+    d.measure_frames();
+    play_scene(
+        d, [&] { return d.battle_address() || !pending(); }, "the shaken wall's scene did not end",
+        out / "scenes" / "hour-fight");
+    report_frames("hour_fight_cutscene", d);
+    fight_follows("the shaken wall did not lead into the fight with a single fade in");
+    win_fight();
+    scene_follows("hour_restored",
+                  "the fight did not lead into the restoring scene with one fade in",
+                  "the restoring scene did not end");
+    require(!d.battle_address() && d.state().get_flag(FLAG_HOUR_CLEAR),
+            "the fight did not return to the world with the hour out");
+    d.capture(out / "hour-after.pgm");
+
+    // The headland: the shore's fog starts the scene, with nobody having set it pending.
+    leave_house(d, positions::ClockmakerExit);
+    Game coast = d.state();
+    coast.flags.set_flag(FLAG_SHIP_STARTED);
+    coast.npcs = {};
+    d.set_state(coast);
+    constexpr TilePos SHORE = positions::ShipRegion.origin;
+    place_player(d, {SHORE.area, (uint8_t)(SHORE.x - 6), (uint8_t)(SHORE.y + 2)}, EAST);
+    d.advance(0, 1600000);
+    require(!pending(), "the fog came in before the traveler reached the shore");
+    d.measure_frames();
+    for(unsigned i = 0; i < 6 * TILE && !pending(); ++i)
+        d.frame(BTN_RIGHT);
+    require(pending(), "the shore's fog did not start the scene");
+    play_scene(
+        d, [&] { return d.battle_address() || !pending(); }, "the fog's scene did not end",
+        out / "scenes" / "ship");
+    report_frames("ship_cutscene", d);
+    fight_follows("the fog did not lead into the crew's fight with a single fade in");
+    require(d.battle_state().unit_count >= 4, "the ghost captain's crew did not take the field");
+    win_fight();
+    scene_follows("ship_farewell", "the fight did not lead into the farewell with a single fade in",
+                  "the farewell did not end");
+    require(!d.battle_address() && d.state().get_flag(FLAG_SHIP_CLEAR),
+            "the fight did not return to the shore with the crew beaten");
+    d.capture(out / "ship-after.pgm");
+
+    // The path and the hut with the whole party, the crew gone.
+    add_companions(d);
+    Game path = d.state();
+    path.npcs = {};
+    d.set_state(path);
+    constexpr TilePos HUT = positions::HutDoor;
+    place_player(d, {HUT.area, (uint8_t)(HUT.x + 1), (uint8_t)(HUT.y + 1)}, EAST);
+    d.advance(0, 48000000);
+    summary("headland_path_with_three_companions", d, 6 * TILE, BTN_RIGHT);
+    enter_house(d, HUT);
+    summary("hut_with_three_companions", d, 3 * TILE, BTN_UP);
+}
+
 // Isolde, from the question in her room to the carriers' hall, in the real guest: the offer and the
 // announcement, the follower in the street, and her exchange with Dunn. The traveler is level 7, so
 // that the first-hire rule has something to do.
@@ -4901,6 +5103,13 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_graveyard_scenes(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "gatehouse") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_gatehouse_scenes(d, out);
         return 0;
     }
     if(std::string(argv[6]) == "isolde") {

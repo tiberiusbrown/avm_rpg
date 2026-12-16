@@ -607,9 +607,9 @@ assert {o["handler"] for o in m.objects if o["handler"]} == {
     "camp_trail", "decor_camp_footprints", "decor_camp_bootprints", "crooked_cart", "decor_wheel_rut",
     "quarry_hoist",
     "bridge_deck", "runner", "mine_torch", "bridge_work",
-    "carriers_hall_door", "enter_house", "garrick_door", "landslide", "lights_out_cave_entrance",
+    "baker_door", "carriers_hall_door", "clockmaker_door", "enter_house", "garrick_door", "gatehouse_door", "landslide", "lights_out_cave_entrance",
     "moon_road", "moon_road_north",
-    "nessa_call", "open_chest", "show_message", "sunken_hall_entrance", "take_find",
+    "nessa_call", "open_chest", "ship_fog", "show_message", "sunken_hall_entrance", "take_find",
     "take_passage"} | {
     f"decor_{name}" for name in RAIL_DECOR} | {
     f"{kind}_{quarter}" for kind in ("decor_scorch", "mine_mark") for quarter in QUARTERS}
@@ -625,7 +625,7 @@ for o in m.objects:
 assert all(tiles[at(*cell)]["collision"] == 0 for cell in decor)
 assert {o["handler"] for o in interiors.objects if o["handler"]} == {
     "abandoned_house_mirror", "inn_bed", "inn_counter", "inn_mending_box", "inn_taken_bed",
-    "leave_house", "open_chest", "shop_counter", "take_passage"}
+    "leave_house", "open_chest", "shop_counter", "take_find", "take_passage"}
 # The stone guardian lies across the road south as fallen rock. Its header lists the ground that
 # shows once the rocks have left, which is the map that the ground rules judge: everything must be
 # reachable once it has fallen.
@@ -947,8 +947,9 @@ for name in buildings:
     assert abs(door[0] - sign[0]) <= 1 and sign[1] - door[1] == 1, f"{name}Sign is not by the door"
     assert (door[0], door[1] + 1) in seen, f"the ground in front of {name}Door is not reachable"
 
-# The miners' dwelling is a plain door without a sign: the rails of the yard run past it.
-dwellings = ("MinerDwelling",)
+# The miners' dwelling is a plain door without a sign: the rails of the yard run past it. The hut on
+# the headland path is another, whose path runs past its door.
+dwellings = ("MinerDwelling", "Hut")
 for name in dwellings:
     door = position(f"{name}Door")
     assert at(*door) in door_tiles, f"{name}Door is not on a door tile"
@@ -1047,8 +1048,8 @@ check_roof_joins(stamp_cells, int(stamps.get("width")), int(stamps.get("height")
 
 houses = sorted(name for name in buildings + dwellings
                 if f"{name}Exit" in names and names[f"{name}Exit"]["area"] == interiors.area)
-assert houses == ["AbandonedHouse", "Alden", "Eliza", "Garrick", "Inn", "Jory", "MinerDwelling",
-                  "Shop"]
+assert houses == ["AbandonedHouse", "Alden", "Eliza", "Garrick", "Hut", "Inn", "Jory",
+                  "MinerDwelling", "Shop"]
 exits = sorted(name[:-4] for name, o in names.items() if name.endswith("Exit") and o["area"] == interiors.area)
 assert houses == exits, (houses, exits)
 # With each run of white space as one space, so a row may wrap.
@@ -1266,22 +1267,23 @@ for symbol, moves in (("PEW_LEFT", False), ("PEW_RIGHT", False), ("ALTAR_LEFT", 
     assert (house_symbol[symbol] in abbey_animated) == moves, symbol
     assert house[house_symbol[symbol]]["collision"] != 0, symbol
 
-# Stonehaven's twenty-four doors: ten open onto the rooms of one shared map (the carriers' hall only
-# once the trader has been heard), the keep opens onto a map of its own, and the other thirteen stay
-# locked and only answer. The buildings that serve the traveler have a sign beside the door, and a
+# Stonehaven's twenty-four doors: thirteen open onto the rooms of one shared map (the carriers' hall
+# only once the trader has been heard, the gatehouse and the baker's once the giant is beaten, and
+# the clockmaker's once the hour has stopped), the keep opens onto a map of its own, and the other
+# ten stay locked and only answer. The buildings that serve the traveler have a sign beside the door, and a
 # signpost stands where the old road comes in.
 stonehaven = by_symbol["STONEHAVEN_INTERIORS"]
 keep_map = by_symbol["STONEHAVEN_FORTRESS"]
 assert stonehaven.tileset == "house" and keep_map.tileset == "house"
-STONEHAVEN_BUILDINGS = ("Apothecary", "Archive", "CarriersHall", "Cooper", "Fisher", "Scholar", "Smithy",
-                        "Tollkeeper", "TownHall", "Veteran")
+STONEHAVEN_BUILDINGS = ("Apothecary", "Archive", "Baker", "CarriersHall", "Clockmaker", "Cooper", "Fisher",
+                        "Gatehouse", "Scholar", "Smithy", "Tollkeeper", "TownHall", "Veteran")
+STONEHAVEN_GATED = {"CarriersHall": "carriers_hall_door", "Gatehouse": "gatehouse_door",
+                    "Baker": "baker_door", "Clockmaker": "clockmaker_door"}
 STONEHAVEN_SIGNED = ("Apothecary", "Archive", "Smithy", "TownHall")
-STONEHAVEN_LOCKED = ("Baker", "Boatwright", "Carter", "Chandler", "Clockmaker", "Ferryman",
-                     "Gatehouse", "Granary", "Shepherd", "StonehavenInn", "Undertaker", "Weaver", "Widow")
-# Five of the shut doors carry a notice of their own. The others only say that they are locked.
-STONEHAVEN_NOTICES = {"Baker": "baker_closed", "Clockmaker": "clockmaker_closed",
-                      "Ferryman": "ferryman_closed", "Gatehouse": "gatehouse_closed",
-                      "StonehavenInn": "stonehaven_inn_closed"}
+STONEHAVEN_LOCKED = ("Boatwright", "Carter", "Chandler", "Ferryman", "Granary", "Shepherd",
+                     "StonehavenInn", "Undertaker", "Weaver", "Widow")
+# Two of the shut doors carry a notice of their own. The others only say that they are locked.
+STONEHAVEN_NOTICES = {"Ferryman": "ferryman_closed", "StonehavenInn": "stonehaven_inn_closed"}
 assert sorted(name[:-4] for name, o in names.items()
               if name.endswith("Exit") and o["area"] == stonehaven.area) == sorted(STONEHAVEN_BUILDINGS)
 assert [name for name, o in names.items() if name.endswith("Exit") and o["area"] == keep_map.area] == ["KeepExit"]
@@ -1292,7 +1294,7 @@ assert len(stonehaven_doors) == len(settlement_doors) == 24
 for name in STONEHAVEN_BUILDINGS + ("Keep",):
     door = position(f"{name}Door")
     assert names[f"{name}Door"]["area"] == m.area and names[f"{name}Door"]["handler"] == (
-        "carriers_hall_door" if name == "CarriersHall" else "enter_house")
+        STONEHAVEN_GATED.get(name, "enter_house"))
     assert at(*door) in door_tiles, f"{name}Door is not on a door tile"
     assert (door[0], door[1] + 1) in open_abbey, f"the ground in front of {name}Door is not reachable"
 for name in STONEHAVEN_LOCKED:
@@ -1672,7 +1674,7 @@ for chimney, roof in (("ROOF_FLAT_CHIMNEY", 0xB5), ("ROOF_SLOPE_CHIMNEY", 0x92))
 # AUTHORING_DUNGEON.md. The three tilesets share their room pieces, cell for cell.
 INTERIOR_TILESETS = {
     "house": {
-        "named": 128,
+        "named": 129,
         "walkable": {
             "ARCHWAY", "DEBRIS", "FLOOR_SCRATCHES", "DOORMAT", "DOOR_OPEN", "EDGE_TOP_EXIT",
             "FLOOR_CHECKER",
@@ -3027,8 +3029,9 @@ assert all(at(x, 34) in ROADS for x in range(72, 74))
 southeast_doors = {(x, y) for y in range(m.height // 2, m.height)
                    for x in range(m.width // 2, m.width) if at(x, y) in door_tiles}
 assert len(southeast_doors) > len(buildings)
+# The headland's hut is the only other door in the northeast.
 northeast_doors = {(x, y) for y in range(m.height // 2)
-                   for x in range(m.width // 2, m.width) if at(x, y) in door_tiles}
+                   for x in range(m.width // 2, m.width) if at(x, y) in door_tiles} - {position("HutDoor")}
 assert northeast_doors, "the northeast fortress has no entrance"
 sign_x, sign_y = position("VenlorForkSign")
 assert at(sign_x, sign_y) == symbol_index["SIGN"]

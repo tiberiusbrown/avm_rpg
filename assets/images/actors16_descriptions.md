@@ -1,6 +1,6 @@
 # actors16 people: physical descriptions
 
-Rows 0-15, 32-37, 41 and 42 of `actors16.png` are the people. This file describes each row so that
+Rows 0-15, 32-37 and 41-43 of `actors16.png` are the people. This file describes each row so that
 per-NPC face portraits (`dialog_show(NPC_ID, ...)`) can match the sprite in
 sex, hair colour and style, and head covering. Rows 16-31 are creatures and are
 not covered here, except row 31, the hooded figure at the end, who has a portrait.
@@ -84,6 +84,7 @@ south-facing idle frame (column 6).
 | 37 | male | hidden by the hood | white pointed hood | mantle over the shoulders | Wendel, Benet, Matthias, Gilbert |
 | 41 | female | medium brown, long, centre parting, two braided pigtails | none | pigtails beside the head | Tessa (`NPC_TESSA`) |
 | 42 | male | hidden by the hood | white pointed hood | mantle over the shoulders, a black diagonal strap and bag marks | Cuthbert (`NPC_CUTHBERT`) |
+| 43 | female | dark brown, long, ruffled, below the helmet | plain white helmet over a dark brow line | long hair and a dress, as on row 32 | Maud (`NPC_MAUD`) |
 
 ## Rows
 
@@ -365,3 +366,17 @@ Used by Cuthbert (`NPC_CUTHBERT`).
   marks lower down for the bag of willow bark and bandages that he carries.
 - **Basis:** row 37 with the strap and the bag marks drawn over it, five to nine pixels on each
   frame.
+
+### Row 43: the gatehouse guard's helmet
+
+Used by Maud (`NPC_MAUD`).
+
+- **Sex:** female. The long hair and the dress are the female body template, so the helmet does
+  not make her read as one of the men of rows 0-7.
+- **Hair:** dark brown, long and ruffled, as on row 32. It shows below the helmet at the sides and
+  falls past the shoulders from the back and side.
+- **Head covering:** a plain white helmet, solid from the top of the head to the brow, over the
+  dark brow line that row 32's headband leaves.
+- **Clothing:** the dress of row 32.
+- **Basis:** row 32 with its hair and headband above pixel row 4 replaced by a solid white dome on
+  pixel rows 1-3 of every frame.

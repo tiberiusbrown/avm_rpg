@@ -107,3 +107,69 @@ The workshop bench holds a square of oilcloth and a loop of string.
 
 # siphon_tooth_found
 A tooth longer than a finger lies in the wet grass where the slime sat. It's cold to the touch. You found a Siphon Tooth!
+
+# armor_blade_found
+The armor's sword lies across its stand, laid down politely. You found a Duelist's Rapier!
+
+# armor_blade_empty
+The stand is bare now. A faint chill hangs in the niche.
+
+# armory_rack_found
+The rack behind the armor holds a lance with a long, plain head. Whoever polished it cared. You found a Vanguard Lance!
+
+# armory_rack_empty
+The armory rack is empty, except for a rag and a tin of polish.
+
+# armory_rack_wait
+The armor's visor turns toward the rack as you reach for it. You think better of it.
+
+# lost_crate_found
+A crate marked "Lost property: Iven" holds a single left boot of good leather. You found a Turnshoe!
+
+# lost_crate_empty
+The crate is stamped "Lost property: Iven" and holds nothing but straw.
+
+# lost_crate_wait
+The crate sits in the armor's line of sight. It would be rude to rummage.
+
+# yard_rack_found
+The practice rack holds blunted weapons for the new guards. One mace has a handle worn to fit a smaller hand. You found a Sparring Mace!
+
+# yard_rack_empty
+The practice rack holds wooden swords and a note about returning them.
+
+# yard_rack_wait
+The practice rack is chained shut. A tag reads: "Relief only. Back soon, Maud."
+
+# hourglass_found
+The clockmaker's bench has a small glass on it with the sand running evenly in both directions. You found a Balanced Hourglass!
+
+# hourglass_empty
+The bench is covered in springs, screws and tiny brass tweezers. A pale ring marks where something small used to sit.
+
+# hourglass_wait
+The bench is bare except for a ring of dust where something small should be. Whatever Corin keeps here is out of his reach.
+
+# lunar_dial_found
+A brass compass sits on the mooring stump with its needle pointing at the sky. You found a Lunar Dial!
+
+# lunar_dial_empty
+The mooring stump is bare, with a pale ring where the compass sat.
+
+# lunar_dial_wait
+Someone has set a brass compass on the stump, but the fog is too thick to see it clearly. You decide to leave it alone for now.
+
+# hearth_ember_found
+The old stove still holds a single coal that glows without any fuel. You found a Hearth Ember!
+
+# hearth_ember_empty
+The old stove is warm and smells of tar and stew.
+
+# hearth_ember_wait
+The stove is cold, and the ashes are damp. Somebody left in a hurry and meant to come back.
+
+# foreman_crate_found
+The crate in the corner is stenciled with a foreman's mark and a note: "Return after the shift." The shift is long over. Under a coil of rope lies a short axe with a stained grip. You found a Rage Axe!
+
+# foreman_crate_empty
+The foreman's crate holds a coil of rope and a tally of shifts that nobody finished.

@@ -2705,7 +2705,7 @@ static void random_battle_deployment() {
 // AP they had, whichever way it ends. Nobody else's health changes.
 static void duel() {
     constexpr BattleEncounter encounter = battle_duel(BATTLEFIELDS_HOUSE, ENEMY_VETERAN);
-    static_assert(encounter.duel && encounter.enemy_count == 1);
+    static_assert(encounter.duel == BATTLE_DUEL_ALONE && encounter.enemy_count == 1);
     CHECK(battle_encounter_valid(&encounter));
     game = {};
     game.party.count = PARTY_CAPACITY;
@@ -2728,7 +2728,7 @@ static void duel() {
     }
     // The same encounter without the flag deploys the whole party.
     auto crowd = encounter;
-    crowd.duel = false;
+    crowd.duel = BATTLE_FOUGHT;
     BattleState state;
     battle_begin(state, &crowd);
     CHECK(state.unit_count == PARTY_CAPACITY + 1);
@@ -2741,6 +2741,54 @@ static void duel() {
     game.party.members[0].ap = 0;
     battle_finish_duel(4);
     CHECK(game.party.members[0].ap == 4);
+}
+
+// A bout deploys the whole party against its enemies, at the health each member has, and leaves
+// everybody as they were, with the AP they had, whichever way it ends. It pays nothing.
+static void bout() {
+    constexpr BattleEncounter encounter = battle_bout(BATTLEFIELDS_HOUSE, ENEMY_GOLEM);
+    static_assert(encounter.duel == BATTLE_DUEL_PARTY && encounter.enemy_count == 1);
+    CHECK(battle_encounter_valid(&encounter));
+    // A bout of several enemies is as valid as a fight of several.
+    constexpr BattleEncounter pair = battle_bout(BATTLEFIELDS_HOUSE, ENEMY_GOBLIN, ENEMY_GOBLIN);
+    static_assert(pair.duel == BATTLE_DUEL_PARTY && pair.enemy_count == 2);
+    CHECK(battle_encounter_valid(&pair));
+
+    game = {};
+    game.party.count = 3;
+    NPC_ID const ids[] = {NPC_ALDEN, NPC_GARRICK, NPC_MAUD};
+    for(uint8_t i = 0; i < 3; ++i)
+        game.party.members[i] = {12, 4, MOVEMENT_STEP, ATTACK_STRIKE, ids[i], 1, 0};
+    game.party.members[0].hp = 3;
+    game.party.members[0].ap = 2;
+    game.party.members[1].hp = 5;
+    game.party.members[1].ap = 4;
+    game.party.members[2].ap = 1;
+    for(uint16_t seed = 1; seed <= 64; ++seed) {
+        game.rng = seed;
+        BattleState state;
+        battle_begin(state, &encounter);
+        CHECK(state.unit_count == 4 && !state.ended);
+        for(uint8_t i = 0; i < 3; ++i)
+            CHECK(state.units[i].team == BATTLE_PARTY && state.units[i].id == battle_party_id(i) &&
+                  state.units[i].hp == game.party.members[i].hp);
+        CHECK(state.units[3].team == BATTLE_ENEMY && state.units[3].id == ENEMY_GOLEM &&
+              state.units[3].hp == ENEMY_INFO[ENEMY_GOLEM].max_hp);
+        CHECK(battle_living(state, BATTLE_PARTY) == 3 && battle_living(state, BATTLE_ENEMY) == 1);
+    }
+
+    // Specials spend the members' AP as the bout goes on, and the bout gives it back. Health is the
+    // members' own and does not change.
+    uint8_t const before[PARTY_CAPACITY] = {game.party.members[0].ap, game.party.members[1].ap,
+                                            game.party.members[2].ap};
+    uint16_t const gold = game.gold;
+    for(uint8_t i = 0; i < 3; ++i)
+        game.party.members[i].ap = 0;
+    battle_finish_bout(before);
+    CHECK(game.party.members[0].hp == 3 && game.party.members[1].hp == 5 &&
+          game.party.members[2].hp == 12);
+    CHECK(game.party.members[0].ap == 2 && game.party.members[1].ap == 4 &&
+          game.party.members[2].ap == 1 && game.gold == gold);
 }
 
 static constexpr BattleEncounter MIXED_CAVE_FIXTURE =
@@ -5259,6 +5307,7 @@ int main() {
     reach_and_impact_perks();
     random_battle_deployment();
     duel();
+    bout();
     saved_party_battles();
     rend_damage();
     level_attack_damage();

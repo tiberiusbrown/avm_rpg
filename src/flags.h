@@ -9,7 +9,7 @@ inline constexpr uint8_t ENEMY_DEFEAT_EXTRA_END = 32;
 // The slots from index 32 up sit at the end of the world flags, after the southern mine's flags.
 inline constexpr uint8_t ENEMY_DEFEAT_LATE_END = 40;
 inline constexpr uint8_t ENEMY_DEFEAT_KEEP_END = 48;
-inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 61;
+inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 64;
 
 // A dismissed companion's 16-bit slot keeps their level in bits 0–3, their perk ranks in bits
 // 4–9, and their experience toward the next level in bits 10–15. Zero denotes an empty slot, and
@@ -203,6 +203,21 @@ enum FLAG : uint16_t {
     // because the ownership bit that records an equipment find does not apply to a supply.
     FLAG_DRAUGHT_SAMPLE_TAKEN = FLAG_CUTHBERT_RECORD_FIRST + COMPANION_RECORD_BITS,
     FLAG_TEA_SAMPLE_TAKEN,
+    // The Black Knight. The knight's defeat bit, spawn 61, sits beside them.
+    FLAG_KNIGHT_STARTED,  // Maud showed the traveler the split shield.
+    FLAG_KNIGHT_CLEAR,    // The knight is beaten: the defeat bit of KNIGHT_SPAWN.
+    FLAG_KNIGHT_REPORTED, // Maud thanked the traveler: the quest is complete, and her relief is
+                          // here.
+    FLAG_MAUD_RECORD_FIRST,
+    // The Stolen Hour. The imps' defeat bit, spawn 62, sits beside them.
+    FLAG_HOUR_STARTED =
+        FLAG_MAUD_RECORD_FIRST + COMPANION_RECORD_BITS, // The hour stopped in the bakery.
+    FLAG_HOUR_CLEAR, // The imp is caught, by the riddle or the fight: the defeat bit of HOUR_SPAWN.
+    FLAG_HOUR_REPORTED, // Corin thanked the traveler: the quest is complete.
+    // The Ghost Ship. The crew's defeat bit, spawn 63, sits beside them.
+    FLAG_SHIP_STARTED,  // Pell showed the traveler the captain's letter.
+    FLAG_SHIP_CLEAR,    // The crew is beaten: the defeat bit of SHIP_SPAWN.
+    FLAG_SHIP_REPORTED, // Pell has the captain's reply: the quest is complete.
     FLAG_COUNT
 };
 
@@ -250,6 +265,11 @@ inline constexpr uint8_t BRIAR_SPAWN = 58;
 // slime that haunt the old garden path: appended after the orchard's spider.
 inline constexpr uint8_t BELL_SPAWN = 59;
 inline constexpr uint8_t GARDEN_SPAWN = 60;
+// The Black Knight's bout in the gatehouse armory, the imp and its cousin in the clockmaker's shop,
+// and the ghost ship's crew on the headland: actorless fights, appended after the garden's.
+inline constexpr uint8_t KNIGHT_SPAWN = 61;
+inline constexpr uint8_t HOUR_SPAWN = 62;
+inline constexpr uint8_t SHIP_SPAWN = 63;
 
 constexpr FLAG enemy_defeated_flag_at(unsigned index) {
     if(index < ENEMY_DEFEAT_FIRST_COUNT)
@@ -276,6 +296,12 @@ constexpr FLAG enemy_defeated_flag_at(unsigned index) {
         return FLAG_BELL_CLEAR;
     if(index == GARDEN_SPAWN)
         return FLAG_GARDEN_CLEAR;
+    if(index == KNIGHT_SPAWN)
+        return FLAG_KNIGHT_CLEAR;
+    if(index == HOUR_SPAWN)
+        return FLAG_HOUR_CLEAR;
+    if(index == SHIP_SPAWN)
+        return FLAG_SHIP_CLEAR;
     return FLAG_COUNT;
 }
 

@@ -67,6 +67,32 @@ void bell_pendant_offer() {}
 
 void bell_garden_won() {}
 
+void black_knight_maud_talk() {}
+
+bool black_knight_dara_talk() {
+    return false;
+}
+
+void black_knight_stand() {}
+
+void black_knight_victory() {}
+
+void black_knight_lost() {}
+
+void hour_hesper_talk() {}
+
+void hour_corin_talk() {}
+
+void hour_scene_played() {}
+
+void hour_clock_wall() {}
+
+void hour_victory() {}
+
+void ship_pell_talk() {}
+
+void ship_victory() {}
+
 void chains_hoist() {}
 
 void story_tower_cleared() {}

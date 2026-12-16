@@ -1043,7 +1043,7 @@
   <tile id="128">
     <properties>
       <property name="runtime_id" type="int" value="128" />
-      <property name="symbol" type="string" value="ATLAS_80" />
+      <property name="symbol" type="string" value="OVEN_STOPPED" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>

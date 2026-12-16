@@ -742,6 +742,56 @@ static void start_madness(DEBUG_START_POINT point) {
     stand_by(ElizaAtAlden, -1, 0, EAST);
 }
 
+// The gatehouse, the bakery and the coast open when the giant has fallen. The traveler comes by the
+// way of the Hollow Mountain with the veteran party, and Garrick is along, so Maud is the third to
+// hire. The first start of each quest has not been asked, the next has, and the last has the fight
+// won.
+static void start_after_giant(DEBUG_START_POINT first, DEBUG_START_POINT point, QUEST_ID quest,
+                              FLAG started, FLAG clear) {
+    start_crossing(DEBUG_START_CROSSING_GIANT_ALONE);
+    game.set_flag(FLAG_GIANT_DEFEATED);
+    supplies_add(game.supplies, SUPPLY_POTION, 3);
+    if(point != first) {
+        game.set_flag(started);
+        quest_select(quest);
+    }
+    if(point == (DEBUG_START_POINT)(first + 2))
+        game.set_flag(clear);
+}
+
+// Maud keeps the gatehouse's post, and the armor stands against the north wall.
+static void debug_start_knight(DEBUG_START_POINT point) {
+    start_after_giant(DEBUG_START_KNIGHT_OFFER, point, QUEST_BLACK_KNIGHT, FLAG_KNIGHT_STARTED,
+                      FLAG_KNIGHT_CLEAR);
+    if(point == DEBUG_START_KNIGHT_STAND)
+        stand_by(positions::ArmorStand, 0, 1, NORTH);
+    else
+        stand_by(positions::MaudPost, -1, 0, EAST);
+}
+
+// Hesper stands behind the bakery's oven, Corin waits on the east bank for the report, and the
+// clockmaker's wall of clocks is in the next house east.
+static void debug_start_hour(DEBUG_START_POINT point) {
+    start_after_giant(DEBUG_START_HOUR_BAKERY, point, QUEST_STOLEN_HOUR, FLAG_HOUR_STARTED,
+                      FLAG_HOUR_CLEAR);
+    if(point == DEBUG_START_HOUR_BAKERY)
+        stand_by(positions::HesperBakery, 0, 1, NORTH);
+    else if(point == DEBUG_START_HOUR_CLOCKS)
+        stand_by(positions::ClockWallRegion.origin, 1, 1, NORTH);
+    else
+        stand_by(positions::CorinBank, 0, 1, NORTH);
+}
+
+// Pell is on the street; the fog lies on the headland's shore, east along the path from the road.
+static void debug_start_ship(DEBUG_START_POINT point) {
+    start_after_giant(DEBUG_START_SHIP_OFFER, point, QUEST_GHOST_SHIP, FLAG_SHIP_STARTED,
+                      FLAG_SHIP_CLEAR);
+    if(point == DEBUG_START_SHIP_SHORE)
+        stand_by(positions::ShipRegion.origin, -1, 1, EAST);
+    else
+        stand_by(positions::PellStreet, 0, 1, NORTH);
+}
+
 RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
     if(point >= DEBUG_START_VENLOR_DOOR && point <= DEBUG_START_PIE)
         return start_madness(point);
@@ -827,6 +877,21 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
         case DEBUG_START_BELL_GRAVE:
         case DEBUG_START_BELL_REPORT:
             debug_start_bell(point);
+            break;
+        case DEBUG_START_KNIGHT_OFFER:
+        case DEBUG_START_KNIGHT_STAND:
+        case DEBUG_START_KNIGHT_REPORT:
+            debug_start_knight(point);
+            break;
+        case DEBUG_START_HOUR_BAKERY:
+        case DEBUG_START_HOUR_CLOCKS:
+        case DEBUG_START_HOUR_REPORT:
+            debug_start_hour(point);
+            break;
+        case DEBUG_START_SHIP_OFFER:
+        case DEBUG_START_SHIP_SHORE:
+        case DEBUG_START_SHIP_REPORT:
+            debug_start_ship(point);
             break;
         case DEBUG_START_MOON_ROAD:
             debug_start_moon_road();

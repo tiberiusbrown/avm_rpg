@@ -1157,20 +1157,25 @@ static void close_battle() {
     resume_exploration_workspace();
 }
 
-// The traveler's AP before a duel, which specials spend as the duel goes on.
-static uint8_t duel_ap;
+// The AP of the party before a duel or a bout, which specials spend as it goes on. A duel keeps
+// the traveler's in the first place.
+static uint8_t duel_ap[PARTY_CAPACITY];
 
-RPG_NOINLINE static PLAY_EXIT show_battle_result(BattleScreen const& screen, bool duel) {
+RPG_NOINLINE static PLAY_EXIT show_battle_result(BattleScreen const& screen, uint8_t kind) {
     auto const& state = screen.state;
-    // A duel pays nothing, and the traveler is whole again whichever way it ended.
+    bool const duel = kind != BATTLE_FOUGHT;
+    // A duel or a bout pays nothing: the traveler is whole again, or the party as it was, whichever
+    // way it ended.
     BattleRewards rewards;
-    if(duel)
-        battle_finish_duel(duel_ap);
+    if(kind == BATTLE_DUEL_ALONE)
+        battle_finish_duel(duel_ap[0]);
+    else if(kind == BATTLE_DUEL_PARTY)
+        battle_finish_bout(duel_ap);
     else
         rewards = battle_finish(state);
     draw_board<false>(screen, BATTLE_NO_UNIT, SOUTH);
     if(duel)
-        render_duel_result(state.result == BATTLE_VICTORY);
+        render_duel_result(state.result == BATTLE_VICTORY, kind == BATTLE_DUEL_PARTY);
     else
         render_battle_result(state.result == BATTLE_VICTORY, rewards.gold_gained);
     avm_display(false);
@@ -1219,7 +1224,8 @@ PLAY_EXIT battle_show(BattleEncounter const PROGMEM* encounter) {
     screen = {};
     screen.slide = SLIDE_FRAMES;
     BattleState& state = screen.state;
-    duel_ap = game.party.members[0].ap;
+    for(uint8_t i = 0; i < game.party.count; ++i)
+        duel_ap[i] = game.party.members[i].ap;
     battle_begin(state, encounter);
     RPG_QA_MARK(battle_qa_ready = BATTLE_QA_BUSY);
     RPG_QA_MARK(battle_qa_state = &state);

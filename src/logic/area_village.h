@@ -408,13 +408,10 @@ template <> struct AreaMessages<AREA_OUTDOOR> {
         {positions::GranaryDoor, dialog::signs::locked_door()},
         {positions::WeaverDoor, dialog::signs::locked_door()},
         {positions::ShepherdDoor, dialog::signs::locked_door()},
-        {positions::GatehouseDoor, dialog::signs::gatehouse_closed()},
         {positions::WidowDoor, dialog::signs::locked_door()},
         {positions::StonehavenInnDoor, dialog::signs::stonehaven_inn_closed()},
         {positions::BoatwrightDoor, dialog::signs::locked_door()},
-        {positions::BakerDoor, dialog::signs::baker_closed()},
         {positions::FerrymanDoor, dialog::signs::ferryman_closed()},
-        {positions::ClockmakerDoor, dialog::signs::clockmaker_closed()},
         {positions::UndertakerDoor, dialog::signs::locked_door()},
     };
 };
@@ -435,6 +432,10 @@ template <> struct AreaMechanisms<AREA_OUTDOOR> {
         {MECHANISM_CHEST, one_cell(positions::RiverChest), equipment_flag(ITEM_RIVER_CLOAK),
          TILE_CHEST_OPEN},
         {MECHANISM_CHEST, one_cell(positions::QuarryShedChest), FLAG_DRAUGHT_SAMPLE_TAKEN,
+         TILE_CHEST_OPEN},
+        {MECHANISM_CHEST, one_cell(positions::LookoutChest), equipment_flag(ITEM_CRAG_BOW),
+         TILE_CHEST_OPEN},
+        {MECHANISM_CHEST, one_cell(positions::FarChest), equipment_flag(ITEM_HERMITS_COIN),
          TILE_CHEST_OPEN},
     };
 };
@@ -492,6 +493,8 @@ inline constexpr HouseLink HOUSE_LINKS[] = {
     {positions::GuestHouseDoor, positions::GuestHouseExit, positions::GuestHouseRoomsRegion},
     {positions::WorkshopDoor, positions::WorkshopExit, positions::WorkshopRoomsRegion},
     {positions::InfirmaryDoor, positions::InfirmaryExit, positions::InfirmaryRoomsRegion},
+    // The hut on the headland path, whose inside shares the village houses' map.
+    {positions::HutDoor, positions::HutExit, positions::HutRoomsRegion},
     // Stonehaven's civic buildings, shops and houses, whose insides share a map of their own.
     {positions::ArchiveDoor, positions::ArchiveExit, positions::ArchiveRoomsRegion},
     {positions::TownHallDoor, positions::TownHallExit, positions::TownHallRoomsRegion},
@@ -503,6 +506,9 @@ inline constexpr HouseLink HOUSE_LINKS[] = {
     {positions::CooperDoor, positions::CooperExit, positions::CooperRoomsRegion},
     {positions::ScholarDoor, positions::ScholarExit, positions::ScholarRoomsRegion},
     {positions::CarriersHallDoor, positions::CarriersHallExit, positions::CarriersHallRoomsRegion},
+    {positions::GatehouseDoor, positions::GatehouseExit, positions::GatehouseRoomsRegion},
+    {positions::BakerDoor, positions::BakerExit, positions::BakerRoomsRegion},
+    {positions::ClockmakerDoor, positions::ClockmakerExit, positions::ClockmakerRoomsRegion},
     // The keep at the center of Stonehaven, whose insides are a map of their own.
     {positions::KeepDoor, positions::KeepExit},
 };

@@ -130,3 +130,5 @@ template <> struct NpcPolicy<NPC_TESSA> : AtOneOf<NO_LOCATION> {};
 template <> struct NpcPolicy<NPC_JEROME> : AtOneOf<NO_LOCATION> {};
 
 template <> struct NpcPolicy<NPC_WILFRID> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_MAUD> : AtOneOf<NO_LOCATION> {};

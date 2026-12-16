@@ -391,14 +391,19 @@ inline uint8_t battle_attack_rank(BattleUnit const& unit) {
                : ENEMY_INFO[unit.id].attack_rank;
 }
 
+// How an encounter is fought.
+enum BATTLE_KIND : uint8_t { BATTLE_FOUGHT, BATTLE_DUEL_ALONE, BATTLE_DUEL_PARTY };
+
 // Encounters select boards and enemy presets. The selected board supplies deployment areas.
 struct BattleEncounter {
     BattlefieldSelection fields;
     uint8_t enemy_count;
     uint8_t enemies[BATTLE_SIDE_CAPACITY];
     // A duel is fought by the traveler alone. It pays no gold or experience, and a loss is no Game
-    // Over: the traveler's health is restored whichever way it ends.
-    bool duel = false;
+    // Over: the traveler's health is restored whichever way it ends. A bout is fought by the whole
+    // party and ends the same way, except that nobody's health changes: the party is as it was
+    // when the bout began, with the AP that it had.
+    uint8_t duel = BATTLE_FOUGHT;
 };
 
 template <typename... Enemies>
@@ -413,7 +418,15 @@ constexpr BattleEncounter battle_encounter(ENEMY_ID first, Enemies... enemies) {
 }
 
 constexpr BattleEncounter battle_duel(BattlefieldSelection fields, ENEMY_ID opponent) {
-    return {fields, 1, {(uint8_t)opponent}, true};
+    return {fields, 1, {(uint8_t)opponent}, BATTLE_DUEL_ALONE};
+}
+
+// A bout: the whole party against the enemies, for no reward and at no risk.
+template <typename... Enemies>
+constexpr BattleEncounter battle_bout(BattlefieldSelection fields, Enemies... enemies) {
+    auto bout = battle_encounter(fields, enemies...);
+    bout.duel = BATTLE_DUEL_PARTY;
+    return bout;
 }
 
 // Live combat state. It is plain data and copies cheaply, so a search can branch from it.
@@ -521,6 +534,8 @@ BattleRewards battle_finish(BattleState const& state);
 // The end of a duel, won or lost: the traveler is on their feet at full health, and their AP is
 // what it was before the duel began, since specials spend it as the battle goes on.
 void battle_finish_duel(uint8_t ap_before);
+// The end of a bout, won or lost: everyone has the AP that they had before it began.
+void battle_finish_bout(uint8_t const* ap_before);
 uint8_t battle_max_hp(BattleUnit const& unit);
 uint8_t battle_ap(BattleUnit const& unit);
 
@@ -687,8 +702,8 @@ uint16_t battle_settle(BattleState& state);
 uint8_t battle_living(BattleState const& state, BATTLE_TEAM team);
 
 // Runs the battle until its result is acknowledged or the pause menu exits to Load or New Game.
-// PLAY_CONTINUE signals a victory. PLAY_GAME_OVER signals a defeat, except in a duel, which ends in
-// PLAY_DUEL_LOST.
+// PLAY_CONTINUE signals a victory. PLAY_GAME_OVER signals a defeat, except in a duel or a bout,
+// which end in PLAY_DUEL_LOST.
 PLAY_EXIT battle_show(BattleEncounter const PROGMEM* encounter);
 
 #endif

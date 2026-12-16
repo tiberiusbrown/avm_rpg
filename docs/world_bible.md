@@ -171,10 +171,11 @@ its Keep, a gabled hall in a court ringed by crenellated towers and walls. A riv
 east side of the town, crossed by two bridges, and the road comes in from the northwest. Its streets
 are quiet, with a few townspeople about on the road in from the gate, in the market street and along
 the banks of the river. Most doors are shut: a carter's, a chandler's, a granary, a weaver's,
-a shepherd's, the gatehouse, a widow's house, the inn, a boatwright's, a baker's, a ferryman's, a
-clockmaker's, an undertaker's, and the carriers' hall.
+a shepherd's, a widow's house, the inn, a boatwright's, a ferryman's, an undertaker's, and the
+carriers' hall. Three more open later: the gatehouse and the baker's once the stone giant is beaten,
+and the clockmaker's once the hour has stopped.
 
-Ten buildings stand open. The Archive stands on the east bank, with a long reading table
+Ten buildings stand open from the start. The Archive stands on the east bank, with a long reading table
 and stone stacks behind it, where Edda the archivist keeps her register, and a locked iron door at the back of them. The Town Hall, south of the
 Keep, is a stone chamber with a council table, and an office above it. The smithy has a forge in its
 fireplace, where Ulf the smith works behind his counter, and the apothecary has herbs hanging over a
@@ -182,10 +183,19 @@ counter and a cauldron on, where Alys measures out potions and revives. Brother 
 rest, and Alys agrees that sometimes it helps. The rest are a tollkeeper's office, a fisher's home,
 a veteran's bunk where Voss lives, a cooper's shop where Nim marks the inside of each barrel so
 he can identify his work, and a scholar's study where Orrin has spent three years on the bushel
-chapter of his history of weights and measures. Six of the closed doors carry notices. The baker
-is out of flour, the clockmaker has been back in an hour since spring, and the ferryman is gone
-to the river. The Keep holds a barracks, an armory with a locked door to the cellar, and a great
-hall with a war room above it.
+chapter of his history of weights and measures. Some of the closed doors carry notices. The gatehouse
+sends travelers to the tollkeeper, the baker is out of flour, the clockmaker has been back in an hour
+since spring, and the ferryman is gone to the river. The Keep holds a barracks, an armory with a
+locked door to the cellar, and a great hall with a war room above it.
+
+When the giant is down, the town comes out again. The gatehouse is the guards' gate hall, with an
+armory niche where a suit of armor has stood very straight since a challenger left a split shield and
+a polite note. Maud, the newest guard, keeps the hall, and Dara takes the gate when the armor has been
+answered. The baker's oven has stopped in the middle of a word, with a loaf in the air above it: an
+imp has taken the hour out of it, and the clockmaker, shut out of his own shop, has a wall of three
+wrong clocks and a spare glass for whoever puts it right. East of the road, past the bridge, a path
+runs to a headland where a ship was lost: a hut that the crew used for a galley, a chest on a crag, and
+a shore where a ghost captain waits for the toll that his letter spoke of.
 
 ## The marks
 
@@ -243,15 +253,16 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Brother Jerome | Keeps the abbey workshop's table, and sells the ether that his cauldron makes. Warns visitors that the lid does not fit. |
 | Brother Wilfrid | Comes from the abbey over the hills, where the knight's funeral invitation was taken for a menu. Apologizes, minds the infirmary's beds for Cuthbert, and gives a traveler the blade that he found in the cabinet. |
 | Joss | A carter of Stonehaven, whose horses shy at the burned ring on the east road. Sends a stranger to Edda. |
-| Hesper | A resident who walks the road in from the gate, and knows the way to the Archive. Sends a stranger to Edda. |
+| Hesper | A baker who stands on the road in from the gate until the giant is beaten, and at her oven after it. Sends a stranger to Edda. When the hour has been taken out of her oven she is caught in the middle of a word; once it is back she sells a cleaver axe that she says is for loaves. |
 | Lowen | A shepherd whose flock turned back from a burned ring in the east meadow. Sends a stranger to Edda. Has heard what is eating Tessa's apples and asks a traveler to go and look, and gives his father's wolf fang to whoever clears the orchard. He knows where a ram's horn lies. |
 | Piers | A ferryman who stands on a rock in the river insisting that he is between customers, which is what he says of every day. On the rock afterward, and then back on the bank by his bench, soaked, he insists that he was never in danger. |
 | Tessa | Keeps the orchard in the east meadow, wears her braids pinned with ribbons, and is tired of being the one who stays at the gate. Gives a rosette for the orchard, sells her old thorn-cut work coat once, and offers to come along. |
-| Pell | Carries the post, knows Odile through her letters to the Archive, and persuaded the council to pay for the bridge. |
+| Pell | Carries the post, knows Odile through her letters to the Archive, and persuaded the council to pay for the bridge. Once the giant is beaten, he has a letter that a lost ship's captain wrote back, and asks a traveler to carry the reply to the headland. |
 | Tamsin | Boatwright, bridge builder, and Pell's older sister. Once the bridge is open, she offers to come along. |
 | Iven | The retired quartermaster keeps receipts in the tollkeeper’s office. Voss still wants his right boot. |
-| Dara | A neighbor on the west bank of the river, who knows that the Town Hall has put up a notice. Sends a stranger to Edda. |
-| Corin | A neighbor on the east bank, who has seen a drawing of the like in the Archive. Sends a stranger to Edda. |
+| Dara | A neighbor on the west bank of the river, who knows that the Town Hall has put up a notice. Sends a stranger to Edda. When the armor has been answered, she takes the gate hall from Maud. |
+| Corin | A clockmaker and a neighbor on the east bank, who has seen a drawing of the like in the Archive. Sends a stranger to Edda. Locked out of his shop while the hour is gone, and glad of it back. |
+| Maud | The newest guard of the gatehouse, who shows a traveler a shield that a challenger split in two and, once the armor is answered, thanks them with the guard's crest and offers to come along. |
 | Edda | The archivist of Stonehaven, quiet and exact, who keeps the damaged Register of Wards in the Archive. She needs to see exactly how the marks were drawn, so she gives Alden paper and charcoal to copy four of them. Laid against her register, the copies show the same ring broken at the same stroke in each, in a scribe's hand. She sends Alden to the abbey library. |
 | Ulf | The smith of Stonehaven, curt and sparing, who works a forge in his fireplace behind a counter. His iron comes out soft against what crawls up out of the ground, and he asks Alden for cold iron ore, which comes from deep seams that never saw the sun and which the miners of the old quarry set aside. He forges Alden a fang of it, and holds that it is better with someone heading into trouble than hanging on his wall. |
 | Dunn | A trader whose wagon was circled by two wolves on the south road. He shouts his prices at them from the roof, and cannot climb down. He thanks the traveler with ten gold, and keeps the carriers' hall in Stonehaven, where he gives a pack totem to whoever saw a wagon home, and offers to sell road boots for nearly what he paid. |

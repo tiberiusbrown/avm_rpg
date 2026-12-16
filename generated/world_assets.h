@@ -14,9 +14,9 @@ inline constexpr uint8_t OUTDOOR_CHUNK_COLUMNS = 16;
 inline constexpr uint8_t OUTDOOR_CHUNK_ROWS = 32;
 extern uint8_t const PROGMEM OUTDOOR_TILES[];
 extern Area const PROGMEM OUTDOOR_AREA;
-inline constexpr uint8_t VILLAGE_INTERIORS_WIDTH = 137;
+inline constexpr uint8_t VILLAGE_INTERIORS_WIDTH = 150;
 inline constexpr uint8_t VILLAGE_INTERIORS_HEIGHT = 11;
-inline constexpr uint8_t VILLAGE_INTERIORS_CHUNK_COLUMNS = 18;
+inline constexpr uint8_t VILLAGE_INTERIORS_CHUNK_COLUMNS = 19;
 inline constexpr uint8_t VILLAGE_INTERIORS_CHUNK_ROWS = 3;
 extern uint8_t const PROGMEM VILLAGE_INTERIORS_TILES[];
 extern Area const PROGMEM VILLAGE_INTERIORS_AREA;
@@ -92,9 +92,9 @@ inline constexpr uint8_t ABBEY_INTERIORS_CHUNK_COLUMNS = 15;
 inline constexpr uint8_t ABBEY_INTERIORS_CHUNK_ROWS = 3;
 extern uint8_t const PROGMEM ABBEY_INTERIORS_TILES[];
 extern Area const PROGMEM ABBEY_INTERIORS_AREA;
-inline constexpr uint8_t STONEHAVEN_INTERIORS_WIDTH = 141;
+inline constexpr uint8_t STONEHAVEN_INTERIORS_WIDTH = 200;
 inline constexpr uint8_t STONEHAVEN_INTERIORS_HEIGHT = 13;
-inline constexpr uint8_t STONEHAVEN_INTERIORS_CHUNK_COLUMNS = 18;
+inline constexpr uint8_t STONEHAVEN_INTERIORS_CHUNK_COLUMNS = 25;
 inline constexpr uint8_t STONEHAVEN_INTERIORS_CHUNK_ROWS = 4;
 extern uint8_t const PROGMEM STONEHAVEN_INTERIORS_TILES[];
 extern Area const PROGMEM STONEHAVEN_INTERIORS_AREA;
@@ -151,7 +151,7 @@ inline constexpr uint8_t WORLD_MAP_PANEL_SIZE = 128;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
 inline constexpr StaticArea STATIC_AREAS[] = {
     {1, 128, 128, 16, 32},
-    {2, 137, 11, 18, 3},
+    {2, 150, 11, 19, 3},
     {3, 30, 14, 4, 4},
     {4, 10, 9, 2, 3},
     {5, 19, 11, 3, 3},
@@ -164,7 +164,7 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {12, 46, 26, 6, 7},
     {13, 41, 29, 6, 8},
     {14, 115, 12, 15, 3},
-    {15, 141, 13, 18, 4},
+    {15, 200, 13, 25, 4},
     {16, 30, 13, 4, 4},
     {17, 14, 15, 2, 4},
     {18, 9, 6, 2, 2},

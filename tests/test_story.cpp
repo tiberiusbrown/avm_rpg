@@ -558,11 +558,14 @@ static void settled_game() {
 }
 
 // Activating a door enters its house, and walking onto the exit returns to the door. Garrick's
-// door opens once Garrick is home, and the carriers' hall once the trader has been heard.
+// door opens once Garrick is home, the carriers' hall once the trader has been heard, the gatehouse
+// and the baker's door once the giant is beaten, and the clockmaker's once the hour has stopped.
 static void houses() {
     settled_game();
     game.set_flag(FLAG_WATCHMAN_REPORTED);
     game.set_flag(FLAG_MOON_REPORTED);
+    game.set_flag(FLAG_GIANT_DEFEATED);
+    game.set_flag(FLAG_HOUR_STARTED);
     for(auto const& link : handler_impl::HOUSE_LINKS) {
         stand({link.door.area, link.door.x, (uint8_t)(link.door.y + 1)}, NORTH);
         frame();
@@ -3531,7 +3534,8 @@ static void veteran_party_starts() {
         {DEBUG_START_SOUTHERN_MINE, DEBUG_START_ABBEY, DEBUG_START_MOON_ROAD,
          DEBUG_START_COLD_IRON_OFFER, DEBUG_START_READER_ODILE, DEBUG_START_RUBBINGS_OFFER,
          DEBUG_START_FORD_OFFER, DEBUG_START_BRIAR_OFFER, DEBUG_START_BELL_OFFER,
-         DEBUG_START_CHAINS_OFFER, DEBUG_START_ISOLDE_OFFER, DEBUG_START_FALLEN_EDDA}) {
+         DEBUG_START_CHAINS_OFFER, DEBUG_START_ISOLDE_OFFER, DEBUG_START_FALLEN_EDDA,
+         DEBUG_START_KNIGHT_OFFER, DEBUG_START_HOUR_BAKERY, DEBUG_START_SHIP_OFFER}) {
         game_new();
         debug_start(point);
         CHECK(game.party.count == 2 && save_valid() && companion_records_valid());
@@ -3549,6 +3553,591 @@ static void veteran_party_starts() {
         CHECK(party_add(party_new_member(NPC_CUTHBERT, MOVEMENT_GLIDE, ATTACK_DRAIN)) &&
               party_add(party_new_member(NPC_TESSA, MOVEMENT_LEAP, ATTACK_REND)) &&
               game.party.count == PARTY_CAPACITY);
+    }
+}
+
+// The debug starts keep Garrick's three things from the unsourced list (src/logic/debug_start.cpp),
+// and the three quests of the gatehouse and the coast are their sources, so a test of the gifts
+// takes them back first.
+static void forget_garrick_things() {
+    for(EQUIPMENT_SLOT slot : {SLOT_WEAPON, SLOT_ARMOR, SLOT_RELIC})
+        equipment_unequip(1, slot);
+    for(ITEM_ID item : {ITEM_CLEAVER_AXE, ITEM_GUARDIAN_CREST, ITEM_BALANCED_HOURGLASS})
+        game.clear_flag(equipment_flag(item));
+}
+
+// A start of the three quests that the giant's fall opens, with its party and everything before.
+static void begin_after_the_giant(DEBUG_START_POINT point, uint8_t area) {
+    story_stub_reset(BATTLE_VICTORY);
+    game_new();
+    debug_start(point);
+    update_visible_world(0, false);
+    frame();
+    CHECK(save_valid() && game.area == area && game.get_flag(FLAG_GIANT_DEFEATED));
+    CHECK(game.party.count == 2 && companion_records_valid());
+    line_count = 0;
+}
+
+// The Black Knight: Maud asks in the gate hall, the armor's stand answers a challenge with a scene
+// and a bout, and the bout may be lost and fought again. The armor's sword is on its stand when it
+// falls, and Maud's thanks come with the guard's crest and an offer to travel.
+static void black_knight() {
+    using namespace positions;
+    static_assert(enemy_defeated_flag_at(KNIGHT_SPAWN) == FLAG_KNIGHT_CLEAR);
+    static_assert(GatehouseRoomsRegion.origin.area == AREA_STONEHAVEN_INTERIORS);
+    TilePos marker{};
+
+    // The closed door first: before the giant is down, the gatehouse only answers.
+    story_stub_reset(BATTLE_VICTORY);
+    game_new();
+    debug_start(DEBUG_START_BELL_OFFER);
+    CHECK(!game.get_flag(FLAG_GIANT_DEFEATED));
+    stand(beside(GatehouseDoor, 0, 1), NORTH);
+    look_at(GatehouseDoor);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::signs::gatehouse_closed()));
+
+    begin_after_the_giant(DEBUG_START_KNIGHT_OFFER, AREA_STONEHAVEN_INTERIORS);
+    forget_garrick_things();
+    CHECK(game.player_is_in_region(GatehouseRoomsRegion));
+    CHECK(at_site(NPC_MAUD, MaudPost) && !npc_find(NPC_DARA));
+    CHECK(game.player_is_on_tile(beside(MaudPost, -1, 0)) && game.player.facing == EAST);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
+
+    // The armor is only armor until the quest is taken, and nothing in the armory is for the
+    // taking.
+    look_at(ArmorStand);
+    CHECK(spoke(dialog::black_knight::stand_plain));
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING));
+    look_at(ArmoryRack);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::armory_rack_wait()));
+    look_at(ArmoryCrate);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::lost_crate_wait()));
+    look_at(GateYardRack);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::yard_rack_wait()));
+    CHECK(!equipment_owned(ITEM_VANGUARD_LANCE) && !equipment_owned(ITEM_TURNSHOE) &&
+          !equipment_owned(ITEM_SPARRING_MACE));
+
+    // A refusal costs nothing, and the same ask comes again.
+    answer_yes = false;
+    for(unsigned i = 0; i < 2; ++i) {
+        talk(NPC_MAUD);
+        CHECK(spoke(dialog::black_knight::greeting, dialog::black_knight::shield,
+                    dialog::black_knight::ask, dialog::black_knight::decline));
+        CHECK(quest_status(QUEST_BLACK_KNIGHT) == QUEST_NOT_STARTED && save_valid());
+    }
+    CHECK(!party_recruit(NPC_MAUD) && game.party.count == 2);
+    answer_yes = true;
+    talk(NPC_MAUD);
+    CHECK(spoke(dialog::black_knight::greeting, dialog::black_knight::shield,
+                dialog::black_knight::ask, dialog::black_knight::accept));
+    CHECK(quest_status(QUEST_BLACK_KNIGHT) == QUEST_ACTIVE &&
+          quest_selected() == QUEST_BLACK_KNIGHT && last_started == QUEST_BLACK_KNIGHT &&
+          game.get_flag(FLAG_KNIGHT_STARTED));
+    CHECK(!strcmp(quest_objective(QUEST_BLACK_KNIGHT), dialog::black_knight::objective_armory()));
+    CHECK(quest_map_marker(AREA_STONEHAVEN_INTERIORS, marker) && marker == ArmorStand);
+    talk(NPC_MAUD);
+    CHECK(spoke(dialog::black_knight::waiting) && save_valid());
+
+    // A no to the armor leaves everything as it was; a yes runs the scene that begins the bout.
+    answer_yes = false;
+    look_at(ArmorStand);
+    CHECK(spoke(dialog::black_knight::challenge, dialog::black_knight::challenge_no));
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
+    answer_yes = true;
+    look_at(ArmorStand);
+    CHECK(spoke(dialog::black_knight::challenge));
+    CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_KNIGHT);
+
+    // The bout is lost: the party stands as it was, Maud says so, and the challenge stands.
+    story_stub_set_result(BATTLE_DEFEAT);
+    unsigned fought = story_stub_battles(), logged = story_stub_count();
+    CHECK(play_due_scene() == CUTSCENE_KNIGHT && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    CHECK(encounter_pending());
+    update_visible_world(0, false);
+    line_count = 0;
+    CHECK(encounter_run() == PLAY_CONTINUE && story_stub_battles() == fought + 1);
+    CHECK(story_stub_event(logged).kind == STORY_EVENT_BATTLE &&
+          story_stub_event(logged).encounter == &BATTLE_KNIGHT);
+    CHECK(spoke(dialog::black_knight::lost));
+    CHECK(!game.get_flag(FLAG_KNIGHT_CLEAR) && !game.get_flag(FLAG_CUTSCENE_PENDING) &&
+          !encounter_pending() && save_valid());
+    CHECK(game.party.members[0].hp == party_max_hp(game.party.members[0]));
+
+    // Again, and won: the scene of the armor's end follows the fight, the flag is the defeat bit,
+    // and nothing is paid until Maud has been told.
+    story_stub_set_result(BATTLE_VICTORY);
+    look_at(ArmorStand);
+    CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_KNIGHT);
+    uint16_t const gold = game.gold;
+    uint8_t const experience = game.party.members[0].experience;
+    CHECK(play_due_scene() == CUTSCENE_KNIGHT);
+    update_visible_world(0, false);
+    fought = story_stub_battles();
+    CHECK(encounter_run() == PLAY_CONTINUE && story_stub_battles() == fought + 1);
+    CHECK(game.get_flag(FLAG_KNIGHT_CLEAR) && !encounter_pending());
+    CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_KNIGHT_DOWN);
+    CHECK(play_due_scene() == CUTSCENE_KNIGHT_DOWN && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    update_visible_world(0, false);
+    frame();
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && game.gold == gold &&
+          game.party.members[0].experience == experience);
+    CHECK(quest_status(QUEST_BLACK_KNIGHT) == QUEST_ACTIVE && !game.get_flag(FLAG_KNIGHT_REPORTED));
+    CHECK(!strcmp(quest_objective(QUEST_BLACK_KNIGHT), dialog::black_knight::objective_report()));
+    CHECK(quest_map_marker(AREA_STONEHAVEN_INTERIORS, marker) && marker == MaudPost);
+    reload();
+    CHECK(game.get_flag(FLAG_KNIGHT_CLEAR) && save_valid());
+
+    // The stand gives up the sword once; the rack and the crate open; the yard's rack waits for the
+    // relief.
+    look_at(ArmorStand);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::armor_blade_found()));
+    CHECK(equipment_owned(ITEM_DUELISTS_RAPIER));
+    look_at(ArmorStand);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::armor_blade_empty()));
+    look_at(ArmoryRack);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::armory_rack_found()));
+    CHECK(equipment_owned(ITEM_VANGUARD_LANCE));
+    look_at(ArmoryCrate);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::lost_crate_found()));
+    CHECK(equipment_owned(ITEM_TURNSHOE));
+    look_at(ArmoryRack);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::armory_rack_empty()));
+    look_at(GateYardRack);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::yard_rack_wait()) &&
+          !equipment_owned(ITEM_SPARRING_MACE));
+
+    // Maud's thanks: the crest for the traveler whether or not she travels, the pay, and Dara at
+    // the gate from that moment. A no leaves the offer standing.
+    answer_yes = false;
+    CHECK(!equipment_owned(ITEM_GUARDIAN_CREST));
+    talk(NPC_MAUD);
+    CHECK(spoke(
+        dialog::black_knight::reward, [] { dialog_show(dialog::black_knight::guardian_crest()); },
+        dialog::black_knight::relief, dialog::black_knight::recruit_offer,
+        dialog::black_knight::recruit_decline));
+    CHECK(equipment_owned(ITEM_GUARDIAN_CREST) && game.get_flag(FLAG_KNIGHT_REPORTED) &&
+          game.party.count == 2 && save_valid());
+    CHECK(quest_status(QUEST_BLACK_KNIGHT) == QUEST_COMPLETED &&
+          last_completed == QUEST_BLACK_KNIGHT && last_experience == 18 && last_gold == 12 &&
+          game.gold == gold + 12);
+    CHECK(quest_objective(QUEST_BLACK_KNIGHT) == nullptr);
+    talk(NPC_MAUD);
+    CHECK(spoke(dialog::black_knight::thanks, dialog::black_knight::recruit_offer,
+                dialog::black_knight::recruit_decline));
+    CHECK(game.gold == gold + 12);
+    look_at(GateYardRack);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::yard_rack_found()));
+    CHECK(equipment_owned(ITEM_SPARRING_MACE));
+    look_at(GateYardRack);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::yard_rack_empty()));
+    reload();
+    stand(beside(DaraGate, 0, 1), NORTH);
+    quiet_frames(60);
+    // She paces the table, one tile each way.
+    CHECK(npc_find(NPC_DARA) && npc_find(NPC_DARA)->actor.x == DaraGate.x * TILE &&
+          abs((int)npc_find(NPC_DARA)->actor.y - DaraGate.y * TILE) <= TILE);
+    talk(NPC_DARA);
+    CHECK(spoke(dialog::black_knight::dara_gate));
+
+    // Yes takes Maud on the road, a dismissal sends her home with what she earned, and a full
+    // party hears where she is.
+    answer_yes = true;
+    stand(beside(MaudPost, -1, 0), EAST);
+    quiet_frames(60);
+    talk(NPC_MAUD);
+    CHECK(spoke(dialog::black_knight::thanks, dialog::black_knight::recruit_offer,
+                dialog::black_knight::recruit_join));
+    CHECK(party_contains(NPC_MAUD) && story_stub_last_join() == NPC_MAUD && !npc_find(NPC_MAUD));
+    {
+        PartyMember const& maud = game.party.members[2];
+        CHECK(maud.id == NPC_MAUD && maud.movement_class == MOVEMENT_STEP &&
+              maud.attack_class == ATTACK_STRIKE && maud.hp == party_max_hp(maud));
+        CHECK(companion_records_valid() && save_valid());
+        reload();
+        CHECK(party_contains(NPC_MAUD) && !npc_find(NPC_MAUD));
+        party_gain_experience(game.party.members[2], 16);
+        PartyMember const left = game.party.members[2];
+        CHECK(party_dismiss(2) && game.party.count == 2 && !party_contains(NPC_MAUD));
+        reload();
+        stand(beside(MaudPost, -1, 0), EAST);
+        quiet_frames(100);
+        CHECK(at_site(NPC_MAUD, MaudPost));
+        talk(NPC_MAUD);
+        CHECK(spoke(dialog::black_knight::thanks, dialog::black_knight::recruit_offer,
+                    dialog::black_knight::recruit_join));
+        PartyMember const& back = game.party.members[2];
+        CHECK(back.id == NPC_MAUD && back.level == left.level &&
+              back.experience == left.experience && back.perk_ranks == left.perk_ranks &&
+              companion_records_valid() && save_valid());
+        CHECK(party_dismiss(2));
+    }
+    party_add(party_new_member(NPC_ELIZA, MOVEMENT_STEP, ATTACK_SHOOT));
+    party_add(party_new_member(NPC_BRENNA, MOVEMENT_VAULT, ATTACK_IMPACT));
+    CHECK(game.party.count == PARTY_CAPACITY);
+    reload();
+    stand(beside(MaudPost, -1, 0), EAST);
+    quiet_frames(100);
+    talk(NPC_MAUD);
+    CHECK(spoke(dialog::black_knight::thanks, dialog::black_knight::recruit_full));
+    CHECK(!party_contains(NPC_MAUD) && at_site(NPC_MAUD, MaudPost));
+
+    // The report start: Maud has the thanks to give, and the crest comes with them for the one
+    // who asks no questions.
+    begin_after_the_giant(DEBUG_START_KNIGHT_REPORT, AREA_STONEHAVEN_INTERIORS);
+    forget_garrick_things();
+    CHECK(game.get_flag(FLAG_KNIGHT_CLEAR) && quest_status(QUEST_BLACK_KNIGHT) == QUEST_ACTIVE);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
+    answer_yes = false;
+    talk(NPC_MAUD);
+    CHECK(spoke(
+        dialog::black_knight::reward, [] { dialog_show(dialog::black_knight::guardian_crest()); },
+        dialog::black_knight::relief, dialog::black_knight::recruit_offer,
+        dialog::black_knight::recruit_decline));
+    CHECK(equipment_owned(ITEM_GUARDIAN_CREST));
+
+    // The challenge start stands before the stand, with the quest taken.
+    begin_after_the_giant(DEBUG_START_KNIGHT_STAND, AREA_STONEHAVEN_INTERIORS);
+    CHECK(quest_status(QUEST_BLACK_KNIGHT) == QUEST_ACTIVE && !game.get_flag(FLAG_KNIGHT_CLEAR));
+    CHECK(game.player_is_on_tile(beside(ArmorStand, 0, 1)) && game.player.facing == NORTH);
+}
+
+// The Stolen Hour: once the giant is down, Hesper's bakery is stopped in the middle of a word, the
+// scene that follows the imp starts the quest and opens the clockmaker's door, and the hour comes
+// back by the backward clock or by a fight. Both pay the same.
+static void stolen_hour() {
+    using namespace positions;
+    static_assert(enemy_defeated_flag_at(HOUR_SPAWN) == FLAG_HOUR_CLEAR);
+    static_assert(BakerRoomsRegion.origin.area == AREA_STONEHAVEN_INTERIORS &&
+                  ClockmakerRoomsRegion.origin.area == AREA_STONEHAVEN_INTERIORS);
+    TilePos marker{};
+
+    // Before the giant the bakery's door only answers, Hesper keeps the street, and the
+    // clockmaker's door answers the same.
+    story_stub_reset(BATTLE_VICTORY);
+    game_new();
+    debug_start(DEBUG_START_BELL_OFFER);
+    CHECK(!game.get_flag(FLAG_GIANT_DEFEATED));
+    look_at(BakerDoor);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::signs::baker_closed()));
+    look_at(ClockmakerDoor);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::signs::clockmaker_closed()));
+    stand(beside(HesperStreet, 0, 1), NORTH);
+    quiet_frames(60);
+    CHECK(at_site(NPC_HESPER, HesperStreet));
+    talk(NPC_HESPER);
+    CHECK(spoke(dialog::reader_of_marks::hesper) && !game.get_flag(FLAG_CUTSCENE_PENDING));
+
+    // The bakery: the oven stands stopped, and Hesper stands at it.
+    begin_after_the_giant(DEBUG_START_HOUR_BAKERY, AREA_STONEHAVEN_INTERIORS);
+    forget_garrick_things();
+    CHECK(game.player_is_in_region(BakerRoomsRegion) && at_site(NPC_HESPER, HesperBakery));
+    CHECK(game.player_is_on_tile(beside(HesperBakery, 0, 1)) && game.player.facing == NORTH);
+    CHECK(cached_tile(BakeryOven) == HOUSE_TILE_OVEN_STOPPED);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE &&
+          quest_status(QUEST_STOLEN_HOUR) == QUEST_NOT_STARTED);
+    look_at(BakeryOven);
+    CHECK(spoke(dialog::stolen_hour::oven_stopped));
+    // The clockmaker's door is shut until the imp has run.
+    look_at(ClockmakerDoor);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::signs::clockmaker_closed()));
+    stand(beside(HesperBakery, 0, 1), NORTH);
+    talk(NPC_HESPER);
+    CHECK(!line_count && game.get_flag(FLAG_CUTSCENE_PENDING) &&
+          story_cutscene_due() == CUTSCENE_HOUR);
+    CHECK(quest_status(QUEST_STOLEN_HOUR) == QUEST_NOT_STARTED);
+    CHECK(play_due_scene() == CUTSCENE_HOUR && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    frame();
+    CHECK(quest_status(QUEST_STOLEN_HOUR) == QUEST_ACTIVE &&
+          quest_selected() == QUEST_STOLEN_HOUR && last_started == QUEST_STOLEN_HOUR &&
+          game.get_flag(FLAG_HOUR_STARTED) && save_valid());
+    CHECK(!strcmp(quest_objective(QUEST_STOLEN_HOUR), dialog::stolen_hour::objective_clock()));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == ClockmakerDoor);
+    CHECK(quest_map_marker(AREA_STONEHAVEN_INTERIORS, marker) && marker == CorinBench);
+    stand(beside(HesperBakery, 0, 1), NORTH);
+    talk(NPC_HESPER);
+    CHECK(spoke(dialog::stolen_hour::hesper_frozen) && !game.get_flag(FLAG_CUTSCENE_PENDING));
+
+    // Corin on the east bank is shut out of his own shop until the traveler has been to the bakery,
+    // and waits afterward.
+    begin_after_the_giant(DEBUG_START_HOUR_REPORT, AREA_OUTDOOR);
+    CHECK(game.get_flag(FLAG_HOUR_CLEAR) && quest_status(QUEST_STOLEN_HOUR) == QUEST_ACTIVE);
+    game.clear_flag(FLAG_HOUR_CLEAR);
+    game.clear_flag(FLAG_HOUR_STARTED);
+    quest_select(QUEST_NONE);
+    talk(NPC_CORIN);
+    CHECK(spoke(dialog::reader_of_marks::corin, dialog::stolen_hour::corin_locked));
+    game.set_flag(FLAG_HOUR_STARTED);
+    talk(NPC_CORIN);
+    CHECK(spoke(dialog::reader_of_marks::corin, dialog::stolen_hour::corin_waiting));
+    CHECK(!game.get_flag(FLAG_HOUR_REPORTED) && save_valid());
+
+    // The clock wall. A wrong clock costs nothing, and a cancel leaves it as it was.
+    begin_after_the_giant(DEBUG_START_HOUR_CLOCKS, AREA_STONEHAVEN_INTERIORS);
+    forget_garrick_things();
+    CHECK(game.player_is_in_region(ClockmakerRoomsRegion));
+    CHECK(quest_status(QUEST_STOLEN_HOUR) == QUEST_ACTIVE && !game.get_flag(FLAG_HOUR_CLEAR));
+    look_at(CorinBench);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::hourglass_wait()));
+    CHECK(!equipment_owned(ITEM_BALANCED_HOURGLASS));
+    for(uint8_t choice :
+        {(uint8_t)dialog::stolen_hour::WALL::FAST, (uint8_t)dialog::stolen_hour::WALL::SLOW}) {
+        story_stub_set_choice(choice);
+        look_at({AREA_STONEHAVEN_INTERIORS, 192, 1});
+        CHECK(spoke(dialog::stolen_hour::wall, dialog::stolen_hour::wall_wrong));
+        CHECK(!game.get_flag(FLAG_HOUR_CLEAR) && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    }
+    story_stub_set_choice((uint8_t)dialog::stolen_hour::WALL::CANCEL);
+    look_at({AREA_STONEHAVEN_INTERIORS, 192, 1});
+    CHECK(spoke(dialog::stolen_hour::wall));
+    CHECK(!game.get_flag(FLAG_HOUR_CLEAR) && !game.get_flag(FLAG_CUTSCENE_PENDING) && save_valid());
+
+    // The backward clock lets the hour out with no fight.
+    Game const at_wall = game;
+    story_stub_set_choice((uint8_t)dialog::stolen_hour::WALL::BACKWARD);
+    unsigned fought = story_stub_battles();
+    look_at({AREA_STONEHAVEN_INTERIORS, 192, 1});
+    CHECK(spoke(dialog::stolen_hour::wall, dialog::stolen_hour::wall_right));
+    CHECK(game.get_flag(FLAG_HOUR_CLEAR) && game.get_flag(FLAG_CUTSCENE_PENDING) &&
+          story_cutscene_due() == CUTSCENE_HOUR_RESTORED);
+    CHECK(play_due_scene() == CUTSCENE_HOUR_RESTORED && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    update_visible_world(0, false);
+    frame();
+    CHECK(story_stub_battles() == fought && !encounter_pending() && save_valid());
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
+    CHECK(quest_status(QUEST_STOLEN_HOUR) == QUEST_ACTIVE &&
+          !strcmp(quest_objective(QUEST_STOLEN_HOUR), dialog::stolen_hour::objective_report()));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == CorinBank);
+    look_at({AREA_STONEHAVEN_INTERIORS, 192, 1});
+    CHECK(spoke(dialog::stolen_hour::wall_done));
+    // The glass on the bench and Corin's pendant wait the same way for either way of letting the
+    // hour out.
+    look_at(CorinBench);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::hourglass_found()));
+    talk(NPC_CORIN);
+    CHECK(equipment_owned(ITEM_BALANCED_HOURGLASS) && equipment_owned(ITEM_DAWN_PENDANT) &&
+          game.get_flag(FLAG_HOUR_REPORTED) && save_valid());
+
+    // The shaken wall fights instead: the scene, the goblins, and the same restoring scene after.
+    game = at_wall;
+    story_stub_reset(BATTLE_VICTORY);
+    reload();
+    story_stub_set_choice((uint8_t)dialog::stolen_hour::WALL::SHAKE);
+    look_at({AREA_STONEHAVEN_INTERIORS, 192, 1});
+    CHECK(spoke(dialog::stolen_hour::wall, dialog::stolen_hour::wall_shake));
+    CHECK(!game.get_flag(FLAG_HOUR_CLEAR) && game.get_flag(FLAG_CUTSCENE_PENDING) &&
+          story_cutscene_due() == CUTSCENE_HOUR_FIGHT);
+    CHECK(play_due_scene() == CUTSCENE_HOUR_FIGHT && encounter_pending());
+    update_visible_world(0, false);
+    unsigned const logged = story_stub_count();
+    CHECK(encounter_run() == PLAY_CONTINUE && story_stub_battles() == 1);
+    CHECK(story_stub_event(logged).kind == STORY_EVENT_BATTLE &&
+          story_stub_event(logged).encounter == &BATTLE_HOUR);
+    CHECK(game.get_flag(FLAG_HOUR_CLEAR) && !encounter_pending());
+    CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_HOUR_RESTORED);
+    CHECK(play_due_scene() == CUTSCENE_HOUR_RESTORED);
+    update_visible_world(0, false);
+    frame();
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && save_valid());
+    reload();
+    CHECK(game.get_flag(FLAG_HOUR_CLEAR));
+
+    // The hour is back: the oven is lit, Hesper is herself and sells the cleaver, and the glass is
+    // on the bench.
+    stand(beside(HesperBakery, 0, 1), NORTH);
+    quiet_frames(30);
+    CHECK(cached_tile(BakeryOven) == HOUSE_TILE_FIREPLACE_LIT);
+    look_at(BakeryOven);
+    CHECK(spoke(dialog::stolen_hour::oven_lit));
+    look_at(CorinBench);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::hourglass_found()));
+    CHECK(equipment_owned(ITEM_BALANCED_HOURGLASS));
+    look_at(CorinBench);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::hourglass_empty()));
+    game.gold = 10;
+    answer_yes = true;
+    talk(NPC_HESPER);
+    CHECK(spoke(dialog::reader_of_marks::hesper, dialog::stolen_hour::hesper_clear,
+                dialog::stolen_hour::cleaver_offer, dialog::stolen_hour::cleaver_short));
+    CHECK(game.gold == 10 && !equipment_owned(ITEM_CLEAVER_AXE));
+    answer_yes = false;
+    game.gold = 100;
+    talk(NPC_HESPER);
+    CHECK(spoke(dialog::reader_of_marks::hesper, dialog::stolen_hour::hesper_clear,
+                dialog::stolen_hour::cleaver_offer, dialog::stolen_hour::cleaver_declined));
+    CHECK(game.gold == 100 && !equipment_owned(ITEM_CLEAVER_AXE));
+    answer_yes = true;
+    talk(NPC_HESPER);
+    CHECK(spoke(dialog::reader_of_marks::hesper, dialog::stolen_hour::hesper_clear,
+                dialog::stolen_hour::cleaver_offer, dialog::stolen_hour::cleaver_sold));
+    CHECK(game.gold == 64 && equipment_owned(ITEM_CLEAVER_AXE) && save_valid());
+    talk(NPC_HESPER);
+    CHECK(spoke(dialog::reader_of_marks::hesper) && game.gold == 64);
+
+    // Corin's report: the pendant and the pay, once.
+    uint8_t const experience = game.party.members[0].experience;
+    CHECK(!equipment_owned(ITEM_DAWN_PENDANT));
+    stand(beside(CorinBank, 0, 1), NORTH);
+    quiet_frames(30);
+    talk(NPC_CORIN);
+    CHECK(spoke(dialog::reader_of_marks::corin, dialog::stolen_hour::corin_report,
+                [] { dialog_show(dialog::stolen_hour::dawn_pendant()); }));
+    CHECK(equipment_owned(ITEM_DAWN_PENDANT) && game.get_flag(FLAG_HOUR_REPORTED) &&
+          game.gold == 72);
+    CHECK(quest_status(QUEST_STOLEN_HOUR) == QUEST_COMPLETED &&
+          last_completed == QUEST_STOLEN_HOUR && last_experience == 10 && last_gold == 8 &&
+          game.party.members[0].experience != experience);
+    talk(NPC_CORIN);
+    CHECK(spoke(dialog::reader_of_marks::corin, dialog::stolen_hour::corin_thanks) &&
+          game.gold == 72);
+    CHECK(save_valid());
+}
+
+// The Ghost Ship: Pell has a letter for a traveler who has beaten the giant, the headland's shore
+// is fogged for a traveler who has taken it, and the crew's fight ends in a farewell. The chests
+// along the headland path are for any traveler.
+static void ghost_ship() {
+    using namespace positions;
+    static_assert(enemy_defeated_flag_at(SHIP_SPAWN) == FLAG_SHIP_CLEAR);
+    static_assert(ShipRegion.origin.area == AREA_OUTDOOR && ShipCompass.area == AREA_OUTDOOR);
+    TilePos marker{};
+
+    // Before the giant, Pell has the neighbor's few words and no letter.
+    story_stub_reset(BATTLE_VICTORY);
+    game_new();
+    debug_start(DEBUG_START_BELL_OFFER);
+    CHECK(!game.get_flag(FLAG_GIANT_DEFEATED));
+    stand(beside(PellStreet, 0, 1), NORTH);
+    quiet_frames(30);
+    CHECK(npc_find(NPC_PELL));
+    answer_yes = true;
+    talk(NPC_PELL);
+    CHECK(spoke(dialog::reader_of_marks::pell) &&
+          quest_status(QUEST_GHOST_SHIP) == QUEST_NOT_STARTED);
+
+    // After it, the letter: a refusal costs nothing and the ask comes again.
+    begin_after_the_giant(DEBUG_START_SHIP_OFFER, AREA_OUTDOOR);
+    forget_garrick_things();
+    CHECK(game.player_is_on_tile(beside(PellStreet, 0, 1)) && game.player.facing == NORTH);
+    quiet_frames(30);
+    CHECK(npc_find(NPC_PELL));
+    answer_yes = false;
+    for(unsigned i = 0; i < 2; ++i) {
+        talk(NPC_PELL);
+        CHECK(spoke(dialog::shorter_road::pell, dialog::ghost_ship::letter, dialog::ghost_ship::ask,
+                    dialog::ghost_ship::decline));
+        CHECK(quest_status(QUEST_GHOST_SHIP) == QUEST_NOT_STARTED && save_valid());
+    }
+
+    // The shore is only a shore until the quest is taken, and the finds wait for the crew.
+    stand(ShipSite);
+    quiet_frames(30);
+    CHECK(game.player_is_in_region(ShipRegion) && !game.get_flag(FLAG_CUTSCENE_PENDING) &&
+          story_cutscene_due() == CUTSCENE_NONE);
+    look_at(ShipCompass);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::lunar_dial_wait()));
+    look_at(HutStove);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::hearth_ember_wait()));
+    CHECK(!equipment_owned(ITEM_LUNAR_DIAL) && !equipment_owned(ITEM_HEARTH_EMBER));
+
+    answer_yes = true;
+    stand(beside(PellStreet, 0, 1), NORTH);
+    talk(NPC_PELL);
+    CHECK(spoke(dialog::shorter_road::pell, dialog::ghost_ship::letter, dialog::ghost_ship::ask,
+                dialog::ghost_ship::accept));
+    CHECK(quest_status(QUEST_GHOST_SHIP) == QUEST_ACTIVE && quest_selected() == QUEST_GHOST_SHIP &&
+          last_started == QUEST_GHOST_SHIP && game.get_flag(FLAG_SHIP_STARTED));
+    CHECK(!strcmp(quest_objective(QUEST_GHOST_SHIP), dialog::ghost_ship::objective_headland()));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == ShipSite);
+    talk(NPC_PELL);
+    CHECK(spoke(dialog::shorter_road::pell, dialog::ghost_ship::waiting) && save_valid());
+
+    // The path from the road leads on foot to the fog, which closes in at the shore's edge and not
+    // before it.
+    begin_after_the_giant(DEBUG_START_SHIP_SHORE, AREA_OUTDOOR);
+    forget_garrick_things();
+    CHECK(quest_status(QUEST_GHOST_SHIP) == QUEST_ACTIVE && !game.get_flag(FLAG_SHIP_CLEAR));
+    CHECK(!game.player_is_in_region(ShipRegion) && game.player.facing == EAST);
+    quiet_frames(10);
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING));
+    for(unsigned i = 0; i < 4 * TILE && !game.player_is_in_region(ShipRegion); ++i)
+        game_update(BTN_RIGHT);
+    CHECK(game.player_is_in_region(ShipRegion));
+    frame();
+    CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_SHIP);
+    CHECK(!game.get_flag(FLAG_SHIP_CLEAR) && !encounter_pending());
+
+    // The scene starts the crew's fight, which the traveler wins, and the farewell follows.
+    unsigned const fought = story_stub_battles(), logged = story_stub_count();
+    CHECK(play_due_scene() == CUTSCENE_SHIP && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    CHECK(encounter_pending());
+    update_visible_world(0, false);
+    // The fog does not ask for itself again between the scene and the fight.
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
+    CHECK(encounter_run() == PLAY_CONTINUE && story_stub_battles() == fought + 1);
+    CHECK(story_stub_event(logged).kind == STORY_EVENT_BATTLE &&
+          story_stub_event(logged).encounter == &BATTLE_SHIP);
+    CHECK(game.get_flag(FLAG_SHIP_CLEAR) && !encounter_pending());
+    CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_SHIP_FAREWELL);
+    CHECK(play_due_scene() == CUTSCENE_SHIP_FAREWELL && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    update_visible_world(0, false);
+    frame();
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    quiet_frames(10);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && save_valid());
+    CHECK(!strcmp(quest_objective(QUEST_GHOST_SHIP), dialog::ghost_ship::objective_report()));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == PellStreet);
+    reload();
+    CHECK(game.get_flag(FLAG_SHIP_CLEAR) && story_cutscene_due() == CUTSCENE_NONE);
+
+    // The compass and the hut's stove are the crew's, once, and the fog stays away.
+    look_at(ShipCompass);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::lunar_dial_found()));
+    CHECK(equipment_owned(ITEM_LUNAR_DIAL) && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    look_at(ShipCompass);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::lunar_dial_empty()));
+    look_at(HutStove);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::hearth_ember_found()));
+    CHECK(equipment_owned(ITEM_HEARTH_EMBER) && save_valid());
+    look_at(HutStove);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::hearth_ember_empty()));
+
+    // Pell's thanks: the pay, once.
+    uint16_t const gold = game.gold;
+    stand(beside(PellStreet, 0, 1), NORTH);
+    quiet_frames(30);
+    talk(NPC_PELL);
+    CHECK(spoke(dialog::shorter_road::pell, dialog::ghost_ship::report));
+    CHECK(game.get_flag(FLAG_SHIP_REPORTED) && quest_status(QUEST_GHOST_SHIP) == QUEST_COMPLETED &&
+          last_completed == QUEST_GHOST_SHIP && last_experience == 20 && last_gold == 15 &&
+          game.gold == gold + 15 && save_valid());
+    talk(NPC_PELL);
+    CHECK(spoke(dialog::shorter_road::pell, dialog::ghost_ship::thanks) && game.gold == gold + 15);
+
+    // The report start has the fight won, and Pell's reply waits.
+    begin_after_the_giant(DEBUG_START_SHIP_REPORT, AREA_OUTDOOR);
+    CHECK(game.get_flag(FLAG_SHIP_CLEAR) && quest_status(QUEST_GHOST_SHIP) == QUEST_ACTIVE);
+    CHECK(game.player_is_on_tile(beside(PellStreet, 0, 1)) &&
+          story_cutscene_due() == CUTSCENE_NONE);
+
+    // The chests on the headland path are for any traveler, the quest or not.
+    for(auto const& chest : {std::pair<TilePos, ITEM_ID>{LookoutChest, ITEM_CRAG_BOW},
+                             std::pair<TilePos, ITEM_ID>{FarChest, ITEM_HERMITS_COIN}}) {
+        story_stub_reset(BATTLE_VICTORY);
+        game_new();
+        debug_start(DEBUG_START_BELL_OFFER);
+        CHECK(!equipment_owned(chest.second));
+        look_at(chest.first);
+        CHECK(line_count == 1 && equipment_owned(chest.second) && save_valid());
+        CHECK(said(0, NPC_NONE,
+                   chest.first == LookoutChest ? dialog::chests::lookout()
+                                               : dialog::chests::hermit()));
+        quiet_frames(1);
+        CHECK(cached_tile(chest.first) == TILE_CHEST_OPEN);
+        look_at(chest.first);
+        CHECK(line_count == 1 && said(0, NPC_NONE, "The chest is empty."));
+        reload();
+        look_at(chest.first);
+        CHECK(line_count == 1 && said(0, NPC_NONE, "The chest is empty."));
     }
 }
 
@@ -4036,9 +4625,28 @@ static void drink_shops() {
     talk(NPC_ALYS);
     CHECK(shop_requested == (SHOP_STOCK_APOTHECARY | SHOP_STOCK_FORTIFYING));
     CHECK(spoke(dialog::stonehaven::alys, dialog::stonehaven::alys_draught));
-    // The Black Knight is not implemented, and the other drink is not for sale here.
+    // The other drink is not for sale here.
     CHECK(!(shop_requested >> SUPPLY_CLEARBELL & 1) && !(shop_requested >> SUPPLY_ETHER & 1));
     shop_requested = 0;
+    // The gatehouse's guards ask for the same draught when the armor has been beaten, whether or
+    // not the quarry's lift was ever mended.
+    game.clear_flag(FLAG_CHAINS_REPORTED);
+    talk(NPC_ALYS);
+    CHECK(shop_requested == SHOP_STOCK_APOTHECARY && spoke(dialog::stonehaven::alys));
+    shop_requested = 0;
+    game.set_flag(FLAG_KNIGHT_STARTED);
+    game.set_flag(FLAG_KNIGHT_CLEAR);
+    talk(NPC_ALYS);
+    CHECK(shop_requested == SHOP_STOCK_APOTHECARY && spoke(dialog::stonehaven::alys));
+    shop_requested = 0;
+    game.set_flag(FLAG_KNIGHT_REPORTED);
+    talk(NPC_ALYS);
+    CHECK(shop_requested == (SHOP_STOCK_APOTHECARY | SHOP_STOCK_FORTIFYING));
+    CHECK(spoke(dialog::stonehaven::alys, dialog::stonehaven::alys_draught_guard));
+    shop_requested = 0;
+    game.clear_flag(FLAG_KNIGHT_REPORTED);
+    game.clear_flag(FLAG_KNIGHT_CLEAR);
+    game.clear_flag(FLAG_KNIGHT_STARTED);
 
     auto jerome = [](DEBUG_START_POINT point, uint8_t area) {
         story_stub_reset(BATTLE_VICTORY);
@@ -6335,7 +6943,10 @@ static void reader_of_marks() {
     // Lowen, after his words about the marks, mentions the orchard and asks whether the traveler
     // will see to it. The traveler says no here, and the search goes on as it did.
     answer_yes = false;
+    // Corin, after his words about the marks, says that every clock in his shop has stopped.
     auto heard = [](Neighbor const& neighbor) {
+        if(neighbor.id == NPC_CORIN)
+            return spoke(neighbor.beat, dialog::stolen_hour::corin_locked);
         if(neighbor.id != NPC_LOWEN)
             return spoke(neighbor.beat);
         return spoke(neighbor.beat, dialog::briar_queen::rumor, dialog::briar_queen::rumor_decline);
@@ -6860,6 +7471,21 @@ static void hollow_mountain() {
     CHECK(game.player_is_on_tile(HollowSpawn) && !save_valid());
     TilePos marker;
     CHECK(quest_exploration_marker(marker) && marker == HollowPoints);
+
+    // The foreman's crate in the northwest corner holds the Rage Axe for whoever looks, once, and
+    // owning the axe by any other road empties it.
+    CHECK(!equipment_owned(ITEM_RAGE_AXE));
+    uint16_t const gold = game.gold;
+    look_at(ForemanCrate);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::foreman_crate_found()));
+    CHECK(equipment_owned(ITEM_RAGE_AXE) && game.gold == gold);
+    CHECK(sfx_stub_count() && sfx_stub_record(0).effect == SFX_CHEST_OPEN);
+    look_at(ForemanCrate);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::foreman_crate_empty()));
+    CHECK(equipment_owned(ITEM_RAGE_AXE) && game.gold == gold);
+    game.clear_flag(equipment_flag(ITEM_RAGE_AXE));
+    look_at(ForemanCrate);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::foreman_crate_found()));
     press_from(beside(HollowCart, 0, 1), NORTH);
     quiet_frames(42);
     CHECK(!game.get_flag(FLAG_TIMBER_BROKEN));
@@ -7191,6 +7817,239 @@ static void malrecs_madness() {
     CHECK(!save_valid());
 }
 
+// Every piece of equipment in one game. The world is the one that the giant's fall leaves, the
+// veteran party stripped of what the debug start gave it, and every quest is brought to the point
+// where its giver has the thanks: the quests that the story had already told are left told, the
+// others stand at the report. Then the traveler goes round the world once and takes each piece
+// where it is, by the means that a player has (a look at a chest or a find, a word with a giver, a
+// yes to a price), and the sixty-four are owned, each taken exactly where it was expected and no
+// other way. The gold is what the story and the reports pay, and no battle's. `join` is the
+// traveler's answer to every offer of a place in the party and to every price along the way; the
+// prices are asked again at the end with a yes, so a refusal on the way costs nothing.
+static uint64_t owned_pieces() {
+    static_assert(ITEM_DEFINED_COUNT == 64);
+    uint64_t pieces = 0;
+    for(unsigned i = 0; i < ITEM_DEFINED_COUNT; ++i)
+        if(equipment_owned((ITEM_ID)i))
+            pieces |= 1ull << i;
+    return pieces;
+}
+
+// The six pieces that a seller asks gold for. A yes to a price along the way may buy one early, so
+// the steps do not count them; the last pass asks for each that is left.
+static constexpr uint64_t PRICED_PIECES = 1ull << ITEM_SOFT_BANDAGES | 1ull << ITEM_IRON_MAIL |
+                                          1ull << ITEM_TRAVELERS_BOOTS | 1ull << ITEM_THORNMAIL |
+                                          1ull << ITEM_VITAL_PENDANT | 1ull << ITEM_CLEAVER_AXE;
+
+// Runs one way of taking pieces and checks that exactly these were new afterward.
+template <class Take> static void takes(std::initializer_list<ITEM_ID> items, Take take) {
+    uint64_t expected = 0;
+    for(ITEM_ID item : items)
+        expected |= 1ull << item;
+    uint64_t const before = owned_pieces();
+    CHECK(!(before & expected) && !(expected & PRICED_PIECES));
+    take();
+    CHECK((owned_pieces() & ~PRICED_PIECES) == ((before | expected) & ~PRICED_PIECES));
+}
+
+static void all_pieces(bool join) {
+    using namespace positions;
+    story_stub_reset(BATTLE_VICTORY);
+    game_new();
+    debug_start(DEBUG_START_CROSSING_GIANT_ALONE);
+    game.set_flag(FLAG_GIANT_DEFEATED);
+
+    // Nothing is owned: the veteran party's gear goes back to where it came from.
+    for(uint8_t member = 0; member < game.party.count; ++member)
+        for(EQUIPMENT_SLOT slot : {SLOT_WEAPON, SLOT_ARMOR, SLOT_RELIC})
+            equipment_unequip(member, slot);
+    for(unsigned i = 0; i < ITEM_DEFINED_COUNT; ++i)
+        game.clear_flag(equipment_flag((ITEM_ID)i));
+    CHECK(owned_pieces() == 0 && game.party.count == 2);
+    // Every chest of the dungeons is shut again, and the three older quests that pay a piece stand
+    // at the report.
+    for(FLAG flag :
+        {FLAG_SUNKEN_CHEST_LOOTED, FLAG_INSCRIPTION_SHRINE_LOOTED, FLAG_LASER_VAULT_LOOTED,
+         FLAG_RUNIC_CAVE_LOOTED, FLAG_CRYSTAL_CAVE_LOOTED, FLAG_MINE_GOBLIN_CHEST_LOOTED,
+         FLAG_MINE_LIGHTS_OUT_LOOTED, FLAG_LIGHTS_OUT_CAVE_LOOTED, FLAG_SOUTH_ROAD_CHEST_LOOTED})
+        game.clear_flag(flag);
+    for(FLAG flag : {FLAG_MINE_QUEST_STARTED,
+                     enemy_defeated_flag_at(MINE_SKELETON_SPAWN),
+                     enemy_defeated_flag_at(MINE_GOBLIN_SPAWN),
+                     enemy_defeated_flag_at(MINE_RATS_SPAWN),
+                     FLAG_EXPLORER_STARTED,
+                     FLAG_SUNKEN_BLOCKS_SOLVED,
+                     FLAG_SUNKEN_LIGHT_SOLVED,
+                     FLAG_EXPLORER_FREED,
+                     FLAG_EXPLORER_THANKED,
+                     FLAG_EXPLORER_REPORTED,
+                     FLAG_COLD_IRON_STARTED,
+                     FLAG_COLD_IRON_ORE,
+                     FLAG_COLD_IRON_FORGED,
+                     FLAG_CHAINS_STARTED,
+                     FLAG_CHAINS_CLEAR,
+                     FLAG_MIRROR_STARTED,
+                     FLAG_MIRROR_SOLVED,
+                     FLAG_MOON_STARTED,
+                     FLAG_MOON_CLEAR,
+                     FLAG_FORD_STARTED,
+                     FLAG_FORD_CLEAR,
+                     FLAG_BRIAR_STARTED,
+                     FLAG_BRIAR_CLEAR,
+                     FLAG_BELL_STARTED,
+                     FLAG_BELL_CLEAR,
+                     FLAG_KNIGHT_STARTED,
+                     FLAG_KNIGHT_CLEAR,
+                     FLAG_HOUR_STARTED,
+                     FLAG_HOUR_CLEAR,
+                     FLAG_SHIP_STARTED,
+                     FLAG_SHIP_CLEAR})
+        game.set_flag(flag);
+    // The base's purse is what Eliza, Bram and the watchtower paid. Nothing that the main line pays
+    // after them is counted.
+    CHECK(game.gold == 80 && save_valid());
+    update_visible_world(0, false);
+    frame();
+    line_count = 0;
+    answer_yes = join;
+    story_stub_reset(BATTLE_VICTORY);
+
+    // The chests that the dungeons keep behind their puzzles.
+    takes({ITEM_FIRSTSTRIKE_SWORD}, [] { look_at(SunkenChest); });
+    takes({ITEM_HUNTERS_BLADE}, [] { look_at(SouthRoadChest); });
+    takes({ITEM_STONEBREAKER}, [] { look_at(RunicCaveChest); });
+    takes({ITEM_MUD_SLING}, [] { look_at(SouthernMineGoblinChest); });
+    takes({ITEM_GUARD_VEST}, [] { look_at(SouthernMineLightsOutChest); });
+    takes({ITEM_BARN_FORK}, [] { look_at(BarnCellarChest); });
+    takes({ITEM_LEATHER_JERKIN}, [] { look_at(LightsOutCaveChest); });
+    takes({ITEM_ASH_CLOAK}, [] { look_at(InscriptionShrineChest); });
+    takes({ITEM_SCOUT_SANDALS}, [] { look_at(CrystalCaveChest); });
+    takes({ITEM_MOON_SHARD}, [] { look_at(LaserVaultChest); });
+
+    // The finds for a traveler who looks, which wait for nothing.
+    takes({ITEM_NEEDLE_SPEAR}, [] { look_at(BarnToolRack); });
+    takes({ITEM_CRACKED_SABER}, [] { look_at(CampPot); });
+    takes({ITEM_OAK_SHIELD}, [] { look_at(HollowLogWest); });
+    takes({ITEM_WALLGUARD_ARMOR}, [] { look_at(RuinNiche); });
+    takes({ITEM_JAGGED_HALBERD}, [] { look_at(QuarryTools); });
+    takes({ITEM_SLUICE_TALLY}, [] { look_at(LakeshoreChest); });
+    takes({ITEM_LEAD_BOOTS}, [] { look_at(PlateauChest); });
+    takes({ITEM_SIEGE_HAMMER}, [] { look_at(QuarryFarChest); });
+    takes({ITEM_BRASS_KNUCKLE}, [] { look_at(WatchtowerLocker); });
+    takes({ITEM_SPLIT_BUTTON}, [] { look_at(InnMendingBox); });
+    takes({ITEM_THORN_PIKE}, [] { look_at(OrchardRoots); });
+    takes({ITEM_WOODCUT_AXE}, [] { look_at(OrchardBlock); });
+    takes({ITEM_HOPPER_VEST}, [] { look_at(OrchardRack); });
+    takes({ITEM_RAM_HORN}, [] { look_at(MeadowGateHorn); });
+    takes({ITEM_RIVER_CLOAK}, [] { look_at(RiverChest); });
+    takes({ITEM_HARE_BOOTS}, [] { look_at(OakBoots); });
+    takes({ITEM_FIELD_ROBE}, [] { look_at(WorkshopBench); });
+    takes({ITEM_CRAG_BOW}, [] { look_at(LookoutChest); });
+    takes({ITEM_HERMITS_COIN}, [] { look_at(FarChest); });
+    // The cooks' word makes room at Gilbert's table, and the room is looked at without leaving.
+    takes({ITEM_SHARED_CUP}, [] {
+        stand(beside(RefectorySparePlace, 0, 1), NORTH);
+        frame();
+        talk(NPC_HUGH);
+        look_here_at(RefectorySparePlace);
+    });
+    takes({ITEM_RAGE_AXE}, [] { look_at(ForemanCrate); });
+
+    // The older quests: the foreman's wick and the smith's fang.
+    uint16_t gold = game.gold;
+    takes({ITEM_LANTERN_WICK}, [] { talk(NPC_BRENNA); });
+    CHECK(game.get_flag(FLAG_MINE_QUEST_REPORTED) && game.gold == gold + 40);
+    gold = game.gold;
+    takes({ITEM_IRON_FANG}, [] { talk(NPC_ULF); });
+    CHECK(game.get_flag(FLAG_COLD_IRON_REPORTED) && game.gold >= gold + 40 - IRON_MAIL_PRICE);
+
+    // The quarry: Hale's apron, the belt on the hook, and the locker.
+    takes({ITEM_RIVETED_APRON}, [] { talk(NPC_HALE); });
+    takes({ITEM_TETHER_BELT}, [] { look_at(QuarryHoist); });
+    takes({ITEM_WINCH_HOOK}, [] { look_at(MinerLocker); });
+
+    // The mirror, the wagon, the inn and the carriers' hall.
+    takes({ITEM_MOONWEAVE_ROBE}, [] { talk(NPC_PETRA); });
+    takes({ITEM_PACK_TOTEM}, [] {
+        talk(NPC_DUNN);
+        talk(NPC_DUNN);
+    });
+    takes({ITEM_PATHFINDERS_KNIFE}, [] { talk(NPC_ISOLDE); });
+    takes({ITEM_PADDED_SHAWL}, [] { talk(NPC_ISOLDE); });
+    takes({ITEM_SURVIVORS_RIBBON}, [] { talk(NPC_FENN); });
+
+    // The ford and the orchard.
+    takes({ITEM_FERRY_BEAD}, [] { talk(NPC_HAMLIN); });
+    takes({ITEM_REED_ARMOR}, [] { look_at(FordBenchLog); });
+    takes({ITEM_WOLF_FANG}, [] { talk(NPC_LOWEN); });
+    takes({ITEM_TESSAS_ROSETTE}, [] { talk(NPC_TESSA); });
+    takes({ITEM_THORN_RING}, [] { look_at(OrchardHollow); });
+
+    // The abbey: Cuthbert's thanks, the knight's token, the infirmary's blade, the garden's tooth.
+    takes({}, [] { talk(NPC_CUTHBERT); });
+    takes({ITEM_GRAVE_TOKEN}, [] { look_at(OldestGrave); });
+    takes({ITEM_MERCY_BLADE}, [] { talk(NPC_WILFRID); });
+    takes({ITEM_SIPHON_TOOTH}, [] { bell_garden_won(); });
+
+    // The gatehouse: the armor's rapier, Maud's crest, and the three finds the guard leaves.
+    takes({ITEM_DUELISTS_RAPIER}, [] { look_at(ArmorStand); });
+    takes({ITEM_GUARDIAN_CREST}, [] { talk(NPC_MAUD); });
+    takes({ITEM_VANGUARD_LANCE}, [] { look_at(ArmoryRack); });
+    takes({ITEM_TURNSHOE}, [] { look_at(ArmoryCrate); });
+    takes({ITEM_SPARRING_MACE}, [] { look_at(GateYardRack); });
+
+    // The clockmaker: Corin's pendant and the glass on his bench. The bakery's oven is lit.
+    takes({ITEM_DAWN_PENDANT}, [] { talk(NPC_CORIN); });
+    takes({ITEM_BALANCED_HOURGLASS}, [] { look_at(CorinBench); });
+
+    // The headland: Pell's thanks, the compass, and the stove.
+    takes({}, [] { talk(NPC_PELL); });
+    takes({ITEM_LUNAR_DIAL}, [] { look_at(ShipCompass); });
+    takes({ITEM_HEARTH_EMBER}, [] { look_at(HutStove); });
+
+    // Every quest is told, whoever came along.
+    for(QUEST_ID quest :
+        {QUEST_CLEAR_THE_MINE, QUEST_COLD_IRON, QUEST_CHAINS_BELOW, QUEST_HUNGRY_MIRROR,
+         QUEST_MOON_HUNT, QUEST_SERPENT_FORD, QUEST_BRIAR_QUEEN, QUEST_BELL_DEAD,
+         QUEST_BLACK_KNIGHT, QUEST_STOLEN_HOUR, QUEST_GHOST_SHIP})
+        CHECK(quest_status(quest) == QUEST_COMPLETED);
+    CHECK(game.party.count == (join ? PARTY_CAPACITY : 2));
+
+    // The six pieces that cost gold come last, each from the one who sells it, and the purse that
+    // the reports and the chests have paid covers them. A seller whose price was refused or was
+    // beyond the purse on the way asks again.
+    struct Sale {
+        NPC_ID seller;
+        ITEM_ID item;
+        uint8_t price;
+    };
+
+    answer_yes = true;
+    unsigned wanted = 0;
+    for(Sale const& sale : {Sale{NPC_MAREN, ITEM_SOFT_BANDAGES, BANDAGES_PRICE},
+                            Sale{NPC_ULF, ITEM_IRON_MAIL, IRON_MAIL_PRICE},
+                            Sale{NPC_DUNN, ITEM_TRAVELERS_BOOTS, BOOTS_PRICE},
+                            Sale{NPC_TESSA, ITEM_THORNMAIL, THORNMAIL_PRICE},
+                            Sale{NPC_ALYS, ITEM_VITAL_PENDANT, PENDANT_PRICE},
+                            Sale{NPC_HESPER, ITEM_CLEAVER_AXE, 36}}) {
+        wanted += sale.price;
+        if(!equipment_owned(sale.item)) {
+            unsigned const purse = game.gold;
+            talk(sale.seller);
+            CHECK(equipment_owned(sale.item) && game.gold == purse - sale.price);
+        }
+    }
+    CHECK(wanted == 264);
+    CHECK(owned_pieces() == ~0ull);
+
+    // Everything that was taken is kept by a save, and the quests are all told, whoever came along.
+    stand(beside(ElizaAtAlden, -1, 0), EAST);
+    frame();
+    CHECK(save_valid());
+    reload();
+    CHECK(owned_pieces() == ~0ull);
+}
+
 int main() {
     story_stub_set_panel_hook(show_panels);
     object_blocks_player();
@@ -7251,6 +8110,11 @@ int main() {
     guardian_debug_starts();
     mine_debug_start();
     veteran_party_starts();
+    black_knight();
+    stolen_hour();
+    ghost_ship();
+    all_pieces(true);
+    all_pieces(false);
     signs();
     faced_tile_first();
     printf("PASS story: %u checks\n", checks);

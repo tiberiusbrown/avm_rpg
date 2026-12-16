@@ -87,7 +87,9 @@ House doors and exits are paired by `handler_impl::HOUSE_LINKS` in
 `<Name>RoomsRegion` as the floor. The barn and watchtower each use their area exit. Facing a door
 and pressing A enters; walking onto the exit leaves, in front of the door. `GarrickDoor` opens only
 after `FLAG_WATCHMAN_REPORTED`; before that A answers that no one is home. `CarriersHallDoor` opens only
-after `FLAG_MOON_REPORTED`; before that A shows the notice `carriers_hall_closed` (§2.21). `JoryDoor` opens at any
+after `FLAG_MOON_REPORTED`; before that A shows the notice `carriers_hall_closed` (§2.21). `GatehouseDoor` and `BakerDoor` open only
+after `FLAG_GIANT_DEFEATED` (`stonehaven_doors_open()`), and `ClockmakerDoor` only after `FLAG_HOUR_STARTED`; before that A shows their
+notices (`gatehouse_closed`, `baker_closed`, `clockmaker_closed`, §2.25, §2.26). `JoryDoor` opens at any
 time, onto an empty room until Jory is home (§2.8). The watchtower's door is
 outdoors, south of the river, and its room in `AREA_WATCHTOWER`. The miners' dwelling's door is in the lowlands, and its one room holds Brenna. `ElizaRoomsRegion` includes the bedroom,
 `ElizaBedroomRegion`, which a hallway joins to the living room. Eliza's home is the northeast
@@ -144,11 +146,11 @@ means no identity.
 | `NPC_VOSS` | 45 | Fixed character, standing and facing south, sprite row 4 | `VossQuarters`, in the veteran's rooms of Stonehaven. Duels the traveler, then may join (§6.5) |
 | `NPC_EDDA` | 46 | Fixed character, standing and facing south, sprite row 15 | `EddaTable`, beside the writing desk of the Stonehaven Archive, except at `EddaBridge` between the giant’s defeat and the end of §2.17. Ends The Reader of Marks (§2.11) and gives Rubbings (§2.10) |
 | `NPC_JOSS` | 47 | Fixed character, wandering 16 pixels up and down, sprite row 7 | `JossRoad`, on the road in from the gate of Stonehaven. Names Edda (§2.11) |
-| `NPC_HESPER` | 48 | Fixed character, wandering 16 pixels across, sprite row 12 | `HesperStreet`, east along the same road. Names Edda |
+| `NPC_HESPER` | 48 | Fixed character, standing, sprite row 12 | `HesperStreet`, east along the same road, until `FLAG_GIANT_DEFEATED`, and `HesperBakery`, at her oven, from then on. Names Edda before the giant falls; after it, begins The Stolen Hour and sells the Cleaver Axe (§2.26) |
 | `NPC_LOWEN` | 49 | Fixed character, wandering 16 pixels across, sprite row 3 | `LowenStreet`, in the market street. Names Edda |
-| `NPC_PELL` | 50 | Fixed character, wandering 16 pixels across, sprite row 1 | `PellStreet`, in the market street. Names Odile |
-| `NPC_DARA` | 51 | Fixed character, wandering 16 pixels up and down, sprite row 13 | `DaraBank`, on the west bank of the river. Names Edda |
-| `NPC_CORIN` | 52 | Fixed character, wandering 16 pixels up and down, sprite row 10 | `CorinBank`, on the east bank of the river. Names Edda |
+| `NPC_PELL` | 50 | Fixed character, wandering 16 pixels across, sprite row 1 | `PellStreet`, in the market street. Names Odile. Once the giant has fallen, gives The Ghost Ship (§2.27) |
+| `NPC_DARA` | 51 | Fixed character, wandering 16 pixels up and down, sprite row 13 | `DaraBank`, on the west bank of the river, until `FLAG_KNIGHT_REPORTED`, and `DaraGate`, in the gate hall of the gatehouse, from then on. Names Edda (§2.11); at the gate she says `dara_gate` instead (§2.25) |
+| `NPC_CORIN` | 52 | Fixed character, wandering 16 pixels up and down, sprite row 10 | `CorinBank`, on the east bank of the river. Names Edda; shut out of his own shop until the bakery's scene has played, and thanks the traveler for the hour (§2.26) |
 | `NPC_IVEN` | 53 | Fixed character, standing, sprite row 2, portrait [2, 3] | `IvenOffice` in the tollkeeper's office. Keeps the key (§2.13) |
 | `NPC_TAMSIN` | 54 | Fixed, sprite row 12, portrait [6, 1] | Work yard, west bank, then boatwright's (§2.15) |
 | `NPC_SELLA` | 55 | Fixed, sprite row 14, portrait [14, 2] | Lake path, then old mine (§2.14) |
@@ -162,8 +164,9 @@ means no identity.
 | `NPC_TESSA` | 63 | Fixed character, sprite row 41, portrait [18, 0] | `TessaPost`, outside the orchard's gate, always: a dismissed companion returns to it. Asks the traveler into the orchard, thanks them, sells Thornmail and may join the party (§2.23, §5.1) |
 | `NPC_JEROME` | 64 | Fixed character, keeper standing and facing south, sprite row 35, portrait [17, 3] | `JeromeWorkshop`, behind the table of the abbey workshop. Sells Ether (§4.4) |
 | `NPC_WILFRID` | 65 | Fixed character, standing and facing south, sprite row 34, portrait [17, 1] | `WilfridCabinet`, in the infirmary beside the cabinet, once `FLAG_BELL_REPORTED` is set; nowhere before. Hands over the Mercy Blade (§2.24) |
+| `NPC_MAUD` | 66 | Fixed character, standing and facing west, sprite row 43, portrait [18, 2] | `MaudPost`, in the gate hall of the gatehouse, always: a dismissed companion returns to it. Shows the traveler the split shield, thanks them, gives the Guardian Crest and may join the party (§2.25, §5.1) |
 
-`NPC_ID_LIMIT = 66`. Enemy identities start at 66. Identities 224–255 are reserved for manually
+`NPC_ID_LIMIT = 67`. Enemy identities start at 67. Identities 224–255 are reserved for manually
 managed static objects in the live pool.
 
 The keepers, guests and villagers are **fixed characters**: they never yield to the player. A
@@ -213,8 +216,12 @@ frame casts at most one actor, only off screen.
 | `QUEST_MOON_HUNT` | 19 | `src/quests/moon_hunt.h` | `FLAG_MOON_REPORTED` |
 | `QUEST_SERPENT_FORD` | 20 | `src/quests/serpent_ford.h` | `FLAG_FORD_REPORTED` |
 | `QUEST_BRIAR_QUEEN` | 21 | `src/quests/briar_queen.h` | `FLAG_BRIAR_REPORTED` |
+| `QUEST_BELL_DEAD` | 22 | `src/quests/bell_of_the_dead.h` | `FLAG_BELL_REPORTED` |
+| `QUEST_BLACK_KNIGHT` | 23 | `src/quests/black_knight.h` | `FLAG_KNIGHT_REPORTED` |
+| `QUEST_STOLEN_HOUR` | 24 | `src/quests/stolen_hour.h` | `FLAG_HOUR_REPORTED` |
+| `QUEST_GHOST_SHIP` | 25 | `src/quests/ghost_ship.h` | `FLAG_SHIP_REPORTED` |
 
-`QUEST_ID_LIMIT = 22`. The Journal lists the tracked quest first, then the other active quests,
+`QUEST_ID_LIMIT = 26`. The Journal lists the tracked quest first, then the other active quests,
 then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
@@ -366,9 +373,19 @@ The world flag indices are for save format 50.
 | 379–394 | `FLAG_CUTHBERT_RECORD_FIRST` + 0–15 | `party_dismiss`; cleared by `party_recruit` | Cuthbert's level, perk ranks and experience while out of the party (§5.1). He may join once `BELL_CLEAR` is set, and offers once `BELL_REPORTED` is |
 | 395 | `FLAG_DRAUGHT_SAMPLE_TAKEN` | Open the crew's chest south of the quarry's work shed (`QuarryShedChest`) | The chest is empty from then on. Not tied to a quest (§7.18) |
 | 396 | `FLAG_TEA_SAMPLE_TAKEN` | Open the chest in the abandoned house (`AbandonedHouseChest`) | The chest is empty from then on. Not tied to a quest (§7.18) |
+| 397 | `FLAG_KNIGHT_STARTED` | Say yes to Maud (`quest_start`) | Starts §2.25. Lets the armor's stand ask its question |
+| 398 | `FLAG_KNIGHT_CLEAR` | Win the bout against spawn 61, the armor: this is its defeat bit | Requires `KNIGHT_STARTED`. Plays the scene after the bout, leaves the armor's sword on its stand, opens the armory's finds and lets `party_recruit` take Maud |
+| 399 | `FLAG_KNIGHT_REPORTED` | Maud thanks the traveler | Requires `KNIGHT_CLEAR`. Completes §2.25, puts Dara at the gate, opens the yard's rack and the draught at Alys's counter |
+| 400–415 | `FLAG_MAUD_RECORD_FIRST` + 0–15 | `party_dismiss`; cleared by `party_recruit` | Maud's level, perk ranks and experience while out of the party (§5.1). She may join once `KNIGHT_CLEAR` is set, and offers once `KNIGHT_REPORTED` is |
+| 416 | `FLAG_HOUR_STARTED` | The scene in the bakery has played (`quest_start`) | Starts §2.26. Opens the clockmaker's door and lets Corin say that he is waiting |
+| 417 | `FLAG_HOUR_CLEAR` | The wall of clocks lets the hour out by the backward clock, or the imps' fight (spawn 62) is won: this is its defeat bit | Requires `HOUR_STARTED`. Lights the bakery's oven, frees Hesper and lets her sell the cleaver, lets the glass on Corin's bench be taken and lets him pay |
+| 418 | `FLAG_HOUR_REPORTED` | Corin thanks the traveler | Requires `HOUR_CLEAR`. Completes §2.26 |
+| 419 | `FLAG_SHIP_STARTED` | Say yes to Pell (`quest_start`) | Starts §2.27. Lets the fog close in on the shore |
+| 420 | `FLAG_SHIP_CLEAR` | Win the fight against spawn 63, the ghost captain and his crew: this is its defeat bit | Requires `SHIP_STARTED`. Plays the farewell and lets the compass and the hut's stove be taken |
+| 421 | `FLAG_SHIP_REPORTED` | Pell thanks the traveler | Requires `SHIP_CLEAR`. Completes §2.27 |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 146`,
-`FLAG_ENEMY_LATE_FIRST = 172`, and `FLAG_COUNT = 397`. The flag set occupies 50 bytes.
+`FLAG_ENEMY_LATE_FIRST = 172`, and `FLAG_COUNT = 422`. The flag set occupies 53 bytes.
 `FlagSet::read_bits` and `write_bits` (runs of up to 16 flags, such as the companion records) work on
 whole bytes: a call costs the same at any width, where a call of `get_flag` for each bit cost about
 1,400 guest cycles a bit and put the load of a save past the transition budget. Bits past the end of
@@ -423,7 +440,7 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
   visible; off screen the arrow slides along the screen edge and points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
-  current development format, 50. Earlier saves are rejected. Venlor adds two flag bytes (333 saved bytes). The Chains Below adds a third: three flags, the defeat slot of spawn 55 and `NPC_MARIT`, which moves every enemy identity up by one (334 saved bytes). The version stays 50, because the format is still in development: the changed byte count rejects a save from before. The cooper, the apothecary and the scholar of Stonehaven (`NPC_NIM`, `NPC_ALYS`, `NPC_ORRIN`) move every enemy identity up by three more and add no saved byte: they are fixed characters with no record, flag or defeat slot, so the record stays 334 bytes and the version stays 50. The Hungry Mirror and the Moon Hunt add six flags, which widen the flag set to a fortieth byte, the defeat slot of spawn 56 and two more fixed characters (`NPC_MIRRA`, `NPC_DUNN`), which move every enemy identity up by two (335 saved bytes). The version stays 50 again. Isolde's record and the experience that every record now keeps widen each of the seven companion records from 12 to 16 bits: the flag set grows from 313 to 353 bits, a fortieth to a forty-fifth byte (340 saved bytes), and every flag after Garrick's record moves up by four for each record before it. The version stays 50 a third time. The Serpent of the Ford and The Briar Queen add six flags and Tessa's 16-bit record, which widen the flag set from 353 to 375 bits, a forty-fifth to a forty-seventh byte (342 saved bytes), the defeat slots of spawns 57 and 58, and two more fixed characters (`NPC_PIERS`, `NPC_TESSA`), which move every enemy identity up by two. Isolde's record keeps its place, because the new flags follow it. The version stays 50 a fourth time. The Bell of the Dead adds four flags and Cuthbert's 16-bit record, which widen the flag set from 375 to 395 bits, a forty-seventh to a fiftieth byte (345 saved bytes), the defeat slots of spawns 59 and 60, and two more fixed characters (`NPC_JEROME`, `NPC_WILFRID`), which move every enemy identity up by two. Tessa's record keeps its place, because the new flags follow it. The version stays 50 a fifth time. The two drinks add two flags, which fit the fiftieth byte (397 of 400 bits), and two bytes to `Supplies`, which grows from four quantities to six (347 saved bytes). Cuthbert's record keeps its place, because the flags follow it. The version stays 50 a sixth time.
+  current development format, 50. Earlier saves are rejected. Venlor adds two flag bytes (333 saved bytes). The Chains Below adds a third: three flags, the defeat slot of spawn 55 and `NPC_MARIT`, which moves every enemy identity up by one (334 saved bytes). The version stays 50, because the format is still in development: the changed byte count rejects a save from before. The cooper, the apothecary and the scholar of Stonehaven (`NPC_NIM`, `NPC_ALYS`, `NPC_ORRIN`) move every enemy identity up by three more and add no saved byte: they are fixed characters with no record, flag or defeat slot, so the record stays 334 bytes and the version stays 50. The Hungry Mirror and the Moon Hunt add six flags, which widen the flag set to a fortieth byte, the defeat slot of spawn 56 and two more fixed characters (`NPC_MIRRA`, `NPC_DUNN`), which move every enemy identity up by two (335 saved bytes). The version stays 50 again. Isolde's record and the experience that every record now keeps widen each of the seven companion records from 12 to 16 bits: the flag set grows from 313 to 353 bits, a fortieth to a forty-fifth byte (340 saved bytes), and every flag after Garrick's record moves up by four for each record before it. The version stays 50 a third time. The Serpent of the Ford and The Briar Queen add six flags and Tessa's 16-bit record, which widen the flag set from 353 to 375 bits, a forty-fifth to a forty-seventh byte (342 saved bytes), the defeat slots of spawns 57 and 58, and two more fixed characters (`NPC_PIERS`, `NPC_TESSA`), which move every enemy identity up by two. Isolde's record keeps its place, because the new flags follow it. The version stays 50 a fourth time. The Bell of the Dead adds four flags and Cuthbert's 16-bit record, which widen the flag set from 375 to 395 bits, a forty-seventh to a fiftieth byte (345 saved bytes), the defeat slots of spawns 59 and 60, and two more fixed characters (`NPC_JEROME`, `NPC_WILFRID`), which move every enemy identity up by two. Tessa's record keeps its place, because the new flags follow it. The version stays 50 a fifth time. The two drinks add two flags, which fit the fiftieth byte (397 of 400 bits), and two bytes to `Supplies`, which grows from four quantities to six (347 saved bytes). Cuthbert's record keeps its place, because the flags follow it. The version stays 50 a sixth time. The Black Knight, The Stolen Hour and The Ghost Ship add nine flags and Maud's 16-bit record, which widen the flag set from 397 to 422 bits, a fiftieth to a fifty-third byte (350 saved bytes), the defeat slots of spawns 61, 62 and 63 (which are three of the nine flags: each quest's `CLEAR`), and one more fixed character (`NPC_MAUD`), which moves every enemy identity up by one. Cuthbert's record and the drink samples keep their places, because the new flags follow them. The version stays 50 a seventh time.
   In format 49 the defense used two reserved
   defeat slots and three spare bits. In format 48, the five mine flags grew the
   record to 331 bytes. The three mine encounters used reserved defeat slots. In format 47,
@@ -1402,6 +1419,142 @@ drawn, and no line is needed to start the fight.
   `BELL_REPORT` (in the infirmary, the guard beaten and the quest selected), with the veteran
   party, which wins the honor guard every time (`docs/content_authoring.md#debug-starts`).
 
+### 2.25 `QUEST_BLACK_KNIGHT` — The Black Knight
+
+Logic: `src/quests/black_knight.cpp`, `src/logic/gatehouse.h`, `src/logic/cutscene_knight.cpp`;
+words: `assets/dialog/black_knight.md`. Giver: Maud, the newest guard of Stonehaven's gatehouse, who
+shows the traveler a shield that a challenger split in two and left for the next volunteer, with a
+polite note. The suit of armor in the armory has stood very straight since. The giant's fall opens the
+gatehouse (`stonehaven_doors_open()` is `FLAG_GIANT_DEFEATED`; before it the door shows
+`gatehouse_closed`, §7.16). The armor never speaks: Maud tells what it does. The fight is a **bout**
+(§6.6) on the house boards, an actorless encounter (spawn 61, §6.3), and may be tried as often as
+the traveler likes.
+
+The gatehouse is `GatehouseRoomsRegion` (149, 2 of the Stonehaven interiors, 9×7). Maud stands at
+`MaudPost` (155, 6), `ArmorStand` (153, 1) is the armor's niche, `ArmoryRack` (150, 1) the rack
+beside it, `ArmoryCrate` (156, 3) the crate of lost property, and `GateYardRack` (150, 4) the
+practice rack in the yard of the hall.
+
+| State or transition | Requirements | Action / result |
+|---|---|---|
+| Maud's ask | Talk to Maud before `KNIGHT_STARTED` | `greeting`, `shield` and `ask`, a yes/no choice. Yes: `accept`, and `quest_start` sets `FLAG_KNIGHT_STARTED` and offers tracking (§1.5). No: `decline`, and the ask repeats |
+| Waiting | Talk to Maud after the start, before `KNIGHT_CLEAR` | `waiting` |
+| The stand | A facing `ArmorStand` | Before `KNIGHT_STARTED`: `stand_plain`, and nothing else. After it and before `KNIGHT_CLEAR`: `challenge`, a yes/no choice. Yes: `FLAG_CUTSCENE_PENDING`. No: `challenge_no` |
+| The scene | `CUTSCENE_KNIGHT`, due while `FLAG_CUTSCENE_PENDING` is set and the traveler stands in the gatehouse before `KNIGHT_CLEAR` | The armor steps out of its stand, turns to the traveler, bows, draws its sword and points it, with Maud to one side (`bow`). It ends as the bout begins (`encounter_contact`, spawn 61) |
+| The bout | The scene has played | The whole party against `ENEMY_GOLEM` on a house's board. Victory sets `FLAG_KNIGHT_CLEAR` (the defeat bit of spawn 61) and `FLAG_CUTSCENE_PENDING`. A loss sets nothing: Maud says `lost`, and the stand asks again |
+| The scene after | `CUTSCENE_KNIGHT_DOWN`, due while `FLAG_CUTSCENE_PENDING` is set after `KNIGHT_CLEAR` | It plays from the black of the battle: the visor lifts, a wisp of blue fire rises out of the armor and goes out, and the armor is quiet (`victory`) |
+| The sword | A facing `ArmorStand` after `KNIGHT_CLEAR` | `ITEM_DUELISTS_RAPIER`, once, with the chest sound and `armor_blade_found`; then `armor_blade_empty` |
+| The armory | A facing `ArmoryRack` or `ArmoryCrate` | Before `KNIGHT_CLEAR`: `armory_rack_wait` or `lost_crate_wait`, and nothing is taken. After it: `ITEM_VANGUARD_LANCE` and `ITEM_TURNSHOE` (Iven's left boot, in the crate marked "Lost property") |
+| Maud's thanks | Talk to Maud after `KNIGHT_CLEAR`, before `KNIGHT_REPORTED` | Set `FLAG_KNIGHT_REPORTED`; `reward`; `ITEM_GUARDIAN_CREST` with the chest sound and `guardian_crest`; the reward, whose panels show as soon as she has spoken; `relief`; then the offer below |
+| The yard | A facing `GateYardRack` | Before `KNIGHT_REPORTED`: `yard_rack_wait`. After it: `ITEM_SPARRING_MACE` (the relief has come, and the rack is unchained) |
+| The offer | On every conversation after `KNIGHT_REPORTED` | `thanks` on the later ones, then `recruit_offer` and a yes/no choice. Yes, with a place free: `recruit_join` and `party_recruit(NPC_MAUD)`. No: `recruit_decline`. With all four places taken: `recruit_full`, which tells the traveler that she is at the gatehouse. Either way the offer repeats |
+| Dara at the gate | `FLAG_KNIGHT_REPORTED` | `NPC_DARA` leaves `DaraBank` for `DaraGate` (156, 7) in the gate hall, wandering 16 pixels up and down, and says `dara_gate` in place of her words about the marks (§2.11). The same flag places her |
+| The draught | `FLAG_KNIGHT_REPORTED` | Alys stocks the Fortifying Draught as she does after The Chains Below, and adds `alys_draught_guard` when that quest is not done (§4.4) |
+
+- **Objectives:** "Answer the armor's challenge" (`objective_armory`), then
+  "Tell Maud the armor is beaten".
+- **Marker:** `GatehouseDoor` outdoors, then `ArmorStand` until `KNIGHT_CLEAR`, then Maud at `MaudPost`.
+- **Reward:** 18 XP per party member and 12 G, once, the Guardian Crest at Maud's thanks, and the
+  Duelist's Rapier, the Vanguard Lance, the Turnshoe and the Sparring Mace as finds (§7.18).
+- **Invariants:** `KNIGHT_REPORTED => KNIGHT_CLEAR => KNIGHT_STARTED`. A load rejects a save that
+  violates either.
+- **Without Maud.** Every row above except the offer is the same for a traveler who never asks her
+  along: the crest, the finds and the draught do not depend on her, and the bout needs no companion.
+- **Balance.** The golem on a house board, fought as a bout (§6.6), is won 20 games in 20 by a lone
+  level-5 Alden in the Hunter's Blade, Leather Jerkin and Moon Shard, and by the veteran party
+  (`tools/simulate_balance.py`, Charge and Reach, 20 games, house boards). A loss costs nothing.
+- **Debug starts:** `DEBUG_START_KNIGHT_OFFER` (in the gatehouse, facing Maud, who has not asked),
+  `KNIGHT_STAND` (before the armor's stand, the quest taken) and `KNIGHT_REPORT` (facing Maud, the
+  armor beaten), each with everything that comes before it and the veteran party
+  (`docs/content_authoring.md#debug-starts`).
+
+### 2.26 `QUEST_STOLEN_HOUR` — The Stolen Hour
+
+Logic: `src/quests/stolen_hour.cpp`, `src/logic/stolen_hour.h`, `src/logic/cutscene_hour.cpp`; words:
+`assets/dialog/stolen_hour.md`. Givers: Hesper, the baker, and Corin, the clockmaker. Her oven has
+been stopped in the middle of a word, with a loaf in the air above its coals, since a small imp took
+the hour out of it; Corin is locked out of his shop. No creature speaks. The giant's fall opens the
+baker's door (`BakerDoor` (92, 111), `baker_closed` before it), and `FLAG_HOUR_STARTED` opens the
+clockmaker's (`ClockmakerDoor` (107, 118), `clockmaker_closed` before it, §7.16). Hesper keeps the
+street at `HesperStreet` until the giant falls and her oven at `HesperBakery` (173, 2) after it. She
+stands, so that she can stand caught in the middle of a word.
+
+The bakery is `BakerRoomsRegion` (169, 2 of the Stonehaven interiors, 8×4) and the clockmaker's shop
+`ClockmakerRoomsRegion` (189, 2, 8×4), with `CorinBench` (190, 3) and the wall of clocks
+`ClockWallRegion` (191–193, 1). Corin waits at `CorinBank`, on the east bank.
+
+| State or transition | Requirements | Action / result |
+|---|---|---|
+| The oven | A facing `BakeryOven` (172, 2) | `oven_stopped` while the hour is out, `oven_lit` after `HOUR_CLEAR`. The oven's tile is `HOUSE_TILE_OVEN_STOPPED` before and `HOUSE_TILE_FIREPLACE_LIT` after (a tile-stage handler) |
+| The scene | Talk to Hesper after the giant, before `HOUR_STARTED` | Sets `FLAG_CUTSCENE_PENDING` and says nothing. `CUTSCENE_HOUR` shows the bakery as the traveler finds it (`frozen_entry`), a small imp that runs out past the traveler (`imp_runs`), and the traveler's follow-up. `hour_scene_played` starts the quest (`FLAG_HOUR_STARTED`) and offers tracking (§1.5) |
+| Hesper frozen | Talk to Hesper after `HOUR_STARTED`, before `HOUR_CLEAR` | `hesper_frozen` |
+| Corin's door | Talk to Corin | His usual beat (§2.11), then `corin_locked` before `HOUR_STARTED` and `corin_waiting` after it, before `HOUR_CLEAR` |
+| The wall of clocks | A facing the wall, before `HOUR_CLEAR` | `wall` offers three clocks and a shake: the fast clock and the slow clock (`wall_wrong`: nothing changes), the clock that runs backward (`wall_right`) and shaking the wall (`wall_shake`). Cancel leaves the wall as it was. After `HOUR_CLEAR`: `wall_done` |
+| The backward clock | The clock that runs backward | Sets `FLAG_HOUR_CLEAR` and `FLAG_CUTSCENE_PENDING`. No fight |
+| The shaken wall | Shake | Sets `FLAG_CUTSCENE_PENDING` only. `CUTSCENE_HOUR_FIGHT` shows the imp's cousin falling out of the clocks (`fight_cousin`) and starts spawn 62 (`encounter_contact`): two goblins on the store's board. Victory sets `FLAG_HOUR_CLEAR` (the defeat bit of spawn 62) and `FLAG_CUTSCENE_PENDING`. A defeat sets nothing: the wall is shaken again |
+| The hour is out | `CUTSCENE_HOUR_RESTORED`, due while `FLAG_CUTSCENE_PENDING` is set after `HOUR_CLEAR` and the traveler stands in the clockmaker's shop | The bakery starts again from black: Hesper finishes her word (`hesper_finish`). The same scene follows either way of letting the hour out |
+| The glass | A facing `CorinBench` | Before `HOUR_CLEAR`: `hourglass_wait`. After it: `ITEM_BALANCED_HOURGLASS` (Corin's spare), once; then `hourglass_empty` |
+| Hesper's cleaver | Talk to Hesper after `HOUR_CLEAR` | Her usual beat (§2.11), `hesper_clear` while `ITEM_CLEAVER_AXE` is not owned, and `cleaver_offer`, a yes/no choice. Yes with 36 G or more: pay, receive the axe, the price sound and `cleaver_sold`. Yes with less: `cleaver_short`. No: `cleaver_declined`. The offer repeats until the axe is bought |
+| Corin's thanks | Talk to Corin after `HOUR_CLEAR`, before `HOUR_REPORTED` | Set `FLAG_HOUR_REPORTED`; `corin_report`; `ITEM_DAWN_PENDANT` with the chest sound and `dawn_pendant`; the reward, whose panels show as soon as he has spoken. Later: `corin_thanks` |
+
+- **Objectives:** "Search the clockmaker's shop" (`objective_clock`), then "Tell
+  Corin the hour is back".
+- **Marker:** `ClockmakerDoor` outdoors, `CorinBench` inside the Stonehaven rooms until
+  `HOUR_CLEAR`, then Corin at `CorinBank`.
+- **Reward:** 10 XP per party member and 8 G, once, the Dawn Pendant at Corin's thanks, the Balanced
+  Hourglass as a find and the Cleaver Axe for 36 G (§4.4, §7.18).
+- **Invariants:** `HOUR_REPORTED => HOUR_CLEAR => HOUR_STARTED`. A load rejects a save that
+  violates either.
+- **Both ways out.** The riddle and the fight give the same restoring scene, and everything after it
+  is the same: the glass, the cleaver, the pendant and the pay (tested in `stolen_hour`).
+- **Debug starts:** `DEBUG_START_HOUR_BAKERY` (in the bakery, facing Hesper, who has not asked),
+  `HOUR_CLOCKS` (before the clockmaker's wall, the quest taken) and `HOUR_REPORT` (on the east bank,
+  facing Corin, with the hour restored), each with the veteran party.
+
+### 2.27 `QUEST_GHOST_SHIP` — The Ghost Ship
+
+Logic: `src/quests/ghost_ship.cpp`, `src/logic/headland.h`, `src/logic/cutscene_ship.cpp`; words:
+`assets/dialog/ghost_ship.md`. Giver: Pell, the ferryman who carries the post, who has a letter from
+a ship's captain lost on the headland east of the road. The ghost captain never speaks: the scenes
+show what he does, and he holds out a hand for the toll that his letter spoke of.
+
+The headland lies east of the road past the bridge, in `AREA_OUTDOOR`. A path leads from the road to
+`HutDoor` (97, 39), a hut that the lost crew used for a galley (its room `HutRoomsRegion` shares the
+village interiors, with `HutStove` at (146, 3)), past `LookoutChest` (109, 40) on a crag with a clear
+view down the shore, to the shore itself: `ShipRegion` (118–122, 39–43), with the fight's catalog
+place `ShipSite` (120, 41) and the captain's compass on the mooring stump `ShipCompass` (121, 41).
+`FarChest` (122, 48) lies at the far end of the path.
+
+| State or transition | Requirements | Action / result |
+|---|---|---|
+| Pell's ask | Talk to Pell after `FLAG_GIANT_DEFEATED`, before `SHIP_STARTED` | His usual beat (§2.11, or `shorter_road::pell` once the seal map is read), then `letter` and `ask`, a yes/no choice. Yes: `accept`, and `quest_start` sets `FLAG_SHIP_STARTED` and offers tracking (§1.5). No: `decline`, and the ask repeats. Before the giant falls he says only his usual words |
+| Waiting | Talk to Pell after the start, before `SHIP_CLEAR` | `waiting` |
+| The fog | The traveler in `ShipRegion` after `SHIP_STARTED`, before `SHIP_CLEAR`, with no encounter pending | `ship_fog`, a dialog-stage handler on the shore, sets `FLAG_CUTSCENE_PENDING` |
+| The scene | `CUTSCENE_SHIP` | The fog closes in, the ghost captain and two skeletons of his crew come out of it, and the captain holds out a hand (`shore`, `shore_toll`). It ends as the fight begins (`encounter_contact`, spawn 63) |
+| The fight | The scene has played | A ghost and two skeletons on the meadow and riverbank boards. Victory sets `FLAG_SHIP_CLEAR` (the defeat bit of spawn 63) and `FLAG_CUTSCENE_PENDING`. A defeat sets nothing: the fog closes in again |
+| The farewell | `CUTSCENE_SHIP_FAREWELL`, due while `FLAG_CUTSCENE_PENDING` is set after `SHIP_CLEAR` | It plays from the black of the battle: the crew trudge off into the mist, and the captain tips his hat to the traveler before he goes (`farewell`) |
+| The finds | A facing `ShipCompass` or `HutStove` | Before `SHIP_CLEAR`: `lunar_dial_wait` or `hearth_ember_wait`, and nothing is taken. After it: `ITEM_LUNAR_DIAL` and `ITEM_HEARTH_EMBER`, each once |
+| The chests | A facing `LookoutChest` or `FarChest` | `ITEM_CRAG_BOW` and `ITEM_HERMITS_COIN`, for any traveler, with no quest and no gold (§7.18) |
+| Pell's thanks | Talk to Pell after `SHIP_CLEAR`, before `SHIP_REPORTED` | Set `FLAG_SHIP_REPORTED`; `report`; the reward, whose panels show as soon as he has spoken. Later: `thanks` |
+
+- **Objectives:** "Reach the headland shore" (`objective_headland`), then "Tell
+  Pell the crew is at rest".
+- **Marker:** `ShipSite` until `SHIP_CLEAR`, then Pell at `PellStreet`.
+- **Reward:** 20 XP per party member and 15 G, once, and the compass and the stove's ember as finds.
+  The chests hold the Crag Bow and the Hermit's Coin (§7.18).
+- **Invariants:** `SHIP_REPORTED => SHIP_CLEAR => SHIP_STARTED`. A load rejects a save that violates
+  either.
+- **Without a companion.** The fight is the hardest of the three: a ghost with two skeletons wins
+  against a lone level-5 Alden with no equipment 0 games in 20, and in the Hunter's Blade, Leather
+  Jerkin and Moon Shard 6 in 20 (a lone level-8 Alden, 9 in 20). Alden and Garrick at level 5 in the
+  veteran gear (Cleaver Axe, Guardian Crest and Balanced Hourglass for Garrick) win 20 in 20, and a
+  level-8 Alden with Maud at level 6 wins 20 in 20 (`tools/simulate_balance.py`, Charge and Reach,
+  house boards by default, 20 games). A defeat costs nothing, and the fog closes in on the next walk
+  to the shore.
+- **Debug starts:** `DEBUG_START_SHIP_OFFER` (on the street, facing Pell, who has not asked),
+  `SHIP_SHORE` (on the path to the headland, the quest taken) and `SHIP_REPORT` (facing Pell, the
+  ghost beaten), each with the veteran party.
+
 ## 3. NPC conversations and signs
 
 | Target | Result |
@@ -1442,7 +1595,7 @@ drawn, and no line is needed to start the fight.
 | `AbandonedHouseSign` | An old house where no one lives |
 | `BarnSign` | A storehouse |
 | `BramDoor` | Locked |
-| Five of Stonehaven's closed doors | Each answers with a notice of its own (§7.16). The carriers' hall's door answers with its notice until the Moon Hunt is done (§2.21) |
+| Stonehaven's closed doors | The ferryman's and the inn's answer with a notice of their own (§7.16). The carriers' hall's door answers with its notice until the Moon Hunt is done (§2.21), the gatehouse's and the baker's until the giant has fallen (§2.25, §2.26), and the clockmaker's until the hour has stopped (§2.26) |
 | `GarrickDoor` (before `WATCHMAN_REPORTED`) | No answer |
 | `BarnCellarPlaque` | Advises the traveler to let the blades pass before crossing (§7.12) |
 | `SouthRoadForkSign`, `WatchtowerSign`, `CampRemains`, `RuinPillar` | Countryside signs and remarks (§7.9) |
@@ -1736,7 +1889,9 @@ sells on the same terms, but only two of the four ordinary supplies: Potion at *
 nor selectable. Once `FLAG_CHAINS_REPORTED` is set (Hale has thanked the traveler), she adds a second
 paragraph (`dialog::stonehaven::alys_draught`: the quarry crew has her brew Fortifying Draughts, 14 G,
 two at most) and stocks the **Fortifying Draught** at **14 G** (`SHOP_STOCK_FORTIFYING`). The Black
-Knight, which does not exist yet, will open it as well. Splint Roll is not stocked: it waits on
+Knight opens it as well: once `FLAG_KNIGHT_REPORTED` is set, and `FLAG_CHAINS_REPORTED` is not, she
+adds `alys_draught_guard` (the gatehouse guards have her brew it) in place of that paragraph. Either
+quest is enough, and with both she says the quarry's. Splint Roll is not stocked: it waits on
 `docs/suggestions.md` §9. What a screen sells is a bitmask of supplies, `shop_requested`
 (`uint8_t`, zero for none): `SHOP_STOCK_GENERAL` (the four ordinary supplies) for Maren, and
 `SHOP_STOCK_APOTHECARY` for Alys, both in `src/shop.h`. `shop_screen(stock)` passes it to `shop_stock`, which picks the
@@ -2137,21 +2292,21 @@ The live unit's AP byte packs AP in bits 0–2, the marked row plus one in bits 
 ### 6.3 Authored map encounters (catalog order is save-sensitive)
 
 The catalog is `VillageEnemies`, `SouthRoadEnemies`, `StoneGuardianEnemies`, `CountrysideEnemies`,
-`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, `UndercroftEnemies`, `BridgeEnemies`, `HollowEnemies`, `SealEnemies`, `CrossingEnemies`, `VenlorEnemies`, `ChainsEnemies`, `MoonEnemies`, `FordEnemies`, `BriarEnemies`, and `GraveyardEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
+`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, `UndercroftEnemies`, `BridgeEnemies`, `HollowEnemies`, `SealEnemies`, `CrossingEnemies`, `VenlorEnemies`, `ChainsEnemies`, `MoonEnemies`, `FordEnemies`, `BriarEnemies`, `GraveyardEnemies`, `GatehouseEnemies`, `ClockmakerEnemies`, and `HeadlandEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
 Except where listed, battles use the world boards. Victory gives the ordinary rewards from §6.1.
 
 | Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
 |---|---|---|---|---|
-| **0 / 66** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
-| **1 / 67** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
-| **2 / 68** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
-| **3 / 69** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
-| **4 / 70** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
-| **5 / 71** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
-| **6 / 72** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
-| **7 / 73** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
-| **8 / 74** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
-| **9 / 75** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
+| **0 / 67** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
+| **1 / 68** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
+| **2 / 69** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
+| **3 / 70** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
+| **4 / 71** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
+| **5 / 72** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
+| **6 / 73** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
+| **7 / 74** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
+| **8 / 75** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
+| **9 / 76** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
 
 The following encounters are available with `FLAG_TROUBLE_REPORTED` north of the Stone Guardian
 and with `FLAG_STONE_GUARDIAN_DEFEATED` to the south. All use `RESPAWN_REMEMBER`. Each has one map
@@ -2162,43 +2317,43 @@ actor, using the sprite of the first enemy listed. It moves at `SPEED_NORMAL` an
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **10 / 76** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
-| **11 / 77** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
-| **12 / 78** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
-| **13 / 79** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
-| **14 / 80** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
-| **15 / 81** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
-| **16 / 82** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
-| **17 / 83** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
-| **18 / 84** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
-| **19 / 85** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
-| **20 / 86** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
-| **21 / 87** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
-| **22 / 88** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
-| **23 / 89** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
-| **24 / 90** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
-| **25 / 91** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
-| **26 / 92** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
-| **27 / 93** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
-| **28 / 94** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
-| **29 / 95** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
+| **10 / 77** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
+| **11 / 78** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
+| **12 / 79** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
+| **13 / 80** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
+| **14 / 81** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
+| **15 / 82** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
+| **16 / 83** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
+| **17 / 84** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
+| **18 / 85** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
+| **19 / 86** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
+| **20 / 87** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
+| **21 / 88** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
+| **22 / 89** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
+| **23 / 90** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
+| **24 / 91** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
+| **25 / 92** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
+| **26 / 93** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
+| **27 / 94** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
+| **28 / 95** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
+| **29 / 96** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
 
 The southern mine's three encounters (§7.13) are available from the start of the game, all with
 `RESPAWN_NEVER`, and use the cave boards (`BATTLEFIELDS_CAVE`). Each has one map actor.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **30 / 96** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
-| **31 / 97** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
-| **32 / 98** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
+| **30 / 97** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
+| **31 / 98** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
+| **32 / 99** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
 
 The sunken hall's two spiders (§7.14) are one group: one battle against `ENEMY_GIANT_SPIDER` ×2 on
 the dungeon boards (`BATTLEFIELDS_DUNGEON`), `RESPAWN_NEVER`. Both actors chase.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **33 / 99** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
-| **34 / 100** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
+| **33 / 100** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
+| **34 / 101** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
 
 Spawn 35 is the duel with Voss (§6.5). It has no map actor and is never available as an encounter
 of its own: `veteran_talk` starts it by `encounter_contact`. Spawn 36 is the creatures of the
@@ -2207,32 +2362,35 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **35 / 101** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
-| **36 / 102** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
-| **37 / 103** | `RuinsMark` | No map actor, triggered by the ruin scene (§2.6), `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, world boards |
-| **38 / 104** | `MalrecCellarSlime` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, dungeon boards |
-| **39 / 105** | `MalrecCellarEye` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_FLOATING_EYE` ×1, dungeon boards |
-| **40 / 106** | `UndercroftRat` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Three giant rats, dungeon boards |
-| **41 / 107** | `UndercroftGhost` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost and giant bat, dungeon boards |
-| **42 / 108** | `TimberBeetles` | `FLAG_SEAL_MAP_READ`, wanders 16x16 pixels, `RESPAWN_NEVER` | Two giant beetles, world boards |
-| **43 / 109** | `HollowBats` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Giant bat, mushroom, and giant beetle, cave boards |
-| **44 / 110** | `HollowGhost` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost, snake, and slime, cave boards |
-| **45 / 111** | `SealChamberKing` | Actorless after Malrec's scene, `RESPAWN_NEVER` | King Slime, dungeon boards (§2.16) |
-| **46 / 112** | `BarnLaneBat` | Wanders after the alarm, `RESPAWN_NEVER` | Giant bat, giant rat and mushroom |
-| **47 / 113** | `CrossingWave` | Actorless, `RESPAWN_NEVER` | Brute, snake and up to two others (§2.17) |
-| **48 / 114** | `CrossingGiant` | Actorless, `RESPAWN_NEVER` | Stone giant and optional giant bat (§2.17) |
-| **49 / 115** | `BanquetRats` | Wanders after the statues align | Four giant rats |
-| **50 / 116** | `LooseMonsters` | Wanders after the banquet | Ghost, zombie, and giant spider |
-| **51 / 117** | `FirstSummons` | Actorless | Mushroom, brute, and giant bat |
-| **52 / 118** | `SecondSummons` | Actorless | Floating eye, snake, and giant beetle |
-| **53 / 119** | `WizardDuel` | Actorless | Malrec |
-| **54 / 120** | `LastDragon` | Actorless | Dragon |
-| **55 / 121** | `ChainsCell` | Actorless, `RESPAWN_NEVER` | Brute and two goblins, cave boards (§2.19) |
-| **56 / 122** | `MoonWagon` | Actorless, `RESPAWN_NEVER` | Two wolves, on the woodland path's board (§2.21) |
-| **57 / 123** | `FordCoil` | Actorless, `RESPAWN_NEVER` | Snake and slime, on the riverbank's board (§2.22) |
-| **58 / 124** | `OrchardHeart` | Actorless, `RESPAWN_NEVER` | Giant spider and two mushrooms, on the grove's board (§2.23) |
-| **59 / 125** | `BellGuard` | Actorless, `RESPAWN_NEVER` | Two skeletons and a zombie, world boards (§2.24) |
-| **60 / 126** | `GardenGhost` | Available once the stone guardian has fallen, like the lowland creatures. Stands still on the old garden path (`ENEMY_WANDER`, zero range) | Ghost and slime, world boards (§7.15) | `RESPAWN_NEVER` |
+| **35 / 102** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
+| **36 / 103** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
+| **37 / 104** | `RuinsMark` | No map actor, triggered by the ruin scene (§2.6), `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, world boards |
+| **38 / 105** | `MalrecCellarSlime` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, dungeon boards |
+| **39 / 106** | `MalrecCellarEye` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_FLOATING_EYE` ×1, dungeon boards |
+| **40 / 107** | `UndercroftRat` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Three giant rats, dungeon boards |
+| **41 / 108** | `UndercroftGhost` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost and giant bat, dungeon boards |
+| **42 / 109** | `TimberBeetles` | `FLAG_SEAL_MAP_READ`, wanders 16x16 pixels, `RESPAWN_NEVER` | Two giant beetles, world boards |
+| **43 / 110** | `HollowBats` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Giant bat, mushroom, and giant beetle, cave boards |
+| **44 / 111** | `HollowGhost` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost, snake, and slime, cave boards |
+| **45 / 112** | `SealChamberKing` | Actorless after Malrec's scene, `RESPAWN_NEVER` | King Slime, dungeon boards (§2.16) |
+| **46 / 113** | `BarnLaneBat` | Wanders after the alarm, `RESPAWN_NEVER` | Giant bat, giant rat and mushroom |
+| **47 / 114** | `CrossingWave` | Actorless, `RESPAWN_NEVER` | Brute, snake and up to two others (§2.17) |
+| **48 / 115** | `CrossingGiant` | Actorless, `RESPAWN_NEVER` | Stone giant and optional giant bat (§2.17) |
+| **49 / 116** | `BanquetRats` | Wanders after the statues align | Four giant rats |
+| **50 / 117** | `LooseMonsters` | Wanders after the banquet | Ghost, zombie, and giant spider |
+| **51 / 118** | `FirstSummons` | Actorless | Mushroom, brute, and giant bat |
+| **52 / 119** | `SecondSummons` | Actorless | Floating eye, snake, and giant beetle |
+| **53 / 120** | `WizardDuel` | Actorless | Malrec |
+| **54 / 121** | `LastDragon` | Actorless | Dragon |
+| **55 / 122** | `ChainsCell` | Actorless, `RESPAWN_NEVER` | Brute and two goblins, cave boards (§2.19) |
+| **56 / 123** | `MoonWagon` | Actorless, `RESPAWN_NEVER` | Two wolves, on the woodland path's board (§2.21) |
+| **57 / 124** | `FordCoil` | Actorless, `RESPAWN_NEVER` | Snake and slime, on the riverbank's board (§2.22) |
+| **58 / 125** | `OrchardHeart` | Actorless, `RESPAWN_NEVER` | Giant spider and two mushrooms, on the grove's board (§2.23) |
+| **59 / 126** | `BellGuard` | Actorless, `RESPAWN_NEVER` | Two skeletons and a zombie, world boards (§2.24) |
+| **60 / 127** | `GardenGhost` | Available once the stone guardian has fallen, like the lowland creatures. Stands still on the old garden path (`ENEMY_WANDER`, zero range) | Ghost and slime, world boards (§7.15) | `RESPAWN_NEVER` |
+| **61 / 128** | `ArmorStand` | Actorless, `RESPAWN_NEVER`. A bout (§6.6) | `ENEMY_GOLEM` ×1, house boards (§2.25) |
+| **62 / 129** | `CorinBench` | Actorless, `RESPAWN_NEVER` | Two goblins, on the store's board (§2.26). Its defeat bit is also set by the riddle |
+| **63 / 130** | `ShipSite` | Actorless, `RESPAWN_NEVER` | Ghost and two skeletons, meadow and riverbank boards (§2.27) |
 
 Spawns 49–53 use the random dungeon boards. Spawn 54 uses the ritual circle. All six use `RESPAWN_NEVER`.
 Spawn 55 is the fight below the quarry lift (§2.19). It has no map actor: `CUTSCENE_CHAINS_DESCENT`
@@ -2339,6 +2497,22 @@ has no quest. Alden fights him alone, and winning the duel makes him a companion
   --fields tavern+store+hall+dining_room+kitchen+library`, as a mean over every class pair: 1% at
   level 1, 21% at level 3 and 38% at level 5 with no equipment, and 47% at level 3 with the Hunter's
   Blade and Leather Jerkin. A loss costs nothing, so the duel is a test to come back to.
+
+### 6.6 Bouts
+
+A bout is a fight of the whole party against an actorless encounter that costs nothing and risks
+nothing (`BATTLE_DUEL_PARTY`, `battle_bout(fields, enemies...)` in `src/battle.h`). The Black Knight's
+armor is the first (§2.25). `BattleEncounter::duel` holds `BATTLE_FOUGHT` for an ordinary fight,
+`BATTLE_DUEL_ALONE` for a duel (§6.5) and `BATTLE_DUEL_PARTY` for a bout.
+
+- **Whole party.** The battle deploys every party member, at the health and AP that each had.
+- **No pay and no risk.** A bout gives no experience, gold, equipment or AP recovery, and a loss is no
+  Game Over. Win or lose, nobody's health changes, and everyone has the AP that they had before
+  (`battle_finish_bout`, which restores AP from `duel_ap`, three more bytes of static RAM than the
+  single duel needed). A result panel (`BOUT WON` or `BOUT LOST`) follows the battle in place of the
+  Victory and Defeat panels, and a loss ends in `PLAY_DUEL_LOST`.
+- **Retry.** A loss runs the spawn's `after_loss` hook (the armor's `lost`), sets no defeat bit, and
+  leaves the encounter to be started again. A win sets the spawn's defeat bit, as any fight does.
 
 ## 7. Environmental mechanics, puzzles and world objects
 
@@ -2941,11 +3115,12 @@ south road ends. Its brothers are in §1.2 and their content is in `src/logic/ar
 ### 7.16 Stonehaven
 
 A settlement in the southeast of `AREA_OUTDOOR`, about columns 76–124 and rows 80–121, at the end of
-the south road. Its twenty-four doors are all placed. Eleven open, one of them only after the Moon Hunt (§2.21), and thirteen stay shut, five of them with a notice of their own.
+the south road. Its twenty-four doors are all placed. Fourteen open: eleven always or after the Moon Hunt (§2.21), and three that the story opens (the gatehouse and the baker's after the giant falls, the clockmaker's after the hour has stopped, §2.25, §2.26). Ten stay shut, two of them with a notice of their own.
 
 - **Doors that open.** Facing the door and pressing A enters, at any time, and walking onto the
   exit returns in front of the door (§1.1). Ten buildings are rooms of
-  `AREA_STONEHAVEN_INTERIORS` (`assets/maps/stonehaven_interiors.tmx`, the house tileset); the Keep
+  `AREA_STONEHAVEN_INTERIORS` (`assets/maps/stonehaven_interiors.tmx`, the house tileset), and
+  the three that open later make thirteen; the Keep
   is the whole of `AREA_STONEHAVEN_FORTRESS` (`assets/maps/stonehaven_fortress.tmx`). Eight rooms have residents. Ulf works in the smithy (§2.9), Voss lives in the veteran's rooms
   (§6.5), Edda works in the Archive (§2.10–2.13), Iven minds the tollkeeper's office (§2.13), Alys
   keeps the apothecary's counter (§4.4), Nim works in the cooperage and Orrin writes in the study
@@ -2965,19 +3140,24 @@ the south road. Its twenty-four doors are all placed. Eleven open, one of them o
   | `Cooper` | 80, 101 | A workshop with two beds, a stove, a counter, and barrels. Nim stands in the corner between the bed head and the stove at `NimBench`, which leaves every other cell reachable |
   | `Scholar` | 121, 94 | A study with a writing desk, a record table, a bed, and a rug. Orrin stands in the nook between the bed and the writing desk at `OrrinDesk` |
   | `CarriersHall` | 100, 120 | Dunn's hall: a counter of tables with Dunn behind it at `CarriersHallCounter` (137, 3), crates, sacks, a barrel, a plant, a banner and a window with curtains. It is the easternmost room of the map, at columns 133–140, with nothing near it, and opens only after `FLAG_MOON_REPORTED` (§2.21). Its exit is `CarriersHallExit` at (136, 6) and its floor `CarriersHallRooms`, six columns by four rows |
+  | `Gatehouse` | 80, 91 | The guards' gate hall (9×7 at (149, 2)): an armory niche with a suit of armor on a stand (`ArmorStand`), a rack and a crate, and the practice rack `GateYardRack`. Maud stands in the hall at `MaudPost`, and Dara has it after the armor is beaten. Opens once `FLAG_GIANT_DEFEATED` is set (§2.25) |
+  | `Baker` | 92, 111 | The bakery (8×4 at (169, 2)), with its oven `BakeryOven`. Hesper stands at her oven at `HesperBakery` once the giant has fallen. Opens once `FLAG_GIANT_DEFEATED` is set (§2.26) |
+  | `Clockmaker` | 107, 118 | The clockmaker's shop (8×4 at (189, 2)): the bench `CorinBench` and the wall of clocks `ClockWallRegion`. Opens once `FLAG_HOUR_STARTED` is set (§2.26) |
   | `Keep` | 99, 96 | A barracks to the west, an armory with a counter to the east and a locked door to an undercroft, and a great hall between them with a rug, tables, and a war room above, behind an archway |
-- **Doors that stay shut.** Thirteen doors answer through `AreaMessages<AREA_OUTDOOR>`: `Carter`
+- **Doors that stay shut.** Ten doors answer through `AreaMessages<AREA_OUTDOOR>`: `Carter`
   (97, 81), `Chandler` (90, 82), `Granary` (103, 83), `Weaver` (84, 85), `Shepherd` (119, 86),
-  `Gatehouse` (80, 91), `Widow` (85, 102), `StonehavenInn` (82, 110), `Boatwright` (120, 109),
-  `Baker` (92, 111), `Ferryman` (118, 115), `Clockmaker` (107, 118), and `Undertaker` (93, 118).
-  Eight say `dialog::signs::locked_door()`, and five carry a notice of
-  their own in `assets/dialog/signs.md`, each a line of the town and none the direction that a quest needs: `Baker`
-  (`baker_closed`, "Out of flour, and the baker is in a mood."), `Clockmaker` (`clockmaker_closed`,
-  "Back in an hour. The notice has said so since spring."), `Gatehouse` (`gatehouse_closed`,
-  "Travelers see the tollkeeper."), `Ferryman` (`ferryman_closed`, "Gone to the river. Back when
-  the river is."), and `StonehavenInn` (`stonehaven_inn_closed`, "No rooms tonight. Try the inn in
-  the village."). The directions the traveler needs stay on the signs beside the open doors. The
-  names are the handles a later quest takes the other doors by. Nothing is behind any of them. The
+  `Widow` (85, 102), `StonehavenInn` (82, 110), `Boatwright` (120, 109), `Ferryman` (118, 115), and
+  `Undertaker` (93, 118). Eight say `dialog::signs::locked_door()`, and two carry a notice of
+  their own in `assets/dialog/signs.md`, each a line of the town and none the direction that a quest needs: `Ferryman`
+  (`ferryman_closed`, "Gone to the river. Back when the river is.") and `StonehavenInn`
+  (`stonehaven_inn_closed`, "No rooms tonight. Try the inn in the village."). The three doors that
+  open later answer with notices of their own until they do, through handlers that enter the house
+  once their flag is set (`gatehouse_door`, `baker_door` and `clockmaker_door`): `Gatehouse`
+  (`gatehouse_closed`, "Travelers see the tollkeeper."), `Baker` (`baker_closed`, "Out of flour, and
+  the baker is in a mood.") and `Clockmaker` (`clockmaker_closed`, "Back in an hour. The notice has
+  said so since spring."). The directions the traveler needs stay on the signs beside the open
+  doors. The names are the handles a later quest takes the other doors by. Nothing is behind any of
+  them. The
   carriers' hall's door, `CarriersHall` (100, 120), is the one door of the eleven that is not always
   open. Its handler (`carriers_hall_door`) shows the notice `carriers_hall_closed` ("No parcels
   today. Ask the ferryman about the post.") until `FLAG_MOON_REPORTED`, and enters afterward (§2.21).
@@ -2986,7 +3166,9 @@ the south road. Its twenty-four doors are all placed. Eleven open, one of them o
   northwest, naming the Archive on the east bank and the Hall and shops south of the Keep. Their texts
   are `# archive`, `# town_hall`, `# smithy`, `# apothecary` and `# stonehaven_gate` in
   `assets/dialog/signs.md`.
-- **Townspeople.** Six people wander about their sites on the paved streets (`JossRoad` and
+- **Townspeople.** Six people keep to their sites on the paved streets, and five of them wander
+  (Hesper stands, and goes into her bakery once the giant has fallen; Dara goes into the gate hall
+  once the armor is beaten, §2.25) (`JossRoad` and
   `HesperStreet` on the road in from the gate, `LowenStreet` and `PellStreet` in the market street,
   `DaraBank` and `CorinBank` on the banks of the river), each within 16 pixels of the site along the
   street. They answer the traveler asking about the marks (§2.11). A wanderer leaves the pool once the
@@ -3039,8 +3221,9 @@ for the forging and 305,576 for the copies (docs/performance.md).
 
 ### 7.18 Finds, lockers and the equipment that lies about
 
-Twenty-four pieces of equipment wait for a traveler who looks, or who comes back (`src/logic/finds.h`,
-`src/logic/riverbank.h`, `src/logic/orchard.h`, `src/logic/graveyard.h`, `src/logic/area_abbey.h`).
+Thirty-four pieces of equipment wait for a traveler who looks, or who comes back (`src/logic/finds.h`,
+`src/logic/riverbank.h`, `src/logic/orchard.h`, `src/logic/graveyard.h`, `src/logic/area_abbey.h`,
+`src/logic/gatehouse.h`, `src/logic/stolen_hour.h`, `src/logic/headland.h`).
 A rescue pays a headline reward, such as Hale's apron (§2.19); these are the smaller finds, and a
 trip that goes straight to its quest's end meets none of them (the tower's locker and Hale's belt
 and hook follow those quests, but the traveler still has to ask). No place of equipment keeps a flag of its own: **the item's ownership bit is the
@@ -3084,6 +3267,16 @@ empty, and a place that is taken shows the empty text for a traveler who looks a
 | `ITEM_GRAVE_TOKEN` | The knight's oldest grave in the abbey's graveyard | `OldestGrave` (7, 102) | `FLAG_BELL_CLEAR`. Before it, the knock (`knock`) and nothing is taken (§2.24) |
 | `ITEM_HARE_BOOTS` | The oak behind the abbey's beehives | `OakBoots` (27, 117) | None |
 | `ITEM_FIELD_ROBE` | The bench against the west wall of the abbey workshop | `WorkshopBench` (88, 5) in the abbey interiors | None |
+| `ITEM_RAGE_AXE` | The foreman's crate in the Hollow Mountain's northwest corner, behind the landing, outside the way through | `ForemanCrate` (2, 2) in the Hollow Mountain | None. The mountain allows no saving, so the crate is taken and left empty within a visit, and the axe's ownership bit is the record afterward |
+| `ITEM_DUELISTS_RAPIER` | The armor's own sword, laid on its stand once the armor is beaten | `ArmorStand` (153, 1) in the Stonehaven interiors | `FLAG_KNIGHT_CLEAR` (§2.25). Not a `FindReward`: `black_knight_stand` tests the same ownership bit |
+| `ITEM_VANGUARD_LANCE` | The armory's rack beside the armor | `ArmoryRack` (150, 1) | `FLAG_KNIGHT_CLEAR`. Before it, `armory_rack_wait` (§2.25) |
+| `ITEM_TURNSHOE` | The crate of lost property in the armory | `ArmoryCrate` (156, 3) | `FLAG_KNIGHT_CLEAR`. Before it, `lost_crate_wait` (§2.25) |
+| `ITEM_SPARRING_MACE` | The practice rack in the gate hall | `GateYardRack` (150, 4) | `FLAG_KNIGHT_REPORTED`. Before it, `yard_rack_wait`, because the rack is chained until the relief has come (§2.25) |
+| `ITEM_BALANCED_HOURGLASS` | Corin's spare glass on his bench in the clockmaker's shop | `CorinBench` (190, 3) | `FLAG_HOUR_CLEAR`. Before it, `hourglass_wait` (§2.26) |
+| `ITEM_LUNAR_DIAL` | The captain's compass on the mooring stump at the shore | `ShipCompass` (121, 41) | `FLAG_SHIP_CLEAR`. Before it, `lunar_dial_wait` (§2.27) |
+| `ITEM_HEARTH_EMBER` | The old stove in the hut on the headland path | `HutStove` (146, 3) in the village interiors | `FLAG_SHIP_CLEAR`. Before it, `hearth_ember_wait` (§2.27) |
+| `ITEM_CRAG_BOW` | A chest on the crag over the shore | `LookoutChest` (109, 40) | None (§2.27) |
+| `ITEM_HERMITS_COIN` | A chest at the far end of the headland path | `FarChest` (122, 48) | None (§2.27) |
 
 **Drink samples.** The first of each drink lies in a chest of its own, with nothing else in it, so
 that a full pack can never keep back an item or a quest's progress. They are `MECHANISM_CHEST` rows
@@ -3104,12 +3297,38 @@ test treats the quarry chest as a find (it stands on a chest tile, can be reache
 with another find) and checks that the house chest stands in the house's rooms and can be faced with
 the dresser either way. A debug start hands out no drink, so a chest is full in every one.
 
-Seven more pieces of the three lowland quests are given, not found: the Ferry Bead by Hamlin
+Ten more pieces of the lowland and gatehouse quests are given, not found: the Ferry Bead by Hamlin
 (§2.22), Tessa's Rosette by Tessa at her thanks, Thornmail by Tessa for 48 G, and the Wolf Fang by
 Lowen once the orchard is clear (§2.23), and the Mercy Blade by Wilfrid, the Vital Pendant by Alys
-for 60 G (§4.4) and the Siphon Tooth by the garden fight (§7.15). Each is the quest's own reward or
+for 60 G (§4.4) and the Siphon Tooth by the garden fight (§7.15), and the Guardian Crest by Maud
+at her thanks (§2.25), the Dawn Pendant by Corin at his (§2.26) and the Cleaver Axe by Hesper for
+36 G (§2.26). Each is the quest's own reward or
 trade, so the finds' rule that ownership is the whole claim holds for the gifts as well: Lowen gives
 the fang once, and a traveler who has any of them by any road is not given it again.
+
+**All 64 pieces in one playthrough.** Every `ITEM_ID` has a source, and the sources do not exclude
+one another. By how the traveler comes by each:
+
+| Source | Pieces |
+|---|---|
+| A chest behind a puzzle or a fight in a dungeon or on the road (§7.3–§7.14): Firststrike Sword, Hunter's Blade, Stonebreaker, Mud Sling, Barn Fork, Guard Vest, Leather Jerkin, Ash Cloak, Scout Sandals, Moon Shard | 10 |
+| A find, chest or locker of the table above, except the bandages | 33 |
+| A giver's reward, thanks or gift: Lantern Wick (§2.7), Iron Fang (§2.9), Riveted Apron (§2.19), Moonweave Robe (§2.20), Pathfinder's Knife, Padded Shawl, Survivor's Ribbon and Pack Totem (§2.21), Ferry Bead (§2.22), Wolf Fang and Tessa's Rosette (§2.23), Mercy Blade (§2.24), Guardian Crest (§2.25), Dawn Pendant (§2.26) | 14 |
+| A price: Soft Bandages 18 G (§4.4), Iron Mail 54 G (§2.9), Traveler's Boots 48 G (§2.21), Thornmail 48 G (§2.23), Vital Pendant 60 G (§2.24) and Cleaver Axe 36 G (§2.26), 264 G in all | 6 |
+| The garden fight (§7.15): Siphon Tooth | 1 |
+
+No source needs a choice that excludes another. Whether the traveler took a place for a
+companion or refused it, lost the bout and tried again, opened the clock wall with the backward
+clock or by shaking it, or refused a price and came back for it, the same pieces are there. The
+test `all_pieces` plays it twice from the world that the giant's fall leaves (`start_crossing` at
+`DEBUG_START_CROSSING_GIANT_ALONE` with the giant down), the veteran gear taken off and every
+ownership bit and chest flag cleared, and the eleven quests that pay a piece standing at their
+thanks: once saying yes to every offer of a place in the party and every price on the way, which
+fills the party to four, and once saying no, which leaves it at two. Each way of taking a piece is
+asserted to add exactly the pieces expected, no others, and the six that cost gold are asked for last.
+Only the gold of the reports and the chests counts, and none of the main line's after Bram's and the
+watchtower's 80 G and none of a battle's: the eleven reports pay 181 G and the chests 245 G, so 506 G
+meet the 264 G of the six prices with 242 G to spare.
 
 **Placement rules.** The finds lie in stretches that had nothing else in view (a house, a resident,
 a creature or a feature), so the countryside's density of content stays even
@@ -3119,10 +3338,10 @@ ramp is the only way up. A chest has a tile-stage handler, so it counts toward t
 of six: the far chest stands one chunk row south of the terrace's back row for that reason, where
 the quarry's block of chunks has room.
 
-**Tests.** `tests/test_story.cpp` (`equipment_finds`: found, again, saved, no other state;
+**Tests.** `tests/test_story.cpp` (`all_pieces`, above; `equipment_finds`: found, again, saved, no other state;
 `soft_bandages`; the hoist and the locker in `chains_below`; Garrick's key in `missing_watchman`;
 the gated bench and hollow in `serpent_of_the_ford` and `briar_queen`; the grave, the oak, the
-robe, the blade, the pendant and the tooth in `bell_of_the_dead` and `bell_afterwards`) and `tests/test_content.py` (`FINDS`, the far terrace, the abandoned house's chest, and the watchtower's and barn's cells). `drink_samples` and `drink_shops` in `tests/test_story.cpp` play both chests (refused at a full stack, one drink, empty after, saved) and both counters.
+robe, the blade, the pendant and the tooth in `bell_of_the_dead` and `bell_afterwards`) and `tests/test_content.py` (`FINDS`, the far terrace, the abandoned house's chest, and the watchtower's and barn's cells). `black_knight`, `stolen_hour` and `ghost_ship` play the armory, the bakery and clockmaker's shop, and the headland, with their finds (the foreman's crate in `hollow_mountain`). `drink_samples` and `drink_shops` in `tests/test_story.cpp` play both chests (refused at a full stack, one drink, empty after, saved) and both counters.
 
 ### 7.19 The mirror room
 
@@ -3308,6 +3527,9 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | Shop, inn and villagers' lines | [`src/logic/village_services.h`](../src/logic/village_services.h), [`src/logic/village_services.cpp`](../src/logic/village_services.cpp), [`src/shop.cpp`](../src/shop.cpp), [`src/shop_ui.cpp`](../src/shop_ui.cpp) |
 | Abbey and its brothers | [`src/logic/area_abbey.h`](../src/logic/area_abbey.h), [`src/logic/village_services.cpp`](../src/logic/village_services.cpp), [`assets/dialog/abbey.md`](../assets/dialog/abbey.md), [`assets/maps/abbey_interiors.tmx`](../assets/maps/abbey_interiors.tmx) |
 | The Bell of the Dead, the graveyard and the workshop | [`src/quests/bell_of_the_dead.cpp`](../src/quests/bell_of_the_dead.cpp), [`src/quests/bell_of_the_dead.h`](../src/quests/bell_of_the_dead.h), [`src/logic/graveyard.h`](../src/logic/graveyard.h), [`src/logic/cutscene_bell.cpp`](../src/logic/cutscene_bell.cpp), [`src/logic/area_abbey.h`](../src/logic/area_abbey.h), [`assets/dialog/bell_of_the_dead.md`](../assets/dialog/bell_of_the_dead.md) |
+| The Black Knight, the gatehouse and bouts | [`src/quests/black_knight.cpp`](../src/quests/black_knight.cpp), [`src/quests/black_knight.h`](../src/quests/black_knight.h), [`src/logic/gatehouse.h`](../src/logic/gatehouse.h), [`src/logic/cutscene_knight.cpp`](../src/logic/cutscene_knight.cpp), [`src/battle.cpp`](../src/battle.cpp), [`assets/dialog/black_knight.md`](../assets/dialog/black_knight.md) |
+| The Stolen Hour, the bakery and the clockmaker's shop | [`src/quests/stolen_hour.cpp`](../src/quests/stolen_hour.cpp), [`src/quests/stolen_hour.h`](../src/quests/stolen_hour.h), [`src/logic/stolen_hour.h`](../src/logic/stolen_hour.h), [`src/logic/cutscene_hour.cpp`](../src/logic/cutscene_hour.cpp), [`assets/dialog/stolen_hour.md`](../assets/dialog/stolen_hour.md) |
+| The Ghost Ship and the headland | [`src/quests/ghost_ship.cpp`](../src/quests/ghost_ship.cpp), [`src/quests/ghost_ship.h`](../src/quests/ghost_ship.h), [`src/logic/headland.h`](../src/logic/headland.h), [`src/logic/cutscene_ship.cpp`](../src/logic/cutscene_ship.cpp), [`assets/dialog/ghost_ship.md`](../assets/dialog/ghost_ship.md) |
 | Stonehaven | [`src/logic/area_village.h`](../src/logic/area_village.h), [`src/logic/area_stonehaven.h`](../src/logic/area_stonehaven.h), [`assets/dialog/signs.md`](../assets/dialog/signs.md), [`assets/dialog/stonehaven.md`](../assets/dialog/stonehaven.md), [`assets/maps/stonehaven_interiors.tmx`](../assets/maps/stonehaven_interiors.tmx), [`assets/maps/stonehaven_fortress.tmx`](../assets/maps/stonehaven_fortress.tmx) |
 | South road, watchtower and companions | [`src/logic/south_road.h`](../src/logic/south_road.h), [`src/game.cpp`](../src/game.cpp) |
 | Debug starts | [`src/logic/debug_start.h`](../src/logic/debug_start.h), [`src/logic/debug_start.cpp`](../src/logic/debug_start.cpp) |
