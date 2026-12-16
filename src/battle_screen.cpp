@@ -161,16 +161,19 @@ RPG_NOINLINE static void draw_actor_info(BattleState const& state, Cursor const&
     else
         snprintf_P(stats, sizeof(stats), F("HP %u/%u"), unit.hp, max_hp);
 
+    auto name = battle_unit_name(unit);
+    int16_t name_width = avm_text_width(name);
     int16_t class_width = avm_text_width(classes);
     int16_t stats_width = avm_text_width(stats);
-    int16_t width = (class_width > stats_width ? class_width : stats_width) + 6;
+    int16_t text_width = class_width > stats_width ? class_width : stats_width;
+    int16_t width = (name_width > text_width ? name_width : text_width) + 6;
+    constexpr int16_t height = 24;
     int16_t x = (BATTLE_COLUMNS * TILE - width) / 2;
-    int16_t y = battle_row(cursor.cell) < BATTLE_ROWS / 2 ? 45 : 2;
-    // Keep the cursor clear. Both edges of a threatened row remain visible
-    // beyond the panel even if the pointer is on the opposite side.
-    draw_panel(x, y, width, 17);
-    avm_draw_text(x + 3, y + 7, classes);
-    avm_draw_text(x + 3, y + 14, stats);
+    int16_t y = battle_row(cursor.cell) < BATTLE_ROWS / 2 ? BATTLE_ROWS * TILE - height - 2 : 2;
+    draw_panel(x, y, width, height);
+    avm_draw_text(x + 3, y + 7, name);
+    avm_draw_text(x + 3, y + 14, classes);
+    avm_draw_text(x + 3, y + 21, stats);
 }
 
 // Moves the rendered cursor halfway toward its logical cell and advances the dash pattern.
