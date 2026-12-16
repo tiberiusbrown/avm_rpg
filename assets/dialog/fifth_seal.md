@@ -2,10 +2,10 @@
 The Fifth Seal
 
 # home
-I learned the fifth seal is under the old mine west of home. Sella tends the torches and should be by the village lake. For a shorter way home, I can follow the north road out of Stonehaven and help Tamsin build her bridge.
+Sella tends the torches at the old mine west of home. I can ask around the village or find her by the lake. Tamsin's building a shorter road home, north of Stonehaven.
 
 # home_bridge
-The fifth seal is under the old mine west of home. From Tamsin's bridge, I should follow the road west and turn north at the fork. I can ask Sella about the mine torches by the village lake.
+From Tamsin's bridge I should go west and turn north at the fork. Sella tends the mine torches. I'll ask by the village lake.
 
 # lights
 Sella told me there's a hidden stair behind the right-hand torch at the old mine west of the village. I need to get down there before Malrec finds the seal.
@@ -20,23 +20,24 @@ Find Sella by the village lake
 Try the old mine's right torch
 
 ## rook
-ROOK: The bat's back.
-
-ALDEN: The same one?
-
+ROOK: The bat's back. It went round the lake three times. There were things on the bank following it.
+ALDEN: The same bat?
 ROOK: Well, I didn't get its name the first time.
 
 ## maren
 MAREN: There's slime in the storeroom, so I've moved the stock out here. What do you need?
 
 ## eliza
-ELIZA: I've nailed my bedroom window shut. I heard something scratching at it last night, and one giant rat was enough for me.
+ELIZA: My cups rattled all the way to the edge of the shelf last night.
+ALDEN: Another rat?
+ELIZA: It came from under the floor, Alden. The whole house shook.
 
 ## willa
-WILLA: I followed that lantern before dawn and found out who's been keeping the torches lit. It was Sella. She's down by the lake now.
+WILLA: I followed that lantern before dawn. It was Sella going out to light the torches.
+WILLA: She stopped down by the lake on her way home.
 
 ## watch
-SELLA: Bram says you're looking for a way under the old mine.
+ALDEN: Sella, is there a way under the old mine?
 
 ALDEN: I thought the miners closed it.
 
@@ -72,3 +73,22 @@ SELLA: Watch your footing. The steps are narrow.
 
 # stair
 A narrow stair descends into the old workings. A cold draft stirs the lamp below.
+
+## willa_mine
+WILLA: Sella's gone back to the old mine. Take the path along the south side of the lake.
+
+## bram_mine
+BRAM: Sella sent me down those steps once. I got as far as the first bend.
+ALDEN: What did you see?
+BRAM: Nothing. I heard somebody coming up.
+
+## left
+SELLA: Leave that one burning, lad. It's the one on the right you want.
+
+## blue
+SELLA: The left one went blue last night.
+ALDEN: Does that happen often?
+SELLA: Once before. The day they closed the mine.
+
+# mine
+Ask Sella at the mine

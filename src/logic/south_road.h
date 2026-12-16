@@ -11,6 +11,7 @@
 #include "npc_policy.h"
 #include "npc_routes.h"
 #include "stone_guardian.h"
+#include "quests/missing_watchman.h"
 #include "story.h"
 #include "tile_ids.h"
 
@@ -245,6 +246,34 @@ using LowlandEnemies = TypeList<
     WildernessSpawn<positions::EastLowlandBrute, &BATTLE_EAST_LOWLAND_BRUTE, 25, LowlandHooks>>;
 
 namespace handler_impl {
+
+template <TilePos POS> void watch_log(Dialog<POS>) {
+    if(player_just_interacted<POS>()) {
+        dialog_show(dialog::missing_watchman::log_first());
+        dialog_show(dialog::missing_watchman::log_second());
+        dialog_show(dialog::missing_watchman::log_third());
+    }
+}
+
+template <TilePos POS> void watch_spear(Tiles<POS>) {
+    if(game.get_flag(FLAG_WATCHMAN_STARTED) && !game.get_flag(FLAG_GARRICK_LEADING))
+        set_overlay(POS, spear_due() && (game.ticks & 32) ? OVERLAY_WAVE_OMEN : OVERLAY_CAMP_BOOTPRINTS);
+}
+
+template <TilePos POS> void watch_spear(Dialog<POS>) {
+    if(!game.get_flag(FLAG_WATCHMAN_STARTED) || game.get_flag(FLAG_GARRICK_LEADING) ||
+       !player_just_interacted<POS>())
+        return;
+    if(!spear_due()) {
+        dialog_show(dialog::missing_watchman::scuffed());
+        return;
+    }
+    dialog::missing_watchman::retrieved();
+    sfx_play(SFX_DOOR_CLOSE);
+    if(teleport_player<positions::WatchSpearReturn>(NORTH))
+        game.transient_bits.set_flag(WATCH_HANDOFF);
+}
+
 
 template <>
 struct ChestReward<positions::SouthRoadChest>

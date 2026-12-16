@@ -1,5 +1,7 @@
 #include "cutscene.h"
 
+#include "world_assets.h"
+#include "tile_ids.h"
 #include "ambient.h"
 #include "logic/cutscenes.h"
 #include "quest.h"
@@ -246,6 +248,28 @@ RPG_NOINLINE static void draw_chain_pile(int16_t x, int16_t y) {
 }
 
 // The actors from the back of the scene to the front, so a lower actor covers a higher one.
+// Props keep the actor sheet selected. A channel runs from its fitting
+// through the adjacent stance to the edge of the inlay.
+RPG_NOINLINE static void draw_prop(int16_t x, int16_t y, uint8_t row, DIRECTION facing) {
+    if(row == CHANNEL_ROW) {
+        int8_t dx = facing == EAST ? TILE : facing == WEST ? -TILE : 0;
+        int8_t dy = dx ? 0 : TILE;
+        auto sheet = overlay_phase_sprites(tile_phase(game.ticks));
+        avm_draw_sprite_plus_mask(x + dx, y + dy, sheet, dx ? OVERLAY_BEAM_HORIZONTAL : OVERLAY_BEAM_VERTICAL);
+        avm_draw_sprite_plus_mask(x + 2 * dx, y + 2 * dy, sheet,
+                                  OVERLAY_BEAM_IMPACT_NORTH + ((facing + 2) & 3));
+    } else if(row == DARK_ROW)
+        avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_DUNGEON, 0), DUNGEON_TILE_ORB_DARK);
+    else if(row == DOOR_ROW)
+        avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_HOUSE, 0), HOUSE_TILE_DOOR_CLOSED);
+    else if(row == LOG_LEFT_ROW || row == LOG_RIGHT_ROW)
+        avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_WORLD, 0),
+                                  row == LOG_LEFT_ROW ? TILE_LOG_LEFT : TILE_LOG_RIGHT);
+    else
+        avm_draw_sprite_plus_mask(x, y, NPC_STATIC_SPRITES,
+            row == CRATE_ROW ? NPC_STATIC_CRATE : row == BOULDER_ROW ? NPC_STATIC_BOULDER : NPC_STATIC_BOULDER_SPLIT);
+}
+
 RPG_NOINLINE static void draw_cast(Camera view) {
     uint8_t order[CUTSCENE_ACTORS];
     uint8_t count = 0;
@@ -279,6 +303,10 @@ RPG_NOINLINE static void draw_cast(Camera view) {
         }
         if(shown.row == CHAIN_PILE_ROW) {
             draw_chain_pile((int16_t)(shown.x - view.x), (int16_t)(shown.y - view.y));
+            continue;
+        }
+        if(shown.row >= LOG_RIGHT_ROW && shown.row <= BOULDER_ROW) {
+            draw_prop(shown.x - view.x, shown.y - view.y, shown.row, (DIRECTION)shown.facing);
             continue;
         }
         if(shown.row == BELL_ROW) {
@@ -515,6 +543,15 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
             break;
         case CUTSCENE_SLIME_AGAIN:
             finished = cutscene_slime_again();
+            break;
+        case CUTSCENE_RAT_DOOR:
+            finished = cutscene_rat_door();
+            break;
+        case CUTSCENE_SEAL_ARRIVAL:
+            finished = cutscene_seal_arrival();
+            break;
+        case CUTSCENE_CROSSING_AFTER:
+            finished = cutscene_crossing_after();
             break;
         case CUTSCENE_OPENING:
             finished = cutscene_opening();

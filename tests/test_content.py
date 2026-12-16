@@ -603,6 +603,9 @@ def check_ground(area, origin):
 QUARTERS = ("north_west", "north_east", "south_west", "south_east")
 RAIL_DECOR = ("rail_end_north", "rail_end_south", "rail_end_east", "rail_end_west", "rail_east_north")
 assert {o["handler"] for o in m.objects if o["handler"]} == {
+    "stone_rest", "oak_cut", "quarry_brake", "quarry_runoff", "meadow_survey", "meadow_ash",
+    "mine_warning",
+    "watch_spear", "mine_spill", "mine_trail",
     "venlor_door", "venlor_notice", "soles_board",
     "camp_trail", "decor_camp_footprints", "decor_camp_bootprints", "crooked_cart", "decor_wheel_rut",
     "quarry_hoist",
@@ -624,6 +627,7 @@ for o in m.objects:
 # A decoration lies on open ground, and plays as that ground does.
 assert all(tiles[at(*cell)]["collision"] == 0 for cell in decor)
 assert {o["handler"] for o in interiors.objects if o["handler"]} == {
+    "rat_table", "rat_hall",
     "abandoned_house_mirror", "inn_bed", "inn_counter", "inn_mending_box", "inn_taken_bed",
     "leave_house", "open_chest", "shop_counter", "take_find", "take_passage"}
 # The stone guardian lies across the road south as fallen rock. Its header lists the ground that
@@ -2164,8 +2168,9 @@ def check_hollow():
         return standing_tiles(Ground(mine, opened=opened).walk(spawn, avoid=avoid))
 
     start = reachable(set())
-    for target in ("HollowPoints", "HollowCart"):
+    for target in ("HollowPoints", "HollowCart", "HollowMeal", "HollowTimber"):
         assert start.intersection(adjacent(position(target)))
+    assert reachable(rail).intersection(adjacent(position("HollowCount")))
     assert not start.intersection(adjacent(position("HollowDrain")))
     assert reachable(rail).intersection(adjacent(position("HollowDrain")))
     assert door not in reachable(rail | stones)
@@ -2177,11 +2182,30 @@ def check_hollow():
 
 check_hollow()
 
+# The wizard and all three fittings remain solid throughout the interruption.
+chamber = by_symbol["SEAL_CHAMBER"]
+orbs = {position(name) for name in ("SealWest", "SealNorth", "SealEast")}
+assert all(chamber.tiles[chamber.data[y * chamber.width + x]]["symbol"] == "ORB_LIT" for x, y in orbs)
+floor = standing_tiles(Ground(chamber, blocked=orbs, bodies=[position("SealChamberMalrec")])
+                       .walk(position("SealChamberSpawn")))
+assert position("SealChamberExit") in floor
+for x, y in orbs:
+    assert (x + (1 if x < 5 else -1 if x > 5 else 0), y + (x == 5)) in floor
+
+castle = by_symbol["VENLOR"]
+aisle = set(adjacent(position("VenlorDrawing"))).intersection(adjacent(position("LifeOfMalrec")))
+assert aisle.intersection(standing_tiles(Ground(castle, opened={position("HallGate")})
+                                        .walk(position("VenlorSpawn"))))
+kitchen = Ground(interiors, bodies=[position("RatNest")]).walk(position("RatHall"))
+assert standing_tiles(kitchen).intersection(adjacent(position("ElizaTable")))
+
 # Both cellar rooms, including the arch between them, can be traversed before the lock opens.
 lab = by_symbol["MALREC_CELLAR"]
 assert lab.tileset == "dungeon"
 lab_floor = standing_tiles(Ground(lab).walk(position("MalrecCellarSpawn")))
 assert clear_tiles(lab) <= lab_floor
+for note in ("CellarPondNote", "CellarCageNote", "CellarRoomNote"):
+    assert lab_floor.intersection(adjacent(position(note))), note
 for marker in ("Desk", "Notes", "MirrorA", "MirrorB", "MirrorC", "MirrorD"):
     x, y = position("MalrecCellar" + marker)
     assert any(cell in lab_floor for cell in ((x-1, y), (x+1, y), (x, y-1), (x, y+1))), marker
@@ -2866,6 +2890,16 @@ assert {cell for cell, handler in decor.items() if handler.startswith("decor_sco
 for name in ("OakMark", "QuarryMark", "EastMark"):
     x, y = position(name)
     assert x % 8 < 7 and y % 4 < 3, f"{name} straddles a chunk"
+ash = {position(o["name"]) for o in m.objects if o["handler"] == "meadow_ash"}
+assert len(ash) == 8
+assert ash == {(position(name)[0] + dx, position(name)[1] + dy)
+               for name in ("MeadowAshWest", "MeadowAshEast") for dx in range(2) for dy in range(2)}
+assert ash <= seen and not ash.intersection(decor)
+assert all(not tiles[at(*cell)]["collision"] for cell in ash)
+for name in ("MineSpill", "MineTrail", "WatchSpear", "MeadowSurvey", "OakOldCut", "QuarryBrake"):
+    assert seen.intersection(adjacent(position(name))), name
+assert position("RuinStoneRest") in seen and position("QuarryRunoff") in seen
+assert all(mouth in adjacent(position(name)) for name in ("MineWarningTorch", "MineTorch"))
 # The new marks' creatures stand beside them on open ground.
 for guard, mark in (("OakSpiders", "OakMark"), ("QuarryGhost", "QuarryMark"),
                     ("EastMarkCreatures", "EastMark")):
@@ -2966,6 +3000,8 @@ for area, name, ends in (
                      for y in range(min(y0, y1), max(y0, y1) + 1)):
             assert area.tiles[area.data[cell[1] * area.width + cell[0]]]["collision"] == 0, (
                 f"{name} is blocked at {cell}")
+            if name == "GarrickLeavesTower":
+                assert cell != position("WatchSpearReturn")
             if area is m:
                 assert all(cell != position(site) for site in RESIDENTS if cell not in ends), (
                     f"{name} runs into a resident at {cell}")
@@ -2977,12 +3013,14 @@ assert tiles[at(*beside_bram)]["collision"] == 0
 watchtower = by_symbol["WATCHTOWER"]
 assert watchtower.tileset == "house"
 assert {o["handler"] for o in watchtower.objects if o["handler"]} == {
-    "leave_house", "open_chest", "watchtower_cot"}
+    "leave_house", "open_chest", "watchtower_cot", "watch_log"}
 exit_cell = position("WatchtowerExit")
 room = standing_tiles(Ground(watchtower).walk((exit_cell[0], exit_cell[1] - 1)))
 assert position("GarrickShelter") in room and clear_tiles(watchtower) <= room
 shelter = Ground(watchtower, bodies=[position("GarrickShelter")])
 beside_garrick = standing_tiles(shelter.walk((exit_cell[0], exit_cell[1] - 1)))
+assert position("WatchSpearReturn") in beside_garrick
+assert beside_garrick.intersection(adjacent(position("WatchLog")))
 cot = cells_of("WatchtowerCot")
 assert [watchtower.tiles[watchtower.data[y * watchtower.width + x]]["symbol"]
         for x, y in sorted(cot, key=lambda c: c[1])] == ["BED_HEAD", "BED_FOOT"]

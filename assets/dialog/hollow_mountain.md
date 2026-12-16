@@ -17,7 +17,7 @@ I've drained the rails. They turn west toward an underground river. When the cry
 I've opened the rail gate back south to Sella's stair. I should take the north tunnel to the seal.
 
 # pack
-Malrec broke the last seal, and monsters ran up the rails toward home. I found the key to Venlor, but I need to warn Bram at the village bridge first.
+I stopped the spell, but Malrec forced the last crystal and tore the seal open. The creatures are heading for home. I've got his key. I need to warn Bram.
 
 # done
 I warned Bram about the monsters, and he's ringing the alarm. Malrec escaped, but I have the key to his keep at Venlor.
@@ -44,7 +44,7 @@ Enter the north tunnel
 Warn Bram at the bridge
 
 # siding
-The rails lead into a stack of crates. I should set the switch before I release the cart.
+The cart's full of ore. If I let it go now, it'll run into the crates. I should turn the switch.
 
 # click
 The rails snap into place. The cart now faces the barricade.
@@ -59,13 +59,9 @@ The gate opens from the other side.
 The gate slides up. The stair is south of here, and the seal is to the north.
 
 ## meeting
-HOODED_FIGURE: Who dares interrupt the great Malrec?
-
-ALDEN: I'm Alden. Step away from the seal.
-
-HOODED_FIGURE: I wasn't asking for your name.
-
-HOODED_FIGURE: Now stand back and watch.
+HOODED_FIGURE: Would you stop doing that?
+ALDEN: Step away from the seal.
+HOODED_FIGURE: I've spent six years working this out!
 
 ## triumph
 HOODED_FIGURE: YES! At last! My magnificent, terrible...
@@ -92,3 +88,45 @@ BRAM: I'll ring the bell. We need to get everyone indoors.
 
 ## hurry
 SELLA: Six seconds, lad. That's all it took them to get up those stairs. Go warn Bram!
+
+# meal
+A loaf cut down the middle. The knife's still in it. Somebody set out a second cup.
+
+# braces
+The braces are on the far side. Whoever put this up shut themselves in with whatever was down here.
+
+# count
+We counted fourteen men going down.\nWe counted fifteen coming back.
+
+# channels
+Malrec's feeding the seal through three crystals. I can reach the ones on either side and the one above him. I need to turn off two.
+
+# one_left
+One line's gone dark. I need to shut off one more crystal. The slimes can stop me for a moment if they touch me.
+
+# darken_two
+Darken any two crystals
+
+# darken_one
+Darken one more crystal
+
+## arrival
+HOODED_FIGURE: Who dares interrupt the great Malrec?
+ALDEN: I'm Alden.
+HOODED_FIGURE: I wasn't asking for your name.
+
+## lines
+ALDEN: There. The light meets the ring just where the other four broke.
+ALDEN: If I put out two of those crystals, the lines won't meet.
+SYSTEM: Face a lit crystal and press A. Dodge the slimes to keep your hands free.
+
+## rebuff
+HOODED_FIGURE: Kindly keep your hands off those crystals.
+
+## first_success
+ALDEN: That did it. One more.
+
+## force
+ALDEN: The lines don't meet anymore. It's over.
+HOODED_FIGURE: I can still put the whole spell through one.
+ALDEN: You'll tear it open!

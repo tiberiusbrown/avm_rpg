@@ -128,7 +128,6 @@ void bram() {}
 void rook() {}
 void edda() {}
 void wave_won() {}
-void giant_won() {}
 } // namespace crossing
 namespace bridge {
 void tamsin() {}
@@ -138,3 +137,15 @@ void reset() {}
 void loop() {}
 void haul() {}
 } // namespace bridge
+
+bool rubbing_available(uint8_t) {
+    return false;
+}
+
+bool rubbing_eligible(uint8_t) {
+    return false;
+}
+
+namespace seal {
+void operate(uint8_t) {}
+} // namespace seal

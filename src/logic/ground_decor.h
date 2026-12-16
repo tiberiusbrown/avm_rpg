@@ -16,8 +16,7 @@ namespace handler_impl {
     }
 
 // The mark burned into the ground among the ruin's stones.
-RPG_GROUND_DECOR(decor_scorch_north_west, OVERLAY_SCORCH_NORTH_WEST)
-RPG_GROUND_DECOR(decor_scorch_north_east, OVERLAY_SCORCH_NORTH_EAST)
+// The northern quarters can be obscured (area_marks.h).
 RPG_GROUND_DECOR(decor_scorch_south_west, OVERLAY_SCORCH_SOUTH_WEST)
 RPG_GROUND_DECOR(decor_scorch_south_east, OVERLAY_SCORCH_SOUTH_EAST)
 // The torn ends and the one turn of the quarry's track, which the straight rails join.

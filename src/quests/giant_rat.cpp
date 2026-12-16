@@ -53,8 +53,7 @@ void giant_rat_update() {
         return;
     if(!game.get_flag(FLAG_RAT_SIGHTED)) {
         if(game.player_is_in_region(positions::ElizaBedroomRegion) && near_rat()) {
-            game.set_flag(FLAG_RAT_SIGHTED);
-            dialog::giant_rat::sighting();
+            game.set_flag(FLAG_CUTSCENE_PENDING);
         }
         return;
     }
@@ -76,7 +75,7 @@ bool giant_rat_talk(NPC_ID id) {
     if(game.get_flag(FLAG_RAT_REPORTED)) {
         if(game.get_flag(FLAG_BRAM_WARNED) && !game.get_flag(FLAG_GIANT_DEFEATED))
             dialog::last_crossing::shelter();
-        else if(game.get_flag(FLAG_SEAL_MAP_READ))
+        else if(game.get_flag(FLAG_SEAL_MAP_READ) && !game.get_flag(FLAG_MINE_STAIR))
             dialog::fifth_seal::eliza();
         else
             dialog::giant_rat::grateful();

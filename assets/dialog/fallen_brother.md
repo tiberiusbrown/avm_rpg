@@ -123,3 +123,18 @@ OSWIN: If you find that book, please keep it well away from Brother Gilbert.
 
 ## directions
 MATTHIAS: Look beside the last bed on the right in the dormitory, southwest of the church.
+
+# experiment_4
+Experiment 4. Made a candle burn underwater. Brother Matthias says we ought to tell somebody about the pond.
+
+# experiment_27
+Experiment 27. A summoned creature need not obey the person who summoned it. This seems like an oversight.
+
+# experiment_41
+Experiment 41. The others insist that I stop. I shall require a larger room.
+
+## gilbert
+ALDEN: Father Oswin told me about Malrec.
+GILBERT: Did he tell you about the frogs?
+ALDEN: Yes.
+GILBERT: Then you've heard enough.

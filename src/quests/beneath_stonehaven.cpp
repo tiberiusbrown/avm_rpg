@@ -10,7 +10,10 @@ RPG_NOINLINE void stonehaven_edda() {
         dialog::beneath_stonehaven::unlock();
         game.set_flag(FLAG_ARCHIVE_OPEN);
     } else if(game.get_flag(FLAG_SEAL_MAP_READ)) {
-        dialog::beneath_stonehaven::road();
+        if(game.get_flag(FLAG_BRIDGE_BUILT))
+            dialog::beneath_stonehaven::road_open();
+        else
+            dialog::beneath_stonehaven::road();
     } else if(game.get_flag(FLAG_SEAL_MAP)) {
         dialog::beneath_stonehaven::reading();
         dialog::beneath_stonehaven::road();

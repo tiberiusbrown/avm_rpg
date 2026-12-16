@@ -9,6 +9,7 @@
 #include "npc.h"
 #include "quests/clear_the_mine.h"
 #include "quests/cold_iron.h"
+#include "logic/seal.h"
 #include "quests/giant_rat.h"
 #include "quests/go_home.h"
 #include "quests/hungry_mirror.h"
@@ -46,6 +47,10 @@ RPG_NOINLINE static void finish_walks() {
 }
 
 RPG_NOINLINE void story_update() {
+    if(game.area == AREA_SEAL_CHAMBER) {
+        seal::update();
+        return;
+    }
     finish_walks();
     // The quests in order. Go Home moving the story on lets its panel appear first; the others
     // wait on facts that exclude one another.
@@ -127,6 +132,9 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
         case AREA_OUTDOOR: {
             constexpr auto post = positions::BramBesideBridge;
             constexpr TileRegion bridge{{post.area, post.x - 1, post.y - 1}, 3, 3};
+            if(game.get_flag(FLAG_GIANT_DEFEATED) && !game.get_flag(FLAG_EDDA_PLAN) &&
+               game.player_is_in_region(bridge))
+                return CUTSCENE_CROSSING_AFTER;
             if(game.get_flag(FLAG_ROOK_SAFE) && !game.get_flag(FLAG_GIANT_DEFEATED) &&
                game.player_is_in_region(bridge))
                 return game.get_flag(FLAG_WAVE_HELD) ? CUTSCENE_GIANT : CUTSCENE_CROSSING;
@@ -155,9 +163,15 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
                 return game.get_flag(FLAG_SHIP_CLEAR) ? CUTSCENE_SHIP_FAREWELL : CUTSCENE_SHIP;
             if(game.player_is_in_region(positions::GraveRegion))
                 return game.get_flag(FLAG_BELL_CLEAR) ? CUTSCENE_BELL_FAREWELL : CUTSCENE_BELL;
-            return CUTSCENE_RUBBING;
+            if(rubbings_site_here() < RUBBING_SITES)
+                return CUTSCENE_RUBBING;
+            game.clear_flag(FLAG_CUTSCENE_PENDING);
+            return CUTSCENE_NONE;
         }
         case AREA_VILLAGE_INTERIORS:
+            if(game.get_flag(FLAG_RAT_ACCEPTED) && !game.get_flag(FLAG_RAT_DEFEATED) &&
+               !game.get_flag(FLAG_RAT_SIGHTED) && game.player_is_in_region(positions::ElizaBedroomRegion))
+                return CUTSCENE_RAT_DOOR;
             if(game.get_flag(FLAG_MIRROR_SOLVED) && !game.get_flag(FLAG_MIRROR_REPORTED) &&
                game.player_is_in_region(positions::AbandonedHouseRoomsRegion))
                 return CUTSCENE_MIRROR;
@@ -178,7 +192,14 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
         case AREA_RITUAL:
             return CUTSCENE_MADNESS;
         case AREA_SEAL_CHAMBER:
-            return game.get_flag(FLAG_VENLOR_KEY) ? CUTSCENE_BREAKOUT : CUTSCENE_KING_SLIME;
+            if(game.get_flag(FLAG_VENLOR_KEY))
+                return CUTSCENE_BREAKOUT;
+            if(!seal::introduced())
+                return CUTSCENE_SEAL_ARRIVAL;
+            if(seal::interrupted(seal::dark()))
+                return CUTSCENE_KING_SLIME;
+            game.clear_flag(FLAG_CUTSCENE_PENDING);
+            return CUTSCENE_NONE;
         default:
             return CUTSCENE_NONE;
     }
@@ -190,13 +211,22 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
     if(scene == CUTSCENE_OPENING)
         return;
     game.clear_flag(FLAG_CUTSCENE_PENDING);
-    if(scene == CUTSCENE_MINE_MARK)
+    if(scene == CUTSCENE_RAT_DOOR)
+        game.set_flag(FLAG_RAT_SIGHTED);
+    else     if(scene == CUTSCENE_MINE_MARK)
         game.set_flag(FLAG_MINE_MARKING_SEEN);
+    else if(scene == CUTSCENE_CROSSING_AFTER)
+        game.npcs.entering = 1;
     else if(scene == CUTSCENE_CROSSING || scene == CUTSCENE_GIANT) {
         uint8_t index = scene == CUTSCENE_GIANT ? GIANT_SPAWN : CROSSING_WAVE_SPAWN;
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + index));
     } else if(scene == CUTSCENE_MADNESS)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + FIRST_SUMMONS_SPAWN + madness::round()));
+    else if(scene == CUTSCENE_SEAL_ARRIVAL) {
+        game.transient_bits.set_flag(seal::INTRO);
+        game.transient_bits.write_byte(seal::CLOCK, 0);
+        game.transient_bits.write_byte(seal::INTERFERENCE, 0);
+    }
     else if(scene == CUTSCENE_KING_SLIME)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + KING_SLIME_SPAWN));
     else if(scene == CUTSCENE_RUIN_SLIME)

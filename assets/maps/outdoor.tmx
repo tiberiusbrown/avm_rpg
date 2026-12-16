@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="128" height="128" tilewidth="16" tileheight="16" infinite="0" nextlayerid="5" nextobjectid="269">
+<map version="1.10" tiledversion="1.12.2" orientation="orthogonal" renderorder="right-down" width="128" height="128" tilewidth="16" tileheight="16" infinite="0" nextlayerid="5" nextobjectid="287">
  <properties>
   <property name="area_id" type="int" value="1"/>
   <property name="spawn" value="PlayerStart"/>
@@ -1310,6 +1310,110 @@
   <object id="268" name="ShipSite" x="1928" y="664">
     <point/>
   </object>
+    <object id="269" name="MineSpill" x="392" y="392">
+      <properties>
+        <property name="handler" value="mine_spill" />
+      </properties>
+      <point />
+    </object>
+    <object id="270" name="MineTrail" x="360" y="392">
+      <properties>
+        <property name="handler" value="mine_trail" />
+      </properties>
+      <point />
+    </object>
+    <object id="271" name="MineTrailSight" x="352" y="368" width="48" height="48">
+    </object>
+    <object id="272" name="WatchSpear" x="184" y="824">
+      <properties>
+        <property name="handler" value="watch_spear" />
+      </properties>
+      <point />
+    </object>
+    <object id="273" name="RuinStoneRest" x="920" y="808">
+      <properties>
+        <property name="handler" value="stone_rest" />
+      </properties>
+      <point />
+    </object>
+    <object id="274" name="OakOldCut" x="904" y="1160">
+      <properties>
+        <property name="handler" value="oak_cut" />
+      </properties>
+      <point />
+    </object>
+    <object id="275" name="QuarryBrake" x="152" y="1224">
+      <properties>
+        <property name="handler" value="quarry_brake" />
+      </properties>
+      <point />
+    </object>
+    <object id="276" name="QuarryRunoff" x="136" y="1240">
+      <properties>
+        <property name="handler" value="quarry_runoff" />
+      </properties>
+      <point />
+    </object>
+    <object id="277" name="MeadowSurvey" x="1624" y="952">
+      <properties>
+        <property name="handler" value="meadow_survey" />
+      </properties>
+      <point />
+    </object>
+    <object id="278" name="MeadowAshWest" x="1576" y="968">
+      <properties>
+        <property name="handler" value="meadow_ash" />
+      </properties>
+      <point />
+    </object>
+    <object id="279" name="MeadowAshWestNE" x="1592" y="968">
+      <properties>
+        <property name="handler" value="meadow_ash" />
+      </properties>
+      <point />
+    </object>
+    <object id="280" name="MeadowAshWestSW" x="1576" y="984">
+      <properties>
+        <property name="handler" value="meadow_ash" />
+      </properties>
+      <point />
+    </object>
+    <object id="281" name="MeadowAshWestSE" x="1592" y="984">
+      <properties>
+        <property name="handler" value="meadow_ash" />
+      </properties>
+      <point />
+    </object>
+    <object id="282" name="MeadowAshEast" x="1672" y="984">
+      <properties>
+        <property name="handler" value="meadow_ash" />
+      </properties>
+      <point />
+    </object>
+    <object id="283" name="MeadowAshEastNE" x="1688" y="984">
+      <properties>
+        <property name="handler" value="meadow_ash" />
+      </properties>
+      <point />
+    </object>
+    <object id="284" name="MeadowAshEastSW" x="1672" y="1000">
+      <properties>
+        <property name="handler" value="meadow_ash" />
+      </properties>
+      <point />
+    </object>
+    <object id="285" name="MeadowAshEastSE" x="1688" y="1000">
+      <properties>
+        <property name="handler" value="meadow_ash" />
+      </properties>
+      <point />
+    </object>
+    <object id="286" name="MineWarningTorch" x="88" y="360">
+      <properties>
+        <property name="handler" value="mine_warning" />
+      </properties>
+      <point />
+    </object>
 </objectgroup>
  <objectgroup id="3" name="Routes" color="#ff80ff">
   <object id="68" name="GarrickToRuins" x="200" y="840">

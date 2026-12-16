@@ -12,6 +12,7 @@ static unsigned join_count;
 static NPC_ID last_join = NPC_NONE;
 static BATTLE_RESULT next_result = BATTLE_VICTORY;
 static uint8_t next_choice;
+static int following_choice = -1;
 
 static SfxRecord sounds[SFX_LOG_CAPACITY];
 static unsigned sound_count;
@@ -52,14 +53,20 @@ void show_quest_updates() {
 uint8_t dialog_options_ex(char const* const*, uint8_t count, bool allow_back) {
     if(next_choice >= count && !(allow_back && next_choice == 255))
         abort();
-    return next_choice;
+    uint8_t answer = next_choice;
+    if(following_choice >= 0) {
+        next_choice = following_choice;
+        following_choice = -1;
+    }
+    return answer;
 }
 
 uint8_t dialog_options_ex(NPC_ID, char const* const* options, uint8_t count, bool allow_back) {
     return dialog_options_ex(options, count, allow_back);
 }
 
-void story_stub_set_choice(uint8_t choice) {
+void story_stub_set_choice(uint8_t choice, int following) {
+    following_choice = following;
     next_choice = choice;
 }
 
@@ -78,6 +85,7 @@ void story_stub_reset(BATTLE_RESULT result) {
     last_join = NPC_NONE;
     next_result = result;
     next_choice = 0;
+    following_choice = -1;
 }
 
 void story_stub_set_result(BATTLE_RESULT result) {

@@ -6,6 +6,9 @@
 
 // The opening of a new game, before the first exploration: a hooded figure calls creatures into
 // the world.
+bool cutscene_rat_door();
+bool cutscene_seal_arrival();
+bool cutscene_crossing_after();
 bool cutscene_opening();
 // The map has been read. Malrec makes another attempt at a dragon.
 bool cutscene_crossing();

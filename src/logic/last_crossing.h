@@ -6,7 +6,9 @@
 namespace crossing {
 
 void wave_won();
-void giant_won();
+inline uint8_t lanes() {
+    return game.get_flag(FLAG_MINE_QUEST_REPORTED) + 2 * game.get_flag(FLAG_EXPLORER_REPORTED);
+}
 
 inline constexpr BattleEncounter PROGMEM LANE =
     battle_encounter(ENEMY_GIANT_BAT, ENEMY_GIANT_RAT, ENEMY_MUSHROOM);
@@ -39,10 +41,12 @@ struct BridgeHooks : EnemyHooks {
 
 struct WaveHooks : BridgeHooks {
     static auto select_battle(BattleEncounter const PROGMEM*) {
-        bool pond = game.get_flag(FLAG_EXPLORER_REPORTED);
-        if(game.get_flag(FLAG_MINE_QUEST_REPORTED))
-            return pond ? &BOTH_COVERED : &INN_COVERED;
-        return pond ? &POND_COVERED : &WAVE;
+        switch(lanes()) {
+            case 1: return &INN_COVERED;
+            case 2: return &POND_COVERED;
+            case 3: return &BOTH_COVERED;
+            default: return &WAVE;
+        }
     }
 
     static void after_victory() {
@@ -55,8 +59,8 @@ struct GiantHooks : BridgeHooks {
         return game.get_flag(FLAG_BRIDGE_BUILT) ? &EAST_COVERED : &GIANT;
     }
 
-    static void after_victory() {
-        giant_won();
+    static void victory() {
+        game.set_flag(FLAG_CUTSCENE_PENDING);
     }
 };
 

@@ -168,9 +168,15 @@ EmptyHandler lights_out_cave_plate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler malrec_bars(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler meadow_ash(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler meadow_survey(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_cart(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_drain(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_evidence(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_exit(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -194,11 +200,17 @@ EmptyHandler mine_points(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_pulse(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_spill(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_stone(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_timber(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mine_torch(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_trail(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler mine_warning(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mirror_room_beam(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -212,11 +224,23 @@ EmptyHandler moon_road_north(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler nessa_call(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler oak_cut(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler open_chest(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler press_plate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler private_drawing(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler quarry_brake(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler quarry_hoist(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler quarry_runoff(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rat_hall(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rat_table(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler read_town_notice(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -232,6 +256,8 @@ EmptyHandler runic_cave_reset(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler runner(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler seal_crystal(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler seal_door(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler seal_exit(Tag<POS, STAGE>) { return {}; }
@@ -243,6 +269,8 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler show_state(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler soles_board(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler stone_rest(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler sunken_beam(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -273,6 +301,10 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler venlor_door(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler venlor_notice(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler watch_log(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler watch_spear(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler watchtower_cot(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -806,6 +838,22 @@ void dispatch_malrec_bars() {
     malrec_bars(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_meadow_ash() {
+    return authored_handler<decltype(meadow_ash(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_meadow_ash() {
+    meadow_ash(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_meadow_survey() {
+    return authored_handler<decltype(meadow_survey(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_meadow_survey() {
+    meadow_survey(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_mine_cart() {
     return authored_handler<decltype(mine_cart(Tag<POS, STAGE>{}))>;
 }
@@ -820,6 +868,14 @@ constexpr bool implemented_mine_drain() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_mine_drain() {
     mine_drain(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_evidence() {
+    return authored_handler<decltype(mine_evidence(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_evidence() {
+    mine_evidence(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_mine_exit() {
@@ -910,6 +966,14 @@ void dispatch_mine_pulse() {
     mine_pulse(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_spill() {
+    return authored_handler<decltype(mine_spill(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_spill() {
+    mine_spill(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_mine_stone() {
     return authored_handler<decltype(mine_stone(Tag<POS, STAGE>{}))>;
 }
@@ -932,6 +996,22 @@ constexpr bool implemented_mine_torch() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_mine_torch() {
     mine_torch(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_trail() {
+    return authored_handler<decltype(mine_trail(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_trail() {
+    mine_trail(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_mine_warning() {
+    return authored_handler<decltype(mine_warning(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_mine_warning() {
+    mine_warning(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_mirror_room_beam() {
@@ -982,6 +1062,14 @@ void dispatch_nessa_call() {
     nessa_call(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_oak_cut() {
+    return authored_handler<decltype(oak_cut(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_oak_cut() {
+    oak_cut(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_open_chest() {
     return authored_handler<decltype(open_chest(Tag<POS, STAGE>{}))>;
 }
@@ -998,12 +1086,52 @@ void dispatch_press_plate() {
     press_plate(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_private_drawing() {
+    return authored_handler<decltype(private_drawing(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_private_drawing() {
+    private_drawing(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_quarry_brake() {
+    return authored_handler<decltype(quarry_brake(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_quarry_brake() {
+    quarry_brake(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_quarry_hoist() {
     return authored_handler<decltype(quarry_hoist(Tag<POS, STAGE>{}))>;
 }
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_quarry_hoist() {
     quarry_hoist(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_quarry_runoff() {
+    return authored_handler<decltype(quarry_runoff(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_quarry_runoff() {
+    quarry_runoff(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rat_hall() {
+    return authored_handler<decltype(rat_hall(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rat_hall() {
+    rat_hall(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rat_table() {
+    return authored_handler<decltype(rat_table(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rat_table() {
+    rat_table(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_read_town_notice() {
@@ -1062,6 +1190,14 @@ void dispatch_runner() {
     runner(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_seal_crystal() {
+    return authored_handler<decltype(seal_crystal(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_seal_crystal() {
+    seal_crystal(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_seal_door() {
     return authored_handler<decltype(seal_door(Tag<POS, STAGE>{}))>;
 }
@@ -1108,6 +1244,14 @@ constexpr bool implemented_soles_board() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_soles_board() {
     soles_board(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_stone_rest() {
+    return authored_handler<decltype(stone_rest(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_stone_rest() {
+    stone_rest(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_sunken_beam() {
@@ -1228,6 +1372,22 @@ constexpr bool implemented_venlor_notice() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_venlor_notice() {
     venlor_notice(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_watch_log() {
+    return authored_handler<decltype(watch_log(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_watch_log() {
+    watch_log(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_watch_spear() {
+    return authored_handler<decltype(watch_spear(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_watch_spear() {
+    watch_spear(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_watchtower_cot() {
@@ -1446,11 +1606,20 @@ struct Handler {
     void malrec_bars() {
         handler_impl::dispatch_malrec_bars<POS, STAGE>();
     }
+    void meadow_ash() {
+        handler_impl::dispatch_meadow_ash<POS, STAGE>();
+    }
+    void meadow_survey() {
+        handler_impl::dispatch_meadow_survey<POS, STAGE>();
+    }
     void mine_cart() {
         handler_impl::dispatch_mine_cart<POS, STAGE>();
     }
     void mine_drain() {
         handler_impl::dispatch_mine_drain<POS, STAGE>();
+    }
+    void mine_evidence() {
+        handler_impl::dispatch_mine_evidence<POS, STAGE>();
     }
     void mine_exit() {
         handler_impl::dispatch_mine_exit<POS, STAGE>();
@@ -1485,6 +1654,9 @@ struct Handler {
     void mine_pulse() {
         handler_impl::dispatch_mine_pulse<POS, STAGE>();
     }
+    void mine_spill() {
+        handler_impl::dispatch_mine_spill<POS, STAGE>();
+    }
     void mine_stone() {
         handler_impl::dispatch_mine_stone<POS, STAGE>();
     }
@@ -1493,6 +1665,12 @@ struct Handler {
     }
     void mine_torch() {
         handler_impl::dispatch_mine_torch<POS, STAGE>();
+    }
+    void mine_trail() {
+        handler_impl::dispatch_mine_trail<POS, STAGE>();
+    }
+    void mine_warning() {
+        handler_impl::dispatch_mine_warning<POS, STAGE>();
     }
     void mirror_room_beam() {
         handler_impl::dispatch_mirror_room_beam<POS, STAGE>();
@@ -1512,14 +1690,32 @@ struct Handler {
     void nessa_call() {
         handler_impl::dispatch_nessa_call<POS, STAGE>();
     }
+    void oak_cut() {
+        handler_impl::dispatch_oak_cut<POS, STAGE>();
+    }
     void open_chest() {
         handler_impl::dispatch_open_chest<POS, STAGE>();
     }
     void press_plate() {
         handler_impl::dispatch_press_plate<POS, STAGE>();
     }
+    void private_drawing() {
+        handler_impl::dispatch_private_drawing<POS, STAGE>();
+    }
+    void quarry_brake() {
+        handler_impl::dispatch_quarry_brake<POS, STAGE>();
+    }
     void quarry_hoist() {
         handler_impl::dispatch_quarry_hoist<POS, STAGE>();
+    }
+    void quarry_runoff() {
+        handler_impl::dispatch_quarry_runoff<POS, STAGE>();
+    }
+    void rat_hall() {
+        handler_impl::dispatch_rat_hall<POS, STAGE>();
+    }
+    void rat_table() {
+        handler_impl::dispatch_rat_table<POS, STAGE>();
     }
     void read_town_notice() {
         handler_impl::dispatch_read_town_notice<POS, STAGE>();
@@ -1542,6 +1738,9 @@ struct Handler {
     void runner() {
         handler_impl::dispatch_runner<POS, STAGE>();
     }
+    void seal_crystal() {
+        handler_impl::dispatch_seal_crystal<POS, STAGE>();
+    }
     void seal_door() {
         handler_impl::dispatch_seal_door<POS, STAGE>();
     }
@@ -1559,6 +1758,9 @@ struct Handler {
     }
     void soles_board() {
         handler_impl::dispatch_soles_board<POS, STAGE>();
+    }
+    void stone_rest() {
+        handler_impl::dispatch_stone_rest<POS, STAGE>();
     }
     void sunken_beam() {
         handler_impl::dispatch_sunken_beam<POS, STAGE>();
@@ -1604,6 +1806,12 @@ struct Handler {
     }
     void venlor_notice() {
         handler_impl::dispatch_venlor_notice<POS, STAGE>();
+    }
+    void watch_log() {
+        handler_impl::dispatch_watch_log<POS, STAGE>();
+    }
+    void watch_spear() {
+        handler_impl::dispatch_watch_spear<POS, STAGE>();
     }
     void watchtower_cot() {
         handler_impl::dispatch_watchtower_cot<POS, STAGE>();

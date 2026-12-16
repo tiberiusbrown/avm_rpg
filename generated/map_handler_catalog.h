@@ -465,6 +465,20 @@ struct MapOperation_malrec_bars {
         Handler<POS, STAGE>{}.malrec_bars();
     }
 };
+struct MapOperation_meadow_ash {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_meadow_ash<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.meadow_ash();
+    }
+};
+struct MapOperation_meadow_survey {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_meadow_survey<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.meadow_survey();
+    }
+};
 struct MapOperation_mine_cart {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_mine_cart<POS, STAGE>();
@@ -477,6 +491,13 @@ struct MapOperation_mine_drain {
         handler_impl::implemented_mine_drain<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.mine_drain();
+    }
+};
+struct MapOperation_mine_evidence {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_evidence<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_evidence();
     }
 };
 struct MapOperation_mine_exit {
@@ -556,6 +577,13 @@ struct MapOperation_mine_pulse {
         Handler<POS, STAGE>{}.mine_pulse();
     }
 };
+struct MapOperation_mine_spill {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_spill<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_spill();
+    }
+};
 struct MapOperation_mine_stone {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_mine_stone<POS, STAGE>();
@@ -575,6 +603,20 @@ struct MapOperation_mine_torch {
         handler_impl::implemented_mine_torch<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.mine_torch();
+    }
+};
+struct MapOperation_mine_trail {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_trail<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_trail();
+    }
+};
+struct MapOperation_mine_warning {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_mine_warning<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.mine_warning();
     }
 };
 struct MapOperation_mirror_room_beam {
@@ -619,6 +661,13 @@ struct MapOperation_nessa_call {
         Handler<POS, STAGE>{}.nessa_call();
     }
 };
+struct MapOperation_oak_cut {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_oak_cut<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.oak_cut();
+    }
+};
 struct MapOperation_open_chest {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_open_chest<POS, STAGE>();
@@ -633,11 +682,46 @@ struct MapOperation_press_plate {
         Handler<POS, STAGE>{}.press_plate();
     }
 };
+struct MapOperation_private_drawing {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_private_drawing<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.private_drawing();
+    }
+};
+struct MapOperation_quarry_brake {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_quarry_brake<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.quarry_brake();
+    }
+};
 struct MapOperation_quarry_hoist {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_quarry_hoist<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.quarry_hoist();
+    }
+};
+struct MapOperation_quarry_runoff {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_quarry_runoff<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.quarry_runoff();
+    }
+};
+struct MapOperation_rat_hall {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rat_hall<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rat_hall();
+    }
+};
+struct MapOperation_rat_table {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rat_table<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rat_table();
     }
 };
 struct MapOperation_read_town_notice {
@@ -689,6 +773,13 @@ struct MapOperation_runner {
         Handler<POS, STAGE>{}.runner();
     }
 };
+struct MapOperation_seal_crystal {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_seal_crystal<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.seal_crystal();
+    }
+};
 struct MapOperation_seal_door {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_seal_door<POS, STAGE>();
@@ -729,6 +820,13 @@ struct MapOperation_soles_board {
         handler_impl::implemented_soles_board<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.soles_board();
+    }
+};
+struct MapOperation_stone_rest {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_stone_rest<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.stone_rest();
     }
 };
 struct MapOperation_sunken_beam {
@@ -836,6 +934,20 @@ struct MapOperation_venlor_notice {
         Handler<POS, STAGE>{}.venlor_notice();
     }
 };
+struct MapOperation_watch_log {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_watch_log<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.watch_log();
+    }
+};
+struct MapOperation_watch_spear {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_watch_spear<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.watch_spear();
+    }
+};
 struct MapOperation_watchtower_cot {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_watchtower_cot<POS, STAGE>();
@@ -928,13 +1040,25 @@ template <> struct MapHandlers<1> {
     MapSite<positions::LightsOutCaveEntrance, MapOperation_lights_out_cave_entrance>,
     MapSite<positions::LinePost, MapOperation_bridge_work>,
     MapSite<positions::LookoutChest, MapOperation_open_chest>,
+    MapSite<positions::MeadowAshEast, MapOperation_meadow_ash>,
+    MapSite<positions::MeadowAshEastNE, MapOperation_meadow_ash>,
+    MapSite<positions::MeadowAshEastSE, MapOperation_meadow_ash>,
+    MapSite<positions::MeadowAshEastSW, MapOperation_meadow_ash>,
+    MapSite<positions::MeadowAshWest, MapOperation_meadow_ash>,
+    MapSite<positions::MeadowAshWestNE, MapOperation_meadow_ash>,
+    MapSite<positions::MeadowAshWestSE, MapOperation_meadow_ash>,
+    MapSite<positions::MeadowAshWestSW, MapOperation_meadow_ash>,
     MapSite<positions::MeadowGateHorn, MapOperation_take_find>,
+    MapSite<positions::MeadowSurvey, MapOperation_meadow_survey>,
     MapSite<positions::MineEntrance, MapOperation_take_passage>,
     MapSite<positions::MineMarking, MapOperation_mine_mark_north_west>,
     MapSite<positions::MineMarkingNorthEast, MapOperation_mine_mark_north_east>,
     MapSite<positions::MineMarkingSouthEast, MapOperation_mine_mark_south_east>,
     MapSite<positions::MineMarkingSouthWest, MapOperation_mine_mark_south_west>,
+    MapSite<positions::MineSpill, MapOperation_mine_spill>,
     MapSite<positions::MineTorch, MapOperation_mine_torch>,
+    MapSite<positions::MineTrail, MapOperation_mine_trail>,
+    MapSite<positions::MineWarningTorch, MapOperation_mine_warning>,
     MapSite<positions::MinerDwellingDoor, MapOperation_enter_house>,
     MapSite<positions::MoonRoadNorth, MapOperation_moon_road_north>,
     MapSite<positions::MoonWagon, MapOperation_moon_road>,
@@ -947,16 +1071,19 @@ template <> struct MapHandlers<1> {
     MapSite<positions::NorthRunnerRegion.tile_at(1, 2), MapOperation_runner>,
     MapSite<positions::OakBoots, MapOperation_take_find>,
     MapSite<positions::OakMark, MapOperation_decor_scorch_north_west>,
+    MapSite<positions::OakOldCut, MapOperation_oak_cut>,
     MapSite<positions::OldestGrave, MapOperation_take_find>,
     MapSite<positions::OrchardBlock, MapOperation_take_find>,
     MapSite<positions::OrchardHollow, MapOperation_take_find>,
     MapSite<positions::OrchardRack, MapOperation_take_find>,
     MapSite<positions::OrchardRoots, MapOperation_take_find>,
     MapSite<positions::PlateauChest, MapOperation_open_chest>,
+    MapSite<positions::QuarryBrake, MapOperation_quarry_brake>,
     MapSite<positions::QuarryCrookedCart, MapOperation_crooked_cart>,
     MapSite<positions::QuarryFarChest, MapOperation_open_chest>,
     MapSite<positions::QuarryHoist, MapOperation_quarry_hoist>,
     MapSite<positions::QuarryMark, MapOperation_decor_scorch_north_west>,
+    MapSite<positions::QuarryRunoff, MapOperation_quarry_runoff>,
     MapSite<positions::QuarryShedChest, MapOperation_open_chest>,
     MapSite<positions::QuarryTools, MapOperation_take_find>,
     MapSite<positions::RefectoryDoor, MapOperation_enter_house>,
@@ -964,6 +1091,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::RoadEndSign, MapOperation_bridge_work>,
     MapSite<positions::RuinNiche, MapOperation_take_find>,
     MapSite<positions::RuinPillar, MapOperation_show_message>,
+    MapSite<positions::RuinStoneRest, MapOperation_stone_rest>,
     MapSite<positions::RuinsMark, MapOperation_decor_scorch_north_west>,
     MapSite<positions::RunicCaveEntrance, MapOperation_take_passage>,
     MapSite<positions::RunnerLever, MapOperation_bridge_work>,
@@ -999,6 +1127,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::VenlorNotice, MapOperation_venlor_notice>,
     MapSite<positions::VeteranDoor, MapOperation_enter_house>,
     MapSite<positions::VillageForkSign, MapOperation_bridge_work>,
+    MapSite<positions::WatchSpear, MapOperation_watch_spear>,
     MapSite<positions::WatchtowerDoor, MapOperation_enter_house>,
     MapSite<positions::WatchtowerSign, MapOperation_show_message>,
     MapSite<positions::WeaverDoor, MapOperation_show_message>,
@@ -1039,6 +1168,7 @@ template <> struct MapHandlers<2> {
     MapSite<positions::AbandonedHouseTrapdoor, MapOperation_take_passage>,
     MapSite<positions::AldenExit, MapOperation_leave_house>,
     MapSite<positions::ElizaExit, MapOperation_leave_house>,
+    MapSite<positions::ElizaTable, MapOperation_rat_table>,
     MapSite<positions::GarrickExit, MapOperation_leave_house>,
     MapSite<positions::HutExit, MapOperation_leave_house>,
     MapSite<positions::HutStove, MapOperation_take_find>,
@@ -1059,6 +1189,7 @@ template <> struct MapHandlers<2> {
     MapSite<positions::JoryExit, MapOperation_leave_house>,
     MapSite<positions::MinerDwellingExit, MapOperation_leave_house>,
     MapSite<positions::MinerLocker, MapOperation_open_chest>,
+    MapSite<positions::RatHall, MapOperation_rat_hall>,
     MapSite<positions::ShopCounterRegion.tile_at(0, 0), MapOperation_shop_counter>,
     MapSite<positions::ShopCounterRegion.tile_at(1, 0), MapOperation_shop_counter>,
     MapSite<positions::ShopCounterRegion.tile_at(2, 0), MapOperation_shop_counter>,
@@ -1462,6 +1593,7 @@ template <> struct MapHandlers<7> {
 };
 template <> struct MapHandlers<8> {
     using type = TypeList<
+    MapSite<positions::WatchLog, MapOperation_watch_log>,
     MapSite<positions::WatchtowerCotRegion.tile_at(0, 0), MapOperation_watchtower_cot>,
     MapSite<positions::WatchtowerCotRegion.tile_at(0, 1), MapOperation_watchtower_cot>,
     MapSite<positions::WatchtowerExit, MapOperation_leave_house>,
@@ -2012,6 +2144,9 @@ template <> struct MapHandlers<16> {
 };
 template <> struct MapHandlers<17> {
     using type = TypeList<
+    MapSite<positions::CellarCageNote, MapOperation_show_message>,
+    MapSite<positions::CellarPondNote, MapOperation_show_message>,
+    MapSite<positions::CellarRoomNote, MapOperation_show_message>,
     MapSite<positions::MalrecCellarBeamRegion.tile_at(0, 0), MapOperation_cellar_beam>,
     MapSite<positions::MalrecCellarBeamRegion.tile_at(1, 0), MapOperation_cellar_beam>,
     MapSite<positions::MalrecCellarBeamRegion.tile_at(2, 0), MapOperation_cellar_beam>,
@@ -2157,6 +2292,7 @@ template <> struct MapHandlers<20> {
     using type = TypeList<
     MapSite<positions::ForemanCrate, MapOperation_take_find>,
     MapSite<positions::HollowCart, MapOperation_mine_cart>,
+    MapSite<positions::HollowCount, MapOperation_mine_evidence>,
     MapSite<positions::HollowCrystal, MapOperation_mine_pulse>,
     MapSite<positions::HollowDoor, MapOperation_seal_door>,
     MapSite<positions::HollowDrain, MapOperation_mine_drain>,
@@ -2164,6 +2300,7 @@ template <> struct MapHandlers<20> {
     MapSite<positions::HollowFlood, MapOperation_mine_flood>,
     MapSite<positions::HollowGate, MapOperation_mine_gate>,
     MapSite<positions::HollowLanding, MapOperation_mine_landing>,
+    MapSite<positions::HollowMeal, MapOperation_mine_evidence>,
     MapSite<positions::HollowPoints, MapOperation_mine_points>,
     MapSite<positions::HollowStoneA, MapOperation_mine_stone>,
     MapSite<positions::HollowStoneB, MapOperation_mine_stone>,
@@ -2175,7 +2312,10 @@ template <> struct MapHandlers<20> {
 };
 template <> struct MapHandlers<21> {
     using type = TypeList<
-    MapSite<positions::SealChamberExit, MapOperation_seal_exit>
+    MapSite<positions::SealChamberExit, MapOperation_seal_exit>,
+    MapSite<positions::SealEast, MapOperation_seal_crystal>,
+    MapSite<positions::SealNorth, MapOperation_seal_crystal>,
+    MapSite<positions::SealWest, MapOperation_seal_crystal>
 >;
 };
 template <> struct MapHandlers<22> {
@@ -2191,6 +2331,7 @@ template <> struct MapHandlers<22> {
     MapSite<positions::RoyalPlaque, MapOperation_royal_plaque>,
     MapSite<positions::RoyalThrone, MapOperation_royal_plaque>,
     MapSite<positions::SouthIdol, MapOperation_turn_idol>,
+    MapSite<positions::VenlorDrawing, MapOperation_private_drawing>,
     MapSite<positions::VenlorExit, MapOperation_take_passage>,
     MapSite<positions::WestIdol, MapOperation_turn_idol>
 >;

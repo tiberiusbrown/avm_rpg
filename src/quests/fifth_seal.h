@@ -30,6 +30,8 @@ template <> struct Quest<QUEST_FIFTH_SEAL> {
     static char const PROGMEM* objective() {
         if(status() != QUEST_ACTIVE)
             return nullptr;
+        if(!game.get_flag(FLAG_SELLA_MET) && game.player_is_in_region(positions::SouthClearingRegion))
+            return dialog::fifth_seal::mine();
         return game.get_flag(FLAG_SELLA_MET) ? dialog::fifth_seal::torch()
                                              : dialog::fifth_seal::lake();
     }
@@ -39,7 +41,9 @@ template <> struct Quest<QUEST_FIFTH_SEAL> {
             return false;
         if(game.get_flag(FLAG_SELLA_MET))
             return quest_fixed_marker<positions::MineTorch>(area, out);
-        return quest_actor_marker<positions::SellaLake>(NPC_SELLA, area, out);
+        if(game.player_is_in_region(positions::SouthClearingRegion))
+            return quest_fixed_marker<positions::SellaMine>(area, out);
+        return quest_fixed_marker<positions::SellaLake>(area, out);
     }
 
     static bool consistent() {

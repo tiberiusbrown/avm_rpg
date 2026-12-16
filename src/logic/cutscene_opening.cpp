@@ -226,5 +226,60 @@ bool cutscene_opening() {
         return false;
     cutscene_effect(SWIRL, CUTSCENE_EFFECT_SWIRL, CIRCLE);
     cutscene_effect(CASCADE, CUTSCENE_EFFECT_CASCADE, CIRCLE);
-    return summon_until_continued() && cutscene_fade_out(10);
+    if(!summon_until_continued() || !cutscene_fade_out(10))
+        return false;
+
+    using namespace positions;
+    cutscene_set_scene(BoulderC);
+    cutscene_place(0, BOULDER_ROW, {BoulderA.area, BoulderA.x, BoulderA.y - 1}, SOUTH);
+    cutscene_place(1, SPLIT_ROW, BoulderB, SOUTH);
+    cutscene_place(2, SPLIT_ROW, BoulderC, SOUTH);
+    cutscene_place(3, BOULDER_ROW, BoulderD, SOUTH);
+    if(!cutscene_fade_in(1))
+        return false;
+    sfx_play(SFX_BOULDER_ROLL);
+    cutscene_walk(0, BoulderA, 2);
+    if(!cutscene_wait_actors())
+        return false;
+    sfx_play(SFX_GUARDIAN_CRUMBLE);
+    cutscene_effect(0, CUTSCENE_EFFECT_BURST, BoulderA);
+    return cutscene_wait(8) && cutscene_fade_out(1);
+}
+
+// The door closes only on stage. The live rat waits for the Party hint.
+bool cutscene_rat_door() {
+    constexpr auto hall = positions::RatHall;
+    constexpr TilePos door{hall.area, hall.x + 1, hall.y};
+    constexpr TilePos entry{hall.area, hall.x + 2, hall.y};
+    constexpr TilePos side{hall.area, entry.x, hall.y - 1};
+    cutscene_set_scene({hall.area, entry.x + 1, hall.y + 1});
+    cutscene_place(0, 0, {hall.area, hall.x - 1, hall.y}, EAST);
+    cutscene_place(1, 16, hall, EAST);
+    if(!cutscene_fade_in(2))
+        return false;
+    cutscene_walk(1, positions::RatNest, 1);
+    if(!cutscene_wait(18))
+        return false;
+    cutscene_walk(0, entry, 1);
+    if(!cutscene_wait_actors())
+        return false;
+    cutscene_walk(0, side, 1);
+    cutscene_face(1, WEST);
+    if(!cutscene_wait_actors())
+        return false;
+    cutscene_face(0, SOUTH);
+    cutscene_walk(1, entry, 1);
+    if(!cutscene_wait_actors())
+        return false;
+    sfx_play(SFX_DOOR_CLOSE);
+    cutscene_place(2, DOOR_ROW, door, SOUTH);
+    cutscene_walk(1, positions::RatNest, 1);
+    cutscene_face(0, EAST);
+    if(!cutscene_wait_actors())
+        return false;
+    cutscene_face(1, WEST);
+    if(!cutscene_wait(12))
+        return false;
+    dialog::giant_rat::sighting();
+    return cutscene_fade_out(2);
 }

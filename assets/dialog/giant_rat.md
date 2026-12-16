@@ -41,7 +41,8 @@ ELIZA: Thanks, Alden. Please be careful when you open that door.
 ELIZA: I'll be here when you're done. It's in the bedroom.
 
 ## sighting
-ALDEN: Eliza wasn't exaggerating. I'd better think about how I'm going to fight it.
+ALDEN: Oh, it is big.
+ALDEN: I'd better think about how I'm going to fight it.
 
 ## party_hint
 SYSTEM: Press B to access the Party menu, which gives information on each party member's classes, perks, equipment, and special abilities.
@@ -71,3 +72,6 @@ SYSTEM: Press B to access the Supplies menu, where you can use potions and other
 ELIZA: It's good to be back in my garden. Thanks again, Alden.
 
 ELIZA: Corwin lets rooms at the inn if you need a rest. You look like you could use one.
+
+# table
+A plate's in pieces under the table. Half a loaf is gone, right through the cloth.

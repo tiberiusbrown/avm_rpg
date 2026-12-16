@@ -133,13 +133,12 @@ DIALOG_BEAT constexpr char const PROGMEM* below() {
              "east wing. The map is in the storeroom past the gates and floor spikes.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* carrying() {
-    return F("I found the map intact in the storeroom. I should bring it back to Edda at the "
-             "Archive.");
+    return F("The lower corner of the map has washed away. I can still make out a lake and two "
+             "torches. I should show Edda what's left.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* done() {
-    return F("I learned the fifth seal is under the clearing by the old mine near home. Malrec "
-             "has already tried to reach it. Edda pointed me toward Tamsin's bridge works north "
-             "of Stonehaven.");
+    return F("I recognized the lake on the damaged map. The fifth seal lies under the old mine "
+             "west of home. Sella tends the torches there.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* vault() {
     return F("Search the Archive vault");
@@ -188,6 +187,7 @@ DIALOG_BEAT void boast();
 DIALOG_BEAT void dragon();
 DIALOG_BEAT void slime();
 DIALOG_BEAT void keep();
+DIALOG_BEAT void road_open();
 
 } // namespace beneath_stonehaven
 
@@ -600,6 +600,18 @@ DIALOG_BEAT void next();
 DIALOG_BEAT void archive();
 DIALOG_BEAT void oswin_after();
 DIALOG_BEAT void directions();
+DIALOG_BEAT constexpr char const PROGMEM* experiment_4() {
+    return F("Experiment 4. Made a candle burn underwater. Brother Matthias says we ought to "
+             "tell somebody about the pond.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* experiment_27() {
+    return F("Experiment 27. A summoned creature need not obey the person who summoned it. This "
+             "seems like an oversight.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* experiment_41() {
+    return F("Experiment 41. The others insist that I stop. I shall require a larger room.");
+}
+DIALOG_BEAT void gilbert();
 
 } // namespace fallen_brother
 
@@ -609,14 +621,13 @@ DIALOG_BEAT constexpr char const PROGMEM* title() {
     return F("The Fifth Seal");
 }
 DIALOG_BEAT constexpr char const PROGMEM* home() {
-    return F("I learned the fifth seal is under the old mine west of home. Sella tends the "
-             "torches and should be by the village lake. For a shorter way home, I can follow "
-             "the north road out of Stonehaven and help Tamsin build her bridge.");
+    return F("Sella tends the torches at the old mine west of home. I can ask around the village "
+             "or find her by the lake. Tamsin's building a shorter road home, north of "
+             "Stonehaven.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* home_bridge() {
-    return F("The fifth seal is under the old mine west of home. From Tamsin's bridge, I should "
-             "follow the road west and turn north at the fork. I can ask Sella about the mine "
-             "torches by the village lake.");
+    return F("From Tamsin's bridge I should go west and turn north at the fork. Sella tends the "
+             "mine torches. I'll ask by the village lake.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* lights() {
     return F("Sella told me there's a hidden stair behind the right-hand torch at the old mine "
@@ -643,6 +654,13 @@ DIALOG_BEAT void latch();
 DIALOG_BEAT void below();
 DIALOG_BEAT constexpr char const PROGMEM* stair() {
     return F("A narrow stair descends into the old workings. A cold draft stirs the lamp below.");
+}
+DIALOG_BEAT void willa_mine();
+DIALOG_BEAT void bram_mine();
+DIALOG_BEAT void left();
+DIALOG_BEAT void blue();
+DIALOG_BEAT constexpr char const PROGMEM* mine() {
+    return F("Ask Sella at the mine");
 }
 
 } // namespace fifth_seal
@@ -946,6 +964,9 @@ DIALOG_BEAT void report();
 DIALOG_BEAT void advice();
 DIALOG_BEAT void supplies_hint();
 DIALOG_BEAT void grateful();
+DIALOG_BEAT constexpr char const PROGMEM* table() {
+    return F("A plate's in pieces under the table. Half a loaf is gone, right through the cloth.");
+}
 
 } // namespace giant_rat
 
@@ -1009,8 +1030,8 @@ DIALOG_BEAT constexpr char const PROGMEM* chamber() {
              "tunnel to the seal.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* pack() {
-    return F("Malrec broke the last seal, and monsters ran up the rails toward home. I found the "
-             "key to Venlor, but I need to warn Bram at the village bridge first.");
+    return F("I stopped the spell, but Malrec forced the last crystal and tore the seal open. "
+             "The creatures are heading for home. I've got his key. I need to warn Bram.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* done() {
     return F("I warned Bram about the monsters, and he's ringing the alarm. Malrec escaped, but "
@@ -1038,8 +1059,8 @@ DIALOG_BEAT constexpr char const PROGMEM* warn() {
     return F("Warn Bram at the bridge");
 }
 DIALOG_BEAT constexpr char const PROGMEM* siding() {
-    return F("The rails lead into a stack of crates. I should set the switch before I release "
-             "the cart.");
+    return F("The cart's full of ore. If I let it go now, it'll run into the crates. I should "
+             "turn the switch.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* click() {
     return F("The rails snap into place. The cart now faces the barricade.");
@@ -1060,6 +1081,35 @@ DIALOG_BEAT void key();
 DIALOG_BEAT void escape();
 DIALOG_BEAT void alarm();
 DIALOG_BEAT void hurry();
+DIALOG_BEAT constexpr char const PROGMEM* meal() {
+    return F("A loaf cut down the middle. The knife's still in it. Somebody set out a second cup.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* braces() {
+    return F("The braces are on the far side. Whoever put this up shut themselves in with "
+             "whatever was down here.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* count() {
+    return F("We counted fourteen men going down.\nWe counted fifteen coming back.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* channels() {
+    return F("Malrec's feeding the seal through three crystals. I can reach the ones on either "
+             "side and the one above him. I need to turn off two.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* one_left() {
+    return F("One line's gone dark. I need to shut off one more crystal. The slimes can stop me "
+             "for a moment if they touch me.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* darken_two() {
+    return F("Darken any two crystals");
+}
+DIALOG_BEAT constexpr char const PROGMEM* darken_one() {
+    return F("Darken one more crystal");
+}
+DIALOG_BEAT void arrival();
+DIALOG_BEAT void lines();
+DIALOG_BEAT void rebuff();
+DIALOG_BEAT void first_success();
+DIALOG_BEAT void force();
 
 } // namespace hollow_mountain
 
@@ -1147,8 +1197,8 @@ DIALOG_BEAT constexpr char const PROGMEM* barn() {
     return F("I've cleared the lane. I should look for Rook behind the crates in the barn.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* bridge() {
-    return F("I got Rook to safety. More monsters are coming up the south road from the ruin. I "
-             "should meet Bram on the south bank and ask how we can protect the inn and the pond.");
+    return F("Rook's safe at the inn. Bram's on the south bank. I can ask him who's helping, "
+             "make preparations, or stand with him now.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* giant() {
     return F("We held the bridge, but a stone giant is coming up the road. I should patch "
@@ -1170,7 +1220,7 @@ DIALOG_BEAT constexpr char const PROGMEM* rescue() {
     return F("Find Rook in the barn");
 }
 DIALOG_BEAT constexpr char const PROGMEM* meet() {
-    return F("Meet Bram on the south bank");
+    return F("Speak to Bram about defense");
 }
 DIALOG_BEAT constexpr char const PROGMEM* stand() {
     return F("Return to Bram for the giant");
@@ -1188,9 +1238,7 @@ DIALOG_BEAT void safe();
 DIALOG_BEAT void thanks();
 DIALOG_BEAT void pledge();
 DIALOG_BEAT void inn_open();
-DIALOG_BEAT void inn_guarded();
 DIALOG_BEAT void pond_open();
-DIALOG_BEAT void pond_guarded();
 DIALOG_BEAT void duel();
 DIALOG_BEAT void relief();
 DIALOG_BEAT void smith_offer();
@@ -1213,6 +1261,22 @@ DIALOG_BEAT void held();
 DIALOG_BEAT void bank();
 DIALOG_BEAT void quiet();
 DIALOG_BEAT void notebook();
+DIALOG_BEAT void gathering();
+enum class TOPICS : uint8_t { STATUS, HELP, STAND, LEAVE, CANCEL = 255 };
+DIALOG_BEAT TOPICS topics();
+DIALOG_BEAT void all_here();
+DIALOG_BEAT void none_yet();
+DIALOG_BEAT void no_more();
+DIALOG_BEAT void always();
+DIALOG_BEAT void both_open();
+DIALOG_BEAT void inn_only();
+DIALOG_BEAT void pond_only();
+DIALOG_BEAT void both_held();
+DIALOG_BEAT void both_supplied();
+DIALOG_BEAT void east_help();
+DIALOG_BEAT void breath();
+DIALOG_BEAT void apology();
+DIALOG_BEAT void full_pack();
 
 } // namespace last_crossing
 
@@ -1401,6 +1465,11 @@ DIALOG_BEAT void chores();
 DIALOG_BEAT void complaint();
 DIALOG_BEAT void pie();
 DIALOG_BEAT void after();
+DIALOG_BEAT constexpr char const PROGMEM* drawing() {
+    return F("A faded drawing of a dragon, signed in two young hands. Malrec and Matthias. The "
+             "paper's worn through at the folds.");
+}
+DIALOG_BEAT void wings();
 
 } // namespace madness
 
@@ -1470,6 +1539,29 @@ DIALOG_BEAT void decline();
 DIALOG_BEAT void farewell();
 DIALOG_BEAT void rest();
 DIALOG_BEAT void rested();
+DIALOG_BEAT constexpr char const PROGMEM* log_first() {
+    return F("First watch. Two lights beyond the eastern wall.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* log_second() {
+    return F("Second watch. Another light. Something moving this time.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* log_third() {
+    return F("Third watch. There are three of them now. Going out to-");
+}
+DIALOG_BEAT void spear_request();
+DIALOG_BEAT void spear_reminder();
+DIALOG_BEAT constexpr char const PROGMEM* scuffed() {
+    return F("Something's been dragged through the grass beside the sign.");
+}
+DIALOG_BEAT void retrieved();
+DIALOG_BEAT void returned_spear();
+DIALOG_BEAT constexpr char const PROGMEM* summary_spear() {
+    return F("Garrick hurt his leg. He dropped his spear in the grass just east of the "
+             "watchtower sign. It'll help him walk.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_spear() {
+    return F("Search beside the tower sign");
+}
 
 } // namespace missing_watchman
 
@@ -1639,6 +1731,52 @@ DIALOG_BEAT void copies_arrive();
 DIALOG_BEAT void copies_read();
 DIALOG_BEAT void copies_charge();
 DIALOG_BEAT void anselm_after();
+DIALOG_BEAT void stone_hint();
+DIALOG_BEAT void stone_direction();
+DIALOG_BEAT void root_hint();
+enum class TRACE : uint8_t { TRACE, LEAVE, CANCEL = 255 };
+DIALOG_BEAT TRACE trace();
+DIALOG_BEAT void trace_result();
+DIALOG_BEAT void root_ready();
+DIALOG_BEAT void wet();
+enum class BRAKE : uint8_t { TURN, LEAVE, CANCEL = 255 };
+DIALOG_BEAT BRAKE brake();
+DIALOG_BEAT void diverted();
+DIALOG_BEAT void water_aside();
+DIALOG_BEAT void rub_quarry_first();
+DIALOG_BEAT void meadow_hint();
+DIALOG_BEAT void ash_west();
+DIALOG_BEAT void ash_east();
+DIALOG_BEAT void ash_real();
+enum class CHOOSE_RING : uint8_t { COPY, LEAVE, CANCEL = 255 };
+DIALOG_BEAT CHOOSE_RING choose_ring();
+DIALOG_BEAT void ash_only();
+DIALOG_BEAT void no_groove();
+DIALOG_BEAT constexpr char const PROGMEM* summary_copied() {
+    return F("All four rings break just to the right of the point. I should take the copies to "
+             "Edda at the Stonehaven Archive.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* survey() {
+    return F("Examine the meadow rings");
+}
+DIALOG_BEAT constexpr char const PROGMEM* trace_oak() {
+    return F("Trace the line at the oak");
+}
+DIALOG_BEAT constexpr char const PROGMEM* copy_oak() {
+    return F("Copy the mark by the oak");
+}
+DIALOG_BEAT constexpr char const PROGMEM* divert() {
+    return F("Divert the runoff");
+}
+DIALOG_BEAT constexpr char const PROGMEM* copy_quarry() {
+    return F("Copy the dry mark");
+}
+DIALOG_BEAT constexpr char const PROGMEM* push() {
+    return F("Push the loose stone north");
+}
+DIALOG_BEAT constexpr char const PROGMEM* copy_ruins() {
+    return F("Copy the mark at the ruin");
+}
 
 } // namespace rubbings
 
@@ -1809,6 +1947,7 @@ DIALOG_BEAT bool again();
 DIALOG_BEAT void full();
 DIALOG_BEAT void stay();
 DIALOG_BEAT void join();
+DIALOG_BEAT void postbag();
 
 } // namespace shorter_road
 
@@ -2031,8 +2170,8 @@ DIALOG_BEAT constexpr char const PROGMEM* title() {
     return F("Trouble Close to Home");
 }
 DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
-    return F("I drove off the creatures by the old mine and told Bram about the strange mark "
-             "they left.");
+    return F("I drove off the creatures by the old mine. I told Bram about the mark that flashed "
+             "in the clearing.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* summary_marking() {
     return F("There's a strange mark burned into the ground by the old mine. Bram should know.");
@@ -2057,6 +2196,10 @@ DIALOG_BEAT void report_rat();
 DIALOG_BEAT void waiting();
 DIALOG_BEAT void marking();
 DIALOG_BEAT void report();
+DIALOG_BEAT constexpr char const PROGMEM* spill() {
+    return F("The cart's on its side. There's a bite out of the wheel.");
+}
+DIALOG_BEAT void tracks();
 
 } // namespace trouble_close_to_home
 

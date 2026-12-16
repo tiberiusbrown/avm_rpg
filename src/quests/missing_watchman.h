@@ -22,6 +22,17 @@ void missing_watchman_garrick_arrived();
 // A rest on the cot in the watchtower, which heals the party.
 void missing_watchman_rest();
 
+inline constexpr uint8_t WATCH_HANDOFF = 16;
+
+inline bool spear_due() {
+    return game.get_flag(FLAG_WATCHMAN_STARTED) && game.get_flag(FLAG_GARRICK_FOUND) &&
+           game.get_flag(FLAG_TOWER_DEFEATED) && !game.get_flag(FLAG_GARRICK_LEADING);
+}
+
+inline bool returning_spear() {
+    return game.area == AREA_WATCHTOWER && game.transient_bits.get_flag(WATCH_HANDOFF);
+}
+
 template <> struct Quest<QUEST_MISSING_WATCHMAN> {
     static QUEST_STATUS status() {
         if(game.get_flag(FLAG_WATCHMAN_REPORTED))
@@ -42,6 +53,8 @@ template <> struct Quest<QUEST_MISSING_WATCHMAN> {
             return dialog::missing_watchman::summary_leading();
         if(!game.get_flag(FLAG_GARRICK_FOUND))
             return dialog::missing_watchman::summary_start();
+        if(spear_due() && !returning_spear())
+            return dialog::missing_watchman::summary_spear();
         if(game.get_flag(FLAG_TOWER_DEFEATED))
             return dialog::missing_watchman::summary_cleared();
         return dialog::missing_watchman::summary_pinned();
@@ -56,6 +69,8 @@ template <> struct Quest<QUEST_MISSING_WATCHMAN> {
             return dialog::missing_watchman::objective_follow();
         if(!game.get_flag(FLAG_GARRICK_FOUND))
             return dialog::missing_watchman::objective_find();
+        if(spear_due() && !returning_spear())
+            return dialog::missing_watchman::objective_spear();
         return game.get_flag(FLAG_TOWER_DEFEATED) ? dialog::missing_watchman::objective_tell()
                                                   : dialog::missing_watchman::objective_drive_off();
     }
@@ -69,6 +84,9 @@ template <> struct Quest<QUEST_MISSING_WATCHMAN> {
         // Garrick is met there.
         if(game.get_flag(FLAG_GARRICK_LEADING))
             return quest_actor_marker<positions::GarrickOutsideTower>(NPC_GARRICK, area, out);
+        if(spear_due() && !returning_spear())
+            return quest_fixed_marker<positions::WatchSpear>(area, out) ||
+                   quest_fixed_marker<positions::WatchtowerExit>(area, out);
         bool const found = game.get_flag(FLAG_GARRICK_FOUND);
         bool const cleared = game.get_flag(FLAG_TOWER_DEFEATED);
         if(found && !cleared)

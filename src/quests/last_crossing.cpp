@@ -18,6 +18,55 @@ RPG_NOINLINE void rook() {
     }
 }
 
+static bool relief_ready() {
+    return game.get_flag(enemy_defeated_flag_at(VOSS_DUEL_SPAWN));
+}
+
+RPG_NOINLINE static void status_report() {
+    using namespace dialog::last_crossing;
+    always();
+    bool smith = game.get_flag(FLAG_COLD_IRON_REPORTED);
+    bool rest = relief_ready();
+    if(!lanes() && !smith && !rest) {
+        none_yet();
+        return;
+    }
+    switch(lanes()) {
+        case 0: both_open(); break;
+        case 1: inn_only(); break;
+        case 2: pond_only(); break;
+        default: both_held(); break;
+    }
+    if(rest && smith)
+        both_supplied();
+    else if(rest)
+        relief();
+    else if(smith)
+        smith_ready();
+}
+
+RPG_NOINLINE static void leads() {
+    using namespace dialog::last_crossing;
+    bool east = game.get_flag(FLAG_BRIDGE_BUILT);
+    if(lanes() == 3 && relief_ready() && game.get_flag(FLAG_COLD_IRON_REPORTED)) {
+        if(east)
+            all_here();
+        else
+            no_more();
+    } else {
+        if(!game.get_flag(FLAG_MINE_QUEST_REPORTED))
+            inn_open();
+        if(!game.get_flag(FLAG_EXPLORER_REPORTED))
+            pond_open();
+        if(!relief_ready())
+            duel();
+        if(!game.get_flag(FLAG_COLD_IRON_REPORTED))
+            smith_offer();
+    }
+    if(!east)
+        east_help();
+}
+
 RPG_NOINLINE static bool ready_to_defend() {
     if(game.get_flag(FLAG_WAVE_HELD)) {
         if(game.get_flag(FLAG_BRIDGE_BUILT))
@@ -27,24 +76,21 @@ RPG_NOINLINE static bool ready_to_defend() {
         return dialog::last_crossing::ready();
     }
 
-    dialog::last_crossing::pledge();
-    if(game.get_flag(FLAG_MINE_QUEST_REPORTED))
-        dialog::last_crossing::inn_guarded();
-    else
-        dialog::last_crossing::inn_open();
-    if(game.get_flag(FLAG_EXPLORER_REPORTED))
-        dialog::last_crossing::pond_guarded();
-    else
-        dialog::last_crossing::pond_open();
-    if(game.get_flag(enemy_defeated_flag_at(VOSS_DUEL_SPAWN)))
-        dialog::last_crossing::relief();
-    else
-        dialog::last_crossing::duel();
-    if(game.get_flag(FLAG_COLD_IRON_REPORTED))
-        dialog::last_crossing::smith_ready();
-    else
-        dialog::last_crossing::smith_offer();
-    return dialog::last_crossing::defend();
+    using namespace dialog::last_crossing;
+    gathering();
+    for(;;) {
+        switch(topics()) {
+            case TOPICS::STATUS: status_report(); break;
+            case TOPICS::HELP: leads(); break;
+            case TOPICS::STAND:
+                if(defend())
+                    return true;
+                break;
+            case TOPICS::LEAVE:
+            case TOPICS::CANCEL:
+                return false;
+        }
+    }
 }
 
 RPG_NOINLINE void bram() {
@@ -66,24 +112,19 @@ RPG_NOINLINE void bram() {
 void wave_won() {
     dialog::last_crossing::rumble();
     if(game.get_flag(FLAG_COLD_IRON_REPORTED)) {
-        dialog::last_crossing::supplies();
+        if(supply_count(game.supplies, SUPPLY_POTION) + 2 > supply_limit(SUPPLY_POTION) ||
+           supply_count(game.supplies, SUPPLY_REVIVE) == supply_limit(SUPPLY_REVIVE))
+            dialog::last_crossing::full_pack();
+        else
+            dialog::last_crossing::supplies();
         supplies_add(game.supplies, SUPPLY_POTION, 1);
         supplies_add(game.supplies, SUPPLY_POTION, 1);
         supplies_add(game.supplies, SUPPLY_REVIVE, 1);
     }
-    if(game.get_flag(enemy_defeated_flag_at(VOSS_DUEL_SPAWN))) {
+    if(relief_ready()) {
         dialog::last_crossing::aid();
         party_rest(game.party);
     }
-}
-
-void giant_won() {
-    // Edda's post is already in view. Allow arrivals on the first world update
-    // after battle without resetting Bram or the other active villagers.
-    game.npcs.entering = 1;
-    if(!game.get_flag(FLAG_BRIDGE_BUILT))
-        dialog::last_crossing::late();
-    dialog::last_crossing::held();
 }
 
 RPG_NOINLINE void edda() {

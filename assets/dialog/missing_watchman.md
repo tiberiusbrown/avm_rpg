@@ -71,14 +71,13 @@ GARRICK: One of them clawed my leg. I couldn't get past them on my own. Thanks f
 GARRICK: The bat and the skeleton are still out there. You can use my cot if you need to rest before you go.
 
 ## cleared
-ALDEN: That's the last of them. I should tell Garrick it's safe to leave.
+ALDEN: That's the last of them. Now, where did Garrick say he dropped his spear?
 
 ## cleared_unmet
 ALDEN: Those creatures were circling the tower. I'd better check if anyone's inside.
 
 ## lead
-GARRICK: Thanks, Alden. I can manage the walk if we take it slowly. There's something I want to show you before we go back.
-
+GARRICK: There's something I want to show you before we go back.
 GARRICK: I saw those creatures appear out of thin air at a ruin east of here. Come with me.
 
 ## walking
@@ -137,3 +136,33 @@ ALDEN: I'll rest a bit on Garrick's cot.
 
 ## rested
 ALDEN: I feel better now.
+
+# log_first
+First watch. Two lights beyond the eastern wall.
+
+# log_second
+Second watch. Another light. Something moving this time.
+
+# log_third
+Third watch. There are three of them now. Going out to-
+
+## spear_request
+GARRICK: I dropped my spear by the sign outside. Once it's safe, would you fetch it? I could lean on it.
+
+## spear_reminder
+GARRICK: Have a look in the grass just east of the sign.
+
+# scuffed
+Something's been dragged through the grass beside the sign.
+
+## retrieved
+ALDEN: Here it is. I'll take it in to him.
+
+## returned_spear
+GARRICK: That's better. Give me a moment to get my feet under me.
+
+# summary_spear
+Garrick hurt his leg. He dropped his spear in the grass just east of the watchtower sign. It'll help him walk.
+
+# objective_spear
+Search beside the tower sign

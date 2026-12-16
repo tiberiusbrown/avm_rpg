@@ -1,7 +1,7 @@
 #pragma once
 
 #include "dialog.h"
-#include "map_positions.h"
+#include "logic/seal.h"
 #include "quests/quest_markers.h"
 
 void venlor_key();
@@ -23,6 +23,8 @@ template <> struct Quest<QUEST_HOLLOW_MOUNTAIN> {
             return dialog::hollow_mountain::done();
         if(game.get_flag(FLAG_VENLOR_KEY))
             return dialog::hollow_mountain::pack();
+        if(game.area == AREA_SEAL_CHAMBER)
+            return seal::dark() ? dialog::hollow_mountain::one_left() : dialog::hollow_mountain::channels();
         if(game.get_flag(FLAG_HOLLOW_SHORTCUT))
             return dialog::hollow_mountain::chamber();
         if(game.get_flag(FLAG_MINE_DRAINED))
@@ -38,6 +40,8 @@ template <> struct Quest<QUEST_HOLLOW_MOUNTAIN> {
             return nullptr;
         if(game.get_flag(FLAG_VENLOR_KEY))
             return dialog::hollow_mountain::warn();
+        if(game.area == AREA_SEAL_CHAMBER)
+            return seal::dark() ? dialog::hollow_mountain::darken_one() : dialog::hollow_mountain::darken_two();
         if(game.area != AREA_HOLLOW_MOUNTAIN && game.area != AREA_SEAL_CHAMBER)
             return dialog::hollow_mountain::stairs();
         if(game.get_flag(FLAG_HOLLOW_SHORTCUT))
@@ -56,6 +60,10 @@ template <> struct Quest<QUEST_HOLLOW_MOUNTAIN> {
             return false;
         if(game.get_flag(FLAG_VENLOR_KEY))
             return quest_actor_marker<BramBesideBridge>(NPC_BRAM, area, out);
+        if(area == AREA_SEAL_CHAMBER && game.area == area) {
+            out = seal::nearest();
+            return true;
+        }
         if(area != AREA_HOLLOW_MOUNTAIN)
             return quest_fixed_marker<MineTorch>(area, out);
         if(game.get_flag(FLAG_HOLLOW_SHORTCUT))

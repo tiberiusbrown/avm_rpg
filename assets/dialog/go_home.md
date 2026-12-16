@@ -23,7 +23,7 @@ Push the boulders aside
 Leave the clearing
 
 ## waking
-ALDEN: I must've slept longer than I meant to.
+ALDEN: Was that thunder?
 
 ## which_way
 ALDEN: I'd better head home.

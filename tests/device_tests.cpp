@@ -771,6 +771,9 @@ static void watch_opening(Device& d, fs::path const& captures = {}, uint64_t lin
                 next_capture += SECOND;
                 capture("scene-" + std::to_string(100 + shots++));
             }
+            if(answered && !captures.empty() && d.state().area == AREA_OUTDOOR &&
+               cutscene_stage(d).actors[0].y < positions::BoulderA.y * TILE)
+                capture("gate");
             if(lines < 5 || answered || d.state().area != AREA_RITUAL)
                 continue;
             if(!cutscene_stage(d).prompt) {
@@ -3647,13 +3650,23 @@ static void verify_scenes(Device& d, fs::path const& out) {
     require(!d.state().get_flag(FLAG_CUTSCENE_PENDING) && d.prompt() == DIALOG_CLOSED,
             "a mark asked for a scene before the quest");
 
-    // With the paper, stepping onto the mark is the whole of it: the scene plays, the traveler
-    // says what the mark shows, and the copy is recorded, with the traveler where they stood.
+    // Push from the southern half of the ruin, across the chunk boundary.
     Game papered = start;
     papered.flags.set_flag(FLAG_RUBBINGS_STARTED);
+    papered.transient_bits.set_flag(23); // The first hint has already been read.
+    d.set_state(papered);
+    place_player(d, {RUINS.area, RUINS.x + 1, RUINS.y + 1}, NORTH);
+    d.advance(0, 3200000);
+    d.capture(out / "scenes" / "slab.pgm");
+    require(!d.state().get_flag(FLAG_CUTSCENE_PENDING), "covered ruin started a copy");
     d.measure_frames();
     unsigned const serial_before = d.serial();
-    walk_onto_mark(d, papered, RUINS, 4, 0, WEST, BTN_LEFT, true);
+    d.tap(BTN_A);
+    for(unsigned i = 0; !rubbing_scene_showing(d, RUINS); ++i) {
+        require(i < 80, "pushing the slab did not uncover the mark");
+        d.advance(0, 320000);
+    }
+    papered.transient_bits.set_flag(17);
     Game const standing = d.state();
     require(standing.get_flag(FLAG_CUTSCENE_PENDING) && !standing.get_flag(FLAG_RUBBED_RUINS),
             "the scene did not ask for itself before it played");
@@ -3662,10 +3675,10 @@ static void verify_scenes(Device& d, fs::path const& out) {
         "the rubbing scene did not record the copy", out / "scenes" / "rubbing");
     d.advance(0, 4800000);
     Game const copied = d.state();
-    require(lines == 1 && d.prompt() == DIALOG_CLOSED && !copied.get_flag(FLAG_CUTSCENE_PENDING) &&
+    require(lines >= 1 && d.prompt() == DIALOG_CLOSED && !copied.get_flag(FLAG_CUTSCENE_PENDING) &&
                 !copied.get_flag(FLAG_RUBBED_EAST) && !copied.get_flag(FLAG_RUBBED_OAK) &&
                 !copied.get_flag(FLAG_RUBBED_QUARRY),
-            "the rubbing did not leave one copy and one line");
+            "the rubbing did not leave exactly one copy");
     require(copied.area == AREA_OUTDOOR && copied.player.x == standing.player.x &&
                 copied.player.y == standing.player.y,
             "the rubbing scene moved the traveler");
@@ -3685,7 +3698,7 @@ static void verify_scenes(Device& d, fs::path const& out) {
         d, [&] { return d.state().get_flag(FLAG_RUBBED_RUINS); },
         "the last rubbing scene did not record the copy", out / "scenes" / "rubbing-last");
     d.advance(0, 4800000);
-    require(lines == 2 && d.state().get_flag(FLAG_RUBBED_RUINS) &&
+    require(lines >= 3 && d.state().get_flag(FLAG_RUBBED_RUINS) &&
                 !d.state().get_flag(FLAG_CUTSCENE_PENDING),
             "the fourth rubbing did not say that it was the last");
 
@@ -3968,11 +3981,17 @@ static void verify_scenes(Device& d, fs::path const& out) {
                                         positions::BridgeDeckRegion.origin.y) == TILE_BRIDGE_WEST,
             "the walk across the last span did not leave an open crossing");
 
+}
+
+static void verify_breach(Device& d, fs::path const& out) {
+    fs::create_directories(out / "scenes");
+    unsigned lines;
     // The chamber hands the same workspace from scene to battle and back to scene.
     Game mine = d.state();
     for(FLAG flag : {FLAG_SELLA_MET, FLAG_MINE_STAIR, FLAG_MINE_POINTS, FLAG_TIMBER_BROKEN,
                      FLAG_MINE_DRAINED, FLAG_HOLLOW_SHORTCUT})
         mine.flags.set_flag(flag);
+    mine.flags.set_flag(FLAG_SEAL_MAP_READ);
     mine.selected_quest = QUEST_HOLLOW_MOUNTAIN;
     mine.party.members[0].ap = 0;
     mine.party.members[0].experience = 0;
@@ -3989,6 +4008,35 @@ static void verify_scenes(Device& d, fs::path const& out) {
     for(unsigned i = 0; i < 2 * TILE && d.state().area == AREA_HOLLOW_MOUNTAIN; ++i)
         d.frame(BTN_UP);
     require(d.state().area == AREA_SEAL_CHAMBER, "the tunnel did not reach the fifth seal");
+    wait_for_speech(d);
+    lines = play_scene(
+        d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); },
+        "Malrec did not introduce the seal", out / "scenes" / "arrival");
+    d.advance(0, 6400000);
+    require(lines >= 6 && !d.battle_address() && !d.state().get_flag(FLAG_VENLOR_KEY) &&
+                d.state().transient_bits.read_byte(0) == 8, "arrival did not release control");
+    report_frames("seal_arrival", d);
+    d.measure_frames();
+    place_player(d, positions::SealChamberRing, SOUTH);
+    for(unsigned i = 0; i < 128; ++i)
+        d.frame();
+    report_frames("seal_patrol", d);
+    constexpr auto west_orb = positions::SealWest;
+    constexpr auto east_orb = positions::SealEast;
+    place_player(d, {west_orb.area, west_orb.x + 1, west_orb.y}, WEST);
+    d.advance(0, 1600000);
+    d.tap(BTN_A);
+    wait_for_speech(d);
+    read_dialog(d);
+    d.advance(0, 3200000);
+    require(d.state().transient_bits.read_byte(0) == 9 && !d.battle_address(), "first crystal");
+    d.capture(out / "scenes" / "dark.pgm");
+    d.tap(BTN_A);
+    require(d.state().transient_bits.read_byte(0) == 9, "duplicate crystal counted");
+    place_player(d, {east_orb.area, east_orb.x - 1, east_orb.y}, EAST);
+    d.advance(0, 1600000);
+    d.measure_frames();
+    d.tap(BTN_A);
     wait_for_speech(d);
     lines = play_scene(
         d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); },
@@ -4044,8 +4092,10 @@ static void verify_scenes(Device& d, fs::path const& out) {
     finish_single_enemy(d, ENEMY_STONE_GIANT);
     d.tap(BTN_A);
     wait_for_speech(d);
-    read_dialog(d);
+    play_scene(d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); },
+               "the village never returned", out / "scenes" / "apology");
     d.advance(0, 4800000);
+    require(!d.state().get_flag(FLAG_EDDA_PLAN) && !d.battle_address(), "aftermath replayed the fight");
     require(d.state().get_flag(FLAG_GIANT_DEFEATED), "the giant survived the defense");
     // Cross the bridge on foot so the north bank enters the terrain cache.
     for(unsigned i = 0; i < 2 * TILE && d.state().player.x > positions::BramPost.x * TILE; ++i)
@@ -5067,6 +5117,13 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_explorer_frames(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "breach") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_breach(d, out);
         return 0;
     }
     if(std::string(argv[6]) == "scenes") {

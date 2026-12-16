@@ -67,6 +67,15 @@ using VenlorEnemies =
                         RESPAWN_NEVER, madness::Summons>>;
 
 namespace handler_impl {
+
+template <TilePos POS> void private_drawing(Dialog<POS>) {
+    if(player_just_interacted<POS>()) {
+        dialog_show(dialog::madness::drawing());
+        if(party_contains(NPC_MATTHIAS))
+            dialog::madness::wings();
+    }
+}
+
 template <> struct AreaPassages<AREA_VENLOR> {
     static constexpr Passage TABLE[] = {{positions::VenlorDoor, positions::VenlorExit, -1}};
 };

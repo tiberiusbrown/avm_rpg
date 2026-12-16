@@ -59,6 +59,18 @@ template <TilePos POS> void mine_cart(Tiles<POS>) {
     mine::show_cart();
 }
 
+template <TilePos POS> void mine_evidence(Dialog<POS>) {
+    if(!game.transient_bits.read_byte(0) && player_just_interacted<POS>())
+        dialog_show(POS == positions::HollowMeal ? dialog::hollow_mountain::meal()
+                                                : dialog::hollow_mountain::count());
+}
+
+template <TilePos POS> void mine_timber(Dialog<POS>) {
+    if(!game.get_flag(FLAG_TIMBER_BROKEN) && !game.transient_bits.read_byte(0) &&
+       player_just_interacted<POS>())
+        dialog_show(dialog::hollow_mountain::braces());
+}
+
 template <TilePos POS> void mine_timber(Tiles<POS>) {
     if(game.get_flag(FLAG_TIMBER_BROKEN))
         set_tile<POS>(CAVE_TILE_RAIL_HORIZONTAL);

@@ -31,6 +31,7 @@ WATCH_FRACTION = 0.8
 # The device scenarios as (guest, package variant, scenario), the longest first. `boot` is the one
 # scenario that watches the opening cutscene; the others start past it.
 CASES = [
+    ("rpg_qa", "", "breach"),  # Playable seal, defense, and finale.
     ("rpg_qa", "", "scenes"),  # Story cutscenes and boss transitions.
     ("rpg_qa", "", "battle-classes"),  # Battle entry and every attack animation.
     ("rpg_qa", "", "battle"),  # Victory, the battle menu, Game Over, Load and New Game.

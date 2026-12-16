@@ -38,10 +38,19 @@ constexpr TilePos rubbing_mark(uint8_t site) {
     }
 }
 
-// A traveler who has the paper and steps onto a mark asks for the rubbing's scene. The map's
-// handlers ask (logic/area_marks.h); the scene is CUTSCENE_RUBBING.
-//
-// The mark that the traveler stands on, or beside: the nearest of the four.
+inline constexpr uint8_t STONE_SHIFTED = 17, OAK_TRACED = 18, WATER_DIVERTED = 19, MARK_HINT = 20;
+
+// EAST is identified by the confirmation itself. The physical sites retain
+// their preparation for this outdoor visit only.
+inline bool rubbing_ready(uint8_t site) {
+    return game.area == AREA_OUTDOOR && site != RUBBING_EAST &&
+           game.transient_bits.get_flag(site == RUBBING_OAK ? OAK_TRACED :
+                                        site == RUBBING_QUARRY ? WATER_DIVERTED : STONE_SHIFTED);
+}
+
+bool rubbing_available(uint8_t site);
+bool rubbing_eligible(uint8_t site);
+// RUBBING_SITES when no eligible footprint owns the request.
 uint8_t rubbings_site_here();
 // The scene at that mark is over: the mark is copied.
 void rubbings_copied_here();
@@ -71,33 +80,13 @@ template <> struct Quest<QUEST_RUBBINGS> {
             return dialog::rubbings::summary_done();
         if(game.get_flag(FLAG_RUBBINGS_SHOWN))
             return dialog::rubbings::summary_shown();
+        if(rubbings_all_copied())
+            return dialog::rubbings::summary_copied();
         return dialog::rubbings::summary_start();
     }
 
-    static char const PROGMEM* objective() {
-        if(status() != QUEST_ACTIVE)
-            return nullptr;
-        if(game.get_flag(FLAG_RUBBINGS_SHOWN))
-            return dialog::rubbings::objective_anselm();
-        return rubbings_all_copied() ? dialog::rubbings::objective_edda()
-                                     : dialog::rubbings::objective_copy();
-    }
-
-    // The marker names the nearest mark that is still to copy, nearest to Stonehaven first, then
-    // Edda once all four are copied, and Anselm at his desk once she has read them.
-    static bool marker(uint8_t area, TilePos& out) {
-        if(game.get_flag(FLAG_RUBBINGS_SHOWN))
-            return quest_actor_marker<positions::AnselmDesk>(NPC_ANSELM, area, out);
-        if(!rubbed(RUBBING_EAST))
-            return quest_fixed_marker<positions::EastMark>(area, out);
-        if(!rubbed(RUBBING_OAK))
-            return quest_fixed_marker<positions::OakMark>(area, out);
-        if(!rubbed(RUBBING_QUARRY))
-            return quest_fixed_marker<positions::QuarryMark>(area, out);
-        if(!rubbed(RUBBING_RUINS))
-            return quest_fixed_marker<positions::RuinsMark>(area, out);
-        return quest_actor_marker<positions::EddaTable>(NPC_EDDA, area, out);
-    }
+    static char const PROGMEM* objective();
+    static bool marker(uint8_t area, TilePos& out);
 
     static void start() {
         game.set_flag(FLAG_RUBBINGS_STARTED);

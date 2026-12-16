@@ -32,6 +32,9 @@ template <> inline constexpr TilePos AREA_EXIT<AREA_MALREC_CELLAR> = positions::
 
 template <> struct AreaMessages<AREA_MALREC_CELLAR> {
     static constexpr Message TABLE[] = {
+        {positions::CellarPondNote, dialog::fallen_brother::experiment_4()},
+        {positions::CellarCageNote, dialog::fallen_brother::experiment_27()},
+        {positions::CellarRoomNote, dialog::fallen_brother::experiment_41()},
         {positions::MalrecCellarNotes, dialog::fallen_brother::notes()},
     };
 };

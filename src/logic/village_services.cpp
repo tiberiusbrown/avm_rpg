@@ -138,7 +138,7 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
         case NPC_ROOK:
             if(game.get_flag(FLAG_BRAM_WARNED))
                 crossing::rook();
-            else if(game.get_flag(FLAG_SEAL_MAP_READ))
+            else if(game.get_flag(FLAG_SEAL_MAP_READ) && !game.get_flag(FLAG_MINE_STAIR))
                 dialog::fifth_seal::rook();
             else if(game.get_flag(FLAG_TROUBLE_REPORTED))
                 dialog::village::rook_relieved();
@@ -148,8 +148,12 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
                 dialog::village::rook();
             break;
         case NPC_WILLA:
-            if(game.get_flag(FLAG_SEAL_MAP_READ))
-                dialog::fifth_seal::willa();
+            if(game.get_flag(FLAG_SEAL_MAP_READ) && !game.get_flag(FLAG_MINE_STAIR)) {
+                if(game.get_flag(FLAG_SELLA_MET))
+                    dialog::fifth_seal::willa_mine();
+                else
+                    dialog::fifth_seal::willa();
+            }
             else if(game.get_flag(FLAG_TROUBLE_STARTED) && !game.get_flag(FLAG_CLEARING_DEFEATED))
                 dialog::village::willa_creatures();
             else
@@ -228,7 +232,10 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
                 dialog::abbey::odo();
             break;
         case NPC_GILBERT:
-            dialog::abbey::gilbert();
+            if(game.get_flag(FLAG_FALLEN_OSWIN) && !game.get_flag(FLAG_FALLEN_REPORTED))
+                dialog::fallen_brother::gilbert();
+            else
+                dialog::abbey::gilbert();
             break;
         case NPC_HUGH:
             dialog::abbey::hugh();

@@ -2,6 +2,7 @@
 #define LOGIC_AREA_VILLAGE_H
 
 #include "dialog.h"
+#include "encounter.h"
 #include "enemy_spawn.h"
 #include "inscription_shrine.h"
 #include "npc_content.h"
@@ -162,6 +163,10 @@ template <> struct NpcContent<NPC_BRAM> {
             crossing::bram();
         else if(game.get_flag(FLAG_VENLOR_KEY))
             warn_bram();
+        else if(game.get_flag(FLAG_SEAL_MAP_READ) && !game.get_flag(FLAG_MINE_STAIR) &&
+                (!game.get_flag(FLAG_RAT_REPORTED) || game.get_flag(FLAG_TROUBLE_REPORTED)) &&
+                (!game.get_flag(FLAG_WATCHMAN_STARTED) || game.get_flag(FLAG_WATCHMAN_REPORTED)))
+            dialog::fifth_seal::bram_mine();
         else
             story_talk(NPC_BRAM);
     }
@@ -533,6 +538,54 @@ consteval TilePos house_front(TilePos exit) {
             return {link.door.area, link.door.x, (uint8_t)(link.door.y + 1)};
     house_link_missing();
     return exit;
+}
+
+inline constexpr uint8_t RAT_HEARD = 16, TRACKS_NOTICED = 16;
+
+template <TilePos POS> void rat_table(Dialog<POS>) {
+    if(game.get_flag(FLAG_RAT_ACCEPTED) && !game.get_flag(FLAG_RAT_DEFEATED) &&
+       player_just_interacted<POS>())
+        dialog_show(dialog::giant_rat::table());
+}
+
+template <TilePos POS> void rat_hall(Dialog<POS>) {
+    if(frame_simulating && game.get_flag(FLAG_RAT_ACCEPTED) && !game.get_flag(FLAG_RAT_SIGHTED) &&
+       !game.get_flag(FLAG_RAT_DEFEATED) && game.player_is_on_tile(POS) &&
+       !game.transient_bits.get_flag(RAT_HEARD)) {
+        game.transient_bits.set_flag(RAT_HEARD);
+        sfx_play(SFX_SCRAPE_OPEN, SFX_SCRAPE_CLOSE);
+    }
+}
+
+inline bool searching_clearing() {
+    return game.get_flag(FLAG_TROUBLE_STARTED) && !game.get_flag(FLAG_CLEARING_DEFEATED);
+}
+
+template <TilePos POS> void mine_spill(Dialog<POS>) {
+    if(searching_clearing() && player_just_interacted<POS>()) {
+        game.transient_bits.set_flag(TRACKS_NOTICED);
+        dialog_show(dialog::trouble_close_to_home::spill());
+    }
+}
+
+template <TilePos POS> void mine_trail(Tiles<POS>) {
+    if(searching_clearing()) {
+        set_overlay({POS.area, POS.x + 1, POS.y}, OVERLAY_WHEEL_RUT);
+        set_overlay(POS, OVERLAY_CAMP_FOOTPRINTS);
+        set_overlay({POS.area, POS.x - 2, POS.y - 1}, OVERLAY_CAMP_FOOTPRINTS);
+        set_overlay({POS.area, POS.x - 4, POS.y - 1}, OVERLAY_CAMP_FOOTPRINTS);
+    }
+}
+
+template <TilePos POS> void mine_trail(Dialog<POS>) {
+    if(!frame_simulating || !searching_clearing() || encounter_pending())
+        return;
+    if(player_just_interacted<POS>() ||
+       (!game.transient_bits.get_flag(TRACKS_NOTICED) && !(frame_pressed & BTN_A) &&
+        game.player_is_in_region(positions::MineTrailSightRegion))) {
+        game.transient_bits.set_flag(TRACKS_NOTICED);
+        dialog::trouble_close_to_home::tracks();
+    }
 }
 
 // The mark that the creatures by the old mine came through shows once they have come. It lies on

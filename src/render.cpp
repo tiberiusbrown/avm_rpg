@@ -13,6 +13,7 @@
 #include "shop_ui.h"
 #include "quest.h"
 #include "quest_arrow.h"
+#include "logic/seal.h"
 #include "quests/serpent_ford.h"
 #include "title.h"
 #include "world_assets.h"
@@ -554,8 +555,31 @@ RPG_NOINLINE static void draw_idol(Camera c, TilePos at, FLAG turns) {
     avm_draw_filled_rect_white(x + 2, y + 13, 12, 2);
 }
 
+RPG_NOINLINE static void draw_projections(Camera c) {
+    if(!seal::live())
+        return;
+    for(uint8_t lane = 0; lane < 2; ++lane) {
+        Actor slime = seal::projection(seal::phase(), lane);
+        int16_t x = slime.x - c.x, y = slime.y - c.y;
+        if(x > -TILE && x < 128 && y > -TILE && y < 64)
+            avm_draw_plus_mask(x, y, actor_frame(slime, 22, game.ticks));
+    }
+    if(seal::interference())
+        avm_draw_sprite_plus_mask(game.player.x - c.x, game.player.y - c.y + 6,
+                                  overlay_phase_sprites(tile_phase(game.ticks)), OVERLAY_WAVE_OMEN);
+}
+
 RPG_NOINLINE static void draw_actors(Camera c) {
     avm_set_sprite(ACTOR_SPRITES);
+    if(game.area == AREA_SEAL_CHAMBER)
+        draw_projections(c);
+    if(game.area == AREA_OUTDOOR && game.get_flag(FLAG_TROUBLE_STARTED) &&
+       !game.get_flag(FLAG_TROUBLE_REPORTED)) {
+        constexpr auto cart = positions::MineSpill;
+        int16_t x = cart.x * TILE - c.x, y = cart.y * TILE - c.y;
+        if(x > -TILE && x < 128 && y > -TILE && y < 64)
+            avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_WORLD, 0), TILE_MINECART_TIPPED);
+    }
     if(game.area == AREA_VENLOR) {
         draw_idol(c, positions::WestIdol, FLAG_WEST_IDOL);
         draw_idol(c, positions::EastIdol, FLAG_EAST_IDOL);

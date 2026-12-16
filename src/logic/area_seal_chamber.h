@@ -1,5 +1,8 @@
 #pragma once
 
+#include "logic/seal.h"
+#include "encounter.h"
+#include "overlay.h"
 #include "enemy_spawn.h"
 #include "mechanisms.h"
 
@@ -39,13 +42,34 @@ template <TilePos POS> void seal_door(Gameplay<POS> tag) {
 }
 
 template <TilePos POS> void seal_exit(Gameplay<POS> tag) {
-    // Revealing the world between the meeting and the fight must not queue it again.
-    if(!frame_simulating)
-        return;
-    if(!game.get_flag(FLAG_VENLOR_KEY))
-        game.set_flag(FLAG_CUTSCENE_PENDING);
-    else
+    if(frame_simulating && !game.get_flag(FLAG_CUTSCENE_PENDING) && !encounter_pending())
         take_passage(tag);
+}
+
+template <TilePos POS> consteval uint8_t crystal_bit() {
+    static_assert(POS == positions::SealWest || POS == positions::SealNorth || POS == positions::SealEast);
+    return POS == positions::SealWest ? 1 : POS == positions::SealNorth ? 2 : 4;
+}
+
+template <TilePos POS> void seal_crystal(Tiles<POS>) {
+    constexpr auto bit = crystal_bit<POS>();
+    if(game.get_flag(FLAG_VENLOR_KEY) || (seal::dark() & bit)) {
+        set_tile<POS>(DUNGEON_TILE_ORB_DARK);
+        return;
+    }
+    constexpr auto beam = seal::stance(bit);
+    set_overlay(beam, bit == 2 ? OVERLAY_BEAM_VERTICAL : OVERLAY_BEAM_HORIZONTAL);
+    if constexpr(bit != 2)
+        set_overlay({POS.area, (uint8_t)(beam.x + (bit == 1 ? 1 : -1)), POS.y},
+                    bit == 1 ? OVERLAY_BEAM_IMPACT_WEST : OVERLAY_BEAM_IMPACT_EAST);
+    else
+        set_overlay(positions::SealChamberMalrec, OVERLAY_BEAM_IMPACT_NORTH);
+}
+
+template <TilePos POS> void seal_crystal(Dialog<POS>) {
+    if(frame_simulating && seal::live() && !game.get_flag(FLAG_CUTSCENE_PENDING) &&
+       !encounter_pending() && player_just_interacted<POS>())
+        seal::operate(crystal_bit<POS>());
 }
 
 } // namespace handler_impl

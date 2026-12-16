@@ -17,10 +17,10 @@ I found a receipt in the empty case. Iven moved the map to the cellar under the 
 Iven gave me the cellar key. The door is behind the armory counter in the Keep's east wing. The map is in the storeroom past the gates and floor spikes.
 
 # carrying
-I found the map intact in the storeroom. I should bring it back to Edda at the Archive.
+The lower corner of the map has washed away. I can still make out a lake and two torches. I should show Edda what's left.
 
 # done
-I learned the fifth seal is under the clearing by the old mine near home. Malrec has already tried to reach it. Edda pointed me toward Tamsin's bridge works north of Stonehaven.
+I recognized the lake on the damaged map. The fifth seal lies under the old mine west of home. Sella tends the torches there.
 
 # vault
 Search the Archive vault
@@ -110,25 +110,21 @@ ALDEN: I can slide this under the gate when the bars lift.
 ALDEN: I'd better clear the storeroom before I open the case.
 
 ## dry
-ALDEN: Here's the map. It's dry, and I can still read the ink.
+ALDEN: It's dry now, but the ink's run. Half the road disappears into a stain.
 
 ## reading
-EDDA: Hold down that corner, would you? The map puts the fifth seal under a clearing by a small lake. See the two torches at this old mine?
-
-ALDEN: That's just west of my village. I saw a burn outside that mine.
-
-EDDA: The seal is deep below the clearing. If he's already tried from the surface, he'll be looking for another way in.
-
-ALDEN: Sella tends those torches. She taught Bram to stand watch. If there's a way down, she'll know it.
-
-EDDA: Then go and find her. You may still get there first.
+EDDA: The village name's gone. So is half the road.
+ALDEN: Let me see that.
+EDDA: There's a lake, two torches, and what's left of a mine entrance. Do you recognize it?
+ALDEN: I used to fish in that lake.
+ALDEN: That's the old mine west of home. Sella still lights those torches.
+EDDA: The fifth seal is deep under the clearing. If Malrec's tried the surface, he'll be looking for a way down.
+ALDEN: Sella trained Bram. She'll know how to get in.
+EDDA: Go and find her. You may still get there first.
 
 ## road
+EDDA: There's a shorter way home if Tamsin can get you across.
 EDDA: Take the north road out of Stonehaven, cross the river, and follow the bend west to the bridge works.
-
-ALDEN: That puts me across the river from the village, doesn't it?
-
-EDDA: Yes. Tamsin's building a crossing there. Ask her if she can get you across.
 
 ## boast
 HOODED_FIGURE: Four seals broken! One more, and I shall have enough monsters to conquer the world!
@@ -141,3 +137,6 @@ HOODED_FIGURE: I am beginning to dislike you.
 
 ## keep
 EDDA: If you have Iven's key, look behind the armory counter in the Keep's east wing.
+
+## road_open
+EDDA: Tamsin's crossing is open now. Take the north road and follow the bend west.

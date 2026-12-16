@@ -2,7 +2,7 @@
 Trouble Close to Home
 
 # summary_done
-I drove off the creatures by the old mine and told Bram about the strange mark they left.
+I drove off the creatures by the old mine. I told Bram about the mark that flashed in the clearing.
 
 # summary_marking
 There's a strange mark burned into the ground by the old mine. Bram should know.
@@ -36,10 +36,16 @@ BRAM: Follow the path south of the lake to the old mine in the southwest clearin
 
 ## marking
 ALDEN: Did that mark just flash?
-
 ALDEN: I'd better tell Bram what I saw.
 
 ## report
 ALDEN: There was a giant bat and another giant rat by the mine. I drove them off, then found a mark burned into the ground. It flashed when I got close.
 
 BRAM: I've never heard of anything like that. I'm glad you made it back. Here, take this.
+
+# spill
+The cart's on its side. There's a bite out of the wheel.
+
+## tracks
+ALDEN: Their tracks start here.
+ALDEN: How did they get here without leaving any on the way in?

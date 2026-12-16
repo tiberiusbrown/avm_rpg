@@ -21,6 +21,8 @@ constexpr uint8_t ALDEN = 0, ALDEN_ROW = 0;
 // The charcoal goes back and forth, and each stroke scrapes.
 constexpr uint8_t STROKES = 6, STROKE_FRAMES = 14;
 
+bool last_to_copy(uint8_t site);
+
 // What the traveler says of the mark at `site`, before taking the rubbing.
 RPG_NOINLINE void remark(uint8_t site) {
     switch(site) {
@@ -31,7 +33,10 @@ RPG_NOINLINE void remark(uint8_t site) {
             dialog::rubbings::rub_oak();
             break;
         case RUBBING_QUARRY:
-            dialog::rubbings::rub_quarry();
+            if(last_to_copy(site) || !(rubbed(RUBBING_EAST) || rubbed(RUBBING_OAK) || rubbed(RUBBING_RUINS)))
+                dialog::rubbings::rub_quarry_first();
+            else
+                dialog::rubbings::rub_quarry();
             break;
         default:
             dialog::rubbings::rub_ruins();

@@ -603,7 +603,10 @@ enum CUTSCENE : uint8_t {
     CUTSCENE_HOUR_FIGHT,    // The wall of clocks is shaken, and the imp and its cousin fall out.
     CUTSCENE_HOUR_RESTORED, // The hour is out: Hesper finishes her word and the oven starts.
     CUTSCENE_SHIP, // Fog closes in on the headland shore, and a ghost captain's crew comes out.
-    CUTSCENE_SHIP_FAREWELL // The crew trudges into the mist, and the captain tips his hat.
+    CUTSCENE_SHIP_FAREWELL,
+    CUTSCENE_RAT_DOOR,
+    CUTSCENE_SEAL_ARRIVAL,
+    CUTSCENE_CROSSING_AFTER
 };
 // The cutscene that must play before exploration goes on, or CUTSCENE_NONE. It is asked after a
 // title screen or a load, while the screen is black, and after each exploration frame.

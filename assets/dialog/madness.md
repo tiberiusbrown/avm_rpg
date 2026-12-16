@@ -220,3 +220,11 @@ ELIZA: About this big. I made you a pie.
 
 ## after
 ELIZA: You can have another slice if you promise to sit down to eat it this time.
+
+# drawing
+A faded drawing of a dragon, signed in two young hands. Malrec and Matthias. The paper's worn through at the folds.
+
+## wings
+MATTHIAS: I drew the wings.
+ALDEN: You did?
+MATTHIAS: He could never get them quite right.

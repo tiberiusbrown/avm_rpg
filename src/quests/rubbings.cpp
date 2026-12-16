@@ -67,25 +67,84 @@ RPG_NOINLINE bool rubbings_talk(NPC_ID id) {
     return false;
 }
 
-// The mark that the traveler stands on or beside is the nearest of the four, which are far apart.
-RPG_NOINLINE uint8_t rubbings_site_here() {
-    uint8_t x = (uint8_t)((game.player.x + FOOT_CENTER_X) >> TILE_SHIFT),
-            y = (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT);
-    uint8_t nearest = RUBBING_EAST;
-    uint16_t nearest_distance = UINT16_MAX;
-    for(uint8_t site = 0; site < RUBBING_SITES; ++site) {
-        TilePos mark = rubbing_mark(site);
-        uint16_t distance = (uint16_t)((x > mark.x ? x - mark.x : mark.x - x) +
-                                       (y > mark.y ? y - mark.y : mark.y - y));
-        if(distance < nearest_distance) {
-            nearest = site;
-            nearest_distance = distance;
-        }
-    }
-    return nearest;
+bool rubbing_available(uint8_t site) {
+    return game.area == AREA_OUTDOOR && game.get_flag(FLAG_RUBBINGS_STARTED) && !rubbed(site) &&
+           !(site == RUBBING_RUINS && game.get_flag(FLAG_GARRICK_AT_RUINS) &&
+             !game.get_flag(FLAG_RUINS_SEEN) && npc_find(NPC_GARRICK));
 }
 
-// The copy is made in the scene; the paper keeps it. A scene that was skipped is made as well.
+bool rubbing_eligible(uint8_t site) {
+    return rubbing_available(site) && (site == RUBBING_EAST || rubbing_ready(site)) &&
+           game.player_is_in_region({rubbing_mark(site), 2, 2});
+}
+
+RPG_NOINLINE uint8_t rubbings_site_here() {
+    for(uint8_t site = 0; site < RUBBING_SITES; ++site)
+        if(rubbing_eligible(site))
+            return site;
+    return RUBBING_SITES;
+}
+
 RPG_NOINLINE void rubbings_copied_here() {
-    game.set_flag((FLAG)(FLAG_RUBBED_EAST + rubbings_site_here()));
+    uint8_t site = rubbings_site_here();
+    if(site < RUBBING_SITES)
+        game.set_flag((FLAG)(FLAG_RUBBED_EAST + site));
+}
+
+// Local guidance takes priority. Far away the map points to the first
+// unfinished task, while the Journal still names all four places.
+static uint8_t target(bool local_only) {
+    uint8_t first = RUBBING_SITES;
+    for(uint8_t site = 0; site < RUBBING_SITES; ++site) {
+        if(rubbed(site))
+            continue;
+        if(first == RUBBING_SITES)
+            first = site;
+        TilePos mark = rubbing_mark(site);
+        bool wide = site < RUBBING_QUARRY;
+        TileRegion box{{mark.area, (uint8_t)(mark.x - (wide ? 4 : 3)), (uint8_t)(mark.y - 3)},
+                       (uint8_t)(site == RUBBING_EAST ? 10 : wide ? 8 : 9), (uint8_t)(wide ? 8 : 7)};
+        if(game.player_is_in_region(box))
+            return site;
+    }
+    return local_only ? (uint8_t)RUBBING_SITES : first;
+}
+
+char const PROGMEM* Quest<QUEST_RUBBINGS>::objective() {
+    using namespace dialog::rubbings;
+    if(status() != QUEST_ACTIVE)
+        return nullptr;
+    if(game.get_flag(FLAG_RUBBINGS_SHOWN))
+        return objective_anselm();
+    if(rubbings_all_copied())
+        return objective_edda();
+    switch(target(true)) {
+        case RUBBING_EAST: return survey();
+        case RUBBING_OAK: return rubbing_ready(RUBBING_OAK) ? copy_oak() : trace_oak();
+        case RUBBING_QUARRY: return rubbing_ready(RUBBING_QUARRY) ? copy_quarry() : divert();
+        case RUBBING_RUINS: return rubbing_ready(RUBBING_RUINS) ? copy_ruins() : push();
+        default: return objective_copy();
+    }
+}
+
+bool Quest<QUEST_RUBBINGS>::marker(uint8_t area, TilePos& out) {
+    using namespace positions;
+    if(game.get_flag(FLAG_RUBBINGS_SHOWN))
+        return quest_actor_marker<AnselmDesk>(NPC_ANSELM, area, out);
+    uint8_t site = target(false);
+    if(site == RUBBING_SITES)
+        return quest_actor_marker<EddaTable>(NPC_EDDA, area, out);
+    if(area != AREA_OUTDOOR)
+        return false;
+    if(rubbing_ready(site))
+        out = rubbing_mark(site);
+    else if(site == RUBBING_EAST)
+        return quest_fixed_marker<MeadowSurvey>(area, out);
+    else if(site == RUBBING_OAK)
+        return quest_fixed_marker<OakOldCut>(area, out);
+    else if(site == RUBBING_QUARRY)
+        return quest_fixed_marker<QuarryBrake>(area, out);
+    else
+        out = {RuinsMark.area, RuinsMark.x + 1, RuinsMark.y};
+    return true;
 }

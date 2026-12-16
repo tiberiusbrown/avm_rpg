@@ -58,6 +58,12 @@ using BridgeEnemies =
 
 namespace handler_impl {
 
+template <TilePos POS> void mine_warning(Dialog<POS>) {
+    if(game.get_flag(FLAG_SEAL_MAP_READ) && !game.get_flag(FLAG_MINE_STAIR) &&
+       player_just_interacted<POS>())
+        dialog::fifth_seal::left();
+}
+
 template <TilePos POS> void mine_torch(Gameplay<POS>) {
     if(game.get_flag(FLAG_MINE_STAIR) &&
        (player_is_walking_onto<POS>() || player_just_interacted<POS>()))

@@ -16,6 +16,10 @@ inline constexpr uint8_t BOAT_ROW = 250;
 // facing is east, and hangs still otherwise.
 inline constexpr uint8_t BELL_ROW = 249;
 
+inline constexpr uint8_t BOULDER_ROW = 248, SPLIT_ROW = 247, DOOR_ROW = 246;
+inline constexpr uint8_t DARK_ROW = 245, CHANNEL_ROW = 244, CRATE_ROW = 243, LOG_LEFT_ROW = 242,
+                         LOG_RIGHT_ROW = 241;
+
 // The shared cutscene player. A cutscene is a script in src/logic: a function that calls these in
 // order, listed in cutscenes.h and started by cutscene_play when the story says it is due.
 //

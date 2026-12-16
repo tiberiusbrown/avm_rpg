@@ -29,11 +29,11 @@ Burned marks have been found on the east road and in the meadow north of town. K
 BRAM: Ask around in Stonehaven. It's southeast of here, at the end of the south road. Someone there may know what those marks mean.
 
 ## odile
-ALDEN: Pell said you can read old writing. I've seen rings and a pointed shape burned into the ground. Do they mean anything to you?
-
-ODILE: They sound like old wards. I've seen drawings like that in the Register of Wards in Stonehaven.
-
-ODILE: Ask Edda at the Archive on the east bank. She knows that book well. Tell her I sent you, and keep clear of the marks in the meantime.
+ALDEN: I've seen rings burned into the ground. There's a point inside each one.
+ODILE: That's an old ward. My grandfather used to take me to see one.
+ALDEN: Did it look like the ones I've found?
+ODILE: Nearly. The ring on his was whole.
+ODILE: Ask Edda at the Archive on Stonehaven's east bank. She's got the Register of Wards.
 
 ## joss
 JOSS: There's a burned ring on the east road, and my horses won't go near it. If you want to know what it is, ask Edda. I take books to her at the Archive across the river.

@@ -148,11 +148,8 @@ ALDEN: Is it lined up?
 TAMSIN: Yes. Pin it there!
 
 ## inspect
-TAMSIN: I used to watch Pell take the long way round every morning. This'll save him half a day's walk.
-
-ALDEN: Can people start using it today?
-
-TAMSIN: Yes. The crew will clear the tools, and we're done.
+PELL: Is it safe?
+TAMSIN: I've just walked across it.
 
 ## recruit
 TAMSIN: My brother's taking this road alone tomorrow. I've seen tracks along his route, and I'd like to find out what's leaving them.
@@ -174,3 +171,7 @@ TAMSIN: I'll be outside the boatwright's in Stonehaven if you need me.
 
 ## join
 TAMSIN: I'll bring the hook.
+
+## postbag
+PELL: You're rather lighter than my postbag.
+TAMSIN: Come on, then. I'll take one end.

@@ -27,6 +27,7 @@ RPG_NOINLINE void try_mine_torch() {
         dialog::fifth_seal::shortcut();
         game.set_flag(FLAG_SELLA_MET);
     }
+    dialog::fifth_seal::blue();
     sfx_play(SFX_DOOR_UNLOCK);
     dialog::fifth_seal::latch();
     game.set_flag(FLAG_MINE_STAIR);
