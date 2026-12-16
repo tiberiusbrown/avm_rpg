@@ -20,20 +20,16 @@ char const PROGMEM* supply_description(SUPPLY_ID id) {
     return DESCRIPTIONS[id];
 }
 
-static bool listed(Supplies const& supplies, SUPPLY_ID id) {
-    return !supply_is_drink(id) || supplies.quantity[id];
-}
-
 uint8_t supplies_listed(Supplies const& supplies) {
     uint8_t rows = 0;
-    for(uint8_t id = 0; id < SUPPLY_COUNT; ++id)
-        rows += listed(supplies, (SUPPLY_ID)id);
+    for(uint8_t quantity : supplies.quantity)
+        rows += quantity != 0;
     return rows;
 }
 
 SUPPLY_ID supplies_at_row(Supplies const& supplies, uint8_t row) {
     for(uint8_t id = 0; id < SUPPLY_COUNT; ++id)
-        if(listed(supplies, (SUPPLY_ID)id) && !row--)
+        if(supplies.quantity[id] && !row--)
             return (SUPPLY_ID)id;
     return SUPPLY_POTION;
 }
@@ -41,7 +37,7 @@ SUPPLY_ID supplies_at_row(Supplies const& supplies, uint8_t row) {
 static uint8_t row_of(Supplies const& supplies, SUPPLY_ID supply) {
     uint8_t row = 0;
     for(uint8_t id = 0; id < supply; ++id)
-        row += listed(supplies, (SUPPLY_ID)id);
+        row += supplies.quantity[id] != 0;
     return row;
 }
 
@@ -55,8 +51,8 @@ static void scroll_to(SuppliesUi& ui, Supplies const& supplies) {
 }
 
 void supplies_settle(SuppliesUi& ui, Supplies const& supplies) {
-    if(!listed(supplies, ui.supply))
-        ui.supply = SUPPLY_POTION;
+    if(!supply_count(supplies, ui.supply))
+        ui.supply = supplies_at_row(supplies, 0);
     uint8_t rows = supplies_listed(supplies);
     if(ui.first + SUPPLIES_ROWS > rows)
         ui.first = rows > SUPPLIES_ROWS ? rows - SUPPLIES_ROWS : 0;
@@ -74,16 +70,17 @@ SUPPLIES_EVENT supplies_press(SuppliesUi& ui, Supplies const& supplies, Party co
         ui.page = ui.page == SUPPLIES_DETAILS ? SUPPLIES_LIST : SUPPLIES_DETAILS;
         return SUPPLIES_BACK;
     }
+    if(ui.page == SUPPLIES_LIST && !supply_count(supplies, ui.supply))
+        return SUPPLIES_NONE;
 
     bool down = pressed & BTN_DOWN;
     if(pressed & (BTN_UP | BTN_DOWN)) {
         switch(ui.page) {
             case SUPPLIES_LIST:
-                // The list skips a drink that is not carried.
                 do
                     ui.supply =
                         (SUPPLY_ID)((ui.supply + (down ? 1 : SUPPLY_COUNT - 1)) % SUPPLY_COUNT);
-                while(!listed(supplies, ui.supply));
+                while(!supply_count(supplies, ui.supply));
                 scroll_to(ui, supplies);
                 ui.feedback = nullptr;
                 return SUPPLIES_MOVE;

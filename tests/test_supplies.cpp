@@ -280,8 +280,8 @@ static void supplies_navigation() {
             CHECK(!memcmp(&before, &party, sizeof(Party)));
             CHECK(supply_count(supplies, ui.supply) == owned);
             CHECK(press(BTN_B) == SUPPLIES_BACK && ui.page == SUPPLIES_LIST && ui.supply == id);
-            supplies.quantity[id] = 0;
             CHECK(press(BTN_A) == SUPPLIES_OPEN);
+            supplies.quantity[id] = 0;
             CHECK(press(BTN_A) == SUPPLIES_EDGE && ui.page == SUPPLIES_DETAILS);
             CHECK(!strcmp(ui.feedback, "None remaining"));
             supplies.quantity[id] = owned;
@@ -299,6 +299,32 @@ static void supplies_navigation() {
     CHECK(ui.page == SUPPLIES_DETAILS);
     CHECK(supplies_press(ui, STOCK, party, BTN_B) == SUPPLIES_BACK);
     CHECK(supplies_press(ui, STOCK, party, BTN_B) == SUPPLIES_CLOSE);
+
+    Supplies sparse{{0, 1, 0, 1, 0, 1}};
+    ui = {};
+    supplies_settle(ui, sparse);
+    CHECK(supplies_listed(sparse) == 3 && ui.supply == SUPPLY_ELIXIR && !ui.first);
+    CHECK(supplies_at_row(sparse, 1) == SUPPLY_ETHER);
+    CHECK(supplies_press(ui, sparse, party, BTN_DOWN) == SUPPLIES_MOVE && ui.supply == SUPPLY_ETHER);
+    CHECK(supplies_press(ui, sparse, party, BTN_DOWN) == SUPPLIES_MOVE &&
+          ui.supply == SUPPLY_CLEARBELL);
+    CHECK(supplies_press(ui, sparse, party, BTN_DOWN) == SUPPLIES_MOVE && ui.supply == SUPPLY_ELIXIR);
+    CHECK(supplies_press(ui, sparse, party, BTN_UP) == SUPPLIES_MOVE && ui.supply == SUPPLY_CLEARBELL);
+    sparse.quantity[SUPPLY_CLEARBELL] = 0;
+    supplies_settle(ui, sparse);
+    CHECK(supplies_listed(sparse) == 2 && ui.supply == SUPPLY_ELIXIR && !ui.first);
+
+    sparse = {{0, 0, 0, 1}};
+    party.members[0].ap = 0;
+    supplies_settle(ui, sparse);
+    CHECK(ui.supply == SUPPLY_ETHER);
+    CHECK(supply_use(sparse, party, ui.supply, 0));
+    supplies_settle(ui, sparse);
+    CHECK(!supplies_listed(sparse) && !ui.first);
+    CHECK(supplies_press(ui, sparse, party, BTN_A) == SUPPLIES_NONE && ui.page == SUPPLIES_LIST);
+    CHECK(supplies_press(ui, sparse, party, BTN_UP) == SUPPLIES_NONE);
+    CHECK(supplies_press(ui, sparse, party, BTN_DOWN) == SUPPLIES_NONE);
+    CHECK(supplies_press(ui, sparse, party, BTN_B) == SUPPLIES_CLOSE);
 }
 
 static void pause_navigation() {

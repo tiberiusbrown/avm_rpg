@@ -1901,13 +1901,11 @@ void supplies_layout(SuppliesUi& ui) {
                          SUPPLIES_WRAP_CAPACITY);
 }
 
-static void render_supplies_rows(int16_t x, SuppliesUi const& ui) {
+static void render_supplies_rows(int16_t x, SuppliesUi const& ui, uint8_t count) {
     bool targets = ui.page == SUPPLIES_TARGET;
-    uint8_t listed = supplies_listed(game.supplies);
     // A list of more than four rows scrolls, and leaves the right edge to its arrows.
-    bool scrolls = !targets && listed > SUPPLIES_ROWS;
-    uint8_t count = targets ? game.party.count : scrolls ? SUPPLIES_ROWS : listed;
-    for(uint8_t row = 0; row < count; ++row) {
+    bool scrolls = !targets && count > SUPPLIES_ROWS;
+    for(uint8_t row = 0; row < (scrolls ? SUPPLIES_ROWS : count); ++row) {
         int16_t y = 22 + row * 8;
         auto id = targets ? ui.supply : supplies_at_row(game.supplies, ui.first + row);
         bool selected = targets ? row == (uint8_t)ui.target : id == ui.supply;
@@ -1929,7 +1927,7 @@ static void render_supplies_rows(int16_t x, SuppliesUi const& ui) {
         avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
     }
     if(scrolls)
-        draw_menu_scroll(x, 22, 46, ui.first > 0, ui.first + SUPPLIES_ROWS < listed);
+        draw_menu_scroll(x, 22, 46, ui.first > 0, ui.first + SUPPLIES_ROWS < count);
 }
 
 static void render_supplies_panel(int16_t x, SuppliesUi const& ui) {
@@ -1942,12 +1940,20 @@ static void render_supplies_panel(int16_t x, SuppliesUi const& ui) {
 
     switch(ui.page) {
         case SUPPLIES_LIST:
-        case SUPPLIES_TARGET:
-            render_supplies_rows(x, ui);
-            draw_menu_footer(x, ui.page == SUPPLIES_LIST ? F("Inspect") : F("Use"));
+        case SUPPLIES_TARGET: {
+            bool targets = ui.page == SUPPLIES_TARGET;
+            uint8_t count = targets ? game.party.count : supplies_listed(game.supplies);
+            if(count || targets)
+                render_supplies_rows(x, ui, count);
+            else {
+                auto empty = F("No Supplies!");
+                avm_draw_text(x + (SUPPLIES_WIDTH - avm_text_width(empty)) / 2, 34, empty);
+            }
+            draw_menu_footer(x, targets ? F("Use") : count ? F("Inspect") : nullptr);
             if(ui.feedback)
                 avm_draw_text(x + 60, MENU_FOOTER, ui.feedback);
             break;
+        }
         case SUPPLIES_DETAILS: {
             auto description = supply_description(ui.supply);
             for(uint8_t row = 0; row < SUPPLIES_DETAIL_LINES && ui.scroll + row < ui.lines; ++row) {

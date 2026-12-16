@@ -1806,9 +1806,9 @@ as a Potion is; the battle pause menu has no Supplies row, and there is no Prepa
 - **Save and load.** `save_valid` and `party_add` accept up to 3 HP and 1 AP above the maximum that
   the saved level and equipment give, and reject anything beyond. A drink stack of more than 2 is
   rejected. `PartyMember` stores HP and AP in plain bytes, so a member's record is unchanged.
-- **The list.** The Supplies list shows the four ordinary supplies, and a drink only while one is
-  carried, so a player who has none sees the same four rows. Six rows scroll four at a time, with the
-  scroll arrows of the journal. A target page lists every member, with `-` for one who cannot drink
+- **The list.** The Supplies list shows carried supplies and displays "No Supplies!" when empty.
+  More than four rows scroll with the journal's arrows. Using the last unit of a stack removes its
+  row and selects the first remaining supply. A target page lists every member, with `-` for one who cannot drink
   it. The drinks' names fill the title, so their target page omits the "Choose target" hint. The
   feedback is "HP at the limit" or "AP at the limit" when nobody can drink.
 

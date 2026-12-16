@@ -94,9 +94,10 @@ continues.
 Journal opens a full-width list of quests that have started, with their state and tracking. A opens a quest, where its summary wraps and its goal is shown, and A there tracks or untracks it. Only one quest is tracked at a time, and its marker appears on the map. See [docs/quest_programming.md](docs/quest_programming.md).
 
 **Supplies** opens a full-width panel with the same slide, fade, row highlight, footer buttons
-and wrapped descriptions as Party and Journal. Up/down selects a stack, including empty stacks.
+and wrapped descriptions as Party and Journal. Up/down selects a carried stack. An empty inventory
+shows "No Supplies!".
 A inspects it, then opens a target list or Elixir confirmation. The target list shows every member
-and skips ineligible members as you move the highlight. A uses the item and returns to its stack.
+and skips ineligible members as you move the highlight. A uses the item and returns to the list.
 B goes back one page and closes the list to resume exploration.
 
 Map opens a scrollable monochrome exterior overview at two pixels per tile. Whole

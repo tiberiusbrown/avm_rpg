@@ -180,6 +180,7 @@ __attribute__((noinline)) void party_screen() {
 
 RPG_NOINLINE static void supplies_screen() {
     SuppliesUi ui{};
+    supplies_settle(ui, game.supplies);
     int16_t revealed = 0;
     bool closing = false;
     bool redraw = true;
@@ -228,7 +229,6 @@ RPG_NOINLINE static void supplies_screen() {
                     continue;
                 }
                 ui.page = SUPPLIES_LIST;
-                // The last drink leaves the list, and the selection moves to a row that is left.
                 supplies_settle(ui, game.supplies);
                 ui.feedback = F("Used");
                 sfx_play(SFX_SELECT);
