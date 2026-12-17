@@ -13,6 +13,7 @@ problem: a giant rat in her bedroom, in the house across the village. Dealing wi
 the watchman on the village's only bridge: creatures have gathered by the old mine, and once they
 are driven off Bram opens the bridge to the [south road](docs/game_logic.md#79-the-south-road-and-the-watchtower)
 and asks the traveler to find Garrick, a watchman who never came back from the old watchtower.
+After clearing the tower and meeting Garrick, search just east of the tower sign for his spear.
 Garrick leads Alden to a ruin where a slime bursts from a burned mark. After the fight and
 the report to Bram, Garrick can join the party. Brenna can join after Alden reports that the southern
 mine is clear. A boulder in the cliffs at
@@ -342,6 +343,11 @@ their own, all but the first on a map of their own.
 The player collides with their 16x16 square, and puzzle logic moves them tile by tile. See
 [static objects](docs/essential_npcs.md#static-objects).
 
+Edda gives you paper for four rubbings. Use A to examine the meadow rings, trace the
+groove at the oak, divert water at the quarry cart, and push the ruin slab north.
+Stand on each exposed mark to copy it. You can save your work outdoors. Entering
+a building resets unfinished preparations. Completed copies stay with you.
+
 Finishing Rubbings starts **The Fallen Brother** and points you to Oswin outside the abbey church.
 Explore Malrec's cellar, recover his notebook, and recruit Brother Matthias at the pews.
 [Debug starts](docs/content_authoring.md#debug-starts) cover each step.
@@ -357,9 +363,11 @@ take the east fork below Bram and ring the work bell. Tamsin can join once the d
 
 Revealing the stair starts **The Hollow Mountain**. Head down beside Sella, set the points,
 and release the loaded cart. Drain the flooded track and follow the crystal's pulse across
-the river. The far bank opens the shortcut back to the stair. Warn Bram at the village bridge
+the river. The far bank opens the shortcut back to the stair. In the seal chamber, dodge
+the slimes and press A facing two different lit crystals. Leaving resets the crystals.
+Defeat King Slime and warn Bram at the village bridge
 to begin **The Last Crossing**. Clear the lane and find Rook behind the barn crates.
-Return to Bram for two battles on the bridge. You can rest or save between them.
+Ask Bram about defenses, find help, or stand with him immediately. You can rest or save between them.
 Speak to Edda on the north bank to start **Malrec's Madness**. Follow the north fork
 at (79,33) to Venlor and press A at the keep door. Turn the statues to face the throne,
 clear the rats and the cells, and climb the stairs. Face the center of the circle and
@@ -621,7 +629,8 @@ scenario but `boot` starts past the opening cutscene.
 | `gate` | The longest exploration frames: the boulder gate walked, pushed open and approached again |
 | `transitions` | House fades, pause open, close and load, and the Journal |
 | `battle` | Victory and its fade, the battle menu and passes, Game Over, Load and New Game, the duel with Voss lost and won, the flashing mine mark, and the ruin slime appearing before battle |
-| `scenes` | Rubbings, forging, the abbey, later dungeons, boss arrivals, and breaking Malrec's circle |
+| `scenes` | Rubbings, forging, the abbey, the map, and the east bridge |
+| `breach` | Interrupting the spell, King Slime, the giant, the village return, and breaking Malrec’s circle |
 | `battle-classes` | Battle entry and every movement and attack animation |
 | `proof` | The M0 proof guest |
 
