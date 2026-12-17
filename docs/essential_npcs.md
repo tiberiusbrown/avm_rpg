@@ -308,7 +308,7 @@ and target reached/failed. Retirement reports reset, recruitment or safe unloadi
 fixtures exercise route replacement, pauses, endpoints and targets without quest code inside
 `src/npc.cpp`.
 
-Saving writes the complete pointer-free live `Game` directly from `.saved`,
+Saving writes the complete pointer-free live `Game` directly from its RAM address,
 without a separate buffer or checksum, so the NPC pool is part of every save. Quest flags are
 the authoritative location state. Restoration validates the version, player, party, flags,
 area bounds and pool, then keeps each saved actor with its position, behavior and movement

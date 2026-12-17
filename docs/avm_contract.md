@@ -60,7 +60,7 @@ ordinary AVR pointer assumptions.
 
 | Guest RAM | Budget | Meaning |
 |---|---:|---|
-| `0x100..0x4ff` | 1024 B | `.saved` followed by ordinary `.data`, explicit initializers |
+| `0x100..0x4ff` | 1024 B | `.data`, explicit initializers |
 | `0x500..0x8ff` | 1024 B | Separate framebuffer; not part of static storage |
 | `0x900..0x9ff` | 256 B | Downward VM stack, initial SP `0xa00` |
 
@@ -165,36 +165,30 @@ NPC slots and cache.
 
 ### Physical persistence versus application validity
 
-**Verified:** `__attribute__((section(".saved")))` places a global in the
-persistent prefix at `0x100`. `avm_save()` writes *all* prefix bytes and returns
-void. `avm_load()` replaces that prefix from the newest complete matching record
-and returns bool. `avm_save_exists()` checks whether the first physical record's
-size equals the image saveSize; it does **not** validate RPG data. Saved bytes
-remain ordinary static RAM and are initialized by the loader before an explicit
-load. Source: architecture static layout/service contract and
-`interp/interp.asm` `sys_save_impl`, `sys_load_impl`, `sys_save_exists_impl`.
+The game passes the live object to `avm_save(&game, sizeof(game))` and
+`avm_load(&game, sizeof(game))`. Loading returns true when a matching record
+was copied. The object starts with the loader's ordinary static initializers.
 
-Physical records are a little-endian size word followed by saveSize bytes in a
-selected 4096-byte FX-flash sector. The append log leaves the last two bytes
-erased. SAVE appends while possible, erases when full or the next header is not
-erased, and blocks on flash page programming. LOAD scans matching-size records;
-SAVE_EXISTS only checks the first size word. Changing `.saved` length changes physical
-compatibility. Equal-length new versions still require application validation.
+Physical records contain a little-endian size word followed by the payload in
+a 4,096-byte FX flash sector. Saving appends while space remains and erases the
+sector at rollover or when the first nonmatching header is programmed. Loading
+reads matching-size records. A size change breaks physical compatibility, and
+equal-length layout changes still require application version validation.
 
-RPG save version 39 stores the complete 317-byte `Game` object directly in `.saved`
+RPG save version 50 stores the complete 350-byte `Game` object directly
 with the default 16×16-tile outdoor discovery grid.
 It contains no pointers and uses the AVM byte-aligned struct layout; changing that layout
-requires a version bump. Version 39 stores equipment ownership in one contiguous flag range.
+requires a version bump. Equipment ownership uses one contiguous flag range.
 Development saves require the current format version. Dismissed companions' level and perk ranks are packed
 into 24 world flag bits.
 There is no separate static save buffer, encoder, decoder or checksum.
 The version byte is the first payload byte. The native host's `sizeof(Game)`
 is not the guest format; device QA reads the packed AVM layout.
 
-Startup calls `avm_load()` and validates the loaded version, area, pixel bounds, facing,
+Startup calls `avm_load(&game, sizeof(game))` and validates the loaded version, area, pixel bounds, facing,
 stats, defined flag bits, quest flags and the audio slider levels. The result initializes the ordinary global
 `save_exists` flag before new-game defaults are prepared for the title screen. Starting a
-new game preserves that flag and the current audio options. Save calls `avm_save()` and sets the flag to true, without
+new game preserves that flag and the current audio options. Save calls `avm_save(&game, sizeof(game))` and sets the flag to true, without
 readback or validation. The UI shows **Game saved** until A or B closes the pause menu.
 The title and pause menu use the cached
 flag without loading or checking storage again. On the title, A or B continues the saved game

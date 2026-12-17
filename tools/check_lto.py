@@ -55,13 +55,13 @@ def inspect_lto(compiler, elf):
             "expected one guest Game object"
         )
         assert not signatures, "Game-reference helpers should use the singleton directly"
-        saved_globals = [
-            line for line in global_lines
-            if 'section ".saved"' in line and re.search(r'\bglobal\b.*section "\.saved"', line)
-        ]
-        assert len(saved_globals) == 1 and saved_globals[0].startswith("@game = "), (
-            "Game must be the sole saved object, without a separate save buffer"
-        )
+        if elf.stem.startswith("rpg"):
+            for service in ("save", "load"):
+                calls = [line for line in lines if "call addrspace(1)" in line
+                         and f"@llvm.avm.{service}(" in line]
+                assert calls and all(re.search(r"\bptr\b[^,]*@game,", line) for line in calls), (
+                    f"{service} must use the live Game buffer"
+                )
         assert "@saved_record" not in ir, "duplicate save buffer survived LTO"
 
         # Value NTTPs must resolve to immediate coordinates, including template parameter objects.
@@ -82,7 +82,7 @@ def inspect_lto(compiler, elf):
     result = {
         "game_reference_arguments_eliminated": True,
         "unconditional_global_game": is_game,
-        "live_game_saved_without_buffer": is_game,
+        "live_game_saved_without_buffer": elf.stem.startswith("rpg"),
         "retained_game_rule_functions": signatures,
         "map_tile_position_storage_eliminated": True,
         "rom_dispatch_tables": len(dispatch_tables),

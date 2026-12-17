@@ -377,7 +377,7 @@ house. The world stays open after the ending.
 
 **This development build requires save version 50.** Dismissed companions' records keep
 their level and perk ranks.
-The live, pointer-free `Game` struct is saved directly from AVM's `.saved` prefix, including 55 defeated-enemy
+The live, pointer-free `Game` struct is passed directly to AVM's buffer-based save service, including 55 defeated-enemy
 bits, the shared two-byte respawn countdown and the 64 transient bits of the current visit to an
 interior. Validation checks the countdown,
 unused flag bits, equipment ownership, slot categories, unique wearers and adjusted HP/AP. Supply quantities are validated against the limit of 15.

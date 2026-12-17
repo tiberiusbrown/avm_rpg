@@ -216,8 +216,8 @@ A activates the selected pause item. Startup loads and validates the physical re
 and sets the flag immediately, without reading the record back. Menu visibility uses the
 flag without further storage access.
 
-Save version 7 places the entire pointer-free `Game` object in `.saved`; the live state is
-the save storage, so no duplicate static buffer or serialization step is required. A layout
+Since save version 7 the entire pointer-free `Game` object has served as the save payload.
+The game now passes its RAM address and size directly to the persistence services. A layout
 version is part of `Game`; changes to its byte layout require a version bump. There is no
 checksum. Load checks the version, stats, flags, bounds and quest flags before entering
 the world, then reconstructs transient NPC/cache state and repairs blocked player positions.

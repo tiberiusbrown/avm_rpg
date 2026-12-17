@@ -133,8 +133,8 @@ def main():
         "Exact source/package hashes, complete link paths and LTO checks are in",
         "[tiles16_evidence.json](tiles16_evidence.json). Raw LLDB logs, PGM captures",
         f"and complete source profiles remain in `build/{work.name}`.\n",
-        "| Guest | saved | ordinary RAM | total static / 1024 | code | PROGMEM | complete stack / 256 |",
-        "|---|---:|---:|---:|---:|---:|---:|",
+        "| Guest | total static / 1024 | code | PROGMEM | complete stack / 256 |",
+        "|---|---:|---:|---:|---:|",
     ]
     for name, r in resources.items():
         lines.append(
@@ -144,8 +144,6 @@ def main():
             + " | ".join(
                 str(r[k])
                 for k in (
-                    "saved_bytes",
-                    "ordinary_data_bytes",
                     "static_bytes",
                     "text_bytes",
                     "rodata_bytes",
@@ -167,7 +165,7 @@ def main():
         "320,000-cycle budget (16 MHz / 50 Hz) except marked one-off transitions between major",
         "game states. The RPG requests 50 FPS (20 ms periods); the proof targets 20 FPS.\n",
         "| Workload | frames | average cycles | worst observed | render/display | FPS | interaction cycles |",
-        "|---|---:|---:|---:|---:|---:|---:|",
+        "|---|---:|---:|---:|---:|",
     ]
     for m in result["measurements"]:
         if "workload" in m:

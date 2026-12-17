@@ -27,15 +27,12 @@ def inspect(elf, link_text):
     else:
         stack_bytes = int(stack[1])
         complete = stack[2] == "yes"
-    saved = sizes.get(".saved", 0)
-    ordinary = sizes.get(".data", 0)
-    assert saved + ordinary <= 1024, "static RAM overflow"
+    static = sizes.get(".data", 0)
+    assert static <= 1024, "static RAM overflow"
     assert stack_bytes <= 256 and complete, "stack bound exceeds budget or is incomplete"
     assert ".bss" not in sizes or sizes[".bss"] == 0
     result = {
-        "saved_bytes": saved,
-        "ordinary_data_bytes": ordinary,
-        "static_bytes": saved + ordinary,
+        "static_bytes": static,
         "text_bytes": sizes.get(".text", 0),
         "rodata_bytes": sizes.get(".rodata", 0),
         "stack_bytes": stack_bytes,

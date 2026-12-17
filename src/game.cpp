@@ -8,11 +8,7 @@
 
 #include <string.h>
 
-#ifdef RPG_AVM
-Game game __attribute__((section(".saved"))){};
-#else
 Game game{};
-#endif
 
 bool save_exists;
 

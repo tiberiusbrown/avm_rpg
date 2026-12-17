@@ -173,7 +173,7 @@ bool game_load() {
     if(!save_exists)
         return false;
     AudioOptions options = game.options;
-    bool loaded = avm_load();
+    bool loaded = avm_load(&game, sizeof(game));
     game.options = options;
     if(!loaded || !save_restore()) {
         save_exists = false;
@@ -184,7 +184,7 @@ bool game_load() {
 }
 
 void game_save() {
-    avm_save();
+    avm_save(&game, sizeof(game));
     save_exists = true;
 }
 
@@ -192,7 +192,7 @@ extern "C" void setup() {
     avm_set_frame_rate(50);
     avm_set_text_font(AVM_FONT_BR5D);
     avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
-    save_exists = avm_load() && save_valid();
+    save_exists = avm_load(&game, sizeof(game)) && save_valid();
     if(!save_exists)
         game.options = AudioOptions{};
     if(game.options.music > OPTION_VOLUME_MAX)

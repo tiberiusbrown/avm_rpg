@@ -170,7 +170,7 @@ result while the display is black. Victory records defeat and retires the actor 
 the world cache is rebuilt and faded in. Defeat ends exploration and returns through the
 outer loop to the title.
 
-The save stores the live pointer-free `Game` in `.saved`. It includes defeated-enemy
+The save service takes the live pointer-free `Game` as its buffer. It includes defeated-enemy
 flags, a 16-bit countdown and the NPC pool. Older records are rejected. The tile window
 and camera are not saved: they live in the runtime workspace (`src/runtime_workspace.h`) and
 are rebuilt from the world and flags. Loads validate version, stats, party, flags, bounds and
