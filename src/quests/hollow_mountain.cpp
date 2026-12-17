@@ -38,7 +38,8 @@ static bool contact() {
 }
 
 RPG_NOINLINE void update() {
-    if(game.get_flag(FLAG_VENLOR_KEY) || game.get_flag(FLAG_CUTSCENE_PENDING) || encounter_pending())
+    if(game.get_flag(FLAG_VENLOR_KEY) || game.get_flag(FLAG_CUTSCENE_PENDING) ||
+       encounter_pending())
         return;
     if(!introduced()) {
         game.set_flag(FLAG_CUTSCENE_PENDING);

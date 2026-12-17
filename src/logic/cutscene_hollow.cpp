@@ -10,12 +10,15 @@ namespace {
 using namespace positions;
 constexpr auto RING = SealChamberRing;
 constexpr TilePos ALDEN{RING.area, RING.x - 1, RING.y + 1};
+
 // Slots 7–9 leave room for the whole escaping pack.
 void channels(uint8_t dark) {
     uint8_t slot = 7;
     for(uint8_t bit = 1; bit <= 4; bit <<= 1)
         cutscene_place(slot++, dark & bit ? DARK_ROW : CHANNEL_ROW, seal::fitting(bit),
-                       bit == 1 ? EAST : bit == 2 ? SOUTH : WEST);
+                       bit == 1   ? EAST
+                       : bit == 2 ? SOUTH
+                                  : WEST);
 }
 } // namespace
 
@@ -62,6 +65,7 @@ RPG_NOINLINE bool cutscene_king_slime() {
     dialog::hollow_mountain::force();
     channels(dark);
     sfx_play(SFX_ARCANE_SURGE);
+    cutscene_effect(1, CUTSCENE_EFFECT_BURST, wizard, 18);
     if(!cutscene_wait(18))
         return false;
     cutscene_face(1, last == 1 ? EAST : last == 2 ? SOUTH : WEST);

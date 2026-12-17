@@ -257,7 +257,8 @@ template <TilePos POS> void watch_log(Dialog<POS>) {
 
 template <TilePos POS> void watch_spear(Tiles<POS>) {
     if(game.get_flag(FLAG_WATCHMAN_STARTED) && !game.get_flag(FLAG_GARRICK_LEADING))
-        set_overlay(POS, spear_due() && (game.ticks & 32) ? OVERLAY_WAVE_OMEN : OVERLAY_CAMP_BOOTPRINTS);
+        set_overlay(POS,
+                    spear_due() && (game.ticks & 32) ? OVERLAY_WAVE_OMEN : OVERLAY_CAMP_BOOTPRINTS);
 }
 
 template <TilePos POS> void watch_spear(Dialog<POS>) {
@@ -273,7 +274,6 @@ template <TilePos POS> void watch_spear(Dialog<POS>) {
     if(teleport_player<positions::WatchSpearReturn>(NORTH))
         game.transient_bits.set_flag(WATCH_HANDOFF);
 }
-
 
 template <>
 struct ChestReward<positions::SouthRoadChest>

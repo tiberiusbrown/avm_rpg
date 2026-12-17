@@ -562,10 +562,9 @@ inline bool searching_clearing() {
 }
 
 template <TilePos POS> void mine_spill(Dialog<POS>) {
-    if(searching_clearing() && player_just_interacted<POS>()) {
-        game.transient_bits.set_flag(TRACKS_NOTICED);
+    if(frame_simulating && searching_clearing() && !encounter_pending() &&
+       player_just_interacted<POS>())
         dialog_show(dialog::trouble_close_to_home::spill());
-    }
 }
 
 template <TilePos POS> void mine_trail(Tiles<POS>) {

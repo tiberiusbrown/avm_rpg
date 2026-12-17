@@ -1,6 +1,17 @@
 // Engine tests run without the game's story. These stand-ins keep it silent.
 #include "logic/story.h"
 #include "quests/reader_of_marks.h"
+#ifndef RPG_QUEST_REGISTRY_HEADER
+#include "quests/rubbings.h"
+
+char const PROGMEM* Quest<QUEST_RUBBINGS>::objective() {
+    return nullptr;
+}
+
+bool Quest<QUEST_RUBBINGS>::marker(uint8_t, TilePos&) {
+    return false;
+}
+#endif
 
 void fallen_oswin() {}
 void fallen_matthias() {}
@@ -148,4 +159,8 @@ bool rubbing_eligible(uint8_t) {
 
 namespace seal {
 void operate(uint8_t) {}
+
+TilePos nearest() {
+    return {};
+}
 } // namespace seal

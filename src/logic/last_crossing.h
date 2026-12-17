@@ -6,6 +6,7 @@
 namespace crossing {
 
 void wave_won();
+
 inline uint8_t lanes() {
     return game.get_flag(FLAG_MINE_QUEST_REPORTED) + 2 * game.get_flag(FLAG_EXPLORER_REPORTED);
 }
@@ -42,10 +43,14 @@ struct BridgeHooks : EnemyHooks {
 struct WaveHooks : BridgeHooks {
     static auto select_battle(BattleEncounter const PROGMEM*) {
         switch(lanes()) {
-            case 1: return &INN_COVERED;
-            case 2: return &POND_COVERED;
-            case 3: return &BOTH_COVERED;
-            default: return &WAVE;
+            case 1:
+                return &INN_COVERED;
+            case 2:
+                return &POND_COVERED;
+            case 3:
+                return &BOTH_COVERED;
+            default:
+                return &WAVE;
         }
     }
 

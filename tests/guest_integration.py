@@ -33,6 +33,8 @@ WATCH_FRACTION = 0.8
 CASES = [
     ("rpg_qa", "", "breach"),  # Playable seal, defense, and finale.
     ("rpg_qa", "", "scenes"),  # Story cutscenes and boss transitions.
+    ("rpg_qa", "", "village"),  # Site cues, the drawing and Bram's full watch.
+    ("rpg_qa", "", "doorway"),  # Rat sighting into the class chooser.
     ("rpg_qa", "", "battle-classes"),  # Battle entry and every attack animation.
     ("rpg_qa", "", "battle"),  # Victory, the battle menu, Game Over, Load and New Game.
     ("rpg_qa", "", "chains"),  # The Chains Below scenes, with the cage, goblins, and a pair in it.

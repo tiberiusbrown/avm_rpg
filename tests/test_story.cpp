@@ -306,6 +306,8 @@ static void giant_rat() {
     CHECK(npc_find(NPC_GIANT_RAT));
     quiet_frames(100);
     CHECK(!line_count && !story_class_choice_due());
+    encounter_contact(NPC_GIANT_RAT);
+    CHECK(!encounter_pending());
     Npc* rat = npc_find(NPC_GIANT_RAT);
     CHECK(rat->actor.x == positions::RatNest.x * TILE &&
           rat->actor.y == positions::RatNest.y * TILE);
@@ -1046,6 +1048,23 @@ static void missing_watchman() {
               equipment_owned(ITEM_HUNTERS_BLADE));
     }
 
+    // An early search cannot retrieve the spear. Clearing the road before meeting
+    // Garrick must still lead to his request and the same search objective.
+    Game const before_tower = game;
+    stand({AREA_OUTDOOR, positions::WatchSpear.x, positions::GarrickOutsideTower.y}, NORTH);
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(game.area == AREA_OUTDOOR && !game.get_flag(FLAG_GARRICK_FOUND));
+    fight_beside(
+        tile(AREA_OUTDOOR, (uint8_t)(positions::TowerSkeleton.x + 1), positions::TowerSkeleton.y),
+        &BATTLE_WATCHTOWER);
+    CHECK(game.get_flag(FLAG_TOWER_DEFEATED) && !game.get_flag(FLAG_GARRICK_FOUND));
+    stand(positions::WatchSpearReturn, NORTH);
+    talk(NPC_GARRICK);
+    CHECK(spoke(dialog::missing_watchman::found_clear, dialog::missing_watchman::spear_request));
+    CHECK(!strcmp(quest_objective(QUEST_MISSING_WATCHMAN), "Search beside the tower sign"));
+    game = before_tower;
+
     // The cot rests the party, and Garrick waits beside it.
     stand({positions::WatchtowerDoor.area, positions::WatchtowerDoor.x,
            (uint8_t)(positions::WatchtowerDoor.y + 1)},
@@ -1056,6 +1075,10 @@ static void missing_watchman() {
     quiet_frames(2);
     CHECK(at_site(NPC_GARRICK, positions::GarrickShelter));
     game.party.members[0].hp = 1;
+    look_at(positions::WatchLog);
+    CHECK(!game.get_flag(FLAG_GARRICK_FOUND) && game.party.members[0].hp == 1);
+    CHECK(line_count == 3 && said(0, NPC_NONE, dialog::missing_watchman::log_first()) &&
+          said(2, NPC_NONE, dialog::missing_watchman::log_third()));
     constexpr TilePos cot = positions::WatchtowerCotRegion.origin;
     stand({cot.area, (uint8_t)(cot.x + 1), cot.y}, WEST);
     frame();
@@ -1080,7 +1103,6 @@ static void missing_watchman() {
           game.get_flag(enemy_defeated_flag_at(TOWER_BAT_SPAWN)));
     CHECK(!npc_find(enemy_id(TOWER_SKELETON_SPAWN)) && !npc_find(enemy_id(TOWER_BAT_SPAWN)));
     CHECK(!strcmp(quest_objective(QUEST_MISSING_WATCHMAN), "Search beside the tower sign"));
-    stand(positions::GarrickOutsideTower, WEST);
     stand({AREA_OUTDOOR, positions::WatchSpear.x, positions::GarrickOutsideTower.y}, NORTH);
     line_count = 0;
     game_update(0, BTN_A);
@@ -1121,6 +1143,7 @@ static void missing_watchman() {
     reload();
     CHECK(npc_find(NPC_GARRICK) && npc_find(NPC_GARRICK)->behavior == NPC_ROUTE);
     line_count = 0;
+    unsigned const before_escort = story_stub_battles();
     for(unsigned i = 0; i < 2000 && story_cutscene_due() == CUTSCENE_NONE; ++i) {
         if(!game.get_flag(FLAG_GARRICK_AT_RUINS))
             keep_near(NPC_GARRICK);
@@ -1129,10 +1152,13 @@ static void missing_watchman() {
             game.player.y = (uint16_t)((positions::RuinsSightRegion.origin.y + 1) * TILE);
         }
         frame();
-        CHECK(!story_stub_battles() || story_stub_battles() == 2);
+        CHECK(story_stub_battles() == before_escort);
     }
     CHECK(story_cutscene_due() == CUTSCENE_RUIN_SLIME);
     Game const at_ruin = game;
+    game.set_flag(FLAG_RUBBINGS_STARTED);
+    CHECK(!rubbing_available(RUBBING_RUINS) && story_cutscene_due() == CUTSCENE_RUIN_SLIME);
+    game = at_ruin;
     story_stub_reset(BATTLE_DEFEAT);
     CHECK(play_due_scene() == CUTSCENE_RUIN_SLIME);
     CHECK(encounter_run() == PLAY_GAME_OVER && !game.get_flag(FLAG_RUINS_SEEN));
@@ -3067,23 +3093,38 @@ static void prepare_mark(uint8_t site, bool restore) {
     story_stub_set_choice(0);
     line_count = 0;
     switch(site) {
-        case RUBBING_EAST: stand(EastMark, EAST); break;
-        case RUBBING_OAK: stand(beside(OakOldCut, 1, 0), WEST); break;
-        case RUBBING_QUARRY: stand(beside(QuarryBrake, 1, 0), WEST); break;
-        default: stand(beside(RuinsMark, 1, 1), NORTH); break;
+        case RUBBING_EAST:
+            stand(EastMark, EAST);
+            break;
+        case RUBBING_OAK:
+            stand(beside(OakOldCut, 1, 0), WEST);
+            break;
+        case RUBBING_QUARRY:
+            stand(beside(QuarryBrake, 1, 0), WEST);
+            break;
+        default:
+            stand(beside(RuinsMark, 1, 1), NORTH);
+            break;
     }
     CHECK(!rubbing_ready(site));
+    TilePos marker{};
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker));
+    constexpr TilePos targets[] = {
+        MeadowSurvey, OakOldCut, QuarryBrake, {RuinsMark.area, RuinsMark.x + 1, RuinsMark.y}};
+    CHECK(marker == targets[site]);
     game_update(0, BTN_A);
     if(site == RUBBING_EAST)
         return;
     CHECK(rubbing_ready(site) && !game.get_flag(FLAG_CUTSCENE_PENDING));
-    if(encounter_pending()) CHECK(encounter_run() == PLAY_CONTINUE);
+    if(encounter_pending())
+        CHECK(encounter_run() == PLAY_CONTINUE);
     if(restore)
         reload();
-    for(unsigned i = 0; i < 32 && !game.get_flag(FLAG_CUTSCENE_PENDING); ++i)
-    {
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == rubbing_mark(site));
+    for(unsigned i = 0; i < 32 && !game.get_flag(FLAG_CUTSCENE_PENDING); ++i) {
         game_update(site == RUBBING_OAK ? BTN_RIGHT : site == RUBBING_QUARRY ? BTN_DOWN : 0);
-        if(encounter_pending()) CHECK(encounter_run() == PLAY_CONTINUE);
+        if(encounter_pending())
+            CHECK(encounter_run() == PLAY_CONTINUE);
     }
 }
 
@@ -3245,7 +3286,8 @@ static void debug_starts() {
             CHECK(!game.get_flag(FLAG_RUBBINGS_SHOWN) && !game.get_flag(FLAG_CUTSCENE_PENDING));
             for(unsigned i = 0; i < 5 * TILE && !game.player_is_in_region({at.mark, 2, 2}); ++i)
                 game_update(at.button);
-            CHECK(game.player_is_in_region({at.mark, 2, 2}) && !game.get_flag(FLAG_CUTSCENE_PENDING));
+            CHECK(game.player_is_in_region({at.mark, 2, 2}) &&
+                  !game.get_flag(FLAG_CUTSCENE_PENDING));
             prepare_mark(site, false);
             CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && game.area == at.mark.area);
             CHECK(story_cutscene_due() == CUTSCENE_RUBBING && rubbings_site_here() == site);
@@ -3295,6 +3337,10 @@ static void debug_starts() {
         CHECK(game.get_flag(FLAG_FALLEN_STAIR));
         reload();
 
+        stand(beside(GilbertTable, 1, 0), WEST);
+        talk(NPC_GILBERT);
+        CHECK(spoke(lines::gilbert));
+
         begin(DEBUG_START_FALLEN_STAIR);
         walk_out(BTN_UP);
         CHECK(game.area == AREA_MALREC_CELLAR && game.player_is_on_tile(MalrecCellarSpawn));
@@ -3304,6 +3350,14 @@ static void debug_starts() {
 
         begin(DEBUG_START_MALREC_CELLAR);
         CHECK(game.player_is_on_tile(MalrecCellarSpawn));
+        for(auto note : {CellarRoomNote, CellarCageNote, CellarPondNote}) {
+            look_at(note);
+            auto words = note == CellarRoomNote   ? lines::experiment_41()
+                         : note == CellarCageNote ? lines::experiment_27()
+                                                  : lines::experiment_4();
+            CHECK(line_count == 1 && said(0, NPC_NONE, words));
+            CHECK(!game.get_flag(FLAG_FALLEN_LIT) && !game.get_flag(FLAG_FALLEN_NOTEBOOK));
+        }
         for(uint8_t spawn : {CELLAR_SLIME_SPAWN, CELLAR_EYE_SPAWN})
             CHECK(!game.get_flag(enemy_defeated_flag_at(spawn)));
 
@@ -6572,6 +6626,16 @@ static void story_only_run() {
         }
 }
 
+// Rewind a late start to three spans before Tamsin has offered to join.
+static void withhold_bridge_report() {
+    CHECK(game.party.count == 3 && game.party.members[1].id == NPC_TAMSIN && bridge::open());
+    game.party.members[1] = game.party.members[2];
+    game.party.members[2] = {};
+    game.party.count = 2;
+    game.clear_flag(FLAG_BRIDGE_BUILT);
+    CHECK(save_valid());
+}
+
 // The story is over and the pie is eaten, and every lead that was passed by is still there. Hale's
 // lift, Petra's mirror, the trader's wagon and Isolde's inn each ask and answer as they did, and
 // the world's reset leaves what they have paid for alone.
@@ -6583,6 +6647,7 @@ static void after_the_pie() {
     debug_start_alone(DEBUG_START_PIE);
     update_visible_world(0, false);
     frame();
+    withhold_bridge_report();
     CHECK(save_valid() && quest_selected() == QUEST_MADNESS && game.get_flag(FLAG_VENLOR_OPEN));
     press_from(beside(ElizaAtAlden, -1, 0), EAST);
     take_notices();
@@ -6592,6 +6657,14 @@ static void after_the_pie() {
         CHECK(quest_status(lead) == QUEST_NOT_STARTED && !quest_listed(lead));
     CHECK(moon_wagon_standing() && !moon_hall_open());
     reload();
+
+    unsigned const before_report = game.gold;
+    answer_yes = true;
+    press_from(beside(TamsinWest, 0, -1), SOUTH);
+    CHECK(bridge::open() && game.gold == before_report + 60);
+    reload();
+    press_from(beside(TamsinShop, 0, 1), NORTH);
+    CHECK(game.gold == before_report + 60 && quest_status(QUEST_MADNESS) == QUEST_COMPLETED);
     answer_yes = true;
 
     // Hale asks, the lift goes down, and the goblins below are the same fight as ever.
@@ -6765,7 +6838,7 @@ static void shared_cup() {
 // quest.
 static void rubbings() {
     using namespace positions;
-    static_assert(FLAG_RUBBED_EAST + RUBBING_RUINS == FLAG_RUBBED_RUINS);
+    static_assert(FLAG_RUBBED_EAST + (unsigned)RUBBING_RUINS == FLAG_RUBBED_RUINS);
 
     struct Site {
         TilePos mark;
@@ -6856,6 +6929,17 @@ static void rubbings() {
         game_update(0, BTN_A);
         CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING));
     }
+
+    // An unfinished tracing survives a field save but not another visit.
+    story_stub_set_choice(0);
+    stand(beside(OakOldCut, 1, 0), WEST);
+    game_update(0, BTN_A);
+    CHECK(rubbing_ready(RUBBING_OAK));
+    stand(WatchSpearReturn, NORTH);
+    stand(beside(OakOldCut, 1, 0), WEST);
+    CHECK(!rubbing_ready(RUBBING_OAK));
+    CHECK(!strcmp(quest_objective(QUEST_RUBBINGS), dialog::rubbings::trace_oak()));
+    CHECK(!game.flags.read_bits(FLAG_RUBBED_EAST, 4));
 
     Game const paper = game;
     uint8_t order[] = {0, 1, 2, 3};
@@ -7553,11 +7637,23 @@ static void fifth_seal() {
     begin(DEBUG_START_FIFTH_WILLA);
     talk(NPC_WILLA);
     CHECK(spoke(seal::willa));
+    stand(beside(RookCorner, 0, 1), NORTH);
+    talk(NPC_ROOK);
+    CHECK(spoke(seal::rook));
+    stand(beside(ElizaGarden, 0, 1), NORTH);
+    talk(NPC_ELIZA);
+    CHECK(spoke(seal::eliza));
+    stand(beside(BramBesideBridge, -1, 0), EAST);
+    talk(NPC_BRAM);
+    CHECK(spoke(seal::bram_mine));
+    CHECK(!game.get_flag(FLAG_SELLA_MET) && !game.get_flag(FLAG_MINE_STAIR));
     CHECK(quest_exploration_marker(marker) && marker == SellaLake);
     press_from(beside(SellaLake, 0, -1), SOUTH);
     CHECK(spoke(seal::watch) && game.get_flag(FLAG_SELLA_MET));
     reload();
     CHECK(quest_exploration_marker(marker) && marker == MineTorch);
+    press_from(beside(MineTorch, -1, 0), WEST);
+    CHECK(spoke(seal::left) && !game.get_flag(FLAG_MINE_STAIR));
     press_from(beside(MineTorch, -1, 0), EAST);
     CHECK(spoke(seal::blue, seal::latch) && quest_status(main) == QUEST_COMPLETED);
     frame();
@@ -7586,10 +7682,14 @@ static void fifth_seal() {
 
 static void operate_crystal(uint8_t bit) {
     using namespace positions;
-    TilePos p = bit == 1 ? beside(SealWest, 1, 0) :
-                bit == 2 ? beside(SealNorth, 0, 1) : beside(SealEast, -1, 0);
+    TilePos p = bit == 1   ? beside(SealWest, 1, 0)
+                : bit == 2 ? beside(SealNorth, 0, 1)
+                           : beside(SealEast, -1, 0);
     game.player = {(uint16_t)(p.x * TILE), (uint16_t)(p.y * TILE),
-                   bit == 1 ? WEST : bit == 2 ? NORTH : EAST, 0};
+                   bit == 1   ? WEST
+                   : bit == 2 ? NORTH
+                              : EAST,
+                   0};
     update_visible_world(0, false);
     game_update(0, BTN_A);
 }
@@ -7874,6 +7974,49 @@ static void last_crossing() {
     game.clear_flag(FLAG_WAVE_HELD);
     CHECK(!save_valid());
 
+    // Each job changes only its own part of the defense, even at the pack limits.
+    constexpr FLAG jobs[] = {FLAG_MINE_QUEST_REPORTED, FLAG_EXPLORER_REPORTED,
+                             FLAG_COLD_IRON_REPORTED, enemy_defeated_flag_at(VOSS_DUEL_SPAWN),
+                             FLAG_BRIDGE_BUILT};
+    constexpr BattleEncounter const* waves[] = {&crossing::WAVE, &crossing::INN_COVERED,
+                                                &crossing::POND_COVERED, &crossing::BOTH_COVERED};
+    for(unsigned mask = 0; mask < 32; ++mask) {
+        begin(DEBUG_START_CROSSING_WATCH);
+        for(unsigned bit = 0; bit < 5; ++bit)
+            if(!(mask & (1 << bit)))
+                game.clear_flag(jobs[bit]);
+        CHECK(crossing::WaveHooks::select_battle(nullptr) == waves[mask & 3]);
+        CHECK(crossing::GiantHooks::select_battle(nullptr) ==
+              (mask & 16 ? &crossing::EAST_COVERED : &crossing::GIANT));
+        for(unsigned count : {0u, SUPPLY_LIMIT - 1u, unsigned(SUPPLY_LIMIT)}) {
+            line_count = 0;
+            auto& traveler = game.party.members[0];
+            traveler.hp = traveler.ap = 0;
+            game.supplies.quantity[SUPPLY_POTION] = game.supplies.quantity[SUPPLY_REVIVE] = count;
+            crossing::wave_won();
+            unsigned room = SUPPLY_LIMIT - count;
+            CHECK(supply_count(game.supplies, SUPPLY_POTION) ==
+                  count + (mask & 4 ? (room < 2 ? room : 2) : 0));
+            CHECK(supply_count(game.supplies, SUPPLY_REVIVE) == count + ((mask & 4) && room));
+            CHECK(traveler.hp == (mask & 8 ? party_max_hp(traveler) : 0));
+            CHECK(traveler.ap == (mask & 8 ? party_max_ap(traveler) : 0));
+        }
+    }
+
+    // Completing the report between fights must still bring the east watch.
+    begin(DEBUG_START_CROSSING_WATCH);
+    withhold_bridge_report();
+    story_stub_set_choice((uint8_t)Topic::STAND);
+    use();
+    fight(CUTSCENE_CROSSING, &crossing::BOTH_COVERED);
+    reload();
+    press_from(beside(TamsinWest, 0, -1), SOUTH);
+    CHECK(game.get_flag(FLAG_BRIDGE_BUILT));
+    reload();
+    stand(beside(BramBesideBridge, -1, 0), EAST);
+    use();
+    fight(CUTSCENE_GIANT, &crossing::EAST_COVERED);
+
     begin(DEBUG_START_CROSSING_WATCH);
     potions = supply_count(game.supplies, SUPPLY_POTION);
     unsigned revives = supply_count(game.supplies, SUPPLY_REVIVE);
@@ -7886,7 +8029,8 @@ static void last_crossing() {
     game.party.members[0].hp = 1;
     story_stub_set_choice((uint8_t)Topic::STATUS, (uint8_t)Topic::CANCEL);
     use();
-    CHECK(spoke(lines::gathering, lines::always, lines::both_held, lines::both_supplied, lines::wait));
+    CHECK(spoke(lines::gathering, lines::always, lines::both_held, lines::both_supplied,
+                lines::wait));
     story_stub_set_choice((uint8_t)Topic::STAND);
     use();
     CHECK(spoke(lines::gathering, lines::defend));
@@ -7899,6 +8043,16 @@ static void last_crossing() {
     CHECK(spoke(lines::east_guarded, lines::ready));
     fight(CUTSCENE_GIANT, &crossing::EAST_COVERED);
     CHECK(!line_count);
+
+    begin(DEBUG_START_CROSSING_WATCH);
+    story_stub_reset(BATTLE_DEFEAT);
+    story_stub_set_choice((uint8_t)Topic::STAND);
+    potions = supply_count(game.supplies, SUPPLY_POTION);
+    revives = supply_count(game.supplies, SUPPLY_REVIVE);
+    use();
+    CHECK(play_due_scene() == CUTSCENE_CROSSING && encounter_run() == PLAY_GAME_OVER);
+    CHECK(!game.get_flag(FLAG_WAVE_HELD) && supply_count(game.supplies, SUPPLY_POTION) == potions &&
+          supply_count(game.supplies, SUPPLY_REVIVE) == revives);
 
     begin(DEBUG_START_CROSSING_GIANT_ALONE);
     story_stub_reset(BATTLE_DEFEAT);
@@ -8021,6 +8175,12 @@ static void malrecs_madness() {
     press_from(beside(MalrecBars, 0, 1), NORTH);
     CHECK(npc_find(NPC_HOODED_FIGURE));
     CHECK(spoke(lines::complaint));
+    press_from(beside(ElizaAtAlden, -1, 0), EAST);
+    frame();
+    CHECK(quest_status(quest) == QUEST_COMPLETED);
+    reload();
+    press_from(beside(MalrecBars, 0, 1), NORTH);
+    CHECK(spoke(lines::complaint));
 
     begin(DEBUG_START_CIRCLE);
     story_stub_set_choice(0);
@@ -8037,6 +8197,22 @@ static void malrecs_madness() {
     reload();
     use();
     CHECK(spoke(lines::after));
+    stand(beside(GilbertTable, 1, 0), WEST);
+    talk(NPC_GILBERT);
+    CHECK(spoke(dialog::abbey::gilbert));
+
+    // Return to the same shelf after the ending, with and without Matthias.
+    CHECK(game.party.members[2].id == NPC_MATTHIAS && party_dismiss(2));
+    reload();
+    press_from(aisle, NORTH);
+    CHECK(line_count == 1 && said(0, NPC_NONE, lines::drawing()));
+    stand(beside(MatthiasPews, 1, 0), WEST);
+    answer_yes = true;
+    talk(NPC_MATTHIAS);
+    CHECK(party_contains(NPC_MATTHIAS));
+    press_from(aisle, NORTH);
+    CHECK(line_count == 4 && said(0, NPC_NONE, lines::drawing()));
+    CHECK(quest_status(quest) == QUEST_COMPLETED && save_valid());
     game.clear_flag(FLAG_MALREC_BEATEN);
     CHECK(!save_valid());
 }

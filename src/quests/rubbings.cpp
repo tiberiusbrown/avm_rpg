@@ -103,7 +103,10 @@ static uint8_t target(bool local_only) {
         TilePos mark = rubbing_mark(site);
         bool wide = site < RUBBING_QUARRY;
         TileRegion box{{mark.area, (uint8_t)(mark.x - (wide ? 4 : 3)), (uint8_t)(mark.y - 3)},
-                       (uint8_t)(site == RUBBING_EAST ? 10 : wide ? 8 : 9), (uint8_t)(wide ? 8 : 7)};
+                       (uint8_t)(site == RUBBING_EAST ? 10
+                                 : wide               ? 8
+                                                      : 9),
+                       (uint8_t)(wide ? 8 : 7)};
         if(game.player_is_in_region(box))
             return site;
     }
@@ -111,19 +114,26 @@ static uint8_t target(bool local_only) {
 }
 
 char const PROGMEM* Quest<QUEST_RUBBINGS>::objective() {
-    using namespace dialog::rubbings;
     if(status() != QUEST_ACTIVE)
         return nullptr;
     if(game.get_flag(FLAG_RUBBINGS_SHOWN))
-        return objective_anselm();
+        return dialog::rubbings::objective_anselm();
     if(rubbings_all_copied())
-        return objective_edda();
+        return dialog::rubbings::objective_edda();
     switch(target(true)) {
-        case RUBBING_EAST: return survey();
-        case RUBBING_OAK: return rubbing_ready(RUBBING_OAK) ? copy_oak() : trace_oak();
-        case RUBBING_QUARRY: return rubbing_ready(RUBBING_QUARRY) ? copy_quarry() : divert();
-        case RUBBING_RUINS: return rubbing_ready(RUBBING_RUINS) ? copy_ruins() : push();
-        default: return objective_copy();
+        case RUBBING_EAST:
+            return dialog::rubbings::survey();
+        case RUBBING_OAK:
+            return rubbing_ready(RUBBING_OAK) ? dialog::rubbings::copy_oak()
+                                              : dialog::rubbings::trace_oak();
+        case RUBBING_QUARRY:
+            return rubbing_ready(RUBBING_QUARRY) ? dialog::rubbings::copy_quarry()
+                                                 : dialog::rubbings::divert();
+        case RUBBING_RUINS:
+            return rubbing_ready(RUBBING_RUINS) ? dialog::rubbings::copy_ruins()
+                                                : dialog::rubbings::push();
+        default:
+            return dialog::rubbings::objective_copy();
     }
 }
 

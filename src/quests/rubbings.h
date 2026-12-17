@@ -44,8 +44,9 @@ inline constexpr uint8_t STONE_SHIFTED = 17, OAK_TRACED = 18, WATER_DIVERTED = 1
 // their preparation for this outdoor visit only.
 inline bool rubbing_ready(uint8_t site) {
     return game.area == AREA_OUTDOOR && site != RUBBING_EAST &&
-           game.transient_bits.get_flag(site == RUBBING_OAK ? OAK_TRACED :
-                                        site == RUBBING_QUARRY ? WATER_DIVERTED : STONE_SHIFTED);
+           game.transient_bits.get_flag(site == RUBBING_OAK      ? OAK_TRACED
+                                        : site == RUBBING_QUARRY ? WATER_DIVERTED
+                                                                 : STONE_SHIFTED);
 }
 
 bool rubbing_available(uint8_t site);

@@ -3599,7 +3599,7 @@ static unsigned play_scene(Device& d, Done done, char const* what, fs::path cons
             d.advance(0, 4800000);
             capture();
             pages += read_dialog(d);
-        } else if(polls % 10 == 0) {
+        } else if(polls % (d.state().area == AREA_SEAL_CHAMBER ? 3 : 10) == 0) {
             // A periodic sample can land on a full fade between scenes.
             d.ab->advance(0);
             auto const& pixels = d.ab->peripherals.display.filtered_pixels;
@@ -3635,8 +3635,7 @@ static unsigned walk_onto_mark(Device& d, Game state, TilePos mark, int dx, int 
     return frames;
 }
 
-// The three scenes that the story asks for, on the device: Alden takes a rubbing when stepping
-// onto a mark, Ulf forges the fang, and Anselm carries the copies to the abbot.
+// Push the ruin slab, watch the first and last copies, then follow the story to the bridge.
 static void verify_scenes(Device& d, fs::path const& out) {
     fs::create_directories(out / "scenes");
     constexpr TilePos RUINS = positions::RuinsMark;
@@ -3693,6 +3692,7 @@ static void verify_scenes(Device& d, fs::path const& out) {
     Game last = papered;
     for(FLAG flag : {FLAG_RUBBED_EAST, FLAG_RUBBED_OAK, FLAG_RUBBED_QUARRY})
         last.flags.set_flag(flag);
+    d.measure_frames();
     walk_onto_mark(d, last, RUINS, 4, 0, WEST, BTN_LEFT, true);
     lines = play_scene(
         d, [&] { return d.state().get_flag(FLAG_RUBBED_RUINS); },
@@ -3701,17 +3701,18 @@ static void verify_scenes(Device& d, fs::path const& out) {
     require(lines >= 3 && d.state().get_flag(FLAG_RUBBED_RUINS) &&
                 !d.state().get_flag(FLAG_CUTSCENE_PENDING),
             "the fourth rubbing did not say that it was the last");
+    report_frames("last_copy", d);
 
     // A scene that is skipped still records the copy: B shows the prompt, and a second B skips.
-    walk_onto_mark(d, papered, RUINS, 4, 0, WEST, BTN_LEFT, true);
+    walk_onto_mark(d, last, RUINS, 4, 0, WEST, BTN_LEFT, true);
     d.advance(0, 4800000);
     d.tap(BTN_B);
     d.advance(0, 1600000);
     d.tap(BTN_B);
     d.advance(0, 8000000);
     Game const skipped = d.state();
-    require(skipped.get_flag(FLAG_RUBBED_RUINS) && !skipped.get_flag(FLAG_CUTSCENE_PENDING) &&
-                d.prompt() == DIALOG_CLOSED,
+    require(skipped.flags.read_bits(FLAG_RUBBED_EAST, 4) == 15 &&
+                !skipped.get_flag(FLAG_CUTSCENE_PENDING) && d.prompt() == DIALOG_CLOSED,
             "a skipped rubbing scene did not record the copy and return to the world");
 
     // Ulf, with the ore, takes it to the forge, and the traveler watches him work. The fang is in
@@ -3980,7 +3981,113 @@ static void verify_scenes(Device& d, fs::path const& out) {
     require(lines >= 6 && d.cached_tile(positions::BridgeDeckRegion.origin.x,
                                         positions::BridgeDeckRegion.origin.y) == TILE_BRIDGE_WEST,
             "the walk across the last span did not leave an open crossing");
+}
 
+static void verify_doorway(Device& d, fs::path const& out) {
+    fs::create_directories(out / "scenes");
+    Game rat = d.state();
+    for(FLAG flag : {FLAG_RAT_SIGHTED, FLAG_CLASSES_CHOSEN, FLAG_RAT_DEFEATED, FLAG_RAT_REPORTED,
+                     FLAG_MENU_PARTY, FLAG_MENU_SUPPLIES})
+        rat.flags.clear_flag(flag);
+    rat.area = AREA_VILLAGE_INTERIORS;
+    rat.dimensions = {VILLAGE_INTERIORS_WIDTH, VILLAGE_INTERIORS_HEIGHT};
+    rat.player = {(positions::RatNest.x - 3) * TILE, positions::RatNest.y * TILE, EAST, 0};
+    rat.npcs = {};
+    rat.npcs.entering = 1;
+    d.set_state(rat);
+    d.prepare_next = true;
+    d.measure_frames();
+    play_scene(
+        d, [&] { return d.state().get_flag(FLAG_RAT_SIGHTED); },
+        "the rat never reached the doorway", out / "scenes" / "rat");
+    d.advance(0, 16000000);
+    require(!d.state().get_flag(FLAG_CLASSES_CHOSEN) && !d.battle_address(),
+            "the doorway skipped class selection");
+    d.capture(out / "scenes" / "classes.pgm");
+    report_frames("rat_door", d);
+    std::cout << R"({"result":"PASS","scenario":"doorway"})" << '\n';
+}
+
+static void verify_village(Device& d, fs::path const& out) {
+    using namespace positions;
+    fs::create_directories(out / "scenes");
+    Game const start = d.state();
+    add_companions(d);
+    Game field = d.state();
+    field.flags.set_flag(FLAG_RUBBINGS_STARTED);
+    field.selected_quest = QUEST_RUBBINGS;
+    field.npcs = {};
+    field.npcs.entering = 1;
+    field.player = {MeadowSurvey.x * TILE, (MeadowSurvey.y + 1) * TILE, SOUTH, 0};
+    d.set_state(field);
+    d.prepare_next = true;
+    d.measure_frames();
+    for(unsigned i = 0; i < 64; ++i)
+        d.frame();
+    d.capture(out / "scenes" / "meadow.pgm");
+    report_frames("meadow_party", d);
+    place_player(d, {EastMark.area, EastMark.x - 1, EastMark.y}, EAST);
+    d.capture(out / "scenes" / "west-ring.pgm", true);
+    place_player(d, {EastMark.area, EastMark.x + 2, EastMark.y}, WEST);
+    d.capture(out / "scenes" / "east-ring.pgm", true);
+    place_player(d, {OakOldCut.area, OakOldCut.x + 1, OakOldCut.y}, WEST);
+    d.advance(0, 1600000);
+    d.capture(out / "scenes" / "oak.pgm");
+    place_player(d, {QuarryBrake.area, QuarryBrake.x + 1, QuarryBrake.y}, WEST);
+    d.advance(0, 1600000);
+    d.capture(out / "scenes" / "quarry.pgm");
+
+    Game castle = start;
+    castle.area = AREA_VENLOR;
+    castle.dimensions = {VENLOR_WIDTH, VENLOR_HEIGHT};
+    castle.player = {VenlorDrawing.x * TILE, (VenlorDrawing.y + 1) * TILE, NORTH, 0};
+    castle.npcs = {};
+    castle.npcs.entering = 1;
+    castle.flags.set_flag(FLAG_VENLOR_OPEN);
+    d.set_state(castle);
+    d.prepare_next = true;
+    d.frame();
+    d.frame();
+    d.advance(0, 1600000);
+    d.tap(BTN_A);
+    wait_for_speech(d);
+    d.wait_for_prompt();
+    d.capture(out / "scenes" / "drawing.pgm");
+    read_dialog(d);
+    d.advance(0, 4800000);
+
+    Game defense = start;
+    defense.player = {(BramBesideBridge.x - 1) * TILE, BramBesideBridge.y * TILE, EAST, 0};
+    defense.npcs = {};
+    defense.npcs.entering = 1;
+    defense.selected_quest = QUEST_LAST_CROSSING;
+    for(FLAG flag : {FLAG_TROUBLE_REPORTED, FLAG_BRAM_WARNED, FLAG_LANE_CLEAR, FLAG_ROOK_SAFE,
+                     FLAG_MINE_QUEST_REPORTED, FLAG_EXPLORER_REPORTED, FLAG_COLD_IRON_REPORTED,
+                     FLAG_VENLOR_KEY, FLAG_BRIDGE_BUILT})
+        defense.flags.set_flag(flag);
+    defense.flags.set_flag(enemy_defeated_flag_at(VOSS_DUEL_SPAWN));
+    d.set_state(defense);
+    d.prepare_next = true;
+    d.frame();
+    d.frame();
+    d.advance(0, 1600000);
+    d.measure_frames();
+    d.tap(BTN_A);
+    read_to_question(d);
+    d.capture(out / "scenes" / "topics.pgm");
+    d.tap(BTN_DOWN);
+    d.tap(BTN_DOWN);
+    d.tap(BTN_A);
+    read_to_question(d);
+    d.tap(BTN_A);
+    wait_for_speech(d);
+    play_scene(
+        d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); },
+        "the watch never took their posts", out / "scenes" / "helpers");
+    d.accept_formation();
+    report_frames("village_defense", d);
+    require(d.battle_state().unit_count == 3, "both guarded lanes should leave two attackers");
+    std::cout << R"({"result":"PASS","scenario":"village"})" << '\n';
 }
 
 static void verify_breach(Device& d, fs::path const& out) {
@@ -4014,7 +4121,8 @@ static void verify_breach(Device& d, fs::path const& out) {
         "Malrec did not introduce the seal", out / "scenes" / "arrival");
     d.advance(0, 6400000);
     require(lines >= 6 && !d.battle_address() && !d.state().get_flag(FLAG_VENLOR_KEY) &&
-                d.state().transient_bits.read_byte(0) == 8, "arrival did not release control");
+                d.state().transient_bits.read_byte(0) == 8,
+            "arrival did not release control");
     report_frames("seal_arrival", d);
     d.measure_frames();
     place_player(d, positions::SealChamberRing, SOUTH);
@@ -4033,6 +4141,8 @@ static void verify_breach(Device& d, fs::path const& out) {
     d.capture(out / "scenes" / "dark.pgm");
     d.tap(BTN_A);
     require(d.state().transient_bits.read_byte(0) == 9, "duplicate crystal counted");
+    place_player(d, {west_orb.area, positions::SealChamberRing.x + 1, west_orb.y - 1}, NORTH);
+    d.capture(out / "scenes" / "remaining-beams.pgm", true);
     place_player(d, {east_orb.area, east_orb.x - 1, east_orb.y}, EAST);
     d.advance(0, 1600000);
     d.measure_frames();
@@ -4092,10 +4202,12 @@ static void verify_breach(Device& d, fs::path const& out) {
     finish_single_enemy(d, ENEMY_STONE_GIANT);
     d.tap(BTN_A);
     wait_for_speech(d);
-    play_scene(d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); },
-               "the village never returned", out / "scenes" / "apology");
+    play_scene(
+        d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); }, "the village never returned",
+        out / "scenes" / "apology");
     d.advance(0, 4800000);
-    require(!d.state().get_flag(FLAG_EDDA_PLAN) && !d.battle_address(), "aftermath replayed the fight");
+    require(!d.state().get_flag(FLAG_EDDA_PLAN) && !d.battle_address(),
+            "aftermath replayed the fight");
     require(d.state().get_flag(FLAG_GIANT_DEFEATED), "the giant survived the defense");
     // Cross the bridge on foot so the north bank enters the terrain cache.
     for(unsigned i = 0; i < 2 * TILE && d.state().player.x > positions::BramPost.x * TILE; ++i)
@@ -5117,6 +5229,20 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_explorer_frames(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "village") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_village(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "doorway") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_doorway(d, out);
         return 0;
     }
     if(std::string(argv[6]) == "breach") {

@@ -170,7 +170,8 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
         }
         case AREA_VILLAGE_INTERIORS:
             if(game.get_flag(FLAG_RAT_ACCEPTED) && !game.get_flag(FLAG_RAT_DEFEATED) &&
-               !game.get_flag(FLAG_RAT_SIGHTED) && game.player_is_in_region(positions::ElizaBedroomRegion))
+               !game.get_flag(FLAG_RAT_SIGHTED) &&
+               game.player_is_in_region(positions::ElizaBedroomRegion))
                 return CUTSCENE_RAT_DOOR;
             if(game.get_flag(FLAG_MIRROR_SOLVED) && !game.get_flag(FLAG_MIRROR_REPORTED) &&
                game.player_is_in_region(positions::AbandonedHouseRoomsRegion))
@@ -213,7 +214,7 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
     game.clear_flag(FLAG_CUTSCENE_PENDING);
     if(scene == CUTSCENE_RAT_DOOR)
         game.set_flag(FLAG_RAT_SIGHTED);
-    else     if(scene == CUTSCENE_MINE_MARK)
+    else if(scene == CUTSCENE_MINE_MARK)
         game.set_flag(FLAG_MINE_MARKING_SEEN);
     else if(scene == CUTSCENE_CROSSING_AFTER)
         game.npcs.entering = 1;
@@ -226,8 +227,7 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
         game.transient_bits.set_flag(seal::INTRO);
         game.transient_bits.write_byte(seal::CLOCK, 0);
         game.transient_bits.write_byte(seal::INTERFERENCE, 0);
-    }
-    else if(scene == CUTSCENE_KING_SLIME)
+    } else if(scene == CUTSCENE_KING_SLIME)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + KING_SLIME_SPAWN));
     else if(scene == CUTSCENE_RUIN_SLIME)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + RUIN_SLIME_SPAWN));

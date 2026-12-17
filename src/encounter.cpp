@@ -61,6 +61,11 @@ EnemyPursuit enemy_pursuit(NPC_ID id) {
 }
 
 void encounter_contact(NPC_ID id) {
+#if !defined(RPG_ENEMY_CATALOG_HEADER) && !defined(RPG_DISABLE_ENEMY_SPAWNS)
+    // Even at contact distance the bedroom rat waits for the Party tutorial.
+    if(id == NPC_GIANT_RAT && !game.get_flag(FLAG_MENU_PARTY))
+        return;
+#endif
     if(npc_is_enemy(id) && (!pending_enemy || id < pending_enemy))
         pending_enemy = id;
 }

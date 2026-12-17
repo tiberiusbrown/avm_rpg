@@ -30,10 +30,18 @@ inline void mark_hint(uint8_t site) {
         return;
     game.transient_bits.set_flag(MARK_HINT + site);
     switch(site) {
-        case RUBBING_EAST: dialog::rubbings::meadow_hint(); break;
-        case RUBBING_OAK: dialog::rubbings::root_hint(); break;
-        case RUBBING_QUARRY: dialog::rubbings::wet(); break;
-        default: dialog::rubbings::stone_hint(); break;
+        case RUBBING_EAST:
+            dialog::rubbings::meadow_hint();
+            break;
+        case RUBBING_OAK:
+            dialog::rubbings::root_hint();
+            break;
+        case RUBBING_QUARRY:
+            dialog::rubbings::wet();
+            break;
+        default:
+            dialog::rubbings::stone_hint();
+            break;
     }
 }
 
@@ -41,7 +49,8 @@ template <TilePos POS> void inspect_ring() {
     using namespace dialog::rubbings;
     if(!game.player_is_in_region({POS, 2, 2}))
         return;
-    if(!player_just_interacted<POS>() && !player_just_interacted<TilePos{POS.area, POS.x + 1, POS.y}>() &&
+    if(!player_just_interacted<POS>() &&
+       !player_just_interacted<TilePos{POS.area, POS.x + 1, POS.y}>() &&
        !player_just_interacted<TilePos{POS.area, POS.x, POS.y + 1}>() &&
        !player_just_interacted<TilePos{POS.area, POS.x + 1, POS.y + 1}>()) {
         mark_hint(RUBBING_EAST);
@@ -49,20 +58,20 @@ template <TilePos POS> void inspect_ring() {
     }
     game.transient_bits.set_flag(MARK_HINT + RUBBING_EAST);
     if constexpr(POS == positions::EastMark)
-        ash_real();
+        dialog::rubbings::ash_real();
     else if constexpr(POS == positions::MeadowAshWest)
-        ash_west();
+        dialog::rubbings::ash_west();
     else
-        ash_east();
-    if(choose_ring() != CHOOSE_RING::COPY)
+        dialog::rubbings::ash_east();
+    if(dialog::rubbings::choose_ring() != CHOOSE_RING::COPY)
         return;
     if constexpr(POS == positions::EastMark) {
         if(rubbing_eligible(RUBBING_EAST))
             game.set_flag(FLAG_CUTSCENE_PENDING);
     } else if constexpr(POS == positions::MeadowAshWest)
-        ash_only();
+        dialog::rubbings::ash_only();
     else
-        no_groove();
+        dialog::rubbings::no_groove();
 }
 
 template <TilePos POS> void meadow_ash(Dialog<POS>) {
@@ -92,11 +101,11 @@ template <TilePos POS> void oak_cut(Dialog<POS>) {
     if(!field_action(RUBBING_OAK) || !player_just_interacted<POS>())
         return;
     if(rubbing_ready(RUBBING_OAK))
-        root_ready();
-    else if(trace() == TRACE::TRACE) {
+        dialog::rubbings::root_ready();
+    else if(dialog::rubbings::trace() == TRACE::TRACE) {
         game.transient_bits.set_flag(OAK_TRACED);
         sfx_play(SFX_SCRAPE_OPEN);
-        trace_result();
+        dialog::rubbings::trace_result();
     }
 }
 
@@ -105,11 +114,11 @@ template <TilePos POS> void quarry_brake(Dialog<POS>) {
     if(!field_action(RUBBING_QUARRY) || !player_just_interacted<POS>())
         return;
     if(rubbing_ready(RUBBING_QUARRY))
-        water_aside();
-    else if(brake() == BRAKE::TURN) {
+        dialog::rubbings::water_aside();
+    else if(dialog::rubbings::brake() == BRAKE::TURN) {
         game.transient_bits.set_flag(WATER_DIVERTED);
         sfx_play(SFX_WATER_SPLASH);
-        diverted();
+        dialog::rubbings::diverted();
     }
 }
 
@@ -125,7 +134,8 @@ template <TilePos POS> void stone_rest(Tiles<POS>) {
 
 template <TilePos POS> void decor_scorch_north_west(Tiles<POS>) {
     if constexpr(POS == positions::QuarryMark)
-        if((game.ticks & 16) && rubbing_available(RUBBING_QUARRY) && !rubbing_ready(RUBBING_QUARRY)) {
+        if((game.ticks & 16) && rubbing_available(RUBBING_QUARRY) &&
+           !rubbing_ready(RUBBING_QUARRY)) {
             set_overlay(POS, OVERLAY_WAVE_OMEN);
             return;
         }

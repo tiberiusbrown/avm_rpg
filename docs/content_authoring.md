@@ -382,7 +382,7 @@ what comes after is untouched. Saving during one overwrites the save slot.
 | `TROUBLE_CLEARING` | In the southern clearing | Fight the bat and the rat, then find the mark |
 | `TROUBLE_REPORT` | Facing Bram, with the mark seen | Report; The Missing Watchman starts |
 | `WATCHMAN_BRIDGE` | On the opened bridge | Cross to the countryside |
-| `WATCHMAN_TOWER` | At the watchtower's door | Meet Garrick inside, fight the tower's creatures |
+| `WATCHMAN_TOWER` | At the watchtower's door | Meet Garrick and clear the tower in either order, then search east of the sign |
 | `WATCHMAN_ESCORT` | At the tower, as Garrick sets out | Follow Garrick to the ruin and fight the slime |
 | `WATCHMAN_REPORT` | Facing Bram beside the bridge, with the ruin seen | Report |
 | `GARRICK_HOME` | Inside Garrick's home, both quests complete | Ask Garrick to join |
@@ -488,10 +488,10 @@ traveler of `ABBEY`, and begin a few steps before each scene that the three ques
 | `STONEHAVEN_GATE` | Just south of the sign where the road enters Stonehaven, sent by Bram and nothing learned | Ask the townspeople, or read the notice in the Town Hall: no marker shows |
 | `READER_ODILE` | South of the village inn's door, with a neighbor's word that Odile may know | Go in and talk to Odile; the marker leads to her |
 | `RUBBINGS_OFFER` | In the Archive, facing Edda from the south, with the lead to her | Talk to Edda: the greeting ends The Reader of Marks, and the offer follows |
-| `RUBBINGS_EAST` | Three tiles north of the meadow's mark, with the paper | Walk south onto the mark: the rubbing scene follows |
-| `RUBBINGS_OAK` | Three tiles south of the oak's mark, with the east mark copied | Walk north onto the mark |
-| `RUBBINGS_QUARRY` | Four tiles east of the quarry's mark, with two marks copied | Walk west onto the mark |
-| `RUBBINGS_RUINS` | Four tiles east of the ruin's mark, with three marks copied | Walk west onto the mark: the scene says it is the last |
+| `RUBBINGS_EAST` | Three tiles north of the meadow's mark, with the paper | Face into a ring and press A to examine it |
+| `RUBBINGS_OAK` | Three tiles south of the oak's mark, with the east mark copied | Trace the old cut at the trunk and stand on the mark |
+| `RUBBINGS_QUARRY` | Four tiles east of the quarry's mark, with two marks copied | Turn the brake wheel on the cart northwest of the mark and return |
+| `RUBBINGS_RUINS` | Four tiles east of the ruin's mark, with three marks copied | Push the covered quarter north from the southeast quarter |
 | `RUBBINGS_ANSELM` | In the scriptorium, facing Anselm, Edda having read all four copies | Talk to Anselm: the reward and the copies scene follow |
 
 Each mark's start is on the side that the mark's guards are not on, but the oak's spiders, the quarry's
@@ -632,7 +632,7 @@ for that handoff. The debug package starts just inside the mine with Tamsin and 
 | `HOLLOW_DRAIN` | Pull the drain lever. |
 | `HOLLOW_RIVER` | Cross west on the crystal pulse. |
 | `HOLLOW_TUNNEL` | Enter the chamber or try the open shortcut south. |
-| `SEAL_CHAMBER` | Meet Malrec and fight King Slime. |
+| `SEAL_CHAMBER` | Meet Malrec, evade the slimes, and darken two distinct crystals with A. |
 | `HOLLOW_ESCAPE` | Watch the pack escape, then run south. |
 | `HOLLOW_BRAM` | Warn Bram and begin The Last Crossing. |
 

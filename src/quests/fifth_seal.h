@@ -30,7 +30,8 @@ template <> struct Quest<QUEST_FIFTH_SEAL> {
     static char const PROGMEM* objective() {
         if(status() != QUEST_ACTIVE)
             return nullptr;
-        if(!game.get_flag(FLAG_SELLA_MET) && game.player_is_in_region(positions::SouthClearingRegion))
+        if(!game.get_flag(FLAG_SELLA_MET) &&
+           game.player_is_in_region(positions::SouthClearingRegion))
             return dialog::fifth_seal::mine();
         return game.get_flag(FLAG_SELLA_MET) ? dialog::fifth_seal::torch()
                                              : dialog::fifth_seal::lake();

@@ -489,7 +489,7 @@ bool game_update(uint8_t held, uint8_t pressed) {
     if(player_defeated())
         return false;
     // A runs ordinary chunk logic, including blocking dialog, with movement paused.
-    if((pressed & BTN_A) || game.get_flag(FLAG_CUTSCENE_PENDING))
+    if((pressed & BTN_A) || (game.area == AREA_OUTDOOR && game.get_flag(FLAG_CUTSCENE_PENDING)))
         return did_teleport;
     RPG_PHASE(6);
     DIRECTION dir = direction(held);

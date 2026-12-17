@@ -24,25 +24,33 @@ static bool relief_ready() {
 
 RPG_NOINLINE static void status_report() {
     using namespace dialog::last_crossing;
-    always();
+    dialog::last_crossing::always();
     bool smith = game.get_flag(FLAG_COLD_IRON_REPORTED);
     bool rest = relief_ready();
     if(!lanes() && !smith && !rest) {
-        none_yet();
+        dialog::last_crossing::none_yet();
         return;
     }
     switch(lanes()) {
-        case 0: both_open(); break;
-        case 1: inn_only(); break;
-        case 2: pond_only(); break;
-        default: both_held(); break;
+        case 0:
+            dialog::last_crossing::both_open();
+            break;
+        case 1:
+            dialog::last_crossing::inn_only();
+            break;
+        case 2:
+            dialog::last_crossing::pond_only();
+            break;
+        default:
+            dialog::last_crossing::both_held();
+            break;
     }
     if(rest && smith)
-        both_supplied();
+        dialog::last_crossing::both_supplied();
     else if(rest)
-        relief();
+        dialog::last_crossing::relief();
     else if(smith)
-        smith_ready();
+        dialog::last_crossing::smith_ready();
 }
 
 RPG_NOINLINE static void leads() {
@@ -50,21 +58,21 @@ RPG_NOINLINE static void leads() {
     bool east = game.get_flag(FLAG_BRIDGE_BUILT);
     if(lanes() == 3 && relief_ready() && game.get_flag(FLAG_COLD_IRON_REPORTED)) {
         if(east)
-            all_here();
+            dialog::last_crossing::all_here();
         else
-            no_more();
+            dialog::last_crossing::no_more();
     } else {
         if(!game.get_flag(FLAG_MINE_QUEST_REPORTED))
-            inn_open();
+            dialog::last_crossing::inn_open();
         if(!game.get_flag(FLAG_EXPLORER_REPORTED))
-            pond_open();
+            dialog::last_crossing::pond_open();
         if(!relief_ready())
-            duel();
+            dialog::last_crossing::duel();
         if(!game.get_flag(FLAG_COLD_IRON_REPORTED))
-            smith_offer();
+            dialog::last_crossing::smith_offer();
     }
     if(!east)
-        east_help();
+        dialog::last_crossing::east_help();
 }
 
 RPG_NOINLINE static bool ready_to_defend() {
@@ -77,13 +85,17 @@ RPG_NOINLINE static bool ready_to_defend() {
     }
 
     using namespace dialog::last_crossing;
-    gathering();
+    dialog::last_crossing::gathering();
     for(;;) {
-        switch(topics()) {
-            case TOPICS::STATUS: status_report(); break;
-            case TOPICS::HELP: leads(); break;
+        switch(dialog::last_crossing::topics()) {
+            case TOPICS::STATUS:
+                status_report();
+                break;
+            case TOPICS::HELP:
+                leads();
+                break;
             case TOPICS::STAND:
-                if(defend())
+                if(dialog::last_crossing::defend())
                     return true;
                 break;
             case TOPICS::LEAVE:

@@ -173,16 +173,31 @@ RPG_NOINLINE static void draw_effects(Camera view, bool front) {
 
 // A crowned, wobbling silhouette wider than two ordinary actor cells.
 RPG_NOINLINE static void draw_king(int16_t x, int16_t y) {
-    static constexpr uint8_t PROGMEM spans[] = {7,  11, 13, 15, 16, 17, 18, 18, 19, 19, 20, 20,
-                                                20, 20, 20, 21, 21, 22, 22, 22, 21, 19, 15};
     x += TILE / 2;
     y -= 6 + ((game.ticks >> 3) & 1);
-    for(uint8_t i = 0; i < sizeof(spans); ++i) {
-        uint8_t w = spans[i];
-        avm_draw_filled_rect_black(x - w - 1, y + i - 1, w * 2 + 3, 3);
+    // Paint the outline first. Each band overlaps the next by two pixels.
+    auto band = [=](int8_t top, uint8_t radius, uint8_t height, bool outline) {
+        if(outline)
+            avm_draw_filled_rect_black(x - radius - 1, y + top - 1, radius * 2 + 3, height + 2);
+        else
+            avm_draw_filled_rect_white(x - radius, y + top, radius * 2 + 1, height);
+    };
+    for(uint8_t pass = 0; pass < 2; ++pass) {
+        band(0, 7, 1, !pass);
+        band(1, 11, 1, !pass);
+        band(2, 13, 1, !pass);
+        band(3, 15, 1, !pass);
+        band(4, 16, 1, !pass);
+        band(5, 17, 1, !pass);
+        band(6, 18, 2, !pass);
+        band(8, 19, 2, !pass);
+        band(10, 20, 5, !pass);
+        band(15, 21, 2, !pass);
+        band(17, 22, 3, !pass);
+        band(20, 21, 1, !pass);
+        band(21, 19, 1, !pass);
+        band(22, 15, 1, !pass);
     }
-    for(uint8_t i = 0; i < sizeof(spans); ++i)
-        avm_draw_filled_rect_white(x - spans[i], y + i, spans[i] * 2 + 1, 1);
     for(int8_t dx = -7; dx <= 5; dx += 12)
         avm_draw_filled_rect_black(x + dx, y + 9, 3, 5);
     avm_draw_filled_rect_black(x - 3, y + 15, 7, 2);
@@ -255,19 +270,24 @@ RPG_NOINLINE static void draw_prop(int16_t x, int16_t y, uint8_t row, DIRECTION 
         int8_t dx = facing == EAST ? TILE : facing == WEST ? -TILE : 0;
         int8_t dy = dx ? 0 : TILE;
         auto sheet = overlay_phase_sprites(tile_phase(game.ticks));
-        avm_draw_sprite_plus_mask(x + dx, y + dy, sheet, dx ? OVERLAY_BEAM_HORIZONTAL : OVERLAY_BEAM_VERTICAL);
+        avm_draw_sprite_plus_mask(x + dx, y + dy, sheet,
+                                  dx ? OVERLAY_BEAM_HORIZONTAL : OVERLAY_BEAM_VERTICAL);
         avm_draw_sprite_plus_mask(x + 2 * dx, y + 2 * dy, sheet,
                                   OVERLAY_BEAM_IMPACT_NORTH + ((facing + 2) & 3));
     } else if(row == DARK_ROW)
-        avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_DUNGEON, 0), DUNGEON_TILE_ORB_DARK);
+        avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_DUNGEON, 0),
+                                  DUNGEON_TILE_ORB_DARK);
     else if(row == DOOR_ROW)
-        avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_HOUSE, 0), HOUSE_TILE_DOOR_CLOSED);
+        avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_HOUSE, 0),
+                                  HOUSE_TILE_DOOR_CLOSED);
     else if(row == LOG_LEFT_ROW || row == LOG_RIGHT_ROW)
         avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_WORLD, 0),
                                   row == LOG_LEFT_ROW ? TILE_LOG_LEFT : TILE_LOG_RIGHT);
     else
         avm_draw_sprite_plus_mask(x, y, NPC_STATIC_SPRITES,
-            row == CRATE_ROW ? NPC_STATIC_CRATE : row == BOULDER_ROW ? NPC_STATIC_BOULDER : NPC_STATIC_BOULDER_SPLIT);
+                                  row == CRATE_ROW     ? NPC_STATIC_CRATE
+                                  : row == BOULDER_ROW ? NPC_STATIC_BOULDER
+                                                       : NPC_STATIC_BOULDER_SPLIT);
 }
 
 RPG_NOINLINE static void draw_cast(Camera view) {

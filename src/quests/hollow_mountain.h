@@ -24,7 +24,8 @@ template <> struct Quest<QUEST_HOLLOW_MOUNTAIN> {
         if(game.get_flag(FLAG_VENLOR_KEY))
             return dialog::hollow_mountain::pack();
         if(game.area == AREA_SEAL_CHAMBER)
-            return seal::dark() ? dialog::hollow_mountain::one_left() : dialog::hollow_mountain::channels();
+            return seal::dark() ? dialog::hollow_mountain::one_left()
+                                : dialog::hollow_mountain::channels();
         if(game.get_flag(FLAG_HOLLOW_SHORTCUT))
             return dialog::hollow_mountain::chamber();
         if(game.get_flag(FLAG_MINE_DRAINED))
@@ -41,7 +42,8 @@ template <> struct Quest<QUEST_HOLLOW_MOUNTAIN> {
         if(game.get_flag(FLAG_VENLOR_KEY))
             return dialog::hollow_mountain::warn();
         if(game.area == AREA_SEAL_CHAMBER)
-            return seal::dark() ? dialog::hollow_mountain::darken_one() : dialog::hollow_mountain::darken_two();
+            return seal::dark() ? dialog::hollow_mountain::darken_one()
+                                : dialog::hollow_mountain::darken_two();
         if(game.area != AREA_HOLLOW_MOUNTAIN && game.area != AREA_SEAL_CHAMBER)
             return dialog::hollow_mountain::stairs();
         if(game.get_flag(FLAG_HOLLOW_SHORTCUT))

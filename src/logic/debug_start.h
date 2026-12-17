@@ -100,7 +100,7 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_HOLLOW_DRAIN,    // West of the flooded rails.
     DEBUG_START_HOLLOW_RIVER,    // The first pulse stone.
     DEBUG_START_HOLLOW_TUNNEL,   // Beyond the river, gate open.
-    DEBUG_START_SEAL_CHAMBER,    // Meet Malrec.
+    DEBUG_START_SEAL_CHAMBER,    // Watch the arrival, then interrupt two different crystals.
     DEBUG_START_HOLLOW_ESCAPE,   // King Slime defeated, the pack escapes.
     DEBUG_START_HOLLOW_BRAM,     // Report at the village bridge.
     // The Last Crossing.
@@ -110,7 +110,7 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_CROSSING_INN,    // Visit the infirmary.
     DEBUG_START_CROSSING_ALONE,  // No optional help at the bridge.
     DEBUG_START_CROSSING_GIANT_ALONE,
-    DEBUG_START_CROSSING_WATCH, // Everyone answered the bell.
+    DEBUG_START_CROSSING_WATCH, // Ask Bram about the full watch or stand with him.
     DEBUG_START_CROSSING_GIANT, // The east road is covered.
     DEBUG_START_CROSSING_EDDA,  // Hear the plan for Venlor.
     DEBUG_START_VENLOR_DOOR,
@@ -164,7 +164,7 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_TROUBLE_REPORT,   // Facing Bram, with the creatures gone and the mark seen.
     DEBUG_START_WATCHMAN_BRIDGE,  // On the opened bridge, sent to find Garrick.
     DEBUG_START_WATCHMAN_TOWER,   // At the watchtower's door, among its creatures.
-    DEBUG_START_WATCHMAN_ESCORT,  // At the watchtower, as Garrick sets out for the ruin.
+    DEBUG_START_WATCHMAN_ESCORT,  // After the spear handoff, as Garrick sets out.
     DEBUG_START_WATCHMAN_REPORT,  // Facing Bram beside the bridge, with the ruin seen.
     DEBUG_START_GARRICK_HOME,     // In Garrick's home, before asking them to join.
     // Above the rocks of the stone guardian, with every quest done, from the least prepared to
@@ -177,7 +177,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_SHIP_SHORE;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_NONE;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

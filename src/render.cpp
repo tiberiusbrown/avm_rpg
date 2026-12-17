@@ -578,7 +578,8 @@ RPG_NOINLINE static void draw_actors(Camera c) {
         constexpr auto cart = positions::MineSpill;
         int16_t x = cart.x * TILE - c.x, y = cart.y * TILE - c.y;
         if(x > -TILE && x < 128 && y > -TILE && y < 64)
-            avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_WORLD, 0), TILE_MINECART_TIPPED);
+            avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_WORLD, 0),
+                                      TILE_MINECART_TIPPED);
     }
     if(game.area == AREA_VENLOR) {
         draw_idol(c, positions::WestIdol, FLAG_WEST_IDOL);

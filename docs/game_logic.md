@@ -106,7 +106,7 @@ means no identity.
 | `NPC_BRAM` | 2 | Fixed character | `BramPost`, the middle of the bridge, until `FLAG_TROUBLE_REPORTED`; then `BramBesideBridge`, on the south bank. Only retakes the post in the defense scenes, keeping the road open for preparations. Bram walks there along `BramStepsAside`. Never yields to the player, so at the post the only way out of the village is closed. Turns to a speaker. Gives Trouble Close to Home and The Missing Watchman (§2.5, §2.6) |
 | `NPC_ALDEN` | 3 | None | The player character and first party member; a named speaker with a portrait, never placed on the map |
 | `NPC_BOULDER_A`–`NPC_BOULDER_D` | 4–7 | Static object | `BoulderA`–`BoulderD` in the boulder gate. Unnamed; pushed with A |
-| `NPC_HOODED_FIGURE` | 8 | Fixed character, row 31 | Malrec stands at `RitualCircle` while `FLAG_CELLS_CLEAR && !FLAG_DRAGON_BEATEN`. After the circle breaks, `MalrecAbbey` if sent to the abbey, otherwise `MalrecCell` beneath Stonehaven |
+| `NPC_HOODED_FIGURE` | 8 | Fixed character, row 31 | Malrec stands at `SealChamberMalrec` while `HOLLOW_SHORTCUT && !VENLOR_KEY`, then at `RitualCircle` while `FLAG_CELLS_CLEAR && !FLAG_DRAGON_BEATEN`. After the circle breaks, `MalrecAbbey` if sent to the abbey, otherwise `MalrecCell` beneath Stonehaven |
 | `NPC_LIGHTS_OUT_CAVE_BOULDER` | 9 | Static object | `LightsOutCaveEntrance` until `FLAG_LIGHTS_OUT_CAVE_OPENED`, then `LightsOutCaveBoulderAside`. Unnamed; pushed with A (§7.3) |
 | `NPC_MAREN` | 10 | Fixed character | `ShopkeeperPost`, behind the shop counter. Keeps the shop (§4.4) |
 | `NPC_CORWIN` | 11 | Fixed character | `InnkeeperPost`, behind the inn counter. Keeps the inn (§4.4) |
@@ -238,7 +238,7 @@ The world flag indices are for save format 50.
 | 5 | `FLAG_HOME_REACHED` | Standing inside `AldenRoomsRegion` | Completes Go Home; opens Eliza's story; requires `HOME_STARTED` |
 | 6 | `FLAG_ELIZA_GREETED` | Eliza's greeting inside Alden's home, or talking to her first (`quest_start`) | Eliza's Giant Rat active; requires `HOME_REACHED` |
 | 7 | `FLAG_RAT_ACCEPTED` | Eliza's plea | Casts the rat; requires `ELIZA_GREETED` |
-| 8 | `FLAG_RAT_SIGHTED` | Being in `ElizaBedroomRegion` within three tiles of the rat | Opens the class choice; requires `RAT_ACCEPTED` |
+| 8 | `FLAG_RAT_SIGHTED` | Finish or skip `CUTSCENE_RAT_DOOR` | Opens the class choice; requires `RAT_ACCEPTED` |
 | 9 | `FLAG_CLASSES_CHOSEN` | Confirming the class choice | Requires `RAT_SIGHTED` |
 | 10 | `FLAG_RAT_REPORTED` | Telling Eliza after the rat's defeat | Completes the quest; moves Eliza; requires `RAT_DEFEATED` |
 | 11 | `FLAG_MENU_JOURNAL` | The Journal hint, one frame after Go Home starts | Unlocks Journal; requires `HOME_STARTED` |
@@ -261,7 +261,7 @@ The world flag indices are for save format 50.
 | 106 | `FLAG_TROUBLE_REPORTED` | Telling Bram of the mark | Completes the quest; moves Bram aside; opens the countryside's creatures; requires `MINE_MARKING_SEEN` |
 | 107 | `FLAG_WATCHMAN_STARTED` | Bram's request in the same conversation (`quest_start`) | The Missing Watchman active; casts Garrick and the tower's creatures; requires `TROUBLE_REPORTED` |
 | 108 | `FLAG_GARRICK_FOUND` | First conversation with Garrick in the watchtower | Requires `WATCHMAN_STARTED` |
-| 109 | `FLAG_GARRICK_LEADING` | Garrick, after the tower is cleared | Garrick walks to the ruin; requires `GARRICK_FOUND` and the tower's defeat flags |
+| 109 | `FLAG_GARRICK_LEADING` | Garrick, after the spear handoff | Garrick walks to the ruin; requires `GARRICK_FOUND` and the tower's defeat flags |
 | 110 | `FLAG_GARRICK_AT_RUINS` | Garrick's route `GarrickToRuins` completes | Requires `GARRICK_LEADING` |
 | 111 | `FLAG_RUINS_SEEN` | Victory over the slime at the ruin | Garrick moves beside the bridge; requires `GARRICK_AT_RUINS` |
 | 112 | `FLAG_WATCHMAN_REPORTED` | Bram's conversation after the ruin | Completes the quest; Garrick goes home and may join; requires `RUINS_SEEN` |
@@ -300,7 +300,7 @@ The world flag indices are for save format 50.
 | 227 | `FLAG_RUBBED_RUINS` | The rubbing scene at the mark among the ruin's stones ends | As above |
 | 228 | `FLAG_RUBBINGS_SHOWN` | Edda reads the four copies against her register | Requires all four copies |
 | 229 | `FLAG_RUBBINGS_REPORTED` | Brother Anselm reads them | Requires `RUBBINGS_SHOWN`. Completes Rubbings and starts The Fallen Brother |
-| 230 | `FLAG_CUTSCENE_PENDING` | A mark's handler, Ulf's forge conversation or Anselm's reward conversation | The exploration loop plays the scene of the traveler's area, and `story_cutscene_played` clears it (§2.4) |
+| 230 | `FLAG_CUTSCENE_PENDING` | A scene request from exploration, dialog, or a victory hook (§2.4) | The exploration loop plays the scene of the traveler's area, and `story_cutscene_played` clears it (§2.4) |
 | 231 | `FLAG_COLD_IRON_FORGED` | The forging scene ends or is skipped | The fang waits in Ulf's hand; requires `COLD_IRON_ORE`; `COLD_IRON_REPORTED` requires it |
 | 232 | `FLAG_READER_STARTED` | Bram's request after the Watchman's report (`quest_start`) | The Reader of Marks active until `FLAG_READER_REPORTED`; the townspeople of Stonehaven name someone |
 | 233 | `FLAG_READER_ODILE` | Pell names Odile, while asking | The marker leads to the inn; requires `READER_STARTED` |
@@ -427,6 +427,12 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   (§7.5), the runic cave bits 0–41 (§7.11), the barn and cellar their visit bytes (§7.12), the
   southern mine's board bits 0–15 (§7.13), and the sunken hall bits 0–52 and 55–63 (§7.14).
   A fact that must outlast the visit takes a world flag.
+  Version 50 retains 424 world flags in 53 bytes and a 350-byte guest save. Visit bit 16
+  records the scrape inside Eliza's house, the trail observation outdoors, or the spear handoff
+  in the tower. Outdoor bits 17–19 hold the moved stone, tracing, and diversion. Bits 20–23
+  suppress automatic hints in east, oak, quarry, and ruin order. The chamber owns bytes 0–2
+  (§2.16), independently of the mine cart. Existing copies, escorts in progress, and giant
+  victories need no migration. A pending scene resolves before the player can save.
 - **Rebuilt/transient:** tile cache, overlay, camera and workspaces, dialog and
   menu navigation, pending quest evaluations and notices, battle state, cutscene scenes,
   pending contacts and whether the latest update ended in an obstacle's defeat (§7.7).
@@ -553,6 +559,7 @@ A new game opens with `CUTSCENE_OPENING` (see [Cutscenes](#24-cutscenes)), which
 | 4 | Four skeletons (actor row 23) arrive in bursts of light and walk out of the circle. Malrec asks for a dragon. A rat (row 16) appears east of him, waits through his reaction, then runs east |
 | 5 | Without end: creatures of actor rows 16–30 arrive on random routes in random magical ways and walk out of view, every kind once before any repeats in the shuffle, counting the scripted skeletons and rat, at most four at a time, while the magic goes on |
 | 6 | 400 frames into step 5 the blinking A button appears. A press of A fades the scene to black |
+| 7 | Outdoors at the gate, A rolls south one tile to `BoulderA` beside B, C, and D. These are staged props. Skipping at any point still leaves the gate puzzle intact |
 
 Either button finishes typing the current page and advances it when the dialog prompt is ready.
 A presses before the cutscene's A button appears do nothing. The
@@ -581,7 +588,7 @@ exploration scene then fades in. On its first simulated frame Alden, facing sout
 | Start | In `AldenRoomsRegion` with Eliza present, or talking to her, after `HOME_REACHED` | Eliza's greeting, then `quest_start`, which set `FLAG_ELIZA_GREETED`. There is no choice: the quest is part of the main story |
 | Plea | Talk to Eliza before `RAT_ACCEPTED` | Four lines; set `FLAG_RAT_ACCEPTED` |
 | Waiting | Talk to Eliza while accepted and the rat lives | One line |
-| Sighting | In `ElizaBedroomRegion` within three tiles (48 pixels, both axes summed) of the rat | Set `FLAG_RAT_SIGHTED`; one line |
+| Sighting | In `ElizaBedroomRegion` within three tiles (48 pixels, both axes summed) of the rat | Request the doorway scene. Its completion sets `FLAG_RAT_SIGHTED` before class selection |
 | Class choice | `RAT_SIGHTED && !CLASSES_CHOSEN && !RAT_DEFEATED` | Fade to the class panel; confirming sets Alden's movement and attack classes and `CLASSES_CHOSEN` |
 | Party hint | After the choice | Set `FLAG_MENU_PARTY`; the rat starts its pursuit |
 | Battle | Contact with the rat | §6.3 |
@@ -601,6 +608,10 @@ exploration scene then fades in. On its first simulated frame Alden, facing sout
 - **Invariants:** each flag of the chain requires the one before it,
   `RAT_REPORTED => RAT_DEFEATED => RAT_ACCEPTED => ELIZA_GREETED`, and
   `MENU_SUPPLIES => RAT_REPORTED`.
+
+While accepted and undefeated, A at `ElizaTable` inspects the broken plate.
+Crossing `RatHall` before the sighting plays two scrapes once per visit. Only the
+staged rat closes the door. The live rat stays at `RatNest` until the Party hint.
 
 **Class choice.** The panel lists all five movement classes, then all ten attack classes, each
 with a description page, then a confirmation. B steps back one page and refuses on the first.
@@ -634,7 +645,7 @@ the scenes and battles that are due one after another. The exploration loop reve
 nothing took, and quest panels and level-up notices reveal it before they show. A victory hook that
 asks for a scene must ask in `victory`, which runs before the reveal; `after_victory` runs once the
 world is back, and is for what the traveler says over it. The Chains Below's reunion asks in
-`victory`. A scene that a handler asks for on the frame after an arrival, such as King Slime's, still
+`victory`. A scene that a handler asks for on the frame after an arrival, such as the seal introduction, still
 follows a revealed world.
 
 During cutscene animation, B reveals the B button and **Skip** in the bottom-left corner for three
@@ -647,13 +658,16 @@ itself, and the prompt stays hidden during dialog while its timer runs.
 | `CUTSCENE_OPENING` | `!FLAG_INTRO_SHOWN` | The new game | `src/logic/cutscene_opening.cpp` |
 | `CUTSCENE_MINE_MARK` | Pending in `MineMarkingSightRegion` | Trouble Close to Home (§2.5) | `src/logic/cutscene_mark.cpp` |
 | `CUTSCENE_RUIN_SLIME` | Pending outdoors with Garrick present, `GARRICK_AT_RUINS` and no `RUINS_SEEN` | The Missing Watchman (§2.6) | `src/logic/cutscene_mark.cpp` |
-| `CUTSCENE_RUBBING` | Otherwise pending outdoors | A mark's handler, once the paper is in hand (§2.10, §7.17) | `src/logic/cutscene_rubbing.cpp` |
+| `CUTSCENE_RAT_DOOR` | Pending in Eliza's bedroom with the rat accepted, alive, and unsighted | Within 48 pixels of the rat, Manhattan distance | `src/logic/cutscene_opening.cpp` |
+| `CUTSCENE_RUBBING` | Pending on an eligible real outdoor footprint after higher-priority scenes | Confirm the meadow ring or stand on a prepared mark (§2.10, §7.17) | `src/logic/cutscene_rubbing.cpp` |
 | `CUTSCENE_FORGING` | `FLAG_CUTSCENE_PENDING` in Stonehaven's rooms outside the Archive | Ulf, taking the ore to his forge (§2.9) | `src/logic/cutscene_forging.cpp` |
 | `CUTSCENE_BRIDGE` | Pending outdoors at `WestLanding` with three sections before `BRIDGE_BUILT` | Tamsin checks the last plank (§2.15) | `src/logic/cutscene_bridge.cpp` |
 | `CUTSCENE_SLIME_AGAIN` | `FLAG_CUTSCENE_PENDING` inside `ArchiveRoomsRegion` | Edda identifies the fifth seal (§2.13) | `src/logic/cutscene_slime.cpp` |
-| `CUTSCENE_KING_SLIME` | `FLAG_CUTSCENE_PENDING` in the seal chamber without the key | Enter the chamber. Playing or skipping starts encounter 45 | `src/logic/cutscene_hollow.cpp` |
+| `CUTSCENE_SEAL_ARRIVAL` | Pending without the key or the visit introduction | First simulated chamber update. Play or skip releases control | `src/logic/cutscene_hollow.cpp` |
+| `CUTSCENE_KING_SLIME` | Pending after arrival without the key, dark mask 3, 5, or 6 | Darken the second distinct crystal. Playing or skipping starts encounter 45 | `src/logic/cutscene_hollow.cpp` |
 | `CUTSCENE_BREAKOUT` | Same chamber with the key and pending flag | Victory over King Slime | `src/logic/cutscene_hollow.cpp` |
 | `CUTSCENE_CROSSING` | Within one tile of `BramBesideBridge` after rescuing Rook | Accept Bram’s first prompt | `src/logic/cutscene_crossing.cpp` |
+| `CUTSCENE_CROSSING_AFTER` | Pending within one tile of `BramBesideBridge` on each axis, giant defeated and plan absent | Giant victory. Completion admits Edda without moving Alden | `src/logic/cutscene_crossing.cpp` |
 | `CUTSCENE_GIANT` | Same bank after the first victory | Accept Bram’s second prompt | `src/logic/cutscene_crossing.cpp` |
 | `CUTSCENE_MADNESS` | `AREA_RITUAL` with the pending bit | Use the center of the circle before beating the dragon | `src/logic/cutscene_madness.cpp` |
 | `CUTSCENE_COPIES_TAKEN` | `FLAG_CUTSCENE_PENDING` in the abbey's rooms | Brother Anselm, after the reward (§2.10) | `src/logic/cutscene_copies.cpp` |
@@ -678,6 +692,11 @@ from one. A cutscene may not start from a handler, a dialog or `story_update`, b
 script would stack on their frames.
 
 ### 2.5 `QUEST_TROUBLE_CLOSE_TO_HOME` — Trouble Close to Home
+
+During `TROUBLE_STARTED && !CLEARING_DEFEATED`, `MineTrailSightRegion` gives one observation
+per outdoor visit. Face `MineTrail` to repeat it or `MineSpill` to inspect the cart. The rut and
+prints stop at victory. The walkable cart disappears at the report. Either approach can start
+the group battle without seeing the trail.
 
 Logic: `src/quests/trouble_close_to_home.cpp`; words: `assets/dialog/trouble_close_to_home.md`.
 Giver: Bram. Prerequisite: `FLAG_RAT_REPORTED`.
@@ -710,7 +729,8 @@ Prerequisite: completion of Trouble Close to Home, in the same conversation.
 | Countryside | Walk south across the bridge | Rows 32–63 of `AREA_OUTDOOR`, with four avoidable roaming creatures (§6.3) |
 | Find Garrick | Talk to Garrick in the watchtower | Set `FLAG_GARRICK_FOUND`. With the tower's creatures alive he asks for help; reminders follow. The cot rests the party at any time (§7.9) |
 | Clear the tower | Contact with the skeleton or the bat by `TowerSkeleton`/`TowerBat` | One battle against both; victory sets both defeat flags, removes both and Alden speaks. May happen before Garrick is found |
-| Set out | Talk to Garrick after the tower is cleared (or on finding him then) | Set `FLAG_GARRICK_LEADING`; he walks out of the room (`GarrickLeavesTower`) |
+| Search | `WATCHMAN_STARTED && GARRICK_FOUND && TOWER_DEFEATED && !GARRICK_LEADING` | A at `WatchSpear` returns Alden facing north at `WatchSpearReturn`. Only a successful teleport sets tower visit bit 16. An early search during the quest finds scuffs |
+| Set out | Search due, tower bit 16, and Garrick present on a simulated frame or in conversation | Consume the bit, return the spear, set `FLAG_GARRICK_LEADING`, and he walks out of the room (`GarrickLeavesTower`) |
 | Escort | Garrick is cast at `GarrickOutsideTower` while leading | Walks route `GarrickToRuins`, waiting while out of the terrain window; leaving the area restarts the walk from the tower, a load resumes it. Talking: one line. Arrival sets `FLAG_GARRICK_AT_RUINS` |
 | The ruin | In `RuinsSightRegion` with Garrick present after arrival, or talking to him then | `CUTSCENE_RUIN_SLIME` shows a slime appearing. Playing or skipping it starts battle 37 before the menu can open. Victory plays `ruins`, sets `FLAG_RUINS_SEEN`, and sends Garrick back (`GarrickToBridge`) |
 | At the bridge | Talk to Garrick before the report | One line |
@@ -725,8 +745,13 @@ Garrick's home, takes him through it with the door's sound. A fixed character ne
 traveler, so a walk waits while the way is taken. A save keeps a walk in progress. Only the walk to
 the ruin waits for the traveler out of sight.
 
+The tower log at `WatchLog` is repeatable at any time. Meeting Garrick and clearing the
+tower work in either order. Once both are done, "Search beside the tower sign" points to
+`WatchtowerExit` inside or `WatchSpear` outside until the handoff points to Garrick.
+He waits indoors throughout the search. The spear occupies no inventory slot.
+
 - **Objectives:** "Find Garrick"; "Drive off the creatures" once found; "Tell Garrick it's safe"
-  after the tower; "Follow Garrick"; "Return to Bram".
+  during the handoff; "Follow Garrick"; "Return to Bram".
 - **Markers:** outdoors, `WatchtowerDoor`, the skeleton while found and not cleared, Garrick while
   they lead (from `GarrickOutsideTower`, then `GarrickRuins`), and Bram on the way back. The
   watchtower points at Garrick while talking to them is the next step.
@@ -848,7 +873,7 @@ in hand (§7.17). The quest ends at the abbey, with Brother Anselm at `AnselmDes
 |---|---|---|
 | Start | Talk to Edda before `RUBBINGS_STARTED` | The first conversation opens with `greeting` and ends The Reader of Marks (§2.11). Then `offer` and a yes/no choice. Yes: `accept`; `quest_start`; set `FLAG_RUBBINGS_STARTED`. No: `decline`, and the offer repeats without the greeting |
 | Waiting | Talk to Edda after the start, before all four are copied | One line (`waiting`) |
-| A copy | After the start, step onto a mark that is not yet copied (§7.17) | `FLAG_CUTSCENE_PENDING`; `CUTSCENE_RUBBING` follows (below) and sets the site's flag. A copied mark does nothing |
+| A copy | After the start, solve an uncopied mark (§7.17) | `FLAG_CUTSCENE_PENDING`; `CUTSCENE_RUBBING` follows (below) and sets the site's flag. A copied mark does nothing |
 | The reading | Talk to Edda with all four copied, before `RUBBINGS_SHOWN` | `reading`; set `FLAG_RUBBINGS_SHOWN`. She sends the traveler to Anselm |
 | After the reading | Talk to Edda after `RUBBINGS_SHOWN` | `farewell`; no state changes |
 | Anselm before | Talk to Anselm before `RUBBINGS_SHOWN` | His usual words (`dialog::abbey::anselm`) |
@@ -858,10 +883,11 @@ in hand (§7.17). The quest ends at the abbey, with Brother Anselm at `AnselmDes
 The marks may be copied in any order. Anselm's reward starts The Fallen Brother and offers tracking.
 The objective to talk to Father Oswin survives watching or skipping the scene.
 
-**The rubbing scene** is the same at all four marks, and plays where the traveler stands. The view
+**The rubbing scene** uses the same camera and stroke sequence at all four marks. The view
 centers on the mark, whose four scorch frames the scene lays itself, and the traveler stands on its
-lower left cell. The traveler first remarks on something visible at the mark (`rub_east`, `rub_oak`,
-`rub_quarry`, or `rub_ruins`), then makes six charcoal strokes, facing east and west in turn.
+lower left cell. The traveler first remarks on the mark. The quarry uses `rub_quarry_first` for
+the first or last sheet and `rub_quarry` for the middle two. Alden then makes six charcoal
+strokes, facing east and west in turn.
 Each stroke sounds a scrape, and the fourth copy ends with `rubbed_all`. Contact battles
 with creatures guarding a mark take place before the scene.
 
@@ -870,15 +896,16 @@ of the scriptorium, across the court, and up to Oswin at the church. They speak 
 copies before Anselm names Malrec (`copies_arrive`, `copies_read`, `copies_charge`). Both monks
 enter the church. The scene returns the traveler to the scriptorium without another reward.
 
-- **Objectives:** "Copy the four marks", then "Show Edda the copies", then "Take the copies to Anselm".
-- **Markers:** the first mark still to copy, in the order east, oak, quarry, ruins (nearest to
+- The Journal gives a local task near each unfinished mark (§7.17) and the four-mark objective
+  elsewhere. After the fourth copy it directs Alden to Edda and then to Anselm.
+- **Markers:** a nearby unfinished task (§7.17), otherwise the first unfinished task, in the order east, oak, quarry, ruins (nearest to
   Stonehaven first); then Edda; then, once she has read the copies, Anselm at his desk.
 - **Reward:** 30 XP per party member and 60 G, once.
 - **Invariants:** `RUBBINGS_REPORTED => RUBBINGS_SHOWN => ` all four copies, and each copy `=>
   RUBBINGS_STARTED`. A load rejects a save that violates any of them.
 - **Debug starts:** `DEBUG_START_RUBBINGS_OFFER`, `_EAST`, `_OAK`, `_QUARRY`, `_RUINS` and `_ANSELM`
   (`docs/content_authoring.md#debug-starts`). The mark starts are a few steps from the mark, and
-  walking on brings the scene.
+  each starts before its local task.
 
 ### 2.11 `QUEST_READER_OF_MARKS` — The Reader of Marks
 
@@ -946,6 +973,10 @@ once after the reward to offer tracking. Saves between conversations retain the 
 
 See [debug starts](content_authoring.md#debug-starts) for each step and both party sizes.
 
+At any time in the cellar, A at `CellarPondNote`, `CellarCageNote`, and `CellarRoomNote`
+reads experiments 4, 27, and 41 respectively. These leave all mirror and quest facts alone.
+Gilbert discusses the frogs only during `FALLEN_OSWIN && !FALLEN_REPORTED`.
+
 ### 2.13 `QUEST_BENEATH_STONEHAVEN` — Beneath Stonehaven
 
 [Quest logic](../src/quests/beneath_stonehaven.cpp) · [Dialog](../assets/dialog/beneath_stonehaven.md) · [Debug starts](content_authoring.md#debug-starts)
@@ -961,9 +992,10 @@ See [debug starts](content_authoring.md#debug-starts) for each step and both par
    returns one tile south of that door. Both interiors disable saving. The vault plays
    `MUSIC_PEACEFUL` and the undercroft plays `MUSIC_CAVE`.
 4. The marker leads to each stone in turn, then to the rat group, the ghost group, and the case.
-   Defeat both groups in either order. Press A at `UndercroftCase` to take the map.
+   Defeat both groups in either order. Press A at `UndercroftCase` to take the water-damaged map.
    Receipt, key, and map need no inventory slots. Both gates stay wedged on return visits.
-5. Return to Edda for **40 XP per party member and 80 G** once. The reward panels precede
+5. Edda reads the surviving landmarks and Alden recognizes home. After `BRIDGE_BUILT`,
+   she gives the open-road reminder on repeats. Return to Edda for **40 XP per party member and 80 G** once. The reward panels precede
    `CUTSCENE_SLIME_AGAIN`. At Venlor, Malrec summons a slime. Watching or skipping returns
    Alden to the Archive with the quest complete. Edda repeats the directions to Tamsin.
    The map points to Sella and unlocks the optional bridge work (§2.14–2.15).
@@ -988,14 +1020,19 @@ sound within five columns and four rows. Both traps stay down after the map is t
 [Logic](../src/quests/fifth_seal.cpp) · [Dialog](../assets/dialog/fifth_seal.md)
 
 Edda reading the map activates and selects this quest before the Venlor scene. The Journal
-points to Sella at `SellaLake` (31,25). Rook, Maren, Eliza, and Willa have new lines from
-`SEAL_MAP_READ` onward. Maren still opens the shop. Willa names the keeper of the lights.
+points to `SellaLake` (31,25) while unmet outside the clearing. Inside it, the objective
+changes to asking Sella at `SellaMine`, even before she appears. Willa, Rook, Eliza after
+her report, and Bram give optional clues during `SEAL_MAP_READ && !MINE_STAIR`.
+Bram's early assignments and reports take priority. Willa directs Alden to the mine after
+`SELLA_MET`. Maren still opens the shop.
 
 1. Talk to Sella to hear about her first watch. She moves to `SellaMine` and the marker points
    to `MineTorch` (7,22), the right-hand torch beside the old mine entrance.
 2. Alternatively, go straight to the clearing. Sella is at the mine whenever Alden is in
    `SouthClearingRegion` during this quest. Press A facing the right torch from the mine mouth to hear
-   Sella's shorter greeting if needed, open the stair, and earn **45 XP per party member**
+   Sella's shorter greeting if needed. The left post, `MineWarningTorch`, gives a repeatable
+   hint only. Opening the right bracket gives the blue warning once before the latch.
+   Open the stair and earn **45 XP per party member**
    once. The torch becomes `HOLE_LADDER`. The Hollow Mountain starts and its panel offers tracking.
    Walk onto the stair or press A facing it to descend. The mirror vault has its own entrance.
 
@@ -1026,8 +1063,8 @@ Pell explains the council vote from that point on.
    north and press A to loop it around `LinePost`. Move one tile west and face north.
    Each A at `Windlass` adds one section westward from `EastLanding` (64,34). The deck at
    (63,34), (62,34), and (61,34) and its piles on row 35 persist through saves.
-4. The third pull brings Alden to the west landing. Watch or skip Tamsin's walk over the
-   bridge. Speak to her at `TamsinWest` for **30 XP per party member and 60 G** once.
+4. The third pull brings Alden to the west landing. Watch or skip Tamsin crossing and Pell
+   testing a board. Only the report sets `BRIDGE_BUILT` and enables his timely arrival. Speak to her at `TamsinWest` for **30 XP per party member and 60 G** once.
    Construction equipment disappears.
    Tamsin offers to join (§5.1). If declined, dismissed, or the party is full, find her
    outside the boatwright's at `TamsinShop` (119,110). Both directions remain free.
@@ -1037,8 +1074,11 @@ Pell explains the council vote from that point on.
 [Logic](../src/quests/hollow_mountain.cpp) · [Dialog](../assets/dialog/hollow_mountain.md) · [Mine](../src/logic/area_hollow_mountain.h) · [Chamber](../src/logic/area_seal_chamber.h)
 
 `FLAG_MINE_STAIR` starts the quest on either route through §2.14. The bridge is optional.
-Both interiors play `MUSIC_CAVE` and disable saving. Progress persists on leaving, except for a cart in motion.
+Both interiors play `MUSIC_CAVE` and disable saving. The cart in motion and the chamber attempt reset on leaving.
 The Journal points to the stair outdoors until the key is found.
+
+A at `HollowMeal` or `HollowCount` reads evidence of the last shift. The far-side braces
+at `HollowTimber` can be examined before impact. All three wait while the cart moves.
 
 1. The cart faces the crates. Press A at `HollowPoints` to turn the rails east, then at
    `HollowCart` to release it. The cart advances one tile per six simulation frames for six
@@ -1051,11 +1091,25 @@ The Journal points to the stair outdoors until the key is found.
    cracking, then disappears for 48 ticks and forms for 32. A foot center on a submerged
    stone means defeat. The island between C and D is always safe.
 4. Reaching `HollowLanding` raises the gate south to Sella's stair. Walk north through
-   `HollowDoor` to meet Malrec. Both scenes may be skipped. Defeat of King Slime itself
-   records possession of the key to Venlor's keep, selects this quest, and cues the breakout.
-   Revisiting the chamber never repeats the fight.
+   `HollowDoor` to meet Malrec. Watch or skip the introduction. Face any two different lit
+   crystals and press A. The first leaves control with Alden. The second interrupts the spell.
+   Malrec forces the last channel, and playing or skipping starts King Slime. Only victory
+   grants the key, selects this quest, and cues the breakout. Reentry with the key leaves
+   all three crystals dark, the exit open, and Malrec and the projections absent.
 5. Follow the markers south through both exits. Sella directs Alden to Bram. Warn Bram at
    `BramBesideBridge` to earn **60 XP per member** once and see the Quest Start panel for The Last Crossing.
+
+Chamber byte 0 holds the dark mask (`SealWest` 1, `SealNorth` 2, `SealEast` 4) and
+introduction bit 3. The Journal asks for two crystals, then one. It points to the closest
+lit fitting by foot-tile Manhattan distance, breaking ties west, north, east. The wizard
+rebuffs questions. Walking out south resets the attempt, including the introduction.
+
+Byte 1 advances once per live simulation tick modulo 256. Two row-22 projections move
+from columns 2–8 on row 6 and 3–7 on row 2. Their phases are the clock and clock + 96
+modulo 256. Travel in pixels is the lane length times min(p, 256 − p) divided by 128,
+rounded down. Foot center inside the central 12×12 starts 36 ticks of interference
+in byte 2 when zero. Movement continues. Contact or remaining interference rejects A.
+Repeated presses on dark fittings have no effect. No damage, XP, or enemy slots are involved.
 
 King Slime deploys alone. After an action or pass, a living king at or below 18, 12, or
 6 HP splits off one ordinary slime with 5 starting HP per newly crossed threshold, up to three. Each
@@ -1068,7 +1122,9 @@ rewards apply, including 3 G per deployed enemy.
 1. Warn Bram to raise the alarm. Eliza takes in families and Corwin provides beds.
    Defeat the group at `BarnLaneBat`. The marker now leads into the barn.
 2. Speak to Rook behind the crates. Rook moves to Corwin’s inn. Bram waits on the south bank.
-3. Bram names the threats and explains which allies can help before each decision.
+3. Before wave one, Bram offers status, missing leads, commitment, and leave. B exits.
+   Status and leads return to the list. Declining confirmation also returns to the list.
+   Only confirmation queues the preparations and pledge.
    Decline to finish preparations. The next conversation reflects any new help. Allies
    need not be recruited. Brenna’s crew blocks the goblin if Clear the Mine was reported.
    Jory’s warning removes the slime if The Lost Explorer was reported. The brute and
@@ -1078,7 +1134,9 @@ rewards apply, including 3 G per deployed enemy.
 4. Save, recover, or finish Tamsin’s bridge before accepting Bram’s second prompt. Pell covers the bat if
    A Shorter Road is complete. Otherwise the bat fights beside the stone giant and
    Pell arrives late. Skipping either scene still starts its battle.
-5. After the giant falls Edda waits on the north bank, reachable directly across the bridge.
+5. Giant victory queues the village return and apology before world reveal. Pell arrives
+   late only without `BRIDGE_BUILT`. Watching or skipping restores admission on the north
+   bank without granting a reward. Loading a post-giant save never repeats it. Edda waits on the north bank, reachable directly across the bridge.
    Speak to her for **75 XP per member** once. She returns to the
    Archive. Rook has already gone home. Malrec’s Madness starts and its panel offers tracking.
 
@@ -1092,8 +1150,10 @@ during exploration, including after returning from battle.
 2. Turn the three statues with A. Each quarter turn that faces the throne locks in.
    The west, east, and south statues must face east, west, and north respectively.
    All three open `HallGate`. The Journal points to each unfinished statue.
-3. Defeat the banquet rats to open `CellGate`. The autobiography and treasury are
-   optional. The treasury pays 1 G once, capped at 65535. The crown stays nailed down.
+3. Defeat the banquet rats to open `CellGate`. The two approaches beside the throne
+   candles lead to the open hall. From (2,11), face south for `LifeOfMalrec` or north for
+   `VenlorDrawing`. Only a current party member Matthias comments on the drawing. Both
+   remain repeatable after the ending without rewards or flags. The treasury pays 1 G once, capped at 65535. The crown stays nailed down.
    Defeating the escaped monsters opens `RitualDoor` at the north end of the cells.
 4. Face Malrec at `RitualCircle` and press A for each fight. He stays on the
    marked tile until the dragon falls. Watching or skipping the scene
@@ -3195,16 +3255,24 @@ the south road. Its twenty-four doors are all placed. Fourteen open: eleven alwa
 
 ### 7.17 The burned marks
 
-Four marks are copied for Rubbings (§2.10). Each is a block of four cells of plain grass with the
-`decor_scorch_*` handlers, which lay the overlay's scorch frames always, so the marks show before and
-after the quest, and the map previews show them too. A traveler needs no hint to copy one: with the
-paper in hand, stepping onto any of a mark's four cells asks for the rubbing scene (§2.4). The
-top-left cell's handler has a dialog-stage overload for it (`src/logic/area_marks.h`), which sets
-`FLAG_CUTSCENE_PENDING` when the quest has started, the mark is not yet copied and the traveler's foot
-is in the mark's two by two. The dialog stage is where chunk handlers already run, so before the
-quest a mark costs one flag read a frame, and the other three cells take no handler of theirs. A
-top-left cell that belongs to none of the four fails to compile. The marks beside the old mine
-(`MineMarking`, §2.5) have handlers of their own and take no copy.
+Only the four real `decor_scorch_*` footprints accept paper. Their northwest handlers
+check the player's foot against all four cells. A pending encounter or scene takes precedence,
+as does Garrick's unfinished demonstration while he is present. A first overlap gives one
+hint per site per outdoor visit. A completed copy keeps its solved appearance. Teleporting
+before a copy clears its preparation. A field save preserves it.
+
+| Site | Local box from northwest corner, inclusive | Action and marker |
+|---|---|---|
+| East | x −4…5, y −3…4 | `MeadowSurvey` repeats the hint. Stand within a ring facing another quarter and press A. Confirm the grooved ring at `EastMark` to request its scene. `MeadowAshWest` and `MeadowAshEast` cost nothing to try and disappear after the real copy |
+| Oak | x −4…3, y −3…4 | Trace the curve at `OakOldCut` with A, then stand on `OakMark` |
+| Quarry | x −3…5, y −3…3 | Turn the wheel at `QuarryBrake`. The glint moves to `QuarryRunoff`. Stand on `QuarryMark` |
+| Ruin | x −3…5, y −3…3 | Face north from the southeast quarter and push the northeast slab with A. It moves to `RuinStoneRest`. Stay on `RuinsMark` for the next update |
+
+Local objectives follow the indicated mechanism, then the exposed mark. Outside these boxes
+the traveling objective covers all four. Declining or canceling leaves the task open.
+Only playback or skip writes a copy bit, after rechecking the real footprint. The fourth
+copy compares all breaks. The quarry compares with another sheet only as copy two or three.
+`MineMarking` remains independent.
 
 | Site | Mark (column, row) | Where | Creatures beside it |
 |---|---|---|---|
@@ -3213,12 +3281,9 @@ top-left cell that belongs to none of the four fails to compile. The marks besid
 | Quarry | `QuarryMark` (10, 77) | On the terrace above the quarry's river | `QuarryGhost` (spawn 20) |
 | Ruins | `RuinsMark` (56, 51) | Among the ruin's stones by the watchtower | Slime during The Missing Watchman (§2.6) only |
 
-The content test checks that every cell is plain grass on reachable ground (the ruin's cells keep
-their own ground), that each new mark lies within one 8x4 chunk, that each guard stands within three
-cells of its mark on open ground, and that no scorch lies outside the four. With three companions in the
-meadow, the quest taken and the creatures beside the mark, the worst frame measured is 255,361 cycles
-over 128 frames. The scenes' worst frames, from the device suite, are 300,528 for the rubbing, 306,893
-for the forging and 305,576 for the copies (docs/performance.md).
+The content test checks the four real footprints separately from the eight temporary ash cells.
+The meadow, oak and quarry marks each fit one 8×4 chunk. The ruin spans two chunks and keeps its
+original ground. The test checks reachable interaction positions and nearby guards.
 
 ### 7.18 Finds, lockers and the equipment that lies about
 

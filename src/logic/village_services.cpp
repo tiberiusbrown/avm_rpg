@@ -153,8 +153,7 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
                     dialog::fifth_seal::willa_mine();
                 else
                     dialog::fifth_seal::willa();
-            }
-            else if(game.get_flag(FLAG_TROUBLE_STARTED) && !game.get_flag(FLAG_CLEARING_DEFEATED))
+            } else if(game.get_flag(FLAG_TROUBLE_STARTED) && !game.get_flag(FLAG_CLEARING_DEFEATED))
                 dialog::village::willa_creatures();
             else
                 dialog::village::willa();

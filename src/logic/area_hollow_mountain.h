@@ -62,7 +62,7 @@ template <TilePos POS> void mine_cart(Tiles<POS>) {
 template <TilePos POS> void mine_evidence(Dialog<POS>) {
     if(!game.transient_bits.read_byte(0) && player_just_interacted<POS>())
         dialog_show(POS == positions::HollowMeal ? dialog::hollow_mountain::meal()
-                                                : dialog::hollow_mountain::count());
+                                                 : dialog::hollow_mountain::count());
 }
 
 template <TilePos POS> void mine_timber(Dialog<POS>) {

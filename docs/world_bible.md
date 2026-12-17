@@ -299,7 +299,7 @@ she has seen, is inside her home. On seeing it, Alden decides how to move and fi
 Hearing of the rat, Bram realizes that Rook's giant bat may have been real, and asks Alden to look
 by the old mine, where a giant bat and another oversized creature have gathered around a burned
 mark. The mark flashes and goes dark. Bram then asks Alden to find Garrick beyond the river.
-Alden drives off the creatures around the watchtower, and Garrick leads him to the ruin. A slime appears in a flash over the
+Alden clears the tower and finds Garrick’s dropped spear. Leaning on it, Garrick leads him to the ruin. A slime appears in a flash over the
 matching mark. Once Alden defeats it, they go home to Bram, who sees that something far worse is going on.
 For quest mechanics and dependencies, see [game logic](game_logic.md).
 
@@ -327,8 +327,8 @@ veteran's rooms and offers a duel to any traveler who comes: Alden alone against
 harm done. Alden can try again as often as he likes, and once he wins, Voss joins him.
 
 In the Archive, Edda sends Alden to copy four of the burned marks by the ruin, the great oak,
-the quarry's terrace, and the meadow north of Stonehaven. Alden stands on a mark, lays the
-paper over it, and rubs charcoal across the paper. Her register shows an unbroken ring around a
+the quarry's terrace, and the meadow north of Stonehaven. Alden shifts fallen stone, traces a groove at the oak, diverts runoff,
+and distinguishes a cut in the soil from two burns on the surface. Her register shows an unbroken ring around a
 pointed figure, and every copy has one ring broken at the same stroke. Brother Anselm recognizes
 how the writer turned the pen without lifting it. That's how the abbey's young monks learn to
 finish a border. Anselm takes the papers straight to Abbot Oswin and names Malrec.
@@ -392,18 +392,16 @@ A giant rat appears. Malrec turns to look at it.
 >
 > **Malrec** — Well, it's a start.
 
-A stream of assorted monsters follows. The scene cuts straight from the chaos to a quiet
-clearing and a young man waking from a nap.
+A stream of creatures follows. A tremor rolls the last boulder into the gate west of home.
 
 ### 1. Go Home
 
-Alden wakes among the boulders.
-
-> **Alden** — I must've slept longer than I meant to.
->
-> **Alden** — I'd better head home.
+Alden wakes wondering if he heard thunder. He wants to get home.
 
 ### 2. Eliza's Giant Rat
+
+The rat has torn through Eliza's tablecloth. Alden hears scratching and follows it
+into the bedroom. The rat shuts the door on him. He has to decide how to fight it.
 
 The player has just seen a rat very much like the one in Eliza's bedroom. When Alden
 tells Eliza it's gone, she has a question for him before she hands over the potion.
@@ -418,6 +416,9 @@ Eliza sends him to Bram. She'll be looking for him again when this is all over.
 
 ### 3. Trouble Close to Home
 
+A tipped cart and the rat's prints suggest a strange arrival. The tracks begin at the
+scorch. There is no trail leading in.
+
 After the fight by the mine, the mark flashes, crackles, and goes dark as Alden approaches.
 The scorch stays visible.
 
@@ -429,6 +430,9 @@ Bram takes the sighting seriously. He admits he's never seen anything like it an
 straight to what worries him most. Garrick should have been back by now.
 
 ### 4. The Missing Watchman
+
+Garrick's log counts lights beyond the wall. His third watch ends mid-sentence.
+He hurt his leg investigating and dropped his spear just east of the tower sign.
 
 If Alden speaks to Garrick again while the creatures are still outside the tower, Garrick
 reminds him about his cot.
@@ -451,7 +455,8 @@ to Bram. They now know exactly how the monsters arrive.
 
 Joss, Hesper, Lowen, Dara, Corin, and the Town Hall notice point Alden to Edda at the
 Archive on the east bank. Pell carries Odile's letters and recommends asking her at the
-village inn. Once Alden learns of Edda, the Journal directs him to the Archive.
+village inn. Odile remembers a ward her grandfather showed her. Its ring was whole.
+She can tell Alden this even if he has never spoken to Pell. Once Alden learns of Edda, the Journal directs him to the Archive.
 
 ### 6. Rubbings
 
@@ -459,13 +464,18 @@ Edda gives Alden paper and charcoal to copy the four burns she knows about, in a
 She has never seen the one outside the village mine. When Alden brings her the copies,
 she lays them side by side with the unbroken ring in her register.
 
-> **Edda** — Someone broke the ring in the same place on all four seals. I recognize the way
-> they turned the pen, too. They teach that stroke at the abbey.
+The ruin's worn groove predates the burns. At the oak, a sharp second stroke crosses the
+curve. The quarry shows where it breaks, just right of the point. In the meadow, the ground
+has lifted from below. Edda sees the same break in all four and recognizes an abbey technique.
 
 Edda sends Alden to Brother Anselm in the abbey library. Anselm takes the copies across
 the court to the church door with Alden. After Oswin reads them, Anselm names Malrec.
 
 ### 7. The Fallen Brother
+
+Malrec and Matthias once enjoyed testing spells together. The cellar notes recall the
+pond, a summons that refused to obey, and the brothers' demand that Malrec stop.
+Gilbert remembers the experiments from the other end of the spell.
 
 **Search Malrec's old quarters at the abbey.** As soon as Anselm reads the rubbings,
 the Journal directs Alden to Father Oswin at the church door. Oswin tells him about a former pupil
@@ -518,12 +528,10 @@ along, the two men resume a thirty-year disagreement over who owes whom a pair o
 
 Iven gives Alden the key to the locked door in the armory. Beyond it, slide stones under
 the falling gates, dodge the floor traps, and clear the creatures out of the old storeroom.
-The map is still dry in its case. Back at the Archive, Edda spreads it across the table.
-
-Edda points out the clearing by a small lake and the two torches at the mine entrance.
-Alden recognizes the place and tells her about the burn. The map shows the fifth seal
-deep below the clearing, so Malrec's attempt from the surface failed. Edda directs Alden
-along the north road, across the river, and around the bend west to Tamsin's bridge works.
+The leak washed away the village name and part of the road. Edda makes out the lake,
+two lights, and half a mine entrance. Alden used to fish there. He recognizes the old
+mine west of home, where Sella still lights the torches. The fifth seal lies deep beneath
+the clearing. Edda points him toward Tamsin's bridge works.
 
 Cut to Malrec in the chamber at Venlor.
 
@@ -593,9 +601,9 @@ out what's leaving them and trusts her footing and her boat hook in a fight.
 
 #### Back in the village
 
-Rook has seen another enormous bat. Maren found slime in her storeroom. Eliza has
-barricaded her bedroom window. Willa finally got up early enough to follow the lantern
-along the lake and find out who tends the torches.
+Rook watched the bat circle the lake while creatures followed on the bank. Eliza felt
+the floor shake. Maren found slime in the storeroom. Willa followed Sella's light.
+Bram remembers hearing footsteps coming up the stairs when Sella sent him down.
 
 **Sella** is a retired watchwoman who taught Bram to stand watch. She lives near the lake
 path and has lit those torches before dawn for most of her life. The miners closed the
@@ -609,8 +617,9 @@ still keeps the entrance lit so nobody stumbles down the shaft in the dark.
 >
 > **Sella** — Well, lad, I'm eighty-three. Shall we find out?
 
-Sella takes down a torch to show Alden the catch on a hidden door beside the old mine
-entrance. Going straight to the clearing works, too. The new passage has its own stair.
+The left light warns the watch. It burned blue last night, as it did when the mine
+closed. Alden pulls the right bracket to reveal the stair. He can go straight there.
+Pell tests his sister's bridge if Alden helps finish it, whenever that happens.
 The existing mirror vault and its chest remain an independent discovery.
 
 The [mine script](../assets/dialog/fifth_seal.md) covers both approaches to the stair.
@@ -628,26 +637,20 @@ stones that surface in time with the pulses of a crystal. Strange combinations o
 have made themselves at home down here. A shortcut back to Sella opens just before the
 last chamber, where the fifth seal covers most of the floor.
 
-Malrec is already there. This is the first time Alden has met him.
+An abandoned meal, a barricade braced from inside, and a count of fifteen returning
+for fourteen who went down tell the story of the last shift.
 
-> **Malrec** — Who dares interrupt the great Malrec?
->
-> **Alden** — I'm Alden. Step away from the seal.
->
-> **Malrec** — I wasn't asking for your name.
->
-> **Malrec** — Now stand back and watch.
-
-Malrec finishes the stroke that breaks the ring. The ground shakes. Something enormous
-rises through the floor.
-
-> **Malrec** — YES! At last! My magnificent, terrible...
+Malrec is already there. This is the first time Alden has met him. Three channels
+feed the intact fifth seal where the other rings broke. Alden dodges the projections
+and puts out two crystals. The lines stop meeting. Malrec says he spent six years
+on this method. He deliberately forces the entire spell through the last channel
+and tears the seal open. Any two crystals stop the controlled spell.
 
 An enormous slime fills the chamber.
 
 > **Malrec** — Oh, for goodness' sake.
 
-Malrec teleports away as the **King Slime** lands on the spot where he was standing.
+Malrec teleports away, leaving Alden to face **King Slime**.
 It splits into smaller slimes as it takes damage. By the end of the fight, the challenge
 is finding room to move. In the puddle it leaves behind, Alden finds the key to Venlor's
 barred keep. Malrec dropped it in his hurry to leave.
@@ -682,7 +685,8 @@ beside the bridge where he once refused to let Alden pass.
 >
 > **Bram** — Today I'm asking you to stand here with me.
 
-Before each fight Bram tells Alden who's coming and what he can still do to get help.
+Before the first fight Alden can ask about the defenses or missing help. Bram makes
+his pledge only when Alden commits. He checks the east road again before the giant.
 He keeps the road open until Alden says he's ready, then takes his old post.
 Fight through a jumble of creatures trying to
 squeeze onto the narrow bridge at once. Behind them comes a stone giant big enough to
@@ -703,6 +707,10 @@ Future side quests, optional encounters, and optional dungeons can bring more he
 the bridge. Keep both battles winnable without any of it. Have Bram explain each new
 opportunity while Alden still has time to pursue it, and let the player see the result
 during the defense. Required story beats never grant a defense bonus.
+
+When the giant falls, the villagers come out of the houses and Rook leaves the inn.
+Bram apologizes to Rook in person for doubting his account of the bat. Rook still
+insists the first one was bigger.
 
 Edda arrives with the answer she found in Malrec's notebook. Every spell starts in the
 same circle, drawn on the floor of his chamber at Venlor. Destroy it and he can never
@@ -749,6 +757,8 @@ Stonehaven are still available. Cross the timber bridge to the castle's west gat
 unlock the keep across the court.
 
 Venlor is an old castle. Malrec has been busy redecorating.
+A folded drawing in the bookcase bears two signatures from their abbey days.
+Matthias drew the dragon's wings. He can recognize it on a later visit, too.
 
 - In the entrance hall, turn statues of Malrec to face his absurdly large throne. The
   last one opens the way into the banquet hall, where giant rats are finishing dinner.

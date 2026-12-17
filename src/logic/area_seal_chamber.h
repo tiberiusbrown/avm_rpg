@@ -47,7 +47,8 @@ template <TilePos POS> void seal_exit(Gameplay<POS> tag) {
 }
 
 template <TilePos POS> consteval uint8_t crystal_bit() {
-    static_assert(POS == positions::SealWest || POS == positions::SealNorth || POS == positions::SealEast);
+    static_assert(POS == positions::SealWest || POS == positions::SealNorth ||
+                  POS == positions::SealEast);
     return POS == positions::SealWest ? 1 : POS == positions::SealNorth ? 2 : 4;
 }
 

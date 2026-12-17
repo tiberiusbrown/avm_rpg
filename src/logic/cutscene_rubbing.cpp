@@ -33,7 +33,8 @@ RPG_NOINLINE void remark(uint8_t site) {
             dialog::rubbings::rub_oak();
             break;
         case RUBBING_QUARRY:
-            if(last_to_copy(site) || !(rubbed(RUBBING_EAST) || rubbed(RUBBING_OAK) || rubbed(RUBBING_RUINS)))
+            if(last_to_copy(site) ||
+               !(rubbed(RUBBING_EAST) || rubbed(RUBBING_OAK) || rubbed(RUBBING_RUINS)))
                 dialog::rubbings::rub_quarry_first();
             else
                 dialog::rubbings::rub_quarry();

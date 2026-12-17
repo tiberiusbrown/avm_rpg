@@ -179,15 +179,16 @@ RPG_NOINLINE bool cutscene_crossing_after() {
     if(!cutscene_wait_actors() || !cutscene_fade_out(2))
         return false;
 
-    cutscene_set_scene(road(0, -1));
+    cutscene_set_scene(road(0, -3));
     cutscene_place(0, 0, road(1, -2), WEST);
-    cutscene_place(1, 7, road(0, -2), NORTH);
+    cutscene_place(1, 7, road(-1, -3), EAST);
     cutscene_place(2, 6, road(0, -5), SOUTH);
     if(!cutscene_fade_in(2))
         return false;
     cutscene_walk(2, road(0, -3), 1);
     if(!cutscene_wait_actors())
         return false;
+    cutscene_face(2, WEST);
     dialog::last_crossing::apology();
     if(!cutscene_wait(14))
         return false;

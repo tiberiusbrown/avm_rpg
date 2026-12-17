@@ -997,12 +997,13 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(len(re.findall(r"\d+", data)), width * height)
 
     def test_row_major_map_without_chunk_padding(self):
-        self.dimensions(19, 13)
-        spawn = self.fit_objects(19, 13)
-        gids = [1 + (x + y * 19) % 255 for y in range(13) for x in range(19)]
-        # Keep the spawn passable while giving every other tile a distinct index, including rows
-        # and columns across handler chunks.
-        gids[spawn[1] * 19 + spawn[0]] = 7
+        # Leave space for the named outdoor markers, with a partial chunk on each axis.
+        width, height = 23, 15
+        self.dimensions(width, height)
+        spawn = self.fit_objects(width, height)
+        gids = [1 + i % 255 for i in range(width * height)]
+        # Use a passable spawn and a continuous pattern across handler chunks.
+        gids[spawn[1] * width + spawn[0]] = 7
         self.tree.find("layer/data").text = ",".join(map(str, gids))
         self.write()
         result = export_world(self.root)
@@ -1012,7 +1013,7 @@ class Pipeline(unittest.TestCase):
             .split("};", 1)[0]
         )
         data = list(map(int, re.findall(r"\d+", body)))
-        self.assertEqual(len(data), 19 * 13)
+        self.assertEqual(len(data), width * height)
         self.assertEqual(data, [gid - 1 for gid in gids])
 
     def test_rectangle_expansion_at_four_chunks(self):
