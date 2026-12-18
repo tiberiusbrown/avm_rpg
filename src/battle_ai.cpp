@@ -792,9 +792,15 @@ static void promote(uint8_t* actions, uint8_t to, uint8_t count, uint8_t wanted)
     for(uint8_t i = (uint8_t)(to + 1); i < count; ++i) {
         if(actions[i] != wanted)
             continue;
-        for(; i > to; --i)
-            actions[i] = actions[i - 1];
-        actions[to] = wanted;
+        // Rotate the span up by one, carrying the displaced action forward. Written as a plain
+        // shifting loop it becomes a memmove call, whose operands raise the search frame past
+        // the guest stack limit.
+        uint8_t carried = wanted;
+        for(uint8_t j = to; j <= i; ++j) {
+            uint8_t displaced = actions[j];
+            actions[j] = carried;
+            carried = displaced;
+        }
         return;
     }
 }
@@ -1141,6 +1147,9 @@ RPG_NOINLINE static BattleSearchResult deepen(BattleState const& state, uint8_t 
         result.score = terminal_score(state, state.turn, 0);
         return result;
     }
+    // Keep the result in the caller's slot. Held in registers across the loop, its fields take
+    // eight more bytes of this frame, which breaks the guest stack limit.
+    asm volatile("" : : "r"(&result) : "memory");
     ScoreRules rules;
     score_rules(state, rules);
     uint8_t limit = battle_search_depth_limit(state);

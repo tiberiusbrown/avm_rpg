@@ -594,7 +594,7 @@ static uint16_t distance(uint16_t x, uint16_t y, PixelPos target) {
 }
 
 static PixelPos home_pixel(Npc const& n) {
-    return {(uint16_t)n.assigned_site.x * TILE, (uint16_t)n.assigned_site.y * TILE};
+    return {(uint16_t)(n.assigned_site.x * TILE), (uint16_t)(n.assigned_site.y * TILE)};
 }
 
 static bool leashed(Npc const& n, uint16_t x, uint16_t y) {
@@ -773,7 +773,7 @@ __attribute__((noinline)) static bool wander_walk(Npc& n, uint8_t period) {
         return true;
     }
     TilePos home = n.assigned_site;
-    PixelPos anchor = {(uint16_t)home.x * TILE, (uint16_t)home.y * TILE};
+    PixelPos anchor = {(uint16_t)(home.x * TILE), (uint16_t)(home.y * TILE)};
     DIRECTION ahead = n.actor.facing;
     if(!detour_begin(n, ahead, toward_side(n, anchor, ahead)))
         return false;

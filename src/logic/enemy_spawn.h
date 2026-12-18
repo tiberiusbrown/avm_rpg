@@ -132,7 +132,7 @@ struct EnemyCatalog<std::index_sequence<I...>, TypeList<Entries...>> {
     static constexpr unsigned count = sizeof...(Entries);
     static_assert(unique_enemy_positions<Entries...>(), "duplicate enemy spawn positions");
     using sites = TypeList<EnemySite<Entries, I>...>;
-    static constexpr TilePos PROGMEM positions[] = {
+    static constexpr TilePos PROGMEM positions[count + 1] = {
         {Entries::position.area, Entries::position.x, Entries::position.y}..., {0, 0, 0}
     };
 
@@ -144,14 +144,18 @@ struct EnemyCatalog<std::index_sequence<I...>, TypeList<Entries...>> {
         auto const& site = positions[id - NPC_ENEMY_FIRST];
         return {site.area, site.x, site.y};
     }
-    static constexpr NpcDefinition const PROGMEM* const PROGMEM definitions[] = {
+    static constexpr NpcDefinition const PROGMEM* const PROGMEM definitions[count + 1] = {
         &Entries::definition..., nullptr
     };
-    static constexpr uint8_t PROGMEM sprite_rows[] = {Entries::definition.sprite_row..., 0};
-    static constexpr EnemyPursuit PROGMEM pursuit[] = {
+    static constexpr uint8_t PROGMEM sprite_rows[count + 1] = {
+        Entries::definition.sprite_row..., 0
+    };
+    static constexpr EnemyPursuit PROGMEM pursuit[count + 1] = {
         {Entries::settings.detect, Entries::settings.disengage, Entries::settings.leash}..., {}
     };
-    static constexpr bool PROGMEM remembers[] = {(Entries::respawn == RESPAWN_REMEMBER)..., false};
+    static constexpr bool PROGMEM remembers[count + 1] = {
+        (Entries::respawn == RESPAWN_REMEMBER)..., false
+    };
 };
 
 #endif

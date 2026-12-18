@@ -24,7 +24,7 @@ template <TilePos DEFAULT, typename... CASES> struct AtOneOf {
                       CASES::position;
                       CASES::applies();
                   } && ...), "location cases must provide a position and predicate");
-    static constexpr TilePos locations[] = {DEFAULT, CASES::position...};
+    static constexpr TilePos locations[sizeof...(CASES) + 1] = {DEFAULT, CASES::position...};
 
     static consteval bool valid() {
         for(unsigned i = 0; i < sizeof...(CASES) + 1; ++i) {

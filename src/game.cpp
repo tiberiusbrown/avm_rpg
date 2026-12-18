@@ -168,6 +168,9 @@ void game_start() {
     shop_requested = 0;
     AudioOptions options = game.options;
     memset(&game, 0, sizeof(game));
+    // The cleared version is how the device tests see a new game begin. Without the barrier, the
+    // compiler drops the zero for the byte that the version store overwrites next.
+    asm volatile("" ::: "memory");
     game.options = options;
 
     game.save_version = SAVE_VERSION;
