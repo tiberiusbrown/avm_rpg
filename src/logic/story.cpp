@@ -172,7 +172,7 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
             if(game.get_flag(FLAG_RAT_ACCEPTED) && !game.get_flag(FLAG_RAT_DEFEATED) &&
                !game.get_flag(FLAG_RAT_SIGHTED) &&
                game.player_is_in_region(positions::ElizaBedroomRegion))
-                return CUTSCENE_RAT_DOOR;
+                return CUTSCENE_RAT_RAMPAGE;
             if(game.get_flag(FLAG_MIRROR_SOLVED) && !game.get_flag(FLAG_MIRROR_REPORTED) &&
                game.player_is_in_region(positions::AbandonedHouseRoomsRegion))
                 return CUTSCENE_MIRROR;
@@ -212,7 +212,7 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
     if(scene == CUTSCENE_OPENING)
         return;
     game.clear_flag(FLAG_CUTSCENE_PENDING);
-    if(scene == CUTSCENE_RAT_DOOR)
+    if(scene == CUTSCENE_RAT_RAMPAGE)
         game.set_flag(FLAG_RAT_SIGHTED);
     else if(scene == CUTSCENE_MINE_MARK)
         game.set_flag(FLAG_MINE_MARKING_SEEN);

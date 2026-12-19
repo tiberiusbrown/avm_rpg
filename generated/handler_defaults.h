@@ -242,6 +242,8 @@ EmptyHandler rat_hall(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler rat_table(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rat_wreck(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler read_town_notice(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler ritual_door(Tag<POS, STAGE>) { return {}; }
@@ -1134,6 +1136,14 @@ void dispatch_rat_table() {
     rat_table(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rat_wreck() {
+    return authored_handler<decltype(rat_wreck(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rat_wreck() {
+    rat_wreck(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_read_town_notice() {
     return authored_handler<decltype(read_town_notice(Tag<POS, STAGE>{}))>;
 }
@@ -1716,6 +1726,9 @@ struct Handler {
     }
     void rat_table() {
         handler_impl::dispatch_rat_table<POS, STAGE>();
+    }
+    void rat_wreck() {
+        handler_impl::dispatch_rat_wreck<POS, STAGE>();
     }
     void read_town_notice() {
         handler_impl::dispatch_read_town_notice<POS, STAGE>();

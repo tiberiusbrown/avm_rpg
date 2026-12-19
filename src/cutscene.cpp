@@ -277,9 +277,9 @@ RPG_NOINLINE static void draw_prop(int16_t x, int16_t y, uint8_t row, DIRECTION 
     } else if(row == DARK_ROW)
         avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_DUNGEON, 0),
                                   DUNGEON_TILE_ORB_DARK);
-    else if(row == DOOR_ROW)
+    else if(row == WRECK_ROW)
         avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_HOUSE, 0),
-                                  HOUSE_TILE_DOOR_CLOSED);
+                                  facing == WRECK_POT ? HOUSE_TILE_POT_BROKEN : HOUSE_TILE_DEBRIS);
     else if(row == LOG_LEFT_ROW || row == LOG_RIGHT_ROW)
         avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_WORLD, 0),
                                   row == LOG_LEFT_ROW ? TILE_LOG_LEFT : TILE_LOG_RIGHT);
@@ -288,6 +288,13 @@ RPG_NOINLINE static void draw_prop(int16_t x, int16_t y, uint8_t row, DIRECTION 
                                   row == CRATE_ROW     ? NPC_STATIC_CRATE
                                   : row == BOULDER_ROW ? NPC_STATIC_BOULDER
                                                        : NPC_STATIC_BOULDER_SPLIT);
+}
+
+// Ruin on the floor, under everyone who walks over it.
+RPG_NOINLINE static void draw_wrecks(Camera view) {
+    for(auto const& actor : stage.actors)
+        if(actor.row == WRECK_ROW && (actor.flags & CUTSCENE_ACTOR_PRESENT))
+            draw_prop(actor.x - view.x, actor.y - view.y, WRECK_ROW, actor.facing);
 }
 
 RPG_NOINLINE static void draw_cast(Camera view) {
@@ -373,6 +380,7 @@ RPG_NOINLINE static void draw_scene(uint8_t covered) {
     if(stage.decal_frame)
         draw_decal(view);
     draw_effects(view, false);
+    draw_wrecks(view);
     draw_cast(view);
     draw_effects(view, true);
     rpg_render_sky(view);
@@ -429,6 +437,10 @@ void cutscene_set_scene(TilePos focus) {
     game.area = focus.area;
     game.dimensions = {area->width, area->height};
     stage_reset(stage, stage_focus(game.dimensions, focus));
+}
+
+void cutscene_shift_camera(int8_t dx, int8_t dy) {
+    stage.camera = {(uint16_t)(stage.camera.x + dx), (uint16_t)(stage.camera.y + dy)};
 }
 
 void cutscene_decal(TilePos top_left, uint8_t first_frame) {
@@ -564,8 +576,8 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
         case CUTSCENE_SLIME_AGAIN:
             finished = cutscene_slime_again();
             break;
-        case CUTSCENE_RAT_DOOR:
-            finished = cutscene_rat_door();
+        case CUTSCENE_RAT_RAMPAGE:
+            finished = cutscene_rat_rampage();
             break;
         case CUTSCENE_SEAL_ARRIVAL:
             finished = cutscene_seal_arrival();

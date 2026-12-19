@@ -604,7 +604,7 @@ enum CUTSCENE : uint8_t {
     CUTSCENE_HOUR_RESTORED, // The hour is out: Hesper finishes her word and the oven starts.
     CUTSCENE_SHIP, // Fog closes in on the headland shore, and a ghost captain's crew comes out.
     CUTSCENE_SHIP_FAREWELL,
-    CUTSCENE_RAT_DOOR,
+    CUTSCENE_RAT_RAMPAGE,
     CUTSCENE_SEAL_ARRIVAL,
     CUTSCENE_CROSSING_AFTER
 };

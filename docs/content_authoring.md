@@ -378,6 +378,11 @@ what comes after is untouched. Saving during one overwrites the save slot.
 
 | Start | Where and when | Next step |
 | --- | --- | --- |
+| `RAT_GREETING` | In Alden's home, Go Home done | Eliza calls out the moment the first frame runs |
+| `RAT_PLEA` | Facing Eliza, who has greeted the traveler | Talk to Eliza |
+| `RAT_BEDROOM` | In the hall west of Eliza's bedroom, the plea heard | Step in: the rat scene plays, then the class choice |
+| `RAT_CLASSES` | In the bedroom, the rat seen | Choose classes; the Party hint follows and the rat chases |
+| `RAT_REPORT` | Facing Eliza, the rat beaten | Talk to Eliza: reward and potion |
 | `TROUBLE_OFFER` | Facing Bram on the bridge, after Eliza's Giant Rat | Talk to Bram |
 | `TROUBLE_CLEARING` | In the southern clearing | Fight the bat and the rat, then find the mark |
 | `TROUBLE_REPORT` | Facing Bram, with the mark seen | Report; The Missing Watchman starts |
@@ -387,7 +392,8 @@ what comes after is untouched. Saving during one overwrites the save slot.
 | `WATCHMAN_REPORT` | Facing Bram beside the bridge, with the ruin seen | Report |
 | `GARRICK_HOME` | Inside Garrick's home, both quests complete | Ask Garrick to join |
 
-The traveler has the experience and potion earned by that point and the gold of its quests and chest
+The Giant Rat starts hold level 1 and only what the quest has given by then: its reward and potion
+come from the report itself. The traveler of the others has the experience and potion earned by that point and the gold of its quests and chest
 (level 2 through the first three starts, level 3 through `WATCHMAN_REPORT`, then level 4), with the Step and Strike classes,
 every perk still to choose and full HP and AP. From `WATCHMAN_BRIDGE` on, the lights-out cave has
 been solved and the traveler wears its Leather Jerkin.

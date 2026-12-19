@@ -25,6 +25,13 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_BARN_CELLAR,
     DEBUG_START_SOUTHERN_MINE, // Level 5 with supplies, to clear all three fights in one go.
     DEBUG_START_ABBEY,         // In the abbey's court, by the fountain and the church.
+    // Eliza's Giant Rat, in story order. Each has the traveler who has just got home, with no
+    // classes yet chosen, and everything that happened before it.
+    DEBUG_START_RAT_GREETING, // In Alden's home: Eliza calls out the moment the traveler is here.
+    DEBUG_START_RAT_PLEA,     // Facing Eliza, who has not yet asked for help.
+    DEBUG_START_RAT_BEDROOM,  // In the hall by Eliza's bedroom: step in and the rat scene plays.
+    DEBUG_START_RAT_CLASSES,  // In the bedroom, the rat seen: the class choice is next.
+    DEBUG_START_RAT_REPORT,   // Facing Eliza, the rat beaten: she has the potion.
     // Points in Cold Iron, The Reader of Marks and Rubbings, in story order. Each has the traveler
     // of the abbey start, and everything that happened before it. The request of The Reader of
     // Marks is Bram's, at DEBUG_START_WATCHMAN_REPORT.
@@ -177,7 +184,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_NONE;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_RAT_BEDROOM;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

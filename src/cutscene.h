@@ -16,7 +16,10 @@ inline constexpr uint8_t BOAT_ROW = 250;
 // facing is east, and hangs still otherwise.
 inline constexpr uint8_t BELL_ROW = 249;
 
-inline constexpr uint8_t BOULDER_ROW = 248, SPLIT_ROW = 247, DOOR_ROW = 246;
+inline constexpr uint8_t BOULDER_ROW = 248, SPLIT_ROW = 247;
+// WRECK_ROW (cutscene_stage.h) is a house tile of ruin laid flat on the floor, which the actor's
+// facing picks. It lies under every other actor, whatever its slot.
+inline constexpr DIRECTION WRECK_DEBRIS = NORTH, WRECK_POT = EAST;
 inline constexpr uint8_t DARK_ROW = 245, CHANNEL_ROW = 244, CRATE_ROW = 243, LOG_LEFT_ROW = 242,
                          LOG_RIGHT_ROW = 241;
 
@@ -37,6 +40,10 @@ inline constexpr uint8_t DARK_ROW = 245, CHANNEL_ROW = 244, CRATE_ROW = 243, LOG
 // Shows an area, centered on a tile, with no actors and no effects. A script calls this first, and
 // again behind a black screen to change scenes.
 void cutscene_set_scene(TilePos focus);
+
+// Moves a camera at rest by whole pixels. A focus is a tile's center, so a room that is a whole
+// number of tiles tall only fits the view with this.
+void cutscene_shift_camera(int8_t dx, int8_t dy);
 
 // Lays a two-by-two block of ground over the terrain of the scene: four consecutive frames of the
 // overlay, from `first_frame`, in reading order. The world draws these from its handlers, which a

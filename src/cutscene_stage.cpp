@@ -126,7 +126,7 @@ bool stage_clear(CutsceneStage const& stage, TilePos at) {
 }
 
 bool stage_actor_visible(CutsceneActor const& actor) {
-    if(!(actor.flags & CUTSCENE_ACTOR_PRESENT))
+    if(!(actor.flags & CUTSCENE_ACTOR_PRESENT) || actor.row == WRECK_ROW)
         return false;
     if(actor.age >= CUTSCENE_ARRIVAL_FRAMES)
         return true;

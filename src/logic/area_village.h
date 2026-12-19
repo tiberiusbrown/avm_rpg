@@ -557,6 +557,19 @@ template <TilePos POS> void rat_hall(Dialog<POS>) {
     }
 }
 
+// What the rat leaves of Eliza's bedroom once the traveler has seen it run wild, until she hears it
+// is gone. The point is the dresser's spilled drawer; the plant and the floor beside it follow.
+// CUTSCENE_RAT_RAMPAGE shows the wreckage as it happens, so the room looks the same on both sides.
+template <TilePos POS> void rat_wreck(Tiles<POS>) {
+    constexpr TilePos pot{POS.area, (uint8_t)(POS.x - 2), (uint8_t)(POS.y + 2)};
+    constexpr TilePos soil{POS.area, (uint8_t)(POS.x - 1), (uint8_t)(POS.y + 2)};
+    if(game.get_flag(FLAG_RAT_SIGHTED) && !game.get_flag(FLAG_RAT_REPORTED)) {
+        set_tile<POS>(HOUSE_TILE_DEBRIS);
+        set_tile<pot>(HOUSE_TILE_POT_BROKEN);
+        set_tile<soil>(HOUSE_TILE_DEBRIS);
+    }
+}
+
 inline bool searching_clearing() {
     return game.get_flag(FLAG_TROUBLE_STARTED) && !game.get_flag(FLAG_CLEARING_DEFEATED);
 }

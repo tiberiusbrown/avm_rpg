@@ -15,6 +15,10 @@ inline constexpr uint8_t CUTSCENE_ARRIVAL_FRAMES = 32;
 // The viewport, which the dialog panel covers from below.
 inline constexpr uint8_t CUTSCENE_VIEW_WIDTH = 128, CUTSCENE_VIEW_HEIGHT = 64;
 
+// The sprite row of ruin on the floor. It is not part of the cast, which is drawn by depth: the
+// scene draws it first, under everyone.
+inline constexpr uint8_t WRECK_ROW = 246;
+
 // How an actor enters a scene. Each style hides the actor until its effect covers the entrance.
 enum CUTSCENE_ARRIVAL : uint8_t {
     CUTSCENE_ARRIVE_NOW,       // simply there
@@ -145,7 +149,8 @@ uint8_t stage_free_actor(CutsceneStage const& stage);
 uint8_t stage_actor_count(CutsceneStage const& stage);
 // Whether no actor stands on a tile or overlaps it.
 bool stage_clear(CutsceneStage const& stage, TilePos at);
-// Whether an actor shows yet. An arrival hides its actor until the effect covers it.
+// Whether an actor shows yet in the cast, which is drawn by depth. An arrival hides its actor until
+// the effect covers it, and ruin on the floor is never part of the cast.
 bool stage_actor_visible(CutsceneActor const& actor);
 
 // Starts an effect centered on a tile. A zero duration lasts until the effect is stopped, except

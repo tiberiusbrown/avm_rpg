@@ -475,6 +475,7 @@ inline constexpr TilePos QuarryTools{1, 12, 71};
 inline constexpr TileRegion QuarryWorkYardRegion{{1, 16, 68}, 8, 4};
 inline constexpr TilePos RatHall{2, 26, 5};
 inline constexpr TilePos RatNest{2, 31, 5};
+inline constexpr TilePos RatWreck{2, 30, 4};
 inline constexpr TilePos RefectoryDoor{1, 26, 111};
 inline constexpr TilePos RefectoryExit{14, 28, 7};
 inline constexpr TileRegion RefectoryRoomsRegion{{14, 25, 3}, 13, 4};

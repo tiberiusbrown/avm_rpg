@@ -627,7 +627,7 @@ for o in m.objects:
 # A decoration lies on open ground, and plays as that ground does.
 assert all(tiles[at(*cell)]["collision"] == 0 for cell in decor)
 assert {o["handler"] for o in interiors.objects if o["handler"]} == {
-    "rat_table", "rat_hall",
+    "rat_table", "rat_hall", "rat_wreck",
     "abandoned_house_mirror", "inn_bed", "inn_counter", "inn_mending_box", "inn_taken_bed",
     "leave_house", "open_chest", "shop_counter", "take_find", "take_passage"}
 # The stone guardian lies across the road south as fallen rock. Its header lists the ground that

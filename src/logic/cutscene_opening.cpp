@@ -246,38 +246,79 @@ bool cutscene_opening() {
     return cutscene_wait(8) && cutscene_fade_out(1);
 }
 
-// The door closes only on stage. The live rat waits for the Party hint.
-bool cutscene_rat_door() {
+// The rat in Eliza's bedroom goes wild as the traveler reaches the doorway: it tears through the
+// dresser, the plant and the floor, and charges at the doorway before it goes back to its nest.
+// The wreckage it makes stays, laid by the room's tiles (rat_wreck). The live rat waits for the
+// Party hint.
+bool cutscene_rat_rampage() {
+    constexpr uint8_t DUST = 0;
+    // Wreckage lies under everyone, so its slots only have to be free.
+    constexpr uint8_t DRAWER = 2, POT = 3, SOIL = 4, ALDEN = 0, RAT = 1;
+    constexpr uint8_t RAT_ROW = 16, PACE = 1;
+    constexpr auto nest = positions::RatNest;
     constexpr auto hall = positions::RatHall;
-    constexpr TilePos door{hall.area, hall.x + 1, hall.y};
-    constexpr TilePos entry{hall.area, hall.x + 2, hall.y};
-    constexpr TilePos side{hall.area, entry.x, hall.y - 1};
-    cutscene_set_scene({hall.area, entry.x + 1, hall.y + 1});
-    cutscene_place(0, 0, {hall.area, hall.x - 1, hall.y}, EAST);
-    cutscene_place(1, 16, hall, EAST);
+    auto const tile = [&](int8_t x, int8_t y) {
+        return TilePos{nest.area, (uint8_t)(nest.x + x), (uint8_t)(nest.y + y)};
+    };
+    // The room as the camera frames it: the hall, the doorway and the five-tile floor, exactly
+    // eight tiles wide and four tall.
+    cutscene_set_scene(tile(-1, -1));
+    cutscene_shift_camera(-8, 8);
+    cutscene_place(ALDEN, 0, hall, EAST);
+    cutscene_place(RAT, RAT_ROW, nest, WEST);
     if(!cutscene_fade_in(2))
         return false;
-    cutscene_walk(1, positions::RatNest, 1);
-    if(!cutscene_wait(18))
-        return false;
-    cutscene_walk(0, entry, 1);
+
+    // The traveler reaches the doorway as the rat bolts for the dresser and rips a drawer out.
+    cutscene_walk(ALDEN, tile(-4, 0), 2);
+    cutscene_walk(RAT, tile(0, -2), PACE, CUTSCENE_WALK_DOWN_FIRST);
     if(!cutscene_wait_actors())
         return false;
-    cutscene_walk(0, side, 1);
-    cutscene_face(1, WEST);
+    cutscene_face(RAT, WEST);
+    sfx_play(SFX_SMASH);
+    cutscene_effect(DUST, CUTSCENE_EFFECT_BURST, tile(-1, -2));
+    cutscene_place(DRAWER, WRECK_ROW, tile(-1, -1), WRECK_DEBRIS);
+    if(!cutscene_wait(10))
+        return false;
+
+    // Back across the floor, then down the wall, and into the plant by the door.
+    cutscene_walk(RAT, tile(-2, -1), PACE, CUTSCENE_WALK_DOWN_FIRST);
     if(!cutscene_wait_actors())
         return false;
-    cutscene_face(0, SOUTH);
-    cutscene_walk(1, entry, 1);
+    cutscene_walk(RAT, tile(-2, 1), PACE);
     if(!cutscene_wait_actors())
         return false;
-    sfx_play(SFX_DOOR_CLOSE);
-    cutscene_place(2, DOOR_ROW, door, SOUTH);
-    cutscene_walk(1, positions::RatNest, 1);
-    cutscene_face(0, EAST);
+    cutscene_face(RAT, WEST);
+    sfx_play(SFX_SMASH);
+    cutscene_effect(DUST, CUTSCENE_EFFECT_BURST, tile(-3, 1));
+    cutscene_place(POT, WRECK_ROW, tile(-3, 1), WRECK_POT);
+    cutscene_place(SOIL, WRECK_ROW, tile(-2, 1), WRECK_DEBRIS);
+    if(!cutscene_wait(8))
+        return false;
+
+    // Along the rug and back at the traveler.
+    cutscene_walk(RAT, tile(0, 1), PACE);
     if(!cutscene_wait_actors())
         return false;
-    cutscene_face(1, WEST);
+    cutscene_walk(RAT, tile(0, 0), PACE);
+    if(!cutscene_wait_actors())
+        return false;
+    sfx_play(SFX_BAT_SQUEAK);
+    cutscene_walk(RAT, tile(-2, 0), PACE);
+    if(!cutscene_wait_actors())
+        return false;
+    // The traveler steps back and the rat swerves off.
+    cutscene_walk(ALDEN, hall, PACE);
+    cutscene_walk(RAT, tile(-3, 0), PACE);
+    if(!cutscene_wait_actors())
+        return false;
+    if(!cutscene_wait(6))
+        return false;
+    cutscene_walk(RAT, nest, PACE);
+    cutscene_walk(ALDEN, tile(-4, 0), 2);
+    if(!cutscene_wait_actors())
+        return false;
+    cutscene_face(RAT, WEST);
     if(!cutscene_wait(12))
         return false;
     dialog::giant_rat::sighting();

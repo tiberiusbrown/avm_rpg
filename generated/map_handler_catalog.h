@@ -724,6 +724,13 @@ struct MapOperation_rat_table {
         Handler<POS, STAGE>{}.rat_table();
     }
 };
+struct MapOperation_rat_wreck {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rat_wreck<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rat_wreck();
+    }
+};
 struct MapOperation_read_town_notice {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_read_town_notice<POS, STAGE>();
@@ -1190,6 +1197,7 @@ template <> struct MapHandlers<2> {
     MapSite<positions::MinerDwellingExit, MapOperation_leave_house>,
     MapSite<positions::MinerLocker, MapOperation_open_chest>,
     MapSite<positions::RatHall, MapOperation_rat_hall>,
+    MapSite<positions::RatWreck, MapOperation_rat_wreck>,
     MapSite<positions::ShopCounterRegion.tile_at(0, 0), MapOperation_shop_counter>,
     MapSite<positions::ShopCounterRegion.tile_at(1, 0), MapOperation_shop_counter>,
     MapSite<positions::ShopCounterRegion.tile_at(2, 0), MapOperation_shop_counter>,

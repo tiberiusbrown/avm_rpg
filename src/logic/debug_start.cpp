@@ -261,6 +261,46 @@ static void stand_by(TilePos at, int8_t dx, int8_t dy, DIRECTION facing) {
     world_place(at.area, (at.x + dx) * TILE, (at.y + dy) * TILE, facing);
 }
 
+// A start in Eliza's Giant Rat: Alden is home, the journal is open and Go Home has paid, and the
+// story goes on from `point` with nothing after it told. The traveler is at the level that the
+// quest's earlier steps give, with the first classes.
+static void start_in_rat_quest(DEBUG_START_POINT point) {
+    game_start();
+    for(FLAG flag : {FLAG_INTRO_SHOWN, FLAG_HOME_STARTED, FLAG_BOULDERS_NOTICED, FLAG_LEFT_CLEARING,
+                     FLAG_HOME_REACHED, FLAG_MENU_JOURNAL})
+        game.set_flag(flag);
+    earn(3);
+    if(point >= DEBUG_START_RAT_PLEA) {
+        game.set_flag(FLAG_ELIZA_GREETED);
+        quest_select(QUEST_GIANT_RAT);
+    }
+    if(point >= DEBUG_START_RAT_BEDROOM)
+        game.set_flag(FLAG_RAT_ACCEPTED);
+    if(point >= DEBUG_START_RAT_CLASSES)
+        game.set_flag(FLAG_RAT_SIGHTED);
+    if(point == DEBUG_START_RAT_REPORT) {
+        for(FLAG flag : {FLAG_CLASSES_CHOSEN, FLAG_MENU_PARTY, FLAG_RAT_DEFEATED})
+            game.set_flag(flag);
+        earn(PARTY_VICTORY_EXPERIENCE);
+    }
+    party_rest(game.party);
+    switch(point) {
+        case DEBUG_START_RAT_GREETING:
+            stand_by(positions::ElizaAtAlden, -3, 0, EAST);
+            break;
+        case DEBUG_START_RAT_PLEA:
+        case DEBUG_START_RAT_REPORT:
+            stand_by(positions::ElizaAtAlden, 0, 1, NORTH);
+            break;
+        case DEBUG_START_RAT_BEDROOM:
+            stand_by(positions::RatHall, -2, 0, EAST);
+            break;
+        default:
+            stand_by(positions::RatNest, -2, 0, EAST);
+            break;
+    }
+}
+
 // The abbey lies past the guardian too, among the lowland creatures, so its visitor is the
 // veteran party.
 static void debug_start_abbey() {
@@ -855,6 +895,13 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
             break;
         case DEBUG_START_ABBEY:
             debug_start_abbey();
+            break;
+        case DEBUG_START_RAT_GREETING:
+        case DEBUG_START_RAT_PLEA:
+        case DEBUG_START_RAT_BEDROOM:
+        case DEBUG_START_RAT_CLASSES:
+        case DEBUG_START_RAT_REPORT:
+            start_in_rat_quest(point);
             break;
         case DEBUG_START_COLD_IRON_OFFER:
         case DEBUG_START_COLD_IRON_FORGE:

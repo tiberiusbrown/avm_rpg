@@ -238,7 +238,7 @@ The world flag indices are for save format 50.
 | 5 | `FLAG_HOME_REACHED` | Standing inside `AldenRoomsRegion` | Completes Go Home; opens Eliza's story; requires `HOME_STARTED` |
 | 6 | `FLAG_ELIZA_GREETED` | Eliza's greeting inside Alden's home, or talking to her first (`quest_start`) | Eliza's Giant Rat active; requires `HOME_REACHED` |
 | 7 | `FLAG_RAT_ACCEPTED` | Eliza's plea | Casts the rat; requires `ELIZA_GREETED` |
-| 8 | `FLAG_RAT_SIGHTED` | Finish or skip `CUTSCENE_RAT_DOOR` | Opens the class choice; requires `RAT_ACCEPTED` |
+| 8 | `FLAG_RAT_SIGHTED` | Finish or skip `CUTSCENE_RAT_RAMPAGE` | Opens the class choice; requires `RAT_ACCEPTED` |
 | 9 | `FLAG_CLASSES_CHOSEN` | Confirming the class choice | Requires `RAT_SIGHTED` |
 | 10 | `FLAG_RAT_REPORTED` | Telling Eliza after the rat's defeat | Completes the quest; moves Eliza; requires `RAT_DEFEATED` |
 | 11 | `FLAG_MENU_JOURNAL` | The Journal hint, one frame after Go Home starts | Unlocks Journal; requires `HOME_STARTED` |
@@ -588,7 +588,7 @@ exploration scene then fades in. On its first simulated frame Alden, facing sout
 | Start | In `AldenRoomsRegion` with Eliza present, or talking to her, after `HOME_REACHED` | Eliza's greeting, then `quest_start`, which set `FLAG_ELIZA_GREETED`. There is no choice: the quest is part of the main story |
 | Plea | Talk to Eliza before `RAT_ACCEPTED` | Four lines; set `FLAG_RAT_ACCEPTED` |
 | Waiting | Talk to Eliza while accepted and the rat lives | One line |
-| Sighting | In `ElizaBedroomRegion` within three tiles (48 pixels, both axes summed) of the rat | Request the doorway scene. Its completion sets `FLAG_RAT_SIGHTED` before class selection |
+| Sighting | In `ElizaBedroomRegion` within three tiles (48 pixels, both axes summed) of the rat | Request `CUTSCENE_RAT_RAMPAGE`. Its completion sets `FLAG_RAT_SIGHTED` before class selection |
 | Class choice | `RAT_SIGHTED && !CLASSES_CHOSEN && !RAT_DEFEATED` | Fade to the class panel; confirming sets Alden's movement and attack classes and `CLASSES_CHOSEN` |
 | Party hint | After the choice | Set `FLAG_MENU_PARTY`; the rat starts its pursuit |
 | Battle | Contact with the rat | §6.3 |
@@ -609,9 +609,17 @@ exploration scene then fades in. On its first simulated frame Alden, facing sout
   `RAT_REPORTED => RAT_DEFEATED => RAT_ACCEPTED => ELIZA_GREETED`, and
   `MENU_SUPPLIES => RAT_REPORTED`.
 
+- **Debug starts:** `DEBUG_START_RAT_GREETING`, `_PLEA`, `_BEDROOM`, `_CLASSES` and `_REPORT`
+  (`docs/content_authoring.md#debug-starts`). Each is level 1 with the first classes and holds only
+  the facts before its step; `_BEDROOM` starts west of the doorway, and the rat is cast as the
+  traveler comes within view.
+
 While accepted and undefeated, A at `ElizaTable` inspects the broken plate.
-Crossing `RatHall` before the sighting plays two scrapes once per visit. Only the
-staged rat closes the door. The live rat stays at `RatNest` until the Party hint.
+Crossing `RatHall` before the sighting plays two scrapes once per visit. In the rampage scene
+the rat tears through the dresser and the plant, and charges the doorway before it returns to
+`RatNest`. The wreckage it makes (a spilled drawer, a smashed pot and soil) is laid by the
+`rat_wreck` handler on `RatWreck` from `FLAG_RAT_SIGHTED` until `FLAG_RAT_REPORTED`, so the room
+looks the same after the scene as in it. The live rat stays at `RatNest` until the Party hint.
 
 **Class choice.** The panel lists all five movement classes, then all ten attack classes, each
 with a description page, then a confirmation. B steps back one page and refuses on the first.
@@ -658,7 +666,7 @@ itself, and the prompt stays hidden during dialog while its timer runs.
 | `CUTSCENE_OPENING` | `!FLAG_INTRO_SHOWN` | The new game | `src/logic/cutscene_opening.cpp` |
 | `CUTSCENE_MINE_MARK` | Pending in `MineMarkingSightRegion` | Trouble Close to Home (§2.5) | `src/logic/cutscene_mark.cpp` |
 | `CUTSCENE_RUIN_SLIME` | Pending outdoors with Garrick present, `GARRICK_AT_RUINS` and no `RUINS_SEEN` | The Missing Watchman (§2.6) | `src/logic/cutscene_mark.cpp` |
-| `CUTSCENE_RAT_DOOR` | Pending in Eliza's bedroom with the rat accepted, alive, and unsighted | Within 48 pixels of the rat, Manhattan distance | `src/logic/cutscene_opening.cpp` |
+| `CUTSCENE_RAT_RAMPAGE` | Pending in Eliza's bedroom with the rat accepted, alive, and unsighted | Within 48 pixels of the rat, Manhattan distance | `src/logic/cutscene_opening.cpp` |
 | `CUTSCENE_RUBBING` | Pending on an eligible real outdoor footprint after higher-priority scenes | Confirm the meadow ring or stand on a prepared mark (§2.10, §7.17) | `src/logic/cutscene_rubbing.cpp` |
 | `CUTSCENE_FORGING` | `FLAG_CUTSCENE_PENDING` in Stonehaven's rooms outside the Archive | Ulf, taking the ore to his forge (§2.9) | `src/logic/cutscene_forging.cpp` |
 | `CUTSCENE_BRIDGE` | Pending outdoors at `WestLanding` with three sections before `BRIDGE_BUILT` | Tamsin checks the last plank (§2.15) | `src/logic/cutscene_bridge.cpp` |

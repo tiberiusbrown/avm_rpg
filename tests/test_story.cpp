@@ -315,8 +315,17 @@ static void giant_rat() {
     line_count = 0;
     frame();
     CHECK(!story_class_choice_due() && !game.get_flag(FLAG_RAT_SIGHTED));
-    CHECK(play_due_scene() == CUTSCENE_RAT_DOOR);
+    CHECK(play_due_scene() == CUTSCENE_RAT_RAMPAGE);
     CHECK(story_class_choice_due() && story_stub_battles() == 0);
+    // What the rat wrecked in the scene stays in the room: a spilled drawer, and a smashed pot with
+    // its soil.
+    frame();
+    TilePos const wreck = positions::RatWreck;
+    CHECK(cached_tile(wreck) == HOUSE_TILE_DEBRIS &&
+          cached_tile({wreck.area, (uint8_t)(wreck.x - 2), (uint8_t)(wreck.y + 2)}) ==
+              HOUSE_TILE_POT_BROKEN &&
+          cached_tile({wreck.area, (uint8_t)(wreck.x - 1), (uint8_t)(wreck.y + 2)}) ==
+              HOUSE_TILE_DEBRIS);
 
     story_choose_classes(MOVEMENT_LEAP, ATTACK_SHOOT);
     CHECK(!story_class_choice_due());
@@ -3530,6 +3539,61 @@ static void quest_debug_starts() {
         }
         CHECK(save_valid());
     }
+}
+
+// The starts of Eliza's Giant Rat, each of which has the quest at its step and nothing after it.
+static void rat_debug_starts() {
+    auto begin = [](DEBUG_START_POINT point) {
+        story_stub_reset(BATTLE_VICTORY);
+        game_new();
+        line_count = 0;
+        debug_start(point);
+        update_visible_world(0, false);
+        CHECK(player_terrain_clear(game.player.x, game.player.y) && save_valid());
+        CHECK(game.party.count == 1 && game.party.members[0].level == 1);
+        CHECK(!game.get_flag(FLAG_RAT_REPORTED) && !game.get_flag(FLAG_MENU_SUPPLIES));
+    };
+
+    begin(DEBUG_START_RAT_GREETING);
+    CHECK(quest_status(QUEST_GIANT_RAT) == QUEST_NOT_STARTED && npc_find(NPC_ELIZA));
+    quiet_frames(1);
+    line_count = 0;
+    frame();
+    CHECK(quest_status(QUEST_GIANT_RAT) == QUEST_ACTIVE && game.get_flag(FLAG_ELIZA_GREETED));
+    CHECK(!game.get_flag(FLAG_RAT_ACCEPTED));
+
+    begin(DEBUG_START_RAT_PLEA);
+    CHECK(quest_status(QUEST_GIANT_RAT) == QUEST_ACTIVE && quest_selected() == QUEST_GIANT_RAT);
+    CHECK(!strcmp(quest_objective(QUEST_GIANT_RAT), "Talk to Eliza"));
+    talk(NPC_ELIZA);
+    CHECK(spoke(dialog::giant_rat::plea, dialog::giant_rat::thanks));
+    CHECK(game.get_flag(FLAG_RAT_ACCEPTED));
+
+    begin(DEBUG_START_RAT_BEDROOM);
+    CHECK(!strcmp(quest_objective(QUEST_GIANT_RAT), "Go to Eliza's home"));
+    quiet_frames(100);
+    CHECK(!game.get_flag(FLAG_RAT_SIGHTED) && story_cutscene_due() == CUTSCENE_NONE);
+    // The rat is cast as the traveler comes within view of the bedroom.
+    stand(tile(AREA_VILLAGE_INTERIORS, 26, 5), EAST);
+    CHECK(npc_find(NPC_GIANT_RAT));
+    stand(tile(AREA_VILLAGE_INTERIORS, 29, 5), EAST);
+    line_count = 0;
+    frame();
+    CHECK(play_due_scene() == CUTSCENE_RAT_RAMPAGE && story_class_choice_due());
+
+    begin(DEBUG_START_RAT_CLASSES);
+    CHECK(game.get_flag(FLAG_RAT_SIGHTED) && !game.get_flag(FLAG_CLASSES_CHOSEN));
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && story_class_choice_due());
+    CHECK(npc_find(NPC_GIANT_RAT));
+
+    begin(DEBUG_START_RAT_REPORT);
+    CHECK(game.get_flag(FLAG_RAT_DEFEATED) && !npc_find(NPC_GIANT_RAT));
+    CHECK(!strcmp(quest_objective(QUEST_GIANT_RAT), "Go back to Eliza"));
+    talk(NPC_ELIZA);
+    CHECK(spoke(dialog::giant_rat::report, dialog::giant_rat::advice,
+                dialog::giant_rat::supplies_hint));
+    CHECK(quest_status(QUEST_GIANT_RAT) == QUEST_COMPLETED && game.gold == 10);
+    CHECK(save_valid());
 }
 
 // Each start at the stone guardian begins a step short of the rocks with its own party, and from
@@ -8502,6 +8566,7 @@ int main() {
     saving_areas();
     debug_starts();
     quest_debug_starts();
+    rat_debug_starts();
     beneath_stonehaven();
     fifth_seal();
     hollow_mountain();

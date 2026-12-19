@@ -4003,6 +4003,12 @@ static void verify_doorway(Device& d, fs::path const& out) {
     d.advance(0, 16000000);
     require(!d.state().get_flag(FLAG_CLASSES_CHOSEN) && !d.battle_address(),
             "the doorway skipped class selection");
+    // The room keeps what the rat wrecked: a spilled drawer, and a smashed pot with its soil.
+    auto const wreck = positions::RatWreck;
+    require(d.cached_tile(wreck.x, wreck.y) == HOUSE_TILE_DEBRIS &&
+                d.cached_tile(wreck.x - 2, wreck.y + 2) == HOUSE_TILE_POT_BROKEN &&
+                d.cached_tile(wreck.x - 1, wreck.y + 2) == HOUSE_TILE_DEBRIS,
+            "the rat's wreckage did not stay in the room");
     d.capture(out / "scenes" / "classes.pgm");
     report_frames("rat_door", d);
     std::cout << R"({"result":"PASS","scenario":"doorway"})" << '\n';
