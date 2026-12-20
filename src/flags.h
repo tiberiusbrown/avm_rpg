@@ -9,7 +9,7 @@ inline constexpr uint8_t ENEMY_DEFEAT_EXTRA_END = 32;
 // The slots from index 32 up sit at the end of the world flags, after the southern mine's flags.
 inline constexpr uint8_t ENEMY_DEFEAT_LATE_END = 40;
 inline constexpr uint8_t ENEMY_DEFEAT_KEEP_END = 48;
-inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 64;
+inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 65;
 
 // A dismissed companion's 16-bit slot keeps their level in bits 0–3, their perk ranks in bits
 // 4–9, and their experience toward the next level in bits 10–15. Zero denotes an empty slot, and
@@ -220,6 +220,12 @@ enum FLAG : uint16_t {
     FLAG_SHIP_REPORTED, // Pell has the crew's letters.
     FLAG_HOUR_KEY,      // The traveler found Corin's clock key on the bench.
     FLAG_SHIP_SIGNAL,   // The traveler read the signals on the galley stove.
+    // The Wizard's Familiar, after the pie. The three rats' defeat bit, spawn 64, sits beside them.
+    FLAG_FAMILIAR_STARTED,  // Malrec's rat sneezed and bolted from his place of custody.
+    FLAG_FAMILIAR_CLEAR,    // The familiar and the two rats that it called are beaten: the defeat
+                            // bit of FAMILIAR_SPAWN.
+    FLAG_FAMILIAR_ELIZA,    // The traveler left the rat with Eliza, not with Malrec.
+    FLAG_FAMILIAR_REPORTED, // Eliza or Malrec has the rat: the quest is complete.
     FLAG_COUNT
 };
 
@@ -272,6 +278,9 @@ inline constexpr uint8_t GARDEN_SPAWN = 60;
 inline constexpr uint8_t KNIGHT_SPAWN = 61;
 inline constexpr uint8_t HOUR_SPAWN = 62;
 inline constexpr uint8_t SHIP_SPAWN = 63;
+// Malrec's familiar and the two giant rats that it calls, in Eliza's bedroom: an actorless fight,
+// appended after the ghost crew's.
+inline constexpr uint8_t FAMILIAR_SPAWN = 64;
 
 constexpr FLAG enemy_defeated_flag_at(unsigned index) {
     if(index < ENEMY_DEFEAT_FIRST_COUNT)
@@ -304,6 +313,8 @@ constexpr FLAG enemy_defeated_flag_at(unsigned index) {
         return FLAG_HOUR_CLEAR;
     if(index == SHIP_SPAWN)
         return FLAG_SHIP_CLEAR;
+    if(index == FAMILIAR_SPAWN)
+        return FLAG_FAMILIAR_CLEAR;
     return FLAG_COUNT;
 }
 

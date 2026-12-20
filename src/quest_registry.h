@@ -28,5 +28,6 @@
 #include "quests/black_knight.h"
 #include "quests/stolen_hour.h"
 #include "quests/ghost_ship.h"
+#include "quests/wizards_familiar.h"
 
 #endif

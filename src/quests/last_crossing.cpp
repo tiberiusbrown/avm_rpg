@@ -106,7 +106,9 @@ RPG_NOINLINE static bool ready_to_defend() {
 }
 
 RPG_NOINLINE void bram() {
-    if(game.get_flag(FLAG_EDDA_PLAN)) {
+    if(game.get_flag(FLAG_PIE)) {
+        dialog::homecoming::bram();
+    } else if(game.get_flag(FLAG_EDDA_PLAN)) {
         dialog::last_crossing::quiet();
     } else if(game.get_flag(FLAG_GIANT_DEFEATED)) {
         dialog::last_crossing::bank();

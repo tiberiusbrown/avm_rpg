@@ -82,6 +82,13 @@ void ship_pell_talk();
 void ship_stove();
 void ship_stump();
 void ship_victory();
+// The people of The Wizard's Familiar (quests/wizards_familiar.h) after the pie: Malrec, wherever
+// he is held, and Eliza. Each returns whether the quest had something to say. The rat's escape has
+// played, or been skipped, and the rat and the two it called are beaten.
+bool familiar_malrec_talk();
+bool familiar_eliza_talk();
+void familiar_escape_played();
+void familiar_victory();
 // Rolls a boulder one tile away from the traveler, if the gate or the cave's niche has room.
 void story_push_boulder(NPC_ID id);
 // A reward has just been handed over in a conversation: the dialog closes and the waiting quest

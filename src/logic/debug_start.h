@@ -164,6 +164,11 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_SHIP_OFFER,    // On the street, facing Pell, who has not yet asked.
     DEBUG_START_SHIP_SHORE,    // Facing the mooring stump, with the signals learned.
     DEBUG_START_SHIP_REPORT,   // Facing Pell, the ghost beaten: he has his thanks.
+    // Points in The Wizard's Familiar, after the pie.
+    DEBUG_START_FAMILIAR_ABBEY, // At the abbey, facing Malrec, who has not yet said a word.
+    DEBUG_START_FAMILIAR_KEEP,  // At the bars of the keep's cell, with Malrec in it.
+    DEBUG_START_FAMILIAR_NEST,  // Before Eliza's bedroom, with the rat loose and the quest taken.
+    DEBUG_START_FAMILIAR_HOME,  // Facing Eliza, the rat and its two beaten and asleep in her plant.
     // Points in Trouble Close to Home and The Missing Watchman, in story order: each start has
     // everything that happened before it.
     DEBUG_START_TROUBLE_OFFER,    // Facing Bram on the bridge, with the rat dealt with.

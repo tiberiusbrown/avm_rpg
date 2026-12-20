@@ -1358,6 +1358,149 @@ void force() {
 
 } // namespace hollow_mountain
 
+namespace homecoming {
+
+void abbey_news() {
+    ::dialog_show(NPC_ELIZA, F("Brother Gilbert sent word that Malrec is staying at the abbey. "
+                               "They've put him to work sweeping the stairs."));
+}
+
+void keep_news() {
+    ::dialog_show(NPC_ELIZA, F("Pell says they've put Malrec in a cell under the Keep in "
+                               "Stonehaven. He's already written three letters of complaint, and "
+                               "the guards are tired of carrying them."));
+}
+
+void bridge_built_news() {
+    ::dialog_show(NPC_ELIZA, F("Did you come home over Tamsin's bridge? Half the village is "
+                               "already walking to Stonehaven for the market."));
+}
+
+void bridge_open_news() {
+    ::dialog_show(NPC_ELIZA, F("Tamsin's bridge still isn't finished, so you must have come the "
+                               "long way round. She says she only needs a windlass and a free "
+                               "afternoon."));
+}
+
+void garrick() {
+    ::dialog_show(NPC_GARRICK, F("It's a quiet night in the village. I could get used to this."));
+}
+
+void brenna() {
+    ::dialog_show(NPC_BRENNA, F("The mine's quiet and the dragon's gone. I'll give my crew "
+                                "tomorrow off."));
+}
+
+void jory() {
+    ::dialog_show(NPC_JORY, F("This pie is better than anything I ever dug up."));
+}
+
+void matthias_abbey() {
+    ::dialog_show(NPC_MATTHIAS, F("Malrec is with the brothers now. I'll visit on feast days and "
+                                  "bring his favorite pastry."));
+}
+
+void matthias_keep() {
+    ::dialog_show(NPC_MATTHIAS, F("A cell in Stonehaven. I'll go and see him once I've rested, "
+                                  "and bring a pencil so he can fix the wings."));
+}
+
+void tamsin_built() {
+    ::dialog_show(NPC_TAMSIN, F("We came home across my bridge, and it held. I'm very pleased."));
+}
+
+void tamsin_open() {
+    ::dialog_show(NPC_TAMSIN, F("I still owe the village a bridge. Give me an afternoon and a "
+                                "windlass, and I'll finish it."));
+}
+
+void voss() {
+    ::dialog_show(NPC_VOSS, F("I've seen sieges end worse than this. Pass the pie."));
+}
+
+void isolde() {
+    ::dialog_show(NPC_ISOLDE, F("Home is just another stop on my route. I'll stay for the pie, "
+                                "and then I'll see about the road."));
+}
+
+void tessa() {
+    ::dialog_show(NPC_TESSA, F("Are those apples in the crust? They are. I approve."));
+}
+
+void cuthbert_abbey() {
+    ::dialog_show(NPC_CUTHBERT, F("Malrec's staying at the abbey. I'll make sure Brother Hugh "
+                                  "feeds him properly."));
+}
+
+void cuthbert_keep() {
+    ::dialog_show(NPC_CUTHBERT, F("A cell in Stonehaven is damp. I'll send a tonic for him."));
+}
+
+void maud() {
+    ::dialog_show(NPC_MAUD, F("I can hold a gate on an empty stomach, but I'd rather not. May I "
+                              "have some pie?"));
+}
+
+void tilda() {
+    ::dialog_show(NPC_TILDA, F("Another beautiful day! I watched the whole fight from here. The "
+                               "dragon looked just like a cloud until it moved."));
+}
+
+void rook() {
+    ::dialog_show(NPC_ROOK, F("Everyone believes me about the creatures now, and I'm not sure I "
+                              "like it. I'll say it again, though. That dragon was bigger than "
+                              "the bat."));
+}
+
+void willa_abbey() {
+    ::dialog_show(NPC_WILLA, F("They've sent Malrec to the abbey. Brother Hugh says he's "
+                               "sweeping the stairs, but he sweeps the same step twice."));
+}
+
+void willa_keep() {
+    ::dialog_show(NPC_WILLA, F("They've put Malrec in a cell at Stonehaven. Pell says he asked "
+                               "for a window and a desk, and they gave him a bucket."));
+}
+
+void hamlin_built() {
+    ::dialog_show(NPC_HAMLIN, F("Tamsin's bridge makes a fine fishing spot, and I can reach the "
+                                "far bank without wading. I may never go home."));
+}
+
+void hamlin_open() {
+    ::dialog_show(NPC_HAMLIN, F("The east bridge still isn't finished. Tamsin says it only needs "
+                                "a windlass and a free afternoon, but she said that last week."));
+}
+
+void petra_mirror() {
+    ::dialog_show(NPC_PETRA, F("The old house is quiet now. I almost miss the scraping."));
+}
+
+void petra_scrape() {
+    ::dialog_show(NPC_PETRA, F("They say the dragon's gone, which is wonderful. I'd still like "
+                               "to know what's been scraping in the old house."));
+}
+
+void bram() {
+    ::dialog_show(NPC_BRAM, F("You brought the whole village home safely, Alden. I keep looking "
+                              "for something to guard, but there's only the bridge, and it's "
+                              "behaving."));
+}
+
+void tamsin_dragon() {
+    ::dialog_show(NPC_TAMSIN, F("I heard the dragon's gone. The council says there's no hurry "
+                                "about the bridge now, but I think there's always a hurry for a "
+                                "bridge."));
+}
+
+bool inn_offer() {
+    ::dialog_show(NPC_CORWIN, F("Welcome home. The families you protected won't hear of a charge "
+                                "for your room."));
+    return ::dialog_ask(NPC_CORWIN, F("It's on the house, every night. Would you like one?"));
+}
+
+} // namespace homecoming
+
 namespace hungry_mirror {
 
 bool offer() {
@@ -3127,5 +3270,108 @@ void petra() {
 }
 
 } // namespace village
+
+namespace wizards_familiar {
+
+void warning() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Ah, a visitor. I'd be glad of the company, but whatever "
+                                       "you do, don't say his name."));
+    ::dialog_show(NPC_ALDEN, F("Whose name?"));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Exactly. Please don't."));
+}
+
+void bolted() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Oh, dear. He sneezes when he's cross, or when it's "
+                                       "dusty, or when someone mentions the crown."));
+    ::dialog_show(NPC_ALDEN, F("He was wearing a crown?"));
+    ::dialog_show(NPC_HOODED_FIGURE, F("A small one. He's been very good about it. I expect he's "
+                                       "gone back to the first bedroom I ever sent him to, the "
+                                       "one with a dresser and a plant."));
+    ::dialog_show(NPC_ALDEN, F("That sounds like Eliza's house. I'll go and look."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Do bring him back, if you like. Or leave him somewhere "
+                                       "warm. I'm not particular."));
+}
+
+void waiting() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Still looking for him? He sneezes near dressers, so you "
+                                       "should hear him before you see him."));
+}
+
+void nest() {
+    ::dialog_show(NPC_ALDEN, F("There you are. I'd call you by name, but I was told not to."));
+}
+
+void sneeze() {
+    ::dialog_show(NPC_ALDEN, F("Bless you."));
+}
+
+void summoned() {
+    ::dialog_show(NPC_ALDEN, F("Two more rats. Is that how he calls for help?"));
+}
+
+void beaten() {
+    ::dialog_show(NPC_ALDEN, F("That's the last of them. Now what am I going to do with you?"));
+    ::dialog_show(NPC_ALDEN, F("Eliza has a plant pot, and Malrec has a hood. I'll ask them both."));
+}
+
+void eliza_rat() {
+    ::dialog_show(NPC_ALDEN, F("Eliza, there's a rat asleep in your plant. He wears a tiny "
+                               "crown, and he belongs to Malrec."));
+    ::dialog_show(NPC_ELIZA, F("The little one? He sat on my foot until I gave him a crust. He's "
+                               "very polite for a rat."));
+}
+
+bool eliza_ask() {
+    return ::dialog_ask(NPC_ELIZA, F("Could he stay with me? I'd keep him out of the dresser."));
+}
+
+void eliza_keeps() {
+    ::dialog_show(NPC_ELIZA, F("Then he's mine. I'll call him Crumb."));
+    ::dialog_show(NPC_ALDEN, F("That's a different name, so it should be safe."));
+}
+
+void eliza_declines() {
+    ::dialog_show(NPC_ELIZA, F("Of course. He should go home to his wizard. Tell Malrec I only "
+                               "gave him the one crust."));
+}
+
+void eliza_crumb() {
+    ::dialog_show(NPC_ELIZA, F("Crumb's asleep in the plant. Have another slice, but if you hear "
+                               "a sneeze, duck."));
+}
+
+void malrec_return_abbey() {
+    ::dialog_show(NPC_ALDEN, F("I brought him back. He was asleep in Eliza's plant."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Splendid! Brother Gilbert will want him to sweep. He's "
+                                       "rather short, so we'll start him on the corners."));
+}
+
+void malrec_return_keep() {
+    ::dialog_show(NPC_ALDEN, F("I brought him back. He was asleep in Eliza's plant."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("Splendid! Now the guards can write one rat in the cell "
+                                       "register. My letter of complaint has a new paragraph."));
+}
+
+void malrec_home_abbey() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Gilbert has given him a very small broom. He holds it "
+                                       "like a scepter."));
+}
+
+void malrec_home_keep() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("He sneezed on the guard, and the guard has gone for a "
+                                       "long walk."));
+}
+
+void malrec_eliza_abbey() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Eliza kept him? Good. She'll feed him better than "
+                                       "Brother Hugh would. Hugh counts the crusts."));
+}
+
+void malrec_eliza_keep() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Eliza kept him? Good. A cell is no place for a rat of "
+                                       "his standing. I plan to be out by spring."));
+}
+
+} // namespace wizards_familiar
 
 } // namespace dialog

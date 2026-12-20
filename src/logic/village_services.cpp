@@ -68,6 +68,16 @@ RPG_NOINLINE void inn_serve() {
         dialog::inn::reserved();
         return;
     }
+    // The village does not charge the traveler who brought it through the night of the giant.
+    if(game.get_flag(FLAG_PIE)) {
+        if(!dialog::homecoming::inn_offer()) {
+            dialog::inn::declined();
+            return;
+        }
+        game.set_flag(FLAG_INN_ROOM_RESERVED);
+        dialog::inn::reserved();
+        return;
+    }
     if(!dialog::inn::offer()) {
         dialog::inn::declined();
         return;
@@ -133,10 +143,15 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
             dialog::inn::odile();
             break;
         case NPC_TILDA:
-            dialog::village::tilda();
+            if(game.get_flag(FLAG_PIE))
+                dialog::homecoming::tilda();
+            else
+                dialog::village::tilda();
             break;
         case NPC_ROOK:
-            if(game.get_flag(FLAG_BRAM_WARNED))
+            if(game.get_flag(FLAG_PIE))
+                dialog::homecoming::rook();
+            else if(game.get_flag(FLAG_BRAM_WARNED))
                 crossing::rook();
             else if(game.get_flag(FLAG_SEAL_MAP_READ) && !game.get_flag(FLAG_MINE_STAIR))
                 dialog::fifth_seal::rook();
@@ -148,7 +163,12 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
                 dialog::village::rook();
             break;
         case NPC_WILLA:
-            if(game.get_flag(FLAG_SEAL_MAP_READ) && !game.get_flag(FLAG_MINE_STAIR)) {
+            if(game.get_flag(FLAG_PIE)) {
+                if(game.get_flag(FLAG_ABBEY_CUSTODY))
+                    dialog::homecoming::willa_abbey();
+                else
+                    dialog::homecoming::willa_keep();
+            } else if(game.get_flag(FLAG_SEAL_MAP_READ) && !game.get_flag(FLAG_MINE_STAIR)) {
                 if(game.get_flag(FLAG_SELLA_MET))
                     dialog::fifth_seal::willa_mine();
                 else
@@ -159,13 +179,24 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
                 dialog::village::willa();
             break;
         case NPC_HAMLIN:
-            if(game.get_flag(FLAG_TROUBLE_REPORTED))
+            if(game.get_flag(FLAG_PIE)) {
+                if(game.get_flag(FLAG_BRIDGE_BUILT))
+                    dialog::homecoming::hamlin_built();
+                else
+                    dialog::homecoming::hamlin_open();
+            } else if(game.get_flag(FLAG_TROUBLE_REPORTED))
                 dialog::village::hamlin_open();
             else
                 dialog::village::hamlin();
             break;
         case NPC_PETRA:
-            dialog::village::petra();
+            if(game.get_flag(FLAG_PIE)) {
+                if(game.get_flag(FLAG_MIRROR_REPORTED))
+                    dialog::homecoming::petra_mirror();
+                else
+                    dialog::homecoming::petra_scrape();
+            } else
+                dialog::village::petra();
             break;
         case NPC_NIM:
             dialog::stonehaven::nim();

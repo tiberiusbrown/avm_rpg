@@ -63,3 +63,4 @@ template <> struct Quest<QUEST_BLACK_KNIGHT> : FixtureQuest<QUEST_BLACK_KNIGHT> 
 template <> struct Quest<QUEST_STOLEN_HOUR> : FixtureQuest<QUEST_STOLEN_HOUR> {};
 
 template <> struct Quest<QUEST_GHOST_SHIP> : FixtureQuest<QUEST_GHOST_SHIP> {};
+template <> struct Quest<QUEST_FAMILIAR> : FixtureQuest<QUEST_FAMILIAR> {};

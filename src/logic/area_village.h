@@ -377,6 +377,28 @@ using VillageEnemies =
              EnemySpawn<positions::MineRat, &BATTLE_MINE_CLEARING, 16, ENEMY_WANDER, SPEED_NORMAL,
                         0, RESPAWN_NEVER, ClearingHooks, CLEARING_SETTINGS>>;
 
+// Malrec's familiar and the two giant rats that it calls: three giant rats on a house board. They
+// never stand in the world: the bedroom's scene starts their fight. Their defeat bit is
+// FLAG_FAMILIAR_CLEAR, and the catalog place of the spawn is the hall at the bedroom's door.
+inline constexpr BattleEncounter PROGMEM BATTLE_FAMILIAR =
+    battle_encounter(BATTLEFIELDS_HOUSE, ENEMY_GIANT_RAT, ENEMY_GIANT_RAT, ENEMY_GIANT_RAT);
+
+struct FamiliarHooks : EnemyHooks {
+    static constexpr bool actorless = true;
+
+    static bool available() {
+        return false;
+    }
+
+    // The aftermath plays from the black of the battle.
+    static void victory() {
+        familiar_victory();
+    }
+};
+
+using FamiliarEnemies = TypeList<EnemySpawn<positions::RatHall, &BATTLE_FAMILIAR, 16, ENEMY_WANDER,
+                                            SPEED_NORMAL, 0, RESPAWN_NEVER, FamiliarHooks>>;
+
 namespace handler_impl {
 
 template <> struct AreaMessages<AREA_OUTDOOR> {
@@ -555,6 +577,13 @@ template <TilePos POS> void rat_hall(Dialog<POS>) {
         game.transient_bits.set_flag(RAT_HEARD);
         sfx_play(SFX_SCRAPE_OPEN, SFX_SCRAPE_CLOSE);
     }
+    // Malrec's rat is somewhere in the house: the squeaks lead the traveler to the bedroom.
+    if(frame_simulating && game.get_flag(FLAG_FAMILIAR_STARTED) &&
+       !game.get_flag(FLAG_FAMILIAR_CLEAR) && game.player_is_on_tile(POS) &&
+       !game.transient_bits.get_flag(RAT_HEARD)) {
+        game.transient_bits.set_flag(RAT_HEARD);
+        sfx_play(SFX_BAT_SQUEAK, SFX_BAT_SQUEAK);
+    }
 }
 
 // What the rat leaves of Eliza's bedroom once the traveler has seen it run wild, until she hears it
@@ -568,6 +597,16 @@ template <TilePos POS> void rat_wreck(Tiles<POS>) {
         set_tile<pot>(HOUSE_TILE_POT_BROKEN);
         set_tile<soil>(HOUSE_TILE_DEBRIS);
     }
+}
+
+// The traveler who comes into the bedroom while Malrec's rat is loose finds it on its nest. The
+// scene plays once, and a battle that follows it leaves the traveler in the room, so the request
+// waits for the fight to be over.
+template <TilePos POS> void rat_wreck(Dialog<POS>) {
+    if(frame_simulating && game.get_flag(FLAG_FAMILIAR_STARTED) &&
+       !game.get_flag(FLAG_FAMILIAR_CLEAR) && !game.get_flag(FLAG_CUTSCENE_PENDING) &&
+       !encounter_pending() && game.player_is_in_region(positions::ElizaBedroomRegion))
+        game.set_flag(FLAG_CUTSCENE_PENDING);
 }
 
 inline bool searching_clearing() {

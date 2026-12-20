@@ -173,6 +173,10 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
                !game.get_flag(FLAG_RAT_SIGHTED) &&
                game.player_is_in_region(positions::ElizaBedroomRegion))
                 return CUTSCENE_RAT_RAMPAGE;
+            if(game.get_flag(FLAG_FAMILIAR_STARTED) && !game.get_flag(FLAG_FAMILIAR_REPORTED) &&
+               game.player_is_in_region(positions::ElizaBedroomRegion))
+                return game.get_flag(FLAG_FAMILIAR_CLEAR) ? CUTSCENE_FAMILIAR_AFTER
+                                                          : CUTSCENE_FAMILIAR_NEST;
             if(game.get_flag(FLAG_MIRROR_SOLVED) && !game.get_flag(FLAG_MIRROR_REPORTED) &&
                game.player_is_in_region(positions::AbandonedHouseRoomsRegion))
                 return CUTSCENE_MIRROR;
@@ -188,8 +192,21 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
                 return game.get_flag(FLAG_HOUR_CLEAR) ? CUTSCENE_HOUR_RESTORED
                                                       : CUTSCENE_HOUR_FIGHT;
             return CUTSCENE_FORGING;
-        case AREA_ABBEY_INTERIORS:
+        case AREA_ABBEY_INTERIORS: {
+            // Malrec's rat bolts when the traveler speaks to him at the abbey, after the pie.
+            constexpr auto malrec = positions::MalrecAbbey;
+            constexpr TileRegion near{{malrec.area, malrec.x - 2, malrec.y - 2}, 5, 5};
+            if(game.get_flag(FLAG_PIE) && game.get_flag(FLAG_ABBEY_CUSTODY) &&
+               !game.get_flag(FLAG_FAMILIAR_STARTED) && game.player_is_in_region(near))
+                return CUTSCENE_FAMILIAR_ESCAPE;
             return CUTSCENE_COPIES_TAKEN;
+        }
+        case AREA_UNDERCROFT:
+            // The same, through the bars of the keep's cell.
+            if(game.get_flag(FLAG_PIE) && !game.get_flag(FLAG_ABBEY_CUSTODY) &&
+               !game.get_flag(FLAG_FAMILIAR_STARTED))
+                return CUTSCENE_FAMILIAR_ESCAPE;
+            return CUTSCENE_NONE;
         case AREA_RITUAL:
             return CUTSCENE_MADNESS;
         case AREA_SEAL_CHAMBER:
@@ -253,6 +270,10 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + HOUR_SPAWN));
     else if(scene == CUTSCENE_SHIP)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + SHIP_SPAWN));
+    else if(scene == CUTSCENE_FAMILIAR_ESCAPE)
+        familiar_escape_played();
+    else if(scene == CUTSCENE_FAMILIAR_NEST)
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + FAMILIAR_SPAWN));
     else if(scene == CUTSCENE_RUBBING)
         rubbings_copied_here();
     else if(scene == CUTSCENE_FORGING)

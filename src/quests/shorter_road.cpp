@@ -41,6 +41,9 @@ RPG_NOINLINE static void row(bool west) {
 }
 
 RPG_NOINLINE void tamsin() {
+    // She hears of the dragon before she goes back to her work.
+    if(game.get_flag(FLAG_CIRCLE_BROKEN) && !open() && length() != 3)
+        dialog::homecoming::tamsin_dragon();
     if(open()) {
         enlist(false);
     } else if(length() == 3) {

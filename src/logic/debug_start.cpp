@@ -836,6 +836,31 @@ static void debug_start_ship(DEBUG_START_POINT point) {
         stand_by(positions::PellStreet, 0, 1, NORTH);
 }
 
+// The pie is eaten, and Malrec is held at the abbey or in the keep's cell. The quest is taken from
+// the third start on, and the rat is beaten at the last, asleep in Eliza's plant.
+static void debug_start_familiar(DEBUG_START_POINT point) {
+    using namespace positions;
+    start_madness(DEBUG_START_PIE);
+    game.set_flag(FLAG_PIE);
+    game.selected_quest = QUEST_NONE;
+    if(point == DEBUG_START_FAMILIAR_KEEP)
+        game.clear_flag(FLAG_ABBEY_CUSTODY);
+    if(point >= DEBUG_START_FAMILIAR_NEST) {
+        game.set_flag(FLAG_FAMILIAR_STARTED);
+        quest_select(QUEST_FAMILIAR);
+    }
+    if(point == DEBUG_START_FAMILIAR_HOME)
+        game.set_flag(FLAG_FAMILIAR_CLEAR);
+    if(point == DEBUG_START_FAMILIAR_ABBEY)
+        stand_by(MalrecAbbey, 0, 1, NORTH);
+    else if(point == DEBUG_START_FAMILIAR_KEEP)
+        stand_by(MalrecBars, 0, 1, NORTH);
+    else if(point == DEBUG_START_FAMILIAR_NEST)
+        stand_by(RatHall, -2, 0, EAST);
+    else
+        stand_by(ElizaAtAlden, -1, 0, EAST);
+}
+
 RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
     if(point >= DEBUG_START_VENLOR_DOOR && point <= DEBUG_START_PIE)
         return start_madness(point);
@@ -943,6 +968,12 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
         case DEBUG_START_SHIP_SHORE:
         case DEBUG_START_SHIP_REPORT:
             debug_start_ship(point);
+            break;
+        case DEBUG_START_FAMILIAR_ABBEY:
+        case DEBUG_START_FAMILIAR_KEEP:
+        case DEBUG_START_FAMILIAR_NEST:
+        case DEBUG_START_FAMILIAR_HOME:
+            debug_start_familiar(point);
             break;
         case DEBUG_START_MOON_ROAD:
             debug_start_moon_road();

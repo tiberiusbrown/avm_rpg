@@ -120,6 +120,19 @@ template <class... Beats> static bool spoke(Beats... beats) {
     return same;
 }
 
+// Whether the lines so far begin with this beat of a dialog script.
+template <class Beat> static bool began_with(Beat beat) {
+    unsigned const told = line_count;
+    beat();
+    unsigned const count = line_count - told;
+    bool same = count && told >= count;
+    for(unsigned i = 0; same && i < count; ++i)
+        same = lines[told + i].speaker == lines[i].speaker &&
+               !strcmp(lines[told + i].words, lines[i].words);
+    line_count = told;
+    return same;
+}
+
 // Quest panels, as the exploration screen takes them after each frame.
 static unsigned notices;
 static QUEST_ID last_started, last_completed;
@@ -4377,6 +4390,323 @@ static void ghost_ship() {
     }
 }
 
+// The pie is eaten and Malrec is held at the abbey or in the keep's cell. The party is Alden alone
+// unless `with_party`, which keeps the debug start's companions.
+static void begin_home(DEBUG_START_POINT point, bool with_party) {
+    story_stub_reset(BATTLE_VICTORY);
+    game_new();
+    if(with_party)
+        debug_start(point);
+    else
+        debug_start_alone(point);
+    update_visible_world(0, false);
+    frame();
+}
+
+static void begin_after_the_pie(DEBUG_START_POINT point, bool with_party = false) {
+    begin_home(point, with_party);
+    CHECK(game.get_flag(FLAG_PIE) && game.get_flag(FLAG_CIRCLE_BROKEN));
+    // The undercroft cannot be saved in, so the keep's cell is checked from outside it.
+    CHECK(game.area == AREA_UNDERCROFT || save_valid());
+    line_count = 0;
+}
+
+// Speaks to Malrec where he is held.
+static void visit_malrec() {
+    using namespace positions;
+    if(game.get_flag(FLAG_ABBEY_CUSTODY))
+        press_from(beside(MalrecAbbey, -1, 0), EAST);
+    else
+        press_from(beside(MalrecBars, 0, 1), NORTH);
+}
+
+// The Wizard's Familiar, after the pie: Malrec's rat bolts from either place of custody, the squeaks
+// lead to Eliza's bedroom, three giant rats fight there, and the rat goes home with Eliza or with
+// Malrec, whichever the traveler asks. Each home pays the same, once.
+static void wizards_familiar() {
+    using namespace positions;
+    TilePos marker{};
+    static_assert(ENEMY_SPAWN_COUNT == FAMILIAR_SPAWN + 1);
+    static_assert(enemy_defeated_flag_at(FAMILIAR_SPAWN) == FLAG_FAMILIAR_CLEAR);
+    static_assert(enemy_id(FAMILIAR_SPAWN) == (NPC_ID)(NPC_ENEMY_FIRST + 64));
+
+    for(bool abbey : {true, false}) {
+        for(bool with_eliza : {true, false}) {
+            begin_after_the_pie(abbey ? DEBUG_START_FAMILIAR_ABBEY : DEBUG_START_FAMILIAR_KEEP);
+            CHECK(game.get_flag(FLAG_ABBEY_CUSTODY) == abbey);
+            CHECK(quest_selected() == QUEST_NONE);
+            CHECK(quest_status(QUEST_FAMILIAR) == QUEST_NOT_STARTED && !quest_listed(QUEST_FAMILIAR));
+
+            // The visit is the traveler's choice, and the rat bolts when they make it.
+            visit_malrec();
+            CHECK(npc_find(NPC_HOODED_FIGURE) || !abbey);
+            CHECK(spoke(dialog::wizards_familiar::warning));
+            CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) &&
+                  story_cutscene_due() == CUTSCENE_FAMILIAR_ESCAPE);
+            CHECK(quest_status(QUEST_FAMILIAR) == QUEST_NOT_STARTED);
+            CHECK(play_due_scene() == CUTSCENE_FAMILIAR_ESCAPE && !game.get_flag(FLAG_CUTSCENE_PENDING));
+            take_notices();
+            CHECK(game.get_flag(FLAG_FAMILIAR_STARTED) && last_started == QUEST_FAMILIAR);
+            CHECK(quest_status(QUEST_FAMILIAR) == QUEST_ACTIVE);
+            visit_malrec();
+            CHECK(spoke(dialog::wizards_familiar::waiting) && !game.get_flag(FLAG_CUTSCENE_PENDING));
+            stand(RatHall, EAST);
+            CHECK(save_valid());
+            CHECK(!strcmp(quest_objective(QUEST_FAMILIAR), dialog::wizards_familiar::objective_follow()));
+            CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == ElizaDoor);
+            CHECK(quest_map_marker(AREA_VILLAGE_INTERIORS, marker) && marker == RatNest);
+            reload();
+
+            // The squeaks begin in the hall of Eliza's house, and the bedroom shows the rat.
+            quiet_frames(4);
+            CHECK(game.transient_bits.get_flag(handler_impl::RAT_HEARD) && !game.get_flag(FLAG_CUTSCENE_PENDING));
+            stand(beside(RatNest, -2, 0), EAST);
+            quiet_frames(4);
+            CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) &&
+                  story_cutscene_due() == CUTSCENE_FAMILIAR_NEST);
+            unsigned const fought = story_stub_battles(), logged = story_stub_count();
+            CHECK(play_due_scene() == CUTSCENE_FAMILIAR_NEST && encounter_pending());
+            update_visible_world(0, false);
+            // The nest does not ask for itself again between the scene and the fight.
+            CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
+            CHECK(encounter_run() == PLAY_CONTINUE && story_stub_battles() == fought + 1);
+            CHECK(story_stub_event(logged).kind == STORY_EVENT_BATTLE &&
+                  story_stub_event(logged).encounter == &BATTLE_FAMILIAR);
+            CHECK(game.get_flag(FLAG_FAMILIAR_CLEAR) && !encounter_pending());
+            CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) &&
+                  story_cutscene_due() == CUTSCENE_FAMILIAR_AFTER);
+            CHECK(play_due_scene() == CUTSCENE_FAMILIAR_AFTER && !game.get_flag(FLAG_CUTSCENE_PENDING));
+            update_visible_world(0, false);
+            frame();
+            quiet_frames(10);
+            CHECK(story_cutscene_due() == CUTSCENE_NONE && save_valid());
+            CHECK(!strcmp(quest_objective(QUEST_FAMILIAR), dialog::wizards_familiar::objective_home()));
+            CHECK(quest_map_marker(AREA_VILLAGE_INTERIORS, marker) && marker == ElizaAtAlden);
+            CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == AldenDoor);
+            reload();
+            CHECK(game.get_flag(FLAG_FAMILIAR_CLEAR) && story_cutscene_due() == CUTSCENE_NONE);
+            stand(beside(RatNest, -2, 0), EAST);
+            quiet_frames(10);
+            CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING));
+
+            // Eliza is asked, and Malrec is waiting.
+            uint16_t const gold = game.gold;
+            answer_yes = with_eliza;
+            press_from(beside(ElizaAtAlden, -1, 0), EAST);
+            if(with_eliza) {
+                CHECK(spoke(dialog::wizards_familiar::eliza_rat, dialog::wizards_familiar::eliza_ask,
+                            dialog::wizards_familiar::eliza_keeps));
+                take_notices();
+                CHECK(game.get_flag(FLAG_FAMILIAR_ELIZA) && game.get_flag(FLAG_FAMILIAR_REPORTED));
+            } else {
+                CHECK(spoke(dialog::wizards_familiar::eliza_rat, dialog::wizards_familiar::eliza_ask,
+                            dialog::wizards_familiar::eliza_declines));
+                CHECK(!game.get_flag(FLAG_FAMILIAR_REPORTED) &&
+                      quest_status(QUEST_FAMILIAR) == QUEST_ACTIVE);
+                visit_malrec();
+                if(abbey)
+                    CHECK(spoke(dialog::wizards_familiar::malrec_return_abbey));
+                else
+                    CHECK(spoke(dialog::wizards_familiar::malrec_return_keep));
+                take_notices();
+                CHECK(game.get_flag(FLAG_FAMILIAR_REPORTED) && !game.get_flag(FLAG_FAMILIAR_ELIZA));
+                stand(beside(ElizaAtAlden, -1, 0), EAST);
+            }
+            CHECK(quest_status(QUEST_FAMILIAR) == QUEST_COMPLETED && last_completed == QUEST_FAMILIAR &&
+                  last_experience == 6 && last_gold == 0 && game.gold == gold && save_valid());
+            CHECK(!strcmp(quest_summary(QUEST_FAMILIAR),
+                          with_eliza ? dialog::wizards_familiar::summary_done_eliza()
+                                     : dialog::wizards_familiar::summary_done_malrec()));
+
+            // Each home has its own greeting, and nothing is paid twice, in either place.
+            reload();
+            press_from(beside(ElizaAtAlden, -1, 0), EAST);
+            if(with_eliza)
+                CHECK(spoke(dialog::wizards_familiar::eliza_crumb));
+            else
+                CHECK(spoke(dialog::madness::after));
+            visit_malrec();
+            if(with_eliza)
+                CHECK(spoke(abbey ? dialog::wizards_familiar::malrec_eliza_abbey
+                                  : dialog::wizards_familiar::malrec_eliza_keep));
+            else
+                CHECK(spoke(abbey ? dialog::wizards_familiar::malrec_home_abbey
+                                  : dialog::wizards_familiar::malrec_home_keep));
+            notices = 0;
+            take_notices();
+            CHECK(notices == 0 && game.gold == gold);
+
+            // The world's reset leaves the rat where the traveler put it.
+            stand(beside(ElizaAtAlden, -1, 0), EAST);
+            remember_reset();
+            reload();
+            CHECK(game.get_flag(FLAG_FAMILIAR_CLEAR) && quest_status(QUEST_FAMILIAR) == QUEST_COMPLETED);
+        }
+    }
+
+    // A traveler who never asks Eliza takes the rat straight to Malrec, and one who skips the rat
+    // altogether loses nothing: the pie's world goes on as it was.
+    begin_after_the_pie(DEBUG_START_FAMILIAR_HOME);
+    visit_malrec();
+    CHECK(spoke(dialog::wizards_familiar::malrec_return_abbey));
+    take_notices();
+    CHECK(quest_status(QUEST_FAMILIAR) == QUEST_COMPLETED && save_valid());
+    begin_after_the_pie(DEBUG_START_FAMILIAR_NEST);
+    CHECK(quest_selected() == QUEST_FAMILIAR);
+    begin_after_the_pie(DEBUG_START_FAMILIAR_ABBEY);
+    press_from(beside(ElizaAtAlden, -1, 0), EAST);
+    CHECK(spoke(dialog::madness::after));
+    quiet_frames(30);
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && save_valid());
+
+    // The facts follow one another.
+    begin_after_the_pie(DEBUG_START_FAMILIAR_ABBEY);
+    for(FLAG later : {FLAG_FAMILIAR_CLEAR, FLAG_FAMILIAR_REPORTED, FLAG_FAMILIAR_ELIZA}) {
+        game.set_flag(later);
+        CHECK(!save_valid());
+        game.clear_flag(later);
+    }
+    game.set_flag(FLAG_FAMILIAR_STARTED);
+    game.set_flag(FLAG_FAMILIAR_REPORTED);
+    CHECK(!save_valid());
+    game.set_flag(FLAG_FAMILIAR_CLEAR);
+    CHECK(save_valid());
+    game.set_flag(FLAG_FAMILIAR_ELIZA);
+    CHECK(save_valid());
+    game.clear_flag(FLAG_PIE);
+    CHECK(!save_valid());
+}
+
+// The road home, after the pie, answers what the traveler did on the way: both places of custody,
+// the bridge built or not, the party that came back, and the services that the village keeps. A
+// traveler who skipped every side story has the same welcome.
+static void homecoming() {
+    using namespace positions;
+    namespace words = dialog::homecoming;
+
+    for(bool abbey : {true, false}) {
+        for(bool built : {true, false}) {
+            for(bool with_party : {false, true}) {
+                begin_home(DEBUG_START_PIE, with_party);
+                CHECK(!game.get_flag(FLAG_PIE) && game.get_flag(FLAG_ABBEY_CUSTODY));
+                game.selected_quest = QUEST_NONE;
+                game.set_flag(FLAG_BRIDGE_BUILT);
+                if(!built) {
+                    // Tamsin is hired only with the bridge built, so she goes home too.
+                    for(uint8_t i = 1; i < game.party.count; ++i)
+                        if(game.party.members[i].id == NPC_TAMSIN) {
+                            for(uint8_t j = i; j + 1 < game.party.count; ++j)
+                                game.party.members[j] = game.party.members[j + 1];
+                            game.party.members[--game.party.count] = {};
+                            break;
+                        }
+                    game.clear_flag(FLAG_BRIDGE_BUILT);
+                    game.flags.write_bits(FLAG_DECK_LENGTH, 2, 2);
+                }
+                if(!abbey)
+                    game.clear_flag(FLAG_ABBEY_CUSTODY);
+                CHECK(save_valid());
+                // Whoever has not helped anyone gets the same pie and the same news.
+                for(QUEST_ID side : {QUEST_CHAINS_BELOW, QUEST_HUNGRY_MIRROR, QUEST_MOON_HUNT,
+                                     QUEST_SERPENT_FORD, QUEST_BRIAR_QUEEN, QUEST_BELL_DEAD,
+                                     QUEST_BLACK_KNIGHT, QUEST_STOLEN_HOUR, QUEST_GHOST_SHIP})
+                    CHECK(quest_status(side) == QUEST_NOT_STARTED);
+
+                press_from(beside(ElizaAtAlden, -1, 0), EAST);
+                unsigned const companions = companion_count();
+                // The pie, the news of Malrec and the bridge, and a word from each companion.
+                CHECK(line_count == 3 + 2 + companions);
+                CHECK(lines[0].speaker == NPC_ELIZA && lines[2].speaker == NPC_ELIZA);
+                CHECK(lines[3].speaker == NPC_ELIZA && lines[4].speaker == NPC_ELIZA);
+                for(unsigned i = 0; i < companions; ++i)
+                    CHECK(lines[5 + i].speaker == companion_id(i));
+                unsigned const told = line_count;
+                line_count = 0;
+                if(abbey)
+                    words::abbey_news();
+                else
+                    words::keep_news();
+                if(built)
+                    words::bridge_built_news();
+                else
+                    words::bridge_open_news();
+                CHECK(line_count == 2);
+                for(unsigned i = 0; i < 2; ++i)
+                    CHECK(lines[i].speaker == NPC_ELIZA);
+                line_count = told;
+                take_notices();
+                CHECK(quest_status(QUEST_MADNESS) == QUEST_COMPLETED && last_experience == 100);
+                CHECK(save_valid());
+
+                // The village's residents, each with a word for either custody and either bridge.
+                struct Resident {
+                    NPC_ID id;
+                    void (*words)();
+                };
+                for(Resident const& resident : {Resident{NPC_TILDA, words::tilda},
+                                                Resident{NPC_ROOK, words::rook},
+                                                Resident{NPC_WILLA, abbey ? words::willa_abbey
+                                                                          : words::willa_keep},
+                                                Resident{NPC_HAMLIN, built ? words::hamlin_built
+                                                                           : words::hamlin_open},
+                                                Resident{NPC_PETRA, words::petra_scrape}}) {
+                    line_count = 0;
+                    village_talk(resident.id);
+                    unsigned const spoken = line_count;
+                    line_count = 0;
+                    resident.words();
+                    CHECK(spoken && line_count == spoken);
+                    line_count = 0;
+                }
+                game.set_flag(FLAG_MIRROR_REPORTED);
+                line_count = 0;
+                village_talk(NPC_PETRA);
+                CHECK(spoke(words::petra_mirror));
+                game.clear_flag(FLAG_MIRROR_REPORTED);
+
+                // Bram, and Tamsin at an unfinished bridge.
+                line_count = 0;
+                crossing::bram();
+                CHECK(spoke(words::bram));
+                answer_yes = false;
+                line_count = 0;
+                words::tamsin_dragon();
+                unsigned const dragon = line_count;
+                char const* const heard = lines[0].words;
+                line_count = 0;
+                bridge::tamsin();
+                bool const said_it = line_count >= dragon && lines[0].words == heard;
+                CHECK(said_it == !built);
+                line_count = 0;
+
+                // The inn charges nothing now, and a traveler with an empty purse still sleeps.
+                game.gold = 0;
+                answer_yes = true;
+                line_count = 0;
+                inn_serve();
+                CHECK(spoke(words::inn_offer, dialog::inn::reserved));
+                CHECK(game.get_flag(FLAG_INN_ROOM_RESERVED) && game.gold == 0 && save_valid());
+                game.clear_flag(FLAG_INN_ROOM_RESERVED);
+                answer_yes = false;
+                line_count = 0;
+                inn_serve();
+                CHECK(spoke(words::inn_offer, dialog::inn::declined));
+                CHECK(!game.get_flag(FLAG_INN_ROOM_RESERVED));
+
+                // Services that the side stories changed work as they did, and the reset leaves them.
+                for(FLAG fact : {FLAG_CHAINS_STARTED, FLAG_CHAINS_CLEAR, FLAG_CHAINS_REPORTED})
+                    game.set_flag(fact);
+                shop_requested = 0;
+                apothecary_serve();
+                CHECK(shop_requested & SHOP_STOCK_FORTIFYING);
+                remember_reset();
+                reload();
+                CHECK(game.get_flag(FLAG_PIE) && save_valid());
+            }
+        }
+    }
+}
+
 // Signs name their buildings, and the other doors only answer.
 static void signs() {
     constexpr struct {
@@ -8243,8 +8573,9 @@ static void malrecs_madness() {
     frame();
     CHECK(quest_status(quest) == QUEST_COMPLETED);
     reload();
+    // After the pie, Malrec's rat is the news instead.
     press_from(beside(MalrecBars, 0, 1), NORTH);
-    CHECK(spoke(lines::complaint));
+    CHECK(spoke(dialog::wizards_familiar::warning));
 
     begin(DEBUG_START_CIRCLE);
     story_stub_set_choice(0);
@@ -8255,7 +8586,7 @@ static void malrecs_madness() {
     CHECK(spoke(lines::chores));
     reload();
     press_from(beside(ElizaAtAlden, -1, 0), EAST);
-    CHECK(spoke(lines::pie) && quest_status(quest) == QUEST_COMPLETED);
+    CHECK(began_with(lines::pie) && quest_status(quest) == QUEST_COMPLETED);
     frame();
     CHECK(last_completed == quest && last_experience == 100);
     reload();
@@ -8578,6 +8909,8 @@ int main() {
     black_knight();
     stolen_hour();
     ghost_ship();
+    wizards_familiar();
+    homecoming();
     all_pieces(true);
     all_pieces(false);
     signs();

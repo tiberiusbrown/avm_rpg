@@ -1113,6 +1113,39 @@ DIALOG_BEAT void force();
 
 } // namespace hollow_mountain
 
+namespace homecoming {
+
+DIALOG_BEAT void abbey_news();
+DIALOG_BEAT void keep_news();
+DIALOG_BEAT void bridge_built_news();
+DIALOG_BEAT void bridge_open_news();
+DIALOG_BEAT void garrick();
+DIALOG_BEAT void brenna();
+DIALOG_BEAT void jory();
+DIALOG_BEAT void matthias_abbey();
+DIALOG_BEAT void matthias_keep();
+DIALOG_BEAT void tamsin_built();
+DIALOG_BEAT void tamsin_open();
+DIALOG_BEAT void voss();
+DIALOG_BEAT void isolde();
+DIALOG_BEAT void tessa();
+DIALOG_BEAT void cuthbert_abbey();
+DIALOG_BEAT void cuthbert_keep();
+DIALOG_BEAT void maud();
+DIALOG_BEAT void tilda();
+DIALOG_BEAT void rook();
+DIALOG_BEAT void willa_abbey();
+DIALOG_BEAT void willa_keep();
+DIALOG_BEAT void hamlin_built();
+DIALOG_BEAT void hamlin_open();
+DIALOG_BEAT void petra_mirror();
+DIALOG_BEAT void petra_scrape();
+DIALOG_BEAT void bram();
+DIALOG_BEAT void tamsin_dragon();
+DIALOG_BEAT bool inn_offer();
+
+} // namespace homecoming
+
 namespace hungry_mirror {
 
 DIALOG_BEAT constexpr char const PROGMEM* title() {
@@ -2233,5 +2266,55 @@ DIALOG_BEAT void hamlin_open();
 DIALOG_BEAT void petra();
 
 } // namespace village
+
+namespace wizards_familiar {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Wizard's Familiar");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Malrec's pet rat sneezed and ran out of his place of custody. Malrec thinks it "
+             "went back to the first bedroom he ever sent it to, the one with the dresser and "
+             "the plant. That's Eliza's house in the village. I should go there and listen for "
+             "squeaking.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_clear() {
+    return F("I caught Malrec's rat in Eliza's bedroom, along with the two rats it called. It's "
+             "asleep in the plant pot now. Eliza would like to keep it, or I can carry it back "
+             "to Malrec. She's at my house in the village.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done_eliza() {
+    return F("Eliza kept the rat, and it sleeps in her plant pot. Malrec says he can manage "
+             "without it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done_malrec() {
+    return F("I carried the rat back to Malrec, and he's very glad to have it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_follow() {
+    return F("Follow the squeaks");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_home() {
+    return F("Find the rat a home");
+}
+DIALOG_BEAT void warning();
+DIALOG_BEAT void bolted();
+DIALOG_BEAT void waiting();
+DIALOG_BEAT void nest();
+DIALOG_BEAT void sneeze();
+DIALOG_BEAT void summoned();
+DIALOG_BEAT void beaten();
+DIALOG_BEAT void eliza_rat();
+DIALOG_BEAT bool eliza_ask();
+DIALOG_BEAT void eliza_keeps();
+DIALOG_BEAT void eliza_declines();
+DIALOG_BEAT void eliza_crumb();
+DIALOG_BEAT void malrec_return_abbey();
+DIALOG_BEAT void malrec_return_keep();
+DIALOG_BEAT void malrec_home_abbey();
+DIALOG_BEAT void malrec_home_keep();
+DIALOG_BEAT void malrec_eliza_abbey();
+DIALOG_BEAT void malrec_eliza_keep();
+
+} // namespace wizards_familiar
 
 } // namespace dialog

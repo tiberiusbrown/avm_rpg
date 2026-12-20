@@ -644,6 +644,15 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
         case CUTSCENE_SHIP_FAREWELL:
             finished = cutscene_ship_farewell();
             break;
+        case CUTSCENE_FAMILIAR_ESCAPE:
+            finished = cutscene_familiar_escape();
+            break;
+        case CUTSCENE_FAMILIAR_NEST:
+            finished = cutscene_familiar_nest();
+            break;
+        case CUTSCENE_FAMILIAR_AFTER:
+            finished = cutscene_familiar_after();
+            break;
         default:
             break;
     }

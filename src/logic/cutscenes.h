@@ -80,4 +80,11 @@ bool cutscene_hour_restored();
 bool cutscene_ship();
 bool cutscene_ship_farewell();
 
+// The Wizard's Familiar (quests/wizards_familiar.h): Malrec's rat sneezes and bolts from his place
+// of custody; in Eliza's bedroom it sneezes again and two giant rats appear, and their fight
+// follows; and after the fight the rat curls up on its nest.
+bool cutscene_familiar_escape();
+bool cutscene_familiar_nest();
+bool cutscene_familiar_after();
+
 #endif

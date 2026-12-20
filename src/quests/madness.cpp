@@ -1,6 +1,8 @@
 #include "quests/madness.h"
 
 #include "chunk.h"
+#include "companions.h"
+#include "logic/story.h"
 #include "npc.h"
 #include "sfx.h"
 #include "tile_ids.h"
@@ -72,20 +74,92 @@ RPG_NOINLINE void circle() {
 }
 
 RPG_NOINLINE void visit() {
+    if(familiar_malrec_talk())
+        return;
     if(game.get_flag(FLAG_ABBEY_CUSTODY))
         dialog::madness::chores();
     else
         dialog::madness::complaint();
 }
 
+// What Eliza has heard of Malrec, and of the bridge that the traveler came home by.
+RPG_NOINLINE static void news() {
+    if(game.get_flag(FLAG_ABBEY_CUSTODY))
+        dialog::homecoming::abbey_news();
+    else
+        dialog::homecoming::keep_news();
+    if(game.get_flag(FLAG_BRIDGE_BUILT))
+        dialog::homecoming::bridge_built_news();
+    else
+        dialog::homecoming::bridge_open_news();
+}
+
+// Each companion who came home with the traveler has a word, and a few care how Malrec was kept
+// or whether the bridge is built. Alden and at most three companions fill the party.
+RPG_NOINLINE static void companion_word(NPC_ID id) {
+    bool const abbey = game.get_flag(FLAG_ABBEY_CUSTODY);
+    switch(id) {
+        case NPC_GARRICK:
+            dialog::homecoming::garrick();
+            break;
+        case NPC_BRENNA:
+            dialog::homecoming::brenna();
+            break;
+        case NPC_JORY:
+            dialog::homecoming::jory();
+            break;
+        case NPC_MATTHIAS:
+            if(abbey)
+                dialog::homecoming::matthias_abbey();
+            else
+                dialog::homecoming::matthias_keep();
+            break;
+        case NPC_TAMSIN:
+            if(game.get_flag(FLAG_BRIDGE_BUILT))
+                dialog::homecoming::tamsin_built();
+            else
+                dialog::homecoming::tamsin_open();
+            break;
+        case NPC_VOSS:
+            dialog::homecoming::voss();
+            break;
+        case NPC_ISOLDE:
+            dialog::homecoming::isolde();
+            break;
+        case NPC_TESSA:
+            dialog::homecoming::tessa();
+            break;
+        case NPC_CUTHBERT:
+            if(abbey)
+                dialog::homecoming::cuthbert_abbey();
+            else
+                dialog::homecoming::cuthbert_keep();
+            break;
+        case NPC_MAUD:
+            dialog::homecoming::maud();
+            break;
+        default:
+            break;
+    }
+}
+
+RPG_NOINLINE static void companions_react() {
+    for(uint8_t index = 0; index < companion_count(); ++index)
+        companion_word(companion_id(index));
+}
+
 RPG_NOINLINE void home() {
     if(game.get_flag(FLAG_PIE)) {
-        dialog::madness::after();
+        if(!familiar_eliza_talk())
+            dialog::madness::after();
         return;
     }
     dialog::madness::pie();
     game.set_flag(FLAG_PIE);
     quest_award_reward(QUEST_MADNESS, 100, 0);
+    // The news of the road home, and then the party's reactions, close the story's last beat.
+    news();
+    companions_react();
 }
 
 } // namespace madness

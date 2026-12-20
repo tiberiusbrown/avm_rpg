@@ -107,6 +107,15 @@ void ship_stove() {}
 void ship_stump() {}
 void ship_victory() {}
 
+bool familiar_malrec_talk() {
+    return false;
+}
+bool familiar_eliza_talk() {
+    return false;
+}
+void familiar_escape_played() {}
+void familiar_victory() {}
+
 void chains_hoist() {}
 
 void story_tower_cleared() {}

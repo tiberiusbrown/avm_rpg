@@ -220,6 +220,7 @@ frame casts at most one actor, only off screen.
 | `QUEST_BLACK_KNIGHT` | 23 | `src/quests/black_knight.h` | `FLAG_KNIGHT_REPORTED` |
 | `QUEST_STOLEN_HOUR` | 24 | `src/quests/stolen_hour.h` | `FLAG_HOUR_REPORTED` |
 | `QUEST_GHOST_SHIP` | 25 | `src/quests/ghost_ship.h` | `FLAG_SHIP_REPORTED` |
+| `QUEST_FAMILIAR` | 26 | `src/quests/wizards_familiar.h` | `FLAG_FAMILIAR_REPORTED` |
 
 `QUEST_ID_LIMIT = 26`. The Journal lists the tracked quest first, then the other active quests,
 then completed quests. Each group is ordered by decreasing quest ID.
@@ -386,9 +387,14 @@ The world flag indices are for save format 50.
 | 422 | `FLAG_HOUR_KEY` | Inspect `CorinBench` during §2.26 before `HOUR_CLEAR` | Requires `HOUR_STARTED`. Enables the choices at `ClockWallRegion` |
 | 423 | `FLAG_SHIP_SIGNAL` | Inspect `HutStove` during §2.27 before `SHIP_CLEAR` | Requires `SHIP_STARTED`. Enables the knocks at `ShipCompass` |
 
+| 424 | `FLAG_FAMILIAR_STARTED` | Malrec's rat sneezes and bolts from his place of custody (`CUTSCENE_FAMILIAR_ESCAPE` played or skipped) | Requires `FLAG_PIE`. Starts §2.28; the squeaks sound in Eliza's hall and the bedroom scene is asked for |
+| 425 | `FLAG_FAMILIAR_CLEAR` | Win the fight against spawn 64, the rat in its crown and the two that it called: this is its defeat bit | Requires `FAMILIAR_STARTED`. Plays the scene after the fight and lets Eliza or Malrec take the rat |
+| 426 | `FLAG_FAMILIAR_ELIZA` | Say yes when Eliza asks to keep the rat | Requires `FAMILIAR_REPORTED`. Selects Eliza's and Malrec's later lines |
+| 427 | `FLAG_FAMILIAR_REPORTED` | Eliza keeps the rat, or Malrec has it back | Requires `FAMILIAR_CLEAR`. Completes §2.28 |
+
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 146`,
-`FLAG_ENEMY_LATE_FIRST = 172`, and `FLAG_COUNT = 424`. The flag set occupies 53 bytes.
-Bits 422 and 423 use the last two previously zero bits of the 350-byte version 50 save.
+`FLAG_ENEMY_LATE_FIRST = 172`, and `FLAG_COUNT = 428`. The flag set occupies 54 bytes.
+Bits 424 to 427 widen the set to a fifty-fourth byte (351 saved bytes), and the version stays 50: a save of the old size is rejected.
 Earlier saves at this size resume active investigations at the bench or stove. A `CLEAR` or
 `REPORTED` save keeps its progress even when the corresponding clue bit is absent. Earlier
 builds reject saves with either bit set.
@@ -427,7 +433,7 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   (§7.5), the runic cave bits 0–41 (§7.11), the barn and cellar their visit bytes (§7.12), the
   southern mine's board bits 0–15 (§7.13), and the sunken hall bits 0–52 and 55–63 (§7.14).
   A fact that must outlast the visit takes a world flag.
-  Version 50 retains 424 world flags in 53 bytes and a 350-byte guest save. Visit bit 16
+  Version 50 retains 428 world flags in 54 bytes and a 351-byte guest save. Visit bit 16
   records the scrape inside Eliza's house, the trail observation outdoors, or the spear handoff
   in the tower. Outdoor bits 17–19 hold the moved stone, tracing, and diversion. Bits 20–23
   suppress automatic hints in east, oak, quarry, and ruin order. The chamber owns bytes 0–2
@@ -680,6 +686,9 @@ itself, and the prompt stays hidden during dialog while its timer runs.
 | `CUTSCENE_MADNESS` | `AREA_RITUAL` with the pending bit | Use the center of the circle before beating the dragon | `src/logic/cutscene_madness.cpp` |
 | `CUTSCENE_COPIES_TAKEN` | `FLAG_CUTSCENE_PENDING` in the abbey's rooms | Brother Anselm, after the reward (§2.10) | `src/logic/cutscene_copies.cpp` |
 | `CUTSCENE_CHAINS_DESCENT` | Pending outdoors within one tile of `QuarryHoist`, `FLAG_CHAINS_STARTED` set and `FLAG_CHAINS_CLEAR` clear | Say yes at the hoist (§2.19). Playing or skipping starts encounter 55 | `src/logic/cutscene_chains.cpp` |
+| `CUTSCENE_FAMILIAR_ESCAPE` | Pending in the abbey within two tiles of `MalrecAbbey` (custody there), or in the undercroft (custody in the keep), after the pie and before `FAMILIAR_STARTED` | Malrec's visit (§2.28). Playing or skipping starts the quest | `src/logic/cutscene_familiar.cpp` |
+| `CUTSCENE_FAMILIAR_NEST` | Pending in Eliza's bedroom, `FAMILIAR_STARTED` set and `FAMILIAR_CLEAR` clear | Stepping into the bedroom (§2.28). Playing or skipping starts encounter 64 | `src/logic/cutscene_familiar.cpp` |
+| `CUTSCENE_FAMILIAR_AFTER` | Pending in Eliza's bedroom, `FAMILIAR_CLEAR` set and `FAMILIAR_REPORTED` clear | Victory over the rats (§2.28) | `src/logic/cutscene_familiar.cpp` |
 | `CUTSCENE_CHAINS_REUNION` | The same place with `FLAG_CHAINS_CLEAR` set | Victory over the goblins below (§2.19) | `src/logic/cutscene_chains.cpp` |
 
 What each scene records, in `story_cutscene_played`: the rubbing sets the flag of the mark that the
@@ -1179,6 +1188,21 @@ during exploration, including after returning from battle.
 6. The same quest now tracks Alden’s house, then Eliza inside. The completed east
    bridge gains `SolesBoard`, even if built later. Talking to Eliza gives **100 XP
    per member** once. Exploration and side quests remain available.
+7. **The journey home (the pie).** Talking to Eliza the first time (`dialog::madness::pie`) sets
+   `FLAG_PIE`, pays the reward, and then reflects the road that the traveler took, in two parts
+   (`assets/dialog/homecoming.md`). Eliza's **news** names how Malrec was kept (`abbey_news` or
+   `keep_news`, by `FLAG_ABBEY_CUSTODY`) and whether the bridge is `FLAG_BRIDGE_BUILT`
+   (`bridge_built_news`) or still open for work (`bridge_open_news`). Then each companion in the party
+   has one line, in party order, for the party's whole size (Alden and three companions at most): one
+   line for Garrick, Brenna, Jory, Voss, Isolde, Tessa and Maud, and a variant by custody for Matthias
+   and Cuthbert and by the bridge for Tamsin. Nothing depends on a side quest: a traveler who skipped
+   every one hears the same pie, news and party lines, and every line reads for a lone Alden.
+8. **After the pie, the village answers.** The shop's stock and prices do not change
+   (§4.4); the inn is free, and the village's talk changes. Tilda, Rook, Willa (by custody), Hamlin (by the bridge) and Petra
+   (once the mirror is reported) each say one new line. Bram has `homecoming::bram`. Tamsin, if the
+   bridge is not open and has not just been finished, first says `tamsin_dragon`. The inn charges
+   nothing: `inn_serve` says `homecoming::inn_offer` and gives the room for free (§4.4). Malrec's
+   visit leads to §2.28.
 
 ### 2.19 `QUEST_CHAINS_BELOW` — The Chains Below
 
@@ -1623,6 +1647,41 @@ place `ShipSite` (120, 41) and the captain's compass on the mooring stump `ShipC
   `SHIP_SHORE` (at the stump with the signal learned) and `SHIP_REPORT` (facing Pell, the
   ghost beaten), each with the veteran party.
 
+### 2.28 `QUEST_FAMILIAR` — The Wizard's Familiar
+
+Logic: `src/quests/wizards_familiar.cpp`, `src/logic/cutscene_familiar.cpp`, `FamiliarEnemies` in
+`src/logic/area_village.h`; words: `assets/dialog/wizards_familiar.md`. It begins after the pie
+(`FLAG_PIE`, §2.18), from Malrec's own place of custody. Malrec is `NPC_HOODED_FIGURE`. The rat and
+the two it calls never speak. The quest has no giver to find: the traveler is simply visiting.
+The fight is an actorless encounter on the house boards (§6.3), so the quest adds no NPC identity and
+no map object. Neither custody blocks it, and neither is changed.
+
+| State or transition | Requirements | Action / result |
+|---|---|---|
+| Visit | Talk to Malrec after `FLAG_PIE`, before `FAMILIAR_STARTED`, at the abbey (`MalrecAbbey`) or through the bars of the undercroft (`MalrecBars`) | `warning` in place of his usual remarks (§2.18), then set `FLAG_CUTSCENE_PENDING` |
+| The sneeze | `CUTSCENE_FAMILIAR_ESCAPE`, pending in the abbey within two tiles of `MalrecAbbey`, or in the undercroft | A rat in a tiny crown blinks in beside Malrec, sneezes and bolts west while Alden looks after it (`bolted`). Playing or skipping calls `familiar_escape_played`, which starts the quest (`FLAG_FAMILIAR_STARTED`). The undercroft cannot be saved in, so nothing is saved there |
+| Waiting | Talk to Malrec after the start, before `FAMILIAR_REPORTED` | `waiting` |
+| The squeaks | In the hall of Eliza's house (`RatHall`) after the start, before `FAMILIAR_CLEAR` | `SFX_BAT_SQUEAK`, once when the traveler stands on the hall's marked tile (the same transient `RAT_HEARD` bit as the opening's scrape) |
+| The nest | The traveler steps into Eliza's bedroom (`RatWreck`, then `ElizaBedroomRegion`) after the start, before `FAMILIAR_CLEAR`, and no encounter is pending | `FLAG_CUTSCENE_PENDING`. `CUTSCENE_FAMILIAR_NEST` frames the bedroom as the rat rampage did: Alden walks in (`nest`), the rat in its crown sneezes (`sneeze`), two Giant Rats come out of puffs of smoke on each side of it and it hides behind them (`summoned`). Playing or skipping starts spawn 64 |
+| The fight | Spawn 64 | Three `ENEMY_GIANT_RAT`s on the house boards. Victory sets `FLAG_FAMILIAR_CLEAR` (its defeat bit) and `FLAG_CUTSCENE_PENDING`. A defeat sets nothing: the nest scene plays again |
+| After | `CUTSCENE_FAMILIAR_AFTER`, pending in the bedroom after `FAMILIAR_CLEAR` | Alden steps up to the rat, which sneezes once and curls up in the plant pot (`beaten`). It records nothing |
+| Eliza's home | Talk to Eliza after `FAMILIAR_CLEAR`, before `FAMILIAR_REPORTED` | `eliza_rat` and `eliza_ask`. Yes: `eliza_keeps`; set `FLAG_FAMILIAR_ELIZA` and `FAMILIAR_REPORTED`; the reward. No: `eliza_declines`, and the question repeats |
+| Malrec's home | Talk to Malrec after `FAMILIAR_CLEAR`, before `FAMILIAR_REPORTED` | `malrec_return_abbey` or `malrec_return_keep` by custody; set `FAMILIAR_REPORTED`; the reward |
+| After | Talk to Malrec or Eliza after `FAMILIAR_REPORTED` | Malrec: `malrec_home_*` or `malrec_eliza_*` by custody and by where the rat lives. Eliza after she kept it: `eliza_crumb` |
+
+- **Objectives and markers.** `objective_follow` points to `ElizaDoor` outside and `RatNest` inside.
+  After `FAMILIAR_CLEAR`, `objective_home` tracks Eliza at `ElizaAtAlden` (or `AldenDoor` outside).
+  Malrec is not marked, because the traveler already knows where he is.
+- **Reward:** 6 XP per party member and no gold, once, when the rat has a home (either home).
+  The panels show through `story_show_rewards()`.
+- **Invariants.** `FAMILIAR_STARTED => FLAG_PIE`, `FAMILIAR_CLEAR => FAMILIAR_STARTED`,
+  `FAMILIAR_REPORTED => FAMILIAR_CLEAR` and `FAMILIAR_ELIZA => FAMILIAR_REPORTED`. A traveler who
+  never visits Malrec after the pie loses nothing: the ending, the dragon's defeat and the broken
+  circle are as they were, and the quest is optional.
+- **Debug starts:** `DEBUG_START_FAMILIAR_ABBEY` and `FAMILIAR_KEEP` (facing Malrec after the pie),
+  `FAMILIAR_NEST` (the squeaks heard, on the way to the bedroom) and `FAMILIAR_HOME` (the rats
+  beaten, beside Eliza at Alden's house), each with the veteran party.
+
 ## 3. NPC conversations and signs
 
 | Target | Result |
@@ -1990,7 +2049,8 @@ end (`InnBed`), is free.
 
 | Step | Requirements | Result |
 |---|---|---|
-| Offer | Served while `!FLAG_INN_ROOM_RESERVED` | Corwin offers a room for **10 G** (`INN_ROOM_PRICE`). No: nothing changes |
+| Offer | Served while `!FLAG_INN_ROOM_RESERVED` and `!FLAG_PIE` | Corwin offers a room for **10 G** (`INN_ROOM_PRICE`). No: nothing changes |
+| Free room | Served while `!FLAG_INN_ROOM_RESERVED` after `FLAG_PIE` | `homecoming::inn_offer` offers the room for nothing, and no gold is asked, so a traveler with an empty purse can sleep. Yes: set `FLAG_INN_ROOM_RESERVED`; Corwin directs the player to the free room. No: nothing changes |
 | Too poor | Yes with less than 10 G | One line; nothing changes |
 | Reservation | Yes with 10 G or more | Pay 10 G, set `FLAG_INN_ROOM_RESERVED`; Corwin directs the player to the free room |
 | Reminder | Served while reserved | Corwin repeats the directions; no charge |
@@ -2361,7 +2421,7 @@ The live unit's AP byte packs AP in bits 0–2, the marked row plus one in bits 
 ### 6.3 Authored map encounters (catalog order is save-sensitive)
 
 The catalog is `VillageEnemies`, `SouthRoadEnemies`, `StoneGuardianEnemies`, `CountrysideEnemies`,
-`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, `UndercroftEnemies`, `BridgeEnemies`, `HollowEnemies`, `SealEnemies`, `CrossingEnemies`, `VenlorEnemies`, `ChainsEnemies`, `MoonEnemies`, `FordEnemies`, `BriarEnemies`, `GraveyardEnemies`, `GatehouseEnemies`, `ClockmakerEnemies`, and `HeadlandEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
+`LowlandEnemies`, `SouthernMineEnemies`, `SunkenHallEnemies`, `StonehavenEnemies`, `RuinEnemies`, `MalrecCellarEnemies`, `UndercroftEnemies`, `BridgeEnemies`, `HollowEnemies`, `SealEnemies`, `CrossingEnemies`, `VenlorEnemies`, `ChainsEnemies`, `MoonEnemies`, `FordEnemies`, `BriarEnemies`, `GraveyardEnemies`, `GatehouseEnemies`, `ClockmakerEnemies`, `HeadlandEnemies`, and `FamiliarEnemies`. List order defines each spawn's defeat flag via `enemy_defeated_flag_at`.
 Except where listed, battles use the world boards. Victory gives the ordinary rewards from §6.1.
 
 | Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
@@ -2460,6 +2520,7 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 | **61 / 128** | `ArmorStand` | Actorless, `RESPAWN_NEVER`. A bout (§6.6) | `ENEMY_GOLEM` ×1, house boards (§2.25) |
 | **62 / 129** | `CorinBench` | Actorless, `RESPAWN_NEVER` | Two goblins, on the store's board (§2.26). Its defeat bit is also set by the riddle |
 | **63 / 130** | `ShipSite` | Actorless, `RESPAWN_NEVER` | Ghost and two skeletons, meadow and riverbank boards (§2.27) |
+| **64 / 131** | `RatHall` | Actorless, `RESPAWN_NEVER` | Three `ENEMY_GIANT_RAT`s, house boards (§2.28). Its defeat bit is `FLAG_FAMILIAR_CLEAR` (`ENEMY_DEFEAT_CAPACITY` is 65) |
 
 Spawns 49–53 use the random dungeon boards. Spawn 54 uses the ritual circle. All six use `RESPAWN_NEVER`.
 Spawn 55 is the fight below the quarry lift (§2.19). It has no map actor: `CUTSCENE_CHAINS_DESCENT`

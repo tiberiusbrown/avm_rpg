@@ -606,7 +606,10 @@ enum CUTSCENE : uint8_t {
     CUTSCENE_SHIP_FAREWELL,
     CUTSCENE_RAT_RAMPAGE,
     CUTSCENE_SEAL_ARRIVAL,
-    CUTSCENE_CROSSING_AFTER
+    CUTSCENE_CROSSING_AFTER,
+    CUTSCENE_FAMILIAR_ESCAPE, // Malrec's rat sneezes and bolts from his place of custody.
+    CUTSCENE_FAMILIAR_NEST,   // The rat calls two giant rats in Eliza's bedroom.
+    CUTSCENE_FAMILIAR_AFTER   // The rat falls asleep on its nest.
 };
 // The cutscene that must play before exploration goes on, or CUTSCENE_NONE. It is asked after a
 // title screen or a load, while the screen is black, and after each exploration frame.

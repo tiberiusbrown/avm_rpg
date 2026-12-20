@@ -575,6 +575,19 @@ left when she is dismissed and asked again. `tests/test_story.cpp` (`black_knigh
 `ghost_ship`, `all_pieces`) plays all of it, and `maud:level=1` in `tools/simulate_balance.py --party`
 includes her in a balance run.
 
+**The Wizard's Familiar starts** use the veteran party after the pie. Prefix each name with
+`DEBUG_START_`. The standard packages ignore this setting.
+
+| Name | Place | What to do |
+|---|---|---|
+| `FAMILIAR_ABBEY` | At the abbey, facing Malrec, with Gilbert's custody | Talk to him: the rat sneezes and bolts |
+| `FAMILIAR_KEEP` | At the bars of the keep's cell | The same, through the bars |
+| `FAMILIAR_NEST` | In Eliza's hall, the rat loose and the quest taken | Walk into the bedroom for the rat's summons and the fight |
+| `FAMILIAR_HOME` | Beside Eliza, the rats beaten | Ask Eliza to keep the rat, or carry it to Malrec |
+
+`tests/test_story.cpp` (`wizards_familiar`, `homecoming`) plays both custody places, both homes for
+the rat, a bridge built and not built, and a lone traveler who took no side quest.
+
 **The Fallen Brother starts** use the veteran party with Rubbings and The Reader of Marks
 complete. Prefix each name with `DEBUG_START_`. The standard packages ignore this setting.
 

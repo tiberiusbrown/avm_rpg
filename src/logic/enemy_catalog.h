@@ -20,7 +20,7 @@ using EnemyEntries =
                   RuinEnemies, MalrecCellarEnemies, UndercroftEnemies, BridgeEnemies, HollowEnemies,
                   SealEnemies, CrossingEnemies, VenlorEnemies, ChainsEnemies, MoonEnemies,
                   FordEnemies, BriarEnemies, GraveyardEnemies, GatehouseEnemies, ClockmakerEnemies,
-                  HeadlandEnemies>::type;
+                  HeadlandEnemies, FamiliarEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;
@@ -119,6 +119,11 @@ static_assert(AuthoredEnemies::positions[SHIP_SPAWN].area == positions::ShipSite
                   AuthoredEnemies::positions[SHIP_SPAWN].y == positions::ShipSite.y &&
                   !AuthoredEnemies::remembers[SHIP_SPAWN],
               "the ghost crew's catalog place");
+static_assert(AuthoredEnemies::positions[FAMILIAR_SPAWN].area == positions::RatHall.area &&
+                  AuthoredEnemies::positions[FAMILIAR_SPAWN].x == positions::RatHall.x &&
+                  AuthoredEnemies::positions[FAMILIAR_SPAWN].y == positions::RatHall.y &&
+                  !AuthoredEnemies::remembers[FAMILIAR_SPAWN],
+              "the familiar and its rats' catalog place");
 static_assert(AuthoredEnemies::positions[VOSS_DUEL_SPAWN].area == AREA_STONEHAVEN_INTERIORS &&
                   !AuthoredEnemies::remembers[VOSS_DUEL_SPAWN],
               "the veteran's duel's catalog place");
