@@ -216,6 +216,7 @@ static OracleType oracle_type(uint8_t type) {
         case ENEMY_STONE_GIANT:
         case ENEMY_KING_SLIME:
         case ENEMY_GOLEM:
+        case ENEMY_SENTINEL:
             return {1, 1, 1, 2, 2, true};
         case ENEMY_GIANT_BAT:
             return {2, 1, 1, 3, 3, false, true, BATTLE_MOVEMENT_GLIDE};
@@ -227,6 +228,7 @@ static OracleType oracle_type(uint8_t type) {
             return {2, 2, 3, 2, 2, false, false, BATTLE_MOVEMENT_GLIDE};
         case ENEMY_MALREC:
         case ENEMY_FLOATING_EYE:
+        case ENEMY_SEER:
             return {2, 2, 3, 2, 2, false, false, BATTLE_MOVEMENT_VAULT};
         case ENEMY_GIANT_BEETLE:
             return {2, 1, 1, 2, 2, true};
@@ -239,12 +241,16 @@ static OracleType oracle_type(uint8_t type) {
         case ENEMY_GOBLIN:
             return {0, 2, 4, 3, 3, false, false, BATTLE_MOVEMENT_LEAP};
         case ENEMY_GHOST:
+        case ENEMY_WRAITH:
             return {2, 1, 1, 2, 2, false, false, BATTLE_MOVEMENT_GLIDE};
         case ENEMY_MUSHROOM:
             return {1, 2, 3, 2, 2, false};
-        case ENEMY_HOODED_CULTIST:
+        case ENEMY_MANTICORE:
+        case ENEMY_DIRE_MANTICORE:
             return {2, 2, 4, 3, 3, false, false, BATTLE_MOVEMENT_VAULT};
         case ENEMY_VETERAN:
+        case ENEMY_GARGOYLE:
+        case ENEMY_DREAD_GARGOYLE:
             return {2, 1, 1, 3, 3, false, false, BATTLE_MOVEMENT_GLIDE};
         default:
             abort();
@@ -329,7 +335,7 @@ static bool oracle_legal(BattleState const& s, uint8_t unit, uint8_t destination
         return (abs(dx) == 1 && abs(dy) == 1) || (rank >= 1 && distance == 1) ||
                (rank >= 2 && abs(dx) == 2 && abs(dy) == 2 && oracle_clear(s, x, y, dx, dy));
     }
-    int attack_max = actor.id == ENEMY_HOODED_CULTIST ? BATTLE_COLUMNS - 1 : rules.attack_max;
+    int attack_max = actor.id == ENEMY_MANTICORE ? BATTLE_COLUMNS - 1 : rules.attack_max;
     if(!straight || distance < rules.attack_min || distance > attack_max)
         return false;
     if(member && member->attack_class == ATTACK_REACH && distance == 2 &&
@@ -345,6 +351,24 @@ static bool oracle_legal(BattleState const& s, uint8_t unit, uint8_t destination
 
 // --- Data ----------------------------------------------------------------------------------
 
+// The enemy whose artwork an enemy wears: each Venlor kin wears the creature that it strengthens.
+static uint8_t art(uint8_t id) {
+    switch(id) {
+        case ENEMY_DIRE_MANTICORE:
+            return ENEMY_MANTICORE;
+        case ENEMY_DREAD_GARGOYLE:
+            return ENEMY_GARGOYLE;
+        case ENEMY_SENTINEL:
+            return ENEMY_GOLEM;
+        case ENEMY_WRAITH:
+            return ENEMY_GHOST;
+        case ENEMY_SEER:
+            return ENEMY_FLOATING_EYE;
+        default:
+            return id;
+    }
+}
+
 static void unit_definitions() {
     uint64_t creature_rows = 0;
     for(uint8_t t = 0; t < BATTLE_TEST_SOURCE_COUNT; ++t) {
@@ -359,14 +383,13 @@ static void unit_definitions() {
         CHECK((type.geometry == BATTLE_ATTACK_DIAGONAL) == rules.diagonal);
         CHECK(info.sprite_row < ACTOR_ROW_COUNT);
         // The veteran is a person, and shares the artwork of the fixtures' human rows.
-        if(t < ENEMY_COUNT && t != ENEMY_VETERAN)
+        if(t < ENEMY_COUNT && art(t) != ENEMY_VETERAN)
             creature_rows |= uint64_t(1) << info.sprite_row;
-        // Malrec wears the same hood as the figure seen in the opening.
+        // Two enemies share a sprite row exactly when they share artwork.
         for(uint8_t u = 0; u < t; ++u)
-            CHECK((t == ENEMY_MALREC && u == ENEMY_HOODED_CULTIST) ||
-                  ENEMY_INFO[u].sprite_row != info.sprite_row);
+            CHECK((art(t) == art(u)) == (ENEMY_INFO[u].sprite_row == info.sprite_row));
     }
-    CHECK(creature_rows == (0xffff0000u | (uint64_t(7) << 38)));
+    CHECK(creature_rows == (0xffff0000u | (uint64_t(7) << 38) | (uint64_t(3) << 44)));
     CHECK(ENEMY_INFO[ENEMY_VETERAN].sprite_row == 4);
     // The human rows belong to test fixtures.
     CHECK(ENEMY_INFO[ENEMY_WOLF].sprite_row == 17);
@@ -1376,10 +1399,10 @@ static void check_enumeration(BattleState const& s, bool use_base_oracle = true)
 
 static void legal_action_enumeration() {
     check_enumeration(fresh());
-    BattleState cultist = board(BATTLE_ENEMY, {{1, 1, ENEMY_HOODED_CULTIST, BATTLE_ENEMY, 14},
-                                              {7, 1, BATTLE_TEST_FIGHTER, BATTLE_PARTY, 10}});
-    check_enumeration(cultist);
-    CHECK(battle_legal(cultist, act(0, 7, 1)));
+    BattleState manticore = board(BATTLE_ENEMY, {{1, 1, ENEMY_MANTICORE, BATTLE_ENEMY, 14},
+                                                 {7, 1, BATTLE_TEST_FIGHTER, BATTLE_PARTY, 10}});
+    check_enumeration(manticore);
+    CHECK(battle_legal(manticore, act(0, 7, 1)));
     BattleState enemy = fresh();
     enemy.turn = BATTLE_ENEMY;
     check_enumeration(enemy);
@@ -2173,10 +2196,10 @@ static void enemy_retreat_penalty() {
     CHECK(reference_action_value(duel, advance, unpenalized.depth) < unpenalized.score);
     CHECK(same_action(battle_enemy_action(duel), advance));
 
-    // The cultist moves inside its bow's minimum range, increasing its attack gap. The
+    // The manticore moves inside its bow's minimum range, increasing its attack gap. The
     // landing damages the wolf, so the move keeps its small lead over passing.
     BattleState archer = board(BATTLE_ENEMY, {{2, 0, ENEMY_WOLF, BATTLE_PARTY, 9},
-                                             {5, 0, ENEMY_HOODED_CULTIST, BATTLE_ENEMY, 8}});
+                                              {5, 0, ENEMY_MANTICORE, BATTLE_ENEMY, 8}});
     BattleAction engage = act(1, 3, 0);
     CHECK(battle_legal(archer, engage));
     CHECK(attack_gap_to_party(archer, 1, engage.destination) >

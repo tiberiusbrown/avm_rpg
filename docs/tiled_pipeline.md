@@ -145,7 +145,9 @@ creatures and enemies:
 | 20 | Giant beetle | 28 | Mushroom creature |
 | 21 | Snake | 29 | Floating eye |
 | 22 | Slime | 30 | Golem |
-| 23 | Skeleton | 31 | Hooded cultist |
+| 23 | Skeleton | 31 | Hooded figure |
+
+Rows 44 and 45 are the manticore and the gargoyle.
 
 Creatures follow the same frame layout. West frames mirror the east frames, and a
 character keeps the same head and body proportions in all four directions. Creatures

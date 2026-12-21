@@ -3224,6 +3224,156 @@ assert not re.search(
 )
 assert "#define PROGMEM" in (ROOT / "src/rpg.h").read_text()
 
+# The wilderness (docs/game_logic.md, 6.3): creatures roam the whole of the outdoor map outside the
+# three towns, and the nearer the traveler goes to Venlor the more of them there are.
+wild_text = (ROOT / "src/logic/wilderness.h").read_text()
+wild_count = int(re.search(r"ENEMY_DEFEAT_WILD_COUNT = (\d+)", (ROOT / "src/flags.h").read_text()).group(1))
+wild = re.findall(
+    r"EnemySpawn<positions::(\w+),\s*&BATTLE_(\w+),\s*(\d+),\s*(ENEMY_\w+),\s*(SPEED_\w+),\s*"
+    r"([\w:]+),\s*(RESPAWN_\w+),\s*(\w+),\s*(\w+)>", wild_text)
+assert len(wild) == wild_count == 66, "one defeat bit for each creature of the wilderness"
+wild_names = [entry[0] for entry in wild]
+# The last fifteen are the ring around Venlor's castle, which stands as thick as any ground on the
+# map: parties of four, the hardest groups, on both sides of the bridge.
+ring_names = set(wild_names[51:])
+assert "CastleGateWest" in ring_names and "WestBankEyes" in ring_names and len(ring_names) == 15
+assert len(set(wild_names)) == len(wild_names)
+logic_places = {name: (o["tx"], o["ty"]) for name, o in names.items() if o["area"] == m.area}
+earlier = {name for name in logic_places if name in (
+    "MineBat", "MineRat", "TowerSkeleton", "TowerBat", "RoadSnake", "RoadSlime", "RoadSpider", "RoadWolf")}
+sites = {}
+for name, battle, row, mode, speed, route, respawn, hooks, settings in wild:
+    assert name in logic_places and "wander_x" not in name
+    cell = sites[name] = logic_places[name]
+    assert cell in opened_seen and tiles[at(*cell)]["collision"] == 0, f"{name} stands on blocked ground"
+    # A creature does not stand in a doorway, beside a sign or on top of a quest's place.
+    for other, place in logic_places.items():
+        if other in sites or other in wild_names:
+            continue
+        kind = names[other]["handler"] or ""
+        reach = 2 if name.endswith("Guard") or name in ("TollBridgeGuard", "PlateauGate", "CastleGateWest", "CastleGateEast") else 3
+        assert abs(place[0] - cell[0]) + abs(place[1] - cell[1]) > reach or other.endswith("Chest") or kind in ("", "none"), (
+            f"{name} is too close to {other}")
+    # No creature of the wilderness leaves the towns' squares or the fortress's gate unquiet.
+    for door in ("AldenDoor", "ElizaDoor", "ShopDoor", "InnDoor", "GatehouseDoor", "ChurchDoor", "VenlorDoor"):
+        px, py = position(door)
+        assert abs(px - cell[0]) + abs(py - cell[1]) >= (5 if name in ring_names and door == "VenlorDoor" else 8), (
+            f"{name} stands by the {door}")
+    if mode == "ENEMY_ROUTE":
+        points = next(r for r in m.routes if r["name"] == route.removeprefix("routes::"))["points"]
+        assert points[0] == cell, f"{name}'s patrol begins at its site"
+        for (x0, y0), (x1, y1) in zip(points, points[1:]):
+            assert x0 == x1 or y0 == y1, f"{name}'s patrol has a diagonal leg"
+            for cx in range(min(x0, x1), max(x0, x1) + 1):
+                for cy in range(min(y0, y1), max(y0, y1) + 1):
+                    assert tiles[at(cx, cy)]["collision"] == 0 and (cx, cy) in opened_seen, f"{name}'s patrol is blocked at {(cx, cy)}"
+    else:
+        assert route == "0"
+for a in wild_names:
+    for b in wild_names:
+        if a < b:
+            ax, ay = sites[a]
+            bx, by = sites[b]
+            assert abs(ax - bx) + abs(ay - by) >= (4 if a in ring_names or b in ring_names else 7), (
+                f"{a} and {b} are on top of each other")
+# The creatures that came before them keep their distance as well, but for the cluster that guards
+# the quarry's far chest, whose neighbor is a creature that wanders the work yard.
+for name, (x, y) in sites.items():
+    for other in (set(logic_places) - set(wild_names)):
+        if names[other]["handler"] is None and other in (
+                "TimberBeetles", "CampRats", "ForkSnakes", "MeadowBat", "EastMeadowBeetle", "WestBankBat",
+                "HillsideSkeleton", "PondSpiders", "RidgeBrute", "QuarryBeetles", "QuarryBrute", "QuarryGhost",
+                "LowlandMushroom", "OakSpiders", "StreamBeetle", "EastRoadGoblin", "CragSkeleton",
+                "WestMeadowWolves", "SouthMeadowWolf", "FarBankMushroom", "EastLowlandBrute", "BarnLaneBat",
+                "RoadSnake", "RoadSlime", "RoadSpider", "RoadWolf", "MineBat", "MineRat", "TowerBat", "TowerSkeleton"):
+            ox, oy = logic_places[other]
+            assert abs(x - ox) + abs(y - oy) >= 4 or name == "QuarryTerraceGuard", f"{name} stands by {other}"
+# Two crossings cannot be passed without touching a creature: the road to Venlor runs over a bridge
+# one tile wide, and the plateau's pass is as narrow. Their guards stand in them.
+portal_cells = {position(name) for name, o in names.items() if o["area"] == m.area and o["handler"] == "take_passage"}
+venlor_gate = position("VenlorDoor")[0], position("VenlorDoor")[1] + 1
+def contact_zone(cell):
+    """The rows of x bits in which a creature that stands on `cell` touches the traveler."""
+    sx, sy = cell[0] * 16, cell[1] * 16
+    left, right = max(0, sx - 16), min(safe.width, sx + 17)
+    columns = ((1 << right) - 1) ^ ((1 << left) - 1)
+    return {y: columns for y in range(max(0, sy - 16), min(safe.height, sy + 17))}
+
+
+for guard, goal in (("TollBridgeGuard", venlor_gate),
+                    ("PlateauGate", (position("PlateauChest")[0], position("PlateauChest")[1] + 1))):
+    everywhere = standing_tiles(safe.walk(start, avoid=portal_cells))
+    around = standing_tiles(safe.walk(start, avoid=portal_cells, danger=contact_zone(sites[guard]), check=False))
+    assert goal in everywhere and goal not in around, f"{guard} does not close the way to {goal}"
+assert next(e for e in wild if e[0] == "TollBridgeGuard")[6] == "RESPAWN_NEVER"
+assert next(e for e in wild if e[0] == "TollBridgeGuard")[4] == "SPEED_NORMAL"
+# The debug starts (docs/content_authoring.md, "Midway starts") begin at least seven tiles from every
+# creature of the wilderness, the ends of its patrols included, so that the first seconds are quiet.
+creature_cells = list(sites.values())
+for name, battle, row, mode, speed, route, respawn, hooks, settings in wild:
+    if mode == "ENEMY_ROUTE":
+        creature_cells += next(r for r in m.routes if r["name"] == route.removeprefix("routes::"))["points"]
+for name, cell in logic_places.items():
+    if name.startswith("Midway"):
+        assert min(abs(cell[0] - x) + abs(cell[1] - y) for x, y in creature_cells) >= 7, (
+            f"{name} starts too close to a creature")
+# Chests of equipment that are guarded by a creature within eight tiles, which hunts.
+for guard, chest in (("PlateauChestGuard", "PlateauChest"), ("LakeChestGuard", "LakeshoreChest"),
+                     ("QuarryTerraceGuard", "QuarryFarChest"), ("HeadlandRoadGhost", "LookoutChest")):
+    gx, gy = sites[guard]
+    cx, cy = position(chest)
+    assert abs(gx - cx) + abs(gy - cy) <= 8, f"{guard} is too far from the {chest}"
+    assert next(e for e in wild if e[0] == guard)[3] == "ENEMY_CHASE", f"{guard} should hunt"
+# Danger rises toward Venlor: the northeast quarter holds the most creatures and the hardest groups.
+venlor = position("VenlorDoor")
+tough = {"ENEMY_DIRE_MANTICORE", "ENEMY_DREAD_GARGOYLE", "ENEMY_SENTINEL", "ENEMY_WRAITH", "ENEMY_SEER"}
+hard = tough | {"ENEMY_MANTICORE", "ENEMY_GOLEM", "ENEMY_FLOATING_EYE", "ENEMY_GARGOYLE"}
+battle_enemies = {b: set(re.findall(r"ENEMY_\w+", body)) for b, body in re.findall(
+    r"BATTLE_(\w+) =\s*battle_encounter\(([^)]*)\)", wild_text)}
+near_venlor = [n for n, (x, y) in sites.items() if abs(x - venlor[0]) + abs(y - venlor[1]) <= 50]
+far_away = [n for n, (x, y) in sites.items() if abs(x - venlor[0]) + abs(y - venlor[1]) >= 90]
+assert len(near_venlor) >= 15 and len(far_away) >= 8
+battle_of = {e[0]: e[1] for e in wild}
+assert sum(bool(battle_enemies[battle_of[n]] & hard) for n in near_venlor) >= 7
+assert not any(battle_enemies[battle_of[n]] & hard for n in far_away)
+# The ring around the castle holds the strongest parties of the map: every group of it has four
+# creatures, at least two of them hard, and no group elsewhere has more than three. The castle's own
+# ground (the courtyard and the gates) fields the tougher kin that nothing else on the map does.
+battle_sizes = {b: len(re.findall(r"ENEMY_\w+", body)) for b, body in re.findall(
+    r"BATTLE_(\w+) =\s*battle_encounter\(([^)]*)\)", wild_text)}
+for name in wild_names:
+    size = battle_sizes[battle_of[name]]
+    if name in ring_names:
+        hard_count = sum(1 for e in re.findall(r"ENEMY_\w+", re.search(
+            rf"BATTLE_{battle_of[name]} =\s*battle_encounter\(([^)]*)\)", wild_text).group(1)) if e in hard)
+        assert size == 4 and hard_count >= 2, f"{name} is not a strong party"
+    else:
+        assert size <= 3 and not battle_enemies[battle_of[name]] & tough, f"{name} outdoes the ring"
+assert sum(bool(battle_enemies[battle_of[n]] & tough) for n in ring_names) >= 12
+for name in ("CastleGateWest", "CastleGateEast", "CourtyardPatrol", "CourtyardHunters"):
+    assert len(battle_enemies[battle_of[name]] & tough) >= 2, f"{name} guards the castle with kin"
+# Venlor has the densest cover: more creatures stand within twenty-five tiles of the castle's
+# ground than within the same distance of any other place, and the lead is wide.
+def crowd(cx, cy):
+    return sum(abs(x - cx) + abs(y - cy) <= 25 for x, y in sites.values())
+bridge_x, bridge_y = sites["TollBridgeGuard"]
+at_venlor = max(crowd(x, y) for x in range(0, 128, 2) for y in range(0, 128, 2)
+                if abs(x - bridge_x) + abs(y - bridge_y) <= 30)
+elsewhere = max(crowd(x, y) for x in range(0, 128, 2) for y in range(0, 128, 2)
+                if abs(x - bridge_x) + abs(y - bridge_y) >= 45)
+assert at_venlor >= 18 and at_venlor >= elsewhere + 4, (at_venlor, elsewhere)
+# The ring adds no second wall to the road: the fixed guards of the castle's gates leave the way
+# from the bridge's east end to the keep door open, so the toll guard stays the only mandatory fight.
+ring_guards = [e[0] for e in wild if e[0] in ring_names and e[8] == "WILD_GUARD"]
+assert {"CastleGateWest", "CastleGateEast"} <= set(ring_guards)
+zones = {}
+for guard in ring_guards:
+    for y, columns in contact_zone(sites[guard]).items():
+        zones[y] = zones.get(y, 0) | columns
+bridge_east = (sites["TollBridgeGuard"][0] + 4, sites["TollBridgeGuard"][1])
+assert venlor_gate in standing_tiles(safe.walk(bridge_east, avoid=portal_cells, danger=zones, check=False)), (
+    "the castle's gate guards close the way to the keep door")
+
 # Every sound effect is a one-shot score that the game plays: a score that nothing asks for is dead
 # weight in flash, and a score without the `sfx` setting would compile as music.
 code = "".join(

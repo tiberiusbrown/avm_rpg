@@ -1510,6 +1510,64 @@ The three identities move the enemy identities up by three, which the fixture li
 (`RPG_NPC_ID_LIMIT=68`) absorbs. A capture of each room and of the shop screen on the guest shows the portraits, names
 and one-line boxes, and the list with two rows under an "Apothecary" title.
 
+### The wilderness (2026-12-19)
+
+Fifty-one spawns (65 to 115, `src/logic/wilderness.h`) widened the flag set from 428 to 479 bits, a
+fifty-fourth to a sixtieth byte. Static RAM is 854 bytes in the shipping guest (from 848) and 862 in
+QA (from 856), and the complete stack bound is still 256 bytes in both.
+
+The first build failed the device suite twice. The load of a save scans every spawn that the world
+remembers (`defeated_respawnable`, one `get_flag` call of about 1,400 cycles each), and 51 more
+spawns pushed the load frame to 655,078 and 707,637 cycles, past the 640,000 that a marked
+transition may take. The wilderness's defeat bits are one run, so that scan and The World
+Remembers's reset now read and clear them sixteen at a time (`read_bits`, `write_bits`), and the load
+is back inside the limit. The second failure was an exploration frame of 324,088 cycles on the
+headland path with three companions, where a patrol, a hunter and a wanderer share the view. Moving
+`HeadlandRoadGhost` east (to (111, 44)) cleared it. The worst device frame is still the knight's
+scene at 316,664 cycles (99.0%). The device suite takes 22.4 s. The `wilderness` device scenario walks nine
+stretches with the whole party (Venlor road, keep lawn, both halves of the east road, the east meadow,
+the fork, the lake shore, the south road and the far north), and none meets a fight. The worst frames
+are the far north's at 313,198 cycles (97.9%), the Venlor road's at 309,129 and the east meadow's at
+306,027. The first east road walk found 327,672 cycles with five groups sharing the three-by-three
+chunks around it, so `StonehavenNorthBrute`, the east meadow's mushrooms (then at the orchard's edge)
+and `NortheastSnakes` were moved to leave at most four in any block.
+
+### The ring around Venlor's castle (2026-12-20)
+
+Fifteen four-creature groups (spawns 116 to 130) and five tougher enemy presets (§6.2's Venlor
+kin) widened the flag set from 479 to 494 bits, a sixtieth to a sixty-second byte (359 saved bytes).
+Static RAM is 856 bytes in the shipping guest, 864 in QA and 857 in the debug guest (from 854 and
+862 in the first two), and the complete stack bound is 256 bytes in all three. The device suite takes 24.6 s
+(the `wilderness` scenario, at 23.1 s, is now its longest).
+
+**What a creature costs.** The first placement put six groups on the west bank near the bridge, and the
+Venlor road walk with three companions averaged 321,599 cycles with a worst frame of 401,987, 43 of
+95 frames over budget. A sweep of 61 standing positions across the west bank (40 frames each) put the
+average at 206,000 cycles with nothing in view, 211,000 with one group, 243,000 with two, 257,000
+with three and 274,000 with four, with worst frames up to 60,000 above the average. A frame trace of a position at the bridge (18 frames
+over 310,000) put the cost in `update_visible_world` (45,700), `draw_tiles` (39,700),
+`draw_actors` (29,900), `explore` (26,200), `step` (20,200), `companions_update` (12,300) and
+the ambient effects (about 20,000), with the chunk dispatch itself only 17,800: an active creature
+costs for its drawing, stepping and collision, not for its site. Making four of the groups stand
+still changed the average by under 1% (321,599 to 318,908), so a standing group costs what a
+wandering one does. A change of the enemy and NPC sites to run in the NPC stage alone (the only stage
+that consumes their offers) changed no cycle count and was dropped.
+
+The ring therefore keeps at most three groups in any 11-by-7 view (the tile cache) west of the
+river and four in the castle's ground (where the base frame is lighter: 199,000 in the courtyard
+with three companions), and none in the river corridor, which the toll guard, the road patrol and
+the lake's ghosts fill. Density by that measure is highest at the bridge: 19 spawns lie within 25
+tiles of it, against 15 around the most crowded place elsewhere, and the content test holds the
+lead. The `wilderness` scenario's eight ring stretches (the courtyard road, the south corridor,
+the courtyard, the lawn, the north cliff, the west road, the fork and the river bank) cost an
+average of 198,955 to 254,253 cycles and a worst of 309,058, with the existing walks at a worst
+of 313,457 (far north) and 310,559 (Venlor road).
+
+The load of a save is as it was: the wild defeat run is still read sixteen bits at a time. The
+integration run failed once on the battle scenario, whose pause-menu check pressed A and B for
+exactly one frame (320,000 cycles): the extra sites shifted the frame clock, so no frame sampled the
+press. The press now lasts two frames.
+
 ### Isolde and the companion records (2026-12-14)
 
 Each dismissed companion's record grew from 12 to 16 bits, so that it keeps the experience toward

@@ -271,12 +271,20 @@ enum ENEMY_ID : uint8_t {
     ENEMY_GHOST,
     ENEMY_MUSHROOM,
     ENEMY_GOLEM,
-    ENEMY_HOODED_CULTIST,
+    ENEMY_MANTICORE,
     ENEMY_VETERAN,
     ENEMY_KING_SLIME,
     ENEMY_STONE_GIANT,
     ENEMY_MALREC,
     ENEMY_DRAGON,
+    ENEMY_GARGOYLE, // Summoned in the wild. ENEMY_VETERAN is Voss alone.
+    // Stronger kin of the creatures above, for the ground around Venlor's castle. Each shares its
+    // original's artwork, classes and base rules and differs in health, ranks and AP.
+    ENEMY_DIRE_MANTICORE, // Manticore
+    ENEMY_DREAD_GARGOYLE, // Gargoyle
+    ENEMY_SENTINEL,       // Golem
+    ENEMY_WRAITH,         // Ghost
+    ENEMY_SEER,           // Floating Eye
     ENEMY_COUNT
 };
 

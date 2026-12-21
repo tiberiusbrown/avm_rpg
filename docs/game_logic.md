@@ -393,8 +393,8 @@ The world flag indices are for save format 50.
 | 427 | `FLAG_FAMILIAR_REPORTED` | Eliza keeps the rat, or Malrec has it back | Requires `FAMILIAR_CLEAR`. Completes §2.28 |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 146`,
-`FLAG_ENEMY_LATE_FIRST = 172`, and `FLAG_COUNT = 428`. The flag set occupies 54 bytes.
-Bits 424 to 427 widen the set to a fifty-fourth byte (351 saved bytes), and the version stays 50: a save of the old size is rejected.
+`FLAG_ENEMY_LATE_FIRST = 172`, `FLAG_WILD_FIRST = 428`, and `FLAG_COUNT = 494`. The flag set occupies 62 bytes.
+Bits 428 to 493 are the defeat bits of the 66 wilderness spawns (65 to 130, §6.3). They widen the set to a sixty-second byte (359 saved bytes), and the version stays 50: a save of the old size is rejected.
 Earlier saves at this size resume active investigations at the bench or stove. A `CLEAR` or
 `REPORTED` save keeps its progress even when the corresponding clue bit is absent. Earlier
 builds reject saves with either bit set.
@@ -433,7 +433,7 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   (§7.5), the runic cave bits 0–41 (§7.11), the barn and cellar their visit bytes (§7.12), the
   southern mine's board bits 0–15 (§7.13), and the sunken hall bits 0–52 and 55–63 (§7.14).
   A fact that must outlast the visit takes a world flag.
-  Version 50 retains 428 world flags in 54 bytes and a 351-byte guest save. Visit bit 16
+  Version 50 retains 479 world flags in 60 bytes and a 357-byte guest save. Visit bit 16
   records the scrape inside Eliza's house, the trail observation outdoors, or the spear handoff
   in the tower. Outdoor bits 17–19 hold the moved stone, tracing, and diversion. Bits 20–23
   suppress automatic hints in east, oak, quarry, and ruin order. The chamber owns bytes 0–2
@@ -2378,12 +2378,30 @@ Enemy stats are fixed. Party size, composition, level, and equipment never scale
 | `ENEMY_GHOST` | Ghost | 11 | Glide 3 | Drain 2 | 2 | 27 |
 | `ENEMY_MUSHROOM` | Mushroom | 10 | Step 1 | Blast 1 | 2 | 28 |
 | `ENEMY_GOLEM` | Golem | 24 | Step 3 | Impact 4 | 3 | 30 |
-| `ENEMY_HOODED_CULTIST` | Hooded Cultist | 14 | Vault 2 | Shoot 4 | 5 | 31 |
+| `ENEMY_MANTICORE` | Manticore | 14 | Vault 2 | Shoot 4 | 5 | 44 |
 | `ENEMY_VETERAN` | Veteran | 17 | Glide 2 | Recoil 2 | 2 | 4 |
 | `ENEMY_KING_SLIME` | King Slime | 24 | Step 3 | Impact 4 | 3 | 40 |
 | `ENEMY_STONE_GIANT` | Stone Giant | 28 | Step 3 | Impact 4 | 3 | 39 |
 | `ENEMY_MALREC` | Malrec | 22 | Vault 3 | Blast 3 | 5 | 31 |
 | `ENEMY_DRAGON` | Dragon | 32 | Flight | See below | 6 | `BOSS_SPRITES` |
+| `ENEMY_GARGOYLE` | Gargoyle | 17 | Glide 2 | Recoil 2 | 2 | 45 |
+| `ENEMY_DIRE_MANTICORE` | Dire Manticore | 18 | Vault 3 | Shoot 4 | 6 | 44 |
+| `ENEMY_DREAD_GARGOYLE` | Dread Gargoyle | 22 | Glide 3 | Recoil 3 | 3 | 45 |
+| `ENEMY_SENTINEL` | Sentinel | 32 | Step 3 | Impact 4 | 4 | 30 |
+| `ENEMY_WRAITH` | Wraith | 20 | Glide 3 | Drain 4 | 3 | 27 |
+| `ENEMY_SEER` | Seer | 15 | Vault 2 | Blast 4 | 4 | 29 |
+
+The manticore and the gargoyle are summoned beasts, like everything else abroad on the map: no
+roaming enemy is a person. `ENEMY_VETERAN` is Voss alone, in his duel (§6.5).
+
+The last five are the **Venlor kin**, tougher forms of the manticore, gargoyle, golem, ghost, and
+floating eye. Each wears its original's artwork and plays by its class rules, with more health and
+a higher rank in each track, and none appears outside the ring of groups around the castle (§6.3).
+The Sentinel's rank 4 Impact is Wrecking Line, the Wraith's rank 4 Drain heals every ally when it
+kills (Soul Dividend), and the Seer's rank 4 Blast pushes the splash victims (Concussion).
+Careful-player win rates for some groups of them, from `tools/simulate_balance.py` as a mean over
+every class pair of Alden at level 8 with the Hunter's Blade and Leather Jerkin and Garrick at level
+6 with the Cleaver Axe and Guardian Crest, are in §6.3's table of the ring.
 
 #### The dragon on the ritual circle
 
@@ -2520,7 +2538,133 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 | **61 / 128** | `ArmorStand` | Actorless, `RESPAWN_NEVER`. A bout (§6.6) | `ENEMY_GOLEM` ×1, house boards (§2.25) |
 | **62 / 129** | `CorinBench` | Actorless, `RESPAWN_NEVER` | Two goblins, on the store's board (§2.26). Its defeat bit is also set by the riddle |
 | **63 / 130** | `ShipSite` | Actorless, `RESPAWN_NEVER` | Ghost and two skeletons, meadow and riverbank boards (§2.27) |
-| **64 / 131** | `RatHall` | Actorless, `RESPAWN_NEVER` | Three `ENEMY_GIANT_RAT`s, house boards (§2.28). Its defeat bit is `FLAG_FAMILIAR_CLEAR` (`ENEMY_DEFEAT_CAPACITY` is 65) |
+| **64 / 131** | `RatHall` | Actorless, `RESPAWN_NEVER` | Three `ENEMY_GIANT_RAT`s, house boards (§2.28). Its defeat bit is `FLAG_FAMILIAR_CLEAR` (`ENEMY_DEFEAT_CAPACITY` is 131) |
+| **65 / 132** | `TollBridgeGuard` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_NEVER` | `ENEMY_MANTICORE`, `ENEMY_FLOATING_EYE`, world boards |
+| **66 / 133** | `VenlorRoadPatrol` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (82, 20) to (91, 20), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_REMEMBER` | `ENEMY_ZOMBIE` ×2, `ENEMY_SKELETON`, world boards |
+| **67 / 134** | `VenlorForkManticores` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_MANTICORE` ×2, `ENEMY_FLOATING_EYE`, world boards |
+| **68 / 135** | `NorthShoreGhosts` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_REMEMBER` | `ENEMY_GHOST` ×2, `ENEMY_ZOMBIE`, world boards |
+| **69 / 136** | `PlateauGate` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_SKELETON` ×2, world boards |
+| **70 / 137** | `PlateauChestGuard` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_SKELETON`, `ENEMY_GIANT_BEETLE`, world boards |
+| **71 / 138** | `PlateauEye` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_FLOATING_EYE`, `ENEMY_GIANT_BAT`, `ENEMY_GIANT_SPIDER`, world boards |
+| **72 / 139** | `NorthMeadowWolves` | `FLAG_TROUBLE_REPORTED`. Fast keen hunter: as `K`, at the speed of the traveler. `RESPAWN_REMEMBER` | `ENEMY_WOLF` ×3, world boards |
+| **73 / 140** | `FarNorthSkeletons` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SKELETON` ×2, `ENEMY_GHOST`, world boards |
+| **74 / 141** | `KeepLawnPatrol` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (100, 35) to (112, 35), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_REMEMBER` | `ENEMY_SKELETON` ×2, `ENEMY_ZOMBIE`, world boards |
+| **75 / 142** | `KeepLawnGargoyle` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_GARGOYLE`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
+| **76 / 143** | `EastLawnGolem` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GOLEM`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT`, world boards |
+| **77 / 144** | `KeepShoreManticores` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_MANTICORE` ×3, world boards |
+| **78 / 145** | `HeadlandRoadGhost` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GHOST`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
+| **79 / 146** | `BridgeheadBats` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GIANT_BAT` ×2, `ENEMY_GIANT_SPIDER`, world boards |
+| **80 / 147** | `EastRoadBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, world boards |
+| **81 / 148** | `ForkSignZombies` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_ZOMBIE` ×2, world boards |
+| **82 / 149** | `LakeChestGuard` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_SKELETON`, `ENEMY_BRUTE`, world boards |
+| **83 / 150** | `RoadSpiders` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GIANT_SPIDER` ×2, `ENEMY_GIANT_BAT`, world boards |
+| **84 / 151** | `OrchardWolves` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_WOLF` ×2, world boards |
+| **85 / 152** | `EastMeadowMushrooms` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, world boards |
+| **86 / 153** | `MeadowMarkSkeletons` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, world boards |
+| **87 / 154** | `EastRoadPatrolNorth` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (93, 54) to (93, 64), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_REMEMBER` | `ENEMY_GOBLIN` ×2, `ENEMY_GIANT_BEETLE`, world boards |
+| **88 / 155** | `EastRoadPatrolSouth` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (93, 68) to (93, 78), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_REMEMBER` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT`, world boards |
+| **89 / 156** | `RiverbankSnakes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SNAKE` ×2, `ENEMY_SLIME`, world boards |
+| **90 / 157** | `MidRidgeGoblins` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GOBLIN` ×2, world boards |
+| **91 / 158** | `EastStripBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, world boards |
+| **92 / 159** | `EastStripBeetles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_GIANT_BEETLE` ×2, world boards |
+| **93 / 160** | `SouthRoadWolves` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_WOLF` ×2, world boards |
+| **94 / 161** | `StonehavenNorthBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE`, world boards |
+| **95 / 162** | `RuinNicheGuard` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, world boards |
+| **96 / 163** | `NorthMeadowRats` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_GIANT_RAT` ×2, `ENEMY_GIANT_BAT`, world boards |
+| **97 / 164** | `CaveRoadSlimes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SLIME` ×2, world boards |
+| **98 / 165** | `NorthwestBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_GIANT_RAT`, world boards |
+| **99 / 166** | `NorthRidgeSpiders` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_SPIDER`, world boards |
+| **100 / 167** | `NortheastSnakes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SNAKE` ×2, world boards |
+| **101 / 168** | `QuarryTerraceGuard` | `FLAG_STONE_GUARDIAN_DEFEATED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE`, world boards |
+| **102 / 169** | `AbbeyNorthBeetles` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_GIANT_BEETLE`, `ENEMY_GIANT_RAT`, world boards |
+| **103 / 170** | `AbbeyEastGhost` | `FLAG_STONE_GUARDIAN_DEFEATED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GHOST`, `ENEMY_GIANT_BAT`, world boards |
+| **104 / 171** | `SouthRoadWest` | `FLAG_STONE_GUARDIAN_DEFEATED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER`, world boards |
+| **105 / 172** | `SouthCentralBrute` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, world boards |
+| **106 / 173** | `SouthBankSlimes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SLIME`, `ENEMY_MUSHROOM`, `ENEMY_GIANT_RAT`, world boards |
+| **107 / 174** | `FarSouthwestSnakes` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SNAKE` ×2, `ENEMY_GIANT_BAT`, world boards |
+| **108 / 175** | `AbbeySouthSkeletons` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT`, world boards |
+| **109 / 176** | `SouthmostBrute` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE`, world boards |
+| **110 / 177** | `CenterHillSkeletons` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, world boards |
+| **111 / 178** | `CenterRidgeSpiders` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GIANT_SPIDER` ×2, world boards |
+| **112 / 179** | `WestOfStonehavenWolves` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER`, world boards |
+| **113 / 180** | `SouthRoadGoblins` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_GOBLIN` ×2, world boards |
+| **114 / 181** | `StonehavenSouthSlimes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SLIME` ×2, `ENEMY_MUSHROOM`, world boards |
+| **115 / 182** | `MidSouthMushrooms` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_MUSHROOM` ×2, world boards |
+| **116 / 183** | `CastleGateWest` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_REMEMBER` | `ENEMY_SENTINEL`, `ENEMY_GOLEM`, `ENEMY_DIRE_MANTICORE`, `ENEMY_SEER`, world boards |
+| **117 / 184** | `CastleGateEast` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_REMEMBER` | `ENEMY_SENTINEL` ×2, `ENEMY_WRAITH` ×2, world boards |
+| **118 / 185** | `CourtyardPatrol` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (108, 21) to (119, 21), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_REMEMBER` | `ENEMY_SENTINEL`, `ENEMY_DREAD_GARGOYLE`, `ENEMY_WRAITH`, `ENEMY_DIRE_MANTICORE`, world boards |
+| **119 / 186** | `CourtyardHunters` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_DREAD_GARGOYLE` ×2, `ENEMY_DIRE_MANTICORE`, `ENEMY_SEER`, world boards |
+| **120 / 187** | `BridgeheadManticores` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_DIRE_MANTICORE` ×3, `ENEMY_SEER`, world boards |
+| **121 / 188** | `BridgeheadGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE` ×2, `ENEMY_MANTICORE`, world boards |
+| **122 / 189** | `EastStripWatch` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SENTINEL`, `ENEMY_GARGOYLE`, `ENEMY_MANTICORE` ×2, world boards |
+| **123 / 190** | `NorthCliffEyes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SEER` ×2, `ENEMY_DREAD_GARGOYLE`, `ENEMY_DIRE_MANTICORE`, world boards |
+| **124 / 191** | `NorthLawnGhosts` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_REMEMBER` | `ENEMY_WRAITH` ×2, `ENEMY_SENTINEL`, `ENEMY_MANTICORE`, world boards |
+| **125 / 192** | `RoadForkGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE`, `ENEMY_SKELETON`, `ENEMY_MANTICORE`, world boards |
+| **126 / 193** | `WestRoadManticores` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_DIRE_MANTICORE` ×2, `ENEMY_MANTICORE`, `ENEMY_SEER`, world boards |
+| **127 / 194** | `RoadsideGhosts` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_REMEMBER` | `ENEMY_WRAITH` ×2, `ENEMY_GHOST` ×2, world boards |
+| **128 / 195** | `PlateauFootGolems` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GOLEM` ×2, `ENEMY_MANTICORE`, `ENEMY_GIANT_BAT`, world boards |
+| **129 / 196** | `SouthBankGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
+| **130 / 197** | `WestBankEyes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SEER` ×2, `ENEMY_WRAITH`, `ENEMY_DIRE_MANTICORE`, world boards |
+
+Spawns 65 to 130 are the wilderness (`src/logic/wilderness.h`, appended to the catalog after the
+Familiar's rats, so no earlier identity moves). Each has one map actor, `RESPAWN_REMEMBER`, and a
+defeat bit in the run that begins at `FLAG_WILD_FIRST`, except `TollBridgeGuard`, the guard on the
+bridge to Venlor, whose win is permanent. Every group is a battle of two to four on the world
+boards. They come in five kinds. A **guard** stands on its tile and holds a pass or a crossing, so
+the traveler cannot go by without touching it. A **wanderer** walks about its post. A **hunter**
+wanders until the traveler comes within its detect distance, chases, and gives up at its
+disengage distance or leash. A **keen hunter** (`WILD_KEEN`) sees at 4 tiles. A **fast hunter**
+(`NorthMeadowWolves`) is keen and moves as fast as the traveler, so only its leash ends the chase.
+A **patrol** follows a route of the outdoor map's Routes layer to and fro. Four of the groups guard
+the chests of §7.18. The creatures of the lowlands, west of tile column 64 and south of row 62,
+wait for `FLAG_STONE_GUARDIAN_DEFEATED`, and the rest for `FLAG_TROUBLE_REPORTED` (`RoadHooks` and
+`LowlandHooks`, §6.3's earlier rows). The nearer to Venlor, the more of them there are and the harder:
+at least 15 of them stand within 50 tiles of the door, at least 7 of those with a manticore, golem,
+floating eye, or gargoyle, and the groups past 90 tiles are of beasts alone.
+`tests/test_content.py` proves that every site is open ground clear
+of the handlers, the doors and the other spawns, that each route is clear and that the
+guard at the bridge and the plateau's ramp cannot be passed without contact.
+
+**The ring around Venlor's castle** is spawns 116 to 130, the densest and strongest ground of the
+map. Every group of it has four creatures, where no group elsewhere has more than three, and at
+least two of each four are hard. Fourteen of the fifteen include the Venlor kin of §6.2, which
+nothing else fields. Nine stand on the castle's side of the bridge (the gates, the courtyard, the
+two corridors by the bridgehead, the east strip and the north lawn and cliff) and six on the west
+bank, along the road and the meadows beyond the fork. The ring's difficulty runs the whole span, so
+that one party meets fights that it can only flee and others that it wins most times. Every group
+is avoidable, and none adds a second mandatory fight: the toll guard stays the only one on the road
+to the keep, and the content test proves that the two gate guards (`CastleGateWest` and
+`CastleGateEast`) leave the way from the bridge to the keep door open. Careful-player win rates from
+`tools/simulate_balance.py`, as a mean over every class pair of the traveler, for two parties: A, level 8
+Alden with the Hunter's Blade and Leather Jerkin and level 6 Garrick with the Cleaver Axe and
+Guardian Crest; B, level 10 Alden with the Vanguard Lance, Traveler's Boots and Balanced Hourglass
+and level 10 Garrick with the Cleaver Axe, Iron Mail and Vital Pendant.
+
+| Spawn | Group | A wins | B wins |
+|---|---|---:|---:|
+| `CastleGateWest` | Sentinel, Golem, Dire Manticore, Seer | 10% | 74% |
+| `CastleGateEast` | 2 Sentinel, 2 Wraith | 14% | 32% |
+| `CourtyardPatrol` | Sentinel, Dread Gargoyle, Wraith, Dire Manticore | 24% | 60% |
+| `CourtyardHunters` | 2 Dread Gargoyle, Dire Manticore, Seer | 56% | 100% |
+| `BridgeheadManticores` | 3 Dire Manticore, Seer | 60% | 96% |
+| `BridgeheadGargoyles` | Dread Gargoyle, 2 Gargoyle, Manticore | 68% | 100% |
+| `EastStripWatch` | Sentinel, Gargoyle, 2 Manticore | 28% | 98% |
+| `NorthCliffEyes` | 2 Seer, Dread Gargoyle, Dire Manticore | 62% | 100% |
+| `NorthLawnGhosts` | 2 Wraith, Sentinel, Manticore | 26% | 58% |
+| `RoadForkGargoyles` | Dread Gargoyle, Gargoyle, Skeleton, Manticore | 74% | 100% |
+| `WestRoadManticores` | 2 Dire Manticore, Manticore, Seer | 68% | 96% |
+| `RoadsideGhosts` | 2 Wraith, 2 Ghost | 78% | 100% |
+| `PlateauFootGolems` | 2 Golem, Manticore, Giant Bat | 64% | 100% |
+| `SouthBankGargoyles` | Dread Gargoyle, Gargoyle, Manticore, Skeleton | 78% | 100% |
+| `WestBankEyes` | 2 Seer, Wraith, Dire Manticore | 72% | 100% |
+
+Every simulated group outside the ring wins 100% for party A. The density follows the frame budget rather than the
+other way around. Each creature in the tile cache's view (11 by 7 tiles about the player) costs
+the whole party 15,000 to 25,000 cycles a frame, whether it moves or stands, so the ring keeps at most
+three groups in any view west of the river and four in the castle's ground, and none at all in the
+river corridor where the toll guard, the road patrol and the lake's ghosts already stand. The
+`wilderness` device scenario walks it with three companions, and its worst frame is 313,457
+cycles ([performance](performance.md#the-ring-around-venlors-castle-2026-12-20)).
 
 Spawns 49–53 use the random dungeon boards. Spawn 54 uses the ritual circle. All six use `RESPAWN_NEVER`.
 Spawn 55 is the fight below the quarry lift (§2.19). It has no map actor: `CUTSCENE_CHAINS_DESCENT`
@@ -2581,6 +2725,8 @@ a hostile actor comes within a tile of the player: its position and the player's
 them keeps them farther apart than that. Overlap is also contact, and neither can walk into the
 other.
 
+Debug starts for walking the wilderness (`DEBUG_START_MIDWAY_*`, [content authoring](content_authoring.md#debug-starts)) put a level 10 party of four at fourteen places around the outdoor map, midway through the main story.
+
 ### 6.4 The World Remembers
 
 - A victory against an enemy marked `RESPAWN_REMEMBER` sets its defeat bit and
@@ -2592,7 +2738,7 @@ other.
   The victory that sets it clears a running countdown, no later victory starts one, and loading
   a game with the flag set clears a countdown that it holds. Whatever the wilderness has lost stays
   lost: the defeat bits that are set remain set, and the creatures never return.
-- All 24 wilderness encounters from §6.3 return. The giant rat quest, clearing and tower groups,
+- All 24 wilderness encounters from §6.3 return, and so do the 65 spawns of the wild (65 to 130) except `TollBridgeGuard`, which stays beaten. The giant rat quest, clearing and tower groups,
   the Stone Guardian, the southern mine's creatures and the sunken hall's spiders keep their defeat
   flags. The duel with Voss (spawn 35), the creatures of the meadow mark (spawn 36), the ruin slime (spawn 37), the cellar and undercroft groups (38–41), the timber beetles (42), and the old mine and seal chamber groups (43–45) are `RESPAWN_NEVER`.
 
@@ -3382,11 +3528,11 @@ empty, and a place that is taken shows the empty text for a traveler who looks a
 | `ITEM_CRACKED_SABER` | The old camp's cookpot | `CampPot` (5, 40) | None. The pot turns broken |
 | `ITEM_OAK_SHIELD` | A hollow log in the western meadow, either half | `HollowLogWest`, `HollowLogEast` (27, 53), (28, 53) | None |
 | `ITEM_WALLGUARD_ARMOR` | A niche in the ruin's broken wall | `RuinNiche` (58, 48) | None |
-| `ITEM_SLUICE_TALLY` | A chest on the lake's south shore | `LakeshoreChest` (85, 47) | None |
-| `ITEM_LEAD_BOOTS` | A chest on the northeastern plateau | `PlateauChest` (69, 4) | None |
+| `ITEM_SLUICE_TALLY` | A chest on the lake's south shore | `LakeshoreChest` (85, 47) | None. `LakeChestGuard` (82, 48) stands beside it (§6.3) |
+| `ITEM_LEAD_BOOTS` | A chest on the northeastern plateau | `PlateauChest` (69, 4) | None. `PlateauGate` holds the ramp, and `PlateauChestGuard` the plateau (§6.3) |
 | `ITEM_BRASS_KNUCKLE` | Garrick's locker in the tower | `WatchtowerLocker` (6, 3) in the tower | `FLAG_WATCHMAN_REPORTED`, when Garrick tells the traveler that the key is in the lock |
 | `ITEM_JAGGED_HALBERD` | The crew's tool rack beside the miners' shed | `QuarryTools` (12, 71) | None |
-| `ITEM_SIEGE_HAMMER` | A chest on the far terrace, up a ramp from the meadow south of the quarry | `QuarryFarChest` (23, 80), ramp (22, 81) | None |
+| `ITEM_SIEGE_HAMMER` | A chest on the far terrace, up a ramp from the meadow south of the quarry | `QuarryFarChest` (23, 80), ramp (22, 81) | None. `QuarryTerraceGuard` hunts on the terrace once the stone guardian has fallen (§6.3) |
 | `ITEM_TETHER_BELT` | The winch hook beside the lift | `QuarryHoist` | `FLAG_CHAINS_REPORTED` |
 | `ITEM_WINCH_HOOK` | Hale's locker in the miners' dwelling | `MinerLocker` (121, 5) in the village interiors | `FLAG_CHAINS_REPORTED` |
 | `ITEM_SOFT_BANDAGES` | Maren's counter, for 18 G | `shop_serve` | `FLAG_RAT_REPORTED` |
@@ -3410,7 +3556,7 @@ empty, and a place that is taken shows the empty text for a traveler who looks a
 | `ITEM_BALANCED_HOURGLASS` | The recovered glass on Corin's bench in the clockmaker's shop | `CorinBench` (190, 3) | `FLAG_HOUR_CLEAR`. Before it, the key and notebook (§2.26) |
 | `ITEM_LUNAR_DIAL` | The captain's compass on the mooring stump at the shore | `ShipCompass` (121, 41) | `FLAG_SHIP_CLEAR`. Before it, `lunar_dial_wait`, directions, or the mail call (§2.27) |
 | `ITEM_HEARTH_EMBER` | The old stove in the hut on the headland path | `HutStove` (146, 3) in the village interiors | `FLAG_SHIP_CLEAR`. Before it, `hearth_ember_wait` or the signals (§2.27) |
-| `ITEM_CRAG_BOW` | A chest on the crag over the shore | `LookoutChest` (109, 40) | None (§2.27) |
+| `ITEM_CRAG_BOW` | A chest on the crag over the shore | `LookoutChest` (109, 40) | None (§2.27). `HeadlandRoadGhost` hunts on the road below (§6.3) |
 | `ITEM_HERMITS_COIN` | A chest at the far end of the headland path | `FarChest` (122, 48) | None (§2.27) |
 
 **Drink samples.** The first of each drink lies in a chest of its own, with nothing else in it, so

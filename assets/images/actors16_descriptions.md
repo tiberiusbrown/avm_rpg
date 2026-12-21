@@ -1,9 +1,10 @@
 # actors16 people: physical descriptions
 
-Rows 0-15, 32-37 and 41-43 of `actors16.png` are the people. This file describes each row so that
+Rows 0-15, 32-37, and 41-43 of `actors16.png` are the people. This file describes each row so that
 per-NPC face portraits (`dialog_show(NPC_ID, ...)`) can match the sprite in
-sex, hair colour and style, and head covering. Rows 16-31 are creatures and are
-not covered here, except row 31, the hooded figure at the end, who has a portrait.
+sex, hair colour and style, and head covering. Rows 16-31, 44 (manticore), and 45
+(gargoyle) are creatures and are not covered here, except row 31, the hooded figure,
+who has a portrait.
 The battle sprites on rows 38, 39, and 40 are the dragon, stone giant, and King Slime.
 Each row has idle and two moving frames for north, east, south, and west, in that order.
 The dragon's 2×2 battle unit uses `bosses32.png` in place of the small row. Frames

@@ -186,10 +186,29 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_GUARDIAN_EVEN,       // Level 4, Charge and Strike, weapon and armor: even.
     DEBUG_START_GUARDIAN_VETERAN,    // Level 4, Charge and Reach, every slot filled: strong.
     DEBUG_START_GUARDIAN_COMPANION,  // Level 3, Glide and Arc, bare, with Garrick along.
+    // Places around the map, midway through the main story, for walking the world: A Shorter Road
+    // is done, the Fifth Seal is under way, and the stone guardian has fallen. Every start has the
+    // same full party of four at level 10 in the best gear, with supplies. The wilderness's
+    // creatures are out, and the starts are clear of their reach. docs/content_authoring.md lists
+    // each.
+    DEBUG_START_MIDWAY_VILLAGE,      // Below Alden's door.
+    DEBUG_START_MIDWAY_NORTH_MEADOW, // The meadow north of the village, off the cave road.
+    DEBUG_START_MIDWAY_WEST_MEADOW,  // The open ground by the watchtower road.
+    DEBUG_START_MIDWAY_TOWER,        // At the watchtower's door.
+    DEBUG_START_MIDWAY_QUARRY,       // At the quarry, below the hoist.
+    DEBUG_START_MIDWAY_ABBEY,        // In the abbey's court.
+    DEBUG_START_MIDWAY_STONEHAVEN,   // At the sign on the road into Stonehaven.
+    DEBUG_START_MIDWAY_SOUTH_ROAD,   // The south road, west of Stonehaven.
+    DEBUG_START_MIDWAY_RIDGE,        // On the hills in the middle of the map.
+    DEBUG_START_MIDWAY_LAKE,         // By the lake's south shore, near its chest.
+    DEBUG_START_MIDWAY_PLATEAU,      // Below the ramp up to the northeastern plateau.
+    DEBUG_START_MIDWAY_VENLOR_ROAD,  // West of the road to Venlor, before its bridge.
+    DEBUG_START_MIDWAY_KEEP_LAWN,    // The lawn west of the keep, in the country of Venlor.
+    DEBUG_START_MIDWAY_HEADLAND,     // On the headland road, below the lookout.
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_RAT_BEDROOM;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_MIDWAY_VENLOR_ROAD;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

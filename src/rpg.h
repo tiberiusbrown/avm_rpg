@@ -86,7 +86,7 @@ struct Actor {
 inline constexpr uint16_t WALK_POSE_TICKS = 8;
 
 // Character rows in actors16.png; the generated sprite sheet asserts this count.
-inline constexpr uint8_t ACTOR_ROW_COUNT = 44;
+inline constexpr uint8_t ACTOR_ROW_COUNT = 46;
 // Tessa's row, drawn for her because she joins the party. The orchard scene draws her in it too.
 inline constexpr uint8_t TESSA_ROW = 41;
 // Cuthbert's row, drawn for him because he joins the party.

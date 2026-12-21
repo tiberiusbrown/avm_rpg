@@ -13,9 +13,31 @@ bool remembering() {
     return !game.get_flag(FLAG_MALREC_BEATEN);
 }
 
+// The wilderness's defeat bits are one run (FLAG_WILD_FIRST), read and cleared sixteen at a time:
+// a call to get_flag costs about 1,400 cycles on the guest, and 51 of them were a quarter of the
+// load of a save. `WILD_REMEMBER` holds the bits of the spawns that the world remembers.
+constexpr uint16_t wild_remember_word(unsigned word) {
+    uint16_t bits = 0;
+    for(unsigned bit = 0; bit < 16; ++bit) {
+        unsigned const index = ENEMY_WILD_FIRST + word * 16 + bit;
+        if(index < ENEMY_SPAWN_COUNT && AuthoredEnemies::remembers[index])
+            bits |= (uint16_t)(1u << bit);
+    }
+    return bits;
+}
+
+// A catalog of fewer spawns, a test fixture's, has no wilderness, and its first run is the plain
+// loop.
+constexpr unsigned PLAIN_SPAWNS =
+    ENEMY_SPAWN_COUNT < ENEMY_WILD_FIRST ? ENEMY_SPAWN_COUNT : ENEMY_WILD_FIRST;
+constexpr unsigned WILD_WORDS = (ENEMY_DEFEAT_WILD_COUNT + 15) / 16;
+
 bool defeated_respawnable() {
-    for(unsigned i = 0; i < ENEMY_SPAWN_COUNT; ++i)
+    for(unsigned i = 0; i < PLAIN_SPAWNS; ++i)
         if(AuthoredEnemies::remembers[i] && game.get_flag(enemy_defeated_flag_at(i)))
+            return true;
+    for(unsigned word = 0; word < WILD_WORDS; ++word)
+        if(game.flags.read_bits(FLAG_WILD_FIRST + word * 16, 16) & wild_remember_word(word))
             return true;
     return false;
 }
@@ -106,9 +128,14 @@ bool remember_tick() {
 
 void remember_reset() {
     game.remember_timer = 0;
-    for(unsigned i = 0; i < ENEMY_SPAWN_COUNT; ++i)
+    for(unsigned i = 0; i < PLAIN_SPAWNS; ++i)
         if(AuthoredEnemies::remembers[i])
             game.clear_flag(enemy_defeated_flag_at(i));
+    for(unsigned word = 0; word < WILD_WORDS; ++word) {
+        uint16_t const first = FLAG_WILD_FIRST + word * 16;
+        game.flags.write_bits(first, 16,
+                              game.flags.read_bits(first, 16) & ~wild_remember_word(word));
+    }
     remember_due = false;
 }
 

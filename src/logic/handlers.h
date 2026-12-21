@@ -14,6 +14,7 @@
 #include "gatehouse.h"
 #include "stolen_hour.h"
 #include "headland.h"
+#include "wilderness.h"
 #include "finds.h"
 #include "area_abbey.h"
 #include "stone_guardian.h"

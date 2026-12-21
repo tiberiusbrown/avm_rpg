@@ -1508,9 +1508,10 @@ static void verify_battle_menu(Device& d, fs::path const& out) {
     d.tap(BTN_B);
     require(unchanged() && !confirmation_visible(d),
             "cancelled New Game changed the battle or left its panel open");
-    // B cancels immediately, including when pressed together with A during the guard.
+    // B cancels immediately, including when pressed together with A during the guard. The press
+    // lasts two frames, so that a frame samples it whatever the phase of the frame clock.
     d.tap(BTN_A);
-    d.advance(BTN_A | BTN_B, 320000);
+    d.advance(BTN_A | BTN_B, 640000);
     d.advance(0, 800000);
     require(unchanged() && !confirmation_visible(d), "B did not cancel New Game confirmation");
     BattleState paused = d.battle_state();
@@ -3208,6 +3209,61 @@ static void verify_companions(Device& d) {
     place_player(d, {way_out.area, (uint8_t)(way_out.x + 1), (uint8_t)(way_out.y - 2)}, EAST);
     d.advance(0, 48000000);
     summary("abbey_refectory_with_three_companions", d, 6 * TILE, BTN_RIGHT);
+}
+
+// The wilderness (docs/game_logic.md, 6.3): walks past the groups that share a view with the whole
+// party, along the roads and lawns where the patrols, wanderers and hunters stand closest together.
+// Each walk stops short of the creatures' reach, because a fight would end it.
+static void verify_wilderness_frames(Device& d) {
+    add_companions(d);
+    Game travel = d.state();
+    for(FLAG flag : {FLAG_TROUBLE_REPORTED, FLAG_STONE_GUARDIAN_DEFEATED})
+        travel.flags.set_flag(flag);
+    d.set_state(travel);
+
+    struct Walk {
+        char const* name;
+        TilePos from;
+        DIRECTION facing;
+        uint8_t held;
+        unsigned tiles;
+        int8_t dx, dy; // The start, in tiles from the group's post.
+    };
+
+    constexpr Walk WALKS[] = {
+        {"wilderness_venlor_road", positions::VenlorRoadPatrol, EAST, BTN_RIGHT, 6, 0, 3},
+        {"wilderness_keep_lawn", positions::KeepLawnPatrol, EAST, BTN_RIGHT, 8, 0, 3},
+        {"wilderness_east_road_north", positions::EastRoadPatrolNorth, SOUTH, BTN_DOWN, 8, -4, 2},
+        {"wilderness_east_road_south", positions::EastRoadPatrolSouth, SOUTH, BTN_DOWN, 8, -4, 2},
+        {"wilderness_east_meadow", positions::EastMeadowMushrooms, EAST, BTN_RIGHT, 6, -6, 3},
+        {"wilderness_venlor_fork", positions::VenlorForkManticores, EAST, BTN_RIGHT, 6, -8, 4},
+        {"wilderness_lake_shore", positions::LakeChestGuard, EAST, BTN_RIGHT, 6, -14, 3},
+        {"wilderness_south_road", positions::SouthRoadWolves, EAST, BTN_RIGHT, 6, -8, 3},
+        {"wilderness_far_north", positions::FarNorthSkeletons, EAST, BTN_RIGHT, 6, -9, 3},
+        // The castle's ring. Nobody walks the whole of it: the party goes along the roads into the
+        // courtyard and across the west bank, and stands where the groups of both banks share a
+        // view.
+        {"wilderness_ring_courtyard_road", positions::TollBridgeGuard, EAST, BTN_RIGHT, 6, 4, 0},
+        {"wilderness_ring_corridor_south", positions::TollBridgeGuard, SOUTH, BTN_DOWN, 6, 5, 4},
+        {"wilderness_ring_courtyard", positions::TollBridgeGuard, EAST, 0, 3, 18, 3},
+        {"wilderness_ring_lawn", positions::TollBridgeGuard, EAST, 0, 3, 20, 14},
+        {"wilderness_ring_north_cliff", positions::TollBridgeGuard, EAST, 0, 3, -1, -11},
+        {"wilderness_ring_west_road", positions::TollBridgeGuard, EAST, BTN_RIGHT, 10, -29, 2},
+        {"wilderness_ring_west_fork", positions::TollBridgeGuard, EAST, 0, 3, -24, 1},
+        {"wilderness_ring_river_bank", positions::TollBridgeGuard, EAST, 0, 3, -6, 3},
+    };
+    for(Walk const& walk : WALKS) {
+        place_player(
+            d, {walk.from.area, (uint8_t)(walk.from.x + walk.dx), (uint8_t)(walk.from.y + walk.dy)},
+            walk.facing);
+        d.advance(0, 48000000); // The companions catch up.
+        d.measure_frames();
+        for(unsigned i = 0; i < walk.tiles * TILE && !d.battle_address(); ++i)
+            d.frame(walk.held);
+        require(!d.battle_address(),
+                (std::string("a wilderness walk met a fight: ") + walk.name).c_str());
+        report_frames(walk.name, d);
+    }
 }
 
 static void verify_explorer_frames(Device& d, fs::path const& out) {
@@ -5298,6 +5354,13 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_graveyard_scenes(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "wilderness") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_wilderness_frames(d);
         return 0;
     }
     if(std::string(argv[6]) == "gatehouse") {

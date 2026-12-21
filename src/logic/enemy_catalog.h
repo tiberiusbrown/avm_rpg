@@ -20,7 +20,7 @@ using EnemyEntries =
                   RuinEnemies, MalrecCellarEnemies, UndercroftEnemies, BridgeEnemies, HollowEnemies,
                   SealEnemies, CrossingEnemies, VenlorEnemies, ChainsEnemies, MoonEnemies,
                   FordEnemies, BriarEnemies, GraveyardEnemies, GatehouseEnemies, ClockmakerEnemies,
-                  HeadlandEnemies, FamiliarEnemies>::type;
+                  HeadlandEnemies, FamiliarEnemies, WildernessEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;
@@ -124,6 +124,9 @@ static_assert(AuthoredEnemies::positions[FAMILIAR_SPAWN].area == positions::RatH
                   AuthoredEnemies::positions[FAMILIAR_SPAWN].y == positions::RatHall.y &&
                   !AuthoredEnemies::remembers[FAMILIAR_SPAWN],
               "the familiar and its rats' catalog place");
+static_assert(AuthoredEnemies::count == ENEMY_DEFEAT_CAPACITY &&
+                  AuthoredEnemies::positions[ENEMY_WILD_FIRST].area == AREA_OUTDOOR,
+              "the wilderness's creatures follow the familiar's fight, one defeat bit each");
 static_assert(AuthoredEnemies::positions[VOSS_DUEL_SPAWN].area == AREA_STONEHAVEN_INTERIORS &&
                   !AuthoredEnemies::remembers[VOSS_DUEL_SPAWN],
               "the veteran's duel's catalog place");

@@ -172,6 +172,10 @@ static_assert(sizeof(GUARDIAN_PARTIES) / sizeof(*GUARDIAN_PARTIES) ==
                   DEBUG_START_GUARDIAN_COMPANION - DEBUG_START_GUARDIAN_UNPREPARED + 1,
               "a party for every start at the guardian");
 
+// Set while a start builds a party of its own: Garrick is placed without the join panel that would
+// otherwise wait for a press over the title.
+static bool quiet_join;
+
 // Every quest done, with `wanted` for the party. The quests leave a jerkin; each party brings only
 // its own things, and the chests that held them are open.
 static void start_with_party(DebugParty const& wanted) {
@@ -195,7 +199,10 @@ static void start_with_party(DebugParty const& wanted) {
         PartyMember garrick = party_new_member(NPC_GARRICK, MOVEMENT_CHARGE, ATTACK_REACH);
         garrick.level = wanted.companion_level;
         garrick.perk_ranks = (uint8_t)(garrick.level / 2 << 3);
-        party_add(garrick);
+        if(quiet_join)
+            game.party.members[game.party.count++] = garrick;
+        else
+            party_add(garrick);
         for(ITEM_ID item : wanted.companion_items)
             if(item != ITEM_NONE) {
                 equipment_acquire(item);
@@ -217,7 +224,7 @@ static void start_at_guardian(DEBUG_START_POINT point) {
 // things that no quest hands out (Cleaver Axe, Guardian Crest, Balanced Hourglass). The balance
 // simulator (tools/simulate_balance.py, 30,000 positions, 20 games, Charge and Reach) has this
 // pair win every time against the honor guard, the golem, the veteran, a stone giant, Malrec, the
-// king slime and three hooded cultists, and 15 times in 20 against two stone giants. The veteran
+// king slime, and three manticores, and 15 times in 20 against two stone giants. The veteran
 // alone wins the honor guard 8 times in 20.
 static constexpr DebugParty PROGMEM VETERAN_PARTY = {
     5,
@@ -861,7 +868,117 @@ static void debug_start_familiar(DEBUG_START_POINT point) {
         stand_by(ElizaAtAlden, -1, 0, EAST);
 }
 
+// The party of the midway starts: the four who are with the traveler by the middle of the story, at
+// the top level with every perk the level pays for (two in movement and three in attack), and the
+// best that the catalog holds for each, no two wearing the same piece. Garrick is the second
+// member, as he is in every start past the guardian, and the other two are hired on the spot.
+struct MidwayMember {
+    NPC_ID id;
+    MOVEMENT_CLASS movement;
+    ATTACK_CLASS attack;
+    ITEM_ID items[SLOT_COUNT];
+};
+
+static constexpr MidwayMember PROGMEM MIDWAY_PARTY[PARTY_CAPACITY] = {
+    {NPC_ALDEN,
+     MOVEMENT_CHARGE,
+     ATTACK_REACH,
+     {ITEM_VANGUARD_LANCE, ITEM_TRAVELERS_BOOTS, ITEM_BALANCED_HOURGLASS}},
+    {NPC_GARRICK,
+     MOVEMENT_CHARGE,
+     ATTACK_REACH,
+     {ITEM_CLEAVER_AXE, ITEM_IRON_MAIL, ITEM_VITAL_PENDANT}},
+    {NPC_MATTHIAS,
+     MOVEMENT_STEP,
+     ATTACK_BLAST,
+     {ITEM_SPARRING_MACE, ITEM_MOONWEAVE_ROBE, ITEM_PACK_TOTEM}},
+    {NPC_TAMSIN,
+     MOVEMENT_VAULT,
+     ATTACK_ARC,
+     {ITEM_DUELISTS_RAPIER, ITEM_GUARDIAN_CREST, ITEM_DAWN_PENDANT}},
+};
+
+RPG_NOINLINE static void start_midway(DEBUG_START_POINT point) {
+    using namespace positions;
+    quiet_join = true;
+    start_fifth(DEBUG_START_FIFTH_WILLA);
+    quiet_join = false;
+    for(uint8_t i = 0; i < PARTY_CAPACITY; ++i) {
+        MidwayMember wanted;
+        memcpy_P(&wanted, &MIDWAY_PARTY[i], sizeof(wanted));
+        // The two hired here are placed together, without a join panel over the title.
+        if(i >= game.party.count)
+            game.party.members[game.party.count++] =
+                party_new_member(wanted.id, wanted.movement, wanted.attack);
+        PartyMember& member = game.party.members[i];
+        member.movement_class = wanted.movement;
+        member.attack_class = wanted.attack;
+        member.level = PARTY_MAX_LEVEL;
+        member.experience = 0;
+        member.perk_ranks = (uint8_t)(2 | 3 << 3);
+        for(ITEM_ID item : wanted.items) {
+            equipment_acquire(item);
+            equipment_equip(i, item);
+        }
+    }
+    game.gold = 500;
+    supplies_add(game.supplies, SUPPLY_POTION, 10);
+    supplies_add(game.supplies, SUPPLY_ELIXIR, 5);
+    supplies_add(game.supplies, SUPPLY_REVIVE, 3);
+    supplies_add(game.supplies, SUPPLY_ETHER, 5);
+    supplies_add(game.supplies, SUPPLY_FORTIFYING, 2);
+    supplies_add(game.supplies, SUPPLY_CLEARBELL, 2);
+    party_rest(game.party);
+
+    switch(point) {
+        case DEBUG_START_MIDWAY_VILLAGE:
+            stand_by(AldenDoor, 0, 1, SOUTH);
+            break;
+        case DEBUG_START_MIDWAY_NORTH_MEADOW:
+            stand_by(MidwayNorthMeadow, 0, 0, SOUTH);
+            break;
+        case DEBUG_START_MIDWAY_WEST_MEADOW:
+            stand_by(MidwayWestMeadow, 0, 0, SOUTH);
+            break;
+        case DEBUG_START_MIDWAY_TOWER:
+            stand_by(WatchtowerDoor, 0, 1, NORTH);
+            break;
+        case DEBUG_START_MIDWAY_QUARRY:
+            stand_by(QuarryHoist, 0, 1, NORTH);
+            break;
+        case DEBUG_START_MIDWAY_ABBEY:
+            stand_by(AbbeyCourt, 0, 0, WEST);
+            break;
+        case DEBUG_START_MIDWAY_STONEHAVEN:
+            stand_by(StonehavenGateSign, 0, 1, WEST);
+            break;
+        case DEBUG_START_MIDWAY_SOUTH_ROAD:
+            stand_by(MidwaySouthRoad, 0, 0, EAST);
+            break;
+        case DEBUG_START_MIDWAY_RIDGE:
+            stand_by(MidwayRidge, 0, 0, EAST);
+            break;
+        case DEBUG_START_MIDWAY_LAKE:
+            stand_by(MidwayLake, 0, 0, WEST);
+            break;
+        case DEBUG_START_MIDWAY_PLATEAU:
+            stand_by(MidwayPlateau, 0, 0, NORTH);
+            break;
+        case DEBUG_START_MIDWAY_VENLOR_ROAD:
+            stand_by(MidwayVenlorRoad, 0, 0, EAST);
+            break;
+        case DEBUG_START_MIDWAY_KEEP_LAWN:
+            stand_by(MidwayKeepLawn, 0, 0, EAST);
+            break;
+        default:
+            stand_by(MidwayHeadland, 0, 0, EAST);
+            break;
+    }
+}
+
 RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
+    if(point >= DEBUG_START_MIDWAY_VILLAGE)
+        return start_midway(point);
     if(point >= DEBUG_START_VENLOR_DOOR && point <= DEBUG_START_PIE)
         return start_madness(point);
     if(point >= DEBUG_START_CROSSING_LANE && point <= DEBUG_START_CROSSING_EDDA) {

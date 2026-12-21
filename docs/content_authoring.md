@@ -288,6 +288,25 @@ every environmental puzzle with pushable objects to these constraints:
   and the corner assist does not slide around it. Leave the cell that a push is
   made from open, so the player can stand square to the object.
 
+### Wilderness encounters
+
+Creatures of the open map (`src/logic/wilderness.h`, §6.3 of the game logic) are authored as
+point objects in the outdoor map's Logic group, named after the spawn, and as polylines in the
+Routes layer for patrols. Pick a kind for the way the traveler should meet it: a **guard** in a
+pass, which cannot be passed without contact; a **wanderer** or **hunter** beside a road or open
+ground, which can be avoided with care; a **patrol** along a road; or a **keen** or **fast hunter**
+near a chest. Keep every site on open, collision-free ground at least three tiles from any
+handler, door or other spawn, and prove each guarded way with the content test's pixel-level ground
+model, never a tile search, because a partial tile is still standable. Raise the danger toward
+Venlor with bigger groups and harder opponents, keep a lone traveler's mandatory fights winnable,
+and simulate any new group with `tools/simulate_balance.py` before keeping it. Each spawn costs
+one saved defeat bit. Every creature in view costs a full party 15,000 to 25,000 cycles a frame
+whether it moves or stands, so keep at most three groups within the 11-by-7 tile view of any
+walkable point (four in light terrain, fewer beside the river), and prove it with a device walk
+with three companions. The strongest groups are Venlor's, of four creatures including the Venlor kin
+(Dire Manticore, Dread Gargoyle, Sentinel, Wraith, and Seer, §6.2 of the game logic); no group elsewhere has more than
+three, and none elsewhere has a kin.
+
 ## Caves and dungeons
 
 Establish why the place exists and what sets it apart. Vary geography,
@@ -421,7 +440,7 @@ Hourglass. These were the items that no quest handed out; The Black Knight, The 
 rest of step 12 now do (Maud, Corin and Hesper), so a start holds them early, and a test of those
 gifts takes them back first (`forget_garrick_things` in `tests/test_story.cpp`). From `tools/simulate_balance.py`
 (Charge and Reach, 30,000 positions, 20 games) this pair wins every time against the honor guard,
-the golem, the veteran, a stone giant, Malrec, the king slime and three hooded cultists, and 15
+the golem, the veteran, a stone giant, Malrec, the king slime, and three manticores, and 15
 times in 20 against two stone giants. Alden alone wins the honor guard 8 times in 20. A quest
 that hires a companion still has two places for them. The hollow mountain's starts put Tamsin and
 Matthias in Garrick's place. The stone guardian's starts above keep their
@@ -449,6 +468,49 @@ the ceiling above the maximum), `--then stone_giant+giant_bat` (a second fight w
 first left it, with the game's recovery and experience) and `--between potion+draught:0` (supplies
 used before each later fight, each with an optional member index); the results are in
 `docs/suggestions.md` §9.
+
+**Midway starts** (each name begins `DEBUG_START_MIDWAY_`) put the traveler at places around the
+map for walking the world, with the main story half told: A Shorter Road is done, the bridge is built,
+the stone guardian has fallen, the Fifth Seal is the tracked quest, and the hollow mountain, the last
+crossing and Venlor are all ahead. Every one has the same full party, from `MIDWAY_PARTY` in
+[`src/logic/debug_start.cpp`](../src/logic/debug_start.cpp): four at level 10 with their perks spent
+(movement rank 2, attack rank 3), 500 G, and ten Potions, five Elixirs, three Revives, five Ethers,
+and two each of the Draught and the Tea. All twelve pieces are different and are the best of their
+slot for the way each member fights:
+
+| Member | Classes | Weapon | Armor | Relic |
+|---|---|---|---|---|
+| Alden | Charge / Reach | Vanguard Lance | Traveler's Boots | Balanced Hourglass |
+| Garrick | Charge / Reach | Cleaver Axe | Iron Mail | Vital Pendant |
+| Matthias | Step / Blast | Sparring Mace | Moonweave Robe | Pack Totem |
+| Tamsin | Vault / Arc | Duelist's Rapier | Guardian Crest | Dawn Pendant |
+
+Garrick is placed without a join panel, and Matthias and Tamsin are placed with the party as in the
+hollow mountain's starts. The traveler has the pieces that quests and chests still hold, so those places show
+their empty text. The wilderness's creatures (§6.3 of the game logic) are out, and the starts are
+at least seven tiles from every one of them, on ground that is open for three tiles around, so that the
+first seconds are quiet.
+
+| Start | Where | Near |
+|---|---|---|
+| `VILLAGE` | Below Alden's door | The village, with the cave road and the north meadow near |
+| `NORTH_MEADOW` | `MidwayNorthMeadow` | The meadow north of the village, wild beasts about |
+| `WEST_MEADOW` | `MidwayWestMeadow` | The open ground by the watchtower road |
+| `TOWER` | Below the watchtower's door | The west's creatures |
+| `QUARRY` | Below the hoist | The far terrace's chest and its hunter |
+| `ABBEY` | The abbey's court | The lowland beasts |
+| `STONEHAVEN` | Below the sign on the road into Stonehaven | The south road and the east road |
+| `SOUTH_ROAD` | `MidwaySouthRoad` | Wolves and goblins on the road west of Stonehaven |
+| `RIDGE` | `MidwayRidge` | The hills in the middle of the map |
+| `LAKE` | `MidwayLake` | The lake's south shore and the chest that a hunter guards |
+| `PLATEAU` | `MidwayPlateau` | The meadow southwest of the plateau, a walk below the ramp that a guard holds up to its chest |
+| `VENLOR_ROAD` | `MidwayVenlorRoad` | The meadow north of the road to Venlor, west of its patrol and toll bridge |
+| `KEEP_LAWN` | `MidwayKeepLawn` | The keep's lawn, with its patrol, gargoyle, and manticores |
+| `HEADLAND` | `MidwayHeadland` | The headland road under the lookout and its chest |
+
+The nine `Midway` positions are point objects of the outdoor map's Logic group, snapped to open ground.
+`midway_starts` in `tests/test_story.cpp` checks each start's place, the party, the gear and that no
+fight begins in 150 frames.
 
 **The Lost Explorer starts** (each name begins `DEBUG_START_`), in story order:
 

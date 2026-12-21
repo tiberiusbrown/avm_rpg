@@ -9,7 +9,11 @@ inline constexpr uint8_t ENEMY_DEFEAT_EXTRA_END = 32;
 // The slots from index 32 up sit at the end of the world flags, after the southern mine's flags.
 inline constexpr uint8_t ENEMY_DEFEAT_LATE_END = 40;
 inline constexpr uint8_t ENEMY_DEFEAT_KEEP_END = 48;
-inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = 65;
+// The wilderness's creatures (src/logic/wilderness.h) are the spawns after the familiar's fight,
+// and their defeat bits follow the world flags in one run.
+inline constexpr uint8_t ENEMY_WILD_FIRST = 65;
+inline constexpr uint8_t ENEMY_DEFEAT_WILD_COUNT = 66;
+inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = ENEMY_WILD_FIRST + ENEMY_DEFEAT_WILD_COUNT;
 
 // A dismissed companion's 16-bit slot keeps their level in bits 0–3, their perk ranks in bits
 // 4–9, and their experience toward the next level in bits 10–15. Zero denotes an empty slot, and
@@ -226,7 +230,9 @@ enum FLAG : uint16_t {
                             // bit of FAMILIAR_SPAWN.
     FLAG_FAMILIAR_ELIZA,    // The traveler left the rat with Eliza, not with Malrec.
     FLAG_FAMILIAR_REPORTED, // Eliza or Malrec has the rat: the quest is complete.
-    FLAG_COUNT
+    // The defeat bits of the wilderness's creatures, spawns ENEMY_WILD_FIRST and up.
+    FLAG_WILD_FIRST,
+    FLAG_COUNT = FLAG_WILD_FIRST + ENEMY_DEFEAT_WILD_COUNT
 };
 
 static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 2 * COMPANION_RECORD_BITS);
@@ -315,6 +321,8 @@ constexpr FLAG enemy_defeated_flag_at(unsigned index) {
         return FLAG_SHIP_CLEAR;
     if(index == FAMILIAR_SPAWN)
         return FLAG_FAMILIAR_CLEAR;
+    if(index >= ENEMY_WILD_FIRST && index < ENEMY_DEFEAT_CAPACITY)
+        return (FLAG)(FLAG_WILD_FIRST + index - ENEMY_WILD_FIRST);
     return FLAG_COUNT;
 }
 

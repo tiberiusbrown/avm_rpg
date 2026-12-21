@@ -447,19 +447,19 @@ template <size_t... I> static void objects_stand_apart(std::index_sequence<I...>
         bool object;
     };
 
-    Site sites[160] = {};
+    Site sites[256] = {};
     unsigned count = 0;
     auto add = [&](NPC_ID id, auto const& locations) {
         bool object = npc_definition(id)->body == NPC_BODY_STATIC;
         for(TilePos at : locations)
             if(at != NO_LOCATION) {
-                CHECK(count < 160);
+                CHECK(count < 256);
                 sites[count++] = {at, object};
             }
     };
     (add((NPC_ID)(I + 1), LocationPolicy<(NPC_ID)(I + 1)>::locations), ...);
     for(unsigned i = 0; i < ENEMY_SPAWN_COUNT; ++i) {
-        CHECK(count < 160);
+        CHECK(count < 256);
         sites[count++] = {AuthoredEnemies::positions[i], false};
     }
     unsigned objects = 0;
@@ -875,6 +875,75 @@ static void wilderness_encounters() {
     CHECK(at_site(enemy_id(QUARRY_BEETLES), quarry));
     stand(beside_camp);
     CHECK(at_site(enemy_id(CAMP_RATS_SPAWN), camp));
+}
+
+// The creatures of the wild (src/logic/wilderness.h) stay hidden until the traveler may cross the
+// river, and those southwest of the landslide until the guardian has fallen. The toll guard holds
+// the bridge to Venlor and stays beaten; the others return at The World Remembers.
+static void wilderness() {
+    using namespace positions;
+    constexpr unsigned first = ENEMY_WILD_FIRST, count = ENEMY_DEFEAT_WILD_COUNT;
+    static_assert(ENEMY_SPAWN_COUNT == first + count);
+    static_assert(enemy_defeated_flag_at(first) == FLAG_WILD_FIRST &&
+                  enemy_defeated_flag_at(first + count - 1) == FLAG_COUNT - 1);
+    constexpr FLAG toll_beaten = enemy_defeated_flag_at(first);
+    constexpr FLAG ghosts_beaten = enemy_defeated_flag_at(first + 3);
+    static_assert(AuthoredEnemies::positions[first].x == TollBridgeGuard.x &&
+                  !AuthoredEnemies::remembers[first]);
+    static_assert(AuthoredEnemies::positions[first + 3].x == NorthShoreGhosts.x &&
+                  AuthoredEnemies::remembers[first + 3]);
+    static_assert(AuthoredEnemies::positions[first + 1].x == VenlorRoadPatrol.x);
+
+    // Every creature has a bit of its own, which no other creature shares.
+    for(unsigned i = first; i < first + count; ++i) {
+        CHECK(enemy_defeated_flag_at(i) >= FLAG_WILD_FIRST &&
+              enemy_defeated_flag_at(i) < FLAG_COUNT);
+        CHECK(AuthoredEnemies::positions[i].area == AREA_OUTDOOR);
+        for(unsigned j = i + 1; j < first + count; ++j)
+            CHECK(enemy_defeated_flag_at(i) != enemy_defeated_flag_at(j));
+    }
+
+    settled_game();
+    for(unsigned i = first; i < first + count; ++i)
+        CHECK(npc_location(enemy_id(i)) == NO_LOCATION);
+
+    debug_start_alone(DEBUG_START_WATCHMAN_BRIDGE);
+    CHECK(game.get_flag(FLAG_TROUBLE_REPORTED) && !game.get_flag(FLAG_STONE_GUARDIAN_DEFEATED));
+    for(unsigned i = first; i < first + count; ++i) {
+        TilePos const site = AuthoredEnemies::positions[i];
+        CHECK(npc_location(enemy_id(i)) == (site.x < 64 && site.y >= 62 ? NO_LOCATION : site));
+    }
+    game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
+    for(unsigned i = first; i < first + count; ++i)
+        CHECK(npc_location(enemy_id(i)) == AuthoredEnemies::positions[i]);
+
+    // The toll guard stands on the bridge; beating it starts no countdown and is never undone.
+    story_stub_reset(BATTLE_VICTORY);
+    fight_beside({AREA_OUTDOOR, (uint8_t)(TollBridgeGuard.x - 1), TollBridgeGuard.y},
+                 &BATTLE_TOLL_BRIDGE_GUARD);
+    CHECK(game.get_flag(toll_beaten) && !game.remember_timer);
+    CHECK(npc_location(enemy_id(first)) == NO_LOCATION);
+
+    // A patrol walks out from its site, and a wanderer beaten comes back after the world remembers.
+    fight_beside({AREA_OUTDOOR, (uint8_t)(NorthShoreGhosts.x + 1), NorthShoreGhosts.y},
+                 &BATTLE_NORTH_SHORE_GHOSTS);
+    CHECK(game.get_flag(ghosts_beaten) && game.remember_timer == REMEMBER_DELAY_FRAMES);
+    CHECK(save_valid());
+    reload();
+    CHECK(game.get_flag(toll_beaten) && game.get_flag(ghosts_beaten));
+    game.remember_timer = 1;
+    CHECK(remember_tick());
+    remember_reset();
+    CHECK(game.get_flag(toll_beaten) && !game.get_flag(ghosts_beaten));
+    CHECK(npc_location(enemy_id(first)) == NO_LOCATION);
+    CHECK(npc_location(enemy_id(first + 3)) == NorthShoreGhosts);
+
+    // Every bit that the creatures own is a defeat, and a save with all of them set is whole.
+    for(unsigned i = first; i < first + count; ++i)
+        game.set_flag(enemy_defeated_flag_at(i));
+    CHECK(save_valid());
+    for(unsigned i = first; i < first + count; ++i)
+        CHECK(npc_location(enemy_id(i)) == NO_LOCATION);
 }
 
 static void world_remembers_debug_start() {
@@ -3724,6 +3793,83 @@ static void veteran_party_starts() {
     }
 }
 
+// The starts around the map, midway through the main story (src/logic/debug_start.cpp): the
+// same full party of four at the top level in twelve distinct pieces, the countryside open, and a
+// place on open ground that no creature reaches in the first seconds.
+static void midway_starts() {
+    using namespace positions;
+
+    struct Start {
+        DEBUG_START_POINT point;
+        TilePos at;
+    };
+
+    auto below = [](TilePos at) { return TilePos{at.area, at.x, (uint8_t)(at.y + 1)}; };
+    Start const STARTS[] = {
+        {DEBUG_START_MIDWAY_VILLAGE, below(AldenDoor)},
+        {DEBUG_START_MIDWAY_NORTH_MEADOW, MidwayNorthMeadow},
+        {DEBUG_START_MIDWAY_WEST_MEADOW, MidwayWestMeadow},
+        {DEBUG_START_MIDWAY_TOWER, below(WatchtowerDoor)},
+        {DEBUG_START_MIDWAY_QUARRY, below(QuarryHoist)},
+        {DEBUG_START_MIDWAY_ABBEY, AbbeyCourt},
+        {DEBUG_START_MIDWAY_STONEHAVEN, below(StonehavenGateSign)},
+        {DEBUG_START_MIDWAY_SOUTH_ROAD, MidwaySouthRoad},
+        {DEBUG_START_MIDWAY_RIDGE, MidwayRidge},
+        {DEBUG_START_MIDWAY_LAKE, MidwayLake},
+        {DEBUG_START_MIDWAY_PLATEAU, MidwayPlateau},
+        {DEBUG_START_MIDWAY_VENLOR_ROAD, MidwayVenlorRoad},
+        {DEBUG_START_MIDWAY_KEEP_LAWN, MidwayKeepLawn},
+        {DEBUG_START_MIDWAY_HEADLAND, MidwayHeadland},
+    };
+    static_assert(DEBUG_START_MIDWAY_HEADLAND - DEBUG_START_MIDWAY_VILLAGE + 1 ==
+                  sizeof(STARTS) / sizeof(*STARTS));
+
+    constexpr NPC_ID IDS[PARTY_CAPACITY] = {NPC_ALDEN, NPC_GARRICK, NPC_MATTHIAS, NPC_TAMSIN};
+    for(Start const& start : STARTS) {
+        story_stub_reset(BATTLE_VICTORY);
+        game_new();
+        debug_start(start.point);
+        update_visible_world(0, false);
+        CHECK(save_valid() && companion_records_valid());
+        CHECK(game.area == start.at.area && game.player.x == start.at.x * TILE &&
+              game.player.y == start.at.y * TILE &&
+              player_terrain_clear(game.player.x, game.player.y));
+
+        // The story is half told: the bridge is built and the seal is next, and the hollow
+        // mountain, the crossing and Venlor are all ahead.
+        CHECK(game.get_flag(FLAG_TROUBLE_REPORTED) && game.get_flag(FLAG_STONE_GUARDIAN_DEFEATED) &&
+              game.get_flag(FLAG_BRIDGE_BUILT) && game.get_flag(FLAG_SEAL_MAP_READ));
+        CHECK(!game.get_flag(FLAG_MINE_STAIR) && !game.get_flag(FLAG_VENLOR_KEY) &&
+              !game.get_flag(FLAG_GIANT_DEFEATED));
+        CHECK(game.selected_quest == QUEST_FIFTH_SEAL);
+
+        // Four at the top level, with the perks that it pays for, in gear that nobody shares.
+        CHECK(game.party.count == PARTY_CAPACITY);
+        for(uint8_t i = 0; i < PARTY_CAPACITY; ++i) {
+            PartyMember const& member = game.party.members[i];
+            CHECK(member.id == IDS[i] && member.level == PARTY_MAX_LEVEL && !member.experience);
+            CHECK(i == 0 ||
+                  !npc_find(member.id)); // A member of the party is not also standing about.
+            CHECK(party_progress_valid(member) && !party_unspent_perks(member));
+            CHECK(party_movement_perk_rank(member) == 2 && party_attack_perk_rank(member) == 3);
+            CHECK(member.hp == party_max_hp(member) && member.ap == party_max_ap(member));
+            CHECK(party_max_hp(member) >= 16 + 2 * (i < 3));
+            for(EQUIPMENT_SLOT slot : {SLOT_WEAPON, SLOT_ARMOR, SLOT_RELIC}) {
+                ITEM_ID const item = equipment_get(member, slot);
+                CHECK(item != ITEM_NONE && equipment_wearer(item) == i);
+            }
+        }
+        CHECK(game.gold >= 500 && game.supplies.quantity[SUPPLY_POTION] >= 10);
+
+        // Nothing is on the traveler's heels: the first seconds pass without a fight.
+        for(unsigned i = 0; i < 150; ++i) {
+            frame();
+            CHECK(!encounter_pending());
+        }
+        CHECK(game.area == start.at.area && save_valid());
+    }
+}
+
 // The debug starts keep Garrick's three things from the unsourced list (src/logic/debug_start.cpp),
 // and the three quests of the gatehouse and the coast are their sources, so a test of the gifts
 // takes them back first.
@@ -4426,7 +4572,7 @@ static void visit_malrec() {
 static void wizards_familiar() {
     using namespace positions;
     TilePos marker{};
-    static_assert(ENEMY_SPAWN_COUNT == FAMILIAR_SPAWN + 1);
+    static_assert(ENEMY_SPAWN_COUNT == FAMILIAR_SPAWN + 1 + ENEMY_DEFEAT_WILD_COUNT);
     static_assert(enemy_defeated_flag_at(FAMILIAR_SPAWN) == FLAG_FAMILIAR_CLEAR);
     static_assert(enemy_id(FAMILIAR_SPAWN) == (NPC_ID)(NPC_ENEMY_FIRST + 64));
 
@@ -8861,6 +9007,7 @@ int main() {
     companion_records();
     stone_guardian();
     wilderness_encounters();
+    wilderness();
     world_remembers_debug_start();
     malrec_ends_remembering();
     lights_out_cave();
@@ -8906,6 +9053,7 @@ int main() {
     guardian_debug_starts();
     mine_debug_start();
     veteran_party_starts();
+    midway_starts();
     black_knight();
     stolen_hour();
     ghost_ship();
