@@ -86,11 +86,12 @@ enum NPC_ID : uint8_t {
     NPC_JEROME,  // The brother who keeps the abbey's workshop, and sells from its table.
     NPC_WILFRID, // Cuthbert's substitute, from the abbey that was sent the knight's invitation.
     // The Black Knight.
-    NPC_MAUD // The newest guard of Stonehaven's gatehouse, who may travel with the traveler.
+    NPC_MAUD, // The newest guard of Stonehaven's gatehouse, who may travel with the traveler.
+    NPC_GRETA // The keeper of Stonehaven's inn.
 };
 // One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
-#define RPG_NPC_ID_LIMIT 67
+#define RPG_NPC_ID_LIMIT 68
 #endif
 inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 

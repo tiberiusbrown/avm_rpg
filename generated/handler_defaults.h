@@ -38,6 +38,8 @@ template <TilePos POS> using Dialog = Tag<POS, STAGE_DIALOG>;
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler abandoned_house_mirror(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler alden_bed(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler apothecary_counter(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler archive_case(Tag<POS, STAGE>) { return {}; }
@@ -133,6 +135,8 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler gate_stone(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler gatehouse_door(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler guest_bed(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler guest_pillow(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -278,6 +282,12 @@ EmptyHandler soles_board(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler stone_rest(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler stonehaven_inn_bed(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler stonehaven_inn_counter(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler stonehaven_inn_taken_bed(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler sunken_beam(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler sunken_blocks(Tag<POS, STAGE>) { return {}; }
@@ -320,6 +330,14 @@ constexpr bool implemented_abandoned_house_mirror() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_abandoned_house_mirror() {
     abandoned_house_mirror(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_alden_bed() {
+    return authored_handler<decltype(alden_bed(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_alden_bed() {
+    alden_bed(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_apothecary_counter() {
@@ -704,6 +722,14 @@ constexpr bool implemented_gatehouse_door() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_gatehouse_door() {
     gatehouse_door(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_guest_bed() {
+    return authored_handler<decltype(guest_bed(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_guest_bed() {
+    guest_bed(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_guest_pillow() {
@@ -1282,6 +1308,30 @@ void dispatch_stone_rest() {
     stone_rest(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_stonehaven_inn_bed() {
+    return authored_handler<decltype(stonehaven_inn_bed(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_stonehaven_inn_bed() {
+    stonehaven_inn_bed(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_stonehaven_inn_counter() {
+    return authored_handler<decltype(stonehaven_inn_counter(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_stonehaven_inn_counter() {
+    stonehaven_inn_counter(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_stonehaven_inn_taken_bed() {
+    return authored_handler<decltype(stonehaven_inn_taken_bed(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_stonehaven_inn_taken_bed() {
+    stonehaven_inn_taken_bed(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_sunken_beam() {
     return authored_handler<decltype(sunken_beam(Tag<POS, STAGE>{}))>;
 }
@@ -1431,6 +1481,9 @@ struct Handler {
     void abandoned_house_mirror() {
         handler_impl::dispatch_abandoned_house_mirror<POS, STAGE>();
     }
+    void alden_bed() {
+        handler_impl::dispatch_alden_bed<POS, STAGE>();
+    }
     void apothecary_counter() {
         handler_impl::dispatch_apothecary_counter<POS, STAGE>();
     }
@@ -1574,6 +1627,9 @@ struct Handler {
     }
     void gatehouse_door() {
         handler_impl::dispatch_gatehouse_door<POS, STAGE>();
+    }
+    void guest_bed() {
+        handler_impl::dispatch_guest_bed<POS, STAGE>();
     }
     void guest_pillow() {
         handler_impl::dispatch_guest_pillow<POS, STAGE>();
@@ -1790,6 +1846,15 @@ struct Handler {
     }
     void stone_rest() {
         handler_impl::dispatch_stone_rest<POS, STAGE>();
+    }
+    void stonehaven_inn_bed() {
+        handler_impl::dispatch_stonehaven_inn_bed<POS, STAGE>();
+    }
+    void stonehaven_inn_counter() {
+        handler_impl::dispatch_stonehaven_inn_counter<POS, STAGE>();
+    }
+    void stonehaven_inn_taken_bed() {
+        handler_impl::dispatch_stonehaven_inn_taken_bed<POS, STAGE>();
     }
     void sunken_beam() {
         handler_impl::dispatch_sunken_beam<POS, STAGE>();

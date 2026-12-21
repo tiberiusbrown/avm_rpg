@@ -1,4 +1,4 @@
-# The village inn
+# Inns and beds
 
 ## offer
 CORWIN: Welcome to the inn, traveler.
@@ -46,3 +46,35 @@ SYSTEM: A Leather Jerkin raises maximum HP by 3. Resting restores HP.
 ODILE: I came to study old writing. One of my books mentions a shrine near this village where people used to study magic.
 
 ODILE: If the writing is still there, you may need a special light to see it.
+
+## own_bed
+SYSTEM?: Your own bed. Sleep until morning?
+
+## own_rested
+ALDEN: Nothing beats my own bed. I feel like myself again.
+
+## guest_bed
+SYSTEM?: A bed is made up for travelers. Sleep until morning?
+
+## greta_offer
+GRETA: Welcome to the Stonehaven inn. Wipe your boots, please.
+
+GRETA?: A room for the night is 10 gold. Would you like one?
+
+## greta_directions
+GRETA: Thank you. Yours is at the far east end of the back hall. Go up the passage and turn right.
+
+## greta_declined
+GRETA: Suit yourself. The fire stays lit either way.
+
+## greta_short
+GRETA: That's not enough for a room. It's 10 gold.
+
+## greta_reserved
+GRETA: Your room's ready. It's at the far east end of the back hall.
+
+## greta_unpaid
+ALDEN: I should pay Greta for a room before I use a bed here.
+
+## greta_taken
+ALDEN: Someone else has this room. I'd better leave their bed alone.

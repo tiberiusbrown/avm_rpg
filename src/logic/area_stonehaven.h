@@ -62,6 +62,8 @@ template <> struct NpcPolicy<NPC_NIM> : AtOneOf<positions::NimBench> {};
 template <> struct NpcPolicy<NPC_ALYS> : AtOneOf<positions::AlysPost> {};
 
 template <> struct NpcPolicy<NPC_ORRIN> : AtOneOf<positions::OrrinDesk> {};
+
+template <> struct NpcPolicy<NPC_GRETA> : AtOneOf<positions::GretaPost> {};
 #endif
 
 // Ulf stands behind the smithy's counter, and turns to whoever speaks.
@@ -70,6 +72,15 @@ template <> struct NpcContent<NPC_ULF> : Keeper<6> {
 
     static void talk() {
         story_talk(NPC_ULF);
+    }
+};
+
+// Greta stands behind the counter of the inn.
+template <> struct NpcContent<NPC_GRETA> : Keeper<14> {
+    static constexpr auto name = F("Greta");
+
+    static void talk() {
+        stonehaven_inn_serve();
     }
 };
 

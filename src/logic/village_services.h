@@ -54,6 +54,10 @@ void workshop_serve();
 void inn_serve();
 // The bed of the free room. A paid room is slept in: the party is healed and must pay again.
 void inn_rest();
+void stonehaven_inn_serve();
+void stonehaven_inn_rest();
+void alden_sleep();
+void guest_sleep();
 // The bed of a room that a guest has.
 void inn_taken_bed_line();
 // The pause of a night's rest, here and elsewhere: the world fades to black, holds, and fades back

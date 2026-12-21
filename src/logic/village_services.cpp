@@ -125,6 +125,54 @@ RPG_NOINLINE void inn_taken_bed_line() {
     dialog::inn::taken();
 }
 
+// Greta lets a room in Stonehaven as Corwin does in the village: the price first, then the bed.
+RPG_NOINLINE void stonehaven_inn_serve() {
+    if(game.get_flag(FLAG_STONEHAVEN_ROOM_RESERVED)) {
+        dialog::inn::greta_reserved();
+        return;
+    }
+    if(!dialog::inn::greta_offer()) {
+        dialog::inn::greta_declined();
+        return;
+    }
+    if(game.gold < INN_ROOM_PRICE) {
+        dialog::inn::greta_short();
+        return;
+    }
+    game.gold -= INN_ROOM_PRICE;
+    game.set_flag(FLAG_STONEHAVEN_ROOM_RESERVED);
+    sfx_play(SFX_PRICE);
+    dialog::inn::greta_directions();
+}
+
+RPG_NOINLINE void stonehaven_inn_rest() {
+    if(!game.get_flag(FLAG_STONEHAVEN_ROOM_RESERVED)) {
+        dialog::inn::greta_unpaid();
+        return;
+    }
+    game.clear_flag(FLAG_STONEHAVEN_ROOM_RESERVED);
+    party_rest(game.party);
+    rest_overnight();
+    dialog::inn::rested();
+}
+
+// Alden's own bed and the abbey's bed for travelers ask first, and cost nothing.
+RPG_NOINLINE void alden_sleep() {
+    if(!dialog::inn::own_bed())
+        return;
+    party_rest(game.party);
+    rest_overnight();
+    dialog::inn::own_rested();
+}
+
+RPG_NOINLINE void guest_sleep() {
+    if(!dialog::inn::guest_bed())
+        return;
+    party_rest(game.party);
+    rest_overnight();
+    dialog::inn::rested();
+}
+
 RPG_NOINLINE void village_talk(NPC_ID id) {
     switch(id) {
         case NPC_ISOLDE:

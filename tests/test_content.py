@@ -627,7 +627,7 @@ for o in m.objects:
 # A decoration lies on open ground, and plays as that ground does.
 assert all(tiles[at(*cell)]["collision"] == 0 for cell in decor)
 assert {o["handler"] for o in interiors.objects if o["handler"]} == {
-    "rat_table", "rat_hall", "rat_wreck",
+    "alden_bed", "rat_table", "rat_hall", "rat_wreck",
     "abandoned_house_mirror", "inn_bed", "inn_counter", "inn_mending_box", "inn_taken_bed",
     "leave_house", "open_chest", "shop_counter", "take_find", "take_passage"}
 # The stone guardian lies across the road south as fallen rock. Its header lists the ground that
@@ -1273,23 +1273,25 @@ for symbol, moves in (("PEW_LEFT", False), ("PEW_RIGHT", False), ("ALTAR_LEFT", 
     assert (house_symbol[symbol] in abbey_animated) == moves, symbol
     assert house[house_symbol[symbol]]["collision"] != 0, symbol
 
-# Stonehaven's twenty-four doors: thirteen open onto the rooms of one shared map (the carriers' hall
+# Stonehaven's twenty-four doors: fourteen open onto the rooms of one shared map (the carriers' hall
 # only once the trader has been heard, the gatehouse and the baker's once the giant is beaten, and
 # the clockmaker's once the hour has stopped), the keep opens onto a map of its own, and the other
-# ten stay locked and only answer. The buildings that serve the traveler have a sign beside the door, and a
+# nine stay locked and only answer. The buildings that serve the traveler have a sign beside the door, and a
 # signpost stands where the old road comes in.
 stonehaven = by_symbol["STONEHAVEN_INTERIORS"]
 keep_map = by_symbol["STONEHAVEN_FORTRESS"]
 assert stonehaven.tileset == "house" and keep_map.tileset == "house"
 STONEHAVEN_BUILDINGS = ("Apothecary", "Archive", "Baker", "CarriersHall", "Clockmaker", "Cooper", "Fisher",
-                        "Gatehouse", "Scholar", "Smithy", "Tollkeeper", "TownHall", "Veteran")
+                        "Gatehouse", "Scholar", "Smithy", "StonehavenInn", "Tollkeeper", "TownHall",
+                        "Veteran")
 STONEHAVEN_GATED = {"CarriersHall": "carriers_hall_door", "Gatehouse": "gatehouse_door",
                     "Baker": "baker_door", "Clockmaker": "clockmaker_door"}
-STONEHAVEN_SIGNED = ("Apothecary", "Archive", "Smithy", "TownHall")
+STONEHAVEN_SIGNED = ("Apothecary", "Archive", "CarriersHall", "Cooper", "Gatehouse", "Scholar", "Smithy",
+                     "StonehavenInn", "Tollkeeper", "TownHall", "Veteran")
 STONEHAVEN_LOCKED = ("Boatwright", "Carter", "Chandler", "Ferryman", "Granary", "Shepherd",
-                     "StonehavenInn", "Undertaker", "Weaver", "Widow")
-# Two of the shut doors carry a notice of their own. The others only say that they are locked.
-STONEHAVEN_NOTICES = {"Ferryman": "ferryman_closed", "StonehavenInn": "stonehaven_inn_closed"}
+                     "Undertaker", "Weaver", "Widow")
+# One of the shut doors carries a notice of its own. The others only say that they are locked.
+STONEHAVEN_NOTICES = {"Ferryman": "ferryman_closed"}
 assert sorted(name[:-4] for name, o in names.items()
               if name.endswith("Exit") and o["area"] == stonehaven.area) == sorted(STONEHAVEN_BUILDINGS)
 assert [name for name, o in names.items() if name.endswith("Exit") and o["area"] == keep_map.area] == ["KeepExit"]
@@ -1385,6 +1387,52 @@ assert alys[0] in {x for x, _ in counter}
 for x, y in counter:
     assert stonehaven.tiles[stonehaven.data[y * stonehaven.width + x]]["symbol"].startswith("COUNTER_"), (x, y)
     assert (x, y + 1) in stonehaven_rooms["Apothecary"], f"the counter cell {(x, y)} cannot be faced"
+
+# The signposts that point the way about Stonehaven and the abbey, and the two abbey doors that a
+# traveler needs a bed or a bandage from, can each be read from open ground.
+for name in ("StonehavenDirectorySign", "AbbeySign", "GuestHouseSign", "ScriptoriumSign", "VeteranSign",
+             "WorkshopSign", "InfirmarySign"):
+    sign = position(name)
+    assert at(*sign) == symbol_index["SIGN"] and names[name]["handler"] == "show_message", name
+    assert any(step in open_abbey for step in adjacent(sign)), f"{name} cannot be read"
+
+# Stonehaven's inn: the keeper behind the counter, and two halls of four rooms each, every room
+# behind an archway of its own with one bed. One bed is the traveler's to rent; the rest only answer.
+inn_cells = stonehaven_rooms["StonehavenInn"]
+inn_symbol = lambda cell: stonehaven.tiles[stonehaven.data[cell[1] * stonehaven.width + cell[0]]]["symbol"]
+greta = position("GretaPost")
+counter = cells_of("StonehavenInnCounter")
+assert names["StonehavenInnCounter"]["handler"] == "stonehaven_inn_counter"
+assert greta in inn_cells and greta[1] == next(iter(counter))[1] - 1 and greta[0] in {x for x, _ in counter}
+for x, y in counter:
+    assert inn_symbol((x, y)).startswith("COUNTER_") and (x, y + 1) in inn_cells, (x, y)
+archways = {cell for cell in cells_of("StonehavenInnRooms") if inn_symbol(cell) == "ARCHWAY"}
+assert len(archways) == 8
+beds = ["StonehavenInnBed"] + [f"StonehavenInnBed{letter}" for letter in "ABCDEFG"]
+assert [names[bed]["handler"] for bed in beds] == ["stonehaven_inn_bed"] + 7 * ["stonehaven_inn_taken_bed"]
+for bed in beds:
+    head, foot = sorted(cells_of(bed), key=lambda cell: cell[1])
+    assert (inn_symbol(head), inn_symbol(foot)) == ("BED_HEAD", "BED_FOOT"), bed
+# No two beds share a room: with the archways shut, each room holds exactly one.
+rooms_of = []
+for x, y in archways:
+    room, queue = {(x, y - 1)}, deque([(x, y - 1)])
+    while queue:
+        for step in adjacent(queue.popleft()):
+            if step in inn_cells and step not in archways and step not in room:
+                room.add(step)
+                queue.append(step)
+    rooms_of.append([bed for bed in beds
+                     if any(step in room for cell in cells_of(bed) for step in adjacent(cell))])
+assert sorted(found for owned in rooms_of for found in owned) == sorted(beds)
+assert all(len(owned) == 1 for owned in rooms_of), rooms_of
+
+# Alden's bed at home, and the abbey guest house's other bed, which is made up for travelers.
+for area_map, bed, handler in ((interiors, "AldenBed", "alden_bed"),
+                               (by_symbol["ABBEY_INTERIORS"], "GuestBed", "guest_bed")):
+    head, foot = sorted(cells_of(bed), key=lambda cell: cell[1])
+    symbols = [area_map.tiles[area_map.data[y * area_map.width + x]]["symbol"] for x, y in (head, foot)]
+    assert symbols == ["BED_HEAD", "BED_FOOT"] and names[bed]["handler"] == handler, bed
 
 keep_animated = {index for index, tile in keep_map.tiles.items() if any(rows is not None for rows in tile["phases"])}
 assert any(value in keep_animated for value in keep_map.data), "the keep is still"

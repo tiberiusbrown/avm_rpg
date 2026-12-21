@@ -45,9 +45,6 @@ Gatehouse. Closed. Travelers see the tollkeeper.
 # ferryman_closed
 Gone to the river. Back when the river is.
 
-# stonehaven_inn_closed
-Inn. No rooms tonight. Try the inn in the village.
-
 # no_answer
 No one answers.
 
@@ -100,7 +97,7 @@ Wake the four seals in the order that the old hand wrote.
 Jory's house.
 
 # stonehaven_gate
-Stonehaven.\nEast bank: Archive.\nSouth of the Keep: Hall and shops.
+Stonehaven.\nInn: southwest of the Keep.\nArchive: east bank.\nHall and shops: south of the Keep.
 
 # archive
 Archive.
@@ -128,3 +125,42 @@ The pedestal is empty.
 
 # mirror_room_plaque
 Light both crystals at once. The blocks move each time you step onto a plate. The dark glass at the near end reflects part of the beam and lets the rest through.
+
+# stonehaven_directory
+North: the Keep and the tollkeeper.\nWest: inn and cooper.\nSouth: smithy, apothecary,\nTown Hall, and Carriers' Hall.\nEast bank: Archive and scholar.\nNorthwest: gatehouse and veteran.
+
+# stonehaven_inn
+Inn. Beds for travelers.
+
+# cooper
+Cooperage.
+
+# scholar
+Scholar's study.
+
+# veteran
+Veteran's lodgings.
+
+# tollkeeper
+Tollkeeper. Travelers report here.
+
+# carriers_hall
+Carriers' Hall.
+
+# gatehouse
+Gatehouse.
+
+# abbey
+The abbey.\nGuest house beds: east.\nChurch: west.\nWorkshop and infirmary: south.
+
+# guest_house
+Guest house. Travelers may sleep here.
+
+# scriptorium
+Scriptorium.
+
+# workshop
+Workshop. Remedies sold within.
+
+# infirmary
+Infirmary.

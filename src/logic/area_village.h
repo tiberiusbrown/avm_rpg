@@ -430,13 +430,26 @@ template <> struct AreaMessages<AREA_OUTDOOR> {
         {positions::TownHallSign, dialog::signs::town_hall()},
         {positions::SmithySign, dialog::signs::smithy()},
         {positions::ApothecarySign, dialog::signs::apothecary()},
+        {positions::StonehavenDirectorySign, dialog::signs::stonehaven_directory()},
+        {positions::StonehavenInnSign, dialog::signs::stonehaven_inn()},
+        {positions::CooperSign, dialog::signs::cooper()},
+        {positions::ScholarSign, dialog::signs::scholar()},
+        {positions::VeteranSign, dialog::signs::veteran()},
+        {positions::TollkeeperSign, dialog::signs::tollkeeper()},
+        {positions::CarriersHallSign, dialog::signs::carriers_hall()},
+        {positions::GatehouseSign, dialog::signs::gatehouse()},
+        // The abbey: the board where the road comes in, and the buildings that serve the traveler.
+        {positions::AbbeySign, dialog::signs::abbey()},
+        {positions::GuestHouseSign, dialog::signs::guest_house()},
+        {positions::ScriptoriumSign, dialog::signs::scriptorium()},
+        {positions::WorkshopSign, dialog::signs::workshop()},
+        {positions::InfirmarySign, dialog::signs::infirmary()},
         {positions::CarterDoor, dialog::signs::locked_door()},
         {positions::ChandlerDoor, dialog::signs::locked_door()},
         {positions::GranaryDoor, dialog::signs::locked_door()},
         {positions::WeaverDoor, dialog::signs::locked_door()},
         {positions::ShepherdDoor, dialog::signs::locked_door()},
         {positions::WidowDoor, dialog::signs::locked_door()},
-        {positions::StonehavenInnDoor, dialog::signs::stonehaven_inn_closed()},
         {positions::BoatwrightDoor, dialog::signs::locked_door()},
         {positions::FerrymanDoor, dialog::signs::ferryman_closed()},
         {positions::UndertakerDoor, dialog::signs::locked_door()},
@@ -534,6 +547,8 @@ inline constexpr HouseLink HOUSE_LINKS[] = {
     {positions::ScholarDoor, positions::ScholarExit, positions::ScholarRoomsRegion},
     {positions::CarriersHallDoor, positions::CarriersHallExit, positions::CarriersHallRoomsRegion},
     {positions::GatehouseDoor, positions::GatehouseExit, positions::GatehouseRoomsRegion},
+    {positions::StonehavenInnDoor, positions::StonehavenInnExit,
+     positions::StonehavenInnRoomsRegion},
     {positions::BakerDoor, positions::BakerExit, positions::BakerRoomsRegion},
     {positions::ClockmakerDoor, positions::ClockmakerExit, positions::ClockmakerRoomsRegion},
     // The keep at the center of Stonehaven, whose insides are a map of their own.
@@ -794,6 +809,28 @@ template <TilePos POS> void inn_bed(Dialog<POS>) {
 template <TilePos POS> void inn_taken_bed(Dialog<POS>) {
     if(player_just_interacted<POS>())
         inn_taken_bed_line();
+}
+
+// Greta's counter in Stonehaven, the bed of the room that she lets, and the other rooms' beds.
+template <TilePos POS> void stonehaven_inn_counter(Dialog<POS>) {
+    if(player_just_interacted<POS>())
+        stonehaven_inn_serve();
+}
+
+template <TilePos POS> void stonehaven_inn_bed(Dialog<POS>) {
+    if(player_just_interacted<POS>())
+        stonehaven_inn_rest();
+}
+
+template <TilePos POS> void stonehaven_inn_taken_bed(Dialog<POS>) {
+    if(player_just_interacted<POS>())
+        dialog::inn::greta_taken();
+}
+
+// Alden's bed at home.
+template <TilePos POS> void alden_bed(Dialog<POS>) {
+    if(player_just_interacted<POS>())
+        alden_sleep();
 }
 
 // Walking onto the exit leaves the house. No button is needed.

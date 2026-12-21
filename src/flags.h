@@ -237,7 +237,8 @@ enum FLAG : uint16_t {
     FLAG_WILD_FIRST,
     // The clues of the Serpent of the Ford, after the wilderness's run so that no saved bit moves.
     FLAG_FORD_FLOAT = FLAG_WILD_FIRST + ENEMY_DEFEAT_WILD_COUNT, // Hamlin's float is found.
-    FLAG_FORD_LOCATED, // Piers has shown where the rod is.
+    FLAG_FORD_LOCATED,             // Piers has shown where the rod is.
+    FLAG_STONEHAVEN_ROOM_RESERVED, // A night is paid for at Greta's inn and not yet slept.
     // The ownership bits of ITEM_LATE_FIRST and the pieces after it, at the end so that no saved
     // bit moves.
     FLAG_ITEM_LATE_FIRST,

@@ -17,8 +17,9 @@ void stuck() {
 namespace abbey {
 
 void oswin() {
-    ::dialog_show(NPC_OSWIN, F("Welcome to the abbey. You're welcome to rest in the gardens if "
-                               "you've come a long way."));
+    ::dialog_show(NPC_OSWIN, F("Welcome to the abbey. If you've come a long way, sleep in our "
+                               "guest house."));
+    ::dialog_show(NPC_OSWIN, F("It's just east of the road in, and a bed is always made up there."));
 }
 
 void perrin() {
@@ -50,11 +51,13 @@ void ambrose() {
 void linus() {
     ::dialog_show(NPC_LINUS, F("I walk this path every day. If you're looking for the church, "
                                "it's just down by the fountain."));
+    ::dialog_show(NPC_LINUS, F("If you're looking for a bed, the guest house is east of here. "
+                               "Travelers sleep there for nothing."));
 }
 
 void benet() {
-    ::dialog_show(NPC_BENET, F("We keep one of these houses for guests. It's usually quiet here "
-                               "after supper."));
+    ::dialog_show(NPC_BENET, F("We keep a house for guests, just north of here by the road. "
+                               "Sleep there whenever you need to."));
 }
 
 void simeon() {
@@ -65,7 +68,7 @@ void simeon() {
 
 void matthias() {
     ::dialog_show(NPC_MATTHIAS, F("Oh, hello. I was just finishing my prayers. Are you here to "
-                                  "rest?"));
+                                  "rest? There's a bed for you in the guest house."));
 }
 
 void odo() {
@@ -1618,6 +1621,48 @@ void odile() {
                                "near this village where people used to study magic."));
     ::dialog_show(NPC_ODILE, F("If the writing is still there, you may need a special light to "
                                "see it."));
+}
+
+bool own_bed() {
+    return ::dialog_ask(NPC_NONE, F("Your own bed. Sleep until morning?"));
+}
+
+void own_rested() {
+    ::dialog_show(NPC_ALDEN, F("Nothing beats my own bed. I feel like myself again."));
+}
+
+bool guest_bed() {
+    return ::dialog_ask(NPC_NONE, F("A bed is made up for travelers. Sleep until morning?"));
+}
+
+bool greta_offer() {
+    ::dialog_show(NPC_GRETA, F("Welcome to the Stonehaven inn. Wipe your boots, please."));
+    return ::dialog_ask(NPC_GRETA, F("A room for the night is 10 gold. Would you like one?"));
+}
+
+void greta_directions() {
+    ::dialog_show(NPC_GRETA, F("Thank you. Yours is at the far east end of the back hall. Go up "
+                               "the passage and turn right."));
+}
+
+void greta_declined() {
+    ::dialog_show(NPC_GRETA, F("Suit yourself. The fire stays lit either way."));
+}
+
+void greta_short() {
+    ::dialog_show(NPC_GRETA, F("That's not enough for a room. It's 10 gold."));
+}
+
+void greta_reserved() {
+    ::dialog_show(NPC_GRETA, F("Your room's ready. It's at the far east end of the back hall."));
+}
+
+void greta_unpaid() {
+    ::dialog_show(NPC_ALDEN, F("I should pay Greta for a room before I use a bed here."));
+}
+
+void greta_taken() {
+    ::dialog_show(NPC_ALDEN, F("Someone else has this room. I'd better leave their bed alone."));
 }
 
 } // namespace inn

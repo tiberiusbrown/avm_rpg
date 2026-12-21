@@ -114,6 +114,7 @@ empty pair between two portraits.
 | 64 `NPC_JEROME` | Brother Jerome | 17 (pair 3) | The same face as Hollis's. Follows actor sprite row 35. |
 | 65 `NPC_WILFRID` | Brother Wilfrid | 17 (pair 1) | The same face as Perrin's. Follows actor sprite row 34. |
 | 66 `NPC_MAUD` | Maud | 18 (pair 2) | Female. Nessa's face and long dark curls under a plain steel helmet: a solid dome with a black ridge, and a rim band across the brow. Follows actor sprite row 43. |
+| 67 `NPC_GRETA` | Greta | 14 (pair 1) | Female. Long medium-brown hair under a white kerchief with black dots, as on actor sprite row 14, which Maren also wears. A portrait of the sheet that had no speaker. |
 
 The brothers of the abbey wear one habit: a rounded hood with a turned hem around the face and
 a cowl over the shoulders. Their faces are fully lit and look kind and good with neutral

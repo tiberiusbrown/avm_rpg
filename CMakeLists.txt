@@ -72,7 +72,7 @@ set(FIXTURE_RULES ${RULES})
 list(REMOVE_ITEM FIXTURE_RULES src/logic/story.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp
     src/quests/trouble_close_to_home.cpp src/quests/missing_watchman.cpp src/quests/clear_the_mine.cpp
     src/quests/lost_explorer.cpp src/quests/cold_iron.cpp src/quests/rubbings.cpp src/quests/fallen_brother.cpp src/quests/beneath_stonehaven.cpp src/quests/fifth_seal.cpp src/quests/shorter_road.cpp src/quests/hollow_mountain.cpp src/quests/last_crossing.cpp src/quests/madness.cpp src/quests/reader_of_marks.cpp src/quests/chains_below.cpp src/quests/hungry_mirror.cpp src/quests/moon_hunt.cpp src/quests/serpent_ford.cpp src/quests/briar_queen.cpp src/quests/bell_of_the_dead.cpp src/quests/black_knight.cpp src/quests/stolen_hour.cpp src/quests/ghost_ship.cpp src/quests/wizards_familiar.cpp src/logic/veteran.cpp generated/npc_routes.cpp)
-set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=75 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
+set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=76 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
     RPG_NPC_CONTENT_HEADER="fixtures/content.h")
 function(fixture_rules name)
     add_library(${name} STATIC ${FIXTURE_RULES} tests/fixtures/routes.cpp)

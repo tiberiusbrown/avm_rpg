@@ -75,7 +75,7 @@ south-facing idle frame (column 6).
 | 11 | female | medium brown, long, straight strands | none | smile; collar and hip marks | Willa (`NPC_WILLA`) |
 | 12 | female | black, long | wide-brimmed hat | none | Isolde (`NPC_ISOLDE`) |
 | 13 | female | dark brown, long, ruffled | none | collar and hip marks | Petra (`NPC_PETRA`) |
-| 14 | female | medium brown, long | polka-dot kerchief | dark waist sash | Maren (`NPC_MAREN`) |
+| 14 | female | medium brown, long | polka-dot kerchief | dark waist sash | Maren (`NPC_MAREN`), Greta (`NPC_GRETA`) |
 | 15 | female | silver-gray, long, centre parting | none | no brows | Odile (`NPC_ODILE`), Edda (`NPC_EDDA`) |
 | 32 | female | dark brown, long, ruffled | white headband | none | Nessa (`NPC_NESSA`) |
 | 33 | male | medium brown, short | wide-brimmed hat | satchel strap | Jory (`NPC_JORY`) |
@@ -267,7 +267,7 @@ Used by Petra (`NPC_PETRA`).
 
 ### Row 14: brown, long, kerchief
 
-Used by Maren (`NPC_MAREN`).
+Used by Maren (`NPC_MAREN`) and Greta (`NPC_GRETA`).
 
 - **Sex:** female.
 - **Hair:** medium brown, long. It is covered on top; the hatched hair shows below

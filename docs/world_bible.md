@@ -162,7 +162,8 @@ burial book that says so. When the knight's honor guard finally arrives, late an
 is beaten, he salutes and leaves, and the bell goes with him. Brother Wilfrid, from the abbey that
 was sent the invitation, comes to apologize and stays to look after the infirmary's beds.
 Jerome keeps the workshop's table, where a lidless cauldron sometimes boils over, and a muddy
-pillow lies on the nearest bed of the guest house, over the clean boots that a guest hid there.
+pillow lies on the nearest bed of the guest house, over the clean boots that a guest hid there. The
+other bed is always made up, and any traveler may sleep in it.
 
 ## Stonehaven
 
@@ -171,11 +172,13 @@ its Keep, a gabled hall in a court ringed by crenellated towers and walls. A riv
 east side of the town, crossed by two bridges, and the road comes in from the northwest. Its streets
 are quiet, with a few townspeople about on the road in from the gate, in the market street and along
 the banks of the river. Most doors are shut: a carter's, a chandler's, a granary, a weaver's,
-a shepherd's, a widow's house, the inn, a boatwright's, a ferryman's, an undertaker's, and the
+a shepherd's, a widow's house, a boatwright's, a ferryman's, an undertaker's, and the
 carriers' hall. Three more open later: the gatehouse and the baker's once the stone giant is beaten,
 and the clockmaker's once the hour has stopped.
 
-Ten buildings stand open from the start. The Archive stands on the east bank, with a long reading table
+Eleven buildings stand open from the start. The inn is the largest of them: Greta keeps it, takes ten
+gold for a night, and lets private rooms off two long halls. Signs at its doors and a signpost on the
+square south of the Keep point a stranger about the town. The Archive stands on the east bank, with a long reading table
 and stone stacks behind it, where Edda the archivist keeps her register, and a locked iron door at the back of them. The Town Hall, south of the
 Keep, is a stone chamber with a council table, and an office above it. The smithy has a forge in its
 fireplace, where Ulf the smith works behind his counter, and the apothecary has herbs hanging over a
@@ -267,6 +270,7 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Dara | A neighbor on the west bank of the river, who knows that the Town Hall has put up a notice. Sends a stranger to Edda. When the armor has been answered, she takes the gate hall from Maud. |
 | Corin | A clockmaker and a neighbor on the east bank, who has seen a drawing of the like in the Archive. Sends a stranger to Edda. Has dealt with a time imp before and knows how to spot a clock hiding a stolen hour. |
 | Maud | The newest guard of the gatehouse, who shows a traveler a shield that a challenger split in two and, once the armor is answered, thanks them with the guard's crest and offers to come along. |
+| Greta | Keeps Stonehaven's inn. Asks a traveler to wipe their boots, and keeps the fire lit whether or not they stay. |
 | Edda | The archivist of Stonehaven, quiet and exact, who keeps the damaged Register of Wards in the Archive. She needs to see exactly how the marks were drawn, so she gives Alden paper and charcoal to copy four of them. Laid against her register, the copies show the same ring broken at the same stroke in each, in a scribe's hand. She sends Alden to the abbey library. |
 | Ulf | The smith of Stonehaven, curt and sparing, who works a forge in his fireplace behind a counter. His iron comes out soft against what crawls up out of the ground, and he asks Alden for cold iron ore, which comes from deep seams that never saw the sun and which the miners of the old quarry set aside. He forges Alden a fang of it, and holds that it is better with someone heading into trouble than hanging on his wall. |
 | Dunn | A trader whose wagon was circled by two wolves on the south road. He shouts his prices at them from the roof, and cannot climb down. He thanks the traveler with ten gold, and keeps the carriers' hall in Stonehaven, where he gives a pack totem to whoever saw a wagon home, and offers to sell road boots for nearly what he paid. |

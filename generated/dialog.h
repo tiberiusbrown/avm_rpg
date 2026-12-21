@@ -1207,6 +1207,16 @@ DIALOG_BEAT void isolde_open();
 DIALOG_BEAT void fenn();
 DIALOG_BEAT void fenn_coat();
 DIALOG_BEAT void odile();
+DIALOG_BEAT bool own_bed();
+DIALOG_BEAT void own_rested();
+DIALOG_BEAT bool guest_bed();
+DIALOG_BEAT bool greta_offer();
+DIALOG_BEAT void greta_directions();
+DIALOG_BEAT void greta_declined();
+DIALOG_BEAT void greta_short();
+DIALOG_BEAT void greta_reserved();
+DIALOG_BEAT void greta_unpaid();
+DIALOG_BEAT void greta_taken();
 
 } // namespace inn
 
@@ -2040,9 +2050,6 @@ DIALOG_BEAT constexpr char const PROGMEM* gatehouse_closed() {
 DIALOG_BEAT constexpr char const PROGMEM* ferryman_closed() {
     return F("Gone to the river. Back when the river is.");
 }
-DIALOG_BEAT constexpr char const PROGMEM* stonehaven_inn_closed() {
-    return F("Inn. No rooms tonight. Try the inn in the village.");
-}
 DIALOG_BEAT constexpr char const PROGMEM* no_answer() {
     return F("No one answers.");
 }
@@ -2099,7 +2106,8 @@ DIALOG_BEAT constexpr char const PROGMEM* jory_home() {
     return F("Jory's house.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* stonehaven_gate() {
-    return F("Stonehaven.\nEast bank: Archive.\nSouth of the Keep: Hall and shops.");
+    return F("Stonehaven.\nInn: southwest of the Keep.\nArchive: east bank.\nHall and shops: south "
+             "of the Keep.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* archive() {
     return F("Archive.");
@@ -2128,6 +2136,47 @@ DIALOG_BEAT constexpr char const PROGMEM* shrine_pedestal_empty() {
 DIALOG_BEAT constexpr char const PROGMEM* mirror_room_plaque() {
     return F("Light both crystals at once. The blocks move each time you step onto a plate. The "
              "dark glass at the near end reflects part of the beam and lets the rest through.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* stonehaven_directory() {
+    return F("North: the Keep and the tollkeeper.\nWest: inn and cooper.\nSouth: smithy, "
+             "apothecary,\nTown Hall, and Carriers' Hall.\nEast bank: Archive and "
+             "scholar.\nNorthwest: gatehouse and veteran.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* stonehaven_inn() {
+    return F("Inn. Beds for travelers.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* cooper() {
+    return F("Cooperage.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* scholar() {
+    return F("Scholar's study.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* veteran() {
+    return F("Veteran's lodgings.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* tollkeeper() {
+    return F("Tollkeeper. Travelers report here.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* carriers_hall() {
+    return F("Carriers' Hall.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* gatehouse() {
+    return F("Gatehouse.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* abbey() {
+    return F("The abbey.\nGuest house beds: east.\nChurch: west.\nWorkshop and infirmary: south.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* guest_house() {
+    return F("Guest house. Travelers may sleep here.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* scriptorium() {
+    return F("Scriptorium.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* workshop() {
+    return F("Workshop. Remedies sold within.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* infirmary() {
+    return F("Infirmary.");
 }
 
 } // namespace signs

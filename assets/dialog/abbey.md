@@ -1,7 +1,9 @@
 # The brothers of the abbey
 
 ## oswin
-OSWIN: Welcome to the abbey. You're welcome to rest in the gardens if you've come a long way.
+OSWIN: Welcome to the abbey. If you've come a long way, sleep in our guest house.
+
+OSWIN: It's just east of the road in, and a bed is always made up there.
 
 ## perrin
 PERRIN: The fountain comes from a spring. The water stays cold even in summer.
@@ -23,8 +25,10 @@ AMBROSE: I look after these graves. We still remember the brothers buried here i
 ## linus
 LINUS: I walk this path every day. If you're looking for the church, it's just down by the fountain.
 
+LINUS: If you're looking for a bed, the guest house is east of here. Travelers sleep there for nothing.
+
 ## benet
-BENET: We keep one of these houses for guests. It's usually quiet here after supper.
+BENET: We keep a house for guests, just north of here by the road. Sleep there whenever you need to.
 
 ## simeon
 SIMEON: I trim the altar candles twice a day so there's always a light in here.
@@ -32,7 +36,7 @@ SIMEON: I trim the altar candles twice a day so there's always a light in here.
 SIMEON: You're welcome to stay and pray if you like.
 
 ## matthias
-MATTHIAS: Oh, hello. I was just finishing my prayers. Are you here to rest?
+MATTHIAS: Oh, hello. I was just finishing my prayers. Are you here to rest? There's a bed for you in the guest house.
 
 ## odo
 ODO: I ring the bell in the morning, at noon, and at dusk. It lets the brothers know when it's time to come in.

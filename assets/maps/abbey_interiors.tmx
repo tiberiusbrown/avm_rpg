@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="115" height="12" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="33">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="115" height="12" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="34">
   <properties>
     <property name="area_id" type="int" value="14" />
     <property name="symbol" type="string" value="ABBEY_INTERIORS" />
@@ -147,5 +147,10 @@
         <property name="handler" value="workshop_counter" />
       </properties>
     </object>
+  <object id="33" name="GuestBed" x="1280" y="48" width="16" height="32">
+   <properties>
+    <property name="handler" value="guest_bed"/>
+   </properties>
+  </object>
 </objectgroup>
 </map>

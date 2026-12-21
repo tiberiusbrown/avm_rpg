@@ -10,6 +10,13 @@ struct MapOperation_abandoned_house_mirror {
         Handler<POS, STAGE>{}.abandoned_house_mirror();
     }
 };
+struct MapOperation_alden_bed {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_alden_bed<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.alden_bed();
+    }
+};
 struct MapOperation_apothecary_counter {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_apothecary_counter<POS, STAGE>();
@@ -344,6 +351,13 @@ struct MapOperation_gatehouse_door {
         handler_impl::implemented_gatehouse_door<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.gatehouse_door();
+    }
+};
+struct MapOperation_guest_bed {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_guest_bed<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.guest_bed();
     }
 };
 struct MapOperation_guest_pillow {
@@ -850,6 +864,27 @@ struct MapOperation_stone_rest {
         Handler<POS, STAGE>{}.stone_rest();
     }
 };
+struct MapOperation_stonehaven_inn_bed {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_stonehaven_inn_bed<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.stonehaven_inn_bed();
+    }
+};
+struct MapOperation_stonehaven_inn_counter {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_stonehaven_inn_counter<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.stonehaven_inn_counter();
+    }
+};
+struct MapOperation_stonehaven_inn_taken_bed {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_stonehaven_inn_taken_bed<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.stonehaven_inn_taken_bed();
+    }
+};
 struct MapOperation_sunken_beam {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_sunken_beam<POS, STAGE>();
@@ -980,6 +1015,7 @@ template <> struct MapHandlers<1> {
     using type = TypeList<
     MapSite<positions::AbandonedHouseDoor, MapOperation_enter_house>,
     MapSite<positions::AbandonedHouseSign, MapOperation_show_message>,
+    MapSite<positions::AbbeySign, MapOperation_show_message>,
     MapSite<positions::AldenDoor, MapOperation_enter_house>,
     MapSite<positions::AldenSign, MapOperation_show_message>,
     MapSite<positions::ApothecaryDoor, MapOperation_enter_house>,
@@ -1005,11 +1041,13 @@ template <> struct MapHandlers<1> {
     MapSite<positions::CampPot, MapOperation_take_find>,
     MapSite<positions::CampRemains, MapOperation_camp_trail>,
     MapSite<positions::CarriersHallDoor, MapOperation_carriers_hall_door>,
+    MapSite<positions::CarriersHallSign, MapOperation_show_message>,
     MapSite<positions::CarterDoor, MapOperation_show_message>,
     MapSite<positions::ChandlerDoor, MapOperation_show_message>,
     MapSite<positions::ChurchDoor, MapOperation_enter_house>,
     MapSite<positions::ClockmakerDoor, MapOperation_clockmaker_door>,
     MapSite<positions::CooperDoor, MapOperation_enter_house>,
+    MapSite<positions::CooperSign, MapOperation_show_message>,
     MapSite<positions::CrystalCaveEntrance, MapOperation_take_passage>,
     MapSite<positions::DormitoryDoor, MapOperation_enter_house>,
     MapSite<positions::EastMark, MapOperation_decor_scorch_north_west>,
@@ -1024,12 +1062,15 @@ template <> struct MapHandlers<1> {
     MapSite<positions::GarrickDoor, MapOperation_garrick_door>,
     MapSite<positions::GarrickSign, MapOperation_show_message>,
     MapSite<positions::GatehouseDoor, MapOperation_gatehouse_door>,
+    MapSite<positions::GatehouseSign, MapOperation_show_message>,
     MapSite<positions::GranaryDoor, MapOperation_show_message>,
     MapSite<positions::GuestHouseDoor, MapOperation_enter_house>,
+    MapSite<positions::GuestHouseSign, MapOperation_show_message>,
     MapSite<positions::HollowLogEast, MapOperation_take_find>,
     MapSite<positions::HollowLogWest, MapOperation_take_find>,
     MapSite<positions::HutDoor, MapOperation_enter_house>,
     MapSite<positions::InfirmaryDoor, MapOperation_enter_house>,
+    MapSite<positions::InfirmarySign, MapOperation_show_message>,
     MapSite<positions::InnDoor, MapOperation_enter_house>,
     MapSite<positions::InnSign, MapOperation_show_message>,
     MapSite<positions::JoryDoor, MapOperation_enter_house>,
@@ -1112,7 +1153,9 @@ template <> struct MapHandlers<1> {
     MapSite<positions::RunicCaveEntrance, MapOperation_take_passage>,
     MapSite<positions::RunnerLever, MapOperation_bridge_work>,
     MapSite<positions::ScholarDoor, MapOperation_enter_house>,
+    MapSite<positions::ScholarSign, MapOperation_show_message>,
     MapSite<positions::ScriptoriumDoor, MapOperation_enter_house>,
+    MapSite<positions::ScriptoriumSign, MapOperation_show_message>,
     MapSite<positions::ShepherdDoor, MapOperation_show_message>,
     MapSite<positions::ShipCompass, MapOperation_take_find>,
     MapSite<positions::ShopDoor, MapOperation_enter_house>,
@@ -1131,10 +1174,13 @@ template <> struct MapHandlers<1> {
     MapSite<positions::SouthmostRoadForkSign, MapOperation_show_message>,
     MapSite<positions::StackLeft, MapOperation_bridge_work>,
     MapSite<positions::StackRight, MapOperation_bridge_work>,
+    MapSite<positions::StonehavenDirectorySign, MapOperation_show_message>,
     MapSite<positions::StonehavenGateSign, MapOperation_show_message>,
-    MapSite<positions::StonehavenInnDoor, MapOperation_show_message>,
+    MapSite<positions::StonehavenInnDoor, MapOperation_enter_house>,
+    MapSite<positions::StonehavenInnSign, MapOperation_show_message>,
     MapSite<positions::SunkenHallEntrance, MapOperation_sunken_hall_entrance>,
     MapSite<positions::TollkeeperDoor, MapOperation_enter_house>,
+    MapSite<positions::TollkeeperSign, MapOperation_show_message>,
     MapSite<positions::TownHallDoor, MapOperation_enter_house>,
     MapSite<positions::TownHallSign, MapOperation_show_message>,
     MapSite<positions::UndertakerDoor, MapOperation_show_message>,
@@ -1142,6 +1188,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::VenlorForkSign, MapOperation_show_message>,
     MapSite<positions::VenlorNotice, MapOperation_venlor_notice>,
     MapSite<positions::VeteranDoor, MapOperation_enter_house>,
+    MapSite<positions::VeteranSign, MapOperation_show_message>,
     MapSite<positions::VillageForkSign, MapOperation_bridge_work>,
     MapSite<positions::WatchtowerDoor, MapOperation_enter_house>,
     MapSite<positions::WatchtowerSign, MapOperation_show_message>,
@@ -1151,6 +1198,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::WindlassTop, MapOperation_bridge_work>,
     MapSite<positions::WorkBell, MapOperation_bridge_work>,
     MapSite<positions::WorkshopDoor, MapOperation_enter_house>,
+    MapSite<positions::WorkshopSign, MapOperation_show_message>,
     MapSite<GENERATED_TILE_1_70_0, MapOperation_decor_wheel_rut>,
     MapSite<GENERATED_TILE_1_76_0, MapOperation_decor_scorch_north_east>,
     MapSite<GENERATED_TILE_1_77_0, MapOperation_decor_scorch_south_west>,
@@ -1181,6 +1229,8 @@ template <> struct MapHandlers<2> {
     MapSite<positions::AbandonedHouseExit, MapOperation_leave_house>,
     MapSite<positions::AbandonedHouseMirror, MapOperation_abandoned_house_mirror>,
     MapSite<positions::AbandonedHouseTrapdoor, MapOperation_take_passage>,
+    MapSite<positions::AldenBedRegion.tile_at(0, 0), MapOperation_alden_bed>,
+    MapSite<positions::AldenBedRegion.tile_at(0, 1), MapOperation_alden_bed>,
     MapSite<positions::AldenExit, MapOperation_leave_house>,
     MapSite<positions::ElizaExit, MapOperation_leave_house>,
     MapSite<positions::ElizaTable, MapOperation_rat_table>,
@@ -2107,6 +2157,8 @@ template <> struct MapHandlers<14> {
     MapSite<positions::ChurchExit, MapOperation_leave_house>,
     MapSite<positions::DormitoryExit, MapOperation_leave_house>,
     MapSite<positions::DormitoryStair, MapOperation_dormitory_stair>,
+    MapSite<positions::GuestBedRegion.tile_at(0, 0), MapOperation_guest_bed>,
+    MapSite<positions::GuestBedRegion.tile_at(0, 1), MapOperation_guest_bed>,
     MapSite<positions::GuestHouseExit, MapOperation_leave_house>,
     MapSite<positions::GuestPillow, MapOperation_guest_pillow>,
     MapSite<positions::InfirmaryExit, MapOperation_leave_house>,
@@ -2146,6 +2198,27 @@ template <> struct MapHandlers<15> {
     MapSite<positions::GatehouseExit, MapOperation_leave_house>,
     MapSite<positions::ScholarExit, MapOperation_leave_house>,
     MapSite<positions::SmithyExit, MapOperation_leave_house>,
+    MapSite<positions::StonehavenInnBedRegion.tile_at(0, 0), MapOperation_stonehaven_inn_bed>,
+    MapSite<positions::StonehavenInnBedRegion.tile_at(0, 1), MapOperation_stonehaven_inn_bed>,
+    MapSite<positions::StonehavenInnBedARegion.tile_at(0, 0), MapOperation_stonehaven_inn_taken_bed>,
+    MapSite<positions::StonehavenInnBedARegion.tile_at(0, 1), MapOperation_stonehaven_inn_taken_bed>,
+    MapSite<positions::StonehavenInnBedBRegion.tile_at(0, 0), MapOperation_stonehaven_inn_taken_bed>,
+    MapSite<positions::StonehavenInnBedBRegion.tile_at(0, 1), MapOperation_stonehaven_inn_taken_bed>,
+    MapSite<positions::StonehavenInnBedCRegion.tile_at(0, 0), MapOperation_stonehaven_inn_taken_bed>,
+    MapSite<positions::StonehavenInnBedCRegion.tile_at(0, 1), MapOperation_stonehaven_inn_taken_bed>,
+    MapSite<positions::StonehavenInnBedDRegion.tile_at(0, 0), MapOperation_stonehaven_inn_taken_bed>,
+    MapSite<positions::StonehavenInnBedDRegion.tile_at(0, 1), MapOperation_stonehaven_inn_taken_bed>,
+    MapSite<positions::StonehavenInnBedERegion.tile_at(0, 0), MapOperation_stonehaven_inn_taken_bed>,
+    MapSite<positions::StonehavenInnBedERegion.tile_at(0, 1), MapOperation_stonehaven_inn_taken_bed>,
+    MapSite<positions::StonehavenInnBedFRegion.tile_at(0, 0), MapOperation_stonehaven_inn_taken_bed>,
+    MapSite<positions::StonehavenInnBedFRegion.tile_at(0, 1), MapOperation_stonehaven_inn_taken_bed>,
+    MapSite<positions::StonehavenInnBedGRegion.tile_at(0, 0), MapOperation_stonehaven_inn_taken_bed>,
+    MapSite<positions::StonehavenInnBedGRegion.tile_at(0, 1), MapOperation_stonehaven_inn_taken_bed>,
+    MapSite<positions::StonehavenInnCounterRegion.tile_at(0, 0), MapOperation_stonehaven_inn_counter>,
+    MapSite<positions::StonehavenInnCounterRegion.tile_at(1, 0), MapOperation_stonehaven_inn_counter>,
+    MapSite<positions::StonehavenInnCounterRegion.tile_at(2, 0), MapOperation_stonehaven_inn_counter>,
+    MapSite<positions::StonehavenInnCounterRegion.tile_at(3, 0), MapOperation_stonehaven_inn_counter>,
+    MapSite<positions::StonehavenInnExit, MapOperation_leave_house>,
     MapSite<positions::TollkeeperExit, MapOperation_leave_house>,
     MapSite<positions::TownHallExit, MapOperation_leave_house>,
     MapSite<positions::TownHallNotice, MapOperation_read_town_notice>,

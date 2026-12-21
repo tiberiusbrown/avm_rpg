@@ -197,6 +197,12 @@ template <TilePos POS> void guest_pillow(Dialog<POS>) {
     }
 }
 
+// The other bed of the guest house is made up for travelers.
+template <TilePos POS> void guest_bed(Dialog<POS>) {
+    if(player_just_interacted<POS>())
+        guest_sleep();
+}
+
 // A parcel lies on the workshop bench, left for the next dry traveler.
 template <> struct FindReward<positions::WorkshopBench> : ItemFind<ITEM_FIELD_ROBE> {
     static constexpr auto MESSAGE = dialog::finds::field_robe_found();

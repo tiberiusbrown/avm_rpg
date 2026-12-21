@@ -2238,6 +2238,107 @@ static void inn() {
     CHECK(save_valid());
 }
 
+static bool party_is_rested() {
+    for(uint8_t i = 0; i < game.party.count; ++i) {
+        PartyMember const& member = game.party.members[i];
+        if(member.hp != party_max_hp(member) || member.ap != party_max_ap(member))
+            return false;
+    }
+    return true;
+}
+
+// Stonehaven's inn lets a room down its back hall, paid at the counter before the night.
+static void stonehaven_inn() {
+    settled_game();
+    CHECK(party_add(party_new_member(NPC_TILDA, MOVEMENT_LEAP, ATTACK_SHOOT)));
+    constexpr TileRegion counter = positions::StonehavenInnCounterRegion;
+    constexpr TilePos lobby{counter.origin.area, positions::GretaPost.x,
+                            (uint8_t)(counter.origin.y + 1)};
+    constexpr TilePos bed = positions::StonehavenInnBedRegion.tile_at(0, 1);
+    constexpr TilePos beside{bed.area, (uint8_t)(bed.x - 1), bed.y};
+
+    // Too little gold lets no room, and a bed does nothing for a traveler who has not paid.
+    answer_yes = true;
+    game.gold = INN_ROOM_PRICE - 1;
+    press_from(lobby, NORTH);
+    CHECK(spoke(dialog::inn::greta_offer, dialog::inn::greta_short));
+    quiet_frames(1);
+    CHECK(npc_find(NPC_GRETA));
+    game.party.members[0].hp = 1;
+    game.party.members[1].hp = 0;
+    press_from(beside, EAST);
+    CHECK(spoke(dialog::inn::greta_unpaid) && game.party.members[0].hp == 1);
+
+    // The other seven rooms have their guests' beds.
+    struct Taken {
+        TileRegion bed;
+        DIRECTION facing;
+    };
+
+    constexpr Taken TAKEN[] = {
+        {positions::StonehavenInnBedARegion, WEST}, {positions::StonehavenInnBedBRegion, WEST},
+        {positions::StonehavenInnBedCRegion, EAST}, {positions::StonehavenInnBedDRegion, WEST},
+        {positions::StonehavenInnBedERegion, EAST}, {positions::StonehavenInnBedFRegion, WEST},
+        {positions::StonehavenInnBedGRegion, EAST}};
+    for(Taken const& taken : TAKEN) {
+        TilePos const foot = taken.bed.tile_at(0, 1);
+        press_from({foot.area, (uint8_t)(taken.facing == WEST ? foot.x + 1 : foot.x - 1), foot.y},
+                   taken.facing);
+        CHECK(spoke(dialog::inn::greta_taken) && game.party.members[1].hp == 0);
+    }
+
+    // Paying reserves the room once, and the save keeps it until the night is slept.
+    game.gold = 2 * INN_ROOM_PRICE;
+    press_from(lobby, NORTH);
+    CHECK(spoke(dialog::inn::greta_offer, dialog::inn::greta_directions));
+    press_from(lobby, NORTH);
+    CHECK(spoke(dialog::inn::greta_reserved) && game.gold == INN_ROOM_PRICE);
+    Game saved = game;
+    game_new();
+    game = saved;
+    reload();
+    CHECK(game.get_flag(FLAG_STONEHAVEN_ROOM_RESERVED));
+    press_from(beside, EAST);
+    CHECK(spoke(dialog::inn::rested) && !game.get_flag(FLAG_STONEHAVEN_ROOM_RESERVED));
+    CHECK(party_is_rested() && save_valid());
+}
+
+// Alden's own bed and the abbey's bed for travelers ask first, and cost nothing.
+static void free_beds() {
+    settled_game();
+    // Eliza has had her say already, so that she does not call at Alden's home.
+    quest_start(QUEST_GIANT_RAT);
+
+    struct Bed {
+        TilePos from;
+        DIRECTION facing;
+        bool (*question)();
+        void (*after)();
+    };
+
+    // Alden's is faced from beside its foot, and the guest bed from below, past the table.
+    constexpr TilePos alden = positions::AldenBedRegion.tile_at(0, 1),
+                      guest = positions::GuestBedRegion.tile_at(0, 1);
+    Bed const BEDS[] = {{{alden.area, (uint8_t)(alden.x + 1), alden.y},
+                         WEST,
+                         dialog::inn::own_bed,
+                         dialog::inn::own_rested},
+                        {{guest.area, guest.x, (uint8_t)(guest.y + 1)},
+                         NORTH,
+                         dialog::inn::guest_bed,
+                         dialog::inn::rested}};
+    for(Bed const& bed : BEDS) {
+        game.party.members[0].hp = 1;
+        answer_yes = false;
+        press_from(bed.from, bed.facing);
+        CHECK(spoke(bed.question) && game.party.members[0].hp == 1);
+        answer_yes = true;
+        press_from(bed.from, bed.facing);
+        CHECK(spoke(bed.question, bed.after));
+        CHECK(party_is_rested() && save_valid());
+    }
+}
+
 // Holds a direction until the player leaves the area, as a passage takes them.
 static void walk_out(uint8_t button) {
     uint8_t const from = game.area;
@@ -4907,14 +5008,13 @@ static void signs() {
         {positions::BarnSign, "A storehouse."},
         {positions::BramDoor, "The door is locked."},
         {positions::GarrickDoor, "No one answers."},
-        // Stonehaven: six of the shut doors have a notice, and the rest only say that they are
+        // Stonehaven: five of the shut doors have a notice, and the rest only say that they are
         // locked.
         {positions::BakerDoor, dialog::signs::baker_closed()},
         {positions::ClockmakerDoor, "Back in an hour."},
         {positions::CarriersHallDoor, "Carriers' Hall. No parcels today."},
         {positions::GatehouseDoor, "Gatehouse. Closed."},
         {positions::FerrymanDoor, "Gone to the river."},
-        {positions::StonehavenInnDoor, "Inn. No rooms tonight."},
         {positions::CarterDoor, "The door is locked."},
         {positions::UndertakerDoor, "The door is locked."},
     };
@@ -9080,6 +9180,8 @@ int main() {
     brothers_indoors();
     shop();
     inn();
+    stonehaven_inn();
+    free_beds();
     roadside_discoveries();
     inscription_shrine();
     barn_cellar();
