@@ -87,6 +87,7 @@ constexpr char const* ITEM_NAMES[] = {
     "dawn_pendant", "vital_pendant", "balanced_hourglass",
     "lunar_dial", "siphon_tooth", "ram_horn",
     "pack_totem", "hermits_coin", "hearth_ember",
+    "scarecrows_coat", "tricksters_hat", "poachers_cloak",
 };
 static_assert(sizeof(ITEM_NAMES) / sizeof(*ITEM_NAMES) == ITEM_DEFINED_COUNT, "name every item");
 

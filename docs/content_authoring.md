@@ -514,6 +514,17 @@ first seconds are quiet.
 | `KEEP_LAWN` | `MidwayKeepLawn` | The keep's lawn, with its patrol, gargoyle, and manticores |
 | `HEADLAND` | `MidwayHeadland` | The headland road under the lookout and its chest |
 
+**Item trial starts** try the three pieces that the world does not give out yet (§4.1 of the game
+logic). Each has the midway party with one piece on Alden, and a battle with a band of four on the
+river's south bank (`ITEM_TRIAL_SPAWN`: a dread gargoyle, a gargoyle, a manticore and a skeleton)
+begins as soon as the world appears.
+
+| Start | Alden wears | To try it |
+|---|---|---|
+| `DEBUG_START_SCARECROWS_COAT` | Scarecrow's Coat, at 2 HP | Accept the formation and let Alden take a hit, or move him twice |
+| `DEBUG_START_TRICKSTERS_HAT` | Trickster's Hat | Select Alden and confirm on any friend or foe |
+| `DEBUG_START_POACHERS_CLOAK` | Poacher's Cloak | In formation, select Alden and place him anywhere |
+
 The nine `Midway` positions are point objects of the outdoor map's Logic group, snapped to open ground.
 `midway_starts` in `tests/test_story.cpp` checks each start's place, the party, the gear and that no
 fight begins in 150 frames.

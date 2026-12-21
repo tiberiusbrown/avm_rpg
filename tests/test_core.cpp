@@ -692,7 +692,10 @@ static void permanent_perks() {
 
 static void equipment_operations() {
     static_assert(equipment_flag(ITEM_FIRSTSTRIKE_SWORD) == FLAG_ITEM_FIRST);
-    static_assert(equipment_flag(ITEM_DEFINED_COUNT - 1) == FLAG_ITEM_END - 1);
+    // Pieces from ITEM_LATE_FIRST keep their bits at the end, so that no saved bit moves.
+    static_assert(equipment_flag(ITEM_LATE_FIRST - 1) == FLAG_ITEM_END - 1);
+    static_assert(equipment_flag(ITEM_LATE_FIRST) == FLAG_ITEM_LATE_FIRST);
+    static_assert(equipment_flag(ITEM_DEFINED_COUNT - 1) == FLAG_COUNT - 1);
     static_assert(equipment_flag(ITEM_NONE) == FLAG_COUNT);
     static_assert(equipment_flag(ITEM_DEFINED_COUNT) == FLAG_COUNT);
 
@@ -701,7 +704,9 @@ static void equipment_operations() {
         auto item = (ITEM_ID)id;
         CHECK(!equipment_owned(item));
         CHECK(equipment_decode(equipment_encode(item)) == item);
-        CHECK(equipment_flag(id) == FLAG_ITEM_FIRST + id);
+        CHECK(equipment_flag(id) == (id < ITEM_LATE_FIRST
+                                         ? FLAG_ITEM_FIRST + id
+                                         : FLAG_ITEM_LATE_FIRST + id - ITEM_LATE_FIRST));
     }
     CHECK(party_add(party_new_member(NPC_ARCHER, MOVEMENT_STEP, ATTACK_SHOOT)));
     CHECK(!equipment_equip(0, ITEM_FIRSTSTRIKE_SWORD));

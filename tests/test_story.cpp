@@ -3870,6 +3870,42 @@ static void midway_starts() {
     }
 }
 
+// The starts that try a piece which the world does not give out yet: the midway party with the
+// piece on Alden, and a battle that begins with the first frame of the world.
+static void item_trial_starts() {
+    using namespace positions;
+
+    struct Trial {
+        DEBUG_START_POINT point;
+        EQUIPMENT_SLOT slot;
+        ITEM_ID item;
+    };
+
+    Trial const TRIALS[] = {
+        {DEBUG_START_SCARECROWS_COAT, SLOT_ARMOR, ITEM_SCARECROWS_COAT},
+        {DEBUG_START_TRICKSTERS_HAT, SLOT_RELIC, ITEM_TRICKSTERS_HAT},
+        {DEBUG_START_POACHERS_CLOAK, SLOT_ARMOR, ITEM_POACHERS_CLOAK},
+    };
+    for(Trial const& trial : TRIALS) {
+        story_stub_reset(BATTLE_VICTORY);
+        game_new();
+        debug_start(trial.point);
+        update_visible_world(0, false);
+        CHECK(save_valid() && companion_records_valid());
+        CHECK(game.party.count == PARTY_CAPACITY &&
+              player_terrain_clear(game.player.x, game.player.y));
+        PartyMember const& alden = game.party.members[0];
+        CHECK(equipment_get(alden, trial.slot) == trial.item && equipment_wearer(trial.item) == 0);
+        CHECK(alden.hp == (trial.point == DEBUG_START_SCARECROWS_COAT ? 2 : party_max_hp(alden)));
+
+        CHECK(encounter_pending() && !story_stub_battles());
+        unsigned const logged = story_stub_count();
+        CHECK(encounter_run() == PLAY_CONTINUE && story_stub_battles() == 1);
+        CHECK(story_stub_event(logged).encounter == &BATTLE_SOUTH_BANK_GARGOYLES);
+        CHECK(save_valid());
+    }
+}
+
 // The debug starts keep Garrick's three things from the unsourced list (src/logic/debug_start.cpp),
 // and the three quests of the gatehouse and the coast are their sources, so a test of the gifts
 // takes them back first.
@@ -8789,13 +8825,16 @@ static void malrecs_madness() {
 // others stand at the report. Then the traveler goes round the world once and takes each piece
 // where it is, by the means that a player has (a look at a chest or a find, a word with a giver, a
 // yes to a price), and the sixty-four are owned, each taken exactly where it was expected and no
-// other way. The gold is what the story and the reports pay, and no battle's. `join` is the
+// other way. The pieces from ITEM_LATE_FIRST are not placed in the world yet, so nothing may give
+// one. The gold is what the story and the reports pay, and no battle's. `join` is the
 // traveler's answer to every offer of a place in the party and to every price along the way; the
 // prices are asked again at the end with a yes, so a refusal on the way costs nothing.
 static uint64_t owned_pieces() {
-    static_assert(ITEM_DEFINED_COUNT == 64);
+    static_assert(ITEM_LATE_FIRST == 64);
+    for(unsigned i = ITEM_LATE_FIRST; i < ITEM_DEFINED_COUNT; ++i)
+        CHECK(!equipment_owned((ITEM_ID)i));
     uint64_t pieces = 0;
-    for(unsigned i = 0; i < ITEM_DEFINED_COUNT; ++i)
+    for(unsigned i = 0; i < ITEM_LATE_FIRST; ++i)
         if(equipment_owned((ITEM_ID)i))
             pieces |= 1ull << i;
     return pieces;
@@ -9079,6 +9118,7 @@ int main() {
     mine_debug_start();
     veteran_party_starts();
     midway_starts();
+    item_trial_starts();
     black_knight();
     stolen_hour();
     ghost_ship();

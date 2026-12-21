@@ -86,9 +86,10 @@ static constexpr uint8_t ATTACK_BANNER_HEIGHT = 10;
 RPG_NOINLINE static void prepare_attack_banner(BattleScreen& screen) {
     auto const& state = screen.state;
     auto actor = battle_unit_name(state.units[screen.actor]);
-    if(screen.choice == BATTLE_NORMAL) {
+    if(screen.choice == BATTLE_NORMAL || screen.choice == BATTLE_SWAP) {
         auto victim = battle_unit_name(state.units[screen.victim]);
-        snprintf_P(screen.attack_banner, sizeof(screen.attack_banner), F("%S attacks %S!"),
+        snprintf_P(screen.attack_banner, sizeof(screen.attack_banner),
+                   screen.choice == BATTLE_SWAP ? F("%S swaps with %S!") : F("%S attacks %S!"),
                    actor, victim);
     } else {
         auto ability = party_special_name(screen.attack, screen.choice == BATTLE_SIGNATURE);
@@ -199,8 +200,9 @@ static uint8_t wait_frame_presses() {
     return pressed;
 }
 
-// An attack marker: four black-outlined white brackets at the corners of an enemy's tile. The
-// middle of the tile stays transparent, so the enemy shows through.
+// A target marker: four black-outlined white brackets at the corners of the tile of a unit that can
+// be chosen, to attack it or to swap with it. The middle of the tile stays transparent, so the unit
+// shows through.
 static void draw_attack_mark(int16_t x, int16_t y, uint8_t phase) {
     avm_draw_plus_mask(x, y, battle_target_frame(BATTLE_TARGET_ATTACK, phase));
 }
@@ -387,12 +389,14 @@ RPG_NOINLINE static void draw_board(BattleScreen const& screen, uint8_t selected
     // The destination markers come last, over the actors. They take the cursor's phase, so every
     // marker pulses with the cursor, and none keeps a clock of its own. They come from the same
     // enumeration the rules use, so any legal cell on the board can carry one: attacks lead the
-    // list and get brackets, and the moves after them get diamonds.
+    // list and get brackets, and the moves after them get diamonds. Every unit that the Trickster's
+    // Hat can trade places with is a target too, friend or foe, and gets the same brackets.
     // The list goes in the shared scratch, which is idle while the screen draws.
     uint8_t* actions = battle_action_scratch;
     uint8_t attacks = 0;
     uint8_t count = battle_unit_actions(state, selected, actions, attacks);
     uint8_t phase = screen.cursor.phase;
+    uint8_t swaps = selected != BATTLE_NO_UNIT ? battle_swap_targets(state, selected) : 0;
     avm_set_sprite(BATTLE_TARGET_SPRITES);
     for(uint8_t i = 0; i < count; ++i) {
         uint8_t cell = battle_unpack(actions[i]).destination;
@@ -401,6 +405,9 @@ RPG_NOINLINE static void draw_board(BattleScreen const& screen, uint8_t selected
         else
             draw_move_mark(cell_x(cell), cell_y(cell), phase);
     }
+    for(uint8_t i = 0; swaps; ++i, swaps >>= 1)
+        if(swaps & 1)
+            draw_attack_mark(cell_x(state.units[i].cell), cell_y(state.units[i].cell), phase);
 }
 
 void render_battle(BattleScreen const& screen) {
@@ -438,14 +445,28 @@ static constexpr uint8_t PROGMEM FORMATION_MARKER[] = {
     0x20, 0x7c, 0x38, 0x7c, 0x00, 0x7c, 0x00, 0x00,
 };
 
+// The markers show where the selected unit may go: its side's rectangle, or every open cell for the
+// wearer of the Poacher's Cloak.
 RPG_NOINLINE static void draw_formation_board(BattleScreen const& screen, BattleRect area,
                                              uint8_t selected) {
     draw_board<false>(screen, selected, SOUTH);
+    BattleState const& state = screen.state;
+    bool const anywhere =
+        selected != BATTLE_NO_UNIT && battle_starts_anywhere(state.units[selected]);
+    if(anywhere)
+        area = {0, 0, BATTLE_COLUMNS, BATTLE_ROWS};
+    // Enemies keep their cells, four for the dragon. Their side has none inside the party's
+    // rectangle.
+    uint32_t enemies = 0;
+    if(anywhere)
+        for(uint8_t i = 0; i < state.unit_count; ++i)
+            if(state.units[i].team != BATTLE_PARTY)
+                enemies |= (uint32_t)(state.units[i].large ? 0x303 : 1) << state.units[i].cell;
     avm_set_sprite(FORMATION_MARKER);
     for(uint8_t y = area.y; y < area.y + area.height; ++y)
         for(uint8_t x = area.x; x < area.x + area.width; ++x) {
             uint8_t cell = battle_cell(x, y);
-            if(!battle_blocked(screen.state.field, cell))
+            if(!battle_blocked(state.field, cell) && !(enemies >> cell & 1))
                 avm_draw_plus_mask(cell_x(cell), cell_y(cell), 0);
         }
     draw_cursor(screen.cursor);
@@ -467,13 +488,18 @@ RPG_NOINLINE static void arrange_party(BattleScreen& screen) {
         bool sliding = screen.slide < SLIDE_FRAMES;
         uint8_t target = battle_unit_at(state, cursor.cell);
         bool ally = target != BATTLE_NO_UNIT && state.units[target].team == BATTLE_PARTY;
-        bool legal_cell = area.contains(battle_column(cursor.cell), battle_row(cursor.cell)) &&
-                          !battle_blocked(state.field, cursor.cell);
+        bool const anywhere =
+            selected != BATTLE_NO_UNIT && battle_starts_anywhere(state.units[selected]);
+        // A hero out in the field, by the Poacher's Cloak, can still be picked up again.
+        bool legal_cell =
+            ally ||
+            (!battle_blocked(state.field, cursor.cell) &&
+             (anywhere || area.contains(battle_column(cursor.cell), battle_row(cursor.cell))));
         char const PROGMEM* action = nullptr;
         if(selected == BATTLE_NO_UNIT) {
             if(ally)
                 action = F("Select");
-        } else if(legal_cell && target != selected && (ally || target == BATTLE_NO_UNIT)) {
+        } else if(battle_deploy_legal(state, selected, cursor.cell)) {
             action = ally ? F("Swap") : F("Place");
         }
 
@@ -484,9 +510,12 @@ RPG_NOINLINE static void arrange_party(BattleScreen& screen) {
             if(!sliding)
                 draw_actor_info(state, cursor);
             // The actor info uses the opposite half, leaving room for both panels.
+            // The banner stands to the right of the party's side, and moves to the left edge when
+            // the cursor goes out there.
             if(legal_cell)
-                render_formation_banner(panel_x, battle_row(cursor.cell) >= BATTLE_ROWS / 2,
-                                        action, selected != BATTLE_NO_UNIT);
+                render_formation_banner(cell_x(cursor.cell) + TILE > panel_x ? 0 : panel_x,
+                                        battle_row(cursor.cell) >= BATTLE_ROWS / 2, action,
+                                        selected != BATTLE_NO_UNIT);
         }
         avm_display(false);
         uint8_t pressed = wait_frame_presses();
@@ -519,9 +548,7 @@ RPG_NOINLINE static void arrange_party(BattleScreen& screen) {
                 } else {
                     for(uint8_t i = 0; i < state.unit_count; ++i)
                         screen.origin[i] = state.units[i].cell;
-                    if(ally)
-                        state.units[target].cell = state.units[selected].cell;
-                    state.units[selected].cell = cursor.cell;
+                    battle_deploy(state, selected, cursor.cell);
                     screen.slide = 0;
                     selected = BATTLE_NO_UNIT;
                 }
@@ -788,9 +815,12 @@ RPG_NOINLINE static DIRECTION act(BattleScreen& screen, BattleAction action,
 
     // Use the animation buffer for the pre-hit HP until the action has resolved.
     uint8_t const previous_count = state.unit_count;
+    screen.rising = 0;
     for(uint8_t i = 0; i < state.unit_count; ++i) {
         screen.damage[i] = state.units[i].hp;
         screen.origin[i] = state.units[i].cell;
+        if(battle_scarecrow_ready(state.units[i]))
+            screen.rising |= (uint8_t)(1 << i);
     }
     if(choice == BATTLE_NORMAL)
         battle_apply(state, action);
@@ -812,7 +842,13 @@ RPG_NOINLINE static DIRECTION act(BattleScreen& screen, BattleAction action,
         }
         uint8_t before = screen.damage[i];
         screen.damage[i] = (uint8_t)(hp > before ? hp - before : before - hp);
-        if(hp < before)
+        // A wearer who fell and got back up lost everything they had before rising.
+        bool const rose = ((screen.rising >> i) & 1) && !battle_scarecrow_ready(state.units[i]);
+        if(rose)
+            screen.damage[i] = before;
+        else
+            screen.rising &= (uint8_t) ~(1 << i);
+        if(hp < before || rose)
             screen.flashing |= (uint8_t)(1 << i);
     }
     return toward;
@@ -933,22 +969,89 @@ RPG_NOINLINE static void dragon_action(BattleScreen& screen, BattleAction action
     screen.slide = SLIDE_FRAMES;
 }
 
+// The Trickster's Hat: the two slide past each other under a ring at each end.
+RPG_NOINLINE static void swap_places(BattleScreen& screen, BattleAction action) {
+    BattleState& state = screen.state;
+    screen.actor = action.unit_index;
+    screen.victim = battle_unit_at(state, action.destination);
+    screen.choice = BATTLE_SWAP;
+    screen.motion = MOTION_STILL;
+    screen.flashing = 0;
+    for(uint8_t i = 0; i < state.unit_count; ++i) {
+        screen.origin[i] = state.units[i].cell;
+        screen.damage[i] = 0;
+    }
+    battle_swap(state, action);
+    screen.cursor.cell = state.units[screen.actor].cell;
+    screen.cursor.x = cursor_subpixel(cell_x(screen.cursor.cell));
+    screen.cursor.y = cursor_subpixel(cell_y(screen.cursor.cell));
+    prepare_attack_banner(screen);
+    sfx_play(SFX_ARCANE_SWIRL);
+    screen.slide = 0;
+    for(screen.ticks = 0; screen.ticks < BATTLE_SWAP_FRAMES; ++screen.ticks) {
+        // Half the pace of a shove, so that the eye can follow both.
+        if((screen.ticks & 1) && screen.slide < SLIDE_FRAMES)
+            ++screen.slide;
+        draw_board<false>(screen, BATTLE_NO_UNIT, SOUTH);
+        if(screen.ticks < 12) {
+            uint8_t const from = screen.origin[screen.actor], to = screen.origin[screen.victim];
+            draw_fx(FX_RING, cell_x(from) + 8, cell_y(from) + 7);
+            draw_fx(FX_RING, cell_x(to) + 8, cell_y(to) + 7);
+        }
+        draw_attack_banner(screen);
+        avm_display(false);
+        input_wait_frame();
+    }
+    screen.slide = SLIDE_FRAMES;
+}
+
+// The Scarecrow's Coat: after the blow, its wearer is seen to stand back up.
+RPG_NOINLINE static void show_rising(BattleScreen& screen) {
+    for(uint8_t i = 0; i < screen.state.unit_count; ++i) {
+        if(!((screen.rising >> i) & 1))
+            continue;
+        BattleUnit const& unit = screen.state.units[i];
+        snprintf_P(screen.attack_banner, sizeof(screen.attack_banner), F("%S gets back up!"),
+                   battle_unit_name(unit));
+        screen.banner_width = avm_text_width(screen.attack_banner) + 6;
+        screen.banner_y = battle_row(unit.cell) < BATTLE_ROWS / 2
+                              ? BATTLE_ROWS * TILE - ATTACK_BANNER_HEIGHT - 1
+                              : 1;
+        sfx_play(SFX_GUARDIAN_RISE);
+        for(screen.ticks = 0; screen.ticks < BATTLE_RISE_FRAMES; ++screen.ticks) {
+            // The wearer blinks back into view.
+            screen.flashing = screen.ticks < BATTLE_RISE_FRAMES / 2 ? (uint8_t)(1 << i) : 0;
+            draw_board<false>(screen, BATTLE_NO_UNIT, SOUTH);
+            if(screen.ticks & 4)
+                draw_fx(FX_FOCUS, cell_x(unit.cell) + 8, cell_y(unit.cell) + 2);
+            draw_attack_banner(screen);
+            avm_display(false);
+            input_wait_frame();
+        }
+    }
+    screen.flashing = 0;
+    screen.rising = 0;
+}
+
 // Resolves a legal action and plays its motion. A move walks the unit to its new cell. An archer's
 // attack flies an arrow to its victim. Any other attack lunges the attacker at its victim. Every
 // unit the action damages flashes once the motion is done, and the caller waits for the flashes to
 // end.
-RPG_NOINLINE static void resolve(BattleScreen& screen, BattleAction action,
-                                 BATTLE_ATTACK_CHOICE choice) {
+RPG_NOINLINE static void play_action(BattleScreen& screen, BattleAction action,
+                                     BATTLE_ATTACK_CHOICE choice) {
     if(action.unit_index == BATTLE_NO_UNIT) {
         screen.actor = screen.victim = BATTLE_NO_UNIT;
         screen.slide = SLIDE_FRAMES;
         screen.flashing = 0;
+        screen.rising = 0;
         for(uint8_t i = 0; i < screen.state.unit_count; ++i) {
             BattleUnit const& unit = screen.state.units[i];
             screen.damage[i] = 0;
             if(unit.hp && unit.team == screen.state.turn) {
                 screen.flashing |= (uint8_t)(1 << i);
                 screen.damage[i] = BATTLE_MOVE_COST;
+                if(unit.hp <= BATTLE_MOVE_COST && battle_scarecrow_ready(unit))
+                    screen.rising |= (uint8_t)(1 << i);
             }
         }
         battle_pass(screen.state);
@@ -1007,7 +1110,21 @@ RPG_NOINLINE static void resolve(BattleScreen& screen, BattleAction action,
     screen.slide = SLIDE_FRAMES;
 }
 
-// Handles an A press on `cell`. A friendly hero toggles its selection, replacing any other.
+// Plays an action out, and then whoever it knocked down stands back up.
+RPG_NOINLINE static void resolve(BattleScreen& screen, BattleAction action,
+                                 BATTLE_ATTACK_CHOICE choice) {
+    if(choice == BATTLE_SWAP) {
+        swap_places(screen, action);
+        return;
+    }
+    play_action(screen, action, choice);
+    if(screen.rising)
+        show_rising(screen);
+}
+
+// Handles an A press on `cell`. A friendly hero toggles its selection, replacing any other, unless
+// the selected hero can still swap with them by the Trickster's Hat. A unit that the hero can swap
+// with opens the offer, with the swap as its last row, so no swap happens on one press.
 // Otherwise the selected hero acts on the cell if that is legal. Returns the action taken, or one
 // with no unit when no action is taken. A selection chirps, deselection cancels, and an invalid
 // press buzzes; a confirmed action is heard through its own motion. Kept out of line so
@@ -1015,16 +1132,23 @@ RPG_NOINLINE static void resolve(BattleScreen& screen, BattleAction action,
 RPG_NOINLINE static BattleAction press_a(BattleScreen& screen, uint8_t& selected, uint8_t cell) {
     BattleState const& state = screen.state;
     uint8_t unit = battle_unit_at(state, cell);
-    if(unit != BATTLE_NO_UNIT && state.units[unit].team == BATTLE_PARTY) {
+    bool const swap =
+        selected != BATTLE_NO_UNIT && battle_swap_legal(state, BattleAction{selected, cell});
+    if(unit != BATTLE_NO_UNIT && state.units[unit].team == BATTLE_PARTY && !swap) {
         selected = selected == unit ? BATTLE_NO_UNIT : unit;
         sfx_play(selected == BATTLE_NO_UNIT ? SFX_CANCEL : SFX_SELECT);
     } else {
         if(selected != BATTLE_NO_UNIT) {
             BattleAction action{selected, cell};
-            if(battle_legal(state, action)) {
+            bool const legal = battle_legal(state, action);
+            if(legal || swap) {
                 // An occupied legal destination is an attack, so its geometry is already checked.
-                uint8_t rows =
-                    unit == BATTLE_NO_UNIT ? 0 : battle_legal_attack_offer_rows(state, action);
+                uint8_t rows = legal && unit != BATTLE_NO_UNIT
+                                   ? battle_legal_attack_offer_rows(state, action)
+                                   : 0;
+                // The swap's row follows the attack's, which is the only one without specials.
+                if(swap)
+                    rows = (uint8_t)((legal && !rows ? 1 : rows) + 1);
                 if(rows) {
                     screen.offer_rows = rows;
                     screen.offer_cell = cell;
@@ -1050,9 +1174,12 @@ RPG_NOINLINE static BattleAction press_offer(BattleScreen& screen, uint8_t selec
         screen.offer_rows = 0;
     } else if(pressed & BTN_A) {
         sfx_play(SFX_SELECT);
+        BattleAction const action{selected, screen.offer_cell};
+        bool const swap =
+            battle_swap_legal(screen.state, action) && screen.offer_choice == screen.offer_rows - 1;
         screen.offer_rows = 0;
-        choice = (BATTLE_ATTACK_CHOICE)screen.offer_choice;
-        return BattleAction{selected, screen.offer_cell};
+        choice = swap ? BATTLE_SWAP : (BATTLE_ATTACK_CHOICE)screen.offer_choice;
+        return action;
     } else if(pressed & (BTN_UP | BTN_DOWN)) {
         if(pressed & BTN_UP)
             screen.offer_choice = screen.offer_choice ? (uint8_t)(screen.offer_choice - 1)
@@ -1064,13 +1191,15 @@ RPG_NOINLINE static BattleAction press_offer(BattleScreen& screen, uint8_t selec
     return BattleAction{BATTLE_NO_UNIT, 0};
 }
 
-// The offer: the normal attack first, then the selected hero's starting special with its AP cost.
+// The offer: the normal attack first, then the selected hero's starting special with its AP cost,
+// and last the Trickster's Hat's swap. A target out of the hero's reach offers the swap alone.
 // It is centered on the board, on the half that the target's row leaves clear, and its highlight
 // marks the choice. The panel is redrawn each frame, so an opening animation could change its size
 // or position over the same frames later.
 RPG_NOINLINE static void draw_offer(BattleScreen const& screen, uint8_t selected) {
     uint8_t attack = battle_attack_class(screen.state.units[selected].id);
-    render_battle_offer(attack, screen.offer_rows, screen.offer_choice,
+    bool const swap = battle_swap_legal(screen.state, BattleAction{selected, screen.offer_cell});
+    render_battle_offer(attack, (uint8_t)(screen.offer_rows - swap), swap, screen.offer_choice,
                         battle_row(screen.offer_cell) < BATTLE_ROWS / 2);
 }
 
@@ -1252,7 +1381,7 @@ PLAY_EXIT battle_show(BattleEncounter const PROGMEM* encounter) {
             roared = true;
             rage(screen);
         }
-        while(!state.ended && !battle_can_act(state))
+        while(!state.ended && !battle_can_act(state) && !battle_can_swap(state))
             resolve(screen, BattleAction{BATTLE_NO_UNIT, 0}, BATTLE_NORMAL);
         if(state.ended)
             break;

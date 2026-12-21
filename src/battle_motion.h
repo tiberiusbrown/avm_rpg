@@ -13,6 +13,9 @@ inline constexpr uint8_t BATTLE_FLASH_FRAMES = 48;
 // A move whose only damage is its mover's blood price flashes for this shorter time: two hidden and
 // two visible phases, about a third of a second.
 inline constexpr uint8_t BATTLE_PRICE_FLASH_FRAMES = 16;
+// The Trickster's Hat's swap, and the Scarecrow's Coat's wearer standing back up.
+inline constexpr uint8_t BATTLE_SWAP_FRAMES = 40;
+inline constexpr uint8_t BATTLE_RISE_FRAMES = 40;
 // The frame of a full flash at which a defeated unit's falling sound starts. By then the attacker's
 // lunge is over and the attack's own sound has finished.
 inline constexpr uint8_t BATTLE_FALL_SOUND_FRAME = 20;

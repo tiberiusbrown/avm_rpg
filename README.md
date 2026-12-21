@@ -527,6 +527,8 @@ a narrow stone passage, and furnished rooms. See the
   its attack reaches. Every legal destination on the board is marked, with a pulsing diamond for a
   move and corner brackets for an attack. A on another hero switches the selection to that hero, and
   A on the selected hero or B cancels a selection. The selected hero has a two-pixel white border.
+  While the wearer of an unused Trickster's Hat is selected, every unit that they can swap with has
+  the same brackets, and A on such an ally offers the swap instead.
   An invalid confirmation does nothing, and it does not use up the turn. After a hero acts, the
   cursor returns to that hero, so it can be selected again without moving the cursor.
   When the hero can use a special on the enemy, A opens a small titleless offer. It lists Attack

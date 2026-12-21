@@ -245,7 +245,7 @@ The world flag indices are for save format 50.
 | 11 | `FLAG_MENU_JOURNAL` | The Journal hint, one frame after Go Home starts | Unlocks Journal; requires `HOME_STARTED` |
 | 12 | `FLAG_MENU_PARTY` | The Party hint after the class choice | Unlocks Party; the rat then chases; requires `CLASSES_CHOSEN` |
 | 13 | `FLAG_MENU_SUPPLIES` | Eliza's potion, once she has heard that the rat is gone (§2.3) | Unlocks Supplies; requires `RAT_REPORTED` |
-| 14–77 | `FLAG_ITEM_FIRST + ITEM_ID` | Equipment acquisition | One ownership bit for each of the 64 items. It is also the claim bit of the item's chest, find or locker (§7.18) |
+| 14–77 | `FLAG_ITEM_FIRST + ITEM_ID` | Equipment acquisition | One ownership bit for each of the 64 items below `ITEM_LATE_FIRST`. It is also the claim bit of the item's chest, find or locker (§7.18) |
 | 78–93 | `FLAG_ENEMY_FIRST` + 0–15 | Victory against an authored map enemy | Defeat slots for spawn indices 0–15. `FLAG_RAT_DEFEATED` = 78; requires `RAT_ACCEPTED` |
 | 94 | `FLAG_LIGHTS_OUT_CAVE_OPENED` | Pushing the boulder off the cave's entrance | Shows the hole and opens its passage; moves the boulder's site |
 | 95 | `FLAG_LIGHTS_OUT_CAVE_SOLVED` | All nine plates of the lights-out board down at once | Opens the gate and locks the board |
@@ -393,10 +393,12 @@ The world flag indices are for save format 50.
 | 427 | `FLAG_FAMILIAR_REPORTED` | Eliza keeps the rat, or Malrec has it back | Requires `FAMILIAR_CLEAR`. Completes §2.28 |
 | 494 | `FLAG_FORD_FLOAT` | Examine `FordFloat` during §2.22 | Requires `FORD_STARTED`. Sends the marker on to Piers and changes Hamlin's waiting line |
 | 495 | `FLAG_FORD_LOCATED` | The scene of Piers's account has played | Requires `FORD_STARTED`. Sends the marker on to the rod |
+| 496–498 | `FLAG_ITEM_LATE_FIRST + ITEM_ID - ITEM_LATE_FIRST` | Equipment acquisition. Nothing in the world gives one yet (§4.1) | Ownership bits of the Scarecrow's Coat, Trickster's Hat and Poacher's Cloak |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 146`,
-`FLAG_ENEMY_LATE_FIRST = 172`, `FLAG_WILD_FIRST = 428`, and `FLAG_COUNT = 496`. The flag set occupies 62 bytes.
-Bits 428 to 493 are the defeat bits of the 66 wilderness spawns (65 to 130, §6.3). They widen the set to a sixty-second byte (359 saved bytes), and the version stays 50: a save of the old size is rejected. Bits 494 and 495, after the run, are the clues of §2.22. They use the last two bits of that byte, so the size and the version stay, and an earlier save loads with neither clue found.
+`FLAG_ENEMY_LATE_FIRST = 172`, `FLAG_WILD_FIRST = 428`, `FLAG_ITEM_LATE_FIRST = 496`, and
+`FLAG_COUNT = 499`. The flag set occupies 63 bytes.
+Bits 428 to 493 are the defeat bits of the 66 wilderness spawns (65 to 130, §6.3). They widen the set to a sixty-second byte (359 saved bytes), and the version stays 50: a save of the old size is rejected. Bits 494 and 495, after the run, are the clues of §2.22. They use the last two bits of that byte, so the size and the version stay, and an earlier save loads with neither clue found. The ownership bits of the three pieces after the first 64 follow at 496–498, so that no earlier bit moves. They add a sixty-third byte (360 saved bytes); the version stays 50, and a save of the old size is rejected.
 Earlier saves at this size resume active investigations at the bench or stove. A `CLEAR` or
 `REPORTED` save keeps its progress even when the corresponding clue bit is absent. Earlier
 builds reject saves with either bit set.
@@ -435,7 +437,7 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   (§7.5), the runic cave bits 0–41 (§7.11), the barn and cellar their visit bytes (§7.12), the
   southern mine's board bits 0–15 (§7.13), and the sunken hall bits 0–52 and 55–63 (§7.14).
   A fact that must outlast the visit takes a world flag.
-  Version 50 retains 496 world flags in 62 bytes and a 359-byte guest save. Visit bit 16
+  Version 50 retains 499 world flags in 63 bytes and a 360-byte guest save. Visit bit 16
   records the scrape inside Eliza's house or the trail observation outdoors. Outdoor bits 17–19 hold the moved stone, tracing, and diversion. Bits 20–23
   suppress automatic hints in east, oak, quarry, and ruin order. The chamber owns bytes 0–2
   (§2.16), independently of the mine cart. Existing copies, escorts in progress, and giant
@@ -1896,6 +1898,26 @@ at the affected member's maximum.
 
 Ideas only. See the [late-game proposals](ideas_for_items_perks_abilities.md#late-game).
 
+#### Rewards for long quests, not yet placed
+
+Three pieces have engine support and no source. They are meant as the prize of a longer side
+quest; nothing in the world gives them, and only their debug starts hand them out.
+
+| Item | ID | Slot | Effect |
+|---|---|---|---|
+| `ITEM_SCARECROWS_COAT` | 64 | Armor | The first time the wearer falls in a battle, they get back up at once with 3 HP (`SCARECROW_HP`). Every cause counts: an attack, a reflected or splash hit, engagement, the dragon's fire, a move's price or a pass. A wearer is never counted as down, so the fall that would end the battle does not, and attacks that reward a kill reward nothing. The battle then shows the wearer standing back up. |
+| `ITEM_TRICKSTERS_HAT` | 65 | Relic | Once in a battle, the wearer trades places with any other living unit, friend or foe, at any distance. It is the side's action for the turn. Nobody pays HP or AP, nothing is engaged, and movement rules such as terrain between them and Pike Fence do not apply. The dragon cannot be moved. |
+| `ITEM_POACHERS_CLOAK` | 66 | Armor | During formation the wearer may start on any unblocked cell that no enemy holds, including beside or behind the enemy. The party still moves first. An ally can trade places with the wearer only where the ally may also stand. |
+
+To use the Trickster's Hat, the player selects its wearer and confirms on the other unit. While the
+swap is unused, selecting the wearer puts the attack's brackets on every unit they can swap with,
+friend or foe, in reach or not. Confirming opens the attack panel with **Swap** as its last row. A foe within the wearer's reach lists the attack and
+specials above it; a friend, or a foe out of reach, lists **Swap** alone, and B closes the panel. So
+while the swap is unused, confirming on an ally offers the swap instead of selecting that ally (B
+drops the selection first). The enemy's search does not plan for the swap, which is the player's
+alone. It does count an unused coat as 3 more HP on its wearer, so that the blow that knocks them
+down never looks like one that healed them.
+
 #### Endgame
 
 Ideas only. See the [endgame proposals](ideas_for_items_perks_abilities.md#endgame).
@@ -2293,9 +2315,12 @@ The choice count is derived from level and learned ranks. Learned movement rank 
 
 - Combat board is **8×4 cells**. Up to **four** deployed party units and **four** enemies; battlefield selection chooses among the allowed map/tileset boards. Initial positions are randomized within designated deployment rectangles, respecting blocked cells.
 - **Formation:** Before the first turn, the player may select a deployed party member and place them on any unblocked cell in the party's deployment rectangle. Choosing another party member swaps their cells. Formation changes only the starting positions for this encounter and costs no HP, AP or turn. B clears a pending selection or opens the confirmation. Canceling the confirmation keeps the current arrangement, and accepting it starts combat.
+- The wearer of the Poacher's Cloak may start on any open cell, and the markers show every such cell
+  while that member is selected (§4.1).
 - The Formation panel appears while the cursor is on a legal starting cell. Hovering over a deployed party member or enemy shows the same actor information as in combat. Moved and swapped party members slide to their new cells together.
 - The battle hover panel shows the unit's name above its class and HP/AP lines, on the half of the board opposite the cursor.
-- One **unit action** (move, normal attack, special) consumes **the whole acting side's turn**. Sides alternate; a team may also pass. Automatic pass occurs if no legal action exists.
+- One **unit action** (move, normal attack, special) consumes **the whole acting side's turn**. Sides alternate; a team may also pass. Automatic pass occurs if no legal action exists and no
+  Trickster's Hat swap is open (§4.1).
 - **Move sequence:** Move to the destination, deal **1 base engagement damage** to every
   orthogonally adjacent living enemy, then apply movement perk and equipment effects. Overrun pushes a surviving
   forward enemy after engagement damage. The mover pays **1 HP** before any Footwork or equipment adjustment.
@@ -2348,6 +2373,7 @@ The choice count is derived from level and learned ranks. Learned movement rank 
   maximum HP. Ranks 1–4 follow the class name, as in `Step 2 / Strike 3`. Rank 0 uses the name
   alone. Enemy panels show AP while the unit has AP remaining. Party panels show AP from level 3,
   including 0 AP. The panel fits the wider rendered line.
+- A member in the Scarecrow's Coat gets back up the first time they fall in a battle (§4.1).
 - Zero-HP party members do not deploy in subsequent encounters until revived/rested. Battle outcome is victory/defeat, never a draw. Defeat returns to the title screen rather than applying quest rewards.
 - Victory writes surviving and fallen party HP back to saved members; grants each roster member (including those not deployed or at 0 HP) **2 XP** and victory AP recovery; credits **3 G for each deployed enemy** plus any equipment gold bonus, subject to wallet cap. Then, if Alden is at 0 HP, **Alden revives with 1 HP**; other fallen members stay down.
 
@@ -3597,8 +3623,8 @@ at her thanks (§2.25), the Dawn Pendant by Corin at his (§2.26) and the Cleave
 trade, so the finds' rule that ownership is the whole claim holds for the gifts as well: Lowen gives
 the fang once, and a traveler who has any of them by any road is not given it again.
 
-**All 64 pieces in one playthrough.** Every `ITEM_ID` has a source, and the sources do not exclude
-one another. By how the traveler comes by each:
+**All 64 pieces in one playthrough.** Every `ITEM_ID` below `ITEM_LATE_FIRST` has a source, and the
+sources do not exclude one another. By how the traveler comes by each:
 
 | Source | Pieces |
 |---|---|

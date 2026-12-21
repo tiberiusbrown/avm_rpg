@@ -126,6 +126,34 @@ void battle_begin(BattleState& state, BattleEncounter const PROGMEM* encounter) 
         state.ended = true;
 }
 
+bool battle_deploy_legal(BattleState const& state, uint8_t unit_index, uint8_t cell) {
+    if(unit_index >= state.unit_count || cell >= BATTLE_CELLS)
+        return false;
+    auto const& unit = state.units[unit_index];
+    if(!unit.hp || unit.team != BATTLE_PARTY || unit.cell == cell)
+        return false;
+    auto const& party = BATTLEFIELDS[state.field].party_area;
+    BattleRect const area{party.x, party.y, party.width, party.height};
+    auto stands = [&](BattleUnit const& who, uint8_t at) {
+        return !battle_blocked(state.field, at) &&
+               (area.contains(battle_column(at), battle_row(at)) || battle_starts_anywhere(who));
+    };
+    if(!stands(unit, cell))
+        return false;
+    uint8_t const other = battle_unit_at(state, cell);
+    return other == BATTLE_NO_UNIT ||
+           (state.units[other].team == BATTLE_PARTY && stands(state.units[other], unit.cell));
+}
+
+void battle_deploy(BattleState& state, uint8_t unit_index, uint8_t cell) {
+    if(!battle_deploy_legal(state, unit_index, cell))
+        return;
+    uint8_t const other = battle_unit_at(state, cell);
+    if(other != BATTLE_NO_UNIT)
+        state.units[other].cell = state.units[unit_index].cell;
+    state.units[unit_index].cell = cell;
+}
+
 static void victory_heal(PartyMember& member, uint8_t amount) {
     member.hp = recover(member.hp, party_max_hp(member), amount);
 }
@@ -1781,10 +1809,20 @@ static void battle_next_turn(BattleState& state) {
     state.turn = state.turn == BATTLE_PARTY ? BATTLE_ENEMY : BATTLE_PARTY;
 }
 
-// Removes HP from a unit, stopping at zero. Returns whether the unit fell.
+// A wearer of the Scarecrow's Coat gets back up, once in a battle, the moment they fall, so that
+// nothing ever finds them down. Out of line, because the damage paths are at the stack limit.
+RPG_NOINLINE static bool scarecrow_rises(BattleUnit& unit) {
+    if(!battle_scarecrow_ready(unit))
+        return false;
+    unit.spend_equipment(slot_bit(SLOT_ARMOR));
+    unit.hp = SCARECROW_HP;
+    return true;
+}
+
+// Removes HP from a unit, stopping at zero. Returns whether the unit fell and stayed down.
 static bool battle_damage(BattleUnit& unit, uint8_t amount) {
     unit.hp = unit.hp > amount ? (uint8_t)(unit.hp - amount) : 0;
-    return !unit.hp;
+    return !unit.hp && !scarecrow_rises(unit);
 }
 
 static bool tether_resists(BattleUnit& unit, BATTLE_TEAM attacking_team) {
@@ -2471,6 +2509,47 @@ BATTLE_ATTACK_CHOICE battle_enemy_attack_choice(BattleState const& state, Battle
     if(battle_special_legal(state, action, BATTLE_STARTER))
         return BATTLE_STARTER;
     return BATTLE_NORMAL;
+}
+
+RPG_NOINLINE uint8_t battle_swap_targets(BattleState const& state, uint8_t unit_index) {
+    auto const& unit = state.units[unit_index];
+    if(state.ended || !unit.hp || unit.team != state.turn ||
+       (unit.equipment_used() & slot_bit(SLOT_RELIC)) ||
+       battle_equipment(unit, SLOT_RELIC) != ITEM_TRICKSTERS_HAT)
+        return 0;
+    uint8_t targets = 0;
+    for(uint8_t other = 0; other < state.unit_count; ++other)
+        if(other != unit_index && state.units[other].hp && !state.units[other].large)
+            targets |= (uint8_t)(1 << other);
+    return targets;
+}
+
+bool battle_swap_legal(BattleState const& state, BattleAction action) {
+    if(action.unit_index >= state.unit_count || action.destination >= BATTLE_CELLS)
+        return false;
+    uint8_t const other = battle_unit_at(state, action.destination);
+    return other != BATTLE_NO_UNIT &&
+           ((battle_swap_targets(state, action.unit_index) >> other) & 1);
+}
+
+void battle_swap(BattleState& state, BattleAction action) {
+    if(!battle_swap_legal(state, action))
+        return;
+    auto& actor = state.units[action.unit_index];
+    auto& other = state.units[battle_unit_at(state, action.destination)];
+    uint8_t const origin = actor.cell;
+    actor.cell = other.cell;
+    other.cell = origin;
+    actor.spend_equipment(slot_bit(SLOT_RELIC));
+    ++state.activations;
+    battle_next_turn(state);
+}
+
+RPG_NOINLINE bool battle_can_swap(BattleState const& state) {
+    for(uint8_t i = 0; i < state.unit_count; ++i)
+        if(battle_swap_targets(state, i))
+            return true;
+    return false;
 }
 
 void battle_pass(BattleState& state) {

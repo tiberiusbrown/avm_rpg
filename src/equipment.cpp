@@ -143,6 +143,12 @@ static constexpr EquipmentItem PROGMEM ITEMS[] = {
     {SLOT_RELIC, F("Hearth Ember"), F("Win party heal"),
      F("If all deployed allies survive, heal 2 HP to you and 1 HP to the ally missing the most. "
        "Ties use party order.")},
+    {SLOT_ARMOR, F("Scarecrow's Coat"), F("Rise once at 3 HP"),
+     F("The first time you fall in a battle, get back up with 3 HP.")},
+    {SLOT_RELIC, F("Trickster's Hat"), F("Swap places once"),
+     F("Once per battle, trade places with any friend or foe.")},
+    {SLOT_ARMOR, F("Poacher's Cloak"), F("Start anywhere"),
+     F("Before a battle, start on any open square, even behind the foe.")},
 };
 
 static_assert(sizeof(ITEMS) / sizeof(*ITEMS) == ITEM_DEFINED_COUNT);

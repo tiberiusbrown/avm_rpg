@@ -5312,7 +5312,130 @@ static void dragon_battle() {
     CHECK(s.units[2].hp + 1 == battle_max_hp(s.units[2]));
 }
 
+// Two party members who step one cell and strike, the first with one piece of equipment.
+static void trial_party(EQUIPMENT_SLOT slot, ITEM_ID item) {
+    game = {};
+    game.party.count = 2;
+    for(uint8_t i = 0; i < 2; ++i)
+        game.party.members[i] = party_new_member(NPC_ALDEN, MOVEMENT_STEP, ATTACK_STRIKE);
+    game.party.members[0].equipment[slot] = equipment_encode(item);
+}
+
+static constexpr ENEMY_ID WEARER = (ENEMY_ID)battle_party_id(0);
+static constexpr ENEMY_ID MATE = (ENEMY_ID)battle_party_id(1);
+
+static void scarecrows_coat() {
+    trial_party(SLOT_ARMOR, ITEM_SCARECROWS_COAT);
+    // A blow that would fell the wearer leaves them standing at SCARECROW_HP, once in a battle.
+    auto state = board(BATTLE_ENEMY, {{2, 1, WEARER, BATTLE_PARTY, 1},
+                                      {0, 0, MATE, BATTLE_PARTY, 5},
+                                      {3, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
+    CHECK(battle_scarecrow_ready(state.units[0]) && !battle_scarecrow_ready(state.units[1]));
+    battle_apply(state, act(2, 2, 1));
+    CHECK(state.units[0].hp == SCARECROW_HP && !battle_scarecrow_ready(state.units[0]));
+    CHECK(!state.ended && state.turn == BATTLE_PARTY);
+    state.units[0].hp = 1;
+    state.turn = BATTLE_ENEMY;
+    battle_apply(state, act(2, 2, 1));
+    CHECK(state.units[0].hp == 0);
+
+    // The last hero standing is not yet a defeat.
+    auto lone = board(BATTLE_ENEMY, {{2, 1, WEARER, BATTLE_PARTY, 1},
+                                     {3, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
+    // The search counts the rise as health still to be taken, so it goes on attacking.
+    BattleAction const blow = battle_enemy_action(lone);
+    CHECK(blow.unit_index == 1 && blow.destination == cell(2, 1));
+    battle_apply(lone, blow);
+    CHECK(!lone.ended && lone.units[0].hp == SCARECROW_HP);
+
+    // A move's price, a pass, and an enemy that arrives beside the wearer all count as a fall.
+    auto moving = board(BATTLE_PARTY, {{2, 1, WEARER, BATTLE_PARTY, 1},
+                                       {6, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
+    battle_apply(moving, act(0, 2, 2));
+    CHECK(moving.units[0].hp == SCARECROW_HP && moving.units[0].cell == cell(2, 2));
+    auto passing = board(BATTLE_PARTY, {{2, 1, WEARER, BATTLE_PARTY, 1},
+                                        {6, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
+    battle_pass(passing);
+    CHECK(passing.units[0].hp == SCARECROW_HP && !passing.ended);
+    auto engaged = board(BATTLE_ENEMY, {{2, 1, WEARER, BATTLE_PARTY, 1},
+                                        {4, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
+    battle_apply(engaged, act(1, 3, 1));
+    CHECK(engaged.units[0].hp == SCARECROW_HP && !engaged.ended);
+
+    // Without the coat the same blow is the end.
+    game.party.members[0].equipment[SLOT_ARMOR] = 0;
+    auto bare = board(BATTLE_ENEMY, {{2, 1, WEARER, BATTLE_PARTY, 1},
+                                     {3, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
+    battle_apply(bare, act(1, 2, 1));
+    CHECK(bare.units[0].hp == 0 && bare.ended && bare.result == BATTLE_DEFEAT);
+}
+
+static void tricksters_hat() {
+    trial_party(SLOT_RELIC, ITEM_TRICKSTERS_HAT);
+    auto const start = board(BATTLE_PARTY, {{1, 1, WEARER, BATTLE_PARTY, 8},
+                                            {0, 0, MATE, BATTLE_PARTY, 9},
+                                            {7, 2, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10},
+                                            {6, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
+    CHECK(battle_can_swap(start));
+    CHECK(battle_swap_legal(start, act(0, 7, 2)) && battle_swap_legal(start, act(0, 0, 0)));
+    // The screen marks every other unit for the wearer, and none for anybody else.
+    CHECK(battle_swap_targets(start, 0) == 0b1110 && !battle_swap_targets(start, 1));
+    // Not with oneself, an empty cell, or for a hero without the hat.
+    CHECK(!battle_swap_legal(start, act(0, 1, 1)) && !battle_swap_legal(start, act(0, 3, 3)));
+    CHECK(!battle_swap_legal(start, act(1, 7, 2)));
+
+    // The two trade places. Nobody pays, nobody engaged by the arrival is hurt, and the turn is
+    // spent.
+    auto state = start;
+    battle_swap(state, act(0, 7, 2));
+    CHECK(state.units[0].cell == cell(7, 2) && state.units[2].cell == cell(1, 1));
+    for(uint8_t i = 0; i < state.unit_count; ++i)
+        CHECK(state.units[i].hp == start.units[i].hp);
+    CHECK(state.turn == BATTLE_ENEMY && state.activations == start.activations + 1);
+    state.turn = BATTLE_PARTY;
+    CHECK(!battle_can_swap(state) && !battle_swap_legal(state, act(0, 1, 1)));
+
+    // A body of four cells stays where it is, and the other side's turn is not the wearer's.
+    auto bulk = start;
+    bulk.units[2].large = 1;
+    CHECK(!battle_swap_legal(bulk, act(0, 7, 2)) && battle_swap_legal(bulk, act(0, 0, 0)));
+    auto waiting = start;
+    waiting.turn = BATTLE_ENEMY;
+    CHECK(!battle_can_swap(waiting) && !battle_swap_legal(waiting, act(0, 7, 2)));
+}
+
+static void poachers_cloak() {
+    trial_party(SLOT_ARMOR, ITEM_POACHERS_CLOAK);
+    // The grove's party side is its three western columns.
+    auto const start = board(BATTLE_PARTY, {{1, 1, WEARER, BATTLE_PARTY, 8},
+                                            {0, 0, MATE, BATTLE_PARTY, 9},
+                                            {6, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
+    CHECK(battle_starts_anywhere(start.units[0]) && !battle_starts_anywhere(start.units[1]));
+    // The wearer may go anywhere open, but not onto an enemy or blocking terrain.
+    CHECK(battle_deploy_legal(start, 0, cell(7, 1)) && !battle_deploy_legal(start, 1, cell(7, 1)));
+    CHECK(!battle_deploy_legal(start, 0, cell(6, 1)) && !battle_deploy_legal(start, 0, cell(4, 0)));
+    // Within the party's side anyone may move or trade places.
+    CHECK(battle_deploy_legal(start, 1, cell(2, 2)) && battle_deploy_legal(start, 1, cell(1, 1)));
+
+    auto state = start;
+    battle_deploy(state, 0, cell(7, 1));
+    CHECK(state.units[0].cell == cell(7, 1) && state.units[0].hp == 8);
+    // An ally cannot take the wearer's place out there, from either end of the trade.
+    CHECK(!battle_deploy_legal(state, 1, cell(7, 1)) && !battle_deploy_legal(state, 0, cell(0, 0)));
+    battle_deploy(state, 0, cell(2, 0));
+    CHECK(state.units[0].cell == cell(2, 0));
+    // A trade inside the side moves both.
+    battle_deploy(state, 0, cell(0, 0));
+    CHECK(state.units[0].cell == cell(0, 0) && state.units[1].cell == cell(2, 0));
+    // An illegal placement does nothing.
+    battle_deploy(state, 1, cell(7, 1));
+    CHECK(state.units[1].cell == cell(2, 0));
+}
+
 int main() {
+    scarecrows_coat();
+    tricksters_hat();
+    poachers_cloak();
     dragon_battle();
     malrec_summons();
     king_slime();

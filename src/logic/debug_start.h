@@ -205,10 +205,16 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_MIDWAY_VENLOR_ROAD,  // West of the road to Venlor, before its bridge.
     DEBUG_START_MIDWAY_KEEP_LAWN,    // The lawn west of the keep, in the country of Venlor.
     DEBUG_START_MIDWAY_HEADLAND,     // On the headland road, below the lookout.
+    // Trials of pieces that the world does not give out yet: the midway party with the piece on
+    // Alden, beside a band of four creatures on the river's south bank, and the battle with them
+    // about to start.
+    DEBUG_START_SCARECROWS_COAT, // Alden has 2 HP, so that the first blow knocks him down.
+    DEBUG_START_TRICKSTERS_HAT,
+    DEBUG_START_POACHERS_CLOAK,
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_FORD_OFFER;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_POACHERS_CLOAK;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

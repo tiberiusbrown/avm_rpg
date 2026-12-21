@@ -127,6 +127,12 @@ static_assert(AuthoredEnemies::positions[FAMILIAR_SPAWN].area == positions::RatH
 static_assert(AuthoredEnemies::count == ENEMY_DEFEAT_CAPACITY &&
                   AuthoredEnemies::positions[ENEMY_WILD_FIRST].area == AREA_OUTDOOR,
               "the wilderness's creatures follow the familiar's fight, one defeat bit each");
+static_assert(AuthoredEnemies::positions[ITEM_TRIAL_SPAWN].area ==
+                      positions::SouthBankGargoyles.area &&
+                  AuthoredEnemies::positions[ITEM_TRIAL_SPAWN].x ==
+                      positions::SouthBankGargoyles.x &&
+                  AuthoredEnemies::positions[ITEM_TRIAL_SPAWN].y == positions::SouthBankGargoyles.y,
+              "the item trials' band of creatures");
 static_assert(AuthoredEnemies::positions[VOSS_DUEL_SPAWN].area == AREA_STONEHAVEN_INTERIORS &&
                   !AuthoredEnemies::remembers[VOSS_DUEL_SPAWN],
               "the veteran's duel's catalog place");

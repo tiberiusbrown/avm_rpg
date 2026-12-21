@@ -1443,12 +1443,21 @@ void render_quest_notice(QuestNotice const& notice) {
     }
 }
 
-void render_battle_offer(uint8_t attack, uint8_t rows, uint8_t choice, bool at_bottom) {
-    uint16_t widest = avm_text_width(BATTLE_SPECIAL_NAMES[attack]);
-    uint16_t attack_width = avm_text_width(F("Attack"));
-    if(attack_width > widest)
-        widest = attack_width;
-    if(rows == 3) {
+void render_battle_offer(uint8_t attack, uint8_t attack_rows, bool swap, uint8_t choice,
+                         bool at_bottom) {
+    uint8_t const rows = (uint8_t)(attack_rows + swap);
+    uint16_t widest = avm_text_width(F("Swap"));
+    if(attack_rows) {
+        uint16_t attack_width = avm_text_width(F("Attack"));
+        if(attack_width > widest)
+            widest = attack_width;
+    }
+    if(attack_rows >= 2) {
+        uint16_t special_width = avm_text_width(BATTLE_SPECIAL_NAMES[attack]);
+        if(special_width > widest)
+            widest = special_width;
+    }
+    if(attack_rows == 3) {
         uint16_t signature_width = avm_text_width(BATTLE_SIGNATURE_NAMES[attack]);
         if(signature_width > widest)
             widest = signature_width;
@@ -1463,9 +1472,11 @@ void render_battle_offer(uint8_t attack, uint8_t rows, uint8_t choice, bool at_b
     for(uint8_t row = 0; row < rows; ++row) {
         int16_t baseline = y + 9 + row * 7;
         begin_menu_row(x, baseline, row == choice, width - 8);
-        avm_draw_text(x + 7, baseline, row == 0 ? F("Attack")
-                                               : party_special_name(attack, (uint8_t)(row - 1)));
-        if(row)
+        avm_draw_text(x + 7, baseline,
+                      row == attack_rows ? F("Swap")
+                      : row == 0         ? F("Attack")
+                                         : party_special_name(attack, (uint8_t)(row - 1)));
+        if(row && row < attack_rows)
             avm_draw_textf(x + width - 6 - cost_width, baseline, F("%u AP"),
                            row == 1 ? SPECIAL_INFO[attack].ap : BATTLE_SIGNATURE_AP);
         avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);

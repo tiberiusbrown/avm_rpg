@@ -12,6 +12,9 @@ inline constexpr uint8_t ENEMY_DEFEAT_KEEP_END = 48;
 // The wilderness's creatures (src/logic/wilderness.h) are the spawns after the familiar's fight,
 // and their defeat bits follow the world flags in one run.
 inline constexpr uint8_t ENEMY_WILD_FIRST = 65;
+// The wild band on the river's south bank, which the debug starts that try a piece of equipment
+// fight (logic/debug_start.cpp).
+inline constexpr uint8_t ITEM_TRIAL_SPAWN = ENEMY_WILD_FIRST + 64;
 inline constexpr uint8_t ENEMY_DEFEAT_WILD_COUNT = 66;
 inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = ENEMY_WILD_FIRST + ENEMY_DEFEAT_WILD_COUNT;
 
@@ -41,7 +44,7 @@ enum FLAG : uint16_t {
     FLAG_MENU_SUPPLIES,
     // One contiguous ownership bit range, indexed by ITEM_ID.
     FLAG_ITEM_FIRST,
-    FLAG_ITEM_END = FLAG_ITEM_FIRST + ITEM_DEFINED_COUNT,
+    FLAG_ITEM_END = FLAG_ITEM_FIRST + ITEM_LATE_FIRST,
     FLAG_ENEMY_FIRST = FLAG_ITEM_END,
     FLAG_ENEMY_END = FLAG_ENEMY_FIRST + ENEMY_DEFEAT_FIRST_COUNT,
     // The lights-out cave.
@@ -235,7 +238,10 @@ enum FLAG : uint16_t {
     // The clues of the Serpent of the Ford, after the wilderness's run so that no saved bit moves.
     FLAG_FORD_FLOAT = FLAG_WILD_FIRST + ENEMY_DEFEAT_WILD_COUNT, // Hamlin's float is found.
     FLAG_FORD_LOCATED, // Piers has shown where the rod is.
-    FLAG_COUNT
+    // The ownership bits of ITEM_LATE_FIRST and the pieces after it, at the end so that no saved
+    // bit moves.
+    FLAG_ITEM_LATE_FIRST,
+    FLAG_COUNT = FLAG_ITEM_LATE_FIRST + ITEM_DEFINED_COUNT - ITEM_LATE_FIRST
 };
 
 static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 2 * COMPANION_RECORD_BITS);
@@ -330,7 +336,10 @@ constexpr FLAG enemy_defeated_flag_at(unsigned index) {
 }
 
 constexpr FLAG equipment_flag(uint8_t item) {
-    return item < ITEM_DEFINED_COUNT ? (FLAG)(FLAG_ITEM_FIRST + item) : FLAG_COUNT;
+    if(item < ITEM_LATE_FIRST)
+        return (FLAG)(FLAG_ITEM_FIRST + item);
+    return item < ITEM_DEFINED_COUNT ? (FLAG)(FLAG_ITEM_LATE_FIRST + item - ITEM_LATE_FIRST)
+                                     : FLAG_COUNT;
 }
 
 // A fixed number of bits in exactly the bytes they need: the saved world flags, and the transient

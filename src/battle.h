@@ -252,7 +252,12 @@ inline constexpr char PROGMEM BATTLE_SIGNATURE_NAMES[ATTACK_CLASS_COUNT][15] = {
     "Split Shot", "Backsweep",      "Implosion",    "Whirlwind",      "Combined Arms",
 };
 
-enum BATTLE_ATTACK_CHOICE : uint8_t { BATTLE_NORMAL, BATTLE_STARTER, BATTLE_SIGNATURE };
+enum BATTLE_ATTACK_CHOICE : uint8_t {
+    BATTLE_NORMAL,
+    BATTLE_STARTER,
+    BATTLE_SIGNATURE,
+    BATTLE_SWAP, // The Trickster's Hat: trade places with the target.
+};
 
 // Enemy IDs index immutable definitions, independently of the unit's team or artwork.
 enum ENEMY_ID : uint8_t {
@@ -386,6 +391,23 @@ struct BattleUnit {
 static_assert(sizeof(BattleUnit) == 4, "placement, HP, source ID and enemy AP");
 static_assert(SLOT_COUNT == 3, "one use flag per equipment slot");
 static_assert(sizeof(EnemyInfo) == 6, "enemy statistics and artwork stay in ROM");
+
+// The health with which the wearer of the Scarecrow's Coat gets back up.
+inline constexpr uint8_t SCARECROW_HP = 3;
+
+// Whether a unit still has its rise: it wears the coat and has not fallen in this battle.
+inline bool battle_scarecrow_ready(BattleUnit const& unit) {
+    return (unit.id & BATTLE_PARTY_SOURCE) && !(unit.equipment_used() & (1 << SLOT_ARMOR)) &&
+           game.party.members[unit.id & ~BATTLE_PARTY_SOURCE].equipment[SLOT_ARMOR] ==
+               equipment_encode(ITEM_SCARECROWS_COAT);
+}
+
+// Whether a unit wears the Poacher's Cloak, and so may start a battle on any open cell.
+inline bool battle_starts_anywhere(BattleUnit const& unit) {
+    return (unit.id & BATTLE_PARTY_SOURCE) &&
+           game.party.members[unit.id & ~BATTLE_PARTY_SOURCE].equipment[SLOT_ARMOR] ==
+               equipment_encode(ITEM_POACHERS_CLOAK);
+}
 
 inline uint8_t battle_movement_rank(BattleUnit const& unit) {
     return unit.id & BATTLE_PARTY_SOURCE
@@ -529,6 +551,13 @@ bool battle_encounter_valid(BattleEncounter const PROGMEM* encounter);
 
 // Deploys the saved party and the encounter's enemies; zero-HP members do not deploy.
 void battle_begin(BattleState& state, BattleEncounter const PROGMEM* encounter);
+
+// Before the first turn, a party unit may be put on an open cell of its side's deployment
+// rectangle, or on any open cell with the Poacher's Cloak. An ally there trades places with it, and
+// must be able to stand where it stood. An enemy's cell is never open.
+bool battle_deploy_legal(BattleState const& state, uint8_t unit_index, uint8_t cell);
+// Makes a legal placement. An illegal one does nothing.
+void battle_deploy(BattleState& state, uint8_t unit_index, uint8_t cell);
 
 // Writes final ally HP back to the saved roster, without changing its classes or membership. After
 // a victory, every member of the saved party, including one that fell, recovers AP up to its
@@ -676,6 +705,9 @@ constexpr bool battle_cells_adjacent(uint8_t a, uint8_t b) {
 // An attack applies primary and splash damage, then any healing and displacement, before checking
 // for a winner. Forced displacement costs no HP and deals no engagement damage.
 //
+// A wearer of the Scarecrow's Coat who falls for the first time in a battle gets back up at once
+// with SCARECROW_HP, from any damage, so they are never counted as down.
+//
 // Then the battle ends once a side has no living unit. The acting side wins when no opponent is
 // left; it wins before its mover pays, so the two sides never fall together. When an action removes
 // only the acting side's last unit (a move that costs its last HP without winning), the opponent
@@ -697,6 +729,18 @@ void battle_apply_special(BattleState& state, BattleAction action,
 
 // Enemies use the highest available special when attacking. The search uses the same choice.
 BATTLE_ATTACK_CHOICE battle_enemy_attack_choice(BattleState const& state, BattleAction action);
+
+// The Trickster's Hat: once in a battle, its wearer trades places with any other living unit,
+// friend or foe, as its side's action. The action names the wearer and the cell of the other unit.
+// The dragon's bulk cannot be moved. Nobody pays HP and nothing is engaged. The enemy's search does
+// not offer it to the party, so it never plans for one.
+bool battle_swap_legal(BattleState const& state, BattleAction action);
+// Makes a legal swap. An illegal one does nothing.
+void battle_swap(BattleState& state, BattleAction action);
+// The units that one unit can swap with now, one bit per unit: none without an unspent hat.
+uint8_t battle_swap_targets(BattleState const& state, uint8_t unit_index);
+// Whether the side to act has a unit that can still swap.
+bool battle_can_swap(BattleState const& state);
 
 // Every living unit on the passing side loses BATTLE_MOVE_COST, which can defeat the whole team.
 // It counts as one activation. Player and AI may pass voluntarily; settling passes automatically

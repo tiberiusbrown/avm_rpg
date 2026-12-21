@@ -1,5 +1,6 @@
 #include "logic/debug_start.h"
 
+#include "encounter.h"
 #include "equipment.h"
 #include "handlers.h"
 
@@ -918,6 +919,15 @@ RPG_NOINLINE static void start_midway(DEBUG_START_POINT point) {
         member.level = PARTY_MAX_LEVEL;
         member.experience = 0;
         member.perk_ranks = (uint8_t)(2 | 3 << 3);
+        // A trial puts its piece on Alden in place of what the start would give.
+        if(!i && point >= DEBUG_START_SCARECROWS_COAT) {
+            if(point == DEBUG_START_TRICKSTERS_HAT)
+                wanted.items[SLOT_RELIC] = ITEM_TRICKSTERS_HAT;
+            else
+                wanted.items[SLOT_ARMOR] = point == DEBUG_START_SCARECROWS_COAT
+                                               ? ITEM_SCARECROWS_COAT
+                                               : ITEM_POACHERS_CLOAK;
+        }
         for(ITEM_ID item : wanted.items) {
             equipment_acquire(item);
             equipment_equip(i, item);
@@ -931,8 +941,17 @@ RPG_NOINLINE static void start_midway(DEBUG_START_POINT point) {
     supplies_add(game.supplies, SUPPLY_FORTIFYING, 2);
     supplies_add(game.supplies, SUPPLY_CLEARBELL, 2);
     party_rest(game.party);
+    if(point == DEBUG_START_SCARECROWS_COAT)
+        game.party.members[0].hp = 2;
 
     switch(point) {
+        case DEBUG_START_SCARECROWS_COAT:
+        case DEBUG_START_TRICKSTERS_HAT:
+        case DEBUG_START_POACHERS_CLOAK:
+            stand_by(SouthBankGargoyles, -2, 0, EAST);
+            // The fight waits for the first frame of the world, as a touch would.
+            encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + ITEM_TRIAL_SPAWN));
+            break;
         case DEBUG_START_MIDWAY_VILLAGE:
             stand_by(AldenDoor, 0, 1, SOUTH);
             break;

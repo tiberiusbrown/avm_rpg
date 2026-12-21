@@ -69,9 +69,15 @@ enum ITEM_ID : uint8_t {
     ITEM_PACK_TOTEM,
     ITEM_HERMITS_COIN,
     ITEM_HEARTH_EMBER,
+    ITEM_SCARECROWS_COAT,
+    ITEM_TRICKSTERS_HAT,
+    ITEM_POACHERS_CLOAK,
     ITEM_DEFINED_COUNT,
     ITEM_NONE = 0xff,
 };
+
+// The pieces from here on keep their ownership bits at the end of the world flags (flags.h).
+inline constexpr ITEM_ID ITEM_LATE_FIRST = ITEM_SCARECROWS_COAT;
 
 enum EQUIPMENT_SLOT : uint8_t { SLOT_WEAPON, SLOT_ARMOR, SLOT_RELIC, SLOT_COUNT };
 

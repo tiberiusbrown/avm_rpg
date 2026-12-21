@@ -642,7 +642,8 @@ inline constexpr int8_t CAMERA_OFFSET_STEP = 1;
 Camera game_camera(uint8_t view_height = 64);
 void render_battle_result(bool victory, uint8_t gold_gained);
 void render_duel_result(bool won, bool bout);
-void render_battle_offer(uint8_t attack, uint8_t rows, uint8_t choice, bool at_bottom);
+void render_battle_offer(uint8_t attack, uint8_t attack_rows, bool swap, uint8_t choice,
+                         bool at_bottom);
 void render_level_up_notice(char const PROGMEM* title, LevelUpNotice notice);
 
 // Block until acknowledged with A or B, then return true.
