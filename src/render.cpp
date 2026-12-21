@@ -1806,28 +1806,40 @@ static void render_party_equipment(int16_t x, PartyUi const& ui) {
 
 static void render_party_item_list(int16_t x, PartyUi const& ui) {
     int16_t left = x + PARTY_MARGIN;
-    draw_menu_title(left, party_slot_name(party_ui_slot(ui)), 120);
-    if(ui.equipment_feedback == PartyUi::UNEQUIPPED)
-        avm_draw_text(left, PARTY_ROW_SUBTITLE, F("Unequipped"));
-    render_party_divider(x);
+    draw_menu_title(left, party_slot_name(party_ui_slot(ui)), 76);
 
-    constexpr uint8_t VISIBLE = 2;
+    // One line per item, so the page shows a full list. The highlighted item's details take the
+    // title's right side (its wearer) and the subtitle (its effect).
+    constexpr uint8_t VISIBLE = 4;
     uint8_t count = party_ui_entries(ui, game.party);
     uint8_t selected = ui.selection[PARTY_PAGE_ITEM_LIST];
     uint8_t first = selected >= VISIBLE ? selected - (VISIBLE - 1) : 0;
+
+    ITEM_ID chosen = party_ui_row_item(ui, selected);
+    auto chosen_definition = equipment_item(chosen);
+    if(chosen_definition) {
+        avm_draw_text(left, PARTY_ROW_SUBTITLE, chosen_definition->modifier);
+        uint8_t wearer = equipment_wearer(chosen);
+        if(wearer != PARTY_CAPACITY) {
+            auto name = wearer == ui.member ? F("Equipped") : party_member_name(game.party.members[wearer]);
+            avm_draw_text((int16_t)(x + PARTY_EDGE - avm_text_width(name)), 9, name);
+        }
+    } else if(ui.equipment_feedback == PartyUi::UNEQUIPPED) {
+        avm_draw_text(left, PARTY_ROW_SUBTITLE, F("Unequipped"));
+    }
+    render_party_divider(x);
+
     for(uint8_t row = 0; row < VISIBLE && first + row < count; ++row) {
         uint8_t index = first + row;
         ITEM_ID item = party_ui_row_item(ui, index);
         auto definition = equipment_item(item);
-        int16_t y = PARTY_ROW_BODY + 2 * PARTY_ROW_STEP * row;
+        int16_t y = PARTY_ROW_BODY + PARTY_ROW_STEP * row;
         begin_menu_row(x, y, index == selected, 112);
-        avm_draw_text(left + 3, y, definition ? definition->name : F("(Unequip)"));
-        avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
+        text_draw_clipped(left + 3, y, definition ? definition->name : F("(Unequip)"), 100);
         uint8_t wearer = equipment_wearer(item);
         if(wearer != PARTY_CAPACITY)
-            avm_draw_text(left + 3, y + PARTY_ROW_STEP,
-                          wearer == ui.member ? F("Equipped") :
-                                                party_member_name(game.party.members[wearer]));
+            avm_draw_text(left + 106, y, wearer == ui.member ? F("*") : F("o"));
+        avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
     }
     draw_menu_scroll(x, PARTY_ROW_BODY, PARTY_ROW_BODY + PARTY_ROW_STEP * 3, first,
                      first + VISIBLE < count);

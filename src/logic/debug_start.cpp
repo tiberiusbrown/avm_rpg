@@ -933,6 +933,10 @@ RPG_NOINLINE static void start_midway(DEBUG_START_POINT point) {
             equipment_equip(i, item);
         }
     }
+    // The armory start also owns every other piece, unworn, to browse and swap in the Party panel.
+    if(point == DEBUG_START_MIDWAY_ARMORY)
+        for(uint8_t item = 0; item < ITEM_DEFINED_COUNT; ++item)
+            equipment_acquire((ITEM_ID)item);
     game.gold = 500;
     supplies_add(game.supplies, SUPPLY_POTION, 10);
     supplies_add(game.supplies, SUPPLY_ELIXIR, 5);
@@ -953,6 +957,7 @@ RPG_NOINLINE static void start_midway(DEBUG_START_POINT point) {
             encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + ITEM_TRIAL_SPAWN));
             break;
         case DEBUG_START_MIDWAY_VILLAGE:
+        case DEBUG_START_MIDWAY_ARMORY:
             stand_by(AldenDoor, 0, 1, SOUTH);
             break;
         case DEBUG_START_MIDWAY_NORTH_MEADOW:

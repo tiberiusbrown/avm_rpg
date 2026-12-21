@@ -474,6 +474,8 @@ static void test_equipment_flow() {
     for(uint8_t member = 0; member < party.count; ++member) {
         CHECK(ui.member == member);
         CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
+        // The list opens on the worn item, or on the unequip row when nothing is worn.
+        CHECK(ui.selection[PARTY_PAGE_ITEM_LIST] == 0);
         CHECK(party_ui_entries(ui, party) == 2);
         CHECK(party_ui_row_item(ui, 0) == ITEM_NONE);
         CHECK(party_ui_row_item(ui, 1) == ITEM_FIRSTSTRIKE_SWORD);
@@ -492,6 +494,11 @@ static void test_equipment_flow() {
     }
 
     CHECK(press(ui, party, BTN_RIGHT) == PARTY_EVENT_TICK);
+    // Member 1 wears the sword, so the list opens on it.
+    CHECK(equipment_wearer(ITEM_FIRSTSTRIKE_SWORD) == ui.member);
+    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
+    CHECK(ui.selection[PARTY_PAGE_ITEM_LIST] == 1);
+    CHECK(press(ui, party, BTN_B) == PARTY_EVENT_CANCEL);
     CHECK(press(ui, party, BTN_B) == PARTY_EVENT_CANCEL);
     CHECK(press(ui, party, BTN_UP) == PARTY_EVENT_TICK);
     CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);

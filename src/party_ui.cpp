@@ -119,8 +119,16 @@ static PARTY_EVENT activate(PartyUi& ui, Party const& party) {
             return PARTY_EVENT_SELECT;
         case PARTY_PAGE_PERK_CONFIRM:
             return PARTY_EVENT_LEARN;
-        case PARTY_PAGE_EQUIPMENT:
-            return open(ui, PARTY_PAGE_ITEM_LIST);
+        case PARTY_PAGE_EQUIPMENT: {
+            PARTY_EVENT event = open(ui, PARTY_PAGE_ITEM_LIST);
+            // Start on the item the member wears so the list opens on the current choice.
+            ITEM_ID worn = equipment_get(party.members[ui.member], party_ui_slot(ui));
+            uint8_t count = party_ui_entries(ui, party);
+            for(uint8_t row = 1; worn != ITEM_NONE && row < count; ++row)
+                if(party_ui_row_item(ui, row) == worn)
+                    highlight(ui) = row;
+            return event;
+        }
         case PARTY_PAGE_ITEM_LIST:
             if(!highlight(ui))
                 return equipment_can_change(ui.member) ? PARTY_EVENT_UNEQUIP : PARTY_EVENT_EDGE;

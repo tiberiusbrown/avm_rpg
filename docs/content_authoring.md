@@ -513,6 +513,7 @@ first seconds are quiet.
 | `VENLOR_ROAD` | `MidwayVenlorRoad` | The meadow north of the road to Venlor, west of its patrol and toll bridge |
 | `KEEP_LAWN` | `MidwayKeepLawn` | The keep's lawn, with its patrol, gargoyle, and manticores |
 | `HEADLAND` | `MidwayHeadland` | The headland road under the lookout and its chest |
+| `ARMORY` | Below Alden's door | The village, with every piece of equipment owned and unworn, for the Party panel |
 
 **Item trial starts** try the three pieces that the world does not give out yet (§4.1 of the game
 logic). Each has the midway party with one piece on Alden, and a battle with a band of four on the

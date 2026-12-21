@@ -3894,6 +3894,22 @@ static void veteran_party_starts() {
     }
 }
 
+// The armory start is the village start with every piece of equipment owned, the twelve worn by
+// the party included.
+static void midway_armory_start() {
+    story_stub_reset(BATTLE_VICTORY);
+    game_new();
+    debug_start(DEBUG_START_MIDWAY_ARMORY);
+    CHECK(save_valid() && companion_records_valid());
+    CHECK(game.party.count == PARTY_CAPACITY);
+    uint8_t worn = 0;
+    for(uint8_t item = 0; item < ITEM_DEFINED_COUNT; ++item) {
+        CHECK(equipment_owned((ITEM_ID)item));
+        worn += equipment_wearer((ITEM_ID)item) != PARTY_CAPACITY;
+    }
+    CHECK(worn == 3 * PARTY_CAPACITY);
+}
+
 // The starts around the map, midway through the main story (src/logic/debug_start.cpp): the
 // same full party of four at the top level in twelve distinct pieces, the countryside open, and a
 // place on open ground that no creature reaches in the first seconds.
@@ -9220,6 +9236,7 @@ int main() {
     mine_debug_start();
     veteran_party_starts();
     midway_starts();
+    midway_armory_start();
     item_trial_starts();
     black_knight();
     stolen_hour();
