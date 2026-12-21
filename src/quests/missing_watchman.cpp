@@ -24,19 +24,13 @@ void missing_watchman_slime_cleared() {
     npc_follow_route(NPC_GARRICK, routes::GarrickToBridge);
 }
 
-static void handoff() {
-    if(npc_find(NPC_GARRICK)) {
-        game.transient_bits.clear_flag(WATCH_HANDOFF);
-        dialog::missing_watchman::returned_spear();
-        lead_out();
-    }
+static void hand_over_spear() {
+    dialog::missing_watchman::retrieved();
+    dialog::missing_watchman::returned_spear();
+    lead_out();
 }
 
 void missing_watchman_update() {
-    if(returning_spear() && spear_due()) {
-        handoff();
-        return;
-    }
     if(!game.get_flag(FLAG_GARRICK_AT_RUINS) || game.get_flag(FLAG_RUINS_SEEN) ||
        !game.player_is_in_region(positions::RuinsSightRegion) || !npc_find(NPC_GARRICK))
         return;
@@ -83,15 +77,13 @@ static void talk_to_garrick() {
         game.set_flag(FLAG_GARRICK_FOUND);
         if(game.get_flag(FLAG_TOWER_DEFEATED)) {
             dialog::missing_watchman::found_clear();
+            hand_over_spear();
         } else {
             dialog::missing_watchman::found();
+            dialog::missing_watchman::spear_request();
         }
-        dialog::missing_watchman::spear_request();
     } else if(spear_due()) {
-        if(returning_spear())
-            handoff();
-        else
-            dialog::missing_watchman::spear_reminder();
+        hand_over_spear();
     } else
         dialog::missing_watchman::still_there();
 }

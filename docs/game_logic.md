@@ -262,7 +262,7 @@ The world flag indices are for save format 50.
 | 106 | `FLAG_TROUBLE_REPORTED` | Telling Bram of the mark | Completes the quest; moves Bram aside; opens the countryside's creatures; requires `MINE_MARKING_SEEN` |
 | 107 | `FLAG_WATCHMAN_STARTED` | Bram's request in the same conversation (`quest_start`) | The Missing Watchman active; casts Garrick and the tower's creatures; requires `TROUBLE_REPORTED` |
 | 108 | `FLAG_GARRICK_FOUND` | First conversation with Garrick in the watchtower | Requires `WATCHMAN_STARTED` |
-| 109 | `FLAG_GARRICK_LEADING` | Garrick, after the spear handoff | Garrick walks to the ruin; requires `GARRICK_FOUND` and the tower's defeat flags |
+| 109 | `FLAG_GARRICK_LEADING` | Garrick, after the spear handover | Garrick walks to the ruin; requires `GARRICK_FOUND` and the tower's defeat flags |
 | 110 | `FLAG_GARRICK_AT_RUINS` | Garrick's route `GarrickToRuins` completes | Requires `GARRICK_LEADING` |
 | 111 | `FLAG_RUINS_SEEN` | Victory over the slime at the ruin | Garrick moves beside the bridge; requires `GARRICK_AT_RUINS` |
 | 112 | `FLAG_WATCHMAN_REPORTED` | Bram's conversation after the ruin | Completes the quest; Garrick goes home and may join; requires `RUINS_SEEN` |
@@ -433,9 +433,8 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   (§7.5), the runic cave bits 0–41 (§7.11), the barn and cellar their visit bytes (§7.12), the
   southern mine's board bits 0–15 (§7.13), and the sunken hall bits 0–52 and 55–63 (§7.14).
   A fact that must outlast the visit takes a world flag.
-  Version 50 retains 479 world flags in 60 bytes and a 357-byte guest save. Visit bit 16
-  records the scrape inside Eliza's house, the trail observation outdoors, or the spear handoff
-  in the tower. Outdoor bits 17–19 hold the moved stone, tracing, and diversion. Bits 20–23
+  Version 50 retains 494 world flags in 62 bytes and a 359-byte guest save. Visit bit 16
+  records the scrape inside Eliza's house or the trail observation outdoors. Outdoor bits 17–19 hold the moved stone, tracing, and diversion. Bits 20–23
   suppress automatic hints in east, oak, quarry, and ruin order. The chamber owns bytes 0–2
   (§2.16), independently of the mine cart. Existing copies, escorts in progress, and giant
   victories need no migration. A pending scene resolves before the player can save.
@@ -744,10 +743,9 @@ Prerequisite: completion of Trouble Close to Home, in the same conversation.
 |---|---|---|
 | Start | Bram's report conversation | `quest_start`; set `FLAG_WATCHMAN_STARTED` |
 | Countryside | Walk south across the bridge | Rows 32–63 of `AREA_OUTDOOR`, with four avoidable roaming creatures (§6.3) |
-| Find Garrick | Talk to Garrick in the watchtower | Set `FLAG_GARRICK_FOUND`. With the tower's creatures alive he asks for help; reminders follow. The cot rests the party at any time (§7.9) |
-| Clear the tower | Contact with the skeleton or the bat by `TowerSkeleton`/`TowerBat` | One battle against both; victory sets both defeat flags, removes both and Alden speaks. May happen before Garrick is found |
-| Search | `WATCHMAN_STARTED && GARRICK_FOUND && TOWER_DEFEATED && !GARRICK_LEADING` | A at `WatchSpear` returns Alden facing north at `WatchSpearReturn`. Only a successful teleport sets tower visit bit 16. An early search during the quest finds scuffs |
-| Set out | Search due, tower bit 16, and Garrick present on a simulated frame or in conversation | Consume the bit, return the spear, set `FLAG_GARRICK_LEADING`, and he walks out of the room (`GarrickLeavesTower`) |
+| Find Garrick | Talk to Garrick in the watchtower | Set `FLAG_GARRICK_FOUND`. With the tower's creatures alive Garrick asks for help, and for the spear that the skeleton has; reminders follow. With them already beaten, Alden hands over the spear in the same conversation (Set out). The cot rests the party at any time (§7.9) |
+| Clear the tower | Contact with the skeleton or the bat by `TowerSkeleton`/`TowerBat` | One battle against both; victory sets both defeat flags and removes both, and Alden takes the spear from the skeleton. May happen before Garrick is found |
+| Set out | Talking to Garrick with `WATCHMAN_STARTED && GARRICK_FOUND && TOWER_DEFEATED && !GARRICK_LEADING` | Alden hands over the spear, set `FLAG_GARRICK_LEADING`, and Garrick walks out of the room (`GarrickLeavesTower`) |
 | Escort | Garrick is cast at `GarrickOutsideTower` while leading | Walks route `GarrickToRuins`, waiting while out of the terrain window; leaving the area restarts the walk from the tower, a load resumes it. Talking: one line. Arrival sets `FLAG_GARRICK_AT_RUINS` |
 | The ruin | In `RuinsSightRegion` with Garrick present after arrival, or talking to him then | `CUTSCENE_RUIN_SLIME` shows a slime appearing. Playing or skipping it starts battle 37 before the menu can open. Victory plays `ruins`, sets `FLAG_RUINS_SEEN`, and sends Garrick back (`GarrickToBridge`) |
 | At the bridge | Talk to Garrick before the report | One line |
@@ -763,12 +761,12 @@ traveler, so a walk waits while the way is taken. A save keeps a walk in progres
 the ruin waits for the traveler out of sight.
 
 The tower log at `WatchLog` is repeatable at any time. Meeting Garrick and clearing the
-tower work in either order. Once both are done, "Search beside the tower sign" points to
-`WatchtowerExit` inside or `WatchSpear` outside until the handoff points to Garrick.
-He waits indoors throughout the search. The spear occupies no inventory slot.
+tower work in either order. The spear is Alden's from the victory until the handover, which the
+saved facts above derive: it has no flag and occupies no inventory slot. Once both are done, the
+objective is "Take Garrick his spear".
 
-- **Objectives:** "Find Garrick"; "Drive off the creatures" once found; "Tell Garrick it's safe"
-  during the handoff; "Follow Garrick"; "Return to Bram".
+- **Objectives:** "Find Garrick"; "Drive off the creatures" once found; "Take Garrick his spear"
+  once they are beaten; "Follow Garrick"; "Return to Bram".
 - **Markers:** outdoors, `WatchtowerDoor`, the skeleton while found and not cleared, Garrick while
   they lead (from `GarrickOutsideTower`, then `GarrickRuins`), and Bram on the way back. The
   watchtower points at Garrick while talking to them is the next step.

@@ -13,11 +13,8 @@ Garrick is showing me a ruin where he saw creatures appear out of thin air.
 # summary_start
 Bram sent Garrick to investigate sightings at the old watchtower down the south road. He hasn't come back, and I need to find him.
 
-# summary_cleared
-The creatures around the watchtower are gone. I should tell Garrick.
-
 # summary_pinned
-I found Garrick hurt in the watchtower. I need to drive off the creatures outside so he can leave.
+I found Garrick hurt in the watchtower. I need to drive off the creatures outside so he can leave, and get back the spear that the skeleton took.
 
 # objective_return
 Return to Bram
@@ -27,9 +24,6 @@ Follow Garrick
 
 # objective_find
 Find Garrick
-
-# objective_tell
-Tell Garrick it's safe
 
 # objective_drive_off
 Drive off the creatures
@@ -71,10 +65,14 @@ GARRICK: One of them clawed my leg. I couldn't get past them on my own. Thanks f
 GARRICK: The bat and the skeleton are still out there. You can use my cot if you need to rest before you go.
 
 ## cleared
-ALDEN: That's the last of them. Now, where did Garrick say he dropped his spear?
+ALDEN: That's the last of them. The skeleton was holding Garrick's spear. I'll take it in to him.
+
+SYSTEM: You got Garrick's spear!
 
 ## cleared_unmet
-ALDEN: Those creatures were circling the tower. I'd better check if anyone's inside.
+ALDEN: Those creatures were circling the tower, and the skeleton was holding a spear. I'd better check if anyone's inside.
+
+SYSTEM: You picked up the spear.
 
 ## lead
 GARRICK: There's something I want to show you before we go back.
@@ -147,22 +145,16 @@ Second watch. Another light. Something moving this time.
 Third watch. There are three of them now. Going out to-
 
 ## spear_request
-GARRICK: I dropped my spear by the sign outside. Once it's safe, would you fetch it? I could lean on it.
-
-## spear_reminder
-GARRICK: Have a look in the grass just east of the sign.
-
-# scuffed
-Something's been dragged through the grass beside the sign.
+GARRICK: The skeleton has my spear, too. If you beat them, would you bring it back? I could lean on it.
 
 ## retrieved
-ALDEN: Here it is. I'll take it in to him.
+ALDEN: I think this is yours. The skeleton had it.
 
 ## returned_spear
-GARRICK: That's better. Give me a moment to get my feet under me.
+GARRICK: That's my spear! Thank you. Give me a moment to get my feet under me.
 
 # summary_spear
-Garrick hurt his leg. He dropped his spear in the grass just east of the watchtower sign. It'll help him walk.
+I took Garrick's spear back from the skeleton. He hurt his leg, so it'll help him walk. I should take it to him.
 
 # objective_spear
-Search beside the tower sign
+Take Garrick his spear

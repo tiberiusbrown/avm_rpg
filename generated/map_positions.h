@@ -738,8 +738,6 @@ inline constexpr TilePos VillageForkSign{1, 46, 33};
 inline constexpr TilePos VillageInteriorsSpawn{2, 12, 6};
 inline constexpr TilePos VossQuarters{15, 95, 3};
 inline constexpr TilePos WatchLog{8, 6, 5};
-inline constexpr TilePos WatchSpear{1, 11, 51};
-inline constexpr TilePos WatchSpearReturn{8, 5, 5};
 inline constexpr TileRegion WatchtowerCotRegion{{8, 2, 3}, 1, 2};
 inline constexpr TilePos WatchtowerDoor{1, 9, 50};
 inline constexpr TilePos WatchtowerExit{8, 4, 7};

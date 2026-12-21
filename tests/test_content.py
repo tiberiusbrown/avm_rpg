@@ -605,7 +605,7 @@ RAIL_DECOR = ("rail_end_north", "rail_end_south", "rail_end_east", "rail_end_wes
 assert {o["handler"] for o in m.objects if o["handler"]} == {
     "stone_rest", "oak_cut", "quarry_brake", "quarry_runoff", "meadow_survey", "meadow_ash",
     "mine_warning",
-    "watch_spear", "mine_spill", "mine_trail",
+    "mine_spill", "mine_trail",
     "venlor_door", "venlor_notice", "soles_board",
     "camp_trail", "decor_camp_footprints", "decor_camp_bootprints", "crooked_cart", "decor_wheel_rut",
     "quarry_hoist",
@@ -2896,7 +2896,7 @@ assert ash == {(position(name)[0] + dx, position(name)[1] + dy)
                for name in ("MeadowAshWest", "MeadowAshEast") for dx in range(2) for dy in range(2)}
 assert ash <= seen and not ash.intersection(decor)
 assert all(not tiles[at(*cell)]["collision"] for cell in ash)
-for name in ("MineSpill", "MineTrail", "WatchSpear", "MeadowSurvey", "OakOldCut", "QuarryBrake"):
+for name in ("MineSpill", "MineTrail", "MeadowSurvey", "OakOldCut", "QuarryBrake"):
     assert seen.intersection(adjacent(position(name))), name
 assert position("RuinStoneRest") in seen and position("QuarryRunoff") in seen
 assert all(mouth in adjacent(position(name)) for name in ("MineWarningTorch", "MineTorch"))
@@ -3000,8 +3000,6 @@ for area, name, ends in (
                      for y in range(min(y0, y1), max(y0, y1) + 1)):
             assert area.tiles[area.data[cell[1] * area.width + cell[0]]]["collision"] == 0, (
                 f"{name} is blocked at {cell}")
-            if name == "GarrickLeavesTower":
-                assert cell != position("WatchSpearReturn")
             if area is m:
                 assert all(cell != position(site) for site in RESIDENTS if cell not in ends), (
                     f"{name} runs into a resident at {cell}")
@@ -3019,7 +3017,6 @@ room = standing_tiles(Ground(watchtower).walk((exit_cell[0], exit_cell[1] - 1)))
 assert position("GarrickShelter") in room and clear_tiles(watchtower) <= room
 shelter = Ground(watchtower, bodies=[position("GarrickShelter")])
 beside_garrick = standing_tiles(shelter.walk((exit_cell[0], exit_cell[1] - 1)))
-assert position("WatchSpearReturn") in beside_garrick
 assert beside_garrick.intersection(adjacent(position("WatchLog")))
 cot = cells_of("WatchtowerCot")
 assert [watchtower.tiles[watchtower.data[y * watchtower.width + x]]["symbol"]

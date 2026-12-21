@@ -1324,12 +1324,6 @@
   </object>
   <object id="271" name="MineTrailSight" x="352" y="368" width="48" height="48">
   </object>
-  <object id="272" name="WatchSpear" x="184" y="824">
-   <properties>
-    <property name="handler" value="watch_spear"/>
-   </properties>
-   <point/>
-  </object>
   <object id="273" name="RuinStoneRest" x="920" y="808">
    <properties>
     <property name="handler" value="stone_rest"/>

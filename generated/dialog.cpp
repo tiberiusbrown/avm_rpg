@@ -2172,13 +2172,15 @@ void still_there() {
 }
 
 void cleared() {
-    ::dialog_show(NPC_ALDEN, F("That's the last of them. Now, where did Garrick say he dropped "
-                               "his spear?"));
+    ::dialog_show(NPC_ALDEN, F("That's the last of them. The skeleton was holding Garrick's "
+                               "spear. I'll take it in to him."));
+    ::dialog_show(NPC_NONE, F("You got Garrick's spear!"));
 }
 
 void cleared_unmet() {
-    ::dialog_show(NPC_ALDEN, F("Those creatures were circling the tower. I'd better check if "
-                               "anyone's inside."));
+    ::dialog_show(NPC_ALDEN, F("Those creatures were circling the tower, and the skeleton was "
+                               "holding a spear. I'd better check if anyone's inside."));
+    ::dialog_show(NPC_NONE, F("You picked up the spear."));
 }
 
 void lead() {
@@ -2267,20 +2269,17 @@ void rested() {
 }
 
 void spear_request() {
-    ::dialog_show(NPC_GARRICK, F("I dropped my spear by the sign outside. Once it's safe, would "
-                                 "you fetch it? I could lean on it."));
-}
-
-void spear_reminder() {
-    ::dialog_show(NPC_GARRICK, F("Have a look in the grass just east of the sign."));
+    ::dialog_show(NPC_GARRICK, F("The skeleton has my spear, too. If you beat them, would you "
+                                 "bring it back? I could lean on it."));
 }
 
 void retrieved() {
-    ::dialog_show(NPC_ALDEN, F("Here it is. I'll take it in to him."));
+    ::dialog_show(NPC_ALDEN, F("I think this is yours. The skeleton had it."));
 }
 
 void returned_spear() {
-    ::dialog_show(NPC_GARRICK, F("That's better. Give me a moment to get my feet under me."));
+    ::dialog_show(NPC_GARRICK, F("That's my spear! Thank you. Give me a moment to get my feet "
+                                 "under me."));
 }
 
 } // namespace missing_watchman

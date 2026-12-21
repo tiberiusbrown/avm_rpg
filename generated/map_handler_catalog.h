@@ -948,13 +948,6 @@ struct MapOperation_watch_log {
         Handler<POS, STAGE>{}.watch_log();
     }
 };
-struct MapOperation_watch_spear {
-    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
-        handler_impl::implemented_watch_spear<POS, STAGE>();
-    template <TilePos POS, HandlerStage STAGE> static void run() {
-        Handler<POS, STAGE>{}.watch_spear();
-    }
-};
 struct MapOperation_watchtower_cot {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_watchtower_cot<POS, STAGE>();
@@ -1134,7 +1127,6 @@ template <> struct MapHandlers<1> {
     MapSite<positions::VenlorNotice, MapOperation_venlor_notice>,
     MapSite<positions::VeteranDoor, MapOperation_enter_house>,
     MapSite<positions::VillageForkSign, MapOperation_bridge_work>,
-    MapSite<positions::WatchSpear, MapOperation_watch_spear>,
     MapSite<positions::WatchtowerDoor, MapOperation_enter_house>,
     MapSite<positions::WatchtowerSign, MapOperation_show_message>,
     MapSite<positions::WeaverDoor, MapOperation_show_message>,

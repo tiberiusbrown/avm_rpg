@@ -1526,12 +1526,9 @@ DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
     return F("Bram sent Garrick to investigate sightings at the old watchtower down the south "
              "road. He hasn't come back, and I need to find him.");
 }
-DIALOG_BEAT constexpr char const PROGMEM* summary_cleared() {
-    return F("The creatures around the watchtower are gone. I should tell Garrick.");
-}
 DIALOG_BEAT constexpr char const PROGMEM* summary_pinned() {
     return F("I found Garrick hurt in the watchtower. I need to drive off the creatures outside "
-             "so he can leave.");
+             "so he can leave, and get back the spear that the skeleton took.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* objective_return() {
     return F("Return to Bram");
@@ -1541,9 +1538,6 @@ DIALOG_BEAT constexpr char const PROGMEM* objective_follow() {
 }
 DIALOG_BEAT constexpr char const PROGMEM* objective_find() {
     return F("Find Garrick");
-}
-DIALOG_BEAT constexpr char const PROGMEM* objective_tell() {
-    return F("Tell Garrick it's safe");
 }
 DIALOG_BEAT constexpr char const PROGMEM* objective_drive_off() {
     return F("Drive off the creatures");
@@ -1582,18 +1576,14 @@ DIALOG_BEAT constexpr char const PROGMEM* log_third() {
     return F("Third watch. There are three of them now. Going out to-");
 }
 DIALOG_BEAT void spear_request();
-DIALOG_BEAT void spear_reminder();
-DIALOG_BEAT constexpr char const PROGMEM* scuffed() {
-    return F("Something's been dragged through the grass beside the sign.");
-}
 DIALOG_BEAT void retrieved();
 DIALOG_BEAT void returned_spear();
 DIALOG_BEAT constexpr char const PROGMEM* summary_spear() {
-    return F("Garrick hurt his leg. He dropped his spear in the grass just east of the "
-             "watchtower sign. It'll help him walk.");
+    return F("I took Garrick's spear back from the skeleton. He hurt his leg, so it'll help him "
+             "walk. I should take it to him.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* objective_spear() {
-    return F("Search beside the tower sign");
+    return F("Take Garrick his spear");
 }
 
 } // namespace missing_watchman

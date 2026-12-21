@@ -49,9 +49,6 @@
       </properties>
       <point />
     </object>
-    <object id="9" name="WatchSpearReturn" x="88" y="88">
-      <point />
-    </object>
   </objectgroup>
   <objectgroup id="3" name="Routes" color="#ff80ff">
     <object id="6" name="GarrickLeavesTower" x="88" y="72">

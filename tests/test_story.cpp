@@ -1139,21 +1139,21 @@ static void missing_watchman() {
               equipment_owned(ITEM_HUNTERS_BLADE));
     }
 
-    // An early search cannot retrieve the spear. Clearing the road before meeting
-    // Garrick must still lead to his request and the same search objective.
+    // Clearing the road before meeting Garrick takes the spear from the skeleton, so that
+    // meeting them hands it over and they set out at once.
     Game const before_tower = game;
-    stand({AREA_OUTDOOR, positions::WatchSpear.x, positions::GarrickOutsideTower.y}, NORTH);
-    line_count = 0;
-    game_update(0, BTN_A);
-    CHECK(game.area == AREA_OUTDOOR && !game.get_flag(FLAG_GARRICK_FOUND));
+    TilePos const by_garrick = {positions::GarrickShelter.area, positions::GarrickShelter.x,
+                                (uint8_t)(positions::GarrickShelter.y + 1)};
     fight_beside(
         tile(AREA_OUTDOOR, (uint8_t)(positions::TowerSkeleton.x + 1), positions::TowerSkeleton.y),
         &BATTLE_WATCHTOWER);
     CHECK(game.get_flag(FLAG_TOWER_DEFEATED) && !game.get_flag(FLAG_GARRICK_FOUND));
-    stand(positions::WatchSpearReturn, NORTH);
+    stand(by_garrick, NORTH);
     talk(NPC_GARRICK);
-    CHECK(spoke(dialog::missing_watchman::found_clear, dialog::missing_watchman::spear_request));
-    CHECK(!strcmp(quest_objective(QUEST_MISSING_WATCHMAN), "Search beside the tower sign"));
+    CHECK(spoke(dialog::missing_watchman::found_clear, dialog::missing_watchman::retrieved,
+                dialog::missing_watchman::returned_spear, dialog::missing_watchman::lead));
+    CHECK(game.get_flag(FLAG_GARRICK_FOUND) && game.get_flag(FLAG_GARRICK_LEADING));
+    CHECK(save_valid());
     game = before_tower;
 
     // The cot rests the party, and Garrick waits beside it.
@@ -1193,13 +1193,14 @@ static void missing_watchman() {
     CHECK(game.get_flag(FLAG_TOWER_DEFEATED) &&
           game.get_flag(enemy_defeated_flag_at(TOWER_BAT_SPAWN)));
     CHECK(!npc_find(enemy_id(TOWER_SKELETON_SPAWN)) && !npc_find(enemy_id(TOWER_BAT_SPAWN)));
-    CHECK(!strcmp(quest_objective(QUEST_MISSING_WATCHMAN), "Search beside the tower sign"));
-    stand({AREA_OUTDOOR, positions::WatchSpear.x, positions::GarrickOutsideTower.y}, NORTH);
-    line_count = 0;
-    game_update(0, BTN_A);
-    CHECK(game.area == AREA_WATCHTOWER && !game.get_flag(FLAG_GARRICK_LEADING));
+    CHECK(!strcmp(quest_objective(QUEST_MISSING_WATCHMAN),
+                  dialog::missing_watchman::objective_spear()));
+    // The spear stays in hand through a load, until Garrick takes it.
     reload();
     frame();
+    CHECK(!game.get_flag(FLAG_GARRICK_LEADING));
+    stand(by_garrick, NORTH);
+    talk(NPC_GARRICK);
     CHECK(spoke(dialog::missing_watchman::retrieved, dialog::missing_watchman::returned_spear,
                 dialog::missing_watchman::lead));
     CHECK(game.get_flag(FLAG_GARRICK_LEADING) && at_site(NPC_GARRICK, positions::GarrickShelter) &&
@@ -7475,7 +7476,7 @@ static void rubbings() {
     stand(beside(OakOldCut, 1, 0), WEST);
     game_update(0, BTN_A);
     CHECK(rubbing_ready(RUBBING_OAK));
-    stand(WatchSpearReturn, NORTH);
+    stand(beside(GarrickShelter, 0, 1), NORTH);
     stand(beside(OakOldCut, 1, 0), WEST);
     CHECK(!rubbing_ready(RUBBING_OAK));
     CHECK(!strcmp(quest_objective(QUEST_RUBBINGS), dialog::rubbings::trace_oak()));

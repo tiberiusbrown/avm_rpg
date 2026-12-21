@@ -306,8 +306,6 @@ EmptyHandler venlor_notice(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler watch_log(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
-EmptyHandler watch_spear(Tag<POS, STAGE>) { return {}; }
-template <TilePos POS, HandlerStage STAGE>
 EmptyHandler watchtower_cot(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler workshop_counter(Tag<POS, STAGE>) { return {}; }
@@ -1392,14 +1390,6 @@ void dispatch_watch_log() {
     watch_log(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
-constexpr bool implemented_watch_spear() {
-    return authored_handler<decltype(watch_spear(Tag<POS, STAGE>{}))>;
-}
-template <TilePos POS, HandlerStage STAGE>
-void dispatch_watch_spear() {
-    watch_spear(Tag<POS, STAGE>{});
-}
-template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_watchtower_cot() {
     return authored_handler<decltype(watchtower_cot(Tag<POS, STAGE>{}))>;
 }
@@ -1822,9 +1812,6 @@ struct Handler {
     }
     void watch_log() {
         handler_impl::dispatch_watch_log<POS, STAGE>();
-    }
-    void watch_spear() {
-        handler_impl::dispatch_watch_spear<POS, STAGE>();
     }
     void watchtower_cot() {
         handler_impl::dispatch_watchtower_cot<POS, STAGE>();
