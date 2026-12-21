@@ -6,8 +6,16 @@
 
 static uint8_t previous_buttons;
 
+// A held Up or Down repeats in menus: the frames left until the next repeat, with the top bit set
+// during the frame that a repeat is reported.
+static constexpr uint8_t MENU_REPEAT_FLAG = 0x80;
+static constexpr uint8_t MENU_REPEAT_DELAY = 12; // 0.24 s before the first repeat.
+static constexpr uint8_t MENU_REPEAT_PERIOD = 5; // 10 steps a second after that.
+static uint8_t menu_repeat;
+
 void input_sync() {
     previous_buttons = avm_buttons();
+    menu_repeat = 0;
 }
 
 uint8_t input_held() {
@@ -19,6 +27,29 @@ uint8_t input_pressed() {
     uint8_t pressed = held & (uint8_t)~previous_buttons;
     previous_buttons = held;
     return pressed;
+}
+
+uint8_t input_menu_pressed() {
+    uint8_t pressed = input_pressed();
+    uint8_t vertical = previous_buttons & (BTN_UP | BTN_DOWN);
+    uint8_t frames = menu_repeat & (uint8_t)~MENU_REPEAT_FLAG;
+    menu_repeat = 0;
+    if(pressed & (BTN_UP | BTN_DOWN)) {
+        menu_repeat = MENU_REPEAT_DELAY;
+    } else if(vertical == BTN_UP || vertical == BTN_DOWN) {
+        // A repeat is only for one direction, held since its press.
+        if(frames > 1) {
+            menu_repeat = (uint8_t)(frames - 1);
+        } else if(frames == 1) {
+            pressed |= vertical;
+            menu_repeat = MENU_REPEAT_FLAG | MENU_REPEAT_PERIOD;
+        }
+    }
+    return pressed;
+}
+
+bool input_menu_repeated() {
+    return (menu_repeat & MENU_REPEAT_FLAG) != 0;
 }
 
 void input_wait_release(uint8_t mask) {

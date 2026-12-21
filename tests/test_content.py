@@ -2211,7 +2211,7 @@ def check_hollow():
     gate = position("HollowGate")
     rail = {position("HollowCart"), position("HollowTimber")}
     x, y = position("HollowFlood")
-    drain = {(x, y - dy) for dy in range(3)}
+    drain = {(x + dx, y - dy) for dx in (-1, 0, 1) for dy in range(3)}
     stones = {position("HollowStone" + c) for c in "ABCDE"}
 
     def reachable(opened, avoid=()):

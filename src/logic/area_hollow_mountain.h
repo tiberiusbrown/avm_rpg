@@ -89,11 +89,19 @@ template <TilePos POS> void mine_drain(Tiles<POS>) {
         set_tile<POS>(CAVE_TILE_SWITCH_RIGHT);
 }
 
+// The sluice empties the whole pool. The track that ran under its middle column shows again, and
+// bare floor lies on either side of it.
 template <TilePos POS> void mine_flood(Tiles<POS>) {
     if(game.get_flag(FLAG_MINE_DRAINED)) {
         set_tile<POS>(CAVE_TILE_RAIL_VERTICAL);
         set_tile<TilePos{POS.area, POS.x, POS.y - 1}>(CAVE_TILE_RAIL_VERTICAL);
         set_tile<TilePos{POS.area, POS.x, POS.y - 2}>(CAVE_TILE_RAIL_VERTICAL);
+        set_tile<TilePos{POS.area, POS.x - 1, POS.y}>(CAVE_TILE_FLOOR_B);
+        set_tile<TilePos{POS.area, POS.x - 1, POS.y - 1}>(CAVE_TILE_FLOOR_C);
+        set_tile<TilePos{POS.area, POS.x - 1, POS.y - 2}>(CAVE_TILE_FLOOR_A);
+        set_tile<TilePos{POS.area, POS.x + 1, POS.y}>(CAVE_TILE_FLOOR_C);
+        set_tile<TilePos{POS.area, POS.x + 1, POS.y - 1}>(CAVE_TILE_FLOOR_A);
+        set_tile<TilePos{POS.area, POS.x + 1, POS.y - 2}>(CAVE_TILE_FLOOR_B);
     }
 }
 

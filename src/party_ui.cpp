@@ -3,9 +3,6 @@
 #include "battle.h"
 #include "npc.h"
 
-// Each choice row is a track's next rank: the member's movement track, then its attack track.
-static constexpr uint8_t PERK_CHOICE_COUNT = 2;
-
 static uint8_t& highlight(PartyUi& ui) {
     return ui.selection[ui.page];
 }
@@ -27,6 +24,16 @@ static void clamp_highlight(PartyUi& ui, Party const& party) {
         selected = (uint8_t)(count - 1);
 }
 
+// Moves the item list's window only when the highlight leaves it, so the highlight roams the rows
+// that show.
+static void keep_in_view(PartyUi& ui) {
+    uint8_t selected = ui.selection[PARTY_PAGE_ITEM_LIST];
+    if(selected < ui.window)
+        ui.window = selected;
+    else if(selected >= ui.window + PARTY_TEXT_ROWS)
+        ui.window = (uint8_t)(selected - (PARTY_TEXT_ROWS - 1));
+}
+
 // Enters a page from the page above it. The new page's highlight starts at its first entry.
 static PARTY_EVENT open(PartyUi& ui, PARTY_PAGE page) {
     ui.perk_learned = false;
@@ -34,13 +41,14 @@ static PARTY_EVENT open(PartyUi& ui, PARTY_PAGE page) {
     ui.page = page;
     highlight(ui) = 0;
     ui.scroll = 0;
+    ui.window = 0;
     return PARTY_EVENT_SELECT;
 }
 
 // Enters a detail page that B returns to. The page above keeps its highlight.
-static PARTY_EVENT open_details(PartyUi& ui, PARTY_PAGE page, PARTY_PAGE back_page) {
+static PARTY_EVENT open_details(PartyUi& ui, PARTY_PAGE page) {
     ui.equipment_feedback = PartyUi::NO_FEEDBACK;
-    ui.back = back_page;
+    ui.perk_learned = false;
     ui.page = page;
     ui.scroll = 0;
     return PARTY_EVENT_SELECT;
@@ -65,13 +73,12 @@ static PARTY_EVENT back(PartyUi& ui) {
         case PARTY_PAGE_SPECIAL_DETAILS:
             return leave(ui, PARTY_PAGE_SPECIALS);
         case PARTY_PAGE_PERK_LIST:
-        case PARTY_PAGE_PERK_CHOICE:
             return leave(ui, PARTY_PAGE_PERKS);
         case PARTY_PAGE_PERK_CONFIRM:
             ui.page = PARTY_PAGE_PERK_DETAILS;
             return PARTY_EVENT_CANCEL;
         case PARTY_PAGE_PERK_DETAILS:
-            return leave(ui, ui.back);
+            return leave(ui, PARTY_PAGE_PERK_LIST);
         case PARTY_PAGE_ITEM_LIST:
             return leave(ui, PARTY_PAGE_EQUIPMENT);
         case PARTY_PAGE_ITEM_DETAILS:
@@ -97,23 +104,15 @@ static PARTY_EVENT activate(PartyUi& ui, Party const& party) {
             if(!party_ui_entries(ui, party))
                 return PARTY_EVENT_EDGE;
             ui.entry = highlight(ui);
-            return open_details(ui, PARTY_PAGE_SPECIAL_DETAILS, PARTY_PAGE_SPECIALS);
+            return open_details(ui, PARTY_PAGE_SPECIAL_DETAILS);
         case PARTY_PAGE_PERKS:
-            return open(ui, highlight(ui) == PERK_ROW_CHOICE ? PARTY_PAGE_PERK_CHOICE
-                                                             : PARTY_PAGE_PERK_LIST);
-        case PARTY_PAGE_PERK_CHOICE:
-            if(!party_can_learn_perk(party.members[ui.member], party_ui_choice_track(ui)))
-                return PARTY_EVENT_EDGE;
-            ui.perk_learned = false;
-            [[fallthrough]];
+            return open(ui, PARTY_PAGE_PERK_LIST);
         case PARTY_PAGE_PERK_LIST:
-            if(!party_ui_entries(ui, party))
-                return PARTY_EVENT_EDGE;
             ui.entry = party_ui_row_perk(ui, party, highlight(ui));
-            return open_details(ui, PARTY_PAGE_PERK_DETAILS, ui.page);
+            return open_details(ui, PARTY_PAGE_PERK_DETAILS);
         case PARTY_PAGE_PERK_DETAILS:
-            if(ui.back != PARTY_PAGE_PERK_CHOICE ||
-               !party_can_learn_perk(party.members[ui.member], party_ui_choice_track(ui)))
+            // Only the next rank can be learned, and only with a choice to spend.
+            if(!party_ui_can_learn(ui, party))
                 return PARTY_EVENT_EDGE;
             ui.page = PARTY_PAGE_PERK_CONFIRM;
             return PARTY_EVENT_SELECT;
@@ -127,6 +126,7 @@ static PARTY_EVENT activate(PartyUi& ui, Party const& party) {
             for(uint8_t row = 1; worn != ITEM_NONE && row < count; ++row)
                 if(party_ui_row_item(ui, row) == worn)
                     highlight(ui) = row;
+            keep_in_view(ui);
             return event;
         }
         case PARTY_PAGE_ITEM_LIST:
@@ -135,7 +135,7 @@ static PARTY_EVENT activate(PartyUi& ui, Party const& party) {
             ui.entry = party_ui_row_item(ui, highlight(ui));
             if(ui.entry == ITEM_NONE)
                 return PARTY_EVENT_EDGE;
-            return open_details(ui, PARTY_PAGE_ITEM_DETAILS, PARTY_PAGE_ITEM_LIST);
+            return open_details(ui, PARTY_PAGE_ITEM_DETAILS);
         case PARTY_PAGE_ITEM_DETAILS:
             return equipment_can_equip(ui.member, (ITEM_ID)ui.entry) ? PARTY_EVENT_EQUIP
                                                                      : PARTY_EVENT_EDGE;
@@ -174,17 +174,26 @@ static PARTY_EVENT move(PartyUi& ui, Party const& party, bool down) {
     if(count == 1)
         return PARTY_EVENT_EDGE;
     ui.equipment_feedback = PartyUi::NO_FEEDBACK;
+    ui.perk_learned = false;
     uint8_t& selected = highlight(ui);
     selected = (uint8_t)((selected + (down ? 1 : count - 1)) % count);
+    if(ui.page == PARTY_PAGE_ITEM_LIST)
+        keep_in_view(ui);
     return PARTY_EVENT_TICK;
 }
 
 PERK_TRACK_KIND party_ui_choice_track(PartyUi const& ui) {
-    return ui.selection[PARTY_PAGE_PERK_CHOICE] == 0 ? PERK_MOVEMENT : PERK_ATTACK;
+    return ui.selection[PARTY_PAGE_PERKS] == PERK_ROW_MOVEMENT ? PERK_MOVEMENT : PERK_ATTACK;
+}
+
+bool party_ui_can_learn(PartyUi const& ui, Party const& party) {
+    PERK_TRACK_KIND track = party_ui_choice_track(ui);
+    return party_perk_status(party.members[ui.member], track, (uint8_t)(ui.entry % PERK_TRACK_RANKS + 1)) ==
+           PERK_STATUS_LEARNABLE;
 }
 
 void party_ui_perk_learned(PartyUi& ui) {
-    leave(ui, PARTY_PAGE_PERK_CHOICE);
+    leave(ui, PARTY_PAGE_PERK_LIST);
     ui.perk_learned = true;
 }
 
@@ -244,17 +253,8 @@ uint8_t party_ui_entries(PartyUi const& ui, Party const& party) {
             return party_special_count(party.members[ui.member]);
         case PARTY_PAGE_PERKS:
             return PERK_ROW_COUNT;
-        case PARTY_PAGE_PERK_LIST: {
-            if(ui.selection[PARTY_PAGE_PERKS] != PERK_ROW_EQUIPMENT)
-                return PERK_TRACK_RANKS;
-            uint8_t count = 0;
-            for(uint8_t slot = 0; slot < SLOT_COUNT; ++slot)
-                if(equipment_get(party.members[ui.member], (EQUIPMENT_SLOT)slot) != ITEM_NONE)
-                    ++count;
-            return count;
-        }
-        case PARTY_PAGE_PERK_CHOICE:
-            return PERK_CHOICE_COUNT;
+        case PARTY_PAGE_PERK_LIST:
+            return PERK_TRACK_RANKS;
         case PARTY_PAGE_EQUIPMENT:
             return SLOT_COUNT;
         case PARTY_PAGE_ITEM_LIST: {
@@ -275,20 +275,10 @@ uint8_t party_special_count(PartyMember const& member) {
 
 uint8_t party_ui_row_perk(PartyUi const& ui, Party const& party, uint8_t index) {
     PartyMember const& member = party.members[ui.member];
-    uint8_t attack_track = (uint8_t)(MOVEMENT_CLASS_COUNT + member.attack_class);
-    if(ui.page == PARTY_PAGE_PERK_CHOICE)
-        return party_perk_code(index == 0 ? member.movement_class : attack_track,
-                               party_perk_rank(member, index == 0 ? PERK_MOVEMENT : PERK_ATTACK));
-    uint8_t row = ui.selection[PARTY_PAGE_PERKS];
-    if(row == PERK_ROW_EQUIPMENT) {
-        for(uint8_t slot = 0; slot < SLOT_COUNT; ++slot) {
-            ITEM_ID item = equipment_get(member, (EQUIPMENT_SLOT)slot);
-            if(item != ITEM_NONE && index-- == 0)
-                return (uint8_t)(PERK_EQUIPMENT + item);
-        }
-        return (uint8_t)(PERK_EQUIPMENT + ITEM_DEFINED_COUNT);
-    }
-    return party_perk_code(row == PERK_ROW_MOVEMENT ? member.movement_class : attack_track, index);
+    uint8_t track = ui.selection[PARTY_PAGE_PERKS] == PERK_ROW_MOVEMENT
+                        ? member.movement_class
+                        : (uint8_t)(MOVEMENT_CLASS_COUNT + member.attack_class);
+    return party_perk_code(track, index);
 }
 
 char const PROGMEM* party_ui_text(PartyUi const& ui, Party const& party) {
@@ -411,25 +401,17 @@ static PerkLabel const PROGMEM* party_perk_label(uint8_t code) {
 }
 
 char const PROGMEM* party_perk_name(uint8_t code) {
-    if(code >= PERK_EQUIPMENT)
-        return equipment_item((ITEM_ID)(code - PERK_EQUIPMENT))->modifier;
     auto label = party_perk_label(code);
     return label ? label->name : F("Future rank");
 }
 
 char const PROGMEM* party_perk_text(uint8_t code) {
-    if(code >= PERK_EQUIPMENT)
-        return equipment_item((ITEM_ID)(code - PERK_EQUIPMENT))->description;
     auto label = party_perk_label(code);
     return label ? label->text : F("This rank is reserved for a future version.");
 }
 
-char const PROGMEM* party_perk_source(uint8_t code) {
-    return code < PERK_EQUIPMENT ? nullptr : equipment_item((ITEM_ID)(code - PERK_EQUIPMENT))->name;
-}
-
 uint8_t party_perk_track(uint8_t code) {
-    return code < PERK_EQUIPMENT ? (uint8_t)(code / PERK_TRACK_RANKS) : PARTY_NO_TRACK;
+    return (uint8_t)(code / PERK_TRACK_RANKS);
 }
 
 char const PROGMEM* party_track_name(uint8_t track) {

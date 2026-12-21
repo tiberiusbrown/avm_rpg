@@ -849,6 +849,8 @@ enum MENU_ICON : uint8_t {
     MENU_STAR,
     MENU_PACK,
     MENU_CROSS,
+    MENU_WORN,
+    MENU_WORN_BY_ALLY,
 };
 
 static constexpr uint8_t MENU_ICONS[] PROGMEM = {
@@ -862,6 +864,8 @@ static constexpr uint8_t MENU_ICONS[] PROGMEM = {
     0x04, 0x0e, 0x1f, 0x0e, 0x04, // Star
     0x1e, 0x15, 0x17, 0x15, 0x1e, // Pack
     0x11, 0x0a, 0x04, 0x0a, 0x11, // Cross
+    0x04, 0x08, 0x04, 0x02, 0x01, // Check mark: worn by this member
+    0x04, 0x0a, 0x11, 0x0a, 0x04, // Open diamond: worn by another member
 };
 
 enum MENU_BUTTON : uint8_t { MENU_BUTTON_A, MENU_BUTTON_B };
@@ -1652,7 +1656,6 @@ static void render_party_perk_index(int16_t x, PartyUi const& ui) {
 
     uint8_t selected = ui.selection[PARTY_PAGE_PERKS];
     int16_t right = x + PARTY_EDGE - 20;
-    uint8_t available = party_unspent_perks(member);
     for(uint8_t row = 0; row < PERK_ROW_COUNT; ++row) {
         int16_t y = (int16_t)(PARTY_ROW_BODY + PARTY_ROW_STEP * row);
         int16_t label_x = (int16_t)(left + 3);
@@ -1661,14 +1664,9 @@ static void render_party_perk_index(int16_t x, PartyUi const& ui) {
             draw_label_value(label_x, y, F("Movement:"), party_movement_name(member.movement_class));
             avm_draw_textf(right, y, F("%u/%u"), party_movement_perk_rank(member),
                            PERK_TRACK_RANKS);
-        } else if(row == PERK_ROW_ATTACK) {
+        } else {
             draw_label_value(label_x, y, F("Attack:"), party_attack_name(member.attack_class));
             avm_draw_textf(right, y, F("%u/%u"), party_attack_perk_rank(member), PERK_TRACK_RANKS);
-        } else if(row == PERK_ROW_EQUIPMENT) {
-            avm_draw_text(label_x, y, F("From Equipment"));
-        } else {
-            avm_draw_text(label_x, y, available ? F("Learn Perk!") : F("Perk Choices"));
-            avm_draw_textf(right, y, F("%u"), available);
         }
         avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
     }
@@ -1678,101 +1676,50 @@ static void render_party_perk_index(int16_t x, PartyUi const& ui) {
 static void render_party_perk_list(int16_t x, PartyUi const& ui) {
     int16_t left = x + PARTY_MARGIN;
     uint8_t kind = ui.selection[PARTY_PAGE_PERKS];
-    bool equipment = kind == PERK_ROW_EQUIPMENT;
     uint8_t count = party_ui_entries(ui, game.party);
     uint8_t selected = ui.selection[PARTY_PAGE_PERK_LIST];
+    uint8_t first = selected >= PARTY_TEXT_ROWS ? (uint8_t)(selected - (PARTY_TEXT_ROWS - 1)) : 0;
 
-    // A track's entries take one line each. An equipment entry takes two lines, the effect and the
-    // item that grants it, so fewer of them fit on the list.
-    uint8_t lines = equipment ? 2 : 1;
-    uint8_t visible = PARTY_TEXT_ROWS / lines;
-    uint8_t first = selected >= visible ? (uint8_t)(selected - (visible - 1)) : 0;
-
-    if(equipment) {
-        draw_menu_title(left, F("From Equipment"), 120);
-        if(!count)
-            avm_draw_text(left, PARTY_ROW_BODY, F("No equipment effects"));
-    } else {
-        draw_menu_title(left, kind == PERK_ROW_MOVEMENT ? F("Movement Perks") : F("Attack Perks"),
-                        120);
-        uint8_t track = party_perk_track(party_ui_row_perk(ui, game.party, 0));
-        avm_draw_text(left, PARTY_ROW_SUBTITLE, party_track_name(track));
-    }
-    render_party_divider(x);
-
-    for(uint8_t k = 0; k < visible && first + k < count; ++k) {
-        uint8_t index = (uint8_t)(first + k);
-        uint8_t code = party_ui_row_perk(ui, game.party, index);
-        int16_t y = (int16_t)(PARTY_ROW_BODY + PARTY_ROW_STEP * lines * k);
-        begin_menu_row(x, y, index == selected, 112);
-        if(equipment) {
-            avm_draw_text(left + 3, y, party_perk_name(code));
-            avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
-            avm_draw_text(left + 3, y + PARTY_ROW_STEP, party_perk_source(code));
-        } else {
-            avm_draw_textf((int16_t)(left + 3), y, F("%u."), index + 1);
-            avm_draw_text((int16_t)(left + 15), y, party_perk_name(code));
-            PartyMember const& member = game.party.members[ui.member];
-            PERK_TRACK_KIND track = kind == PERK_ROW_MOVEMENT ? PERK_MOVEMENT : PERK_ATTACK;
-            PARTY_PERK_STATUS status = party_perk_status(member, track, index + 1);
-            if(status != PERK_STATUS_FUTURE) {
-                char const PROGMEM* label = status == PERK_STATUS_EARNED ? F("Earned") :
-                                            status == PERK_STATUS_LEARNABLE ? F("Ready") : F("Locked");
-                avm_draw_text(x + PARTY_EDGE - 8 - avm_text_width(label), y, label);
-            }
-        }
-        avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
-    }
-    draw_menu_scroll(x, PARTY_ROW_BODY, PARTY_ROW_BODY + PARTY_ROW_STEP * 3, first,
-                     first + visible < count);
-    draw_menu_footer(x, count ? F("Open") : nullptr);
-}
-
-static void render_party_perk_choice(int16_t x, PartyUi const& ui) {
-    int16_t left = x + PARTY_MARGIN;
-    PartyMember const& member = game.party.members[ui.member];
-    uint8_t available = party_unspent_perks(member);
-    draw_menu_title(left, F("Choose Perk"), 120);
-    avm_draw_textf(left, PARTY_ROW_SUBTITLE, F("Available: %u"), available);
+    draw_menu_title(left, kind == PERK_ROW_MOVEMENT ? F("Movement Perks") : F("Attack Perks"), 120);
+    uint8_t track = party_perk_track(party_ui_row_perk(ui, game.party, 0));
+    avm_draw_text(left, PARTY_ROW_SUBTITLE, party_track_name(track));
     if(ui.perk_learned)
         avm_draw_text(x + PARTY_EDGE - 44, PARTY_ROW_SUBTITLE, F("Learned!"));
     render_party_divider(x);
 
-    uint8_t selected = ui.selection[PARTY_PAGE_PERK_CHOICE];
-    uint8_t count = party_ui_entries(ui, game.party);
-    for(uint8_t index = 0; index < count; ++index) {
-        int16_t y = (int16_t)(PARTY_ROW_BODY + PARTY_ROW_STEP * index);
-        begin_menu_row(x, y, index == selected, PARTY_EDGE - PARTY_MARGIN);
-        PERK_TRACK_KIND track = index == 0 ? PERK_MOVEMENT : PERK_ATTACK;
-        char const PROGMEM* name = party_perk_rank(member, track) >= party_perk_limit(member, track)
-                                       ? F("Next unavailable")
-                                       : party_perk_name(party_ui_row_perk(ui, game.party, index));
-        draw_label_value((int16_t)(left + 3), y, index == 0 ? F("Move:") : F("Attack:"), name);
+    PartyMember const& member = game.party.members[ui.member];
+    PERK_TRACK_KIND track_kind = kind == PERK_ROW_MOVEMENT ? PERK_MOVEMENT : PERK_ATTACK;
+    for(uint8_t k = 0; k < PARTY_TEXT_ROWS && first + k < count; ++k) {
+        uint8_t index = (uint8_t)(first + k);
+        uint8_t code = party_ui_row_perk(ui, game.party, index);
+        int16_t y = (int16_t)(PARTY_ROW_BODY + PARTY_ROW_STEP * k);
+        begin_menu_row(x, y, index == selected, 112);
+        avm_draw_textf((int16_t)(left + 3), y, F("%u."), index + 1);
+        avm_draw_text((int16_t)(left + 15), y, party_perk_name(code));
+        PARTY_PERK_STATUS status = party_perk_status(member, track_kind, index + 1);
+        if(status != PERK_STATUS_FUTURE) {
+            char const PROGMEM* label = status == PERK_STATUS_EARNED ? F("Earned") :
+                                        status == PERK_STATUS_LEARNABLE ? F("Ready") : F("Locked");
+            avm_draw_text(x + PARTY_EDGE - 8 - avm_text_width(label), y, label);
+        }
         avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
     }
-    int16_t note_y = PARTY_ROW_BODY + PARTY_ROW_STEP * 3;
-    if(party_movement_perk_rank(member) >= party_perk_limit(member, PERK_MOVEMENT) &&
-       party_attack_perk_rank(member) >= party_perk_limit(member, PERK_ATTACK))
-        avm_draw_text(left, note_y, F("More ranks in future"));
-    else if(!available)
-        avm_draw_text(left, note_y, F("No choices available"));
-    draw_menu_footer(x, F("Inspect"));
+    draw_menu_scroll(x, PARTY_ROW_BODY, PARTY_ROW_BODY + PARTY_ROW_STEP * 3, first,
+                     first + PARTY_TEXT_ROWS < count);
+    draw_menu_footer(x, F("Open"));
 }
 
 static void render_party_perk_details(int16_t x, PartyUi const& ui) {
     int16_t left = x + PARTY_MARGIN;
     uint8_t track = party_perk_track(ui.entry);
     draw_menu_title(left, party_perk_name(ui.entry), 120);
-    if(track == PARTY_NO_TRACK)
-        avm_draw_text(left, PARTY_ROW_SUBTITLE, party_perk_source(ui.entry));
-    else
-        draw_label_value(left, PARTY_ROW_SUBTITLE,
-                         track < MOVEMENT_CLASS_COUNT ? F("Movement:") : F("Attack:"),
-                         party_track_name(track));
+    draw_label_value(left, PARTY_ROW_SUBTITLE,
+                     track < MOVEMENT_CLASS_COUNT ? F("Movement:") : F("Attack:"),
+                     party_track_name(track));
     render_party_divider(x);
     render_party_text(x, ui);
 
-    draw_menu_footer(x, ui.back == PARTY_PAGE_PERK_CHOICE ? F("Continue") : nullptr);
+    draw_menu_footer(x, party_ui_can_learn(ui, game.party) ? F("Learn") : nullptr);
 }
 
 static void render_party_perk_confirm(int16_t x, PartyUi const& ui) {
@@ -1801,6 +1748,10 @@ static void render_party_equipment(int16_t x, PartyUi const& ui) {
         text_draw_clipped(x + 46, y, equipped, PARTY_EDGE - 46);
         avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
     }
+    // The fourth line gives the effect of the highlighted slot's item.
+    auto item = equipment_item(equipment_get(member, (EQUIPMENT_SLOT)selected));
+    if(item)
+        avm_draw_text(left, PARTY_ROW_BODY + PARTY_ROW_STEP * SLOT_COUNT, item->modifier);
     draw_menu_footer(x, F("Open"));
 }
 
@@ -1810,10 +1761,10 @@ static void render_party_item_list(int16_t x, PartyUi const& ui) {
 
     // One line per item, so the page shows a full list. The highlighted item's details take the
     // title's right side (its wearer) and the subtitle (its effect).
-    constexpr uint8_t VISIBLE = 4;
+    constexpr uint8_t VISIBLE = PARTY_TEXT_ROWS;
     uint8_t count = party_ui_entries(ui, game.party);
     uint8_t selected = ui.selection[PARTY_PAGE_ITEM_LIST];
-    uint8_t first = selected >= VISIBLE ? selected - (VISIBLE - 1) : 0;
+    uint8_t first = ui.window;
 
     ITEM_ID chosen = party_ui_row_item(ui, selected);
     auto chosen_definition = equipment_item(chosen);
@@ -1837,8 +1788,14 @@ static void render_party_item_list(int16_t x, PartyUi const& ui) {
         begin_menu_row(x, y, index == selected, 112);
         text_draw_clipped(left + 3, y, definition ? definition->name : F("(Unequip)"), 100);
         uint8_t wearer = equipment_wearer(item);
-        if(wearer != PARTY_CAPACITY)
-            avm_draw_text(left + 106, y, wearer == ui.member ? F("*") : F("o"));
+        if(wearer != PARTY_CAPACITY) {
+            MENU_ICON icon = wearer == ui.member ? MENU_WORN : MENU_WORN_BY_ALLY;
+            // The highlighted row is white, so its mark is drawn dark.
+            if(index == selected)
+                avm_draw_sprite_erase(left + 105, y - 5, MENU_ICONS, icon);
+            else
+                avm_draw_sprite_self_masked(left + 105, y - 5, MENU_ICONS, icon);
+        }
         avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
     }
     draw_menu_scroll(x, PARTY_ROW_BODY, PARTY_ROW_BODY + PARTY_ROW_STEP * 3, first,
@@ -1909,9 +1866,6 @@ RPG_NOINLINE static void render_party_panel(int16_t x, PartyUi const& ui) {
             break;
         case PARTY_PAGE_PERK_LIST:
             render_party_perk_list(x, ui);
-            break;
-        case PARTY_PAGE_PERK_CHOICE:
-            render_party_perk_choice(x, ui);
             break;
         case PARTY_PAGE_PERK_DETAILS:
             render_party_perk_details(x, ui);

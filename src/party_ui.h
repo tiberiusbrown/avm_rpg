@@ -12,10 +12,9 @@ enum PARTY_PAGE : uint8_t {
     PARTY_PAGE_OVERVIEW,        // the member's header and the categories
     PARTY_PAGE_SPECIALS,        // the member's available specials
     PARTY_PAGE_SPECIAL_DETAILS, // one special's cost, range, and effect
-    PARTY_PAGE_PERKS,           // the perk index: two tracks, equipment perks, and learning
-    PARTY_PAGE_PERK_LIST,       // a movement or attack track, or the equipment perks
-    PARTY_PAGE_PERK_CHOICE,     // the next rank of each track, for learning
-    PARTY_PAGE_PERK_DETAILS,    // one perk or rank, reached from PERK_LIST or PERK_CHOICE
+    PARTY_PAGE_PERKS,           // the perk index: the movement and attack tracks
+    PARTY_PAGE_PERK_LIST,       // the ranks of one track, where the next rank can be learned
+    PARTY_PAGE_PERK_DETAILS,    // one rank
     PARTY_PAGE_PERK_CONFIRM,
     PARTY_PAGE_EQUIPMENT,    // the weapon, armor and relic slots
     PARTY_PAGE_ITEM_LIST,    // the owned items of one slot
@@ -48,12 +47,10 @@ enum PARTY_CATEGORY : uint8_t {
     CATEGORY_COUNT
 };
 
-// The rows of the perk index. The first three open lists, and the last opens the choice screen.
+// The rows of the perk index, each opening a track.
 enum PARTY_PERK_ROW : uint8_t {
     PERK_ROW_MOVEMENT,
     PERK_ROW_ATTACK,
-    PERK_ROW_EQUIPMENT,
-    PERK_ROW_CHOICE,
     PERK_ROW_COUNT
 };
 
@@ -63,27 +60,22 @@ inline constexpr uint8_t PARTY_TEXT_WIDTH = 110;
 inline constexpr uint8_t PARTY_TEXT_ROWS = 4;
 inline constexpr uint8_t PARTY_TEXT_LINES = 8;
 
-// Equipment perk codes are PERK_EQUIPMENT plus the granting item's ID.
 inline constexpr uint8_t PARTY_PERK_TRACK_COUNT = PERK_TRACK_COUNT;
-inline constexpr uint8_t PERK_EQUIPMENT = PARTY_PERK_TRACK_COUNT * PERK_TRACK_RANKS;
 
 constexpr uint8_t party_perk_code(uint8_t track, uint8_t rank) {
     return (uint8_t)(track * PERK_TRACK_RANKS + rank);
 }
 
-// The track of a rank code, or PARTY_NO_TRACK for an equipment effect.
-inline constexpr uint8_t PARTY_NO_TRACK = 0xff;
-
 struct PartyUi {
     PARTY_PAGE page;
-    PARTY_PAGE back; // the page B returns to from a perk details page
     uint8_t member;  // the member shown, below party.count
     uint8_t entry;   // the perk, item, or special that a detail page shows
     uint8_t scroll;  // the first visible description line of a detail page
+    uint8_t window;  // the first visible row of the item list, which moves only at its edges
     uint8_t line_count;
     enum EQUIPMENT_FEEDBACK : uint8_t { NO_FEEDBACK, EQUIPPED, TRANSFERRED, UNEQUIPPED };
     EQUIPMENT_FEEDBACK equipment_feedback;
-    bool perk_learned; // feedback on returning to the choice page
+    bool perk_learned; // feedback on returning to the track after learning a rank
     // The highlighted entry of each page. A page keeps its highlight while a page above it is
     // open, so B returns to the same entry.
     uint8_t selection[PARTY_PAGE_COUNT];
@@ -105,8 +97,10 @@ constexpr bool party_ui_describes(PARTY_PAGE page) {
 uint8_t party_ui_entries(PartyUi const& ui, Party const& party);
 // The starting specials a member has. Each member has one, from its attack class.
 uint8_t party_special_count(PartyMember const& member);
-// The track selected for inspection or confirmation.
+// The track that the perk index has open, where a rank is inspected, confirmed and learned.
 PERK_TRACK_KIND party_ui_choice_track(PartyUi const& ui);
+// Whether the open rank is the track's next one and the member has a choice to spend.
+bool party_ui_can_learn(PartyUi const& ui, Party const& party);
 void party_ui_perk_learned(PartyUi& ui);
 // Returns to the overview after the shown member left the party, which `party` no longer holds.
 void party_ui_member_dismissed(PartyUi& ui, Party const& party);
@@ -116,7 +110,7 @@ enum PARTY_PERK_STATUS : uint8_t {
 };
 PARTY_PERK_STATUS party_perk_status(PartyMember const& member, PERK_TRACK_KIND track, uint8_t rank);
 
-// The perk code of row `index` of a perk list or learning.
+// The perk code of rank `index` of the open track.
 uint8_t party_ui_row_perk(PartyUi const& ui, Party const& party, uint8_t index);
 // The description of a detail page, or null for any other page.
 char const PROGMEM* party_ui_text(PartyUi const& ui, Party const& party);
@@ -138,10 +132,9 @@ char const PROGMEM* party_attack_name(uint8_t attack);
 char const PROGMEM* party_special_name(uint8_t attack, uint8_t entry = 0);
 char const PROGMEM* party_special_text(uint8_t attack, uint8_t entry = 0);
 
-// Perk codes. An equipment perk has no track.
+// Perk codes: a track and a rank.
 char const PROGMEM* party_perk_name(uint8_t code);
 char const PROGMEM* party_perk_text(uint8_t code);
-char const PROGMEM* party_perk_source(uint8_t code);
 uint8_t party_perk_track(uint8_t code);
 char const PROGMEM* party_track_name(uint8_t track);
 

@@ -8494,6 +8494,14 @@ static void hollow_mountain() {
     press_from(beside(HollowDrain, 0, 1), NORTH);
     CHECK(game.get_flag(FLAG_MINE_DRAINED));
     stand(beside(HollowFlood, 0, 1));
+    // The whole pool is gone: the rails run up its middle, with floor on both sides.
+    CHECK(cached_tile(HollowFlood) == CAVE_TILE_RAIL_VERTICAL);
+    for(int8_t dy = 0; dy < 3; ++dy)
+        for(int8_t dx = -1; dx <= 1; dx += 2)
+            CHECK(cached_tile(TilePos{HollowFlood.area, (uint8_t)(HollowFlood.x + dx),
+                                      (uint8_t)(HollowFlood.y - dy)}) >= CAVE_TILE_FLOOR_A &&
+                  cached_tile(TilePos{HollowFlood.area, (uint8_t)(HollowFlood.x + dx),
+                                      (uint8_t)(HollowFlood.y - dy)}) <= CAVE_TILE_FLOOR_C);
     walk_to(HollowFlood.x, HollowFlood.y - 3);
     stand(beside(HollowStoneA, 1, 0));
     game.ticks = 8;

@@ -834,6 +834,11 @@ void render_journal(uint8_t revealed, bool closing, JournalView const& view);
 void input_sync();
 uint8_t input_held();
 uint8_t input_pressed();
+// Like input_pressed, for a menu that reads once a frame: a held Up or Down is reported again
+// after a short delay, and then at a steady rate. input_menu_repeated says that the last call
+// reported such a repeat, so a menu can skip the sound of a cursor that is stopped at an edge.
+uint8_t input_menu_pressed();
+bool input_menu_repeated();
 void input_wait_release(uint8_t mask = BTN_ALL);
 uint8_t input_wait_press(uint8_t mask = BTN_ALL);
 void input_wait_frame();

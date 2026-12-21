@@ -1455,24 +1455,25 @@ static void verify_perk_choice(Device& d, fs::path const& out) {
     d.capture(out / "perk-overview.pgm");
     d.tap(BTN_DOWN);
     d.tap(BTN_A); // Perks
-    d.tap(BTN_UP);
-    d.tap(BTN_A); // Learn Perk
+    d.tap(BTN_A); // Movement track
     d.tap(BTN_A); // Inspect Hold Together
     d.advance(BTN_A, 8000000); // Open confirmation and hold A across multiple frames.
     require(d.state().party.members[0].perk_ranks == 0, "holding A learned the perk");
     d.capture(out / "perk-confirm.pgm");
     d.tap(BTN_B);
     require(d.state().party.members[0].perk_ranks == 0, "canceling changed the perk ranks");
-    d.tap(BTN_A);
-    d.tap(BTN_A);
+    d.tap(BTN_A); // Confirmation
+    d.tap(BTN_A); // Learn
     PartyMember learned = d.state().party.members[0];
     require(party_movement_perk_rank(learned) == 1 && party_attack_perk_rank(learned) == 0 &&
                 party_unspent_perks(learned) == 0 && learned.hp == 8 && party_max_hp(learned) == 12,
             "confirmed Hold Together did not spend exactly one choice");
+    d.capture(out / "perk-learned.pgm");
+    d.tap(BTN_A); // Inspect the earned rank
     d.tap(BTN_A);
     require(d.state().party.members[0].perk_ranks == learned.perk_ranks,
             "another press learned an unavailable rank");
-    d.capture(out / "perk-learned.pgm");
+    d.tap(BTN_B);
     d.tap(BTN_B);
     d.tap(BTN_B);
     d.tap(BTN_B);

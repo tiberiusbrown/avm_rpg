@@ -110,7 +110,7 @@ __attribute__((noinline)) void party_screen() {
                 return;
             continue;
         }
-        uint8_t pressed = input_pressed();
+        uint8_t pressed = input_menu_pressed();
         if(!pressed)
             continue;
 
@@ -119,7 +119,8 @@ __attribute__((noinline)) void party_screen() {
             case PARTY_EVENT_NONE:
                 continue;
             case PARTY_EVENT_EDGE:
-                sfx_play(SFX_CURSOR_EDGE);
+                if(!input_menu_repeated())
+                    sfx_play(SFX_CURSOR_EDGE);
                 continue;
             case PARTY_EVENT_TICK:
                 sfx_menu_tick();
@@ -202,11 +203,12 @@ RPG_NOINLINE static void supplies_screen() {
         }
 
         auto previous_feedback = ui.feedback;
-        switch(supplies_press(ui, game.supplies, game.party, input_pressed())) {
+        switch(supplies_press(ui, game.supplies, game.party, input_menu_pressed())) {
             case SUPPLIES_NONE:
                 continue;
             case SUPPLIES_EDGE:
-                sfx_play(SFX_CURSOR_EDGE);
+                if(!input_menu_repeated())
+                    sfx_play(SFX_CURSOR_EDGE);
                 redraw = ui.feedback != previous_feedback;
                 continue;
             case SUPPLIES_MOVE:
@@ -261,11 +263,12 @@ RPG_NOINLINE static void shop_screen(uint8_t stock) {
             continue;
         }
 
-        switch(shop_press(ui, input_pressed())) {
+        switch(shop_press(ui, input_menu_pressed())) {
             case SHOP_NONE:
                 continue;
             case SHOP_EDGE:
-                sfx_play(SFX_CURSOR_EDGE);
+                if(!input_menu_repeated())
+                    sfx_play(SFX_CURSOR_EDGE);
                 continue;
             case SHOP_MOVE:
                 sfx_menu_tick();
@@ -319,7 +322,11 @@ RPG_NOINLINE static void prepare_journal(QuestJournal& quests) {
 }
 
 static void refresh_journal_window(JournalView& view) {
-    view.first = view.selection >= JOURNAL_ROWS ? view.selection - (JOURNAL_ROWS - 1) : 0;
+    // The window moves only when the selection leaves it.
+    if(view.selection < view.first)
+        view.first = view.selection;
+    else if(view.selection >= view.first + JOURNAL_ROWS)
+        view.first = view.selection - (JOURNAL_ROWS - 1);
     view.quests.rows(view.first, view.visible, JOURNAL_ROWS);
 }
 
@@ -353,7 +360,7 @@ __attribute__((noinline)) void journal_screen() {
                 return;
             continue;
         }
-        uint8_t pressed = input_pressed();
+        uint8_t pressed = input_menu_pressed();
         if(view.open == QUEST_NONE) {
             uint8_t count = view.quests.count;
             if(pressed & BTN_B) {
@@ -435,7 +442,7 @@ __attribute__((noinline)) MENU_EXIT menu_screen(BattleScreen const* battle, PAUS
                 render_confirmation(selection == PAUSE_PASS ? F("Pass turn?") : F("New Game?"));
         }
         avm_display(true);
-        uint8_t pressed = input_pressed();
+        uint8_t pressed = input_menu_pressed();
 
         if(closing) {
             if(!revealed || (menu_opens_screen(action) && !cursor_pixel(revealed)))
@@ -601,7 +608,7 @@ __attribute__((noinline)) void class_choice_screen() {
             redraw = false;
         }
         CLASS_CHOICE_PAGE before = ui.page;
-        CLASS_CHOICE_EVENT event = class_choice_press(ui, input_pressed());
+        CLASS_CHOICE_EVENT event = class_choice_press(ui, input_menu_pressed());
         if(event == CLASS_CHOICE_NONE)
             continue;
         if(event == CLASS_CHOICE_EDGE) {

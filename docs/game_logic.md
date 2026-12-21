@@ -1105,7 +1105,7 @@ at `HollowTimber` can be examined before impact. All three wait while the cart m
    `HollowCart` to release it. The cart advances one tile per six simulation frames for six
    tiles. Byte 0 of the visit's transient bits counts 1–36 during the run and is zero at rest.
    Impact opens `HollowTimber` permanently.
-2. Press A at `HollowDrain` west of the flooded track to uncover three vertical rail tiles.
+2. Press A at `HollowDrain` west of the flooded track to empty the whole pool, uncovering three vertical rail tiles with floor on either side.
    Follow the track north and then west.
 3. The crystal charges for the last 48 ticks of a 256-tick cycle. Stones A–E surface at
    offsets 0, 24, 48, 64, and 88. Each holds for 176 ticks including the final 48 ticks of

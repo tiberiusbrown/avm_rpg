@@ -240,12 +240,7 @@ static void test_list_bounds_and_wrap() {
     CHECK(press(ui, party, BTN_UP) == PARTY_EVENT_EDGE && ui.selection[PARTY_PAGE_SPECIALS] == 0);
     CHECK(press(ui, party, BTN_B) == PARTY_EVENT_CANCEL);
 
-    open_perk_row(ui, party, PERK_ROW_EQUIPMENT);
-    CHECK(party_ui_entries(ui, party) == 0);
-    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_EDGE);
-    CHECK(press(ui, party, BTN_B) == PARTY_EVENT_CANCEL);
-    CHECK(press(ui, party, BTN_UP) == PARTY_EVENT_TICK);
-    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
+    open_perk_row(ui, party, PERK_ROW_ATTACK);
     CHECK(party_ui_entries(ui, party) == PERK_TRACK_RANKS);
     CHECK(press(ui, party, BTN_UP) == PARTY_EVENT_TICK && ui.selection[PARTY_PAGE_PERK_LIST] == PERK_TRACK_RANKS - 1);
     CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK &&
@@ -334,7 +329,6 @@ static void test_perk_tracks_follow_classes() {
     for(uint8_t rank = 0; rank < PERK_TRACK_RANKS; ++rank) {
         uint8_t code = party_ui_row_perk(ui, party, rank);
         CHECK(party_perk_track(code) == MOVEMENT_STEP);
-        CHECK(party_perk_source(code) == nullptr);
     }
     CHECK(strcmp(party_track_name(MOVEMENT_STEP), "Step") == 0);
 
@@ -357,23 +351,20 @@ static void test_perk_tracks_follow_classes() {
 
 static void test_perk_index_keeps_rows_on_return() {
     Party party = make_party(1);
-    party.members[0].equipment[SLOT_WEAPON] = equipment_encode(ITEM_FIRSTSTRIKE_SWORD);
-    party.members[0].equipment[SLOT_RELIC] = equipment_encode(ITEM_TESSAS_ROSETTE);
     PartyUi ui{};
-    open_perk_row(ui, party, PERK_ROW_EQUIPMENT);
+    open_perk_row(ui, party, PERK_ROW_ATTACK);
     CHECK(ui.page == PARTY_PAGE_PERK_LIST);
     CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK);
     CHECK(ui.selection[PARTY_PAGE_PERK_LIST] == 1);
     CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
-    CHECK(ui.page == PARTY_PAGE_PERK_DETAILS && ui.back == PARTY_PAGE_PERK_LIST);
-    CHECK(ui.entry == PERK_EQUIPMENT + ITEM_TESSAS_ROSETTE);
-    CHECK(party_perk_track(ui.entry) == PARTY_NO_TRACK);
-    CHECK(party_perk_source(ui.entry) != nullptr);
-    // Returning from the details keeps the entry, and returning from the list keeps the row.
+    CHECK(ui.page == PARTY_PAGE_PERK_DETAILS);
+    CHECK(ui.entry == party_perk_code((uint8_t)MOVEMENT_CLASS_COUNT + ATTACK_STRIKE, 1));
+    // Returning from the details keeps the rank, and returning from the track keeps the row.
     CHECK(press(ui, party, BTN_B) == PARTY_EVENT_CANCEL);
     CHECK(ui.page == PARTY_PAGE_PERK_LIST && ui.selection[PARTY_PAGE_PERK_LIST] == 1);
     CHECK(press(ui, party, BTN_B) == PARTY_EVENT_CANCEL);
-    CHECK(ui.page == PARTY_PAGE_PERKS && ui.selection[PARTY_PAGE_PERKS] == PERK_ROW_EQUIPMENT);
+    CHECK(ui.page == PARTY_PAGE_PERKS && ui.selection[PARTY_PAGE_PERKS] == PERK_ROW_ATTACK);
+    CHECK(party_ui_entries(ui, party) == PERK_ROW_COUNT);
 }
 
 static void test_perk_selection() {
@@ -388,24 +379,25 @@ static void test_perk_selection() {
     open_category(ui, party, CATEGORY_PERKS);
     CHECK(press(ui, party, BTN_RIGHT) == PARTY_EVENT_TICK && ui.member == 1);
     CHECK(press(ui, party, BTN_RIGHT) == PARTY_EVENT_TICK && ui.member == 2);
-    CHECK(press(ui, party, BTN_UP) == PARTY_EVENT_TICK && ui.selection[PARTY_PAGE_PERKS] == 3);
-    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
-    CHECK(ui.page == PARTY_PAGE_PERK_CHOICE);
-    CHECK(party_ui_entries(ui, party) == 2);
-    CHECK(party_ui_row_perk(ui, party, 0) == party_perk_code(MOVEMENT_CHARGE, 0));
-    CHECK(party_ui_row_perk(ui, party, 1) ==
+    CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK &&
+          ui.selection[PARTY_PAGE_PERKS] == PERK_ROW_ATTACK);
+    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT && ui.page == PARTY_PAGE_PERK_LIST);
+    CHECK(party_ui_entries(ui, party) == PERK_TRACK_RANKS);
+    CHECK(party_ui_row_perk(ui, party, 0) ==
           party_perk_code((uint8_t)MOVEMENT_CLASS_COUNT + ATTACK_REND, 0));
 
-    // Inspection and cancellation leave the selection unspent.
-    CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK &&
-          ui.selection[PARTY_PAGE_PERK_CHOICE] == 1);
-    CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK &&
-          ui.selection[PARTY_PAGE_PERK_CHOICE] == 0);
-    CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK &&
-          ui.selection[PARTY_PAGE_PERK_CHOICE] == 1);
+    // A rank that is not the next one cannot be learned.
+    CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK);
     CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
-    CHECK(ui.page == PARTY_PAGE_PERK_DETAILS && ui.back == PARTY_PAGE_PERK_CHOICE);
+    CHECK(!party_ui_can_learn(ui, party));
+    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_EDGE && ui.page == PARTY_PAGE_PERK_DETAILS);
+    CHECK(press(ui, party, BTN_B) == PARTY_EVENT_CANCEL);
+    CHECK(press(ui, party, BTN_UP) == PARTY_EVENT_TICK);
+
+    // Inspection and cancellation leave the choice unspent.
+    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT && ui.page == PARTY_PAGE_PERK_DETAILS);
     CHECK(ui.entry == party_perk_code((uint8_t)MOVEMENT_CLASS_COUNT + ATTACK_REND, 0));
+    CHECK(party_ui_can_learn(ui, party));
     CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT && ui.page == PARTY_PAGE_PERK_CONFIRM);
     CHECK(press(ui, party, 0) == PARTY_EVENT_NONE);
     CHECK(press(ui, party, BTN_B | BTN_A) == PARTY_EVENT_CANCEL);
@@ -415,26 +407,37 @@ static void test_perk_selection() {
     CHECK(party_unspent_perks(member) == 1);
     CHECK(party_learn_perk(member, party_ui_choice_track(ui)));
     party_ui_perk_learned(ui);
-    CHECK(ui.page == PARTY_PAGE_PERK_CHOICE && ui.perk_learned);
+    CHECK(ui.page == PARTY_PAGE_PERK_LIST && ui.perk_learned);
     CHECK(party_perk_status(member, PERK_ATTACK, 1) == PERK_STATUS_EARNED);
     CHECK(party_perk_status(member, PERK_MOVEMENT, 1) == PERK_STATUS_LOCKED);
     CHECK(party_unspent_perks(member) == 0);
+    // The feedback ends with the next press, and an earned rank has nothing to learn.
+    CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK && !ui.perk_learned);
+    CHECK(press(ui, party, BTN_UP) == PARTY_EVENT_TICK);
+    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
     CHECK(press(ui, party, BTN_A) == PARTY_EVENT_EDGE);
+    CHECK(press(ui, party, BTN_B) == PARTY_EVENT_CANCEL);
 
     CHECK(party_gain_experience(member, 35) == 2 && member.level == 4);
     CHECK(party_unspent_perks(member) == 1);
     CHECK(party_perk_status(member, PERK_ATTACK, 2) == PERK_STATUS_LEARNABLE);
+    CHECK(press(ui, party, BTN_B) == PARTY_EVENT_CANCEL && ui.page == PARTY_PAGE_PERKS);
     CHECK(press(ui, party, BTN_UP) == PARTY_EVENT_TICK);
+    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
     CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
     CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
     CHECK(press(ui, party, BTN_A) == PARTY_EVENT_LEARN);
     CHECK(party_learn_perk(member, party_ui_choice_track(ui)));
     party_ui_perk_learned(ui);
+    CHECK(party_movement_perk_rank(member) == 1);
     party_gain_experience(member, 255);
     CHECK(member.level == 10 && party_unspent_perks(member) == 3);
     CHECK(party_perk_status(member, PERK_ATTACK, 2) == PERK_STATUS_LEARNABLE);
+    CHECK(press(ui, party, BTN_B) == PARTY_EVENT_CANCEL);
     CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK);
+    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
     for(uint8_t i = 0; i < 3; ++i) {
+        CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK);
         CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
         CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
         CHECK(press(ui, party, BTN_A) == PARTY_EVENT_LEARN);
@@ -500,15 +503,40 @@ static void test_equipment_flow() {
     CHECK(ui.selection[PARTY_PAGE_ITEM_LIST] == 1);
     CHECK(press(ui, party, BTN_B) == PARTY_EVENT_CANCEL);
     CHECK(press(ui, party, BTN_B) == PARTY_EVENT_CANCEL);
+}
+
+// The highlight roams the rows that show. The list scrolls only when it moves past the first or
+// last visible row.
+static void test_item_list_window() {
+    game_start();
+    game.party = make_party(1);
+    for(uint8_t id = 0; id < ITEM_DEFINED_COUNT; ++id)
+        equipment_acquire((ITEM_ID)id);
+    Party const& party = game.party;
+    PartyUi ui{};
+    open_category(ui, party, CATEGORY_EQUIPMENT);
+    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
+    uint8_t const count = party_ui_entries(ui, party);
+    CHECK(count > PARTY_TEXT_ROWS + 2);
+    for(uint8_t i = 1; i < PARTY_TEXT_ROWS; ++i) {
+        CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK);
+        CHECK(ui.window == 0);
+    }
+    CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK && ui.window == 1);
+    CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK && ui.window == 2);
+    // Moving up inside the window leaves it alone, and leaving it at the top moves it.
+    for(uint8_t i = 0; i < PARTY_TEXT_ROWS - 1; ++i) {
+        CHECK(press(ui, party, BTN_UP) == PARTY_EVENT_TICK);
+        CHECK(ui.window == 2);
+    }
+    CHECK(ui.selection[PARTY_PAGE_ITEM_LIST] == 2);
+    CHECK(press(ui, party, BTN_UP) == PARTY_EVENT_TICK && ui.window == 1);
+    // Wrapping up from the first row shows the last rows, and wrapping down shows the first.
     CHECK(press(ui, party, BTN_UP) == PARTY_EVENT_TICK);
-    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
-    CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK);
-    CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK);
-    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
-    CHECK(party_ui_entries(ui, party) == 1);
-    CHECK(party_ui_row_perk(ui, party, 0) == PERK_EQUIPMENT + ITEM_FIRSTSTRIKE_SWORD);
-    CHECK(equipment_unequip(ui.member, SLOT_WEAPON));
-    CHECK(party_ui_entries(ui, party) == 0);
+    CHECK(ui.selection[PARTY_PAGE_ITEM_LIST] == 0 && ui.window == 0);
+    CHECK(press(ui, party, BTN_UP) == PARTY_EVENT_TICK);
+    CHECK(ui.selection[PARTY_PAGE_ITEM_LIST] == count - 1 && ui.window == count - PARTY_TEXT_ROWS);
+    CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK && ui.window == 0);
 }
 
 static void test_catalog_entries_are_complete() {
@@ -517,6 +545,8 @@ static void test_catalog_entries_are_complete() {
         CHECK(item && item->slot < SLOT_COUNT);
         CHECK(*item->name && *item->description);
         CHECK(strlen(item->name) * 6 <= ROW_TEXT_ROOM);
+        // The modifier is the Equipment page's fourth line, and the item list's subtitle.
+        CHECK(*item->modifier && strlen(item->modifier) * 6 <= ROW_TEXT_ROOM);
     }
     for(uint8_t slot = 0; slot < SLOT_COUNT; ++slot)
         CHECK(party_slot_name(slot) != nullptr && *party_slot_name(slot) != 0);
@@ -529,15 +559,6 @@ static void test_catalog_entries_are_complete() {
             CHECK(party_perk_text(code) != nullptr && *party_perk_text(code) != 0);
             CHECK(strlen(party_perk_name(code)) * 6 <= RANK_NAME_ROOM);
         }
-    }
-    for(uint8_t index = 0; index < ITEM_DEFINED_COUNT; ++index) {
-        uint8_t code = (uint8_t)(PERK_EQUIPMENT + index);
-        CHECK(party_perk_track(code) == PARTY_NO_TRACK);
-        CHECK(party_perk_name(code) != nullptr && *party_perk_name(code) != 0);
-        CHECK(party_perk_text(code) != nullptr && *party_perk_text(code) != 0);
-        CHECK(party_perk_source(code) != nullptr && *party_perk_source(code) != 0);
-        CHECK(strlen(party_perk_name(code)) * 6 <= ROW_TEXT_ROOM);
-        CHECK(strlen(party_perk_source(code)) * 6 <= ROW_TEXT_ROOM);
     }
     for(uint8_t attack = 0; attack < ATTACK_CLASS_COUNT; ++attack) {
         CHECK(party_special_name(attack) != nullptr && *party_special_name(attack) != 0);
@@ -643,9 +664,11 @@ static void test_consecutive_rank_selection() {
     CHECK(party_perk_status(member, PERK_MOVEMENT, 4) == PERK_STATUS_LOCKED);
 
     PartyUi ui{};
-    open_perk_row(ui, party, PERK_ROW_CHOICE);
+    open_perk_row(ui, party, PERK_ROW_MOVEMENT);
     CHECK(strcmp(party_perk_name(party_ui_row_perk(ui, party, 0)), "Vault Strike") == 0);
     for(uint8_t rank = 1; rank <= 3; ++rank) {
+        if(rank > 1)
+            CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK);
         CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
         CHECK(ui.entry == party_perk_code(MOVEMENT_VAULT, rank - 1));
         CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
@@ -656,16 +679,17 @@ static void test_consecutive_rank_selection() {
         CHECK(party_perk_status(member, PERK_MOVEMENT, rank) == PERK_STATUS_EARNED);
         if(rank == 1) {
             CHECK(party_perk_status(member, PERK_MOVEMENT, 2) == PERK_STATUS_LEARNABLE);
-            CHECK(strcmp(party_perk_name(party_ui_row_perk(ui, party, 0)), "Vault Force") == 0);
+            CHECK(strcmp(party_perk_name(party_ui_row_perk(ui, party, 1)), "Vault Force") == 0);
         } else if(rank == 2) {
             CHECK(party_perk_status(member, PERK_MOVEMENT, 3) == PERK_STATUS_LEARNABLE);
-            CHECK(strcmp(party_perk_name(party_ui_row_perk(ui, party, 0)), "Shock Landing") == 0);
+            CHECK(strcmp(party_perk_name(party_ui_row_perk(ui, party, 2)), "Shock Landing") == 0);
         }
     }
     CHECK(!party_unspent_perks(member));
     member.level = 8;
     CHECK(party_unspent_perks(member) == 1);
     CHECK(party_perk_status(member, PERK_MOVEMENT, 4) == PERK_STATUS_LEARNABLE);
+    CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK);
     CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
     CHECK(strcmp(party_perk_name(ui.entry), "High Vault") == 0);
     CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
@@ -677,6 +701,7 @@ static void test_consecutive_rank_selection() {
     member.level = 10;
     CHECK(!party_can_learn_perk(member, PERK_MOVEMENT));
     CHECK(party_can_learn_perk(member, PERK_ATTACK));
+    CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
     CHECK(press(ui, party, BTN_A) == PARTY_EVENT_EDGE);
 }
 
@@ -685,7 +710,7 @@ static void test_descriptions_wrap() {
         for(uint8_t rank = 0; rank < PERK_TRACK_RANKS; ++rank)
             check_wrap(party_perk_text(party_perk_code(track, rank)));
     for(uint8_t index = 0; index < ITEM_DEFINED_COUNT; ++index)
-        check_wrap(party_perk_text((uint8_t)(PERK_EQUIPMENT + index)));
+        check_wrap(equipment_item((ITEM_ID)index)->description);
     for(uint8_t attack = 0; attack < ATTACK_CLASS_COUNT; ++attack) {
         check_wrap(party_special_text(attack));
         check_wrap(party_special_text(attack, 1));
@@ -737,7 +762,7 @@ static void test_navigation_leaves_party_unchanged() {
     party.members[0].level = 2;
     Party before = party;
     PartyUi ui{};
-    open_perk_row(ui, party, PERK_ROW_CHOICE);
+    open_perk_row(ui, party, PERK_ROW_MOVEMENT);
     CHECK(press(ui, party, BTN_A) == PARTY_EVENT_SELECT);
     CHECK(press(ui, party, BTN_B) == PARTY_EVENT_CANCEL);
     CHECK(press(ui, party, BTN_DOWN) == PARTY_EVENT_TICK);
@@ -774,7 +799,6 @@ static void test_random_presses_stay_in_bounds() {
             }
             CHECK(ui.member < party.count);
             CHECK(ui.page < PARTY_PAGE_COUNT);
-            CHECK(ui.back < PARTY_PAGE_COUNT);
             uint8_t entries = party_ui_entries(ui, party);
             if(entries)
                 CHECK(ui.selection[ui.page] < entries);
@@ -802,6 +826,7 @@ int main() {
     test_perk_index_keeps_rows_on_return();
     test_perk_selection();
     test_equipment_flow();
+    test_item_list_window();
     test_catalog_entries_are_complete();
     test_perk_descriptions();
     test_consecutive_rank_selection();

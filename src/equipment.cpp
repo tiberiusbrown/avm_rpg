@@ -97,7 +97,7 @@ static constexpr EquipmentItem PROGMEM ITEMS[] = {
      F("A move spanning two or more cells along either axis pushes all surviving adjacent "
        "enemies one open cell away.")},
     {SLOT_WEAPON, F("Rage Axe"), F("Low HP hit +2"),
-     F("Normal hits deal +2 damage at or below half HP.")},
+     F("Normal hits deal +2 damage while the wielder is at or below half of their own max HP.")},
     {SLOT_ARMOR, F("Traveler's Boots"), F("Max HP +4"),
      F("+4 maximum HP.")},
     {SLOT_ARMOR, F("Guardian Crest"), F("First hit -3"),

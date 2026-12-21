@@ -66,15 +66,15 @@ is not drawn while the panel covers the screen.
 - **Specials** lists the 2 AP starter from level 3 and the 3 AP signature from level 5. A opens
   the selected special's cost, range, and effect. Up and down scroll the description.
 - **Perks** shows two ordered tracks, one for the member's movement class and one for their attack
-  class. Pick **Learn Perk!**, press A to inspect either available perk, press A again to open the
-  confirmation, then press A to learn it permanently or B to cancel. Each track has four ranks.
-  Focusing on one track unlocks its rank 4 perk at level 8. Extra choices stay pending.
-  **From Equipment** lists the selected member’s active item effects and their sources.
+  class. Press A on a track to list its four ranks, each marked Earned, Ready or Locked. Press A on a
+  rank to read it. The next rank shows **Learn** when the member has a choice to spend: press A to
+  open the confirmation, then A to learn it permanently or B to cancel. Focusing on one track unlocks
+  its rank 4 perk at level 8. Extra choices stay pending. Item effects are on the Equipment page.
   A `!` beside Party in the pause menu and a star beside the member's name mark pending choices.
   Victory shows the names and new levels of members who leveled up, with `Perk available!`
   when the reward earned a choice. Quest experience uses the same level-up notice after dialog closes.
-- **Equipment** shows the selected member’s weapon, armor and relic. Use left and right to switch
-  members. Press A on a slot to see compatible owned items, who wears them, and the **Unequip**
+- **Equipment** shows the selected member’s weapon, armor and relic, with the effect of the
+  highlighted slot's item on the fourth line. Use left and right to switch members. Press A on a slot to see compatible owned items, who wears them, and the **Unequip**
   action. Press A on an item to inspect it, then A again to equip or transfer it. B returns to
   the picker at the same item. Replacing or removing equipment keeps it available to the party.
   Unconscious members can inspect gear and must recover before changing or transferring it.

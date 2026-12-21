@@ -525,7 +525,7 @@ static RPG_NOINLINE uint8_t choose_dialog_option(char const PROGMEM* const PROGM
 
         for(;;) {
             input_wait_frame();
-            uint8_t pressed = input_pressed();
+            uint8_t pressed = input_menu_pressed();
             if(guard) {
                 --guard;
                 pressed &= (uint8_t)~(BTN_A | BTN_B);

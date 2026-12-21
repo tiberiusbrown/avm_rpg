@@ -123,7 +123,7 @@ trip. Scatter finds across puzzles, local trades, and encounters.
 | Crag Bow | The first normal hit from at least three cells away deals +3 damage. | Upper mine overlook |
 | Sparring Mace | Normal hits deal +2 damage if the wielder is adjacent to a living ally. | Guardroom weapons chest |
 | Winch Hook | After a move that spans at least two cells along either axis, push each surviving enemy still adjacent to the landing one cell directly away if its landing cell is open. | Winch tools |
-| Rage Axe | Normal hits deal +2 damage at or below half HP. | Old Vault west corridor |
+| Rage Axe | Normal hits deal +2 damage while the wielder is at or below half of their own max HP. | Old Vault west corridor |
 
 ### Armor
 
