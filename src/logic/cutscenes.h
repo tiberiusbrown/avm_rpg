@@ -44,9 +44,11 @@ bool cutscene_mirror();
 // two wolves circle it, and the traveler walks up. The wolves' fight follows the scene.
 bool cutscene_moon_hunt();
 
-// The Serpent of the Ford (quests/serpent_ford.h): the ferryman waves from his rock while his boat
-// turns in the reeds, a coil slips off the stones and under the boat, and a snake and a slime come
-// ashore on either side of the traveler. Their fight follows the scene.
+// The One That Got Away (quests/serpent_ford.h). Something takes Hamlin's rod under the bridge;
+// Piers shows the traveler where it stuck; and pulling it free brings up a snake and a slime,
+// whose fight follows the last scene.
+bool cutscene_ford_bite();
+bool cutscene_ford_witness();
 bool cutscene_ford();
 
 // The Briar Queen (quests/briar_queen.h): the traveler walks into the orchard, a giant spider

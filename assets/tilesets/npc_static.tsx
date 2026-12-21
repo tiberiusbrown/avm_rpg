@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<tileset version="1.10" tiledversion="1.11.2" name="npc_static" tilewidth="16" tileheight="16" tilecount="19" columns="19">
- <image source="../images/npc_static.png" width="304" height="16" />
+<tileset version="1.10" tiledversion="1.11.2" name="npc_static" tilewidth="16" tileheight="16" tilecount="22" columns="22">
+ <image source="../images/npc_static.png" width="352" height="16" />
  <tile id="0">
   <properties>
    <property name="symbol" value="BOULDER" />
@@ -94,6 +94,21 @@
  <tile id="18">
   <properties>
    <property name="symbol" value="SLIDING_MIRROR" />
+  </properties>
+ </tile>
+ <tile id="19">
+  <properties>
+   <property name="symbol" value="FISHING_ROD" />
+  </properties>
+ </tile>
+ <tile id="20">
+  <properties>
+   <property name="symbol" value="FISHING_ROD_TUG" />
+  </properties>
+ </tile>
+ <tile id="21">
+  <properties>
+   <property name="symbol" value="FISHING_FLOAT" />
   </properties>
  </tile>
 </tileset>

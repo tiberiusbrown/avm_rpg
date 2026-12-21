@@ -72,6 +72,8 @@ void briar_tessa_talk() {
             dialog::briar_queen::complaint();
         if(dialog::briar_queen::ask()) {
             dialog::briar_queen::accept();
+            // The notice comes here, before the scene. A quest taken in Stonehaven is left as is.
+            quest_start(QUEST_BRIAR_QUEEN);
             game.set_flag(FLAG_CUTSCENE_PENDING);
         } else {
             dialog::briar_queen::decline();
@@ -99,9 +101,4 @@ void briar_lowen_talk() {
     } else {
         dialog::briar_queen::rumor_decline();
     }
-}
-
-// The scene ends at the spider and the mushrooms. If the quest starts here, its panel offers tracking.
-void briar_scene_played() {
-    quest_start(QUEST_BRIAR_QUEEN);
 }

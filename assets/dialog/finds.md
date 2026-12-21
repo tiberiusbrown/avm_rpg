@@ -46,13 +46,13 @@ Gilbert nods toward the spare place at the table. The cup beside the bowl is sti
 A clean bowl is laid out for the next traveler.
 
 # reed_armor_found
-A coat of woven reeds lies folded on the bench, with a note: "For whoever waves back." You found Reed Armor!
+The coat of woven reeds is dry now. A note says "For putting up with Hamlin." You found Reed Armor!
 
 # reed_armor_empty
-The bench holds a bait tin and a note that says "Taken. Thank you for waving."
+The bench holds a bait tin and a note that says "No more coats. Reeds are hard work."
 
 # reed_armor_wait
-The bench holds a bait tin and a note that says "Back soon. Gone to wave at the river."
+A coat of reeds lies on the bench with a note: "Still drying. Do not sit."
 
 # thorn_pike_found
 A long pole with a thorned iron head is wedged between the roots beside a curtain of web. You found a Thorn Pike!

@@ -35,26 +35,28 @@ void hungry_mirror_glass();
 void moon_hunt_isolde_talk();
 void moon_hunt_fenn_talk();
 void moon_hunt_dunn_talk();
-// The wagon's scene has played and the wolves' fight is about to begin.
-void moon_hunt_scene_played();
-// The people of The Serpent of the Ford (quests/serpent_ford.h): Hamlin, and the ferryman Piers on
-// his rock and then at his bench. The rock's scene has played and the fight is about to begin.
+// The wolves at the wagon are beaten.
+void moon_hunt_wolves_beaten();
+// The One That Got Away (quests/serpent_ford.h): Hamlin, the ferryman Piers on the bench, and the
+// float and the rod on the trail. Each scene's end is reported here, and the fight's victory.
 void ford_hamlin_talk();
 void ford_piers_talk();
-void ford_scene_played();
+void ford_float_examine();
+void ford_rod_examine();
+void ford_rod_recovered();
+void ford_bite_played();
+void ford_witness_played();
 // The people of The Briar Queen (quests/briar_queen.h): Tessa at the orchard gate, and Lowen in
-// Stonehaven. The orchard's scene has played and the fight is about to begin.
+// Stonehaven.
 void briar_tessa_talk();
 void briar_lowen_talk();
-void briar_scene_played();
 // The people of The Bell of the Dead (quests/bell_of_the_dead.h): Cuthbert in the infirmary and his
 // substitute Wilfrid, the traveler's knock at the oldest grave, and Alys's commission in
-// Stonehaven. The graveyard's scene has played and the fight is about to begin, and the honor guard
-// is down.
+// Stonehaven. The honor guard is down, and the farewell that follows has played.
 void bell_cuthbert_talk();
 void bell_wilfrid_talk();
 void bell_grave_knock();
-void bell_scene_played();
+void bell_farewell_played();
 void bell_victory();
 void bell_pendant_offer();
 // The ghost and slime of the old garden path are beaten: the tooth that the slime sat on is found.

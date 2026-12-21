@@ -287,7 +287,10 @@ RPG_NOINLINE static void draw_prop(int16_t x, int16_t y, uint8_t row, DIRECTION 
         avm_draw_sprite_plus_mask(x, y, NPC_STATIC_SPRITES,
                                   row == CRATE_ROW     ? NPC_STATIC_CRATE
                                   : row == BOULDER_ROW ? NPC_STATIC_BOULDER
-                                                       : NPC_STATIC_BOULDER_SPLIT);
+                                  : row == FLOAT_ROW   ? NPC_STATIC_FISHING_FLOAT
+                                  : row == ROD_ROW ? (facing == EAST ? NPC_STATIC_FISHING_ROD_TUG
+                                                                     : NPC_STATIC_FISHING_ROD)
+                                                   : NPC_STATIC_BOULDER_SPLIT);
 }
 
 // Ruin on the floor, under everyone who walks over it.
@@ -332,7 +335,7 @@ RPG_NOINLINE static void draw_cast(Camera view) {
             draw_chain_pile((int16_t)(shown.x - view.x), (int16_t)(shown.y - view.y));
             continue;
         }
-        if(shown.row >= LOG_RIGHT_ROW && shown.row <= BOULDER_ROW) {
+        if(shown.row >= FLOAT_ROW && shown.row <= BOULDER_ROW) {
             draw_prop(shown.x - view.x, shown.y - view.y, shown.row, (DIRECTION)shown.facing);
             continue;
         }
@@ -342,7 +345,7 @@ RPG_NOINLINE static void draw_cast(Camera view) {
             continue;
         }
         if(shown.row == BOAT_ROW) {
-            render_boat((int16_t)(shown.x - view.x), (int16_t)(shown.y - view.y), true);
+            render_boat((int16_t)(shown.x - view.x), (int16_t)(shown.y - view.y));
             continue;
         }
         Actor actor{shown.x, shown.y, shown.facing,
@@ -613,6 +616,12 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
             break;
         case CUTSCENE_FORD:
             finished = cutscene_ford();
+            break;
+        case CUTSCENE_FORD_BITE:
+            finished = cutscene_ford_bite();
+            break;
+        case CUTSCENE_FORD_WITNESS:
+            finished = cutscene_ford_witness();
             break;
         case CUTSCENE_BRIAR:
             finished = cutscene_briar();

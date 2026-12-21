@@ -4571,7 +4571,6 @@ static void verify_moon_scenes(Device& d, fs::path const& out) {
     travel.area = AREA_OUTDOOR;
     travel.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
     travel.flags.set_flag(FLAG_TROUBLE_REPORTED);
-    travel.flags.set_flag(FLAG_MOON_STARTED);
     travel.npcs = {};
     d.set_state(travel);
     place_player(d, {ROAD.area, (uint8_t)(ROAD.x - 1), (uint8_t)(ROAD.y - 2)}, SOUTH);
@@ -4592,6 +4591,7 @@ static void verify_moon_scenes(Device& d, fs::path const& out) {
         "the wagon scene did not end", out / "scenes" / "moon-wagon");
     require(lines >= 1, "the trader did not speak");
     report_frames("moon_wagon_cutscene", d);
+    require(!d.state().get_flag(FLAG_MOON_STARTED), "the quest began before the fight");
 
     // The scene ends on black, and the fight follows: one fade in, for the battle.
     for(unsigned i = 0; i < 600 && !(d.battle_address() && d.battle_phase() == BATTLE_QA_FORMATION);
@@ -4621,6 +4621,13 @@ static void verify_moon_scenes(Device& d, fs::path const& out) {
                 !won.get_flag(FLAG_MOON_REPORTED) && !won.get_flag(FLAG_CUTSCENE_PENDING),
             "the victory did not return to the road with the wolves beaten");
 
+    // The traveler came unasked: the quest starts now that the road is quiet, and its notice
+    // offers to track it.
+    require(won.get_flag(FLAG_MOON_STARTED), "the victory did not start the quest");
+    d.capture(out / "moon-notice.pgm");
+    d.tap(BTN_A);
+    require(d.state().selected_quest == QUEST_MOON_HUNT,
+            "the quest notice did not offer to track the quest");
     // The road with the wagon and its trader in view.
     place_player(d, {ROAD.area, (uint8_t)(ROAD.x - 1), (uint8_t)(ROAD.y + 1)}, SOUTH);
     d.advance(0, 1600000);
@@ -4629,9 +4636,10 @@ static void verify_moon_scenes(Device& d, fs::path const& out) {
     summary("moon_wagon_north", d, 48, BTN_UP);
 }
 
-// The Serpent of the Ford and The Briar Queen on the device. A conversation sets the scene pending,
-// and here the flag is set directly: the scene plays from the exploration loop, ends on black, and
-// the fight follows it from there with one fade in. The scene's frames are measured.
+// The One That Got Away and The Briar Queen on the device. A conversation sets each scene pending:
+// Tessa's is held for real, and for the river's scenes the flag is set directly. A scene plays from
+// the exploration loop, and one that leads to a fight ends on black, with the fight following it
+// from there with one fade in. The scenes' frames are measured.
 static void verify_lowland_scenes(Device& d, fs::path const& out) {
     fs::create_directories(out / "scenes");
 
@@ -4655,6 +4663,47 @@ static void verify_lowland_scenes(Device& d, fs::path const& out) {
             ++fade_ins;
         dark = !lit;
     };
+
+    // The One That Got Away's trail: the bite beside Hamlin and Piers's account beside the bench.
+    // Both play from the exploration loop and end on the world, with no fight.
+    auto trail_scene = [&](char const* name, TilePos stand, DIRECTION facing, bool taken) {
+        Game travel = d.state();
+        travel.area = AREA_OUTDOOR;
+        travel.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
+        travel.flags.set_flag(FLAG_TROUBLE_REPORTED);
+        travel.npcs = {};
+        d.set_state(travel);
+        place_player(d, stand, facing);
+        d.advance(0, 1600000);
+        Game asked = d.state();
+        if(taken)
+            asked.flags.set_flag(FLAG_FORD_STARTED);
+        asked.flags.set_flag(FLAG_CUTSCENE_PENDING);
+        d.set_state(asked);
+        d.measure_frames();
+        unsigned const lines = play_scene(
+            d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); }, "the scene did not end",
+            out / "scenes" / name);
+        require(lines >= 1, "nobody spoke in the scene");
+        report_frames((std::string(name) + "_cutscene").c_str(), d);
+        d.advance(0, 4800000);
+    };
+    trail_scene("ford-bite",
+                {positions::HamlinBank.area, (uint8_t)(positions::HamlinBank.x + 1),
+                 positions::HamlinBank.y},
+                WEST, false);
+    require(d.state().get_flag(FLAG_FORD_STARTED), "the bite did not start the quest");
+    // The start notice comes up at Hamlin's side once the scene is over.
+    d.capture(out / "ford-bite-after.pgm");
+    d.tap(BTN_A);
+    require(d.state().selected_quest == QUEST_SERPENT_FORD,
+            "the quest notice did not offer to track the quest");
+    trail_scene(
+        "ford-witness",
+        {positions::FordBench.area, (uint8_t)(positions::FordBench.x + 1), positions::FordBench.y},
+        WEST, true);
+    require(d.state().get_flag(FLAG_FORD_LOCATED), "Piers did not mark the rod");
+    d.capture(out / "ford-witness-after.pgm");
 
     for(Site const& site : {Site{"ford",
                                  {positions::FordRock.area, positions::FordRock.x,
@@ -4685,17 +4734,48 @@ static void verify_lowland_scenes(Device& d, fs::path const& out) {
                 "a scene began before the traveler had said yes");
         d.capture(out / (name + "-site.pgm"));
         if(site.clear == FLAG_FORD_CLEAR) {
+            // The float, the rod and the boat are in view on the river.
             d.measure_frames();
             for(unsigned i = 0; i < 16; ++i)
                 d.frame();
-            report_frames("ford_boat", d);
-            d.capture(out / "ford-boat-turned.pgm");
+            report_frames("ford_trail", d);
+            // The rod from the causeway's rock, and the float by the bridge from the bank: the
+            // places that each is examined from.
+            Game const here = d.state();
+            place_player(d, positions::FordRock, NORTH);
+            d.advance(0, 1600000);
+            d.capture(out / "ford-rod-in-the-river.pgm");
+            place_player(d,
+                         {positions::FordFloat.area, positions::FordFloat.x,
+                          (uint8_t)(positions::FordFloat.y - 1)},
+                         SOUTH);
+            d.advance(0, 1600000);
+            d.capture(out / "ford-float.pgm");
+            d.set_state(here);
+            place_player(d, site.stand, site.facing);
+            d.advance(0, 1600000);
         }
 
-        Game asked = d.state();
-        asked.flags.set_flag(site.started);
-        asked.flags.set_flag(FLAG_CUTSCENE_PENDING);
-        d.set_state(asked);
+        if(site.clear == FLAG_BRIAR_CLEAR) {
+            // Tessa is answered in her own conversation: the quest starts at her side, and its
+            // notice is closed before the scene begins.
+            d.tap(BTN_A);
+            read_to_question(d);
+            d.tap(BTN_A);
+            read_dialog(d);
+            d.advance(0, 4800000);
+            require(d.state().get_flag(site.started) && d.state().get_flag(FLAG_CUTSCENE_PENDING),
+                    "Tessa's yes did not start the quest and ask for the scene");
+            d.capture(out / "briar-notice.pgm");
+            d.tap(BTN_A);
+            require(d.state().selected_quest == QUEST_BRIAR_QUEEN,
+                    "the quest notice did not offer to track the quest");
+        } else {
+            Game asked = d.state();
+            asked.flags.set_flag(site.started);
+            asked.flags.set_flag(FLAG_CUTSCENE_PENDING);
+            d.set_state(asked);
+        }
         d.measure_frames();
         unsigned const lines = play_scene(
             d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); }, "the scene did not end",
@@ -4727,6 +4807,12 @@ static void verify_lowland_scenes(Device& d, fs::path const& out) {
         d.advance(0);
         d.advance(BTN_A, 800000);
         d.advance(0, 4800000);
+        if(site.clear == FLAG_FORD_CLEAR) {
+            require(d.prompt() != DIALOG_CLOSED, "the rod was not handed back");
+            d.capture(out / "ford-rod.pgm");
+            read_dialog(d);
+            d.advance(0, 4800000);
+        }
         Game const won = d.state();
         require(!d.battle_address() && won.area == AREA_OUTDOOR && won.get_flag(site.clear) &&
                     !won.get_flag(FLAG_CUTSCENE_PENDING),
@@ -4802,21 +4888,12 @@ static void verify_graveyard_scenes(Device& d, fs::path const& out) {
             out / "scenes" / name);
         require(scene >= 2, "Ambrose did not speak in the scene");
         report_frames(muted ? "bell_muted_cutscene" : "bell_cutscene", d);
-        require(d.state().get_flag(FLAG_BELL_STARTED), "the scene did not start the quest");
+        require(d.state().get_flag(FLAG_BELL_STARTED) == !muted,
+                "the scene changed whether the quest had started");
 
-        // A traveler who knocked unasked has just been started on the quest: its notice waits for
-        // the player and offers to track it, and the fight follows once it is closed.
+        // The scene ends on black, and the fight follows: one fade in, for the battle.
         fade_ins = 0;
         dark = true;
-        if(muted) {
-            d.advance(0, 3200000);
-            require(!d.battle_address(), "the fight began before the quest notice was closed");
-            d.tap(BTN_A);
-            require(d.state().selected_quest == QUEST_BELL_DEAD,
-                    "the quest notice did not offer to track the quest");
-            dark = false;
-        }
-        // The scene ends on black, and the fight follows: one fade in, for the battle.
         for(unsigned i = 0;
             i < 600 && !(d.battle_address() && d.battle_phase() == BATTLE_QA_FORMATION); ++i)
             watch();
@@ -4858,6 +4935,16 @@ static void verify_graveyard_scenes(Device& d, fs::path const& out) {
         require(!d.battle_address() && won.area == AREA_OUTDOOR && won.get_flag(FLAG_BELL_CLEAR) &&
                     !won.get_flag(FLAG_CUTSCENE_PENDING),
                 "the victory did not return to the world with the honor guard beaten");
+        // The traveler who knocked unasked is started on the quest now that the graveyard is
+        // quiet, and the notice offers to track it.
+        if(muted) {
+            require(won.get_flag(FLAG_BELL_STARTED), "the farewell did not start the quest");
+            d.capture(out / (name + "-notice.pgm"));
+            d.tap(BTN_A);
+            require(d.state().selected_quest == QUEST_BELL_DEAD,
+                    "the quest notice did not offer to track the quest");
+            d.advance(0, 1600000);
+        }
         d.capture(out / (name + "-after.pgm"));
 
         // Sound on, the bell and the steps are heard. Sound off, the audio hardware never runs

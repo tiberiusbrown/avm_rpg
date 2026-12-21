@@ -124,6 +124,10 @@ EmptyHandler falling_gate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler final_circle(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler ford_float(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler ford_rod(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler garrick_door(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler gate_stone(Tag<POS, STAGE>) { return {}; }
@@ -660,6 +664,22 @@ constexpr bool implemented_final_circle() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_final_circle() {
     final_circle(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_ford_float() {
+    return authored_handler<decltype(ford_float(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_ford_float() {
+    ford_float(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_ford_rod() {
+    return authored_handler<decltype(ford_rod(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_ford_rod() {
+    ford_rod(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_garrick_door() {
@@ -1539,6 +1559,12 @@ struct Handler {
     }
     void final_circle() {
         handler_impl::dispatch_final_circle<POS, STAGE>();
+    }
+    void ford_float() {
+        handler_impl::dispatch_ford_float<POS, STAGE>();
+    }
+    void ford_rod() {
+        handler_impl::dispatch_ford_rod<POS, STAGE>();
     }
     void garrick_door() {
         handler_impl::dispatch_garrick_door<POS, STAGE>();

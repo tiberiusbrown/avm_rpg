@@ -122,7 +122,8 @@ void moon_hunt_fenn_talk() {
     }
 }
 
-// The wagon scene may be the traveler's first introduction to the quest.
-void moon_hunt_scene_played() {
+// A traveler who came on the wagon unasked is started on the quest once the wolves are beaten, so
+// that its notice waits for a quiet road instead of coming between the scene and the fight.
+void moon_hunt_wolves_beaten() {
     quest_start(QUEST_MOON_HUNT);
 }

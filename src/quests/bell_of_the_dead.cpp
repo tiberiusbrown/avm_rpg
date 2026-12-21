@@ -84,8 +84,9 @@ void bell_victory() {
     game.set_flag(FLAG_CUTSCENE_PENDING);
 }
 
-// The scene can start the quest for a traveler who found the grave before talking to Cuthbert.
-void bell_scene_played() {
+// A traveler who knocked before talking to Cuthbert is started on the quest once the farewell is
+// over, so that its notice comes in a quiet graveyard and names Cuthbert.
+void bell_farewell_played() {
     quest_start(QUEST_BELL_DEAD);
 }
 

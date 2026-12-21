@@ -311,6 +311,20 @@ struct MapOperation_final_circle {
         Handler<POS, STAGE>{}.final_circle();
     }
 };
+struct MapOperation_ford_float {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_ford_float<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.ford_float();
+    }
+};
+struct MapOperation_ford_rod {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_ford_rod<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.ford_rod();
+    }
+};
 struct MapOperation_garrick_door {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_garrick_door<POS, STAGE>();
@@ -1005,6 +1019,8 @@ template <> struct MapHandlers<1> {
     MapSite<positions::FerrymanDoor, MapOperation_show_message>,
     MapSite<positions::FisherDoor, MapOperation_enter_house>,
     MapSite<positions::FordBenchLog, MapOperation_take_find>,
+    MapSite<positions::FordFloat, MapOperation_ford_float>,
+    MapSite<positions::FordRodSnag, MapOperation_ford_rod>,
     MapSite<positions::GarrickDoor, MapOperation_garrick_door>,
     MapSite<positions::GarrickSign, MapOperation_show_message>,
     MapSite<positions::GatehouseDoor, MapOperation_gatehouse_door>,

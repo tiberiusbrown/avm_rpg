@@ -2725,69 +2725,120 @@ void no_groove() {
 namespace serpent_ford {
 
 bool ask() {
-    ::dialog_show(NPC_HAMLIN, F("See the man on the rock out past the bridge? He's been waving "
-                                "at me for an hour."));
-    ::dialog_show(NPC_HAMLIN, F("I thought he was being friendly. Then his boat started spinning "
-                                "in the reeds."));
-    return ::dialog_ask(NPC_HAMLIN, F("Will you go out and see what he wants?"));
-}
-
-void accept() {
-    ::dialog_show(NPC_ALDEN, F("I'll see if he needs help."));
+    ::dialog_show(NPC_HAMLIN, F("Shh! Don't move. Something enormous is nibbling."));
+    return ::dialog_ask(NPC_HAMLIN, F("Hold the net while I reel it in?"));
 }
 
 void decline() {
-    ::dialog_show(NPC_HAMLIN, F("I'll keep an eye on him. His boat still hasn't come free."));
+    ::dialog_show(NPC_HAMLIN, F("Suit yourself. Don't come crying to me when you miss it."));
+}
+
+void bite() {
+    ::dialog_show(NPC_HAMLIN, F("Steady... steady... wait for it..."));
+}
+
+void strike() {
+    ::dialog_show(NPC_HAMLIN, F("NOW! Oh, that's heavy. Hold on. Hold ON!"));
+}
+
+void gone() {
+    ::dialog_show(NPC_HAMLIN, F("MY ROD! It took my lucky rod!"));
+    ::dialog_show(NPC_HAMLIN, F("Did you see the size of that thing? Longer than my arm!"));
+    ::dialog_show(NPC_HAMLIN, F("It went upstream, under the bridge. I've only got the one pair "
+                                "of dry boots."));
+    ::dialog_show(NPC_HAMLIN, F("Get my rod back, will you?"));
 }
 
 void waiting() {
-    ::dialog_show(NPC_HAMLIN, F("He's on the south bank, out on the stones past the bridge. "
-                                "Still waving, last I looked."));
+    ::dialog_show(NPC_HAMLIN, F("Any sign of my rod? That monster took it under the bridge."));
+}
+
+void waiting_float() {
+    ::dialog_show(NPC_ALDEN, F("I found your float. The line's snapped clean off."));
+    ::dialog_show(NPC_HAMLIN, F("Snapped! Then that monster is longer than the bridge."));
+}
+
+void waiting_located() {
+    ::dialog_show(NPC_ALDEN, F("Piers says your rod's jammed in the stones across the river."));
+    ::dialog_show(NPC_HAMLIN, F("Jammed! That monster must be longer than the river. Mind your "
+                                "fingers."));
+}
+
+void float_found() {
+    ::dialog_show(NPC_ALDEN, F("That's Hamlin's float, bitten clean off. The line trails "
+                               "upstream."));
+    ::dialog_show(NPC_ALDEN, F("Piers's bench is up that way. Maybe the ferryman saw something."));
+}
+
+void idle() {
+    ::dialog_show(NPC_PIERS, F("Slow day on the river. I've counted the same duck twice."));
+}
+
+void asked() {
+    ::dialog_show(NPC_ALDEN, F("Did a fishing rod come past here? Going upstream by itself?"));
+    ::dialog_show(NPC_PIERS, F("Oh, I saw that. Never seen a rod in such a hurry."));
+}
+
+void shot() {
+    ::dialog_show(NPC_PIERS, F("Shot under the bridge, cut across, and stuck fast in those "
+                               "stones."));
+}
+
+void tugging() {
+    ::dialog_show(NPC_PIERS, F("Look, it's still tugging. Whatever's on the other end hasn't let "
+                               "go."));
+}
+
+void directions() {
+    ::dialog_show(NPC_PIERS, F("Go round by the bridge and out along the stones. Watch your feet."));
+}
+
+void located() {
+    ::dialog_show(NPC_PIERS, F("Over the bridge, then out along the stones. I don't chase "
+                               "anything that steals tackle."));
+}
+
+bool pull() {
+    return ::dialog_ask(NPC_NONE, F("Pull Hamlin's rod free?"));
+}
+
+void pull_declined() {
+    ::dialog_show(NPC_ALDEN, F("Better not snap it. I'll get a good footing first."));
+}
+
+void heave() {
+    ::dialog_show(NPC_PIERS, F("That's it! Heave! And mind your feet!"));
+}
+
+void surfaced() {
+    ::dialog_show(NPC_ALDEN, F("That is definitely not a fish."));
+}
+
+void landed() {
+    ::dialog_show(NPC_PIERS, F("Saw you pull that rod free. Take it back before Hamlin's monster "
+                               "grows into a whale."));
 }
 
 void report() {
-    ::dialog_show(NPC_HAMLIN, F("Piers is back at his bench. He's soaked, but he insists he was "
-                                "never in danger."));
-    ::dialog_show(NPC_HAMLIN, F("He says he had a little time between customers. Here, he wanted "
-                                "you to have this bead from his ferry rope."));
+    ::dialog_show(NPC_HAMLIN, F("My lucky rod! Oh, you beauty."));
+    ::dialog_show(NPC_HAMLIN, F("So what had hold of it? Something enormous, I bet."));
+    ::dialog_show(NPC_ALDEN, F("A snake and a slime."));
+    ::dialog_show(NPC_HAMLIN, F("Those little things? No, no. Those must have been its babies."));
+}
+
+void bead() {
+    ::dialog_show(NPC_HAMLIN, F("Here, take my lucky bead. It came off the ferry rope, and it "
+                                "did me no good today."));
 }
 
 void thanks() {
-    ::dialog_show(NPC_HAMLIN, F("Piers has his boat back, and the ferry's running again."));
-}
-
-void rock() {
-    ::dialog_show(NPC_PIERS, F("Hello! Over here, on the stones. I've been trying to catch "
-                               "someone's eye."));
-}
-
-bool ready() {
-    ::dialog_show(NPC_PIERS, F("My boat's slipped into the reeds, and there's something moving "
-                               "in the water. Best not to make any sudden moves."));
-    return ::dialog_ask(NPC_PIERS, F("Would you stay a moment while I work out how to get off "
-                                     "this rock?"));
-}
-
-void ready_declined() {
-    ::dialog_show(NPC_PIERS, F("All right. I'll stay on the rock until it's safe."));
-}
-
-void warning() {
-    ::dialog_show(NPC_PIERS, F("Alden, keep still. There's something on the rock beside you."));
-}
-
-void after() {
-    ::dialog_show(NPC_PIERS, F("That's what I was waving about. Look out, it's coming back!"));
-}
-
-void rescued() {
-    ::dialog_show(NPC_PIERS, F("Rescued? I was never in danger. I was between customers."));
-    ::dialog_show(NPC_PIERS, F("Let Hamlin know I'm all right, will you? He worries about me."));
+    ::dialog_show(NPC_HAMLIN, F("That monster was longer than the river. Ask anyone. Well, don't "
+                                "ask Piers."));
 }
 
 void bench() {
-    ::dialog_show(NPC_PIERS, F("The ferry is running. Same price as ever, and slightly fewer "
-                               "snakes."));
+    ::dialog_show(NPC_PIERS, F("Hamlin says his monster was longer than the river. I didn't "
+                               "argue."));
 }
 
 } // namespace serpent_ford
@@ -3255,11 +3306,6 @@ void willa_creatures() {
 void hamlin() {
     ::dialog_show(NPC_HAMLIN, F("The river's running high. I'd fish from the far bank, but "
                                 "Bram's closed the bridge."));
-}
-
-void hamlin_open() {
-    ::dialog_show(NPC_HAMLIN, F("Now that the bridge is open, I can get back to my fishing spot "
-                                "on the far bank."));
 }
 
 void petra() {

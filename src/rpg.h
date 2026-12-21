@@ -593,8 +593,10 @@ enum CUTSCENE : uint8_t {
     CUTSCENE_CHAINS_REUNION, // Marit is freed, and rides up to her brother.
     CUTSCENE_MIRROR,         // The girl in the glass steps out of the old house's mirror.
     CUTSCENE_MOON_HUNT,      // Wolves circle a trader's wagon on the south road.
-    CUTSCENE_FORD,          // A snake and a slime come ashore where a ferryman waves from his rock.
-    CUTSCENE_BRIAR,         // A spider drops from the orchard's branches.
+    CUTSCENE_FORD,           // Pulling the rod out of the stones brings up a snake and a slime.
+    CUTSCENE_FORD_BITE,      // Something drags Hamlin's rod away upstream.
+    CUTSCENE_FORD_WITNESS,   // Piers shows where the rod stuck.
+    CUTSCENE_BRIAR,          // A spider drops from the orchard's branches.
     CUTSCENE_BELL,          // A knight's ghost rises from the oldest grave, and his guard with him.
     CUTSCENE_BELL_FAREWELL, // The ghost salutes the traveler and fades.
     CUTSCENE_KNIGHT,        // The armor in the gatehouse armory steps out, bows and draws.
@@ -724,7 +726,7 @@ void rpg_present_exploration();
 void rpg_render_terrain(Camera camera, uint8_t height);
 void rpg_render_sky(Camera camera);
 // Shared by the ford in exploration and the boat prop in its scene.
-void render_boat(int16_t x, int16_t y, bool spinning);
+void render_boat(int16_t x, int16_t y);
 // While a battle runs, draws its board as dialog's background and returns true. Otherwise it draws
 // nothing and returns false.
 bool battle_render_background();

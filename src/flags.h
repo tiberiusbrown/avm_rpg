@@ -187,7 +187,7 @@ enum FLAG : uint16_t {
     FLAG_ISOLDE_RECORD_FIRST,
     // The Serpent of the Ford. The snake and slime's defeat bit, spawn 57, sits beside them.
     FLAG_FORD_STARTED =
-        FLAG_ISOLDE_RECORD_FIRST + COMPANION_RECORD_BITS, // Hamlin pointed to the man on the rock.
+        FLAG_ISOLDE_RECORD_FIRST + COMPANION_RECORD_BITS, // Something took Hamlin's rod.
     FLAG_FORD_CLEAR,    // The snake and the slime are beaten: the defeat bit of FORD_SPAWN.
     FLAG_FORD_REPORTED, // Hamlin thanked the traveler: the quest is complete.
     // The Briar Queen. The spider and mushrooms' defeat bit, spawn 58, sits beside them.
@@ -232,7 +232,10 @@ enum FLAG : uint16_t {
     FLAG_FAMILIAR_REPORTED, // Eliza or Malrec has the rat: the quest is complete.
     // The defeat bits of the wilderness's creatures, spawns ENEMY_WILD_FIRST and up.
     FLAG_WILD_FIRST,
-    FLAG_COUNT = FLAG_WILD_FIRST + ENEMY_DEFEAT_WILD_COUNT
+    // The clues of the Serpent of the Ford, after the wilderness's run so that no saved bit moves.
+    FLAG_FORD_FLOAT = FLAG_WILD_FIRST + ENEMY_DEFEAT_WILD_COUNT, // Hamlin's float is found.
+    FLAG_FORD_LOCATED, // Piers has shown where the rod is.
+    FLAG_COUNT
 };
 
 static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 2 * COMPANION_RECORD_BITS);

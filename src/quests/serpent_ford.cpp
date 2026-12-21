@@ -9,11 +9,12 @@
 
 static constexpr uint8_t FORD_EXPERIENCE = 10, FORD_GOLD = 8;
 
-// The ferryman is on the bank by his bench, and Hamlin pays for his return with a bead from the
-// ferry rope.
+// Hamlin guesses at the beast's size, is told what it was, will not believe it, and pays with a
+// bead from the ferry rope.
 RPG_NOINLINE static void thank_the_traveler() {
     game.set_flag(FLAG_FORD_REPORTED);
     dialog::serpent_ford::report();
+    dialog::serpent_ford::bead();
     quest_award_reward(QUEST_SERPENT_FORD, FORD_EXPERIENCE, FORD_GOLD);
     story_show_rewards();
     if(!equipment_owned(ITEM_FERRY_BEAD)) {
@@ -23,18 +24,28 @@ RPG_NOINLINE static void thank_the_traveler() {
     }
 }
 
-// Hamlin says what he says about the river, and then asks. While the bridge is shut nobody can
-// reach the rock, so he only says that.
+// Once the bridge is open and the homecoming's words are done, Hamlin asks for a hand with the
+// net, and yes brings on the scene that starts the quest. While the bridge is shut Hamlin only
+// talks about the river.
 RPG_NOINLINE static void offer() {
-    village_talk(NPC_HAMLIN);
+    if(game.get_flag(FLAG_PIE) || !game.get_flag(FLAG_TROUBLE_REPORTED))
+        village_talk(NPC_HAMLIN);
     if(!game.get_flag(FLAG_TROUBLE_REPORTED))
         return;
-    if(dialog::serpent_ford::ask()) {
-        dialog::serpent_ford::accept();
-        quest_start(QUEST_SERPENT_FORD);
-    } else {
+    if(dialog::serpent_ford::ask())
+        game.set_flag(FLAG_CUTSCENE_PENDING);
+    else
         dialog::serpent_ford::decline();
-    }
+}
+
+// What Hamlin says while the rod is missing, which grows with what the traveler has found out.
+RPG_NOINLINE static void wait_for_rod() {
+    if(game.get_flag(FLAG_FORD_LOCATED))
+        dialog::serpent_ford::waiting_located();
+    else if(game.get_flag(FLAG_FORD_FLOAT))
+        dialog::serpent_ford::waiting_float();
+    else
+        dialog::serpent_ford::waiting();
 }
 
 void ford_hamlin_talk() {
@@ -43,30 +54,52 @@ void ford_hamlin_talk() {
     else if(game.get_flag(FLAG_FORD_CLEAR))
         thank_the_traveler();
     else if(game.get_flag(FLAG_FORD_STARTED))
-        dialog::serpent_ford::waiting();
+        wait_for_rod();
     else
         offer();
 }
 
-// Piers on his rock, and then on the bank by his bench. On the rock he asks for company, and the
-// scene follows this conversation if the traveler gives it.
+// Piers on the bench. While the rod is missing Piers tells what Piers saw, and the scene that shows
+// it follows.
 void ford_piers_talk() {
-    if(game.get_flag(FLAG_FORD_CLEAR)) {
-        if(game.get_flag(FLAG_FORD_REPORTED))
-            dialog::serpent_ford::bench();
-        else
-            dialog::serpent_ford::rescued();
-        return;
-    }
-    if(!game.get_flag(FLAG_FORD_STARTED))
-        dialog::serpent_ford::rock();
-    if(dialog::serpent_ford::ready())
+    if(game.get_flag(FLAG_FORD_REPORTED))
+        dialog::serpent_ford::bench();
+    else if(game.get_flag(FLAG_FORD_CLEAR))
+        dialog::serpent_ford::landed();
+    else if(game.get_flag(FLAG_FORD_LOCATED))
+        dialog::serpent_ford::located();
+    else if(game.get_flag(FLAG_FORD_STARTED)) {
+        dialog::serpent_ford::asked();
         game.set_flag(FLAG_CUTSCENE_PENDING);
-    else
-        dialog::serpent_ford::ready_declined();
+    } else
+        dialog::serpent_ford::idle();
 }
 
-// The scene can start the quest for a traveler who found Piers before talking to Hamlin.
-void ford_scene_played() {
+// The bite has started the quest, and its notice comes at Hamlin's side.
+void ford_bite_played() {
     quest_start(QUEST_SERPENT_FORD);
+}
+
+// Piers has shown where the rod is.
+void ford_witness_played() {
+    game.set_flag(FLAG_FORD_LOCATED);
+}
+
+// The float by the bridge, the first thing that the traveler finds on the trail.
+void ford_float_examine() {
+    game.set_flag(FLAG_FORD_FLOAT);
+    dialog::serpent_ford::float_found();
+}
+
+// The rod in the stones. Yes pulls, which starts the scene that ends in the fight.
+void ford_rod_examine() {
+    if(dialog::serpent_ford::pull())
+        game.set_flag(FLAG_CUTSCENE_PENDING);
+    else
+        dialog::serpent_ford::pull_declined();
+}
+
+// The rod is back, once the snake and the slime are beaten.
+void ford_rod_recovered() {
+    dialog_show(dialog::serpent_ford::rod_found());
 }

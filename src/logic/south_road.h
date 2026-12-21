@@ -59,6 +59,10 @@ struct MoonHooks : EnemyHooks {
     static bool available() {
         return false;
     }
+
+    static void after_victory() {
+        moon_hunt_wolves_beaten();
+    }
 };
 
 using MoonEnemies = TypeList<EnemySpawn<positions::MoonWagon, &BATTLE_MOON_WOLVES, 17, ENEMY_WANDER,

@@ -184,9 +184,7 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
                     dialog::homecoming::hamlin_built();
                 else
                     dialog::homecoming::hamlin_open();
-            } else if(game.get_flag(FLAG_TROUBLE_REPORTED))
-                dialog::village::hamlin_open();
-            else
+            } else
                 dialog::village::hamlin();
             break;
         case NPC_PETRA:

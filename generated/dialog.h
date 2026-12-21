@@ -719,15 +719,15 @@ DIALOG_BEAT constexpr char const PROGMEM* shared_cup_empty() {
     return F("A clean bowl is laid out for the next traveler.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* reed_armor_found() {
-    return F("A coat of woven reeds lies folded on the bench, with a note: \"For whoever waves "
-             "back.\" You found Reed Armor!");
+    return F("The coat of woven reeds is dry now. A note says \"For putting up with Hamlin.\" You "
+             "found Reed Armor!");
 }
 DIALOG_BEAT constexpr char const PROGMEM* reed_armor_empty() {
-    return F("The bench holds a bait tin and a note that says \"Taken. Thank you for waving.\"");
+    return F("The bench holds a bait tin and a note that says \"No more coats. Reeds are hard "
+             "work.\"");
 }
 DIALOG_BEAT constexpr char const PROGMEM* reed_armor_wait() {
-    return F("The bench holds a bait tin and a note that says \"Back soon. Gone to wave at the "
-             "river.\"");
+    return F("A coat of reeds lies on the bench with a note: \"Still drying. Do not sit.\"");
 }
 DIALOG_BEAT constexpr char const PROGMEM* thorn_pike_found() {
     return F("A long pole with a thorned iron head is wedged between the roots beside a curtain "
@@ -1806,41 +1806,60 @@ DIALOG_BEAT constexpr char const PROGMEM* copy_ruins() {
 namespace serpent_ford {
 
 DIALOG_BEAT constexpr char const PROGMEM* title() {
-    return F("The Serpent of the Ford");
+    return F("The One That Got Away");
 }
 DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
-    return F("A man's waving from a rock past the bridge, and his boat is caught in the reeds. I "
-             "can reach him along the stones from the south bank.");
+    return F("Something huge grabbed Hamlin's lucky rod while I held the net, and hauled it "
+             "upstream under the bridge. I agreed to get it back.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* summary_clear() {
-    return F("I drove off a snake and a slime that had Piers cornered on a rock. I should tell "
-             "Hamlin the ferryman is safe.");
+    return F("I hauled Hamlin's rod out of the stones, along with a snake and a slime. I should "
+             "take it back to him.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
-    return F("I helped Piers get back from the rock, and his ferry is running again. Hamlin gave "
-             "me a Ferry Bead.");
+    return F("I gave Hamlin back his rod. The story of what took it is still growing.");
 }
-DIALOG_BEAT constexpr char const PROGMEM* objective_rock() {
-    return F("Reach the man on the rock");
+DIALOG_BEAT constexpr char const PROGMEM* objective_follow() {
+    return F("Follow the rod upstream");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_piers() {
+    return F("Ask Piers what they saw");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_stones() {
+    return F("Pull the rod from the stones");
 }
 DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
-    return F("Tell Hamlin Piers is safe");
+    return F("Take Hamlin the rod");
+}
+DIALOG_BEAT constexpr char const PROGMEM* rod_found() {
+    return F("You got Hamlin's rod back!");
 }
 DIALOG_BEAT constexpr char const PROGMEM* ferry_bead() {
     return F("You received a Ferry Bead!");
 }
 DIALOG_BEAT bool ask();
-DIALOG_BEAT void accept();
 DIALOG_BEAT void decline();
+DIALOG_BEAT void bite();
+DIALOG_BEAT void strike();
+DIALOG_BEAT void gone();
 DIALOG_BEAT void waiting();
+DIALOG_BEAT void waiting_float();
+DIALOG_BEAT void waiting_located();
+DIALOG_BEAT void float_found();
+DIALOG_BEAT void idle();
+DIALOG_BEAT void asked();
+DIALOG_BEAT void shot();
+DIALOG_BEAT void tugging();
+DIALOG_BEAT void directions();
+DIALOG_BEAT void located();
+DIALOG_BEAT bool pull();
+DIALOG_BEAT void pull_declined();
+DIALOG_BEAT void heave();
+DIALOG_BEAT void surfaced();
+DIALOG_BEAT void landed();
 DIALOG_BEAT void report();
+DIALOG_BEAT void bead();
 DIALOG_BEAT void thanks();
-DIALOG_BEAT void rock();
-DIALOG_BEAT bool ready();
-DIALOG_BEAT void ready_declined();
-DIALOG_BEAT void warning();
-DIALOG_BEAT void after();
-DIALOG_BEAT void rescued();
 DIALOG_BEAT void bench();
 
 } // namespace serpent_ford
@@ -2252,7 +2271,6 @@ DIALOG_BEAT void rook_relieved();
 DIALOG_BEAT void willa();
 DIALOG_BEAT void willa_creatures();
 DIALOG_BEAT void hamlin();
-DIALOG_BEAT void hamlin_open();
 DIALOG_BEAT void petra();
 
 } // namespace village

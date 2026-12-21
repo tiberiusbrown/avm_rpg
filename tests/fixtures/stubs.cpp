@@ -56,9 +56,17 @@ void moon_hunt_fenn_talk() {}
 
 void moon_hunt_dunn_talk() {}
 
+void moon_hunt_wolves_beaten() {}
+
 void ford_hamlin_talk() {}
 
 void ford_piers_talk() {}
+
+void ford_float_examine() {}
+
+void ford_rod_examine() {}
+
+void ford_rod_recovered() {}
 
 void briar_tessa_talk() {}
 
@@ -70,7 +78,7 @@ void bell_wilfrid_talk() {}
 
 void bell_grave_knock() {}
 
-void bell_scene_played() {}
+void bell_farewell_played() {}
 
 void bell_victory() {}
 

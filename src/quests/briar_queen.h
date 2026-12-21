@@ -11,7 +11,7 @@
 // spider drops from the branches, and two mushrooms that were not there yesterday come up beside
 // it. The fight is an actorless encounter on the grove's board. Afterward Tessa gives the traveler
 // her rosette, sells an old coat, and offers a place in the party. A traveler who goes to the
-// gate first is started on the quest by the scene. briar_queen.cpp plays the story, and
+// gate first is started on the quest by saying yes to Tessa. briar_queen.cpp plays the story, and
 // assets/dialog/briar_queen.md holds the words.
 
 template <> struct Quest<QUEST_BRIAR_QUEEN> {

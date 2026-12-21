@@ -609,7 +609,7 @@ assert {o["handler"] for o in m.objects if o["handler"]} == {
     "venlor_door", "venlor_notice", "soles_board",
     "camp_trail", "decor_camp_footprints", "decor_camp_bootprints", "crooked_cart", "decor_wheel_rut",
     "quarry_hoist",
-    "bridge_deck", "runner", "mine_torch", "bridge_work",
+    "bridge_deck", "runner", "mine_torch", "bridge_work", "ford_float", "ford_rod",
     "baker_door", "carriers_hall_door", "clockmaker_door", "enter_house", "garrick_door", "gatehouse_door", "landslide", "lights_out_cave_entrance",
     "moon_road", "moon_road_north",
     "nessa_call", "open_chest", "show_message", "sunken_hall_entrance", "take_find",
@@ -654,8 +654,8 @@ seen = standing_tiles(closed)
 assert seen <= opened_seen
 
 # The ford and the orchard (docs/game_logic.md, 2.22 and 2.23). The causeway reaches from
-# the south bank to Piers's rock. The river is three tiles deep west of the rock and two
-# tiles deep above it, so the bridge is the only crossing.
+# the south bank to the rock where the rod jams. The river is three tiles deep west of the rock
+# and two tiles deep above it, so the bridge is the only crossing.
 rock = position("FordRock")
 slabs = {symbol_index["STONE_FLOOR_A"], symbol_index["STONE_FLOOR_B"]}
 assert at(*rock) in slabs
@@ -681,11 +681,13 @@ for dx, dy, name in (
 ):
     assert at(rock[0] + dx, rock[1] + dy) == symbol_index[name]
 # The ferryman's bench, the cloak's chest and both quests' people stand on ground that holds them,
-# and everything that a traveler takes or talks to has a reachable side.
+# and everything that a traveler takes, examines or talks to has a reachable side. The float and
+# the rod are in the water, one beside the bank and one beside the causeway's rock.
 for name in ("FordRock", "FordCoil", "FordBench", "TessaPost", "OrchardHeart", "HamlinBank"):
     cell = position(name)
     assert tiles[at(*cell)]["collision"] == 0 and cell in opened_seen, name
-for name in ("FordBenchLog", "RiverChest", "OrchardRoots", "OrchardHollow", "OrchardBlock",
+for name in ("FordFloat", "FordRodSnag", "FordBenchLog", "RiverChest", "OrchardRoots",
+             "OrchardHollow", "OrchardBlock",
              "OrchardRack", "MeadowGateHorn"):
     cell = position(name)
     assert tiles[at(*cell)]["collision"] != 0, f"{name} must stand on a solid thing"

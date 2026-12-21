@@ -403,9 +403,9 @@ static void debug_start_isolde(bool full) {
     stand_by(positions::InnGuestStanding, 0, 1, NORTH);
 }
 
-// Hamlin sits on the village bank, and Piers waits on the stones of the ford, upstream of the
-// bridge. The party is the veteran party, with the supplies of a fight that has nowhere to
-// rest.
+// Hamlin fishes on the village bank, Piers sits on the bench upstream of the bridge, and the rod
+// stands in the water by the causeway's rock. The party is the veteran party, with the supplies of
+// a fight that has nowhere to rest.
 static void debug_start_ford(DEBUG_START_POINT point) {
     start_past_the_guardian();
     game.set_flag(FLAG_TROUBLE_REPORTED);
@@ -416,8 +416,10 @@ static void debug_start_ford(DEBUG_START_POINT point) {
     }
     if(point == DEBUG_START_FORD_REPORT)
         game.set_flag(FLAG_FORD_CLEAR);
+    else if(point == DEBUG_START_FORD_ROCK)
+        game.set_flag(FLAG_FORD_LOCATED);
     if(point == DEBUG_START_FORD_ROCK)
-        stand_by(positions::FordRock, 0, 1, NORTH);
+        stand_by(positions::FordRock, 0, 0, NORTH);
     else
         stand_by(positions::HamlinBank, 1, 0, WEST);
 }

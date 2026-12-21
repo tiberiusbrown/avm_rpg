@@ -1684,8 +1684,8 @@ parallel with the others), under 30.
 The device suite's `graveyard` scenario plays the scene from the pending flag, follows it into the
 fight with one fade in, wins the fight, and follows the victory into the farewell from black with one
 fade in and no word before it. It runs twice. The first pass has the quest asked and the sound on; the
-second has it unasked, so the scene starts the quest, whose notice offers tracking and holds the fight
-until the player closes it, and has the sound turned off on the Audio screen first:
+second has it unasked, so the quest starts after the farewell, with a notice that offers tracking,
+and has the sound turned off on the Audio screen first:
 
 | Workload | Frames | Worst frame |
 | --- | ---: | ---: |
@@ -2512,6 +2512,23 @@ The 4,419-frame Crystal Cave replay peaked at 298,194 cycles on both interpreter
 | Shipping | 806 B | 942 B | 805 B |
 | QA | 814 B | 950 B | 813 B |
 | 200-quest Journal | 862 B | 1,023 B | 861 B |
+
+### The One That Got Away (2026-12-21)
+
+The ford quest was reframed as a trail: a scene at Hamlin's side, the float by the bridge, Piers's
+account and the pull that starts the same fight. Two flags fit in the flag set's last byte, so the
+saved record stays 359 bytes. The shipping guest uses 856 bytes of static RAM, QA 864 and the probe
+image 906, all with a complete 256-byte stack bound. The boat no longer turns, so its sprite holds
+one pose, and `draw_ford_props` draws it with the float and the rod. The device suite's `lowland`
+scenario plays all three scenes; none has a frame over budget, and the suite passes in 24.5 s.
+
+| Workload | Frames | Worst frame |
+| --- | ---: | ---: |
+| The bite, beside Hamlin | 693 | 231,207 |
+| Piers's account, beside the bench | 482 | 278,831 |
+| The river with the float, the rod and the boat | 15 | 229,701 |
+| The pull, from the pending flag to the fight | 421 | 228,675 |
+| After the fight, one step south and 48 frames west | 48 | 247,278 |
 
 The extra terrain, wind, and companion passability buffers were removed. The shipping guest uses
 319 saved bytes and has a complete 251-byte stack bound.

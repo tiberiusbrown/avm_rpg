@@ -10,9 +10,9 @@
 // shouts prices from its roof at two wolves, and the scene ends in their fight, an actorless
 // encounter on a board with cover. Dunn thanks the traveler with ten gold and sends a carrier to
 // the inn, which opens his carriers' hall in Stonehaven. A traveler who finds the wagon first is
-// started on the quest by the scene. Afterward the road shows the wagon gone, Isolde and Fenn
-// reward the traveler, and the hall holds Dunn's gifts and his boots. moon_hunt.cpp plays the
-// story, and assets/dialog/moon_hunt.md holds the words.
+// started on the quest once the wolves are beaten. Afterward the road shows the wagon gone, Isolde
+// and Fenn reward the traveler, and the hall holds Dunn's gifts and his boots. moon_hunt.cpp plays
+// the story, and assets/dialog/moon_hunt.md holds the words.
 
 template <> struct Quest<QUEST_MOON_HUNT> {
     static QUEST_STATUS status() {

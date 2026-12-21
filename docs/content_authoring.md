@@ -129,6 +129,12 @@ Each beat becomes the C++ function `dialog::<script>::<name>()`, declared in the
 choice returns `dialog::<script>::<NAME>`, with a value for each option and `CANCEL` when the
 player may back out:
 
+A quest's start panel waits for the next calm moment, and a battle or a scene that takes the
+screen shows it first. So start a quest in the conversation where the traveler says yes, and never
+between a scene and the fight that it starts: the panel would come up in the middle of the two. A
+traveler who comes on such a scene unasked is started once the fight and whatever follows it are
+over (`moon_hunt_wolves_beaten`, `bell_farewell_played`).
+
 ```cpp
 if(dialog::giant_rat::plea())
     quest_start(QUEST_GIANT_RAT);
@@ -593,13 +599,13 @@ check a change to its map: the content test and the story test prove the rules, 
 the room as drawn. The moon start's party wins the fight more often than the traveler who finds
 the wagon at level 3 or 4 (§6.3).
 
-**The Serpent of the Ford, The Briar Queen and The Bell of the Dead starts** (`docs/game_logic.md` §2.22, §2.23, §2.24) use the veteran
+**The One That Got Away, The Briar Queen and The Bell of the Dead starts** (`docs/game_logic.md` §2.22, §2.23, §2.24) use the veteran
 party with the bridge open and three potions. Prefix each name with `DEBUG_START_`.
 
 | Start | Where and when | Next step |
 | --- | --- | --- |
-| `FORD_OFFER` | On the village bank, east of Hamlin, facing him, the quest not yet asked | Talk to him: the ask. Yes takes the quest, refusal leaves it and the ask repeats |
-| `FORD_ROCK` | On the grass below the causeway, facing Piers on his rock, the quest taken and selected | Talk to him and say yes: the scene plays and the fight follows. Afterward Piers stays on his rock until Hamlin has paid, and then he is on the north bank by his bench |
+| `FORD_OFFER` | On the village bank, east of Hamlin, facing Hamlin, the quest not yet asked | Talk: the ask. Yes plays the bite and starts the quest; refusal leaves it and the ask repeats |
+| `FORD_ROCK` | On the causeway's rock, facing the jammed rod, the trail followed and the quest selected | Press A on the rod and say yes: the pull plays and the fight follows. Then take the rod to Hamlin |
 | `FORD_REPORT` | The same place as the offer, the fight won and the quest selected | Talk to Hamlin: the reward and the Ferry Bead follow |
 | `BRIAR_OFFER` | Outside the orchard's gate, east of Tessa, facing her, the quest not yet asked | Talk to her: the ask. Yes starts the scene and the fight |
 | `BRIAR_REPORT` | The same place, the queen beaten and the quest selected | Talk to Tessa: the thanks, the rosette, her coat for 48 G, and her offer to travel |
@@ -607,7 +613,7 @@ party with the bridge open and three potions. Prefix each name with `DEBUG_START
 | `BELL_GRAVE` | In the graveyard, south of the oldest grave, facing it, the quest not yet asked | Press A on the grave: the knock. Yes starts the scene, the fight and the farewell |
 | `BELL_REPORT` | The same place as the offer, the honor guard beaten and the quest selected | Talk to Cuthbert: the thanks, the pay, Wilfrid's arrival, and his offer to travel |
 
-Winning the ford's or the orchard's fight from its start plays the scene first. Tessa's offer can be
+Winning the ford's or the orchard's fight from its start plays the scene first. The float and Piers's account are played from the offer start: walk east past the bridge. Tessa's offer can be
 refused and stands, waits while the party is full, and brings her back as she left when she is
 dismissed and asked again, and Cuthbert's offer does the same. `tests/test_story.cpp`
 (`serpent_of_the_ford`, `briar_queen`, `bell_of_the_dead`, `bell_afterwards`) plays all of it, and a

@@ -25,9 +25,6 @@ WILLA: Something's been prowling around those torches by the old mine. I'm keepi
 ## hamlin
 HAMLIN: The river's running high. I'd fish from the far bank, but Bram's closed the bridge.
 
-## hamlin_open
-HAMLIN: Now that the bridge is open, I can get back to my fishing spot on the far bank.
-
 ## petra
 PETRA: Nobody's lived in that old house for years.
 

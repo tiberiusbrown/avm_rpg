@@ -160,7 +160,7 @@ means no identity.
 | `NPC_ORRIN` | 59 | Fixed character, standing, sprite row 7, portrait [7, 3] | `OrrinDesk`, in the nook between the bed and the writing desk of the Stonehaven study. A few words (§3) |
 | `NPC_MIRRA` | 60 | Fixed character, standing and facing west, sprite row 10, portrait [10, 0] | `MirrorRoomGirl` while the mirror room is unsolved: the pale girl on the far wall (§2.20). She also speaks in the scene that ends the quest |
 | `NPC_DUNN` | 61 | Fixed character, keeper standing and facing south, sprite row 1, portrait [1, 0] | `MoonWagon`, on the roof of the trader's wagon, while `moon_wagon_standing()`; then `CarriersHallCounter` in the carriers' hall once `FLAG_MOON_REPORTED`. Gives the Moon Hunt's thanks and keeps the hall (§2.21) |
-| `NPC_PIERS` | 62 | Fixed character, sprite row 2, portrait [2, 0] | `FordRock`, on the causeway in the river, until `FLAG_FORD_REPORTED`; then `FordBench`, on the north bank. Asks for company and starts the scene at the rock (§2.22) |
+| `NPC_PIERS` | 62 | Fixed character, sprite row 2, portrait [2, 0] | `FordBench`, on the north bank. Saw the rod pass, and the scene that shows where it stuck follows (§2.22) |
 | `NPC_TESSA` | 63 | Fixed character, sprite row 41, portrait [18, 0] | `TessaPost`, outside the orchard's gate, always: a dismissed companion returns to it. Asks the traveler into the orchard, thanks them, sells Thornmail and may join the party (§2.23, §5.1) |
 | `NPC_JEROME` | 64 | Fixed character, keeper standing and facing south, sprite row 35, portrait [17, 3] | `JeromeWorkshop`, behind the table of the abbey workshop. Sells Ether (§4.4) |
 | `NPC_WILFRID` | 65 | Fixed character, standing and facing south, sprite row 34, portrait [17, 1] | `WilfridCabinet`, in the infirmary beside the cabinet, once `FLAG_BELL_REPORTED` is set; nowhere before. Hands over the Mercy Blade (§2.24) |
@@ -356,18 +356,18 @@ The world flag indices are for save format 50.
 | 331 | `FLAG_MIRROR_STARTED` | Say yes to Petra's request (`quest_start`) | Starts §2.20. Lets the glass of the abandoned house carry the traveler in |
 | 332 | `FLAG_MIRROR_SOLVED` | Light both crystals of the mirror room | Requires `MIRROR_STARTED`. Holds the room in its solving arrangement for good, and asks for `CUTSCENE_MIRROR` |
 | 333 | `FLAG_MIRROR_REPORTED` | Petra gives the traveler the robe | Requires `MIRROR_SOLVED`. Completes §2.20 |
-| 334 | `FLAG_MOON_STARTED` | Say yes to Isolde, or let the scene at the wagon start the quest | Starts §2.21 |
+| 334 | `FLAG_MOON_STARTED` | Say yes to Isolde, or beat the wolves at the wagon unasked | Starts §2.21 |
 | 335 | `FLAG_MOON_CLEAR` | Defeat spawn 56, the wolves at the wagon: this is its defeat bit | Requires `MOON_STARTED` |
 | 336 | `FLAG_MOON_REPORTED` | Dunn thanks the traveler | Requires `MOON_CLEAR`. Completes §2.21, opens the carriers' hall, and takes the wagon off the road |
 | 337–352 | `FLAG_ISOLDE_RECORD_FIRST` + 0–15 | `party_dismiss`; cleared by `party_recruit` | Isolde's level, perk ranks and experience while out of the party (§5.1). She may join once `MOON_REPORTED` and `WATCHMAN_REPORTED` are both set |
-| 353 | `FLAG_FORD_STARTED` | Say yes to Hamlin, or let the scene at the rock start the quest | Starts §2.22 |
-| 354 | `FLAG_FORD_CLEAR` | Defeat spawn 57, the snake and slime of the ford: this is its defeat bit | Requires `FORD_STARTED`. Lets Hamlin pay (§2.22) |
-| 355 | `FLAG_FORD_REPORTED` | Hamlin pays the traveler | Requires `FORD_CLEAR`. Completes §2.22, moves Piers from the rock to his bench and lets the bench's find be taken |
-| 356 | `FLAG_BRIAR_STARTED` | Say yes to Lowen or to Tessa, or let the scene at the gate start the quest | Starts §2.23 |
+| 353 | `FLAG_FORD_STARTED` | The scene of the bite has played (`quest_start`) | Starts §2.22. Sets the float and the rod on the river until `FORD_CLEAR` |
+| 354 | `FLAG_FORD_CLEAR` | Defeat spawn 57, the snake and slime that the rod brings up: this is its defeat bit | Requires `FORD_STARTED`. Takes the float and the rod off the river, and lets Hamlin pay (§2.22) |
+| 355 | `FLAG_FORD_REPORTED` | Hamlin pays the traveler | Requires `FORD_CLEAR`. Completes §2.22 and lets the bench's find be taken |
+| 356 | `FLAG_BRIAR_STARTED` | Say yes to Lowen or to Tessa (`quest_start`) | Starts §2.23 |
 | 357 | `FLAG_BRIAR_CLEAR` | Defeat spawn 58, the spider and mushrooms of the orchard: this is its defeat bit | Requires `BRIAR_STARTED`. Lets the hollow's find be taken, lets Lowen give the fang, and lets `party_recruit` take Tessa |
 | 358 | `FLAG_BRIAR_REPORTED` | Tessa thanks the traveler | Requires `BRIAR_CLEAR`. Completes §2.23 |
 | 359–374 | `FLAG_TESSA_RECORD_FIRST` + 0–15 | `party_dismiss`; cleared by `party_recruit` | Tessa's level, perk ranks and experience while out of the party (§5.1). She may join once `BRIAR_CLEAR` is set, and offers once `BRIAR_REPORTED` is |
-| 375 | `FLAG_BELL_STARTED` | Say yes to Cuthbert, or let the scene at the oldest grave start the quest | Starts §2.24 |
+| 375 | `FLAG_BELL_STARTED` | Say yes to Cuthbert, or see the farewell through after knocking unasked | Starts §2.24 |
 | 376 | `FLAG_BELL_CLEAR` | Defeat spawn 59, the knight's honor guard: this is its defeat bit | Requires `BELL_STARTED`. Lets the grave give up its token, quiets Ambrose and Odo, plays the farewell instead of the scene, and lets `party_recruit` take Cuthbert |
 | 377 | `FLAG_BELL_REPORTED` | Cuthbert thanks the traveler | Requires `BELL_CLEAR`. Completes §2.24, places Wilfrid in the infirmary, and lets Alys offer the pendant |
 | 378 | `FLAG_GARDEN_CLEAR` | Defeat spawn 60, the ghost and slime of the old garden path: this is its defeat bit | Not part of the quest. Gives the Siphon Tooth once (§7.15) |
@@ -391,10 +391,12 @@ The world flag indices are for save format 50.
 | 425 | `FLAG_FAMILIAR_CLEAR` | Win the fight against spawn 64, the rat in its crown and the two that it called: this is its defeat bit | Requires `FAMILIAR_STARTED`. Plays the scene after the fight and lets Eliza or Malrec take the rat |
 | 426 | `FLAG_FAMILIAR_ELIZA` | Say yes when Eliza asks to keep the rat | Requires `FAMILIAR_REPORTED`. Selects Eliza's and Malrec's later lines |
 | 427 | `FLAG_FAMILIAR_REPORTED` | Eliza keeps the rat, or Malrec has it back | Requires `FAMILIAR_CLEAR`. Completes §2.28 |
+| 494 | `FLAG_FORD_FLOAT` | Examine `FordFloat` during §2.22 | Requires `FORD_STARTED`. Sends the marker on to Piers and changes Hamlin's waiting line |
+| 495 | `FLAG_FORD_LOCATED` | The scene of Piers's account has played | Requires `FORD_STARTED`. Sends the marker on to the rod |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 146`,
-`FLAG_ENEMY_LATE_FIRST = 172`, `FLAG_WILD_FIRST = 428`, and `FLAG_COUNT = 494`. The flag set occupies 62 bytes.
-Bits 428 to 493 are the defeat bits of the 66 wilderness spawns (65 to 130, §6.3). They widen the set to a sixty-second byte (359 saved bytes), and the version stays 50: a save of the old size is rejected.
+`FLAG_ENEMY_LATE_FIRST = 172`, `FLAG_WILD_FIRST = 428`, and `FLAG_COUNT = 496`. The flag set occupies 62 bytes.
+Bits 428 to 493 are the defeat bits of the 66 wilderness spawns (65 to 130, §6.3). They widen the set to a sixty-second byte (359 saved bytes), and the version stays 50: a save of the old size is rejected. Bits 494 and 495, after the run, are the clues of §2.22. They use the last two bits of that byte, so the size and the version stay, and an earlier save loads with neither clue found.
 Earlier saves at this size resume active investigations at the bench or stove. A `CLEAR` or
 `REPORTED` save keeps its progress even when the corresponding clue bit is absent. Earlier
 builds reject saves with either bit set.
@@ -433,7 +435,7 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   (§7.5), the runic cave bits 0–41 (§7.11), the barn and cellar their visit bytes (§7.12), the
   southern mine's board bits 0–15 (§7.13), and the sunken hall bits 0–52 and 55–63 (§7.14).
   A fact that must outlast the visit takes a world flag.
-  Version 50 retains 494 world flags in 62 bytes and a 359-byte guest save. Visit bit 16
+  Version 50 retains 496 world flags in 62 bytes and a 359-byte guest save. Visit bit 16
   records the scrape inside Eliza's house or the trail observation outdoors. Outdoor bits 17–19 hold the moved stone, tracing, and diversion. Bits 20–23
   suppress automatic hints in east, oak, quarry, and ruin order. The chamber owns bytes 0–2
   (§2.16), independently of the mine cart. Existing copies, escorts in progress, and giant
@@ -1308,8 +1310,8 @@ Mirra use actor rows 0 and 10. Nothing is drawn for the sandwich: it is in the w
 
 Logic: `src/quests/moon_hunt.cpp`, `src/logic/cutscene_moon.cpp`, `src/logic/south_road.h`; words:
 `assets/dialog/moon_hunt.md`. Giver: Isolde, at the inn, once the bridge is open
-(`FLAG_TROUBLE_REPORTED`), though a traveler who finds the wagon first is started on the quest by
-the scene. The trader is `NPC_DUNN`. The wolves never speak. The fight is an actorless encounter
+(`FLAG_TROUBLE_REPORTED`), though a traveler who finds the wagon first is started on the quest once
+the wolves are beaten. The trader is `NPC_DUNN`. The wolves never speak. The fight is an actorless encounter
 (spawn 56, §6.3). Isolde can then join the party (§5.1), but nothing in the quest needs her to.
 
 The trader's wagon, its torn pennants, and its flags are painted into `AREA_OUTDOOR` at `MoonWagon`
@@ -1320,7 +1322,7 @@ The trader's wagon, its torn pennants, and its flags are painted into `AREA_OUTD
 | State or transition | Requirements | Action / result |
 |---|---|---|
 | Start | Talk to Isolde after `TROUBLE_REPORTED`, before `MOON_STARTED`, owing nothing | Her usual lines, then `ask` and a yes/no choice. Yes: `accept`; `quest_start`; set `FLAG_MOON_STARTED`. No: `decline`, and the ask repeats |
-| Start, unasked | Walk into `MoonWagonApproachRegion` while the wagon stands, before `MOON_CLEAR` | The `moon_road` dialog handler sets `FLAG_CUTSCENE_PENDING`. After the scene, `moon_hunt_scene_played` starts the quest if it has not been started, and the start panel offers tracking (§1.5) |
+| Start, unasked | Walk into `MoonWagonApproachRegion` while the wagon stands, before `MOON_CLEAR` | The `moon_road` dialog handler sets `FLAG_CUTSCENE_PENDING`. The quest does not start yet. Once the fight is won, `moon_hunt_wolves_beaten` starts it if it has not been started, and the start panel offers tracking on the quiet road (§1.5) |
 | Waiting | Talk to Isolde after the start, before `MOON_REPORTED` | One line (`waiting`) |
 | The scene | `CUTSCENE_MOON_HUNT` | The wolves circle the wagon while Dunn shouts prices from its roof (`prices`). They turn on the traveler and rush, and the scene fades. `encounter_contact` starts spawn 56 |
 | The fight | The scene has played or been skipped | Victory sets `FLAG_MOON_CLEAR` (the defeat bit of spawn 56). A defeat sets nothing: the next approach plays the scene again |
@@ -1357,57 +1359,68 @@ where the terrain is walkable (§7.9). Alden, Dunn, and the wolves use actor row
   `DEBUG_START_ISOLDE_FULL` adds Eliza and Brenna so that the party is full
   (`docs/content_authoring.md#debug-starts`).
 
-### 2.22 `QUEST_SERPENT_FORD` — The Serpent of the Ford
+### 2.22 `QUEST_SERPENT_FORD` — The One That Got Away
 
 Logic: `src/quests/serpent_ford.cpp`, `src/logic/riverbank.h`, `src/logic/cutscene_ford.cpp`; words:
 `assets/dialog/serpent_ford.md`. Giver: Hamlin, on the village bank, once the bridge is open
-(`FLAG_TROUBLE_REPORTED`); until then he says only what he said before, because nobody can reach
-the rock. A traveler who goes out to the ferryman first is started on the quest by the scene. The
-ferryman is `NPC_PIERS`. The snake and the slime never speak. The fight is an actorless encounter
-(spawn 57, §6.3) on the riverbank's board (`BATTLEFIELD_RIVERBANK`).
+(`FLAG_TROUBLE_REPORTED`). Only Hamlin starts it, so the start panel comes up at Hamlin's side,
+after the scene. Something takes Hamlin's line and lucky rod, and the traveler follows the trail:
+the float left by the bridge, the ferryman Piers who saw the rod pass, and the causeway's rock,
+where it stands jammed. Pulling it free brings up a snake and a slime, which never speak. The fight
+is an actorless encounter (spawn 57, §6.3) on the riverbank's board (`BATTLEFIELD_RIVERBANK`).
+The internal names (`QUEST_SERPENT_FORD`, `FLAG_FORD_*`) are kept from the quest that this
+replaced, so saves keep their meaning.
 
 The ford is upstream, east of the bridge. Three slabs (`TILE_STONE_FLOOR_A`/`B`) reach out from
-the south bank at (50, 29), (51, 28), and (52, 28). Piers stands on `FordRock` (51, 28). The river
-is three tiles deep immediately west of Piers at x = 50 and two tiles deep north of his rock.
-The bridge is the only crossing (`tests/test_content.py`). On the north bank two logs at (50, 25)
-and (51, 25) are the ferryman's bench. Piers stands at `FordRock` until `FLAG_FORD_REPORTED` and at
-`FordBench` (52, 25) afterward (`ford_home`). Hamlin pays in the village, far from the ford, so Piers
-changes places out of sight: no walk is seen, and none could be, because the way from the rock to the
-bench crosses water.
+the south bank at (50, 29), (51, 28), and (52, 28); `FordRock` is (51, 28). The river is three
+tiles deep immediately west of the rock and two tiles deep north of it. The bridge is the only
+crossing (`tests/test_content.py`). On the north bank two logs at (50, 25) and (51, 25) are the
+ferryman's bench, and Piers holds his place beside it at `FordBench` (52, 25) throughout. His boat
+is moored one tile south of him.
 
-The boat is visible in exploration at (54, 28) before the scene. It turns every 16 ticks until
-`FLAG_FORD_CLEAR`, then rests there until `FLAG_FORD_REPORTED`, when it is moored one tile south of
-`FordBench` at (52, 26). Both positions are on solid water.
+While `FORD_STARTED` is set and `FORD_CLEAR` is not, the float lies in the water at `FordFloat`
+(46, 27), beside the north end of the bridge, and the rod stands at `FordRodSnag` (51, 27), in the
+water north of the rock. Both are still sprites from `assets/images/npc_static.png`, and neither is
+drawn or can be examined outside those flags. The float is examined from the bank above it, and
+the rod only from the rock.
 
 | State or transition | Requirements | Action / result |
 |---|---|---|
-| Start | Talk to Hamlin after `TROUBLE_REPORTED`, before `FORD_STARTED` | His usual lines (`hamlin_open`), then `ask` and a yes/no choice. Yes: `accept`; `quest_start`; set `FLAG_FORD_STARTED`. No: `decline`, and the ask repeats. Before the bridge is open: `hamlin` alone, and no ask |
-| Start, unasked | Talk to Piers on the rock before `FORD_STARTED` and say yes to his prompt | `rock`, `ready`, and `FLAG_CUTSCENE_PENDING`. After the scene `ford_scene_played` starts the quest if it has not been started, and the start panel offers tracking (§1.5) |
-| Waiting | Talk to Hamlin after the start, before `FORD_CLEAR` | One line (`waiting`) |
-| Piers, on the rock | Talk to Piers before `FORD_CLEAR`, with the quest taken | `ready` and a yes/no choice. Yes: set `FLAG_CUTSCENE_PENDING`. No: `ready_declined`, and nothing else happens. The prompt repeats |
-| The scene | `CUTSCENE_FORD`, due while `FLAG_CUTSCENE_PENDING` is set and the traveler stands in `FordRegion` (50–53, 28–29) before `FORD_CLEAR` | The boat turns in the reeds, Piers waves, Alden steps onto the stones. Piers says `warning`, a coil slips off the stones and under the boat, and Piers explains (`after`). The snake and the slime come up on either side of Alden and close. `encounter_contact` starts spawn 57 |
-| The fight | The scene has played or been skipped | Victory sets `FLAG_FORD_CLEAR` (the defeat bit of spawn 57). A defeat sets nothing: Piers is still on the rock, and the next yes plays the scene again |
-| Piers, on the rock | Talk to Piers at `FordRock` after `FORD_CLEAR`, before `FORD_REPORTED` | `rescued` |
-| Piers, on the bank | Talk to Piers at `FordBench` after `FORD_REPORTED` | `bench` |
-| Hamlin's thanks | Talk to Hamlin after `FORD_CLEAR`, before `FORD_REPORTED` | Set `FLAG_FORD_REPORTED`; `report`; the reward, whose panels show as soon as he has spoken; `ITEM_FERRY_BEAD` with the chest sound and its text |
-| After | Talk to Hamlin after `FORD_REPORTED` | One line (`thanks`) |
+| Start | Talk to Hamlin after `TROUBLE_REPORTED`, before `FORD_STARTED` | `ask` and a yes/no choice (after the homecoming's line once `FLAG_PIE` is set). Yes: set `FLAG_CUTSCENE_PENDING`. No: `decline`, and the ask repeats. Before the bridge is open: `hamlin` alone, and no ask |
+| The bite | `CUTSCENE_FORD_BITE`, due while the flag is set, `FORD_STARTED` is clear and the traveler stands in the 3×3 around `HamlinBank` | Hamlin fishes, the line tugs, and the float races off under the bridge with the rod after it. After the scene, `quest_start` sets `FLAG_FORD_STARTED` and the start panel offers tracking (§1.5). A skipped scene does the same |
+| Waiting | Talk to Hamlin after the start, before `FORD_CLEAR` | `waiting`; with the float found, `waiting_float`; with Piers heard, `waiting_located`. Each makes the thing that took the rod bigger |
+| The float | Examine `FordFloat` while the trail is open | `float_found`, set `FLAG_FORD_FLOAT` |
+| Piers | Talk to Piers while the trail is open and `FORD_LOCATED` is clear, with the float found or not | `asked`, then `FLAG_CUTSCENE_PENDING` |
+| The account | `CUTSCENE_FORD_WITNESS`, due while the flag is set, `FORD_STARTED` is set, `FORD_LOCATED` is clear and the traveler stands in the 3×3 around `FordBench` | The camera follows Piers's finger to the rod, which tugs. After the scene, set `FLAG_FORD_LOCATED` |
+| Piers, after | Talk to Piers with `FORD_LOCATED`, before `FORD_CLEAR` | `located` |
+| The rod | Examine `FordRodSnag` from the rock while the trail is open | `pull`, a yes/no choice. Yes: set `FLAG_CUTSCENE_PENDING`. No: `pull_declined`, and the ask repeats. Piers's account is not required |
+| The pull | `CUTSCENE_FORD`, due while the flag is set and the traveler stands in `FordRegion` (50–53, 28–29) before `FORD_CLEAR` | The rod tugs, Piers calls from the bench, the traveler steps back with the rod, and a snake and a slime come up after it and close. `encounter_contact` starts spawn 57 |
+| The fight | The scene has played or been skipped | Victory sets `FLAG_FORD_CLEAR` (the defeat bit of spawn 57), and `after_victory` shows `rod_found`. A defeat sets nothing: the rod is still in the river, and the next pull plays the scene again |
+| Hamlin's thanks | Talk to Hamlin after `FORD_CLEAR`, before `FORD_REPORTED` | Set `FLAG_FORD_REPORTED`; `report`, in which Hamlin will not believe that it was a snake and a slime; `bead`; the reward panels; `ITEM_FERRY_BEAD` with the chest sound and its text |
+| After | Talk to Hamlin or Piers after `FORD_REPORTED` | `thanks`, `bench` |
 
-**The scene.** Alden, Piers, the snake, and the slime use actor rows 0, 2, 21, and 22. The boat
-uses the exploration position and animation through the `BOAT_ROW` prop.
-The creatures splash and slide in with `CUTSCENE_ARRIVE_BLINK` and never speak.
+Piers says `idle` before the quest, `landed` between the fight and Hamlin's thanks.
 
-- **Objectives:** "Reach the man on the rock", then "Tell Hamlin Piers is safe".
-- **Markers:** `FordRock` until the creatures are beaten, and then Hamlin at `HamlinBank`.
+**The scenes.** Alden, Hamlin, Piers, the snake, and the slime use actor rows 0, 1, 2, 21, and 22.
+The rod and the float are the props `ROD_ROW` and `FLOAT_ROW` (the rod bends while its facing is
+east), and the boat is `BOAT_ROW`. The bite and the account start the traveler where the player
+stood. The creatures splash and slide in with `CUTSCENE_ARRIVE_BLINK`.
+
+- **Objectives:** "Follow the rod upstream", then "Ask Piers what they saw" (with the float found),
+  "Pull the rod from the stones" (with Piers heard) and "Take Hamlin the rod".
+- **Markers:** `FordFloat`, then Piers at `FordBench`, then `FordRodSnag`, then Hamlin at
+  `HamlinBank`.
 - **Reward:** 10 XP per party member and 8 G, once, and the Ferry Bead.
 - **Items.** The Ferry Bead is Hamlin's. `FordBenchLog` (51, 25) holds `ITEM_REED_ARMOR`, a find
   that is refused (`reed_armor_wait`, and nothing is taken) until `FORD_REPORTED`, and `RiverChest`
   (58, 27), a chest on the north bank east of the ford, holds `ITEM_RIVER_CLOAK` whatever the
   quest's state (§7.18).
-- **Invariants:** `FORD_REPORTED => FORD_CLEAR => FORD_STARTED`. A load rejects a save that
-  violates either.
+- **Invariants:** `FORD_FLOAT`, `FORD_LOCATED` and `FORD_CLEAR` require `FORD_STARTED`, and
+  `FORD_REPORTED` requires `FORD_CLEAR`. A load rejects a save that violates one.
 - **Debug starts:** `DEBUG_START_FORD_OFFER` (beside Hamlin, who has not asked), `FORD_ROCK` (on
-  the stones before Piers, the quest taken) and `FORD_REPORT` (beside Hamlin, the fight won), all
-  with the bridge open and the veteran party (`docs/content_authoring.md#debug-starts`).
+  the causeway's rock facing the rod, the trail followed) and `FORD_REPORT` (beside Hamlin, the
+  fight won), all with the bridge open and the veteran party
+  (`docs/content_authoring.md#debug-starts`).
 
 ### 2.23 `QUEST_BRIAR_QUEEN` — The Briar Queen
 
@@ -1429,9 +1442,8 @@ at (73–81, 55) lies a little north of it.
 |---|---|---|
 | Lowen's rumor | Talk to Lowen before `BRIAR_STARTED` | His words about the marks (§2.11, as ever), then `rumor` and a yes/no choice. Yes: `rumor_accept`; `quest_start` sets `FLAG_BRIAR_STARTED` and offers tracking (§1.5). No: `rumor_decline`, and the rumor repeats |
 | Waiting | Talk to Lowen after the start, before `BRIAR_CLEAR` | His words about the marks, then `rumor_waiting` |
-| Tessa's ask | Talk to Tessa before `BRIAR_CLEAR` | `complaint` (`waiting` if the quest has started) and `ask`, a yes/no choice. Yes: `accept`, and `FLAG_CUTSCENE_PENDING`. No: `decline`, and the ask repeats |
+| Tessa's ask | Talk to Tessa before `BRIAR_CLEAR` | `complaint` (`waiting` if the quest has started) and `ask`, a yes/no choice. Yes: `accept`; `quest_start`, which does nothing to a quest taken from Lowen, and otherwise shows its start panel at Tessa's side, before the scene; and `FLAG_CUTSCENE_PENDING`. No: `decline`, and the ask repeats |
 | The scene | `CUTSCENE_BRIAR`, due while `FLAG_CUTSCENE_PENDING` is set and the traveler stands in `OrchardGateRegion` (89–91, 58–61) before `BRIAR_CLEAR` | Alden walks in under the trees. A giant spider drops from the old tree and Tessa shouts (`fall`), and two mushrooms come up in the grass beside it. `encounter_contact` starts spawn 58 |
-| Start at the gate | The scene, before `BRIAR_STARTED` | `briar_scene_played` starts the quest and offers tracking (§1.5) |
 | The fight | The scene has played or been skipped | Victory sets `FLAG_BRIAR_CLEAR` (the defeat bit of spawn 58). A defeat sets nothing: Tessa asks again |
 | Tessa's thanks | Talk to Tessa after `BRIAR_CLEAR`, before `BRIAR_REPORTED` | Set `FLAG_BRIAR_REPORTED`; `mushrooms`, `reward`; the reward, whose panels show as soon as she has spoken; `ITEM_TESSAS_ROSETTE` with the chest sound and its text. Then the coat and the offer below |
 | The coat | Talk to Tessa after `BRIAR_REPORTED` (or in the same conversation), while `ITEM_THORNMAIL` is not owned | `armor_offer` and a yes/no choice. Yes, with 48 G (`THORNMAIL_PRICE`): the gold is paid, `SFX_PRICE`, the coat, `armor_sold`; with less, `armor_short`. No: `armor_declined`. The offer repeats until it is bought |
@@ -1482,9 +1494,9 @@ sword across it, `GraveRegion` (6–8, 101–103) is the ground about it, and th
 | Waiting | Talk to Cuthbert after the start, before `BELL_CLEAR` | `waiting` |
 | The knock | A facing `OldestGrave` before `BELL_CLEAR`, with the traveler in `GraveRegion` | `knock`, a yes/no choice. Yes: `FLAG_CUTSCENE_PENDING`. No: `knock_decline`, and nothing else happens. The grave asks again |
 | The scene | `CUTSCENE_BELL`, due while `FLAG_CUTSCENE_PENDING` is set and the traveler stands in `GraveRegion` before `BELL_CLEAR` | The ground heaves, and a knight's ghost rises with a bell above his head that swings. Brother Ambrose, who keeps the graves, speaks (`rising`, `book`), and the honor guard marches in from the east and closes in (`guard`). `encounter_contact` starts spawn 59 |
-| Start at the grave | The scene, before `BELL_STARTED` | `bell_scene_played` starts the quest and offers tracking (§1.5) |
 | The fight | The scene has played or been skipped | Victory sets `FLAG_BELL_CLEAR` (the defeat bit of spawn 59) and `FLAG_CUTSCENE_PENDING`. A defeat sets nothing: the grave asks again |
 | The farewell | `CUTSCENE_BELL_FAREWELL`, due while `FLAG_CUTSCENE_PENDING` is set and the traveler stands in `GraveRegion` after `BELL_CLEAR` | It plays from the black of the battle, with no fade-in of the world between: the bell rings once as the ghost salutes, and the ghost and the bell drift north and are gone. Ambrose speaks (`farewell`) |
+| Start at the grave | The farewell has played, before `BELL_STARTED` | `bell_farewell_played` starts the quest and offers tracking (§1.5). From the honor guard's fall until then `BELL_CLEAR` is set and `BELL_STARTED` is not; the fight and the farewell run on from each other, so no save falls between |
 | The token | A facing `OldestGrave` after `BELL_CLEAR` | `ITEM_GRAVE_TOKEN`, once, with the chest sound and `grave_token_found`; then `grave_token_empty` |
 | Ambrose and Odo | Talk to either after `BELL_CLEAR` | `ambrose_quiet` and `odo_quiet`, in place of their usual words |
 | Cuthbert's thanks | Talk to Cuthbert after `BELL_CLEAR`, before `BELL_REPORTED` | Set `FLAG_BELL_REPORTED`; `reward`; the reward, whose panels show as soon as he has spoken; `substitute`; then the offer below |
@@ -2672,7 +2684,7 @@ Spawn 56 is the fight at the trader's wagon (§2.21). It has no map actor either
 `FLAG_MOON_CLEAR`. Its board is `BATTLEFIELD_WOODLAND_PATH` alone, whose trees and broken path give
 the cover.
 Spawns 57 and 58 are the fights at the ford (§2.22) and in the orchard (§2.23). Neither has a map
-actor: `CUTSCENE_FORD` and `CUTSCENE_BRIAR` start them by `encounter_contact` when the scene ends,
+actor: `CUTSCENE_FORD` (the pull) and `CUTSCENE_BRIAR` start them by `encounter_contact` when the scene ends,
 and their defeat bits are `FLAG_FORD_CLEAR` and `FLAG_BRIAR_CLEAR`. The ford's board is
 `BATTLEFIELD_RIVERBANK` alone, a narrow strip that keeps the snake and the slime to one or two at a
 time. The orchard's is `BATTLEFIELD_GROVE` alone, whose trees give the spider cover to leap behind.
@@ -3694,11 +3706,11 @@ Stonehaven. Both are painted into `assets/maps/outdoor.tmx` with the world tiles
 and both have a debug start (§2.22, §2.23).
 
 - **The ford** (50–52, 26–29), upstream of the bridge. A stepped causeway of three stone slabs
-  reaches into the river from the south bank, with Piers on `FordRock`. The channel is three tiles
+  reaches into the river from the south bank, ending at `FordRock`. The channel is three tiles
   deep just west of the rock and two tiles deep between it and the north bank. Two logs are the ferryman's
-  bench (`FordBenchLog`, the Reed Armor), and a chest stands east of the ford (`RiverChest`). The
-  scene's region is `FordRegion` (50, 28, 4x2). Piers, `FordCoil` and the bench stand on tiles
-  without collision.
+  bench (`FordBenchLog`, the Reed Armor) with Piers beside it, and a chest stands east of the ford
+  (`RiverChest`). The pull's scene region is `FordRegion` (50, 28, 4x2). Piers, `FordCoil` and the
+  bench stand on tiles without collision, and `FordFloat` and `FordRodSnag` are water.
 - **The orchard** (82–89, 56–63) in the east meadow, off the road at its bend. A fence of
   `TILE_FENCE_*` pieces surrounds loose trees and stumps, with a gate gap two tiles tall at
   (89, 59–60), and Tessa stands outside it at `TessaPost`. `OrchardGateRegion` (89, 58, 3x4) is
@@ -3708,8 +3720,8 @@ and both have a debug start (§2.22, §2.23).
 - **Handlers.** The seven finds and the chest are `take_find` and `open_chest` points, which are
   tile- and dialog-stage handlers: with the ford, the orchard and the road between them the
   compiler's chunk limit of six holds in every block of nine chunks (`src/chunk_limit.h`), and
-  neither quest has an exploration hook. The scenes start from conversations, so no region
-  handler runs for them.
+  neither quest has an exploration hook. `ford_float` and `ford_rod` are dialog-stage handlers.
+  The scenes start from conversations and examinations, so no region handler runs for them.
 - **Cost.** The scenes' worst frames, and the stack, RAM and save sizes of the build with both
   quests, are in docs/performance.md.
 

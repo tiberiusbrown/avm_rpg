@@ -636,60 +636,71 @@ void rpg_render_sky(Camera camera) {
         draw_birds(camera);
 }
 
-// The hull and its rotated pose, with an opaque outline to cover the ripples beneath it.
+// The hull, with an opaque outline to cover the ripples beneath it.
 static constexpr auto BOAT_SPRITE PROGMEM = [] {
     constexpr uint8_t SIZE = 24;
     constexpr uint8_t HALF = SIZE / 2;
     constexpr uint8_t HULL_SPAN[] = {5, 8, 9, 10, 10, 10, 9, 8, 5};
     struct Sprite {
         uint8_t width, height;
-        uint8_t frames[2][SIZE * (SIZE / 8) * 2];
+        uint8_t frames[1][SIZE * (SIZE / 8) * 2];
     } sprite{SIZE, SIZE, {}};
 
-    for(uint8_t frame = 0; frame < 2; ++frame) {
-        for(uint8_t y = 0; y < SIZE; ++y) {
-            for(uint8_t x = 0; x < SIZE; ++x) {
-                int8_t const row = (frame ? x : y) - HALF + 4;
-                int8_t const along = (frame ? y : x) - HALF;
-                uint8_t const distance = along < 0 ? -along : along;
-                bool opaque = false;
-                for(int8_t neighbor = row - 1; neighbor <= row + 1; ++neighbor)
-                    if(neighbor >= 0 && neighbor < 9 && distance <= HULL_SPAN[neighbor] + 1)
-                        opaque = true;
-                if(!opaque)
-                    continue;
+    for(uint8_t y = 0; y < SIZE; ++y) {
+        for(uint8_t x = 0; x < SIZE; ++x) {
+            int8_t const row = y - HALF + 4;
+            int8_t const along = x - HALF;
+            uint8_t const distance = along < 0 ? -along : along;
+            bool opaque = false;
+            for(int8_t neighbor = row - 1; neighbor <= row + 1; ++neighbor)
+                if(neighbor >= 0 && neighbor < 9 && distance <= HULL_SPAN[neighbor] + 1)
+                    opaque = true;
+            if(!opaque)
+                continue;
 
-                bool white = false;
-                if(row >= 0 && row < 9) {
-                    uint8_t const span = HULL_SPAN[row];
-                    white = distance <= span &&
-                            (row < 2 || row > 6 || distance >= span - 1 || !distance);
-                }
-                uint8_t const bit = (uint8_t)(1u << (y % 8));
-                uint8_t const offset = (uint8_t)(((y / 8) * SIZE + x) * 2);
-                if(white)
-                    sprite.frames[frame][offset] |= bit;
-                sprite.frames[frame][offset + 1] |= bit;
+            bool white = false;
+            if(row >= 0 && row < 9) {
+                uint8_t const span = HULL_SPAN[row];
+                white =
+                    distance <= span && (row < 2 || row > 6 || distance >= span - 1 || !distance);
             }
+            uint8_t const bit = (uint8_t)(1u << (y % 8));
+            uint8_t const offset = (uint8_t)(((y / 8) * SIZE + x) * 2);
+            if(white)
+                sprite.frames[0][offset] |= bit;
+            sprite.frames[0][offset + 1] |= bit;
         }
     }
     return sprite;
 }();
 
-RPG_NOINLINE void render_boat(int16_t x, int16_t y, bool spinning) {
-    uint8_t const pose = spinning ? (uint8_t)((game.ticks >> 4) & 1) : 0;
-    avm_draw_sprite_plus_mask(x - 4, y - 4, &BOAT_SPRITE, pose);
+RPG_NOINLINE void render_boat(int16_t x, int16_t y) {
+    avm_draw_sprite_plus_mask(x - 4, y - 4, &BOAT_SPRITE, 0);
 }
 
-RPG_NOINLINE static void draw_ford_boat(Camera shown, uint8_t height) {
-    constexpr int16_t OVERHANG = 4;
-    TilePos const at = game.get_flag(FLAG_FORD_REPORTED) ? ford::BOAT_MOORED : ford::BOAT_ADRIFT;
+// The float and the rod on the river's trail are still.
+RPG_NOINLINE static void draw_river_prop(Camera shown, TilePos at, uint8_t frame) {
     int16_t const x = (int16_t)(at.x * TILE - shown.x);
-    int16_t const y = (int16_t)(at.y * TILE - shown.y);
-    if(x <= -TILE - OVERHANG || x >= (int16_t)DISPLAY_WIDTH + OVERHANG ||
-       y <= -TILE - OVERHANG || y >= height + OVERHANG)
+    if(x > -TILE && x < (int16_t)DISPLAY_WIDTH)
+        avm_draw_sprite_plus_mask(x, (int16_t)(at.y * TILE - shown.y), NPC_STATIC_SPRITES, frame);
+}
+
+// Piers's boat lies by the bench. While Hamlin's rod is missing, its float is snagged by the
+// bridge and the rod stands in the water by the causeway, both on the rows beside the boat's.
+RPG_NOINLINE static void draw_ford_props(Camera shown, uint8_t height) {
+    constexpr int16_t OVERHANG = 4;
+    static_assert(ford::ROD.y == ford::FLOAT.y && ford::ROD.y == ford::BOAT_MOORED.y + 1);
+    int16_t const row = (int16_t)(ford::BOAT_MOORED.y * TILE - shown.y);
+    if(row <= -2 * TILE - OVERHANG || row >= height + OVERHANG)
         return;
-    render_boat(x, y, !game.get_flag(FLAG_FORD_CLEAR));
+    int16_t const x = (int16_t)(ford::BOAT_MOORED.x * TILE - shown.x);
+    if(x > -TILE - OVERHANG && x < (int16_t)DISPLAY_WIDTH + OVERHANG)
+        render_boat(x, row);
+    static_assert(FLAG_FORD_CLEAR == FLAG_FORD_STARTED + 1);
+    if(game.flags.read_bits(FLAG_FORD_STARTED, 2) != 1)
+        return;
+    draw_river_prop(shown, ford::FLOAT, NPC_STATIC_FISHING_FLOAT);
+    draw_river_prop(shown, ford::ROD, NPC_STATIC_FISHING_ROD);
 }
 
 // Terrain, the effects that lie on it, the overlay, the actors, and then the birds above them. Each
@@ -703,7 +714,7 @@ RPG_NOINLINE static void draw_world(uint8_t covered) {
     if(tile_overlay.used)
         draw_tile_overlay(shown);
     if(game.area == AREA_OUTDOOR)
-        draw_ford_boat(shown, height);
+        draw_ford_props(shown, height);
     uint8_t tileset = cache.tileset;
     draw_actors(shown);
     if(tileset_has_sky(tileset))

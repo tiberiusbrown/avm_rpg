@@ -144,8 +144,8 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_WORLD_REMEMBERS,   // Near the defeated camp rats, five seconds before the reset.
     // Points in The Serpent of the Ford and The Briar Queen.
     DEBUG_START_FORD_OFFER,   // Beside Hamlin on the village bank, who has not yet asked.
-    DEBUG_START_FORD_ROCK,    // On the stones before Piers, the quest taken: say yes, and the scene
-                              // runs.
+    DEBUG_START_FORD_ROCK,    // On the causeway's rock facing the jammed rod, the trail followed:
+                              // press A and say yes, and the scene runs.
     DEBUG_START_FORD_REPORT,  // Beside Hamlin, the snake and slime beaten: he has the bead.
     DEBUG_START_BRIAR_OFFER,  // Outside the orchard gate, facing Tessa, who has not yet asked.
     DEBUG_START_BRIAR_REPORT, // The same, the queen beaten: she thanks the traveler and offers to
@@ -208,7 +208,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_WATCHMAN_TOWER;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_FORD_OFFER;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

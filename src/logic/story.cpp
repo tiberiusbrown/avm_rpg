@@ -119,6 +119,21 @@ void story_choose_classes(MOVEMENT_CLASS movement, ATTACK_CLASS attack) {
     game.set_flag(FLAG_CLASSES_CHOSEN);
 }
 
+// The scene of the Serpent of the Ford that is set pending where the traveler stands: the bite
+// beside Hamlin, Piers's account beside the bench, or the pull at the causeway's rock.
+static RPG_NOINLINE CUTSCENE ford_scene_due() {
+    constexpr auto hamlin = positions::HamlinBank, bench = positions::FordBench;
+    constexpr TileRegion bank{{hamlin.area, hamlin.x - 1, hamlin.y - 1}, 3, 3};
+    constexpr TileRegion seat{{bench.area, bench.x - 1, bench.y - 1}, 3, 3};
+    if(!game.get_flag(FLAG_FORD_STARTED))
+        return game.get_flag(FLAG_TROUBLE_REPORTED) && game.player_is_in_region(bank)
+                   ? CUTSCENE_FORD_BITE
+                   : CUTSCENE_NONE;
+    if(!game.get_flag(FLAG_FORD_LOCATED) && game.player_is_in_region(seat))
+        return CUTSCENE_FORD_WITNESS;
+    return game.player_is_in_region(positions::FordRegion) ? CUTSCENE_FORD : CUTSCENE_NONE;
+}
+
 // A new game opens with its cutscene before the first exploration frame, which is the one in which
 // the traveler speaks on waking. Every other scene waits for a handler or a conversation to set
 // FLAG_CUTSCENE_PENDING, because none of them may start a scene itself, and the area that the
@@ -154,8 +169,9 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
             if(!game.get_flag(FLAG_MOON_CLEAR) && moon_wagon_standing() &&
                game.player_is_in_region(positions::MoonWagonApproachRegion))
                 return CUTSCENE_MOON_HUNT;
-            if(!game.get_flag(FLAG_FORD_CLEAR) && game.player_is_in_region(positions::FordRegion))
-                return CUTSCENE_FORD;
+            if(!game.get_flag(FLAG_FORD_CLEAR))
+                if(CUTSCENE const ford = ford_scene_due())
+                    return ford;
             if(!game.get_flag(FLAG_BRIAR_CLEAR) &&
                game.player_is_in_region(positions::OrchardGateRegion))
                 return CUTSCENE_BRIAR;
@@ -250,19 +266,21 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + RUIN_SLIME_SPAWN));
     else if(scene == CUTSCENE_CHAINS_DESCENT)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + CHAINS_SPAWN));
-    else if(scene == CUTSCENE_MOON_HUNT) {
-        moon_hunt_scene_played();
+    else if(scene == CUTSCENE_MOON_HUNT)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + MOON_SPAWN));
-    } else if(scene == CUTSCENE_FORD) {
-        ford_scene_played();
+    else if(scene == CUTSCENE_FORD_BITE) {
+        ford_bite_played();
+    } else if(scene == CUTSCENE_FORD_WITNESS) {
+        ford_witness_played();
+    } else if(scene == CUTSCENE_FORD)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + FORD_SPAWN));
-    } else if(scene == CUTSCENE_BRIAR) {
-        briar_scene_played();
+    else if(scene == CUTSCENE_BRIAR)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + BRIAR_SPAWN));
-    } else if(scene == CUTSCENE_BELL) {
-        bell_scene_played();
+    else if(scene == CUTSCENE_BELL)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + BELL_SPAWN));
-    } else if(scene == CUTSCENE_KNIGHT)
+    else if(scene == CUTSCENE_BELL_FAREWELL)
+        bell_farewell_played();
+    else if(scene == CUTSCENE_KNIGHT)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + KNIGHT_SPAWN));
     else if(scene == CUTSCENE_HOUR)
         hour_scene_played();

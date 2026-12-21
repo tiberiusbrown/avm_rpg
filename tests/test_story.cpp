@@ -885,7 +885,7 @@ static void wilderness() {
     constexpr unsigned first = ENEMY_WILD_FIRST, count = ENEMY_DEFEAT_WILD_COUNT;
     static_assert(ENEMY_SPAWN_COUNT == first + count);
     static_assert(enemy_defeated_flag_at(first) == FLAG_WILD_FIRST &&
-                  enemy_defeated_flag_at(first + count - 1) == FLAG_COUNT - 1);
+                  enemy_defeated_flag_at(first + count - 1) == FLAG_FORD_FLOAT - 1);
     constexpr FLAG toll_beaten = enemy_defeated_flag_at(first);
     constexpr FLAG ghosts_beaten = enemy_defeated_flag_at(first + 3);
     static_assert(AuthoredEnemies::positions[first].x == TollBridgeGuard.x &&
@@ -1090,8 +1090,7 @@ static void trouble_close_to_home() {
     // Hamlin has an errand of his own once the bridge is open. It is not taken here either.
     answer_yes = false;
     talk(NPC_HAMLIN);
-    CHECK(spoke(dialog::village::hamlin_open, dialog::serpent_ford::ask,
-                dialog::serpent_ford::decline));
+    CHECK(spoke(dialog::serpent_ford::ask, dialog::serpent_ford::decline));
     CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_NOT_STARTED);
     // Isolde now has an errand for a traveler who may cross the bridge. They are not asked to take
     // it here.
@@ -5876,8 +5875,11 @@ static void hungry_mirror() {
 // and returns once the wolves are beaten.
 static void moon_fight() {
     unsigned const fought = story_stub_battles(), logged = story_stub_count();
+    QUEST_STATUS const before = quest_status(QUEST_MOON_HUNT);
     CHECK(play_due_scene() == CUTSCENE_MOON_HUNT && !game.get_flag(FLAG_CUTSCENE_PENDING));
     CHECK(!game.get_flag(FLAG_MOON_CLEAR));
+    // The scene starts no quest, so no notice comes between it and the fight.
+    CHECK(quest_status(QUEST_MOON_HUNT) == before);
     // The world is refreshed between the scene and the fight, with the traveler still in the
     // wagon's region, and the scene does not ask for itself again: the fight is pending.
     CHECK(encounter_pending());
@@ -5920,7 +5922,8 @@ static void moon_hunt() {
     CHECK(save_valid() && game.area == AREA_OUTDOOR && story_cutscene_due() == CUTSCENE_NONE);
     quiet_frames(5);
     CHECK(!line_count && !game.get_flag(FLAG_CUTSCENE_PENDING));
-    // A traveler who goes down the road unasked is started on the quest by the scene.
+    // A traveler who goes down the road unasked is started on the quest once the wolves are
+    // beaten.
     Game const unasked = game;
     stand(beside(MoonRoadNorth, 0, 1), SOUTH);
     CHECK(cached_tile(MoonWagon) == TILE_MINECART_LOADED &&
@@ -6304,12 +6307,14 @@ static bool arrives_at(NPC_ID id, TilePos site) {
     return at_site(id, site);
 }
 
-// The Serpent of the Ford: Hamlin asks once the bridge is open, Piers waits on a rock in the river
-// and asks for company, the scene shows what he was waving at, and one fight on the riverbank
-// clears it. Hamlin pays and gives the bead, and Piers is on the bank by his bench.
+// The One That Got Away: once the bridge is open Hamlin asks for a hand with the net, the scene
+// takes the rod and starts the quest, the float by the bridge points upstream, Piers shows where
+// the rod stuck, and pulling it from the causeway's rock brings up a fight. Hamlin pays and gives
+// the bead.
 static void serpent_of_the_ford() {
     using namespace positions;
     static_assert(enemy_defeated_flag_at(FORD_SPAWN) == FLAG_FORD_CLEAR);
+    static_assert(FLAG_FORD_LOCATED < FLAG_COUNT);
     auto begin = [](DEBUG_START_POINT point) {
         story_stub_reset(BATTLE_VICTORY);
         game_new();
@@ -6320,107 +6325,146 @@ static void serpent_of_the_ford() {
         line_count = 0;
     };
     TilePos marker{};
+    TilePos const bank = beside(HamlinBank, 1, 0), shore = beside(FordFloat, 0, -1);
 
-    // While the bridge is shut nobody can reach the rock, and Hamlin only says what he did.
+    // While the bridge is shut Hamlin only talks about the river.
     story_stub_reset(BATTLE_VICTORY);
     settled_game();
     answer_yes = true;
     talk(NPC_HAMLIN);
     CHECK(spoke(dialog::village::hamlin) && quest_status(QUEST_SERPENT_FORD) == QUEST_NOT_STARTED);
-    CHECK(!game.get_flag(FLAG_FORD_STARTED));
+    CHECK(!game.get_flag(FLAG_FORD_STARTED) && !game.get_flag(FLAG_CUTSCENE_PENDING));
 
-    // A refusal leaves the quest alone, and he asks again.
+    // A refusal leaves the quest alone, and Hamlin asks again.
     begin(DEBUG_START_FORD_OFFER);
-    CHECK(at_site(NPC_HAMLIN, HamlinBank) && game.player_is_on_tile(beside(HamlinBank, 1, 0)));
-    CHECK(!tile_solid(cached_tile(beside(HamlinBank, 1, 0))) && game.player.facing == WEST);
+    CHECK(at_site(NPC_HAMLIN, HamlinBank) && game.player_is_on_tile(bank));
+    CHECK(!tile_solid(cached_tile(bank)) && game.player.facing == WEST);
     for(unsigned i = 0; i < 2; ++i) {
         answer_yes = false;
-        press_from(beside(HamlinBank, 1, 0), WEST);
-        CHECK(spoke(dialog::village::hamlin_open, dialog::serpent_ford::ask,
-                    dialog::serpent_ford::decline));
+        press_from(bank, WEST);
+        CHECK(spoke(dialog::serpent_ford::ask, dialog::serpent_ford::decline));
         CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_NOT_STARTED &&
               quest_selected() == QUEST_NONE);
-        CHECK(!game.get_flag(FLAG_FORD_STARTED) && save_valid());
+        CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && save_valid());
     }
+    // Before the line is taken there is no float and no rod, and Piers only passes the time.
+    press_from(shore, SOUTH);
+    CHECK(!line_count);
+    press_from(FordRock, NORTH);
+    CHECK(!line_count);
+    talk(NPC_PIERS);
+    CHECK(spoke(dialog::serpent_ford::idle) && !game.get_flag(FLAG_CUTSCENE_PENDING));
+
+    // Yes brings on the scene, which starts the quest, and the notice comes after it. A tracked
+    // quest stays tracked.
+    stand(bank, WEST);
     game.set_flag(FLAG_READER_STARTED);
     CHECK(quest_select(QUEST_READER_OF_MARKS));
     answer_yes = true;
-    track_start_notices = false;
     talk(NPC_HAMLIN);
+    CHECK(spoke(dialog::serpent_ford::ask));
+    CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_NOT_STARTED);
+    track_start_notices = false;
+    CHECK(story_cutscene_due() == CUTSCENE_FORD_BITE);
+    CHECK(play_due_scene() == CUTSCENE_FORD_BITE && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    frame();
     track_start_notices = true;
-    CHECK(spoke(dialog::village::hamlin_open, dialog::serpent_ford::ask,
-                dialog::serpent_ford::accept));
     CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_ACTIVE &&
           quest_selected() == QUEST_READER_OF_MARKS && last_started == QUEST_SERPENT_FORD);
     CHECK(quest_select(last_started));
-    CHECK(!strcmp(quest_objective(QUEST_SERPENT_FORD), dialog::serpent_ford::objective_rock()));
-    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == FordRock);
+    CHECK(!strcmp(quest_objective(QUEST_SERPENT_FORD), dialog::serpent_ford::objective_follow()));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == FordFloat);
     talk(NPC_HAMLIN);
     CHECK(spoke(dialog::serpent_ford::waiting) && save_valid());
     reload();
     CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_ACTIVE);
 
-    // Piers is on his rock, in reach from the stones, and asks for company. A refusal ends it.
+    // The float, examined from the bank, points upstream.
+    stand(shore);
+    frame();
+    CHECK(!tile_solid(cached_tile(shore)) && tile_solid(cached_tile(FordFloat)));
+    press_from(shore, SOUTH);
+    CHECK(spoke(dialog::serpent_ford::float_found) && game.get_flag(FLAG_FORD_FLOAT));
+    CHECK(!strcmp(quest_objective(QUEST_SERPENT_FORD), dialog::serpent_ford::objective_piers()));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == FordBench && save_valid());
+    talk(NPC_HAMLIN);
+    CHECK(spoke(dialog::serpent_ford::waiting_float));
+
+    // Piers tells what Piers saw, and the scene that shows it marks the rod.
+    stand(beside(FordBench, 1, 0), WEST);
+    frame();
+    CHECK(at_site(NPC_PIERS, FordBench) && !tile_solid(cached_tile(FordBench)));
+    talk(NPC_PIERS);
+    CHECK(spoke(dialog::serpent_ford::asked) && !game.get_flag(FLAG_FORD_LOCATED));
+    CHECK(play_due_scene() == CUTSCENE_FORD_WITNESS && game.get_flag(FLAG_FORD_LOCATED));
+    CHECK(!strcmp(quest_objective(QUEST_SERPENT_FORD), dialog::serpent_ford::objective_stones()));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == FordRodSnag && save_valid());
+    talk(NPC_PIERS);
+    CHECK(spoke(dialog::serpent_ford::located) && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    talk(NPC_HAMLIN);
+    CHECK(spoke(dialog::serpent_ford::waiting_located));
+
+    // The rod can be pulled only from the causeway's rock. A refusal leaves it there.
     begin(DEBUG_START_FORD_ROCK);
-    CHECK(quest_selected() == QUEST_SERPENT_FORD && game.player_is_on_tile(beside(FordRock, 0, 1)));
-    CHECK(!tile_solid(cached_tile(beside(FordRock, 0, 1))) && at_site(NPC_PIERS, FordRock));
-    CHECK(game.player_is_in_region(FordRegion));
-    CHECK(!tile_solid(cached_tile(FordRock)));
+    CHECK(quest_selected() == QUEST_SERPENT_FORD && game.player_is_on_tile(FordRock));
+    CHECK(game.player.facing == NORTH && game.player_is_in_region(FordRegion));
+    CHECK(!tile_solid(cached_tile(FordRock)) && tile_solid(cached_tile(FordRodSnag)));
     answer_yes = false;
-    press_from(beside(FordRock, 0, 1), NORTH);
-    CHECK(spoke(dialog::serpent_ford::ready, dialog::serpent_ford::ready_declined));
+    press_from(FordRock, NORTH);
+    CHECK(spoke(dialog::serpent_ford::pull, dialog::serpent_ford::pull_declined));
     CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
     quiet_frames(30);
-    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && at_site(NPC_PIERS, FordRock));
-    // Yes starts the scene, which ends at the fight. Nothing else starts it.
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING));
+    // Yes starts the scene, which ends at the fight, and the rod is back.
     answer_yes = true;
-    talk(NPC_PIERS);
-    CHECK(spoke(dialog::serpent_ford::ready));
-    Game const asked = game;
+    press_from(FordRock, NORTH);
+    CHECK(spoke(dialog::serpent_ford::pull));
     uint16_t const gold = game.gold;
+    line_count = 0;
     scene_and_fight(CUTSCENE_FORD, BATTLE_FORD, FLAG_FORD_CLEAR);
-    CHECK(game.get_flag(FLAG_FORD_STARTED) && !game.get_flag(FLAG_FORD_REPORTED));
+    CHECK(spoke([] { dialog_show(dialog::serpent_ford::rod_found()); }));
+    CHECK(!game.get_flag(FLAG_FORD_REPORTED));
     CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_ACTIVE && game.gold == gold && save_valid());
     CHECK(!strcmp(quest_objective(QUEST_SERPENT_FORD), dialog::serpent_ford::objective_report()));
     CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == HamlinBank);
+    press_from(FordRock, NORTH);
+    CHECK(!line_count);
+    press_from(shore, SOUTH);
+    CHECK(!line_count);
     CHECK(!game.get_flag(FLAG_BRIAR_CLEAR) && !npc_find(enemy_id(FORD_SPAWN)));
     // The world does not remember the fight: no creature returns while the story goes on.
     CHECK(game.remember_timer == 0);
     reload();
     CHECK(game.get_flag(FLAG_FORD_CLEAR) && !encounter_pending());
 
-    // The ferryman is still on his rock, and the bench holds only his note: no walk across the
-    // river is ever seen.
-    CHECK(at_site(NPC_PIERS, FordRock));
+    // Piers saw the catch, and the bench's coat is still drying.
     talk(NPC_PIERS);
-    CHECK(spoke(dialog::serpent_ford::rescued));
+    CHECK(spoke(dialog::serpent_ford::landed));
     look_at(FordBenchLog);
     CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::reed_armor_wait()));
     CHECK(!equipment_owned(ITEM_REED_ARMOR));
 
     // Hamlin pays once, with a bead from the ferry rope.
+    begin(DEBUG_START_FORD_REPORT);
     CHECK(!equipment_owned(ITEM_FERRY_BEAD));
+    uint16_t const before = game.gold;
     notices = 0;
     talk(NPC_HAMLIN);
     CHECK(lines_before_panels <= line_count && quest_status(QUEST_SERPENT_FORD) == QUEST_COMPLETED);
-    CHECK(spoke(dialog::serpent_ford::report,
+    CHECK(spoke(dialog::serpent_ford::report, dialog::serpent_ford::bead,
                 [] { dialog_show(dialog::serpent_ford::ferry_bead()); }));
-    CHECK(equipment_owned(ITEM_FERRY_BEAD) && game.gold == gold + 8);
+    CHECK(equipment_owned(ITEM_FERRY_BEAD) && game.gold == before + 8);
     CHECK(last_completed == QUEST_SERPENT_FORD && last_experience == 10 && last_gold == 8);
     CHECK(game.get_flag(FLAG_FORD_REPORTED) && save_valid());
     talk(NPC_HAMLIN);
-    CHECK(spoke(dialog::serpent_ford::thanks) && game.gold == gold + 8);
-    // Out of sight of the rock, Piers goes home to his bench on the north bank.
-    stand(beside(FordBench, 0, -3), SOUTH);
-    CHECK(arrives_at(NPC_PIERS, FordBench));
-    CHECK(!tile_solid(cached_tile(FordBench)));
+    CHECK(spoke(dialog::serpent_ford::thanks) && game.gold == before + 8);
     talk(NPC_PIERS);
     CHECK(spoke(dialog::serpent_ford::bench));
     reload();
     CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_COMPLETED && equipment_owned(ITEM_FERRY_BEAD));
 
-    // The ferryman's bench holds a find that is the river's to give once he is home, and the
-    // chest on the south bank is never shut by the quest.
+    // The ferryman's bench holds a find that is the river's to give once Hamlin has paid, and the
+    // chest on the north bank is never shut by the quest.
     begin(DEBUG_START_FORD_OFFER);
     look_at(FordBenchLog);
     CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::reed_armor_wait()));
@@ -6435,34 +6479,6 @@ static void serpent_of_the_ford() {
     CHECK(equipment_owned(ITEM_REED_ARMOR) && save_valid());
     look_at(FordBenchLog);
     CHECK(line_count == 1 && said(0, NPC_NONE, dialog::finds::reed_armor_empty()));
-
-    // The scene can start the quest. Closing the panel leaves the current selection intact.
-    for(bool busy : {false, true}) {
-        begin(DEBUG_START_FORD_OFFER);
-        if(busy) {
-            game.set_flag(FLAG_READER_STARTED);
-            CHECK(quest_select(QUEST_READER_OF_MARKS));
-        }
-        stand(beside(FordRock, 0, 1), NORTH);
-        frame();
-        CHECK(at_site(NPC_PIERS, FordRock));
-        answer_yes = true;
-        talk(NPC_PIERS);
-        CHECK(spoke(dialog::serpent_ford::rock, dialog::serpent_ford::ready));
-        CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_NOT_STARTED);
-        track_start_notices = false;
-        scene_and_fight(CUTSCENE_FORD, BATTLE_FORD, FLAG_FORD_CLEAR);
-        track_start_notices = true;
-        CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_ACTIVE && game.get_flag(FLAG_FORD_STARTED));
-        CHECK(last_started == QUEST_SERPENT_FORD &&
-              quest_selected() == (busy ? QUEST_READER_OF_MARKS : QUEST_NONE));
-        CHECK(save_valid());
-        // Hamlin pays the same for a traveler whom he never asked.
-        talk(NPC_HAMLIN);
-        CHECK(quest_status(QUEST_SERPENT_FORD) == QUEST_COMPLETED &&
-              equipment_owned(ITEM_FERRY_BEAD));
-    }
-    (void)asked;
 }
 
 // The Briar Queen: a shepherd in Stonehaven has heard of the orchard, Tessa keeps its gate and has
@@ -6532,12 +6548,14 @@ static void briar_queen() {
     // The recruit is not available before the orchard is clear.
     CHECK(!party_recruit(NPC_TESSA) && game.party.count == 1);
 
-    // Yes starts the scene and the fight, and starts the quest for a traveler who was not told.
+    // Yes starts the quest at Tessa's side, for a traveler who was not told, and then the scene
+    // and the fight.
     answer_yes = true;
     talk(NPC_TESSA);
     CHECK(spoke(dialog::briar_queen::complaint, dialog::briar_queen::ask,
                 dialog::briar_queen::accept));
-    CHECK(quest_status(QUEST_BRIAR_QUEEN) == QUEST_NOT_STARTED);
+    CHECK(quest_status(QUEST_BRIAR_QUEEN) == QUEST_ACTIVE && last_started == QUEST_BRIAR_QUEEN);
+    CHECK(game.get_flag(FLAG_CUTSCENE_PENDING));
     fight();
     CHECK(quest_status(QUEST_BRIAR_QUEEN) == QUEST_ACTIVE &&
           quest_selected() == QUEST_NONE && game.get_flag(FLAG_BRIAR_STARTED) &&
@@ -6700,7 +6718,8 @@ static void briar_queen() {
     begin(DEBUG_START_FORD_OFFER);
     answer_yes = true;
     press_from(beside(HamlinBank, 1, 0), WEST);
-    take_notices();
+    CHECK(play_due_scene() == CUTSCENE_FORD_BITE);
+    frame();
     CHECK(last_started == QUEST_SERPENT_FORD && quest_selected() == QUEST_SERPENT_FORD);
     stand(beside(TessaPost, 2, 0), WEST);
     line_count = 0;
@@ -6710,9 +6729,10 @@ static void briar_queen() {
     CHECK(spoke(dialog::briar_queen::complaint, dialog::briar_queen::ask,
                 dialog::briar_queen::accept));
     track_start_notices = false;
-    fight();
+    take_notices();
     track_start_notices = true;
     CHECK(last_started == QUEST_BRIAR_QUEEN && quest_selected() == QUEST_SERPENT_FORD);
+    fight();
     CHECK(quest_select(last_started) && quest_selected() == QUEST_BRIAR_QUEEN);
 }
 
@@ -6735,6 +6755,7 @@ static void bell_of_the_dead() {
     // The scene, the fight and the farewell that follows it, from the black of the battle.
     auto fight_and_farewell = [] {
         unsigned const fought = story_stub_battles(), logged = story_stub_count();
+        QUEST_STATUS const before = quest_status(QUEST_BELL_DEAD);
         CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_BELL);
         CHECK(!game.get_flag(FLAG_BELL_CLEAR) && !encounter_pending());
         CHECK(play_due_scene() == CUTSCENE_BELL && !game.get_flag(FLAG_CUTSCENE_PENDING));
@@ -6748,6 +6769,8 @@ static void bell_of_the_dead() {
         CHECK(game.get_flag(FLAG_BELL_CLEAR) && !encounter_pending());
         // Nobody speaks in between: the farewell is due at once, and plays where the fight was.
         CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_BELL_FAREWELL);
+        // Nothing has started a quest, so no notice comes before the farewell.
+        CHECK(quest_status(QUEST_BELL_DEAD) == before);
         CHECK(play_due_scene() == CUTSCENE_BELL_FAREWELL && !game.get_flag(FLAG_CUTSCENE_PENDING));
         update_visible_world(0, false);
         frame();
@@ -6810,7 +6833,8 @@ static void bell_of_the_dead() {
         look_at(OldestGrave);
         CHECK(spoke(dialog::bell_of_the_dead::knock));
         fight_and_farewell();
-        // The traveler who knocked unasked starts the quest and can track it from the notice.
+        // The traveler who knocked unasked is started on the quest once the farewell is over, and
+        // can track it from the notice.
         CHECK(quest_status(QUEST_BELL_DEAD) == QUEST_ACTIVE &&
               quest_selected() == QUEST_BELL_DEAD && game.get_flag(FLAG_BELL_STARTED) &&
               !game.get_flag(FLAG_BELL_REPORTED));
@@ -7128,7 +7152,7 @@ static void story_only_run() {
 
             refuse_every_lead(at.tracked);
 
-            // The road is the way to Stonehaven, and the wagon stands on it. Its scene starts the
+            // The road is the way to Stonehaven, and the wagon stands on it. Its fight starts the
             // Moon Hunt, and the quest the traveler was on is still the one on the arrow.
             stand(beside(MoonRoadNorth, 0, 1), SOUTH);
             frame();
