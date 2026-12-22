@@ -542,9 +542,9 @@ fight begins in 150 frames.
 `EXPLORER_RETURN` has the traveler of `GARRICK_HOME`. The other three have the traveler of
 `WATCHMAN_BRIDGE`, the earliest who can reach the hall.
 
-**`DEBUG_START_WORLD_REMEMBERS`** starts northeast of the camp with the bridge open and the camp rats
-already defeated. Wait five seconds in exploration for the cutscene, press A when prompted, then
-head toward the camp to find the rats again.
+**`DEBUG_START_PRACTICE`** starts northeast of the camp with the bridge open and the camp rats
+already defeated. Wait five seconds in exploration for Malrec's practice session, then head toward
+the camp to find the rats again.
 
 **`DEBUG_START_RUNIC_CAVE`** starts just inside the burial chamber with its original block
 arrangement and the treasure gate closed.
@@ -794,8 +794,8 @@ shortly before it, and the story test follows the start to the scene.
 
 Reveal Venlor in small pieces through work, turns of phrase, inscriptions,
 ruins, and objects. Let clues gain significance when players encounter other
-evidence. Defeated enemies sometimes return under **The World Remembers**, until Malrec falls.
-Residents can have differing accounts of what comes back and why. Preserve
+evidence. Defeated enemies return when Malrec practices, until he falls.
+Residents need not know why, and can have differing accounts of what comes back. Preserve
 room for later stories about old magic and the world's changing behavior.
 
 Reward curiosity with supplies, equipment, gold, experience, shortcuts,

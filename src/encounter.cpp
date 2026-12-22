@@ -6,21 +6,21 @@
 namespace {
 NPC_ID pending_enemy;
 NPC_ID active_enemy;
-bool remember_due;
+bool practice_due;
 
-// The curse that lets the world remember its dead ends with Malrec: after his fall nothing returns.
-bool remembering() {
+// Malrec's practice sessions summon the beaten creatures again, and end with his fall.
+bool practicing() {
     return !game.get_flag(FLAG_MALREC_BEATEN);
 }
 
 // The wilderness's defeat bits are one run (FLAG_WILD_FIRST), read and cleared sixteen at a time:
 // a call to get_flag costs about 1,400 cycles on the guest, and 51 of them were a quarter of the
-// load of a save. `WILD_REMEMBER` holds the bits of the spawns that the world remembers.
-constexpr uint16_t wild_remember_word(unsigned word) {
+// load of a save. `wild_summoned_word` holds the bits of the spawns that he summons again.
+constexpr uint16_t wild_summoned_word(unsigned word) {
     uint16_t bits = 0;
     for(unsigned bit = 0; bit < 16; ++bit) {
         unsigned const index = ENEMY_WILD_FIRST + word * 16 + bit;
-        if(index < ENEMY_SPAWN_COUNT && AuthoredEnemies::remembers[index])
+        if(index < ENEMY_SPAWN_COUNT && AuthoredEnemies::resummoned[index])
             bits |= (uint16_t)(1u << bit);
     }
     return bits;
@@ -34,10 +34,10 @@ constexpr unsigned WILD_WORDS = (ENEMY_DEFEAT_WILD_COUNT + 15) / 16;
 
 bool defeated_respawnable() {
     for(unsigned i = 0; i < PLAIN_SPAWNS; ++i)
-        if(AuthoredEnemies::remembers[i] && game.get_flag(enemy_defeated_flag_at(i)))
+        if(AuthoredEnemies::resummoned[i] && game.get_flag(enemy_defeated_flag_at(i)))
             return true;
     for(unsigned word = 0; word < WILD_WORDS; ++word)
-        if(game.flags.read_bits(FLAG_WILD_FIRST + word * 16, 16) & wild_remember_word(word))
+        if(game.flags.read_bits(FLAG_WILD_FIRST + word * 16, 16) & wild_summoned_word(word))
             return true;
     return false;
 }
@@ -103,11 +103,11 @@ NPC_ID encounter_active_enemy() {
 void encounter_restore() {
     pending_enemy = NPC_NONE;
     active_enemy = NPC_NONE;
-    if(remembering()) {
-        remember_due = !game.remember_timer && defeated_respawnable();
+    if(practicing()) {
+        practice_due = !game.practice_timer && defeated_respawnable();
     } else {
-        game.remember_timer = 0;
-        remember_due = false;
+        game.practice_timer = 0;
+        practice_due = false;
     }
 }
 
@@ -116,27 +116,27 @@ bool encounter_save_valid() {
         if(game.get_flag(enemy_defeated_flag_at(i)))
             return false;
 
-    return game.remember_timer <= REMEMBER_DELAY_FRAMES &&
-           (!game.remember_timer || defeated_respawnable());
+    return game.practice_timer <= PRACTICE_DELAY_FRAMES &&
+           (!game.practice_timer || defeated_respawnable());
 }
 
-bool remember_tick() {
-    if(game.remember_timer && !--game.remember_timer)
-        remember_due = defeated_respawnable();
-    return remember_due;
+bool practice_tick() {
+    if(game.practice_timer && !--game.practice_timer)
+        practice_due = defeated_respawnable();
+    return practice_due;
 }
 
-void remember_reset() {
-    game.remember_timer = 0;
+void practice_reset() {
+    game.practice_timer = 0;
     for(unsigned i = 0; i < PLAIN_SPAWNS; ++i)
-        if(AuthoredEnemies::remembers[i])
+        if(AuthoredEnemies::resummoned[i])
             game.clear_flag(enemy_defeated_flag_at(i));
     for(unsigned word = 0; word < WILD_WORDS; ++word) {
         uint16_t const first = FLAG_WILD_FIRST + word * 16;
         game.flags.write_bits(first, 16,
-                              game.flags.read_bits(first, 16) & ~wild_remember_word(word));
+                              game.flags.read_bits(first, 16) & ~wild_summoned_word(word));
     }
-    remember_due = false;
+    practice_due = false;
 }
 
 void defeat_reset() {
@@ -149,12 +149,12 @@ void defeat_reset() {
 RPG_NOINLINE static void finish_victory() {
     NPC_ID const id = active_enemy;
     game.set_flag(enemy_defeated_flag(id));
-    if(!remembering()) {
-        game.remember_timer = 0;
-        remember_due = false;
-    } else if(AuthoredEnemies::remembers[id - NPC_ENEMY_FIRST]) {
-        game.remember_timer = REMEMBER_DELAY_FRAMES;
-        remember_due = false;
+    if(!practicing()) {
+        game.practice_timer = 0;
+        practice_due = false;
+    } else if(AuthoredEnemies::resummoned[id - NPC_ENEMY_FIRST]) {
+        game.practice_timer = PRACTICE_DELAY_FRAMES;
+        practice_due = false;
     }
     npc_retire_enemy(id);
     Hooks::victory(id);

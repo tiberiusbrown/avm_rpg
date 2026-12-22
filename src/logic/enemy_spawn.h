@@ -9,7 +9,8 @@
 
 enum ENEMY_BEHAVIOR : uint8_t { ENEMY_WANDER, ENEMY_ROUTE, ENEMY_CHASE };
 enum ENEMY_SPEED : uint8_t { SPEED_FAST = 1, SPEED_NORMAL = 2 };
-enum ENEMY_RESPAWN : uint8_t { RESPAWN_REMEMBER, RESPAWN_NEVER };
+
+enum ENEMY_RESPAWN : uint8_t { RESPAWN_SUMMONED, RESPAWN_NEVER };
 
 struct EnemyHooks {
     static bool available() {
@@ -55,9 +56,9 @@ struct EnemySettings {
 template <uint8_t ROUTE> inline constexpr uint8_t PATROL_AREA = routes::area_for(ROUTE);
 
 template <TilePos POS, BattleEncounter const PROGMEM* BATTLE, uint8_t ROW,
-          ENEMY_BEHAVIOR MODE = ENEMY_WANDER, ENEMY_SPEED SPEED = SPEED_NORMAL,
-          uint8_t ROUTE = 0, ENEMY_RESPAWN RESPAWN = RESPAWN_REMEMBER,
-          typename Hooks = EnemyHooks, EnemySettings SETTINGS = {}>
+          ENEMY_BEHAVIOR MODE = ENEMY_WANDER, ENEMY_SPEED SPEED = SPEED_NORMAL, uint8_t ROUTE = 0,
+          ENEMY_RESPAWN RESPAWN = RESPAWN_SUMMONED, typename Hooks = EnemyHooks,
+          EnemySettings SETTINGS = {}>
 struct EnemySpawn {
     static_assert(valid_site(POS) && POS != NO_LOCATION, "invalid enemy spawn position");
     static_assert(BATTLE != nullptr, "enemy spawn needs a battle encounter");
@@ -153,9 +154,8 @@ struct EnemyCatalog<std::index_sequence<I...>, TypeList<Entries...>> {
     static constexpr EnemyPursuit PROGMEM pursuit[count + 1] = {
         {Entries::settings.detect, Entries::settings.disengage, Entries::settings.leash}..., {}
     };
-    static constexpr bool PROGMEM remembers[count + 1] = {
-        (Entries::respawn == RESPAWN_REMEMBER)..., false
-    };
+    static constexpr bool PROGMEM resummoned[count + 1] = {
+        (Entries::respawn == RESPAWN_SUMMONED)..., false};
 };
 
 #endif

@@ -270,7 +270,7 @@ The world flag indices are for save format 50.
 | 113 | `FLAG_SOUTH_ROAD_CHEST_LOOTED` | Opening the countryside's chest | The chest stays open and empty; requires `TROUBLE_REPORTED` |
 | 114–129 | `FLAG_GARRICK_RECORD_FIRST` + 0–15 | `party_dismiss`; cleared by `party_recruit` | Garrick's level, perk ranks and experience while out of the party (§5.1) |
 | 130–145 | `FLAG_BRENNA_RECORD_FIRST` + 0–15 | `party_dismiss`; cleared by `party_recruit` | Brenna's level, perk ranks and experience while out of the party (§5.1) |
-| 146–161 | `FLAG_ENEMY_EXTRA_FIRST` + 0–15 | Victory against an authored map enemy | Defeat slots for spawn indices 16–31, cleared by The World Remembers for repeatable encounters |
+| 146–161 | `FLAG_ENEMY_EXTRA_FIRST` + 0–15 | Victory against an authored map enemy | Defeat slots for spawn indices 16–31, cleared by Malrec's practice sessions for repeatable encounters |
 | 162 | `FLAG_RUNIC_CAVE_SOLVED` | The royal sarcophagus finishes a slide over both destination runes | Locks the blocks and opens the treasure gate permanently |
 | 163 | `FLAG_RUNIC_CAVE_LOOTED` | Opening the runic cave chest | The chest stays open and empty |
 | 164 | `FLAG_BARN_HATCH_REVEALED` | The barn crate completes its slide | The crate stays aside and the way down stays open |
@@ -416,7 +416,7 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
 ### 1.5 Saved fields and transient state
 
 - **Saved `Game`:** save version, player actor and position, RNG seed, gold (`uint16_t`, maximum
-  65,535), world tick counter, world flags, World Remembers timer, current area, level field,
+  65,535), world tick counter, world flags, practice timer, current area, level field,
   party (identities, classes, current HP/AP, member level, XP, perk ranks and equipment
   references), supplies, area dimensions, previous player tile, interaction readiness, NPC pool,
   audio settings, `selected_quest`, `transient_bits` and `explored`. The previous player tile
@@ -684,7 +684,8 @@ out, plays, and fades the world back in. The wait keeps the frame that found the
 player's area, position and tick counter are as before, and it draws its own random numbers. A
 cutscene records nothing by itself, so each one's due predicate must become false by a story fact.
 
-The opening is due from `FLAG_INTRO_SHOWN` alone. Every other scene is asked for: the handler or
+The opening is due from `FLAG_INTRO_SHOWN` alone, and Malrec's practice comes from a countdown that
+the exploration loop keeps (§6.4). Every other scene is asked for: the handler or
 conversation that wants one sets `FLAG_CUTSCENE_PENDING`, because none of them may start a scene
 itself. The area, the sight of the mine mark, and Garrick's presence at the ruin distinguish the scenes. When the scene has played,
 or has been skipped, `cutscene_play` calls `story_cutscene_played`, which clears the flag and sets
@@ -734,10 +735,12 @@ itself, and the prompt stays hidden during dialog while its timer runs.
 | `CUTSCENE_FAMILIAR_NEST` | Pending in Eliza's bedroom, `FAMILIAR_STARTED` set and `FAMILIAR_CLEAR` clear | Stepping into the bedroom (§2.28). Playing or skipping starts encounter 64 | `src/logic/cutscene_familiar.cpp` |
 | `CUTSCENE_FAMILIAR_AFTER` | Pending in Eliza's bedroom, `FAMILIAR_CLEAR` set and `FAMILIAR_REPORTED` clear | Victory over the rats (§2.28) | `src/logic/cutscene_familiar.cpp` |
 | `CUTSCENE_CHAINS_REUNION` | The same place with `FLAG_CHAINS_CLEAR` set | Victory over the goblins below (§2.19) | `src/logic/cutscene_chains.cpp` |
+| `CUTSCENE_PRACTICE` | The practice countdown ends outside `AREA_RITUAL`; no pending flag | A victory over a respawnable enemy, five minutes earlier (§6.4) | `src/logic/cutscene_practice.cpp` |
 
 What each scene records, in `story_cutscene_played`: the rubbing sets the flag of the mark that the
 traveler stands on, which `rubbings_site_here` names; the forging sets `FLAG_COLD_IRON_FORGED`; the
-copies' scene records nothing, because its quest ended in the conversation. A scene may lay a
+copies' scene records nothing, because its quest ended in the conversation; Malrec's practice
+brings the respawnable enemies back and leaves `FLAG_CUTSCENE_PENDING` as it was. A scene may lay a
 two-by-two decal on the ground (`cutscene_decal`): the world draws overlay frames from its handlers,
 which a scene does not run, so the rubbing scene lays the mark's four scorch frames itself.
 
@@ -2396,7 +2399,7 @@ resolved from the current board and the original target or destination, using th
 
 The choice count is derived from level and learned ranks. Learned movement rank occupies `perk_ranks` bits 0–2; attack rank bits 3–5; bits 6–7 reserved. Learning a perk consumes one earned choice but does not directly spend gold, AP, or equipment.
 
-## 6. Combat, encounters and The World Remembers
+## 6. Combat, encounters, and Malrec's practice sessions
 
 ### 6.1 Tactical combat core
 
@@ -2572,14 +2575,14 @@ Except where listed, battles use the world boards. Victory gives the ordinary re
 | **2 / 70** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
 | **3 / 71** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
 | **4 / 72** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
-| **5 / 73** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_REMEMBER` |
-| **6 / 74** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_REMEMBER` |
-| **7 / 75** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_REMEMBER` |
-| **8 / 76** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_REMEMBER` |
+| **5 / 73** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_SUMMONED` |
+| **6 / 74** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_SUMMONED` |
+| **7 / 75** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_SUMMONED` |
+| **8 / 76** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_SUMMONED` |
 | **9 / 77** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
 
 The following encounters are available with `FLAG_TROUBLE_REPORTED` north of the Stone Guardian
-and with `FLAG_STONE_GUARDIAN_DEFEATED` to the south. All use `RESPAWN_REMEMBER`. Each has one map
+and with `FLAG_STONE_GUARDIAN_DEFEATED` to the south. All use `RESPAWN_SUMMONED`. Each has one map
 actor, using the sprite of the first enemy listed. It moves at `SPEED_NORMAL` and wanders up to
 16 pixels on each axis with the default 48-frame pause and walk plus jitter. The chasing actors
 (`ENEMY_CHASE`) wander until detection at Manhattan distance 3 tiles, disengage at 5 tiles or a
@@ -2663,75 +2666,75 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 | **63 / 131** | `ShipSite` | Actorless, `RESPAWN_NEVER` | Ghost and two skeletons, meadow and riverbank boards (§2.27) |
 | **64 / 132** | `RatHall` | Actorless, `RESPAWN_NEVER` | Three `ENEMY_GIANT_RAT`s, house boards (§2.28). Its defeat bit is `FLAG_FAMILIAR_CLEAR` (`ENEMY_DEFEAT_CAPACITY` is 131) |
 | **65 / 133** | `TollBridgeGuard` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_NEVER` | `ENEMY_MANTICORE`, `ENEMY_FLOATING_EYE`, world boards |
-| **66 / 134** | `VenlorRoadPatrol` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (82, 20) to (91, 20), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_REMEMBER` | `ENEMY_ZOMBIE` ×2, `ENEMY_SKELETON`, world boards |
-| **67 / 135** | `VenlorForkManticores` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_MANTICORE` ×2, `ENEMY_FLOATING_EYE`, world boards |
-| **68 / 136** | `NorthShoreGhosts` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_REMEMBER` | `ENEMY_GHOST` ×2, `ENEMY_ZOMBIE`, world boards |
-| **69 / 137** | `PlateauGate` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_SKELETON` ×2, world boards |
-| **70 / 138** | `PlateauChestGuard` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_SKELETON`, `ENEMY_GIANT_BEETLE`, world boards |
-| **71 / 139** | `PlateauEye` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_FLOATING_EYE`, `ENEMY_GIANT_BAT`, `ENEMY_GIANT_SPIDER`, world boards |
-| **72 / 140** | `NorthMeadowWolves` | `FLAG_TROUBLE_REPORTED`. Fast keen hunter: as `K`, at the speed of the traveler. `RESPAWN_REMEMBER` | `ENEMY_WOLF` ×3, world boards |
-| **73 / 141** | `FarNorthSkeletons` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SKELETON` ×2, `ENEMY_GHOST`, world boards |
-| **74 / 142** | `KeepLawnPatrol` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (100, 35) to (112, 35), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_REMEMBER` | `ENEMY_SKELETON` ×2, `ENEMY_ZOMBIE`, world boards |
-| **75 / 143** | `KeepLawnGargoyle` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_GARGOYLE`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
-| **76 / 144** | `EastLawnGolem` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GOLEM`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT`, world boards |
-| **77 / 145** | `KeepShoreManticores` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_MANTICORE` ×3, world boards |
-| **78 / 146** | `HeadlandRoadGhost` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GHOST`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
-| **79 / 147** | `BridgeheadBats` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GIANT_BAT` ×2, `ENEMY_GIANT_SPIDER`, world boards |
-| **80 / 148** | `EastRoadBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, world boards |
-| **81 / 149** | `ForkSignZombies` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_ZOMBIE` ×2, world boards |
-| **82 / 150** | `LakeChestGuard` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_SKELETON`, `ENEMY_BRUTE`, world boards |
-| **83 / 151** | `RoadSpiders` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GIANT_SPIDER` ×2, `ENEMY_GIANT_BAT`, world boards |
-| **84 / 152** | `OrchardWolves` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_WOLF` ×2, world boards |
-| **85 / 153** | `EastMeadowMushrooms` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, world boards |
-| **86 / 154** | `MeadowMarkSkeletons` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, world boards |
-| **87 / 155** | `EastRoadPatrolNorth` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (93, 54) to (93, 64), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_REMEMBER` | `ENEMY_GOBLIN` ×2, `ENEMY_GIANT_BEETLE`, world boards |
-| **88 / 156** | `EastRoadPatrolSouth` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (93, 68) to (93, 78), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_REMEMBER` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT`, world boards |
-| **89 / 157** | `RiverbankSnakes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SNAKE` ×2, `ENEMY_SLIME`, world boards |
-| **90 / 158** | `MidRidgeGoblins` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GOBLIN` ×2, world boards |
-| **91 / 159** | `EastStripBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, world boards |
-| **92 / 160** | `EastStripBeetles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_GIANT_BEETLE` ×2, world boards |
-| **93 / 161** | `SouthRoadWolves` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_WOLF` ×2, world boards |
-| **94 / 162** | `StonehavenNorthBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE`, world boards |
-| **95 / 163** | `RuinNicheGuard` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, world boards |
-| **96 / 164** | `NorthMeadowRats` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_GIANT_RAT` ×2, `ENEMY_GIANT_BAT`, world boards |
-| **97 / 165** | `CaveRoadSlimes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SLIME` ×2, world boards |
-| **98 / 166** | `NorthwestBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_GIANT_RAT`, world boards |
-| **99 / 167** | `NorthRidgeSpiders` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_SPIDER`, world boards |
-| **100 / 168** | `NortheastSnakes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SNAKE` ×2, world boards |
-| **101 / 169** | `QuarryTerraceGuard` | `FLAG_STONE_GUARDIAN_DEFEATED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE`, world boards |
-| **102 / 170** | `AbbeyNorthBeetles` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_GIANT_BEETLE`, `ENEMY_GIANT_RAT`, world boards |
-| **103 / 171** | `AbbeyEastGhost` | `FLAG_STONE_GUARDIAN_DEFEATED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GHOST`, `ENEMY_GIANT_BAT`, world boards |
-| **104 / 172** | `SouthRoadWest` | `FLAG_STONE_GUARDIAN_DEFEATED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER`, world boards |
-| **105 / 173** | `SouthCentralBrute` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, world boards |
-| **106 / 174** | `SouthBankSlimes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SLIME`, `ENEMY_MUSHROOM`, `ENEMY_GIANT_RAT`, world boards |
-| **107 / 175** | `FarSouthwestSnakes` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SNAKE` ×2, `ENEMY_GIANT_BAT`, world boards |
-| **108 / 176** | `AbbeySouthSkeletons` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT`, world boards |
-| **109 / 177** | `SouthmostBrute` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE`, world boards |
-| **110 / 178** | `CenterHillSkeletons` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, world boards |
-| **111 / 179** | `CenterRidgeSpiders` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GIANT_SPIDER` ×2, world boards |
-| **112 / 180** | `WestOfStonehavenWolves` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_REMEMBER` | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER`, world boards |
-| **113 / 181** | `SouthRoadGoblins` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_GOBLIN` ×2, world boards |
-| **114 / 182** | `StonehavenSouthSlimes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SLIME` ×2, `ENEMY_MUSHROOM`, world boards |
-| **115 / 183** | `MidSouthMushrooms` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_MUSHROOM` ×2, world boards |
-| **116 / 184** | `CastleGateWest` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_REMEMBER` | `ENEMY_SENTINEL`, `ENEMY_GOLEM`, `ENEMY_DIRE_MANTICORE`, `ENEMY_SEER`, world boards |
-| **117 / 185** | `CastleGateEast` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_REMEMBER` | `ENEMY_SENTINEL` ×2, `ENEMY_WRAITH` ×2, world boards |
-| **118 / 186** | `CourtyardPatrol` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (108, 21) to (119, 21), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_REMEMBER` | `ENEMY_SENTINEL`, `ENEMY_DREAD_GARGOYLE`, `ENEMY_WRAITH`, `ENEMY_DIRE_MANTICORE`, world boards |
-| **119 / 187** | `CourtyardHunters` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_DREAD_GARGOYLE` ×2, `ENEMY_DIRE_MANTICORE`, `ENEMY_SEER`, world boards |
-| **120 / 188** | `BridgeheadManticores` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_DIRE_MANTICORE` ×3, `ENEMY_SEER`, world boards |
-| **121 / 189** | `BridgeheadGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE` ×2, `ENEMY_MANTICORE`, world boards |
-| **122 / 190** | `EastStripWatch` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SENTINEL`, `ENEMY_GARGOYLE`, `ENEMY_MANTICORE` ×2, world boards |
-| **123 / 191** | `NorthCliffEyes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SEER` ×2, `ENEMY_DREAD_GARGOYLE`, `ENEMY_DIRE_MANTICORE`, world boards |
-| **124 / 192** | `NorthLawnGhosts` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_REMEMBER` | `ENEMY_WRAITH` ×2, `ENEMY_SENTINEL`, `ENEMY_MANTICORE`, world boards |
-| **125 / 193** | `RoadForkGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE`, `ENEMY_SKELETON`, `ENEMY_MANTICORE`, world boards |
-| **126 / 194** | `WestRoadManticores` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_DIRE_MANTICORE` ×2, `ENEMY_MANTICORE`, `ENEMY_SEER`, world boards |
-| **127 / 195** | `RoadsideGhosts` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_REMEMBER` | `ENEMY_WRAITH` ×2, `ENEMY_GHOST` ×2, world boards |
-| **128 / 196** | `PlateauFootGolems` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GOLEM` ×2, `ENEMY_MANTICORE`, `ENEMY_GIANT_BAT`, world boards |
-| **129 / 197** | `SouthBankGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
-| **130 / 198** | `WestBankEyes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SEER` ×2, `ENEMY_WRAITH`, `ENEMY_DIRE_MANTICORE`, world boards |
+| **66 / 134** | `VenlorRoadPatrol` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (82, 20) to (91, 20), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_SUMMONED` | `ENEMY_ZOMBIE` ×2, `ENEMY_SKELETON`, world boards |
+| **67 / 135** | `VenlorForkManticores` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_MANTICORE` ×2, `ENEMY_FLOATING_EYE`, world boards |
+| **68 / 136** | `NorthShoreGhosts` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_SUMMONED` | `ENEMY_GHOST` ×2, `ENEMY_ZOMBIE`, world boards |
+| **69 / 137** | `PlateauGate` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_SKELETON` ×2, world boards |
+| **70 / 138** | `PlateauChestGuard` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_SKELETON`, `ENEMY_GIANT_BEETLE`, world boards |
+| **71 / 139** | `PlateauEye` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_FLOATING_EYE`, `ENEMY_GIANT_BAT`, `ENEMY_GIANT_SPIDER`, world boards |
+| **72 / 140** | `NorthMeadowWolves` | `FLAG_TROUBLE_REPORTED`. Fast keen hunter: as `K`, at the speed of the traveler. `RESPAWN_SUMMONED` | `ENEMY_WOLF` ×3, world boards |
+| **73 / 141** | `FarNorthSkeletons` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SKELETON` ×2, `ENEMY_GHOST`, world boards |
+| **74 / 142** | `KeepLawnPatrol` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (100, 35) to (112, 35), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_SUMMONED` | `ENEMY_SKELETON` ×2, `ENEMY_ZOMBIE`, world boards |
+| **75 / 143** | `KeepLawnGargoyle` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_GARGOYLE`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
+| **76 / 144** | `EastLawnGolem` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GOLEM`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT`, world boards |
+| **77 / 145** | `KeepShoreManticores` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_MANTICORE` ×3, world boards |
+| **78 / 146** | `HeadlandRoadGhost` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GHOST`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
+| **79 / 147** | `BridgeheadBats` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GIANT_BAT` ×2, `ENEMY_GIANT_SPIDER`, world boards |
+| **80 / 148** | `EastRoadBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, world boards |
+| **81 / 149** | `ForkSignZombies` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_ZOMBIE` ×2, world boards |
+| **82 / 150** | `LakeChestGuard` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_BRUTE`, world boards |
+| **83 / 151** | `RoadSpiders` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GIANT_SPIDER` ×2, `ENEMY_GIANT_BAT`, world boards |
+| **84 / 152** | `OrchardWolves` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_WOLF` ×2, world boards |
+| **85 / 153** | `EastMeadowMushrooms` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, world boards |
+| **86 / 154** | `MeadowMarkSkeletons` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, world boards |
+| **87 / 155** | `EastRoadPatrolNorth` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (93, 54) to (93, 64), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_SUMMONED` | `ENEMY_GOBLIN` ×2, `ENEMY_GIANT_BEETLE`, world boards |
+| **88 / 156** | `EastRoadPatrolSouth` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (93, 68) to (93, 78), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT`, world boards |
+| **89 / 157** | `RiverbankSnakes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SNAKE` ×2, `ENEMY_SLIME`, world boards |
+| **90 / 158** | `MidRidgeGoblins` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GOBLIN` ×2, world boards |
+| **91 / 159** | `EastStripBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, world boards |
+| **92 / 160** | `EastStripBeetles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_GIANT_BEETLE` ×2, world boards |
+| **93 / 161** | `SouthRoadWolves` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_WOLF` ×2, world boards |
+| **94 / 162** | `StonehavenNorthBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE`, world boards |
+| **95 / 163** | `RuinNicheGuard` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, world boards |
+| **96 / 164** | `NorthMeadowRats` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_GIANT_RAT` ×2, `ENEMY_GIANT_BAT`, world boards |
+| **97 / 165** | `CaveRoadSlimes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SLIME` ×2, world boards |
+| **98 / 166** | `NorthwestBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GIANT_RAT`, world boards |
+| **99 / 167** | `NorthRidgeSpiders` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_SPIDER`, world boards |
+| **100 / 168** | `NortheastSnakes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SNAKE` ×2, world boards |
+| **101 / 169** | `QuarryTerraceGuard` | `FLAG_STONE_GUARDIAN_DEFEATED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE`, world boards |
+| **102 / 170** | `AbbeyNorthBeetles` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_GIANT_BEETLE`, `ENEMY_GIANT_RAT`, world boards |
+| **103 / 171** | `AbbeyEastGhost` | `FLAG_STONE_GUARDIAN_DEFEATED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GHOST`, `ENEMY_GIANT_BAT`, world boards |
+| **104 / 172** | `SouthRoadWest` | `FLAG_STONE_GUARDIAN_DEFEATED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER`, world boards |
+| **105 / 173** | `SouthCentralBrute` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, world boards |
+| **106 / 174** | `SouthBankSlimes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SLIME`, `ENEMY_MUSHROOM`, `ENEMY_GIANT_RAT`, world boards |
+| **107 / 175** | `FarSouthwestSnakes` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SNAKE` ×2, `ENEMY_GIANT_BAT`, world boards |
+| **108 / 176** | `AbbeySouthSkeletons` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT`, world boards |
+| **109 / 177** | `SouthmostBrute` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE`, world boards |
+| **110 / 178** | `CenterHillSkeletons` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, world boards |
+| **111 / 179** | `CenterRidgeSpiders` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GIANT_SPIDER` ×2, world boards |
+| **112 / 180** | `WestOfStonehavenWolves` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER`, world boards |
+| **113 / 181** | `SouthRoadGoblins` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_GOBLIN` ×2, world boards |
+| **114 / 182** | `StonehavenSouthSlimes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SLIME` ×2, `ENEMY_MUSHROOM`, world boards |
+| **115 / 183** | `MidSouthMushrooms` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_MUSHROOM` ×2, world boards |
+| **116 / 184** | `CastleGateWest` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_SUMMONED` | `ENEMY_SENTINEL`, `ENEMY_GOLEM`, `ENEMY_DIRE_MANTICORE`, `ENEMY_SEER`, world boards |
+| **117 / 185** | `CastleGateEast` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_SUMMONED` | `ENEMY_SENTINEL` ×2, `ENEMY_WRAITH` ×2, world boards |
+| **118 / 186** | `CourtyardPatrol` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (108, 21) to (119, 21), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_SUMMONED` | `ENEMY_SENTINEL`, `ENEMY_DREAD_GARGOYLE`, `ENEMY_WRAITH`, `ENEMY_DIRE_MANTICORE`, world boards |
+| **119 / 187** | `CourtyardHunters` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_DREAD_GARGOYLE` ×2, `ENEMY_DIRE_MANTICORE`, `ENEMY_SEER`, world boards |
+| **120 / 188** | `BridgeheadManticores` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_DIRE_MANTICORE` ×3, `ENEMY_SEER`, world boards |
+| **121 / 189** | `BridgeheadGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE` ×2, `ENEMY_MANTICORE`, world boards |
+| **122 / 190** | `EastStripWatch` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SENTINEL`, `ENEMY_GARGOYLE`, `ENEMY_MANTICORE` ×2, world boards |
+| **123 / 191** | `NorthCliffEyes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SEER` ×2, `ENEMY_DREAD_GARGOYLE`, `ENEMY_DIRE_MANTICORE`, world boards |
+| **124 / 192** | `NorthLawnGhosts` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_SUMMONED` | `ENEMY_WRAITH` ×2, `ENEMY_SENTINEL`, `ENEMY_MANTICORE`, world boards |
+| **125 / 193** | `RoadForkGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE`, `ENEMY_SKELETON`, `ENEMY_MANTICORE`, world boards |
+| **126 / 194** | `WestRoadManticores` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_DIRE_MANTICORE` ×2, `ENEMY_MANTICORE`, `ENEMY_SEER`, world boards |
+| **127 / 195** | `RoadsideGhosts` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_SUMMONED` | `ENEMY_WRAITH` ×2, `ENEMY_GHOST` ×2, world boards |
+| **128 / 196** | `PlateauFootGolems` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GOLEM` ×2, `ENEMY_MANTICORE`, `ENEMY_GIANT_BAT`, world boards |
+| **129 / 197** | `SouthBankGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
+| **130 / 198** | `WestBankEyes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SEER` ×2, `ENEMY_WRAITH`, `ENEMY_DIRE_MANTICORE`, world boards |
 | **131 / 199** | `SealChamberRing` | No actor; a chamber slime's touch starts it (§2.16). No defeat flag | `ENEMY_SLIME` ×1, dungeon boards |
 
 Spawns 65 to 130 are the wilderness (`src/logic/wilderness.h`, appended to the catalog after the
-Familiar's rats, so no earlier identity moves). Each has one map actor, `RESPAWN_REMEMBER`, and a
+Familiar's rats, so no earlier identity moves). Each has one map actor, `RESPAWN_SUMMONED`, and a
 defeat bit in the run that begins at `FLAG_WILD_FIRST`, except `TollBridgeGuard`, the guard on the
 bridge to Venlor, whose win is permanent. Every group is a battle of two to four on the world
 boards. They come in five kinds. A **guard** stands on its tile and holds a pass or a crossing, so
@@ -2851,14 +2854,27 @@ other.
 
 Debug starts for walking the wilderness (`DEBUG_START_MIDWAY_*`, [content authoring](content_authoring.md#debug-starts)) put a level 10 party of four at fourteen places around the outdoor map, midway through the main story.
 
-### 6.4 The World Remembers
+### 6.4 Malrec's practice sessions
 
-- A victory against an enemy marked `RESPAWN_REMEMBER` sets its defeat bit and
-  `game.remember_timer = REMEMBER_DELAY_FRAMES` (15,000 exploration frames, about five minutes).
-- When the countdown ends, the next safe opportunity runs the reset cutscene. Its message
-  appears with a blinking A button in the bottom right. Pressing A clears the defeat bits of
-  respawnable spawns and returns to exploration.
-- Malrec's fall (`FLAG_MALREC_BEATEN`, the defeat bit of spawn 53) ends the remembering for good.
+- A victory against an enemy marked `RESPAWN_SUMMONED` sets its defeat bit and
+  `game.practice_timer = PRACTICE_DELAY_FRAMES` (15,000 exploration frames, about five minutes).
+- When the countdown ends, the next safe exploration frame plays `CUTSCENE_PRACTICE` (words in
+  `assets/dialog/practice.md`). It waits while the traveler stands in Malrec's chamber
+  (`AREA_RITUAL`). Its parts, in order:
+  1. In the chamber, Malrec announces a dragon with one of six boasts.
+  2. One of eight mishaps answers: a crate with a rat in it, slimes that multiply, a boulder that
+     rolls at him, a bell that will not stop, skeletons that walk off, a second Malrec, a bolt that
+     strikes him, or a very small dragon (a bat). Mishaps are drawn without repeats until the round
+     is used up, and the next round leaves out the one just shown, so none plays twice running. The
+     round is one unsaved byte.
+  3. He shrugs it off with one of four lines about the leftover magic.
+  4. The scene cuts quickly to four of the five burned marks outdoors (`EastMark`, `OakMark`,
+     `QuarryMark`, `RuinsMark`, `MineMarking`), and three creatures of any kind arrive around each.
+     The creatures and their arrivals are the scene's own: they say nothing about which enemies
+     return or where.
+- Playing or skipping the scene clears the defeat bits of respawnable spawns and returns to
+  exploration.
+- Malrec's fall (`FLAG_MALREC_BEATEN`, the defeat bit of spawn 53) ends the practice for good.
   The victory that sets it clears a running countdown, no later victory starts one, and loading
   a game with the flag set clears a countdown that it holds. Whatever the wilderness has lost stays
   lost: the defeat bits that are set remain set, and the creatures never return.
@@ -3869,7 +3885,7 @@ and both have a debug start (§2.22, §2.23).
    opens with the cell.
    **Saving:** no puzzle dungeon allows it, so no save can hold the player inside one.
 3. **Enemy flags.** Defeat flag meaning follows spawn-index order. A quest group's bits are equal.
-   The World Remembers clears only the ordinary wilderness defeats.
+   Malrec's practice sessions clear only the ordinary wilderness defeats.
 4. **Equipment:** an owned item has at most one wearer; changing equipment requires conscious
    wearers and clamps current HP/AP, keeping a surplus's margin (§4.1).
 5. **Party/perks:** no duplicate members; party size ≤ 4; ranks bounded by earned milestones;

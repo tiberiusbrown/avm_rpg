@@ -19,6 +19,7 @@
 #include "battle_fixtures.h"
 #include "logic/area_runic_cave.h"
 #include "logic/area_village.h"
+#include "logic/south_road.h"
 #include "logic/stone_guardian.h"
 #include "logic/sunken_hall.h"
 #include "music_catalog.h"
@@ -2098,7 +2099,7 @@ static void play_grove_battle(Device& d, bool verify_transition = false,
     }
     Game resumed = d.state();
     require(d.prompt() == DIALOG_CLOSED && resumed.gold == gold_after &&
-                resumed.flags.get_flag(FLAG_RAT_DEFEATED) && !resumed.remember_timer,
+                resumed.flags.get_flag(FLAG_RAT_DEFEATED) && !resumed.practice_timer,
             "the victory did not persist before returning to exploration");
     for(auto const& npc : resumed.npcs.actors)
         require(npc.id != NPC_GIANT_RAT, "the defeated rat remained active");
@@ -4723,6 +4724,33 @@ static void verify_chains_scenes(Device& d, fs::path const& out) {
 // room of mirrors, whose beams are the costliest tile pass of any puzzle room, the last turn lights
 // both crystals, and the girl steps out of the glass when the traveler walks out. The native tests
 // hold the puzzle's rules; this shows the frames and the hand-offs.
+// Malrec's practice sessions, several in a row, so that several mishaps play: each takes the
+// screen when the countdown ends, keeps its frames, brings the beaten creatures back, and returns
+// to the traveler where they stood.
+static void verify_practice_scenes(Device& d, fs::path const& out) {
+    fs::create_directories(out / "scenes");
+    constexpr FLAG rats = enemy_defeated_flag_at(CAMP_RATS_SPAWN);
+    for(unsigned session = 0; session < 4; ++session) {
+        Game beaten = d.state();
+        beaten.flags.set_flag(rats);
+        beaten.practice_timer = 1;
+        d.set_state(beaten);
+        d.measure_frames();
+        unsigned const lines = play_scene(
+            d, [&] { return !d.state().get_flag(rats) && d.prompt() == DIALOG_CLOSED; },
+            "the session did not end", out / "scenes" / ("practice-" + std::to_string(session)));
+        d.advance(0, 4800000);
+        unsigned const serial = d.serial();
+        d.advance(0, 3200000);
+        Game const after = d.state();
+        require(lines >= 3 && after.area == beaten.area && after.player.x == beaten.player.x &&
+                    after.player.y == beaten.player.y && !after.practice_timer &&
+                    d.serial() != serial,
+                "exploration did not go on where it was after the session");
+        report_frames("practice_cutscene", d);
+    }
+}
+
 static void verify_mirror_scenes(Device& d, fs::path const& out) {
     fs::create_directories(out / "scenes");
     constexpr TilePos GLASS = positions::AbandonedHouseMirror;
@@ -5656,6 +5684,13 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_mirror_scenes(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "practice") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_practice_scenes(d, out);
         return 0;
     }
     if(std::string(argv[6]) == "moon") {

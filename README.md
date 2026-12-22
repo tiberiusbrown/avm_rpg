@@ -548,10 +548,11 @@ removes the defeated creatures before exploration reappears. If Alden fell durin
 he comes round with 1 HP.
 
 A victory over a respawnable enemy starts or restarts a shared five-minute exploration
-countdown. Menus, dialog, battle and cutscenes pause it. When it expires, **The World
-Remembers** shows the magical impressions of defeated creatures returning. Permanent enemies
-stay defeated. Remembered creatures become eligible for ordinary offscreen admission. Both
-the countdown and defeat flags are saved. See the authoring examples in the
+countdown. Menus, dialog, battle, and cutscenes pause it. When it expires, one of **Malrec's
+practice sessions** plays: he tries for a dragon, gets something else, and the leftover magic
+spills into the burned marks around the countryside, bringing defeated creatures back. Press B
+twice to skip it. Permanent enemies stay defeated, and the others reappear out of view. Both
+the countdown and defeat flags are saved. Malrec's fall ends the sessions. See the authoring examples in the
 [NPC architecture guide](docs/essential_npcs.md#enemy-encounters).
 
 Defeat, whether in battle or by a map obstacle, shows **Game Over**, then
@@ -598,7 +599,7 @@ a narrow stone passage, and furnished rooms. See the
   It flies one cell per turn and marks a row before breathing fire. Move out of the
   marked row or take the risk of staying to attack. Every encounter deploys the
   living members of the current saved party against its authored enemy roster. The
-  [combat rules and enemy catalog](docs/game_logic.md#6-combat-encounters-and-the-world-remembers) specify the details.
+  [combat rules and enemy catalog](docs/game_logic.md#6-combat-encounters-and-malrecs-practice-sessions) specify the details.
 - Blocking battlefield tiles stop ground movement, ranged attacks, and forced displacement.
   Leap and Vault jump over terrain and units to an open landing. Glide follows a clear diagonal
   path. The [class catalog](docs/game_logic.md#52-battle-movement-classes) lists each geometry.

@@ -141,7 +141,7 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_EXPLORER_RETURN,   // South of the village, back from the ruin, as Nessa waits.
     DEBUG_START_EXPLORER_ENTRANCE, // By the way down to the sunken hall, with the quest taken.
     DEBUG_START_SUNKEN_HALL,       // Just inside the sunken hall.
-    DEBUG_START_WORLD_REMEMBERS,   // Near the defeated camp rats, five seconds before the reset.
+    DEBUG_START_PRACTICE,          // Near the defeated camp rats, five seconds before the reset.
     // Points in The Serpent of the Ford and The Briar Queen.
     DEBUG_START_FORD_OFFER,   // Beside Hamlin on the village bank, who has not yet asked.
     DEBUG_START_FORD_ROCK,    // On the causeway's rock facing the jammed rod, the trail followed:
@@ -215,7 +215,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_SEAL_CHAMBER;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_PRACTICE;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

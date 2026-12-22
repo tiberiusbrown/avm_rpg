@@ -26,6 +26,6 @@ struct FixtureGuardHooks : EnemyHooks {
 
 using FixtureEnemies = TypeList<
     EnemySpawn<sites::GROVE_WOLF, &BATTLE_GROVE_WOLVES, 17>,
-    EnemySpawn<sites::SCOUT, &BATTLE_MINE_SCOUTS, 17, ENEMY_CHASE, SPEED_FAST, 0, RESPAWN_REMEMBER>,
+    EnemySpawn<sites::SCOUT, &BATTLE_MINE_SCOUTS, 17, ENEMY_CHASE, SPEED_FAST, 0, RESPAWN_SUMMONED>,
     EnemySpawn<sites::GUARD, &BATTLE_VAULT_GUARDS, 25, ENEMY_ROUTE, SPEED_NORMAL, FIXTURE_PATROL,
                RESPAWN_NEVER, FixtureGuardHooks>>;

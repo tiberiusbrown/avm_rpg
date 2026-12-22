@@ -1677,6 +1677,35 @@ DIALOG_BEAT void rat();
 
 } // namespace opening
 
+namespace practice {
+
+DIALOG_BEAT void dragon_tonight();
+DIALOG_BEAT void dragon_week();
+DIALOG_BEAT void dragon_chalk();
+DIALOG_BEAT void dragon_page();
+DIALOG_BEAT void dragon_stand_back();
+DIALOG_BEAT void dragon_charm();
+DIALOG_BEAT void crate();
+DIALOG_BEAT void crate_rat();
+DIALOG_BEAT void slime();
+DIALOG_BEAT void slimes();
+DIALOG_BEAT void boulder();
+DIALOG_BEAT void boulder_rolls();
+DIALOG_BEAT void bell();
+DIALOG_BEAT void bell_louder();
+DIALOG_BEAT void skeletons();
+DIALOG_BEAT void skeletons_leave();
+DIALOG_BEAT void twin();
+DIALOG_BEAT void lightning();
+DIALOG_BEAT void bat();
+DIALOG_BEAT void bat_leaves();
+DIALOG_BEAT void leftover_magic();
+DIALOG_BEAT void leftover_landed();
+DIALOG_BEAT void leftover_countryside();
+DIALOG_BEAT void leftover_quantity();
+
+} // namespace practice
+
 namespace reader_of_marks {
 
 DIALOG_BEAT constexpr char const PROGMEM* title() {

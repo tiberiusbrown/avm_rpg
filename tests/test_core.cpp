@@ -115,7 +115,7 @@ static_assert(!unique_enemy_positions<OrdinaryWolf, ConfiguredWolf>());
 static_assert(unique_enemy_positions<OrdinaryWolf>());
 static_assert(OrdinaryWolf::definition.period == 2 && !OrdinaryWolf::definition.talkable);
 static_assert(OrdinaryWolf::definition.behavior == NPC_WANDER &&
-              OrdinaryWolf::definition.priority == 2 && OrdinaryWolf::respawn == RESPAWN_REMEMBER);
+              OrdinaryWolf::definition.priority == 2 && OrdinaryWolf::respawn == RESPAWN_SUMMONED);
 static_assert(ConfiguredWolf::definition.period == 1 && ConfiguredWolf::definition.priority == 7 &&
               ConfiguredWolf::definition.facing == EAST && ConfiguredWolf::respawn == RESPAWN_NEVER);
 static_assert(PATROL_AREA<FIXTURE_PATROL> == sites::GUARD.area);
@@ -131,7 +131,7 @@ struct ConditionalWolfHooks : EnemyHooks {
 };
 
 using ConditionalWolf = EnemySpawn<sites::GROVE_WOLF, &BATTLE_GROVE_WOLVES, 17, ENEMY_WANDER,
-                                   SPEED_NORMAL, 0, RESPAWN_REMEMBER, ConditionalWolfHooks>;
+                                   SPEED_NORMAL, 0, RESPAWN_SUMMONED, ConditionalWolfHooks>;
 struct CancelBattleHooks : EnemyHooks {
     static bool before_battle() {
         return false;
@@ -139,7 +139,7 @@ struct CancelBattleHooks : EnemyHooks {
 };
 
 using CancelingWolf = EnemySpawn<sites::GROVE_WOLF, &BATTLE_GROVE_WOLVES, 17, ENEMY_WANDER,
-                                 SPEED_NORMAL, 0, RESPAWN_REMEMBER, CancelBattleHooks>;
+                                 SPEED_NORMAL, 0, RESPAWN_SUMMONED, CancelBattleHooks>;
 using ConditionalCatalog = EnemyCatalog<std::index_sequence<0>, TypeList<ConditionalWolf>>;
 
 static void enter_enemy_site(TilePos site, uint8_t east) {
@@ -235,10 +235,10 @@ static void enemy_encounters() {
     CHECK(encounter_run() == PLAY_CONTINUE);
     CHECK(story_stub_battles() == 1 && story_stub_event(0).encounter == &BATTLE_GROVE_WOLVES);
     CHECK(game.get_flag(enemy_defeated_flag(WOLF)) && !npc_find(WOLF));
-    CHECK(game.remember_timer == REMEMBER_DELAY_FRAMES && save_valid());
+    CHECK(game.practice_timer == PRACTICE_DELAY_FRAMES && save_valid());
     for(uint8_t i = 0; i < 20; ++i)
-        CHECK(!remember_tick());
-    CHECK(game.remember_timer == REMEMBER_DELAY_FRAMES - 20);
+        CHECK(!practice_tick());
+    CHECK(game.practice_timer == PRACTICE_DELAY_FRAMES - 20);
 
     // Even ticks move a normal wanderer, odd ticks keep its position.
     game.clear_flag(enemy_defeated_flag(WOLF));
@@ -289,7 +289,7 @@ static void enemy_encounters() {
     CHECK(encounter_run() == PLAY_CONTINUE);
     CHECK(story_stub_battles() == 2 && story_stub_event(1).encounter == &BATTLE_MINE_SCOUTS);
     CHECK(game.get_flag(enemy_defeated_flag(SCOUT)) && !npc_find(SCOUT));
-    CHECK(game.remember_timer == REMEMBER_DELAY_FRAMES);
+    CHECK(game.practice_timer == PRACTICE_DELAY_FRAMES);
 
     enter_enemy_site(sites::GUARD, FOOT_WIDTH);
     auto* guard = npc_find(GUARD);
@@ -304,7 +304,7 @@ static void enemy_encounters() {
     enter_enemy_site(sites::GUARD, FOOT_WIDTH);
     guard = npc_find(GUARD);
     CHECK(guard && guard->behavior == NPC_ROUTE);
-    uint16_t timer = game.remember_timer;
+    uint16_t timer = game.practice_timer;
     uint16_t gold = game.gold;
     answer = false;
     unsigned before_questions = questions;
@@ -312,7 +312,7 @@ static void enemy_encounters() {
     story_stub_set_result(BATTLE_DEFEAT);
     CHECK(encounter_run() == PLAY_GAME_OVER);
     CHECK(!game.get_flag(enemy_defeated_flag(GUARD)) && game.gold == gold &&
-          game.remember_timer == timer);
+          game.practice_timer == timer);
     CHECK(story_stub_count() == 4 && story_stub_battles() == 3);
     CHECK(strstr(story_stub_event(2).text, "turns toward"));
     CHECK(story_stub_event(3).encounter == &BATTLE_VAULT_GUARDS);
@@ -327,32 +327,32 @@ static void enemy_encounters() {
     CHECK(story_stub_battles() == 4 && story_stub_count() == 7);
     CHECK(strstr(story_stub_event(6).text, "falls still"));
     CHECK(game.get_flag(enemy_defeated_flag(GUARD)) && !npc_find(GUARD));
-    CHECK(game.remember_timer == timer);
+    CHECK(game.practice_timer == timer);
 
     enter_enemy_site(sites::GROVE_WOLF, FOOT_WIDTH);
     CHECK(!npc_find(WOLF));
     game.set_flag(TEST_FLAG_C);
-    CHECK(save_restore() && game.remember_timer == timer);
+    CHECK(save_restore() && game.practice_timer == timer);
     update_visible_world(0, false);
     CHECK(!npc_find(WOLF));
     for(uint16_t i = 1; i < timer; ++i)
-        CHECK(!remember_tick());
-    CHECK(remember_tick() && game.remember_timer == 0);
-    CHECK(save_restore() && remember_tick()); // An event due at save remains due after load.
+        CHECK(!practice_tick());
+    CHECK(practice_tick() && game.practice_timer == 0);
+    CHECK(save_restore() && practice_tick()); // An event due at save remains due after load.
     update_visible_world(0, false);
-    remember_reset();
-    CHECK(!remember_tick() && game.get_flag(TEST_FLAG_C));
+    practice_reset();
+    CHECK(!practice_tick() && game.get_flag(TEST_FLAG_C));
     CHECK(!game.get_flag(enemy_defeated_flag(WOLF)) && !game.get_flag(enemy_defeated_flag(SCOUT)));
     CHECK(game.get_flag(enemy_defeated_flag(GUARD)));
     game_update(0);
     CHECK(!npc_find(WOLF)); // A cleared flag cannot cast into the protected camera.
     enter_enemy_site(sites::GROVE_WOLF, FOOT_WIDTH);
     CHECK(npc_find(WOLF));
-    game.remember_timer = REMEMBER_DELAY_FRAMES + 1;
+    game.practice_timer = PRACTICE_DELAY_FRAMES + 1;
     CHECK(!save_valid());
-    game.remember_timer = 1;
+    game.practice_timer = 1;
     CHECK(!save_valid()); // A positive countdown requires a defeated respawnable enemy.
-    game.remember_timer = 0;
+    game.practice_timer = 0;
     CHECK(save_valid());
     if constexpr(ENEMY_SPAWN_COUNT < ENEMY_DEFEAT_CAPACITY) {
         FLAG unused = enemy_defeated_flag_at(ENEMY_SPAWN_COUNT);

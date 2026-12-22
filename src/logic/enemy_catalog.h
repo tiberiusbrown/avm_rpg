@@ -37,7 +37,7 @@ static_assert(CatalogFor<typename Join<VillageEnemies, SouthRoadEnemies>::type>:
 static_assert(AuthoredEnemies::positions[CAMP_RATS_SPAWN].area == positions::CampRats.area &&
                   AuthoredEnemies::positions[CAMP_RATS_SPAWN].x == positions::CampRats.x &&
                   AuthoredEnemies::positions[CAMP_RATS_SPAWN].y == positions::CampRats.y &&
-                  AuthoredEnemies::remembers[CAMP_RATS_SPAWN],
+                  AuthoredEnemies::resummoned[CAMP_RATS_SPAWN],
               "the camp rats' respawnable catalog place");
 static_assert(AuthoredEnemies::positions[SUNKEN_SPIDER_WEST_SPAWN].area == AREA_SUNKEN_HALL &&
                   AuthoredEnemies::positions[SUNKEN_SPIDER_EAST_SPAWN].area == AREA_SUNKEN_HALL,
@@ -45,7 +45,7 @@ static_assert(AuthoredEnemies::positions[SUNKEN_SPIDER_WEST_SPAWN].area == AREA_
 static_assert(AuthoredEnemies::positions[RUIN_SLIME_SPAWN].area == positions::RuinsMark.area &&
                   AuthoredEnemies::positions[RUIN_SLIME_SPAWN].x == positions::RuinsMark.x &&
                   AuthoredEnemies::positions[RUIN_SLIME_SPAWN].y == positions::RuinsMark.y &&
-                  !AuthoredEnemies::remembers[RUIN_SLIME_SPAWN],
+                  !AuthoredEnemies::resummoned[RUIN_SLIME_SPAWN],
               "the ruin slime's catalog place");
 static_assert(AuthoredEnemies::positions[CELLAR_SLIME_SPAWN].area == positions::MalrecCellarSlime.area &&
                   AuthoredEnemies::positions[CELLAR_SLIME_SPAWN].x == positions::MalrecCellarSlime.x &&
@@ -72,63 +72,63 @@ static_assert(AuthoredEnemies::positions[BARN_LANE_SPAWN].x == positions::BarnLa
               AuthoredEnemies::positions[CROSSING_WAVE_SPAWN].y == positions::CrossingWave.y &&
               AuthoredEnemies::positions[GIANT_SPAWN].y == positions::CrossingGiant.y);
 static_assert(AuthoredEnemies::positions[KING_SLIME_SPAWN].area == AREA_SEAL_CHAMBER &&
-                  !AuthoredEnemies::remembers[KING_SLIME_SPAWN],
+                  !AuthoredEnemies::resummoned[KING_SLIME_SPAWN],
               "King Slime guards the key to Venlor");
 static_assert(AuthoredEnemies::positions[CHAINS_SPAWN].area == AREA_SOUTHERN_MINE &&
                   AuthoredEnemies::positions[CHAINS_SPAWN].x == positions::ChainsCell.x &&
                   AuthoredEnemies::positions[CHAINS_SPAWN].y == positions::ChainsCell.y &&
-                  !AuthoredEnemies::remembers[CHAINS_SPAWN],
+                  !AuthoredEnemies::resummoned[CHAINS_SPAWN],
               "the goblins below the quarry lift's catalog place");
 static_assert(AuthoredEnemies::positions[MOON_SPAWN].area == positions::MoonWagon.area &&
                   AuthoredEnemies::positions[MOON_SPAWN].x == positions::MoonWagon.x &&
                   AuthoredEnemies::positions[MOON_SPAWN].y == positions::MoonWagon.y &&
-                  !AuthoredEnemies::remembers[MOON_SPAWN],
+                  !AuthoredEnemies::resummoned[MOON_SPAWN],
               "the wolves at the trader's wagon's catalog place");
 static_assert(AuthoredEnemies::positions[FORD_SPAWN].area == positions::FordCoil.area &&
                   AuthoredEnemies::positions[FORD_SPAWN].x == positions::FordCoil.x &&
                   AuthoredEnemies::positions[FORD_SPAWN].y == positions::FordCoil.y &&
-                  !AuthoredEnemies::remembers[FORD_SPAWN],
+                  !AuthoredEnemies::resummoned[FORD_SPAWN],
               "the snake and slime at the ferryman's rock's catalog place");
 static_assert(AuthoredEnemies::positions[BRIAR_SPAWN].area == positions::OrchardHeart.area &&
                   AuthoredEnemies::positions[BRIAR_SPAWN].x == positions::OrchardHeart.x &&
                   AuthoredEnemies::positions[BRIAR_SPAWN].y == positions::OrchardHeart.y &&
-                  !AuthoredEnemies::remembers[BRIAR_SPAWN],
+                  !AuthoredEnemies::resummoned[BRIAR_SPAWN],
               "the spider and mushrooms in the orchard's catalog place");
 static_assert(AuthoredEnemies::positions[BELL_SPAWN].area == positions::BellGuard.area &&
                   AuthoredEnemies::positions[BELL_SPAWN].x == positions::BellGuard.x &&
                   AuthoredEnemies::positions[BELL_SPAWN].y == positions::BellGuard.y &&
-                  !AuthoredEnemies::remembers[BELL_SPAWN],
+                  !AuthoredEnemies::resummoned[BELL_SPAWN],
               "the knight's honor guard's catalog place");
 static_assert(AuthoredEnemies::positions[GARDEN_SPAWN].area == positions::GardenGhost.area &&
                   AuthoredEnemies::positions[GARDEN_SPAWN].x == positions::GardenGhost.x &&
                   AuthoredEnemies::positions[GARDEN_SPAWN].y == positions::GardenGhost.y &&
-                  !AuthoredEnemies::remembers[GARDEN_SPAWN],
+                  !AuthoredEnemies::resummoned[GARDEN_SPAWN],
               "the ghost and slime on the old garden path's catalog place");
 static_assert(AuthoredEnemies::positions[KNIGHT_SPAWN].area == positions::ArmorStand.area &&
                   AuthoredEnemies::positions[KNIGHT_SPAWN].x == positions::ArmorStand.x &&
                   AuthoredEnemies::positions[KNIGHT_SPAWN].y == positions::ArmorStand.y &&
-                  !AuthoredEnemies::remembers[KNIGHT_SPAWN],
+                  !AuthoredEnemies::resummoned[KNIGHT_SPAWN],
               "the armor's bout's catalog place");
 static_assert(AuthoredEnemies::positions[HOUR_SPAWN].area == positions::CorinBench.area &&
                   AuthoredEnemies::positions[HOUR_SPAWN].x == positions::CorinBench.x &&
                   AuthoredEnemies::positions[HOUR_SPAWN].y == positions::CorinBench.y &&
-                  !AuthoredEnemies::remembers[HOUR_SPAWN],
+                  !AuthoredEnemies::resummoned[HOUR_SPAWN],
               "the imp and its cousin's catalog place");
 static_assert(AuthoredEnemies::positions[SHIP_SPAWN].area == positions::ShipSite.area &&
                   AuthoredEnemies::positions[SHIP_SPAWN].x == positions::ShipSite.x &&
                   AuthoredEnemies::positions[SHIP_SPAWN].y == positions::ShipSite.y &&
-                  !AuthoredEnemies::remembers[SHIP_SPAWN],
+                  !AuthoredEnemies::resummoned[SHIP_SPAWN],
               "the ghost crew's catalog place");
 static_assert(AuthoredEnemies::positions[FAMILIAR_SPAWN].area == positions::RatHall.area &&
                   AuthoredEnemies::positions[FAMILIAR_SPAWN].x == positions::RatHall.x &&
                   AuthoredEnemies::positions[FAMILIAR_SPAWN].y == positions::RatHall.y &&
-                  !AuthoredEnemies::remembers[FAMILIAR_SPAWN],
+                  !AuthoredEnemies::resummoned[FAMILIAR_SPAWN],
               "the familiar and its rats' catalog place");
 static_assert(AuthoredEnemies::count == SEAL_SLIME_SPAWN + 1 &&
                   AuthoredEnemies::positions[ENEMY_WILD_FIRST].area == AREA_OUTDOOR,
               "the wilderness's creatures follow the familiar's fight, one defeat bit each");
 static_assert(AuthoredEnemies::positions[SEAL_SLIME_SPAWN].area == AREA_SEAL_CHAMBER &&
-                  !AuthoredEnemies::remembers[SEAL_SLIME_SPAWN],
+                  !AuthoredEnemies::resummoned[SEAL_SLIME_SPAWN],
               "the chamber slimes' catalog place");
 static_assert(AuthoredEnemies::positions[ITEM_TRIAL_SPAWN].area ==
                       positions::SouthBankGargoyles.area &&
@@ -137,7 +137,7 @@ static_assert(AuthoredEnemies::positions[ITEM_TRIAL_SPAWN].area ==
                   AuthoredEnemies::positions[ITEM_TRIAL_SPAWN].y == positions::SouthBankGargoyles.y,
               "the item trials' band of creatures");
 static_assert(AuthoredEnemies::positions[VOSS_DUEL_SPAWN].area == AREA_STONEHAVEN_INTERIORS &&
-                  !AuthoredEnemies::remembers[VOSS_DUEL_SPAWN],
+                  !AuthoredEnemies::resummoned[VOSS_DUEL_SPAWN],
               "the veteran's duel's catalog place");
 #endif
 

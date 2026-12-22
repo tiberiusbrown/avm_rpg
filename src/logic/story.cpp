@@ -244,6 +244,11 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
 RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
     if(scene == CUTSCENE_OPENING)
         return;
+    if(scene == CUTSCENE_PRACTICE) {
+        // No story scene, so one that is waiting stays pending. A skipped session still summons.
+        practice_reset();
+        return;
+    }
     game.clear_flag(FLAG_CUTSCENE_PENDING);
     if(scene == CUTSCENE_RAT_RAMPAGE)
         game.set_flag(FLAG_RAT_SIGHTED);

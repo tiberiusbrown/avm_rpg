@@ -311,6 +311,6 @@ room or quest state.
 - Compare combinations on short and long runs. Check defensive items against low-damage enemies,
   engagement bonuses against groups, and recovery equipment across consecutive fights. A 1-HP
   move, a first-hit shield, and a lethal hit followed by displacement need explicit outcomes.
-- Keep unique rewards tied to their one-time chest, quest, or encounter state across The World
-  Remembers. Equipment ownership shares a packed flag layout with other saved facts. Check flag
+- Keep unique rewards tied to their one-time chest, quest, or encounter state across Malrec's
+  practice sessions. Equipment ownership shares a packed flag layout with other saved facts. Check flag
   allocation and save compatibility when selecting items to implement.

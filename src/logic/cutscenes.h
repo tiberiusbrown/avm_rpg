@@ -89,4 +89,8 @@ bool cutscene_familiar_escape();
 bool cutscene_familiar_nest();
 bool cutscene_familiar_after();
 
+// Malrec's practice sessions (game logic 6.4): he tries for a dragon, something else happens, and
+// the rest of the spell brings the beaten creatures back around the burned marks outdoors.
+bool cutscene_practice();
+
 #endif

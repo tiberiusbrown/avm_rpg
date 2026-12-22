@@ -162,17 +162,18 @@ using SouthRoadEnemies =
              EnemySpawn<positions::TowerBat, &BATTLE_WATCHTOWER, 18, ENEMY_WANDER, SPEED_NORMAL, 0,
                         RESPAWN_NEVER, TowerHooks, TOWER_SETTINGS>,
              EnemySpawn<positions::RoadSnake, &BATTLE_ROAD_SNAKE, 21, ENEMY_WANDER, SPEED_NORMAL, 0,
-                        RESPAWN_REMEMBER, RoadHooks, ROAD_WANDER_SETTINGS>,
+                        RESPAWN_SUMMONED, RoadHooks, ROAD_WANDER_SETTINGS>,
              EnemySpawn<positions::RoadSlime, &BATTLE_ROAD_SLIME, 22, ENEMY_WANDER, SPEED_NORMAL, 0,
-                        RESPAWN_REMEMBER, RoadHooks, ROAD_WANDER_SETTINGS>,
+                        RESPAWN_SUMMONED, RoadHooks, ROAD_WANDER_SETTINGS>,
              EnemySpawn<positions::RoadSpider, &BATTLE_ROAD_SPIDER, 19, ENEMY_CHASE, SPEED_NORMAL,
-                        0, RESPAWN_REMEMBER, RoadHooks, ROAD_HUNTER_SETTINGS>,
+                        0, RESPAWN_SUMMONED, RoadHooks, ROAD_HUNTER_SETTINGS>,
              EnemySpawn<positions::RoadWolf, &BATTLE_ROAD_WOLF, 17, ENEMY_CHASE, SPEED_NORMAL, 0,
-                        RESPAWN_REMEMBER, RoadHooks, ROAD_HUNTER_SETTINGS>>;
+                        RESPAWN_SUMMONED, RoadHooks, ROAD_HUNTER_SETTINGS>>;
 
 template <TilePos POS, BattleEncounter const PROGMEM* BATTLE, uint8_t ROW, typename Hooks,
           ENEMY_BEHAVIOR MODE = ENEMY_WANDER>
-using WildernessSpawn = EnemySpawn<POS, BATTLE, ROW, MODE, SPEED_NORMAL, 0, RESPAWN_REMEMBER, Hooks>;
+using WildernessSpawn =
+    EnemySpawn<POS, BATTLE, ROW, MODE, SPEED_NORMAL, 0, RESPAWN_SUMMONED, Hooks>;
 
 // Most encounters between the bridge and the landslide are small wildlife groups.
 inline constexpr uint8_t CAMP_RATS_SPAWN = 12;

@@ -432,7 +432,7 @@ struct Game {
     Actor player;
     uint16_t rng, gold, ticks;
     WorldFlags flags;
-    uint16_t remember_timer;
+    uint16_t practice_timer;
     uint8_t area, level;
     Party party;
     Supplies supplies;
@@ -614,7 +614,8 @@ enum CUTSCENE : uint8_t {
     CUTSCENE_CROSSING_AFTER,
     CUTSCENE_FAMILIAR_ESCAPE, // Malrec's rat sneezes and bolts from his place of custody.
     CUTSCENE_FAMILIAR_NEST,   // The rat calls two giant rats in Eliza's bedroom.
-    CUTSCENE_FAMILIAR_AFTER   // The rat falls asleep on its nest.
+    CUTSCENE_FAMILIAR_AFTER,  // The rat falls asleep on its nest.
+    CUTSCENE_PRACTICE         // Malrec practices, and the creatures that were beaten return.
 };
 // The cutscene that must play before exploration goes on, or CUTSCENE_NONE. It is asked after a
 // title screen or a load, while the screen is black, and after each exploration frame.

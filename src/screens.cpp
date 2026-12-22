@@ -1,4 +1,3 @@
-#include "cutscene.h"
 #include "encounter.h"
 #include "hazard.h"
 #ifdef RPG_ENABLE_DEBUG_START
@@ -756,51 +755,6 @@ void show_quest_updates() {
         show_quest_level_ups(notice);
 }
 
-static RPG_NOINLINE void world_remembers() {
-    constexpr uint8_t MESSAGE_FRAME = 70;
-    fade_world_out();
-    avm_audio_pause();
-    avm_audio_stop_sfx();
-    avm_set_sprite(ACTOR_SPRITES);
-    for(uint8_t frame = 0; frame <= MESSAGE_FRAME; ++frame) {
-        input_wait_frame();
-        avm_draw_filled_rect_black(0, 0, 128, 64);
-        for(uint8_t echo = 0; echo < 3; ++echo) {
-            if(frame == MESSAGE_FRAME || ((frame + echo * 7) & 15) < (frame >> 3)) {
-                Actor impression{0, 0, SOUTH, 0};
-                uint8_t drift = frame == MESSAGE_FRAME ? 0 : ((frame + echo * 9) & 15) / 4;
-                avm_draw_plus_mask(24 + echo * 32, 20 - drift,
-                                   actor_frame(impression, echo == 1 ? 25 : 17, 0));
-            }
-        }
-        if(frame == MESSAGE_FRAME) {
-            sfx_play(SFX_ORB_LIGHT);
-            auto message = F("The world remembers.");
-            avm_draw_text((128 - avm_text_width(message)) / 2, 50, message);
-            cutscene_draw_prompt(0);
-        }
-        avm_display(false);
-    }
-
-    input_sync();
-    uint8_t blink = 0, prompt_frame = 0;
-    for(;;) {
-        input_wait_frame();
-        if(input_pressed() & BTN_A)
-            break;
-        if(++blink == PROMPT_BLINK_FRAMES) {
-            blink = 0;
-            prompt_frame ^= 1;
-            cutscene_draw_prompt(prompt_frame);
-            avm_display(false);
-        }
-    }
-    fade_to_black();
-    remember_reset();
-    avm_audio_resume();
-    fade_world_in();
-}
-
 // The defeated traveler blinks this many times, DEFEAT_BLINK_FRAMES shown and then hidden, and
 // stays gone until the sequence ends: 1.8 seconds in all.
 static constexpr uint8_t DEFEAT_BLINK_FRAMES = 6, DEFEAT_BLINKS = 5, DEFEAT_FRAMES = 90;
@@ -948,12 +902,14 @@ __attribute__((noinline)) PLAY_EXIT explore() {
             environment_defeat();
             return PLAY_GAME_OVER;
         }
-        bool remember = remember_tick();
+        bool practice = practice_tick();
         RPG_QA_MARK(rpg_frame_end());
         if(PLAY_EXIT exit = encounter_run(); exit != PLAY_CONTINUE)
             return exit;
-        if(remember && !game.remember_timer)
-            world_remembers();
+        // Malrec practices once the countdown is over, but not while the traveler stands in the
+        // chamber where he does it.
+        if(practice && !game.practice_timer && game.area != AREA_RITUAL)
+            play_cutscene_from_exploration(CUTSCENE_PRACTICE);
         if(PLAY_EXIT exit = play_due_scenes(); exit != PLAY_CONTINUE)
             return exit;
     }

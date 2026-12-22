@@ -45,6 +45,7 @@ CASES = [
     ("rpg_qa", "", "wilderness"),  # The creatures of the wild in view of the whole party.
     ("rpg_qa", "", "gatehouse"),  # The Black Knight, The Stolen Hour and The Ghost Ship: scenes, fights, farewells.
     ("rpg_qa", "", "isolde"),  # Isolde's offer, her place in the party and her words in the hall.
+    ("rpg_qa", "", "practice"),  # Malrec's practice sessions: their mishaps and mark cuts.
     ("rpg_qa", "", "boot"),  # Title, audio and every frame of the opening.
     ("rpg_qa", "", "gate"),  # The longest exploration frames.
     ("rpg_qa", "", "smoke"),  # Input, menus, save and restart.

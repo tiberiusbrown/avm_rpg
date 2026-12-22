@@ -390,7 +390,7 @@ RPG_NOINLINE static void draw_scene(uint8_t covered) {
 }
 
 // The A button where dialog shows it, ringed in black over the scene.
-RPG_NOINLINE void cutscene_draw_prompt(uint8_t sprite_frame) {
+RPG_NOINLINE static void draw_prompt(uint8_t sprite_frame) {
     constexpr uint8_t X = CUTSCENE_VIEW_WIDTH - PROMPT_SIZE - 2;
     constexpr uint8_t Y = CUTSCENE_VIEW_HEIGHT - PROMPT_SIZE - 2;
     avm_draw_filled_rect_black(X - 1, Y - 1, PROMPT_SIZE + 2, PROMPT_SIZE + 2);
@@ -427,7 +427,7 @@ RPG_NOINLINE static bool run_frame(uint8_t fade) {
     ++game.ticks;
     draw_scene(0);
     if(stage.prompt)
-        cutscene_draw_prompt(stage_prompt_frame(stage));
+        draw_prompt(stage_prompt_frame(stage));
     draw_fade(fade);
     if(skip_prompt && fade < FADE_STEPS)
         render_cutscene_skip();
@@ -661,6 +661,9 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
             break;
         case CUTSCENE_FAMILIAR_AFTER:
             finished = cutscene_familiar_after();
+            break;
+        case CUTSCENE_PRACTICE:
+            finished = cutscene_practice();
             break;
         default:
             break;

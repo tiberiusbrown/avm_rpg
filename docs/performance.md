@@ -1519,8 +1519,8 @@ QA (from 856), and the complete stack bound is still 256 bytes in both.
 The first build failed the device suite twice. The load of a save scans every spawn that the world
 remembers (`defeated_respawnable`, one `get_flag` call of about 1,400 cycles each), and 51 more
 spawns pushed the load frame to 655,078 and 707,637 cycles, past the 640,000 that a marked
-transition may take. The wilderness's defeat bits are one run, so that scan and The World
-Remembers's reset now read and clear them sixteen at a time (`read_bits`, `write_bits`), and the load
+transition may take. The wilderness's defeat bits are one run, so that scan and the
+respawn reset (now Malrec's practice) now read and clear them sixteen at a time (`read_bits`, `write_bits`), and the load
 is back inside the limit. The second failure was an exploration frame of 324,088 cycles on the
 headland path with three companions, where a patrol, a hunter and a wanderer share the view. Moving
 `HeadlandRoadGhost` east (to (111, 44)) cleared it. The worst device frame is still the knight's

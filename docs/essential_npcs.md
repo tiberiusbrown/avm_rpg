@@ -343,7 +343,7 @@ using VillageEnemies = TypeList<
 
 With default settings (`EnemySpawn<positions::Nest, &BATTLE, 16>`), an entry wanders up to one
 tile on each axis, faces south initially, pauses and walks for 48 frames plus jitter, moves
-every second frame, uses priority 2 and respawns at The World Remembers. Enemies are non-talkable and use the same eight slots, terrain checks and admission
+every second frame, uses priority 2 and respawns at Malrec's next practice session. Enemies are non-talkable and use the same eight slots, terrain checks and admission
 priority as friendly actors.
 
 `src/logic/enemy_catalog.h` joins the area lists and derives `ENEMY_SPAWN_COUNT` at compile
@@ -420,10 +420,10 @@ actorless spawn that his conversation starts with `encounter_contact`, and its `
 always false so that nothing admits it on its own.
 
 The shared countdown starts at 15,000 exploration frames after each respawnable victory.
-At zero, the next safe exploration frame plays The World Remembers. The reset clears only
-defeats marked `RESPAWN_REMEMBER` and leaves re-admission to the normal chunk stage.
+At zero, the next safe exploration frame plays Malrec's practice session. It clears only
+defeats marked `RESPAWN_SUMMONED` and leaves re-admission to the normal chunk stage.
 `RESPAWN_NEVER` flags survive. Once Malrec has fallen (`FLAG_MALREC_BEATEN`) the countdown never
-starts and a saved one is cleared on load, so the reset never runs and the defeats stay.
+starts and a saved one is cleared on load, so no session plays and the defeats stay.
 The countdown adds two saved bytes, with defeated flags
 using one bit per authored spawn within the reserved range. The live actor remains 22 bytes and the pool remains 180 bytes.
 

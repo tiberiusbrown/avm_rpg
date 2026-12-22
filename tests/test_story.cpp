@@ -980,9 +980,9 @@ static void stone_guardian() {
     }
     CHECK(game.player.y > positions::LandslideSouth.y * TILE);
 
-    // The fall is permanent: a load, the world's remembering and another approach bring nothing back.
+    // The fall is permanent: a load, Malrec's practice and another approach bring nothing back.
     reload();
-    remember_reset();
+    practice_reset();
     CHECK(stone_guardian_fallen());
     stand(north, SOUTH);
     frame();
@@ -1006,7 +1006,7 @@ static void wilderness_encounters() {
     story_stub_reset(BATTLE_VICTORY);
     fight_beside(beside_camp, &BATTLE_CAMP_RATS);
     CHECK(game.get_flag(rats_defeated) && !npc_find(enemy_id(CAMP_RATS_SPAWN)));
-    CHECK(game.remember_timer == REMEMBER_DELAY_FRAMES);
+    CHECK(game.practice_timer == PRACTICE_DELAY_FRAMES);
     CHECK(npc_location(enemy_id(QUARRY_BEETLES)) == NO_LOCATION);
 
     game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
@@ -1016,9 +1016,9 @@ static void wilderness_encounters() {
     CHECK(game.get_flag(rats_defeated) && game.get_flag(beetles_defeated));
     CHECK(npc_location(enemy_id(QUARRY_BEETLES)) == NO_LOCATION);
 
-    game.remember_timer = 1;
-    CHECK(remember_tick());
-    remember_reset();
+    game.practice_timer = 1;
+    CHECK(practice_tick());
+    practice_reset();
     CHECK(!game.get_flag(rats_defeated) && !game.get_flag(beetles_defeated));
     CHECK(stone_guardian_fallen() && game.get_flag(FLAG_RAT_DEFEATED));
     stand(beside_quarry);
@@ -1029,7 +1029,7 @@ static void wilderness_encounters() {
 
 // The creatures of the wild (src/logic/wilderness.h) stay hidden until the traveler may cross the
 // river, and those southwest of the landslide until the guardian has fallen. The toll guard holds
-// the bridge to Venlor and stays beaten; the others return at The World Remembers.
+// the bridge to Venlor and stays beaten; the others return when Malrec practices.
 static void wilderness() {
     using namespace positions;
     constexpr unsigned first = ENEMY_WILD_FIRST, count = ENEMY_DEFEAT_WILD_COUNT;
@@ -1039,9 +1039,9 @@ static void wilderness() {
     constexpr FLAG toll_beaten = enemy_defeated_flag_at(first);
     constexpr FLAG ghosts_beaten = enemy_defeated_flag_at(first + 3);
     static_assert(AuthoredEnemies::positions[first].x == TollBridgeGuard.x &&
-                  !AuthoredEnemies::remembers[first]);
+                  !AuthoredEnemies::resummoned[first]);
     static_assert(AuthoredEnemies::positions[first + 3].x == NorthShoreGhosts.x &&
-                  AuthoredEnemies::remembers[first + 3]);
+                  AuthoredEnemies::resummoned[first + 3]);
     static_assert(AuthoredEnemies::positions[first + 1].x == VenlorRoadPatrol.x);
 
     // Every creature has a bit of its own, which no other creature shares.
@@ -1071,19 +1071,19 @@ static void wilderness() {
     story_stub_reset(BATTLE_VICTORY);
     fight_beside({AREA_OUTDOOR, (uint8_t)(TollBridgeGuard.x - 1), TollBridgeGuard.y},
                  &BATTLE_TOLL_BRIDGE_GUARD);
-    CHECK(game.get_flag(toll_beaten) && !game.remember_timer);
+    CHECK(game.get_flag(toll_beaten) && !game.practice_timer);
     CHECK(npc_location(enemy_id(first)) == NO_LOCATION);
 
-    // A patrol walks out from its site, and a wanderer beaten comes back after the world remembers.
+    // A patrol walks out from its site, and a wanderer beaten comes back after Malrec practices.
     fight_beside({AREA_OUTDOOR, (uint8_t)(NorthShoreGhosts.x + 1), NorthShoreGhosts.y},
                  &BATTLE_NORTH_SHORE_GHOSTS);
-    CHECK(game.get_flag(ghosts_beaten) && game.remember_timer == REMEMBER_DELAY_FRAMES);
+    CHECK(game.get_flag(ghosts_beaten) && game.practice_timer == PRACTICE_DELAY_FRAMES);
     CHECK(save_valid());
     reload();
     CHECK(game.get_flag(toll_beaten) && game.get_flag(ghosts_beaten));
-    game.remember_timer = 1;
-    CHECK(remember_tick());
-    remember_reset();
+    game.practice_timer = 1;
+    CHECK(practice_tick());
+    practice_reset();
     CHECK(game.get_flag(toll_beaten) && !game.get_flag(ghosts_beaten));
     CHECK(npc_location(enemy_id(first)) == NO_LOCATION);
     CHECK(npc_location(enemy_id(first + 3)) == NorthShoreGhosts);
@@ -1096,30 +1096,34 @@ static void wilderness() {
         CHECK(npc_location(enemy_id(i)) == NO_LOCATION);
 }
 
-static void world_remembers_debug_start() {
+static void practice_debug_start() {
     constexpr NPC_ID rats = enemy_id(CAMP_RATS_SPAWN);
     story_stub_reset(BATTLE_VICTORY);
     line_count = 0;
-    debug_start_alone(DEBUG_START_WORLD_REMEMBERS);
+    debug_start_alone(DEBUG_START_PRACTICE);
     update_visible_world(0, false);
     CHECK(save_valid() && story_cutscene_due() == CUTSCENE_NONE);
     CHECK(game.area == AREA_OUTDOOR && player_terrain_clear(game.player.x, game.player.y));
-    CHECK(game.remember_timer == 250 && npc_location(rats) == NO_LOCATION);
+    CHECK(game.practice_timer == 250 && npc_location(rats) == NO_LOCATION);
     for(unsigned i = 0; i < 250; ++i) {
         frame();
-        CHECK(remember_tick() == (i == 249));
+        CHECK(practice_tick() == (i == 249));
         CHECK(encounter_run() == PLAY_CONTINUE);
     }
     CHECK(!line_count && !story_stub_battles());
-    remember_reset();
+    // Malrec's session is no story scene: once it has played, a story scene that waits still does.
+    game.set_flag(FLAG_CUTSCENE_PENDING);
+    story_cutscene_played(CUTSCENE_PRACTICE);
+    CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && !game.practice_timer && !practice_tick());
+    game.clear_flag(FLAG_CUTSCENE_PENDING);
     frame();
     CHECK(npc_find(rats) && npc_location(rats) == positions::CampRats);
     CHECK(game.get_flag(FLAG_RAT_DEFEATED));
 }
 
-// Malrec's fall ends the world's remembering: a countdown that runs stops, one found in a save
+// Malrec's fall ends his practice sessions: a countdown that runs stops, one found in a save
 // stops on load, and no later victory starts another, so the dead stay down.
-static void malrec_ends_remembering() {
+static void malrec_ends_practice() {
     constexpr FLAG rats = enemy_defeated_flag_at(CAMP_RATS_SPAWN);
     constexpr FLAG beetles = enemy_defeated_flag_at(18);
     constexpr TilePos quarry = positions::QuarryBeetles;
@@ -1127,31 +1131,31 @@ static void malrec_ends_remembering() {
 
     story_stub_reset(BATTLE_VICTORY);
     debug_start_alone(DEBUG_START_CIRCLE);
-    CHECK(game.get_flag(FLAG_MALREC_BEATEN) && !game.remember_timer);
+    CHECK(game.get_flag(FLAG_MALREC_BEATEN) && !game.practice_timer);
 
     // A countdown found with a save made after the wizard fell is cancelled when it loads.
     game.set_flag(rats);
-    game.remember_timer = 250;
+    game.practice_timer = 250;
     reload();
-    CHECK(!game.remember_timer && game.get_flag(rats));
+    CHECK(!game.practice_timer && game.get_flag(rats));
     for(unsigned i = 0; i < 300; ++i)
-        CHECK(!remember_tick());
+        CHECK(!practice_tick());
 
     // Wilderness creatures beaten afterward start no countdown, and none is due on a later load.
     game.set_flag(FLAG_STONE_GUARDIAN_DEFEATED);
     fight_beside(beside_quarry, &BATTLE_QUARRY_BEETLES);
-    CHECK(game.get_flag(beetles) && !game.remember_timer);
+    CHECK(game.get_flag(beetles) && !game.practice_timer);
     reload();
     for(unsigned i = 0; i < 300; ++i)
-        CHECK(!remember_tick());
-    CHECK(game.get_flag(rats) && game.get_flag(beetles) && !game.remember_timer);
+        CHECK(!practice_tick());
+    CHECK(game.get_flag(rats) && game.get_flag(beetles) && !game.practice_timer);
 
     // Before the wizard falls, the same victory starts the countdown.
     game.clear_flag(FLAG_MALREC_BEATEN);
     game.clear_flag(beetles);
     fight_beside(beside_quarry, &BATTLE_QUARRY_BEETLES);
-    CHECK(game.remember_timer == REMEMBER_DELAY_FRAMES);
-    remember_reset();
+    CHECK(game.practice_timer == PRACTICE_DELAY_FRAMES);
+    practice_reset();
 }
 
 // Nothing of the first of Bram's quests shows before it starts; its creatures fight as one group,
@@ -5010,7 +5014,7 @@ static void wizards_familiar() {
 
             // The world's reset leaves the rat where the traveler put it.
             stand(beside(ElizaAtAlden, -1, 0), EAST);
-            remember_reset();
+            practice_reset();
             reload();
             CHECK(game.get_flag(FLAG_FAMILIAR_CLEAR) && quest_status(QUEST_FAMILIAR) == QUEST_COMPLETED);
         }
@@ -5171,7 +5175,7 @@ static void homecoming() {
                 shop_requested = 0;
                 apothecary_serve();
                 CHECK(shop_requested & SHOP_STOCK_FORTIFYING);
-                remember_reset();
+                practice_reset();
                 reload();
                 CHECK(game.get_flag(FLAG_PIE) && save_valid());
             }
@@ -6757,8 +6761,8 @@ static void serpent_of_the_ford() {
     press_from(shore, SOUTH);
     CHECK(!line_count);
     CHECK(!game.get_flag(FLAG_BRIAR_CLEAR) && !npc_find(enemy_id(FORD_SPAWN)));
-    // The world does not remember the fight: no creature returns while the story goes on.
-    CHECK(game.remember_timer == 0);
+    // The fight starts no practice session: no creature returns while the story goes on.
+    CHECK(game.practice_timer == 0);
     reload();
     CHECK(game.get_flag(FLAG_FORD_CLEAR) && !encounter_pending());
 
@@ -6885,7 +6889,7 @@ static void briar_queen() {
     CHECK(quest_status(QUEST_BRIAR_QUEEN) == QUEST_ACTIVE &&
           quest_selected() == QUEST_NONE && game.get_flag(FLAG_BRIAR_STARTED) &&
           !game.get_flag(FLAG_BRIAR_REPORTED));
-    CHECK(game.remember_timer == 0 && save_valid());
+    CHECK(game.practice_timer == 0 && save_valid());
     CHECK(!strcmp(quest_objective(QUEST_BRIAR_QUEEN), dialog::briar_queen::objective_report()));
     reload();
     CHECK(game.get_flag(FLAG_BRIAR_CLEAR) && at_site(NPC_TESSA, TessaPost));
@@ -7163,7 +7167,7 @@ static void bell_of_the_dead() {
         CHECK(quest_status(QUEST_BELL_DEAD) == QUEST_ACTIVE &&
               quest_selected() == QUEST_BELL_DEAD && game.get_flag(FLAG_BELL_STARTED) &&
               !game.get_flag(FLAG_BELL_REPORTED));
-        CHECK(game.remember_timer == 0 && save_valid());
+        CHECK(game.practice_timer == 0 && save_valid());
         CHECK(!strcmp(quest_objective(QUEST_BELL_DEAD),
                       dialog::bell_of_the_dead::objective_report()));
         CHECK(quest_map_marker(AREA_ABBEY_INTERIORS, marker) && marker == CuthbertInfirmary);
@@ -7656,7 +7660,7 @@ static void after_the_pie() {
 
     // The reset, which no victory starts after Malrec's fall, clears the wilderness and nothing
     // that these quests settled.
-    remember_reset();
+    practice_reset();
     frame();
     for(FLAG flag : {FLAG_CHAINS_CLEAR, FLAG_CHAINS_REPORTED, FLAG_MIRROR_SOLVED,
                      FLAG_MIRROR_REPORTED, FLAG_MOON_CLEAR, FLAG_MOON_REPORTED, FLAG_PIE})
@@ -9047,11 +9051,11 @@ static void malrecs_madness() {
     CHECK(quest_exploration_marker(marker) && marker == RitualCircle);
     walk_to_tile(beside(RitualCircle, 0, 1));
     game.set_flag(enemy_defeated_flag_at(CAMP_RATS_SPAWN));
-    game.remember_timer = REMEMBER_DELAY_FRAMES;
+    game.practice_timer = PRACTICE_DELAY_FRAMES;
     for(auto battle : {&madness::FIRST, &madness::SECOND, &madness::WIZARD, &madness::DRAGON}) {
         CHECK(npc_find(NPC_HOODED_FIGURE));
-        CHECK(game.remember_timer ==
-              (game.get_flag(FLAG_MALREC_BEATEN) ? 0 : REMEMBER_DELAY_FRAMES));
+        CHECK(game.practice_timer ==
+              (game.get_flag(FLAG_MALREC_BEATEN) ? 0 : PRACTICE_DELAY_FRAMES));
         use();
         CHECK(play_due_scene() == CUTSCENE_MADNESS);
         update_visible_world(0, false);
@@ -9061,7 +9065,7 @@ static void malrecs_madness() {
         frame();
         reload();
     }
-    CHECK(!game.remember_timer && game.get_flag(enemy_defeated_flag_at(CAMP_RATS_SPAWN)));
+    CHECK(!game.practice_timer && game.get_flag(enemy_defeated_flag_at(CAMP_RATS_SPAWN)));
     CHECK(game.get_flag(FLAG_DRAGON_BEATEN) && !game.get_flag(FLAG_CIRCLE_BROKEN));
     CHECK(!npc_find(NPC_HOODED_FIGURE));
     story_stub_set_choice(1);
@@ -9377,8 +9381,8 @@ int main() {
     stone_guardian();
     wilderness_encounters();
     wilderness();
-    world_remembers_debug_start();
-    malrec_ends_remembering();
+    practice_debug_start();
+    malrec_ends_practice();
     lights_out_cave();
     laser_vault();
     residents();

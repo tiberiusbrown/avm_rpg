@@ -2498,6 +2498,107 @@ void rat() {
 
 } // namespace opening
 
+namespace practice {
+
+void dragon_tonight() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Tonight, I summon a DRAGON! I can feel it!"));
+}
+
+void dragon_week() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("I've been practicing all week. Come forth, dragon!"));
+}
+
+void dragon_chalk() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("New chalk, new candles, new dragon!"));
+}
+
+void dragon_page() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("This time I read the whole page first. DRAGON!"));
+}
+
+void dragon_stand_back() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Stand back, world! The great Malrec summons a dragon!"));
+}
+
+void dragon_charm() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Thirtieth time's the charm. DRAGON, ARISE!"));
+}
+
+void crate() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("A crate? My dragon must be packed inside!"));
+}
+
+void crate_rat() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("It's a rat. Somebody has mailed me a rat."));
+}
+
+void slime() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("A dragon egg! No... that's a slime."));
+}
+
+void slimes() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Stop multiplying! Stop it this instant!"));
+}
+
+void boulder() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("A dragon egg! Hatch, my beauty! HATCH!"));
+}
+
+void boulder_rolls() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("It's a rock. A rock with a grudge."));
+}
+
+void bell() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("A bell? I did not ask for a bell!"));
+}
+
+void bell_louder() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("MAKE IT STOP! I CAN'T HEAR MYSELF GLOAT!"));
+}
+
+void skeletons() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("No dragon, but an army of the dead will do. Obey me!"));
+}
+
+void skeletons_leave() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Hello? Where are you all going? I'm your master!"));
+}
+
+void twin() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Who are you, and why are you wearing my robe?"));
+    ::dialog_show(NPC_HOODED_FIGURE, F("I was just about to ask you the same thing!"));
+}
+
+void lightning() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Ow. Ow. Ow. Why is it always me?"));
+}
+
+void bat() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("A dragon! A very... small... furry dragon."));
+}
+
+void bat_leaves() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Come back when you're bigger!"));
+}
+
+void leftover_magic() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("No matter. The leftover magic will find somewhere to go."));
+}
+
+void leftover_landed() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Some of that spell must have landed somewhere..."));
+}
+
+void leftover_countryside() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Ah, well. Let the countryside deal with the leftovers."));
+}
+
+void leftover_quantity() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("If I can't have quality, I'll have quantity!"));
+}
+
+} // namespace practice
+
 namespace reader_of_marks {
 
 void start() {
