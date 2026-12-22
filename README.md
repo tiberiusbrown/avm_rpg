@@ -38,7 +38,7 @@ is black. The shared fade adds no static RAM.
 
 The pause menu slides in from the left, easing halfway to its target each frame while the
 world fades to 50% black. Up/down selects **Resume**, **Save**, **Party**, **Supplies**, **Journal**,
-**Map**, **Audio**, **Load**, or **New Game**. A activates the selection, and B resumes with the
+**Map**, **Jukebox**, **Audio**, **Load**, or **New Game**. A activates the selection, and B resumes with the
 reverse animation. The compact black panel has a white border and black outer edge.
 The story unlocks **Journal**, **Party** and **Supplies**, the last with a potion from Eliza once the
 giant rat is gone. A new game has no supplies.
@@ -136,8 +136,16 @@ selected. Startup initializes defaults (both stream gains 128, shown as 100%), t
 saved settings. Starting or continuing from the title and later Load actions preserve the current settings;
 only the Audio menu changes them during play.
 
+**Jukebox**, outside battle, plays any song of the soundtrack. Its panel slides in like the
+Audio panel and lists the songs by title, five at a time, with arrow sprites for the rest. It
+opens with the selection bar on the song that is playing, which a note icon marks. Up/down moves
+the bar and wraps. A plays the selected song, or stops it when it is already playing. While
+sound is off, the title row says so and A turns sound on with the selected song. The title row
+also reports a music volume of zero. B returns to gameplay, and the area's song returns.
+Glade and Hearth and Peaceful Village are heard only here.
+
 The build automatically discovers every `assets/music/*.avms` score and adds it
-to the soundtrack. It uses `avm_music.py` through `tools/compile_music.py` to emit
+to the soundtrack and the jukebox. It uses `avm_music.py` through `tools/compile_music.py` to emit
 C++ constexpr assets and generates the song IDs and playback list. Add or remove
 a score and build normally; no CMake or C++ song-list edits are needed.
 Track titles come from each score's `title` setting, with the filename as a fallback.

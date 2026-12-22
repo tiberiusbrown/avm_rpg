@@ -1,6 +1,7 @@
 #pragma once
 #include "area_ids.h"
 #include "music_ids.h"
+#include "rpg.h"
 
 // The song an area plays while the player explores it. Every area names its song here, so a
 // new score for an area replaces its line and nothing else.
@@ -43,3 +44,9 @@ constexpr MUSIC_TRACK area_music(uint8_t area) {
 void music_play(MUSIC_TRACK track);
 // music_play for the song of the area the player is in.
 void music_play_area();
+// The song that plays or that a fade has queued. While sound is off, the song that turning it on
+// starts. MUSIC_COUNT when there is none.
+MUSIC_TRACK music_current();
+// Silences the music until the next music_play.
+void music_stop();
+char const PROGMEM* music_title(MUSIC_TRACK track);

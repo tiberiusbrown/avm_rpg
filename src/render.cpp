@@ -7,6 +7,8 @@
 #include "actor_draw_order.h"
 #include "ambient.h"
 #include "journal.h"
+#include "jukebox.h"
+#include "music_catalog.h"
 #include "party_ui.h"
 #include "pause_menu.h"
 #include "supplies_ui.h"
@@ -854,6 +856,7 @@ enum MENU_ICON : uint8_t {
     MENU_CROSS,
     MENU_WORN,
     MENU_WORN_BY_ALLY,
+    MENU_NOTE,
 };
 
 static constexpr uint8_t MENU_ICONS[] PROGMEM = {
@@ -869,6 +872,7 @@ static constexpr uint8_t MENU_ICONS[] PROGMEM = {
     0x11, 0x0a, 0x04, 0x0a, 0x11, // Cross
     0x04, 0x08, 0x04, 0x02, 0x01, // Check mark: worn by this member
     0x04, 0x0a, 0x11, 0x0a, 0x04, // Open diamond: worn by another member
+    0x18, 0x1f, 0x01, 0x19, 0x1f, // Beamed notes: the song that plays
 };
 
 enum MENU_BUTTON : uint8_t { MENU_BUTTON_A, MENU_BUTTON_B };
@@ -1042,7 +1046,7 @@ void render_dialog_answers(int16_t baseline) {
 RPG_NOINLINE static char const PROGMEM* menu_label(PAUSE_ITEM item) {
     static char const PROGMEM* const PROGMEM LABELS[] = {
         F("Resume"), F("Save"), F("Party"), F("Supplies"), F("Journal"), F("Map"),
-        F("Audio"), F("Pass"), F("Load"), F("New Game"),
+        F("Jukebox"), F("Audio"), F("Pass"), F("Load"), F("New Game"),
     };
     if(item == PAUSE_PARTY && party_has_unspent_perks(game.party))
         return F("Party !");
@@ -1185,6 +1189,48 @@ void render_audio(uint8_t revealed, OPTION_ITEM selection, bool closing,
         }
         avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
     }
+}
+
+static void render_jukebox_panel(int16_t x, JukeboxView const& view) {
+    draw_menu_frame(x);
+    draw_menu_title(x + 4, F("Jukebox"), 60);
+    draw_menu_rule(x, 13);
+    // Silence would look like a fault, so the title row says why no song is heard.
+    bool off = game.options.disabled;
+    if(off || !game.options.music) {
+        auto reason = off ? F("Sound off") : F("Music volume 0");
+        avm_draw_text(x + MENU_RIGHT_EDGE - avm_text_width(reason), 10, reason);
+    }
+
+    MUSIC_TRACK playing = off ? MUSIC_COUNT : music_current();
+    for(uint8_t row = 0; row < JUKEBOX_ROWS && view.first + row < MUSIC_COUNT; ++row) {
+        auto song = (MUSIC_TRACK)(view.first + row);
+        int16_t y = JUKEBOX_FIRST_BASELINE + row * JUKEBOX_ROW_STEP;
+        bool selected = song == view.selected;
+        begin_menu_row(x, y, selected, 112);
+        if(song == playing) {
+            if(selected)
+                avm_draw_sprite_erase(x + 7, y - 5, MENU_ICONS, MENU_NOTE);
+            else
+                avm_draw_sprite_self_masked(x + 7, y - 5, MENU_ICONS, MENU_NOTE);
+        }
+        avm_draw_text(x + 15, y, music_title(song));
+        avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
+    }
+    draw_menu_scroll(x, JUKEBOX_FIRST_BASELINE,
+                     JUKEBOX_FIRST_BASELINE + (JUKEBOX_ROWS - 1) * JUKEBOX_ROW_STEP, view.first > 0,
+                     view.first + JUKEBOX_ROWS < MUSIC_COUNT);
+    draw_menu_footer(x, off ? F("Sound on") : playing == view.selected ? F("Stop") : F("Play"));
+}
+
+void render_jukebox(uint8_t revealed, bool closing, JukeboxView const& view) {
+    if(revealed < JUKEBOX_WIDTH) {
+        rpg_render_world();
+        draw_fade(closing ? (uint8_t)((uint16_t)revealed * (FADE_STEPS / 2) / JUKEBOX_WIDTH)
+                          : FADE_STEPS / 2);
+    }
+    if(revealed)
+        render_jukebox_panel(DISPLAY_WIDTH - revealed, view);
 }
 
 // Measures text[from, to) four characters at a time, as the dialog measures words. Each chunk is

@@ -524,10 +524,15 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
 | Pass | During battle |
 | Save | Outside battle, in `AREA_OUTDOOR`, `AREA_VILLAGE_INTERIORS`, `AREA_ABBEY_INTERIORS`, `AREA_STONEHAVEN_INTERIORS`, `AREA_STONEHAVEN_FORTRESS`, `AREA_WATCHTOWER`, `AREA_RITUAL`, and `AREA_BARN` while the crate is stationary |
 | Map | Outdoors, outside battle |
+| Jukebox | Outside battle |
 | Load | When a valid save exists, including during battle |
 | Journal | Outside battle, after `FLAG_MENU_JOURNAL` |
 | Party | Outside battle, after `FLAG_MENU_PARTY` |
 | Supplies | Outside battle, after `FLAG_MENU_SUPPLIES` |
+
+**Jukebox.** Lists every song by title and plays or stops the selected one while the world is
+frozen. While sound is off, A turns it on with the selected song, which changes the audio option
+as the Audio panel does. Closing the panel restores the area's song. It changes no other state.
 
 **Save.** After writing the save, the menu shows **Game saved**. A fresh press of A or B
 closes the panel and returns directly to exploration.

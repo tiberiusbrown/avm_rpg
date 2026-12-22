@@ -12,6 +12,7 @@
 #include "music_catalog.h"
 #include "party_ui.h"
 #include "pause_menu.h"
+#include "jukebox.h"
 #include "supplies_ui.h"
 #include "shop_ui.h"
 #include "quest.h"
@@ -515,6 +516,10 @@ __attribute__((noinline)) MENU_EXIT menu_screen(BattleScreen const* battle, PAUS
                     action = MENU_AUDIO;
                     closing = true;
                     break;
+                case PAUSE_JUKEBOX:
+                    action = MENU_JUKEBOX;
+                    closing = true;
+                    break;
                 default:
                     break;
             }
@@ -582,6 +587,54 @@ __attribute__((noinline)) void audio_screen(BattleScreen const* battle) {
                 sfx_menu_tick();
             else if(fresh)
                 sfx_play(SFX_CURSOR_EDGE);
+        }
+    }
+}
+
+// The jukebox. A plays or stops the song under the cursor, and leaving restores the area's song.
+RPG_NOINLINE static void jukebox_screen() {
+    JukeboxView view = jukebox_open(music_current());
+    int16_t revealed = 0;
+    bool closing = false;
+    bool redraw = true;
+    input_sync();
+
+    for(;;) {
+        input_wait_frame();
+        int16_t pixel = cursor_pixel(revealed);
+        revealed = cursor_ease(revealed, closing ? 0 : cursor_subpixel(JUKEBOX_WIDTH));
+        if(redraw || cursor_pixel(revealed) != pixel) {
+            render_jukebox((uint8_t)cursor_pixel(revealed), closing, view);
+            avm_display(false);
+            redraw = false;
+        }
+        if(closing) {
+            if(!revealed)
+                return;
+            continue;
+        }
+
+        uint8_t pressed = input_menu_pressed();
+        if(pressed & BTN_B) {
+            sfx_play(SFX_CANCEL);
+            music_play_area();
+            closing = true;
+        } else if(pressed & (BTN_UP | BTN_DOWN)) {
+            sfx_menu_tick();
+            jukebox_move(view, pressed & BTN_DOWN);
+            redraw = true;
+        } else if(pressed & BTN_A) {
+            auto song = (MUSIC_TRACK)view.selected;
+            if(game.options.disabled) {
+                // While sound is off, music_play only remembers the song that turning it on starts.
+                music_play(song);
+                option_toggle_audio();
+            } else if(music_current() == song)
+                music_stop();
+            else
+                music_play(song);
+            sfx_play(SFX_SELECT);
+            redraw = true;
         }
     }
 }
@@ -810,6 +863,8 @@ __attribute__((noinline)) PLAY_EXIT explore() {
                 map_screen();
             else if(action == MENU_AUDIO)
                 audio_screen();
+            else if(action == MENU_JUKEBOX)
+                jukebox_screen();
             else if(PLAY_EXIT exit = menu_play_exit(action); exit != PLAY_CONTINUE)
                 return exit;
             input_sync();

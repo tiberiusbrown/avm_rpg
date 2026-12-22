@@ -1,3 +1,4 @@
+#include "jukebox.h"
 #include "pause_menu.h"
 #include "supplies_ui.h"
 #include "shop_ui.h"
@@ -336,18 +337,19 @@ static void pause_navigation() {
     CHECK(pause_item(saved_battle, 2) == PAUSE_PASS && pause_item(saved_battle, 3) == PAUSE_LOAD &&
           pause_item(saved_battle, 4) == PAUSE_NEW_GAME);
     auto indoors = pause_open(PAUSE_RESUME, false, false, false);
-    CHECK(indoors.count == PAUSE_ROWS);
+    CHECK(indoors.count == PAUSE_ROWS + 1);
+    CHECK(pause_item(indoors, indoors.count - 3) == PAUSE_JUKEBOX);
     CHECK(pause_item(indoors, indoors.count - 2) == PAUSE_AUDIO);
     CHECK(pause_item(indoors, indoors.count - 1) == PAUSE_NEW_GAME);
-    CHECK(pause_open(PAUSE_RESUME, true, false, false).count == PAUSE_ROWS + 1);
-    CHECK(pause_open(PAUSE_RESUME, false, false, true).count == PAUSE_ROWS + 1);
+    CHECK(pause_open(PAUSE_RESUME, true, false, false).count == PAUSE_ROWS + 2);
+    CHECK(pause_open(PAUSE_RESUME, false, false, true).count == PAUSE_ROWS + 2);
     auto dungeon = pause_open(PAUSE_LOAD, true, false, false, 1u << PAUSE_SAVE);
-    CHECK(dungeon.count == PAUSE_ROWS && pause_item(dungeon, dungeon.selected) == PAUSE_LOAD);
+    CHECK(dungeon.count == PAUSE_ROWS + 1 && pause_item(dungeon, dungeon.selected) == PAUSE_LOAD);
 
     auto outdoor = pause_open(PAUSE_RESUME, true, false, true);
-    CHECK(outdoor.count == PAUSE_ROWS + 2);
+    CHECK(outdoor.count == PAUSE_ROWS + 3);
     pause_move(outdoor, false);
-    CHECK(outdoor.first == 2 && pause_item(outdoor, outdoor.selected) == PAUSE_NEW_GAME);
+    CHECK(outdoor.first == 3 && pause_item(outdoor, outdoor.selected) == PAUSE_NEW_GAME);
     CHECK(pause_item(outdoor, outdoor.selected - 1) == PAUSE_LOAD);
     pause_move(outdoor, true);
     CHECK(!outdoor.first && pause_item(outdoor, outdoor.selected) == PAUSE_RESUME);
@@ -355,7 +357,7 @@ static void pause_navigation() {
         pause_move(outdoor, true);
         CHECK(outdoor.selected == row && row >= outdoor.first && row < outdoor.first + PAUSE_ROWS);
     }
-    CHECK(outdoor.first == 2);
+    CHECK(outdoor.first == 3);
     for(uint8_t row = outdoor.count - 1; row; --row) {
         pause_move(outdoor, false);
         CHECK(outdoor.selected == row - 1 && outdoor.selected >= outdoor.first);
@@ -364,7 +366,28 @@ static void pause_navigation() {
     auto reopened = pause_open(PAUSE_SUPPLIES, true, false, true);
     CHECK(!reopened.first && pause_item(reopened, reopened.selected) == PAUSE_SUPPLIES);
     CHECK(menu_opens_screen(MENU_SUPPLIES) && menu_opens_screen(MENU_MAP));
-    CHECK(!menu_opens_screen(MENU_PASS));
+    CHECK(menu_opens_screen(MENU_JUKEBOX) && !menu_opens_screen(MENU_PASS));
+}
+
+static void jukebox_navigation() {
+    // The cursor opens on the playing song, scrolled into view.
+    for(uint8_t row = 0; row < MUSIC_COUNT; ++row) {
+        auto view = jukebox_open((MUSIC_TRACK)row);
+        CHECK(view.selected == row && row >= view.first && row < view.first + JUKEBOX_ROWS);
+    }
+    auto view = jukebox_open(MUSIC_COUNT);
+    CHECK(!view.selected && !view.first);
+
+    // Both ends wrap, and the list never scrolls past its last song.
+    jukebox_move(view, false);
+    CHECK(view.selected == MUSIC_COUNT - 1 && view.first == MUSIC_COUNT - JUKEBOX_ROWS);
+    jukebox_move(view, true);
+    CHECK(!view.selected && !view.first);
+    for(uint8_t row = 1; row < MUSIC_COUNT; ++row) {
+        jukebox_move(view, true);
+        CHECK(view.selected == row && row >= view.first && row < view.first + JUKEBOX_ROWS);
+        CHECK(view.first + JUKEBOX_ROWS <= MUSIC_COUNT);
+    }
 }
 
 static void shop_transactions() {
@@ -476,4 +499,5 @@ int main() {
     recovery();
     supplies_navigation();
     pause_navigation();
+    jukebox_navigation();
 }

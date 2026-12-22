@@ -41,17 +41,22 @@ RPG_NOINLINE void music_play_area() {
     music_play(area_music(game.area));
 }
 
-char const PROGMEM* music_next() {
-    auto current = game.options.disabled ? muted_song : avm_audio_get_music();
-    MUSIC_TRACK next = MUSIC_DEFAULT;
-    for(uint8_t i = 0; i < MUSIC_COUNT; ++i) {
-        if(current == MUSIC_TRACKS[i].data) {
-            next = (MUSIC_TRACK)((i + 1) % MUSIC_COUNT);
-            break;
-        }
-    }
-    music_play(next);
-    return MUSIC_TRACKS[next].title;
+MUSIC_TRACK music_current() {
+    auto song = game.options.disabled ? muted_song : requested_song();
+    uint8_t track = 0;
+    while(track < MUSIC_COUNT && MUSIC_TRACKS[track].data != song)
+        ++track;
+    return (MUSIC_TRACK)track;
+}
+
+void music_stop() {
+    avm_audio_stop();
+    // A stop during a fade drops the queued song but leaves the music at the faded level.
+    avm_audio_music_volume(game.options.music * VOLUME_STEP);
+}
+
+char const PROGMEM* music_title(MUSIC_TRACK track) {
+    return MUSIC_TRACKS[track].title;
 }
 
 // The effect that waits for the playing one to end, plus one, so that zero means none.

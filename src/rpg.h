@@ -762,6 +762,7 @@ enum PAUSE_ITEM : uint8_t {
     PAUSE_SUPPLIES,
     PAUSE_JOURNAL,
     PAUSE_MAP,
+    PAUSE_JUKEBOX,
     PAUSE_AUDIO,
     PAUSE_PASS,
     PAUSE_LOAD,
@@ -773,6 +774,7 @@ enum MENU_EXIT : uint8_t {
     MENU_RESUME,
     MENU_LOAD,
     MENU_AUDIO,
+    MENU_JUKEBOX,
     MENU_PARTY,
     MENU_SUPPLIES,
     MENU_JOURNAL,
@@ -865,7 +867,6 @@ void transition_world_map(WorldMapView const& view, uint8_t ticks, bool closing)
 extern uint8_t const PROGMEM WORLD_MAP_SPRITE[];
 void game_save();
 bool game_load();
-char const PROGMEM* music_next();
 
 extern uint8_t const PROGMEM TILE_SPRITES[];
 // The sprite sheet of a tileset. Each area draws with the tileset from area_tileset(). After the

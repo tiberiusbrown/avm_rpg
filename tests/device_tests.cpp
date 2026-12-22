@@ -1374,6 +1374,7 @@ static void verify_pause_party(Device& d, fs::path const& out) {
     d.tap(BTN_UP);
     d.tap(BTN_UP);
     d.tap(BTN_UP);
+    d.tap(BTN_UP);
     d.tap(BTN_A); // Map
     d.advance(0, 8000000);
     d.capture(out / "world-map.pgm");
@@ -1395,6 +1396,7 @@ static void verify_pause_party(Device& d, fs::path const& out) {
     d.tap(BTN_UP);
     d.tap(BTN_UP);
     d.tap(BTN_UP);
+    d.tap(BTN_UP);
     d.tap(BTN_A); // Journal
     d.advance(0, 8000000);
     Game journal = d.state();
@@ -1407,6 +1409,7 @@ static void verify_pause_party(Device& d, fs::path const& out) {
     d.advance(0, 1600000);
     frozen = d.state();
     serial = d.serial();
+    d.tap(BTN_UP);
     d.tap(BTN_UP);
     d.tap(BTN_UP);
     d.tap(BTN_UP);
@@ -2125,6 +2128,76 @@ static void verify_area_music(Device& d) {
     d.advance(0, 1600000);
 }
 
+// Opens the pause menu with its cursor on Jukebox, while no save exists.
+static void point_at_jukebox(Device& d) {
+    d.tap(BTN_B);
+    d.advance(0, 1600000);
+    d.tap(BTN_UP); // New Game
+    d.tap(BTN_UP); // Audio
+    d.tap(BTN_UP); // Jukebox
+}
+
+// The jukebox plays any song over the frozen world, stops it, turns sound on, and gives the area
+// its song back. Its slides stay within the frame budget.
+static void verify_jukebox(Device& d, fs::path const& out) {
+    auto const& ram = d.ab->core_state.cpu.data;
+    unsigned area = settled_song(d);
+    point_at_jukebox(d);
+    {
+        Interaction timing(d);
+        d.tap(BTN_A); // The list opens with its cursor on the area's song.
+        d.advance(0, 3200000);
+        timing.verify("jukebox_open");
+    }
+    auto ticks = d.state().ticks;
+    unsigned serial = d.serial();
+    d.tap(BTN_UP); // The titles are in order, so the song above the meadow's.
+    d.tap(BTN_A);
+    unsigned chosen = settled_song(d);
+    require(chosen != area, "the jukebox did not play the chosen song");
+    d.capture(out / "jukebox.pgm");
+
+    d.tap(BTN_A);
+    require(!ram[AUDIO_MUSIC_STATUS], "the jukebox did not stop the playing song");
+    d.tap(BTN_A);
+    require(settled_song(d) == chosen, "the jukebox did not restart a stopped song");
+
+    // A stop during a song change must not leave the music at the faded level.
+    uint8_t volume = ram[AUDIO_MUSIC_VOLUME];
+    d.tap(BTN_DOWN);
+    d.tap(BTN_A);
+    require(ram[AUDIO_FADE_VOLUME] != 0, "the song change ended before it could be stopped");
+    d.tap(BTN_A);
+    require(!ram[AUDIO_MUSIC_STATUS] && ram[AUDIO_MUSIC_VOLUME] == volume,
+            "stopping a song change left the music faded");
+    require(d.serial() == serial && d.state().ticks == ticks,
+            "the jukebox advanced the paused world");
+    {
+        Interaction timing(d);
+        d.tap(BTN_B);
+        d.advance(0, 3200000);
+        timing.verify("jukebox_close");
+    }
+    require(d.serial() != serial, "B from the jukebox did not return directly to gameplay");
+    require(settled_song(d) == area, "leaving the jukebox did not restore the area's song");
+
+    open_audio(d);
+    d.tap(BTN_A); // Sound off.
+    d.tap(BTN_B);
+    d.advance(0, 3200000);
+    require(!d.music_enabled(), "Audio did not turn the sound off");
+    point_at_jukebox(d);
+    d.tap(BTN_A);
+    d.advance(0, 3200000);
+    d.tap(BTN_UP);
+    d.tap(BTN_A);
+    require(!d.state().options.disabled && d.music_enabled() && settled_song(d) == chosen,
+            "the jukebox did not turn the sound on with the chosen song");
+    d.tap(BTN_B);
+    d.advance(0, 3200000);
+    require(settled_song(d) == area, "the area's song did not follow the jukebox");
+}
+
 // How the effect stream behaved over a stretch of emulated time.
 struct SfxWatch {
     std::vector<uint64_t> runs; // The cycles of each separate run of an effect playing.
@@ -2741,6 +2814,7 @@ static void verify_smoke(Device& d, fs::path const& package, fs::path const& out
     d.hold(BTN_DOWN, 4);
     require(d.state().player.y > initial.player.y, "smoke movement failed");
     d.capture(out / "exploration.pgm");
+    verify_jukebox(d, out);
     verify_supplies(d, out);
     verify_drinks(d, out);
     verify_quest_level_up(d, out);
@@ -5616,6 +5690,7 @@ int main(int argc, char** argv) try {
     // Map owns its loop and returns directly to gameplay.
     d.tap(BTN_UP); // New Game
     d.tap(BTN_UP); // Audio
+    d.tap(BTN_UP); // Jukebox
     d.tap(BTN_UP); // Map
     d.tap(BTN_A);
     d.advance(0, 8000000);
@@ -5632,6 +5707,7 @@ int main(int argc, char** argv) try {
     Game before_quest = d.state();
     menu_state = d.state();
     menu_serial = d.serial();
+    d.tap(BTN_UP);
     d.tap(BTN_UP);
     d.tap(BTN_UP);
     d.tap(BTN_UP);
@@ -5661,6 +5737,7 @@ int main(int argc, char** argv) try {
     d.tap(BTN_B);
     d.advance(0, 1600000);
     menu_serial = d.serial();
+    d.tap(BTN_UP);
     d.tap(BTN_UP);
     d.tap(BTN_UP);
     d.tap(BTN_UP);

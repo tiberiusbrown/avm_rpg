@@ -20,6 +20,7 @@ constexpr bool menu_item_visible(PAUSE_ITEM item, bool can_load, bool in_battle,
         case PAUSE_PARTY:
         case PAUSE_SUPPLIES:
         case PAUSE_JOURNAL:
+        case PAUSE_JUKEBOX:
             return !in_battle;
         case PAUSE_MAP:
             return !in_battle && outdoors;

@@ -264,6 +264,7 @@ add_custom_target(rpg_music_catalog ALL DEPENDS ${MUSIC_CATALOG_OUTPUTS})
 add_dependencies(rpg_world_tests rpg_music_catalog)
 add_dependencies(rpg_story_tests rpg_music_catalog)
 add_dependencies(rpg_crystal_cave_tests rpg_music_catalog)
+add_dependencies(rpg_supplies_tests rpg_music_catalog)
 
 # Compile exported dispatch with new, unimplemented named/unnamed handlers.
 # Keep the fixture unlinked so its generated Handler definition is independent.
