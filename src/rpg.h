@@ -443,6 +443,9 @@ struct Game {
     AudioOptions options;
     // The tracked quest, or QUEST_NONE. Only an active quest is tracked; see quest.h.
     QUEST_ID selected_quest;
+    // The player's own marker on the outdoor map: one more than its tile's row-major index, or
+    // zero without one. It takes the tracked quest's place, so the two are never both set.
+    uint16_t custom_marker;
     // The state of the current area visit. See TransientBits.
     TransientBits transient_bits;
     ExploredChunks explored;
@@ -863,8 +866,13 @@ void class_choice_screen();
 struct WorldMapView;
 void render_world_map(WorldMapView const& view, uint8_t ticks, bool markers = true);
 void transition_world_map(WorldMapView const& view, uint8_t ticks, bool closing);
-// The overview of the outdoor map that the world map screen shows.
+// The Map screen's popup (world_map.h). Its three rows are those of a placed marker.
+void render_map_popup(uint8_t rows, uint8_t choice, bool at_bottom);
+// The Map screen's tiles: the overview of the outdoor map, one for each explore chunk, row by row,
+// then the fog tiles. The fog table gives the fog tile of each pattern of charted neighbors,
+// counted from the plain one.
 extern uint8_t const PROGMEM WORLD_MAP_SPRITE[];
+extern uint8_t const PROGMEM WORLD_MAP_FOG_TILES[];
 void game_save();
 bool game_load();
 

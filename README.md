@@ -105,10 +105,13 @@ Map opens a scrollable monochrome exterior overview at two pixels per tile. Whol
 buildings have hollow silhouettes and simple roof outlines. Cliffs use a solid one-pixel
 line and fences use single-pixel dots. A one-pixel shore surrounds water with a 25% dither
 fill. Trees use a fine 50% checkerboard.
-Ordered dither covers uncharted terrain, with a black-outlined dashed line wherever it
-meets explored ground. The map checks four diagonal points eight tiles from the player's
+Cloud covers uncharted terrain, with a puffed white edge wherever it meets explored
+ground. The map checks four diagonal points eight tiles from the player's
 feet on each axis. Each point inside the map reveals its 16×16-tile chunk. Saving keeps
 those discoveries. The tracked quest's marker can appear over the fog.
+A opens a small popup to place your own marker at the cursor, or to move or delete one; B
+cancels it. Your marker takes the tracked quest's place, on the map and on the exploration
+arrow, and leaves that quest active. Tracking a quest again removes your marker.
 The view centers on the player as far as the map borders allow. The cursor starts at the
 player, and a separate blinking square marks the player after the cursor moves away.
 The crosshair gently expands and contracts, with an opaque
@@ -167,7 +170,7 @@ The FamiTracker reference files remain in `assets/music/imported/`.
 | Stone and Shadow | Dark, foreboding cave march: swelling drone, tolling bell, distant drums and a slow minor tune with a glimmer in the middle (`cave.avms`) | E minor / 4/4 | 68 | 91.765 s |
 | Where the Light Ends | Opening cutscene, Venlor keep and ritual chamber (`creepy.avms`) | D Phrygian / 4/4 | 56 | 85.714 s |
 
-[`peaceful.avms`](assets/music/peaceful.avms) is *Morning in the Meadow*, one of the songs of the wilds and the village: 24 bars at 76 BPM in G major, in one quiet style. A breathy flute sings its own eight-bar tune
+[`peaceful.avms`](assets/music/peaceful.avms) is *Morning in the Meadow*, one of the songs of the wilds: 24 bars at 76 BPM in G major, in one quiet style. A breathy flute sings its own eight-bar tune
 over G Em C D | G Em C D, with a rocking harp (one chord a bar, in eighth notes) and slow saw roots, and no
 drums. The [Venlor theme](docs/venlor_theme.md) is only quoted, in G, and its two halves are far apart. The question
 (`D4 | G4 A4 | D5 C5 A4`) opens the second section over G D and is left unanswered by the song's own music,
@@ -314,9 +317,8 @@ starts when the animated title appears. Starting or continuing a game fades it i
 music of the player's surroundings. Music continues through dialog and menus.
 
 Out of doors and in most interiors, Morning in the Meadow and Glade and Hearth take turns: one
-plays through once, and the other follows it. In the village and its buildings, Peaceful Village
-joins them, and each next song is chosen at random from the two that did not just end. The abbey,
-its grounds and its rooms, plays Vespers, and Stonehaven, within its walls, plays Banners of
+plays through once, and the other follows it. The village and its buildings play Peaceful Village.
+The abbey, its grounds and its rooms, plays Vespers, and Stonehaven, within its walls, plays Banners of
 Stonehaven. Caves,
 dungeons, and cellars play Stone and Shadow, and Venlor's keep and the ritual chamber play Where
 the Light Ends. A playing song that belongs to the new surroundings carries on, so a door or the

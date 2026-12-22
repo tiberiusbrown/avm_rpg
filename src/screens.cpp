@@ -403,17 +403,48 @@ __attribute__((noinline)) void map_screen() {
     int16_t y = world_map_pixel((game.player.y + FOOT_CENTER_Y) / TILE);
     WorldMapView view = open_world_map(x, y, WORLD_MAP_WIDTH, WORLD_MAP_HEIGHT);
     uint8_t ticks = 0;
+    MapPopup popup;
     transition_world_map(view, ticks, false);
     input_sync();
     for(;;) {
         input_wait_frame();
-        if(input_pressed() & BTN_B) {
+        uint8_t const pressed = input_pressed();
+        if(popup.rows) {
+            uint8_t const previous = popup.choice;
+            switch(map_popup_press(popup, pressed)) {
+                case MAP_PLACE:
+                    sfx_play(SFX_SELECT);
+                    place_custom_marker((uint8_t)(map_pixel(view.x) / WORLD_MAP_SCALE),
+                                        (uint8_t)(map_pixel(view.y) / WORLD_MAP_SCALE));
+                    // Start the blink on the marker's half, so that it shows at once.
+                    ticks = 16;
+                    break;
+                case MAP_DELETE:
+                    sfx_play(SFX_SELECT);
+                    remove_custom_marker();
+                    break;
+                case MAP_CANCEL:
+                    sfx_play(SFX_CANCEL);
+                    break;
+                case MAP_NO_CHOICE:
+                    if(popup.choice != previous)
+                        sfx_menu_tick();
+            }
+        } else if(pressed & BTN_B) {
             sfx_play(SFX_CANCEL);
             transition_world_map(view, (uint8_t)(ticks - 1), true);
             return;
+        } else if(pressed & BTN_A) {
+            sfx_play(SFX_SELECT);
+            popup = open_map_popup(game.custom_marker != 0);
         }
-        update_world_map(view, input_held(), WORLD_MAP_WIDTH, WORLD_MAP_HEIGHT);
+        // The popup owns the D-pad, so the cursor rests while it is open.
+        update_world_map(view, popup.rows ? 0 : input_held(), WORLD_MAP_WIDTH, WORLD_MAP_HEIGHT);
         render_world_map(view, ticks++);
+        // The popup takes the half of the display that the cursor leaves clear.
+        if(popup.rows)
+            render_map_popup(popup.rows, popup.choice,
+                             map_pixel(view.y) - view.camera_y < MAP_DISPLAY_HEIGHT / 2);
         avm_display(true);
     }
 }

@@ -2550,3 +2550,20 @@ The packed table keeps radii 0 through 40, including the eight rows whose offset
 The linked table reproduced every original orbit pair. Packing saves 10,496 bytes of read-only
 data and adds 47 bytes of code. Shipping static RAM is 805 bytes with a complete 251-byte stack
 bound.
+
+## Map screen tiles (2026-12-22)
+
+The Map screen drew the overview as four 128x128 panels and then each uncharted 8x8 chunk as its
+own dithered sprite, with a sprite for each dashed border, up to about 50 draws a frame over terrain
+that the fog then hid. It now draws one 16x16 tile for each visible chunk, the map's or a fog tile,
+with one tile map call a row. Frame work on the device QA guest, in cycles of 320,000:
+
+| Explored | Still, before | Still, after | Scrolling worst, before | Scrolling worst, after |
+|---|---:|---:|---:|---:|
+| Every chunk | 141,771 | 108,975 | 160,100 | 139,982 |
+| An irregular area | 281,896 | 151,647 | 316,492 | 185,968 |
+| No chunk but the player's | 307,053 | 148,944 | 358,222 | 187,541 |
+
+Static RAM and the stack bound are unchanged. The fog tiles and their table add about 1.5 KB of
+read-only data. With every chunk explored, the captured screens match the panel renderer's pixel
+for pixel.

@@ -47,7 +47,8 @@ from generate_assets import (
     tile_wind_ids,
     tileset_overlays,
     TILE_PHASES,
-    WORLD_MAP_PANEL_SIZE,
+    WORLD_MAP_TILE_SIZE,
+    world_map_fog,
     world_map_image,
     world_map_sprite,
 )
@@ -110,11 +111,12 @@ class Pipeline(unittest.TestCase):
         self.assertEqual(image.size, (width, height))
         self.assertEqual(image.mode, "1")
         packed = world_map_sprite(image)
-        size = WORLD_MAP_PANEL_SIZE
-        columns, rows = (width + size - 1) // size, (height + size - 1) // size
+        size = WORLD_MAP_TILE_SIZE
+        columns, rows = width // size, height // size
         frame_size = size * (size // 8)
         self.assertEqual(packed[:2], [size, size])
-        self.assertEqual(len(packed), 2 + columns * rows * frame_size)
+        # The map's tiles in row-major order, then the fog tiles.
+        self.assertEqual(len(packed), 2 + (columns * rows + len(world_map_fog()[0])) * frame_size)
         for y in range(height):
             row, py = divmod(y, size)
             for x in range(width):
@@ -194,13 +196,30 @@ class Pipeline(unittest.TestCase):
         self.assertTrue(outline.getpixel((0, 6)))
         self.assertTrue(outline.getpixel((13, 6)))
 
-    def test_world_map_partial_panel_padding(self):
-        size = WORLD_MAP_PANEL_SIZE
-        image = Image.new("1", (size + 1, 3), 1)
-        packed = world_map_sprite(image)
-        last_frame = packed[2 + size * (size // 8):]
-        self.assertEqual(last_frame[0], 0b111)
-        self.assertFalse(any(last_frame[1:]))
+    def test_world_map_fog_tiles(self):
+        tiles, variants = world_map_fog()
+        size = WORLD_MAP_TILE_SIZE
+        # One bit for each neighbor, in the order that the Map screen composes them.
+        nw, n, ne, sw, s, se, w, e = (1 << bit for bit in range(8))
+        self.assertEqual(len(variants), 256)
+        self.assertEqual(sorted(set(variants)), list(range(len(tiles))))
+        self.assertEqual(variants[0], 0)
+        stipple = ["".join("#" if (x % 4, y % 4) in {(0, 0), (2, 0), (2, 2)} else "."
+                           for x in range(size)) for y in range(size)]
+        self.assertEqual(tiles[0], stipple)
+        # A corner changes nothing beside a charted side of the same tile.
+        self.assertEqual(variants[n | nw | ne], variants[n])
+        self.assertNotEqual(variants[n | sw], variants[n])
+        for mask in range(256):
+            rows = tiles[variants[mask]]
+            columns = ["".join(column) for column in zip(*rows)]
+            # Black ground parts the cloud from every charted side.
+            for side, edge in ((n, rows[0]), (s, rows[-1]), (w, columns[0]), (e, columns[-1])):
+                if mask & side:
+                    self.assertNotIn("#", edge, mask)
+        # A straight edge repeats every eight pixels, so that neighbors continue each other.
+        for row in tiles[variants[n]]:
+            self.assertEqual(row[:8], row[8:])
 
     def setUp(self):
         self.layers = {}

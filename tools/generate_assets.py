@@ -3,6 +3,7 @@
 import argparse
 import io
 import json
+import math
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
@@ -909,7 +910,8 @@ def overlay_png(atlas_path, metadata, scale=3):
 
 MAP_PREVIEW_DIR = "assets/images"
 WORLD_MAP_SCALE = 2
-WORLD_MAP_PANEL_SIZE = 128
+# The Map screen draws one tile for each explored chunk of 8x8 map tiles.
+WORLD_MAP_TILE_SIZE = 16
 OUTSIDE_PREVIEW_GRAY = 128
 
 
@@ -1113,14 +1115,90 @@ def world_map_image(root=ROOT):
     return image
 
 
+# The charted neighbors of a fog tile, one bit each, in the order that render.cpp composes them.
+FOG_NW, FOG_N, FOG_NE, FOG_SW, FOG_S, FOG_SE, FOG_W, FOG_E = (1 << bit for bit in range(8))
+FOG_STIPPLE = {(0, 0), (2, 0), (2, 2)}  # in each 4x4 pixels of uncharted ground
+FOG_PUFF = 3.6  # the radius of the cloud's round puffs, one in each 8x8 quarter of a tile
+FOG_BODY = 4  # the cloud is unbroken from this far inside uncharted ground
+FOG_MARGIN = 1.5  # the black ground between the cloud and a charted tile
+FOG_BEND = 8  # the radius that rounds the cloud where it turns around two charted sides
+
+
+def world_map_fog_mask(mask):
+    """The neighbors that change a fog tile: a corner counts only when neither side beside it does."""
+    for corner, sides in ((FOG_NW, FOG_N | FOG_W), (FOG_NE, FOG_N | FOG_E),
+                          (FOG_SW, FOG_S | FOG_W), (FOG_SE, FOG_S | FOG_E)):
+        if mask & sides:
+            mask &= ~corner
+    return mask
+
+
+def world_map_fog_distance(mask, x, y):
+    """How far a point of a fog tile lies from the charted neighbors in `mask`."""
+    size, bend = WORLD_MAP_TILE_SIZE, FOG_BEND
+    left, right, up, down = x, size - x, y, size - y
+    distances = [size]
+    distances += [distance for side, distance in
+                  ((FOG_N, up), (FOG_S, down), (FOG_W, left), (FOG_E, right)) if mask & side]
+    for corner, sides, dx, dy in ((FOG_NW, FOG_N | FOG_W, left, up),
+                                  (FOG_NE, FOG_N | FOG_E, right, up),
+                                  (FOG_SW, FOG_S | FOG_W, left, down),
+                                  (FOG_SE, FOG_S | FOG_E, right, down)):
+        if mask & corner:
+            distances.append(math.hypot(dx, dy))
+        if mask & sides == sides and dx < bend and dy < bend:
+            distances.append(bend - math.hypot(bend - dx, bend - dy))
+    return min(distances)
+
+
+def world_map_fog_tile(mask):
+    """The rows of the fog tile that faces the charted neighbors in `mask`. Uncharted ground is a
+    cloud of sparse stipple with a puffed, outlined edge. It lies wholly inside the fog tile, so
+    that the charted tiles stay whole."""
+
+    def cloud(x, y):
+        distance = world_map_fog_distance(mask, x + 0.5, y + 0.5)
+        if distance < FOG_MARGIN:
+            return False
+        if distance >= FOG_BODY:
+            return True
+        center_x, center_y = x // 8 * 8 + 4, y // 8 * 8 + 4
+        return (math.hypot(x + 0.5 - center_x, y + 0.5 - center_y) <= FOG_PUFF
+                and world_map_fog_distance(mask, center_x, center_y) >= FOG_PUFF)
+
+    def lit(x, y):
+        if not cloud(x, y):
+            return False
+        if not all(cloud(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1))):
+            return True  # the outline
+        ring = ((2, 0), (-2, 0), (0, 2), (0, -2), (1, 1), (-1, -1), (1, -1), (-1, 1))
+        if not all(cloud(x + dx, y + dy) for dx, dy in ring):
+            return False  # black within the outline
+        return (x % 4, y % 4) in FOG_STIPPLE
+
+    size = WORLD_MAP_TILE_SIZE
+    return ["".join("#" if lit(x, y) else "." for x in range(size)) for y in range(size)]
+
+
+def world_map_fog():
+    """The distinct fog tiles, plain fog first, and the tile of each neighbor mask."""
+    masks = sorted({world_map_fog_mask(mask) for mask in range(256)})
+    variants = [masks.index(world_map_fog_mask(mask)) for mask in range(256)]
+    return [world_map_fog_tile(mask) for mask in masks], variants
+
+
 def world_map_sprite(image):
-    """Pack the overview into row-major panels, one AVM sprite frame per panel."""
-    size = WORLD_MAP_PANEL_SIZE
+    """Pack the overview as 16x16 tiles in row-major order, then the fog tiles, one AVM sprite
+    frame each. A charted chunk's frame is its index in the explored grid."""
+    size = WORLD_MAP_TILE_SIZE
+    assert image.width % size == 0 and image.height % size == 0
     band = image.convert("L")
     packed = [size, size]
     for y in range(0, band.height, size):
         for x in range(0, band.width, size):
             packed.extend(frame_bytes(ink_rows(band, x, y, size, size), size))
+    for tile in world_map_fog()[0]:
+        packed.extend(frame_bytes(tile, size))
     return packed
 
 
@@ -1628,7 +1706,7 @@ def export_world(root=ROOT):
     if any(m.symbol == "OUTDOOR" for m in maps):
         header += [
             f"inline constexpr uint8_t WORLD_MAP_SCALE = {WORLD_MAP_SCALE};",
-            f"inline constexpr uint8_t WORLD_MAP_PANEL_SIZE = {WORLD_MAP_PANEL_SIZE};",
+            f"inline constexpr uint8_t WORLD_MAP_TILE_SIZE = {WORLD_MAP_TILE_SIZE};",
         ]
     header += ["struct StaticArea { uint8_t id, width, height, columns, rows; };",
                "inline constexpr StaticArea STATIC_AREAS[] = {"]
@@ -2230,6 +2308,7 @@ def generate(root=ROOT):
     ]
     art += array_lines("constexpr uint8_t PROGMEM WORLD_MAP_SPRITE[]",
                        world_map_sprite(world_map_image(root)))
+    art += array_lines("constexpr uint8_t PROGMEM WORLD_MAP_FOG_TILES[]", world_map_fog()[1])
     # A phase whose frames all match an earlier sheet of its tileset shares that sheet.
     phase_names = {}
     for name, frames in sheets.items():

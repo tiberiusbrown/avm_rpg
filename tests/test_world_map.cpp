@@ -84,4 +84,30 @@ int main() {
     CHECK(map_pixel(view.x) == 15 && map_pixel(view.y) == 7);
     CHECK(view.camera_x == 0 && view.camera_y == 0);
     puts("World map movement, acceleration, diagonal speed and bounds passed");
+    // Without the player's marker the popup offers to place one or to cancel.
+    MapPopup popup = open_map_popup(false);
+    CHECK(popup.rows == 2 && popup.choice == 0);
+    CHECK(map_popup_press(popup, 0) == MAP_NO_CHOICE && popup.rows == 2);
+    CHECK(map_popup_press(popup, BTN_A) == MAP_PLACE && !popup.rows);
+    popup = open_map_popup(false);
+    CHECK(map_popup_press(popup, BTN_DOWN) == MAP_NO_CHOICE && popup.choice == 1);
+    CHECK(map_popup_press(popup, BTN_A) == MAP_CANCEL && !popup.rows);
+    // With one the rows move, delete, and cancel. The highlight wraps, and B cancels from any row.
+    popup = open_map_popup(true);
+    CHECK(popup.rows == 3);
+    CHECK(map_popup_press(popup, BTN_A) == MAP_PLACE);
+    popup = open_map_popup(true);
+    map_popup_press(popup, BTN_UP);
+    CHECK(popup.choice == 2);
+    CHECK(map_popup_press(popup, BTN_A) == MAP_CANCEL);
+    popup = open_map_popup(true);
+    map_popup_press(popup, BTN_UP);
+    map_popup_press(popup, BTN_DOWN);
+    CHECK(popup.choice == 0);
+    map_popup_press(popup, BTN_DOWN);
+    CHECK(map_popup_press(popup, BTN_A) == MAP_DELETE && !popup.rows);
+    popup = open_map_popup(true);
+    CHECK(map_popup_press(popup, BTN_B) == MAP_CANCEL && !popup.rows);
+    popup = open_map_popup(false);
+    CHECK(map_popup_press(popup, BTN_A | BTN_B) == MAP_CANCEL);
 }

@@ -45,7 +45,7 @@ static bool check_timing = std::getenv("RPG_NO_TIMING_CHECK") == nullptr;
 
 static_assert(sizeof(Game) == 23 + sizeof(Party) + sizeof(Supplies) + WorldFlags::BYTE_COUNT +
                                   sizeof(NpcPool) + sizeof(AudioOptions) + sizeof(QUEST_ID) +
-                                  sizeof(TransientBits) + sizeof(ExploredChunks),
+                                  sizeof(uint16_t) + sizeof(TransientBits) + sizeof(ExploredChunks),
               "update QA reader if the guest state layout changes");
 
 static void require(bool ok, char const* message) {
@@ -2157,8 +2157,8 @@ static std::set<unsigned> verify_shuffle(Device& d, unsigned count) {
     return songs;
 }
 
-// Walking into the village adds its own song to the turns, and walking out leaves it behind. Its
-// houses carry the song on. The abbey has a song of its own.
+// The village loops its own song, which its houses carry on and walking out leaves behind. The
+// abbey has a song of its own.
 static void verify_area_music(Device& d) {
     Game original = d.state();
     place_player(d, positions::PlayerStart, SOUTH);
@@ -2167,14 +2167,9 @@ static void verify_area_music(Device& d) {
     TilePos const street{positions::AldenDoor.area, positions::AldenDoor.x,
                          (uint8_t)(positions::AldenDoor.y + 1)};
     place_player(d, street, NORTH);
-    std::set<unsigned> const village = verify_shuffle(d, 3);
-    require(std::includes(village.begin(), village.end(), wilds.begin(), wilds.end()),
-            "the village lost a song of the wilds");
-    unsigned song = settled_song(d);
-    for(unsigned turns = 0; wilds.count(song); ++turns) {
-        require(turns < 32, "the village's own song never took its turn");
-        song = end_song(d);
-    }
+    auto const& ram = d.ab->core_state.cpu.data;
+    unsigned const song = settled_song(d);
+    require(!wilds.count(song) && ram[AUDIO_MUSIC_LOOP], "the village did not loop its own song");
 
     enter_house(d, positions::AldenDoor);
     require(settled_song(d) == song, "entering a house changed the song");
@@ -2191,8 +2186,7 @@ static void verify_area_music(Device& d) {
                   (uint8_t)(positions::ChurchDoor.y + 1)},
                  NORTH);
     unsigned const vespers = settled_song(d);
-    auto const& ram = d.ab->core_state.cpu.data;
-    require(!wilds.count(vespers) && !village.count(vespers) && ram[AUDIO_MUSIC_LOOP],
+    require(!wilds.count(vespers) && vespers != song && ram[AUDIO_MUSIC_LOOP],
             "the abbey did not loop its own song");
     enter_house(d, positions::ChurchDoor, AREA_ABBEY_INTERIORS);
     require(settled_song(d) == vespers, "entering the church changed the song");
@@ -2215,6 +2209,49 @@ template <class Test> static unsigned play_song_where(Device& d, uint8_t button,
             return song;
     }
     throw std::runtime_error("the jukebox did not play the chosen song");
+}
+
+// A on the Map screen offers the player's own marker, which takes the tracked quest's place. B
+// cancels and leaves the map open. The marker stays for the save that follows.
+static void verify_map_marker(Device& d, fs::path const& out) {
+    Game tracked = d.state();
+    tracked.selected_quest = QUEST_GO_HOME;
+    d.set_state(tracked);
+    d.frame();
+    d.tap(BTN_B);
+    for(unsigned i = 0; i < 4; ++i)
+        d.tap(BTN_UP); // New Game, Audio, Jukebox, Map
+    d.tap(BTN_A);
+    d.advance(0, 8000000);
+
+    d.tap(BTN_A);
+    d.capture(out / "map-popup-place.pgm");
+    d.tap(BTN_A); // Place marker
+    Game const placed = d.state();
+    require(placed.custom_marker && placed.selected_quest == QUEST_NONE,
+            "placing a marker did not take the tracked quest's place");
+    d.capture(out / "map-marker.pgm");
+    d.advance(BTN_RIGHT | BTN_DOWN, 16000000);
+    d.advance(0, 800000);
+    d.tap(BTN_A);
+    d.capture(out / "map-popup-marked.pgm");
+    d.tap(BTN_B);
+    require(d.state().custom_marker == placed.custom_marker, "B changed the marker");
+    d.tap(BTN_A);
+    d.tap(BTN_A); // Move marker
+    Game const moved = d.state();
+    require(moved.custom_marker && moved.custom_marker != placed.custom_marker,
+            "the marker did not move to the cursor");
+    d.tap(BTN_A);
+    d.tap(BTN_DOWN);
+    d.tap(BTN_A); // Delete marker
+    require(!d.state().custom_marker, "the marker was not deleted");
+    d.tap(BTN_A);
+    d.tap(BTN_A); // Place marker
+    require(d.state().custom_marker == moved.custom_marker, "the marker was not placed again");
+    d.tap(BTN_B);
+    d.advance(0, 8000000);
+    d.capture(out / "marker-arrow.pgm");
 }
 
 // The jukebox plays any song over the frozen world, stops it, turns sound on, and gives the area
@@ -2910,6 +2947,7 @@ static void verify_smoke(Device& d, fs::path const& package, fs::path const& out
     verify_quest_level_up(d, out);
     verify_perk_choice(d, out);
     verify_equipment(d, out);
+    verify_map_marker(d, out);
     d.tap(BTN_B);
     unsigned serial = d.serial();
     d.advance(0, 800000);

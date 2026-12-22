@@ -296,6 +296,7 @@ bool quest_select(QUEST_ID id) {
     if(!valid_quest(id) || quest_status(id) != QUEST_ACTIVE)
         return false;
     game.selected_quest = id;
+    game.custom_marker = 0;
     return true;
 }
 
@@ -303,12 +304,30 @@ void quest_deselect() {
     game.selected_quest = QUEST_NONE;
 }
 
+static_assert((uint32_t)OUTDOOR_WIDTH * OUTDOOR_HEIGHT < UINT16_MAX,
+              "the player's marker holds a tile index in 16 bits");
+
+void place_custom_marker(uint8_t x, uint8_t y) {
+    game.custom_marker = (uint16_t)((uint16_t)y * OUTDOOR_WIDTH + x + 1);
+    game.selected_quest = QUEST_NONE;
+}
+
+void remove_custom_marker() {
+    game.custom_marker = 0;
+}
+
 bool quest_map_marker(uint8_t area, TilePos& out) {
-    return quest_marker(game.selected_quest, area, out);
+    if(!game.custom_marker)
+        return quest_marker(game.selected_quest, area, out);
+    if(area != AREA_OUTDOOR)
+        return false;
+    uint16_t const tile = game.custom_marker - 1;
+    out = {AREA_OUTDOOR, (uint8_t)(tile % OUTDOOR_WIDTH), (uint8_t)(tile / OUTDOOR_WIDTH)};
+    return true;
 }
 
 bool quest_exploration_marker(TilePos& out) {
-    if(game.selected_quest == QUEST_NONE)
+    if(game.selected_quest == QUEST_NONE && !game.custom_marker)
         return false;
 
     uint8_t const area = game.area;
@@ -535,6 +554,10 @@ void quest_resume_after_battle() {
 
 bool quest_saved_state_valid() {
     if(game.selected_quest >= QUEST_ID_LIMIT)
+        return false;
+    // The player's marker is a tile of the outdoor map, and never stands beside a tracked quest.
+    if(game.custom_marker > (uint16_t)OUTDOOR_WIDTH * OUTDOOR_HEIGHT ||
+       (game.custom_marker && game.selected_quest != QUEST_NONE))
         return false;
     for(uint8_t id = 1; id < QUEST_ID_LIMIT; ++id)
         if(!Tables::consistent[id]())

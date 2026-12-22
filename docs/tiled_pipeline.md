@@ -15,9 +15,11 @@ Cliffs use a continuous one-pixel line along their rims and south faces, with ga
 Water uses a 25% dither inside a one-pixel shoreline. Roads and bridges are solid,
 fences use one-pixel dots, and broken paving is dashed. Grass and minor objects are
 omitted. `WORLD_MAP_SPRITE` in `sprites.cpp`
-packs the overview as row-major 128×128-pixel sprite frames. Partial panels are padded
-with black. The current 128×128-tile map occupies four panels and 8,192 bitmap bytes.
-The map screen draws the panels that intersect its scrolling view.
+packs the overview as row-major 16×16-pixel sprite frames, one for each 8×8-tile explore
+chunk, so the overview's size must be a multiple of 16 pixels. The 47 fog tiles follow: one
+for each pattern of charted neighbors that draws differently, looked up in
+`WORLD_MAP_FOG_TILES`. The current 128×128-tile map takes 256 map frames and 9,696 bitmap
+bytes with the fog. The Map screen draws each visible row of chunks with one tile map call.
 For tile meanings and map design rules, see `assets/maps/AUTHORING.md`, and
 `AUTHORING_INTERIOR.md`, `AUTHORING_CAVE.md` and `AUTHORING_DUNGEON.md` beside it.
 

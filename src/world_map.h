@@ -77,6 +77,38 @@ inline bool map_tile_on_screen(TilePos tile, WorldMapView const& view, int16_t& 
     return x >= 0 && x < MAP_DISPLAY_WIDTH && y >= 0 && y < MAP_DISPLAY_HEIGHT;
 }
 
+// The popup that A opens over the Map screen. Without the player's marker its rows offer to place
+// one or to cancel; with one, to move it to the cursor, to delete it, or to cancel.
+struct MapPopup {
+    uint8_t rows = 0; // Zero while closed.
+    uint8_t choice = 0;
+};
+
+// What closing the popup asks for. Placing also moves a marker that exists.
+enum MAP_CHOICE : uint8_t { MAP_NO_CHOICE, MAP_PLACE, MAP_DELETE, MAP_CANCEL };
+
+constexpr MapPopup open_map_popup(bool marked) {
+    return {(uint8_t)(marked ? 3 : 2), 0};
+}
+
+// Applies a frame's presses to the open popup. UP and DOWN move the highlight and wrap. A picks the
+// highlighted row and B cancels, and either closes the popup.
+inline MAP_CHOICE map_popup_press(MapPopup& popup, uint8_t pressed) {
+    uint8_t const last = popup.rows - 1;
+    if(pressed & (BTN_A | BTN_B)) {
+        MAP_CHOICE chosen = MAP_CANCEL;
+        if(!(pressed & BTN_B) && popup.choice != last)
+            chosen = popup.choice ? MAP_DELETE : MAP_PLACE;
+        popup = {};
+        return chosen;
+    }
+    if(pressed & BTN_UP)
+        popup.choice = popup.choice ? popup.choice - 1 : last;
+    else if(pressed & BTN_DOWN)
+        popup.choice = popup.choice == last ? 0 : popup.choice + 1;
+    return MAP_NO_CHOICE;
+}
+
 // width and height are the map's size in map pixels.
 inline void update_world_map(WorldMapView& view, uint8_t held, uint16_t width, uint16_t height) {
     int8_t dx = !!(held & BTN_RIGHT) - !!(held & BTN_LEFT);

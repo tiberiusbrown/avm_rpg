@@ -459,9 +459,13 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
 - **Quest tracking:** the player may track one active quest. The Quest Start panel names the
   quest and its objective. A (Track) selects it, and B (Close) keeps the current selection.
   The Journal can also change the selection. Completion clears tracking for the quest that ends.
-- **Exploration guidance:** the tracked quest's objective, or the local exit toward it (a house's
-  exit, a cave's ladder or a dungeon's exit), has a bobbing down arrow above its tile while
-  visible; off screen the arrow slides along the screen edge and points in one of eight directions.
+  The player's own map marker (§1.6) takes the tracked quest's place: placing it stops tracking and
+  leaves the quest active, and tracking any quest, from either panel, removes it. The map never
+  carries both.
+- **Exploration guidance:** the map's marker (the tracked quest's objective or the player's own),
+  or the local exit toward it (a house's exit, a cave's ladder or a dungeon's exit), has a bobbing
+  down arrow above its tile while visible; off screen the arrow slides along the screen edge and
+  points in one of eight directions.
 - **Save compatibility.** AVM matches records by the saved byte count. The game accepts the
   current development format, 50. Earlier saves are rejected. Venlor adds two flag bytes (333 saved bytes). The Chains Below adds a third: three flags, the defeat slot of spawn 55 and `NPC_MARIT`, which moves every enemy identity up by one (334 saved bytes). The version stays 50, because the format is still in development: the changed byte count rejects a save from before. The cooper, the apothecary and the scholar of Stonehaven (`NPC_NIM`, `NPC_ALYS`, `NPC_ORRIN`) move every enemy identity up by three more and add no saved byte: they are fixed characters with no record, flag or defeat slot, so the record stays 334 bytes and the version stays 50. The Hungry Mirror and the Moon Hunt add six flags, which widen the flag set to a fortieth byte, the defeat slot of spawn 56 and two more fixed characters (`NPC_MIRRA`, `NPC_DUNN`), which move every enemy identity up by two (335 saved bytes). The version stays 50 again. Isolde's record and the experience that every record now keeps widen each of the seven companion records from 12 to 16 bits: the flag set grows from 313 to 353 bits, a fortieth to a forty-fifth byte (340 saved bytes), and every flag after Garrick's record moves up by four for each record before it. The version stays 50 a third time. The Serpent of the Ford and The Briar Queen add six flags and Tessa's 16-bit record, which widen the flag set from 353 to 375 bits, a forty-fifth to a forty-seventh byte (342 saved bytes), the defeat slots of spawns 57 and 58, and two more fixed characters (`NPC_PIERS`, `NPC_TESSA`), which move every enemy identity up by two. Isolde's record keeps its place, because the new flags follow it. The version stays 50 a fourth time. The Bell of the Dead adds four flags and Cuthbert's 16-bit record, which widen the flag set from 375 to 395 bits, a forty-seventh to a fiftieth byte (345 saved bytes), the defeat slots of spawns 59 and 60, and two more fixed characters (`NPC_JEROME`, `NPC_WILFRID`), which move every enemy identity up by two. Tessa's record keeps its place, because the new flags follow it. The version stays 50 a fifth time. The two drinks add two flags, which fit the fiftieth byte (397 of 400 bits), and two bytes to `Supplies`, which grows from four quantities to six (347 saved bytes). Cuthbert's record keeps its place, because the flags follow it. The version stays 50 a sixth time. The Black Knight, The Stolen Hour and The Ghost Ship add nine flags and Maud's 16-bit record, which widen the flag set from 397 to 422 bits, a fiftieth to a fifty-third byte (350 saved bytes), the defeat slots of spawns 61, 62 and 63 (which are three of the nine flags: each quest's `CLEAR`), and one more fixed character (`NPC_MAUD`), which moves every enemy identity up by one. Cuthbert's record and the drink samples keep their places, because the new flags follow them. The version stays 50 a seventh time.
   In format 49 the defense used two reserved
@@ -514,7 +518,8 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   earlier world, NPC, quest and flag layouts. Earlier saves are rejected. Because saved actors keep
   their positions, bump the version when a map or NPC change would leave them wrong. The high bit
   of the saved SFX level marks audio as disabled. Saved Music and SFX levels above 15 are capped at
-  15 on startup.
+  15 on startup. The player's map marker adds two bytes (`Game::custom_marker`, 362 saved bytes), and
+  the version stays 50: the changed byte count rejects a save from before.
 
 ### 1.6 Pause menu unlocks
 
@@ -542,7 +547,7 @@ player's zone are heard.
 | Zone | Where | Songs |
 |---|---|---|
 | Wilds | Everywhere not listed below | Morning in the Meadow and Glade and Hearth |
-| Village | The village's ground on the outdoor map, its houses, and the barn | The songs of the wilds and Peaceful Village |
+| Village | The village's ground on the outdoor map, its houses, and the barn | Peaceful Village |
 | Abbey | The abbey's grounds on the outdoor map and its rooms | Vespers |
 | Stonehaven | The town within its walls on the outdoor map, its rooms, the Keep, and the Archive vault | Banners of Stonehaven |
 | Cave | Caves, dungeons, and cellars | Stone and Shadow |
@@ -564,11 +569,19 @@ and B cancels immediately. Confirmation discards current progress and starts wit
 cutscene. The existing save stays available through Load. In battle, either Load or New Game
 leaves the encounter without applying a battle result.
 
-**Outdoor Map.** The overview uses two pixels per tile. Ordered dither covers uncharted
-terrain, and a one-pixel dashed line with black on each side marks its shared edges with
-explored chunks. The player's position and the tracked quest marker are drawn above the
-map and fog. On opening, the map centers on the player on both axes as far as the map
-borders allow, and the cursor starts at the player.
+**Outdoor Map.** The overview uses two pixels per tile. A cloud of sparse stipple covers
+uncharted terrain. Where it meets explored chunks its edge puffs out in round bumps, outlined
+in white with black ground between it and the map; it lies wholly inside the uncharted chunk, so
+explored chunks show whole. The player's position and the map's marker are drawn above the
+map and fog, the marker over the cursor too. On opening, the map centers on the player on both axes as far as the map
+borders allow, and the cursor starts at the player. B closes the map.
+
+**The player's marker.** A opens a popup on the half of the display that the cursor leaves clear.
+Without a marker of the player's own it offers **Place marker** and **Cancel**; with one, **Move
+marker**, **Delete marker**, and **Cancel**. UP and DOWN choose, A confirms, and B is the same as
+Cancel. The cursor rests while the popup is open. Placing or moving puts the marker on the cursor's
+tile, explored or not, drawn as a quest's marker is. It takes the tracked quest's place (§1.5) and
+is saved. Deleting it leaves no quest tracked. Reaching it does not remove it.
 
 **Where the game can be saved.** Outdoors, in friendly interiors, and in the ritual chamber between battles (`area_allows_saving`,
 `src/save_areas.h`). Every other area, and so every puzzle dungeon (the village caves, the laser
@@ -1091,8 +1104,8 @@ Neither the crossing nor a companion is required. The bridge job stays available
 
 Edda reading the map also lists this optional quest. The road and its three deck sections
 are painted on the outdoor map. Each missing span and its piles show the original water tiles
-with blocking collision. The Map screen covers missing sections with water before drawing
-exploration fog. The crew, signs, work sites, and beetles appear at `SEAL_MAP_READ`.
+with blocking collision. The Map screen covers missing sections with water once the deck's
+chunk is explored. The crew, signs, work sites, and beetles appear at `SEAL_MAP_READ`.
 Pell explains the council vote from that point on.
 
 1. Pass `RoadEndSign` beside (90,39) and follow the winding road west through the meadow

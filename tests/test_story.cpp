@@ -687,6 +687,54 @@ static void settled_game() {
     game.set_flag(FLAG_MENU_JOURNAL);
 }
 
+// The player's marker takes the tracked quest's place on the map and on the exploration arrow,
+// which leads out toward it from indoors. Tracking a quest removes it.
+static void own_marker() {
+    settled_game();
+    CHECK(quest_select(QUEST_GO_HOME));
+    TilePos objective{}, marker{};
+    CHECK(quest_map_marker(AREA_OUTDOOR, objective));
+    TilePos const placed{AREA_OUTDOOR, 3, 5};
+    place_custom_marker(placed.x, placed.y);
+    CHECK(quest_selected() == QUEST_NONE && quest_status(QUEST_GO_HOME) == QUEST_ACTIVE);
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == placed);
+    CHECK(quest_exploration_marker(marker) && marker == placed);
+    CHECK(save_valid() && save_restore());
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == placed);
+
+    for(auto const& link : handler_impl::HOUSE_LINKS)
+        if(link.rooms.origin.area) {
+            stand(link.rooms.origin);
+            CHECK(!quest_map_marker(game.area, marker));
+            CHECK(quest_exploration_marker(marker) && marker == link.exit);
+            break;
+        }
+    stand(positions::PlayerStart);
+
+    // Placing again moves it, and its corner tiles are markers like any other.
+    for(TilePos corner : {TilePos{AREA_OUTDOOR, 0, 0},
+                          TilePos{AREA_OUTDOOR, OUTDOOR_WIDTH - 1, OUTDOOR_HEIGHT - 1}}) {
+        place_custom_marker(corner.x, corner.y);
+        CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == corner && save_valid());
+    }
+    remove_custom_marker();
+    CHECK(quest_selected() == QUEST_NONE && !quest_map_marker(AREA_OUTDOOR, marker));
+    CHECK(!quest_exploration_marker(marker));
+
+    place_custom_marker(placed.x, placed.y);
+    CHECK(quest_select(QUEST_GO_HOME));
+    CHECK(!game.custom_marker && quest_map_marker(AREA_OUTDOOR, marker) && marker == objective);
+
+    // A save holds one of the two at most, and only a tile of the outdoor map.
+    game.custom_marker = 1;
+    CHECK(!save_valid());
+    game.selected_quest = QUEST_NONE;
+    CHECK(save_valid());
+    game.custom_marker = OUTDOOR_WIDTH * OUTDOOR_HEIGHT + 1;
+    CHECK(!save_valid());
+    game.custom_marker = 0;
+}
+
 // Activating a door enters its house, and walking onto the exit returns to the door. Garrick's
 // door opens once Garrick is home, the carriers' hall once the trader has been heard, the gatehouse
 // and the baker's door once the giant is beaten, and the clockmaker's once the hour has stopped.
@@ -9320,6 +9368,7 @@ int main() {
     boulders();
     houses();
     ways_out();
+    own_marker();
     bram();
     trouble_close_to_home();
     missing_watchman();

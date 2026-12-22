@@ -147,7 +147,7 @@ inline constexpr uint8_t MIRROR_ROOM_CHUNK_ROWS = 3;
 extern uint8_t const PROGMEM MIRROR_ROOM_TILES[];
 extern Area const PROGMEM MIRROR_ROOM_AREA;
 inline constexpr uint8_t WORLD_MAP_SCALE = 2;
-inline constexpr uint8_t WORLD_MAP_PANEL_SIZE = 128;
+inline constexpr uint8_t WORLD_MAP_TILE_SIZE = 16;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
 inline constexpr StaticArea STATIC_AREAS[] = {
     {1, 128, 128, 16, 32},

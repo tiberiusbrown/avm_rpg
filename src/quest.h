@@ -122,9 +122,14 @@ template <TilePos POS> bool quest_fixed_marker(uint8_t area, TilePos& out) {
 QUEST_ID quest_selected();
 bool quest_select(QUEST_ID id);
 void quest_deselect();
-// The tracked quest's marker in an area. It is false when no quest is tracked.
+// The map carries one marker: the player's own, or else the tracked quest's. The player's marks a
+// tile of the outdoor map. Placing it stops tracking and leaves the quest active; tracking a quest
+// removes it.
+void place_custom_marker(uint8_t x, uint8_t y);
+void remove_custom_marker();
+// The map's marker in an area. It is false when neither marker is in it.
 bool quest_map_marker(uint8_t area, TilePos& out);
-// The tracked quest's local objective, or the exit toward an objective in another area.
+// The map's marker in the player's area, or the exit toward a marker in another one.
 bool quest_exploration_marker(TilePos& out);
 
 bool quest_listed(QUEST_ID id);
