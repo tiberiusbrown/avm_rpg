@@ -544,6 +544,7 @@ player's zone are heard.
 | Wilds | Everywhere not listed below | Morning in the Meadow and Glade and Hearth |
 | Village | The village's ground on the outdoor map, its houses, and the barn | The songs of the wilds and Peaceful Village |
 | Abbey | The abbey's grounds on the outdoor map and its rooms | Vespers |
+| Stonehaven | The town within its walls on the outdoor map, its rooms, the Keep, and the Archive vault | Banners of Stonehaven |
 | Cave | Caves, dungeons, and cellars | Stone and Shadow |
 | Dread | Venlor's keep and the ritual chamber | Where the Light Ends |
 
@@ -3573,7 +3574,7 @@ the south road. Its twenty-four doors are all placed. Fifteen open: eleven from 
   apothecary holds a shop (§4.4); the cooperage and the study hold a short exchange each (§3), whose
   words are in `assets/dialog/stonehaven.md`; no other building has a quest, encounter, chest, flag
   or service. Saving is allowed on the streets and
-  inside, and the song is `MUSIC_PEACEFUL` in both areas. Stonehaven's handlers add no
+  inside, and the song is `MUSIC_STONEHAVEN` in both areas (§1.6). Stonehaven's handlers add no
   exploration hook: the worst frame measured walking its streets with three companions is 308,893
   cycles on the road in from the gate, 267,800 in the market street and 241,784 on the banks, with
   the townspeople about, and with the same companions in the smithy, the veteran's rooms and the

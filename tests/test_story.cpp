@@ -60,8 +60,7 @@ constexpr bool village_zone_valid() {
             return false;
     for(TilePos outside :
         {positions::MinerDwellingDoor, positions::MinerDwellingExit, positions::HutDoor,
-         positions::HutExit, positions::WatchtowerDoor, positions::StonehavenInnDoor,
-         positions::KeepDoor, positions::BramBesideBridge})
+         positions::HutExit, positions::WatchtowerDoor, positions::BramBesideBridge})
         if(tile_zone(outside) != ZONE_WILDS)
             return false;
     return tile_zone(positions::NapAreaRegion.origin) == ZONE_WILDS;
@@ -86,11 +85,37 @@ constexpr bool abbey_zone_valid() {
 
 static_assert(abbey_zone_valid());
 
-// Peaceful Village is heard in the village's zone and no other, and Vespers in the abbey's.
+// Stonehaven's zone takes in every door within its walls, open or shut, its rooms, its gate, and
+// the streets where its people walk. The cellar under the Keep is a dungeon.
+constexpr bool stonehaven_zone_valid() {
+    for(TilePos inside :
+        {positions::StonehavenGateSign, positions::GatehouseDoor,   positions::VeteranDoor,
+         positions::SmithyDoor,         positions::CooperDoor,      positions::StonehavenInnDoor,
+         positions::ApothecaryDoor,     positions::BakerDoor,       positions::KeepDoor,
+         positions::TownHallDoor,       positions::ClockmakerDoor,  positions::CarriersHallDoor,
+         positions::TollkeeperDoor,     positions::FisherDoor,      positions::ArchiveDoor,
+         positions::ScholarDoor,        positions::CarterDoor,      positions::ChandlerDoor,
+         positions::GranaryDoor,        positions::WeaverDoor,      positions::ShepherdDoor,
+         positions::WidowDoor,          positions::BoatwrightDoor,  positions::FerrymanDoor,
+         positions::UndertakerDoor,     positions::JossRoad,        positions::HesperStreet,
+         positions::LowenStreet,        positions::PellStreet,      positions::DaraBank,
+         positions::CorinBank,          positions::SmithyExit,      positions::KeepExit,
+         positions::ArchiveExit,        positions::CarriersHallExit})
+        if(tile_zone(inside) != ZONE_STONEHAVEN)
+            return false;
+    return area_zone(AREA_ARCHIVE_VAULT) == ZONE_STONEHAVEN &&
+           area_zone(AREA_UNDERCROFT) == ZONE_CAVE;
+}
+
+static_assert(stonehaven_zone_valid());
+
+// Peaceful Village is heard in the village's zone and no other, Vespers in the abbey's, and
+// Banners of Stonehaven in Stonehaven's.
 constexpr bool local_songs_stay_home() {
     for(uint8_t zone = 0; zone < ZONE_COUNT; ++zone)
         if(!!(ZONE_SONGS[zone] & song_bit(MUSIC_PEACEFUL3)) != (zone == ZONE_VILLAGE) ||
-           !!(ZONE_SONGS[zone] & song_bit(MUSIC_ABBEY)) != (zone == ZONE_ABBEY))
+           !!(ZONE_SONGS[zone] & song_bit(MUSIC_ABBEY)) != (zone == ZONE_ABBEY) ||
+           !!(ZONE_SONGS[zone] & song_bit(MUSIC_STONEHAVEN)) != (zone == ZONE_STONEHAVEN))
             return false;
     return true;
 }
@@ -100,8 +125,9 @@ static_assert(local_songs_stay_home());
 // Chance chooses among a set's songs, never the one that just ended while there is another, and
 // every other one can come.
 constexpr bool song_turns_valid() {
-    for(SongSet songs : {ZONE_SONGS[ZONE_WILDS], ZONE_SONGS[ZONE_VILLAGE], ZONE_SONGS[ZONE_CAVE],
-                         ZONE_SONGS[ZONE_DREAD], ZONE_SONGS[ZONE_ABBEY], BATTLE_SONGS})
+    for(SongSet songs :
+        {ZONE_SONGS[ZONE_WILDS], ZONE_SONGS[ZONE_VILLAGE], ZONE_SONGS[ZONE_CAVE],
+         ZONE_SONGS[ZONE_DREAD], ZONE_SONGS[ZONE_ABBEY], ZONE_SONGS[ZONE_STONEHAVEN], BATTLE_SONGS})
         for(uint8_t last = 0; last <= MUSIC_COUNT; ++last) {
             SongSet reached = 0;
             for(uint16_t random = 0; random < 256; ++random)

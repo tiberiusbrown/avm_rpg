@@ -3333,6 +3333,8 @@ static void verify_companions(Device& d) {
         place_player(d, street.from, EAST);
         d.advance(0, 48000000); // The companions catch up.
         require(d.state().area == street.from.area, "the street is not outdoors");
+        require(d.ab->core_state.cpu.data[AUDIO_MUSIC_LOOP],
+                "the street does not loop Stonehaven's song");
         require(find_actor(d, street.first).id == street.first ||
                     find_actor(d, street.second).id == street.second,
                 "no townsperson is in view of the street");

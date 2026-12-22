@@ -1,0 +1,200 @@
+// Banners of Stonehaven — the walled market town: its gates, its market, and its Keep.
+// Key: F Mixolydian | 108 BPM | 4/4 | 26 bars (57.8 seconds) per loop.
+//   1-2    A horn call at the gates.
+//   3-10   The town's tune, stately, over lute arpeggios and a walking bass.
+//   11-18  The market: a lighter, quicker tune over a bouncing bass.
+//   19-24  The town's tune again, turning home.
+//   25-26  The answer of the Venlor theme, the closing cadence.
+// The tabor is sparse, since the town's streets leave the frame little time to spare.
+// Channels 0 and 2 carry the song if an effect borrows channel 1 or 3.
+
+title "Banners of Stonehaven"
+description "A stately walled-town theme: a horn tune over lute arpeggios, a bustling market section, and a soft tabor"
+tempo 108
+meter 4/4
+volume max
+automation 16ms
+
+// --- Envelopes ---------------------------------------------------------------------------
+
+envelope horn_env { points 0ms:60%, 40ms:100%, 320ms:86% release 60ms:0% }
+envelope long_env { points 0ms:55%, 90ms:100%, 900ms:80% release 90ms:0% }
+envelope pipe_env { points 0ms:80%, 24ms:100%, 200ms:70% release 30ms:0% }
+envelope lute_env { points 0ms:100%, 70ms:64%, 260ms:36% release 30ms:0% }
+envelope bass_env { points 0ms:100%, 80ms:88%, 340ms:72% release 30ms:0% }
+envelope boom_env { points 0ms:100%, 30ms:60%, 130ms:0% }
+envelope tap_env  { points 0ms:100%, 20ms:40%, 60ms:0% }
+envelope roll_env { points 0ms:25%, 1000ms:100% release 16ms:0% }
+
+// --- Voices ------------------------------------------------------------------------------
+
+// The horn of the town's tune, and its long notes, which swell.
+instrument horn { wave pulse duty 25% volume 13 envelope horn_env gate 90% }
+instrument call {
+    wave pulse duty 25% volume 13 envelope long_env gate 95%
+    lfo { target pitch depth 12cents period 220ms }
+}
+// The market's pipe.
+instrument pipe { wave pulse duty 37.5% volume 12 envelope pipe_env gate 82% }
+instrument lute { wave pulse duty 12.5% volume 8 envelope lute_env gate 90% }
+instrument bass { wave saw volume 10 envelope bass_env gate 88% }
+instrument boom {
+    wave noise volume 6 envelope boom_env gate 100%
+    noise_retrigger { every 24ms seed 9 }
+}
+instrument tap  { wave noise volume 2 envelope tap_env gate 100% }
+instrument roll {
+    wave noise volume 4 envelope roll_env gate 100%
+    noise_retrigger { every 20ms seed 37 }
+}
+
+// --- Tune (channel 0) ----------------------------------------------------------------------
+
+phrase town {
+    f4. g8 a4 c'4 |
+    d'4. c'8 c'2@call |
+    eb'4. d'8 c'4 bb4 |
+    a4. g8 f2@call |
+}
+
+channel 0 horn octave 4 {
+    // The call at the gates.
+    c'4 c'8. c'16 f'4 c'4 |
+    eb'4 d'4 c'2@call |
+
+    town
+    bb4. c'8 d'4 f'4 |
+    eb'4 d'8 c' a2@call |
+    bb4 g8 g bb4 d'4 |
+    c'2@call g4 bb4 |
+
+    // The market.
+    use pipe
+    a8 a d'4 a8 g f4 |
+    bb8 bb d'4 f'8 d' bb4 |
+    a8 bb c' d' c'4 a4 |
+    g4. a8 bb4 c'4 |
+    d'8 d' f'4 d'8 c' a4 |
+    bb8 c' d'4 c'8 bb g4 |
+    g8 a bb c' d'4 g'4 |
+    g'4 eb'8 d' c'2@call |
+
+    // The town again.
+    use horn
+    town
+    bb4. c'8 d'4 f'4 |
+    d'4 c'8 bb c'4 g4 |
+
+    // The theme's answer, over B flat and F.
+    bb4 c'4 f'4 g'4 |
+    f'4.@call c'8 f2@call |
+}
+
+// --- Lute (channel 1) ------------------------------------------------------------------------
+
+// One bar of broken chord for each harmony, and half a bar where two share a bar.
+phrase l_f  { f8 c' a c' f c' a c' | }
+phrase l_bb { bb8 f' d' f' bb f' d' f' | }
+phrase l_eb { eb8 bb g bb eb bb g bb | }
+phrase l_gm { g8 d' bb d' g d' bb d' | }
+phrase l_cm { c8 g eb g c g eb g | }
+phrase l_dm { d8 a f a d a f a | }
+phrase h_f  { f8 c' a c' }
+phrase h_bb { bb8 f' d' f' }
+phrase h_eb { eb8 bb g bb }
+phrase h_gm { g8 d' bb d' }
+phrase h_c  { c8 g e g }
+
+phrase town_lute { l_f h_bb h_f | l_eb l_f }
+
+channel 1 lute octave 3 {
+    l_f
+    h_eb h_f |
+
+    town_lute
+    l_bb
+    h_eb h_f |
+    l_gm
+    l_cm
+
+    l_dm
+    l_bb
+    l_f
+    l_cm
+    l_dm
+    l_bb
+    l_gm
+    h_eb h_c |
+
+    town_lute
+    l_bb
+    h_gm h_c |
+
+    l_bb
+    l_f
+}
+
+// --- Bass (channel 2) ------------------------------------------------------------------------
+
+// A walk through each chord, and half of one where two share a bar.
+phrase b_f  { f4 a c' a | }
+phrase b_bb { bb4 d' f' d' | }
+phrase b_eb { eb4 g bb g | }
+phrase w_f  { f4 c' }
+phrase w_bb { bb4 f }
+phrase w_eb { eb4 bb }
+phrase w_gm { g4 d' }
+phrase w_c  { c4 g }
+// The market's bounce: root and fifth in turn.
+phrase m_dm { d4 a d a | }
+phrase m_bb { bb4 f' bb f' | }
+phrase m_f  { f4 c' f c' | }
+phrase m_cm { c4 g c g | }
+phrase m_gm { g4 d' g d' | }
+
+phrase town_bass { b_f w_bb w_f | b_eb b_f }
+
+channel 2 bass octave 2 {
+    f1 |
+    w_eb f2 |
+
+    town_bass
+    b_bb
+    w_eb w_f |
+    g4 bb d' bb |
+    c4 eb g eb |
+
+    m_dm
+    m_bb
+    m_f
+    m_cm
+    m_dm
+    m_bb
+    m_gm
+    w_eb w_c |
+
+    town_bass
+    b_bb
+    w_gm w_c |
+
+    b_bb
+    f4 c f2 |
+}
+
+// --- Tabor (channel 3) -----------------------------------------------------------------------
+
+phrase march  { c4@boom r4 c4@tap r4 | }
+phrase market { c4@boom c8@tap r8 c4@boom c8@tap r8 | }
+
+channel 3 tap octave 4 {
+    r1 |
+    r2 c2@roll |
+
+    repeat 8 { march }
+    repeat 7 { market }
+    r2 c2@roll |
+
+    repeat 6 { march }
+    c4@boom r4 r2 |
+    c4@boom r4 r2 |
+}

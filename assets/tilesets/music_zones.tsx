@@ -26,4 +26,9 @@
    <property name="zone" value="ABBEY"/>
   </properties>
  </tile>
+ <tile id="5">
+  <properties>
+   <property name="zone" value="STONEHAVEN"/>
+  </properties>
+ </tile>
 </tileset>

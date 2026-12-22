@@ -454,6 +454,7 @@ comes from `python3 tools/avm_music.py score.avms score.bin`.
 | Call of Venlor | [`title.avms`](../assets/music/title.avms) | Epic march | D major |
 | Morning in the Meadow | [`peaceful.avms`](../assets/music/peaceful.avms) | Pastoral, quiet | G major |
 | Vespers | [`abbey.avms`](../assets/music/abbey.avms) | Sacred, slow | D major |
+| Banners of Stonehaven | [`stonehaven.avms`](../assets/music/stonehaven.avms) | Stately town | F Mixolydian |
 
 Add a row, and a bar map if the song is long, whenever a score quotes the theme.
 
@@ -518,6 +519,20 @@ whole theme.
 | 13-18 | Hymn | The hymn's own tune, with a 4-3 suspension at its half close |
 | 19-20 | Hymn | **The answer** (`G4 A4 D5 E5 | D5 A4 D4`) over G and D |
 | 21-22 | Amen | A plagal cadence under a held D, from which the loop returns to the bell |
+
+### Banners of Stonehaven
+
+Stonehaven's song runs 26 bars at 108 BPM (57.8 seconds) in F. It quotes only the answer, as its
+closing cadence, on the same horn as the town's tune. The count by the snippet above is no question,
+one answer, and no whole theme.
+
+| Bars | Part | Music |
+| --- | --- | --- |
+| 1-2 | Gates | A horn call over F and E flat |
+| 3-10 | Town | The town's tune over lute arpeggios and a walking bass |
+| 11-18 | Market | A quicker pipe tune over a bouncing bass |
+| 19-24 | Town | The town's tune again, turning home |
+| 25-26 | End | **The answer** (`Bb4 C5 F5 G5 | F5 C5 F4`) over B flat and F |
 
 ## Playback notes (title song)
 
