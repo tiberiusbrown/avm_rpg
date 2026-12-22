@@ -158,7 +158,7 @@ The FamiTracker reference files remain in `assets/music/imported/`.
 | Morning in the Meadow | Original pastoral theme: breathy pulse flute, rocking harp, slow saw roots, no drums; quotes the Venlor theme in two halves | G major / 4/4 | 76 | 75.789 s |
 | Glade and Hearth | Original woodland-village theme: breathy pulse flute, lute and rolled chords, saw bass, two bird calls (`peaceful2.avms`) | G major / 6/8 | 96 | 60.000 s |
 | Peaceful Village | Original NES-inspired town theme over a stepwise descending bass (`peaceful3.avms`) | D major / 4/4 | 96 | 60.000 s |
-| Steel at Dawn | Original fantasy battle theme (`battle.avms`) | D minor / 4/4 | 152 | About 12.6 s |
+| Iron and Ember | Original battle theme: a running hook, a singing middle over flowing arpeggios, and a climbing charge (`battle.avms`) | E minor / 4/4 | 160 | 18.000 s |
 | Blades at Dusk | Original battle theme: a syncopated 3+3+2 riff over a galloping bass, a soaring middle and a climbing turnaround (`battle2.avms`) | A minor / 4/4 | 168 | 17.143 s |
 | Call of Venlor | Epic main title: a galloping march in which the singing Venlor theme returns between new tunes | D major / 4/4 | 160 | 63.000 s |
 | Stone and Shadow | Dark, foreboding cave march: swelling drone, tolling bell, distant drums and a slow minor tune with a glimmer in the middle (`cave.avms`) | E minor / 4/4 | 68 | 91.765 s |
@@ -298,7 +298,7 @@ The outdoors and the interiors share three peaceful songs: Morning in the Meadow
 Hearth, and Peaceful Village. One plays through once, then one of the other two, chosen at
 random, follows it. A door leaves the playing song alone, and returning from a battle, a cave, or
 a scene with its own music starts a different peaceful song from the last. Each battle chooses
-Steel at Dawn or Blades at Dusk at random and loops it to the end. The area's music returns when A
+Iron and Ember or Blades at Dusk at random and loops it to the end. The area's music returns when A
 dismisses the result screen.
 
 `music_play(MUSIC_TRACK)` queues a different song with `avm_audio_play_fade`.
