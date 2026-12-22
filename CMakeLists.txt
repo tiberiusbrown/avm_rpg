@@ -223,7 +223,7 @@ add_test(NAME generated_dialog COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOU
 file(GLOB_RECURSE ASSET_INPUTS CONFIGURE_DEPENDS assets/*.tmx assets/*.tsx assets/*.png)
 list(APPEND ASSET_INPUTS "${CMAKE_CURRENT_SOURCE_DIR}/assets/images/faces32.json")
 set(ASSET_OUTPUTS)
-foreach(asset area_ids.h world_assets.h map_positions.h tile_ids.h handler_defaults.h map_assets.cpp map_handler_catalog.h npc_routes.h npc_routes.cpp sprites.cpp)
+foreach(asset area_ids.h world_assets.h map_positions.h tile_ids.h handler_defaults.h map_assets.cpp map_handler_catalog.h music_paint.h npc_routes.h npc_routes.cpp sprites.cpp)
     list(APPEND ASSET_OUTPUTS "${CMAKE_CURRENT_SOURCE_DIR}/generated/${asset}")
 endforeach()
 add_custom_command(OUTPUT ${ASSET_OUTPUTS}
@@ -270,7 +270,7 @@ add_dependencies(rpg_supplies_tests rpg_music_catalog)
 # Keep the fixture unlinked so its generated Handler definition is independent.
 set(HANDLER_FIXTURE_DIR "${CMAKE_CURRENT_BINARY_DIR}/handler-fixture")
 set(HANDLER_FIXTURE_OUTPUTS)
-foreach(asset area_ids.h world_assets.h map_positions.h tile_ids.h handler_defaults.h map_assets.cpp map_handler_catalog.h)
+foreach(asset area_ids.h world_assets.h map_positions.h tile_ids.h handler_defaults.h map_assets.cpp map_handler_catalog.h music_paint.h)
     list(APPEND HANDLER_FIXTURE_OUTPUTS "${HANDLER_FIXTURE_DIR}/${asset}")
 endforeach()
 add_custom_command(OUTPUT ${HANDLER_FIXTURE_OUTPUTS}

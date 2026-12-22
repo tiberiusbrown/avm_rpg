@@ -22,7 +22,7 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
   the ritual chamber. `barn.tmx` is the village storehouse and `barn_cellar.tmx` is the saw cellar
   below it. Each area with logic of its own has a map of its
   own; only trivial interiors, such as the houses, share one.
-- **Each map uses exactly one tileset**, and the game draws and collides each area with
+- **Each map uses exactly one terrain tileset**, and the game draws and collides each area with
   the tileset of its map. Outdoor maps use `world.tsx`. Tile IDs belong to a tileset, so
   the same ID is a different tile in another tileset.
 - `assets/tilesets/world.tsx`: metadata for every atlas cell (symbol, collision, portal).
@@ -1190,6 +1190,31 @@ and a wall one cell thick shows the room beyond it.
   through. The content test floods from the spawn and fails if any edge cell can be reached.
 - Outside the settled area the map may stay open grass. Mix sparse and dense grass in
   drifts so large meadows do not look uniform.
+
+## Music zones
+
+The music follows the player's surroundings, in zones of whole 8x4-tile chunks. An area takes its
+zone from `area_zone` in `src/music_zones.h`. To give part of a map another zone, add
+`../tilesets/music_zones.tsx` to the map (first GID 257), and paint the place on a tile layer named
+`Music`, above the ground. Set the layer's opacity low enough to see the map through it.
+
+| Tile | Zone | Color |
+|---:|---|---|
+| 0 | `WILDS` | Green |
+| 1 | `VILLAGE` | Yellow |
+| 2 | `CAVE` | Blue |
+| 3 | `DREAD` | Purple |
+
+- A zone may have any shape, and need not be in one piece. Painting any tile of a chunk gives the
+  zone the whole chunk, so paint chunk by chunk to see what you get. Chunks begin at columns
+  0, 8, 16, and so on, and rows 0, 4, 8, and so on.
+- A chunk has one zone. The generator rejects two in one chunk.
+- Unpainted chunks keep their area's zone. Outdoor places need paint; a whole interior map
+  usually needs none.
+- Houses that share a map are separate places. Paint a house that stands away from its area's
+  zone, as the miners' dwelling and the hut are painted `WILDS` in `village_interiors.tmx`.
+- For a new zone, give a spare tile of `music_zones.tsx` a `zone` property, add `ZONE_<name>` to
+  `MUSIC_ZONE`, and name its songs in `ZONE_SONGS`.
 
 ## Objects
 

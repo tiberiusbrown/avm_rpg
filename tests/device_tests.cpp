@@ -24,6 +24,7 @@
 #include "music_catalog.h"
 
 #include <filesystem>
+#include <algorithm>
 #include <array>
 #include <bit>
 #include <fstream>
@@ -2121,19 +2122,6 @@ static unsigned settled_song(Device& d) {
 
 #include "battle_recordings.inc"
 
-// Houses play the village's song, which carries on as the player goes in and out.
-static void verify_area_music(Device& d) {
-    Game original = d.state();
-    unsigned outdoor = settled_song(d);
-    enter_house(d, positions::AldenDoor);
-    require(settled_song(d) == outdoor, "entering a house changed the song");
-    summary("indoor_music", d, 30);
-    leave_house(d, positions::AldenExit);
-    require(settled_song(d) == outdoor, "leaving a house changed the song");
-    d.set_state(original);
-    d.advance(0, 1600000);
-}
-
 // Opens the pause menu with its cursor on Jukebox, while no save exists.
 static void point_at_jukebox(Device& d) {
     d.tap(BTN_B);
@@ -2153,8 +2141,9 @@ static unsigned end_song(Device& d) {
     return audio_pointer(d, AUDIO_MUSIC_START);
 }
 
-// The peaceful songs take turns: each plays once and another follows it. Returns all three.
-static std::set<unsigned> verify_shuffle(Device& d) {
+// The peaceful songs take turns: each plays once and another follows it. Returns the `count` songs
+// of the player's surroundings.
+static std::set<unsigned> verify_shuffle(Device& d, unsigned count) {
     auto const& ram = d.ab->core_state.cpu.data;
     unsigned song = settled_song(d);
     std::set<unsigned> songs{song};
@@ -2164,8 +2153,39 @@ static std::set<unsigned> verify_shuffle(Device& d) {
         require(next != song, "the shuffle repeated the song that ended");
         songs.insert(song = next);
     }
-    require(songs.size() == 3, "the peaceful songs did not take turns");
+    require(songs.size() == count, "the peaceful songs did not take turns");
     return songs;
+}
+
+// Walking into the village adds its own song to the turns, and walking out leaves it behind. Its
+// houses carry the song on.
+static void verify_area_music(Device& d) {
+    Game original = d.state();
+    place_player(d, positions::PlayerStart, SOUTH);
+    std::set<unsigned> const wilds = verify_shuffle(d, 2);
+
+    TilePos const street{positions::AldenDoor.area, positions::AldenDoor.x,
+                         (uint8_t)(positions::AldenDoor.y + 1)};
+    place_player(d, street, NORTH);
+    std::set<unsigned> const village = verify_shuffle(d, 3);
+    require(std::includes(village.begin(), village.end(), wilds.begin(), wilds.end()),
+            "the village lost a song of the wilds");
+    unsigned song = settled_song(d);
+    for(unsigned turns = 0; wilds.count(song); ++turns) {
+        require(turns < 32, "the village's own song never took its turn");
+        song = end_song(d);
+    }
+
+    enter_house(d, positions::AldenDoor);
+    require(settled_song(d) == song, "entering a house changed the song");
+    summary("indoor_music", d, 30);
+    leave_house(d, positions::AldenExit);
+    require(settled_song(d) == song, "leaving a house changed the song");
+
+    place_player(d, positions::PlayerStart, SOUTH);
+    require(wilds.count(settled_song(d)), "the village's song followed the player out");
+    d.set_state(original);
+    d.advance(0, 1600000);
 }
 
 // Moves the jukebox's cursor one row at a time, playing each, to the first song that satisfies the
@@ -2185,7 +2205,7 @@ template <class Test> static unsigned play_song_where(Device& d, uint8_t button,
 // its song back. Its slides stay within the frame budget.
 static void verify_jukebox(Device& d, fs::path const& out) {
     auto const& ram = d.ab->core_state.cpu.data;
-    std::set<unsigned> const peaceful = verify_shuffle(d);
+    std::set<unsigned> const peaceful = verify_shuffle(d, 2); // A new game starts in the wilds.
     auto other = [&](unsigned song) { return !peaceful.count(song); };
     point_at_jukebox(d);
     {
@@ -2867,6 +2887,7 @@ static void verify_smoke(Device& d, fs::path const& package, fs::path const& out
     d.hold(BTN_DOWN, 4);
     require(d.state().player.y > initial.player.y, "smoke movement failed");
     d.capture(out / "exploration.pgm");
+    verify_area_music(d);
     verify_jukebox(d, out);
     verify_supplies(d, out);
     verify_drinks(d, out);
@@ -5715,7 +5736,6 @@ int main(int argc, char** argv) try {
     d.set_state(before_rat);
     d.frame();
     verify_house_fades(d);
-    verify_area_music(d);
 
     // Eliza's quest completes and earns a level.
     Game before_social = d.state();

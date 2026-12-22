@@ -16,7 +16,7 @@
 #include "logic/story.h"
 #include "logic/village_services.h"
 #include "map_positions.h"
-#include "music_catalog.h"
+#include "music_zones.h"
 #include "npc.h"
 #include "overlay.h"
 #include "pause_menu.h"
@@ -36,28 +36,65 @@
 #include <vector>
 
 // Where the Light Ends returns in Venlor after the opening cutscene.
-static_assert(area_music(AREA_OUTDOOR) != MUSIC_CREEPY &&
-              area_music(AREA_VILLAGE_INTERIORS) != MUSIC_CREEPY && MUSIC_DEFAULT != MUSIC_CREEPY);
+static_assert(area_zone(AREA_OUTDOOR) != ZONE_DREAD &&
+              area_zone(AREA_VILLAGE_INTERIORS) != ZONE_DREAD && MUSIC_DEFAULT != MUSIC_CREEPY);
 
-// The shuffle chooses only peaceful songs and never the one that just ended. From any one of them,
-// chance decides which of the other two follows.
-constexpr bool peaceful_shuffle_valid() {
-    for(uint8_t last = 0; last <= MUSIC_COUNT; ++last)
-        for(uint16_t random = 0; random < 256; ++random) {
-            MUSIC_TRACK next = peaceful_after((MUSIC_TRACK)last, (uint8_t)random);
-            if(next == (MUSIC_TRACK)last || peaceful_index(next) == PEACEFUL_SONG_COUNT)
-                return false;
-        }
-    for(MUSIC_TRACK last : PEACEFUL_SONGS)
-        if(peaceful_after(last, 0) == peaceful_after(last, 1))
+constexpr ZoneMap ZONES = make_zone_map();
+
+constexpr MUSIC_ZONE tile_zone(TilePos tile) {
+    uint8_t const a = tile.area - 1;
+    return ZONES.zones[ZONES.first[a] + tile.y / CHUNK_HEIGHT * STATIC_AREAS[a].columns +
+                       tile.x / CHUNK_WIDTH];
+}
+
+// The village's zone takes in its houses, the doors on its streets, and Bram's post, and nothing
+// beyond them.
+constexpr bool village_zone_valid() {
+    for(TilePos inside :
+        {positions::AldenDoor, positions::ElizaDoor, positions::ShopDoor, positions::GarrickDoor,
+         positions::InnDoor, positions::AbandonedHouseDoor, positions::BarnDoor,
+         positions::JoryDoor, positions::AldenExit, positions::ElizaExit, positions::ShopExit,
+         positions::InnExit, positions::AbandonedHouseExit, positions::GarrickExit,
+         positions::JoryExit})
+        if(tile_zone(inside) != ZONE_VILLAGE)
+            return false;
+    for(TilePos outside : {positions::MinerDwellingDoor, positions::MinerDwellingExit,
+                           positions::HutDoor, positions::HutExit, positions::WatchtowerDoor,
+                           positions::ChurchDoor, positions::KeepDoor, positions::BramBesideBridge})
+        if(tile_zone(outside) != ZONE_WILDS)
+            return false;
+    return tile_zone(positions::NapAreaRegion.origin) == ZONE_WILDS;
+}
+
+static_assert(village_zone_valid());
+
+// Peaceful Village is heard in the village's zone and no other.
+constexpr bool village_song_stays_home() {
+    for(uint8_t zone = 0; zone < ZONE_COUNT; ++zone)
+        if(!!(ZONE_SONGS[zone] & song_bit(MUSIC_PEACEFUL3)) != (zone == ZONE_VILLAGE))
             return false;
     return true;
 }
 
-static_assert(peaceful_shuffle_valid());
+static_assert(village_song_stays_home());
 
-// Chance chooses between the two battle songs.
-static_assert(battle_song(0) != battle_song(1) && battle_song(0) == battle_song(2));
+// Chance chooses among a set's songs, never the one that just ended while there is another, and
+// every other one can come.
+constexpr bool song_turns_valid() {
+    for(SongSet songs : {ZONE_SONGS[ZONE_WILDS], ZONE_SONGS[ZONE_VILLAGE], ZONE_SONGS[ZONE_CAVE],
+                         ZONE_SONGS[ZONE_DREAD], BATTLE_SONGS})
+        for(uint8_t last = 0; last <= MUSIC_COUNT; ++last) {
+            SongSet reached = 0;
+            for(uint16_t random = 0; random < 256; ++random)
+                reached |= song_bit(song_after(songs, (MUSIC_TRACK)last, (uint8_t)random));
+            SongSet const others = (SongSet)(songs & ~song_bit((MUSIC_TRACK)last));
+            if(reached != (others ? others : songs))
+                return false;
+        }
+    return true;
+}
+
+static_assert(song_turns_valid());
 
 static unsigned checks;
 #define CHECK(value)                                                                               \
@@ -1584,7 +1621,7 @@ static bool board_shows(uint16_t down) {
 static void lights_out_cave() {
     static_assert(lights_out_toggles(0) == 0x00B && lights_out_toggles(4) == 0x0BA &&
                   lights_out_toggles(5) == 0x134);
-    static_assert(area_music(AREA_VILLAGE_CAVES) == MUSIC_CAVE);
+    static_assert(area_zone(AREA_VILLAGE_CAVES) == ZONE_CAVE);
     constexpr TilePos mouth = positions::LightsOutCaveEntrance,
                       aside = positions::LightsOutCaveBoulderAside,
                       ladder = positions::LightsOutCaveLadder, gate = positions::LightsOutCaveGate,
@@ -1898,7 +1935,7 @@ static void turn_mirror(uint8_t mirror) {
 // The laser vault behind the mine door: the beam as the mirrors lead it across the room, its four
 // turning mirrors, the gate that the receptor opens and the chest behind it.
 static void laser_vault() {
-    static_assert(area_music(AREA_LASER_VAULT) == MUSIC_CAVE);
+    static_assert(area_zone(AREA_LASER_VAULT) == ZONE_CAVE);
     constexpr TilePos exit_tile = positions::LaserVaultExit, gate = positions::LaserVaultGate,
                       chest = positions::LaserVaultChest;
 
@@ -2546,7 +2583,7 @@ static void to_the_floor() {
 }
 
 static void inscription_shrine() {
-    static_assert(area_music(AREA_INSCRIPTION_SHRINE) == MUSIC_CAVE);
+    static_assert(area_zone(AREA_INSCRIPTION_SHRINE) == ZONE_CAVE);
     constexpr TilePos ladder = positions::InscriptionShrineLadder,
                       pedestal = positions::InscriptionShrinePedestal,
                       wall = positions::InscriptionShrineHiddenWall,
@@ -3029,7 +3066,7 @@ static bool mine_board_shows(uint16_t down) {
 static void southern_mine() {
     using namespace positions;
     constexpr uint8_t mine = AREA_SOUTHERN_MINE;
-    static_assert(area_music(AREA_SOUTHERN_MINE) == MUSIC_CAVE);
+    static_assert(area_zone(AREA_SOUTHERN_MINE) == ZONE_CAVE);
     static_assert(lights_out_toggles(0, 4) == 0x013 && lights_out_toggles(5, 4) == 0x272 &&
                   lights_out_toggles(15, 4) == 0xC800);
     static_assert(MINE_SKELETON_SPAWN == SUNKEN_SPIDER_WEST_SPAWN - 3 &&
@@ -5892,7 +5929,7 @@ static uint8_t overlay_frame_at(TilePos pos) {
 static void hungry_mirror() {
     using namespace positions;
     using namespace mirror_walk;
-    static_assert(area_music(AREA_MIRROR_ROOM) == MUSIC_CAVE);
+    static_assert(area_zone(AREA_MIRROR_ROOM) == ZONE_CAVE);
     static_assert(!area_allows_saving(AREA_MIRROR_ROOM));
 
     // Before Petra has asked, the glass is only a mirror.
@@ -8840,8 +8877,8 @@ static void last_crossing() {
 }
 
 static void malrecs_madness() {
-    static_assert(area_music(AREA_VENLOR) == MUSIC_CREEPY);
-    static_assert(area_music(AREA_RITUAL) == MUSIC_CREEPY);
+    static_assert(area_zone(AREA_VENLOR) == ZONE_DREAD);
+    static_assert(area_zone(AREA_RITUAL) == ZONE_DREAD);
     using namespace positions;
     namespace lines = dialog::madness;
     constexpr QUEST_ID quest = QUEST_MADNESS;

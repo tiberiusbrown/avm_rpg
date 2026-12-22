@@ -142,14 +142,15 @@ opens with the selection bar on the song that is playing, which a note icon mark
 the bar and wraps. A plays the selected song, or stops it when it is already playing. While
 sound is off, the title row says so and A turns sound on with the selected song. The title row
 also reports a music volume of zero. The selected song loops while the panel is open. B
-returns to gameplay and to the area's music, in which a peaceful song that is playing carries on.
+returns to gameplay and to the music of the player's surroundings, which carries on with the
+playing song if it is one of its own.
 
 The build automatically discovers every `assets/music/*.avms` score and adds it
 to the soundtrack and the jukebox. It uses `avm_music.py` through `tools/compile_music.py` to emit
 C++ constexpr assets and generates the song IDs and playback list. Add or remove
-a score and build normally; no CMake or C++ song-list edits are needed. To have the outdoor
-shuffle or the battles play a song too, add it to `PEACEFUL_SONGS` or `BATTLE_SONGS` in
-`src/music_catalog.h`.
+a score and build normally; no CMake or C++ song-list edits are needed. To have a place or the
+battles play a song too, add it to `ZONE_SONGS` or `BATTLE_SONGS` in
+[`src/music_zones.h`](src/music_zones.h).
 Track titles come from each score's `title` setting, with the filename as a fallback.
 The FamiTracker reference files remain in `assets/music/imported/`.
 
@@ -164,7 +165,7 @@ The FamiTracker reference files remain in `assets/music/imported/`.
 | Stone and Shadow | Dark, foreboding cave march: swelling drone, tolling bell, distant drums and a slow minor tune with a glimmer in the middle (`cave.avms`) | E minor / 4/4 | 68 | 91.765 s |
 | Where the Light Ends | Opening cutscene, Venlor keep and ritual chamber (`creepy.avms`) | D Phrygian / 4/4 | 56 | 85.714 s |
 
-[`peaceful.avms`](assets/music/peaceful.avms) is *Morning in the Meadow*, one of the three songs of the outdoors and the interiors: 24 bars at 76 BPM in G major, in one quiet style. A breathy flute sings its own eight-bar tune
+[`peaceful.avms`](assets/music/peaceful.avms) is *Morning in the Meadow*, one of the songs of the wilds and the village: 24 bars at 76 BPM in G major, in one quiet style. A breathy flute sings its own eight-bar tune
 over G Em C D | G Em C D, with a rocking harp (one chord a bar, in eighth notes) and slow saw roots, and no
 drums. The [Venlor theme](docs/venlor_theme.md) is only quoted, in G, and its two halves are far apart. The question
 (`D4 | G4 A4 | D5 C5 A4`) opens the second section over G D and is left unanswered by the song's own music,
@@ -292,14 +293,23 @@ two in a house. Ambient effects are quieter than the ones that answer the player
 
 The pre-title is silent while you choose whether to enable audio with B. If enabled, Call of Venlor
 starts when the animated title appears. Starting or continuing a game fades it into the
-area's music. Music continues through dialog and menus.
+music of the player's surroundings. Music continues through dialog and menus.
 
-The outdoors and the interiors share three peaceful songs: Morning in the Meadow, Glade and
-Hearth, and Peaceful Village. One plays through once, then one of the other two, chosen at
-random, follows it. A door leaves the playing song alone, and returning from a battle, a cave, or
-a scene with its own music starts a different peaceful song from the last. Each battle chooses
-Iron and Ember or Blades at Dusk at random and loops it to the end. The area's music returns when A
-dismisses the result screen.
+Out of doors and in most interiors, Morning in the Meadow and Glade and Hearth take turns: one
+plays through once, and the other follows it. In the village and its buildings, Peaceful Village
+joins them, and each next song is chosen at random from the two that did not just end. Caves,
+dungeons, and cellars play Stone and Shadow, and Venlor's keep and the ritual chamber play Where
+the Light Ends. A playing song that belongs to the new surroundings carries on, so a door or the
+edge of the village restarts nothing. Returning from a battle, a cave, or a scene with its own
+music starts a different peaceful song from the last. Each battle chooses Iron and Ember or Blades
+at Dusk at random and loops it to the end. The surroundings' music returns when A dismisses the
+result screen.
+
+Every 8x4-tile chunk of every map belongs to one music zone. An area has one zone (`area_zone` in
+[`src/music_zones.h`](src/music_zones.h)), except where its map paints others on a `Music` tile
+layer, in any shape; [`assets/maps/AUTHORING.md`](assets/maps/AUTHORING.md#music-zones) says how.
+Exploration looks up the player's chunk on one tick in eight, so crossing a zone's edge changes
+the music at once. The look-up is one table read, however many zones and places there are.
 
 `music_play(MUSIC_TRACK)` queues a different song with `avm_audio_play_fade`.
 The runtime starts it immediately when no song is active.
@@ -312,9 +322,10 @@ Input, display animation and gameplay continue during the fade. Requesting the
 current song leaves it playing. The current-song getter avoids extra static RAM
 for selection tracking. Master gain and sound effects are unaffected.
 
-A song asked for by name loops. `music_play_area()` instead plays a peaceful song once, and
-`music_update()`, which every waiting loop calls, starts the next when it ends. This shuffle keeps
-one byte of state.
+A song asked for by name loops. `music_play_area()` instead plays the songs of the player's zone:
+one song loops, and several take turns, as `music_update()`, which every waiting loop calls, starts
+the next when one ends. `music_follow()` moves to another zone when the player walks into it. Zones
+keep two bytes of state and a flash table of one byte per chunk.
 
 Playback uses the 16 kHz synthesis setting (15625 Hz, without smoothing).
 

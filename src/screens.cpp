@@ -901,10 +901,12 @@ __attribute__((noinline)) PLAY_EXIT explore() {
         RPG_QA_MARK(rpg_frame_begin());
         if(game_update(input_held()))
             music_play_area();
-        // The soundscape judges every eighth tick, is silent on almost all of those, and never cuts
-        // off another effect.
-        if(sound_listening(game.ticks))
+        // The music and the soundscape judge the player's surroundings every eighth tick. The
+        // soundscape is silent on almost all of those, and never cuts off another effect.
+        if(sound_listening(game.ticks)) {
+            music_follow();
             sfx_ambient(ambient_sound_now());
+        }
         dialog_close();
         RPG_QA_MARK(rpg_render_begin());
         rpg_present_exploration();

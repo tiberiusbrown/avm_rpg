@@ -32,7 +32,9 @@ from generate_assets import (
     load_tilesets,
     load_world,
     map_previews,
+    music_zone_names,
     overlay_frame_names,
+    paint_chunks,
     read_battle_arrow_frames,
     read_battle_damage_frames,
     read_battle_target_frames,
@@ -215,6 +217,10 @@ class Pipeline(unittest.TestCase):
             if group is not None:
                 self.tree.getroot().remove(group)
         self.sign().find("properties/property[@name='handler']").set("value", "fixture_sign")
+        # Tests that reshape the map do without its music.
+        root = self.tree.getroot()
+        root.remove(root.find("layer[@name='Music']"))
+        root.remove(root.find("tileset[@source='../tilesets/music_zones.tsx']"))
         self.write()
 
     def tearDown(self):
@@ -1267,6 +1273,38 @@ class MapPreviews(unittest.TestCase):
                     art = overlay.crop((left, top, left + 16, top + 16))
                     expected.paste(art.convert("L"), (0, 0), art)
                 self.assertEqual(cell, expected.tobytes(), (name, x, y, runtime))
+
+
+class MusicLayer(unittest.TestCase):
+    """The rules of the painted music zones. The shipped maps cover the loader's part."""
+
+    # The tiles of the music tileset, as a map that holds it at GID 257 numbers them.
+    ZONES = {
+        257 + tile: zone
+        for tile, zone in music_zone_names(ROOT / "assets/tilesets/music_zones.tsx").items()
+    }
+
+    def paint(self, tiles):
+        """The chunks of a 32x8 layer with the given {(x, y): gid} painted."""
+        chunks = {}
+        gids = [tiles.get((x, y), 0) for y in range(8) for x in range(32)]
+        paint_chunks(chunks, gids, 32, self.ZONES, "map")
+        return chunks
+
+    def test_paints_whole_chunks_in_any_shape(self):
+        # One tile claims its whole 8x4 chunk, and the chunks need not form a rectangle.
+        self.assertEqual(
+            self.paint({(0, 0): 258, (7, 3): 258, (8, 0): 258, (15, 7): 258, (31, 7): 260}),
+            {(0, 0): "VILLAGE", (1, 0): "VILLAGE", (1, 1): "VILLAGE", (3, 1): "DREAD"},
+        )
+
+    def test_chunk_has_one_zone(self):
+        with self.assertRaisesRegex(ValueError, "painted with both VILLAGE and CAVE"):
+            self.paint({(0, 0): 258, (7, 3): 259})
+
+    def test_tile_needs_a_zone(self):
+        with self.assertRaisesRegex(ValueError, "paints no music zone"):
+            self.paint({(0, 0): 261})
 
 
 if __name__ == "__main__":

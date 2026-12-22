@@ -212,8 +212,8 @@ compact one-shot tonal/noise effects on voices 1/3. Assets store raw uint16 phas
 increments, and pitch changes preserve oscillator phase;
 pause/resume/volume/stop/direct-tone services exist. Native foreground updates
 and Timer1/Timer4 audio operation require no game update call. RPG plays Call of
-Venlor on the title, fades it into one of three peaceful songs when the title starts or continues a game,
-switches to one of two battle songs for battles, and returns to a peaceful song at the result. `music_play` leaves the current
+Venlor on the title, fades it into a song of the player's surroundings when the title starts or continues a game,
+switches to one of two battle songs for battles, and returns to the surroundings' songs at the result. `music_play` leaves the current
 song alone or queues a different song with `avm_audio_play_fade`. The interpreter
 lowers music attenuation by one every 4 ms and restores the request's captured
 gain before starting the queued song (1.02 seconds at gain 255). Input, display
@@ -222,7 +222,7 @@ SFX is unaffected. Runtime getters read the existing music start pointer and gai
 from RAM. While audio is disabled, the game records the requested song for re-enabling playback.
 Startup waits at a silent pre-title screen where B toggles the current audio setting.
 When audio is enabled, the title plays its own song at 16 kHz with looping after the pre-title
-transition. The area's song replaces it through the fade. Dialog and menus let playback continue. The Audio
+transition. A song of the player's surroundings replaces it through the fade. Dialog and menus let playback continue. The Audio
 panel adjusts Music and SFX attenuation independently in 16 positions from zero to full volume.
 The Enable toggle stops playback when turned off. Turning it back on starts the song currently
 requested by the game using the selected Music and SFX levels.

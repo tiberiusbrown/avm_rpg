@@ -32,8 +32,15 @@ Empty cells become the outside sentinel, 255. No flipping, rotation, infinite/co
 hidden/translucent layers or Tiled tile animation is supported. Animation frames come from
 layer atlases instead; see [Animation](#animation).
 
-**Each map uses exactly one tileset, and the game selects the tileset by area.** A map
-with two tileset references is rejected. Outdoor maps use `world.tsx` with
+One tile layer is not terrain: an optional layer named `Music` paints the map's music zones, and it
+may be hidden or translucent. Its tiles come from `music_zones.tsx`, a second tileset reference
+that only this layer uses. Each of its tiles names a zone in a `zone` property. A chunk takes the
+zone painted on any of its tiles, and two zones in one chunk are rejected, as is a tile without a
+zone. The exporter lists the painted chunks in `generated/music_paint.h`, from which
+`src/music_zones.h` builds one byte per chunk of every map.
+
+**Each map uses exactly one terrain tileset, and the game selects the tileset by area.** A map
+with two terrain tileset references is rejected. Outdoor maps use `world.tsx` with
 `tiles16.png`, `village_interiors.tmx`, `abbey_interiors.tmx`, `stonehaven_interiors.tmx`, `stonehaven_fortress.tmx`, `archive_vault.tmx`, and `watchtower.tmx` use `house.tsx` with
 `tiles16_house.png`,
 `village_caves.tmx` and `crystal_cave.tmx` use `cave.tsx` with `tiles16_cave.png`, and

@@ -3,6 +3,7 @@
 #include <avm.h>
 #include "ambient.h"
 #include "music.h"
+#include "music_zones.h"
 #include "sfx.h"
 
 struct SfxTrack {
@@ -17,20 +18,27 @@ constexpr uint8_t VOLUME_STEP = 255 / OPTION_VOLUME_MAX;
 // Disabling the audio hardware stops playback. Remember the song to start when enabled again.
 static void const PROGMEM* muted_song;
 
-// The last peaceful song that the shuffle chose, with SHUFFLING set while it plays through once and
-// another is to follow it.
-static constexpr uint8_t SHUFFLING = 0x80;
-static uint8_t shuffle;
+// The zone whose music the player hears, or ZONE_NONE while a song asked for by name plays, and
+// the last song chosen for a zone.
+static MUSIC_ZONE music_zone;
+static MUSIC_TRACK zone_song;
 
 // The status bits that say the music plays or is paused.
 constexpr uint8_t MUSIC_STATUS_ACTIVE = 1 | 2;
 
-static uint8_t music_random() {
-    return (uint8_t)(ambient_hash((uint16_t)avm_millis()) >> 4);
+static constexpr ZoneMap ZONE_MAP PROGMEM = make_zone_map();
+
+// The zone of the chunk under the middle of the player.
+static RPG_NOINLINE MUSIC_ZONE player_zone() {
+    uint8_t const column = (uint8_t)((game.player.x + TILE / 2) / (CHUNK_WIDTH * TILE));
+    uint8_t const row = (uint8_t)((game.player.y + TILE / 2) / (CHUNK_HEIGHT * TILE));
+    uint8_t const columns =
+        (uint8_t)((game.dimensions.width_tiles + CHUNK_WIDTH - 1) / CHUNK_WIDTH);
+    return ZONE_MAP.zones[ZONE_MAP.first[game.area - 1] + row * columns + column];
 }
 
-static MUSIC_TRACK shuffle_next() {
-    return peaceful_after((MUSIC_TRACK)(shuffle & (uint8_t)~SHUFFLING), music_random());
+static uint8_t music_random() {
+    return (uint8_t)(ambient_hash((uint16_t)avm_millis()) >> 4);
 }
 
 static void const PROGMEM* requested_song() {
@@ -39,55 +47,60 @@ static void const PROGMEM* requested_song() {
 }
 
 void music_play(MUSIC_TRACK track) {
-    // A song asked for by name loops. Only the shuffle's songs play through once.
+    // A song asked for by name loops. Only a zone's songs take turns.
     music_hold();
     auto song = MUSIC_TRACKS[track].data;
     if(game.options.disabled) {
         muted_song = song;
         return;
     }
-
-    // While a fade runs, the queued song is the one that will play, not the one fading out.
-    // Asking for the fading song then replaces the queue and restarts it.
     if(requested_song() != song)
         avm_audio_play_fade(song);
 }
 
-// Out of line: inlined into the exploration loop, a constant song pointer would be held on the
-// stack across that loop, under every deep path.
 RPG_NOINLINE void music_play_area() {
-    MUSIC_TRACK song = area_music(game.area);
-    if(song != MUSIC_PEACEFUL) {
-        music_play(song);
-        return;
-    }
+    MUSIC_ZONE const zone = player_zone();
+    SongSet const songs = ZONE_SONGS[zone];
 
-    // A peaceful song that already plays carries on, so that a door never restarts it.
-    song = music_current();
-    if(peaceful_index(song) == PEACEFUL_SONG_COUNT)
-        song = shuffle_next();
+    // A song of the zone's that already plays carries on, so that a door never restarts it.
+    MUSIC_TRACK song = music_current();
+    if(!(songs & song_bit(song)))
+        song = song_after(songs, zone_song, music_random());
     music_play(song);
-    avm_audio_music_loop(0);
-    shuffle = SHUFFLING | song;
+
+    // Where there are several songs, each plays once and another follows.
+    if(songs & (SongSet)(songs - 1))
+        avm_audio_music_loop(0);
+    zone_song = song;
+    music_zone = zone;
+}
+
+RPG_NOINLINE void music_follow() {
+    if(music_zone != ZONE_NONE && player_zone() != music_zone)
+        music_play_area();
 }
 
 RPG_NOINLINE void music_play_battle() {
-    music_play(battle_song(music_random()));
+    music_play(song_after(BATTLE_SONGS, MUSIC_COUNT, music_random()));
 }
 
 RPG_NOINLINE void music_update() {
-    // Silence with the sound off, or while a fade has yet to start its song, is no song's end.
-    if(!(shuffle & SHUFFLING) || (avm_audio_status() & MUSIC_STATUS_ACTIVE) ||
+    if(music_zone == ZONE_NONE)
+        return;
+
+    // A zone's only song loops. Silence with the sound off, or while a fade has yet to start its
+    // song, is no song's end.
+    SongSet const songs = ZONE_SONGS[music_zone];
+    if(!(songs & (SongSet)(songs - 1)) || (avm_audio_status() & MUSIC_STATUS_ACTIVE) ||
        game.options.disabled || avm_audio_get_fade_song())
         return;
 
-    MUSIC_TRACK next = shuffle_next();
-    shuffle = SHUFFLING | next;
-    avm_audio_play(MUSIC_TRACKS[next].data);
+    zone_song = song_after(songs, zone_song, music_random());
+    avm_audio_play(MUSIC_TRACKS[zone_song].data);
 }
 
 void music_hold() {
-    shuffle &= (uint8_t)~SHUFFLING;
+    music_zone = ZONE_NONE;
     avm_audio_music_loop(1);
 }
 

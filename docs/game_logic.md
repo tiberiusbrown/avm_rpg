@@ -533,15 +533,25 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
 **Jukebox.** Lists every song by title and plays or stops the selected one while the world is
 frozen. While sound is off, A turns it on with the selected song, which changes the audio option
 as the Audio panel does. The selected song loops while the panel is open. Closing the panel
-restores the area's music, in which a peaceful song that is playing carries on. It changes no
-other state.
+restores the music of the player's surroundings, which carries on with the playing song if it is
+one of its own. It changes no other state.
 
-**Music.** Every area has its music (`area_music` in `src/music_catalog.h`). `MUSIC_PEACEFUL`
-there stands for the three peaceful songs: one plays through once, then one of the other two,
-chosen at random, follows it. A peaceful song carries on between peaceful areas. Returning from a
-battle, or from an area or scene with other music, starts a different peaceful song from the last.
-Each battle chooses one of the two battle songs at random and loops it to the end. The choices use
-the time, not the gameplay RNG, and nothing about them is saved.
+**Music.** Every 8x4-tile chunk of every map belongs to a music zone, and the songs of the
+player's zone are heard.
+
+| Zone | Where | Songs |
+|---|---|---|
+| Wilds | Everywhere not listed below | Morning in the Meadow and Glade and Hearth |
+| Village | The village's ground on the outdoor map, its houses, and the barn | The songs of the wilds and Peaceful Village |
+| Cave | Caves, dungeons, and cellars | Stone and Shadow |
+| Dread | Venlor's keep and the ritual chamber | Where the Light Ends |
+
+A zone's only song loops. Where there are several, one plays through once, then another, chosen
+at random, follows it. A playing song that belongs to the player's new zone carries on; otherwise
+the music fades to one of the new zone's songs, other than the last one a zone chose. Walking
+changes the zone only during exploration. Each battle chooses one of the two battle songs at random
+and loops it to the end. The choices use the time, not the gameplay RNG, and nothing about them is
+saved.
 
 **Save.** After writing the save, the menu shows **Game saved**. A fresh press of A or B
 closes the panel and returns directly to exploration.

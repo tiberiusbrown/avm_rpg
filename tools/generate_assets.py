@@ -278,6 +278,8 @@ class Map:
     companion_exclusions: list
     tileset: str = "world"
     tiles: dict = None
+    # The chunks that the Music layer paints, as (column, row, zone).
+    music: list = None
 
 
 def tileset_prefix(name):
@@ -289,11 +291,44 @@ def tileset_prefix(name):
 STATIC_NPC_TILESET = "npc_static.tsx"
 
 
+# A map's optional tile layer of this name paints its music zones, with the zone tiles of this
+# tileset. It is not terrain.
+MUSIC_LAYER = "Music"
+MUSIC_TILESET = "music_zones.tsx"
+
+
+def music_zone_names(path):
+    """The zone that each tile of the music tileset paints, keyed by the tile's local ID."""
+    zones = {}
+    for tile in ET.parse(path).getroot().findall("tile"):
+        where = f"{path}: tile {tile.get('id')}"
+        props = properties(tile, where)
+        require(set(props) == {"zone"}, where, "a music tile has only the zone property")
+        zone = identifier(props["zone"], where)
+        require(zone.isupper(), where, "a zone is named in capitals")
+        zones[integer(tile, "id", where)] = zone
+    return zones
+
+
+def paint_chunks(chunks, gids, width, zones, where):
+    """Add to chunks, keyed by (column, row), the zones that a Music layer paints. A chunk takes
+    the zone painted on any of its tiles, and has only one."""
+    for index, gid in enumerate(gids):
+        if not gid:
+            continue
+        require(gid in zones, where, f"GID {gid} paints no music zone")
+        chunk = (index % width // CHUNK_WIDTH, index // width // CHUNK_HEIGHT)
+        zone = chunks.setdefault(chunk, zones[gid])
+        require(
+            zone == zones[gid], where, f"chunk {chunk} is painted with both {zone} and {zones[gid]}"
+        )
+
+
 def terrain_tileset_paths(root):
     return [
         path
         for path in sorted((root / "assets/tilesets").glob("*.tsx"))
-        if path.name != STATIC_NPC_TILESET
+        if path.name not in (STATIC_NPC_TILESET, MUSIC_TILESET)
     ]
 
 
@@ -405,6 +440,16 @@ def load_world(root):
         )
         gids = {}
         references = node.findall("tileset")
+        music_references = [
+            r for r in references if Path(r.get("source", "")).name == MUSIC_TILESET
+        ]
+        references = [r for r in references if r not in music_references]
+        require(len(music_references) <= 1, path, "reference the music tileset once")
+        music_gids, music = {}, {}
+        for reference in music_references:
+            first = integer(reference, "firstgid", path)
+            names_by_tile = music_zone_names((path.parent / reference.get("source")).resolve())
+            music_gids = {first + local: zone for local, zone in names_by_tile.items()}
         require(
             len(references) == 1,
             path,
@@ -438,13 +483,14 @@ def load_world(root):
             )
             if child.tag not in ("layer", "objectgroup"):
                 continue
+            music_layer = child.tag == "layer" and child.get("name") == MUSIC_LAYER
             require(
                 all(
                     float(child.get(k, "0")) == 0
                     for k in ("offsetx", "offsety", "x", "y")
                 )
-                and child.get("visible", "1") == "1"
-                and child.get("opacity", "1") == "1"
+                and (music_layer or child.get("visible", "1") == "1")
+                and (music_layer or child.get("opacity", "1") == "1")
                 and all(
                     float(child.get(k, "1")) == 1 for k in ("parallaxx", "parallaxy")
                 ),
@@ -481,6 +527,9 @@ def load_world(root):
                     path,
                     "CSV tile count does not match dimensions",
                 )
+                if music_layer:
+                    paint_chunks(music, values, w, music_gids, path)
+                    continue
                 for index, gid in enumerate(values):
                     require(
                         0 <= gid < 0x10000000,
@@ -727,6 +776,10 @@ def load_world(root):
                 companion_exclusions,
                 tileset_name,
                 metadata,
+                sorted(
+                    ((column, row, zone) for (column, row), zone in music.items()),
+                    key=lambda chunk: (chunk[1], chunk[0]),
+                ),
             )
         )
     require(maps, root, "no maps found in assets/maps")
@@ -1581,6 +1634,25 @@ def export_world(root=ROOT):
                "inline constexpr StaticArea STATIC_AREAS[] = {"]
     header += [f"    {{{m.area}, {m.width}, {m.height}, {m.columns}, {m.rows}}}," for m in maps]
     header += ["};"]
+    painted = [
+        f"    {{AREA_{m.symbol}, {column}, {row}, ZONE_{zone}}},"
+        for m in maps
+        for column, row, zone in m.music
+    ]
+    music = [
+        prologue,
+        "#pragma once",
+        "// The chunks painted on the maps' Music layers. src/music_zones.h includes this after it",
+        "// has declared MUSIC_ZONE.",
+        "struct PaintedChunk {",
+        "    uint8_t area, column, row;",
+        "    MUSIC_ZONE zone;",
+        "};",
+        "inline constexpr PaintedChunk PAINTED_CHUNKS[] = {",
+        # An array needs an entry, and area 0 is none.
+        *(painted or ["    {0, 0, 0, ZONE_NONE},"]),
+        "};",
+    ]
     return {
         name: "\n".join(lines) + "\n"
         for name, lines in [
@@ -1588,6 +1660,7 @@ def export_world(root=ROOT):
             ("map_positions.h", positions),
             ("tile_ids.h", ids),
             ("world_assets.h", header),
+            ("music_paint.h", music),
             ("handler_defaults.h", defaults),
             ("map_assets.cpp", assets),
             ("map_handler_catalog.h", catalog),
