@@ -27,6 +27,27 @@ using SealEnemies =
     TypeList<EnemySpawn<positions::SealChamberKing, &BATTLE_KING_SLIME, 40, ENEMY_WANDER,
                         SPEED_NORMAL, 0, RESPAWN_NEVER, KingSlimeHooks>>;
 
+inline constexpr BattleEncounter PROGMEM BATTLE_SEAL_SLIME =
+    battle_encounter(BATTLEFIELDS_DUNGEON, ENEMY_SLIME);
+
+// A slime that touches the traveler starts this fight. The one that was beaten stays away until the
+// traveler leaves the chamber.
+struct SealSlimeHooks : EnemyHooks {
+    static constexpr bool actorless = true;
+
+    static bool available() {
+        return false;
+    }
+
+    static void victory() {
+        seal::beat_slime();
+    }
+};
+
+using SealSlimeEnemies =
+    TypeList<EnemySpawn<positions::SealChamberRing, &BATTLE_SEAL_SLIME, 22, ENEMY_WANDER,
+                        SPEED_NORMAL, 0, RESPAWN_NEVER, SealSlimeHooks>>;
+
 namespace handler_impl {
 
 template <> struct AreaPassages<AREA_SEAL_CHAMBER> {

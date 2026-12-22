@@ -44,16 +44,14 @@ RPG_NOINLINE bool cutscene_seal_arrival() {
 }
 
 RPG_NOINLINE bool cutscene_king_slime() {
-    uint8_t dark = seal::dark();
-    uint8_t last = 7 ^ dark;
-    TilePos wizard = seal::stance(last);
+    // All three crystals are dark. Malrec drives the spell back through them from the north one.
+    TilePos wizard = seal::stance(2);
     cutscene_set_scene(wizard);
-    channels(dark);
+    channels(7);
     cutscene_place(0, 0, ALDEN, NORTH);
     cutscene_place(1, 31, SealChamberMalrec, SOUTH);
     if(!cutscene_fade_in(2) || !cutscene_wait(12))
         return false;
-    channels(7);
     sfx_play(SFX_LEVER_OFF);
     if(!cutscene_wait(12))
         return false;
@@ -61,14 +59,14 @@ RPG_NOINLINE bool cutscene_king_slime() {
     cutscene_walk(1, wizard, 1);
     if(!cutscene_wait_actors())
         return false;
-    cutscene_face(1, last == 1 ? WEST : last == 2 ? NORTH : EAST);
+    cutscene_face(1, NORTH);
     dialog::hollow_mountain::force();
-    channels(dark);
+    channels(0);
     sfx_play(SFX_ARCANE_SURGE);
     cutscene_effect(1, CUTSCENE_EFFECT_BURST, wizard, 18);
     if(!cutscene_wait(18))
         return false;
-    cutscene_face(1, last == 1 ? EAST : last == 2 ? SOUTH : WEST);
+    cutscene_face(1, SOUTH);
     cutscene_pan(RING, 22);
     cutscene_effect(0, CUTSCENE_EFFECT_SWIRL, RING);
     sfx_play(SFX_ARCANE_CASCADE);

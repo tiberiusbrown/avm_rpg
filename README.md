@@ -364,7 +364,7 @@ take the east fork below Bram and ring the work bell. Tamsin can join once the d
 Revealing the stair starts **The Hollow Mountain**. Head down beside Sella, set the points,
 and release the loaded cart. Drain the flooded track and follow the crystal's pulse across
 the river. The far bank opens the shortcut back to the stair. In the seal chamber, dodge
-the slimes and press A facing two different lit crystals. Leaving resets the crystals.
+the slimes, which attack on contact, and press A facing each of the three lit crystals. Leaving resets the crystals.
 Defeat King Slime and warn Bram at the village bridge
 to begin **The Last Crossing**. Clear the lane and find Rook behind the barn crates.
 Ask Bram about defenses, find help, or stand with him immediately. You can rest or save between them.

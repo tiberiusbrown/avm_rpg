@@ -646,9 +646,9 @@ for fourteen who went down tell the story of the last shift.
 
 Malrec is already there. This is the first time Alden has met him. Three channels
 feed the intact fifth seal where the other rings broke. Alden dodges the projections
-and puts out two crystals. The lines stop meeting. Malrec says he spent six years
-on this method. He deliberately forces the entire spell through the last channel
-and tears the seal open. Any two crystals stop the controlled spell.
+and puts out all three crystals. The lines stop meeting. Malrec says he spent six years
+on this method. He deliberately forces the entire spell back through the dark channels
+and tears the seal open. All three crystals must go dark to stop the controlled spell.
 
 An enormous slime fills the chamber.
 

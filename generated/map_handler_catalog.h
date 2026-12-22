@@ -2391,6 +2391,7 @@ template <> struct MapHandlers<20> {
     MapSite<positions::HollowLanding, MapOperation_mine_landing>,
     MapSite<positions::HollowMeal, MapOperation_mine_evidence>,
     MapSite<positions::HollowPoints, MapOperation_mine_points>,
+    MapSite<positions::HollowSign, MapOperation_show_message>,
     MapSite<positions::HollowStoneA, MapOperation_mine_stone>,
     MapSite<positions::HollowStoneB, MapOperation_mine_stone>,
     MapSite<positions::HollowStoneC, MapOperation_mine_stone>,

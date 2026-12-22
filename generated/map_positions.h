@@ -278,6 +278,7 @@ inline constexpr TilePos HollowLogEast{1, 28, 53};
 inline constexpr TilePos HollowLogWest{1, 27, 53};
 inline constexpr TilePos HollowMeal{20, 3, 17};
 inline constexpr TilePos HollowPoints{20, 6, 13};
+inline constexpr TilePos HollowSign{20, 3, 6};
 inline constexpr TilePos HollowSpawn{20, 4, 17};
 inline constexpr TilePos HollowStoneA{20, 14, 4};
 inline constexpr TilePos HollowStoneB{20, 13, 4};

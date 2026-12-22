@@ -4188,10 +4188,29 @@ static void verify_breach(Device& d, fs::path const& out) {
             "arrival did not release control");
     report_frames("seal_arrival", d);
     d.measure_frames();
-    place_player(d, positions::SealChamberRing, SOUTH);
+    // A tile northwest of the ring's middle lies between the lanes, with most of the slimes in view.
+    constexpr auto ring = positions::SealChamberRing;
+    place_player(d, {ring.area, ring.x - 1, ring.y - 1}, SOUTH);
     for(unsigned i = 0; i < 128; ++i)
         d.frame();
     report_frames("seal_patrol", d);
+    require(!d.battle_address(), "a slime attacked off its lane");
+    d.capture(out / "scenes" / "patrol.pgm", true);
+    // A slime that touches the traveler starts a fight, and stays away once beaten.
+    place_player(d, ring, SOUTH);
+    for(unsigned i = 0; i < 300 && !d.battle_address(); ++i)
+        d.advance(0, 320000);
+    require(d.battle_address() != 0, "no slime attacked");
+    d.accept_formation();
+    finish_single_enemy(d, ENEMY_SLIME);
+    d.tap(BTN_A);
+    d.advance(0, 4800000);
+    require(!d.battle_address() && d.state().transient_bits.read_byte(2) == 1 << 1,
+            "the beaten slime was not recorded");
+    // The other slimes are cleared away, so the crystals can be reached without more fights.
+    Game cleared = d.state();
+    cleared.transient_bits.write_byte(2, 0xFF);
+    d.set_state(cleared);
     constexpr auto west_orb = positions::SealWest;
     constexpr auto east_orb = positions::SealEast;
     place_player(d, {west_orb.area, west_orb.x + 1, west_orb.y}, WEST);
@@ -4206,6 +4225,16 @@ static void verify_breach(Device& d, fs::path const& out) {
     require(d.state().transient_bits.read_byte(0) == 9, "duplicate crystal counted");
     place_player(d, {west_orb.area, positions::SealChamberRing.x + 1, west_orb.y - 1}, NORTH);
     d.capture(out / "scenes" / "remaining-beams.pgm", true);
+    constexpr auto north_orb = positions::SealNorth;
+    place_player(d, {north_orb.area, north_orb.x, north_orb.y + 1}, NORTH);
+    d.advance(0, 1600000);
+    d.tap(BTN_A);
+    wait_for_speech(d);
+    read_dialog(d);
+    d.advance(0, 3200000);
+    require(d.state().transient_bits.read_byte(0) == 11 && !d.battle_address() &&
+                !d.state().get_flag(FLAG_CUTSCENE_PENDING),
+            "two dark crystals ended the spell");
     place_player(d, {east_orb.area, east_orb.x - 1, east_orb.y}, EAST);
     d.advance(0, 1600000);
     d.measure_frames();

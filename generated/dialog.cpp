@@ -1340,9 +1340,9 @@ void arrival() {
 
 void lines() {
     ::dialog_show(NPC_ALDEN, F("There. The light meets the ring just where the other four broke."));
-    ::dialog_show(NPC_ALDEN, F("If I put out two of those crystals, the lines won't meet."));
-    ::dialog_show(NPC_NONE, F("Face a lit crystal and press A. Dodge the slimes to keep your "
-                              "hands free."));
+    ::dialog_show(NPC_ALDEN, F("If I put out all three of those crystals, the lines won't meet."));
+    ::dialog_show(NPC_NONE, F("Face a lit crystal and press A. A slime that touches you will "
+                              "attack."));
 }
 
 void rebuff() {
@@ -1350,12 +1350,16 @@ void rebuff() {
 }
 
 void first_success() {
-    ::dialog_show(NPC_ALDEN, F("That did it. One more."));
+    ::dialog_show(NPC_ALDEN, F("That did it. Two more."));
+}
+
+void second_success() {
+    ::dialog_show(NPC_ALDEN, F("Just one left."));
 }
 
 void force() {
     ::dialog_show(NPC_ALDEN, F("The lines don't meet anymore. It's over."));
-    ::dialog_show(NPC_HOODED_FIGURE, F("I can still put the whole spell through one."));
+    ::dialog_show(NPC_HOODED_FIGURE, F("I can still force the whole spell through."));
     ::dialog_show(NPC_ALDEN, F("You'll tear it open!"));
 }
 

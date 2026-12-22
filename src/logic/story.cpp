@@ -259,7 +259,7 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
     else if(scene == CUTSCENE_SEAL_ARRIVAL) {
         game.transient_bits.set_flag(seal::INTRO);
         game.transient_bits.write_byte(seal::CLOCK, 0);
-        game.transient_bits.write_byte(seal::INTERFERENCE, 0);
+        game.transient_bits.write_byte(seal::BEATEN, 0);
     } else if(scene == CUTSCENE_KING_SLIME)
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + KING_SLIME_SPAWN));
     else if(scene == CUTSCENE_RUIN_SLIME)

@@ -17,6 +17,9 @@ inline constexpr uint8_t ENEMY_WILD_FIRST = 65;
 inline constexpr uint8_t ITEM_TRIAL_SPAWN = ENEMY_WILD_FIRST + 64;
 inline constexpr uint8_t ENEMY_DEFEAT_WILD_COUNT = 66;
 inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = ENEMY_WILD_FIRST + ENEMY_DEFEAT_WILD_COUNT;
+// The seal chamber's slimes come back on every visit, so their fight saves no defeat bit: it is the
+// last spawn of the catalog, past the capacity, where enemy_defeated_flag_at gives no flag.
+inline constexpr uint8_t SEAL_SLIME_SPAWN = ENEMY_DEFEAT_CAPACITY;
 
 // A dismissed companion's 16-bit slot keeps their level in bits 0–3, their perk ranks in bits
 // 4–9, and their experience toward the next level in bits 10–15. Zero denotes an empty slot, and

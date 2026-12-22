@@ -1112,25 +1112,44 @@ at `HollowTimber` can be examined before impact. All three wait while the cart m
    cracking, then disappears for 48 ticks and forms for 32. A foot center on a submerged
    stone means defeat. The island between C and D is always safe.
 4. Reaching `HollowLanding` raises the gate south to Sella's stair. Walk north through
-   `HollowDoor` to meet Malrec. Watch or skip the introduction. Face any two different lit
-   crystals and press A. The first leaves control with Alden. The second interrupts the spell.
-   Malrec forces the last channel, and playing or skipping starts King Slime. Only victory
+   `HollowDoor` to meet Malrec. Watch or skip the introduction. Face each of the three lit
+   crystals and press A. The first two leave control with Alden. The third interrupts the spell.
+   Malrec forces the spell back through the dark crystals, and playing or skipping starts King Slime. Only victory
    grants the key, selects this quest, and cues the breakout. Reentry with the key leaves
    all three crystals dark, the exit open, and Malrec and the projections absent.
 5. Follow the markers south through both exits. Sella directs Alden to Bram. Warn Bram at
    `BramBesideBridge` to earn **60 XP per member** once and see the Quest Start panel for The Last Crossing.
 
 Chamber byte 0 holds the dark mask (`SealWest` 1, `SealNorth` 2, `SealEast` 4) and
-introduction bit 3. The Journal asks for two crystals, then one. It points to the closest
+introduction bit 3. The Journal asks for three crystals, then two, then one. It points to the closest
 lit fitting by foot-tile Manhattan distance, breaking ties west, north, east. The wizard
 rebuffs questions. Walking out south resets the attempt, including the introduction.
 
-Byte 1 advances once per live simulation tick modulo 256. Two row-22 projections move
-from columns 2–8 on row 6 and 3–7 on row 2. Their phases are the clock and clock + 96
-modulo 256. Travel in pixels is the lane length times min(p, 256 − p) divided by 128,
-rounded down. Foot center inside the central 12×12 starts 36 ticks of interference
-in byte 2 when zero. Movement continues. Contact or remaining interference rejects A.
-Repeated presses on dark fittings have no effect. No damage, XP, or enemy slots are involved.
+Byte 1 advances once per live simulation tick modulo 256. Seven row-22 projections, the slimes,
+sweep lanes about the ring, `SealChamberRing` at (5, 4):
+
+| Lane | Tiles | Phase | Speed |
+|---|---|---|---|
+| 0 | row 2, columns 4–6 | 36 | 2 |
+| 1 | row 4, columns 3–7 | 136 | 1 |
+| 2 | row 5, columns 2–8 | 212 | 1 |
+| 3 | row 6, columns 2–8 | 136 | 1 |
+| 4 | row 7, columns 2–8 | 88 | 1 |
+| 5 | column 2, rows 3–7 | 172 | 1 |
+| 6 | column 8, rows 2–6 | 96 | 1 |
+
+A lane's phase `p` is the clock times its speed plus its phase, modulo 256. Travel in pixels is the
+lane length times min(p, 256 − p) divided by 128, rounded down, so no slime outpaces Alden. Columns
+stand on both sides of each crystal, so that each is pressed only from the tile facing the ring, at
+the end of its beam. A slime crosses the west stance about 19% of the time, the north one 38%, and
+the east one 19%. The row 8 entrance is clear of every lane.
+
+A slime that touches Alden, Alden's foot center inside the slime's central 12×12, starts a fight
+with one slime on the dungeon boards (spawn 131 at `SealChamberRing`, actorless), and a touching
+slime rejects A. The patrol waits for the fight, and victory sets that lane's bit in byte 2: the
+slime stays away until Alden leaves the chamber. The spawn lies past the defeat flags' capacity, so
+the fight saves no flag and can be fought again on each visit. It pays as any battle does.
+Repeated presses on dark fittings have no effect.
 
 King Slime deploys alone. After an action or pass, a living king at or below 18, 12, or
 6 HP splits off one ordinary slime with 5 starting HP per newly crossed threshold, up to three. Each
@@ -2670,6 +2689,7 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 | **128 / 196** | `PlateauFootGolems` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_REMEMBER` | `ENEMY_GOLEM` ×2, `ENEMY_MANTICORE`, `ENEMY_GIANT_BAT`, world boards |
 | **129 / 197** | `SouthBankGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
 | **130 / 198** | `WestBankEyes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_REMEMBER` | `ENEMY_SEER` ×2, `ENEMY_WRAITH`, `ENEMY_DIRE_MANTICORE`, world boards |
+| **131 / 199** | `SealChamberRing` | No actor; a chamber slime's touch starts it (§2.16). No defeat flag | `ENEMY_SLIME` ×1, dungeon boards |
 
 Spawns 65 to 130 are the wilderness (`src/logic/wilderness.h`, appended to the catalog after the
 Familiar's rats, so no earlier identity moves). Each has one map actor, `RESPAWN_REMEMBER`, and a

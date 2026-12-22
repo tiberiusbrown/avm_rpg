@@ -20,7 +20,7 @@ using EnemyEntries =
                   RuinEnemies, MalrecCellarEnemies, UndercroftEnemies, BridgeEnemies, HollowEnemies,
                   SealEnemies, CrossingEnemies, VenlorEnemies, ChainsEnemies, MoonEnemies,
                   FordEnemies, BriarEnemies, GraveyardEnemies, GatehouseEnemies, ClockmakerEnemies,
-                  HeadlandEnemies, FamiliarEnemies, WildernessEnemies>::type;
+                  HeadlandEnemies, FamiliarEnemies, WildernessEnemies, SealSlimeEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;
@@ -124,9 +124,12 @@ static_assert(AuthoredEnemies::positions[FAMILIAR_SPAWN].area == positions::RatH
                   AuthoredEnemies::positions[FAMILIAR_SPAWN].y == positions::RatHall.y &&
                   !AuthoredEnemies::remembers[FAMILIAR_SPAWN],
               "the familiar and its rats' catalog place");
-static_assert(AuthoredEnemies::count == ENEMY_DEFEAT_CAPACITY &&
+static_assert(AuthoredEnemies::count == SEAL_SLIME_SPAWN + 1 &&
                   AuthoredEnemies::positions[ENEMY_WILD_FIRST].area == AREA_OUTDOOR,
               "the wilderness's creatures follow the familiar's fight, one defeat bit each");
+static_assert(AuthoredEnemies::positions[SEAL_SLIME_SPAWN].area == AREA_SEAL_CHAMBER &&
+                  !AuthoredEnemies::remembers[SEAL_SLIME_SPAWN],
+              "the chamber slimes' catalog place");
 static_assert(AuthoredEnemies::positions[ITEM_TRIAL_SPAWN].area ==
                       positions::SouthBankGargoyles.area &&
                   AuthoredEnemies::positions[ITEM_TRIAL_SPAWN].x ==
@@ -141,7 +144,7 @@ static_assert(AuthoredEnemies::positions[VOSS_DUEL_SPAWN].area == AREA_STONEHAVE
 inline constexpr unsigned ENEMY_SPAWN_COUNT = AuthoredEnemies::count;
 inline constexpr unsigned NPC_ENEMY_END = NPC_ENEMY_FIRST + ENEMY_SPAWN_COUNT;
 static_assert(NPC_ENEMY_END <= NPC_MANUAL_FIRST, "enemy identities precede manual static NPCs");
-static_assert(ENEMY_SPAWN_COUNT <= ENEMY_DEFEAT_CAPACITY, "enemy defeat flags exceed saved capacity");
+static_assert(ENEMY_SPAWN_COUNT <= SEAL_SLIME_SPAWN + 1, "enemy defeat flags exceed saved capacity");
 
 constexpr bool npc_is_enemy(NPC_ID id) {
     return ENEMY_SPAWN_COUNT && id >= NPC_ENEMY_FIRST && id < NPC_ENEMY_END;

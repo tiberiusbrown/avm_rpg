@@ -99,13 +99,19 @@ The braces are on the far side. Whoever put this up shut themselves in with what
 We counted fourteen men going down.\nWe counted fifteen coming back.
 
 # channels
-Malrec's feeding the seal through three crystals. I can reach the ones on either side and the one above him. I need to turn off two.
+Malrec's feeding the seal through three crystals. I can reach the ones on either side and the one above him. I need to turn off all three.
+
+# two_left
+One line's gone dark. I need to shut off two more crystals. A slime that touches me will attack.
 
 # one_left
-One line's gone dark. I need to shut off one more crystal. The slimes can stop me for a moment if they touch me.
+Two lines are dark. I need to shut off the last crystal. A slime that touches me will attack.
+
+# darken_three
+Darken all three crystals
 
 # darken_two
-Darken any two crystals
+Darken two more crystals
 
 # darken_one
 Darken one more crystal
@@ -117,16 +123,19 @@ HOODED_FIGURE: I wasn't asking for your name.
 
 ## lines
 ALDEN: There. The light meets the ring just where the other four broke.
-ALDEN: If I put out two of those crystals, the lines won't meet.
-SYSTEM: Face a lit crystal and press A. Dodge the slimes to keep your hands free.
+ALDEN: If I put out all three of those crystals, the lines won't meet.
+SYSTEM: Face a lit crystal and press A. A slime that touches you will attack.
 
 ## rebuff
 HOODED_FIGURE: Kindly keep your hands off those crystals.
 
 ## first_success
-ALDEN: That did it. One more.
+ALDEN: That did it. Two more.
+
+## second_success
+ALDEN: Just one left.
 
 ## force
 ALDEN: The lines don't meet anymore. It's over.
-HOODED_FIGURE: I can still put the whole spell through one.
+HOODED_FIGURE: I can still force the whole spell through.
 ALDEN: You'll tear it open!

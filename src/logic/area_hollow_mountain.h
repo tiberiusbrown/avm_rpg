@@ -19,6 +19,12 @@ namespace handler_impl {
 
 template <> inline constexpr TilePos AREA_EXIT<AREA_HOLLOW_MOUNTAIN> = positions::HollowExit;
 
+template <> struct AreaMessages<AREA_HOLLOW_MOUNTAIN> {
+    static constexpr Message TABLE[] = {
+        {positions::HollowSign, dialog::signs::hollow_seal()},
+    };
+};
+
 template <TilePos POS> void mine_exit(Gameplay<POS>) {
     constexpr auto stair = positions::MineTorch;
     if(player_is_walking_onto<POS>())

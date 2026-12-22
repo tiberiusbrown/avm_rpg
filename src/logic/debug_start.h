@@ -107,7 +107,7 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_HOLLOW_DRAIN,    // West of the flooded rails.
     DEBUG_START_HOLLOW_RIVER,    // The first pulse stone.
     DEBUG_START_HOLLOW_TUNNEL,   // Beyond the river, gate open.
-    DEBUG_START_SEAL_CHAMBER,    // Watch the arrival, then interrupt two different crystals.
+    DEBUG_START_SEAL_CHAMBER,    // Watch the arrival, then darken all three crystals.
     DEBUG_START_HOLLOW_ESCAPE,   // King Slime defeated, the pack escapes.
     DEBUG_START_HOLLOW_BRAM,     // Report at the village bridge.
     // The Last Crossing.
@@ -215,7 +215,7 @@ enum DEBUG_START_POINT : uint8_t {
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_MIDWAY_ARMORY;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_SEAL_CHAMBER;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

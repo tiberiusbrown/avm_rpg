@@ -883,7 +883,7 @@ static void wilderness_encounters() {
 static void wilderness() {
     using namespace positions;
     constexpr unsigned first = ENEMY_WILD_FIRST, count = ENEMY_DEFEAT_WILD_COUNT;
-    static_assert(ENEMY_SPAWN_COUNT == first + count);
+    static_assert(SEAL_SLIME_SPAWN == first + count && ENEMY_SPAWN_COUNT == SEAL_SLIME_SPAWN + 1);
     static_assert(enemy_defeated_flag_at(first) == FLAG_WILD_FIRST &&
                   enemy_defeated_flag_at(first + count - 1) == FLAG_FORD_FLOAT - 1);
     constexpr FLAG toll_beaten = enemy_defeated_flag_at(first);
@@ -3894,6 +3894,29 @@ static void veteran_party_starts() {
     }
 }
 
+// The slimes in the seal chamber stay on the floor around the ring, and each crystal's stance is
+// crossed by them for part of the cycle, so that no stance is a place to wait.
+static void seal_projections() {
+    using namespace positions;
+    constexpr TilePos STANCES[] = {{AREA_SEAL_CHAMBER, SealWest.x + 1, SealWest.y},
+                                   {AREA_SEAL_CHAMBER, SealNorth.x, SealNorth.y + 1},
+                                   {AREA_SEAL_CHAMBER, SealEast.x - 1, SealEast.y}};
+    unsigned crossed[3] = {};
+    for(unsigned tick = 0; tick < 256; ++tick)
+        for(uint8_t lane = 0; lane < seal::PROJECTIONS; ++lane) {
+            Actor slime = seal::projection((uint8_t)tick, lane);
+            CHECK(slime.x >= 2 * TILE && slime.x <= 8 * TILE);
+            CHECK(slime.y >= TILE && slime.y <= 7 * TILE);
+            for(unsigned i = 0; i < 3; ++i) {
+                unsigned dx = STANCES[i].x * TILE + FOOT_CENTER_X - slime.x - 2;
+                unsigned dy = STANCES[i].y * TILE + FOOT_CENTER_Y - slime.y - 2;
+                crossed[i] += dx < 12 && dy < 12;
+            }
+        }
+    for(unsigned i = 0; i < 3; ++i)
+        CHECK(crossed[i] >= 256 * 18 / 100 && crossed[i] <= 256 * 55 / 100);
+}
+
 // The armory start is the village start with every piece of equipment owned, the twelve worn by
 // the party included.
 static void midway_armory_start() {
@@ -4725,7 +4748,7 @@ static void visit_malrec() {
 static void wizards_familiar() {
     using namespace positions;
     TilePos marker{};
-    static_assert(ENEMY_SPAWN_COUNT == FAMILIAR_SPAWN + 1 + ENEMY_DEFEAT_WILD_COUNT);
+    static_assert(SEAL_SLIME_SPAWN == FAMILIAR_SPAWN + 1 + ENEMY_DEFEAT_WILD_COUNT);
     static_assert(enemy_defeated_flag_at(FAMILIAR_SPAWN) == FLAG_FAMILIAR_CLEAR);
     static_assert(enemy_id(FAMILIAR_SPAWN) == (NPC_ID)(NPC_ENEMY_FIRST + 64));
 
@@ -8412,6 +8435,7 @@ static void operate_crystal(uint8_t bit) {
 }
 
 static void interrupt_spell(uint8_t first, uint8_t second) {
+    uint8_t const third = (uint8_t)(7 ^ first ^ second);
     CHECK(play_due_scene() == CUTSCENE_SEAL_ARRIVAL);
     CHECK(!encounter_pending() && !seal::dark() && !game.get_flag(FLAG_VENLOR_KEY));
     update_visible_world(0, false);
@@ -8422,12 +8446,13 @@ static void interrupt_spell(uint8_t first, uint8_t second) {
     CHECK(seal::dark() == first && story_cutscene_due() == CUTSCENE_NONE);
     operate_crystal(first);
     CHECK(seal::dark() == first && !encounter_pending());
-    game.transient_bits.write_byte(seal::INTERFERENCE, 2);
-    operate_crystal(second);
-    CHECK(seal::dark() == first && story_cutscene_due() == CUTSCENE_NONE);
-    frame();
     operate_crystal(second);
     CHECK(seal::dark() == (first | second) && !encounter_pending());
+    // Two dark crystals do not stop the spell.
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && seal::live());
+    CHECK(seal::lit_count() == 1);
+    operate_crystal(third);
+    CHECK(seal::dark() == 7 && !encounter_pending());
     CHECK(play_due_scene() == CUTSCENE_KING_SLIME);
     CHECK(encounter_pending() && !game.get_flag(FLAG_VENLOR_KEY));
 }
@@ -8516,6 +8541,8 @@ static void hollow_mountain() {
     CHECK(play_due_scene() == CUTSCENE_SEAL_ARRIVAL);
     operate_crystal(1);
     CHECK(seal::dark() == 1);
+    // The way back crosses the lanes, so the slimes are beaten first to walk it undisturbed.
+    game.transient_bits.write_byte(seal::BEATEN, (1 << seal::PROJECTIONS) - 1);
     walk_to_tile(SealChamberSpawn);
     walk_out(BTN_DOWN);
     climb();
@@ -8562,16 +8589,19 @@ static void hollow_mountain() {
             CHECK(encounter_run() == PLAY_GAME_OVER && !game.get_flag(FLAG_VENLOR_KEY));
         }
     begin(DEBUG_START_SEAL_CHAMBER);
+    story_stub_reset(BATTLE_VICTORY);
     CHECK(play_due_scene() == CUTSCENE_SEAL_ARRIVAL);
-    game.transient_bits.write_byte(seal::CLOCK, 224);
+    // A slime that touches the traveler starts a fight, and the crystal stays lit. The patrol waits
+    // for it, and the beaten slime stays away for the rest of the visit.
+    game.transient_bits.write_byte(seal::CLOCK, 10);
     operate_crystal(2);
-    CHECK(!seal::dark() && seal::interference() == 36);
-    frame();
-    CHECK(seal::interference() == 35);
-    update_visible_world(0, false);
-    CHECK(seal::interference() == 35);
-    quiet_frames(40);
-    CHECK(!seal::interference() && !seal::dark());
+    CHECK(!seal::dark() && encounter_pending() && seal::phase() == 10);
+    unsigned const fought = story_stub_battles();
+    CHECK(encounter_run() == PLAY_CONTINUE);
+    CHECK(story_stub_battles() == fought + 1 && !encounter_pending());
+    CHECK(seal::beaten(0) && game.transient_bits.read_byte(seal::BEATEN) == 1);
+    quiet_frames(1);
+    CHECK(!encounter_pending() && seal::phase() == 11);
     operate_crystal(2);
     CHECK(seal::dark() == 2);
 
@@ -9245,6 +9275,7 @@ int main() {
     veteran_party_starts();
     midway_starts();
     midway_armory_start();
+    seal_projections();
     item_trial_starts();
     black_knight();
     stolen_hour();

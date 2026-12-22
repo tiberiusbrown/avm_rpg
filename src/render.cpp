@@ -558,21 +558,20 @@ RPG_NOINLINE static void draw_idol(Camera c, TilePos at, FLAG turns) {
 RPG_NOINLINE static void draw_projections(Camera c) {
     if(!seal::live())
         return;
-    for(uint8_t lane = 0; lane < 2; ++lane) {
-        Actor slime = seal::projection(seal::phase(), lane);
+    avm_set_sprite(ACTOR_SPRITES);
+    uint8_t tick = seal::phase();
+    for(uint8_t lane = 0; lane < seal::PROJECTIONS; ++lane) {
+        if(seal::beaten(lane))
+            continue;
+        Actor slime = seal::projection(tick, lane);
         int16_t x = slime.x - c.x, y = slime.y - c.y;
         if(x > -TILE && x < 128 && y > -TILE && y < 64)
             avm_draw_plus_mask(x, y, actor_frame(slime, 22, game.ticks));
     }
-    if(seal::interference())
-        avm_draw_sprite_plus_mask(game.player.x - c.x, game.player.y - c.y + 6,
-                                  overlay_phase_sprites(tile_phase(game.ticks)), OVERLAY_WAVE_OMEN);
 }
 
 RPG_NOINLINE static void draw_actors(Camera c) {
     avm_set_sprite(ACTOR_SPRITES);
-    if(game.area == AREA_SEAL_CHAMBER)
-        draw_projections(c);
     if(game.area == AREA_OUTDOOR && game.get_flag(FLAG_TROUBLE_STARTED) &&
        !game.get_flag(FLAG_TROUBLE_REPORTED)) {
         constexpr auto cart = positions::MineSpill;
@@ -716,6 +715,10 @@ RPG_NOINLINE static void draw_world(uint8_t covered) {
     if(game.area == AREA_OUTDOOR)
         draw_ford_props(shown, height);
     uint8_t tileset = cache.tileset;
+    // The chamber's projections lie under the actors. Drawing them from here keeps their frame off
+    // the actors' own.
+    if(game.area == AREA_SEAL_CHAMBER)
+        draw_projections(shown);
     draw_actors(shown);
     if(tileset_has_sky(tileset))
         draw_birds(shown);

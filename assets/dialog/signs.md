@@ -164,3 +164,6 @@ Workshop. Remedies sold within.
 
 # infirmary
 Infirmary.
+
+# hollow_seal
+SEALED CHAMBER AHEAD. No lamps past this point.

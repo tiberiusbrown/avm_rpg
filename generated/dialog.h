@@ -1093,14 +1093,21 @@ DIALOG_BEAT constexpr char const PROGMEM* count() {
 }
 DIALOG_BEAT constexpr char const PROGMEM* channels() {
     return F("Malrec's feeding the seal through three crystals. I can reach the ones on either "
-             "side and the one above him. I need to turn off two.");
+             "side and the one above him. I need to turn off all three.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* two_left() {
+    return F("One line's gone dark. I need to shut off two more crystals. A slime that touches "
+             "me will attack.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* one_left() {
-    return F("One line's gone dark. I need to shut off one more crystal. The slimes can stop me "
-             "for a moment if they touch me.");
+    return F("Two lines are dark. I need to shut off the last crystal. A slime that touches me "
+             "will attack.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* darken_three() {
+    return F("Darken all three crystals");
 }
 DIALOG_BEAT constexpr char const PROGMEM* darken_two() {
-    return F("Darken any two crystals");
+    return F("Darken two more crystals");
 }
 DIALOG_BEAT constexpr char const PROGMEM* darken_one() {
     return F("Darken one more crystal");
@@ -1109,6 +1116,7 @@ DIALOG_BEAT void arrival();
 DIALOG_BEAT void lines();
 DIALOG_BEAT void rebuff();
 DIALOG_BEAT void first_success();
+DIALOG_BEAT void second_success();
 DIALOG_BEAT void force();
 
 } // namespace hollow_mountain
@@ -2177,6 +2185,9 @@ DIALOG_BEAT constexpr char const PROGMEM* workshop() {
 }
 DIALOG_BEAT constexpr char const PROGMEM* infirmary() {
     return F("Infirmary.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hollow_seal() {
+    return F("SEALED CHAMBER AHEAD. No lamps past this point.");
 }
 
 } // namespace signs
