@@ -2158,7 +2158,7 @@ static std::set<unsigned> verify_shuffle(Device& d, unsigned count) {
 }
 
 // Walking into the village adds its own song to the turns, and walking out leaves it behind. Its
-// houses carry the song on.
+// houses carry the song on. The abbey has a song of its own.
 static void verify_area_music(Device& d) {
     Game original = d.state();
     place_player(d, positions::PlayerStart, SOUTH);
@@ -2184,6 +2184,22 @@ static void verify_area_music(Device& d) {
 
     place_player(d, positions::PlayerStart, SOUTH);
     require(wilds.count(settled_song(d)), "the village's song followed the player out");
+
+    // The abbey has one song, which loops, out of doors and in.
+    place_player(d,
+                 {positions::ChurchDoor.area, positions::ChurchDoor.x,
+                  (uint8_t)(positions::ChurchDoor.y + 1)},
+                 NORTH);
+    unsigned const vespers = settled_song(d);
+    auto const& ram = d.ab->core_state.cpu.data;
+    require(!wilds.count(vespers) && !village.count(vespers) && ram[AUDIO_MUSIC_LOOP],
+            "the abbey did not loop its own song");
+    enter_house(d, positions::ChurchDoor, AREA_ABBEY_INTERIORS);
+    require(settled_song(d) == vespers, "entering the church changed the song");
+    leave_house(d, positions::ChurchExit);
+    require(settled_song(d) == vespers, "leaving the church changed the song");
+    place_player(d, positions::PlayerStart, SOUTH);
+    require(wilds.count(settled_song(d)), "the abbey's song followed the player out");
     d.set_state(original);
     d.advance(0, 1600000);
 }

@@ -20,6 +20,7 @@ enum MUSIC_ZONE : uint8_t {
     ZONE_VILLAGE,
     ZONE_CAVE,
     ZONE_DREAD,
+    ZONE_ABBEY,
     ZONE_COUNT,
 };
 
@@ -43,6 +44,8 @@ inline constexpr SongSet ZONE_SONGS[ZONE_COUNT] PROGMEM = {
     song_bit(MUSIC_CAVE),
     // ZONE_DREAD
     song_bit(MUSIC_CREEPY),
+    // ZONE_ABBEY
+    song_bit(MUSIC_ABBEY),
 };
 
 // The songs of battle. Each battle chooses one and keeps it to the end.
@@ -54,6 +57,8 @@ constexpr MUSIC_ZONE area_zone(uint8_t area) {
         case AREA_VILLAGE_INTERIORS:
         case AREA_BARN:
             return ZONE_VILLAGE;
+        case AREA_ABBEY_INTERIORS:
+            return ZONE_ABBEY;
         case AREA_VENLOR:
         case AREA_RITUAL:
             return ZONE_DREAD;

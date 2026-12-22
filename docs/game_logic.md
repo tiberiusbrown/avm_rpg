@@ -543,6 +543,7 @@ player's zone are heard.
 |---|---|---|
 | Wilds | Everywhere not listed below | Morning in the Meadow and Glade and Hearth |
 | Village | The village's ground on the outdoor map, its houses, and the barn | The songs of the wilds and Peaceful Village |
+| Abbey | The abbey's grounds on the outdoor map and its rooms | Vespers |
 | Cave | Caves, dungeons, and cellars | Stone and Shadow |
 | Dread | Venlor's keep and the ritual chamber | Where the Light Ends |
 
@@ -3497,7 +3498,7 @@ south road ends. Its brothers are in §1.2 and their content is in `src/logic/ar
   and `siphon_tooth_found` (`bell_garden_won`). Behind the beehives, the oak at `OakBoots` (27, 117)
   holds the Hare Boots (§7.18).
 - **Cellar.** The laboratory plays `MUSIC_CAVE` and disables saving. Elsewhere saving is
-  allowed on its grounds and inside, and the song is `MUSIC_PEACEFUL` in both. The nearest outdoor encounter
+  allowed on its grounds and inside, and the song is `MUSIC_ABBEY` in both (§1.6). The nearest outdoor encounter
   spawn, `WestMeadowWolves`, is nine rows
   north of the abbey, and its 6-tile home leash ends short of it.
 

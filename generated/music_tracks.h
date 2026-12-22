@@ -7,6 +7,7 @@
 #include "music_peaceful.h"
 #include "music_peaceful3.h"
 #include "music_cave.h"
+#include "music_abbey.h"
 #include "music_creepy.h"
 
 constexpr char AVM_PROGMEM MUSIC_BATTLE2_TITLE[] = "Blades at Dusk";
@@ -16,6 +17,7 @@ constexpr char AVM_PROGMEM MUSIC_BATTLE_TITLE[] = "Iron and Ember";
 constexpr char AVM_PROGMEM MUSIC_PEACEFUL_TITLE[] = "Morning in the Meadow";
 constexpr char AVM_PROGMEM MUSIC_PEACEFUL3_TITLE[] = "Peaceful Village";
 constexpr char AVM_PROGMEM MUSIC_CAVE_TITLE[] = "Stone and Shadow";
+constexpr char AVM_PROGMEM MUSIC_ABBEY_TITLE[] = "Vespers";
 constexpr char AVM_PROGMEM MUSIC_CREEPY_TITLE[] = "Where the Light Ends";
 
 constexpr MusicTrack AVM_PROGMEM MUSIC_TRACKS[] = {
@@ -26,5 +28,6 @@ constexpr MusicTrack AVM_PROGMEM MUSIC_TRACKS[] = {
     {MUSIC_PEACEFUL_DATA, MUSIC_PEACEFUL_TITLE},
     {MUSIC_PEACEFUL3_DATA, MUSIC_PEACEFUL3_TITLE},
     {MUSIC_CAVE_DATA, MUSIC_CAVE_TITLE},
+    {MUSIC_ABBEY_DATA, MUSIC_ABBEY_TITLE},
     {MUSIC_CREEPY_DATA, MUSIC_CREEPY_TITLE},
 };

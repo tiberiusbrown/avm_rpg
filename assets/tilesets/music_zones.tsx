@@ -21,4 +21,9 @@
    <property name="zone" value="DREAD"/>
   </properties>
  </tile>
+ <tile id="4">
+  <properties>
+   <property name="zone" value="ABBEY"/>
+  </properties>
+ </tile>
 </tileset>

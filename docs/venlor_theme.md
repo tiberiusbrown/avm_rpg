@@ -453,6 +453,7 @@ comes from `python3 tools/avm_music.py score.avms score.bin`.
 | --- | --- | --- | --- |
 | Call of Venlor | [`title.avms`](../assets/music/title.avms) | Epic march | D major |
 | Morning in the Meadow | [`peaceful.avms`](../assets/music/peaceful.avms) | Pastoral, quiet | G major |
+| Vespers | [`abbey.avms`](../assets/music/abbey.avms) | Sacred, slow | D major |
 
 Add a row, and a bar map if the song is long, whenever a score quotes the theme.
 
@@ -501,6 +502,22 @@ quarter and half notes, and the quote enters on the same flute with no special t
 sounds like part of the tune. The score compiles to about 14.2 KB and sends at most four events in any
 20 ms frame; its lead and harp never rest for a whole beat, which the pause animation's frame-timing
 check needs.
+
+### Vespers
+
+The abbey's song runs 22 bars at 66 BPM (80 seconds) with no drums. It quotes the theme in D as a
+monk's choir would sing it, an octave below the title's, once per half of the song's second part,
+and the rest is its own music. The count by the snippet above is one question, one answer, and no
+whole theme.
+
+| Bars | Part | Music |
+| --- | --- | --- |
+| 1-2 | Bell | The bell tolls D, A, E, D over a swelling drone on D |
+| 3-10 | Chant | A Dorian plainsong over an open fifth, joined from bar 7 by parallel organum; the last beat of bar 10 is the theme's pickup |
+| 11-12 | Hymn | **The question** (`A3 | D4 E4 | A4 G4 E4`) over D and A, in three parts |
+| 13-18 | Hymn | The hymn's own tune, with a 4-3 suspension at its half close |
+| 19-20 | Hymn | **The answer** (`G4 A4 D5 E5 | D5 A4 D4`) over G and D |
+| 21-22 | Amen | A plagal cadence under a held D, from which the loop returns to the bell |
 
 ## Playback notes (title song)
 

@@ -1,0 +1,163 @@
+// Vespers — the abbey's song: the bell, a monk's plainsong, and the brothers' hymn.
+// Key: D | 66 BPM | 4/4 | 22 bars (80 seconds) per loop. No drums.
+//   1-2    The church bell tolls down D, A, E, D while the drone swells beneath it.
+//   3-6    A cantor sings a Dorian plainsong over an open fifth held on D.
+//   7-10   A second voice joins a fifth below, in parallel organum, and leaves the cantor
+//          alone for the last note.
+//   11-12  The hymn begins with the question of the Venlor theme.
+//   13-18  The hymn's own tune in three parts, with a suspension at its half close.
+//   19-20  The answer of the Venlor theme.
+//   21-22  A plagal "Amen" on a held D, from which the loop returns to the bell.
+// Channels 0 and 2 carry the song if an effect borrows channel 1.
+
+title "Vespers"
+description "Serene abbey music: a tolling bell, plainsong over a drone, a three-part hymn, and an Amen"
+tempo 66
+meter 4/4
+volume max
+automation 16ms
+
+// --- Envelopes ---------------------------------------------------------------------------
+
+// The bell: struck, then ringing away.
+envelope toll_env  { points 0ms:100%, 90ms:62%, 900ms:26%, 2600ms:8% release 300ms:0% }
+// The chant: a soft onset that opens, so that each note is sung rather than struck.
+envelope chant_env { points 0ms:55%, 80ms:100%, 600ms:84% release 80ms:0% }
+// The hymn: slower to speak, and steadier.
+envelope choir_env { points 0ms:45%, 140ms:100%, 1400ms:88% release 120ms:0% }
+// The drone breathes in slowly.
+envelope drone_env { points 0ms:25%, 1100ms:100%, 4000ms:82% release 400ms:0% }
+// The Amen swells and settles away.
+envelope amen_env  { points 0ms:55%, 600ms:100%, 3200ms:45%, 7000ms:30% release 500ms:0% }
+
+// --- Voices ------------------------------------------------------------------------------
+
+instrument bell {
+    wave pulse duty 12.5% volume 11 envelope toll_env gate 100%
+    lfo { target pitch depth 6cents period 140ms }
+}
+instrument cantor {
+    wave pulse duty 50% volume 12 envelope chant_env gate 96%
+    lfo { target pitch depth 6cents period 240ms }
+}
+instrument organum { wave pulse duty 50% volume 6 envelope chant_env gate 96% }
+instrument soprano {
+    wave pulse duty 37.5% volume 12 envelope choir_env gate 96%
+    lfo { target pitch depth 9cents period 230ms }
+}
+instrument alto    { wave pulse duty 50% volume 6 envelope choir_env gate 96% }
+instrument bass    { wave saw volume 9 envelope choir_env gate 97% }
+instrument drone   { wave saw volume 7 envelope drone_env gate 100% }
+instrument fifth   { wave triangle volume 10 envelope drone_env gate 100% }
+
+instrument amen_s {
+    wave pulse duty 37.5% volume 12 envelope amen_env gate 100%
+    lfo { target pitch depth 9cents period 230ms }
+}
+instrument amen_a  { wave pulse duty 50% volume 6 envelope amen_env gate 100% }
+instrument amen_b  { wave saw volume 9 envelope amen_env gate 100% }
+
+// --- Bell, cantor, and soprano (channel 0) ------------------------------------------------
+
+channel 0 bell octave 5 {
+    d4 a,4 e,4 d,4 |
+    d,1 |
+
+    // The plainsong.
+    use cantor
+    octave 4
+    d4 f8 g a4 a4 |
+    b8 a g a a2 |
+    a4 c'8 b a4 g8 f |
+    g4 e8 f d2 |
+
+    d8 e f g a4 d'4 |
+    c'8 b c' a a2 |
+    b4 a8 g f4 g8 a |
+    e4 f8 e d4 a,4@soprano |
+
+    // The theme's question, over D and A.
+    use soprano
+    d2. e4 |
+    a2 g4 e4 |
+
+    // The hymn.
+    a4 b4 d'4 c#'4 |
+    b2 a2 |
+    d'4 c#'4 b4 a4 |
+    b4 g4 a2 |
+    g4 f#4 e4 f#4 |
+    e2 f#2 |
+
+    // The theme's answer, over G and D.
+    g4 a4 d'4 e'4 |
+    d'4. a8 d2 |
+
+    // Amen.
+    use amen_s
+    d1 |
+    d1 |
+}
+
+// --- Fifth, organum, and alto (channel 1) -------------------------------------------------
+
+channel 1 octave 3 {
+    r1 |
+    use fifth
+    a1 |
+    a1 ~ a1 |
+    a1 ~ a1 |
+
+    // Parallel fifths below the cantor, closing to a fourth at the last note.
+    use organum
+    g8 a bb c' d'4 g'4 |
+    f'8 e' f' d' d'2 |
+    e'4 d'8 c' bb4 c'8 d' |
+    a4 bb8 a a4 r4 |
+
+    use alto
+    f#2. g4 |
+    c#'2 a2 |
+
+    f#'4 g'4 f#'4 e'4 |
+    d'2 d'4 c#'4 |
+    f#'4 e'4 g'4 f#'4 |
+    d'4 e'4 d'4 c#'4 |
+    d'4 d'4 c#'4 d'4 |
+    c#'2 d'2 |
+
+    b2 d'2 |
+    f#'2 a2 |
+
+    use amen_a
+    b1 |
+    a1 |
+}
+
+// --- Drone and bass (channel 2) -----------------------------------------------------------
+
+channel 2 drone octave 2 {
+    d1 ~ d1 |
+    d1 ~ d1 |
+    d1 ~ d1 |
+    d1 ~ d1 |
+    d1 ~ d1 |
+
+    use bass
+    d'1 |
+    a1 |
+
+    d'4 g'4 b4 a4 |
+    g2 a2 |
+    d'4 c#'4 b4 a4 |
+    g4 e'4 a2 |
+    b4 a4 a4 b4 |
+    a2 d'2 |
+
+    g1 |
+    d'1 |
+
+    use amen_b
+    g1 |
+    d1 |
+}

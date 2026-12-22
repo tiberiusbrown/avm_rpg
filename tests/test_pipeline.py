@@ -1304,7 +1304,7 @@ class MusicLayer(unittest.TestCase):
 
     def test_tile_needs_a_zone(self):
         with self.assertRaisesRegex(ValueError, "paints no music zone"):
-            self.paint({(0, 0): 261})
+            self.paint({(0, 0): 262})
 
 
 if __name__ == "__main__":

@@ -1204,6 +1204,7 @@ zone from `area_zone` in `src/music_zones.h`. To give part of a map another zone
 | 1 | `VILLAGE` | Yellow |
 | 2 | `CAVE` | Blue |
 | 3 | `DREAD` | Purple |
+| 4 | `ABBEY` | Red |
 
 - A zone may have any shape, and need not be in one piece. Painting any tile of a chunk gives the
   zone the whole chunk, so paint chunk by chunk to see what you get. Chunks begin at columns

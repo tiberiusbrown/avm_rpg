@@ -58,9 +58,10 @@ constexpr bool village_zone_valid() {
          positions::JoryExit})
         if(tile_zone(inside) != ZONE_VILLAGE)
             return false;
-    for(TilePos outside : {positions::MinerDwellingDoor, positions::MinerDwellingExit,
-                           positions::HutDoor, positions::HutExit, positions::WatchtowerDoor,
-                           positions::ChurchDoor, positions::KeepDoor, positions::BramBesideBridge})
+    for(TilePos outside :
+        {positions::MinerDwellingDoor, positions::MinerDwellingExit, positions::HutDoor,
+         positions::HutExit, positions::WatchtowerDoor, positions::StonehavenInnDoor,
+         positions::KeepDoor, positions::BramBesideBridge})
         if(tile_zone(outside) != ZONE_WILDS)
             return false;
     return tile_zone(positions::NapAreaRegion.origin) == ZONE_WILDS;
@@ -68,21 +69,39 @@ constexpr bool village_zone_valid() {
 
 static_assert(village_zone_valid());
 
-// Peaceful Village is heard in the village's zone and no other.
-constexpr bool village_song_stays_home() {
+// The abbey's zone takes in its doors, its rooms, its sign, its graves, and the oak behind the
+// beehives. The cellar under it is a dungeon.
+constexpr bool abbey_zone_valid() {
+    for(TilePos inside :
+        {positions::ChurchDoor, positions::DormitoryDoor, positions::RefectoryDoor,
+         positions::GuestHouseDoor, positions::ScriptoriumDoor, positions::WorkshopDoor,
+         positions::InfirmaryDoor, positions::ChurchExit, positions::DormitoryExit,
+         positions::RefectoryExit, positions::GuestHouseExit, positions::ScriptoriumExit,
+         positions::WorkshopExit, positions::InfirmaryExit, positions::AbbeySign,
+         positions::OldestGrave, positions::OakBoots})
+        if(tile_zone(inside) != ZONE_ABBEY)
+            return false;
+    return area_zone(AREA_MALREC_CELLAR) == ZONE_CAVE;
+}
+
+static_assert(abbey_zone_valid());
+
+// Peaceful Village is heard in the village's zone and no other, and Vespers in the abbey's.
+constexpr bool local_songs_stay_home() {
     for(uint8_t zone = 0; zone < ZONE_COUNT; ++zone)
-        if(!!(ZONE_SONGS[zone] & song_bit(MUSIC_PEACEFUL3)) != (zone == ZONE_VILLAGE))
+        if(!!(ZONE_SONGS[zone] & song_bit(MUSIC_PEACEFUL3)) != (zone == ZONE_VILLAGE) ||
+           !!(ZONE_SONGS[zone] & song_bit(MUSIC_ABBEY)) != (zone == ZONE_ABBEY))
             return false;
     return true;
 }
 
-static_assert(village_song_stays_home());
+static_assert(local_songs_stay_home());
 
 // Chance chooses among a set's songs, never the one that just ended while there is another, and
 // every other one can come.
 constexpr bool song_turns_valid() {
     for(SongSet songs : {ZONE_SONGS[ZONE_WILDS], ZONE_SONGS[ZONE_VILLAGE], ZONE_SONGS[ZONE_CAVE],
-                         ZONE_SONGS[ZONE_DREAD], BATTLE_SONGS})
+                         ZONE_SONGS[ZONE_DREAD], ZONE_SONGS[ZONE_ABBEY], BATTLE_SONGS})
         for(uint8_t last = 0; last <= MUSIC_COUNT; ++last) {
             SongSet reached = 0;
             for(uint16_t random = 0; random < 256; ++random)

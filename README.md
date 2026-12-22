@@ -161,6 +161,7 @@ The FamiTracker reference files remain in `assets/music/imported/`.
 | Peaceful Village | Original NES-inspired town theme over a stepwise descending bass (`peaceful3.avms`) | D major / 4/4 | 96 | 60.000 s |
 | Iron and Ember | Original battle theme: a running hook, a singing middle over flowing arpeggios, and a climbing charge (`battle.avms`) | E minor / 4/4 | 160 | 18.000 s |
 | Blades at Dusk | Original battle theme: a syncopated 3+3+2 riff over a galloping bass, a soaring middle and a climbing turnaround (`battle2.avms`) | A minor / 4/4 | 168 | 17.143 s |
+| Vespers | Abbey music: a tolling bell, plainsong over a drone, a three-part hymn, and an Amen; quotes the Venlor theme in two halves (`abbey.avms`) | D major and Dorian / 4/4 | 66 | 80.000 s |
 | Call of Venlor | Epic main title: a galloping march in which the singing Venlor theme returns between new tunes | D major / 4/4 | 160 | 63.000 s |
 | Stone and Shadow | Dark, foreboding cave march: swelling drone, tolling bell, distant drums and a slow minor tune with a glimmer in the middle (`cave.avms`) | E minor / 4/4 | 68 | 91.765 s |
 | Where the Light Ends | Opening cutscene, Venlor keep and ritual chamber (`creepy.avms`) | D Phrygian / 4/4 | 56 | 85.714 s |
@@ -193,6 +194,14 @@ snare rolls made with `noise_retrigger`. The theme takes 12 of the 42 bars. The 
 and sends at most five events in any 20 ms frame. With the song playing, the animated title still holds
 its 50 Hz pace (600 frames in 12 seconds, longest interval 332,136 cycles). The generated catalog exposes it as
 `MUSIC_TITLE` with the title **Call of Venlor**.
+
+[`abbey.avms`](assets/music/abbey.avms) is *Vespers*, the abbey's song: 22 bars at 66 BPM, with no
+drums. The church bell tolls D, A, E, D while a drone on D swells. A single voice then sings a
+Dorian plainsong over an open fifth, and a second voice joins it a fifth below in parallel organum.
+The brothers' hymn follows in three parts, in D major. It opens with the question of the
+[Venlor theme](docs/venlor_theme.md), has a suspension at its half close, and ends with the theme's
+answer and a plagal "Amen" on a held D, from which the loop returns to the bell. Channels 0 and 2
+carry the song if an effect borrows channel 1.
 
 [`cave.avms`](assets/music/cave.avms) is *Stone and Shadow*, the song of the village caves and
 dungeons: 26 bars at 68 BPM (91.8 seconds) in E minor. It is dark and foreboding but a real song,
@@ -297,7 +306,8 @@ music of the player's surroundings. Music continues through dialog and menus.
 
 Out of doors and in most interiors, Morning in the Meadow and Glade and Hearth take turns: one
 plays through once, and the other follows it. In the village and its buildings, Peaceful Village
-joins them, and each next song is chosen at random from the two that did not just end. Caves,
+joins them, and each next song is chosen at random from the two that did not just end. The abbey,
+its grounds and its rooms, plays Vespers. Caves,
 dungeons, and cellars play Stone and Shadow, and Venlor's keep and the ritual chamber play Where
 the Light Ends. A playing song that belongs to the new surroundings carries on, so a door or the
 edge of the village restarts nothing. Returning from a battle, a cave, or a scene with its own
