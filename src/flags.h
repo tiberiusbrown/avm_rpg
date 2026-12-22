@@ -245,7 +245,11 @@ enum FLAG : uint16_t {
     // The ownership bits of ITEM_LATE_FIRST and the pieces after it, at the end so that no saved
     // bit moves.
     FLAG_ITEM_LATE_FIRST,
-    FLAG_COUNT = FLAG_ITEM_LATE_FIRST + ITEM_DEFINED_COUNT - ITEM_LATE_FIRST
+    // The Lost Explorer's antechamber, after the item run so that no saved bit moves: Jory's note
+    // has been read, and their spare key has unlocked the gate.
+    FLAG_EXPLORER_NOTE = FLAG_ITEM_LATE_FIRST + ITEM_DEFINED_COUNT - ITEM_LATE_FIRST,
+    FLAG_EXPLORER_GATE,
+    FLAG_COUNT
 };
 
 static_assert(FLAG_ENEMY_EXTRA_FIRST - FLAG_GARRICK_RECORD_FIRST == 2 * COMPANION_RECORD_BITS);

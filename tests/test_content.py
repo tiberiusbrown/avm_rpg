@@ -612,7 +612,7 @@ assert {o["handler"] for o in m.objects if o["handler"]} == {
     "bridge_deck", "runner", "mine_torch", "bridge_work", "ford_float", "ford_rod",
     "baker_door", "carriers_hall_door", "clockmaker_door", "enter_house", "garrick_door", "gatehouse_door", "landslide", "lights_out_cave_entrance",
     "moon_pennant", "moon_road", "moon_road_north",
-    "nessa_call", "open_chest", "show_message", "sunken_hall_entrance", "take_find",
+    "nessa_call", "open_chest", "show_message", "take_find",
     "take_passage"} | {
     f"decor_{name}" for name in RAIL_DECOR} | {
     f"{kind}_{quarter}" for kind in ("decor_scorch", "mine_mark") for quarter in QUARTERS}
@@ -1608,7 +1608,7 @@ def check_rugs(area):
 WALL_ROWS = {
     "house": set(range(0x10, 0x1C)) | set(range(0x20, 0x30)) | set(range(0x30, 0x3B)) | {0x3E, 0x81},
     "cave": set(range(0x10, 0x20)),
-    "dungeon": (set(range(0x10, 0x24)) | set(range(0x40, 0x4A)) | {0x7B}) - {0x1C, 0x44},
+    "dungeon": (set(range(0x10, 0x24)) | set(range(0x40, 0x4A)) | {0x7B, 0x7E}) - {0x1C, 0x44},
 }
 EDGE_CELLS = set(range(0x01, 0x0E))
 
@@ -1755,7 +1755,7 @@ INTERIOR_TILESETS = {
         },
     },
     "dungeon": {
-        "named": 154,
+        "named": 155,
         "walkable": {
             "ARCHWAY", "BARS_DOOR_OPEN", "BLOCK_LOWERED", "BONES",
             "CARPET_BOTTOM", "CARPET_BOTTOM_LEFT", "CARPET_BOTTOM_RIGHT", "CARPET_CENTER",

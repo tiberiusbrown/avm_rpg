@@ -1966,6 +1966,33 @@ void request() {
     ::dialog_show(NPC_NESSA, F("He talked about some fallen stones south of the river, off the "
                                "road to the old watchtower. Will you look for him?"));
     ::dialog_show(NPC_ALDEN, F("I'll find him, Nessa."));
+    ::dialog_show(NPC_NESSA, F("Thank you. Take this. It's his spare key. He likes to lock gates "
+                               "behind him, and then lose things."));
+    ::dialog_show(NPC_NONE, F("You got Jory's spare key!"));
+}
+
+void key_asked() {
+    ::dialog_show(NPC_ALDEN, F("Nessa, Jory left a note under some fallen stones south of the "
+                               "river. He says you have his spare key."));
+    ::dialog_show(NPC_NESSA, F("He's still down there?! He gave me that key weeks ago. I've been "
+                               "using it as a bookmark."));
+    ::dialog_show(NPC_NESSA, F("Here, take it. Please bring him home."));
+    ::dialog_show(NPC_NONE, F("You got Jory's spare key!"));
+}
+
+void note() {
+    ::dialog_show(NPC_NONE, F("A note is pinned to the wall."));
+    ::dialog_show(NPC_NONE, F("\"Gate locked, so nothing follows me in. If I'm not back by "
+                              "supper, ask Nessa for my spare key. -Jory\""));
+    ::dialog_show(NPC_ALDEN, F("Supper was a long time ago."));
+}
+
+void gate_locked() {
+    ::dialog_show(NPC_NONE, F("The gate is locked. There's a note pinned to the wall beside it."));
+}
+
+void gate_unlocked() {
+    ::dialog_show(NPC_NONE, F("Jory's spare key turns, and the bars drop into the floor."));
 }
 
 void waiting() {

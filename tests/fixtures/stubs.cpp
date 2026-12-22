@@ -36,6 +36,10 @@ void story_push_boulder(NPC_ID) {}
 
 void story_nessa_calls() {}
 
+void story_jory_note() {}
+
+void story_jory_gate() {}
+
 void reader_of_marks_read_notice() {}
 
 bool reader_of_marks_talk(NPC_ID) {

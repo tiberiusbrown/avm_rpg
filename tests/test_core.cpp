@@ -695,7 +695,9 @@ static void equipment_operations() {
     // Pieces from ITEM_LATE_FIRST keep their bits at the end, so that no saved bit moves.
     static_assert(equipment_flag(ITEM_LATE_FIRST - 1) == FLAG_ITEM_END - 1);
     static_assert(equipment_flag(ITEM_LATE_FIRST) == FLAG_ITEM_LATE_FIRST);
-    static_assert(equipment_flag(ITEM_DEFINED_COUNT - 1) == FLAG_COUNT - 1);
+    static_assert(equipment_flag(ITEM_DEFINED_COUNT - 1) == FLAG_EXPLORER_NOTE - 1);
+    // Flags appended after the item run take the next bits.
+    static_assert(FLAG_EXPLORER_NOTE == 500 && FLAG_EXPLORER_GATE == 501);
     static_assert(equipment_flag(ITEM_NONE) == FLAG_COUNT);
     static_assert(equipment_flag(ITEM_DEFINED_COUNT) == FLAG_COUNT);
 

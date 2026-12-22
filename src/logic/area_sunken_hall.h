@@ -89,6 +89,9 @@ template <> struct AreaMechanisms<AREA_SUNKEN_HALL> {
         // Solved, the three stones lie on their seals for good, drawn as any other cells.
         {MECHANISM_BLOCKS, positions::SunkenSealsRegion, FLAG_SUNKEN_BLOCKS_SOLVED,
          DUNGEON_TILE_STONE_BLOCK_SET},
+        // Jory's spare key draws the bars of the antechamber down.
+        {MECHANISM_GATE, one_cell(positions::SunkenKeyGate), FLAG_EXPLORER_GATE,
+         DUNGEON_TILE_GATE_FRONT_OPEN},
         {MECHANISM_GATE, one_cell(positions::SunkenBlockGate), FLAG_SUNKEN_BLOCKS_SOLVED,
          DUNGEON_TILE_GATE_SIDE_OPEN},
         {MECHANISM_GATE, one_cell(positions::SunkenLightGate), FLAG_SUNKEN_LIGHT_SOLVED,
@@ -119,16 +122,19 @@ template <> struct AreaMessages<AREA_SUNKEN_HALL> {
     };
 };
 
-// The way down, among the fallen stones. The map paints grass: the hole shows, and leads down, once
-// the traveler has been asked to look for Jory.
-template <TilePos POS> void sunken_hall_entrance(Gameplay<POS>) {
-    if(game.get_flag(FLAG_EXPLORER_STARTED))
-        take_passage<POS>(Gameplay<POS>{});
+// The gate past the antechamber opens to Jory's spare key.
+template <TilePos POS> void sunken_key_gate(Tiles<POS>) {
+    apply_state<POS>();
 }
 
-template <TilePos POS> void sunken_hall_entrance(Tiles<POS>) {
-    if(game.get_flag(FLAG_EXPLORER_STARTED))
-        set_tile<POS>(TILE_HOLE_LADDER);
+template <TilePos POS> void sunken_key_gate(Dialog<POS>) {
+    if(!game.get_flag(FLAG_EXPLORER_GATE) && player_just_interacted<POS>())
+        story_jory_gate();
+}
+
+template <TilePos POS> void jory_note(Dialog<POS>) {
+    if(player_just_interacted<POS>())
+        story_jory_note();
 }
 
 // The web over the way north parts once the spiders are gone.

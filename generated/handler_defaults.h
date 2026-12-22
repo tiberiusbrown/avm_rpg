@@ -162,6 +162,8 @@ EmptyHandler inscription_shrine_rune(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler inscription_shrine_seal(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler jory_note(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler landslide(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler laser_vault_beam(Tag<POS, STAGE>) { return {}; }
@@ -294,7 +296,7 @@ EmptyHandler sunken_beam(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler sunken_blocks(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
-EmptyHandler sunken_hall_entrance(Tag<POS, STAGE>) { return {}; }
+EmptyHandler sunken_key_gate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler sunken_mirror(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -830,6 +832,14 @@ void dispatch_inscription_shrine_seal() {
     inscription_shrine_seal(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_jory_note() {
+    return authored_handler<decltype(jory_note(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_jory_note() {
+    jory_note(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_landslide() {
     return authored_handler<decltype(landslide(Tag<POS, STAGE>{}))>;
 }
@@ -1358,12 +1368,12 @@ void dispatch_sunken_blocks() {
     sunken_blocks(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
-constexpr bool implemented_sunken_hall_entrance() {
-    return authored_handler<decltype(sunken_hall_entrance(Tag<POS, STAGE>{}))>;
+constexpr bool implemented_sunken_key_gate() {
+    return authored_handler<decltype(sunken_key_gate(Tag<POS, STAGE>{}))>;
 }
 template <TilePos POS, HandlerStage STAGE>
-void dispatch_sunken_hall_entrance() {
-    sunken_hall_entrance(Tag<POS, STAGE>{});
+void dispatch_sunken_key_gate() {
+    sunken_key_gate(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_sunken_mirror() {
@@ -1677,6 +1687,9 @@ struct Handler {
     void inscription_shrine_seal() {
         handler_impl::dispatch_inscription_shrine_seal<POS, STAGE>();
     }
+    void jory_note() {
+        handler_impl::dispatch_jory_note<POS, STAGE>();
+    }
     void landslide() {
         handler_impl::dispatch_landslide<POS, STAGE>();
     }
@@ -1875,8 +1888,8 @@ struct Handler {
     void sunken_blocks() {
         handler_impl::dispatch_sunken_blocks<POS, STAGE>();
     }
-    void sunken_hall_entrance() {
-        handler_impl::dispatch_sunken_hall_entrance<POS, STAGE>();
+    void sunken_key_gate() {
+        handler_impl::dispatch_sunken_key_gate<POS, STAGE>();
     }
     void sunken_mirror() {
         handler_impl::dispatch_sunken_mirror<POS, STAGE>();

@@ -1,5 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
-<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="41" height="29" tilewidth="16" tileheight="16" infinite="0" nextlayerid="5" nextobjectid="45">
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="41" height="29" tilewidth="16" tileheight="16" infinite="0" nextlayerid="5" nextobjectid="47">
   <properties>
     <property name="area_id" type="int" value="13" />
     <property name="symbol" type="string" value="SUNKEN_HALL" />
@@ -33,7 +33,7 @@
 0,0,0,0,0,0,4,38,12,2,2,2,6,38,5,2,2,2,9,0,0,0,0,0,0,10,2,2,2,2,2,2,2,2,2,2,9,0,0,0,0,
 0,0,0,0,0,0,4,47,3,0,0,0,4,47,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,4,38,3,0,0,0,4,39,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
-0,0,0,0,0,0,4,76,18,22,35,36,17,33,22,74,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,4,76,18,22,35,36,127,76,22,74,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,4,39,37,37,38,37,38,37,37,38,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,4,38,38,37,37,37,38,38,37,37,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
 0,0,0,0,0,0,10,2,2,2,2,2,2,2,2,2,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
@@ -214,6 +214,18 @@
       <point />
     </object>
     <object id="40" name="JoryCell" x="152" y="104">
+      <point />
+    </object>
+    <object id="45" name="JoryNote" x="200" y="408">
+      <properties>
+        <property name="handler" value="jory_note" />
+      </properties>
+      <point />
+    </object>
+    <object id="46" name="SunkenKeyGate" x="216" y="408">
+      <properties>
+        <property name="handler" value="sunken_key_gate" />
+      </properties>
       <point />
     </object>
   </objectgroup>

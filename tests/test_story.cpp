@@ -541,8 +541,8 @@ static void object_blocks_player() {
 }
 
 // A push consults only terrain and other static NPCs, and an object moves through whatever is in
-// its way. So no character or enemy has a site in a chunk with a static NPC's site, which a push
-// never leaves.
+// its way. So no character or enemy has a site in a chunk with a pushable object's site, which a
+// push never leaves. The wolves at the trader's wagon are static and are never pushed.
 template <size_t... I> static void objects_stand_apart(std::index_sequence<I...>) {
     struct Site {
         TilePos at;
@@ -552,7 +552,8 @@ template <size_t... I> static void objects_stand_apart(std::index_sequence<I...>
     Site sites[256] = {};
     unsigned count = 0;
     auto add = [&](NPC_ID id, auto const& locations) {
-        bool object = npc_definition(id)->body == NPC_BODY_STATIC;
+        bool object = npc_definition(id)->body == NPC_BODY_STATIC && id != NPC_MOON_WOLF_NORTH &&
+                      id != NPC_MOON_WOLF_SOUTH;
         for(TilePos at : locations)
             if(at != NO_LOCATION) {
                 CHECK(count < 256);
@@ -6205,7 +6206,7 @@ static void hungry_mirror() {
 static void moon_fight() {
     unsigned const fought = story_stub_battles(), logged = story_stub_count();
     QUEST_STATUS const before = quest_status(QUEST_MOON_HUNT);
-    stand(beside(positions::MoonTrader, 0, -1), SOUTH);
+    stand(beside(positions::MoonTrader, -1, 0), EAST);
     frame();
     bool const asked = answer_yes;
     answer_yes = true;
@@ -6247,9 +6248,9 @@ static void moon_hunt() {
     quiet_frames(3);
     CHECK(story_cutscene_due() == CUTSCENE_NONE && !game.get_flag(FLAG_CUTSCENE_PENDING));
     CHECK(!line_count);
-    CHECK(cached_tile(MoonWagon) == TILE_GRASS_16 &&
-          cached_tile(beside(MoonWagon, 1, 0)) == TILE_GRASS_59);
-    CHECK(!npc_find(NPC_DUNN));
+    CHECK(cached_tile(MoonWagon) == TILE_GRASS_09 &&
+          cached_tile(beside(MoonWagon, 1, 0)) == TILE_GRASS_08);
+    CHECK(!npc_find(NPC_DUNN) && !npc_find(NPC_MOON_WOLF_NORTH));
 
     // Past the bridge the pennants and the wagon stand on the road, and the trader is on its roof.
     story_stub_reset(BATTLE_VICTORY);
@@ -6266,11 +6267,18 @@ static void moon_hunt() {
     stand(beside(MoonRoadNorth, 0, 1), SOUTH);
     CHECK(cached_tile(MoonWagon) == TILE_MINECART_LOADED &&
           cached_tile(beside(MoonWagon, 1, 0)) == TILE_MINECART_TIPPED &&
-          cached_tile(beside(MoonWagon, 0, -1)) == TILE_FLAG &&
+          cached_tile(beside(MoonWagon, -1, 0)) == TILE_FLAG &&
           cached_tile(beside(MoonRoadNorth, 0, -1)) == TILE_FLAG &&
           cached_tile(beside(MoonRoadNorth, -2, 1)) == TILE_FLAG);
     frame();
     CHECK(spoke(dialog::moon_hunt::shout) && at_site(NPC_DUNN, MoonTrader));
+    CHECK(at_site(NPC_MOON_WOLF_NORTH, MoonWolfNorth) &&
+          at_site(NPC_MOON_WOLF_SOUTH, MoonWolfSouth));
+    // A wolf is solid: the traveler cannot walk through one.
+    stand(beside(MoonWolfNorth, 1, 0), WEST);
+    for(unsigned i = 0; i < 32; ++i)
+        game_update(BTN_LEFT);
+    CHECK(game.player.x + FOOT_LEFT >= (MoonWolfNorth.x + 1) * TILE);
     quiet_frames(5);
     CHECK(!line_count && !game.get_flag(FLAG_CUTSCENE_PENDING) &&
           story_cutscene_due() == CUTSCENE_NONE &&
@@ -6345,6 +6353,7 @@ static void moon_hunt() {
     stand(MoonRoadNorth, SOUTH);
     quiet_frames(3);
     CHECK(story_cutscene_due() == CUTSCENE_NONE && !story_stub_battles() == false);
+    CHECK(!npc_find(NPC_MOON_WOLF_NORTH) && !npc_find(NPC_MOON_WOLF_SOUTH));
 
     // Dunn climbs down for the traveler, and pays.
     stand(beside(MoonTrader, 0, -1), SOUTH);
@@ -6360,9 +6369,9 @@ static void moon_hunt() {
     // The road stands as it was, and the trader is gone from it.
     stand(beside(MoonRoadNorth, 0, 1), SOUTH);
     quiet_frames(3);
-    CHECK(cached_tile(MoonWagon) == TILE_GRASS_16 &&
-          cached_tile(beside(MoonWagon, 1, 0)) == TILE_GRASS_59 &&
-          cached_tile(beside(MoonWagon, 0, -1)) == TILE_GRASS_17 &&
+    CHECK(cached_tile(MoonWagon) == TILE_GRASS_09 &&
+          cached_tile(beside(MoonWagon, 1, 0)) == TILE_GRASS_08 &&
+          cached_tile(beside(MoonWagon, -1, 0)) == TILE_GRASS_09 &&
           cached_tile(beside(MoonRoadNorth, 0, -1)) == TILE_GRASS_08 &&
           cached_tile(beside(MoonRoadNorth, -2, 1)) == TILE_GRASS_16);
     CHECK(!npc_find(NPC_DUNN) && story_cutscene_due() == CUTSCENE_NONE);

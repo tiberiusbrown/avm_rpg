@@ -1027,7 +1027,7 @@
   <tile id="126">
     <properties>
       <property name="runtime_id" type="int" value="126" />
-      <property name="symbol" type="string" value="ATLAS_7E" />
+      <property name="symbol" type="string" value="WALL_NOTE" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>

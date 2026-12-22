@@ -46,6 +46,11 @@ RPG_NOINLINE static void talk_to_nessa() {
         report();
     } else if(game.get_flag(FLAG_EXPLORER_STARTED)) {
         dialog::lost_explorer::waiting();
+    } else if(game.get_flag(FLAG_EXPLORER_NOTE)) {
+        // The note sent the traveler for the key.
+        face(NPC_NESSA);
+        dialog::lost_explorer::key_asked();
+        game.set_flag(FLAG_EXPLORER_STARTED);
     } else {
         if(nessa_waiting_by_road()) {
             face(NPC_NESSA);
@@ -116,6 +121,27 @@ void story_nessa_calls() {
     face(NPC_NESSA);
     dialog::lost_explorer::call();
     npc_talk(NPC_NESSA);
+}
+
+// Jory's note, on the wall of the antechamber. Reading it first starts the quest, which sends the
+// traveler to Nessa for the key.
+void story_jory_note() {
+    dialog::lost_explorer::note();
+    if(quest_status(QUEST_LOST_EXPLORER) != QUEST_NOT_STARTED)
+        return;
+    game.set_flag(FLAG_EXPLORER_NOTE);
+    quest_announce_start(QUEST_LOST_EXPLORER);
+}
+
+// The gate past the antechamber, while it is locked.
+void story_jory_gate() {
+    if(!game.get_flag(FLAG_EXPLORER_STARTED)) {
+        dialog::lost_explorer::gate_locked();
+        return;
+    }
+    game.set_flag(FLAG_EXPLORER_GATE);
+    sfx_play(SFX_GRIND_OPEN);
+    dialog::lost_explorer::gate_unlocked();
 }
 
 // The bars are up. Once in view, Jory calls out and walks over, and having arrived has their say.

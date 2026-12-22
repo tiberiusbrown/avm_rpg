@@ -726,15 +726,14 @@ static void start_crossing(DEBUG_START_POINT point) {
     if(point >= DEBUG_START_CROSSING_INN)
         game.set_flag(FLAG_ROOK_SAFE);
     if(point >= DEBUG_START_CROSSING_WATCH) {
-        for(FLAG flag : {FLAG_MINE_QUEST_STARTED, FLAG_MINE_QUEST_REPORTED,
-                         enemy_defeated_flag_at(MINE_SKELETON_SPAWN),
-                         enemy_defeated_flag_at(MINE_GOBLIN_SPAWN),
-                         enemy_defeated_flag_at(MINE_RATS_SPAWN), FLAG_EXPLORER_STARTED,
-                         FLAG_SUNKEN_BLOCKS_SOLVED, FLAG_SUNKEN_LIGHT_SOLVED,
-                         FLAG_EXPLORER_FREED, FLAG_EXPLORER_THANKED, FLAG_EXPLORER_REPORTED,
-                         FLAG_COLD_IRON_STARTED, FLAG_COLD_IRON_ORE, FLAG_COLD_IRON_FORGED,
-                         FLAG_COLD_IRON_REPORTED, FLAG_VOSS_MET,
-                         enemy_defeated_flag_at(VOSS_DUEL_SPAWN)})
+        for(FLAG flag :
+            {FLAG_MINE_QUEST_STARTED, FLAG_MINE_QUEST_REPORTED,
+             enemy_defeated_flag_at(MINE_SKELETON_SPAWN), enemy_defeated_flag_at(MINE_GOBLIN_SPAWN),
+             enemy_defeated_flag_at(MINE_RATS_SPAWN), FLAG_EXPLORER_STARTED, FLAG_EXPLORER_GATE,
+             FLAG_SUNKEN_BLOCKS_SOLVED, FLAG_SUNKEN_LIGHT_SOLVED, FLAG_EXPLORER_FREED,
+             FLAG_EXPLORER_THANKED, FLAG_EXPLORER_REPORTED, FLAG_COLD_IRON_STARTED,
+             FLAG_COLD_IRON_ORE, FLAG_COLD_IRON_FORGED, FLAG_COLD_IRON_REPORTED, FLAG_VOSS_MET,
+             enemy_defeated_flag_at(VOSS_DUEL_SPAWN)})
             game.set_flag(flag);
         equipment_acquire(ITEM_IRON_FANG);
     }

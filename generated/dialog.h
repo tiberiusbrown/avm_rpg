@@ -1336,9 +1336,12 @@ DIALOG_BEAT constexpr char const PROGMEM* title() {
     return F("The Lost Explorer");
 }
 DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
-    return F("Nessa asked me to find her friend Jory. He crossed the bridge before the creatures "
-             "appeared. He was looking for fallen stones south of the river, off the road to the "
-             "old watchtower.");
+    return F("Nessa asked me to find her friend Jory and gave me his spare key. He was looking "
+             "for fallen stones south of the river, off the road to the old watchtower.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_note() {
+    return F("Jory left a note beside a locked gate under the fallen stones south of the river. "
+             "Nessa has his spare key.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* summary_freed() {
     return F("I've opened Jory's cell under the fallen stones. I should talk to him before I "
@@ -1349,6 +1352,9 @@ DIALOG_BEAT constexpr char const PROGMEM* summary_found() {
 }
 DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
     return F("I freed Jory from a cell under the fallen stones and told Nessa he's safe.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_key() {
+    return F("Ask Nessa for the key");
 }
 DIALOG_BEAT constexpr char const PROGMEM* objective_find() {
     return F("Find Jory");
@@ -1363,6 +1369,10 @@ DIALOG_BEAT void barn();
 DIALOG_BEAT void call();
 DIALOG_BEAT void returned();
 DIALOG_BEAT void request();
+DIALOG_BEAT void key_asked();
+DIALOG_BEAT void note();
+DIALOG_BEAT void gate_locked();
+DIALOG_BEAT void gate_unlocked();
 DIALOG_BEAT void waiting();
 DIALOG_BEAT void report();
 DIALOG_BEAT void farewell();

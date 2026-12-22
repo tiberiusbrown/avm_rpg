@@ -99,6 +99,14 @@ struct NpcPolicy<NPC_DUNN>
               When<positions::MoonTrader, moon_wagon_standing>> {};
 
 template <>
+struct NpcPolicy<NPC_MOON_WOLF_NORTH>
+    : AtOneOf<NO_LOCATION, When<positions::MoonWolfNorth, moon_wolves_waiting>> {};
+
+template <>
+struct NpcPolicy<NPC_MOON_WOLF_SOUTH>
+    : AtOneOf<NO_LOCATION, When<positions::MoonWolfSouth, moon_wolves_waiting>> {};
+
+template <>
 struct NpcPolicy<NPC_GARRICK> : AtOneOf<NO_LOCATION, When<positions::GarrickHomeSite, garrick_home>,
                                         When<positions::GarrickBesideBridge, garrick_returned>,
                                         When<positions::GarrickRuins, garrick_at_ruins>,
@@ -117,6 +125,20 @@ template <> struct NpcContent<NPC_GARRICK> {
         story_talk(NPC_GARRICK);
     }
 };
+
+// A wolf stands its ground beside the trader. It is a static object, which the traveler cannot
+// pass, and it says nothing.
+template <uint8_t IMAGE> struct MoonWolf {
+    static constexpr char const PROGMEM* name = nullptr;
+    static constexpr NpcDefinition PROGMEM definition{
+        NPC_STAND, SOUTH, 1, 0, 0, 0, 0, 3, 0, IMAGE, false, NPC_BODY_STATIC};
+
+    static void talk() {}
+};
+
+template <> struct NpcContent<NPC_MOON_WOLF_NORTH> : MoonWolf<NPC_STATIC_WOLF> {};
+
+template <> struct NpcContent<NPC_MOON_WOLF_SOUTH> : MoonWolf<NPC_STATIC_WOLF_CROUCHED> {};
 
 // Dunn holds his ground, beside his wagon or behind his counter, and turns to whoever speaks.
 template <> struct NpcContent<NPC_DUNN> : Keeper<1> {
@@ -266,15 +288,15 @@ struct ChestReward<positions::SouthRoadChest>
     static constexpr auto MESSAGE = dialog::chests::south_road();
 };
 
-// The trader's wagon and the pennants that lead to it are painted into the map, so that the scene
-// at the wagon (CUTSCENE_MOON_HUNT), which runs no handlers, shows them. The road stands as it was
-// before and after the wagon, with the grass that the map has under each.
+// The trader's camp stands off the road, east of it. The wagon and the pennants that lead to it are
+// painted into the map, so that the scene at the wagon (CUTSCENE_MOON_HUNT), which runs no
+// handlers, shows them. Once the trader is gone, their cells show the grass that lies under each.
 template <TilePos POS> void moon_road(Tiles<POS>) {
     if(moon_wagon_standing())
         return;
-    set_tile<POS>(TILE_GRASS_16);
-    set_tile<TilePos{POS.area, (uint8_t)(POS.x + 1), POS.y}>(TILE_GRASS_59);
-    set_tile<TilePos{POS.area, POS.x, (uint8_t)(POS.y - 1)}>(TILE_GRASS_17);
+    set_tile<TilePos{POS.area, (uint8_t)(POS.x - 1), POS.y}>(TILE_GRASS_09);
+    set_tile<POS>(TILE_GRASS_09);
+    set_tile<TilePos{POS.area, (uint8_t)(POS.x + 1), POS.y}>(TILE_GRASS_08);
 }
 
 template <TilePos POS> void moon_road_north(Tiles<POS>) {

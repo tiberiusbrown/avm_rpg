@@ -16,7 +16,6 @@
 #include "quest.h"
 #include "quest_arrow.h"
 #include "logic/seal.h"
-#include "logic/story.h"
 #include "quests/serpent_ford.h"
 #include "title.h"
 #include "world_assets.h"
@@ -507,54 +506,6 @@ RPG_NOINLINE static void draw_projections(Camera c) {
     }
 }
 
-// The box that the wolves walk round while they hold Dunn at his wagon: its northwest corner is
-// where a wolf's sprite starts, and its west side is the road.
-static constexpr uint16_t WOLVES_LEFT = (positions::MoonWagon.x - 1) * TILE,
-                          WOLVES_TOP = (positions::MoonWagon.y - 3) * TILE, WOLVES_WIDE = 3 * TILE,
-                          WOLVES_TALL = 4 * TILE;
-
-// Whether the view's rows may reach the wolves' walk: a test of one byte, inline, so that a frame
-// elsewhere pays almost nothing. The drawing clips the columns.
-static inline __attribute__((always_inline)) bool wagon_wolves_near(Camera shown) {
-    static_assert(WOLVES_TALL + TILE + DISPLAY_HEIGHT <= 256);
-    return !((uint16_t)(shown.y + DISPLAY_HEIGHT - WOLVES_TOP) >> 8);
-}
-
-// The wolves are drawn, not cast: they take no actor slot and run no rules, and each one's place is
-// read off the clock. They go clockwise, half a lap apart, until they are beaten.
-RPG_NOINLINE static void draw_wagon_wolves(Camera shown) {
-    constexpr int16_t WIDE = WOLVES_WIDE, TALL = WOLVES_TALL, ROUND = 2 * (WIDE + TALL);
-    constexpr uint8_t WOLF_ROW = 17;
-    if(!moon_wolves_waiting())
-        return;
-    int16_t const left = (int16_t)(WOLVES_LEFT - shown.x);
-    int16_t const top = (int16_t)(WOLVES_TOP - shown.y);
-    avm_set_sprite(ACTOR_SPRITES);
-    uint8_t const pose = actor_walk_pose(game.ticks);
-    int16_t along = (int16_t)((uint16_t)(game.ticks / 2) % (uint16_t)ROUND);
-    for(uint8_t wolf = 0; wolf < 2; ++wolf) {
-        int16_t x = along, y = 0;
-        DIRECTION facing = EAST;
-        if(along >= 2 * WIDE + TALL) {
-            x = 0;
-            y = (int16_t)(ROUND - along);
-            facing = NORTH;
-        } else if(along >= WIDE + TALL) {
-            x = (int16_t)(2 * WIDE + TALL - along);
-            y = TALL;
-            facing = WEST;
-        } else if(along >= WIDE) {
-            x = WIDE;
-            y = (int16_t)(along - WIDE);
-            facing = SOUTH;
-        }
-        Actor const body{0, 0, facing, 1};
-        avm_draw_plus_mask((int16_t)(left + x), (int16_t)(top + y),
-                           actor_frame_at_pose(body, WOLF_ROW, pose));
-        along = (int16_t)(along < ROUND / 2 ? along + ROUND / 2 : along - ROUND / 2);
-    }
-}
-
 RPG_NOINLINE static void draw_actors(Camera c) {
     avm_set_sprite(ACTOR_SPRITES);
     if(game.area == AREA_OUTDOOR && game.get_flag(FLAG_TROUBLE_STARTED) &&
@@ -565,8 +516,6 @@ RPG_NOINLINE static void draw_actors(Camera c) {
             avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_WORLD, 0),
                                       TILE_MINECART_TIPPED);
     }
-    if(game.area == AREA_OUTDOOR && wagon_wolves_near(c))
-        draw_wagon_wolves(c);
     if(game.area == AREA_VENLOR) {
         draw_idol(c, positions::WestIdol, FLAG_WEST_IDOL);
         draw_idol(c, positions::EastIdol, FLAG_EAST_IDOL);

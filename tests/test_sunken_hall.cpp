@@ -20,6 +20,7 @@
 #include <array>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 #include <deque>
 #include <set>
 #include <string>
@@ -196,6 +197,9 @@ bool open_ground(Cell c) {
     Area const* area = world_area(AREA_SUNKEN_HALL);
     if(c.x < 0 || c.y < 0 || c.x >= area->width || c.y >= area->height)
         return false;
+    // Jory's key opens the gate past the antechamber before anything beyond it is reached.
+    if(c == cell_of(SunkenKeyGate))
+        return true;
     return !tile_solid(painted({AREA_SUNKEN_HALL, (uint8_t)c.x, (uint8_t)c.y}));
 }
 
@@ -722,12 +726,6 @@ void barn() {
     CHECK(north >= (NessaPost.y - 1) * TILE && south <= (NessaPost.y + 1) * TILE);
     CHECK(south - north >= TILE);
 
-    // There is no way down for a traveler whom Nessa has not asked.
-    enter(offset(SunkenHallEntrance, 0, 1), NORTH);
-    for(unsigned i = 0; i < 2 * TILE; ++i)
-        frame(BTN_UP);
-    CHECK(game.area == SunkenHallEntrance.area);
-
     enter(offset(NessaPost, 0, 3), NORTH);
     QUEST_ID const tracked = quest_selected();
     talk(NPC_NESSA);
@@ -742,6 +740,55 @@ void barn() {
     for(unsigned i = 0; i < 2 * TILE && game.area == AREA_OUTDOOR; ++i)
         frame(BTN_UP);
     CHECK(game.area == AREA_SUNKEN_HALL);
+}
+
+// Anyone can climb down. The gate past the antechamber is locked, and Jory's note beside it sends
+// a traveler whom Nessa has not asked to them for the key.
+void antechamber() {
+    debug_start(DEBUG_START_EXPLORER_OFFER);
+    update_visible_world(0, false);
+    lines.clear();
+    enter(offset(SunkenHallEntrance, 0, 1), NORTH);
+    for(unsigned i = 0; i < 2 * TILE && game.area == AREA_OUTDOOR; ++i)
+        frame(BTN_UP);
+    CHECK(game.area == AREA_SUNKEN_HALL);
+
+    stand(offset(SunkenKeyGate, 0, 1), NORTH);
+    lines.clear();
+    frame(0, BTN_A);
+    CHECK(spoke(words::gate_locked));
+    CHECK(tile_solid(shown(SunkenKeyGate)) && !game.get_flag(FLAG_EXPLORER_GATE) &&
+          quest_status(QUEST_LOST_EXPLORER) == QUEST_NOT_STARTED);
+
+    stand(offset(JoryNote, 0, 1), NORTH);
+    lines.clear();
+    frame(0, BTN_A);
+    CHECK(spoke(words::note));
+    CHECK(quest_status(QUEST_LOST_EXPLORER) == QUEST_ACTIVE &&
+          !game.get_flag(FLAG_EXPLORER_STARTED));
+    CHECK(!std::strcmp(quest_objective(QUEST_LOST_EXPLORER), words::objective_key()));
+    lines.clear();
+    frame(0, BTN_A);
+    CHECK(spoke(words::note) && !game.get_flag(FLAG_EXPLORER_STARTED));
+
+    enter(offset(NessaPost, 0, 3), NORTH);
+    CHECK(save_valid()); // The note alone is a state that saves.
+    talk(NPC_NESSA);
+    CHECK(spoke(words::key_asked));
+    CHECK(game.get_flag(FLAG_EXPLORER_STARTED));
+    CHECK(!std::strcmp(quest_objective(QUEST_LOST_EXPLORER), words::objective_find()));
+    talk(NPC_NESSA);
+    CHECK(spoke(words::waiting));
+
+    enter(SunkenHallSpawn);
+    stand(offset(SunkenKeyGate, 0, 1), NORTH);
+    lines.clear();
+    frame(0, BTN_A);
+    CHECK(spoke(words::gate_unlocked) && game.get_flag(FLAG_EXPLORER_GATE));
+    CHECK(!tile_solid(shown(SunkenKeyGate)));
+    lines.clear();
+    frame(0, BTN_A);
+    CHECK(lines.empty());
 }
 
 // Back from the south, Nessa waits just inside the village, calls out as the traveler comes up from
@@ -853,6 +900,7 @@ void debug_starts() {
 int main() {
     story_stub_reset(BATTLE_VICTORY);
     debug_starts();
+    antechamber();
     barn();
     by_the_road();
     seen_at_the_barn();

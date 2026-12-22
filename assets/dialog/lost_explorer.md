@@ -2,7 +2,10 @@
 The Lost Explorer
 
 # summary_start
-Nessa asked me to find her friend Jory. He crossed the bridge before the creatures appeared. He was looking for fallen stones south of the river, off the road to the old watchtower.
+Nessa asked me to find her friend Jory and gave me his spare key. He was looking for fallen stones south of the river, off the road to the old watchtower.
+
+# summary_note
+Jory left a note beside a locked gate under the fallen stones south of the river. Nessa has his spare key.
 
 # summary_freed
 I've opened Jory's cell under the fallen stones. I should talk to him before I leave.
@@ -12,6 +15,9 @@ I got Jory out of the cell. I should tell Nessa he's safe.
 
 # summary_done
 I freed Jory from a cell under the fallen stones and told Nessa he's safe.
+
+# objective_key
+Ask Nessa for the key
 
 # objective_find
 Find Jory
@@ -39,6 +45,32 @@ ALDEN: Do you know where he was going?
 NESSA: He talked about some fallen stones south of the river, off the road to the old watchtower. Will you look for him?
 
 ALDEN: I'll find him, Nessa.
+
+NESSA: Thank you. Take this. It's his spare key. He likes to lock gates behind him, and then lose things.
+
+SYSTEM: You got Jory's spare key!
+
+## key_asked
+ALDEN: Nessa, Jory left a note under some fallen stones south of the river. He says you have his spare key.
+
+NESSA: He's still down there?! He gave me that key weeks ago. I've been using it as a bookmark.
+
+NESSA: Here, take it. Please bring him home.
+
+SYSTEM: You got Jory's spare key!
+
+## note
+SYSTEM: A note is pinned to the wall.
+
+SYSTEM: "Gate locked, so nothing follows me in. If I'm not back by supper, ask Nessa for my spare key. -Jory"
+
+ALDEN: Supper was a long time ago.
+
+## gate_locked
+SYSTEM: The gate is locked. There's a note pinned to the wall beside it.
+
+## gate_unlocked
+SYSTEM: Jory's spare key turns, and the bars drop into the floor.
 
 ## waiting
 NESSA: Have you found Jory? He was looking for fallen stones off the road to the old watchtower.

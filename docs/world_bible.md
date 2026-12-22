@@ -100,8 +100,8 @@ old hall that Jory went to map. Stone blocks rest on its floor beside three seal
 have webbed over the way on, and a beam of light still runs between mirrors, a pane of smoked glass
 and two crystals. At the far end are nine plates, a wall inscribed "Surround the center," and a
 barred cell with a chest in it. Whoever sets the plates right also opens a way straight back to the
-foot of the ladder. The hole among the stones goes unnoticed until the traveler has reason to look
-for it.
+foot of the ladder. Anyone can climb down, but only as far as the antechamber: Jory locked the gate
+behind him "so nothing follows me in", pinned a note beside it, and left his spare key with Nessa.
 
 ## The abandoned quarry
 
@@ -321,8 +321,9 @@ and Brenna gives Alden a lantern wick in thanks. After the report, she can leave
 charge of the mine and join Alden.
 
 Jory crossed the southern bridge before the creatures appeared and never came back. At Nessa's
-asking, Alden finds the sunken hall, gets past its stones, its spiders, and its light, and opens
-the cell where Jory has been shut in.
+asking, or after finding the note that sends him to her for the spare key, Alden unlocks the sunken
+hall, gets past its stones, its spiders, and its light, and opens the cell where Jory has been shut
+in.
 
 In Stonehaven, Ulf the smith cannot make iron that holds, and sends Alden back to the old quarry for
 the cold iron ore that Tobin has set aside for him. Given the ore, Ulf hammers it into a fang at his

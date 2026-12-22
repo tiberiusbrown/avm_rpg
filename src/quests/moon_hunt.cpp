@@ -5,6 +5,7 @@
 #include "logic/story.h"
 #include "logic/village_services.h"
 #include "map_positions.h"
+#include "npc.h"
 #include "sfx.h"
 
 static constexpr uint8_t MOON_EXPERIENCE = 12, MOON_GOLD = 10;
@@ -135,5 +136,8 @@ void moon_hunt_fenn_talk() {
 // wolves are beaten, so that its notice waits for a quiet road instead of coming between the scene
 // and the fight.
 void moon_hunt_wolves_beaten() {
+    // The wolves leave the road at once, although the traveler can see where they stood.
+    npc_leave_scene(NPC_MOON_WOLF_NORTH);
+    npc_leave_scene(NPC_MOON_WOLF_SOUTH);
     quest_start(QUEST_MOON_HUNT);
 }

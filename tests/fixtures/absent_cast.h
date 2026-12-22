@@ -134,3 +134,7 @@ template <> struct NpcPolicy<NPC_WILFRID> : AtOneOf<NO_LOCATION> {};
 template <> struct NpcPolicy<NPC_MAUD> : AtOneOf<NO_LOCATION> {};
 
 template <> struct NpcPolicy<NPC_GRETA> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_MOON_WOLF_NORTH> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_MOON_WOLF_SOUTH> : AtOneOf<NO_LOCATION> {};

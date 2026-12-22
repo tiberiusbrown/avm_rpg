@@ -3506,6 +3506,30 @@ static void verify_explorer_frames(Device& d, fs::path const& out) {
         require(i < TILE, "the sunken hall passage did not enter");
         d.frame(BTN_UP);
     }
+
+    // The antechamber: Jory's note beside the locked gate, which Nessa's key opens.
+    constexpr TilePos gate = positions::SunkenKeyGate;
+    place_player(d, {gate.area, gate.x, (uint8_t)(gate.y + 1)}, NORTH);
+    d.advance(0, 1600000);
+    d.capture(out / "hall-antechamber.pgm");
+    d.measure_frames();
+    d.tap(BTN_A);
+    require(d.prompt() != DIALOG_CLOSED, "the gate did not answer to the key");
+    report_frames("explorer_gate", d);
+    d.capture(out / "hall-gate-unlock.pgm");
+    read_dialog(d);
+    require(d.state().get_flag(FLAG_EXPLORER_GATE), "Nessa's key did not unlock the gate");
+    d.advance(0, 1600000);
+    d.capture(out / "hall-gate-open.pgm");
+    constexpr TilePos note = positions::JoryNote;
+    place_player(d, {note.area, note.x, (uint8_t)(note.y + 1)}, NORTH);
+    d.measure_frames();
+    d.tap(BTN_A);
+    require(d.prompt() != DIALOG_CLOSED, "Jory's note did not read");
+    report_frames("explorer_note", d);
+    d.capture(out / "hall-note.pgm");
+    read_dialog(d);
+
     travel = d.state();
     for(FLAG flag : {FLAG_SUNKEN_BLOCKS_SOLVED, FLAG_SUNKEN_LIGHT_SOLVED,
                      enemy_defeated_flag_at(SUNKEN_SPIDER_WEST_SPAWN),
@@ -4814,9 +4838,9 @@ static void verify_mirror_scenes(Device& d, fs::path const& out) {
     report_frames("mirror_girl_cutscene", d);
 }
 
-// The Moon Hunt on the device: the pennant warns, the wolves walk round the wagon, and its trader
-// calls out as the traveler comes near. Nothing else starts until the traveler says yes to him. The
-// scene then ends on black, and the fight follows it from there with one fade in.
+// The Moon Hunt on the device: the pennant warns, the wolves stand over the trader beside his
+// wagon, and he calls out as the traveler comes near. Nothing else starts until the traveler says
+// yes to him. The scene then ends on black, and the fight follows it from there with one fade in.
 static void verify_moon_scenes(Device& d, fs::path const& out) {
     fs::create_directories(out / "scenes");
     constexpr TilePos ROAD = positions::MoonRoadNorth;
@@ -4861,18 +4885,19 @@ static void verify_moon_scenes(Device& d, fs::path const& out) {
     require(!d.state().get_flag(FLAG_CUTSCENE_PENDING) && !d.battle_address(),
             "the shout started the wagon scene");
 
-    // The wolves walk round the wagon, on the screen with the road.
+    // From the road, the whole camp is on the screen: the wagon, its trader, and the wolves.
+    place_player(d, {ROAD.area, (uint8_t)(ROAD.x - 1), DUNN.y}, EAST);
+    d.advance(0, 32000000);
+    d.capture(out / "moon-camp.pgm");
     place_player(d, {ROAD.area, (uint8_t)(ROAD.x - 1), (uint8_t)(ROAD.y + 1)}, SOUTH);
-    for(unsigned shot = 0; shot < 4; ++shot) {
-        d.advance(0, 32000000);
-        d.capture(out / ("moon-wolves-" + std::to_string(shot) + ".pgm"));
-    }
+    d.advance(0, 1600000);
+    d.capture(out / "moon-approach.pgm");
     summary("moon_wagon_south", d, 48, BTN_DOWN);
     summary("moon_wagon_north", d, 48, BTN_UP);
 
     // A no leaves them walking. A yes plays the scene.
     for(bool accept : {false, true}) {
-        place_player(d, {DUNN.area, DUNN.x, (uint8_t)(DUNN.y - 1)}, SOUTH);
+        place_player(d, {DUNN.area, (uint8_t)(DUNN.x - 1), DUNN.y}, EAST);
         d.advance(0, 1600000);
         d.tap(BTN_A);
         read_to_question(d);

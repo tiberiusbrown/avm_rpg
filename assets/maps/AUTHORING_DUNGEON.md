@@ -58,6 +58,7 @@ Each replaces a `WALL` face. A decorated piece cannot stand next to a room cell.
 | `0x42` | `WALL_FOUNTAIN` | no | Carved head that pours water into a basin. |
 | `0x43` | `WALL_NICHE` | no | Niche with a skull. |
 | `0x45` | `WALL_RUNES` | no | Two lines of carved runes that glint. |
+| `0x7E` | `WALL_NOTE` | no | A paper pinned to the wall, with writing on it. Put a message handler on it. |
 | `0x49` | `PLAQUE` | no | Inscribed tablet. `show_message` belongs on it. |
 | `0x47` | `BOOKCASE` | no | Tall bookcase against the wall. |
 | `0x48` | `WEAPON_RACK` | no | Shield over crossed swords. |

@@ -122,10 +122,13 @@ inline bool jory_to_thank() {
     return game.get_flag(FLAG_EXPLORER_FREED) && !game.get_flag(FLAG_EXPLORER_THANKED);
 }
 
-// Two scenes of "The Lost Explorer" that map handlers start, in the dialog stage
-// (quests/lost_explorer.cpp): Nessa calls to a traveler who comes up from the bridge, and Jory,
-// freed, walks out of the cell and has their say.
+// The scenes of "The Lost Explorer" that map handlers start, in the dialog stage
+// (quests/lost_explorer.cpp): Nessa calls to a traveler who comes up from the bridge, the traveler
+// reads Jory's note or tries the locked gate beside it, and Jory, freed, walks out of the cell and
+// has their say.
 void story_nessa_calls();
+void story_jory_note();
+void story_jory_gate();
 void story_jory_freed();
 // The creatures around the watchtower are gone.
 void story_tower_cleared();

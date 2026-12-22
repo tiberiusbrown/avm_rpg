@@ -444,6 +444,13 @@ struct MapOperation_inscription_shrine_seal {
         Handler<POS, STAGE>{}.inscription_shrine_seal();
     }
 };
+struct MapOperation_jory_note {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_jory_note<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.jory_note();
+    }
+};
 struct MapOperation_landslide {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_landslide<POS, STAGE>();
@@ -906,11 +913,11 @@ struct MapOperation_sunken_blocks {
         Handler<POS, STAGE>{}.sunken_blocks();
     }
 };
-struct MapOperation_sunken_hall_entrance {
+struct MapOperation_sunken_key_gate {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
-        handler_impl::implemented_sunken_hall_entrance<POS, STAGE>();
+        handler_impl::implemented_sunken_key_gate<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
-        Handler<POS, STAGE>{}.sunken_hall_entrance();
+        Handler<POS, STAGE>{}.sunken_key_gate();
     }
 };
 struct MapOperation_sunken_mirror {
@@ -1186,7 +1193,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::StonehavenGateSign, MapOperation_show_message>,
     MapSite<positions::StonehavenInnDoor, MapOperation_enter_house>,
     MapSite<positions::StonehavenInnSign, MapOperation_show_message>,
-    MapSite<positions::SunkenHallEntrance, MapOperation_sunken_hall_entrance>,
+    MapSite<positions::SunkenHallEntrance, MapOperation_take_passage>,
     MapSite<positions::TollkeeperDoor, MapOperation_enter_house>,
     MapSite<positions::TollkeeperSign, MapOperation_show_message>,
     MapSite<positions::TownHallDoor, MapOperation_enter_house>,
@@ -1851,6 +1858,7 @@ template <> struct MapHandlers<12> {
 };
 template <> struct MapHandlers<13> {
     using type = TypeList<
+    MapSite<positions::JoryNote, MapOperation_jory_note>,
     MapSite<positions::SunkenBeamRegion.tile_at(0, 0), MapOperation_sunken_beam>,
     MapSite<positions::SunkenBeamRegion.tile_at(1, 0), MapOperation_sunken_beam>,
     MapSite<positions::SunkenBeamRegion.tile_at(2, 0), MapOperation_sunken_beam>,
@@ -2053,6 +2061,7 @@ template <> struct MapHandlers<13> {
     MapSite<positions::SunkenHallExit, MapOperation_take_passage>,
     MapSite<positions::SunkenHallPlaque, MapOperation_show_message>,
     MapSite<positions::SunkenInscription, MapOperation_show_message>,
+    MapSite<positions::SunkenKeyGate, MapOperation_sunken_key_gate>,
     MapSite<positions::SunkenLightGate, MapOperation_show_state>,
     MapSite<positions::SunkenMirrorA, MapOperation_sunken_mirror>,
     MapSite<positions::SunkenMirrorB, MapOperation_sunken_mirror>,
