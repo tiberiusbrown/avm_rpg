@@ -318,8 +318,10 @@ static bool player_move(DIRECTION dir, uint8_t pixels, bool reveal_each_step) {
             break;
         uint8_t ahead = player_blocked_line(x, y, dir, from_clear);
         if(!ahead) {
-            if(!npc_player_clear(x, y, dir))
+            if(!npc_player_clear(x, y, dir)) {
+                npc_player_bumped(x, y);
                 break;
+            }
             place_checked(x, y);
         } else if(!sidestep_corner(dir, x, y, ahead))
             break;

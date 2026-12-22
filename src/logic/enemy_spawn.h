@@ -121,7 +121,7 @@ template <typename Spawn, std::size_t INDEX> struct EnemySite {
 #ifndef RPG_AVM
         ++npc_site_checks;
 #endif
-        if(current() == position)
+        if(tile_cached(position.x, position.y) && current() == position)
             npc_offer_candidate(id, position);
     }
 };

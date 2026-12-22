@@ -5,7 +5,6 @@
 #include "logic/story.h"
 #include "logic/village_services.h"
 #include "map_positions.h"
-#include "npc.h"
 #include "sfx.h"
 
 static constexpr uint8_t MOON_EXPERIENCE = 12, MOON_GOLD = 10;
@@ -134,10 +133,14 @@ void moon_hunt_fenn_talk() {
 
 // A traveler who helped without hearing of the trouble from Isolde is started on the quest once the
 // wolves are beaten, so that its notice waits for a quiet road instead of coming between the scene
-// and the fight.
+// and the fight. Walking into a wolf starts that fight with no scene (story_moon_wolf_run_into).
 void moon_hunt_wolves_beaten() {
-    // The wolves leave the road at once, although the traveler can see where they stood.
-    npc_leave_scene(NPC_MOON_WOLF_NORTH);
-    npc_leave_scene(NPC_MOON_WOLF_SOUTH);
-    quest_start(QUEST_MOON_HUNT);
+    if(!game.transient_bits.get_flag(OUTDOOR_BIT_MOON_RUN_IN)) {
+        quest_start(QUEST_MOON_HUNT);
+        return;
+    }
+    // A traveler who walked into the wolves never agreed to anything, so Dunn thanks and pays at
+    // once. The quest is over as soon as it starts, so only its completion is announced.
+    game.set_flag(FLAG_MOON_STARTED);
+    thank_the_traveler();
 }

@@ -95,17 +95,11 @@ template <NPC_ID ID, TilePos POS> struct NpcSite {
         ++npc_site_checks;
 #endif
         using Policy = LocationPolicy<ID>;
-        constexpr bool alternate = POS != Policy::locations[0];
-        if constexpr(alternate)
-            if(!Policy::template at<POS>())
-                return;
-
         // A chunk can overlap the cache while this tile-aligned site is outside it.
         // A wrapped negative offset remains wider than the cache on these map dimensions.
         static_assert(MAX_MAP_WIDTH + CACHE_WIDTH <= 256 && MAX_MAP_HEIGHT + CACHE_HEIGHT <= 256);
-        if((uint8_t)(POS.x - cache.origin_tx) < CACHE_WIDTH &&
-           (uint8_t)(POS.y - cache.origin_ty) < CACHE_HEIGHT &&
-           (alternate || Policy::template at<POS>()))
+        // Most residents here are on the map already, which costs less to see than their policy.
+        if(tile_cached(POS.x, POS.y) && !npc_find(ID) && Policy::template at<POS>())
             npc_offer_candidate(ID, POS);
     }
 };

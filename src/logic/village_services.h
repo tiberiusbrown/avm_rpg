@@ -36,6 +36,8 @@ inline constexpr uint8_t ABBEY_BIT_PILLOW = 1;
 inline constexpr uint8_t OUTDOOR_BIT_CROOKED_CART = 0;
 // Dunn has called out from his wagon on this visit (south_road.h).
 inline constexpr uint8_t OUTDOOR_BIT_MOON_SHOUT = 1;
+// The traveler walked into one of the wolves at the wagon, so the fight ends the quest too.
+inline constexpr uint8_t OUTDOOR_BIT_MOON_RUN_IN = 2;
 // Isolde has found the stop that the carriers' board does not name, in Stonehaven's interiors.
 inline constexpr uint8_t CARRIERS_BIT_UNMARKED_STOP = 0;
 

@@ -20,7 +20,7 @@ static unsigned checks;
     } while(0)
 
 #include "logic/npc_logic.h"
-static unsigned activated, retired, restored, events[5];
+static unsigned activated, retired, restored, events[NPC_EVENT_BUMPED + 1];
 static NPC_RETIRE_REASON last_retirement;
 static bool replace_route;
 

@@ -36,6 +36,9 @@ void npc_on_event(Npc& npc, NPC_EVENT event) {
     }
     if(npc.id == NPC_LINUS && event == NPC_EVENT_TARGET_REACHED)
         npc.behavior = NPC_WANDER;
+    if((npc.id == NPC_MOON_WOLF_NORTH || npc.id == NPC_MOON_WOLF_SOUTH) &&
+       event == NPC_EVENT_BUMPED)
+        story_moon_wolf_run_into();
     if(event != NPC_EVENT_ROUTE_COMPLETED)
         return;
     if(npc.route == routes::BramStepsAside)

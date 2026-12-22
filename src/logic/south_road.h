@@ -60,6 +60,12 @@ struct MoonHooks : EnemyHooks {
         return false;
     }
 
+    // The wolves leave the road while the screen is still black from the fight.
+    static void victory() {
+        npc_leave_scene(NPC_MOON_WOLF_NORTH);
+        npc_leave_scene(NPC_MOON_WOLF_SOUTH);
+    }
+
     static void after_victory() {
         moon_hunt_wolves_beaten();
     }
@@ -126,19 +132,19 @@ template <> struct NpcContent<NPC_GARRICK> {
     }
 };
 
-// A wolf stands its ground beside the trader. It is a static object, which the traveler cannot
-// pass, and it says nothing.
-template <uint8_t IMAGE> struct MoonWolf {
+// A wolf prowls at Dunn's side, restlessly: a few pixels out and back, then a stop to watch the
+// road. It holds its ground, so the traveler cannot pass it, and it says nothing.
+struct MoonWolf {
     static constexpr char const PROGMEM* name = nullptr;
     static constexpr NpcDefinition PROGMEM definition{
-        NPC_STAND, SOUTH, 1, 0, 0, 0, 0, 3, 0, IMAGE, false, NPC_BODY_STATIC};
+        NPC_PROWL, WEST, 4, 10, 12, 0, 0, 3, 0, 17, false, NPC_BODY_FIXED};
 
     static void talk() {}
 };
 
-template <> struct NpcContent<NPC_MOON_WOLF_NORTH> : MoonWolf<NPC_STATIC_WOLF> {};
+template <> struct NpcContent<NPC_MOON_WOLF_NORTH> : MoonWolf {};
 
-template <> struct NpcContent<NPC_MOON_WOLF_SOUTH> : MoonWolf<NPC_STATIC_WOLF_CROUCHED> {};
+template <> struct NpcContent<NPC_MOON_WOLF_SOUTH> : MoonWolf {};
 
 // Dunn holds his ground, beside his wagon or behind his counter, and turns to whoever speaks.
 template <> struct NpcContent<NPC_DUNN> : Keeper<1> {

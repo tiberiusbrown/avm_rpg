@@ -1071,6 +1071,4 @@ inline constexpr uint8_t NPC_STATIC_SLIDING_MIRROR = 18;
 inline constexpr uint8_t NPC_STATIC_FISHING_ROD = 19;
 inline constexpr uint8_t NPC_STATIC_FISHING_ROD_TUG = 20;
 inline constexpr uint8_t NPC_STATIC_FISHING_FLOAT = 21;
-inline constexpr uint8_t NPC_STATIC_WOLF = 22;
-inline constexpr uint8_t NPC_STATIC_WOLF_CROUCHED = 23;
-inline constexpr uint8_t NPC_STATIC_COUNT = 24;
+inline constexpr uint8_t NPC_STATIC_COUNT = 22;

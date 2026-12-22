@@ -8,7 +8,8 @@ enum NPC_EVENT : uint8_t {
     NPC_EVENT_ROUTE_COMPLETED,
     NPC_EVENT_ROUTE_INVALID,
     NPC_EVENT_TARGET_REACHED,
-    NPC_EVENT_TARGET_FAILED
+    NPC_EVENT_TARGET_FAILED,
+    NPC_EVENT_BUMPED // The player walked into a character that holds its ground.
 };
 
 // Recruitment removes a map actor immediately; scene exit retires the remaining actors.
@@ -131,6 +132,9 @@ void npc_player_begin(DIRECTION dir);
 // Whether the NPCs let the player take a one-pixel step in dir to (x, y), after a step check has
 // found it clear of terrain. A character in the way is pushed.
 bool npc_player_clear(uint16_t x, uint16_t y, DIRECTION dir, bool actual_step = true);
+// Tells the characters that hold their ground that the step to (x, y), which was refused, ran into
+// them.
+void npc_player_bumped(uint16_t x, uint16_t y);
 bool npc_move_to(NPC_ID id, uint16_t x, uint16_t y);
 
 template <TilePos POS> bool npc_move_to(NPC_ID id) {

@@ -541,8 +541,8 @@ static void object_blocks_player() {
 }
 
 // A push consults only terrain and other static NPCs, and an object moves through whatever is in
-// its way. So no character or enemy has a site in a chunk with a pushable object's site, which a
-// push never leaves. The wolves at the trader's wagon are static and are never pushed.
+// its way. So no character or enemy has a site in a chunk with a static NPC's site, which a push
+// never leaves.
 template <size_t... I> static void objects_stand_apart(std::index_sequence<I...>) {
     struct Site {
         TilePos at;
@@ -552,8 +552,7 @@ template <size_t... I> static void objects_stand_apart(std::index_sequence<I...>
     Site sites[256] = {};
     unsigned count = 0;
     auto add = [&](NPC_ID id, auto const& locations) {
-        bool object = npc_definition(id)->body == NPC_BODY_STATIC && id != NPC_MOON_WOLF_NORTH &&
-                      id != NPC_MOON_WOLF_SOUTH;
+        bool object = npc_definition(id)->body == NPC_BODY_STATIC;
         for(TilePos at : locations)
             if(at != NO_LOCATION) {
                 CHECK(count < 256);
@@ -6272,15 +6271,28 @@ static void moon_hunt() {
           cached_tile(beside(MoonRoadNorth, -2, 1)) == TILE_FLAG);
     frame();
     CHECK(spoke(dialog::moon_hunt::shout) && at_site(NPC_DUNN, MoonTrader));
-    CHECK(at_site(NPC_MOON_WOLF_NORTH, MoonWolfNorth) &&
-          at_site(NPC_MOON_WOLF_SOUTH, MoonWolfSouth));
-    // A wolf is solid: the traveler cannot walk through one.
-    stand(beside(MoonWolfNorth, 1, 0), WEST);
-    for(unsigned i = 0; i < 32; ++i)
-        game_update(BTN_LEFT);
-    CHECK(game.player.x + FOOT_LEFT >= (MoonWolfNorth.x + 1) * TILE);
+    // Each wolf paces a short beat east from its own spot beside the trader, and is solid wherever
+    // it has got to.
+    constexpr NPC_ID WOLVES[] = {NPC_MOON_WOLF_NORTH, NPC_MOON_WOLF_SOUTH};
+    constexpr TilePos DENS[] = {MoonWolfNorth, MoonWolfSouth};
+    bool moved[2] = {};
+    for(unsigned count = 0; count < 600; ++count) {
+        frame();
+        for(unsigned i = 0; i < 2; ++i) {
+            Npc const* wolf = npc_find(WOLVES[i]);
+            CHECK(wolf);
+            uint16_t const x = wolf->actor.x, y = wolf->actor.y;
+            int const dx = x - DENS[i].x * TILE, dy = y - DENS[i].y * TILE;
+            CHECK(dx >= 0 && dx < TILE && !dy);
+            CHECK(x >= (MoonTrader.x + 1) * TILE);
+            CHECK(player_terrain_clear(x, y));
+            CHECK(!npc_player_clear(x, y, WEST, false));
+            moved[i] |= dx || dy;
+        }
+    }
+    CHECK(moved[0] && moved[1]);
     quiet_frames(5);
-    CHECK(!line_count && !game.get_flag(FLAG_CUTSCENE_PENDING) &&
+    CHECK(!line_count && !game.get_flag(FLAG_CUTSCENE_PENDING) && !encounter_pending() &&
           story_cutscene_due() == CUTSCENE_NONE &&
           quest_status(QUEST_MOON_HUNT) == QUEST_NOT_STARTED);
     // The first pennant warns of what is ahead.
@@ -6292,6 +6304,38 @@ static void moon_hunt() {
     game = unasked;
     reload();
     CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_NOT_STARTED && !game.get_flag(FLAG_MOON_CLEAR));
+
+    // Walking into either wolf starts the fight with no scene and no question, and winning it ends
+    // the quest: Dunn thanks the traveler and pays there and then.
+    for(TilePos const den : DENS) {
+        game = unasked;
+        reload();
+        // The wagon stands north of the north wolf, so the traveler comes at it from the east.
+        bool const north = den == MoonWolfNorth;
+        stand(north ? beside(den, 2, 0) : beside(den, 0, 1), north ? WEST : NORTH);
+        CHECK(player_terrain_clear(game.player.x, game.player.y));
+        frame();
+        unsigned const fought = story_stub_battles(), logged = story_stub_count();
+        uint16_t const purse = game.gold;
+        line_count = 0;
+        last_started = QUEST_NONE;
+        for(unsigned i = 0; i < 3 * TILE && !encounter_pending(); ++i)
+            game_update(north ? BTN_LEFT : BTN_UP);
+        CHECK(encounter_pending() && !game.get_flag(FLAG_CUTSCENE_PENDING));
+        // Dunn may have shouted on the way. Nothing else is said before the fight.
+        line_count = 0;
+        CHECK(encounter_run() == PLAY_CONTINUE && story_stub_battles() == fought + 1);
+        CHECK(story_stub_event(logged).encounter == &BATTLE_MOON_WOLVES);
+        CHECK(!npc_find(NPC_MOON_WOLF_NORTH) && !npc_find(NPC_MOON_WOLF_SOUTH));
+        CHECK(spoke(dialog::moon_hunt::thanks));
+        // The quest is over as soon as it starts, so only its completion is announced.
+        CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_COMPLETED && last_started == QUEST_NONE &&
+              last_completed == QUEST_MOON_HUNT && game.gold == purse + 10);
+        CHECK(game.get_flag(FLAG_MOON_CLEAR) && game.get_flag(FLAG_MOON_REPORTED) && save_valid());
+        CHECK(story_cutscene_due() == CUTSCENE_NONE && !encounter_pending());
+    }
+    game = unasked;
+    reload();
 
     // Isolde's blanket comes first, for the traveler who brought Garrick home. Then she asks, and
     // the traveler may refuse. The pennants wait for an answer of yes.

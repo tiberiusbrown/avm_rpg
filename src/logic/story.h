@@ -37,6 +37,8 @@ void moon_hunt_fenn_talk();
 void moon_hunt_dunn_talk();
 // The wolves at the wagon are beaten.
 void moon_hunt_wolves_beaten();
+// The traveler walked into one of those wolves.
+void story_moon_wolf_run_into();
 // The One That Got Away (quests/serpent_ford.h): Hamlin, the ferryman Piers on the bench, and the
 // float and the rod on the trail. Each scene's end is reported here, and the fight's victory.
 void ford_hamlin_talk();

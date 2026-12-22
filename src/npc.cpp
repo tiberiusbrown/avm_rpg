@@ -420,11 +420,22 @@ RPG_NOINLINE void npc_stage_begin(Camera view) {
             ++current;
             continue;
         }
+        // Resolving a policy costs more than the rest of an actor's upkeep, so each actor's is
+        // read on one frame in eight. Those are even frames, which leaves the odd ones to the
+        // followers' planning. A scene being entered or prepared reads them all.
+        bool const review =
+            game.npcs.entering || !frame_simulating || !((uint8_t)(game.ticks + 2 * i) & 7);
+        // A prowler reads no terrain, so nothing needs its place tested between reviews.
+        if(!review && n.behavior == NPC_PROWL) {
+            ++i;
+            ++current;
+            continue;
+        }
         if(npc_is_enemy(n.id)) {
-            if(!shown(n.actor) && (npc_location(n.id) != n.assigned_site ||
-                          (!foot_cached(n) &&
-                           !foot_cached_at((uint16_t)n.assigned_site.x * TILE,
-                                           (uint16_t)n.assigned_site.y * TILE)))) {
+            if(!shown(n.actor) &&
+               ((review && npc_location(n.id) != n.assigned_site) ||
+                (!foot_cached(n) && !foot_cached_at((uint16_t)n.assigned_site.x * TILE,
+                                                    (uint16_t)n.assigned_site.y * TILE)))) {
                 retire_slot(i);
                 continue;
             }
@@ -436,8 +447,8 @@ RPG_NOINLINE void npc_stage_begin(Camera view) {
         // together once the cache has left it, so an arrangement of them is never rebuilt in part.
         // One whose site changes does not walk there: it is cast there afresh.
         if(n.policy_pending & NPC_FLAG_STATIC) {
-            bool stays =
-                (n.policy_pending & NPC_FLAG_FIXED_SITE) || npc_location(n.id) == n.assigned_site;
+            bool stays = !review || (n.policy_pending & NPC_FLAG_FIXED_SITE) ||
+                         npc_location(n.id) == n.assigned_site;
             if((!stays || !chunk_cached(n.assigned_site)) &&
                !shown(n.actor)) {
                 retire_slot(i);
@@ -448,7 +459,7 @@ RPG_NOINLINE void npc_stage_begin(Camera view) {
             continue;
         }
         // A one-site essential policy can reuse its initialized snapshot.
-        if(!(n.policy_pending & NPC_FLAG_FIXED_SITE)) {
+        if(review && !(n.policy_pending & NPC_FLAG_FIXED_SITE)) {
             TilePos site = npc_location(n.id);
             if(site != n.assigned_site) {
                 n.assigned_site = site;
@@ -472,7 +483,7 @@ RPG_NOINLINE void npc_stage_begin(Camera view) {
             // Keep its state and slot: npc_update freezes uncached feet. Retiring
             // here would immediately admit the same identity back at its home.
             // Travel must still complete and emit its event before unloading.
-            if((n.behavior == NPC_STAND || n.behavior == NPC_WANDER) &&
+            if((n.behavior == NPC_STAND || n.behavior == NPC_WANDER || n.behavior == NPC_PROWL) &&
                n.assigned_site.area == game.area &&
                foot_cached_at((uint16_t)n.assigned_site.x * TILE,
                               (uint16_t)n.assigned_site.y * TILE)) {
@@ -502,6 +513,11 @@ RPG_NOINLINE void npc_stage_begin(Camera view) {
 }
 
 RPG_NOINLINE void npc_detail::offer_candidate(NPC_ID id, TilePos site) {
+    // After entry a body appears only out of view. An absent NPC is offered on every frame, so
+    // refuse it here, before reading its definition.
+    if(!game.npcs.entering &&
+       protected_view((uint16_t)((uint16_t)site.x * TILE), (uint16_t)((uint16_t)site.y * TILE)))
+        return;
     auto def = npc_definition(id);
     if(!def)
         return;
@@ -568,7 +584,7 @@ bool npc_saved_state_valid(MapDimensions dimensions) {
         if(ended || n.id >= NPC_MANUAL_FIRST ||
            (n.policy_pending & (NPC_FLAG_MANUAL | NPC_FLAG_RESERVED_SQUARE)) ||
            !npc_definition(n.id) || party_contains(n.id) || npc_find(n.id) != &n ||
-           n.behavior > NPC_RETURN || (pursues && !npc_is_enemy(n.id)) || n.actor.facing > WEST ||
+           n.behavior > NPC_PROWL || (pursues && !npc_is_enemy(n.id)) || n.actor.facing > WEST ||
            ((n.state & NPC_YIELDING) && (n.stuck >> 4) > WEST) ||
            !dimensions.pixel_bounds(n.actor.x, n.actor.y))
             return false;
@@ -759,6 +775,35 @@ __attribute__((noinline)) static bool steer_or_detour(Npc& n, PixelPos target, u
 
 // A wanderer keeps its heading. Blocked, it pauses briefly, then walks around the obstacle toward
 // its home. It stops walking only when no detour is possible.
+// A prowler paces east from its site and back, resting at each end with its authored facing. Its
+// beat holds nothing that it could walk into, so a step checks only the player, and the definition
+// is read only at the end of a leg. Npc::stuck counts the pixels left of a leg, Npc::timer the
+// steps left of a rest, and Npc::detour holds the direction of the leg.
+static constexpr uint8_t PROWL_PERIOD = 4; // Frames per step.
+
+__attribute__((noinline)) static void prowl(Npc& n) {
+    n.actor.walking = 0;
+    if(n.timer) {
+        --n.timer;
+        return;
+    }
+    if(!n.stuck) {
+        auto def = npc_definition(n.id);
+        n.stuck = def->walk;
+        n.timer = def->pause + ((uint8_t)rng_next() & 7);
+        n.actor.facing = def->facing;
+        n.detour = n.actor.x == (uint16_t)n.assigned_site.x * TILE ? EAST : WEST;
+        return;
+    }
+    n.actor.facing = (DIRECTION)n.detour;
+    uint16_t const x = n.actor.x + (n.detour == EAST ? 1 : -1);
+    if(npc_overlap(x, n.actor.y, game.player.x, game.player.y))
+        return;
+    n.actor.x = x;
+    n.actor.walking = 1;
+    --n.stuck;
+}
+
 __attribute__((noinline)) static bool wander_walk(Npc& n, uint8_t period) {
     if(detour_left(n))
         return detour_continue(n);
@@ -910,13 +955,20 @@ static bool within_contact_range(Actor const& actor) {
            (uint16_t)(actor.y - game.player.y + ENEMY_CONTACT_RANGE) <= SPAN;
 }
 
-void npc_update() {
+RPG_NOINLINE void npc_update() {
     // Called once after the complete effective cache, never from a chunk handler.
     for(auto& n : game.npcs.actors) {
         if(!n.id)
             break;
         if(n.policy_pending & NPC_FLAG_MANUAL)
             continue;
+        if(n.behavior == NPC_PROWL) {
+            // Neighboring prowlers step on different frames, and only on even ones, which leaves
+            // the odd ones to the followers' planning.
+            if(!((uint8_t)(game.ticks + 2 * n.id) & (PROWL_PERIOD - 1)))
+                prowl(n);
+            continue;
+        }
         // Check between actors as well: an event hook may edit terrain while
         // this update is in progress. Reloads also invalidate discarded edits.
         if(game.npcs.terrain_dirty) {
@@ -1166,6 +1218,16 @@ __attribute__((noinline)) static bool plan_yield(Npc& n, uint16_t px, uint16_t p
     return false;
 }
 
+// Out of line, and apart from the check that every step makes: only a refused step comes here.
+RPG_NOINLINE void npc_player_bumped(uint16_t x, uint16_t y) {
+    for(auto& n : game.npcs.actors) {
+        if(!n.id)
+            break;
+        if((n.policy_pending & NPC_FLAG_IMMOVABLE) && npc_blocks_foot(n, x, y))
+            npc_on_event(n, NPC_EVENT_BUMPED);
+    }
+}
+
 bool npc_player_clear(uint16_t x, uint16_t y, DIRECTION dir, bool actual_step) {
     bool clear = true;
     for(auto& n : game.npcs.actors) {
@@ -1173,8 +1235,9 @@ bool npc_player_clear(uint16_t x, uint16_t y, DIRECTION dir, bool actual_step) {
             break;
         if(n.policy_pending & NPC_FLAG_IMMOVABLE) {
             // Neither yields. One that the player already overlaps does not hold the player.
-            if(npc_blocks_foot(n, x, y) && !npc_blocks_foot(n, game.player.x, game.player.y))
+            if(npc_blocks_foot(n, x, y) && !npc_blocks_foot(n, game.player.x, game.player.y)) {
                 clear = false;
+            }
             continue;
         }
         if(!npc_overlap(x, y, n.actor.x, n.actor.y))
@@ -1237,6 +1300,12 @@ RPG_NOINLINE NPC_ID npc_interact() {
         if(!n.id)
             break;
         if(n.policy_pending & NPC_FLAG_MANUAL)
+            continue;
+        // A character answers only from within its talk range on both axes. Most are refused
+        // here, before the axes are turned to the player's facing.
+        if(!(n.policy_pending & NPC_FLAG_STATIC) &&
+           ((uint16_t)(n.actor.x - game.player.x + NPC_MAX_TALK_RANGE) > 2 * NPC_MAX_TALK_RANGE ||
+            (uint16_t)(n.actor.y - game.player.y + NPC_MAX_TALK_RANGE) > 2 * NPC_MAX_TALK_RANGE))
             continue;
         uint16_t const along = horizontal ? n.actor.x : n.actor.y;
         int16_t const forward = reverse ? (int16_t)(player_along - along)

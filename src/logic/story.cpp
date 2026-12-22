@@ -86,6 +86,12 @@ RPG_NOINLINE void story_show_rewards() {
     show_quest_updates();
 }
 
+// Walking into one of the wolves at Dunn's wagon starts their fight at once, with no scene.
+void story_moon_wolf_run_into() {
+    game.transient_bits.set_flag(OUTDOOR_BIT_MOON_RUN_IN);
+    encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + MOON_SPAWN));
+}
+
 void story_tower_cleared() {
     missing_watchman_tower_cleared();
 }

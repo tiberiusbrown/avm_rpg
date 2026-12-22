@@ -199,6 +199,13 @@ void resume_exploration_workspace();
 // Names for the members. A constexpr reference is an address constant, so each name costs no RAM and
 // no loads beyond the member's own.
 inline constexpr TileCache& cache = runtime_workspace.explore.cache;
+
+// Whether the terrain cache holds a tile. A body is cast only onto a cached tile, so an NPC site
+// tests this before any flag or definition read.
+inline bool tile_cached(uint8_t tx, uint8_t ty) {
+    return (uint8_t)(tx - cache.origin_tx) < CACHE_WIDTH &&
+           (uint8_t)(ty - cache.origin_ty) < CACHE_HEIGHT;
+}
 inline constexpr Camera& camera = runtime_workspace.explore.camera;
 inline constexpr CameraFollow& camera_follow = runtime_workspace.explore.follow;
 inline constexpr NpcCandidate (&candidates)[NPC_CAPACITY] = runtime_workspace.explore.candidates;

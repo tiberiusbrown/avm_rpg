@@ -145,7 +145,7 @@ static void test_saved_pool() {
         game.npcs.actors[count] = game.npcs.actors[count - 1];
         game.npcs.actors[count - 1] = {};
     });
-    rejects([] { game.npcs.actors[0].behavior = (NPC_BEHAVIOR)(NPC_RETURN + 1); });
+    rejects([] { game.npcs.actors[0].behavior = (NPC_BEHAVIOR)(NPC_PROWL + 1); });
     rejects([] { game.npcs.actors[0].behavior = NPC_CHASE; }); // Only an enemy has rules.
     rejects([] { game.npcs.actors[0].behavior = NPC_RETURN; });
     rejects([] { game.npcs.actors[0].policy_pending |= NPC_FLAG_PURSUIT; });

@@ -136,11 +136,15 @@ from the index. Missing policies and invalid template identities fail compilatio
 `npc_location<ID>()` inlines the policy; `npc_location(id)` uses a dense ROM resolver table.
 
 Every frame, after tile updates and overlap repair, `STAGE_NPCS` dispatches only cached
-chunks. A site must be active under its policy and lie inside the tile cache. Inactive
-alternate sites are skipped before checking their coordinates. Begin examines only active
-slots, refreshes their derived `assigned_site`, and retires safely unloadable actors.
-Chunk specializations check only policy sites in their
-chunk and evaluate only their compile-time location policy. `npc_offer_candidate` owns
+chunks. A site must be active under its policy and lie inside the tile cache. Begin examines only
+active slots, refreshes their derived `assigned_site`, and retires safely unloadable actors.
+Chunk specializations check only policy sites in their chunk. They test the cache and whether the
+character is already in the pool before evaluating its compile-time location policy.
+
+Begin does not read every active actor's policy on every frame: each is read one frame in eight,
+on even frames, staggered by slot. A frame that enters or prepares a scene reads them all. A
+change of policy therefore reaches an actor that is already in the pool in about eight frames, and
+a newly cast one at once. `npc_offer_candidate` owns
 area, party, active identity, definition, cache, visibility and portal checks, and the collision
 check of a character.
 The inline admission front door checks the area and active identity before party membership.
@@ -232,6 +236,13 @@ Wandering obeys a pixel leash around its home. Steering tries the axis toward th
 first, then the other, and a blocked NPC detours as described above. A frame, menu or
 blocking dialog freezes simulation.
 
+`NPC_PROWL` is a far cheaper movement than wandering, for characters that only need to look
+restless. A prowler paces east from its site by `walk` pixels and back, and rests at each end for
+`pause` to `pause + 7` steps, facing `facing`. It steps once every four frames whatever its
+`period`, on even frames, and neighboring identities step on different ones. It reads no terrain
+and checks only the player, whom it stops for, so author its beat on open ground that no other
+character or object can reach.
+
 ## Cache margin and freezing
 
 An NPC simulates only while its feet are inside the effective 11x7 terrain cache.
@@ -303,8 +314,10 @@ deepest paths.
 
 The generic engine calls activation, movement-event, retirement and restore hooks declared in
 `logic/npc_logic.h`. The game's activation hook resumes the giant rat's chase when it is cast
-again after the story started it, and Garrick's walk to the ruin; its movement hook records Garrick's arrival there and turns Bram and Garrick as their walks end. Events cover route start/completion/invalidity
-and target reached/failed. Retirement reports reset, recruitment or safe unloading. Independent native policy
+again after the story started it, and Garrick's walk to the ruin; its movement hook records Garrick's arrival there and turns Bram and Garrick as their walks end. Events cover route start/completion/invalidity,
+target reached/failed, and a bump: a step of the player's that a character that never yields, or an
+object, refuses (`NPC_EVENT_BUMPED`, on every such frame while the player keeps walking into it).
+The Moon Hunt's wolves start their fight from it. Retirement reports reset, recruitment or safe unloading. Independent native policy
 fixtures exercise route replacement, pauses, endpoints and targets without quest code inside
 `src/npc.cpp`.
 

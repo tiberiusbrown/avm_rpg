@@ -4889,11 +4889,24 @@ static void verify_moon_scenes(Device& d, fs::path const& out) {
     place_player(d, {ROAD.area, (uint8_t)(ROAD.x - 1), DUNN.y}, EAST);
     d.advance(0, 32000000);
     d.capture(out / "moon-camp.pgm");
+    // The wolves prowl, so the budget is held at its worst: a full party beside the camp.
+    auto const alone = d.state().party;
+    add_companions(d);
     place_player(d, {ROAD.area, (uint8_t)(ROAD.x - 1), (uint8_t)(ROAD.y + 1)}, SOUTH);
-    d.advance(0, 1600000);
+    // Companions added here start off the map, and walk in from the edge of the view.
+    d.advance(0, 32000000);
     d.capture(out / "moon-approach.pgm");
     summary("moon_wagon_south", d, 48, BTN_DOWN);
     summary("moon_wagon_north", d, 48, BTN_UP);
+    place_player(d, {DUNN.area, (uint8_t)(DUNN.x - 1), DUNN.y}, EAST);
+    d.advance(0, 1600000);
+    summary("moon_camp_idle", d, 160);
+    d.capture(out / "moon-prowl.pgm");
+    travel = d.state();
+    travel.party = alone;
+    travel.npcs = {};
+    d.set_state(travel);
+    d.advance(0, 1600000);
 
     // A no leaves them walking. A yes plays the scene.
     for(bool accept : {false, true}) {
