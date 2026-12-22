@@ -284,14 +284,22 @@ template <TilePos POS> void moon_road_north(Tiles<POS>) {
     set_tile<TilePos{POS.area, (uint8_t)(POS.x - 2), (uint8_t)(POS.y + 1)}>(TILE_GRASS_16);
 }
 
-// A traveler who comes down the road to the wagon hears the trader. The map puts this where dialog
-// handlers already run, so that no walk elsewhere pays for it. The world is refreshed once more
-// between the scene and the fight that it starts, with the traveler still in the region, and the
-// scene must not ask for itself again then.
+// A traveler who comes near the wagon hears the trader call out, once a visit. Nothing else starts
+// until the traveler talks to him (moon_hunt_dunn_talk). The map puts this where dialog handlers
+// already run, so that no walk elsewhere pays for it.
 template <TilePos POS> void moon_road(Dialog<POS>) {
-    if(!game.get_flag(FLAG_MOON_CLEAR) && moon_wagon_standing() && !encounter_pending() &&
-       game.player_is_in_region(positions::MoonWagonApproachRegion))
-        game.set_flag(FLAG_CUTSCENE_PENDING);
+    if(frame_simulating && moon_wolves_waiting() &&
+       game.player_is_in_region(positions::MoonWagonApproachRegion) &&
+       !game.transient_bits.get_flag(OUTDOOR_BIT_MOON_SHOUT)) {
+        game.transient_bits.set_flag(OUTDOOR_BIT_MOON_SHOUT);
+        dialog::moon_hunt::shout();
+    }
+}
+
+// The first torn pennant warns of the wolves while they are at the wagon.
+template <TilePos POS> void moon_pennant(Dialog<POS>) {
+    if(player_just_interacted<POS>() && moon_wolves_waiting())
+        dialog_show(dialog::moon_hunt::pennant());
 }
 
 // Facing the cot and pressing A rests the party.

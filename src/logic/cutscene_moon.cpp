@@ -1,14 +1,13 @@
 #include "cutscenes.h"
 
 #include "cutscene.h"
-#include "dialog.h"
 #include "map_positions.h"
 #include "sfx.h"
 
-// The Moon Hunt (quests/moon_hunt.h). A trader sits on the roof of his wagon on the south road,
-// shouting prices at two wolves that circle it, and the traveler walks down the road to it. The
-// scene ends as the wolves turn: their fight follows at once, from the black of the fade. The
-// scene is shown rather than told: the wolves never speak, and snarl and rush instead.
+// The Moon Hunt (quests/moon_hunt.h). The traveler has told Dunn to stay back, and steps out onto
+// the road. The wolves that were walking round the wagon close on the traveler from both sides and
+// leap: their fight follows at once, from the black of the fade. The scene has no words: the wolves
+// never speak.
 
 namespace {
 
@@ -16,23 +15,16 @@ constexpr uint8_t DUNN = 0, ALDEN = 1, WEST_WOLF = 2, EAST_WOLF = 3;
 constexpr uint8_t ALDEN_ROW = 0, DUNN_ROW = 1, WOLF_ROW = 17;
 
 // Offsets from the wagon's front wheel, in tiles. The road runs north to south one tile to its
-// west, and the broken pot and the whole pot lie in front of the wagon's bed.
+// west, and Dunn stands against the north side of the wagon's bed.
 constexpr TilePos at_wagon(int8_t dx, int8_t dy) {
     TilePos from = positions::MoonWagon;
     return {from.area, (uint8_t)(from.x + dx), (uint8_t)(from.y + dy)};
 }
 
-// The wolves go round the wagon in opposite directions, so that one is always in front of the
-// traveler.
-RPG_NOINLINE bool circle(bool lap) {
-    if(lap) {
-        cutscene_walk(WEST_WOLF, at_wagon(-3, 2), 2);
-        cutscene_walk(EAST_WOLF, at_wagon(3, -1), 2);
-    } else {
-        cutscene_walk(WEST_WOLF, at_wagon(-3, -2), 2);
-        cutscene_walk(EAST_WOLF, at_wagon(3, 2), 2);
-    }
-    sfx_play(SFX_STEP);
+// Each wolf walks to its place in the row north of Dunn, then both move as one.
+RPG_NOINLINE bool close_in(int8_t west, int8_t east, uint8_t pace) {
+    cutscene_walk(WEST_WOLF, at_wagon(west, -2), pace);
+    cutscene_walk(EAST_WOLF, at_wagon(east, -2), pace);
     return cutscene_wait_actors();
 }
 
@@ -40,33 +32,24 @@ RPG_NOINLINE bool circle(bool lap) {
 
 bool cutscene_moon_hunt() {
     cutscene_set_scene(at_wagon(0, -2));
-    // Dunn sits on the wagon's roof, and Alden stands on the road where the pennants begin.
-    cutscene_place(DUNN, DUNN_ROW, at_wagon(0, 0), SOUTH);
-    cutscene_place(WEST_WOLF, WOLF_ROW, at_wagon(-3, -2), SOUTH);
-    cutscene_place(EAST_WOLF, WOLF_ROW, at_wagon(3, 2), NORTH);
-    cutscene_place(ALDEN, ALDEN_ROW, at_wagon(-1, -4), SOUTH);
+    cutscene_place(DUNN, DUNN_ROW, at_wagon(1, -1), WEST);
+    cutscene_place(ALDEN, ALDEN_ROW, at_wagon(1, -2), WEST);
+    cutscene_place(WEST_WOLF, WOLF_ROW, at_wagon(-4, -2), EAST);
+    cutscene_place(EAST_WOLF, WOLF_ROW, at_wagon(4, -2), WEST);
     if(!cutscene_fade_in(5))
         return false;
 
-    // The wolves pad round the wagon while Dunn calls out from its roof. The traveler comes down
-    // the road, and stops where the road is nearest the wagon.
-    cutscene_walk(ALDEN, at_wagon(-1, -1), 2);
-    if(!circle(true) || !circle(false))
-        return false;
-    cutscene_face(DUNN, WEST);
-    if(!cutscene_wait_actors() || !cutscene_wait(12))
-        return false;
-    dialog::moon_hunt::prices();
-
-    // They turn from the wagon, toward the one who spoke up, and rush.
-    cutscene_face(ALDEN, EAST);
-    cutscene_walk(WEST_WOLF, at_wagon(-2, -1), 2);
-    cutscene_walk(EAST_WOLF, at_wagon(-1, 2), 2);
+    cutscene_walk(ALDEN, at_wagon(-1, -2), 2);
     sfx_play(SFX_STEP);
-    if(!cutscene_wait(24))
+    if(!cutscene_wait_actors() || !close_in(-3, 1, 2))
+        return false;
+    // The traveler looks from one to the other, and they rush.
+    cutscene_face(ALDEN, EAST);
+    if(!cutscene_wait(12))
+        return false;
+    cutscene_face(ALDEN, WEST);
+    if(!cutscene_wait(12))
         return false;
     sfx_play(SFX_LEAP);
-    cutscene_walk(WEST_WOLF, at_wagon(-1, -2), 1);
-    cutscene_walk(EAST_WOLF, at_wagon(-1, 0), 1);
-    return cutscene_wait(14) && cutscene_fade_out(6);
+    return close_in(-2, 0, 1) && cutscene_wait(8) && cutscene_fade_out(6);
 }

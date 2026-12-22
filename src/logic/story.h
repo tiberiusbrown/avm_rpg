@@ -108,6 +108,11 @@ inline bool moon_wagon_standing() {
     return game.get_flag(FLAG_TROUBLE_REPORTED) && !game.get_flag(FLAG_MOON_REPORTED);
 }
 
+// The wolves walk round the wagon until the traveler beats them.
+inline bool moon_wolves_waiting() {
+    return moon_wagon_standing() && !game.get_flag(FLAG_MOON_CLEAR);
+}
+
 inline bool moon_hall_open() {
     return game.get_flag(FLAG_MOON_REPORTED);
 }

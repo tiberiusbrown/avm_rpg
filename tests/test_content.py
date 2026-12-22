@@ -611,7 +611,7 @@ assert {o["handler"] for o in m.objects if o["handler"]} == {
     "quarry_hoist",
     "bridge_deck", "runner", "mine_torch", "bridge_work", "ford_float", "ford_rod",
     "baker_door", "carriers_hall_door", "clockmaker_door", "enter_house", "garrick_door", "gatehouse_door", "landslide", "lights_out_cave_entrance",
-    "moon_road", "moon_road_north",
+    "moon_pennant", "moon_road", "moon_road_north",
     "nessa_call", "open_chest", "show_message", "sunken_hall_entrance", "take_find",
     "take_passage"} | {
     f"decor_{name}" for name in RAIL_DECOR} | {

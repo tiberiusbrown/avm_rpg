@@ -1628,6 +1628,9 @@ DIALOG_BEAT constexpr char const PROGMEM* objective_road() {
 DIALOG_BEAT constexpr char const PROGMEM* objective_report() {
     return F("Speak with Dunn at his wagon");
 }
+DIALOG_BEAT constexpr char const PROGMEM* pennant() {
+    return F("A torn pennant. There are fresh paw prints in the mud.");
+}
 DIALOG_BEAT constexpr char const PROGMEM* pathfinders_knife() {
     return F("You received a Pathfinder's Knife!");
 }
@@ -1644,7 +1647,10 @@ DIALOG_BEAT bool ask();
 DIALOG_BEAT void accept();
 DIALOG_BEAT void decline();
 DIALOG_BEAT void waiting();
-DIALOG_BEAT void prices();
+DIALOG_BEAT void shout();
+DIALOG_BEAT bool pinned();
+DIALOG_BEAT void drive();
+DIALOG_BEAT void not_yet();
 DIALOG_BEAT void thanks();
 DIALOG_BEAT void knife();
 DIALOG_BEAT void knife_again();
@@ -1695,7 +1701,8 @@ DIALOG_BEAT void bell();
 DIALOG_BEAT void bell_louder();
 DIALOG_BEAT void skeletons();
 DIALOG_BEAT void skeletons_leave();
-DIALOG_BEAT void twin();
+DIALOG_BEAT void wolf();
+DIALOG_BEAT void wolf_sit();
 DIALOG_BEAT void lightning();
 DIALOG_BEAT void bat();
 DIALOG_BEAT void bat_leaves();

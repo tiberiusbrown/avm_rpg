@@ -159,7 +159,7 @@ means no identity.
 | `NPC_ALYS` | 58 | Fixed character, keeper behind the apothecary's counter, sprite row 8, portrait [8, 2] | `AlysPost`, in the row behind the counter of the Stonehaven apothecary. Sells Potion and Revive (§4.4) |
 | `NPC_ORRIN` | 59 | Fixed character, standing, sprite row 7, portrait [7, 3] | `OrrinDesk`, in the nook between the bed and the writing desk of the Stonehaven study. A few words (§3) |
 | `NPC_MIRRA` | 60 | Fixed character, standing and facing west, sprite row 10, portrait [10, 0] | `MirrorRoomGirl` while the mirror room is unsolved: the pale girl on the far wall (§2.20). She also speaks in the scene that ends the quest |
-| `NPC_DUNN` | 61 | Fixed character, keeper standing and facing south, sprite row 1, portrait [1, 0] | `MoonWagon`, on the roof of the trader's wagon, while `moon_wagon_standing()`; then `CarriersHallCounter` in the carriers' hall once `FLAG_MOON_REPORTED`. Gives the Moon Hunt's thanks and keeps the hall (§2.21) |
+| `NPC_DUNN` | 61 | Fixed character, keeper standing and facing south, sprite row 1, portrait [1, 0] | `MoonTrader`, beside the trader's wagon, while `moon_wagon_standing()`; then `CarriersHallCounter` in the carriers' hall once `FLAG_MOON_REPORTED`. Asks for help with the wolves, gives the Moon Hunt's thanks, and keeps the hall (§2.21) |
 | `NPC_PIERS` | 62 | Fixed character, sprite row 2, portrait [2, 0] | `FordBench`, on the north bank. Saw the rod pass, and the scene that shows where it stuck follows (§2.22) |
 | `NPC_TESSA` | 63 | Fixed character, sprite row 41, portrait [18, 0] | `TessaPost`, outside the orchard's gate, always: a dismissed companion returns to it. Asks the traveler into the orchard, thanks them, sells Thornmail and may join the party (§2.23, §5.1) |
 | `NPC_JEROME` | 64 | Fixed character, keeper standing and facing south, sprite row 35, portrait [17, 3] | `JeromeWorkshop`, behind the table of the abbey workshop. Sells Ether (§4.4) |
@@ -357,7 +357,7 @@ The world flag indices are for save format 50.
 | 331 | `FLAG_MIRROR_STARTED` | Say yes to Petra's request (`quest_start`) | Starts §2.20. Lets the glass of the abandoned house carry the traveler in |
 | 332 | `FLAG_MIRROR_SOLVED` | Light both crystals of the mirror room | Requires `MIRROR_STARTED`. Holds the room in its solving arrangement for good, and asks for `CUTSCENE_MIRROR` |
 | 333 | `FLAG_MIRROR_REPORTED` | Petra gives the traveler the robe | Requires `MIRROR_SOLVED`. Completes §2.20 |
-| 334 | `FLAG_MOON_STARTED` | Say yes to Isolde, or beat the wolves at the wagon unasked | Starts §2.21 |
+| 334 | `FLAG_MOON_STARTED` | Say yes to Isolde, or help Dunn and beat the wolves without having asked her | Starts §2.21 |
 | 335 | `FLAG_MOON_CLEAR` | Defeat spawn 56, the wolves at the wagon: this is its defeat bit | Requires `MOON_STARTED` |
 | 336 | `FLAG_MOON_REPORTED` | Dunn thanks the traveler | Requires `MOON_CLEAR`. Completes §2.21, opens the carriers' hall, and takes the wagon off the road |
 | 337–352 | `FLAG_ISOLDE_RECORD_FIRST` + 0–15 | `party_dismiss`; cleared by `party_recruit` | Isolde's level, perk ranks and experience while out of the party (§5.1). She may join once `MOON_REPORTED` and `WATCHMAN_REPORTED` are both set |
@@ -1387,11 +1387,13 @@ The trader's wagon, its torn pennants, and its flags are painted into `AREA_OUTD
 | State or transition | Requirements | Action / result |
 |---|---|---|
 | Start | Talk to Isolde after `TROUBLE_REPORTED`, before `MOON_STARTED`, owing nothing | Her usual lines, then `ask` and a yes/no choice. Yes: `accept`; `quest_start`; set `FLAG_MOON_STARTED`. No: `decline`, and the ask repeats |
-| Start, unasked | Walk into `MoonWagonApproachRegion` while the wagon stands, before `MOON_CLEAR` | The `moon_road` dialog handler sets `FLAG_CUTSCENE_PENDING`. The quest does not start yet. Once the fight is won, `moon_hunt_wolves_beaten` starts it if it has not been started, and the start panel offers tracking on the quiet road (§1.5) |
+| Start, without Isolde | Say yes to Dunn before `MOON_STARTED` | The quest does not start yet. Once the fight is won, `moon_hunt_wolves_beaten` starts it if it has not been started, and the start panel offers tracking on the quiet road (§1.5) |
+| The pennant | Examine `MoonPennant`, the first torn pennant, while the wagon stands and before `MOON_CLEAR` | A system box: fresh paw prints in the mud. The `moon_pennant` dialog handler |
+| The shout | Walk into `MoonWagonApproachRegion` while the wagon stands, before `MOON_CLEAR`, once a visit to the outdoor map | Dunn calls for help (`shout`). The `moon_road` dialog handler sets visit bit 1 (`OUTDOOR_BIT_MOON_SHOUT`). Nothing else starts, and the traveler may walk on |
 | Waiting | Talk to Isolde after the start, before `MOON_REPORTED` | One line (`waiting`) |
-| The scene | `CUTSCENE_MOON_HUNT` | The wolves circle the wagon while Dunn shouts prices from its roof (`prices`). They turn on the traveler and rush, and the scene fades. `encounter_contact` starts spawn 56 |
-| The fight | The scene has played or been skipped | Victory sets `FLAG_MOON_CLEAR` (the defeat bit of spawn 56). A defeat sets nothing: the next approach plays the scene again |
-| Dunn, before | Talk to Dunn at `MoonTrader` before `MOON_CLEAR` | `prices` |
+| The scene | `CUTSCENE_MOON_HUNT`, due while `FLAG_CUTSCENE_PENDING` is set in `MoonWagonApproachRegion` | The traveler steps onto the road, the wolves close in from both sides and rush, and the scene fades. `encounter_contact` starts spawn 56 |
+| The fight | The scene has played or been skipped | Victory sets `FLAG_MOON_CLEAR` (the defeat bit of spawn 56). A defeat sets nothing: the wolves walk again, and Dunn asks again |
+| Dunn, before | Talk to Dunn at `MoonTrader` before `MOON_CLEAR` | `pinned`, which ends in a yes/no choice. Yes: `drive`, then `FLAG_CUTSCENE_PENDING`. No: `not_yet`, and he asks again next time |
 | Dunn's thanks | Talk to Dunn at `MoonTrader` after `MOON_CLEAR`, before `MOON_REPORTED` | Set `FLAG_MOON_REPORTED`; `thanks`; the reward, whose panels show as soon as he has spoken. The wagon leaves the road (§7.9) and his hall opens (§7.16) |
 | The knife | Talk to Isolde after `MOON_REPORTED`, while `ITEM_PATHFINDERS_KNIFE` is not owned | `knife`, chest sound, the knife and its text. Afterward, `knife_again` |
 | The offer | Talk to Isolde after both `MOON_REPORTED` and `WATCHMAN_REPORTED`, with the knife and shawl already given | `recruit_offer` and a yes/no choice. Yes, with a place free: `recruit_join` and `party_recruit(NPC_ISOLDE)`. No: `recruit_decline`. With all four places taken: `recruit_full`, which tells the traveler to find her in the first room down the hall at the west end of the inn. Either way the offer repeats on the next conversation. With only one of the two reported, she says `knife_again` and cannot be recruited |
@@ -1399,11 +1401,16 @@ The trader's wagon, its torn pennants, and its flags are painted into `AREA_OUTD
 | The ribbon | Talk to Fenn after `MOON_REPORTED`, while `ITEM_SURVIVORS_RIBBON` is not owned | `ribbon`, chest sound, the ribbon and its text. Afterward, `ribbon_again`, or `fenn_travels` while Isolde is in the party. Before, his usual lines (§3) |
 | The hall | Talk to Dunn at `CarriersHallCounter` after `MOON_REPORTED` | The first time: `hall`, `totem`, `ITEM_PACK_TOTEM` with the chest sound and its text. Later: `hall_again`. Then, while `ITEM_TRAVELERS_BOOTS` is not owned, `boots` and a yes/no choice. Yes: with 48 G, the gold is paid, `SFX_PRICE`, the boots, `boots_sold`; with less, `boots_short`. No: `boots_declined`. While Isolde is in the party, the first conversation of each visit adds `unmarked_stop` (Isolde, Dunn, Isolde) after the greeting, once, using visit bit 0 (`CARRIERS_BIT_UNMARKED_STOP`) of `AREA_STONEHAVEN_INTERIORS` |
 
-**The scene.** Alden walks down the road from the first pennant and stops where it comes nearest the
-wagon, while the two wolves pad round it in opposite directions and Dunn calls out from the roof.
-After `prices`, Alden faces east, and the wolves turn toward him, step in, and leap.
-The scene shows Dunn on the roof. Afterward he is cast beside the wagon at `MoonTrader`,
-where the terrain is walkable (§7.9). Alden, Dunn, and the wolves use actor rows 0, 1, and 17.
+**The wolves.** Until they are beaten, two wolves walk round the wagon during exploration, half a
+lap apart. `draw_wagon_wolves` (`src/render.cpp`) draws them: they are not actors, take no slot, and
+run no rules, so the traveler cannot touch them and nothing about them is saved. Their place comes
+from the clock: clockwise round a box three tiles wide and four tall, whose west side is the road
+and whose north side passes above Dunn. `RoadSlime` stands six tiles east of the wagon, far enough
+that it cannot reach a traveler who is talking to Dunn.
+
+**The scene.** Alden starts beside Dunn, north of the wagon, steps out onto the road, and the two
+wolves come along the row from either side, look up, and leap. The scene has no words. Alden, Dunn,
+and the wolves use actor rows 0, 1, and 17.
 
 - **Objectives:** "Follow the torn pennants", then "Speak with Dunn at his
   wagon" once the wolves are beaten.
@@ -1419,7 +1426,7 @@ where the terrain is walkable (§7.9). Alden, Dunn, and the wolves use actor row
   reads no party state.
 - **Debug starts:** `DEBUG_START_MOON_ROAD`, on the road two tiles above the first pennant, with the
   bridge open (`STONE_GUARDIAN_DEFEATED` and `TROUBLE_REPORTED`), three potions and the veteran party:
-  walking south starts the scene. `DEBUG_START_ISOLDE_OFFER` stands in the inn
+  walking south brings Dunn's shout, and talking to him starts the fight. `DEBUG_START_ISOLDE_OFFER` stands in the inn
   facing Isolde with the wagon and Garrick home, the knife and the shawl in hand, and Garrick along;
   `DEBUG_START_ISOLDE_FULL` adds Eliza and Brenna so that the party is full
   (`docs/content_authoring.md#debug-starts`).
@@ -1786,7 +1793,7 @@ no map object. Neither custody blocks it, and neither is changed.
 | Jerome, the workshop table | The workshop (§4.4) |
 | `GuestPillow`, Fabian | §7.15. Fabian's `fabian_boots` replaces his usual words once, after the pillow has been lifted |
 | Petra | §2.20: her words about the abandoned house, the request, and the robe |
-| Dunn | §2.21: his prices at the wagon, his thanks, and the carriers' hall |
+| Dunn | §2.21: his call for help at the wagon, his thanks, and the carriers' hall |
 | Tilda, Rook, Willa, Hamlin | A few words each (`dialog::village::<name>`); no state changes. Rook answers the bat's hunt from `TROUBLE_STARTED` and its end from `TROUBLE_REPORTED`; Willa speaks of prowlers by the mine while the clearing's creatures live; Hamlin speaks of the open bridge after `TROUBLE_REPORTED` |
 | Boulders | §7.1; the cave's boulder, §7.3 |
 | The laser vault's plaque and fixed mirror | §7.4 |
@@ -2863,7 +2870,7 @@ Debug starts for walking the wilderness (`DEBUG_START_MIDWAY_*`, [content author
   (`AREA_RITUAL`). Its parts, in order:
   1. In the chamber, Malrec announces a dragon with one of six boasts.
   2. One of eight mishaps answers: a crate with a rat in it, slimes that multiply, a boulder that
-     rolls at him, a bell that will not stop, skeletons that walk off, a second Malrec, a bolt that
+     rolls at him, a bell that will not stop, skeletons that walk off, a wolf that chases him, a bolt that
      strikes him, or a very small dragon (a bat). Mishaps are drawn without repeats until the round
      is used up, and the next round leaves out the one just shown, so none plays twice running. The
      round is one unsaved byte.
@@ -3280,12 +3287,13 @@ it: `MoonWagon` (35, 45) is the loaded cart's tile with the tipped cart beside i
 are flag tiles along the road. `moon_road` and `moon_road_north` (tile-stage handlers on
 `MoonWagon` and `MoonRoadNorth`) redraw the cells as the grass that the map holds under them whenever
 `moon_wagon_standing()` is false. The wagon's cell is solid, and a person cannot be cast onto
-solid terrain, so Dunn stands on the clear tile beside it, `MoonTrader` (36, 44), and the scene draws
-him on the roof. `MoonWagonApproachRegion`, the five by six tiles of the road around the wagon, starts the scene
-from the dialog stage. While the fight that the scene starts is pending the handler does not ask
-again: the world is refreshed between the scene and the fight, with the traveler still in the
-region. The loaded cart's picture is the quarry's, so the track check of the content test passes
-over this cell. The wolves are spawn 56 at the wagon (§6.3). They are not on the map before it.
+solid terrain, so Dunn stands on the clear tile beside it, `MoonTrader` (36, 44).
+`MoonWagonApproachRegion`, seven by five tiles of the road around the wagon, is where Dunn calls out
+(the dialog stage of `moon_road`) and where the wagon scene may play. It covers every cell from which
+Dunn can be spoken to. `moon_pennant` (dialog stage, `MoonPennant` (35, 41)) reads the first pennant.
+The loaded cart's picture is the quarry's, so the track check of the content test passes over this
+cell. The wolves are spawn 56 at the wagon (§6.3): they are drawn walking round it (§2.21), and have
+no actor.
 
 **Finds.** Six places in the countryside hold equipment: the old camp's cookpot, a hollow log in
 the western meadow, the ruin's broken wall, a chest on the lake's south shore, a chest on the

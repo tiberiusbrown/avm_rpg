@@ -668,6 +668,13 @@ struct MapOperation_mirror_room_plate {
         Handler<POS, STAGE>{}.mirror_room_plate();
     }
 };
+struct MapOperation_moon_pennant {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_moon_pennant<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.moon_pennant();
+    }
+};
 struct MapOperation_moon_road {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_moon_road<POS, STAGE>();
@@ -1117,6 +1124,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::MineTrail, MapOperation_mine_trail>,
     MapSite<positions::MineWarningTorch, MapOperation_mine_warning>,
     MapSite<positions::MinerDwellingDoor, MapOperation_enter_house>,
+    MapSite<positions::MoonPennant, MapOperation_moon_pennant>,
     MapSite<positions::MoonRoadNorth, MapOperation_moon_road_north>,
     MapSite<positions::MoonWagon, MapOperation_moon_road>,
     MapSite<positions::NessaCaller, MapOperation_nessa_call>,

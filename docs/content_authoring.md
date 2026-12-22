@@ -132,8 +132,8 @@ player may back out:
 A quest's start panel waits for the next calm moment, and a battle or a scene that takes the
 screen shows it first. So start a quest in the conversation where the traveler says yes, and never
 between a scene and the fight that it starts: the panel would come up in the middle of the two. A
-traveler who comes on such a scene unasked is started once the fight and whatever follows it are
-over (`moon_hunt_wolves_beaten`, `bell_farewell_played`).
+traveler who comes to such a fight without the quest is started once the fight and whatever follows
+it are over (`moon_hunt_wolves_beaten`, `bell_farewell_played`).
 
 ```cpp
 if(dialog::giant_rat::plea())
@@ -602,7 +602,7 @@ with `DEBUG_START_`.
 | Start | Where and when | Next step |
 | --- | --- | --- |
 | `MIRROR_ROOM` | Just inside the room of mirrors, at the arch in its south wall, with Petra's request taken and selected | Solve the room (`docs/game_logic.md` §7.19), then walk out through the arch: the girl's scene follows in the house |
-| `MOON_ROAD` | On the south road, two tiles north of the first pennant, with the bridge open and the veteran party and three potions | Walk south: the wagon scene starts, and the fight follows it |
+| `MOON_ROAD` | On the south road, two tiles north of the first pennant, with the bridge open and the veteran party and three potions | Walk south: Dunn calls for help as the wolves come into view. Talk to him and say yes for the fight |
 | `ISOLDE_OFFER` | In the inn, facing Isolde, with the wagon and Garrick home, the knife and shawl given, and the veteran party | Talk to her: the offer. Yes brings her at level 3, refusal leaves her where she is |
 | `ISOLDE_FULL` | The same place, with Eliza and Brenna along so that all four places are taken | Talk to her: she gives the way to her room and keeps the offer. Dismiss Brenna and ask again |
 

@@ -226,6 +226,8 @@ EmptyHandler mirror_room_mirror(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler mirror_room_plate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler moon_pennant(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler moon_road(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler moon_road_north(Tag<POS, STAGE>) { return {}; }
@@ -1084,6 +1086,14 @@ void dispatch_mirror_room_plate() {
     mirror_room_plate(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_moon_pennant() {
+    return authored_handler<decltype(moon_pennant(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_moon_pennant() {
+    moon_pennant(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_moon_road() {
     return authored_handler<decltype(moon_road(Tag<POS, STAGE>{}))>;
 }
@@ -1762,6 +1772,9 @@ struct Handler {
     }
     void mirror_room_plate() {
         handler_impl::dispatch_mirror_room_plate<POS, STAGE>();
+    }
+    void moon_pennant() {
+        handler_impl::dispatch_moon_pennant<POS, STAGE>();
     }
     void moon_road() {
         handler_impl::dispatch_moon_road<POS, STAGE>();

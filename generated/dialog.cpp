@@ -2360,18 +2360,27 @@ void waiting() {
                                 "pennants down the road."));
 }
 
-void prices() {
-    ::dialog_show(NPC_DUNN, F("Six for the lot, and not a copper less!"));
-    ::dialog_show(NPC_DUNN, F("You there! I offered them a fair price for leaving me alone, and "
-                              "they won't even look at me."));
-    ::dialog_show(NPC_ALDEN, F("Those are wolves. Stay on the roof until I get them away from "
-                               "the wagon."));
-    ::dialog_show(NPC_DUNN, F("Of course. If they change their minds, the offer still stands."));
+void shout() {
+    ::dialog_show(NPC_DUNN, F("Help! Over here! Wolves!"));
+}
+
+bool pinned() {
+    ::dialog_show(NPC_DUNN, F("Help! Those wolves have had me pinned here since noon!"));
+    ::dialog_show(NPC_DUNN, F("I offered them six sausages to leave. They didn't even haggle."));
+    return ::dialog_ask(NPC_DUNN, F("Will you drive them off?"));
+}
+
+void drive() {
+    ::dialog_show(NPC_ALDEN, F("Stay back. I'll drive them off."));
+}
+
+void not_yet() {
+    ::dialog_show(NPC_DUNN, F("Take your time. Clearly, I'm not going anywhere."));
 }
 
 void thanks() {
-    ::dialog_show(NPC_DUNN, F("Thanks for stopping. I climbed down while you were fighting. I "
-                              "don't think I'd have managed it with those wolves still there."));
+    ::dialog_show(NPC_DUNN, F("Thank you for stopping! Another hour and I'd have had to offer "
+                              "them the good sausages."));
     ::dialog_show(NPC_DUNN, F("Here's ten gold. I'll send one of my carriers ahead to the "
                               "village inn so they know I'm all right."));
     ::dialog_show(NPC_DUNN, F("If you're ever in Stonehaven, come by my carriers' hall and give "
@@ -2564,9 +2573,12 @@ void skeletons_leave() {
     ::dialog_show(NPC_HOODED_FIGURE, F("Hello? Where are you all going? I'm your master!"));
 }
 
-void twin() {
-    ::dialog_show(NPC_HOODED_FIGURE, F("Who are you, and why are you wearing my robe?"));
-    ::dialog_show(NPC_HOODED_FIGURE, F("I was just about to ask you the same thing!"));
+void wolf() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("That is not a dragon. Why is it looking at me like that?"));
+}
+
+void wolf_sit() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Sit! SIT! Bad dog!"));
 }
 
 void lightning() {

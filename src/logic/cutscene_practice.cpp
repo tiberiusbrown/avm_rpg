@@ -15,7 +15,7 @@
 namespace {
 
 constexpr TilePos CIRCLE = positions::RitualCircle;
-constexpr uint8_t FIGURE_ROW = 31, RAT = 16, BAT = 18, SLIME = 22, SKELETON = 23;
+constexpr uint8_t FIGURE_ROW = 31, RAT = 16, WOLF = 17, BAT = 18, SLIME = 22, SKELETON = 23;
 // The wizard stands in the first actor slot, and what he summons takes the next ones.
 constexpr uint8_t WIZARD = 0, SUMMONED = 1;
 constexpr uint8_t SWIRL = 0, BURST = 1, FLASH = 2;
@@ -179,17 +179,32 @@ RPG_NOINLINE bool skeletons() {
     return cutscene_wait_actors();
 }
 
-// Another Malrec, who has the same question.
-RPG_NOINLINE bool twin() {
-    cutscene_place(SUMMONED, FIGURE_ROW, beside(2, 0), WEST, CUTSCENE_ARRIVE_SMOKE);
+// A wolf that does not care to be summoned. It chases him out of one side of the view, and both
+// come round again from the other.
+RPG_NOINLINE bool wolf() {
+    cutscene_place(SUMMONED, WOLF, beside(2, 0), WEST, CUTSCENE_ARRIVE_SMOKE);
     cutscene_face(WIZARD, EAST);
-    if(!cutscene_wait(50))
+    if(!cutscene_wait(45))
         return false;
-    dialog::practice::twin();
-    cutscene_remove(SUMMONED);
-    cutscene_effect(BURST, CUTSCENE_EFFECT_BURST, beside(2, 0));
-    sfx_play(SFX_ARCANE_SPARK);
-    return cutscene_wait(30);
+    dialog::practice::wolf();
+    sfx_play(SFX_BITE);
+    cutscene_walk(WIZARD, beside(-5, 0), 1);
+    if(!cutscene_wait(8))
+        return false;
+    cutscene_walk(SUMMONED, beside(-5, 0), 1);
+    if(!cutscene_wait_actors())
+        return false;
+    cutscene_place(WIZARD, FIGURE_ROW, beside(5, 0), WEST);
+    cutscene_place(SUMMONED, WOLF, beside(7, 0), WEST);
+    cutscene_walk(WIZARD, beside(-1, 0), 1);
+    cutscene_walk(SUMMONED, beside(1, 0), 1);
+    sfx_play(SFX_BITE);
+    if(!cutscene_wait_actors())
+        return false;
+    cutscene_face(WIZARD, EAST);
+    dialog::practice::wolf_sit();
+    cutscene_walk(SUMMONED, beside(5, 0), 2, CUTSCENE_WALK_LEAVE);
+    return cutscene_wait_actors();
 }
 
 // The spell strikes the one who casts it, and leaves him reeling.
@@ -255,7 +270,7 @@ RPG_NOINLINE bool mishap(uint16_t& seed) {
         case 4:
             return skeletons();
         case 5:
-            return twin();
+            return wolf();
         case 6:
             return lightning();
         default:

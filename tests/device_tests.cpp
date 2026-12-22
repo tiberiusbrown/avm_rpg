@@ -4814,11 +4814,13 @@ static void verify_mirror_scenes(Device& d, fs::path const& out) {
     report_frames("mirror_girl_cutscene", d);
 }
 
-// The Moon Hunt on the device: walking down the road to the wagon plays the scene, the scene ends
-// on black, and the fight follows it from there with one fade in.
+// The Moon Hunt on the device: the pennant warns, the wolves walk round the wagon, and its trader
+// calls out as the traveler comes near. Nothing else starts until the traveler says yes to him. The
+// scene then ends on black, and the fight follows it from there with one fade in.
 static void verify_moon_scenes(Device& d, fs::path const& out) {
     fs::create_directories(out / "scenes");
     constexpr TilePos ROAD = positions::MoonRoadNorth;
+    constexpr TilePos PENNANT = positions::MoonPennant, DUNN = positions::MoonTrader;
     unsigned fade_ins = 0;
     bool dark = true;
     auto watch = [&] {
@@ -4837,23 +4839,56 @@ static void verify_moon_scenes(Device& d, fs::path const& out) {
     travel.flags.set_flag(FLAG_TROUBLE_REPORTED);
     travel.npcs = {};
     d.set_state(travel);
+    place_player(d, {PENNANT.area, (uint8_t)(PENNANT.x - 1), PENNANT.y}, EAST);
+    d.advance(0, 1600000);
+    require(d.prompt() == DIALOG_CLOSED, "the trader called out before the wagon was near");
+    d.tap(BTN_A);
+    d.wait_for_prompt();
+    d.capture(out / "moon-pennant.pgm");
+    require(read_dialog(d) == 1, "the pennant did not warn of the paw prints");
+
+    // Walk south until the road comes near the wagon. Dunn calls out, and nothing else starts.
     place_player(d, {ROAD.area, (uint8_t)(ROAD.x - 1), (uint8_t)(ROAD.y - 2)}, SOUTH);
     d.advance(0, 1600000);
-    require(!d.state().get_flag(FLAG_CUTSCENE_PENDING),
-            "the scene began before the wagon was near");
     d.capture(out / "moon-road.pgm");
-
-    // Walk south until the road comes near the wagon. The scene begins by itself.
     d.measure_frames();
-    for(unsigned frames = 0; frames < 12 * TILE && !d.state().get_flag(FLAG_CUTSCENE_PENDING);
-        ++frames)
+    for(unsigned frames = 0; frames < 12 * TILE && d.prompt() == DIALOG_CLOSED; ++frames)
         d.advance(BTN_DOWN, 320000);
-    require(d.state().get_flag(FLAG_CUTSCENE_PENDING),
-            "walking down the road did not begin the scene");
-    unsigned const lines = play_scene(
+    require(d.prompt() != DIALOG_CLOSED, "walking down the road did not bring a shout");
+    d.wait_for_prompt();
+    d.capture(out / "moon-shout.pgm");
+    read_dialog(d);
+    require(!d.state().get_flag(FLAG_CUTSCENE_PENDING) && !d.battle_address(),
+            "the shout started the wagon scene");
+
+    // The wolves walk round the wagon, on the screen with the road.
+    place_player(d, {ROAD.area, (uint8_t)(ROAD.x - 1), (uint8_t)(ROAD.y + 1)}, SOUTH);
+    for(unsigned shot = 0; shot < 4; ++shot) {
+        d.advance(0, 32000000);
+        d.capture(out / ("moon-wolves-" + std::to_string(shot) + ".pgm"));
+    }
+    summary("moon_wagon_south", d, 48, BTN_DOWN);
+    summary("moon_wagon_north", d, 48, BTN_UP);
+
+    // A no leaves them walking. A yes plays the scene.
+    for(bool accept : {false, true}) {
+        place_player(d, {DUNN.area, DUNN.x, (uint8_t)(DUNN.y - 1)}, SOUTH);
+        d.advance(0, 1600000);
+        d.tap(BTN_A);
+        read_to_question(d);
+        d.capture(out / "moon-ask.pgm");
+        d.tap(accept ? BTN_A : BTN_B);
+        d.advance(0, 1600000);
+        if(accept)
+            d.wait_for_prompt();
+        read_dialog(d);
+        require(d.state().get_flag(FLAG_CUTSCENE_PENDING) == accept,
+                "the answer to the trader did not decide the scene");
+    }
+    d.measure_frames();
+    play_scene(
         d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); },
         "the wagon scene did not end", out / "scenes" / "moon-wagon");
-    require(lines >= 1, "the trader did not speak");
     report_frames("moon_wagon_cutscene", d);
     require(!d.state().get_flag(FLAG_MOON_STARTED), "the quest began before the fight");
 
@@ -4885,19 +4920,17 @@ static void verify_moon_scenes(Device& d, fs::path const& out) {
                 !won.get_flag(FLAG_MOON_REPORTED) && !won.get_flag(FLAG_CUTSCENE_PENDING),
             "the victory did not return to the road with the wolves beaten");
 
-    // The traveler came unasked: the quest starts now that the road is quiet, and its notice
-    // offers to track it.
+    // The traveler never heard of the trouble from Isolde: the quest starts now that the road is
+    // quiet, and its notice offers to track it.
     require(won.get_flag(FLAG_MOON_STARTED), "the victory did not start the quest");
     d.capture(out / "moon-notice.pgm");
     d.tap(BTN_A);
     require(d.state().selected_quest == QUEST_MOON_HUNT,
             "the quest notice did not offer to track the quest");
-    // The road with the wagon and its trader in view.
+    // The road with the wagon and its trader in view, and no wolves.
     place_player(d, {ROAD.area, (uint8_t)(ROAD.x - 1), (uint8_t)(ROAD.y + 1)}, SOUTH);
     d.advance(0, 1600000);
     d.capture(out / "moon-trader.pgm");
-    summary("moon_wagon_south", d, 48, BTN_DOWN);
-    summary("moon_wagon_north", d, 48, BTN_UP);
 }
 
 // The One That Got Away and The Briar Queen on the device. A conversation sets each scene pending:

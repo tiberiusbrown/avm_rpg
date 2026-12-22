@@ -166,7 +166,7 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
             if(game.get_flag(FLAG_GARRICK_AT_RUINS) && !game.get_flag(FLAG_RUINS_SEEN) &&
                npc_find(NPC_GARRICK))
                 return CUTSCENE_RUIN_SLIME;
-            if(!game.get_flag(FLAG_MOON_CLEAR) && moon_wagon_standing() &&
+            if(moon_wolves_waiting() &&
                game.player_is_in_region(positions::MoonWagonApproachRegion))
                 return CUTSCENE_MOON_HUNT;
             if(!game.get_flag(FLAG_FORD_CLEAR))

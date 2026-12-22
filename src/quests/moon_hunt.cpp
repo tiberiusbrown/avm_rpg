@@ -48,13 +48,22 @@ RPG_NOINLINE static void keep_the_hall() {
         offer_boots();
 }
 
+// Dunn asks for help, and a yes starts the scene in which the wolves turn on the traveler. A
+// traveler who says no can come back.
+RPG_NOINLINE static void ask_for_help() {
+    if(!dialog::moon_hunt::pinned())
+        return dialog::moon_hunt::not_yet();
+    dialog::moon_hunt::drive();
+    game.set_flag(FLAG_CUTSCENE_PENDING);
+}
+
 void moon_hunt_dunn_talk() {
     if(game.get_flag(FLAG_MOON_REPORTED))
         keep_the_hall();
     else if(game.get_flag(FLAG_MOON_CLEAR))
         thank_the_traveler();
     else
-        dialog::moon_hunt::prices();
+        ask_for_help();
 }
 
 // Once the wagon is home and Garrick is, Isolde offers to travel, and the offer stands until she is
@@ -122,8 +131,9 @@ void moon_hunt_fenn_talk() {
     }
 }
 
-// A traveler who came on the wagon unasked is started on the quest once the wolves are beaten, so
-// that its notice waits for a quiet road instead of coming between the scene and the fight.
+// A traveler who helped without hearing of the trouble from Isolde is started on the quest once the
+// wolves are beaten, so that its notice waits for a quiet road instead of coming between the scene
+// and the fight.
 void moon_hunt_wolves_beaten() {
     quest_start(QUEST_MOON_HUNT);
 }

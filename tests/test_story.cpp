@@ -6200,11 +6200,18 @@ static void hungry_mirror() {
     CHECK(!save_valid());
 }
 
-// Plays the wagon scene and its fight from the road above the wagon, as the exploration loop would,
-// and returns once the wolves are beaten.
+// Says yes to Dunn beside the wagon, then plays the scene and its fight as the exploration loop
+// would, and returns once the wolves are beaten.
 static void moon_fight() {
     unsigned const fought = story_stub_battles(), logged = story_stub_count();
     QUEST_STATUS const before = quest_status(QUEST_MOON_HUNT);
+    stand(beside(positions::MoonTrader, 0, -1), SOUTH);
+    frame();
+    bool const asked = answer_yes;
+    answer_yes = true;
+    talk(NPC_DUNN);
+    CHECK(spoke(dialog::moon_hunt::pinned, dialog::moon_hunt::drive));
+    answer_yes = asked;
     CHECK(play_due_scene() == CUTSCENE_MOON_HUNT && !game.get_flag(FLAG_CUTSCENE_PENDING));
     CHECK(!game.get_flag(FLAG_MOON_CLEAR));
     // The scene starts no quest, so no notice comes between it and the fight.
@@ -6239,6 +6246,7 @@ static void moon_hunt() {
     stand(MoonRoadNorth, SOUTH);
     quiet_frames(3);
     CHECK(story_cutscene_due() == CUTSCENE_NONE && !game.get_flag(FLAG_CUTSCENE_PENDING));
+    CHECK(!line_count);
     CHECK(cached_tile(MoonWagon) == TILE_GRASS_16 &&
           cached_tile(beside(MoonWagon, 1, 0)) == TILE_GRASS_59);
     CHECK(!npc_find(NPC_DUNN));
@@ -6251,9 +6259,10 @@ static void moon_hunt() {
     CHECK(save_valid() && game.area == AREA_OUTDOOR && story_cutscene_due() == CUTSCENE_NONE);
     quiet_frames(5);
     CHECK(!line_count && !game.get_flag(FLAG_CUTSCENE_PENDING));
-    // A traveler who goes down the road unasked is started on the quest once the wolves are
-    // beaten.
+    // A traveler who goes down the road unasked hears the trader call out, once, and nothing else
+    // starts. A traveler who helps is started on the quest once the wolves are beaten.
     Game const unasked = game;
+    line_count = 0;
     stand(beside(MoonRoadNorth, 0, 1), SOUTH);
     CHECK(cached_tile(MoonWagon) == TILE_MINECART_LOADED &&
           cached_tile(beside(MoonWagon, 1, 0)) == TILE_MINECART_TIPPED &&
@@ -6261,9 +6270,14 @@ static void moon_hunt() {
           cached_tile(beside(MoonRoadNorth, 0, -1)) == TILE_FLAG &&
           cached_tile(beside(MoonRoadNorth, -2, 1)) == TILE_FLAG);
     frame();
-    CHECK(at_site(NPC_DUNN, MoonTrader));
-    CHECK(game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_MOON_HUNT);
-    CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_NOT_STARTED);
+    CHECK(spoke(dialog::moon_hunt::shout) && at_site(NPC_DUNN, MoonTrader));
+    quiet_frames(5);
+    CHECK(!line_count && !game.get_flag(FLAG_CUTSCENE_PENDING) &&
+          story_cutscene_due() == CUTSCENE_NONE &&
+          quest_status(QUEST_MOON_HUNT) == QUEST_NOT_STARTED);
+    // The first pennant warns of what is ahead.
+    press_from(beside(MoonPennant, -1, 0), EAST);
+    CHECK(line_count == 1 && said(0, NPC_NONE, dialog::moon_hunt::pennant()));
     moon_fight();
     CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_ACTIVE && quest_selected() == QUEST_MOON_HUNT &&
           last_started == QUEST_MOON_HUNT && game.get_flag(FLAG_MOON_STARTED) && save_valid());
@@ -6299,26 +6313,26 @@ static void moon_hunt() {
     talk(NPC_ISOLDE);
     CHECK(spoke(dialog::moon_hunt::waiting) && save_valid());
 
-    // The trader shouts at the wolves, and the hall stays shut.
+    // The trader asks for help. A no leaves the wolves walking, and the hall stays shut.
     stand(beside(MoonTrader, 1, -2), SOUTH);
     frame();
     CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && at_site(NPC_DUNN, MoonTrader));
+    answer_yes = false;
     talk(NPC_DUNN);
-    CHECK(spoke(dialog::moon_hunt::prices));
-    CHECK(!game.get_flag(FLAG_MOON_CLEAR));
+    CHECK(spoke(dialog::moon_hunt::pinned, dialog::moon_hunt::not_yet));
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && !game.get_flag(FLAG_MOON_CLEAR));
+    answer_yes = true;
     stand(beside(CarriersHallDoor, 0, 1), NORTH);
     frame();
     press_from(beside(CarriersHallDoor, 0, 1), NORTH);
     CHECK(game.area == AREA_OUTDOOR && line_count == 1 &&
           said(0, NPC_NONE, dialog::signs::carriers_hall_closed()));
 
-    // Walking down the road to the wagon begins the scene, and the fight follows at once.
-    stand(beside(MoonRoadNorth, 0, -3), SOUTH);
+    // Walking down the road starts nothing: the traveler may pass the wagon, and come back. A yes
+    // to Dunn begins the scene, and the fight follows at once.
+    stand(beside(MoonRoadNorth, 0, 1), SOUTH);
     quiet_frames(5);
     CHECK(story_cutscene_due() == CUTSCENE_NONE);
-    stand(beside(MoonRoadNorth, 0, 1), SOUTH);
-    frame();
-    CHECK(story_cutscene_due() == CUTSCENE_MOON_HUNT);
     moon_fight();
     CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_ACTIVE && save_valid());
     CHECK(!strcmp(quest_objective(QUEST_MOON_HUNT), "Speak with Dunn at his wagon"));
@@ -7481,11 +7495,12 @@ static void story_only_run() {
 
             refuse_every_lead(at.tracked);
 
-            // The road is the way to Stonehaven, and the wagon stands on it. Its fight starts the
-            // Moon Hunt, and the quest the traveler was on is still the one on the arrow.
+            // The road is the way to Stonehaven, and the wagon stands on it. A traveler may walk
+            // past. Helping starts the Moon Hunt, and the quest the traveler was on is still the
+            // one on the arrow.
             stand(beside(MoonRoadNorth, 0, 1), SOUTH);
             frame();
-            CHECK(story_cutscene_due() == CUTSCENE_MOON_HUNT);
+            CHECK(story_cutscene_due() == CUTSCENE_NONE);
             track_start_notices = false;
             moon_fight();
             track_start_notices = true;
@@ -7624,9 +7639,6 @@ static void after_the_pie() {
     CHECK(equipment_owned(ITEM_PADDED_SHAWL));
     talk(NPC_ISOLDE);
     CHECK(quest_status(QUEST_MOON_HUNT) == QUEST_ACTIVE && quest_selected() == QUEST_MOON_HUNT);
-    stand(beside(MoonRoadNorth, 0, 1), SOUTH);
-    frame();
-    CHECK(story_cutscene_due() == CUTSCENE_MOON_HUNT);
     moon_fight();
     stand(beside(MoonTrader, 0, -1), SOUTH);
     frame();

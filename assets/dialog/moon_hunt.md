@@ -16,6 +16,9 @@ Follow the torn pennants
 # objective_report
 Speak with Dunn at his wagon
 
+# pennant
+A torn pennant. There are fresh paw prints in the mud.
+
 # pathfinders_knife
 You received a Pathfinder's Knife!
 
@@ -44,17 +47,24 @@ ISOLDE: I'll let Corwin know. Someone else at the inn may be heading that way.
 ## waiting
 ISOLDE: Start at the fork south of the bridge and follow the torn pennants down the road.
 
-## prices
-DUNN: Six for the lot, and not a copper less!
+## shout
+DUNN: Help! Over here! Wolves!
 
-DUNN: You there! I offered them a fair price for leaving me alone, and they won't even look at me.
+## pinned
+DUNN: Help! Those wolves have had me pinned here since noon!
 
-ALDEN: Those are wolves. Stay on the roof until I get them away from the wagon.
+DUNN: I offered them six sausages to leave. They didn't even haggle.
 
-DUNN: Of course. If they change their minds, the offer still stands.
+DUNN?: Will you drive them off?
+
+## drive
+ALDEN: Stay back. I'll drive them off.
+
+## not_yet
+DUNN: Take your time. Clearly, I'm not going anywhere.
 
 ## thanks
-DUNN: Thanks for stopping. I climbed down while you were fighting. I don't think I'd have managed it with those wolves still there.
+DUNN: Thank you for stopping! Another hour and I'd have had to offer them the good sausages.
 
 DUNN: Here's ten gold. I'll send one of my carriers ahead to the village inn so they know I'm all right.
 

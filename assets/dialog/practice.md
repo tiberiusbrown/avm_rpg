@@ -52,10 +52,11 @@ HOODED_FIGURE: No dragon, but an army of the dead will do. Obey me!
 ## skeletons_leave
 HOODED_FIGURE: Hello? Where are you all going? I'm your master!
 
-## twin
-HOODED_FIGURE: Who are you, and why are you wearing my robe?
+## wolf
+HOODED_FIGURE: That is not a dragon. Why is it looking at me like that?
 
-HOODED_FIGURE: I was just about to ask you the same thing!
+## wolf_sit
+HOODED_FIGURE: Sit! SIT! Bad dog!
 
 ## lightning
 HOODED_FIGURE: Ow. Ow. Ow. Why is it always me?
