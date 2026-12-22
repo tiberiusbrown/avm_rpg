@@ -157,7 +157,7 @@ The FamiTracker reference files remain in `assets/music/imported/`.
 | Song | Character | Key / meter | BPM | Loop |
 |---|---|---|---:|---:|
 | Morning in the Meadow | Original pastoral theme: breathy pulse flute, rocking harp, slow saw roots, no drums; quotes the Venlor theme in two halves | G major / 4/4 | 76 | 75.789 s |
-| Glade and Hearth | Original woodland-village theme: breathy pulse flute, lute and rolled chords, saw bass, two bird calls (`peaceful2.avms`) | G major / 6/8 | 96 | 60.000 s |
+| Glade and Hearth | Original woodland-village theme, soft and calm: a gentle pulse flute, lute and rolled chords, saw bass, two bird calls (`peaceful2.avms`) | G major / 6/8 | 84 | 68.572 s |
 | Peaceful Village | Original NES-inspired town theme over a stepwise descending bass (`peaceful3.avms`) | D major / 4/4 | 96 | 60.000 s |
 | Iron and Ember | Original battle theme: a running hook, a singing middle over flowing arpeggios, and a climbing charge (`battle.avms`) | E minor / 4/4 | 160 | 18.000 s |
 | Blades at Dusk | Original battle theme: a syncopated 3+3+2 riff over a galloping bass, a soaring middle and a climbing turnaround (`battle2.avms`) | A minor / 4/4 | 168 | 17.143 s |

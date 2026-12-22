@@ -40,7 +40,7 @@ inline constexpr SongSet ZONE_SONGS[ZONE_COUNT] PROGMEM = {
     // ZONE_WILDS
     song_bit(MUSIC_PEACEFUL) | song_bit(MUSIC_PEACEFUL2),
     // ZONE_VILLAGE
-    song_bit(MUSIC_PEACEFUL) | song_bit(MUSIC_PEACEFUL2) | song_bit(MUSIC_PEACEFUL3),
+    song_bit(MUSIC_PEACEFUL3),
     // ZONE_CAVE
     song_bit(MUSIC_CAVE),
     // ZONE_DREAD

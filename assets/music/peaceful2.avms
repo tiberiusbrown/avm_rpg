@@ -1,7 +1,7 @@
 // Glade and Hearth — original woodland-village theme for a fantasy RPG.
-// G major | 6/8 at 96 BPM (dotted quarter = 64) | 32 measures (60.0 seconds).
+// G major | 6/8 at 84 BPM (dotted quarter = 56) | 32 measures (68.6 seconds).
 // Form A - A' - B - A''. Each bar is two dotted-quarter beats.
-//   A   (1-8)   A breathy flute states a four-note hook over a lilting
+//   A   (1-8)   A soft flute states a four-note hook over a lilting
 //               "oom-pa-pa" lute. The first four bars close on the dominant;
 //               the answer closes on a held G while a bird calls above it.
 //   A'  (9-16)  The hook lifts a fifth and climbs to G6, then settles home.
@@ -12,6 +12,8 @@
 //               last bar rises to D6 so the loop re-enters on the hook.
 // Loop at runtime with avm_audio_music_loop(1). Channel 3 stays free.
 // Channel 0 and 2 carry the song by themselves if an effect borrows channel 1.
+// The mood is soft and calm: every note eases in and then settles well below its peak, long notes
+// breathe with a slow tremolo, and the lute and bass stay under the flute.
 // The lead never rests for a whole beat: each sounding voice adds synthesis
 // interrupt time to every 50 Hz frame, and the device test's pause-animation
 // timing check tolerates only small frame-to-frame steps in that load. A beat
@@ -19,57 +21,58 @@
 
 title "Glade and Hearth"
 description "A warm woodland-village theme: flute lead, lute and rolled chords, saw bass, distant birds"
-tempo 96
+tempo 84
 meter 6/8
-volume max
+volume 105%
 // 16 ms steps keep the vibrato smooth while all channels' fades land on one shared
 // grid, so the audio service sees fewer, fuller events.
 automation 16ms
 
 envelope flute_env {
-    points 0ms:0%, 20ms:100%, 220ms:84%, 640ms:68%
-    release 56ms:0%
+    points 0ms:0%, 70ms:100%, 300ms:70%, 900ms:52%
+    release 140ms:0%
 }
 envelope sing_env {
-    points 0ms:0%, 24ms:100%, 360ms:86%, 940ms:72%
-    release 64ms:0%
+    points 0ms:0%, 120ms:100%, 500ms:74%, 1400ms:54%
+    release 160ms:0%
 }
 envelope lute_env {
-    points 0ms:100%, 70ms:60%, 200ms:32%
+    points 0ms:40%, 16ms:100%, 90ms:56%, 260ms:24%
     release 24ms:0%
 }
 envelope roll_env {
-    points 0ms:100%, 120ms:72%, 420ms:42%
-    release 48ms:0%
+    points 0ms:30%, 32ms:100%, 160ms:68%, 520ms:34%
+    release 64ms:0%
 }
 envelope bass_env {
-    points 0ms:100%, 160ms:78%, 600ms:56%
-    release 48ms:0%
+    points 0ms:40%, 40ms:100%, 220ms:74%, 700ms:50%
+    release 64ms:0%
 }
 envelope chirp_env {
     points 0ms:100%, 40ms:70%
     release 10ms:0%
 }
 
-// A rounder, softer pulse than the battle lead. `sing` adds vibrato for notes
-// that are held for a full dotted-quarter beat.
-instrument flute { wave pulse duty 37.5% volume 14 envelope flute_env gate 92% }
+// A rounder, softer pulse than the battle lead. `sing` adds a slow vibrato and a breathing tremolo
+// to notes that are held for a full dotted-quarter beat.
+instrument flute { wave pulse duty 37.5% volume 12 envelope flute_env gate 95% }
 instrument sing {
-    wave pulse duty 37.5% volume 14 envelope sing_env gate 96%
-    lfo { target pitch depth 12cents period 190ms }
+    wave pulse duty 37.5% volume 12 envelope sing_env gate 97%
+    lfo { target pitch depth 7cents period 260ms }
+    tremolo { depth 18% period 480ms }
 }
-instrument lute  { wave pulse duty 50% volume 6 envelope lute_env gate 82% }
-instrument roll  { wave pulse duty 50% volume 6 envelope roll_env gate 96% }
-instrument bass  { wave saw volume 9 envelope bass_env gate 90% }
+instrument lute  { wave pulse duty 50% volume 4 envelope lute_env gate 82% }
+instrument roll  { wave pulse duty 50% volume 4 envelope roll_env gate 96% }
+instrument bass  { wave saw volume 7 envelope bass_env gate 90% }
 
 // Two rising bird calls. The slide sets the pitch, so the written note only
 // sets when the call starts and how long it lasts.
 instrument chirp_a {
-    wave pulse duty 25% volume 5 envelope chirp_env gate 90%
+    wave pulse duty 25% volume 6 envelope chirp_env gate 90%
     frequency_slide { from 1800Hz to 2600Hz over 60ms curve linear }
 }
 instrument chirp_b {
-    wave pulse duty 25% volume 5 envelope chirp_env gate 90%
+    wave pulse duty 25% volume 6 envelope chirp_env gate 90%
     frequency_slide { from 2300Hz to 3100Hz over 120ms curve linear }
 }
 
@@ -88,7 +91,7 @@ channel 0 flute octave 5 {
     // A': the hook lifted a fifth, climax on G6, then home
     d'4 c'8 b4  c'8  |  // G
     d'4 g'8 e'4.@sing |  // Em
-    g'4 f#'8 e'4 c'8 |  // C (F# gives the chord a Lydian shimmer)
+    g'4 g'8 e'4 c'8 |  // C
     d'4 c'8 a4.@sing |  // D
     b4  a8  g4  a8   |  // G
     c'4 b8  a4  b8   |  // Am7
@@ -108,7 +111,7 @@ channel 0 flute octave 5 {
     // A'': return, then the climax as two long notes
     b4  a8  g4  a8   |  // G
     b4  d'8 e'4.@sing |  // Em
-    g'4 f#'8 e'4 c'8 |  // C
+    g'4 g'8 e'4 c'8 |  // C
     d'4 c'8 a4.@sing |  // D
     e'4.@sing g'4.@sing |  // C
     g'4 e'8 d'4 c'8  |  // Am7
@@ -120,8 +123,7 @@ channel 0 flute octave 5 {
 phrase lute_g  { r8 g8 b8  r8 d8 g8      | }
 phrase lute_em { r8 g8 b8  r8 e8 g8      | }
 phrase lute_c  { r8 e8 g8  r8 c8 e8      | }  // also Am7 over the A bass
-// Bar 9 keeps the lute off B4 while the lead passes through C6; bars 11 and 27
-// keep it off G4 while the lead passes through F#6.
+// Bar 9 keeps the lute off B4 while the lead passes through C6.
 phrase lute_g_up { r8 b8 g8 r8 d8 g8     | }
 phrase lute_c_lyd { r8 c8 e8 r8 c8 g8    | }
 phrase lute_d  { r8 f#8 a8 r8 d8 f#8     | }
