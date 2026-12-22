@@ -593,6 +593,8 @@ __attribute__((noinline)) void audio_screen(BattleScreen const* battle) {
 
 // The jukebox. A plays or stops the song under the cursor, and leaving restores the area's song.
 RPG_NOINLINE static void jukebox_screen() {
+    // The song that plays stays for as long as the list is open.
+    music_hold();
     JukeboxView view = jukebox_open(music_current());
     int16_t revealed = 0;
     bool closing = false;
@@ -804,6 +806,8 @@ __attribute__((noinline)) void reveal_exploration() {
     // Preparing the revealed world takes more than one frame's work.
     RPG_QA_MARK(rpg_qa_frame_transition());
     bool teleported = update_visible_world(0, false);
+    // The world just prepared fills the frame, so the music changes on the next one.
+    input_wait_frame();
     music_play_area();
     // A teleport reveals its own scene. A battle or a scene that follows at once begins from the
     // black that the scene left, and the exploration loop reveals the world if nothing takes it.

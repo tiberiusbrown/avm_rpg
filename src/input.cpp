@@ -1,5 +1,6 @@
 #include "rpg.h"
 
+#include "music_catalog.h"
 #include "sfx.h"
 
 #include <avm.h>
@@ -75,6 +76,7 @@ uint8_t input_wait_press(uint8_t mask) {
         avm_idle();
         avm_idle();
         avm_idle();
+        music_update();
         uint8_t pressed = input_pressed() & mask;
         if(pressed) {
             RPG_QA_MARK(rpg_qa_frame_start());
@@ -87,6 +89,8 @@ void input_wait_frame() {
     RPG_QA_MARK(rpg_qa_frame_wait());
     avm_wait_frame();
     RPG_QA_MARK(rpg_qa_frame_start());
-    // Every loop that shows frames waits here, so a chained sound starts in any of them.
+    // Every loop that shows frames waits here, so a chained sound and the next shuffled song start
+    // in any of them.
     sfx_update();
+    music_update();
 }

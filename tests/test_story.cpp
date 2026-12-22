@@ -39,6 +39,26 @@
 static_assert(area_music(AREA_OUTDOOR) != MUSIC_CREEPY &&
               area_music(AREA_VILLAGE_INTERIORS) != MUSIC_CREEPY && MUSIC_DEFAULT != MUSIC_CREEPY);
 
+// The shuffle chooses only peaceful songs and never the one that just ended. From any one of them,
+// chance decides which of the other two follows.
+constexpr bool peaceful_shuffle_valid() {
+    for(uint8_t last = 0; last <= MUSIC_COUNT; ++last)
+        for(uint16_t random = 0; random < 256; ++random) {
+            MUSIC_TRACK next = peaceful_after((MUSIC_TRACK)last, (uint8_t)random);
+            if(next == (MUSIC_TRACK)last || peaceful_index(next) == PEACEFUL_SONG_COUNT)
+                return false;
+        }
+    for(MUSIC_TRACK last : PEACEFUL_SONGS)
+        if(peaceful_after(last, 0) == peaceful_after(last, 1))
+            return false;
+    return true;
+}
+
+static_assert(peaceful_shuffle_valid());
+
+// Chance chooses between the two battle songs.
+static_assert(battle_song(0) != battle_song(1) && battle_song(0) == battle_song(2));
+
 static unsigned checks;
 #define CHECK(value)                                                                               \
     do {                                                                                           \

@@ -1,0 +1,124 @@
+// Blades at Dusk — original twelve-bar fantasy battle loop.
+// Key: A minor | 168 BPM | 17.1 seconds per loop.
+// Each battle plays this or Steel at Dawn (battle.avms), chosen at random.
+//   1-4   A syncopated 3+3+2 riff that the chord voice hits with it, over a galloping bass.
+//   5-8   The lead soars in long notes over C, G, Dm, and E while the bass leaps in octaves.
+//   9-12  Climbing arpeggios to a high E, the riff's rhythm falling back, and an E7 run
+//         with a drum fill into the loop.
+// Channels 0 and 2 carry the song if an effect borrows channel 1 or 3.
+
+title "Blades at Dusk"
+description "A driving battle loop: a syncopated riff, a soaring middle, and a climbing turnaround"
+tempo 168
+meter 4/4
+volume max
+automation 8ms
+
+envelope lead_env {
+    points 0ms:100%, 60ms:90%, 220ms:72%
+    release 24ms:0%
+}
+envelope soar_env {
+    points 0ms:100%, 100ms:84%, 500ms:74%
+    release 40ms:0%
+}
+envelope stab_env {
+    points 0ms:100%, 80ms:66%, 240ms:36%
+    release 20ms:0%
+}
+envelope bass_env {
+    points 0ms:100%, 50ms:82%, 160ms:60%
+    release 16ms:0%
+}
+envelope kick_env { points 0ms:100%, 30ms:60%, 100ms:0% }
+envelope snare_env { points 0ms:100%, 22ms:74%, 95ms:0% }
+envelope hat_env { points 0ms:100%, 24ms:0% }
+
+instrument lead { wave pulse duty 25% volume 15 envelope lead_env gate 88% }
+instrument soar {
+    wave pulse duty 37.5% volume 15 envelope soar_env gate 94%
+    lfo { target pitch depth 14cents period 200ms }
+}
+instrument stab  { wave pulse duty 50% volume 7 envelope stab_env gate 80% }
+instrument bass  { wave saw volume 11 envelope bass_env gate 84% }
+instrument kick  { wave noise volume 8 envelope kick_env gate 85% }
+instrument snare { wave noise volume 6 envelope snare_env gate 85% }
+instrument hat   { wave noise volume 2 envelope hat_env gate 55% }
+
+phrase gallop_am { a8 a16 a16 a8 a16 a16 a8 a16 a16 e'8 g'8 | }
+phrase gallop_f  { f'8 f'16 f'16 f'8 f'16 f'16 f'8 f'16 f'16 c'8 e'8 | }
+phrase gallop_g  { g'8 g'16 g'16 g'8 g'16 g'16 g'8 g'16 g'16 d'8 g8 | }
+
+phrase beat_riff {
+    c16@kick r16 c16@hat r16  c16@snare r16 c16@kick r16
+    c16@hat r16 c16@hat r16  c16@snare r16 c16@hat c16@hat |
+}
+phrase beat_drive {
+    c16@kick r16 c16@hat c16@hat  c16@snare r16 c16@hat r16
+    c16@kick c16@kick c16@hat r16  c16@snare r16 c16@hat r16 |
+}
+
+channel 0 lead octave 5 {
+    e4. a4. b4 |                        // Am
+    c'8 b8 a8 e8 a4 r8 e8 |             // Am
+    f4. a4. c'4 |                       // F
+    d'8 c'8 b8 g8 d'4 r4 |              // G
+
+    e'2@soar d'8 c'8 g4 |               // C
+    d'2@soar c'8 b8 g4 |                // G
+    f4 a4 d'4 c'8 a8 |                  // Dm
+    b2@soar g#8 b8 e'4 |                // E
+
+    f8 a8 c'8 a8 f8 a8 c'8 a8 |         // F
+    g8 b8 d'8 b8 g8 b8 d'8 b8 |         // G
+    e'4.@soar c'4. a4 |                 // Am
+    e8 g#8 b8 d'8 e'8 d'8 b8 g#8 |      // E7
+}
+
+channel 1 stab octave 3 {
+    arpeggio { offsets 0,3,7 step 32ms }
+    a,4. a,4. a,4 |
+    a,4. a,4. a,4 |
+    arpeggio { offsets 0,4,7 step 32ms }
+    f4. f4. f4 |
+    g4. g4. g4 |
+
+    r8 c8 r8 c8 r8 c8 r8 c8 |
+    r8 g8 r8 g8 r8 g8 r8 g8 |
+    arpeggio { offsets 0,3,7 step 32ms }
+    r8 d8 r8 d8 r8 d8 r8 d8 |
+    arpeggio { offsets 0,4,7 step 32ms }
+    r8 e8 r8 e8 r8 e8 r8 e8 |
+
+    f2 f2 |
+    g2 g2 |
+    arpeggio { offsets 0,3,7 step 32ms }
+    a,4. a,4. a,4 |
+    arpeggio { offsets 0,4,7,10 step 32ms }
+    e8 e8 r8 e8 r8 e8 e8 e8 |
+}
+
+channel 2 bass octave 2 {
+    gallop_am
+    gallop_am
+    gallop_f
+    gallop_g
+
+    c'8 c''8 c'8 c''8 c'8 c''8 c'8 c''8 |
+    g8 g'8 g8 g'8 g8 g'8 g8 g'8 |
+    d'8 d''8 d'8 d''8 d'8 d''8 d'8 d''8 |
+    e'8 e''8 e'8 e''8 e'8 e''8 e'8 e''8 |
+
+    f'8 f'8 f'8 f'8 f'8 f'8 f'8 f'8 |
+    g'8 g'8 g'8 g'8 g'8 g'8 g'8 g'8 |
+    a4. a4. a4 |
+    e'8 e'16 e'16 e'8 e'16 e'16 e'8 e'16 e'16 e'8 g#8 |
+}
+
+channel 3 octave 4 {
+    repeat 4 { beat_riff }
+    repeat 4 { beat_drive }
+    repeat 3 { beat_drive }
+    c16@kick r16 c16@snare c16@snare  c16@kick r16 c16@snare c16@snare
+    c8@snare c8@snare c16@snare c16@snare c16@snare c16@snare |
+}

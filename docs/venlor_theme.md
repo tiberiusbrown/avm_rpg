@@ -482,7 +482,7 @@ and hands the pickup to the finale the second.
 
 ### Morning in the Meadow
 
-The song of the outdoors, the interiors and the dungeon runs 24 bars at 76 BPM (75.8 seconds)
+This song, one of three that the outdoors and the interiors share, runs 24 bars at 76 BPM (75.8 seconds)
 in G major and one quiet style: a breathy flute, a rocking harp and slow saw roots, no drums. It
 quotes the theme in G, once per half, and the rest is its own music. The count by the snippet
 above is one question, one answer and no whole theme.

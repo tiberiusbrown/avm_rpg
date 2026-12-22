@@ -141,13 +141,15 @@ Audio panel and lists the songs by title, five at a time, with arrow sprites for
 opens with the selection bar on the song that is playing, which a note icon marks. Up/down moves
 the bar and wraps. A plays the selected song, or stops it when it is already playing. While
 sound is off, the title row says so and A turns sound on with the selected song. The title row
-also reports a music volume of zero. B returns to gameplay, and the area's song returns.
-Glade and Hearth and Peaceful Village are heard only here.
+also reports a music volume of zero. The selected song loops while the panel is open. B
+returns to gameplay and to the area's music, in which a peaceful song that is playing carries on.
 
 The build automatically discovers every `assets/music/*.avms` score and adds it
 to the soundtrack and the jukebox. It uses `avm_music.py` through `tools/compile_music.py` to emit
 C++ constexpr assets and generates the song IDs and playback list. Add or remove
-a score and build normally; no CMake or C++ song-list edits are needed.
+a score and build normally; no CMake or C++ song-list edits are needed. To have the outdoor
+shuffle or the battles play a song too, add it to `PEACEFUL_SONGS` or `BATTLE_SONGS` in
+`src/music_catalog.h`.
 Track titles come from each score's `title` setting, with the filename as a fallback.
 The FamiTracker reference files remain in `assets/music/imported/`.
 
@@ -156,12 +158,13 @@ The FamiTracker reference files remain in `assets/music/imported/`.
 | Morning in the Meadow | Original pastoral theme: breathy pulse flute, rocking harp, slow saw roots, no drums; quotes the Venlor theme in two halves | G major / 4/4 | 76 | 75.789 s |
 | Glade and Hearth | Original woodland-village theme: breathy pulse flute, lute and rolled chords, saw bass, two bird calls (`peaceful2.avms`) | G major / 6/8 | 96 | 60.000 s |
 | Peaceful Village | Original NES-inspired town theme over a stepwise descending bass (`peaceful3.avms`) | D major / 4/4 | 96 | 60.000 s |
-| Steel at Dawn | Original fantasy battle theme | D minor / 4/4 | 152 | About 12.6 s |
+| Steel at Dawn | Original fantasy battle theme (`battle.avms`) | D minor / 4/4 | 152 | About 12.6 s |
+| Blades at Dusk | Original battle theme: a syncopated 3+3+2 riff over a galloping bass, a soaring middle and a climbing turnaround (`battle2.avms`) | A minor / 4/4 | 168 | 17.143 s |
 | Call of Venlor | Epic main title: a galloping march in which the singing Venlor theme returns between new tunes | D major / 4/4 | 160 | 63.000 s |
 | Stone and Shadow | Dark, foreboding cave march: swelling drone, tolling bell, distant drums and a slow minor tune with a glimmer in the middle (`cave.avms`) | E minor / 4/4 | 68 | 91.765 s |
 | Where the Light Ends | Opening cutscene, Venlor keep and ritual chamber (`creepy.avms`) | D Phrygian / 4/4 | 56 | 85.714 s |
 
-[`peaceful.avms`](assets/music/peaceful.avms) is *Morning in the Meadow*, the song of the outdoors and the interiors: 24 bars at 76 BPM in G major, in one quiet style. A breathy flute sings its own eight-bar tune
+[`peaceful.avms`](assets/music/peaceful.avms) is *Morning in the Meadow*, one of the three songs of the outdoors and the interiors: 24 bars at 76 BPM in G major, in one quiet style. A breathy flute sings its own eight-bar tune
 over G Em C D | G Em C D, with a rocking harp (one chord a bar, in eighth notes) and slow saw roots, and no
 drums. The [Venlor theme](docs/venlor_theme.md) is only quoted, in G, and its two halves are far apart. The question
 (`D4 | G4 A4 | D5 C5 A4`) opens the second section over G D and is left unanswered by the song's own music,
@@ -289,8 +292,14 @@ two in a house. Ambient effects are quieter than the ones that answer the player
 
 The pre-title is silent while you choose whether to enable audio with B. If enabled, Call of Venlor
 starts when the animated title appears. Starting or continuing a game fades it into the
-area's song, Morning in the Meadow in both areas. Battles switch to Steel at Dawn and return to
-the area's song when A dismisses the result screen. Music continues through dialog and menus.
+area's music. Music continues through dialog and menus.
+
+The outdoors and the interiors share three peaceful songs: Morning in the Meadow, Glade and
+Hearth, and Peaceful Village. One plays through once, then one of the other two, chosen at
+random, follows it. A door leaves the playing song alone, and returning from a battle, a cave, or
+a scene with its own music starts a different peaceful song from the last. Each battle chooses
+Steel at Dawn or Blades at Dusk at random and loops it to the end. The area's music returns when A
+dismisses the result screen.
 
 `music_play(MUSIC_TRACK)` queues a different song with `avm_audio_play_fade`.
 The runtime starts it immediately when no song is active.
@@ -302,6 +311,10 @@ for 1.02 seconds. Other gains fade at the same slope.
 Input, display animation and gameplay continue during the fade. Requesting the
 current song leaves it playing. The current-song getter avoids extra static RAM
 for selection tracking. Master gain and sound effects are unaffected.
+
+A song asked for by name loops. `music_play_area()` instead plays a peaceful song once, and
+`music_update()`, which every waiting loop calls, starts the next when it ends. This shuffle keeps
+one byte of state.
 
 Playback uses the 16 kHz synthesis setting (15625 Hz, without smoothing).
 

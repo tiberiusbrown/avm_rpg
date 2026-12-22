@@ -3,6 +3,7 @@
 #include <stdint.h>
 
 enum MUSIC_TRACK : uint8_t {
+    MUSIC_BATTLE2,
     MUSIC_TITLE,
     MUSIC_PEACEFUL2,
     MUSIC_PEACEFUL,

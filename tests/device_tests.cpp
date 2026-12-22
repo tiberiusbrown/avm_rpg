@@ -30,6 +30,7 @@
 #include <initializer_list>
 #include <iostream>
 #include <numeric>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <string_view>
@@ -1834,6 +1835,16 @@ static void start_rat_contact(Device& d) {
 #ifndef RPG_DEVICE_TEST_LIBRARY
 #endif
 
+// Interpreter audio RAM, as the runtime getters in runtime/lib/audio_state.c read it: the music
+// status, the playing song's 24-bit start pointer, the music attenuation, and the saved
+// attenuation and queued song of a song change's fade.
+constexpr unsigned AUDIO_MUSIC_STATUS = 0xa4e;
+constexpr unsigned AUDIO_MUSIC_START = 0xa50;
+constexpr unsigned AUDIO_MUSIC_LOOP = 0xa6d;
+constexpr unsigned AUDIO_MUSIC_VOLUME = 0xa71;
+constexpr unsigned AUDIO_FADE_VOLUME = 0xa73;
+constexpr unsigned AUDIO_FADE_SONG = 0xa74;
+
 static void press_with_music_fade(Device& d);
 static unsigned settled_song(Device& d);
 
@@ -1850,6 +1861,8 @@ static void verify_battle_classes(Device& d, fs::path const& out) {
         trace.verify("battle_entry");
     }
     d.accept_formation();
+    unsigned battle_song = settled_song(d);
+    require(d.ab->core_state.cpu.data[AUDIO_MUSIC_LOOP], "the battle song does not loop");
 
     BattleState inspection = d.battle_state();
     GroveCell inspect_cursor{battle_column(inspection.units[0].cell),
@@ -2014,6 +2027,7 @@ static void verify_battle_classes(Device& d, fs::path const& out) {
             require(resolved.units[2].hp == 1, "Throughshot did not hit beyond its selected target");
         d.wait_for_battle(1);
     }
+    require(settled_song(d) == battle_song, "the battle changed its song");
     std::cout << "{\"result\":\"PASS\",\"scenario\":\"new combat classes through battle input\"}\n";
 }
 
@@ -2090,14 +2104,6 @@ static void play_grove_battle(Device& d, bool verify_transition = false,
 }
 
 #ifndef RPG_DEVICE_TEST_LIBRARY
-// Interpreter audio RAM, as the runtime getters in runtime/lib/audio_state.c read it: the music
-// status, the playing song's 24-bit start pointer, the music attenuation, and the saved
-// attenuation and queued song of a song change's fade.
-constexpr unsigned AUDIO_MUSIC_STATUS = 0xa4e;
-constexpr unsigned AUDIO_MUSIC_START = 0xa50;
-constexpr unsigned AUDIO_MUSIC_VOLUME = 0xa71;
-constexpr unsigned AUDIO_FADE_VOLUME = 0xa73;
-
 static unsigned audio_pointer(Device const& d, unsigned address) {
     auto const& ram = d.ab->core_state.cpu.data;
     return ram[address] | (unsigned)ram[address + 1] << 8 | (unsigned)ram[address + 2] << 16;
@@ -2137,11 +2143,50 @@ static void point_at_jukebox(Device& d) {
     d.tap(BTN_UP); // Jukebox
 }
 
+// Stands in for a song reaching its end, which stops the music, and returns the song that starts in
+// the frames after it.
+static unsigned end_song(Device& d) {
+    auto& ram = d.ab->core_state.cpu.data;
+    ram[AUDIO_MUSIC_STATUS] = 0;
+    d.advance(0, 1600000);
+    require(ram[AUDIO_MUSIC_STATUS] != 0, "no song followed the one that ended");
+    return audio_pointer(d, AUDIO_MUSIC_START);
+}
+
+// The peaceful songs take turns: each plays once and another follows it. Returns all three.
+static std::set<unsigned> verify_shuffle(Device& d) {
+    auto const& ram = d.ab->core_state.cpu.data;
+    unsigned song = settled_song(d);
+    std::set<unsigned> songs{song};
+    for(unsigned i = 0; i < 12; ++i) {
+        require(!ram[AUDIO_MUSIC_LOOP], "a peaceful song loops");
+        unsigned next = end_song(d);
+        require(next != song, "the shuffle repeated the song that ended");
+        songs.insert(song = next);
+    }
+    require(songs.size() == 3, "the peaceful songs did not take turns");
+    return songs;
+}
+
+// Moves the jukebox's cursor one row at a time, playing each, to the first song that satisfies the
+// test.
+template <class Test> static unsigned play_song_where(Device& d, uint8_t button, Test test) {
+    for(unsigned row = 0; row < MUSIC_COUNT; ++row) {
+        d.tap(button);
+        d.tap(BTN_A);
+        unsigned song = settled_song(d);
+        if(test(song))
+            return song;
+    }
+    throw std::runtime_error("the jukebox did not play the chosen song");
+}
+
 // The jukebox plays any song over the frozen world, stops it, turns sound on, and gives the area
 // its song back. Its slides stay within the frame budget.
 static void verify_jukebox(Device& d, fs::path const& out) {
     auto const& ram = d.ab->core_state.cpu.data;
-    unsigned area = settled_song(d);
+    std::set<unsigned> const peaceful = verify_shuffle(d);
+    auto other = [&](unsigned song) { return !peaceful.count(song); };
     point_at_jukebox(d);
     {
         Interaction timing(d);
@@ -2149,12 +2194,11 @@ static void verify_jukebox(Device& d, fs::path const& out) {
         d.advance(0, 3200000);
         timing.verify("jukebox_open");
     }
+    require(ram[AUDIO_MUSIC_LOOP], "the song can end behind the open jukebox");
     auto ticks = d.state().ticks;
     unsigned serial = d.serial();
-    d.tap(BTN_UP); // The titles are in order, so the song above the meadow's.
-    d.tap(BTN_A);
-    unsigned chosen = settled_song(d);
-    require(chosen != area, "the jukebox did not play the chosen song");
+    unsigned chosen = play_song_where(d, BTN_DOWN, other);
+    require(ram[AUDIO_MUSIC_LOOP], "a song chosen in the jukebox does not loop");
     d.capture(out / "jukebox.pgm");
 
     d.tap(BTN_A);
@@ -2179,7 +2223,9 @@ static void verify_jukebox(Device& d, fs::path const& out) {
         timing.verify("jukebox_close");
     }
     require(d.serial() != serial, "B from the jukebox did not return directly to gameplay");
-    require(settled_song(d) == area, "leaving the jukebox did not restore the area's song");
+    unsigned before = settled_song(d);
+    require(peaceful.count(before) && !ram[AUDIO_MUSIC_LOOP],
+            "leaving the jukebox did not return to the peaceful songs");
 
     open_audio(d);
     d.tap(BTN_A); // Sound off.
@@ -2191,11 +2237,18 @@ static void verify_jukebox(Device& d, fs::path const& out) {
     d.advance(0, 3200000);
     d.tap(BTN_UP);
     d.tap(BTN_A);
-    require(!d.state().options.disabled && d.music_enabled() && settled_song(d) == chosen,
+    unsigned turned_on = settled_song(d);
+    require(!d.state().options.disabled && d.music_enabled() && turned_on != before,
             "the jukebox did not turn the sound on with the chosen song");
+
+    // A peaceful song chosen here carries on outside, and the shuffle takes over when it ends.
+    unsigned pick = play_song_where(
+        d, BTN_UP, [&](unsigned song) { return song != before && peaceful.count(song); });
     d.tap(BTN_B);
     d.advance(0, 3200000);
-    require(settled_song(d) == area, "the area's song did not follow the jukebox");
+    require(settled_song(d) == pick && !ram[AUDIO_MUSIC_LOOP],
+            "the chosen peaceful song did not carry on");
+    require(end_song(d) != pick, "the shuffle did not follow the chosen song");
 }
 
 // How the effect stream behaved over a stretch of emulated time.
@@ -4336,6 +4389,8 @@ static void verify_breach(Device& d, fs::path const& out) {
             "the king's defeat lost the key or the warning");
     d.advance(0, 4800000);
 
+    // The guest must be between frames, or the one in progress can overwrite the injected scene.
+    d.frame();
     Game defense = d.state();
     defense.area = AREA_OUTDOOR;
     defense.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};

@@ -1347,7 +1347,7 @@ PLAY_EXIT battle_show(BattleEncounter const PROGMEM* encounter) {
     avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
     // A press that led here, such as the one that closed dialog, must not act in the battle.
     input_wait_release(BTN_ALL);
-    music_play(MUSIC_BATTLE);
+    music_play_battle();
 
     // Draw the outgoing world before starting the battle member of the workspace.
     fade_world_out();

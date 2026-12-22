@@ -17,12 +17,30 @@ constexpr uint8_t VOLUME_STEP = 255 / OPTION_VOLUME_MAX;
 // Disabling the audio hardware stops playback. Remember the song to start when enabled again.
 static void const PROGMEM* muted_song;
 
+// The last peaceful song that the shuffle chose, with SHUFFLING set while it plays through once and
+// another is to follow it.
+static constexpr uint8_t SHUFFLING = 0x80;
+static uint8_t shuffle;
+
+// The status bits that say the music plays or is paused.
+constexpr uint8_t MUSIC_STATUS_ACTIVE = 1 | 2;
+
+static uint8_t music_random() {
+    return (uint8_t)(ambient_hash((uint16_t)avm_millis()) >> 4);
+}
+
+static MUSIC_TRACK shuffle_next() {
+    return peaceful_after((MUSIC_TRACK)(shuffle & (uint8_t)~SHUFFLING), music_random());
+}
+
 static void const PROGMEM* requested_song() {
     auto pending = avm_audio_get_fade_song();
     return pending ? pending : avm_audio_get_music();
 }
 
 void music_play(MUSIC_TRACK track) {
+    // A song asked for by name loops. Only the shuffle's songs play through once.
+    music_hold();
     auto song = MUSIC_TRACKS[track].data;
     if(game.options.disabled) {
         muted_song = song;
@@ -38,7 +56,39 @@ void music_play(MUSIC_TRACK track) {
 // Out of line: inlined into the exploration loop, a constant song pointer would be held on the
 // stack across that loop, under every deep path.
 RPG_NOINLINE void music_play_area() {
-    music_play(area_music(game.area));
+    MUSIC_TRACK song = area_music(game.area);
+    if(song != MUSIC_PEACEFUL) {
+        music_play(song);
+        return;
+    }
+
+    // A peaceful song that already plays carries on, so that a door never restarts it.
+    song = music_current();
+    if(peaceful_index(song) == PEACEFUL_SONG_COUNT)
+        song = shuffle_next();
+    music_play(song);
+    avm_audio_music_loop(0);
+    shuffle = SHUFFLING | song;
+}
+
+RPG_NOINLINE void music_play_battle() {
+    music_play(battle_song(music_random()));
+}
+
+RPG_NOINLINE void music_update() {
+    // Silence with the sound off, or while a fade has yet to start its song, is no song's end.
+    if(!(shuffle & SHUFFLING) || (avm_audio_status() & MUSIC_STATUS_ACTIVE) ||
+       game.options.disabled || avm_audio_get_fade_song())
+        return;
+
+    MUSIC_TRACK next = shuffle_next();
+    shuffle = SHUFFLING | next;
+    avm_audio_play(MUSIC_TRACKS[next].data);
+}
+
+void music_hold() {
+    shuffle &= (uint8_t)~SHUFFLING;
+    avm_audio_music_loop(1);
 }
 
 MUSIC_TRACK music_current() {

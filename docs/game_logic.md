@@ -532,7 +532,16 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
 
 **Jukebox.** Lists every song by title and plays or stops the selected one while the world is
 frozen. While sound is off, A turns it on with the selected song, which changes the audio option
-as the Audio panel does. Closing the panel restores the area's song. It changes no other state.
+as the Audio panel does. The selected song loops while the panel is open. Closing the panel
+restores the area's music, in which a peaceful song that is playing carries on. It changes no
+other state.
+
+**Music.** Every area has its music (`area_music` in `src/music_catalog.h`). `MUSIC_PEACEFUL`
+there stands for the three peaceful songs: one plays through once, then one of the other two,
+chosen at random, follows it. A peaceful song carries on between peaceful areas. Returning from a
+battle, or from an area or scene with other music, starts a different peaceful song from the last.
+Each battle chooses one of the two battle songs at random and loops it to the end. The choices use
+the time, not the gameplay RNG, and nothing about them is saved.
 
 **Save.** After writing the save, the menu shows **Game saved**. A fresh press of A or B
 closes the panel and returns directly to exploration.
