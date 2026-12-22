@@ -102,10 +102,10 @@ We counted fourteen men going down.\nWe counted fifteen coming back.
 Malrec's feeding the seal through three crystals. I can reach the ones on either side and the one above him. I need to turn off all three.
 
 # two_left
-One line's gone dark. I need to shut off two more crystals. A slime that touches me will attack.
+One line's gone dark. I need to shut off two more crystals.
 
 # one_left
-Two lines are dark. I need to shut off the last crystal. A slime that touches me will attack.
+Two lines are dark. I need to shut off the last crystal.
 
 # darken_three
 Darken all three crystals
@@ -121,10 +121,12 @@ HOODED_FIGURE: Who dares interrupt the great Malrec?
 ALDEN: I'm Alden.
 HOODED_FIGURE: I wasn't asking for your name.
 
+## summon
+HOODED_FIGURE: Up, my beauties! Guard the crystals!
+
 ## lines
 ALDEN: There. The light meets the ring just where the other four broke.
 ALDEN: If I put out all three of those crystals, the lines won't meet.
-SYSTEM: Face a lit crystal and press A. A slime that touches you will attack.
 
 ## rebuff
 HOODED_FIGURE: Kindly keep your hands off those crystals.

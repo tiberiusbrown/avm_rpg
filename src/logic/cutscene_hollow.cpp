@@ -10,6 +10,7 @@ namespace {
 using namespace positions;
 constexpr auto RING = SealChamberRing;
 constexpr TilePos ALDEN{RING.area, RING.x - 1, RING.y + 1};
+constexpr uint8_t SLIME_ROW = 22;
 
 // Slots 7–9 leave room for the whole escaping pack.
 void channels(uint8_t dark) {
@@ -22,24 +23,51 @@ void channels(uint8_t dark) {
 }
 } // namespace
 
+// A slime that Malrec calls up swirls into being and sets off to one side, as on patrol.
+[[nodiscard]] RPG_NOINLINE static bool summon_guard(uint8_t slot, TilePos at, TilePos to,
+                                                    uint8_t frames) {
+    cutscene_place(slot, SLIME_ROW, at, SOUTH, CUTSCENE_ARRIVE_VORTEX);
+    cutscene_walk(slot, to, 3);
+    return cutscene_wait(frames);
+}
+
 RPG_NOINLINE bool cutscene_seal_arrival() {
     cutscene_set_scene(SealChamberSpawn);
     channels(0);
     cutscene_place(0, 0, SealChamberSpawn, NORTH);
     cutscene_place(1, 31, SealChamberMalrec, SOUTH);
-    if(!cutscene_fade_in(2))
+    if(!cutscene_fade_in(2) || !cutscene_wait(20))
         return false;
-    cutscene_pan(SealWest, 36);
-    if(!cutscene_wait_camera())
+    cutscene_pan(SealWest, 90);
+    if(!cutscene_wait_camera() || !cutscene_wait(20))
         return false;
-    cutscene_pan(seal::stance(2), 32);
-    if(!cutscene_wait_camera() || !cutscene_wait(12))
+    cutscene_pan(seal::stance(2), 70);
+    if(!cutscene_wait_camera() || !cutscene_wait(16))
         return false;
     dialog::hollow_mountain::arrival();
-    cutscene_pan(SealEast, 32);
-    if(!cutscene_wait_camera() || !cutscene_wait(12))
+    dialog::hollow_mountain::summon();
+    sfx_play(SFX_ARCANE_SURGE);
+    cutscene_effect(0, CUTSCENE_EFFECT_BURST, SealChamberMalrec, 18);
+    if(!cutscene_wait(24))
+        return false;
+    // One rises in front of each crystal, and two more between Alden and the ring.
+    constexpr TilePos north = seal::stance(2), west = seal::stance(1), east = seal::stance(4);
+    if(!summon_guard(2, north, {north.area, north.x - 1, north.y}, 60))
+        return false;
+    cutscene_pan(west, 70);
+    if(!cutscene_wait_camera() || !summon_guard(3, west, {west.area, west.x, west.y + 1}, 60))
+        return false;
+    cutscene_pan(east, 80);
+    if(!cutscene_wait_camera() || !summon_guard(4, east, {east.area, east.x, east.y - 1}, 60))
         return false;
     dialog::hollow_mountain::lines();
+    cutscene_pan(SealChamberSpawn, 80);
+    if(!cutscene_wait_camera() ||
+       !summon_guard(5, {RING.area, RING.x - 2, RING.y + 3},
+                     {RING.area, RING.x - 1, RING.y + 3}, 16) ||
+       !summon_guard(6, {RING.area, RING.x + 2, RING.y + 2},
+                     {RING.area, RING.x + 1, RING.y + 2}, 72))
+        return false;
     return cutscene_fade_out(2);
 }
 

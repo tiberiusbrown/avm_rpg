@@ -4183,7 +4183,7 @@ static void verify_breach(Device& d, fs::path const& out) {
         d, [&] { return !d.state().get_flag(FLAG_CUTSCENE_PENDING); },
         "Malrec did not introduce the seal", out / "scenes" / "arrival");
     d.advance(0, 6400000);
-    require(lines >= 6 && !d.battle_address() && !d.state().get_flag(FLAG_VENLOR_KEY) &&
+    require(lines >= 5 && !d.battle_address() && !d.state().get_flag(FLAG_VENLOR_KEY) &&
                 d.state().transient_bits.read_byte(0) == 8,
             "arrival did not release control");
     report_frames("seal_arrival", d);

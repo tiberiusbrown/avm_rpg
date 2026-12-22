@@ -1096,12 +1096,10 @@ DIALOG_BEAT constexpr char const PROGMEM* channels() {
              "side and the one above him. I need to turn off all three.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* two_left() {
-    return F("One line's gone dark. I need to shut off two more crystals. A slime that touches "
-             "me will attack.");
+    return F("One line's gone dark. I need to shut off two more crystals.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* one_left() {
-    return F("Two lines are dark. I need to shut off the last crystal. A slime that touches me "
-             "will attack.");
+    return F("Two lines are dark. I need to shut off the last crystal.");
 }
 DIALOG_BEAT constexpr char const PROGMEM* darken_three() {
     return F("Darken all three crystals");
@@ -1113,6 +1111,7 @@ DIALOG_BEAT constexpr char const PROGMEM* darken_one() {
     return F("Darken one more crystal");
 }
 DIALOG_BEAT void arrival();
+DIALOG_BEAT void summon();
 DIALOG_BEAT void lines();
 DIALOG_BEAT void rebuff();
 DIALOG_BEAT void first_success();

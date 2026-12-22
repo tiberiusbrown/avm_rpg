@@ -1338,11 +1338,13 @@ void arrival() {
     ::dialog_show(NPC_HOODED_FIGURE, F("I wasn't asking for your name."));
 }
 
+void summon() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("Up, my beauties! Guard the crystals!"));
+}
+
 void lines() {
     ::dialog_show(NPC_ALDEN, F("There. The light meets the ring just where the other four broke."));
     ::dialog_show(NPC_ALDEN, F("If I put out all three of those crystals, the lines won't meet."));
-    ::dialog_show(NPC_NONE, F("Face a lit crystal and press A. A slime that touches you will "
-                              "attack."));
 }
 
 void rebuff() {
