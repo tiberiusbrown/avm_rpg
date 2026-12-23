@@ -191,6 +191,20 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_BERTRAM_STRAND, // Just inside the cave on the Strand, before its board.
     DEBUG_START_BERTRAM_BEAST,  // Before the Beast's den, with the board open.
     DEBUG_START_BERTRAM_TRUTH,  // In the inn, facing Sir Bertram, with the Beast beaten.
+    // The Backward Burglar, in story order, set out as the starts above are. The mill and the lake
+    // can be done in either order, and the lake's start has the mill done.
+    DEBUG_START_BURGLAR_BOOT,    // At home with Voss, who has met Alden, with nobody asked.
+    DEBUG_START_BURGLAR_MILL,    // Just inside the mill cellar, before its lesson.
+    DEBUG_START_BURGLAR_LAKE,    // Just inside the store at the lake.
+    DEBUG_START_BURGLAR_WATCH,   // In the west street, before the barrels where Iven and Voss hide.
+    DEBUG_START_BURGLAR_CART,    // On the west road, before the handcart.
+    DEBUG_START_BURGLAR_KITCHEN, // In Bess's kitchen, facing her.
+    DEBUG_START_BURGLAR_QUARRY,  // Just inside the quarry store.
+    DEBUG_START_BURGLAR_GRANARY, // In the granary, with the ledger read.
+    DEBUG_START_BURGLAR_LOCK,    // Under the granary, before the first of its two locks.
+    DEBUG_START_BURGLAR_LOCK_TWO, // Between the two locks.
+    DEBUG_START_BURGLAR_OSBERT,   // Past both locks, before the last room.
+    DEBUG_START_BURGLAR_ROUNDS,   // In the square, facing Bess, with Osbert caught.
     // Points in Trouble Close to Home and The Missing Watchman, in story order: each start has
     // everything that happened before it.
     DEBUG_START_TROUBLE_OFFER,    // Facing Bram on the bridge, with the rat dealt with.
@@ -233,11 +247,11 @@ enum DEBUG_START_POINT : uint8_t {
     // about to start.
     DEBUG_START_HEROS_COAT, // Alden has 2 HP, so that the first blow knocks him down.
     DEBUG_START_SHOWMANS_HAT,
-    DEBUG_START_POACHERS_CLOAK,
+    DEBUG_START_BURGLARS_CLOAK,
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_BERTRAM_STRAND;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_BURGLAR_LAKE;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

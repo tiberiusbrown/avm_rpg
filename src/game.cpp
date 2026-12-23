@@ -397,12 +397,21 @@ static constexpr int16_t CAMERA_LEAD_Y = (TILE / 2) * CAMERA_SUBPIXELS;
 static constexpr uint8_t CAMERA_HOLD_FRAMES = 36;
 static constexpr int8_t CAMERA_LEAD_SPEED = 24, CAMERA_RETURN_SPEED = 16;
 static constexpr int8_t CAMERA_ACCELERATION = 3;
+// A camera that goes with something other than the traveler, and its way back.
+static constexpr int8_t CAMERA_WATCH_SPEED = 2 * CAMERA_SUBPIXELS - 1,
+                        CAMERA_WATCH_ACCELERATION = 10,
+                        CAMERA_REJOIN_SPEED = CAMERA_OFFSET_STEP * CAMERA_SUBPIXELS;
+static_assert(2 <= PLAYER_PIXELS_PER_FRAME + CAMERA_OFFSET_STEP,
+              "a watching camera, over a traveler who stands still, keeps to the admission margin");
+// CameraFollow::steps while the camera watches.
+static constexpr uint8_t CAMERA_WATCHES = UINT8_MAX;
 static_assert(CAMERA_LEAD_SPEED <= CAMERA_OFFSET_STEP * CAMERA_SUBPIXELS);
 static_assert(CAMERA_HOLD_FRAMES * CAMERA_ACCELERATION >= CAMERA_LEAD_SPEED);
 
 // Offsets and velocities use 1/64-pixel units. Slow to one eighth of the remaining distance
 // near the target and round the speed away from zero so the offset settles exactly.
-static void ease_camera_offset(CameraAxis& axis, int16_t target, int8_t speed_limit) {
+static void ease_camera_offset(CameraAxis& axis, int16_t target, int8_t speed_limit,
+                               int8_t acceleration = CAMERA_ACCELERATION) {
     int16_t const remaining = target - axis.offset;
     if(!remaining && !axis.velocity)
         return;
@@ -414,10 +423,10 @@ static void ease_camera_offset(CameraAxis& axis, int16_t target, int8_t speed_li
         desired = -speed_limit;
 
     int8_t speed = axis.velocity;
-    if(desired > speed + CAMERA_ACCELERATION)
-        speed += CAMERA_ACCELERATION;
-    else if(desired < speed - CAMERA_ACCELERATION)
-        speed -= CAMERA_ACCELERATION;
+    if(desired > speed + acceleration)
+        speed += acceleration;
+    else if(desired < speed - acceleration)
+        speed -= acceleration;
     else
         speed = (int8_t)desired;
 
@@ -431,6 +440,12 @@ static void ease_camera_offset(CameraAxis& axis, int16_t target, int8_t speed_li
 }
 
 static void update_camera_axis(CameraAxis& axis, int16_t limit, int8_t direction, bool confirmed) {
+    // Back from something that it watched.
+    if(axis.offset > limit || axis.offset < -limit) {
+        ease_camera_offset(axis, axis.offset > 0 ? limit : -limit, CAMERA_REJOIN_SPEED,
+                           CAMERA_WATCH_ACCELERATION);
+        return;
+    }
     if(direction) {
         axis.hold = CAMERA_HOLD_FRAMES;
         if(confirmed) {
@@ -449,7 +464,19 @@ static void update_camera_axis(CameraAxis& axis, int16_t limit, int8_t direction
         ease_camera_offset(axis, axis.velocity > 0 ? limit : -limit, 0);
 }
 
+void camera_watch(int8_t x, int8_t y) {
+    ease_camera_offset(camera_follow.x, (int16_t)(x * CAMERA_SUBPIXELS), CAMERA_WATCH_SPEED,
+                       CAMERA_WATCH_ACCELERATION);
+    ease_camera_offset(camera_follow.y, (int16_t)(y * CAMERA_SUBPIXELS), CAMERA_WATCH_SPEED,
+                       CAMERA_WATCH_ACCELERATION);
+    camera_follow.steps = CAMERA_WATCHES;
+}
+
 static void update_camera_follow(DIRECTION forward) {
+    if(camera_follow.steps == CAMERA_WATCHES) {
+        camera_follow.steps = 0;
+        return;
+    }
     if(forward != camera_follow.direction) {
         camera_follow.direction = forward;
         camera_follow.steps = 0;

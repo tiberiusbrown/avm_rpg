@@ -40,13 +40,18 @@ void stonehaven_receipt() {
 }
 
 RPG_NOINLINE void stonehaven_iven() {
+    if(burglar_iven_plan())
+        return;
     if(!game.get_flag(FLAG_ARCHIVE_RECEIPT)) {
         dialog::beneath_stonehaven::greeting();
+        burglar_iven_talk();
     } else if(game.get_flag(FLAG_SEAL_MAP)) {
         dialog::beneath_stonehaven::returned();
         rose_rumor(NPC_IVEN);
+        burglar_iven_talk();
     } else if(game.get_flag(FLAG_UNDERCROFT_KEY)) {
         dialog::beneath_stonehaven::waiting();
+        burglar_iven_talk();
     } else {
         dialog::beneath_stonehaven::request();
         if(party_contains(NPC_VOSS))

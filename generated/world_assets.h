@@ -182,6 +182,30 @@ inline constexpr uint8_t STRAND_CAVE_CHUNK_COLUMNS = 3;
 inline constexpr uint8_t STRAND_CAVE_CHUNK_ROWS = 6;
 extern uint8_t const PROGMEM STRAND_CAVE_TILES[];
 extern Area const PROGMEM STRAND_CAVE_AREA;
+inline constexpr uint8_t MILL_CELLAR_WIDTH = 11;
+inline constexpr uint8_t MILL_CELLAR_HEIGHT = 19;
+inline constexpr uint8_t MILL_CELLAR_CHUNK_COLUMNS = 2;
+inline constexpr uint8_t MILL_CELLAR_CHUNK_ROWS = 5;
+extern uint8_t const PROGMEM MILL_CELLAR_TILES[];
+extern Area const PROGMEM MILL_CELLAR_AREA;
+inline constexpr uint8_t LAKE_STORE_WIDTH = 11;
+inline constexpr uint8_t LAKE_STORE_HEIGHT = 17;
+inline constexpr uint8_t LAKE_STORE_CHUNK_COLUMNS = 2;
+inline constexpr uint8_t LAKE_STORE_CHUNK_ROWS = 5;
+extern uint8_t const PROGMEM LAKE_STORE_TILES[];
+extern Area const PROGMEM LAKE_STORE_AREA;
+inline constexpr uint8_t QUARRY_STORE_WIDTH = 11;
+inline constexpr uint8_t QUARRY_STORE_HEIGHT = 16;
+inline constexpr uint8_t QUARRY_STORE_CHUNK_COLUMNS = 2;
+inline constexpr uint8_t QUARRY_STORE_CHUNK_ROWS = 4;
+extern uint8_t const PROGMEM QUARRY_STORE_TILES[];
+extern Area const PROGMEM QUARRY_STORE_AREA;
+inline constexpr uint8_t GRANARY_VAULT_WIDTH = 20;
+inline constexpr uint8_t GRANARY_VAULT_HEIGHT = 28;
+inline constexpr uint8_t GRANARY_VAULT_CHUNK_COLUMNS = 3;
+inline constexpr uint8_t GRANARY_VAULT_CHUNK_ROWS = 7;
+extern uint8_t const PROGMEM GRANARY_VAULT_TILES[];
+extern Area const PROGMEM GRANARY_VAULT_AREA;
 inline constexpr uint8_t WORLD_MAP_SCALE = 2;
 inline constexpr uint8_t WORLD_MAP_TILE_SIZE = 16;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
@@ -215,4 +239,8 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {27, 14, 20, 2, 5},
     {28, 15, 20, 2, 5},
     {29, 17, 22, 3, 6},
+    {30, 11, 19, 2, 5},
+    {31, 11, 17, 2, 5},
+    {32, 11, 16, 2, 4},
+    {33, 20, 28, 3, 7},
 };

@@ -81,7 +81,7 @@ RPG_NOINLINE static void deploy(BattleState& state, BattleEncounter const PROGME
     for(uint8_t y = area.y; y < area.y + area.height; ++y)
         for(uint8_t x = area.x; x < area.x + area.width; ++x) {
             uint8_t cell = battle_cell(x, y);
-            if(!battle_blocked(state.field, cell))
+            if(!battle_blocked(state.field, cell) && battle_unit_at(state, cell) == BATTLE_NO_UNIT)
                 cells[available++] = cell;
         }
 
@@ -120,6 +120,8 @@ void battle_begin(BattleState& state, BattleEncounter const PROGMEM* encounter) 
     deploy(state, encounter, {party.x, party.y, party.width, party.height}, BATTLE_PARTY);
     if(encounter->enemies[0] == ENEMY_DRAGON)
         dragon::deploy(state);
+    else if(encounter->ambush)
+        deploy(state, encounter, {0, 0, BATTLE_COLUMNS, BATTLE_ROWS}, BATTLE_ENEMY);
     else
         deploy(state, encounter, {enemy.x, enemy.y, enemy.width, enemy.height}, BATTLE_ENEMY);
     if(!battle_living(state, BATTLE_PARTY))

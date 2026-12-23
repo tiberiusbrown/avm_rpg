@@ -735,6 +735,30 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
         case CUTSCENE_BERTRAM_TRUTH:
             finished = cutscene_bertram_truth();
             break;
+        case CUTSCENE_BURGLAR_VISIT:
+            finished = cutscene_burglar_visit();
+            break;
+        case CUTSCENE_BURGLAR_WATCH:
+            finished = cutscene_burglar_watch();
+            break;
+        case CUTSCENE_BURGLAR_DINNER:
+            finished = cutscene_burglar_dinner();
+            break;
+        case CUTSCENE_BURGLAR_CART:
+            finished = cutscene_burglar_cart();
+            break;
+        case CUTSCENE_BURGLAR_FLOOD:
+            finished = cutscene_burglar_flood();
+            break;
+        case CUTSCENE_BURGLAR_PAID:
+            finished = cutscene_burglar_paid();
+            break;
+        case CUTSCENE_BURGLAR_CAUGHT:
+            finished = cutscene_burglar_caught();
+            break;
+        case CUTSCENE_BURGLAR_ROUNDS:
+            finished = cutscene_burglar_rounds();
+            break;
         default:
             break;
     }

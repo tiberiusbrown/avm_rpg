@@ -102,7 +102,7 @@ static void stage(bool reverse) {
 }
 
 int main() {
-    static_assert(NPC_ID_LIMIT == 75 && NPC_CAPACITY == 8);
+    static_assert(NPC_ID_LIMIT == 77 && NPC_CAPACITY == 8);
     using Sites = PolicyCatalog<std::make_index_sequence<64>>::sites;
     static_assert(SiteCount<Sites>::value == 128);
     static_assert(sizeof(NpcPool) == 180);

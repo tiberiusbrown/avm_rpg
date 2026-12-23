@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<tileset version="1.10" tiledversion="1.11.2" name="npc_static" tilewidth="16" tileheight="16" tilecount="33" columns="33">
- <image source="../images/npc_static.png" width="528" height="16" />
+<tileset version="1.10" tiledversion="1.11.2" name="npc_static" tilewidth="16" tileheight="16" tilecount="49" columns="49">
+ <image source="../images/npc_static.png" width="784" height="16" />
  <tile id="0">
   <properties>
    <property name="symbol" value="BOULDER" />
@@ -164,6 +164,86 @@
  <tile id="32">
   <properties>
    <property name="symbol" value="PLAQUE" />
+  </properties>
+ </tile>
+ <tile id="33">
+  <properties>
+   <property name="symbol" value="ORE_CART" />
+  </properties>
+ </tile>
+ <tile id="34">
+  <properties>
+   <property name="symbol" value="RAFT" />
+  </properties>
+ </tile>
+ <tile id="35">
+  <properties>
+   <property name="symbol" value="BOOT" />
+  </properties>
+ </tile>
+ <tile id="36">
+  <properties>
+   <property name="symbol" value="BRASS_KEY" />
+  </properties>
+ </tile>
+ <tile id="37">
+  <properties>
+   <property name="symbol" value="SLEEPER_HEAD" />
+  </properties>
+ </tile>
+ <tile id="38">
+  <properties>
+   <property name="symbol" value="LADLE" />
+  </properties>
+ </tile>
+ <tile id="39">
+  <properties>
+   <property name="symbol" value="SHEAF_SACK" />
+  </properties>
+ </tile>
+ <tile id="40">
+  <properties>
+   <property name="symbol" value="SACK_SPLIT" />
+  </properties>
+ </tile>
+ <tile id="41">
+  <properties>
+   <property name="symbol" value="WHEELBARROW" />
+  </properties>
+ </tile>
+ <tile id="42">
+  <properties>
+   <property name="symbol" value="SPEAR" />
+  </properties>
+ </tile>
+ <tile id="43">
+  <properties>
+   <property name="symbol" value="HANDCART" />
+  </properties>
+ </tile>
+ <tile id="44">
+  <properties>
+   <property name="symbol" value="PARCEL" />
+  </properties>
+ </tile>
+ <tile id="45">
+  <properties>
+   <property name="symbol" value="CLOAK" />
+  </properties>
+ </tile>
+ <tile id="46">
+  <properties>
+   <property name="symbol" value="SLEEPER_BODY" />
+  </properties>
+ </tile>
+ <tile id="47">
+  <properties>
+   <property name="symbol" value="SNORE" />
+  </properties>
+ </tile>
+ <tile id="48">
+  <properties>
+   <property name="symbol" value="BOOT_FLOUR" />
   </properties>
  </tile>
 </tileset>

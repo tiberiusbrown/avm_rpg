@@ -55,7 +55,7 @@ constexpr char const* ENEMY_NAMES[] = {
     "giant_rat",   "giant_beetle", "snake",     "slime",        "zombie",         "goblin",
     "ghost",       "mushroom",     "golem",     "manticore",    "veteran",        "king_slime",
     "stone_giant", "malrec",       "dragon",    "gargoyle",     "dire_manticore", "dread_gargoyle",
-    "sentinel",    "wraith",       "seer",      "showman",
+    "sentinel",    "wraith",       "seer",      "showman",      "osbert",
 };
 static_assert(sizeof(ENEMY_NAMES) / sizeof(*ENEMY_NAMES) == ENEMY_COUNT, "name every enemy");
 
@@ -84,7 +84,7 @@ constexpr char const* ITEM_NAMES[] = {
     "tether_belt",       "field_robe",         "riveted_apron",  "dawn_pendant",
     "vital_pendant",     "balanced_hourglass", "lunar_dial",     "siphon_tooth",
     "ram_horn",          "pack_totem",         "hermits_coin",   "hearth_ember",
-    "heros_coat",        "showmans_hat",       "poachers_cloak",
+    "heros_coat",        "showmans_hat",       "burglars_cloak",
 };
 static_assert(sizeof(ITEM_NAMES) / sizeof(*ITEM_NAMES) == ITEM_DEFINED_COUNT, "name every item");
 
@@ -535,6 +535,7 @@ void deploy(StudyBattle const& trial, BattleState& state) {
             fail("class study enemy out of range");
         encounter.enemies[i] = (uint8_t)trial.enemies[i];
     }
+    encounter.ambush = encounter.enemies[0] == ENEMY_OSBERT;
     battle_begin(state, &encounter);
     if(state.ended)
         fail("invalid class study encounter");
@@ -792,6 +793,8 @@ int main(int argc, char** argv) {
                 setup.encounter.enemies[setup.encounter.enemy_count++] =
                     (uint8_t)named(ENEMY_NAMES, name);
             }
+            // He never fights any other way.
+            setup.encounter.ambush = setup.encounter.enemies[0] == ENEMY_OSBERT;
         } else if(option == "--then") {
             BattleEncounter next{};
             for(auto const& name : split(value, '+')) {

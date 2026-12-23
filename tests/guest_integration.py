@@ -40,6 +40,8 @@ CASES = [
     ("rpg_qa", ".fxc", "companions"),
     ("rpg_qa", "", "vanishing"),  # The Vanishing Act: scenes, the field's fight, and its boards.
     ("rpg_qa", "", "beast"),  # The Unbeatable Sir Bertram: the shore, the strand, and the Beast.
+    ("rpg_qa", "", "burglar"),  # The Backward Burglar: the watch, the handcart, tea, and the rounds.
+    ("rpg_qa", "", "stores"),  # The Backward Burglar: four locks, the flood winter, and Osbert.
     ("rpg_qa", "", "battle"),  # Victory, the battle menu, Game Over, Load and New Game.
     ("rpg_qa", "", "gatehouse"),  # The Black Knight, The Stolen Hour and The Ghost Ship: scenes, fights, farewells.
     ("rpg_qa", "", "practice"),  # Malrec's practice sessions: their mishaps and mark cuts.

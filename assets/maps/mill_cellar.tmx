@@ -1,0 +1,78 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="11" height="19" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="10">
+  <properties>
+    <property name="area_id" type="int" value="30" />
+    <property name="symbol" type="string" value="MILL_CELLAR" />
+    <property name="spawn" type="string" value="MillCellarSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/dungeon.tsx" />
+  <layer id="1" name="Ground" width="11" height="19">
+    <data encoding="csv">
+4,17,22,17,188,17,36,127,36,17,3,
+4,62,38,37,38,37,38,39,39,61,3,
+4,38,37,38,37,38,37,38,191,38,3,
+4,37,187,37,38,37,38,39,38,37,3,
+4,39,37,38,39,48,37,38,39,39,3,
+4,62,38,37,38,37,38,39,38,61,3,
+4,36,17,17,36,36,33,17,17,17,3,
+4,39,169,37,157,156,170,176,176,176,3,
+4,38,176,176,37,176,176,38,37,38,3,
+4,39,38,176,154,37,158,168,170,37,3,
+4,38,37,39,37,38,37,176,39,176,3,
+4,17,17,36,36,17,17,17,33,17,3,
+4,176,176,176,176,176,176,176,155,176,3,
+4,176,176,39,38,171,38,37,38,176,3,
+4,36,22,33,36,17,34,36,5,2,9,
+4,37,39,37,38,37,38,37,3,0,0,
+4,61,37,38,37,38,37,38,3,0,0,
+4,61,38,37,39,37,38,62,3,0,0,
+10,2,2,2,2,2,2,2,9,0,0
+</data>
+  </layer>
+  <objectgroup id="3" name="Companion Exclusions" color="#ff0000">
+    <object id="1" x="16" y="96" width="144" height="144" />
+  </objectgroup>
+  <objectgroup id="2" name="Logic" color="#0080ff">
+    <object id="2" name="MillCellarExit" x="104" y="232">
+      <properties>
+        <property name="handler" value="take_passage" />
+      </properties>
+      <point />
+    </object>
+    <object id="3" name="MillCellarSpawn" x="104" y="248">
+      <point />
+    </object>
+    <object id="4" name="MillBoard" x="16" y="96" width="144" height="144">
+      <properties>
+        <property name="handler" value="lock_board" />
+      </properties>
+    </object>
+    <object id="5" name="MillShelf" x="72" y="8">
+      <properties>
+        <property name="handler" value="burglar_shelf" />
+      </properties>
+      <point />
+    </object>
+    <object id="6" name="MillTally" x="120" y="8">
+      <properties>
+        <property name="handler" value="burglar_tally" />
+      </properties>
+      <point />
+    </object>
+    <object id="7" name="MillTea" x="136" y="40">
+      <properties>
+        <property name="handler" value="burglar_tea" />
+      </properties>
+      <point />
+    </object>
+    <object id="8" name="MillSack" x="40" y="56">
+      <properties>
+        <property name="handler" value="burglar_sack" />
+      </properties>
+      <point />
+    </object>
+    <object id="9" name="MillNest" x="40" y="40">
+      <point />
+    </object>
+  </objectgroup>
+</map>

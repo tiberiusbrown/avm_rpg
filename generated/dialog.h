@@ -44,6 +44,267 @@ DIALOG_BEAT void bede();
 
 } // namespace abbey
 
+namespace backward_burglar {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Backward Burglar");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_door() {
+    return F("I found a locked door with a wren carved over the keyhole. Somebody in Stonehaven "
+             "might know who made it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Somebody is breaking into houses in Stonehaven at night and leaving things behind. "
+             "Voss, the old soldier, had a visit.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_key() {
+    return F("Somebody left Voss his old boot in the night, and dropped something small and "
+             "bright on the floor.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_stores() {
+    return F("The burglar dropped a brass key in Voss's rooms. There was flour in the seams of "
+             "his boot, and the old mill stood on the river, west of Stonehaven's west gate.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_both() {
+    return F("The burglar dropped a brass key in Voss's rooms. There was flour in the seams of "
+             "his boot, from the old mill on the river, west of Stonehaven's west gate. Lowen's "
+             "sheep bell was full of waterweed from the lake west of town.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_mill() {
+    return F("Somebody counted four stores on the wall of the one at the lake. There was flour "
+             "in the seams of Voss's boot, and the old mill stood on the river, west of "
+             "Stonehaven's west gate.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_tally() {
+    return F("The lock under the mill is open, and the store is behind it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_lake() {
+    return F("Somebody counted four stores on the wall under the mill. The next one is at the "
+             "lake, west of Stonehaven.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_iven() {
+    return F("Both stores are empty. Voss's boot was in the Keep's strongroom until the flood "
+             "winter, and Iven has the receipts, in the toll office at Stonehaven.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_watch() {
+    return F("Iven is keeping watch for the burglar in the west street of Stonehaven, behind the "
+             "barrels by the cooper's.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_cart() {
+    return F("Iven and Voss are still watching the west street. Bess let herself into the "
+             "cooper's house, and then she went off west with her basket.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_kitchen() {
+    return F("Something came out of the trees at Bess on the west road. She has asked me to tea, "
+             "at her house beside the cooper's.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_quarry() {
+    return F("Bess is the burglar. She's giving the town back what was stolen from the "
+             "strongroom in the flood winter. Her knees won't do the quarry, so I have the key "
+             "to it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_granary() {
+    return F("Osbert robbed the strongroom, and let the Old Garrison take the blame. The last of "
+             "it is under his granary in Stonehaven.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_vault() {
+    return F("The way down is under the third sack in Osbert's granary. Bess is working the far "
+             "side of the locks.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_rounds() {
+    return F("Osbert is caught. Bess is waiting in Stonehaven's square, with a long list.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("Osbert gave everything back, one door at a time. The Old Garrison's name is clear.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_door() {
+    return F("Ask in Stonehaven about the wren");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_voss() {
+    return F("Visit Voss in Stonehaven");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_key() {
+    return F("Pick up the brass key");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_mill() {
+    return F("Find the old mill");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_tally() {
+    return F("Search the mill store");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_lake() {
+    return F("Find the store at the lake");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_lake_tally() {
+    return F("Search the lake store");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_iven() {
+    return F("Talk to Iven at the toll office");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_watch() {
+    return F("Keep watch in the west street");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_cart() {
+    return F("Catch the burglar");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_kitchen() {
+    return F("Have tea with Bess");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_quarry() {
+    return F("Open the quarry store");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_ledger() {
+    return F("Search the quarry store");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_granary() {
+    return F("Search Osbert's granary");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_vault() {
+    return F("Find the way down");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_osbert() {
+    return F("Search the last store");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_rounds() {
+    return F("Meet Bess in the square");
+}
+DIALOG_BEAT constexpr char const PROGMEM* brass_key() {
+    return F("You found a small brass key! There's a carving of a wren on it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* burglars_cloak() {
+    return F("You received the Burglar's Cloak!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* door_shut() {
+    return F("There's no handle. There's only a keyhole, with a wren carved over it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* door_quarry_key() {
+    return F("The brass key goes in, but it won't turn.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* door_nobody() {
+    return F("Nobody answers. There's a wren carved on the door frame.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* door_granary() {
+    return F("It's locked. There's a sheaf of wheat painted on the door.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* millstone() {
+    return F("Half a millstone. The other half went with the flood.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* mill_wheel() {
+    return F("What's left of a mill wheel.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* square_sack() {
+    return F("Grain, free to anyone. The sack has a sheaf stamped on it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* square_sack_after() {
+    return F("Grain, free to anyone. Somebody has drawn a wren beside the sheaf.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* cart() {
+    return F("Every bundle has a name on it, in neat handwriting.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* notice() {
+    return F("50 G for the burglar who is troubling our homes. Last night it was Voss's. Signed, "
+             "Osbert, Treasurer.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* notice_after() {
+    return F("THE OLD GARRISON DID NOT ROB THE STRONGROOM. The town is sorry. Signed, everybody.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* shelf_mill() {
+    return F("Everything on the shelf is gone. There's a clean patch in the dust, the shape of a "
+             "boot.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* shelf_lake() {
+    return F("A row of empty hooks. One is as wide as a sheep bell.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* tally_mill() {
+    return F("\"Store 1 of 4, the mill. Next, the lake.\" A tidy hand has added: \"Feed them on "
+             "Mondays.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* tally_lake() {
+    return F("\"Store 2 of 4, the lake. Next, the quarry.\" A tidy hand has added: \"Feed them on "
+             "Tuesdays.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* tally_quarry() {
+    return F("\"Store 3 of 4, the quarry. Next, home.\" A tidy hand has added: \"Feed them on "
+             "Wednesdays.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* tea() {
+    return F("A cup of tea. It's still warm.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* mitten() {
+    return F("One knitted mitten, with a needle still in it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* sack() {
+    return F("The sack has a sheaf stamped on it. It's full of bones.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* chest() {
+    return F("GARRISON PAY is painted on the lid. The chest is empty.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ledger() {
+    return F("\"Strongroom, flood winter. Took: garrison pay, one chest. Took: household goods, "
+             "all.\" Underneath, in the same tidy hand: \"Bought: grain, for my generosity. The "
+             "rest is under my granary.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ledger_after() {
+    return F("\"Took: garrison pay, one chest. Took: household goods, all.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* drawings() {
+    return F("Four drawings of locks, each with a wren in the corner. MILL and LAKE are crossed "
+             "out. QUARRY isn't. The last one says UNDER THE THIRD SACK.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* drawings_after() {
+    return F("Four drawings of locks, all crossed out. Somebody has drawn a wren on the wall, "
+             "very small.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* parcels() {
+    return F("Every parcel has a name on it, in neat handwriting.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* parcels_after() {
+    return F("The shelves are empty, and dusted.");
+}
+DIALOG_BEAT void osbert_ask();
+DIALOG_BEAT void osbert_waiting();
+DIALOG_BEAT void osbert_stores();
+DIALOG_BEAT void osbert_cell();
+DIALOG_BEAT void greta();
+DIALOG_BEAT void pell();
+DIALOG_BEAT void lowen();
+DIALOG_BEAT void voss_boot();
+DIALOG_BEAT void voss_boot_after();
+DIALOG_BEAT void voss_flour();
+DIALOG_BEAT void iven_receipts();
+DIALOG_BEAT void iven_plan();
+DIALOG_BEAT void iven_after();
+DIALOG_BEAT void voss_after();
+DIALOG_BEAT void bess_mill();
+DIALOG_BEAT void bess_lake();
+DIALOG_BEAT void bess_street();
+DIALOG_BEAT void bess_kitchen();
+DIALOG_BEAT void bess_quarry();
+DIALOG_BEAT void bess_granary();
+DIALOG_BEAT void bess_granary_sack();
+DIALOG_BEAT void bess_grille();
+DIALOG_BEAT void bess_second();
+DIALOG_BEAT void bess_square();
+DIALOG_BEAT void bess_after();
+DIALOG_BEAT void scene_watch();
+DIALOG_BEAT void scene_watch_bess();
+DIALOG_BEAT void scene_watch_back();
+DIALOG_BEAT void scene_watch_end();
+DIALOG_BEAT void scene_dinner();
+DIALOG_BEAT void scene_dinner_sack();
+DIALOG_BEAT void scene_dinner_guests();
+DIALOG_BEAT void scene_cart();
+DIALOG_BEAT void scene_paid();
+DIALOG_BEAT void scene_paid_behind();
+DIALOG_BEAT void scene_caught();
+DIALOG_BEAT void scene_rounds_first();
+DIALOG_BEAT void scene_rounds_second();
+DIALOG_BEAT void scene_rounds_last();
+DIALOG_BEAT void scene_list();
+DIALOG_BEAT void scene_list_cloak();
+
+} // namespace backward_burglar
+
 namespace bell_of_the_dead {
 
 DIALOG_BEAT constexpr char const PROGMEM* title() {

@@ -22,11 +22,20 @@
 #ifndef RPG_NPC_POLICY_HEADER
 template <> struct NpcPolicy<NPC_ULF> : AtOneOf<positions::UlfForge> {};
 
+// The two of them sit behind the barrels in the west street (quests/backward_burglar.h).
+inline bool burglar_watch_kept() {
+    return game.get_flag(FLAG_BURGLAR_PLAN) && !game.get_flag(FLAG_BURGLAR_WATCHED);
+}
+
 // A veteran who has joined the party is never cast, so Voss is in his rooms only while he is out of
 // it.
-template <> struct NpcPolicy<NPC_VOSS> : AtOneOf<positions::VossQuarters> {};
+template <>
+struct NpcPolicy<NPC_VOSS>
+    : AtOneOf<positions::VossQuarters, When<positions::VossWatch, burglar_watch_kept>> {};
 
-template <> struct NpcPolicy<NPC_IVEN> : AtOneOf<positions::IvenOffice> {};
+template <>
+struct NpcPolicy<NPC_IVEN>
+    : AtOneOf<positions::IvenOffice, When<positions::IvenWatch, burglar_watch_kept>> {};
 
 inline bool edda_at_bridge() {
     return game.get_flag(FLAG_GIANT_DEFEATED) && !game.get_flag(FLAG_EDDA_PLAN);
@@ -151,6 +160,7 @@ template <> struct NpcContent<NPC_LOWEN> : Townsperson<NPC_LOWEN, 3, 16, 0> {
 
     static void talk() {
         briar_lowen_talk();
+        burglar_rumor(NPC_LOWEN);
     }
 };
 
@@ -164,6 +174,7 @@ template <> struct NpcContent<NPC_PELL> : Townsperson<NPC_PELL, 1, 16, 0> {
             dialog::shorter_road::pell();
         else
             reader_of_marks_talk(NPC_PELL);
+        burglar_rumor(NPC_PELL);
     }
 };
 

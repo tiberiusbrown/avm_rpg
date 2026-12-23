@@ -124,6 +124,26 @@ bool bertram_thread_marker(uint8_t area, TilePos& out);
 void bertram_fight_won();
 void bertram_tale_played();
 void bertram_truth_played();
+// The Backward Burglar (quests/backward_burglar.h). A person, or the Town Hall's notice (NPC_NONE),
+// has a word about the burglar, if there is one to say. Voss shows his boot, Iven his receipts and
+// his plan, and Bess and Osbert have words of their own. The rest are the brass key, a store's shut
+// door, the third sack, the ledger, Bess behind the granary's grille, the fights won, and the
+// scenes that end in words.
+void burglar_rumor(NPC_ID id);
+bool burglar_voss_talk();
+bool burglar_iven_plan();
+void burglar_iven_talk();
+void burglar_osbert_talk();
+void burglar_bess_talk();
+void burglar_key_found();
+void burglar_door();
+void burglar_sack_moved();
+void burglar_ledger();
+void burglar_tally_read(bool lake);
+void burglar_lock_bess(bool second);
+void burglar_fight_won();
+void burglar_visit_played();
+void burglar_rounds_played();
 // Rolls a boulder one tile away from the traveler, if the gate or the cave's niche has room.
 void story_push_boulder(NPC_ID id);
 // A reward has just been handed over in a conversation: the dialog closes and the waiting quest
@@ -173,6 +193,13 @@ inline bool bertram_site_cleared(uint8_t site) {
 // Sir Bertram has his helmet, his shield, and his sword.
 inline bool bertram_gear_found() {
     return bertram_site_cleared(0) && bertram_site_cleared(1) && bertram_site_cleared(2);
+}
+
+// The mill's store and the lake's, which the brass key opens, have both been searched. Iven's
+// plan comes after both, and a save from before the lake's tally was kept has only the plan.
+inline bool burglar_stores_found() {
+    return game.get_flag(FLAG_BURGLAR_PLAN) ||
+           (game.get_flag(FLAG_BURGLAR_TALLY) && game.get_flag(FLAG_BURGLAR_LAKE_TALLY));
 }
 
 inline bool rose_settled() {

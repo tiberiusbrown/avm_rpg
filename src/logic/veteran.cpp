@@ -20,8 +20,13 @@ RPG_NOINLINE static void offer_to_join() {
 // The duel itself begins once the conversation has returned: it is fought from the exploration
 // loop, which has the stack for the battle.
 RPG_NOINLINE static void talk_to_voss() {
+    if(burglar_voss_talk())
+        return;
     if(voss_beaten()) {
-        dialog::veteran::home();
+        if(game.get_flag(FLAG_BURGLAR_REPORTED))
+            dialog::backward_burglar::voss_after();
+        else
+            dialog::veteran::home();
         rose_rumor(NPC_VOSS);
         offer_to_join();
         return;
@@ -29,7 +34,9 @@ RPG_NOINLINE static void talk_to_voss() {
     bool accepted;
     if(!game.get_flag(FLAG_VOSS_MET)) {
         game.set_flag(FLAG_VOSS_MET);
-        dialog::veteran::meet();
+        // A traveler who came about his boot has met him.
+        if(!game.get_flag(FLAG_BURGLAR_VISIT))
+            dialog::veteran::meet();
         accepted = dialog::veteran::challenge();
     } else {
         accepted = dialog::veteran::rematch();

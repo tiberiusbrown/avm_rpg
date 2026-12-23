@@ -409,6 +409,7 @@ def load_world(root):
     tileset and carries that tileset's records as its `tiles`. When no map uses the world
     tileset, the first tileset in use stands in for it."""
     maps, tilesets, names, route_names = [], {}, {}, set()
+    loaded = {}  # Most maps share a tileset, and reading one is slow.
     for path in sorted((root / "assets/maps").glob("*.tmx")):
         node = ET.parse(path).getroot()
         require(
@@ -461,7 +462,9 @@ def load_world(root):
         first = integer(reference, "firstgid", path)
         require(first > 0, path, "firstgid must be positive")
         source = (path.parent / reference.get("source")).resolve()
-        records = tileset(source)
+        if source not in loaded:
+            loaded[source] = tileset(source)
+        records = loaded[source]
         metadata = {tile["runtime"]: tile for tile in records.values()}
         require(len(metadata) == len(records), path, "duplicate runtime tile IDs")
         tileset_name = next(iter(records.values()))["tileset"]

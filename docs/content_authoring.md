@@ -326,12 +326,17 @@ lever twice, returning through a hazard, and loading a save after leaving.
 Preserve a way out.
 
 For an interior that occupies a whole area, declare `handler_impl::AREA_EXIT<AREA>` with its inside
-exit marker. Use a room region for quest guidance when multiple interiors share an area.
+exit marker, and include that header in `src/quest_runtime.cpp`, which builds the table of ways out for
+the arrow. Use a room region for quest guidance when multiple interiors share an area. An indoor area with
+neither fails the build, which prints its number (`generated/area_ids.h`).
 
 A quest marker inside a building or a cave needs one at its door outdoors as well:
 `quest_fixed_marker<SomeDoor>(area, out) || quest_fixed_marker<PlaceInside>(area, out)`. Without the
 door, neither the map nor the arrow shows anything until the player walks in. `tests/test_story.cpp`
 checks every quest at every debug start.
+
+Let the traveler walk on while a mechanism works, if half or more of what changes is in view. Hold him
+and move the camera (`hold_player`, `camera_watch`) only to show a change that is out of view.
 
 A puzzle dungeon allows [no saving](game_logic.md#16-pause-menu-unlocks):
 leave its area out of `area_allows_saving` (`src/save_areas.h`), which allows saving
@@ -526,8 +531,9 @@ first seconds are quiet.
 | `HEADLAND` | `MidwayHeadland` | The headland road under the lookout and its chest |
 | `ARMORY` | Below Alden's door | The village, with every piece of equipment owned and unworn, for the Party panel |
 
-**Item trial starts** try three late pieces (§4.1 of the game logic): the prizes of The Vanishing Act
-and The Unbeatable Sir Bertram, and the one that the world does not give out yet. Each has the midway party with one piece on Alden, and a battle with a band of four on the
+**Item trial starts** try three late pieces (§4.1 of the game logic): the prizes of The Vanishing Act,
+The Unbeatable Sir Bertram, and The Backward Burglar. Each has the midway party with one piece on Alden,
+and a battle with a band of four on the
 river's south bank (`ITEM_TRIAL_SPAWN`: a dread gargoyle, a gargoyle, a manticore and a skeleton)
 begins as soon as the world appears.
 
@@ -535,7 +541,7 @@ begins as soon as the world appears.
 |---|---|---|
 | `DEBUG_START_HEROS_COAT` | Hero's Coat, at 2 HP | Accept the formation and let Alden take a hit, or move him twice |
 | `DEBUG_START_SHOWMANS_HAT` | Showman's Hat | Select Alden and confirm on any friend or foe |
-| `DEBUG_START_POACHERS_CLOAK` | Poacher's Cloak | In formation, select Alden and place him anywhere |
+| `DEBUG_START_BURGLARS_CLOAK` | Burglar's Cloak | In formation, select Alden and place him anywhere |
 
 The nine `Midway` positions are point objects of the outdoor map's Logic group, snapped to open ground.
 `midway_starts` in `tests/test_story.cpp` checks each start's place, the party, the gear and that no
@@ -690,6 +696,24 @@ sites can be done in any order, and each start has the ones above it done. Prefi
 | `STRAND` | Just inside the cave on the Strand | Solve the board with both of them |
 | `BEAST` | Below the Beast's den, with the board open | Walk north: the scene, the fight, and the plaque |
 | `TRUTH` | In the inn, facing Sir Bertram, with the Beast beaten | Press A: the true version, and the coat |
+
+**The Backward Burglar starts** (`docs/game_logic.md` §2.31) are built the same way, each with the ones
+above it done. Prefix each name with `DEBUG_START_BURGLAR_`.
+
+| Start | Where and when | Next step |
+| --- | --- | --- |
+| `BOOT` | In Voss's rooms, with nobody asked about the burglar | Talk to Voss: the boot, the night, and the key on the floor |
+| `MILL` | Just inside the cellar under the mill | Walk the lock, and fight what nests beyond it |
+| `LAKE` | Just inside the store at the lake | The same, with a raft |
+| `WATCH` | In the west street, before the barrels | Walk up to them: the watch |
+| `CART` | On the west road, before the handcart | Walk up to it: the scene, the fight, and the invitation |
+| `KITCHEN` | In Bess's kitchen, facing her | Press A: the quarry's key |
+| `QUARRY` | Just inside the quarry store | Walk the lock with the ore cart, fight, and read the ledger |
+| `GRANARY` | In the granary, with the ledger read | Talk to Bess, and move the third sack |
+| `LOCK` | Under the granary, before the first lock | Ring for Bess, and walk through |
+| `LOCK_TWO` | Between the two locks | The same, with Bess and a cart |
+| `OSBERT` | Past both locks | Walk into the last room: the scene, the ambush, and his arrest |
+| `ROUNDS` | In the square, facing Bess, with Osbert caught | Press A: the rounds, and the cloak |
 
 Maud's offer can be refused and stands, waits while the party is full, and brings her back as she
 left when she is dismissed and asked again. `tests/test_story.cpp` (`black_knight`, `stolen_hour`,

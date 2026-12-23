@@ -44,13 +44,13 @@ endif()
 set(AVM_SDK_ROOT "" CACHE PATH "Installed AVM SDK")
 option(RPG_BUILD_GUEST "Build guest programs using installed SDK" ON)
 set(RULES src/encounter.cpp src/equipment.cpp src/supplies.cpp src/shop.cpp src/game.cpp src/companions.cpp src/party_progress.cpp src/runtime_workspace.cpp src/world.cpp src/save.cpp src/npc.cpp src/soundscape.cpp src/logic/npc_logic.cpp src/logic/npc_appearance.cpp src/logic/story.cpp
-    src/logic/lights_out_cave.cpp src/logic/laser_vault.cpp src/logic/mirror_room.cpp src/logic/trade_board.cpp src/logic/march_board.cpp src/logic/undercroft.cpp src/logic/mine_cart.cpp src/logic/inscription_shrine.cpp
+    src/logic/lights_out_cave.cpp src/logic/laser_vault.cpp src/logic/mirror_room.cpp src/logic/trade_board.cpp src/logic/march_board.cpp src/logic/lock_board.cpp src/logic/undercroft.cpp src/logic/mine_cart.cpp src/logic/inscription_shrine.cpp
     src/logic/village_services.cpp src/logic/debug_start.cpp src/logic/crystal_cave.cpp
     src/logic/sliding_blocks.cpp src/logic/runic_cave.cpp
     src/logic/barn.cpp src/logic/barn_cellar.cpp src/logic/sunken_hall.cpp
     src/overlay.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp src/quests/trouble_close_to_home.cpp
     src/quests/missing_watchman.cpp src/quests/clear_the_mine.cpp src/quests/lost_explorer.cpp
-    src/quests/cold_iron.cpp src/quests/rubbings.cpp src/quests/fallen_brother.cpp src/quests/beneath_stonehaven.cpp src/quests/fifth_seal.cpp src/quests/shorter_road.cpp src/quests/hollow_mountain.cpp src/quests/last_crossing.cpp src/quests/madness.cpp src/quests/reader_of_marks.cpp src/quests/chains_below.cpp src/quests/hungry_mirror.cpp src/quests/moon_hunt.cpp src/quests/serpent_ford.cpp src/quests/briar_queen.cpp src/quests/bell_of_the_dead.cpp src/quests/black_knight.cpp src/quests/stolen_hour.cpp src/quests/ghost_ship.cpp src/quests/wizards_familiar.cpp src/quests/vanishing_act.cpp src/quests/unbeatable.cpp src/logic/veteran.cpp
+    src/quests/cold_iron.cpp src/quests/rubbings.cpp src/quests/fallen_brother.cpp src/quests/beneath_stonehaven.cpp src/quests/fifth_seal.cpp src/quests/shorter_road.cpp src/quests/hollow_mountain.cpp src/quests/last_crossing.cpp src/quests/madness.cpp src/quests/reader_of_marks.cpp src/quests/chains_below.cpp src/quests/hungry_mirror.cpp src/quests/moon_hunt.cpp src/quests/serpent_ford.cpp src/quests/briar_queen.cpp src/quests/bell_of_the_dead.cpp src/quests/black_knight.cpp src/quests/stolen_hour.cpp src/quests/ghost_ship.cpp src/quests/wizards_familiar.cpp src/quests/vanishing_act.cpp src/quests/unbeatable.cpp src/quests/backward_burglar.cpp src/logic/veteran.cpp
     generated/dialog.cpp src/cutscene_stage.cpp src/battle.cpp src/battle_dragon.cpp src/battle_enemies.cpp src/battlefields.cpp src/battle_ai.cpp src/rng.cpp generated/map_assets.cpp src/chunk_dispatch.cpp generated/npc_routes.cpp
     src/quest_runtime.cpp)
 add_library(rpg_rules STATIC ${RULES})
@@ -71,8 +71,8 @@ endif()
 set(FIXTURE_RULES ${RULES})
 list(REMOVE_ITEM FIXTURE_RULES src/logic/story.cpp src/quests/go_home.cpp src/quests/giant_rat.cpp
     src/quests/trouble_close_to_home.cpp src/quests/missing_watchman.cpp src/quests/clear_the_mine.cpp
-    src/quests/lost_explorer.cpp src/quests/cold_iron.cpp src/quests/rubbings.cpp src/quests/fallen_brother.cpp src/quests/beneath_stonehaven.cpp src/quests/fifth_seal.cpp src/quests/shorter_road.cpp src/quests/hollow_mountain.cpp src/quests/last_crossing.cpp src/quests/madness.cpp src/quests/reader_of_marks.cpp src/quests/chains_below.cpp src/quests/hungry_mirror.cpp src/quests/moon_hunt.cpp src/quests/serpent_ford.cpp src/quests/briar_queen.cpp src/quests/bell_of_the_dead.cpp src/quests/black_knight.cpp src/quests/stolen_hour.cpp src/quests/ghost_ship.cpp src/quests/wizards_familiar.cpp src/quests/vanishing_act.cpp src/quests/unbeatable.cpp src/logic/veteran.cpp generated/npc_routes.cpp)
-set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=82 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
+    src/quests/lost_explorer.cpp src/quests/cold_iron.cpp src/quests/rubbings.cpp src/quests/fallen_brother.cpp src/quests/beneath_stonehaven.cpp src/quests/fifth_seal.cpp src/quests/shorter_road.cpp src/quests/hollow_mountain.cpp src/quests/last_crossing.cpp src/quests/madness.cpp src/quests/reader_of_marks.cpp src/quests/chains_below.cpp src/quests/hungry_mirror.cpp src/quests/moon_hunt.cpp src/quests/serpent_ford.cpp src/quests/briar_queen.cpp src/quests/bell_of_the_dead.cpp src/quests/black_knight.cpp src/quests/stolen_hour.cpp src/quests/ghost_ship.cpp src/quests/wizards_familiar.cpp src/quests/vanishing_act.cpp src/quests/unbeatable.cpp src/quests/backward_burglar.cpp src/logic/veteran.cpp generated/npc_routes.cpp)
+set(FIXTURE_DEFINITIONS RPG_NPC_ID_LIMIT=84 RPG_ENEMY_CATALOG_HEADER="fixtures/enemies.h"
     RPG_NPC_CONTENT_HEADER="fixtures/content.h")
 function(fixture_rules name)
     add_library(${name} STATIC ${FIXTURE_RULES} tests/fixtures/routes.cpp)
@@ -104,7 +104,7 @@ list(REMOVE_ITEM SCALING_RULES src/logic/npc_logic.cpp src/logic/npc_appearance.
 add_library(rpg_scaling_rules STATIC ${SCALING_RULES} tests/fixtures/routes.cpp)
 target_compile_features(rpg_scaling_rules PUBLIC cxx_std_20)
 target_include_directories(rpg_scaling_rules PUBLIC src generated tests tests/fixtures)
-target_compile_definitions(rpg_scaling_rules PUBLIC RPG_NPC_ID_LIMIT=75 RPG_DISABLE_ENEMY_SPAWNS RPG_NPC_POLICY_HEADER="scaling_policies.h")
+target_compile_definitions(rpg_scaling_rules PUBLIC RPG_NPC_ID_LIMIT=77 RPG_DISABLE_ENEMY_SPAWNS RPG_NPC_POLICY_HEADER="scaling_policies.h")
 add_dependencies(rpg_scaling_rules rpg_assets)
 add_executable(rpg_npc_scaling_tests tests/test_npc_scaling.cpp tests/fixtures/field.cpp tests/fixtures/stubs.cpp)
 target_link_libraries(rpg_npc_scaling_tests PRIVATE rpg_scaling_rules rpg_story_stubs)
@@ -199,6 +199,10 @@ add_executable(rpg_march_board_tests tests/test_march_board.cpp)
 target_link_libraries(rpg_march_board_tests PRIVATE rpg_rules rpg_story_stubs)
 add_dependencies(rpg_march_board_tests rpg_assets)
 add_test(NAME march_board COMMAND rpg_march_board_tests)
+add_executable(rpg_lock_board_tests tests/test_lock_board.cpp)
+target_link_libraries(rpg_lock_board_tests PRIVATE rpg_rules rpg_story_stubs)
+add_dependencies(rpg_lock_board_tests rpg_assets)
+add_test(NAME lock_board COMMAND rpg_lock_board_tests)
 
 # Synthetic boards exercise classes beyond the authored encounters.
 add_library(rpg_battle_fixture_enemies OBJECT src/battle_enemies.cpp)
@@ -524,7 +528,7 @@ if(RPG_BUILD_GUEST)
         get_filename_component(stem "${source}" NAME_WE)
         set(object "${CMAKE_CURRENT_BINARY_DIR}/scaling-ui/${stem}.o")
         guest_compile("${source}" "${object}"
-            -DRPG_AVM=1 -DRPG_NPC_ID_LIMIT=75 -DRPG_DISABLE_ENEMY_SPAWNS)
+            -DRPG_AVM=1 -DRPG_NPC_ID_LIMIT=77 -DRPG_DISABLE_ENEMY_SPAWNS)
         list(APPEND SCALING_UI_OBJECTS "${object}")
     endforeach()
     add_custom_target(rpg_scaling_ui_fixture ALL DEPENDS ${SCALING_UI_OBJECTS})
@@ -534,7 +538,7 @@ if(RPG_BUILD_GUEST)
     guest(m15_probe ${GUEST_FIXTURE_RULES} tests/world_probe.cpp)
     guest(m16_probe ${GUEST_FIXTURE_RULES} tests/npc_probe.cpp)
     guest(m17_battle_probe ${RULES} src/battle_thinking.cpp tests/battle_probe.cpp)
-    set(PLATFORM src/supplies_ui.cpp src/shop_ui.cpp src/input.cpp src/screens.cpp src/dialog_overlay.cpp src/battle_screen.cpp src/battle_thinking.cpp src/render.cpp src/party_ui.cpp src/class_choice.cpp src/cutscene.cpp src/logic/cutscene_opening.cpp src/logic/cutscene_slime.cpp src/logic/cutscene_bridge.cpp src/logic/cutscene_hollow.cpp src/logic/cutscene_crossing.cpp src/logic/cutscene_madness.cpp src/logic/cutscene_mark.cpp src/logic/cutscene_rubbing.cpp src/logic/cutscene_forging.cpp src/logic/cutscene_copies.cpp src/logic/cutscene_chains.cpp src/logic/cutscene_mirror.cpp src/logic/cutscene_moon.cpp src/logic/cutscene_ford.cpp src/logic/cutscene_briar.cpp src/logic/cutscene_bell.cpp src/logic/cutscene_knight.cpp src/logic/cutscene_hour.cpp src/logic/cutscene_ship.cpp src/logic/cutscene_familiar.cpp src/logic/cutscene_practice.cpp src/logic/cutscene_vanishing.cpp src/logic/cutscene_unbeatable.cpp src/logic/stone_guardian_scene.cpp src/platform_avm.cpp generated/sprites.cpp)
+    set(PLATFORM src/supplies_ui.cpp src/shop_ui.cpp src/input.cpp src/screens.cpp src/dialog_overlay.cpp src/battle_screen.cpp src/battle_thinking.cpp src/render.cpp src/party_ui.cpp src/class_choice.cpp src/cutscene.cpp src/logic/cutscene_opening.cpp src/logic/cutscene_slime.cpp src/logic/cutscene_bridge.cpp src/logic/cutscene_hollow.cpp src/logic/cutscene_crossing.cpp src/logic/cutscene_madness.cpp src/logic/cutscene_mark.cpp src/logic/cutscene_rubbing.cpp src/logic/cutscene_forging.cpp src/logic/cutscene_copies.cpp src/logic/cutscene_chains.cpp src/logic/cutscene_mirror.cpp src/logic/cutscene_moon.cpp src/logic/cutscene_ford.cpp src/logic/cutscene_briar.cpp src/logic/cutscene_bell.cpp src/logic/cutscene_knight.cpp src/logic/cutscene_hour.cpp src/logic/cutscene_ship.cpp src/logic/cutscene_familiar.cpp src/logic/cutscene_practice.cpp src/logic/cutscene_vanishing.cpp src/logic/cutscene_unbeatable.cpp src/logic/cutscene_burglar.cpp src/logic/stone_guardian_scene.cpp src/platform_avm.cpp generated/sprites.cpp)
     guest(rpg ${RULES} ${PLATFORM})
     add_dependencies(rpg rpg_music)
     # The shipping guest has no markers. Device QA reads this same logic with markers enabled.

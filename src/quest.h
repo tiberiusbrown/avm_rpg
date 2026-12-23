@@ -30,9 +30,14 @@ struct QuestWorkspace {
     uint8_t notice_count;
     LevelUpNotice level_ups;
     uint8_t pending[QUEST_BYTES]; // The quests due for evaluation.
-    // Exit lookup for the last area. An area has either a range of regional rooms or one exit.
-    uint8_t rooms_area, rooms_first, rooms_end;
-    TilePos area_exit;
+    // The room that the traveler was last in, and its way out, so that the arrow does not search
+    // all rooms on every frame. An area with a single exit is one room. A width of 0 means no room.
+    uint8_t room_area, room_x, room_y, room_width, room_height;
+    uint8_t exit_x, exit_y;
+
+    bool in_room(uint8_t x, uint8_t y) const {
+        return (uint8_t)(x - room_x) < room_width && (uint8_t)(y - room_y) < room_height;
+    }
 };
 
 // Derived by each quest from game state on every query. No generic status is stored.

@@ -446,7 +446,7 @@ static constexpr uint8_t PROGMEM FORMATION_MARKER[] = {
 };
 
 // The markers show where the selected unit may go: its side's rectangle, or every open cell for the
-// wearer of the Poacher's Cloak.
+// wearer of the Burglar's Cloak.
 RPG_NOINLINE static void draw_formation_board(BattleScreen const& screen, BattleRect area,
                                              uint8_t selected) {
     draw_board<false>(screen, selected, SOUTH);
@@ -490,7 +490,7 @@ RPG_NOINLINE static void arrange_party(BattleScreen& screen) {
         bool ally = target != BATTLE_NO_UNIT && state.units[target].team == BATTLE_PARTY;
         bool const anywhere =
             selected != BATTLE_NO_UNIT && battle_starts_anywhere(state.units[selected]);
-        // A hero out in the field, by the Poacher's Cloak, can still be picked up again.
+        // A hero out in the field, by the Burglar's Cloak, can still be picked up again.
         bool legal_cell =
             ally ||
             (!battle_blocked(state.field, cursor.cell) &&

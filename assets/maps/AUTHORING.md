@@ -599,6 +599,17 @@ Drawn for The Vanishing Act (`docs/game_logic.md` §2.29 and §7.21).
   the traveler does not fit through one. Paint `CELLAR_HATCH` or `ROSE_DOOR`. The game shows
   `HOLE_LADDER` or `CLIFF_CAVE` in its place when the way is open.
 
+## The burglar's pieces
+
+Drawn for The Backward Burglar (`docs/game_logic.md` §2.31).
+
+- **Doors with a wren.** Paint `WREN_DOOR` (`0x4D`) in a cliff or a bank, and `WREN_HATCH` (`0xC7`) on open
+  ground. The game shows `WREN_DOOR_OPEN` (`0xB7`) or `WREN_HATCH_OPEN` (`0xCD`) once the lock behind it has
+  been walked through.
+- **The mill** is `MILLSTONE` (`0xCF`) and `MILL_WHEEL` (`0xD0`), beside the river.
+- **In town**, `SHEAF_SACK` (`0xD2`) is Osbert's free grain, and `BARREL` (`0xD3`) hides the watch.
+  `HANDCART` (`0xD1`) shows only while Bess's cart stands on the west road. Paint road there.
+
 ## The abbey
 
 The abbey's pieces are drawn for the outdoor map, and the fountain, the beehive, the vegetable bed
@@ -978,8 +989,9 @@ Check a cell before you rely on it. A cell with no entry here is solid by defaul
   See [The quarry](#the-quarry).
 - `0x93`, `0x97`, `0xA7`, `0xB8`, `0xB9`, `0xBB`, `0xBD`, `0xBE`, `0xC8` and `0xC9`: the abbey.
   See [The abbey](#the-abbey).
-- **Free cells**, blank and solid: `0x00`, `0x0F`, `0x40`, `0x4D`, `0xB7`, `0xC7`,
-  `0xCD`, `0xCF`, `0xD0` to `0xD6` and `0xDF` to `0xFE`. Draw new art there, after checking that no
+- `0x4D`, `0xB7`, `0xC7`, `0xCD`, `0xCF` and `0xD0` to `0xD3`: the burglar's pieces.
+  See [The burglar's pieces](#the-burglars-pieces).
+- **Free cells**, blank and solid: `0x00`, `0x0F`, `0x40`, `0xD4` to `0xD6` and `0xDF` to `0xFE`. Draw new art there, after checking that no
   existing terrain or [ground decoration](#ground-decorations) serves.
 - `0x18` to `0x1F`, `0x28` to `0x2F` and `0x38` to `0x3F`: water. Solid. See [Water](#water).
 - `0x15`, `0x22`, `0x25`, `0x30`, `0x5B`, `0x5C`, `0x5F`, `0x70`, `0x72` and `0xAA`: the showman's pieces.

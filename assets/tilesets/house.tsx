@@ -1091,7 +1091,7 @@
   <tile id="134">
     <properties>
       <property name="runtime_id" type="int" value="134" />
-      <property name="symbol" type="string" value="ATLAS_86" />
+      <property name="symbol" type="string" value="SHELF_PARCELS" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1099,7 +1099,7 @@
   <tile id="135">
     <properties>
       <property name="runtime_id" type="int" value="135" />
-      <property name="symbol" type="string" value="ATLAS_87" />
+      <property name="symbol" type="string" value="LOCK_DRAWINGS" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1107,7 +1107,7 @@
   <tile id="136">
     <properties>
       <property name="runtime_id" type="int" value="136" />
-      <property name="symbol" type="string" value="ATLAS_88" />
+      <property name="symbol" type="string" value="SHEAF_SACK" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1115,16 +1115,16 @@
   <tile id="137">
     <properties>
       <property name="runtime_id" type="int" value="137" />
-      <property name="symbol" type="string" value="ATLAS_89" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="BRASS_KEY" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="138">
     <properties>
       <property name="runtime_id" type="int" value="138" />
-      <property name="symbol" type="string" value="ATLAS_8A" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="WREN_TRAPDOOR" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>

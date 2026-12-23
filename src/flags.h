@@ -30,7 +30,13 @@ inline constexpr uint8_t BERTRAM_TARN_SPAWN = ROSE_FINALE_SPAWN + 1;
 inline constexpr uint8_t BERTRAM_TOR_SPAWN = ROSE_FINALE_SPAWN + 2;
 inline constexpr uint8_t BERTRAM_CRAG_SPAWN = ROSE_FINALE_SPAWN + 3;
 inline constexpr uint8_t BERTRAM_STRAND_SPAWN = ROSE_FINALE_SPAWN + 4;
-inline constexpr uint8_t ENEMY_SPAWN_CAPACITY = BERTRAM_STRAND_SPAWN + 1;
+// The five fights of The Backward Burglar, whose defeat bits are quest flags as well.
+inline constexpr uint8_t BURGLAR_MILL_SPAWN = BERTRAM_STRAND_SPAWN + 1;
+inline constexpr uint8_t BURGLAR_LAKE_SPAWN = BERTRAM_STRAND_SPAWN + 2;
+inline constexpr uint8_t BURGLAR_ROAD_SPAWN = BERTRAM_STRAND_SPAWN + 3;
+inline constexpr uint8_t BURGLAR_QUARRY_SPAWN = BERTRAM_STRAND_SPAWN + 4;
+inline constexpr uint8_t BURGLAR_OSBERT_SPAWN = BERTRAM_STRAND_SPAWN + 5;
+inline constexpr uint8_t ENEMY_SPAWN_CAPACITY = BURGLAR_OSBERT_SPAWN + 1;
 
 // A dismissed companion's 16-bit slot keeps their level in bits 0–3, their perk ranks in bits
 // 4–9, and their experience toward the next level in bits 10–15. Zero denotes an empty slot, and
@@ -290,6 +296,33 @@ enum FLAG : uint16_t {
     FLAG_BERTRAM_STRAND_OPEN,
     FLAG_BERTRAM_STRAND_CLEAR,
     FLAG_BERTRAM_REPORTED,
+    // The Backward Burglar (quests/backward_burglar.h). The _CLEAR flags are the defeat bits of the
+    // quest's fights, and the _OPEN flags the stores' locks, open for good. The mill and the lake
+    // come in either order.
+    FLAG_BURGLAR_STARTED,
+    FLAG_BURGLAR_HEARD, // Somebody in Stonehaven told of the burglar.
+    FLAG_BURGLAR_VISIT, // The burglar's visit to Voss has been seen.
+    FLAG_BURGLAR_KEY,   // The small brass key from his floor.
+    FLAG_BURGLAR_MILL_OPEN,
+    FLAG_BURGLAR_MILL_CLEAR,
+    FLAG_BURGLAR_LAKE_OPEN,
+    FLAG_BURGLAR_LAKE_CLEAR,
+    FLAG_BURGLAR_PLAN,    // Iven proposed to keep watch.
+    FLAG_BURGLAR_WATCHED, // The watch was kept.
+    FLAG_BURGLAR_ROAD_CLEAR,
+    FLAG_BURGLAR_KITCHEN, // Bess gave the traveler the quarry's key.
+    FLAG_BURGLAR_QUARRY_OPEN,
+    FLAG_BURGLAR_QUARRY_CLEAR,
+    FLAG_BURGLAR_LEDGER, // Osbert's ledger is read.
+    FLAG_BURGLAR_SACK,   // The third sack is off the way down.
+    FLAG_BURGLAR_GRANARY_FIRST,
+    FLAG_BURGLAR_GRANARY_OPEN,
+    FLAG_BURGLAR_OSBERT_CLEAR,
+    FLAG_BURGLAR_REPORTED,
+    // Lowen's bell, a clue to the lake, and the tallies that he has read in the first two stores.
+    FLAG_BURGLAR_BELL,
+    FLAG_BURGLAR_TALLY,
+    FLAG_BURGLAR_LAKE_TALLY,
     FLAG_COUNT
 };
 
@@ -397,6 +430,16 @@ constexpr FLAG enemy_defeated_flag_at(unsigned index) {
         return FLAG_BERTRAM_CRAG_CLEAR;
     if(index == BERTRAM_STRAND_SPAWN)
         return FLAG_BERTRAM_STRAND_CLEAR;
+    if(index == BURGLAR_MILL_SPAWN)
+        return FLAG_BURGLAR_MILL_CLEAR;
+    if(index == BURGLAR_LAKE_SPAWN)
+        return FLAG_BURGLAR_LAKE_CLEAR;
+    if(index == BURGLAR_ROAD_SPAWN)
+        return FLAG_BURGLAR_ROAD_CLEAR;
+    if(index == BURGLAR_QUARRY_SPAWN)
+        return FLAG_BURGLAR_QUARRY_CLEAR;
+    if(index == BURGLAR_OSBERT_SPAWN)
+        return FLAG_BURGLAR_OSBERT_CLEAR;
     return FLAG_COUNT;
 }
 

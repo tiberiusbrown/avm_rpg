@@ -1964,8 +1964,8 @@ way out tested every room each frame and grew its stack frame, each area added i
 code and a 3.6 kB chunk list, switches over areas stopped inlining, and the dispatch checked every
 map site for every chunk at compile time.
 
-- The rooms form one table grouped by area, and only the player's area's rooms are searched. The
-  workspace keeps that area's range.
+- The rooms form one table grouped by area, and only the player's area's rooms are searched, once he is
+  out of the room that the workspace keeps.
 - Dispatch has one chunk table per stage and one record per area. Chunk lists are shared by
   areas of one width, and each area's map sites are listed on their own. Calls through the
   tables, however large, need AVM's stack analysis to take a constant function table as a whole.
@@ -2605,19 +2605,20 @@ cycles.
 
 | Workload | Frames | Average | Worst frame |
 | --- | ---: | ---: | ---: |
-| His story at the inn | 1,333 | 112,536 | 273,636 |
-| The Tarn's board, a march through steam | 240 | 67,762 | 288,453 |
-| The Tarn's board, walking north | 32 | 285,741 | 306,038 |
-| The Tor's board, walking north | 32 | 285,776 | 301,190 |
-| The Tor's board, a march against the wind | 82 | 246,347 | 270,746 |
-| The Crag's board, walking east | 32 | 288,225 | 297,309 |
-| The Strand's board, a march | 85 | 269,992 | 288,192 |
-| The Strand's board, walking west | 32 | 284,132 | 293,686 |
-| The falls at the Tarn, the Tor, and the Crag | 3,833 | | 239,761 |
-| Linnet on the shore | 610 | 111,498 | 234,466 |
-| The den, before its fight | 1,017 | 141,796 | 286,292 |
-| The plaque | 602 | 135,778 | 262,684 |
-| The true version | 1,495 | 135,896 | 288,080 |
+| His story at the inn | 1,434 | 107,018 | 273,636 |
+| The Tarn's board, a march through steam | 240 | 67,800 | 289,842 |
+| The Tarn's board, walking north | 32 | 285,735 | 306,177 |
+| The Tor's board, walking north | 32 | 285,856 | 299,972 |
+| The Tor's board, a march against the wind | 83 | 246,973 | 270,502 |
+| The Crag's board, walking east | 32 | 287,679 | 297,500 |
+| The Strand's board, a march | 85 | 266,071 | 280,130 |
+| The Strand's board, walking west | 32 | 286,602 | 297,114 |
+| The falls at the Tarn, the Tor, and the Crag | 5,218 | | 244,590 |
+| Following the thread west from the inn | 32 | 198,130 | 210,183 |
+| Linnet on the shore | 869 | 87,970 | 229,287 |
+| The den, before its fight | 1,205 | 122,856 | 282,265 |
+| The plaque | 602 | 135,797 | 265,138 |
+| The true version | 1,714 | 122,677 | 279,514 |
 
 `march_board::show` draws the jets again in every frame that has a board in view. Its first version
 asked, for each cell of each jet, whether a gate, a web, a person, or the traveler's foot was there, and
@@ -2635,4 +2636,73 @@ taken the scene of the falls to a 270-byte stack bound. The shipping guest uses 
 and has a complete 255-byte stack bound.
 
 `rpg_integration` starts its probes first and its scenarios by measured time, the longest first. With
-the two new scenarios it takes 28.9 seconds, and took 31.1 seconds in the old order.
+the two new scenarios it takes 27.1 seconds. The guest probe `m15_probe` had become its longest job, at 30
+seconds, because it repeated the collision geometry of a tileset for every area that draws with it. It
+now checks each tileset's geometry once, and still hashes every area's masks.
+
+## The Backward Burglar (2026-12-23)
+
+The device suite's `burglar` and `stores` scenarios play the quest's eight scenes, and walk and work its
+five locks with three companions along. Each frame has 320,000 cycles.
+
+| Workload | Frames | Average | Worst frame |
+| --- | ---: | ---: | ---: |
+| The visit | 2,154 | 107,902 | 282,609 |
+| The west street, walking west to the barrels | 32 | 223,706 | 242,736 |
+| The watch | 1,299 | 128,214 | 264,669 |
+| Dinner time | 826 | 129,926 | 301,761 |
+| The invitation to tea | 555 | 117,373 | 251,121 |
+| The flood winter | 1,730 | 151,884 | 281,162 |
+| Osbert counts out 50 G | 732 | 120,425 | 263,784 |
+| Osbert is caught | 1,014 | 140,898 | 235,354 |
+| The rounds | 2,323 | 133,542 | 262,969 |
+| The mill's lock, walking south | 24 | 277,243 | 292,051 |
+| The lake's lock, the raft adrift | 70 | 263,049 | 273,731 |
+| The quarry's lock, the cart rolling | 85 | 266,397 | 293,535 |
+| The vault's first lock, Bess walking | 130 | 272,514 | 294,394 |
+| The vault's second lock, Bess walking | 130 | 279,963 | 301,625 |
+| The vault's second lock, walking east | 32 | 296,238 | 305,718 |
+
+`lock_board::read_setting` copies a lock out of flash once in each stage, and pins, plates, and the
+mover are then worked out in RAM.
+
+**The soundscape's tick.** The Moon Hunt's camp with a full party had 317 cycles to spare, and a change
+of code layout took one frame to 320,239. `ambient_sound_now` cost 19,898 cycles in that frame and next
+to nothing in most others: once in 256 ticks it looks at up to three tiles around the traveler for one
+that sounds. It now tests a tile against the map's edges with one 8-bit comparison on each axis, asks for
+its second random number only once a tile has a voice, and scales a random byte into the reach of a probe
+without a division. The camp's worst frame is 316,540 cycles.
+
+**The arrow indoors.** The arrow looked for the traveler's room among all the rooms of the area on every
+frame. With Stonehaven's rooms that took 80,691 cycles, and a frame in the granary with the quest tracked
+and a full party reached 334,055. The quest workspace now keeps the room that he is in and its way out,
+which is one byte more than the range of rooms that it kept before, and searches only once he is out of it.
+
+The rooms of Stonehaven's interiors lie on one map, and whatever lies in view is drawn. A room needs a
+screen's distance from the next, or it shows beside it.
+
+The shipping guest uses 871 bytes of static RAM and has a complete 255-byte stack bound. Two scenes and
+the lock's `interact` had passed 256 bytes, and each now does its work in functions of its own.
+`rpg_integration` takes 28.3 seconds. `load_world` in `tools/generate_assets.py` keeps each tileset it has
+read, which took the `tiled_pipeline` test from 14.3 to 6.3 seconds with thirty-four areas.
+
+## Compile time of the chunk dispatch (2026-12-23)
+
+A full rebuild compiles `src/chunk_dispatch.cpp` eleven times: eight for the host and three for the
+guest. One compile, alone on the machine:
+
+| Compiler | Before | After |
+| --- | ---: | ---: |
+| GCC 13 (host) | about 48 s, 3.7 GB | 19 s, 1.1 GB |
+| avm-clang (guest) | 32 s, 2.3 GB | 10 s, 0.7 GB |
+
+* A constexpr loop works out which occupied chunks each window reaches, and templates are formed only
+  for windows that hold something. A recursive template for every window had made 147,000 instantiations.
+* Types made for each chunk are named by a short type, not by the list of a map's thousand sites.
+* `indexed_type` finds one site of a list as a base class. GCC 13 works out `std::tuple_element` by
+  peeling the list again for each place.
+* The window table is stored as one value. Written as a list of initializers that each read an entry of
+  the result, it took GCC 17 seconds.
+
+The function tables are the same: a compile-time comparison of the old and new tables matched all 4,520
+windows in all four stages.

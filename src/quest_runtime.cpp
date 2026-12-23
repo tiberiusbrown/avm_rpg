@@ -7,20 +7,33 @@
 #define RPG_QUEST_REGISTRY_HEADER "quest_registry.h"
 #endif
 #include RPG_QUEST_REGISTRY_HEADER
-#include "logic/area_village.h"
-#include "logic/area_village_caves.h"
+// Every area's way out, for the arrow. ExitTable fails to build without one of them.
+#include "logic/area_archive_vault.h"
+#include "logic/area_barn_cellar.h"
+#include "logic/area_crag_cave.h"
+#include "logic/area_crystal_cave.h"
+#include "logic/area_granary_vault.h"
+#include "logic/area_hall_of_cabinets.h"
+#include "logic/area_hollow_mountain.h"
+#include "logic/area_inscription_shrine.h"
+#include "logic/area_lake_store.h"
 #include "logic/area_laser_vault.h"
 #include "logic/area_malrec_cellar.h"
-#include "logic/area_archive_vault.h"
-#include "logic/area_undercroft.h"
-#include "logic/area_hollow_mountain.h"
-#include "logic/area_seal_chamber.h"
-#include "logic/area_venlor.h"
-#include "logic/area_inscription_shrine.h"
-#include "logic/area_crystal_cave.h"
+#include "logic/area_mill_cellar.h"
+#include "logic/area_mirror_room.h"
+#include "logic/area_old_fold.h"
+#include "logic/area_quarry_store.h"
 #include "logic/area_runic_cave.h"
-#include "logic/area_barn_cellar.h"
+#include "logic/area_seal_chamber.h"
 #include "logic/area_southern_mine.h"
+#include "logic/area_strand_cave.h"
+#include "logic/area_sunken_hall.h"
+#include "logic/area_tarn_cave.h"
+#include "logic/area_tor_cave.h"
+#include "logic/area_undercroft.h"
+#include "logic/area_venlor.h"
+#include "logic/area_village.h"
+#include "logic/area_village_caves.h"
 #include <string.h>
 
 #ifndef RPG_AVM
@@ -205,6 +218,38 @@ template <auto const&... LINKS> struct ExitTable {
         }
         return true;
     }(), "an area exit must be in its area and cannot share it with regional exits");
+    // The arrow vanishes in an area that this table has no way out of. A new area either sets its
+    // AREA_EXIT or has its rooms in HOUSE_LINKS or CAVE_LINKS, in a header that is included above.
+    // The compiler prints the number of the area that is missing (generated/area_ids.h).
+    static constexpr unsigned AREA_WITHOUT_EXIT = [] {
+        for(unsigned area = 1; area <= NUM_AREAS; ++area)
+            if(area != AREA_OUTDOOR && !table.area_exit[area].area &&
+               table.first[area] == table.first[area + 1])
+                return area;
+        return 0u;
+    }();
+    // The arrow keeps the traveler's room, and takes an objective elsewhere to be behind another
+    // exit.
+    static_assert(
+        [] {
+            Table const t = build(std::make_index_sequence<NUM_AREAS + 1>{});
+            for(unsigned i = 0; i < COUNT; ++i) {
+                Room const& a = t.rooms[i];
+                if(a.way_out.area != a.floor.origin.area || !a.floor.width || !a.floor.height)
+                    return false;
+                for(unsigned j = 0; j < i; ++j) {
+                    TileRegion const &m = a.floor, &n = t.rooms[j].floor;
+                    if(a.way_out == t.rooms[j].way_out ||
+                       (m.origin.area == n.origin.area && m.origin.x < n.origin.x + n.width &&
+                        n.origin.x < m.origin.x + m.width && m.origin.y < n.origin.y + n.height &&
+                        n.origin.y < m.origin.y + m.height))
+                        return false;
+                }
+            }
+            return true;
+        }(),
+        "each room needs an exit of its own in its area, and rooms cannot overlap");
+    static_assert(AREA_WITHOUT_EXIT == 0, "an indoor area has no way out in the exit table");
 };
 
 using Exits = ExitTable<handler_impl::HOUSE_LINKS, handler_impl::CAVE_LINKS>;
@@ -212,27 +257,36 @@ constexpr bool OUTDOOR_HAS_EXITS = Exits::table.area_exit[AREA_OUTDOOR].area ||
                                    Exits::table.first[AREA_OUTDOOR] !=
                                        Exits::table.first[AREA_OUTDOOR + 1];
 
-// Searches the rooms from `first` up to `end`. Out of line, so that an area without rooms, which
-// has no search to make, pays none of the loop's frame.
-RPG_NOINLINE bool search_rooms(uint8_t first, uint8_t end, TilePos tile, TilePos& exit) {
-    for(uint8_t i = first; i < end; ++i) {
+// Finds the traveler's room and its way out. Out of line, so that a frame that is still in the room
+// pays for none of it.
+RPG_NOINLINE void find_room(QuestWorkspace& quests, TilePos tile) {
+    quests.room_area = tile.area;
+    quests.room_x = quests.room_y = quests.room_width = quests.room_height = 0;
+    uint8_t const end = Exits::table.first[tile.area + 1];
+    uint8_t i = Exits::table.first[tile.area];
+    if(i == end) {
+        TilePos exit;
+        memcpy_P(&exit, &Exits::table.area_exit[tile.area], sizeof(exit));
+        if(exit.area) {
+            quests.room_width = quests.room_height = UINT8_MAX;
+            quests.exit_x = exit.x;
+            quests.exit_y = exit.y;
+        }
+        return;
+    }
+    for(; i < end; ++i) {
         Room room;
         memcpy_P(&room, &Exits::table.rooms[i], sizeof(room));
         if(room.floor.contains(tile)) {
-            exit = room.way_out;
-            return true;
+            quests.room_x = room.floor.origin.x;
+            quests.room_y = room.floor.origin.y;
+            quests.room_width = room.floor.width;
+            quests.room_height = room.floor.height;
+            quests.exit_x = room.way_out.x;
+            quests.exit_y = room.way_out.y;
+            return;
         }
     }
-    return false;
-}
-
-// Cache the exits when entering an area so that steady exploration reads no link metadata
-// from program memory unless it is looking through that area's individual rooms.
-RPG_NOINLINE void cache_exits(uint8_t area) {
-    quest_workspace.rooms_area = area;
-    quest_workspace.rooms_first = Exits::table.first[area];
-    quest_workspace.rooms_end = Exits::table.first[area + 1];
-    memcpy_P(&quest_workspace.area_exit, &Exits::table.area_exit[area], sizeof(TilePos));
 }
 
 } // namespace
@@ -335,32 +389,19 @@ bool quest_exploration_marker(TilePos& out) {
     if(!OUTDOOR_HAS_EXITS && area == AREA_OUTDOOR)
         return local;
 
-    QuestWorkspace const& quests = quest_workspace;
-    if(area != quests.rooms_area) {
-        if(!area || area > NUM_AREAS)
-            return local;
-        cache_exits(area);
-    }
-
-    TilePos exit;
-    if(quests.rooms_first == quests.rooms_end) {
-        if(!quests.area_exit.area || (local && out.area == area))
-            return local;
-        exit = quests.area_exit;
-    } else {
-        // Only a shared interior needs the player's foot tile to select an exit.
-        TilePos const player{area, (uint8_t)((game.player.x + FOOT_CENTER_X) >> TILE_SHIFT),
-                             (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT)};
-        if(!search_rooms(quests.rooms_first, quests.rooms_end, player, exit))
-            return local;
-        TilePos target;
-        if(local && out.area == area &&
-           search_rooms(quests.rooms_first, quests.rooms_end, out, target) && target == exit)
-            return true;
-    }
+    if(!area || area > NUM_AREAS)
+        return local;
+    QuestWorkspace& quests = quest_workspace;
+    TilePos const player{area, (uint8_t)((game.player.x + FOOT_CENTER_X) >> TILE_SHIFT),
+                         (uint8_t)((game.player.y + FOOT_CENTER_Y) >> TILE_SHIFT)};
+    if(area != quests.room_area || !quests.in_room(player.x, player.y))
+        find_room(quests, player);
+    // Without a room there is no way out to show, and in the objective's room no need of it.
+    if(!quests.room_width || (local && quests.in_room(out.x, out.y)))
+        return local;
     if(!local && !quest_map_marker(AREA_OUTDOOR, out))
         return false;
-    out = exit;
+    out = {area, quests.exit_x, quests.exit_y};
     return true;
 }
 

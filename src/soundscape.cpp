@@ -24,11 +24,19 @@ RPG_NOINLINE SFX ambient_sound_now() {
 
     for(uint8_t index = 0; index < SOUND_PROBES; ++index) {
         SoundProbe probe = sound_probe(pick, index);
-        int16_t x = (int16_t)(player_x + probe.dx), y = (int16_t)(player_y + probe.dy);
-        if(x < 0 || y < 0 || x >= game.dimensions.width_tiles || y >= game.dimensions.height_tiles)
+        // An offset past the west or north edge wraps to beyond the opposite one, so one comparison
+        // on each axis finds the tiles outside the map.
+        static_assert(MAX_MAP_WIDTH + HEARING_REACH_X <= 256 &&
+                      MAX_MAP_HEIGHT + HEARING_REACH_Y <= 256);
+        uint8_t const x = (uint8_t)(player_x + probe.dx), y = (uint8_t)(player_y + probe.dy);
+        if(x >= game.dimensions.width_tiles || y >= game.dimensions.height_tiles)
             continue;
-        uint8_t tile = cached_tile({game.area, (uint8_t)x, (uint8_t)y});
-        SFX sound = tile_sound(cache.tileset, tile_ambient(tile), probe.roll, probe.vary);
+        uint8_t const ambient_class = tile_ambient(cached_tile(x, y));
+        if(ambient_class == AMBIENT_NONE)
+            continue;
+        uint16_t const taste = sound_taste(probe);
+        SFX const sound =
+            tile_sound(cache.tileset, ambient_class, (uint8_t)taste, (uint8_t)(taste >> 8));
         if(sound != SFX_NONE)
             return sound;
     }

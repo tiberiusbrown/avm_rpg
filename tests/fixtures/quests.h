@@ -67,4 +67,6 @@ template <> struct Quest<QUEST_GHOST_SHIP> : FixtureQuest<QUEST_GHOST_SHIP> {};
 template <> struct Quest<QUEST_VANISHING_ACT> : FixtureQuest<QUEST_VANISHING_ACT> {};
 
 template <> struct Quest<QUEST_UNBEATABLE> : FixtureQuest<QUEST_UNBEATABLE> {};
+
+template <> struct Quest<QUEST_BACKWARD_BURGLAR> : FixtureQuest<QUEST_BACKWARD_BURGLAR> {};
 template <> struct Quest<QUEST_FAMILIAR> : FixtureQuest<QUEST_FAMILIAR> {};

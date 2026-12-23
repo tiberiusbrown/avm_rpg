@@ -140,6 +140,20 @@ static RPG_NOINLINE CUTSCENE ford_scene_due() {
     return game.player_is_in_region(positions::FordRegion) ? CUTSCENE_FORD : CUTSCENE_NONE;
 }
 
+// The scene of The Backward Burglar that is set pending where the traveler stands outdoors: the
+// watch in the west street, the handcart on the west road, or Osbert's rounds in the square.
+static RPG_NOINLINE CUTSCENE burglar_scene_due() {
+    constexpr auto square = positions::OsbertSquare;
+    constexpr TileRegion list{{square.area, square.x - 1, square.y - 1}, 3, 3};
+    if(game.get_flag(FLAG_BURGLAR_OSBERT_CLEAR))
+        return game.player_is_in_region(list) ? CUTSCENE_BURGLAR_ROUNDS : CUTSCENE_NONE;
+    if(game.player_is_in_region(positions::StakeoutRegion))
+        return CUTSCENE_BURGLAR_WATCH;
+    if(!game.player_is_in_region(positions::HandcartRoadRegion))
+        return CUTSCENE_NONE;
+    return game.get_flag(FLAG_BURGLAR_ROAD_CLEAR) ? CUTSCENE_BURGLAR_CART : CUTSCENE_BURGLAR_DINNER;
+}
+
 // A new game opens with its cutscene before the first exploration frame, which is the one in which
 // the traveler speaks on waking. Every other scene waits for a handler or a conversation to set
 // FLAG_CUTSCENE_PENDING, because none of them may start a scene itself, and the area that the
@@ -197,6 +211,8 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
             if(game.get_flag(FLAG_BERTRAM_THREAD) && !game.get_flag(FLAG_BERTRAM_LINNET) &&
                game.player_is_in_region(positions::StrandShoreRegion))
                 return CUTSCENE_BERTRAM_LUNCH;
+            if(CUTSCENE const burglar = burglar_scene_due())
+                return burglar;
             game.clear_flag(FLAG_CUTSCENE_PENDING);
             return CUTSCENE_NONE;
         }
@@ -224,7 +240,14 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
         case AREA_STRAND_CAVE:
             return game.get_flag(FLAG_BERTRAM_STRAND_CLEAR) ? CUTSCENE_BERTRAM_STORY
                                                             : CUTSCENE_BERTRAM_VERSE;
+        case AREA_QUARRY_STORE:
+            return CUTSCENE_BURGLAR_FLOOD;
+        case AREA_GRANARY_VAULT:
+            return game.get_flag(FLAG_BURGLAR_OSBERT_CLEAR) ? CUTSCENE_BURGLAR_CAUGHT
+                                                            : CUTSCENE_BURGLAR_PAID;
         case AREA_STONEHAVEN_INTERIORS:
+            if(game.player_is_in_region(positions::VeteranRoomsRegion))
+                return CUTSCENE_BURGLAR_VISIT;
             if(game.player_is_in_region(positions::StonehavenInnRoomsRegion))
                 return game.get_flag(FLAG_BERTRAM_STRAND_CLEAR) ? CUTSCENE_BERTRAM_TRUTH
                                                                 : CUTSCENE_BERTRAM_TALE;
@@ -351,6 +374,20 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + BERTRAM_STRAND_SPAWN));
     else if(scene == CUTSCENE_BERTRAM_TRUTH)
         bertram_truth_played();
+    else if(scene == CUTSCENE_BURGLAR_VISIT)
+        burglar_visit_played();
+    else if(scene == CUTSCENE_BURGLAR_WATCH)
+        game.set_flag(FLAG_BURGLAR_WATCHED);
+    else if(scene == CUTSCENE_BURGLAR_DINNER)
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + BURGLAR_ROAD_SPAWN));
+    else if(scene == CUTSCENE_BURGLAR_CART)
+        npc_leave_scene(NPC_BESS); // She has wheeled the cart home.
+    else if(scene == CUTSCENE_BURGLAR_FLOOD)
+        game.set_flag(FLAG_BURGLAR_LEDGER);
+    else if(scene == CUTSCENE_BURGLAR_PAID)
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + BURGLAR_OSBERT_SPAWN));
+    else if(scene == CUTSCENE_BURGLAR_ROUNDS)
+        burglar_rounds_played();
     else if(scene == CUTSCENE_FORGING)
         game.set_flag(FLAG_COLD_IRON_FORGED);
 }

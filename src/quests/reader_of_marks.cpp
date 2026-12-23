@@ -60,6 +60,7 @@ RPG_NOINLINE void reader_of_marks_read_notice() {
     if(reader_of_marks_asking())
         game.set_flag(FLAG_READER_EDDA);
     rose_rumor(NPC_NONE);
+    burglar_rumor(NPC_NONE);
 }
 
 // Edda is the end of the search, and she greets the traveler first. A traveler who comes straight

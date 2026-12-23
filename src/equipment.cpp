@@ -147,7 +147,7 @@ static constexpr EquipmentItem PROGMEM ITEMS[] = {
      F("The first time you would fall in a battle, keep 3 HP instead.")},
     {SLOT_RELIC, F("Showman's Hat"), F("Swap places once"),
      F("Once per battle, trade places with any friend or foe.")},
-    {SLOT_ARMOR, F("Poacher's Cloak"), F("Start anywhere"),
+    {SLOT_ARMOR, F("Burglar's Cloak"), F("Start anywhere"),
      F("Before a battle, start on any open square, even behind the foe.")},
 };
 

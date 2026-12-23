@@ -13,6 +13,10 @@ extern bool frame_simulating;
 // Keeps the traveler still for this frame, while something that was set going plays out. Gameplay
 // handlers call it on each such frame.
 void hold_player();
+// Moves the camera toward a place that is so many pixels from the traveler, for this frame, and
+// lets it go back to them afterward. A gameplay handler calls it on each frame on which something
+// else is worth seeing, and holds the traveler still meanwhile.
+void camera_watch(int8_t x, int8_t y);
 extern bool teleported;
 
 void set_tile(TilePos pos, uint8_t tile);

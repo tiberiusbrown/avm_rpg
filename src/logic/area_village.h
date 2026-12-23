@@ -442,6 +442,8 @@ template <> struct AreaMessages<AREA_OUTDOOR> {
         {positions::GatehouseSign, dialog::signs::gatehouse()},
         {positions::OldFoldPoster, dialog::vanishing_act::poster_faded()},
         {positions::FairGreenSign, dialog::vanishing_act::green_sign()},
+        {positions::MillStone, dialog::backward_burglar::millstone()},
+        {positions::MillWheel, dialog::backward_burglar::mill_wheel()},
         // The abbey: the board where the road comes in, and the buildings that serve the traveler.
         {positions::AbbeySign, dialog::signs::abbey()},
         {positions::GuestHouseSign, dialog::signs::guest_house()},
@@ -450,9 +452,7 @@ template <> struct AreaMessages<AREA_OUTDOOR> {
         {positions::InfirmarySign, dialog::signs::infirmary()},
         {positions::CarterDoor, dialog::signs::locked_door()},
         {positions::ChandlerDoor, dialog::signs::locked_door()},
-        {positions::GranaryDoor, dialog::signs::locked_door()},
         {positions::ShepherdDoor, dialog::signs::locked_door()},
-        {positions::WidowDoor, dialog::signs::locked_door()},
         {positions::BoatwrightDoor, dialog::signs::locked_door()},
         {positions::FerrymanDoor, dialog::signs::ferryman_closed()},
         {positions::UndertakerDoor, dialog::signs::locked_door()},
@@ -555,6 +555,9 @@ inline constexpr HouseLink HOUSE_LINKS[] = {
     {positions::BakerDoor, positions::BakerExit, positions::BakerRoomsRegion},
     {positions::ClockmakerDoor, positions::ClockmakerExit, positions::ClockmakerRoomsRegion},
     {positions::WeaverDoor, positions::WeaverExit, positions::WeaverRoomsRegion},
+    // Bess's house, and the ground floor of the granary (quests/backward_burglar.h).
+    {positions::WidowDoor, positions::WidowExit, positions::WidowRoomsRegion},
+    {positions::GranaryDoor, positions::GranaryExit, positions::GranaryRoomsRegion},
     // The keep at the center of Stonehaven, whose insides are a map of their own.
     {positions::KeepDoor, positions::KeepExit},
 };

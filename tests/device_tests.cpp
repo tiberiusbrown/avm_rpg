@@ -3770,6 +3770,9 @@ static void verify_duel(Device& d, fs::path const& out) {
     town.npcs.entering = 1;
     town.party.members[0].hp = 5;
     town.party.members[0].ap = 2;
+    // The Backward Burglar is told, so that Voss only talks of the duel.
+    for(uint16_t flag = FLAG_BURGLAR_STARTED; flag <= FLAG_BURGLAR_REPORTED; ++flag)
+        town.flags.set_flag((FLAG)flag);
     d.set_state(town);
     d.prepare_next = true;
     d.frame();
@@ -3890,7 +3893,7 @@ template <typename Done>
 static unsigned play_scene(Device& d, Done done, char const* what, fs::path const& captures = {}) {
     unsigned pages = 0, shots = 0;
     auto capture = [&] {
-        if(!captures.empty() && shots < 24)
+        if(!captures.empty() && shots < 40)
             d.capture(fs::path(captures.string() + "-" + std::to_string(100 + shots++) + ".pgm"));
     };
     for(unsigned polls = 0; !done(); ++polls) {
@@ -5940,6 +5943,250 @@ static void verify_beast_scenes(Device& d, fs::path const& out) {
     d.capture(out / "bertram-rewards.pgm");
 }
 
+// The Backward Burglar in town and on the road: the night at Voss's, the watch, the handcart and
+// its fight, tea, and the rounds. The native tests hold the quest's rules.
+static void verify_burglar_scenes(Device& d, fs::path const& out) {
+    using namespace positions;
+    SceneHandoffs handoffs(d, out);
+    auto ended = [&] { return !handoffs.pending() && d.prompt() == DIALOG_CLOSED; };
+    auto play = [&](char const* name) {
+        d.measure_frames();
+        require(play_scene(d, ended, name, out / "scenes" / name) >= 1, name);
+        report_frames(name, d);
+    };
+    // Every step of the story up to this flag.
+    auto tell = [&](FLAG last) {
+        Game g = d.state();
+        for(uint16_t flag = FLAG_BURGLAR_STARTED; flag <= last; ++flag)
+            g.flags.set_flag((FLAG)flag);
+        d.set_state(g);
+    };
+    auto look = [&](TilePos at, char const* name, DIRECTION facing = NORTH) {
+        place_player(d, at, facing);
+        d.advance(0, 4800000);
+        d.capture(out / (std::string(name) + ".pgm"));
+    };
+    auto below = [](TilePos at) { return TilePos{at.area, at.x, (uint8_t)(at.y + 1)}; };
+
+    Game story = d.state();
+    story.area = AREA_OUTDOOR;
+    story.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
+    for(FLAG flag : {FLAG_TROUBLE_REPORTED, FLAG_GIANT_DEFEATED, FLAG_VOSS_MET})
+        story.flags.set_flag(flag);
+    story.npcs = {};
+    d.set_state(story);
+
+    look(below(OsbertSquare), "osbert");
+    enter_house(d, VeteranDoor, AREA_STONEHAVEN_INTERIORS);
+    look(below(VossQuarters), "voss-boot");
+    d.tap(BTN_A);
+    play("burglar_visit");
+    require(d.state().get_flag(FLAG_BURGLAR_VISIT), "the visit was not told");
+    d.advance(0, 4800000);
+    d.capture(out / "voss-key.pgm");
+    d.tap(BTN_B); // The start of the quest.
+    d.advance(0, 4800000);
+    leave_house(d, VeteranExit);
+
+    tell(FLAG_BURGLAR_PLAN);
+    look({StakeoutSpot.area, StakeoutSpot.x + 3, StakeoutSpot.y + 1}, "watch-before", WEST);
+    summary("burglar_street_west", d, 32, BTN_LEFT);
+    place_player(d, StakeoutRegion.tile_at(3, 2), WEST);
+    play("burglar_watch");
+    d.advance(0, 4800000);
+    d.capture(out / "watch-after.pgm");
+    look({BessCart.area, BessCart.x + 4, BessCart.y}, "cart-before", WEST);
+    d.measure_frames();
+    place_player(d, HandcartRoadRegion.tile_at(4, 3), WEST);
+    play_scene(
+        d, [&] { return !handoffs.pending(); }, "the dinner did not end",
+        out / "scenes" / "burglar_dinner");
+    report_frames("burglar_dinner", d);
+    handoffs.fight_follows("the dinner did not lead into its fight with a single fade in");
+    handoffs.win_fight();
+    handoffs.scene_follows("burglar_cart", "the victory did not lead to the cart with one fade in",
+                           "the cart's scene did not end");
+    d.advance(0, 4800000);
+    d.capture(out / "cart-after.pgm");
+
+    enter_house(d, WidowDoor, AREA_STONEHAVEN_INTERIORS);
+    look(below(BessKitchen), "kitchen");
+    leave_house(d, WidowExit);
+    tell(FLAG_BURGLAR_LEDGER);
+    enter_house(d, GranaryDoor, AREA_STONEHAVEN_INTERIORS);
+    look(below(BessGranary), "granary");
+    look(below(GranaryTrapdoor), "granary-sack");
+    d.tap(BTN_A);
+    d.advance(0, 4800000);
+    d.capture(out / "granary-trapdoor.pgm");
+    leave_house(d, GranaryExit);
+
+    tell(FLAG_BURGLAR_OSBERT_CLEAR);
+    look(below(OsbertSquare), "rounds-before");
+    d.tap(BTN_A);
+    play("burglar_rounds");
+    require(d.state().get_flag(FLAG_BURGLAR_REPORTED), "the quest is not complete");
+    d.advance(0, 4800000);
+    d.capture(out / "rounds-after.pgm");
+}
+
+// The four stores with the whole party along: each lock's mover under way, the flood winter, and
+// Osbert in the last room.
+static void verify_store_scenes(Device& d, fs::path const& out) {
+    using namespace positions;
+    SceneHandoffs handoffs(d, out);
+    auto ended = [&] { return !handoffs.pending() && d.prompt() == DIALOG_CLOSED; };
+    auto tell = [&](FLAG last) {
+        Game g = d.state();
+        for(uint16_t flag = FLAG_BURGLAR_STARTED; flag <= last; ++flag)
+            g.flags.set_flag((FLAG)flag);
+        d.set_state(g);
+    };
+    auto look = [&](TilePos at, char const* name, DIRECTION facing = NORTH) {
+        place_player(d, at, facing);
+        d.advance(0, 4800000);
+        d.capture(out / (std::string(name) + ".pgm"));
+    };
+    auto enter = [&](TilePos door, uint8_t area, bool press) {
+        place_player(d, {door.area, door.x, (uint8_t)(door.y + 1)}, NORTH);
+        d.advance(0, 1600000);
+        if(press)
+            d.tap(BTN_A);
+        for(unsigned i = 0; i <= 2 * TILE && d.state().area != area; ++i)
+            d.frame(press ? 0 : BTN_UP);
+        require(d.state().area == area, "a store did not let the traveler in");
+        d.advance(0, 4800000);
+    };
+    // What a lock does by itself, in pictures.
+    auto watch = [&](char const* name, unsigned shots) {
+        d.measure_frames();
+        d.tap(BTN_A);
+        for(unsigned i = 0; i < shots; ++i) {
+            d.advance(0, 4800000);
+            d.capture(out / (std::string(name) + "-" + std::to_string(i) + ".pgm"));
+        }
+        report_frames(name, d);
+    };
+
+    Game story = d.state();
+    story.area = AREA_OUTDOOR;
+    story.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
+    for(FLAG flag : {FLAG_TROUBLE_REPORTED, FLAG_GIANT_DEFEATED, FLAG_VOSS_MET})
+        story.flags.set_flag(flag);
+    story.npcs = {};
+    d.set_state(story);
+    tell(FLAG_BURGLAR_KEY);
+    add_companions(d);
+
+    look({MillHatch.area, MillHatch.x, (uint8_t)(MillHatch.y + 1)}, "mill-outside");
+    enter(MillHatch, AREA_MILL_CELLAR, true);
+    d.capture(out / "mill-entry.pgm");
+    look(MillBoardRegion.tile_at(4, 6), "mill-lesson", SOUTH);
+    summary("burglar_mill_south", d, 24, BTN_DOWN);
+    d.advance(0, 4800000);
+    d.capture(out / "mill-lesson-down.pgm");
+    look(MillBoardRegion.tile_at(4, 3), "mill-board");
+    summary("burglar_mill_east", d, 32, BTN_RIGHT);
+
+    // The way on opens the lock, and the rat at the sack beyond it comes for the traveler. The
+    // arrow leads to the writing on the wall all along, and then out.
+    Game tracked = d.state();
+    tracked.selected_quest = QUEST_BACKWARD_BURGLAR;
+    d.set_state(tracked);
+    place_player(d, MillBoardRegion.tile_at(5, 1), NORTH);
+    d.advance(0, 1600000);
+    d.measure_frames();
+    for(unsigned i = 0; i < 4 * TILE && !d.state().get_flag(FLAG_BURGLAR_MILL_OPEN); ++i)
+        d.frame(BTN_UP);
+    require(d.state().get_flag(FLAG_BURGLAR_MILL_OPEN), "the way on did not open the mill's lock");
+    report_frames("burglar_mill_opens", d);
+    d.capture(out / "mill-open.pgm");
+    d.measure_frames();
+    for(unsigned i = 0; i < 2 * TILE; ++i)
+        d.frame(BTN_UP);
+    d.capture(out / "mill-rat.pgm");
+    for(unsigned i = 0; i < TILE; ++i)
+        d.frame(BTN_RIGHT);
+    report_frames("burglar_mill_chased", d);
+    d.capture(out / "mill-chase.pgm");
+    for(unsigned i = 0; i < 400 && !d.battle_address(); ++i)
+        d.advance(0, 320000);
+    require(d.battle_address(), "the rats of the mill did not fight");
+    for(unsigned i = 0; i < 600 && d.battle_phase() != BATTLE_QA_FORMATION; ++i)
+        d.advance(0, 320000);
+    d.accept_formation();
+    handoffs.win_fight();
+    d.tap(BTN_A);
+    d.advance(0, 32000000);
+    require(!d.battle_address() && d.state().get_flag(FLAG_BURGLAR_MILL_CLEAR),
+            "the fight in the mill did not end");
+    d.capture(out / "mill-clear.pgm");
+    look({MillTally.area, MillTally.x, (uint8_t)(MillTally.y + 1)}, "mill-tally");
+    d.tap(BTN_A);
+    read_dialog(d);
+    require(d.state().get_flag(FLAG_BURGLAR_TALLY), "the writing on the wall was not read");
+    look({MillNest.area, MillNest.x, (uint8_t)(MillNest.y + 1)}, "mill-way-out", SOUTH);
+    look(MillBoardRegion.tile_at(4, 7), "mill-way-out-near", SOUTH);
+    leave_house(d, MillCellarExit);
+
+    look({LakeStoreDoor.area, LakeStoreDoor.x, (uint8_t)(LakeStoreDoor.y + 1)}, "lake-outside");
+    enter(LakeStoreDoor, AREA_LAKE_STORE, true);
+    d.capture(out / "lake-entry.pgm");
+    place_player(d, LakeBoardRegion.tile_at(1, 6), NORTH);
+    watch("burglar_lake_raft", 4);
+    summary("burglar_lake_north", d, 32, BTN_UP);
+    d.advance(0, 4800000);
+    d.capture(out / "lake-plate.pgm");
+    leave_house(d, LakeStoreExit);
+
+    tell(FLAG_BURGLAR_KITCHEN);
+    look({QuarryStoreDoor.area, QuarryStoreDoor.x, (uint8_t)(QuarryStoreDoor.y + 1)},
+         "quarry-outside");
+    enter(QuarryStoreDoor, AREA_QUARRY_STORE, true);
+    d.capture(out / "quarry-entry.pgm");
+    look(QuarryBoardRegion.tile_at(0, 3), "quarry-cart", EAST);
+    watch("burglar_quarry_cart", 5);
+    tell(FLAG_BURGLAR_QUARRY_CLEAR);
+    look({QuarryLedger.area, QuarryLedger.x, (uint8_t)(QuarryLedger.y + 1)}, "quarry-ledger");
+    d.tap(BTN_A);
+    d.measure_frames();
+    require(play_scene(d, ended, "the flood", out / "scenes" / "burglar_flood") >= 1, "the flood");
+    report_frames("burglar_flood", d);
+    d.advance(0, 4800000);
+    d.capture(out / "quarry-after.pgm");
+    leave_house(d, QuarryStoreExit);
+
+    tell(FLAG_BURGLAR_SACK);
+    enter_house(d, GranaryDoor, AREA_STONEHAVEN_INTERIORS);
+    enter(GranaryTrapdoor, AREA_GRANARY_VAULT, false);
+    d.capture(out / "vault-entry.pgm");
+    place_player(d, GranaryBoardRegion.tile_at(2, 3), NORTH);
+    d.advance(0, 4800000);
+    d.capture(out / "granary-cord.pgm");
+    read_dialog(d);
+    watch("burglar_granary_bess", 8);
+    tell(FLAG_BURGLAR_GRANARY_FIRST);
+    look(VaultBoardRegion.tile_at(4, 3), "vault-cord");
+    watch("burglar_vault_bess", 8);
+    look(VaultBoardRegion.tile_at(6, 6), "vault-board");
+    summary("burglar_vault_east", d, 32, BTN_RIGHT);
+
+    tell(FLAG_BURGLAR_GRANARY_OPEN);
+    d.measure_frames();
+    place_player(d, {VaultStage.area, VaultStage.x + 1, VaultStage.y + 1}, NORTH);
+    play_scene(
+        d, [&] { return !handoffs.pending(); }, "Osbert did not finish counting",
+        out / "scenes" / "burglar_paid");
+    report_frames("burglar_paid", d);
+    handoffs.fight_follows("the count did not lead into the fight with a single fade in");
+    d.capture(out / "osbert-fight.pgm");
+    handoffs.win_fight();
+    handoffs.scene_follows("burglar_caught", "the victory did not lead to the end with one fade in",
+                           "the last room's scene did not end");
+    d.advance(0, 4800000);
+    d.capture(out / "vault-after.pgm");
+}
+
 // Isolde, from the question in her room to the carriers' hall, in the real guest: the offer and the
 // announcement, the follower in the street, and her exchange with Dunn. The traveler is level 7, so
 // that the first-hire rule has something to do.
@@ -5989,6 +6236,8 @@ static void verify_isolde_scenes(Device& d, fs::path const& out) {
     // Bertram sews, so that he has no news of either.
     Game settled = d.state();
     for(uint16_t flag = FLAG_ROSE_STARTED; flag <= FLAG_BERTRAM_REPORTED; ++flag)
+        settled.flags.set_flag((FLAG)flag);
+    for(uint16_t flag = FLAG_BURGLAR_STARTED; flag <= FLAG_BURGLAR_REPORTED; ++flag)
         settled.flags.set_flag((FLAG)flag);
     d.set_state(settled);
     enter_house(d, positions::CarriersHallDoor, AREA_STONEHAVEN_INTERIORS);
@@ -6230,6 +6479,20 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_beast_scenes(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "burglar") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_burglar_scenes(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "stores") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_store_scenes(d, out);
         return 0;
     }
     if(std::string(argv[6]) == "gatehouse") {

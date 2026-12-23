@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="11" height="17" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="10">
+  <properties>
+    <property name="area_id" type="int" value="31" />
+    <property name="symbol" type="string" value="LAKE_STORE" />
+    <property name="spawn" type="string" value="LakeStoreSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/dungeon.tsx" />
+  <layer id="1" name="Ground" width="11" height="17">
+    <data encoding="csv">
+4,17,36,127,17,17,189,17,22,17,3,
+4,61,39,37,38,37,38,37,38,62,3,
+4,38,187,38,37,38,37,38,37,61,3,
+4,37,39,37,38,37,38,37,38,37,3,
+4,62,37,38,37,39,37,39,47,38,3,
+4,17,17,36,33,17,17,17,17,36,3,
+4,176,176,38,153,39,176,176,176,176,3,
+4,169,38,207,152,172,200,200,200,204,3,
+4,38,37,173,37,38,37,170,37,202,3,
+4,168,176,203,176,176,38,176,176,202,3,
+4,38,176,206,201,152,201,201,201,154,3,
+4,37,38,37,38,37,38,37,38,176,3,
+10,2,2,2,6,36,22,17,33,17,3,
+0,0,0,0,4,37,38,37,38,62,3,
+0,0,0,0,4,38,37,38,37,38,3,
+0,0,0,0,4,61,38,37,38,37,3,
+0,0,0,0,10,2,2,2,14,2,9
+</data>
+  </layer>
+  <objectgroup id="3" name="Companion Exclusions" color="#ff0000">
+    <object id="1" x="16" y="80" width="144" height="128" />
+  </objectgroup>
+  <objectgroup id="2" name="Logic" color="#0080ff">
+    <object id="2" name="LakeStoreExit" x="136" y="264">
+      <properties>
+        <property name="handler" value="take_passage" />
+      </properties>
+      <point />
+    </object>
+    <object id="3" name="LakeStoreSpawn" x="136" y="232">
+      <point />
+    </object>
+    <object id="4" name="LakeBoard" x="16" y="80" width="144" height="128">
+      <properties>
+        <property name="handler" value="lock_board" />
+      </properties>
+    </object>
+    <object id="5" name="LakeShelf" x="104" y="8">
+      <properties>
+        <property name="handler" value="burglar_shelf" />
+      </properties>
+      <point />
+    </object>
+    <object id="6" name="LakeTally" x="56" y="8">
+      <properties>
+        <property name="handler" value="burglar_tally" />
+      </properties>
+      <point />
+    </object>
+    <object id="7" name="LakeMitten" x="152" y="40">
+      <properties>
+        <property name="handler" value="burglar_mitten" />
+      </properties>
+      <point />
+    </object>
+    <object id="8" name="LakeSack" x="40" y="40">
+      <properties>
+        <property name="handler" value="burglar_sack" />
+      </properties>
+      <point />
+    </object>
+    <object id="9" name="LakeNest" x="40" y="24">
+      <point />
+    </object>
+  </objectgroup>
+</map>

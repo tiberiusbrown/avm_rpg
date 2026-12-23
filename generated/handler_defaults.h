@@ -8,24 +8,23 @@ inline constexpr TilePos GENERATED_TILE_1_70_0{1, 24, 72};
 inline constexpr TilePos GENERATED_TILE_1_76_0{1, 57, 51};
 inline constexpr TilePos GENERATED_TILE_1_77_0{1, 56, 52};
 inline constexpr TilePos GENERATED_TILE_1_78_0{1, 57, 52};
-inline constexpr TilePos GENERATED_TILE_1_79_0{1, 19, 68};
-inline constexpr TilePos GENERATED_TILE_1_80_0{1, 28, 69};
-inline constexpr TilePos GENERATED_TILE_1_81_0{1, 28, 71};
-inline constexpr TilePos GENERATED_TILE_1_82_0{1, 14, 73};
-inline constexpr TilePos GENERATED_TILE_1_83_0{1, 17, 73};
-inline constexpr TilePos GENERATED_TILE_1_84_0{1, 19, 73};
-inline constexpr TilePos GENERATED_TILE_1_85_0{1, 26, 73};
-inline constexpr TilePos GENERATED_TILE_1_86_0{1, 8, 76};
-inline constexpr TilePos GENERATED_TILE_1_87_0{1, 14, 76};
-inline constexpr TilePos GENERATED_TILE_1_167_0{1, 59, 72};
-inline constexpr TilePos GENERATED_TILE_1_168_0{1, 58, 73};
-inline constexpr TilePos GENERATED_TILE_1_169_0{1, 59, 73};
-inline constexpr TilePos GENERATED_TILE_1_171_0{1, 11, 77};
-inline constexpr TilePos GENERATED_TILE_1_172_0{1, 10, 78};
-inline constexpr TilePos GENERATED_TILE_1_173_0{1, 11, 78};
-inline constexpr TilePos GENERATED_TILE_1_175_0{1, 102, 61};
-inline constexpr TilePos GENERATED_TILE_1_176_0{1, 101, 62};
-inline constexpr TilePos GENERATED_TILE_1_177_0{1, 102, 62};
+inline constexpr TilePos GENERATED_TILE_1_79_0{1, 28, 69};
+inline constexpr TilePos GENERATED_TILE_1_80_0{1, 28, 71};
+inline constexpr TilePos GENERATED_TILE_1_81_0{1, 14, 73};
+inline constexpr TilePos GENERATED_TILE_1_82_0{1, 17, 73};
+inline constexpr TilePos GENERATED_TILE_1_83_0{1, 19, 73};
+inline constexpr TilePos GENERATED_TILE_1_84_0{1, 26, 73};
+inline constexpr TilePos GENERATED_TILE_1_85_0{1, 8, 76};
+inline constexpr TilePos GENERATED_TILE_1_86_0{1, 14, 76};
+inline constexpr TilePos GENERATED_TILE_1_166_0{1, 59, 72};
+inline constexpr TilePos GENERATED_TILE_1_167_0{1, 58, 73};
+inline constexpr TilePos GENERATED_TILE_1_168_0{1, 59, 73};
+inline constexpr TilePos GENERATED_TILE_1_170_0{1, 11, 77};
+inline constexpr TilePos GENERATED_TILE_1_171_0{1, 10, 78};
+inline constexpr TilePos GENERATED_TILE_1_172_0{1, 11, 78};
+inline constexpr TilePos GENERATED_TILE_1_174_0{1, 102, 61};
+inline constexpr TilePos GENERATED_TILE_1_175_0{1, 101, 62};
+inline constexpr TilePos GENERATED_TILE_1_176_0{1, 102, 62};
 }
 namespace handler_impl {
 struct EmptyHandler {};
@@ -72,11 +71,47 @@ EmptyHandler bertram_shore(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler bertram_thread(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler bess_door(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler black_knight_stand(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler bridge_deck(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler bridge_work(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_cart(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_cart_region(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_chest(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_door(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_drawings(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_key(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_ledger(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_mitten(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_parcels(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_sack(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_shelf(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_square_sack(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_stakeout(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_tally(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_tea(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_trapdoor(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler burglar_vault(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler camp_trail(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -150,6 +185,8 @@ EmptyHandler gate_stone(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler gatehouse_door(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler granary_door(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler guest_bed(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler guest_pillow(Tag<POS, STAGE>) { return {}; }
@@ -189,6 +226,8 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler lights_out_cave_entrance(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler lights_out_cave_plate(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler lock_board(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler malrec_bars(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -255,6 +294,8 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler oak_cut(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler open_chest(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler osbert_bars(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler pettifer_bars(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -526,6 +567,14 @@ void dispatch_bertram_thread() {
     bertram_thread(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_bess_door() {
+    return authored_handler<decltype(bess_door(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_bess_door() {
+    bess_door(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_black_knight_stand() {
     return authored_handler<decltype(black_knight_stand(Tag<POS, STAGE>{}))>;
 }
@@ -548,6 +597,142 @@ constexpr bool implemented_bridge_work() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_bridge_work() {
     bridge_work(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_cart() {
+    return authored_handler<decltype(burglar_cart(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_cart() {
+    burglar_cart(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_cart_region() {
+    return authored_handler<decltype(burglar_cart_region(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_cart_region() {
+    burglar_cart_region(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_chest() {
+    return authored_handler<decltype(burglar_chest(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_chest() {
+    burglar_chest(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_door() {
+    return authored_handler<decltype(burglar_door(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_door() {
+    burglar_door(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_drawings() {
+    return authored_handler<decltype(burglar_drawings(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_drawings() {
+    burglar_drawings(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_key() {
+    return authored_handler<decltype(burglar_key(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_key() {
+    burglar_key(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_ledger() {
+    return authored_handler<decltype(burglar_ledger(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_ledger() {
+    burglar_ledger(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_mitten() {
+    return authored_handler<decltype(burglar_mitten(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_mitten() {
+    burglar_mitten(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_parcels() {
+    return authored_handler<decltype(burglar_parcels(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_parcels() {
+    burglar_parcels(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_sack() {
+    return authored_handler<decltype(burglar_sack(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_sack() {
+    burglar_sack(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_shelf() {
+    return authored_handler<decltype(burglar_shelf(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_shelf() {
+    burglar_shelf(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_square_sack() {
+    return authored_handler<decltype(burglar_square_sack(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_square_sack() {
+    burglar_square_sack(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_stakeout() {
+    return authored_handler<decltype(burglar_stakeout(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_stakeout() {
+    burglar_stakeout(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_tally() {
+    return authored_handler<decltype(burglar_tally(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_tally() {
+    burglar_tally(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_tea() {
+    return authored_handler<decltype(burglar_tea(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_tea() {
+    burglar_tea(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_trapdoor() {
+    return authored_handler<decltype(burglar_trapdoor(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_trapdoor() {
+    burglar_trapdoor(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_burglar_vault() {
+    return authored_handler<decltype(burglar_vault(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_burglar_vault() {
+    burglar_vault(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_camp_trail() {
@@ -838,6 +1023,14 @@ void dispatch_gatehouse_door() {
     gatehouse_door(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_granary_door() {
+    return authored_handler<decltype(granary_door(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_granary_door() {
+    granary_door(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_guest_bed() {
     return authored_handler<decltype(guest_bed(Tag<POS, STAGE>{}))>;
 }
@@ -996,6 +1189,14 @@ constexpr bool implemented_lights_out_cave_plate() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_lights_out_cave_plate() {
     lights_out_cave_plate(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_lock_board() {
+    return authored_handler<decltype(lock_board(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_lock_board() {
+    lock_board(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_malrec_bars() {
@@ -1260,6 +1461,14 @@ constexpr bool implemented_open_chest() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_open_chest() {
     open_chest(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_osbert_bars() {
+    return authored_handler<decltype(osbert_bars(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_osbert_bars() {
+    osbert_bars(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_pettifer_bars() {
@@ -1822,6 +2031,9 @@ struct Handler {
     void bertram_thread() {
         handler_impl::dispatch_bertram_thread<POS, STAGE>();
     }
+    void bess_door() {
+        handler_impl::dispatch_bess_door<POS, STAGE>();
+    }
     void black_knight_stand() {
         handler_impl::dispatch_black_knight_stand<POS, STAGE>();
     }
@@ -1830,6 +2042,57 @@ struct Handler {
     }
     void bridge_work() {
         handler_impl::dispatch_bridge_work<POS, STAGE>();
+    }
+    void burglar_cart() {
+        handler_impl::dispatch_burglar_cart<POS, STAGE>();
+    }
+    void burglar_cart_region() {
+        handler_impl::dispatch_burglar_cart_region<POS, STAGE>();
+    }
+    void burglar_chest() {
+        handler_impl::dispatch_burglar_chest<POS, STAGE>();
+    }
+    void burglar_door() {
+        handler_impl::dispatch_burglar_door<POS, STAGE>();
+    }
+    void burglar_drawings() {
+        handler_impl::dispatch_burglar_drawings<POS, STAGE>();
+    }
+    void burglar_key() {
+        handler_impl::dispatch_burglar_key<POS, STAGE>();
+    }
+    void burglar_ledger() {
+        handler_impl::dispatch_burglar_ledger<POS, STAGE>();
+    }
+    void burglar_mitten() {
+        handler_impl::dispatch_burglar_mitten<POS, STAGE>();
+    }
+    void burglar_parcels() {
+        handler_impl::dispatch_burglar_parcels<POS, STAGE>();
+    }
+    void burglar_sack() {
+        handler_impl::dispatch_burglar_sack<POS, STAGE>();
+    }
+    void burglar_shelf() {
+        handler_impl::dispatch_burglar_shelf<POS, STAGE>();
+    }
+    void burglar_square_sack() {
+        handler_impl::dispatch_burglar_square_sack<POS, STAGE>();
+    }
+    void burglar_stakeout() {
+        handler_impl::dispatch_burglar_stakeout<POS, STAGE>();
+    }
+    void burglar_tally() {
+        handler_impl::dispatch_burglar_tally<POS, STAGE>();
+    }
+    void burglar_tea() {
+        handler_impl::dispatch_burglar_tea<POS, STAGE>();
+    }
+    void burglar_trapdoor() {
+        handler_impl::dispatch_burglar_trapdoor<POS, STAGE>();
+    }
+    void burglar_vault() {
+        handler_impl::dispatch_burglar_vault<POS, STAGE>();
     }
     void camp_trail() {
         handler_impl::dispatch_camp_trail<POS, STAGE>();
@@ -1939,6 +2202,9 @@ struct Handler {
     void gatehouse_door() {
         handler_impl::dispatch_gatehouse_door<POS, STAGE>();
     }
+    void granary_door() {
+        handler_impl::dispatch_granary_door<POS, STAGE>();
+    }
     void guest_bed() {
         handler_impl::dispatch_guest_bed<POS, STAGE>();
     }
@@ -1998,6 +2264,9 @@ struct Handler {
     }
     void lights_out_cave_plate() {
         handler_impl::dispatch_lights_out_cave_plate<POS, STAGE>();
+    }
+    void lock_board() {
+        handler_impl::dispatch_lock_board<POS, STAGE>();
     }
     void malrec_bars() {
         handler_impl::dispatch_malrec_bars<POS, STAGE>();
@@ -2097,6 +2366,9 @@ struct Handler {
     }
     void open_chest() {
         handler_impl::dispatch_open_chest<POS, STAGE>();
+    }
+    void osbert_bars() {
+        handler_impl::dispatch_osbert_bars<POS, STAGE>();
     }
     void pettifer_bars() {
         handler_impl::dispatch_pettifer_bars<POS, STAGE>();

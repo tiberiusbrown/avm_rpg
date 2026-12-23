@@ -112,5 +112,16 @@ bool cutscene_bertram_lunch();
 bool cutscene_bertram_verse();
 bool cutscene_bertram_story();
 bool cutscene_bertram_truth();
+// The Backward Burglar (quests/backward_burglar.h): the night visit to Voss; the watch that sees
+// nothing; the sack of meat at the handcart, and what Bess says after it; the strongroom in the
+// flood winter; Osbert paying for his burglar, and caught; and his rounds with a wheelbarrow.
+bool cutscene_burglar_visit();
+bool cutscene_burglar_watch();
+bool cutscene_burglar_dinner();
+bool cutscene_burglar_cart();
+bool cutscene_burglar_flood();
+bool cutscene_burglar_paid();
+bool cutscene_burglar_caught();
+bool cutscene_burglar_rounds();
 
 #endif

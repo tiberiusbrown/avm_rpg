@@ -96,11 +96,15 @@ enum NPC_ID : uint8_t {
     NPC_PETTIFER,
     // The hero whom nothing has beaten, and his sister (quests/unbeatable.h).
     NPC_BERTRAM,
-    NPC_LINNET
+    NPC_LINNET,
+    // The burglar who gives things back, and the treasurer who took them
+    // (quests/backward_burglar.h).
+    NPC_BESS,
+    NPC_OSBERT
 };
 // One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
-#define RPG_NPC_ID_LIMIT 74
+#define RPG_NPC_ID_LIMIT 76
 #endif
 inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 

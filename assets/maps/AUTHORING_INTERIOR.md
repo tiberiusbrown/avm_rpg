@@ -449,6 +449,18 @@ Drawn for the weaver's house in Stonehaven.
 | `0x84` | `WOOL_BASKET` | partly | A basket of wool. |
 | `0x85` | `SCARECROW` | partly | A scarecrow on a stool. The game shows `STOOL` in its place when Agnes is home. |
 
+## The burglar's pieces
+
+Drawn for Bess's kitchen, the granary, and Voss's rooms in Stonehaven.
+
+| Hex | Symbol | Passable | Meaning |
+| --- | --- | --- | --- |
+| `0x86` | `SHELF_PARCELS` | no | Shelves of parcels, each with a label. |
+| `0x87` | `LOCK_DRAWINGS` | no | Four drawings on the wall. |
+| `0x88` | `SHEAF_SACK` | no | A sack with a sheaf on it. |
+| `0x89` | `BRASS_KEY` | yes | A small key on the floor. The game shows it, so paint floor. |
+| `0x8A` | `WREN_TRAPDOOR` | yes | A trapdoor with a wren. The game shows it once the sack on it is aside. |
+
 ## Cave and dungeon tilesets
 
 [AUTHORING_CAVE.md](AUTHORING_CAVE.md) and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md)

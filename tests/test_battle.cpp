@@ -250,6 +250,8 @@ static OracleType oracle_type(uint8_t type) {
             return {2, 2, 4, 3, 3, false, false, BATTLE_MOVEMENT_VAULT};
         case ENEMY_SHOWMAN:
             return {1, 2, 4, 3, 3, false};
+        case ENEMY_OSBERT:
+            return {1, 1, 1, 2, 2, false};
         case ENEMY_VETERAN:
         case ENEMY_GARGOYLE:
         case ENEMY_DREAD_GARGOYLE:
@@ -384,9 +386,9 @@ static void unit_definitions() {
         CHECK((type.effect == BATTLE_EFFECT_KNOCKBACK) == rules.knockback);
         CHECK((type.geometry == BATTLE_ATTACK_DIAGONAL) == rules.diagonal);
         CHECK(info.sprite_row < ACTOR_ROW_COUNT);
-        // The veteran and the showman are people. The veteran shares the artwork of the fixtures'
-        // human rows, and the showman has his own.
-        if(t < ENEMY_COUNT && art(t) != ENEMY_VETERAN && t != ENEMY_SHOWMAN)
+        // The veteran, the showman, and the treasurer are people. The veteran shares the artwork of
+        // the fixtures' human rows, and the other two have their own.
+        if(t < ENEMY_COUNT && art(t) != ENEMY_VETERAN && t != ENEMY_SHOWMAN && t != ENEMY_OSBERT)
             creature_rows |= uint64_t(1) << info.sprite_row;
         // Two enemies share a sprite row exactly when they share artwork.
         for(uint8_t u = 0; u < t; ++u)
@@ -5440,8 +5442,8 @@ static void showman_trades() {
     CHECK(beside.units[1].cell == cell(2, 1) && beside.units[2].cell == cell(4, 1));
 }
 
-static void poachers_cloak() {
-    trial_party(SLOT_ARMOR, ITEM_POACHERS_CLOAK);
+static void burglars_cloak() {
+    trial_party(SLOT_ARMOR, ITEM_BURGLARS_CLOAK);
     // The grove's party side is its three western columns.
     auto const start = board(BATTLE_PARTY, {{1, 1, WEARER, BATTLE_PARTY, 8},
                                             {0, 0, MATE, BATTLE_PARTY, 9},
@@ -5468,11 +5470,47 @@ static void poachers_cloak() {
     CHECK(state.units[1].cell == cell(2, 0));
 }
 
+// An ambush sets its enemies out on any open cells that no hero holds, the party's side included.
+// The same encounter without it keeps them on their own side.
+static void ambush() {
+    trial_party(SLOT_ARMOR, ITEM_HEROS_COAT);
+    constexpr auto AROUND =
+        battle_ambush(BATTLEFIELDS_DUNGEON, ENEMY_OSBERT, ENEMY_GIANT_RAT, ENEMY_GIANT_RAT);
+    constexpr auto OPPOSITE =
+        battle_encounter(BATTLEFIELDS_DUNGEON, ENEMY_OSBERT, ENEMY_GIANT_RAT, ENEMY_GIANT_RAT);
+    static_assert(AROUND.ambush && !OPPOSITE.ambush);
+    unsigned behind = 0;
+    for(unsigned game_index = 0; game_index < 400; ++game_index) {
+        for(auto const* encounter : {&AROUND, &OPPOSITE}) {
+            BattleState state;
+            battle_begin(state, encounter);
+            CHECK(!state.ended && state.unit_count == game.party.count + 3);
+            auto const& field = BATTLEFIELDS[state.field];
+            uint32_t taken = 0;
+            for(uint8_t i = 0; i < state.unit_count; ++i) {
+                auto const& unit = state.units[i];
+                CHECK(unit.cell < BATTLE_CELLS && !battle_blocked(state.field, unit.cell));
+                CHECK(!(taken >> unit.cell & 1));
+                taken |= uint32_t(1) << unit.cell;
+                uint8_t const x = battle_column(unit.cell), y = battle_row(unit.cell);
+                if(unit.team == BATTLE_PARTY)
+                    CHECK(field.party_area.contains(x, y));
+                else if(encounter == &OPPOSITE)
+                    CHECK(field.enemy_area.contains(x, y));
+                else
+                    behind += field.party_area.contains(x, y);
+            }
+        }
+    }
+    CHECK(behind > 100);
+}
+
 int main() {
+    ambush();
     heros_coat();
     showmans_hat();
     showman_trades();
-    poachers_cloak();
+    burglars_cloak();
     dragon_battle();
     malrec_summons();
     king_slime();

@@ -17,7 +17,7 @@ Keep the current main quest rewards and entry conditions while adding content. T
 - [All 52 equipment placements](#5-where-every-remaining-implemented-item-belongs) and [four companions](#6-companions-who-change-how-the-party-plays)
 - [Small finds and rewards](#7-small-finds-and-rewards), [battle results](#8-what-the-combat-experiments-show), and [specialty shops and boosts above maximum](#9-shops-supplies-and-bonuses-above-maximum)
 - [Release and playtest plan](#10-deliver-and-balance-the-same-content-together) and [implementation constraints](#11-implementation-constraints-and-verification)
-- Outlines for two long quests, not built: [The Backward Burglar](#12-long-quest-outline-the-backward-burglar) and [The Unbeatable Sir Bertram](#13-long-quest-outline-the-unbeatable-sir-bertram), and [how to build them](#14-building-the-two-long-quests)
+- Outlines for two long quests, both built since: [The Backward Burglar](#12-long-quest-outline-the-backward-burglar) and [The Unbeatable Sir Bertram](#13-long-quest-outline-the-unbeatable-sir-bertram), and [how to build them](#14-building-the-two-long-quests)
 
 ## Prioritized implementation order
 
@@ -533,7 +533,7 @@ Once A3 is playable, take Hale's request down the lift, win the fight, and ride 
 
 ## 12. Long quest outline: The Backward Burglar
 
-**Status:** proposal, not built. **Reward:** the Poacher's Cloak, renamed the **Burglar's Cloak**, with 40 XP per party member and 60 G. **Size:** five puzzles, five fights, and seven scenes, about as long as [The Vanishing Act](game_logic.md#229-quest_vanishing_act--the-vanishing-act). Full spoilers follow.
+**Status:** built ([game logic §2.31](game_logic.md)). What differs from this outline is listed at its end. **Reward:** the Poacher's Cloak, renamed the **Burglar's Cloak**, with 40 XP per party member and 60 G. **Size:** five puzzles, five fights, and seven scenes, about as long as [The Vanishing Act](game_logic.md#229-quest_vanishing_act--the-vanishing-act). Full spoilers follow.
 
 > Somebody is breaking into houses in Stonehaven. Nothing is ever missing in the morning. There is always something *extra*.
 
@@ -692,6 +692,18 @@ Osbert has no preset yet, so fight 5 was measured with a Brute in his place, sta
 - **State:** about 12 story flags and 5 defeat bits. The locks fit in the 64 bits that every room already has.
 - **Map moves:** the wild mushrooms at (52, 90) and the wolves at (70, 83) shift aside.
 - **Debug starts:** the boot, each store, the stakeout, the handcart, each granary room, and Osbert.
+
+### What was built differently
+
+- **The locks** are shorter than the targets: the fewest actions are 8 in the mill, 8 at the lake, 9 in the quarry, and 7 and 11 under the granary. The mill's lesson and its first lock are one room.
+- **The lake** has a raft that drifts around a moat until a raised pin stops it. Alden rides it. The sluice and the barrel would have put a lever and the plate that it works on different screens.
+- **A door for each store.** The brass key opens the mill and the lake, and Bess has the quarry's key, because it is the one that she never opened. That keeps the order of the story without a gate that nobody in the world explains.
+- **Tally boards** on the back wall of each store count them, "Store 1 of 4, the mill. Next, the lake," in Osbert's tidy hand, with a note about feeding whatever lives there.
+- **The watch** is in the west street, outside Bess's own door, and not in the market street.
+- **The flood winter** ends in the square, with two men who have no spears walking down the street behind the crowd.
+- **The rounds and the list** are one scene, and it shows what the cloak does: Alden puts it on, and is somewhere else.
+- **Osbert** has 16 HP and attacks from the side. His ambush is harder than the outline's stand-in, and the fight is still won 74 times in 100 alone at level 6.
+- **The Old Garrison's notice** stands on the Town Hall's table. Not every neighbor has a returned thing on show.
 
 ## 13. Long quest outline: The Unbeatable Sir Bertram
 
@@ -863,6 +875,8 @@ Bertram's blow is in a scene, not in the battle. That works with a full party, a
 **Order.** Build The Unbeatable Sir Bertram first. It needs no change to the battle rules, and it is the smaller of the two. The Backward Burglar follows, with enemies that can start anywhere.
 
 **Steps for each quest.** Build and prove the puzzle mechanism on its own debug start, then the maps, then the fights, then the scenes and words, and then the ways to start and the changes afterward. Play the first dungeon before building the rest.
+
+**Both are built.** Bertram came first and the burglar second, as proposed. The rest of this section is the plan as it was.
 
 **Checked for this outline:** both items' rules in the code, the ground at every outdoor site (each named spot is open ground that can be reached, apart from the hidden doors to be cut), and the win rates above.
 

@@ -146,3 +146,7 @@ template <> struct NpcPolicy<NPC_PETTIFER> : AtOneOf<NO_LOCATION> {};
 template <> struct NpcPolicy<NPC_BERTRAM> : AtOneOf<NO_LOCATION> {};
 
 template <> struct NpcPolicy<NPC_LINNET> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_BESS> : AtOneOf<NO_LOCATION> {};
+
+template <> struct NpcPolicy<NPC_OSBERT> : AtOneOf<NO_LOCATION> {};

@@ -291,6 +291,7 @@ enum ENEMY_ID : uint8_t {
     ENEMY_WRAITH,         // Ghost
     ENEMY_SEER,           // Floating Eye
     ENEMY_SHOWMAN,        // Pettifer, who trades places with his creatures when he is hit.
+    ENEMY_OSBERT,         // The treasurer, whose cloak puts him and his rats all around the party.
     ENEMY_COUNT
 };
 
@@ -403,11 +404,11 @@ inline bool battle_heros_coat_ready(BattleUnit const& unit) {
                equipment_encode(ITEM_HEROS_COAT);
 }
 
-// Whether a unit wears the Poacher's Cloak, and so may start a battle on any open cell.
+// Whether a unit wears the Burglar's Cloak, and so may start a battle on any open cell.
 inline bool battle_starts_anywhere(BattleUnit const& unit) {
     return (unit.id & BATTLE_PARTY_SOURCE) &&
            game.party.members[unit.id & ~BATTLE_PARTY_SOURCE].equipment[SLOT_ARMOR] ==
-               equipment_encode(ITEM_POACHERS_CLOAK);
+               equipment_encode(ITEM_BURGLARS_CLOAK);
 }
 
 inline uint8_t battle_movement_rank(BattleUnit const& unit) {
@@ -435,6 +436,8 @@ struct BattleEncounter {
     // party and ends the same way, except that nobody's health changes: the party is as it was
     // when the bout began, with the AP that it had.
     uint8_t duel = BATTLE_FOUGHT;
+    // The enemies start on any open cells around the party, and not on their own side.
+    bool ambush = false;
 };
 
 template <typename... Enemies>
@@ -446,6 +449,14 @@ constexpr BattleEncounter battle_encounter(BattlefieldSelection fields, Enemies.
 template <typename... Enemies>
 constexpr BattleEncounter battle_encounter(ENEMY_ID first, Enemies... enemies) {
     return battle_encounter(BATTLEFIELDS_WORLD, first, enemies...);
+}
+
+// An encounter whose enemies start all around the party.
+template <typename... Enemies>
+constexpr BattleEncounter battle_ambush(BattlefieldSelection fields, Enemies... enemies) {
+    auto ambush = battle_encounter(fields, enemies...);
+    ambush.ambush = true;
+    return ambush;
 }
 
 constexpr BattleEncounter battle_duel(BattlefieldSelection fields, ENEMY_ID opponent) {
@@ -554,7 +565,7 @@ bool battle_encounter_valid(BattleEncounter const PROGMEM* encounter);
 void battle_begin(BattleState& state, BattleEncounter const PROGMEM* encounter);
 
 // Before the first turn, a party unit may be put on an open cell of its side's deployment
-// rectangle, or on any open cell with the Poacher's Cloak. An ally there trades places with it, and
+// rectangle, or on any open cell with the Burglar's Cloak. An ally there trades places with it, and
 // must be able to stand where it stood. An enemy's cell is never open.
 bool battle_deploy_legal(BattleState const& state, uint8_t unit_index, uint8_t cell);
 // Makes a legal placement. An illegal one does nothing.

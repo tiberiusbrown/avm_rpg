@@ -298,12 +298,20 @@ static CUTSCENE play_due_scene() {
     return scene;
 }
 
-// The Vanishing Act and The Unbeatable Sir Bertram are told to their ends, so that nobody has a
-// rumor of either for the traveler.
+// The Vanishing Act, The Unbeatable Sir Bertram, and The Backward Burglar are told to their ends,
+// so that nobody has a rumor of any of them for the traveler.
 static void rumors_over() {
     static_assert(FLAG_BERTRAM_STARTED == FLAG_ROSE_REPORTED + 1);
     for(uint16_t flag = FLAG_ROSE_STARTED; flag <= FLAG_BERTRAM_REPORTED; ++flag)
         game.set_flag((FLAG)flag);
+    for(uint16_t flag = FLAG_BURGLAR_STARTED; flag <= FLAG_BURGLAR_REPORTED; ++flag)
+        game.set_flag((FLAG)flag);
+}
+
+// Before anybody has heard of the burglar.
+static void burglar_unheard() {
+    for(uint16_t flag = FLAG_BURGLAR_STARTED; flag <= FLAG_BURGLAR_REPORTED; ++flag)
+        game.clear_flag((FLAG)flag);
 }
 
 static void look_at(TilePos place);
@@ -746,7 +754,8 @@ static void own_marker() {
 
 // Activating a door enters its house, and walking onto the exit returns to the door. Garrick's
 // door opens once Garrick is home, the carriers' hall once the trader has been heard, the gatehouse
-// and the baker's door once the giant is beaten, and the clockmaker's once the hour has stopped.
+// and the baker's door once the giant is beaten, the clockmaker's once the hour has stopped,
+// and Bess's house and the granary in the course of The Backward Burglar.
 static void houses() {
     settled_game();
     game.set_flag(FLAG_WATCHMAN_REPORTED);
@@ -755,6 +764,8 @@ static void houses() {
     game.set_flag(FLAG_HOUR_STARTED);
     game.set_flag(FLAG_ROSE_STARTED);
     game.set_flag(FLAG_ROSE_HOUSE);
+    game.set_flag(FLAG_BURGLAR_ROAD_CLEAR);
+    game.set_flag(FLAG_BURGLAR_LEDGER);
     for(auto const& link : handler_impl::HOUSE_LINKS) {
         stand({link.door.area, link.door.x, (uint8_t)(link.door.y + 1)}, NORTH);
         frame();
@@ -4191,7 +4202,7 @@ static void item_trial_starts() {
     Trial const TRIALS[] = {
         {DEBUG_START_HEROS_COAT, SLOT_ARMOR, ITEM_HEROS_COAT},
         {DEBUG_START_SHOWMANS_HAT, SLOT_RELIC, ITEM_SHOWMANS_HAT},
-        {DEBUG_START_POACHERS_CLOAK, SLOT_ARMOR, ITEM_POACHERS_CLOAK},
+        {DEBUG_START_BURGLARS_CLOAK, SLOT_ARMOR, ITEM_BURGLARS_CLOAK},
     };
     for(Trial const& trial : TRIALS) {
         story_stub_reset(BATTLE_VICTORY);
@@ -4511,7 +4522,7 @@ static void vanishing_act() {
 // A quest that points at a spot indoors points at the way there from outdoors as well, whatever
 // point of the story each start sets out.
 static void markers_lead_indoors() {
-    for(unsigned i = 1; i <= DEBUG_START_POACHERS_CLOAK; ++i) {
+    for(unsigned i = 1; i <= DEBUG_START_BURGLARS_CLOAK; ++i) {
         story_stub_reset(BATTLE_VICTORY);
         game_new();
         debug_start((DEBUG_START_POINT)i);
@@ -4743,6 +4754,296 @@ static void unbeatable() {
     CHECK(line_count == 5 && said(4, NPC_NONE, words::ballad_last()));
     look_at(BertramBasket);
     CHECK(line_count == 1 && said(0, NPC_NONE, words::basket_after()));
+}
+
+// The Backward Burglar: many ways to hear of the visit to Voss, two stores in either order, a watch
+// that lets the burglar walk by twice, tea with her, and the last store with its owner behind the
+// traveler.
+static void backward_burglar() {
+    using namespace positions;
+    namespace words = dialog::backward_burglar;
+    static_assert(enemy_defeated_flag_at(BURGLAR_MILL_SPAWN) == FLAG_BURGLAR_MILL_CLEAR &&
+                  enemy_defeated_flag_at(BURGLAR_LAKE_SPAWN) == FLAG_BURGLAR_LAKE_CLEAR &&
+                  enemy_defeated_flag_at(BURGLAR_ROAD_SPAWN) == FLAG_BURGLAR_ROAD_CLEAR &&
+                  enemy_defeated_flag_at(BURGLAR_QUARRY_SPAWN) == FLAG_BURGLAR_QUARRY_CLEAR &&
+                  enemy_defeated_flag_at(BURGLAR_OSBERT_SPAWN) == FLAG_BURGLAR_OSBERT_CLEAR);
+    TilePos marker{};
+    auto marked = [&](TilePos place) {
+        return quest_map_marker(place.area, marker) && marker == place;
+    };
+
+    // Each way to hear of him leads to Voss. Greta complains about her mop first.
+    struct Rumor {
+        NPC_ID id;
+        void (*beat)();
+    };
+
+    static constexpr Rumor RUMORS[] = {
+        {NPC_GRETA, words::greta}, {NPC_PELL, words::pell}, {NPC_LOWEN, words::lowen}};
+    for(Rumor const& rumor : RUMORS) {
+        begin_start(DEBUG_START_BURGLAR_BOOT, AREA_STONEHAVEN_INTERIORS);
+        game.clear_flag(FLAG_VOSS_MET);
+        if(rumor.id == NPC_GRETA) {
+            burglar_rumor(rumor.id);
+            CHECK(!line_count && quest_status(QUEST_BACKWARD_BURGLAR) == QUEST_NOT_STARTED);
+            game.set_flag(FLAG_BERTRAM_STARTED);
+        }
+        burglar_rumor(rumor.id);
+        CHECK(spoke(rumor.beat));
+        take_notices();
+        CHECK(last_started == QUEST_BACKWARD_BURGLAR && save_valid());
+        CHECK(marked(BurglarKey) && marked(VeteranDoor));
+        line_count = 0;
+        burglar_rumor(NPC_PELL);
+        CHECK(!line_count);
+    }
+    begin_start(DEBUG_START_BURGLAR_BOOT, AREA_STONEHAVEN_INTERIORS);
+    stand(beside(OsbertSquare, 0, 1), NORTH);
+    frame();
+    talk(NPC_OSBERT);
+    CHECK(spoke(words::osbert_ask) && game.get_flag(FLAG_BURGLAR_HEARD));
+    talk(NPC_OSBERT);
+    CHECK(spoke(words::osbert_waiting));
+
+    // A store's door, found first, sends the traveler to Osbert, and neither it nor the houses in
+    // town open.
+    for(TilePos door : {TilePos{MillHatch}, TilePos{LakeStoreDoor}, TilePos{QuarryStoreDoor}}) {
+        begin_start(DEBUG_START_BURGLAR_BOOT, AREA_STONEHAVEN_INTERIORS);
+        look_at(door);
+        CHECK(line_count == 1 && said(0, NPC_NONE, words::door_shut()) &&
+              game.area == AREA_OUTDOOR);
+        take_notices();
+        CHECK(last_started == QUEST_BACKWARD_BURGLAR && marked(OsbertSquare));
+        look_at(WidowDoor);
+        CHECK(line_count == 1 && said(0, NPC_NONE, words::door_nobody()));
+        look_at(GranaryDoor);
+        CHECK(line_count == 1 && said(0, NPC_NONE, words::door_granary()));
+    }
+
+    // Voss has met the traveler, and shows the boot with nobody asked. The key lies on his floor.
+    begin_start(DEBUG_START_BURGLAR_BOOT, AREA_STONEHAVEN_INTERIORS);
+    talk(NPC_VOSS);
+    CHECK(spoke(words::voss_boot));
+    CHECK(play_due_scene() == CUTSCENE_BURGLAR_VISIT && story_cutscene_due() == CUTSCENE_NONE);
+    take_notices();
+    CHECK(last_started == QUEST_BACKWARD_BURGLAR && marked(BurglarKey) && save_valid());
+    CHECK(quest_summary(QUEST_BACKWARD_BURGLAR) == words::summary_key());
+    stand(beside(BurglarKey, 0, 0), NORTH);
+    frame();
+    CHECK(cached_tile(BurglarKey) != HOUSE_TILE_BRASS_KEY || game.get_flag(FLAG_BURGLAR_KEY));
+    CHECK(game.get_flag(FLAG_BURGLAR_KEY) && marked(MillHatch));
+
+    // The journal keeps to what he has been shown. Lowen's bell is in it once Lowen has told of it,
+    // and the lake once the bell, the mill's tally, or its own door has.
+    auto journal = [](char const PROGMEM* summary, char const PROGMEM* objective) {
+        return quest_summary(QUEST_BACKWARD_BURGLAR) == summary &&
+               quest_objective(QUEST_BACKWARD_BURGLAR) == objective && save_valid();
+    };
+    CHECK(journal(words::summary_stores(), words::objective_mill()));
+    burglar_rumor(NPC_LOWEN);
+    CHECK(journal(words::summary_both(), words::objective_mill()));
+    game.set_flag(FLAG_BURGLAR_MILL_OPEN);
+    CHECK(journal(words::summary_tally(), words::objective_tally()) && marked(MillHatch) &&
+          marked(MillTally));
+    // The fight says nothing of the store, and the writing on its wall does.
+    game.set_flag(FLAG_BURGLAR_MILL_CLEAR);
+    CHECK(journal(words::summary_tally(), words::objective_tally()) && marked(MillTally));
+    look_at(MillTally);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::tally_mill()));
+    CHECK(journal(words::summary_lake(), words::objective_lake()) && marked(LakeStoreDoor));
+    // The arrow leads out of the mill's store on the way to the next.
+    CHECK(quest_exploration_marker(marker) && marker == MillCellarExit);
+    game.set_flag(FLAG_BURGLAR_LAKE_OPEN);
+    CHECK(journal(words::summary_lake(), words::objective_lake_tally()) && marked(LakeTally));
+    game.set_flag(FLAG_BURGLAR_LAKE_TALLY);
+    game.clear_flag(FLAG_BURGLAR_TALLY);
+    game.clear_flag(FLAG_BURGLAR_MILL_CLEAR);
+    game.clear_flag(FLAG_BURGLAR_MILL_OPEN);
+    CHECK(journal(words::summary_mill(), words::objective_mill()));
+
+    // With him along, the scene plays as they come in.
+    begin_start(DEBUG_START_BURGLAR_BOOT, AREA_STONEHAVEN_INTERIORS);
+    game.set_flag(enemy_defeated_flag_at(VOSS_DUEL_SPAWN));
+    CHECK(party_recruit(NPC_VOSS));
+    stand(beside(VossQuarters, 0, 1), NORTH);
+    frame();
+    CHECK(play_due_scene() == CUTSCENE_BURGLAR_VISIT);
+
+    // The lake before the mill, and Bess at both. The brass key does not turn at the quarry.
+    begin_start(DEBUG_START_BURGLAR_MILL, AREA_MILL_CELLAR);
+    look_at(QuarryStoreDoor);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::door_quarry_key()));
+
+    // What eats in a store goes for the traveler who comes in, and catches one who stands still.
+    struct Store {
+        TilePos door, goal, tally;
+        FLAG open, clear, read;
+        uint8_t spawn, area;
+        BattleEncounter const* battle;
+    };
+
+    auto goal = [](TileRegion region, uint8_t board) {
+        uint8_t const cell = lock_board::BOARDS[board].goal;
+        return region.tile_at(cell & 15, cell >> 4);
+    };
+    Store const STORES[] = {
+        {LakeStoreDoor, goal(LakeBoardRegion, lock_board::BOARD_LAKE), LakeTally,
+         FLAG_BURGLAR_LAKE_OPEN, FLAG_BURGLAR_LAKE_CLEAR, FLAG_BURGLAR_LAKE_TALLY,
+         BURGLAR_LAKE_SPAWN, AREA_LAKE_STORE, &BATTLE_BURGLAR_LAKE},
+        {MillHatch, goal(MillBoardRegion, lock_board::BOARD_MILL), MillTally,
+         FLAG_BURGLAR_MILL_OPEN, FLAG_BURGLAR_MILL_CLEAR, FLAG_BURGLAR_TALLY, BURGLAR_MILL_SPAWN,
+         AREA_MILL_CELLAR, &BATTLE_BURGLAR_MILL},
+        {QuarryStoreDoor, goal(QuarryBoardRegion, lock_board::BOARD_QUARRY), NO_LOCATION,
+         FLAG_BURGLAR_QUARRY_OPEN, FLAG_BURGLAR_QUARRY_CLEAR, FLAG_COUNT, BURGLAR_QUARRY_SPAWN,
+         AREA_QUARRY_STORE, &BATTLE_BURGLAR_QUARRY},
+    };
+    auto walk_in = [&](Store const& store) {
+        world_enter(store.goal.area, (uint16_t)(store.goal.x * TILE),
+                    (uint16_t)((store.goal.y + 1) * TILE), NORTH);
+        update_visible_world(0, false);
+        frame();
+        CHECK(!npc_find(enemy_id(store.spawn)));
+        for(unsigned i = 0; i < 2 * TILE; ++i)
+            game_update(BTN_UP);
+        CHECK(game.get_flag(store.open));
+        // On through the archway, and then into the room.
+        for(unsigned i = 0; i < 8 * TILE && !npc_find(enemy_id(store.spawn)); ++i)
+            game_update(i < 2 * TILE ? BTN_UP : BTN_LEFT);
+        if(!npc_find(enemy_id(store.spawn)))
+            fprintf(stderr, "area %u: nothing came, traveler at %u, %u, camera %d, %d\n",
+                    store.area, game.player.x, game.player.y, camera.x, camera.y);
+        CHECK(npc_find(enemy_id(store.spawn)));
+    };
+    for(Store const& store : STORES) {
+        if(store.area == AREA_QUARRY_STORE)
+            game.set_flag(FLAG_BURGLAR_KITCHEN);
+        look_at(store.door);
+        CHECK(game.area == store.area && !scene_allows_saving());
+        walk_in(store);
+        for(unsigned i = 0; i < 900 && !encounter_pending(); ++i)
+            frame();
+        CHECK(encounter_pending());
+        scene_fight(store.battle);
+        CHECK(game.get_flag(store.clear) && story_cutscene_due() == CUTSCENE_NONE);
+        if(store.read != FLAG_COUNT) {
+            CHECK(!burglar_stores_found());
+            look_at(store.tally);
+            CHECK(game.get_flag(store.read));
+        }
+    }
+    game.clear_flag(FLAG_BURGLAR_KITCHEN);
+    game.clear_flag(FLAG_BURGLAR_QUARRY_OPEN);
+    game.clear_flag(FLAG_BURGLAR_QUARRY_CLEAR);
+
+    // One who runs reads the wall first, and need not fight at all.
+    game.clear_flag(FLAG_BURGLAR_MILL_OPEN);
+    game.clear_flag(FLAG_BURGLAR_MILL_CLEAR);
+    game.clear_flag(FLAG_BURGLAR_TALLY);
+    look_at(MillHatch);
+    walk_in(STORES[1]);
+    for(unsigned i = 0;
+        i < 12 * TILE && !encounter_pending() &&
+        (game.player.y > (MillTally.y + 1) * TILE || game.player.x != MillTally.x * TILE);
+        ++i)
+        game_update(game.player.y > (MillTally.y + 1) * TILE ? BTN_UP
+                    : game.player.x < MillTally.x * TILE     ? BTN_RIGHT
+                                                             : BTN_LEFT);
+    game_update(BTN_UP);
+    CHECK(!encounter_pending() && npc_find(enemy_id(BURGLAR_MILL_SPAWN)));
+    line_count = 0;
+    game_update(0, BTN_A);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::tally_mill()));
+    CHECK(burglar_stores_found() && !game.get_flag(FLAG_BURGLAR_MILL_CLEAR) && save_valid());
+    CHECK(marked(IvenOffice) && marked(TollkeeperDoor));
+
+    // The watch, the walk by, and the handcart.
+    stand(beside(IvenOffice, 0, 1), NORTH);
+    frame();
+    talk(NPC_IVEN);
+    CHECK(spoke(words::iven_plan) && marked(StakeoutSpot) && save_valid());
+    stand(beside(StakeoutSpot, 3, 1), WEST);
+    quiet_frames(5);
+    CHECK(at_site(NPC_IVEN, IvenWatch) && at_site(NPC_VOSS, VossWatch));
+    stand(StakeoutSpot, NORTH);
+    frame();
+    CHECK(play_due_scene() == CUTSCENE_BURGLAR_WATCH && marked(BessCart) && save_valid());
+    stand(beside(BessCart, 4, 0), WEST);
+    frame();
+    CHECK(at_site(NPC_BESS, BessCart) && cached_tile(Handcart) == TILE_HANDCART);
+    for(unsigned i = 0; i < 8 * TILE && !game.get_flag(FLAG_CUTSCENE_PENDING); ++i)
+        game_update(BTN_LEFT);
+    CHECK(play_due_scene() == CUTSCENE_BURGLAR_DINNER);
+    scene_fight(&BATTLE_BURGLAR_ROAD);
+    CHECK(game.get_flag(FLAG_BURGLAR_ROAD_CLEAR) && play_due_scene() == CUTSCENE_BURGLAR_CART);
+    CHECK(marked(BessKitchen) && marked(WidowDoor) && story_cutscene_due() == CUTSCENE_NONE);
+
+    // Tea, and the quarry's key. The ledger can be read whatever else is in the store.
+    begin_start(DEBUG_START_BURGLAR_KITCHEN, AREA_STONEHAVEN_INTERIORS);
+    CHECK(at_site(NPC_BESS, BessKitchen));
+    // A save from before the lake's tally was kept has only the plan, and she does not wait at the
+    // lake for it.
+    game.clear_flag(FLAG_BURGLAR_LAKE_TALLY);
+    CHECK(npc_location(NPC_BESS) == BessKitchen && save_valid());
+    game.set_flag(FLAG_BURGLAR_LAKE_TALLY);
+    talk(NPC_BESS);
+    CHECK(spoke(words::bess_kitchen) && marked(QuarryStoreDoor) && save_valid());
+    talk(NPC_BESS);
+    CHECK(spoke(words::bess_quarry));
+    look_at(QuarryStoreDoor);
+    CHECK(game.area == AREA_QUARRY_STORE);
+    game.set_flag(FLAG_BURGLAR_QUARRY_OPEN);
+    look_at(QuarryLedger);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::ledger()));
+    CHECK(play_due_scene() == CUTSCENE_BURGLAR_FLOOD && marked(BessGranary) && save_valid());
+
+    // The third sack, and the way under it.
+    begin_start(DEBUG_START_BURGLAR_GRANARY, AREA_STONEHAVEN_INTERIORS);
+    CHECK(at_site(NPC_BESS, BessGranary));
+    talk(NPC_BESS);
+    CHECK(spoke(words::bess_granary) && !game.get_flag(FLAG_BURGLAR_SACK));
+    look_at(GranaryTrapdoor);
+    CHECK(game.area == AREA_STONEHAVEN_INTERIORS && marked(GranaryTrapdoor));
+    frame();
+    CHECK(cached_tile(GranaryTrapdoor) == HOUSE_TILE_WREN_TRAPDOOR);
+    for(unsigned i = 0; i < 2 * TILE && game.area == AREA_STONEHAVEN_INTERIORS; ++i)
+        game_update(BTN_UP);
+    CHECK(game.area == AREA_GRANARY_VAULT && !scene_allows_saving());
+
+    // Osbert is right behind, and the end of his fight follows at once.
+    begin_start(DEBUG_START_BURGLAR_OSBERT, AREA_GRANARY_VAULT);
+    for(unsigned i = 0; i < 6 * TILE && !game.get_flag(FLAG_CUTSCENE_PENDING); ++i)
+        game_update(BTN_UP);
+    CHECK(play_due_scene() == CUTSCENE_BURGLAR_PAID);
+    line_count = 0;
+    scene_fight(&BATTLE_BURGLAR_OSBERT);
+    CHECK(BATTLE_BURGLAR_OSBERT.ambush && game.get_flag(FLAG_BURGLAR_OSBERT_CLEAR) &&
+          play_due_scene() == CUTSCENE_BURGLAR_CAUGHT && !line_count);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && marked(OsbertSquare));
+
+    // Everybody has everything back, and the cloak is on nobody's list.
+    begin_start(DEBUG_START_BURGLAR_ROUNDS, AREA_OUTDOOR);
+    game.clear_flag(equipment_flag(ITEM_BURGLARS_CLOAK));
+    CHECK(at_site(NPC_BESS, OsbertSquare));
+    game.clear_flag(FLAG_BURGLAR_LAKE_TALLY);
+    CHECK(npc_location(NPC_BESS) == OsbertSquare && save_valid());
+    game.set_flag(FLAG_BURGLAR_LAKE_TALLY);
+    talk(NPC_BESS);
+    CHECK(spoke(words::bess_square));
+    uint16_t const gold = game.gold;
+    line_count = 0;
+    CHECK(play_due_scene() == CUTSCENE_BURGLAR_ROUNDS);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::burglars_cloak()));
+    take_notices();
+    CHECK(equipment_owned(ITEM_BURGLARS_CLOAK) && game.gold == gold + 60 && save_valid() &&
+          quest_status(QUEST_BACKWARD_BURGLAR) == QUEST_COMPLETED &&
+          last_completed == QUEST_BACKWARD_BURGLAR && last_experience == 40 && last_gold == 60);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
+    stand(beside(BessGranary, 0, 1), NORTH);
+    frame();
+    talk(NPC_BESS);
+    CHECK(spoke(words::bess_after));
+    look_at(OsbertBars);
+    CHECK(spoke(words::osbert_cell) && npc_find(NPC_OSBERT));
 }
 
 // The Black Knight: Maud asks in the gate hall, the armor's stand answers a challenge with a scene
@@ -5216,6 +5517,7 @@ static void ghost_ship() {
     game_new();
     debug_start(DEBUG_START_BELL_OFFER);
     CHECK(!game.get_flag(FLAG_GIANT_DEFEATED));
+    rumors_over();
     stand(beside(PellStreet, 0, 1), NORTH);
     quiet_frames(30);
     CHECK(npc_find(NPC_PELL));
@@ -8066,6 +8368,8 @@ static void story_only_run() {
             story_stub_reset(BATTLE_VICTORY);
             game_new();
             debug_start_alone(at.start);
+            // Lowen's rumor is told, not offered.
+            rumors_over();
             update_visible_world(0, false);
             frame();
             while(solo && game.party.count > 1)
@@ -8537,8 +8841,14 @@ static void veteran() {
 
     // He is met once; the traveler may decline, and no battle starts.
     answer_yes = false;
+    Game const unmet = game;
+    burglar_unheard();
     talk(NPC_VOSS);
     CHECK(spoke(dialog::veteran::meet, dialog::veteran::challenge, dialog::veteran::decline));
+    // A traveler who has seen the boot is no stranger to him.
+    game = unmet;
+    talk(NPC_VOSS);
+    CHECK(spoke(dialog::veteran::challenge, dialog::veteran::decline));
     CHECK(game.get_flag(FLAG_VOSS_MET) && !story_stub_battles());
     CHECK(encounter_run() == PLAY_CONTINUE && !story_stub_battles());
 
@@ -8580,7 +8890,9 @@ static void veteran() {
     stand(beside(VossQuarters, 0, 2), NORTH);
     CHECK(at_site(NPC_VOSS, VossQuarters));
     answer_yes = false;
+    game.clear_flag(FLAG_BURGLAR_REPORTED);
     talk(NPC_VOSS);
+    game.set_flag(FLAG_BURGLAR_REPORTED);
     CHECK(spoke(dialog::veteran::home, dialog::veteran::join_offer, dialog::veteran::join_no));
     CHECK(story_stub_battles() == 2 && !party_contains(NPC_VOSS));
     answer_yes = true;
@@ -8596,7 +8908,7 @@ static void veteran() {
         if(game.party.count < PARTY_CAPACITY)
             CHECK(party_add(party_new_member(id, MOVEMENT_STEP, ATTACK_STRIKE)));
     talk(NPC_VOSS);
-    CHECK(spoke(dialog::veteran::home, dialog::veteran::join_full));
+    CHECK(spoke(dialog::backward_burglar::voss_after, dialog::veteran::join_full));
     CHECK(!party_contains(NPC_VOSS));
 
     // Without the duel won, nobody can enlist him, whatever else is true.
@@ -8735,13 +9047,15 @@ static void reader_of_marks() {
     game.clear_flag(FLAG_READER_EDDA);
     line_count = 0;
     reader_of_marks_read_notice();
-    CHECK(line_count == 1 && game.get_flag(FLAG_READER_EDDA));
+    // The other notice on the table is about the burglar.
+    CHECK(line_count == 2 && said(1, NPC_NONE, dialog::backward_burglar::notice_after()) &&
+          game.get_flag(FLAG_READER_EDDA));
     game.clear_flag(FLAG_READER_EDDA);
     game.clear_flag(FLAG_READER_STARTED);
     game.clear_flag(FLAG_READER_ODILE);
     line_count = 0;
     reader_of_marks_read_notice();
-    CHECK(line_count == 1 && !game.get_flag(FLAG_READER_EDDA));
+    CHECK(line_count == 2 && !game.get_flag(FLAG_READER_EDDA));
 
     // A lead without the request is not a save.
     game.set_flag(FLAG_READER_EDDA);
@@ -10037,6 +10351,7 @@ int main() {
     ghost_ship();
     vanishing_act();
     unbeatable();
+    backward_burglar();
     wizards_familiar();
     homecoming();
     all_pieces(true);

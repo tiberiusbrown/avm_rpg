@@ -27,7 +27,8 @@ assert set(by_symbol) == {
     "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE", "BARN", "BARN_CELLAR", "SOUTHERN_MINE",
     "SUNKEN_HALL", "ABBEY_INTERIORS", "STONEHAVEN_INTERIORS", "STONEHAVEN_FORTRESS", "MALREC_CELLAR",
     "ARCHIVE_VAULT", "UNDERCROFT", "HOLLOW_MOUNTAIN", "SEAL_CHAMBER", "VENLOR", "MIRROR_ROOM",
-    "HALL_OF_CABINETS", "OLD_FOLD", "TARN_CAVE", "TOR_CAVE", "CRAG_CAVE", "STRAND_CAVE"}
+    "HALL_OF_CABINETS", "OLD_FOLD", "TARN_CAVE", "TOR_CAVE", "CRAG_CAVE", "STRAND_CAVE",
+    "MILL_CELLAR", "LAKE_STORE", "QUARRY_STORE", "GRANARY_VAULT"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -384,7 +385,7 @@ for index, name, mask in (
 ):
     assert tiles[index]["symbol"] == name and tiles[index]["collision"] == mask, name
     assert not tiles[index]["portal"]
-assert sum(not t["symbol"].startswith("ATLAS_") for index, t in tiles.items() if index != 255) == 179
+assert sum(not t["symbol"].startswith("ATLAS_") for index, t in tiles.items() if index != 255) == 188
 # Unnamed cells are solid, except the shaped roof pieces.
 SHAPED_UNNAMED = {0x81: 0xC600, 0x90: 0xF660, 0x92: 0xCF0C}
 for index, tile in tiles.items():
@@ -540,7 +541,7 @@ def check_ground(area, origin):
     # A cave mouth or a mine door takes the player away as they step onto it, so no walk goes
     # through one to the raised ground behind it.
     passages = {position(name) for name, o in names.items()
-                if o["area"] == area.area and o["handler"] == "take_passage"}
+                if o["area"] == area.area and o["handler"] in ("take_passage", "burglar_door")}
     walked = ground.walk(origin, avoid=passages)
     assert not walked.reaches_edge(ground.height), "the player can reach the edge of the map"
     seen = standing_tiles(walked)
@@ -622,7 +623,9 @@ assert {o["handler"] for o in m.objects if o["handler"]} == {
     "nessa_call", "open_chest", "show_message", "take_find",
     "take_passage", "rose_hall_door", "rose_board", "rose_bridge_figure", "rose_field", "rose_fold_door",
     "rose_green", "rose_river_note", "rose_stool", "weaver_door",
-    "bertram_plaque", "bertram_shore", "bertram_thread"} | {
+    "bertram_plaque", "bertram_shore", "bertram_thread",
+    "bess_door", "burglar_cart", "burglar_cart_region", "burglar_door", "burglar_square_sack",
+    "burglar_stakeout", "granary_door"} | {
     f"decor_{name}" for name in RAIL_DECOR} | {
     f"{kind}_{quarter}" for kind in ("decor_scorch", "mine_mark") for quarter in QUARTERS}
 # The cells that a handler lays an overlay decoration on, by handler.
@@ -1282,23 +1285,25 @@ for symbol, moves in (("PEW_LEFT", False), ("PEW_RIGHT", False), ("ALTAR_LEFT", 
     assert (house_symbol[symbol] in abbey_animated) == moves, symbol
     assert house[house_symbol[symbol]]["collision"] != 0, symbol
 
-# Stonehaven's twenty-four doors: fifteen open onto the rooms of one shared map (the carriers' hall
-# only once the trader has been heard, the gatehouse and the baker's once the giant is beaten, and
-# the clockmaker's once the hour has stopped, and the weaver's once it is broken in), the keep opens
-# onto a map of its own, and the other eight stay locked and only answer. The buildings that serve the traveler have a sign beside the door, and a
-# signpost stands where the old road comes in.
+# Stonehaven's twenty-four doors: seventeen open onto the rooms of one shared map (the carriers' hall
+# only once the trader has been heard, the gatehouse and the baker's once the giant is beaten, the
+# clockmaker's once the hour has stopped, the weaver's once it is broken in, and Bess's house and
+# the granary as The Backward Burglar comes to them), the keep opens onto a map of its own, and the
+# other six stay locked and only answer. The buildings that serve the traveler have a sign beside
+# the door, and a signpost stands where the old road comes in.
 stonehaven = by_symbol["STONEHAVEN_INTERIORS"]
 keep_map = by_symbol["STONEHAVEN_FORTRESS"]
 assert stonehaven.tileset == "house" and keep_map.tileset == "house"
-STONEHAVEN_BUILDINGS = ("Apothecary", "Archive", "Baker", "CarriersHall", "Clockmaker", "Cooper", "Fisher",
-                        "Gatehouse", "Scholar", "Smithy", "StonehavenInn", "Tollkeeper", "TownHall",
-                        "Veteran", "Weaver")
+STONEHAVEN_BUILDINGS = ("Apothecary", "Archive", "Baker", "CarriersHall", "Clockmaker", "Cooper",
+                        "Fisher", "Gatehouse", "Granary", "Scholar", "Smithy", "StonehavenInn",
+                        "Tollkeeper", "TownHall", "Veteran", "Weaver", "Widow")
 STONEHAVEN_GATED = {"CarriersHall": "carriers_hall_door", "Gatehouse": "gatehouse_door",
-                    "Baker": "baker_door", "Clockmaker": "clockmaker_door", "Weaver": "weaver_door"}
+                    "Baker": "baker_door", "Clockmaker": "clockmaker_door", "Weaver": "weaver_door",
+                    "Widow": "bess_door", "Granary": "granary_door"}
 STONEHAVEN_SIGNED = ("Apothecary", "Archive", "CarriersHall", "Cooper", "Gatehouse", "Scholar", "Smithy",
                      "StonehavenInn", "Tollkeeper", "TownHall", "Veteran")
-STONEHAVEN_LOCKED = ("Boatwright", "Carter", "Chandler", "Ferryman", "Granary", "Shepherd",
-                     "Undertaker", "Widow")
+STONEHAVEN_LOCKED = ("Boatwright", "Carter", "Chandler", "Ferryman", "Shepherd",
+                     "Undertaker")
 # One of the shut doors carries a notice of its own. The others only say that they are locked.
 STONEHAVEN_NOTICES = {"Ferryman": "ferryman_closed"}
 assert sorted(name[:-4] for name, o in names.items()
@@ -1615,9 +1620,9 @@ def check_rugs(area):
 # The room model's walls, by tileset: the cells of the north wall row, which show a wall face
 # from the front, and the edge pieces around a room.
 WALL_ROWS = {
-    "house": set(range(0x10, 0x1C)) | set(range(0x20, 0x30)) | set(range(0x30, 0x3B)) | {0x3E, 0x81},
+    "house": set(range(0x10, 0x1C)) | set(range(0x20, 0x30)) | set(range(0x30, 0x3B)) | {0x3E, 0x81, 0x86, 0x87},
     "cave": set(range(0x10, 0x20)) - {0x1C},
-    "dungeon": (set(range(0x10, 0x24)) | set(range(0x40, 0x4A)) | {0x7B, 0x7E}) - {0x1C, 0x44},
+    "dungeon": (set(range(0x10, 0x24)) | set(range(0x40, 0x4A)) | {0x7B, 0x7E, 0xB8, 0xBB, 0xBC}) - {0x1C, 0x44},
 }
 EDGE_CELLS = set(range(0x01, 0x0E))
 
@@ -1741,7 +1746,7 @@ for chimney, roof in (("ROOF_FLAT_CHIMNEY", 0xB5), ("ROOF_SLOPE_CHIMNEY", 0x92))
 # AUTHORING_DUNGEON.md. The three tilesets share their room pieces, cell for cell.
 INTERIOR_TILESETS = {
     "house": {
-        "named": 134,
+        "named": 139,
         "walkable": {
             "ARCHWAY", "DEBRIS", "FLOOR_SCRATCHES", "DOORMAT", "DOOR_OPEN", "EDGE_TOP_EXIT",
             "FLOOR_CHECKER",
@@ -1751,7 +1756,7 @@ INTERIOR_TILESETS = {
             "RUG_BOTTOM_LEFT", "RUG_BOTTOM_RIGHT", "RUG_CENTER", "RUG_CENTER_PLAIN",
             "RUG_LEFT", "RUG_RIGHT", "RUG_SMALL", "RUG_TOP",
             "RUG_TOP_LEFT", "RUG_TOP_RIGHT", "STAIRS_DOWN", "STAIRS_UP",
-            "TRAPDOOR",
+            "TRAPDOOR", "BRASS_KEY", "WREN_TRAPDOOR",
         },
     },
     "cave": {
@@ -1768,7 +1773,7 @@ INTERIOR_TILESETS = {
         },
     },
     "dungeon": {
-        "named": 164,
+        "named": 199,
         "walkable": {
             "ARCHWAY", "BARS_DOOR_OPEN", "BLOCK_LOWERED", "BONES",
             "CARPET_BOTTOM", "CARPET_BOTTOM_LEFT", "CARPET_BOTTOM_RIGHT", "CARPET_CENTER",
@@ -1779,8 +1784,10 @@ INTERIOR_TILESETS = {
             "RUNE", "RUNE_LIT", "SAW_RAIL_EAST", "SAW_RAIL_HORIZONTAL", "SAW_RAIL_NORTH",
             "SAW_RAIL_SOUTH", "SAW_RAIL_VERTICAL", "SAW_RAIL_WEST", "SPIKES_DOWN", "STAIRS_DOWN",
             "STAIRS_UP", "TIMED_SPIKES_DOWN", "TIMED_SPIKES_UP", "TIMED_SPIKES_WARNING",
-            "TRAPDOOR",
+            "TRAPDOOR", "RAFT",
         }
+        | {f"{piece}_{mark}" for piece in ("LOCK_PLATE", "PIN_DOWN")
+           for mark in ("CIRCLE", "DIAMOND", "SQUARE", "TRIANGLE")}
         # The ritual circle is flat paint on the floor. Its four corner cells are plain floor.
         | {f"RITUAL_R{row}C{col}" for row in range(5) for col in range(7)
            if (row, col) not in ((0, 0), (0, 6), (4, 0), (4, 6))},
@@ -3241,7 +3248,9 @@ for y in range(m.height):
         for arm in track_arms(x, y):
             track += 1
             dx, dy, facing = RAIL_STEPS[arm]
-            assert facing in track_arms(x + dx, y + dy), f"the track breaks off at {(x, y)}"
+            # One line runs in at the door of the store in the cliff.
+            assert facing in track_arms(x + dx, y + dy) or (
+                (x + dx, y + dy) == position("QuarryStoreDoor")), f"the track breaks off at {(x, y)}"
 assert track
 
 # Scenery drawn across several cells stands whole.

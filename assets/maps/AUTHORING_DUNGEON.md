@@ -38,7 +38,9 @@ as their front: a top that faces up is lit white, and a front is dark inside its
 column shows its capital and its plinth, a brazier shows the rim of its bowl, and a raised
 block shows its whole top face. The light comes from the top left, so a rounded piece takes a
 second line inside its rim, or a few hatch strokes, on its right and lower side. Draw new
-pieces the same way. No piece is filled with a checkerboard stipple, which flickers when the
+pieces the same way. What stands in the way is mostly white, and what the player walks on is
+mostly black: a raised pin or a block of stone shows a white top and front, and a plate, a
+lowered pin, or a rune in the floor is a thin white line on black. No piece is filled with a checkerboard stipple, which flickers when the
 view scrolls.
 
 ## Wall row pieces
@@ -232,6 +234,30 @@ compares the two. All of them are solid.
 | `0x5D`, `0x5F`, `0x7F` | `TRADE_SCARECROW_A` to `TRADE_SCARECROW_C` | no | A scarecrow in the hat of the same letter. The game draws them, so paint floor where one starts. |
 | `0x8A`, `0x8B` | `CABINET_ROSE`, `CABINET_STAR` | no | A painted cabinet, with a rose or a star. Neither is a way through. |
 | `0x8C` | `CABINET_HOLLOW` | no | A cabinet with no back. A pushed scarecrow goes through it, and the traveler does not. |
+
+### The walk-in locks
+
+For the four stores of The Backward Burglar (`docs/game_logic.md` §7.23). A lock is a region with the
+handler `lock_board`, whose layout is in `src/logic/lock_board.cpp`, and a test compares the two. The four
+marks are a circle, a square, a triangle, and a diamond, in that order within each run of cells.
+
+| Hex | Symbol | Passable | Meaning |
+| --- | --- | --- | --- |
+| `0x97` to `0x9A` | `PIN_UP_CIRCLE` to `PIN_UP_DIAMOND` | no | A raised pin with its mark. The game draws every pin, so paint a pin as the lock sets it out. |
+| `0x9B` to `0x9E` | `PIN_DOWN_CIRCLE` to `PIN_DOWN_DIAMOND` | yes | The same pin lowered, flush with the floor. |
+| `0x9F` | `PIN_HALF` | no | Any pin on its way up or down. The game shows it. |
+| `0xAB` to `0xAE` | `PIN_SUNK_CIRCLE` to `PIN_SUNK_DIAMOND` | no | A pin lowered into the moat. The raft passes over it. |
+| `0xA7` to `0xAA` | `LOCK_PLATE_CIRCLE` to `LOCK_PLATE_DIAMOND` | yes | A plate that flips the pins with its mark: a thin rim on black, because he walks on it. |
+| `0xAF` | `LOCK_WALL` | no | A wall inside a lock: a block of stone with a white top. |
+| `0xB7` | `RAFT` | yes | The raft at rest. The game draws it, so paint the current where it starts. |
+| `0xC7` to `0xCE` | `CURRENT_EAST` to `CURRENT_NORTH_EAST` | no | The moat, with the way that it runs. The last four are its corners. |
+| `0xCF` | `ORE_CART` | no | The ore cart at rest. The game draws it, so paint the rail. |
+| `0xB8` | `BELL_CORD` | no | The cord that rings for Bess. Put it where the pins of her plates are in view. |
+
+`SHEAF_SACK` (`0xB9`), `SHEAF_SACK_TORN` (`0xBA`), `SHELF_BOOT` (`0xBB`), `SHELF_HOOKS` (`0xBC`), `LEDGER`
+(`0xBD`), and `TEACUP` (`0xBE`) are what Osbert and Bess left behind. All are solid.
+
+Give a lock a `Companion Exclusions` rectangle, so that the party waits outside it.
 
 The laser vault is built from these. Its rules and compile-time geometry are in
 `src/logic/laser_vault.h`: the source casts east, and the beam of every mirror arrangement is

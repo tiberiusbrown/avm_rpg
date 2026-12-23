@@ -233,6 +233,20 @@ at the Crag northwest of the abbey, and what he slew lives a few steps behind ea
 cave on the Strand, southwest of the headland, where he stood up without the coat. He tells that one
 the way it happened. Somebody has corrected the others in chalk.
 
+In the flood winter, nine years ago, the people of Stonehaven carried what they had to the Keep's
+strongroom, to keep it dry. Osbert, the treasurer, emptied it in one night, in a cloak that nobody sees
+coming: its wearer is simply there, behind you. The Old Garrison was on the door. It took the blame, and
+with its own pay gone it was closed. Osbert hid everything in four stores, under the mill that the flood
+took, in the lake's bank, in the cliff of the old quarry, and under his granary, and has been the
+best-loved man in town ever since, because he gives away grain that he buys with the town's gold.
+
+Bess's husband made the locks of all four, each with a wren over the keyhole, and never knew what they
+were for. She found his drawings this spring, after his death. She has no magic at all, and nobody looks
+twice at an old woman with a basket, so she has been taking everything home at night, one house at a
+time. Osbert noticed, and began to leave meat at the stores that were left, so that creatures would guard
+them for nothing. He is in the cell beside Pettifer's now, having wheeled the rest home himself. A notice
+in the Town Hall says that the Old Garrison did not do it, and Alden has the cloak.
+
 ## The marks
 
 Where creatures have appeared from nowhere, a mark is burned into the ground: rings, a pointed
@@ -295,7 +309,7 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Tessa | Keeps the orchard in the east meadow, wears her braids pinned with ribbons, and is tired of being the one who stays at the gate. Gives a rosette for the orchard, sells her old thorn-cut work coat once, and offers to come along. |
 | Pell | Carries the post, knows Odile through her letters to the Archive, and persuaded the council to pay for the bridge. Once the giant is beaten, a lost ship's captain writes to him. He asks a traveler to bring the crew's last letters back from the headland so he can deliver them to their families. |
 | Tamsin | Boatwright, bridge builder, and Pell's older sister. Once the bridge is open, she offers to come along. |
-| Iven | The retired quartermaster keeps receipts in the tollkeeper’s office. Voss still wants his right boot. |
+| Iven | The retired quartermaster keeps receipts in the tollkeeper’s office. Voss still wants his right boot, until somebody leaves it at the end of his bed. |
 | Dara | A neighbor on the west bank of the river, who knows that the Town Hall has put up a notice. Sends a stranger to Edda. When the armor has been answered, she takes the gate hall from Maud. |
 | Corin | A clockmaker and a neighbor on the east bank, who has seen a drawing of the like in the Archive. Sends a stranger to Edda. Has dealt with a time imp before and knows how to spot a clock hiding a stolen hour. |
 | Maud | The newest guard of the gatehouse, who shows a traveler a shield that a challenger split in two and, once the armor is answered, thanks them with the guard's crest and offers to come along. |
@@ -303,6 +317,8 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Pettifer | A showman whose hat trades its wearer, and anyone he holds, with a creature or a thing somewhere else. Stonehaven drove him out thirty years ago for the murder of an assistant who had only left him. He took the weaver to make her say where Rosalind was, too vain to wear the spectacles that would have told him. He is in the cell under the Keep. |
 | Sir Bertram | A knight who has survived every fight that he was ever in, and honestly believes that he won them. Loud, courteous, and always first through the door. Once his sister has been found out, he tells the stories as they were, and is learning to sew. |
 | Linnet | Sir Bertram's sister, with the same nose. She has followed him for years, sewn up his coat, and put his sword back in his hand. Brisk and unsentimental, and never without a sandwich for him. |
+| Bess | A locksmith's widow in the house beside the cooper's, who is always resting her knees or knitting a mitten. She is the burglar who gives things back. Everyone wishes her a good evening, and nobody asks what is in the basket. She calls everyone "dear," and keeps the town's grain once Osbert is caught. |
+| Osbert | Stonehaven's treasurer, bald, hearty, and generous with other people's money. He robbed the strongroom and let the Old Garrison take the blame. In his cell he still thinks that nine winters of free grain ought to count. |
 | Greta | Keeps Stonehaven's inn. Asks a traveler to wipe their boots, and keeps the fire lit whether or not they stay. |
 | Edda | The archivist of Stonehaven, quiet and exact, who keeps the damaged Register of Wards in the Archive. She needs to see exactly how the marks were drawn, so she gives Alden paper and charcoal to copy four of them. Laid against her register, the copies show the same ring broken at the same stroke in each, in a scribe's hand. She sends Alden to the abbey library. |
 | Ulf | The smith of Stonehaven, curt and sparing, who works a forge in his fireplace behind a counter. His iron comes out soft against what crawls up out of the ground, and he asks Alden for cold iron ore, which comes from deep seams that never saw the sun and which the miners of the old quarry set aside. He forges Alden a fang of it, and holds that it is better with someone heading into trouble than hanging on his wall. |
@@ -394,7 +410,7 @@ player. Alden first hears it at the abbey.
 - Who dug the southern mine, why creatures were waiting in it, and who set the board of plates
   and the gates in its side chambers.
 - Who built Venlor, and who lived there before Malrec moved in.
-- Who will live in the remaining buildings, why the town let the Old Garrison go, and who lived
+- Who will live in the remaining buildings, and who lived
   in the abandoned house.
 - Who built the sunken hall, what its gates and puzzles were meant to guard, and who left the chest
   in the cell.

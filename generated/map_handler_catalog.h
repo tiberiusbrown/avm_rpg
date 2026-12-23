@@ -129,6 +129,13 @@ struct MapOperation_bertram_thread {
         Handler<POS, STAGE>{}.bertram_thread();
     }
 };
+struct MapOperation_bess_door {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_bess_door<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.bess_door();
+    }
+};
 struct MapOperation_black_knight_stand {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_black_knight_stand<POS, STAGE>();
@@ -148,6 +155,125 @@ struct MapOperation_bridge_work {
         handler_impl::implemented_bridge_work<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.bridge_work();
+    }
+};
+struct MapOperation_burglar_cart {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_cart<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_cart();
+    }
+};
+struct MapOperation_burglar_cart_region {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_cart_region<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_cart_region();
+    }
+};
+struct MapOperation_burglar_chest {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_chest<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_chest();
+    }
+};
+struct MapOperation_burglar_door {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_door<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_door();
+    }
+};
+struct MapOperation_burglar_drawings {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_drawings<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_drawings();
+    }
+};
+struct MapOperation_burglar_key {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_key<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_key();
+    }
+};
+struct MapOperation_burglar_ledger {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_ledger<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_ledger();
+    }
+};
+struct MapOperation_burglar_mitten {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_mitten<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_mitten();
+    }
+};
+struct MapOperation_burglar_parcels {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_parcels<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_parcels();
+    }
+};
+struct MapOperation_burglar_sack {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_sack<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_sack();
+    }
+};
+struct MapOperation_burglar_shelf {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_shelf<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_shelf();
+    }
+};
+struct MapOperation_burglar_square_sack {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_square_sack<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_square_sack();
+    }
+};
+struct MapOperation_burglar_stakeout {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_stakeout<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_stakeout();
+    }
+};
+struct MapOperation_burglar_tally {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_tally<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_tally();
+    }
+};
+struct MapOperation_burglar_tea {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_tea<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_tea();
+    }
+};
+struct MapOperation_burglar_trapdoor {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_trapdoor<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_trapdoor();
+    }
+};
+struct MapOperation_burglar_vault {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_burglar_vault<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.burglar_vault();
     }
 };
 struct MapOperation_camp_trail {
@@ -402,6 +528,13 @@ struct MapOperation_gatehouse_door {
         Handler<POS, STAGE>{}.gatehouse_door();
     }
 };
+struct MapOperation_granary_door {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_granary_door<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.granary_door();
+    }
+};
 struct MapOperation_guest_bed {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_guest_bed<POS, STAGE>();
@@ -540,6 +673,13 @@ struct MapOperation_lights_out_cave_plate {
         handler_impl::implemented_lights_out_cave_plate<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.lights_out_cave_plate();
+    }
+};
+struct MapOperation_lock_board {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_lock_board<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.lock_board();
     }
 };
 struct MapOperation_malrec_bars {
@@ -771,6 +911,13 @@ struct MapOperation_open_chest {
         handler_impl::implemented_open_chest<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.open_chest();
+    }
+};
+struct MapOperation_osbert_bars {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_osbert_bars<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.osbert_bars();
     }
 };
 struct MapOperation_pettifer_bars {
@@ -1289,10 +1436,41 @@ template <> struct MapHandlers<1> {
     MapSite<positions::GarrickSign, MapOperation_show_message>,
     MapSite<positions::GatehouseDoor, MapOperation_gatehouse_door>,
     MapSite<positions::GatehouseSign, MapOperation_show_message>,
-    MapSite<positions::GranaryDoor, MapOperation_show_message>,
+    MapSite<positions::GranaryDoor, MapOperation_granary_door>,
     MapSite<positions::GuestHouseDoor, MapOperation_enter_house>,
     MapSite<positions::GuestHouseSign, MapOperation_show_message>,
     MapSite<positions::HallOfCabinetsEntrance, MapOperation_rose_hall_door>,
+    MapSite<positions::Handcart, MapOperation_burglar_cart>,
+    MapSite<positions::HandcartRoadRegion.tile_at(0, 0), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(1, 0), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(2, 0), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(3, 0), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(4, 0), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(0, 1), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(1, 1), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(2, 1), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(3, 1), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(4, 1), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(0, 2), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(1, 2), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(2, 2), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(3, 2), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(4, 2), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(0, 3), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(1, 3), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(2, 3), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(3, 3), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(4, 3), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(0, 4), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(1, 4), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(2, 4), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(3, 4), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(4, 4), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(0, 5), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(1, 5), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(2, 5), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(3, 5), MapOperation_burglar_cart_region>,
+    MapSite<positions::HandcartRoadRegion.tile_at(4, 5), MapOperation_burglar_cart_region>,
     MapSite<positions::HollowLogEast, MapOperation_take_find>,
     MapSite<positions::HollowLogWest, MapOperation_take_find>,
     MapSite<positions::HutDoor, MapOperation_enter_house>,
@@ -1303,6 +1481,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::JoryDoor, MapOperation_enter_house>,
     MapSite<positions::JorySign, MapOperation_show_message>,
     MapSite<positions::KeepDoor, MapOperation_enter_house>,
+    MapSite<positions::LakeStoreDoor, MapOperation_burglar_door>,
     MapSite<positions::LakeshoreChest, MapOperation_open_chest>,
     MapSite<positions::LandslideRegion.tile_at(0, 0), MapOperation_landslide>,
     MapSite<positions::LandslideRegion.tile_at(1, 0), MapOperation_landslide>,
@@ -1335,6 +1514,9 @@ template <> struct MapHandlers<1> {
     MapSite<positions::MeadowAshWestSW, MapOperation_meadow_ash>,
     MapSite<positions::MeadowGateHorn, MapOperation_take_find>,
     MapSite<positions::MeadowSurvey, MapOperation_meadow_survey>,
+    MapSite<positions::MillHatch, MapOperation_burglar_door>,
+    MapSite<positions::MillStone, MapOperation_show_message>,
+    MapSite<positions::MillWheel, MapOperation_show_message>,
     MapSite<positions::MineEntrance, MapOperation_take_passage>,
     MapSite<positions::MineMarking, MapOperation_mine_mark_north_west>,
     MapSite<positions::MineMarkingNorthEast, MapOperation_mine_mark_north_east>,
@@ -1365,6 +1547,8 @@ template <> struct MapHandlers<1> {
     MapSite<positions::OrchardHollow, MapOperation_take_find>,
     MapSite<positions::OrchardRack, MapOperation_take_find>,
     MapSite<positions::OrchardRoots, MapOperation_take_find>,
+    MapSite<positions::OsbertSacks, MapOperation_burglar_square_sack>,
+    MapSite<positions::OsbertSacksFront, MapOperation_burglar_square_sack>,
     MapSite<positions::PlateauChest, MapOperation_open_chest>,
     MapSite<positions::QuarryBrake, MapOperation_quarry_brake>,
     MapSite<positions::QuarryCrookedCart, MapOperation_crooked_cart>,
@@ -1373,6 +1557,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::QuarryMark, MapOperation_decor_scorch_north_west>,
     MapSite<positions::QuarryRunoff, MapOperation_quarry_runoff>,
     MapSite<positions::QuarryShedChest, MapOperation_open_chest>,
+    MapSite<positions::QuarryStoreDoor, MapOperation_burglar_door>,
     MapSite<positions::QuarryTools, MapOperation_take_find>,
     MapSite<positions::RefectoryDoor, MapOperation_enter_house>,
     MapSite<positions::RiverBoardRegion.tile_at(0, 0), MapOperation_rose_board>,
@@ -1570,6 +1755,18 @@ template <> struct MapHandlers<1> {
     MapSite<positions::SouthmostRoadForkSign, MapOperation_show_message>,
     MapSite<positions::StackLeft, MapOperation_bridge_work>,
     MapSite<positions::StackRight, MapOperation_bridge_work>,
+    MapSite<positions::StakeoutRegion.tile_at(0, 0), MapOperation_burglar_stakeout>,
+    MapSite<positions::StakeoutRegion.tile_at(1, 0), MapOperation_burglar_stakeout>,
+    MapSite<positions::StakeoutRegion.tile_at(2, 0), MapOperation_burglar_stakeout>,
+    MapSite<positions::StakeoutRegion.tile_at(3, 0), MapOperation_burglar_stakeout>,
+    MapSite<positions::StakeoutRegion.tile_at(0, 1), MapOperation_burglar_stakeout>,
+    MapSite<positions::StakeoutRegion.tile_at(1, 1), MapOperation_burglar_stakeout>,
+    MapSite<positions::StakeoutRegion.tile_at(2, 1), MapOperation_burglar_stakeout>,
+    MapSite<positions::StakeoutRegion.tile_at(3, 1), MapOperation_burglar_stakeout>,
+    MapSite<positions::StakeoutRegion.tile_at(0, 2), MapOperation_burglar_stakeout>,
+    MapSite<positions::StakeoutRegion.tile_at(1, 2), MapOperation_burglar_stakeout>,
+    MapSite<positions::StakeoutRegion.tile_at(2, 2), MapOperation_burglar_stakeout>,
+    MapSite<positions::StakeoutRegion.tile_at(3, 2), MapOperation_burglar_stakeout>,
     MapSite<positions::StonehavenDirectorySign, MapOperation_show_message>,
     MapSite<positions::StonehavenGateSign, MapOperation_show_message>,
     MapSite<positions::StonehavenInnDoor, MapOperation_enter_house>,
@@ -1642,7 +1839,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::WatchtowerDoor, MapOperation_enter_house>,
     MapSite<positions::WatchtowerSign, MapOperation_show_message>,
     MapSite<positions::WeaverDoor, MapOperation_weaver_door>,
-    MapSite<positions::WidowDoor, MapOperation_show_message>,
+    MapSite<positions::WidowDoor, MapOperation_bess_door>,
     MapSite<positions::Windlass, MapOperation_bridge_work>,
     MapSite<positions::WindlassTop, MapOperation_bridge_work>,
     MapSite<positions::WorkBell, MapOperation_bridge_work>,
@@ -1653,23 +1850,22 @@ template <> struct MapHandlers<1> {
     MapSite<GENERATED_TILE_1_77_0, MapOperation_decor_scorch_south_west>,
     MapSite<GENERATED_TILE_1_78_0, MapOperation_decor_scorch_south_east>,
     MapSite<GENERATED_TILE_1_79_0, MapOperation_decor_rail_end_north>,
-    MapSite<GENERATED_TILE_1_80_0, MapOperation_decor_rail_end_north>,
-    MapSite<GENERATED_TILE_1_81_0, MapOperation_decor_rail_end_south>,
-    MapSite<GENERATED_TILE_1_82_0, MapOperation_decor_rail_end_west>,
-    MapSite<GENERATED_TILE_1_83_0, MapOperation_decor_rail_end_east>,
-    MapSite<GENERATED_TILE_1_84_0, MapOperation_decor_rail_east_north>,
-    MapSite<GENERATED_TILE_1_85_0, MapOperation_decor_rail_end_east>,
-    MapSite<GENERATED_TILE_1_86_0, MapOperation_decor_rail_end_west>,
-    MapSite<GENERATED_TILE_1_87_0, MapOperation_decor_rail_end_east>,
-    MapSite<GENERATED_TILE_1_167_0, MapOperation_decor_scorch_north_east>,
-    MapSite<GENERATED_TILE_1_168_0, MapOperation_decor_scorch_south_west>,
-    MapSite<GENERATED_TILE_1_169_0, MapOperation_decor_scorch_south_east>,
-    MapSite<GENERATED_TILE_1_171_0, MapOperation_decor_scorch_north_east>,
-    MapSite<GENERATED_TILE_1_172_0, MapOperation_decor_scorch_south_west>,
-    MapSite<GENERATED_TILE_1_173_0, MapOperation_decor_scorch_south_east>,
-    MapSite<GENERATED_TILE_1_175_0, MapOperation_decor_scorch_north_east>,
-    MapSite<GENERATED_TILE_1_176_0, MapOperation_decor_scorch_south_west>,
-    MapSite<GENERATED_TILE_1_177_0, MapOperation_decor_scorch_south_east>
+    MapSite<GENERATED_TILE_1_80_0, MapOperation_decor_rail_end_south>,
+    MapSite<GENERATED_TILE_1_81_0, MapOperation_decor_rail_end_west>,
+    MapSite<GENERATED_TILE_1_82_0, MapOperation_decor_rail_end_east>,
+    MapSite<GENERATED_TILE_1_83_0, MapOperation_decor_rail_east_north>,
+    MapSite<GENERATED_TILE_1_84_0, MapOperation_decor_rail_end_east>,
+    MapSite<GENERATED_TILE_1_85_0, MapOperation_decor_rail_end_west>,
+    MapSite<GENERATED_TILE_1_86_0, MapOperation_decor_rail_end_east>,
+    MapSite<GENERATED_TILE_1_166_0, MapOperation_decor_scorch_north_east>,
+    MapSite<GENERATED_TILE_1_167_0, MapOperation_decor_scorch_south_west>,
+    MapSite<GENERATED_TILE_1_168_0, MapOperation_decor_scorch_south_east>,
+    MapSite<GENERATED_TILE_1_170_0, MapOperation_decor_scorch_north_east>,
+    MapSite<GENERATED_TILE_1_171_0, MapOperation_decor_scorch_south_west>,
+    MapSite<GENERATED_TILE_1_172_0, MapOperation_decor_scorch_south_east>,
+    MapSite<GENERATED_TILE_1_174_0, MapOperation_decor_scorch_north_east>,
+    MapSite<GENERATED_TILE_1_175_0, MapOperation_decor_scorch_south_west>,
+    MapSite<GENERATED_TILE_1_176_0, MapOperation_decor_scorch_south_east>
 >;
 };
 template <> struct MapHandlers<2> {
@@ -2639,6 +2835,7 @@ template <> struct MapHandlers<15> {
     MapSite<positions::BakerExit, MapOperation_leave_house>,
     MapSite<positions::BakeryOven, MapOperation_bakery_oven>,
     MapSite<positions::BertramBasket, MapOperation_bertram_basket>,
+    MapSite<positions::BurglarKey, MapOperation_burglar_key>,
     MapSite<positions::CarriersHallExit, MapOperation_leave_house>,
     MapSite<positions::ClockWallRegion.tile_at(0, 0), MapOperation_clock_wall>,
     MapSite<positions::ClockWallRegion.tile_at(1, 0), MapOperation_clock_wall>,
@@ -2649,6 +2846,11 @@ template <> struct MapHandlers<15> {
     MapSite<positions::FisherExit, MapOperation_leave_house>,
     MapSite<positions::GateYardRack, MapOperation_take_find>,
     MapSite<positions::GatehouseExit, MapOperation_leave_house>,
+    MapSite<positions::GranaryExit, MapOperation_leave_house>,
+    MapSite<positions::GranaryTrapdoor, MapOperation_burglar_trapdoor>,
+    MapSite<positions::KitchenDrawings, MapOperation_burglar_drawings>,
+    MapSite<positions::KitchenParcelsRegion.tile_at(0, 0), MapOperation_burglar_parcels>,
+    MapSite<positions::KitchenParcelsRegion.tile_at(1, 0), MapOperation_burglar_parcels>,
     MapSite<positions::ScholarExit, MapOperation_leave_house>,
     MapSite<positions::SmithyExit, MapOperation_leave_house>,
     MapSite<positions::StonehavenBallad, MapOperation_bertram_ballad>,
@@ -2681,7 +2883,8 @@ template <> struct MapHandlers<15> {
     MapSite<positions::WeaverDoorWreck, MapOperation_rose_door_wreck>,
     MapSite<positions::WeaverExit, MapOperation_leave_house>,
     MapSite<positions::WeaverLoom, MapOperation_rose_loom>,
-    MapSite<positions::WeaverSupper, MapOperation_rose_supper>
+    MapSite<positions::WeaverSupper, MapOperation_rose_supper>,
+    MapSite<positions::WidowExit, MapOperation_leave_house>
 >;
 };
 template <> struct MapHandlers<16> {
@@ -2825,6 +3028,7 @@ template <> struct MapHandlers<18> {
 template <> struct MapHandlers<19> {
     using type = TypeList<
     MapSite<positions::MalrecBars, MapOperation_malrec_bars>,
+    MapSite<positions::OsbertBars, MapOperation_osbert_bars>,
     MapSite<positions::PettiferBars, MapOperation_pettifer_bars>,
     MapSite<positions::UndercroftCase, MapOperation_undercroft_case>,
     MapSite<positions::UndercroftExit, MapOperation_take_passage>,
@@ -3773,5 +3977,459 @@ template <> struct MapHandlers<29> {
     MapSite<positions::StrandDenRegion.tile_at(8, 4), MapOperation_bertram_den>,
     MapSite<positions::StrandDenRegion.tile_at(9, 4), MapOperation_bertram_den>,
     MapSite<positions::StrandPlaque, MapOperation_bertram_beast_plaque>
+>;
+};
+template <> struct MapHandlers<30> {
+    using type = TypeList<
+    MapSite<positions::MillBoardRegion.tile_at(0, 0), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(1, 0), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(2, 0), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(3, 0), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(4, 0), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(5, 0), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(6, 0), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(7, 0), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(8, 0), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(0, 1), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(1, 1), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(2, 1), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(3, 1), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(4, 1), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(5, 1), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(6, 1), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(7, 1), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(8, 1), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(0, 2), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(1, 2), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(2, 2), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(3, 2), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(4, 2), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(5, 2), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(6, 2), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(7, 2), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(8, 2), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(0, 3), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(1, 3), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(2, 3), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(3, 3), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(4, 3), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(5, 3), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(6, 3), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(7, 3), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(8, 3), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(0, 4), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(1, 4), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(2, 4), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(3, 4), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(4, 4), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(5, 4), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(6, 4), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(7, 4), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(8, 4), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(0, 5), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(1, 5), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(2, 5), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(3, 5), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(4, 5), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(5, 5), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(6, 5), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(7, 5), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(8, 5), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(0, 6), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(1, 6), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(2, 6), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(3, 6), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(4, 6), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(5, 6), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(6, 6), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(7, 6), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(8, 6), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(0, 7), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(1, 7), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(2, 7), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(3, 7), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(4, 7), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(5, 7), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(6, 7), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(7, 7), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(8, 7), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(0, 8), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(1, 8), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(2, 8), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(3, 8), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(4, 8), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(5, 8), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(6, 8), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(7, 8), MapOperation_lock_board>,
+    MapSite<positions::MillBoardRegion.tile_at(8, 8), MapOperation_lock_board>,
+    MapSite<positions::MillCellarExit, MapOperation_take_passage>,
+    MapSite<positions::MillSack, MapOperation_burglar_sack>,
+    MapSite<positions::MillShelf, MapOperation_burglar_shelf>,
+    MapSite<positions::MillTally, MapOperation_burglar_tally>,
+    MapSite<positions::MillTea, MapOperation_burglar_tea>
+>;
+};
+template <> struct MapHandlers<31> {
+    using type = TypeList<
+    MapSite<positions::LakeBoardRegion.tile_at(0, 0), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(1, 0), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(2, 0), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(3, 0), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(4, 0), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(5, 0), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(6, 0), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(7, 0), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(8, 0), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(0, 1), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(1, 1), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(2, 1), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(3, 1), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(4, 1), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(5, 1), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(6, 1), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(7, 1), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(8, 1), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(0, 2), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(1, 2), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(2, 2), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(3, 2), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(4, 2), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(5, 2), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(6, 2), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(7, 2), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(8, 2), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(0, 3), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(1, 3), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(2, 3), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(3, 3), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(4, 3), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(5, 3), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(6, 3), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(7, 3), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(8, 3), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(0, 4), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(1, 4), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(2, 4), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(3, 4), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(4, 4), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(5, 4), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(6, 4), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(7, 4), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(8, 4), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(0, 5), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(1, 5), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(2, 5), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(3, 5), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(4, 5), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(5, 5), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(6, 5), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(7, 5), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(8, 5), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(0, 6), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(1, 6), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(2, 6), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(3, 6), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(4, 6), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(5, 6), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(6, 6), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(7, 6), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(8, 6), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(0, 7), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(1, 7), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(2, 7), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(3, 7), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(4, 7), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(5, 7), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(6, 7), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(7, 7), MapOperation_lock_board>,
+    MapSite<positions::LakeBoardRegion.tile_at(8, 7), MapOperation_lock_board>,
+    MapSite<positions::LakeMitten, MapOperation_burglar_mitten>,
+    MapSite<positions::LakeSack, MapOperation_burglar_sack>,
+    MapSite<positions::LakeShelf, MapOperation_burglar_shelf>,
+    MapSite<positions::LakeStoreExit, MapOperation_take_passage>,
+    MapSite<positions::LakeTally, MapOperation_burglar_tally>
+>;
+};
+template <> struct MapHandlers<32> {
+    using type = TypeList<
+    MapSite<positions::QuarryBoardRegion.tile_at(0, 0), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(1, 0), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(2, 0), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(3, 0), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(4, 0), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(5, 0), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(6, 0), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(7, 0), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(8, 0), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(0, 1), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(1, 1), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(2, 1), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(3, 1), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(4, 1), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(5, 1), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(6, 1), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(7, 1), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(8, 1), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(0, 2), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(1, 2), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(2, 2), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(3, 2), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(4, 2), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(5, 2), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(6, 2), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(7, 2), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(8, 2), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(0, 3), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(1, 3), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(2, 3), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(3, 3), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(4, 3), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(5, 3), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(6, 3), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(7, 3), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(8, 3), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(0, 4), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(1, 4), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(2, 4), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(3, 4), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(4, 4), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(5, 4), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(6, 4), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(7, 4), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(8, 4), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(0, 5), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(1, 5), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(2, 5), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(3, 5), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(4, 5), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(5, 5), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(6, 5), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(7, 5), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(8, 5), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(0, 6), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(1, 6), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(2, 6), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(3, 6), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(4, 6), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(5, 6), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(6, 6), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(7, 6), MapOperation_lock_board>,
+    MapSite<positions::QuarryBoardRegion.tile_at(8, 6), MapOperation_lock_board>,
+    MapSite<positions::QuarryChest, MapOperation_burglar_chest>,
+    MapSite<positions::QuarryLedger, MapOperation_burglar_ledger>,
+    MapSite<positions::QuarrySack, MapOperation_burglar_sack>,
+    MapSite<positions::QuarryStoreExit, MapOperation_take_passage>,
+    MapSite<positions::QuarryTally, MapOperation_burglar_tally>
+>;
+};
+template <> struct MapHandlers<33> {
+    using type = TypeList<
+    MapSite<positions::GranaryBoardRegion.tile_at(0, 0), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(1, 0), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(2, 0), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(3, 0), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(4, 0), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(5, 0), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(6, 0), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(7, 0), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(8, 0), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(0, 1), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(1, 1), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(2, 1), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(3, 1), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(4, 1), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(5, 1), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(6, 1), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(7, 1), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(8, 1), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(0, 2), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(1, 2), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(2, 2), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(3, 2), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(4, 2), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(5, 2), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(6, 2), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(7, 2), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(8, 2), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(0, 3), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(1, 3), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(2, 3), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(3, 3), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(4, 3), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(5, 3), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(6, 3), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(7, 3), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(8, 3), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(0, 4), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(1, 4), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(2, 4), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(3, 4), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(4, 4), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(5, 4), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(6, 4), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(7, 4), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(8, 4), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(0, 5), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(1, 5), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(2, 5), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(3, 5), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(4, 5), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(5, 5), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(6, 5), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(7, 5), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(8, 5), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(0, 6), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(1, 6), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(2, 6), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(3, 6), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(4, 6), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(5, 6), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(6, 6), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(7, 6), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(8, 6), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(0, 7), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(1, 7), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(2, 7), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(3, 7), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(4, 7), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(5, 7), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(6, 7), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(7, 7), MapOperation_lock_board>,
+    MapSite<positions::GranaryBoardRegion.tile_at(8, 7), MapOperation_lock_board>,
+    MapSite<positions::GranaryVaultExit, MapOperation_take_passage>,
+    MapSite<positions::VaultBoardRegion.tile_at(0, 0), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(1, 0), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(2, 0), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(3, 0), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(4, 0), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(5, 0), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(6, 0), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(7, 0), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(8, 0), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(9, 0), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(0, 1), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(1, 1), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(2, 1), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(3, 1), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(4, 1), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(5, 1), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(6, 1), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(7, 1), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(8, 1), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(9, 1), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(0, 2), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(1, 2), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(2, 2), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(3, 2), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(4, 2), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(5, 2), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(6, 2), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(7, 2), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(8, 2), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(9, 2), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(0, 3), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(1, 3), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(2, 3), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(3, 3), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(4, 3), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(5, 3), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(6, 3), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(7, 3), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(8, 3), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(9, 3), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(0, 4), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(1, 4), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(2, 4), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(3, 4), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(4, 4), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(5, 4), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(6, 4), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(7, 4), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(8, 4), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(9, 4), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(0, 5), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(1, 5), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(2, 5), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(3, 5), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(4, 5), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(5, 5), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(6, 5), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(7, 5), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(8, 5), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(9, 5), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(0, 6), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(1, 6), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(2, 6), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(3, 6), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(4, 6), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(5, 6), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(6, 6), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(7, 6), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(8, 6), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(9, 6), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(0, 7), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(1, 7), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(2, 7), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(3, 7), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(4, 7), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(5, 7), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(6, 7), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(7, 7), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(8, 7), MapOperation_lock_board>,
+    MapSite<positions::VaultBoardRegion.tile_at(9, 7), MapOperation_lock_board>,
+    MapSite<positions::VaultRoomRegion.tile_at(0, 0), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(1, 0), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(2, 0), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(3, 0), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(4, 0), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(5, 0), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(6, 0), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(7, 0), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(8, 0), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(0, 1), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(1, 1), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(2, 1), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(3, 1), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(4, 1), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(5, 1), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(6, 1), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(7, 1), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(8, 1), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(0, 2), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(1, 2), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(2, 2), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(3, 2), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(4, 2), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(5, 2), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(6, 2), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(7, 2), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(8, 2), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(0, 3), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(1, 3), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(2, 3), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(3, 3), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(4, 3), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(5, 3), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(6, 3), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(7, 3), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(8, 3), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(0, 4), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(1, 4), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(2, 4), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(3, 4), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(4, 4), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(5, 4), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(6, 4), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(7, 4), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(8, 4), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(0, 5), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(1, 5), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(2, 5), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(3, 5), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(4, 5), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(5, 5), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(6, 5), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(7, 5), MapOperation_burglar_vault>,
+    MapSite<positions::VaultRoomRegion.tile_at(8, 5), MapOperation_burglar_vault>
 >;
 };

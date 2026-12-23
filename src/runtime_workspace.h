@@ -230,7 +230,7 @@ static_assert(offsetof(CutsceneStage, cache) ==
 static_assert(offsetof(BattleWorkspace, screen) == 270, "the battle search has a fixed capacity");
 static_assert(sizeof(BattleScreen) == 119, "byte-sized battle screen state");
 static_assert(sizeof(ChunkPlan) == 5, "compact window dispatch key");
-static_assert(sizeof(QuestWorkspace) == 3 * 7 + 1 + 2 + QUEST_BYTES + 6, "byte-sized quest state");
+static_assert(sizeof(QuestWorkspace) == 3 * 7 + 1 + 2 + QUEST_BYTES + 7, "byte-sized quest state");
 static_assert(sizeof(ExplorationWorkspace) ==
                   132 + sizeof(ChunkPlan) + 3 + sizeof(TileOverlay) + sizeof(CameraFollow) +
                       sizeof(QuestWorkspace) + sizeof(CompanionRouting),

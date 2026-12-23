@@ -82,6 +82,10 @@ constexpr MUSIC_ZONE area_zone(uint8_t area) {
         case AREA_TOR_CAVE:
         case AREA_CRAG_CAVE:
         case AREA_STRAND_CAVE:
+        case AREA_MILL_CELLAR:
+        case AREA_LAKE_STORE:
+        case AREA_QUARRY_STORE:
+        case AREA_GRANARY_VAULT:
         case AREA_INSCRIPTION_SHRINE:
         case AREA_CRYSTAL_CAVE:
         case AREA_RUNIC_CAVE:

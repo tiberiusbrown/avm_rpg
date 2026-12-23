@@ -1,0 +1,74 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="20" height="28" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="9">
+  <properties>
+    <property name="area_id" type="int" value="33" />
+    <property name="symbol" type="string" value="GRANARY_VAULT" />
+    <property name="spawn" type="string" value="GranaryVaultSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/dungeon.tsx" />
+  <layer id="1" name="Ground" width="20" height="28">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,4,17,36,22,36,17,17,22,36,36,3,
+0,0,0,0,0,0,0,0,0,4,59,186,186,59,61,59,186,62,59,3,
+0,0,0,0,0,0,0,0,0,4,62,38,37,38,37,39,37,38,186,3,
+0,0,0,0,0,0,0,0,0,4,59,39,38,37,38,39,38,39,61,3,
+0,0,0,0,0,0,0,0,0,4,37,38,37,38,37,39,37,38,37,3,
+0,0,0,0,0,0,0,0,0,4,38,37,39,37,38,37,38,37,39,3,
+0,0,0,0,0,0,0,0,0,4,186,63,37,38,59,38,37,38,37,3,
+0,0,0,0,0,0,0,0,4,36,17,17,36,17,17,36,36,8,33,3,
+0,0,0,0,0,0,0,0,4,38,37,38,37,38,37,38,39,7,37,3,
+0,0,0,0,0,0,0,0,4,37,38,168,38,170,38,171,38,7,39,3,
+0,0,0,0,0,0,0,0,4,26,26,26,26,185,26,26,26,36,33,3,
+0,0,0,0,0,0,0,0,4,37,38,176,38,169,176,37,38,37,38,3,
+0,0,0,0,0,0,0,0,4,38,37,155,37,38,176,157,37,38,37,3,
+0,0,0,0,0,0,0,0,4,176,116,117,171,117,158,153,152,157,176,3,
+0,0,0,0,0,0,0,0,4,38,37,38,176,38,176,38,37,38,37,3,
+0,4,17,36,36,17,17,36,7,33,5,2,2,2,2,2,2,2,2,9,
+0,4,37,38,37,38,37,38,7,39,3,0,0,0,0,0,0,0,0,0,
+0,4,38,168,38,170,38,169,7,37,3,0,0,0,0,0,0,0,0,0,
+4,26,26,185,26,26,26,26,17,33,3,0,0,0,0,0,0,0,0,0,
+4,37,38,37,38,37,176,37,38,37,3,0,0,0,0,0,0,0,0,0,
+4,38,176,154,176,176,37,153,176,176,3,0,0,0,0,0,0,0,0,0,
+4,156,176,153,38,158,38,37,39,37,3,0,0,0,0,0,0,0,0,0,
+4,38,37,38,168,38,176,38,37,38,3,0,0,0,0,0,0,0,0,0,
+10,2,6,36,22,33,36,34,17,5,9,0,0,0,0,0,0,0,0,0,
+0,0,4,186,37,38,37,38,37,3,0,0,0,0,0,0,0,0,0,0,
+0,0,4,37,38,37,38,37,38,3,0,0,0,0,0,0,0,0,0,0,
+0,0,4,61,37,39,37,39,62,3,0,0,0,0,0,0,0,0,0,0,
+0,0,10,2,2,2,2,2,2,9,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="3" name="Companion Exclusions" color="#ff0000">
+    <object id="1" x="16" y="256" width="144" height="128" />
+    <object id="2" x="144" y="128" width="160" height="128" />
+  </objectgroup>
+  <objectgroup id="2" name="Logic" color="#0080ff">
+    <object id="3" name="GranaryVaultExit" x="120" y="376">
+      <properties>
+        <property name="handler" value="take_passage" />
+      </properties>
+      <point />
+    </object>
+    <object id="4" name="GranaryVaultSpawn" x="120" y="392">
+      <point />
+    </object>
+    <object id="5" name="GranaryBoard" x="16" y="256" width="144" height="128">
+      <properties>
+        <property name="handler" value="lock_board" />
+      </properties>
+    </object>
+    <object id="6" name="VaultBoard" x="144" y="128" width="160" height="128">
+      <properties>
+        <property name="handler" value="lock_board" />
+      </properties>
+    </object>
+    <object id="7" name="VaultStage" x="232" y="72">
+      <point />
+    </object>
+    <object id="8" name="VaultRoom" x="160" y="16" width="144" height="96">
+      <properties>
+        <property name="handler" value="burglar_vault" />
+      </properties>
+    </object>
+  </objectgroup>
+</map>

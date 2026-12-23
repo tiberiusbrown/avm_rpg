@@ -46,5 +46,10 @@
 #include "area_tor_cave.h"
 #include "area_crag_cave.h"
 #include "area_strand_cave.h"
+#include "backward_burglar.h"
+#include "area_mill_cellar.h"
+#include "area_lake_store.h"
+#include "area_quarry_store.h"
+#include "area_granary_vault.h"
 
 #endif

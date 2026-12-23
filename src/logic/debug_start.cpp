@@ -911,6 +911,54 @@ static void debug_start_bertram(DEBUG_START_POINT point) {
     }
 }
 
+// Each start of The Backward Burglar has every flag before it.
+static void debug_start_burglar(DEBUG_START_POINT point) {
+    using namespace positions;
+    static constexpr FLAG PROGMEM LAST[] = {
+        FLAG_BURGLAR_STARTED,       FLAG_BURGLAR_KEY,          FLAG_BURGLAR_MILL_CLEAR,
+        FLAG_BURGLAR_PLAN,          FLAG_BURGLAR_WATCHED,      FLAG_BURGLAR_ROAD_CLEAR,
+        FLAG_BURGLAR_KITCHEN,       FLAG_BURGLAR_LEDGER,       FLAG_BURGLAR_SACK,
+        FLAG_BURGLAR_GRANARY_FIRST, FLAG_BURGLAR_GRANARY_OPEN, FLAG_BURGLAR_OSBERT_CLEAR,
+    };
+    start_after_giant(DEBUG_START_BURGLAR_BOOT, point, QUEST_BACKWARD_BURGLAR, FLAG_BURGLAR_STARTED,
+                      FLAG_BURGLAR_STARTED);
+    game.set_flag(FLAG_VOSS_MET);
+    if(point != DEBUG_START_BURGLAR_BOOT)
+        for(uint16_t flag = FLAG_BURGLAR_STARTED; flag <= LAST[point - DEBUG_START_BURGLAR_BOOT];
+            ++flag)
+            game.set_flag((FLAG)flag);
+    if(point >= DEBUG_START_BURGLAR_LAKE)
+        game.set_flag(FLAG_BURGLAR_TALLY);
+    if(point > DEBUG_START_BURGLAR_LAKE)
+        game.set_flag(FLAG_BURGLAR_LAKE_TALLY);
+    switch(point) {
+        case DEBUG_START_BURGLAR_MILL:
+            return arrive<MillHatch>();
+        case DEBUG_START_BURGLAR_LAKE:
+            return arrive<LakeStoreDoor>();
+        case DEBUG_START_BURGLAR_WATCH:
+            return stand_by(StakeoutSpot, 3, 1, WEST);
+        case DEBUG_START_BURGLAR_CART:
+            return stand_by(BessCart, 4, 0, WEST);
+        case DEBUG_START_BURGLAR_KITCHEN:
+            return stand_by(BessKitchen, 0, 1, NORTH);
+        case DEBUG_START_BURGLAR_QUARRY:
+            return arrive<QuarryStoreDoor>();
+        case DEBUG_START_BURGLAR_GRANARY:
+            return stand_by(BessGranary, 0, 1, NORTH);
+        case DEBUG_START_BURGLAR_LOCK:
+            return arrive<GranaryTrapdoor>();
+        case DEBUG_START_BURGLAR_LOCK_TWO:
+            return stand_by(VaultBoardRegion.origin, 0, 7, NORTH);
+        case DEBUG_START_BURGLAR_OSBERT:
+            return stand_by(VaultBoardRegion.origin, 9, 1, NORTH);
+        case DEBUG_START_BURGLAR_ROUNDS:
+            return stand_by(OsbertSquare, 0, 1, NORTH);
+        default:
+            return stand_by(VossQuarters, 0, 1, NORTH);
+    }
+}
+
 // The pie is eaten, and Malrec is held at the abbey or in the keep's cell. The quest is taken from
 // the third start on, and the rat is beaten at the last, asleep in Eliza's plant.
 static void debug_start_familiar(DEBUG_START_POINT point) {
@@ -990,7 +1038,7 @@ RPG_NOINLINE static void start_midway(DEBUG_START_POINT point) {
                 wanted.items[SLOT_RELIC] = ITEM_SHOWMANS_HAT;
             else
                 wanted.items[SLOT_ARMOR] =
-                    point == DEBUG_START_HEROS_COAT ? ITEM_HEROS_COAT : ITEM_POACHERS_CLOAK;
+                    point == DEBUG_START_HEROS_COAT ? ITEM_HEROS_COAT : ITEM_BURGLARS_CLOAK;
         }
         for(ITEM_ID item : wanted.items) {
             equipment_acquire(item);
@@ -1015,7 +1063,7 @@ RPG_NOINLINE static void start_midway(DEBUG_START_POINT point) {
     switch(point) {
         case DEBUG_START_HEROS_COAT:
         case DEBUG_START_SHOWMANS_HAT:
-        case DEBUG_START_POACHERS_CLOAK:
+        case DEBUG_START_BURGLARS_CLOAK:
             stand_by(SouthBankGargoyles, -2, 0, EAST);
             // The fight waits for the first frame of the world, as a touch would.
             encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + ITEM_TRIAL_SPAWN));
@@ -1196,6 +1244,20 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
         case DEBUG_START_BERTRAM_BEAST:
         case DEBUG_START_BERTRAM_TRUTH:
             debug_start_bertram(point);
+            break;
+        case DEBUG_START_BURGLAR_BOOT:
+        case DEBUG_START_BURGLAR_MILL:
+        case DEBUG_START_BURGLAR_LAKE:
+        case DEBUG_START_BURGLAR_WATCH:
+        case DEBUG_START_BURGLAR_CART:
+        case DEBUG_START_BURGLAR_KITCHEN:
+        case DEBUG_START_BURGLAR_QUARRY:
+        case DEBUG_START_BURGLAR_GRANARY:
+        case DEBUG_START_BURGLAR_LOCK:
+        case DEBUG_START_BURGLAR_LOCK_TWO:
+        case DEBUG_START_BURGLAR_OSBERT:
+        case DEBUG_START_BURGLAR_ROUNDS:
+            debug_start_burglar(point);
             break;
         case DEBUG_START_FAMILIAR_ABBEY:
         case DEBUG_START_FAMILIAR_KEEP:

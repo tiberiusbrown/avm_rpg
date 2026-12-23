@@ -94,16 +94,27 @@ constexpr bool sound_due(uint16_t ticks) {
 // Where a probe looks: a tile offset from the player's tile, within the hearing reach.
 struct SoundProbe {
     int8_t dx, dy;
-    uint8_t roll; // Uniform chance for this probe.
-    uint8_t vary; // More bits, for choosing between a voice's variants.
+    uint16_t place; // The bits that chose the offset, for sound_taste.
 };
+
+// A random byte scaled into 0 to count - 1, as evenly as a remainder and without a division.
+constexpr int8_t sound_offset_within(uint8_t random, uint8_t count) {
+    return (int8_t)((uint16_t)(random * count) >> 8);
+}
 
 constexpr SoundProbe sound_probe(uint16_t pick, uint8_t probe) {
     uint16_t place = ambient_hash((uint16_t)(pick + probe * 0x4F6Du + 1));
-    uint16_t taste = ambient_hash((uint16_t)(place ^ 0x5A5Au));
-    return {(int8_t)((uint8_t)place % (2 * HEARING_REACH_X + 1) - HEARING_REACH_X),
-            (int8_t)((uint8_t)(place >> 8) % (2 * HEARING_REACH_Y + 1) - HEARING_REACH_Y),
-            (uint8_t)taste, (uint8_t)(taste >> 8)};
+    return {
+        (int8_t)(sound_offset_within((uint8_t)place, 2 * HEARING_REACH_X + 1) - HEARING_REACH_X),
+        (int8_t)(sound_offset_within((uint8_t)(place >> 8), 2 * HEARING_REACH_Y + 1) -
+                 HEARING_REACH_Y),
+        place};
+}
+
+// What the probe makes of the tile that it finds: a uniform chance in bits 0 to 7, and more bits in
+// 8 to 15 for choosing between a voice's variants. Most tiles have no voice and never ask.
+constexpr uint16_t sound_taste(SoundProbe probe) {
+    return ambient_hash((uint16_t)(probe.place ^ 0x5A5Au));
 }
 
 // Chances out of 256 that a tile of each class sounds when a probe finds it. Cumulative within a

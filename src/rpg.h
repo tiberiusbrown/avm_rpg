@@ -86,7 +86,7 @@ struct Actor {
 inline constexpr uint16_t WALK_POSE_TICKS = 8;
 
 // Character rows in actors16.png; the generated sprite sheet asserts this count.
-inline constexpr uint8_t ACTOR_ROW_COUNT = 52;
+inline constexpr uint8_t ACTOR_ROW_COUNT = 56;
 // Tessa's row, drawn for her because she joins the party. The orchard scene draws her in it too.
 inline constexpr uint8_t TESSA_ROW = 41;
 // Cuthbert's row, drawn for him because he joins the party.
@@ -97,6 +97,9 @@ inline constexpr uint8_t MAUD_ROW = 43;
 // (quests/unbeatable.h).
 inline constexpr uint8_t BERTRAM_ROW = 48, BERTRAM_SHIRT_ROW = 49, LINNET_ROW = 50,
                          LINNET_HOOD_ROW = 51;
+// Bess with her basket and in the dark, and Osbert with his chain of office and under the hood
+// (quests/backward_burglar.h).
+inline constexpr uint8_t BESS_ROW = 52, OSBERT_ROW = 53, OSBERT_CLOAK_ROW = 54, BESS_SHADE_ROW = 55;
 
 constexpr uint8_t actor_walk_pose(uint16_t ticks) {
     uint8_t phase = (ticks / WALK_POSE_TICKS) & 3;
@@ -633,7 +636,15 @@ enum CUTSCENE : uint8_t {
     CUTSCENE_BERTRAM_LUNCH,   // Linnet takes her hood down on the shore.
     CUTSCENE_BERTRAM_VERSE,   // The beast knocks him out of his coat.
     CUTSCENE_BERTRAM_STORY,   // He hits it with his own plaque.
-    CUTSCENE_BERTRAM_TRUTH    // He tells the inn what happened.
+    CUTSCENE_BERTRAM_TRUTH,   // He tells the inn what happened.
+    CUTSCENE_BURGLAR_VISIT,   // Somebody brings Voss a boot in the night.
+    CUTSCENE_BURGLAR_WATCH,   // Bess walks past three people who are watching for a burglar.
+    CUTSCENE_BURGLAR_DINNER,  // A sack of meat lands beside Bess's handcart.
+    CUTSCENE_BURGLAR_CART,    // She asks the traveler to tea.
+    CUTSCENE_BURGLAR_FLOOD,   // Who emptied the strongroom in the flood winter.
+    CUTSCENE_BURGLAR_PAID,    // Osbert pays for his burglar, and puts his hood up.
+    CUTSCENE_BURGLAR_CAUGHT,  // Voss comes for him.
+    CUTSCENE_BURGLAR_ROUNDS   // Osbert gives everything back, door by door.
 };
 // The cutscene that must play before exploration goes on, or CUTSCENE_NONE. It is asked after a
 // title screen or a load, while the screen is black, and after each exploration frame.

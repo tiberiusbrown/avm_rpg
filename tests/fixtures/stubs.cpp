@@ -154,6 +154,40 @@ void rose_agnes_talk() {}
 
 void rose_pettifer_talk() {}
 
+void burglar_rumor(NPC_ID) {}
+
+bool burglar_voss_talk() {
+    return false;
+}
+
+bool burglar_iven_plan() {
+    return false;
+}
+
+void burglar_iven_talk() {}
+
+void burglar_osbert_talk() {}
+
+void burglar_bess_talk() {}
+
+void burglar_key_found() {}
+
+void burglar_door() {}
+
+void burglar_sack_moved() {}
+
+void burglar_ledger() {}
+
+void burglar_tally_read(bool) {}
+
+void burglar_lock_bess(bool) {}
+
+void burglar_fight_won() {}
+
+void burglar_visit_played() {}
+
+void burglar_rounds_played() {}
+
 void bertram_rumor(NPC_ID) {}
 
 void bertram_greta_talk() {}

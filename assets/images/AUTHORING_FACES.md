@@ -119,6 +119,8 @@ empty pair between two portraits.
 | 71 `NPC_PETTIFER` | Pettifer | 18 (pair 3) | Male. A tall banded top hat with a wide brim, for the showman. Follows actor sprite row 46. |
 | 72 `NPC_BERTRAM` | Sir Bertram | 19 (pair 0) | Male. A very large nose, and a chin held high. Follows actor sprite row 48. |
 | 73 `NPC_LINNET` | Linnet | 19 (pair 1) | Female. The same nose. Follows actor sprite row 50. |
+| 74 `NPC_BESS` | Bess | 19 (pair 2) | Female. A small round bun on top, round spectacles, and a pointed chin. Follows actor sprite row 52. |
+| 75 `NPC_OSBERT` | Osbert | 19 (pair 3) | Male. Bald, with large ears, a straight moustache, and a flat mouth. Follows actor sprite row 53. |
 
 The brothers of the abbey wear one habit: a rounded hood with a turned hem around the face and
 a cowl over the shoulders. Their faces are fully lit and look kind and good with neutral
@@ -154,7 +156,7 @@ Coordinates start at zero. Pairs 0–3 use frame columns 0–1, 2–3, 4–5, an
 | 16 | Hooded Figure | Nessa | Jory | Monk: long beard, arched brows |
 | 17 | Monk: round face, full cheeks | Monk: young, freckled | Monk: moustache and square beard | Monk: broad face, wide brows |
 | 18 | Tessa | Cuthbert: Wendel's face with eye bags | Maud: Nessa's face under a plain helmet | Pettifer: a tall top hat |
-| 19 | Sir Bertram: a very large nose | Linnet: the same nose | | |
+| 19 | Sir Bertram: a very large nose | Linnet: the same nose | Bess: a bun and round spectacles | Osbert: bald, with a straight moustache |
 
 ## Art style
 

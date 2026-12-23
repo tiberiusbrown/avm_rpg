@@ -31,5 +31,6 @@
 #include "quests/wizards_familiar.h"
 #include "quests/vanishing_act.h"
 #include "quests/unbeatable.h"
+#include "quests/backward_burglar.h"
 
 #endif

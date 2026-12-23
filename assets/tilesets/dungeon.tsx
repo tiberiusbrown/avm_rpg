@@ -1239,7 +1239,7 @@
   <tile id="151">
     <properties>
       <property name="runtime_id" type="int" value="151" />
-      <property name="symbol" type="string" value="ATLAS_97" />
+      <property name="symbol" type="string" value="PIN_UP_CIRCLE" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1247,7 +1247,7 @@
   <tile id="152">
     <properties>
       <property name="runtime_id" type="int" value="152" />
-      <property name="symbol" type="string" value="ATLAS_98" />
+      <property name="symbol" type="string" value="PIN_UP_SQUARE" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1255,7 +1255,7 @@
   <tile id="153">
     <properties>
       <property name="runtime_id" type="int" value="153" />
-      <property name="symbol" type="string" value="ATLAS_99" />
+      <property name="symbol" type="string" value="PIN_UP_TRIANGLE" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1263,7 +1263,7 @@
   <tile id="154">
     <properties>
       <property name="runtime_id" type="int" value="154" />
-      <property name="symbol" type="string" value="ATLAS_9A" />
+      <property name="symbol" type="string" value="PIN_UP_DIAMOND" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1271,39 +1271,39 @@
   <tile id="155">
     <properties>
       <property name="runtime_id" type="int" value="155" />
-      <property name="symbol" type="string" value="ATLAS_9B" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="PIN_DOWN_CIRCLE" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="156">
     <properties>
       <property name="runtime_id" type="int" value="156" />
-      <property name="symbol" type="string" value="ATLAS_9C" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="PIN_DOWN_SQUARE" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="157">
     <properties>
       <property name="runtime_id" type="int" value="157" />
-      <property name="symbol" type="string" value="ATLAS_9D" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="PIN_DOWN_TRIANGLE" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="158">
     <properties>
       <property name="runtime_id" type="int" value="158" />
-      <property name="symbol" type="string" value="ATLAS_9E" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="PIN_DOWN_DIAMOND" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="159">
     <properties>
       <property name="runtime_id" type="int" value="159" />
-      <property name="symbol" type="string" value="ATLAS_9F" />
+      <property name="symbol" type="string" value="PIN_HALF" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1374,39 +1374,39 @@
   <tile id="167">
     <properties>
       <property name="runtime_id" type="int" value="167" />
-      <property name="symbol" type="string" value="ATLAS_A7" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="LOCK_PLATE_CIRCLE" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="168">
     <properties>
       <property name="runtime_id" type="int" value="168" />
-      <property name="symbol" type="string" value="ATLAS_A8" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="LOCK_PLATE_SQUARE" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="169">
     <properties>
       <property name="runtime_id" type="int" value="169" />
-      <property name="symbol" type="string" value="ATLAS_A9" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="LOCK_PLATE_TRIANGLE" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="170">
     <properties>
       <property name="runtime_id" type="int" value="170" />
-      <property name="symbol" type="string" value="ATLAS_AA" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="LOCK_PLATE_DIAMOND" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="171">
     <properties>
       <property name="runtime_id" type="int" value="171" />
-      <property name="symbol" type="string" value="ATLAS_AB" />
+      <property name="symbol" type="string" value="PIN_SUNK_CIRCLE" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1414,7 +1414,7 @@
   <tile id="172">
     <properties>
       <property name="runtime_id" type="int" value="172" />
-      <property name="symbol" type="string" value="ATLAS_AC" />
+      <property name="symbol" type="string" value="PIN_SUNK_SQUARE" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1422,7 +1422,7 @@
   <tile id="173">
     <properties>
       <property name="runtime_id" type="int" value="173" />
-      <property name="symbol" type="string" value="ATLAS_AD" />
+      <property name="symbol" type="string" value="PIN_SUNK_TRIANGLE" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1430,7 +1430,7 @@
   <tile id="174">
     <properties>
       <property name="runtime_id" type="int" value="174" />
-      <property name="symbol" type="string" value="ATLAS_AE" />
+      <property name="symbol" type="string" value="PIN_SUNK_DIAMOND" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1438,7 +1438,7 @@
   <tile id="175">
     <properties>
       <property name="runtime_id" type="int" value="175" />
-      <property name="symbol" type="string" value="ATLAS_AF" />
+      <property name="symbol" type="string" value="LOCK_WALL" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1509,15 +1509,15 @@
   <tile id="183">
     <properties>
       <property name="runtime_id" type="int" value="183" />
-      <property name="symbol" type="string" value="ATLAS_B7" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="RAFT" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="184">
     <properties>
       <property name="runtime_id" type="int" value="184" />
-      <property name="symbol" type="string" value="ATLAS_B8" />
+      <property name="symbol" type="string" value="BELL_CORD" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1525,7 +1525,7 @@
   <tile id="185">
     <properties>
       <property name="runtime_id" type="int" value="185" />
-      <property name="symbol" type="string" value="ATLAS_B9" />
+      <property name="symbol" type="string" value="SHEAF_SACK" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1533,7 +1533,7 @@
   <tile id="186">
     <properties>
       <property name="runtime_id" type="int" value="186" />
-      <property name="symbol" type="string" value="ATLAS_BA" />
+      <property name="symbol" type="string" value="SHEAF_SACK_TORN" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1541,7 +1541,7 @@
   <tile id="187">
     <properties>
       <property name="runtime_id" type="int" value="187" />
-      <property name="symbol" type="string" value="ATLAS_BB" />
+      <property name="symbol" type="string" value="SHELF_BOOT" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1549,7 +1549,7 @@
   <tile id="188">
     <properties>
       <property name="runtime_id" type="int" value="188" />
-      <property name="symbol" type="string" value="ATLAS_BC" />
+      <property name="symbol" type="string" value="SHELF_HOOKS" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1557,7 +1557,7 @@
   <tile id="189">
     <properties>
       <property name="runtime_id" type="int" value="189" />
-      <property name="symbol" type="string" value="ATLAS_BD" />
+      <property name="symbol" type="string" value="LEDGER" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1565,7 +1565,7 @@
   <tile id="190">
     <properties>
       <property name="runtime_id" type="int" value="190" />
-      <property name="symbol" type="string" value="ATLAS_BE" />
+      <property name="symbol" type="string" value="TEACUP" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1642,71 +1642,79 @@
   <tile id="199">
     <properties>
       <property name="runtime_id" type="int" value="199" />
-      <property name="symbol" type="string" value="ATLAS_C7" />
+      <property name="symbol" type="string" value="CURRENT_EAST" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="pool" />
     </properties>
   </tile>
   <tile id="200">
     <properties>
       <property name="runtime_id" type="int" value="200" />
-      <property name="symbol" type="string" value="ATLAS_C8" />
+      <property name="symbol" type="string" value="CURRENT_WEST" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="pool" />
     </properties>
   </tile>
   <tile id="201">
     <properties>
       <property name="runtime_id" type="int" value="201" />
-      <property name="symbol" type="string" value="ATLAS_C9" />
+      <property name="symbol" type="string" value="CURRENT_SOUTH" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="pool" />
     </properties>
   </tile>
   <tile id="202">
     <properties>
       <property name="runtime_id" type="int" value="202" />
-      <property name="symbol" type="string" value="ATLAS_CA" />
+      <property name="symbol" type="string" value="CURRENT_NORTH" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="pool" />
     </properties>
   </tile>
   <tile id="203">
     <properties>
       <property name="runtime_id" type="int" value="203" />
-      <property name="symbol" type="string" value="ATLAS_CB" />
+      <property name="symbol" type="string" value="CURRENT_EAST_SOUTH" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="pool" />
     </properties>
   </tile>
   <tile id="204">
     <properties>
       <property name="runtime_id" type="int" value="204" />
-      <property name="symbol" type="string" value="ATLAS_CC" />
+      <property name="symbol" type="string" value="CURRENT_SOUTH_WEST" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="pool" />
     </properties>
   </tile>
   <tile id="205">
     <properties>
       <property name="runtime_id" type="int" value="205" />
-      <property name="symbol" type="string" value="ATLAS_CD" />
+      <property name="symbol" type="string" value="CURRENT_WEST_NORTH" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="pool" />
     </properties>
   </tile>
   <tile id="206">
     <properties>
       <property name="runtime_id" type="int" value="206" />
-      <property name="symbol" type="string" value="ATLAS_CE" />
+      <property name="symbol" type="string" value="CURRENT_NORTH_EAST" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="pool" />
     </properties>
   </tile>
   <tile id="207">
     <properties>
       <property name="runtime_id" type="int" value="207" />
-      <property name="symbol" type="string" value="ATLAS_CF" />
+      <property name="symbol" type="string" value="ORE_CART" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
