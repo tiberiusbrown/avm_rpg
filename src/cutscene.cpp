@@ -15,6 +15,8 @@ static constexpr CutsceneStage& stage = runtime_workspace.cutscene;
 static bool cutscene_playing;
 static constexpr uint32_t SKIP_PROMPT_MS = 3000;
 static bool skip_prompt;
+// Frames for each step of a caption's fades.
+static constexpr uint8_t CAPTION_FADE_FRAMES = 3;
 static uint32_t skip_prompt_started;
 
 static constexpr SFX PROGMEM ARRIVAL_SOUNDS[] = {
@@ -435,10 +437,8 @@ bool cutscene_render_background(uint8_t covered) {
 
 // ---- The script's calls ----
 
-// Advances and presents one frame under `fade` steps of black.
-RPG_NOINLINE static bool run_frame(uint8_t fade) {
-    // Dialog that the script just showed slides away over the scene before it moves on.
-    dialog_close();
+// Starts a frame: takes the player's input and advances the stage. Returns false for a skip.
+RPG_NOINLINE static bool begin_frame() {
     input_wait_frame();
     uint8_t const pressed = input_pressed();
     if(skip_prompt && avm_millis32() - skip_prompt_started >= SKIP_PROMPT_MS)
@@ -452,15 +452,40 @@ RPG_NOINLINE static bool run_frame(uint8_t fade) {
     if(pressed & BTN_A)
         stage_press(stage);
     stage_step(stage);
-    // The animation clock of tiles, ambient effects and walking poses.
-    ++game.ticks;
-    draw_scene(0);
+    return true;
+}
+
+// Presents what the frame has drawn, under `fade` steps of black, with the buttons over it.
+RPG_NOINLINE static void end_frame(uint8_t fade) {
     if(stage.prompt)
         draw_prompt(stage_prompt_frame(stage));
     draw_fade(fade);
     if(skip_prompt && fade < FADE_STEPS)
         render_cutscene_skip();
     avm_display(true);
+}
+
+// Advances and presents one frame of the scene under `fade` steps of black.
+RPG_NOINLINE static bool run_frame(uint8_t fade) {
+    // Dialog that the script just showed slides away over the scene before it moves on. Its slide
+    // draws the scene from deep in the stack, so it is called from here and no deeper.
+    dialog_close();
+    if(!begin_frame())
+        return false;
+    // The animation clock of tiles, ambient effects and walking poses.
+    ++game.ticks;
+    draw_scene(0);
+    end_frame(fade);
+    return true;
+}
+
+// The same for a caption, which has nothing behind it.
+RPG_NOINLINE static bool caption_frame(char const PROGMEM* words, CaptionLayout const& layout,
+                                       uint8_t fade) {
+    if(!begin_frame())
+        return false;
+    render_cutscene_caption(words, layout);
+    end_frame(fade);
     return true;
 }
 
@@ -561,6 +586,29 @@ bool cutscene_fade_out(uint8_t step_frames) {
     for(uint8_t step = 1; step <= FADE_STEPS; ++step)
         for(uint8_t frame = 0; frame < step_frames; ++frame)
             if(!run_frame(step))
+                return false;
+    return true;
+}
+
+bool cutscene_caption(char const PROGMEM* words) {
+    dialog_close();
+    // The first scene is not set yet, or the last one is over.
+    stage_reset(stage, {});
+    CaptionLayout layout;
+    input_wait_frame();
+    layout_cutscene_caption(words, layout);
+    for(uint8_t step = FADE_STEPS; step--;)
+        for(uint8_t frame = 0; frame < CAPTION_FADE_FRAMES; ++frame)
+            if(!caption_frame(words, layout, step))
+                return false;
+    // A press from before the words could be read is not remembered.
+    stage_show_prompt(stage);
+    while(!stage.continued)
+        if(!caption_frame(words, layout, 0))
+            return false;
+    for(uint8_t step = 1; step <= FADE_STEPS; ++step)
+        for(uint8_t frame = 0; frame < CAPTION_FADE_FRAMES; ++frame)
+            if(!caption_frame(words, layout, step))
                 return false;
     return true;
 }

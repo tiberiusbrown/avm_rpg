@@ -29,14 +29,14 @@ void sneeze(TilePos at) {
 namespace {
 
 // Malrec is held in the cell below the keep or in the abbey, and the traveler stands where they
-// spoke to him: south of the bars at the cell, and south of him at the abbey. The positions are
+// spoke to him: south of the bars at the cell, and east of him at the abbey. The positions are
 // template arguments, so that each is a constant of the script.
-template <TilePos MALREC_AT, int8_t TRAVELER_DY> bool escape_scene() {
-    constexpr TilePos traveler = beside(MALREC_AT, 0, TRAVELER_DY);
+template <TilePos MALREC_AT, int8_t TRAVELER_DX, int8_t TRAVELER_DY> bool escape_scene() {
+    constexpr TilePos traveler = beside(MALREC_AT, TRAVELER_DX, TRAVELER_DY);
     constexpr TilePos hood = beside(MALREC_AT, -1, 0);
     cutscene_set_scene(beside(MALREC_AT, 0, 1));
     cutscene_place(MALREC, MALREC_ROW, MALREC_AT, SOUTH);
-    cutscene_place(ALDEN, ALDEN_ROW, traveler, NORTH);
+    cutscene_place(ALDEN, ALDEN_ROW, traveler, TRAVELER_DX ? WEST : NORTH);
     if(!cutscene_fade_in(5) || !cutscene_wait(20))
         return false;
 
@@ -62,8 +62,8 @@ template <TilePos MALREC_AT, int8_t TRAVELER_DY> bool escape_scene() {
 
 bool cutscene_familiar_escape() {
     if(game.get_flag(FLAG_ABBEY_CUSTODY))
-        return escape_scene<positions::MalrecAbbey, 1>();
-    return escape_scene<positions::MalrecCell, 2>();
+        return escape_scene<positions::MalrecAbbey, 1, 0>();
+    return escape_scene<positions::MalrecCell, 0, 2>();
 }
 
 namespace {

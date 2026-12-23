@@ -108,8 +108,8 @@ void bede() {
 namespace backward_burglar {
 
 void osbert_ask() {
-    ::dialog_show(NPC_OSBERT, F("You look capable! Somebody is creeping into our homes at night. "
-                                "Poor old Voss had a visit, only yesterday."));
+    ::dialog_show(NPC_OSBERT, F("You look capable! Somebody is creeping into our homes at night "
+                                "and leaving things behind. Poor old Voss got a boot!"));
     ::dialog_show(NPC_OSBERT, F("I'll pay 50 G for the burglar. Out of my own pocket! Now, will "
                                 "you take some grain? It's free."));
 }
@@ -119,8 +119,8 @@ void osbert_waiting() {
 }
 
 void osbert_stores() {
-    ::dialog_show(NPC_OSBERT, F("You've been where? No, no. The burglar is here, in town. Look "
-                                "in town."));
+    ::dialog_show(NPC_OSBERT, F("You've been where? No, no, stay out of there! I mean, the "
+                                "burglar is here, in town. Look in town."));
 }
 
 void osbert_cell() {
@@ -137,12 +137,14 @@ void greta() {
 
 void pell() {
     ::dialog_show(NPC_PELL, F("You heard about the burglar? Four houses this month, and "
-                              "nothing's missing from any of them! Voss had it last night."));
+                              "nothing's missing from any of them! They've all got something "
+                              "extra. Voss had it last night."));
 }
 
 void lowen() {
     ::dialog_show(NPC_LOWEN, F("I woke up this morning, and this was on my pillow. It's my best "
-                               "sheep bell. I lost it in the flood winter."));
+                               "sheep bell. It was stolen nine years ago, when somebody robbed "
+                               "the Keep's strongroom."));
     ::dialog_show(NPC_LOWEN, F("It's full of waterweed. There isn't any of that nearer than the "
                                "lake, out past the west gate. Voss had a visit as well. Ask him "
                                "what he got."));
@@ -156,14 +158,16 @@ void voss_boot() {
 void voss_boot_after() {
     ::dialog_show(NPC_VOSS, F("It's my boot. The right one. I've had the left under this bunk "
                               "for nine years."));
-    ::dialog_show(NPC_VOSS, F("Everybody put their things in the Keep's strongroom, the winter "
-                              "of the flood. Iven still has the receipts. The Old Garrison was "
-                              "on the door. I was on the door. By morning it was all gone, and "
-                              "they said it was us."));
-    ::dialog_show(NPC_VOSS, F("So whoever left me this knows where the rest of it is. And look, "
-                              "there's flour all through the seams."));
-    ::dialog_show(NPC_VOSS, F("Nobody's ground flour here since the mill went in the flood. It "
-                              "stood on the river, straight out from the west gate."));
+    ::dialog_show(NPC_VOSS, F("That was the winter of the flood. Everybody put their things in "
+                              "the Keep's strongroom to keep them dry. Iven still has the "
+                              "receipts. Then one night it was robbed, and all of it was gone."));
+    ::dialog_show(NPC_VOSS, F("The Old Garrison was on the door. I was on the door. Nobody got "
+                              "past us, so the town said that we did it."));
+    ::dialog_show(NPC_VOSS, F("Now somebody's brought my boot back. So they know where the rest "
+                              "of it is."));
+    ::dialog_show(NPC_VOSS, F("And look, there's flour all through the seams. Nobody's ground "
+                              "flour here since the mill went in the flood. It stood on the "
+                              "river, straight out from the west gate."));
 }
 
 void voss_flour() {
@@ -172,17 +176,19 @@ void voss_flour() {
 }
 
 void iven_receipts() {
-    ::dialog_show(NPC_IVEN, F("I've got a receipt for that boot. \"One boot, right. Held in the "
-                              "strongroom.\" And one for a sheep bell. It's the same day, the day "
-                              "before the robbery."));
+    ::dialog_show(NPC_IVEN, F("I've got a receipt for Voss's boot. \"One boot, right. Held in the "
+                              "strongroom.\" And there's one for a sheep bell. They're both from "
+                              "the day before the robbery."));
 }
 
 void iven_plan() {
-    ::dialog_show(NPC_IVEN, F("Two stores? Then it's all still out there. And somebody's "
-                              "bringing it back, a bit at a time."));
-    ::dialog_show(NPC_IVEN, F("Whoever it is works at night. Voss and I are going to sit behind "
-                              "the barrels in the west street and catch them. Come along. Bring "
-                              "a hat."));
+    ::dialog_show(NPC_IVEN, F("Two hidden stores? So that's where it all went when the "
+                              "strongroom was robbed. And you say that somebody's emptied them."));
+    ::dialog_show(NPC_IVEN, F("That's our burglar, then. They've found what was stolen, and "
+                              "they're giving it back, one house at a time."));
+    ::dialog_show(NPC_IVEN, F("They work at night. Voss and I are going to sit behind the "
+                              "barrels in the west street and catch them. Come along. Bring a "
+                              "hat."));
 }
 
 void iven_after() {
@@ -206,21 +212,22 @@ void bess_lake() {
 }
 
 void bess_street() {
-    ::dialog_show(NPC_BESS, F("Hello, dear. Iven's looking for you. He's planning something. "
-                              "He's got a hat."));
+    ::dialog_show(NPC_BESS, F("Hello, dear. Iven's looking for you, at the toll office. He's "
+                              "planning something. He's got a hat."));
 }
 
 void bess_kitchen() {
-    ::dialog_show(NPC_BESS, F("Sit down, dear. It's the same cup, but I've washed it."));
-    ::dialog_show(NPC_BESS, F("My husband made locks. He made four for somebody who wouldn't say "
-                              "what they were for. I found his drawings this spring, and I went "
-                              "to look."));
-    ::dialog_show(NPC_BESS, F("And there it all was. Everybody's things from the strongroom. So "
-                              "I've been taking them home, one house a night."));
+    ::dialog_show(NPC_BESS, F("Sit down, dear. Yes, I'm the burglar."));
+    ::dialog_show(NPC_BESS, F("My husband made locks, and he put a wren on every one. He made "
+                              "four for somebody who wouldn't say what they were for. I found "
+                              "his drawings this spring, and I went to look."));
+    ::dialog_show(NPC_BESS, F("And there it all was. Everybody's things from the strongroom. I "
+                              "don't know who hid them, but I know whose they are. So I've been "
+                              "giving them back, one house a night."));
     ::dialog_show(NPC_ALDEN, F("Why at night?"));
-    ::dialog_show(NPC_BESS, F("Well, I haven't got a receipt."));
-    ::dialog_show(NPC_BESS, F("I haven't been to the quarry. It's a long way, for my knees. "
-                              "Would you, dear? That one's got a key of its own."));
+    ::dialog_show(NPC_BESS, F("They blamed the garrison, dear. They'd only blame me next."));
+    ::dialog_show(NPC_BESS, F("The next store's in the quarry. It's a long way, for my knees. "
+                              "Would you go, dear? It has a key of its own. Here."));
 }
 
 void bess_quarry() {
@@ -229,25 +236,26 @@ void bess_quarry() {
 }
 
 void bess_granary() {
-    ::dialog_show(NPC_BESS, F("Hello, dear. The last drawing says, \"Under the third sack.\" So I "
-                              "thought, well, who has sacks?"));
-    ::dialog_show(NPC_BESS, F("Is that his ledger? Oh, Osbert. I've had some of that grain."));
-    ::dialog_show(NPC_BESS, F("The third sack, then. My husband always counted from the left."));
+    ::dialog_show(NPC_BESS, F("Is that Osbert's ledger? So it was him. Oh, and I've had some of "
+                              "that grain."));
+    ::dialog_show(NPC_BESS, F("The last of my husband's drawings says, \"Under the third sack.\" I "
+                              "did wonder. Well, who has sacks?"));
+    ::dialog_show(NPC_BESS, F("The third one, then. He always counted from the left."));
 }
 
 void bess_granary_sack() {
-    ::dialog_show(NPC_BESS, F("There it is. You take the ladder, dear, and I'll go round by the "
-                              "cellar steps. That lock wants two."));
+    ::dialog_show(NPC_BESS, F("There's the way down. You take the ladder, dear, and I'll go "
+                              "round by the cellar steps. It takes two to work that lock."));
 }
 
 void bess_grille() {
-    ::dialog_show(NPC_BESS, F("I'm in, dear! Ring if you want me to move along. There's a cord "
-                              "on the wall."));
+    ::dialog_show(NPC_BESS, F("I'm in, dear! I'm standing on a plate. Ring when you want me on "
+                              "the next one. There's a cord on the wall."));
 }
 
 void bess_second() {
-    ::dialog_show(NPC_BESS, F("He always hid the last one behind the first. Ring when you're "
-                              "ready."));
+    ::dialog_show(NPC_BESS, F("There's another lock behind it, dear. He always did that. Ring "
+                              "when you're ready."));
 }
 
 void bess_square() {
@@ -276,6 +284,7 @@ void scene_watch_back() {
 
 void scene_watch_end() {
     ::dialog_show(NPC_VOSS, F("Quiet night."));
+    ::dialog_show(NPC_IVEN, F("Not a burglar in sight."));
 }
 
 void scene_dinner() {
@@ -283,35 +292,62 @@ void scene_dinner() {
 }
 
 void scene_dinner_sack() {
-    ::dialog_show(NPC_BESS, F("That's odd. Somebody's thrown away a whole sack of meat."));
+    ::dialog_show(NPC_BESS, F("That's odd. Who'd throw away a whole sack of meat?"));
 }
 
 void scene_dinner_guests() {
-    ::dialog_show(NPC_BESS, F("Oh. It's for them."));
+    ::dialog_show(NPC_BESS, F("Oh. It's bait."));
 }
 
 void scene_cart() {
-    ::dialog_show(NPC_BESS, F("Thank you, dear. Somebody doesn't want me on this road."));
-    ::dialog_show(NPC_BESS, F("You've seen what's in the cart, so you'd better come to tea. It's "
-                              "the house beside the cooper's, and it isn't locked."));
+    ::dialog_show(NPC_BESS, F("Thank you, dear. Somebody threw that meat on purpose. They don't "
+                              "want these things going home."));
+    ::dialog_show(NPC_BESS, F("Well, you've seen what's in the cart. You'd better come to tea, "
+                              "and I'll tell you about it. It's the house beside the cooper's, "
+                              "and it isn't locked."));
+}
+
+void scene_flood_guard() {
+    ::dialog_show(NPC_IVEN, F("That's everybody's things in. I've written the last receipt."));
+    ::dialog_show(NPC_VOSS, F("Good. Nobody gets past us tonight."));
+}
+
+void scene_flood_theft() {
+    ::dialog_show(NPC_OSBERT, F("Good night, gentlemen."));
+}
+
+void scene_flood_blame() {
+    ::dialog_show(NPC_OSBERT, F("The strongroom's empty! Everybody's things are gone, and the "
+                                "garrison's pay! Who got past you?"));
+    ::dialog_show(NPC_VOSS, F("Nobody. We stood here all night."));
+    ::dialog_show(NPC_OSBERT, F("Then who else could have taken it? You're dismissed, both of "
+                                "you. The garrison is closed. Leave your spears, and go."));
+}
+
+void scene_flood_grain() {
+    ::dialog_show(NPC_OSBERT, F("Free grain! Take all you like!"));
+    ::dialog_show(NPC_LOWEN, F("That's kind, Osbert. Where did you find the money?"));
+    ::dialog_show(NPC_OSBERT, F("Oh, here and there."));
 }
 
 void scene_paid() {
-    ::dialog_show(NPC_OSBERT, F("My friend! You've found where the burglar keeps it all! Let me "
-                                "see. Ten, twenty, thirty..."));
+    ::dialog_show(NPC_OSBERT, F("My friend! You've found where the burglar keeps it all! Here's "
+                                "your 50 G. Ten, twenty, thirty..."));
     ::dialog_show(NPC_BESS, F("Hello, Osbert."));
 }
 
 void scene_paid_behind() {
     ::dialog_show(NPC_OSBERT, F("Forty. Fifty."));
-    ::dialog_show(NPC_OSBERT, F("I was right behind the garrison that night, and they never saw "
-                                "me either."));
+    ::dialog_show(NPC_OSBERT, F("I walked right past the garrison in this cloak, and took the "
+                                "lot. They never saw me, either."));
 }
 
 void scene_caught() {
     ::dialog_show(NPC_OSBERT, F("I fed this town for nine winters!"));
-    ::dialog_show(NPC_VOSS, F("With our pay."));
-    ::dialog_show(NPC_BESS, F("You've a lot to carry, Osbert. You'll want the wheelbarrow."));
+    ::dialog_show(NPC_VOSS, F("With our pay. There's a cell waiting for you in the Keep."));
+    ::dialog_show(NPC_BESS, F("Not just yet, Voss. First he's going to take everybody's things "
+                              "home to them, one door at a time."));
+    ::dialog_show(NPC_BESS, F("You'll want the wheelbarrow, Osbert."));
     ::dialog_show(NPC_BESS, F("Come and find us in the square, dear. I'm going to make a list."));
 }
 
@@ -331,12 +367,18 @@ void scene_rounds_last() {
     ::dialog_show(NPC_VOSS, F("That's mine."));
 }
 
+void scene_rounds_cell() {
+    ::dialog_show(NPC_VOSS, F("And that was the last door, Osbert. Come on. It's the cell for "
+                              "you now."));
+    ::dialog_show(NPC_OSBERT, F("Is it dry, at least?"));
+}
+
 void scene_list() {
     ::dialog_show(NPC_BESS, F("That's everybody."));
 }
 
 void scene_list_cloak() {
-    ::dialog_show(NPC_BESS, F("There's nobody's name on this one, dear."));
+    ::dialog_show(NPC_BESS, F("There's nobody's name on this one, dear. You'd better have it."));
 }
 
 } // namespace backward_burglar
@@ -3894,7 +3936,6 @@ void scene_field_seen() {
 }
 
 void scene_act_open() {
-    ::dialog_show(NPC_NONE, F("Stonehaven Fair, thirty years ago."));
     ::dialog_show(NPC_PETTIFER, F("Ladies and gentlemen! Tonight, before your very eyes, the "
                                   "lovely Rosalind will vanish!"));
 }

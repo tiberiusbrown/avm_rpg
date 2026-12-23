@@ -71,22 +71,24 @@ RPG_NOINLINE bool cutscene_crossing() {
         return false;
     if(game.get_flag(FLAG_EXPLORER_REPORTED) && !pond_watch())
         return false;
-    cutscene_set_scene(BramPost);
+    // The bridge is one tile wide, so whoever came to help stands on the bank behind it.
+    cutscene_set_scene(road(0, -1));
     defenders();
     if(game.get_flag(FLAG_COLD_IRON_REPORTED))
-        cutscene_place(6, CRATE_ROW, road(1, 0), SOUTH);
+        cutscene_place(6, CRATE_ROW, road(-3, -2), SOUTH);
     bool drill = game.get_flag(enemy_defeated_flag_at(VOSS_DUEL_SPAWN));
     if(drill) {
-        cutscene_place(2, 4, road(party_contains(NPC_VOSS) ? 1 : 3, -1), WEST);
-        cutscene_place(3, 5, road(-2, -1), EAST);
-        cutscene_place(4, 8, road(-1, -1), EAST);
+        cutscene_place(2, 4, road(party_contains(NPC_VOSS) ? 1 : 2, -3), WEST);
+        cutscene_place(3, 5, road(-2, -2), EAST);
+        cutscene_place(4, 8, road(-1, -2), EAST);
     }
     if(!cutscene_fade_in(2))
         return false;
     if(drill) {
-        cutscene_walk(2, road(2, -1), 1);
+        cutscene_walk(2, road(1, -2), 1);
         if(!cutscene_wait_actors())
             return false;
+        cutscene_face(2, WEST);
         dialog::last_crossing::watch();
         cutscene_face(3, SOUTH);
         if(!cutscene_wait(6))
@@ -118,10 +120,10 @@ RPG_NOINLINE bool cutscene_giant() {
     bool early = game.get_flag(FLAG_BRIDGE_BUILT);
     if(early && !east_road())
         return false;
-    cutscene_set_scene(BramPost);
+    cutscene_set_scene(early ? road(0, -1) : BramPost);
     defenders();
     if(early)
-        cutscene_place(2, 1, road(1, -1), WEST);
+        cutscene_place(2, 1, road(1, -2), WEST);
     if(!cutscene_fade_in(3))
         return false;
     if(early)
@@ -140,17 +142,18 @@ RPG_NOINLINE bool cutscene_giant() {
 
 RPG_NOINLINE bool cutscene_crossing_after() {
     cutscene_set_scene(CrossingWave);
-    cutscene_place(0, 0, road(-1, 1), EAST);
-    cutscene_place(1, 7, road(0, 1), SOUTH);
+    // Bram is at the end of the bridge, which is one tile wide, and the traveler on the bank.
+    cutscene_place(0, 0, road(0, 2), NORTH);
+    cutscene_place(1, 7, road(0, 1), NORTH);
     if(!cutscene_fade_in(3) || !cutscene_wait(12))
         return false;
-    cutscene_face(1, WEST);
+    cutscene_face(1, SOUTH);
     if(!cutscene_wait(10))
         return false;
     dialog::last_crossing::breath();
     if(!game.get_flag(FLAG_BRIDGE_BUILT)) {
-        cutscene_place(2, 1, road(2, 0), WEST);
-        cutscene_walk(2, road(1, 0), 1);
+        cutscene_place(2, 1, road(3, 2), WEST);
+        cutscene_walk(2, road(1, 2), 1);
         if(!cutscene_wait_actors())
             return false;
         dialog::last_crossing::late();
@@ -163,9 +166,16 @@ RPG_NOINLINE bool cutscene_crossing_after() {
     cutscene_set_scene(near(ElizaDoor, 0, 1));
     if(!cutscene_fade_in(2))
         return false;
+    // The last one out stops in the middle, where nobody has to pass.
     for(uint8_t i = 0; i < 3; ++i) {
         cutscene_place(i, i == 0 ? 2 : 4 + i, ElizaDoor, SOUTH);
-        cutscene_walk(i, near(ElizaDoor, 1 - i, 2), 1);
+        cutscene_walk(i,
+                      near(ElizaDoor,
+                           i == 0   ? 1
+                           : i == 1 ? -1
+                                    : 0,
+                           2),
+                      1, CUTSCENE_WALK_DOWN_FIRST);
         if(!cutscene_wait(17))
             return false;
     }

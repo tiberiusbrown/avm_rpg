@@ -250,7 +250,7 @@ marks are a circle, a square, a triangle, and a diamond, in that order within ea
 | `0xA7` to `0xAA` | `LOCK_PLATE_CIRCLE` to `LOCK_PLATE_DIAMOND` | yes | A plate that flips the pins with its mark: a thin rim on black, because he walks on it. |
 | `0xAF` | `LOCK_WALL` | no | A wall inside a lock: a block of stone with a white top. |
 | `0xB7` | `RAFT` | yes | The raft at rest. The game draws it, so paint the current where it starts. |
-| `0xC7` to `0xCE` | `CURRENT_EAST` to `CURRENT_NORTH_EAST` | no | The moat, with the way that it runs. The last four are its corners. |
+| `0xC7` to `0xCE` | `CURRENT_EAST` to `CURRENT_NORTH_EAST` | no | The moat, with the way that it runs. The last four are its corners. The chevrons are 8 pixels apart and move 2 pixels a phase, so that the fourth phase leads into the first. |
 | `0xCF` | `ORE_CART` | no | The ore cart at rest. The game draws it, so paint the rail. |
 | `0xB8` | `BELL_CORD` | no | The cord that rings for Bess. Put it where the pins of her plates are in view. |
 

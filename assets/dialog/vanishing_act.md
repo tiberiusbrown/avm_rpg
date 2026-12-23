@@ -138,6 +138,9 @@ A bill for one hundred and twelve scarecrows. It was never paid.
 # hall_note_two
 A cast list. "The Vanishing Rose: ROSALIND." Someone has written under it, "Ask for more money."
 
+# caption_act
+Stonehaven Fair, thirty years ago...
+
 ## greta
 GRETA: Agnes, the weaver, comes in for stew every night. Twice now I've carried it to her door, and she hasn't answered.
 
@@ -197,8 +200,6 @@ ALDEN: Let her go!
 PETTIFER: An audience! Forgive me, sir, the show has moved on. Hold tight, madam!
 
 ## scene_act_open
-SYSTEM: Stonehaven Fair, thirty years ago.
-
 PETTIFER: Ladies and gentlemen! Tonight, before your very eyes, the lovely Rosalind will vanish!
 
 ## scene_act_empty

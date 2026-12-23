@@ -794,6 +794,19 @@ seconds. Release B and press it again during that window to cut to black and res
 exploration transition. After three seconds, B shows the prompt again. Dialog handles A and B
 itself, and the prompt stays hidden during dialog while its timer runs.
 
+**A flashback opens with a caption.** Before a scene shows something from the past, `cutscene_caption`
+(`src/cutscene.h`) says when it was: white words in the middle of a black screen, wrapped into even
+lines, each centered. Once they have faded in, the A button blinks in the bottom right corner, and the scene
+waits for a fresh press of A. B offers Skip as in any other part of the scene, and skips all of it. The
+words are the `caption_` texts of the dialog scripts:
+
+| Flashback | Caption | Where it comes |
+|---|---|---|
+| `CUTSCENE_ROSE_ACT` | "Stonehaven Fair, thirty years ago..." | At the start |
+| `CUTSCENE_BERTRAM_FALL` | "The last time Sir Bertram was here..." | After his own version, before the fight as it was |
+| `CUTSCENE_BURGLAR_VISIT` | "The night before..." | At the start |
+| `CUTSCENE_BURGLAR_FLOOD` | "The flood winter, nine years ago..." | At the start |
+
 | Cutscene | Due while | Asked by | Script |
 |---|---|---|---|
 | `CUTSCENE_OPENING` | `!FLAG_INTRO_SHOWN` | The new game | `src/logic/cutscene_opening.cpp` |
@@ -2046,17 +2059,21 @@ herself. A shut door shows a wren over its keyhole, and facing it starts the que
 | The watch | Stand in `StakeoutRegion` (81, 102, 4x3) | `CUTSCENE_BURGLAR_WATCH`: Bess comes out of her door with a basket, and Iven and Voss wish her a good evening. She lets herself into the cooper's, comes out, and goes home. "Quiet night." |
 | Dinner time | Stand in `HandcartRoadRegion` (67, 85, 5x6) after `BURGLAR_WATCHED` | `CUTSCENE_BURGLAR_DINNER`: every bundle in the cart has a name on it. A sack of meat lands beside her, somebody in a cloak is there for a moment, and encounter 142 follows. `CUTSCENE_BURGLAR_CART` then asks the traveler to tea |
 | Tea | Talk to Bess in her kitchen, behind `WidowDoor` (85, 102) | `bess_kitchen`: why she does it, and the quarry's key. Her parcels and the four drawings stand along the wall |
-| The quarry | Its lock | `QuarryLedger` (5, 1): `ledger`, and `CUTSCENE_BURGLAR_FLOOD`, the robbery and the blame without a word. It can be read whether or not encounter 143 has been fought |
+| The quarry | Its lock | `QuarryLedger` (5, 1): `ledger`, and `CUTSCENE_BURGLAR_FLOOD`: Iven and Voss guard the strongroom, Osbert empties it behind them, blames them for it in the morning, dismisses them, and takes their spears, and then gives away grain. It can be read whether or not encounter 143 has been fought |
 | The granary | `GranaryDoor` (103, 83) after `BURGLAR_LEDGER` | `bess_granary`. The third sack comes aside onto a trapdoor, and she goes round to the far side of the locks |
 | The last room | Stand in `VaultRoomRegion` (10, 1, 9x6) after `BURGLAR_GRANARY_OPEN` | `CUTSCENE_BURGLAR_PAID`: Osbert counts out the traveler's 50 G until Bess says hello. The hood goes up, and he is behind them. Encounter 144 follows. A defeat sets nothing, and the scene plays again |
-| Caught | Victory in encounter 144 | `CUTSCENE_BURGLAR_CAUGHT`: Voss comes for him, and Bess has the cloak off the floor |
-| The rounds | Talk to Bess at `OsbertSquare` after `BURGLAR_OSBERT_CLEAR` | `CUTSCENE_BURGLAR_ROUNDS`: Osbert wheels everything home, door by door, and the last thing in the barrow is on nobody's list. Then set `BURGLAR_REPORTED`; grant `ITEM_BURGLARS_CLOAK` with the chest sound and `burglars_cloak`; show the reward panels |
+| Caught | Victory in encounter 144 | `CUTSCENE_BURGLAR_CAUGHT`: Voss comes to take him to a cell, Bess has him take everything home first, and she has the cloak off the floor |
+| The rounds | Talk to Bess at `OsbertSquare` after `BURGLAR_OSBERT_CLEAR` | `CUTSCENE_BURGLAR_ROUNDS`: Osbert wheels everything home, door by door, Voss leads him off to his cell from the last one, and what is left in the barrow is on nobody's list. Then set `BURGLAR_REPORTED`; grant `ITEM_BURGLARS_CLOAK` with the chest sound and `burglars_cloak`; show the reward panels |
 | Afterward | `BURGLAR_REPORTED` | Osbert is in the cell beside Pettifer's (`osbert_cell`), Bess keeps the grain (`bess_after`), Voss has read the new notice twice (`voss_after`), Iven has written four hundred receipts (`iven_after`), and somebody has drawn wrens on the square's sack and the kitchen wall |
 
 - **Showing.** Nobody says who the burglar is before the handcart. The clues are flour in a boot and
   waterweed in a bell; Bess, who is at each store before the traveler; and the wren of her husband's
   locks on the doors, the key, and her door frame. The same sheaf is on Osbert's gift of grain, on the
   sacks in the stores, and on the granary's door.
+- **Said plainly.** Osbert says that the burglar leaves things behind. Voss tells of the robbery and who
+  was blamed; the tallies say that meat is left to keep people out; Iven says that the stores held what
+  was stolen, and that the burglar gives it back; Bess says that she is the burglar, and that she does
+  not know who hid it all; and the ledger has Osbert's name on it.
 - **The journal** says only what has been shown. Lowen's bell is in it after `BURGLAR_BELL`, and the lake
   after the bell or the mill's tally.
 - **Beliefs.** Osbert pays for the burglar because she is emptying his stores, and he says so to nobody.

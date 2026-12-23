@@ -112,6 +112,12 @@ void cutscene_stop_effect(uint8_t effect);
 // `step_frames` frames.
 [[nodiscard]] bool cutscene_fade_in(uint8_t step_frames);
 [[nodiscard]] bool cutscene_fade_out(uint8_t step_frames);
+// Shows words in the middle of a black screen, such as when a flashback happens, until the player
+// presses A on the button in the bottom right corner. Long words wrap into even lines, each
+// centered. It begins and ends on black and clears the scene, so a script calls it before
+// cutscene_set_scene. Every flashback opens with one. The words are a `# caption_...` text of the
+// dialog script.
+[[nodiscard]] bool cutscene_caption(char const PROGMEM* words);
 // Shows the blinking A button of dialog in the bottom right corner, over a scene that goes on
 // running, until the player presses A. A script loops over short waits meanwhile.
 void cutscene_show_prompt();

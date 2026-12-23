@@ -211,8 +211,10 @@ RPG_NOINLINE bool fall_told() {
     return cutscene_fade_out(8);
 }
 
-// As it was.
+// A flashback, to how it was.
 RPG_NOINLINE bool fall_shown() {
+    if(!cutscene_caption(dialog::unbeatable::caption_fall()))
+        return false;
     cutscene_set_scene(at_site(0, 0));
     cutscene_place(BERTRAM, BERTRAM_ROW, at_site(0, 1), NORTH);
     if(!cutscene_fade_in(8) || !step(BERTRAM, at_site(0, 0), SOUTH) || !cutscene_wait(30))
@@ -284,7 +286,7 @@ RPG_NOINLINE bool gray_mending() {
     if(!cutscene_wait(30) || !step(LINNET, at_site(2, 1), WEST, 1) || !cutscene_wait(20))
         return false;
     // She is gone before he is on his feet.
-    cutscene_walk(LINNET, at_site(5, 1), 2, CUTSCENE_WALK_LEAVE);
+    cutscene_walk(LINNET, way_in(4), 2, CUTSCENE_WALK_LEAVE);
     if(!cutscene_wait_actors() || !cutscene_wait(20))
         return false;
     cutscene_place(BERTRAM, BERTRAM_ROW, at_site(0, 0), SOUTH);
@@ -314,7 +316,7 @@ RPG_NOINLINE bool gray_work() {
 // She stands outside as well, and steps back out of sight.
 RPG_NOINLINE bool gray_outside() {
     TilePos at;
-    int8_t away = -6;
+    int8_t away = -6, row = 1;
     if(game.area == AREA_TARN_CAVE)
         at = {positions::TarnCaveEntrance.area, positions::TarnCaveEntrance.x,
               positions::TarnCaveEntrance.y};
@@ -323,16 +325,18 @@ RPG_NOINLINE bool gray_outside() {
         at = {positions::TorCaveEntrance.area, positions::TorCaveEntrance.x,
               positions::TorCaveEntrance.y};
         away = 5;
-    } else
+        row = 2;
+    } else {
         at = {positions::CragCaveEntrance.area, positions::CragCaveEntrance.x,
               positions::CragCaveEntrance.y};
+    }
     if(!cutscene_fade_out(4))
         return false;
     cutscene_set_scene(at);
-    cutscene_place(LINNET, LINNET_HOOD_ROW, from(at, -1, 2), NORTH);
+    cutscene_place(LINNET, LINNET_HOOD_ROW, from(at, -1, row), NORTH);
     if(!cutscene_fade_in(5) || !cutscene_wait(40))
         return false;
-    cutscene_walk(LINNET, from(at, away, 2), 2, CUTSCENE_WALK_LEAVE);
+    cutscene_walk(LINNET, from(at, away, row), 2, CUTSCENE_WALK_LEAVE);
     return cutscene_wait(60);
 }
 

@@ -236,6 +236,8 @@ struct Device {
     // Set whenever the effect stream is seen playing or the audio hardware is seen running, and
     // cleared by the test that listens.
     bool sfx_heard = false, audio_on = false;
+    // The captions that play_scene has answered.
+    unsigned captions = 0;
     uint64_t begin = 0, render_begin = 0;
     // The guest's mark from a frame's start to its wait, and the frames measured since the last
     // measure_frames(). The proof guest has no mark, only its frame markers.
@@ -713,6 +715,35 @@ static CutsceneStage cutscene_stage(Device const& d) {
     CutsceneStage stage;
     memcpy(&stage, &d.ab->core_state.cpu.data[d.workspace_addr], sizeof(stage));
     return stage;
+}
+
+// Whether a flashback's caption waits for the player: the button blinks over a stage with nothing
+// on it, which no scene ever shows.
+static bool caption_waits(Device const& d) {
+    CutsceneStage const stage = cutscene_stage(d);
+    if(!stage.prompt || stage.prompt > 2 * PROMPT_BLINK_FRAMES || stage.camera.x ||
+       stage.camera.y || stage.window_x != UINT8_MAX || stage.window_y != UINT8_MAX)
+        return false;
+    return std::none_of(std::begin(stage.actors), std::end(stage.actors),
+                        [](CutsceneActor const& actor) { return actor.flags; });
+}
+
+// The caption's words stand in the middle of the screen, above the buttons.
+static void verify_caption_centered(Device& d) {
+    d.ab->advance(0);
+    auto const& pixels = d.ab->peripherals.display.filtered_pixels;
+    unsigned left = 128, right = 0, top = 64, bottom = 0;
+    for(unsigned y = 0; y < 54; ++y)
+        for(unsigned x = 0; x < 128; ++x)
+            if(pixels[y * 128 + x]) {
+                left = std::min(left, x);
+                right = std::max(right, x);
+                top = std::min(top, y);
+                bottom = std::max(bottom, y);
+            }
+    require(left < right && left + right >= 125 && left + right <= 129 && top + bottom >= 59 &&
+                top + bottom <= 67,
+            "a caption is not in the middle of the screen");
 }
 
 // The opening's last scene goes on while the A button waits: the magic plays, creatures of many
@@ -3903,6 +3934,15 @@ static unsigned play_scene(Device& d, Done done, char const* what, fs::path cons
             d.advance(0, 4800000);
             capture();
             pages += read_dialog(d);
+        } else if(caption_waits(d)) {
+            // It waits for as long as the player does.
+            d.advance(0, 3200000);
+            require(caption_waits(d), "a caption did not wait for A");
+            verify_caption_centered(d);
+            capture();
+            d.tap(BTN_A);
+            require(!caption_waits(d), "A did not answer a caption");
+            ++d.captions;
         } else if(polls % (d.state().area == AREA_SEAL_CHAMBER ? 3 : 10) == 0) {
             // A periodic sample can land on a full fade between scenes.
             d.ab->advance(0);
@@ -5689,6 +5729,7 @@ static void verify_vanishing_scenes(Device& d, fs::path const& out) {
     d.tap(BTN_A);
     read_dialog(d);
     play("rose_act");
+    require(d.captions == 1, "the old act did not say when it was");
     require(d.state().get_flag(FLAG_ROSE_FOLD), "the old act was not seen");
 
     // The hall, whose second board has three scarecrows, two gates, and the most in view.
@@ -5857,6 +5898,7 @@ static void verify_unbeatable_scenes(Device& d, fs::path const& out) {
     summary("bertram_crag_east", d, 32, BTN_RIGHT);
     tell({FLAG_BERTRAM_CRAG_OPEN, FLAG_BERTRAM_CRAG_CLEAR, FLAG_CUTSCENE_PENDING});
     play("bertram_crag_fall");
+    require(d.captions == 3, "one of the three falls did not say when it was");
     d.advance(0, 4800000);
     d.capture(out / "crag-after.pgm");
 }
@@ -5981,6 +6023,7 @@ static void verify_burglar_scenes(Device& d, fs::path const& out) {
     look(below(VossQuarters), "voss-boot");
     d.tap(BTN_A);
     play("burglar_visit");
+    require(d.captions == 1, "the visit did not say when it was");
     require(d.state().get_flag(FLAG_BURGLAR_VISIT), "the visit was not told");
     d.advance(0, 4800000);
     d.capture(out / "voss-key.pgm");
@@ -6151,6 +6194,7 @@ static void verify_store_scenes(Device& d, fs::path const& out) {
     d.tap(BTN_A);
     d.measure_frames();
     require(play_scene(d, ended, "the flood", out / "scenes" / "burglar_flood") >= 1, "the flood");
+    require(d.captions == 1, "the flood did not say when it was");
     report_frames("burglar_flood", d);
     d.advance(0, 4800000);
     d.capture(out / "quarry-after.pgm");

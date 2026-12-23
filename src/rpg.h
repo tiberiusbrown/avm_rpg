@@ -846,6 +846,20 @@ void render_menu(uint8_t revealed, uint8_t width, PauseMenuView const& view, MEN
                  BattleScreen const* battle = nullptr);
 void render_confirmation(char const PROGMEM* title, bool can_cancel = true);
 void render_cutscene_skip();
+// The lines of a caption: where each starts in the words, and its left edge on the screen. The last
+// start is the end of the words.
+inline constexpr uint8_t CAPTION_LINES = 4;
+
+struct CaptionLayout {
+    uint8_t starts[CAPTION_LINES + 1];
+    uint8_t left[CAPTION_LINES];
+    uint8_t count;
+};
+
+// Wraps words into lines of about the same length, each centered. It measures them several times,
+// which takes much of a frame, so a caption is laid out once.
+void layout_cutscene_caption(char const PROGMEM* words, CaptionLayout& layout);
+void render_cutscene_caption(char const PROGMEM* words, CaptionLayout const& layout);
 void render_formation_banner(int16_t x, bool at_bottom, char const PROGMEM* action, bool selected);
 void render_audio(uint8_t revealed, OPTION_ITEM selection, bool closing,
                   BattleScreen const* battle = nullptr);

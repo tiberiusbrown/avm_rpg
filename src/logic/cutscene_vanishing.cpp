@@ -143,6 +143,8 @@ bool cutscene_rose_field() {
 }
 
 bool cutscene_rose_act() {
+    if(!cutscene_caption(dialog::vanishing_act::caption_act()))
+        return false;
     cutscene_set_scene(on_stage(0, 0));
     cutscene_place(PETTIFER, BARE_PETTIFER_ROW, on_stage(1, 0), SOUTH);
     cutscene_place(AGNES, ROSALIND_ROW, on_stage(-1, 0), SOUTH);
@@ -185,12 +187,14 @@ bool cutscene_rose_act() {
         return false;
     dialog::vanishing_act::scene_act_crowd();
 
-    // The town runs him off the green.
+    // The town runs him off the green, between the trees.
     cutscene_walk(PETTIFER, on_stage(5, 0), 1, CUTSCENE_WALK_LEAVE);
-    cutscene_walk(CROWD + 1, on_stage(5, 1), 2, CUTSCENE_WALK_LEAVE);
-    cutscene_walk(CROWD + 2, on_stage(5, 1), 2, CUTSCENE_WALK_LEAVE);
     cutscene_walk(CROWD, on_stage(-2, 0), 2);
     sfx_play(SFX_CLASH);
+    if(!cutscene_wait(24))
+        return false;
+    cutscene_walk(CROWD + 1, on_stage(5, 0), 2, CUTSCENE_WALK_LEAVE | CUTSCENE_WALK_DOWN_FIRST);
+    cutscene_walk(CROWD + 2, on_stage(5, 0), 2, CUTSCENE_WALK_LEAVE | CUTSCENE_WALK_DOWN_FIRST);
     return cutscene_wait_actors() && close(40);
 }
 
@@ -272,8 +276,9 @@ bool cutscene_rose_finale() {
     // The town scatters, and he trades for the beasts that stand in its place.
     cutscene_walk(AGNES, on_stage(5, 0), 1, CUTSCENE_WALK_LEAVE);
     cutscene_walk(CROWD, on_stage(-2, 4), 1, CUTSCENE_WALK_LEAVE);
-    cutscene_walk(CROWD + 1, on_stage(2, 4), 1, CUTSCENE_WALK_LEAVE);
-    cutscene_walk(CROWD + 2, on_stage(3, 4), 1, CUTSCENE_WALK_LEAVE);
+    // A tree stands below the last of them.
+    cutscene_walk(CROWD + 1, on_stage(1, 4), 1, CUTSCENE_WALK_LEAVE);
+    cutscene_walk(CROWD + 2, on_stage(2, 3), 1, CUTSCENE_WALK_LEAVE);
     cutscene_walk(VOSS, on_stage(-1, 4), 1, CUTSCENE_WALK_LEAVE);
     if(!cutscene_wait_actors())
         return false;
@@ -295,7 +300,9 @@ bool cutscene_rose_after() {
         return false;
     dialog::vanishing_act::scene_after();
 
-    // Voss walks him off, and Agnes comes over to the hat.
+    // Voss steps out of his way and walks him off, and Agnes comes over to the hat.
+    if(!step(VOSS, on_stage(1, 1), WEST))
+        return false;
     cutscene_walk(PETTIFER, on_stage(-5, 1), 2, CUTSCENE_WALK_LEAVE | CUTSCENE_WALK_DOWN_FIRST);
     if(!cutscene_wait(20))
         return false;

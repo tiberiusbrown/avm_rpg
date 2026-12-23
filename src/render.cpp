@@ -1210,6 +1210,42 @@ struct TextRangeWidth {
     }
 };
 
+RPG_NOINLINE void layout_cutscene_caption(char const PROGMEM* words, CaptionLayout& layout) {
+    // Clear of the buttons in the bottom corners at the most lines.
+    constexpr uint8_t WIDTH = 112;
+    avm_set_text_font(AVM_FONT_BR5D);
+    layout.count = text_wrap(words, WIDTH, TextRangeWidth{}, layout.starts, CAPTION_LINES);
+    if(layout.count > 1) {
+        // The narrowest lines that still hold all of it, so that the last one is not a lone word.
+        uint8_t const end = layout.starts[layout.count];
+        uint8_t width = (uint8_t)(text_range_width(words, 0, end) / layout.count);
+        do {
+            width = (uint8_t)(width + 6 < WIDTH ? width + 6 : WIDTH);
+            layout.count = text_wrap(words, width, TextRangeWidth{}, layout.starts, layout.count);
+        } while(layout.starts[layout.count] != end);
+    }
+    for(uint8_t line = 0; line < layout.count; ++line) {
+        uint8_t end = layout.starts[line + 1];
+        while(words[end - 1] == ' ')
+            --end;
+        // Every glyph ends in a blank column.
+        uint8_t const drawn = (uint8_t)(text_range_width(words, layout.starts[line], end) - 1);
+        layout.left[line] = (uint8_t)((DISPLAY_WIDTH - drawn) / 2);
+    }
+}
+
+RPG_NOINLINE void render_cutscene_caption(char const PROGMEM* words, CaptionLayout const& layout) {
+    constexpr uint8_t SPACING = 9, ASCENT = 5;
+    avm_set_text_font(AVM_FONT_BR5D);
+    avm_set_text_mode(AVM_TEXT_WHITE_TRANSPARENT);
+    uint8_t baseline = (uint8_t)((64 - (layout.count - 1) * SPACING + ASCENT) / 2);
+    for(uint8_t line = 0; line < layout.count; ++line) {
+        text_draw_range(layout.left[line], baseline, words, layout.starts[line],
+                        layout.starts[line + 1]);
+        baseline += SPACING;
+    }
+}
+
 // Draws as much of text as fits in `width` pixels, and returns the pen's x after it.
 __attribute__((noinline)) static int16_t
 text_draw_clipped(int16_t x, int16_t y, char const PROGMEM* text, uint16_t width) {

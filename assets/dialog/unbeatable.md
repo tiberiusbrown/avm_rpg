@@ -132,6 +132,9 @@ A sewing basket. The needle is gone. A spool of red thread has rolled out of the
 # basket_after
 A sewing basket, and a sampler. It says "HOEM SWEET HOEM."
 
+# caption_fall
+The last time Sir Bertram was here...
+
 ## linus
 LINUS: Sir Bertram! He killed a terrible thing down at the Tarn, you know. I walked past there last week. It's still making noises.
 

@@ -92,7 +92,7 @@ south-facing idle frame (column 6).
 | 49 | male | as row 48 | none | as row 48 | Sir Bertram in his shirt, after the Beast |
 | 50 | female | short, tied back | none | none, the same nose | Linnet (`NPC_LINNET`) |
 | 51 | female | hidden | gray hood | none, the same nose | Linnet in cutscenes, before anyone knows her |
-| 52 | female | white, in a bun on top | none | none, round spectacles | Bess (`NPC_BESS`) |
+| 52 | female | white, in a bun on top | none | a basket in front of her | Bess (`NPC_BESS`) |
 | 53 | male | none | none | none, a straight moustache | Osbert (`NPC_OSBERT`) |
 | 54 | male | hidden | white hood, black inside | cloak, two white eyes | Osbert in the Burglar's Cloak, in cutscenes and in battle, and Alden in it for a moment |
 | 55 | female | hidden | none | a black shape with a white rim | Bess by night, in the scene of the visit |
@@ -435,10 +435,12 @@ Used by Linnet (`NPC_LINNET`), Sir Bertram's sister.
 Used by Bess (`NPC_BESS`), and by `CUTSCENE_BURGLAR_VISIT` before anyone knows her.
 
 - **Sex:** female.
-- **Hair:** white, in a bun that stands up from the head in every direction.
-- **Clothing:** a shawl and a dress, with a basket on her arm.
-- **Row 55** has the same outline, bun and basket, all in black with a white rim, so that somebody who has
-  met her can guess.
+- **Hair:** white, parted in the middle, in a bun that stands up from the head in every direction.
+- **Face:** the plain front face of the other women, with two dark eyes.
+- **Clothing:** a plain white dress. She carries a wicker basket in front of her with both hands. From
+  the front it is as wide as she is, from the side it sticks out ahead, and from behind it is hidden.
+- **Row 55** has a bun and a basket too, all in black with a white rim, so that somebody who has met her
+  can guess.
 
 ### Rows 53 and 54: Osbert
 

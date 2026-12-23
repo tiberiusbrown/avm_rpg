@@ -13,6 +13,8 @@ namespace {
 constexpr uint8_t CAPTAIN = 0, SKELETON_A = 1, SKELETON_B = 2, ALDEN = 3;
 constexpr uint8_t ALDEN_ROW = 0, SKELETON_ROW = 23, CAPTAIN_ROW = 27;
 constexpr uint8_t MIST = 0;
+constexpr CUTSCENE_WALK LEAVE_ROUND =
+    (CUTSCENE_WALK)(CUTSCENE_WALK_LEAVE | CUTSCENE_WALK_DOWN_FIRST);
 
 // Offsets from the shore's middle, in tiles.
 constexpr TilePos at_shore(int8_t dx, int8_t dy) {
@@ -40,7 +42,7 @@ bool cutscene_ship() {
     if(!cutscene_wait(CUTSCENE_ARRIVAL_FRAMES))
         return false;
     cutscene_place(SKELETON_A, SKELETON_ROW, at_shore(0, -1), WEST, CUTSCENE_ARRIVE_SMOKE);
-    cutscene_place(SKELETON_B, SKELETON_ROW, at_shore(1, 1), WEST, CUTSCENE_ARRIVE_SMOKE);
+    cutscene_place(SKELETON_B, SKELETON_ROW, at_shore(0, 0), WEST, CUTSCENE_ARRIVE_SMOKE);
     if(!cutscene_wait(CUTSCENE_ARRIVAL_FRAMES))
         return false;
 
@@ -66,25 +68,29 @@ bool cutscene_ship_farewell() {
     if(!cutscene_fade_in(5) || !cutscene_wait(24))
         return false;
 
-    // The captain steps between the guards to hand over the mail.
-    cutscene_walk(CAPTAIN, at_shore(-1, 0), 2);
+    // The captain steps between the guards to hand over the mail, round the stump.
+    cutscene_walk(CAPTAIN, at_shore(0, -1), 2);
+    if(!cutscene_wait_actors())
+        return false;
+    cutscene_walk(CAPTAIN, at_shore(-1, 0), 2, CUTSCENE_WALK_DOWN_FIRST);
     if(!cutscene_wait_actors())
         return false;
     cutscene_face(CAPTAIN, WEST);
     dialog::ghost_ship::handover();
 
-    // The crew turns and trudges off into the mist, one after the other.
-    cutscene_effect(MIST, CUTSCENE_EFFECT_CASCADE, at_shore(3, 0), 120);
-    cutscene_walk(SKELETON_A, at_shore(4, -1), 3, CUTSCENE_WALK_LEAVE);
+    // The crew turns and trudges off into the mist, one after the other. What lies about the signal
+    // stands in the straight way, so one goes up the shore, and the other down it.
+    cutscene_effect(MIST, CUTSCENE_EFFECT_CASCADE, at_shore(3, 1), 120);
+    cutscene_walk(SKELETON_A, at_shore(0, -3), 3, LEAVE_ROUND);
     sfx_play(SFX_STEP);
     if(!cutscene_wait(40))
         return false;
-    cutscene_walk(SKELETON_B, at_shore(4, 1), 3, CUTSCENE_WALK_LEAVE);
+    cutscene_walk(SKELETON_B, at_shore(4, 2), 3, LEAVE_ROUND);
     sfx_play(SFX_STEP);
     if(!cutscene_wait(40))
         return false;
 
-    // The captain looks back, tips his hat, and follows them.
+    // The captain looks back, tips his hat, and goes the lower way.
     cutscene_face(CAPTAIN, SOUTH);
     sfx_play(SFX_STEP);
     if(!cutscene_wait(16))
@@ -93,7 +99,7 @@ bool cutscene_ship_farewell() {
     if(!cutscene_wait(24))
         return false;
     sfx_play(SFX_SUMMON_BLINK);
-    cutscene_walk(CAPTAIN, at_shore(4, 0), 3, CUTSCENE_WALK_LEAVE);
+    cutscene_walk(CAPTAIN, at_shore(4, 2), 3, LEAVE_ROUND);
     if(!cutscene_wait_actors() || !cutscene_wait(16))
         return false;
     dialog::ghost_ship::farewell();

@@ -323,7 +323,8 @@ RPG_NOINLINE bool flood_guard() {
         if(!cutscene_wait(28))
             return false;
     }
-    return cutscene_fade_out(4);
+    dialog::backward_burglar::scene_flood_guard();
+    return close(30);
 }
 
 RPG_NOINLINE TilePos hoard(uint8_t index) {
@@ -360,7 +361,10 @@ RPG_NOINLINE bool flood_theft() {
         return false;
     cutscene_place(OSBERT, OSBERT_ROW, in_store(0, 0), SOUTH);
     sfx_play(SFX_STEP);
-    if(!cutscene_wait(80))
+    if(!cutscene_wait(40))
+        return false;
+    dialog::backward_burglar::scene_flood_theft();
+    if(!cutscene_wait(20))
         return false;
     cutscene_place(OSBERT, OSBERT_CLOAK_ROW, in_store(0, 0), SOUTH);
     if(!cutscene_wait(20))
@@ -370,21 +374,23 @@ RPG_NOINLINE bool flood_theft() {
     return cutscene_wait(40) && cutscene_fade_out(6);
 }
 
-// Morning. The two of them lay down their spears.
+// Morning. The treasurer blames the two of them, across the counter, and dismisses them. They lay
+// their spears on it, and go round its end and out by the passage, Voss first.
 RPG_NOINLINE bool flood_blame() {
     cutscene_set_scene(in_armory(0, 2));
     cutscene_place(VOSS, VOSS_ROW, in_armory(-1, 1), SOUTH);
     cutscene_place(IVEN, IVEN_ROW, in_armory(1, 1), SOUTH);
+    cutscene_place(OSBERT, OSBERT_ROW, in_armory(0, 3), NORTH);
     if(!cutscene_fade_in(6) || !cutscene_wait(24))
         return false;
+    dialog::backward_burglar::scene_flood_blame();
     for(uint8_t i = 0; i < 2; ++i) {
-        uint8_t const who = i ? VOSS : IVEN;
-        cutscene_place((uint8_t)(FIRST + i), SPEAR, in_armory(i ? 0 : 2, 2), SOUTH);
-        if(!hit(in_armory(i ? 0 : 2, 2), SFX_CLASH, 24))
+        uint8_t const who = i ? IVEN : VOSS;
+        TilePos const counter = in_armory(i ? 1 : -1, 2);
+        cutscene_place((uint8_t)(FIRST + i), SPEAR, counter, SOUTH);
+        if(!hit(counter, SFX_CLASH, 24) || !step(who, in_armory(-2, 2), WEST))
             return false;
-        cutscene_walk(who, in_armory(-5, 1), 3, CUTSCENE_WALK_LEAVE);
-        if(!cutscene_wait(30))
-            return false;
+        cutscene_walk(who, in_armory(-5, 2), 2, CUTSCENE_WALK_LEAVE);
     }
     return cutscene_wait_actors() && close(20);
 }
@@ -397,6 +403,7 @@ RPG_NOINLINE bool flood_grain() {
     cutscene_place(FIRST + 1, LOWEN_ROW, in_square(0, 2), NORTH);
     if(!cutscene_fade_in(6) || !cutscene_wait(20))
         return false;
+    dialog::backward_burglar::scene_flood_grain();
     for(uint8_t i = 0; i < 2; ++i) {
         cutscene_place((uint8_t)(FIRST + 2 + i), SACK, in_square(0, 0), SOUTH);
         slide((uint8_t)(FIRST + 2 + i), in_square((int8_t)(i - 1), 1));
@@ -471,27 +478,35 @@ RPG_NOINLINE bool paid_vanishes() {
 // ---- The Rounds ----
 
 // One stop: the wheelbarrow, Osbert with Voss two steps behind him, Bess with her list, and
-// somebody at their door.
+// somebody at their door. They come from the west, and to the shepherd's, which has the river
+// there, from the east.
+constexpr int8_t rounds_side(TilePos door) {
+    return door == positions::ShepherdDoor ? 1 : -1;
+}
+
 RPG_NOINLINE void rounds_door(TilePos door, uint8_t owner) {
+    int8_t const side = rounds_side(door);
+    DIRECTION const ahead = side < 0 ? EAST : WEST;
     cutscene_set_scene(from(door, 0, 1));
     cutscene_place(FIRST, owner, from(door, 0, 1), SOUTH);
-    cutscene_place(FIRST + 1, WHEELBARROW, from(door, -4, 2), SOUTH);
-    cutscene_place(OSBERT, OSBERT_ROW, from(door, -5, 2), EAST);
+    cutscene_place(FIRST + 1, WHEELBARROW, from(door, (int8_t)(4 * side), 2), SOUTH);
+    cutscene_place(OSBERT, OSBERT_ROW, from(door, (int8_t)(5 * side), 2), ahead);
     if(owner != VOSS_ROW)
-        cutscene_place(VOSS, VOSS_ROW, from(door, -7, 2), EAST);
-    cutscene_place(BESS, BESS_ROW, from(door, 2, 2), WEST);
+        cutscene_place(VOSS, VOSS_ROW, from(door, (int8_t)(7 * side), 2), ahead);
+    cutscene_place(BESS, BESS_ROW, from(door, (int8_t)-side, 2), side < 0 ? WEST : EAST);
 }
 
 // The barrow comes to the door, and the owner's thing goes out of it.
 RPG_NOINLINE bool rounds_stop(TilePos door, uint8_t thing) {
+    int8_t const side = rounds_side(door);
     slide(FIRST + 1, from(door, 0, 2), 2);
-    cutscene_walk(OSBERT, from(door, -1, 2), 2);
-    cutscene_walk(VOSS, from(door, -3, 2), 2);
+    cutscene_walk(OSBERT, from(door, side, 2), 2);
+    cutscene_walk(VOSS, from(door, (int8_t)(3 * side), 2), 2);
     sfx_play(SFX_BOULDER_ROLL);
     if(!cutscene_wait_actors())
         return false;
     cutscene_place(FIRST + 2, thing, from(door, 0, 2), SOUTH);
-    slide(FIRST + 2, from(door, 1, 1), 2);
+    slide(FIRST + 2, from(door, side, 1), 2);
     return cutscene_wait_actors() && cutscene_wait(8);
 }
 
@@ -525,7 +540,18 @@ RPG_NOINLINE bool rounds_doors() {
     cutscene_remove(FIRST + 2);
     cutscene_face(FIRST, SOUTH);
     sfx_play(SFX_VICTORY);
-    return cutscene_wait(60) && rounds_ticked();
+    if(!cutscene_wait(60))
+        return false;
+    // That was the last door, and he takes Osbert away himself.
+    dialog::backward_burglar::scene_rounds_cell();
+    if(!step(FIRST, from(positions::VeteranDoor, -1, 1), SOUTH))
+        return false;
+    cutscene_walk(OSBERT, from(positions::VeteranDoor, -6, 2), 2, CUTSCENE_WALK_LEAVE);
+    if(!cutscene_wait(40))
+        return false;
+    cutscene_walk(FIRST, from(positions::VeteranDoor, -6, 2), 2,
+                  CUTSCENE_WALK_LEAVE | CUTSCENE_WALK_DOWN_FIRST);
+    return cutscene_wait_actors() && rounds_ticked();
 }
 
 // The last thing in the barrow is on nobody's list.
@@ -588,7 +614,8 @@ RPG_NOINLINE bool rounds_home() {
 
 bool cutscene_burglar_visit() {
     cutscene_leave_player(in_room(0, 2), NORTH);
-    return visit_night() && visit_leaves() && visit_morning();
+    return cutscene_caption(dialog::backward_burglar::caption_visit()) && visit_night() &&
+           visit_leaves() && visit_morning();
 }
 
 bool cutscene_burglar_watch() {
@@ -626,7 +653,7 @@ bool cutscene_burglar_cart() {
 
 bool cutscene_burglar_flood() {
     cutscene_leave_player(from(positions::QuarryLedger, 0, 1), NORTH);
-    if(!flood_guard())
+    if(!cutscene_caption(dialog::backward_burglar::caption_flood()) || !flood_guard())
         return false;
     flood_store();
     return cutscene_fade_in(6) && cutscene_wait(40) && flood_theft() && flood_blame() &&
@@ -664,7 +691,8 @@ bool cutscene_burglar_caught() {
     if(!cutscene_wait(50))
         return false;
     cutscene_walk(VOSS, in_vault(4, 3), 2, CUTSCENE_WALK_LEAVE);
-    cutscene_walk(BESS, in_vault(4, 3), 2, CUTSCENE_WALK_LEAVE);
+    // Below the traveler, who stands in the row that she is in.
+    cutscene_walk(BESS, in_vault(4, 3), 2, CUTSCENE_WALK_LEAVE | CUTSCENE_WALK_DOWN_FIRST);
     return cutscene_wait_actors() && close(16);
 }
 

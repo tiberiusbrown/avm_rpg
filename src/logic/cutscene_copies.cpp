@@ -69,7 +69,7 @@ bool leave_scriptorium() {
 
     // Out by the door, past the traveler's side. The traveler goes when he has passed.
     cutscene_walk(ANSELM, positions::ScriptoriumExit, ROOM_PACE, CUTSCENE_WALK_LEAVE);
-    if(!cutscene_wait(56))
+    if(!cutscene_wait(72))
         return false;
     cutscene_walk(ALDEN, positions::ScriptoriumExit, ROOM_PACE, CUTSCENE_WALK_LEAVE);
     if(!cutscene_wait_actors())
@@ -82,7 +82,7 @@ bool leave_scriptorium() {
 bool cross_the_court() {
     cutscene_set_scene(COURT_DOOR);
     cutscene_place(ANSELM, MONK_ROW, COURT_DOOR, WEST);
-    cutscene_place(ALDEN, ALDEN_ROW, at(COURT_DOOR, 1, 0), WEST);
+    cutscene_place(ALDEN, ALDEN_ROW, positions::ScriptoriumDoor, SOUTH);
     cutscene_place(OSWIN, MONK_ROW, ABBOT, EAST);
     sfx_play(SFX_DOOR_CLOSE);
     if(!cutscene_fade_in(5) || !cutscene_wait(20))

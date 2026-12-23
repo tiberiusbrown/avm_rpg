@@ -123,6 +123,9 @@ ELIZA: It has teeth like nails.
 - A cutscene shows and does not tell. Walk an actor in, draw a prop, or play an effect for what
   happens, and keep the words to what a person would say. A `SYSTEM` box in a scene is a prompt,
   not narration. Monsters never speak, and a person's every line carries a name and a face.
+- A flashback opens with `cutscene_caption`, which shows a few words such as "Nine years ago..." on
+  black until the player presses A. Write them as a `# caption_name` text, and keep them to one line
+  of about 25 characters, or two.
 
 Each beat becomes the C++ function `dialog::<script>::<name>()`, declared in the generated
 `dialog.h`. A statement returns nothing, a yes or no question returns `true` for A, and a

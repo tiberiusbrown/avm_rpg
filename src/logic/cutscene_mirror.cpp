@@ -26,8 +26,9 @@ constexpr TilePos at_mirror(int8_t dx, int8_t dy) {
 } // namespace
 
 bool cutscene_mirror() {
+    cutscene_leave_player(at_mirror(0, 2), NORTH);
     cutscene_set_scene(at_mirror(0, 2));
-    cutscene_place(ALDEN, ALDEN_ROW, at_mirror(1, 2), NORTH);
+    cutscene_place(ALDEN, ALDEN_ROW, at_mirror(0, 2), NORTH);
     if(!cutscene_fade_in(5) || !cutscene_wait(20))
         return false;
 
@@ -37,27 +38,20 @@ bool cutscene_mirror() {
     cutscene_place(MIRRA, MIRRA_ROW, at_mirror(0, 0), SOUTH, CUTSCENE_ARRIVE_BLINK);
     if(!cutscene_wait(40))
         return false;
-    cutscene_walk(MIRRA, at_mirror(1, 1), 3, CUTSCENE_WALK_DOWN_FIRST);
+    cutscene_walk(MIRRA, at_mirror(0, 1), 3);
     if(!cutscene_wait_actors())
         return false;
     cutscene_face(MIRRA, SOUTH);
-    cutscene_face(ALDEN, NORTH);
     if(!cutscene_wait(16))
         return false;
     dialog::hungry_mirror::sandwich();
 
-    // She goes back to the glass, and is gone before she reaches it.
-    cutscene_walk(MIRRA, at_mirror(0, 1), 3);
-    if(!cutscene_wait_actors())
-        return false;
+    // She turns back to the glass, and is gone before she reaches it.
     cutscene_face(MIRRA, NORTH);
     if(!cutscene_wait(20))
         return false;
     sfx_play(SFX_CRYSTAL_CHIME);
     cutscene_effect(LIGHT, CUTSCENE_EFFECT_BURST, at_mirror(0, 1));
     cutscene_remove(MIRRA);
-    if(!cutscene_wait(40))
-        return false;
-    cutscene_face(ALDEN, WEST);
-    return cutscene_wait(24) && cutscene_fade_out(6);
+    return cutscene_wait(64) && cutscene_fade_out(6);
 }

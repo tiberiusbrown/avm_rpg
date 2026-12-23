@@ -17,13 +17,13 @@ I found a locked door with a wren carved over the keyhole. Somebody in Stonehave
 Somebody is breaking into houses in Stonehaven at night and leaving things behind. Voss, the old soldier, had a visit.
 
 # summary_key
-Somebody left Voss his old boot in the night, and dropped something small and bright on the floor.
+Voss woke up with his old boot at the end of his bed, nine years after it was stolen. Whoever left it dropped something small and bright on his floor.
 
 # summary_stores
-The burglar dropped a brass key in Voss's rooms. There was flour in the seams of his boot, and the old mill stood on the river, west of Stonehaven's west gate.
+The burglar dropped a brass key in Voss's rooms, with a wren on it. There was flour in the seams of his boot, and the old mill stood on the river, west of Stonehaven's west gate.
 
 # summary_both
-The burglar dropped a brass key in Voss's rooms. There was flour in the seams of his boot, from the old mill on the river, west of Stonehaven's west gate. Lowen's sheep bell was full of waterweed from the lake west of town.
+The burglar dropped a brass key in Voss's rooms, with a wren on it. There was flour in the seams of his boot, from the old mill on the river, west of Stonehaven's west gate. Lowen's sheep bell was full of waterweed from the lake west of town.
 
 # summary_mill
 Somebody counted four stores on the wall of the one at the lake. There was flour in the seams of Voss's boot, and the old mill stood on the river, west of Stonehaven's west gate.
@@ -35,31 +35,31 @@ The lock under the mill is open, and the store is behind it.
 Somebody counted four stores on the wall under the mill. The next one is at the lake, west of Stonehaven.
 
 # summary_iven
-Both stores are empty. Voss's boot was in the Keep's strongroom until the flood winter, and Iven has the receipts, in the toll office at Stonehaven.
+The things stolen from the strongroom were hidden in the mill and the lake stores, and somebody has emptied both. Iven has the receipts, in the toll office at Stonehaven.
 
 # summary_watch
 Iven is keeping watch for the burglar in the west street of Stonehaven, behind the barrels by the cooper's.
 
 # summary_cart
-Iven and Voss are still watching the west street. Bess let herself into the cooper's house, and then she went off west with her basket.
+Bess let herself into the cooper's house in the middle of the night, and Iven and Voss only wished her a good evening. Then she went off west with her basket.
 
 # summary_kitchen
-Something came out of the trees at Bess on the west road. She has asked me to tea, at her house beside the cooper's.
+Bess's cart is full of bundles with people's names on them. Somebody threw meat beside it to bring creatures out of the trees. She has asked me to tea, at her house beside the cooper's.
 
 # summary_quarry
-Bess is the burglar. She's giving the town back what was stolen from the strongroom in the flood winter. Her knees won't do the quarry, so I have the key to it.
+Bess is the burglar. Her husband made the locks on the stores, and she's giving back everything that was stolen. She doesn't know who stole it. Her knees won't do the quarry, so I have the key to it.
 
 # summary_granary
-Osbert robbed the strongroom, and let the Old Garrison take the blame. The last of it is under his granary in Stonehaven.
+Osbert robbed the strongroom, and let the Old Garrison take the blame. He bought the grain he gives away with their pay. The last of what he took is under his granary in Stonehaven.
 
 # summary_vault
 The way down is under the third sack in Osbert's granary. Bess is working the far side of the locks.
 
 # summary_rounds
-Osbert is caught. Bess is waiting in Stonehaven's square, with a long list.
+Osbert is caught. Before he goes to a cell in the Keep, he has to take everything home himself, one door at a time. Bess is waiting in Stonehaven's square, with a long list.
 
 # summary_done
-Osbert gave everything back, one door at a time. The Old Garrison's name is clear.
+Osbert took everything back, one door at a time, and now he's in a cell in the Keep. The Old Garrison's name is clear.
 
 # objective_door
 Ask in Stonehaven about the wren
@@ -89,7 +89,7 @@ Talk to Iven at the toll office
 Keep watch in the west street
 
 # objective_cart
-Catch the burglar
+Follow Bess west
 
 # objective_kitchen
 Have tea with Bess
@@ -143,7 +143,7 @@ Grain, free to anyone. The sack has a sheaf stamped on it.
 Grain, free to anyone. Somebody has drawn a wren beside the sheaf.
 
 # cart
-Every bundle has a name on it, in neat handwriting.
+The cart is full of bundles. Each one has somebody's name on it, in neat handwriting.
 
 # notice
 50 G for the burglar who is troubling our homes. Last night it was Voss's. Signed, Osbert, Treasurer.
@@ -158,13 +158,13 @@ Everything on the shelf is gone. There's a clean patch in the dust, the shape of
 A row of empty hooks. One is as wide as a sheep bell.
 
 # tally_mill
-"Store 1 of 4, the mill. Next, the lake." A tidy hand has added: "Feed them on Mondays."
+"Store 1 of 4, the mill. Next, the lake." Under that, in the same tidy hand: "Leave meat for the rats, to keep people out."
 
 # tally_lake
-"Store 2 of 4, the lake. Next, the quarry." A tidy hand has added: "Feed them on Tuesdays."
+"Store 2 of 4, the lake. Next, the quarry." Under that, in the same tidy hand: "Leave meat for the slimes, to keep people out."
 
 # tally_quarry
-"Store 3 of 4, the quarry. Next, home." A tidy hand has added: "Feed them on Wednesdays."
+"Store 3 of 4, the quarry. Next, home." Under that, in the same tidy hand: "Leave meat for the beetles, to keep people out."
 
 # tea
 A cup of tea. It's still warm.
@@ -179,10 +179,10 @@ The sack has a sheaf stamped on it. It's full of bones.
 GARRISON PAY is painted on the lid. The chest is empty.
 
 # ledger
-"Strongroom, flood winter. Took: garrison pay, one chest. Took: household goods, all." Underneath, in the same tidy hand: "Bought: grain, for my generosity. The rest is under my granary."
+"Osbert, Treasurer. Private." Inside, it says: "Flood winter. Took from the strongroom: the garrison's pay, and everybody's goods. Bought with the pay: grain, to give away. The last of the goods are under my granary."
 
 # ledger_after
-"Took: garrison pay, one chest. Took: household goods, all."
+"Osbert, Treasurer. Private." Inside, it says: "Took from the strongroom: the garrison's pay, and everybody's goods."
 
 # drawings
 Four drawings of locks, each with a wren in the corner. MILL and LAKE are crossed out. QUARRY isn't. The last one says UNDER THE THIRD SACK.
@@ -196,8 +196,14 @@ Every parcel has a name on it, in neat handwriting.
 # parcels_after
 The shelves are empty, and dusted.
 
+# caption_visit
+The night before...
+
+# caption_flood
+The flood winter, nine years ago...
+
 ## osbert_ask
-OSBERT: You look capable! Somebody is creeping into our homes at night. Poor old Voss had a visit, only yesterday.
+OSBERT: You look capable! Somebody is creeping into our homes at night and leaving things behind. Poor old Voss got a boot!
 
 OSBERT: I'll pay 50 G for the burglar. Out of my own pocket! Now, will you take some grain? It's free.
 
@@ -205,7 +211,7 @@ OSBERT: I'll pay 50 G for the burglar. Out of my own pocket! Now, will you take 
 OSBERT: Any sign of my burglar? The 50 G is waiting.
 
 ## osbert_stores
-OSBERT: You've been where? No, no. The burglar is here, in town. Look in town.
+OSBERT: You've been where? No, no, stay out of there! I mean, the burglar is here, in town. Look in town.
 
 ## osbert_cell
 OSBERT: I gave this town free grain for nine winters.
@@ -218,10 +224,10 @@ GRETA: Somebody broke into old Voss's house last night. They didn't take anythin
 GRETA: I've started leaving my window open. I've been missing a good ladle for nine years.
 
 ## pell
-PELL: You heard about the burglar? Four houses this month, and nothing's missing from any of them! Voss had it last night.
+PELL: You heard about the burglar? Four houses this month, and nothing's missing from any of them! They've all got something extra. Voss had it last night.
 
 ## lowen
-LOWEN: I woke up this morning, and this was on my pillow. It's my best sheep bell. I lost it in the flood winter.
+LOWEN: I woke up this morning, and this was on my pillow. It's my best sheep bell. It was stolen nine years ago, when somebody robbed the Keep's strongroom.
 
 LOWEN: It's full of waterweed. There isn't any of that nearer than the lake, out past the west gate. Voss had a visit as well. Ask him what he got.
 
@@ -233,22 +239,26 @@ VOSS: So you tell me how this got to the end of my bed.
 ## voss_boot_after
 VOSS: It's my boot. The right one. I've had the left under this bunk for nine years.
 
-VOSS: Everybody put their things in the Keep's strongroom, the winter of the flood. Iven still has the receipts. The Old Garrison was on the door. I was on the door. By morning it was all gone, and they said it was us.
+VOSS: That was the winter of the flood. Everybody put their things in the Keep's strongroom to keep them dry. Iven still has the receipts. Then one night it was robbed, and all of it was gone.
 
-VOSS: So whoever left me this knows where the rest of it is. And look, there's flour all through the seams.
+VOSS: The Old Garrison was on the door. I was on the door. Nobody got past us, so the town said that we did it.
 
-VOSS: Nobody's ground flour here since the mill went in the flood. It stood on the river, straight out from the west gate.
+VOSS: Now somebody's brought my boot back. So they know where the rest of it is.
+
+VOSS: And look, there's flour all through the seams. Nobody's ground flour here since the mill went in the flood. It stood on the river, straight out from the west gate.
 
 ## voss_flour
 VOSS: I'm still shaking flour out of this boot. The old mill's on the river, straight out from the west gate.
 
 ## iven_receipts
-IVEN: I've got a receipt for that boot. "One boot, right. Held in the strongroom." And one for a sheep bell. It's the same day, the day before the robbery.
+IVEN: I've got a receipt for Voss's boot. "One boot, right. Held in the strongroom." And there's one for a sheep bell. They're both from the day before the robbery.
 
 ## iven_plan
-IVEN: Two stores? Then it's all still out there. And somebody's bringing it back, a bit at a time.
+IVEN: Two hidden stores? So that's where it all went when the strongroom was robbed. And you say that somebody's emptied them.
 
-IVEN: Whoever it is works at night. Voss and I are going to sit behind the barrels in the west street and catch them. Come along. Bring a hat.
+IVEN: That's our burglar, then. They've found what was stolen, and they're giving it back, one house at a time.
+
+IVEN: They work at night. Voss and I are going to sit behind the barrels in the west street and catch them. Come along. Bring a hat.
 
 ## iven_after
 IVEN: I've had to write four hundred receipts this week. Every one of them says "returned." It's been wonderful.
@@ -267,39 +277,39 @@ BESS: Hello again, dear. Isn't it a lovely spot?
 BESS: I'm knitting a mitten. I've put the other one down somewhere.
 
 ## bess_street
-BESS: Hello, dear. Iven's looking for you. He's planning something. He's got a hat.
+BESS: Hello, dear. Iven's looking for you, at the toll office. He's planning something. He's got a hat.
 
 ## bess_kitchen
-BESS: Sit down, dear. It's the same cup, but I've washed it.
+BESS: Sit down, dear. Yes, I'm the burglar.
 
-BESS: My husband made locks. He made four for somebody who wouldn't say what they were for. I found his drawings this spring, and I went to look.
+BESS: My husband made locks, and he put a wren on every one. He made four for somebody who wouldn't say what they were for. I found his drawings this spring, and I went to look.
 
-BESS: And there it all was. Everybody's things from the strongroom. So I've been taking them home, one house a night.
+BESS: And there it all was. Everybody's things from the strongroom. I don't know who hid them, but I know whose they are. So I've been giving them back, one house a night.
 
 ALDEN: Why at night?
 
-BESS: Well, I haven't got a receipt.
+BESS: They blamed the garrison, dear. They'd only blame me next.
 
-BESS: I haven't been to the quarry. It's a long way, for my knees. Would you, dear? That one's got a key of its own.
+BESS: The next store's in the quarry. It's a long way, for my knees. Would you go, dear? It has a key of its own. Here.
 
 ## bess_quarry
 BESS: The quarry's north of the rails, dear, up against the cliff. The key sticks, so give it a jiggle.
 
 ## bess_granary
-BESS: Hello, dear. The last drawing says, "Under the third sack." So I thought, well, who has sacks?
+BESS: Is that Osbert's ledger? So it was him. Oh, and I've had some of that grain.
 
-BESS: Is that his ledger? Oh, Osbert. I've had some of that grain.
+BESS: The last of my husband's drawings says, "Under the third sack." I did wonder. Well, who has sacks?
 
-BESS: The third sack, then. My husband always counted from the left.
+BESS: The third one, then. He always counted from the left.
 
 ## bess_granary_sack
-BESS: There it is. You take the ladder, dear, and I'll go round by the cellar steps. That lock wants two.
+BESS: There's the way down. You take the ladder, dear, and I'll go round by the cellar steps. It takes two to work that lock.
 
 ## bess_grille
-BESS: I'm in, dear! Ring if you want me to move along. There's a cord on the wall.
+BESS: I'm in, dear! I'm standing on a plate. Ring when you want me on the next one. There's a cord on the wall.
 
 ## bess_second
-BESS: He always hid the last one behind the first. Ring when you're ready.
+BESS: There's another lock behind it, dear. He always did that. Ring when you're ready.
 
 ## bess_square
 BESS: There you are, dear. It's quite a long list.
@@ -327,36 +337,62 @@ IVEN: Night, Bess.
 ## scene_watch_end
 VOSS: Quiet night.
 
+IVEN: Not a burglar in sight.
+
 ## scene_dinner
 BESS: Hello, dear. I'm only tidying the cart.
 
 ## scene_dinner_sack
-BESS: That's odd. Somebody's thrown away a whole sack of meat.
+BESS: That's odd. Who'd throw away a whole sack of meat?
 
 ## scene_dinner_guests
-BESS: Oh. It's for them.
+BESS: Oh. It's bait.
 
 ## scene_cart
-BESS: Thank you, dear. Somebody doesn't want me on this road.
+BESS: Thank you, dear. Somebody threw that meat on purpose. They don't want these things going home.
 
-BESS: You've seen what's in the cart, so you'd better come to tea. It's the house beside the cooper's, and it isn't locked.
+BESS: Well, you've seen what's in the cart. You'd better come to tea, and I'll tell you about it. It's the house beside the cooper's, and it isn't locked.
+
+## scene_flood_guard
+IVEN: That's everybody's things in. I've written the last receipt.
+
+VOSS: Good. Nobody gets past us tonight.
+
+## scene_flood_theft
+OSBERT: Good night, gentlemen.
+
+## scene_flood_blame
+OSBERT: The strongroom's empty! Everybody's things are gone, and the garrison's pay! Who got past you?
+
+VOSS: Nobody. We stood here all night.
+
+OSBERT: Then who else could have taken it? You're dismissed, both of you. The garrison is closed. Leave your spears, and go.
+
+## scene_flood_grain
+OSBERT: Free grain! Take all you like!
+
+LOWEN: That's kind, Osbert. Where did you find the money?
+
+OSBERT: Oh, here and there.
 
 ## scene_paid
-OSBERT: My friend! You've found where the burglar keeps it all! Let me see. Ten, twenty, thirty...
+OSBERT: My friend! You've found where the burglar keeps it all! Here's your 50 G. Ten, twenty, thirty...
 
 BESS: Hello, Osbert.
 
 ## scene_paid_behind
 OSBERT: Forty. Fifty.
 
-OSBERT: I was right behind the garrison that night, and they never saw me either.
+OSBERT: I walked right past the garrison in this cloak, and took the lot. They never saw me, either.
 
 ## scene_caught
 OSBERT: I fed this town for nine winters!
 
-VOSS: With our pay.
+VOSS: With our pay. There's a cell waiting for you in the Keep.
 
-BESS: You've a lot to carry, Osbert. You'll want the wheelbarrow.
+BESS: Not just yet, Voss. First he's going to take everybody's things home to them, one door at a time.
+
+BESS: You'll want the wheelbarrow, Osbert.
 
 BESS: Come and find us in the square, dear. I'm going to make a list.
 
@@ -377,8 +413,13 @@ OSBERT: One spear.
 
 VOSS: That's mine.
 
+## scene_rounds_cell
+VOSS: And that was the last door, Osbert. Come on. It's the cell for you now.
+
+OSBERT: Is it dry, at least?
+
 ## scene_list
 BESS: That's everybody.
 
 ## scene_list_cloak
-BESS: There's nobody's name on this one, dear.
+BESS: There's nobody's name on this one, dear. You'd better have it.
