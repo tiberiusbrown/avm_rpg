@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="15" height="20" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="7">
+  <properties>
+    <property name="area_id" type="int" value="28" />
+    <property name="symbol" type="string" value="CRAG_CAVE" />
+    <property name="spawn" type="string" value="CragCaveSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/cave.tsx" />
+  <layer id="1" name="Ground" width="15" height="20">
+    <data encoding="csv">
+0,0,0,4,17,21,31,26,17,17,17,3,0,0,0,
+0,0,4,19,128,34,34,33,34,35,128,18,3,0,0,
+0,0,4,33,35,35,35,35,35,43,34,35,3,0,0,
+0,0,4,33,35,34,42,43,35,33,35,35,3,0,0,
+0,0,10,6,35,33,35,33,33,35,33,35,3,0,0,
+0,0,0,10,2,2,6,128,33,33,5,2,9,0,0,
+0,0,0,0,0,0,10,2,6,35,3,0,0,0,0,
+0,0,0,0,0,0,0,4,19,34,18,3,0,0,0,
+0,0,4,17,31,17,26,19,33,33,33,18,3,0,0,
+0,0,4,33,35,34,34,128,33,35,33,35,18,3,0,
+0,4,19,35,110,35,35,49,34,33,42,33,35,3,0,
+0,4,35,35,33,128,33,49,109,29,34,35,33,3,0,
+0,4,35,42,33,123,33,42,34,35,34,33,35,3,0,
+0,4,35,8,34,35,33,35,35,29,35,35,5,9,0,
+0,10,2,13,35,34,35,8,33,34,33,5,9,0,0,
+0,0,0,4,34,34,35,12,2,2,2,9,0,0,0,
+0,0,0,4,49,33,109,3,0,0,0,0,0,0,0,
+0,0,4,19,35,34,33,18,3,0,0,0,0,0,0,
+0,0,4,89,35,34,42,35,3,0,0,0,0,0,0,
+0,0,10,2,2,14,2,2,9,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="3" name="Companion Exclusions" color="#ff0000">
+    <object id="1" x="32" y="128" width="176" height="128" />
+  </objectgroup>
+  <objectgroup id="2" name="Logic" color="#0080ff">
+    <object id="2" name="CragCaveExit" x="88" y="312">
+      <properties>
+        <property name="handler" value="take_passage" />
+      </properties>
+      <point />
+    </object>
+    <object id="3" name="CragCaveSpawn" x="88" y="296">
+      <point />
+    </object>
+    <object id="4" name="CragCaveNote" x="56" y="296">
+      <properties>
+        <property name="handler" value="show_message" />
+      </properties>
+      <point />
+    </object>
+    <object id="5" name="CragBoard" x="32" y="128" width="176" height="128">
+      <properties>
+        <property name="handler" value="march_board" />
+      </properties>
+    </object>
+    <object id="6" name="CragSpiders" x="120" y="56">
+      <point />
+    </object>
+  </objectgroup>
+</map>

@@ -362,11 +362,11 @@ RPG_NOINLINE static int16_t material_utility(BattleState const& state, uint8_t& 
         BattleUnit const& unit = state.units[i];
         if(!unit.hp)
             continue;
-        // An unused Scarecrow's Coat is health that its wearer still has to lose. Without this the
+        // An unused Hero's Coat is health that its wearer still has to lose. Without this the
         // blow that knocks them down would look like one that healed them.
         uint16_t hp = unit.hp;
-        if(battle_scarecrow_ready(unit))
-            hp += SCARECROW_HP;
+        if(battle_heros_coat_ready(unit))
+            hp += HEROS_COAT_HP;
         int16_t low_hp =
             hp < LOW_HP_THRESHOLD ? (int16_t)(LOW_HP_THRESHOLD - hp) * UTILITY_LOW_HP : 0;
         if(unit.team == BATTLE_PARTY) {

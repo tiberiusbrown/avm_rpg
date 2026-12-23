@@ -31,6 +31,12 @@ inline constexpr uint8_t SILK_ROSE_ROW = 236;
 // A dungeon door standing open, over a shut one.
 inline constexpr uint8_t OPEN_DOOR_ROW = 235;
 
+// An image of the static sheet (NPC_STATIC_IMAGE, npc.h) as a prop: anything that lies about in a
+// scene and that has no row of its own above.
+constexpr uint8_t cutscene_static_row(uint8_t image) {
+    return (uint8_t)(128 + image);
+}
+
 // The shared cutscene player. A cutscene is a script in src/logic: a function that calls these in
 // order, listed in cutscenes.h and started by cutscene_play when the story says it is due.
 //

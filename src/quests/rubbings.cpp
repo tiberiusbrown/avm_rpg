@@ -140,10 +140,12 @@ char const PROGMEM* Quest<QUEST_RUBBINGS>::objective() {
 bool Quest<QUEST_RUBBINGS>::marker(uint8_t area, TilePos& out) {
     using namespace positions;
     if(game.get_flag(FLAG_RUBBINGS_SHOWN))
-        return quest_actor_marker<AnselmDesk>(NPC_ANSELM, area, out);
+        return quest_fixed_marker<ScriptoriumDoor>(area, out) ||
+               quest_actor_marker<AnselmDesk>(NPC_ANSELM, area, out);
     uint8_t site = target(false);
     if(site == RUBBING_SITES)
-        return quest_actor_marker<EddaTable>(NPC_EDDA, area, out);
+        return quest_fixed_marker<ArchiveDoor>(area, out) ||
+               quest_actor_marker<EddaTable>(NPC_EDDA, area, out);
     if(area != AREA_OUTDOOR)
         return false;
     if(rubbing_ready(site))

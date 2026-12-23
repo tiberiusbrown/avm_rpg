@@ -86,13 +86,17 @@ struct Actor {
 inline constexpr uint16_t WALK_POSE_TICKS = 8;
 
 // Character rows in actors16.png; the generated sprite sheet asserts this count.
-inline constexpr uint8_t ACTOR_ROW_COUNT = 48;
+inline constexpr uint8_t ACTOR_ROW_COUNT = 52;
 // Tessa's row, drawn for her because she joins the party. The orchard scene draws her in it too.
 inline constexpr uint8_t TESSA_ROW = 41;
 // Cuthbert's row, drawn for him because he joins the party.
 inline constexpr uint8_t CUTHBERT_ROW = 42;
 // Maud's row, drawn for her because she joins the party.
 inline constexpr uint8_t MAUD_ROW = 43;
+// Sir Bertram in his coat and out of it, and his sister without her gray hood and under it
+// (quests/unbeatable.h).
+inline constexpr uint8_t BERTRAM_ROW = 48, BERTRAM_SHIRT_ROW = 49, LINNET_ROW = 50,
+                         LINNET_HOOD_ROW = 51;
 
 constexpr uint8_t actor_walk_pose(uint16_t ticks) {
     uint8_t phase = (ticks / WALK_POSE_TICKS) & 3;
@@ -549,6 +553,8 @@ void reload_tile_cache();
 // from the world assets and persistent flags, and invalidates every cached collision answer.
 void world_reclaim_workspace();
 bool update_visible_world(uint8_t pressed = 0, bool simulate = true);
+// Whether that update holds the traveler still for the frame (hold_player, chunk.h).
+bool player_held();
 // Places the player in an area and resets its NPCs. The visible world is stale until
 // update_visible_world runs. Returns false, placing nothing, for an unknown area.
 bool world_place(uint8_t area, uint16_t x, uint16_t y, DIRECTION facing);
@@ -621,7 +627,13 @@ enum CUTSCENE : uint8_t {
     CUTSCENE_ROSE_ACT,        // The vanishing act, as it was played thirty years ago.
     CUTSCENE_ROSE_AGNES,      // Agnes is found, and taken again.
     CUTSCENE_ROSE_FINALE,     // Agnes takes her name back before the town.
-    CUTSCENE_ROSE_AFTER       // Pettifer is led away, and Agnes leaves the hat.
+    CUTSCENE_ROSE_AFTER,      // Pettifer is led away, and Agnes leaves the hat.
+    CUTSCENE_BERTRAM_TALE,    // Sir Bertram tells the inn about the terror of the tarn.
+    CUTSCENE_BERTRAM_FALL,    // How he really fared at the site of the cave the scene plays in.
+    CUTSCENE_BERTRAM_LUNCH,   // Linnet takes her hood down on the shore.
+    CUTSCENE_BERTRAM_VERSE,   // The beast knocks him out of his coat.
+    CUTSCENE_BERTRAM_STORY,   // He hits it with his own plaque.
+    CUTSCENE_BERTRAM_TRUTH    // He tells the inn what happened.
 };
 // The cutscene that must play before exploration goes on, or CUTSCENE_NONE. It is asked after a
 // title screen or a load, while the screen is black, and after each exploration frame.

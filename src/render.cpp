@@ -535,10 +535,11 @@ RPG_NOINLINE static void draw_actors(Camera c) {
             actor = &npc.actor;
             row = npc_sprite_row(npc);
             // A static object draws its own image, which leaves the selected sheet alone.
-            if(npc.policy_pending & NPC_FLAG_STATIC) {
+            if((npc.policy_pending & NPC_FLAG_STATIC) && !(row & NPC_STATIC_ACTOR)) {
                 avm_draw_sprite_plus_mask((int16_t)actor->x - (int16_t)c.x, y, NPC_STATIC_SPRITES, row);
                 continue;
             }
+            row &= (uint8_t)~NPC_STATIC_ACTOR;
         } else if(slot != PLAYER_DRAW_SLOT) {
             uint8_t const index = (uint8_t)(slot - FIRST_COMPANION_DRAW_SLOT);
             actor = &companion_actor(index);

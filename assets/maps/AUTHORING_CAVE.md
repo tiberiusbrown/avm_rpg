@@ -317,6 +317,21 @@ from the game clock and judge the player; see
 - The content test checks these layouts, and `test_crystal_cave.cpp` that every course can be
   crossed.
 
+## The marching boards
+
+For Sir Bertram's four caves (`docs/game_logic.md` §2.30 and §7.22). A board is a region with the
+handler `march_board`, whose layout is in `src/logic/march_board.cpp`, and a test compares the two.
+
+| Hex | Symbol | Passable | Meaning |
+| --- | --- | --- | --- |
+| `0x0E`, `0x0F`, `0x1C`, `0x7A` | `SPOUT_NORTH`, `SPOUT_EAST`, `SPOUT_SOUTH`, `SPOUT_WEST` | no | A split boulder that a jet blows out of, on the side that it names. |
+| `0x7B`, `0x7C` | `STEAM_HORIZONTAL`, `STEAM_VERTICAL` | no | A jet of steam. The game draws it, so paint floor. |
+| `0x7D`, `0x7E` | `WIND_HORIZONTAL`, `WIND_VERTICAL` | no | A jet of wind, drawn the same way. |
+| `0x7F` | `WEB` | no | A web across a passage. The game shows floor once it is torn. |
+
+Paint plain floor where Sir Bertram and Linnet start. `0x1C` lies in the wall rows of the atlas and is
+no wall. Give a board a `Companion Exclusions` rectangle, so that the party waits outside it.
+
 ## Animation
 
 Something moves on every screen of a cave. Animated tiles cost nothing per tile, and the
@@ -335,7 +350,7 @@ ambient effects keep no state. [AUTHORING.md](AUTHORING.md#animation) explains b
   | `pool` | the nine pool cells | A ripple ring or a glint |
   | `crystal` | the crystals, the pulse crystals and the ore | A glint on a facet |
   | `ember` | `WALL_TORCH`, `CAMPFIRE`, `LANTERN` | A spark that rises from the flame |
-  | `steam` | `VENT_ACTIVE` | A puff of steam |
+  | `steam` | `VENT_ACTIVE`, `STEAM_HORIZONTAL`, `STEAM_VERTICAL` | A puff of steam |
 
 - **Keep an animated tile in sight.** From every floor cell, an animated tile lies within five
   columns and three rows. The content test checks this, and it checks that every 8x4 chunk

@@ -346,6 +346,12 @@ RPG_NOINLINE static void draw_cast(Camera view) {
                                       BOSS_SPRITES, frame);
             continue;
         }
+        if(shown.row >= cutscene_static_row(0) &&
+           shown.row < cutscene_static_row(NPC_STATIC_COUNT)) {
+            avm_draw_sprite_plus_mask(shown.x - view.x, shown.y - view.y, NPC_STATIC_SPRITES,
+                                      shown.row - cutscene_static_row(0));
+            continue;
+        }
         if(shown.row == KING_SLIME_ROW) {
             draw_king(shown.x - view.x, shown.y - view.y);
             continue;
@@ -710,6 +716,24 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
             break;
         case CUTSCENE_ROSE_AFTER:
             finished = cutscene_rose_after();
+            break;
+        case CUTSCENE_BERTRAM_TALE:
+            finished = cutscene_bertram_tale();
+            break;
+        case CUTSCENE_BERTRAM_FALL:
+            finished = cutscene_bertram_fall();
+            break;
+        case CUTSCENE_BERTRAM_LUNCH:
+            finished = cutscene_bertram_lunch();
+            break;
+        case CUTSCENE_BERTRAM_VERSE:
+            finished = cutscene_bertram_verse();
+            break;
+        case CUTSCENE_BERTRAM_STORY:
+            finished = cutscene_bertram_story();
+            break;
+        case CUTSCENE_BERTRAM_TRUTH:
+            finished = cutscene_bertram_truth();
             break;
         default:
             break;

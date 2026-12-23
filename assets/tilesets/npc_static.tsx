@@ -1,6 +1,6 @@
 <?xml version='1.0' encoding='UTF-8'?>
-<tileset version="1.10" tiledversion="1.11.2" name="npc_static" tilewidth="16" tileheight="16" tilecount="25" columns="25">
- <image source="../images/npc_static.png" width="400" height="16" />
+<tileset version="1.10" tiledversion="1.11.2" name="npc_static" tilewidth="16" tileheight="16" tilecount="33" columns="33">
+ <image source="../images/npc_static.png" width="528" height="16" />
  <tile id="0">
   <properties>
    <property name="symbol" value="BOULDER" />
@@ -124,6 +124,46 @@
  <tile id="24">
   <properties>
    <property name="symbol" value="TRADE_SCARECROW_C" />
+  </properties>
+ </tile>
+ <tile id="25">
+  <properties>
+   <property name="symbol" value="BERTRAM_FLAT" />
+  </properties>
+ </tile>
+ <tile id="26">
+  <properties>
+   <property name="symbol" value="BERTRAM_BOOTS" />
+  </properties>
+ </tile>
+ <tile id="27">
+  <properties>
+   <property name="symbol" value="BERTRAM_PARCEL" />
+  </properties>
+ </tile>
+ <tile id="28">
+  <properties>
+   <property name="symbol" value="MOP" />
+  </properties>
+ </tile>
+ <tile id="29">
+  <properties>
+   <property name="symbol" value="MOP_DOWN" />
+  </properties>
+ </tile>
+ <tile id="30">
+  <properties>
+   <property name="symbol" value="TORN_COAT" />
+  </properties>
+ </tile>
+ <tile id="31">
+  <properties>
+   <property name="symbol" value="POT_LID" />
+  </properties>
+ </tile>
+ <tile id="32">
+  <properties>
+   <property name="symbol" value="PLAQUE" />
   </properties>
  </tile>
 </tileset>

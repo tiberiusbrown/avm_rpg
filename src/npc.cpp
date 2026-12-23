@@ -321,7 +321,9 @@ NPC_ID npc_static_spawn(StaticNpcSpawn const* spawns, uint8_t count) {
     if(!count || count > NPC_CAPACITY - used)
         return NPC_NONE;
     for(uint8_t i = 0; i < count; ++i)
-        if(spawns[i].frame >= NPC_STATIC_COUNT)
+        if(spawns[i].frame & NPC_STATIC_ACTOR
+               ? (uint8_t)(spawns[i].frame & ~NPC_STATIC_ACTOR) >= ACTOR_ROW_COUNT
+               : spawns[i].frame >= NPC_STATIC_COUNT)
             return NPC_NONE;
 
     // Choose a free run independently of actor slots, which may compact during the group's life.

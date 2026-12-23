@@ -877,6 +877,40 @@ static void debug_start_rose(DEBUG_START_POINT point) {
     }
 }
 
+// Each start of The Unbeatable Sir Bertram has every flag before it.
+static void debug_start_bertram(DEBUG_START_POINT point) {
+    using namespace positions;
+    static constexpr FLAG PROGMEM LAST[] = {
+        FLAG_BERTRAM_STARTED,   FLAG_BERTRAM_HIRED,       FLAG_BERTRAM_TARN_CLEAR,
+        FLAG_BERTRAM_TOR_CLEAR, FLAG_BERTRAM_CRAG_CLEAR,  FLAG_BERTRAM_THREAD,
+        FLAG_BERTRAM_LINNET,    FLAG_BERTRAM_STRAND_OPEN, FLAG_BERTRAM_STRAND_CLEAR,
+    };
+    start_after_giant(DEBUG_START_BERTRAM_INN, point, QUEST_UNBEATABLE, FLAG_BERTRAM_STARTED,
+                      FLAG_BERTRAM_STARTED);
+    if(point != DEBUG_START_BERTRAM_INN)
+        for(uint16_t flag = FLAG_BERTRAM_STARTED; flag <= LAST[point - DEBUG_START_BERTRAM_INN];
+            ++flag)
+            game.set_flag((FLAG)flag);
+    switch(point) {
+        case DEBUG_START_BERTRAM_TARN:
+            return arrive<TarnCaveEntrance>();
+        case DEBUG_START_BERTRAM_TOR:
+            return arrive<TorCaveEntrance>();
+        case DEBUG_START_BERTRAM_CRAG:
+            return arrive<CragCaveEntrance>();
+        case DEBUG_START_BERTRAM_ROOM:
+            return stand_by(BertramBasket, 1, 3, NORTH);
+        case DEBUG_START_BERTRAM_SHORE:
+            return stand_by(StrandShoreRegion.origin, 2, -2, SOUTH);
+        case DEBUG_START_BERTRAM_STRAND:
+            return arrive<StrandCaveEntrance>();
+        case DEBUG_START_BERTRAM_BEAST:
+            return stand_by(StrandDenRegion.origin, 4, 7, NORTH);
+        default:
+            return stand_by(BertramTable, 0, -1, SOUTH);
+    }
+}
+
 // The pie is eaten, and Malrec is held at the abbey or in the keep's cell. The quest is taken from
 // the third start on, and the rat is beaten at the last, asleep in Eliza's plant.
 static void debug_start_familiar(DEBUG_START_POINT point) {
@@ -951,13 +985,12 @@ RPG_NOINLINE static void start_midway(DEBUG_START_POINT point) {
         member.experience = 0;
         member.perk_ranks = (uint8_t)(2 | 3 << 3);
         // A trial puts its piece on Alden in place of what the start would give.
-        if(!i && point >= DEBUG_START_SCARECROWS_COAT) {
+        if(!i && point >= DEBUG_START_HEROS_COAT) {
             if(point == DEBUG_START_SHOWMANS_HAT)
                 wanted.items[SLOT_RELIC] = ITEM_SHOWMANS_HAT;
             else
-                wanted.items[SLOT_ARMOR] = point == DEBUG_START_SCARECROWS_COAT
-                                               ? ITEM_SCARECROWS_COAT
-                                               : ITEM_POACHERS_CLOAK;
+                wanted.items[SLOT_ARMOR] =
+                    point == DEBUG_START_HEROS_COAT ? ITEM_HEROS_COAT : ITEM_POACHERS_CLOAK;
         }
         for(ITEM_ID item : wanted.items) {
             equipment_acquire(item);
@@ -976,11 +1009,11 @@ RPG_NOINLINE static void start_midway(DEBUG_START_POINT point) {
     supplies_add(game.supplies, SUPPLY_FORTIFYING, 2);
     supplies_add(game.supplies, SUPPLY_CLEARBELL, 2);
     party_rest(game.party);
-    if(point == DEBUG_START_SCARECROWS_COAT)
+    if(point == DEBUG_START_HEROS_COAT)
         game.party.members[0].hp = 2;
 
     switch(point) {
-        case DEBUG_START_SCARECROWS_COAT:
+        case DEBUG_START_HEROS_COAT:
         case DEBUG_START_SHOWMANS_HAT:
         case DEBUG_START_POACHERS_CLOAK:
             stand_by(SouthBankGargoyles, -2, 0, EAST);
@@ -1152,6 +1185,17 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
         case DEBUG_START_ROSE_HALL_TWO:
         case DEBUG_START_ROSE_GREEN:
             debug_start_rose(point);
+            break;
+        case DEBUG_START_BERTRAM_INN:
+        case DEBUG_START_BERTRAM_TARN:
+        case DEBUG_START_BERTRAM_TOR:
+        case DEBUG_START_BERTRAM_CRAG:
+        case DEBUG_START_BERTRAM_ROOM:
+        case DEBUG_START_BERTRAM_SHORE:
+        case DEBUG_START_BERTRAM_STRAND:
+        case DEBUG_START_BERTRAM_BEAST:
+        case DEBUG_START_BERTRAM_TRUTH:
+            debug_start_bertram(point);
             break;
         case DEBUG_START_FAMILIAR_ABBEY:
         case DEBUG_START_FAMILIAR_KEEP:

@@ -10,6 +10,7 @@
 
 uint8_t frame_pressed;
 bool frame_simulating;
+static bool player_hold;
 bool teleported;
 
 static uint16_t discovery_tile;
@@ -26,6 +27,14 @@ static uint16_t player_discovery_tile() {
 void discover_player_position() {
     if(game.area == AREA_OUTDOOR && (!discovery_known || player_discovery_tile() != discovery_tile))
         game.discover_player_chunks();
+}
+
+void hold_player() {
+    player_hold = true;
+}
+
+bool player_held() {
+    return player_hold;
 }
 
 void player_defeat() {
@@ -664,6 +673,7 @@ bool update_visible_world(uint8_t pressed, bool simulate) {
     frame_pressed = pressed;
     frame_simulating = simulate;
     teleported = false;
+    player_hold = false;
     defeat_struck = false;
     game.can_interact = false;
     npc_begin_frame();
@@ -720,8 +730,11 @@ bool update_visible_world(uint8_t pressed, bool simulate) {
     if(teleported) {
         companions_regroup();
         // A scene that this arrival asked for begins from the black of the passage.
-        if(!game.get_flag(FLAG_CUTSCENE_PENDING))
+        if(!game.get_flag(FLAG_CUTSCENE_PENDING)) {
+            // The world just prepared fills the frame, so the fade begins on the next one.
+            input_wait_frame();
             fade_world_in();
+        }
     }
     return teleported;
 }

@@ -83,6 +83,7 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 | `0x24` | 36 | `TREE_SPLIT_VERTICAL` | no | Two half trees in one tile: the bottom half of a tree on the top side, and the top half of a tree on the bottom side. |
 | `0x26` | 38 | `FLOWERS_26` | yes | Flowers on grass. Use sparingly among the grass. |
 | `0x27` | 39 | `FLOWERS_27` | yes | Flowers on grass. Use sparingly among the grass. |
+| `0x31` | 49 | `THREAD` | yes | A length of red thread on the grass, with a loose end. The game lays it for §2.30 of the game logic. Paint the open ground beneath. |
 | `0x32` | 50 | `POT` | partly | Unbroken pot. Collectible. Blocks its cell without the top corners. |
 | `0x33` | 51 | `POT_BROKEN` | partly | Broken pot. The collected state of `POT`. Solid on the bottom half. |
 | `0x34` | 52 | `ROCK_SMALL` | partly | Small rock. Solid on the bottom half. |
@@ -977,7 +978,7 @@ Check a cell before you rely on it. A cell with no entry here is solid by defaul
   See [The quarry](#the-quarry).
 - `0x93`, `0x97`, `0xA7`, `0xB8`, `0xB9`, `0xBB`, `0xBD`, `0xBE`, `0xC8` and `0xC9`: the abbey.
   See [The abbey](#the-abbey).
-- **Free cells**, blank and solid: `0x00`, `0x0F`, `0x31`, `0x40`, `0x4D`, `0xB7`, `0xC7`,
+- **Free cells**, blank and solid: `0x00`, `0x0F`, `0x40`, `0x4D`, `0xB7`, `0xC7`,
   `0xCD`, `0xCF`, `0xD0` to `0xD6` and `0xDF` to `0xFE`. Draw new art there, after checking that no
   existing terrain or [ground decoration](#ground-decorations) serves.
 - `0x18` to `0x1F`, `0x28` to `0x2F` and `0x38` to `0x3F`: water. Solid. See [Water](#water).

@@ -2596,3 +2596,43 @@ black screen. It is a marked transition, which may take two frames' work.
 `defeated_respawnable`, which `practice_tick` calls, is out of line. Inlined into the exploration loop, it added
 six bytes to the stack of every battle, which passed the 256-byte limit. The shipping guest uses 866
 bytes of static RAM and has a complete 255-byte stack bound.
+
+## The Unbeatable Sir Bertram (2026-12-23)
+
+The device suite's `unbeatable` and `beast` scenarios play the quest's six scenes, all three falls
+among them, and walk and march on the four boards with three companions along. Each frame has 320,000
+cycles.
+
+| Workload | Frames | Average | Worst frame |
+| --- | ---: | ---: | ---: |
+| His story at the inn | 1,333 | 112,536 | 273,636 |
+| The Tarn's board, a march through steam | 240 | 67,762 | 288,453 |
+| The Tarn's board, walking north | 32 | 285,741 | 306,038 |
+| The Tor's board, walking north | 32 | 285,776 | 301,190 |
+| The Tor's board, a march against the wind | 82 | 246,347 | 270,746 |
+| The Crag's board, walking east | 32 | 288,225 | 297,309 |
+| The Strand's board, a march | 85 | 269,992 | 288,192 |
+| The Strand's board, walking west | 32 | 284,132 | 293,686 |
+| The falls at the Tarn, the Tor, and the Crag | 3,833 | | 239,761 |
+| Linnet on the shore | 610 | 111,498 | 234,466 |
+| The den, before its fight | 1,017 | 141,796 | 286,292 |
+| The plaque | 602 | 135,778 | 262,684 |
+| The true version | 1,495 | 135,896 | 288,080 |
+
+`march_board::show` draws the jets again in every frame that has a board in view. Its first version
+asked, for each cell of each jet, whether a gate, a web, a person, or the traveler's foot was there, and
+read the board from flash many times over. The Tarn's frames took up to 380,894 cycles, 210,171 of them
+in the chunk stage. It now copies the board once, clears whatever stops a jet out of the floor's bits,
+and writes the jets' tiles straight into the cache, for a chunk stage of about 115,000 cycles.
+
+The frame that enters a house prepared the whole destination and also drew the first step of its fade-in.
+With three companions, Stonehaven's inn reached 323,713 cycles once Sir Bertram and Linnet sat in it.
+`update_visible_world` now waits a frame between the two, as `reveal_exploration` does, so every
+passage stays black for one frame more.
+
+A scene's helpers ask `at_site` for each cell and keep none across a wait. Kept positions had
+taken the scene of the falls to a 270-byte stack bound. The shipping guest uses 868 bytes of static RAM
+and has a complete 255-byte stack bound.
+
+`rpg_integration` starts its probes first and its scenarios by measured time, the longest first. With
+the two new scenarios it takes 28.9 seconds, and took 31.1 seconds in the old order.

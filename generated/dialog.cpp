@@ -3396,6 +3396,176 @@ void tracks() {
 
 } // namespace trouble_close_to_home
 
+namespace unbeatable {
+
+void linus() {
+    ::dialog_show(NPC_LINUS, F("Sir Bertram! He killed a terrible thing down at the Tarn, you "
+                               "know. I walked past there last week. It's still making noises."));
+    ::dialog_show(NPC_LINUS, F("He's at the inn in Stonehaven, if you want the story. You'll get "
+                               "it either way."));
+}
+
+void bram() {
+    ::dialog_show(NPC_BRAM, F("They say there's a knight at the inn in Stonehaven who's never "
+                              "lost a fight. I asked him how he does it. He changed the subject."));
+}
+
+void dunn() {
+    ::dialog_show(NPC_DUNN, F("The Ballad of Sir Bertram, one copper! It's got four verses. "
+                              "Well, three and a bit."));
+    ::dialog_show(NPC_DUNN, F("He's staying at the inn here in town. He'll sign it for you. "
+                              "He'll sign anything."));
+}
+
+void greta_waiting() {
+    ::dialog_show(NPC_GRETA, F("Sir Bertram? He went up to mend his coat, and I heard the "
+                               "window. It's the room next to my counter."));
+}
+
+void greta_mop() {
+    ::dialog_show(NPC_GRETA, F("He's got my mop again."));
+}
+
+void scene_tale() {
+    ::dialog_show(NPC_BERTRAM, F("And there it was! The Terror of the Tarn! Ten feet tall, and "
+                                 "black as night!"));
+}
+
+void scene_tale_struck() {
+    ::dialog_show(NPC_BERTRAM, F("I struck it once. Politely."));
+    ::dialog_show(NPC_BERTRAM, F("I don't really recall what happened next. But I woke up "
+                                 "without a scratch, and it was gone!"));
+}
+
+void scene_tale_pell() {
+    ::dialog_show(NPC_PELL, F("The Beast! The Beast is back on the Strand!"));
+}
+
+void scene_tale_counter() {
+    ::dialog_show(NPC_BERTRAM, F("The Beast. Yes. Well. I'd go this minute, only I haven't got "
+                                 "my gear."));
+    ::dialog_show(NPC_BERTRAM, F("I left my helmet, my shield, and my sword at my three greatest "
+                                 "victories. As a courtesy."));
+    ::dialog_show(NPC_GRETA, F("The Tarn, the Tor, and the Crag. That's behind my counter, Sir "
+                               "Bertram."));
+    ::dialog_show(NPC_BERTRAM, F("You, there! You look sturdy. Meet me at any of them. I always "
+                                 "go in first!"));
+}
+
+void board_order() {
+    ::dialog_show(NPC_BERTRAM, F("Point me at something, and stand back!"));
+}
+
+void board_fine() {
+    ::dialog_show(NPC_BERTRAM, F("Fine! Quite fine!"));
+}
+
+void board_door() {
+    ::dialog_show(NPC_BERTRAM, F("After you! I'll hold the door."));
+}
+
+void board_door_linnet() {
+    ::dialog_show(NPC_LINNET, F("Go on. I'll bring him."));
+}
+
+void scene_tarn() {
+    ::dialog_show(NPC_BERTRAM, F("My helmet! One blow, that was all! The rest is a bit of a "
+                                 "blur, but when I woke up, it had fled!"));
+}
+
+void scene_tor() {
+    ::dialog_show(NPC_BERTRAM, F("My shield! He was a very large giant. I'm not really sure what "
+                                 "happened, but when I came to, he was gone. So I must have won!"));
+}
+
+void scene_crag() {
+    ::dialog_show(NPC_BERTRAM, F("My sword! I remember drawing it, and then I remember waking "
+                                 "up. She must have run away in between!"));
+}
+
+void scene_woke_tarn() {
+    ::dialog_show(NPC_BERTRAM, F("It's gone! Ha! I beat it!"));
+}
+
+void scene_woke_tor() {
+    ::dialog_show(NPC_BERTRAM, F("Not a scratch on me, and no giant! I won!"));
+}
+
+void scene_woke_crag() {
+    ::dialog_show(NPC_BERTRAM, F("Gone! I must have been magnificent."));
+}
+
+void scene_lunch() {
+    ::dialog_show(NPC_LINNET, F("You're the one who's been walking him around. Good. He needs "
+                                "the exercise."));
+}
+
+void scene_lunch_brother() {
+    ::dialog_show(NPC_LINNET, F("He's my brother. He forgot his lunch."));
+    ::dialog_show(NPC_LINNET, F("And he's out there in half a coat. I wasn't finished sewing it."));
+    ::dialog_show(NPC_LINNET, F("That coat stops the blow that would've finished him. Every "
+                                "time. Then it tears, and I mend it before he wakes up."));
+    ::dialog_show(NPC_LINNET, F("He isn't lying, you know. He wakes up without a scratch, and "
+                                "the monster's gone. He really thinks he won."));
+}
+
+void scene_verse() {
+    ::dialog_show(NPC_BERTRAM, F("Beast! It is I, Sir Bertram! Prepare to be... oh, you're quite "
+                                 "big."));
+}
+
+void scene_verse_clang() {
+    ::dialog_show(NPC_LINNET, F("Leave him alone!"));
+    ::dialog_show(NPC_LINNET, F("I didn't have a plan after that."));
+    ::dialog_show(NPC_LINNET, F("Bertram, your coat's torn! It can't save you this time!"));
+    ::dialog_show(NPC_BERTRAM, F("Save me? It was the coat? At the Tarn? At all of them?"));
+    ::dialog_show(NPC_LINNET, F("All of them."));
+}
+
+void scene_verse_stand() {
+    ::dialog_show(NPC_BERTRAM, F("Behind me, Linnet."));
+}
+
+void scene_story() {
+    ::dialog_show(NPC_LINNET, F("Look out!"));
+}
+
+void scene_story_read() {
+    ::dialog_show(NPC_BERTRAM, F("\"Here Sir Bertram slew the Beast.\""));
+    ::dialog_show(NPC_BERTRAM, F("Oh. I did."));
+}
+
+void scene_truth() {
+    ::dialog_show(NPC_BERTRAM, F("And it knocked me flat! On my back, like that! At the Tarn, at "
+                                 "the Tor, and at the Crag!"));
+}
+
+void scene_truth_bow() {
+    ::dialog_show(NPC_BERTRAM, F("Then I'd wake up, and the monster would be gone, and I thought "
+                                 "I'd won!"));
+    ::dialog_show(NPC_BERTRAM, F("But every single time, my coat took the worst of it, and "
+                                 "somebody sewed it up again. I never once asked who."));
+}
+
+void scene_truth_coat() {
+    ::dialog_show(NPC_LINNET, F("I finished the coat. There's more thread in it than coat now."));
+    ::dialog_show(NPC_LINNET, F("It'll stop one blow in every fight that would've finished you. "
+                                "After that, it's only a coat."));
+    ::dialog_show(NPC_LINNET, F("You take it. He won't be needing it. He's going to learn to sew."));
+    ::dialog_show(NPC_BERTRAM, F("It's like fencing, I'm told. Only you win."));
+}
+
+void table_bertram() {
+    ::dialog_show(NPC_BERTRAM, F("Ow! Don't worry, that's just the needle. It got me fair and "
+                                 "square."));
+}
+
+void table_linnet() {
+    ::dialog_show(NPC_LINNET, F("He's made a sock. We're not sure what it goes on."));
+}
+
+} // namespace unbeatable
+
 namespace vanishing_act {
 
 void greta() {

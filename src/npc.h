@@ -88,6 +88,11 @@ NPC_ID npc_static_spawn(StaticNpcSpawn const* spawns, uint8_t count);
 inline NPC_ID npc_static_spawn(StaticNpcSpawn spawn) {
     return npc_static_spawn(&spawn, 1);
 }
+
+// A frame with this bit draws the actors16 row in its other bits, with the body's facing and walk,
+// in place of an image from the static sheet.
+inline constexpr uint8_t NPC_STATIC_ACTOR = 0x80;
+static_assert(NPC_STATIC_COUNT <= NPC_STATIC_ACTOR && ACTOR_ROW_COUNT <= NPC_STATIC_ACTOR);
 bool npc_static_place(NPC_ID id, PixelPos position);
 bool npc_static_retire(NPC_ID id);
 // Reserve an additional 16x16 square without drawing anything there, until this body retires.

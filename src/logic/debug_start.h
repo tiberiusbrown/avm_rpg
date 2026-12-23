@@ -180,6 +180,17 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_HALL_OF_CABINETS, // Just inside the Hall of Cabinets.
     DEBUG_START_ROSE_HALL_TWO,    // Past the creature, before the hall's second board.
     DEBUG_START_ROSE_GREEN,       // North of the old fair green, where the town is gathered.
+    // The Unbeatable Sir Bertram, in story order, set out as the starts above are. The three sites
+    // can be done in any order, and each of their starts has the ones before it done.
+    DEBUG_START_BERTRAM_INN,    // In Stonehaven's inn, facing Sir Bertram, with nobody asked.
+    DEBUG_START_BERTRAM_TARN,   // Just inside the cave of the Tarn, before its board.
+    DEBUG_START_BERTRAM_TOR,    // Just inside the cave of the Tor.
+    DEBUG_START_BERTRAM_CRAG,   // Just inside the cave of the Crag.
+    DEBUG_START_BERTRAM_ROOM,   // In the inn, before his room, with all three pieces of his gear.
+    DEBUG_START_BERTRAM_SHORE,  // North of the shore, where the red thread ends and Linnet waits.
+    DEBUG_START_BERTRAM_STRAND, // Just inside the cave on the Strand, before its board.
+    DEBUG_START_BERTRAM_BEAST,  // Before the Beast's den, with the board open.
+    DEBUG_START_BERTRAM_TRUTH,  // In the inn, facing Sir Bertram, with the Beast beaten.
     // Points in Trouble Close to Home and The Missing Watchman, in story order: each start has
     // everything that happened before it.
     DEBUG_START_TROUBLE_OFFER,    // Facing Bram on the bridge, with the rat dealt with.
@@ -220,13 +231,13 @@ enum DEBUG_START_POINT : uint8_t {
     // Trials of pieces that the world does not give out yet: the midway party with the piece on
     // Alden, beside a band of four creatures on the river's south bank, and the battle with them
     // about to start.
-    DEBUG_START_SCARECROWS_COAT, // Alden has 2 HP, so that the first blow knocks him down.
+    DEBUG_START_HEROS_COAT, // Alden has 2 HP, so that the first blow knocks him down.
     DEBUG_START_SHOWMANS_HAT,
     DEBUG_START_POACHERS_CLOAK,
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_ROSE_GREEN;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_BERTRAM_STRAND;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

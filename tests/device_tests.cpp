@@ -926,6 +926,16 @@ static void leave_house(Device& d, TilePos exit) {
     d.advance(0, 4800000);
 }
 
+// Climbs out of a cave whose exit is in the wall above its first floor.
+static void leave_cave(Device& d, TilePos exit) {
+    place_player(d, {exit.area, exit.x, (uint8_t)(exit.y + 1)}, NORTH);
+    for(unsigned frames = 0; d.state().area == exit.area; ++frames) {
+        require(frames < 2 * TILE, "walking onto the cave's exit did not leave");
+        d.frame(BTN_UP);
+    }
+    d.advance(0, 4800000);
+}
+
 static Npc find_actor(Device const& d, NPC_ID id) {
     Game g = d.state();
     for(auto const& actor : g.npcs.actors)
@@ -5734,6 +5744,202 @@ static void verify_finale_scenes(Device& d, fs::path const& out) {
     d.capture(out / "rose-rewards.pgm");
 }
 
+// The Unbeatable Sir Bertram on the device: his story at the inn, his boards with the whole party
+// along, and one of his three falls. The native tests hold the quest's rules and play every board;
+// this shows the frames and the pictures.
+static void verify_unbeatable_scenes(Device& d, fs::path const& out) {
+    SceneHandoffs handoffs(d, out);
+    auto ended = [&] { return !handoffs.pending() && d.prompt() == DIALOG_CLOSED; };
+    auto tell = [&](std::initializer_list<FLAG> flags) {
+        Game g = d.state();
+        for(FLAG flag : flags)
+            g.flags.set_flag(flag);
+        d.set_state(g);
+    };
+    auto walk_in = [&](TilePos door, uint8_t area) {
+        place_player(d, {door.area, door.x, (uint8_t)(door.y + 1)}, NORTH);
+        for(unsigned i = 0; i <= 2 * TILE && d.state().area != area; ++i)
+            d.frame(BTN_UP);
+        require(d.state().area == area, "a cave did not let the traveler in");
+        d.advance(0, 4800000);
+    };
+    auto play = [&](char const* name) {
+        d.measure_frames();
+        require(play_scene(d, ended, name, out / "scenes" / name) >= 1, name);
+        report_frames(name, d);
+    };
+
+    Game story = d.state();
+    story.area = AREA_OUTDOOR;
+    story.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
+    for(uint16_t flag = FLAG_ROSE_STARTED; flag <= FLAG_BERTRAM_STARTED; ++flag)
+        story.flags.set_flag((FLAG)flag);
+    for(FLAG flag : {FLAG_TROUBLE_REPORTED, FLAG_GIANT_DEFEATED})
+        story.flags.set_flag(flag);
+    story.npcs = {};
+    d.set_state(story);
+
+    // His story, asked for at his table.
+    enter_house(d, positions::StonehavenInnDoor, AREA_STONEHAVEN_INTERIORS);
+    constexpr TilePos table = positions::BertramTable;
+    place_player(d, {table.area, table.x, (uint8_t)(table.y - 1)}, SOUTH);
+    d.advance(0, 4800000);
+    d.capture(out / "bertram-inn.pgm");
+    d.tap(BTN_A);
+    play("bertram_tale");
+    require(d.state().get_flag(FLAG_BERTRAM_HIRED), "Sir Bertram did not set out");
+    d.advance(0, 4800000);
+    d.capture(out / "bertram-gone.pgm");
+    leave_house(d, positions::StonehavenInnExit);
+    add_companions(d);
+
+    // The tarn: the lesson's steam, and a march through it.
+    walk_in(positions::TarnCaveEntrance, AREA_TARN_CAVE);
+    d.capture(out / "tarn-entry.pgm");
+    constexpr TileRegion tarn = positions::TarnBoardRegion;
+    place_player(d, tarn.tile_at(2, 8), NORTH);
+    d.advance(0, 3200000);
+    d.capture(out / "tarn-lesson.pgm");
+    d.measure_frames();
+    d.tap(BTN_A);
+    read_dialog(d);
+    d.advance(0, 4000000);
+    d.capture(out / "tarn-march.pgm");
+    d.advance(0, 32000000);
+    require(d.prompt() != DIALOG_CLOSED, "Sir Bertram has nothing to say about the steam");
+    read_dialog(d);
+    d.advance(0, 1600000);
+    report_frames("bertram_tarn_march", d);
+    d.capture(out / "tarn-marched.pgm");
+    summary("bertram_tarn_north", d, 32, BTN_UP);
+
+    // The fight's end plays how it really went.
+    tell({FLAG_BERTRAM_TARN_OPEN, FLAG_BERTRAM_TARN_CLEAR, FLAG_CUTSCENE_PENDING});
+    play("bertram_tarn_fall");
+    d.advance(0, 4800000);
+    leave_cave(d, positions::TarnCaveExit);
+
+    // The other two caves, whose boards have the most in view.
+    walk_in(positions::TorCaveEntrance, AREA_TOR_CAVE);
+    constexpr TileRegion tor = positions::TorBoardRegion;
+    place_player(d, tor.tile_at(4, 4), NORTH);
+    d.advance(0, 4800000);
+    d.capture(out / "tor-board.pgm");
+    summary("bertram_tor_north", d, 32, BTN_UP);
+    // The plate beside the gate, with the traveler on it and off it.
+    place_player(d, tor.tile_at(3, 2), WEST);
+    d.advance(0, 4800000);
+    d.capture(out / "tor-gate-shut.pgm");
+    place_player(d, tor.tile_at(2, 2), EAST);
+    d.advance(0, 4800000);
+    d.capture(out / "tor-gate-open.pgm");
+    // Against the wind, which stops at him on each cell that he comes to.
+    place_player(d, tor.tile_at(9, 5), WEST);
+    d.advance(0, 4800000);
+    d.measure_frames();
+    d.tap(BTN_A);
+    for(unsigned i = 0; i < 12; ++i) {
+        d.advance(0, 1920000);
+        d.capture(out / ("tor-march-" + std::to_string(i) + ".pgm"));
+    }
+    report_frames("bertram_tor_march", d);
+    tell({FLAG_BERTRAM_TOR_OPEN, FLAG_BERTRAM_TOR_CLEAR, FLAG_CUTSCENE_PENDING});
+    play("bertram_tor_fall");
+    d.advance(0, 4800000);
+    leave_house(d, positions::TorCaveExit);
+    walk_in(positions::CragCaveEntrance, AREA_CRAG_CAVE);
+    place_player(d, positions::CragBoardRegion.tile_at(4, 3), NORTH);
+    d.advance(0, 4800000);
+    d.capture(out / "crag-board.pgm");
+    summary("bertram_crag_east", d, 32, BTN_RIGHT);
+    tell({FLAG_BERTRAM_CRAG_OPEN, FLAG_BERTRAM_CRAG_CLEAR, FLAG_CUTSCENE_PENDING});
+    play("bertram_crag_fall");
+    d.advance(0, 4800000);
+    d.capture(out / "crag-after.pgm");
+}
+
+// The strand: Linnet on the shore, the board with both of them on it, the Beast, and the true
+// version.
+static void verify_beast_scenes(Device& d, fs::path const& out) {
+    SceneHandoffs handoffs(d, out);
+    auto ended = [&] { return !handoffs.pending() && d.prompt() == DIALOG_CLOSED; };
+    auto play = [&](char const* name) {
+        d.measure_frames();
+        require(play_scene(d, ended, name, out / "scenes" / name) >= 1, name);
+        report_frames(name, d);
+    };
+    Game story = d.state();
+    story.area = AREA_OUTDOOR;
+    story.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
+    for(uint16_t flag = FLAG_ROSE_STARTED; flag <= FLAG_BERTRAM_THREAD; ++flag)
+        story.flags.set_flag((FLAG)flag);
+    for(FLAG flag : {FLAG_TROUBLE_REPORTED, FLAG_GIANT_DEFEATED})
+        story.flags.set_flag(flag);
+    story.npcs = {};
+    d.set_state(story);
+
+    constexpr TilePos coast = positions::ThreadCoast, cave = positions::StrandCaveEntrance;
+    place_player(d, {coast.area, coast.x, (uint8_t)(coast.y + 1)}, NORTH);
+    d.advance(0, 4800000);
+    d.capture(out / "thread.pgm");
+    // The trail as it starts, at the inn's door.
+    constexpr TilePos door = positions::StonehavenInnDoor;
+    place_player(d, {door.area, door.x, (uint8_t)(door.y + 1)}, SOUTH);
+    d.advance(0, 4800000);
+    d.capture(out / "thread-inn.pgm");
+    summary("bertram_thread_west", d, 32, BTN_LEFT);
+    place_player(d, positions::StrandShoreRegion.tile_at(3, 0), SOUTH);
+    play("bertram_lunch");
+    require(d.state().get_flag(FLAG_BERTRAM_LINNET), "Linnet did not go in");
+    d.capture(out / "shore-after.pgm");
+
+    add_companions(d);
+    place_player(d, {cave.area, cave.x, (uint8_t)(cave.y + 1)}, NORTH);
+    for(unsigned i = 0; i <= 2 * TILE && d.state().area != AREA_STRAND_CAVE; ++i)
+        d.frame(BTN_UP);
+    require(d.state().area == AREA_STRAND_CAVE, "the strand's cave did not open");
+    constexpr TileRegion board = positions::StrandBoardRegion;
+    place_player(d, board.tile_at(7, 7), NORTH);
+    d.advance(0, 4800000);
+    d.capture(out / "strand-board.pgm");
+    d.measure_frames();
+    d.tap(BTN_A);
+    d.advance(0, 24000000);
+    report_frames("bertram_strand_march", d);
+    d.capture(out / "strand-marched.pgm");
+    summary("bertram_strand_west", d, 32, BTN_LEFT);
+
+    // The den's scene leads into its fight, and the victory into the plaque's.
+    Game open = d.state();
+    open.flags.set_flag(FLAG_BERTRAM_STRAND_OPEN);
+    d.set_state(open);
+    d.measure_frames();
+    place_player(d, positions::StrandDenRegion.tile_at(3, 3), NORTH);
+    play_scene(
+        d, [&] { return !handoffs.pending(); }, "the den's scene did not end",
+        out / "scenes" / "bertram_verse");
+    report_frames("bertram_verse", d);
+    handoffs.fight_follows("the den's scene did not lead into its fight with a single fade in");
+    d.capture(out / "beast-fight.pgm");
+    handoffs.win_fight();
+    handoffs.scene_follows("bertram_story",
+                           "the victory did not lead into the end with one fade in",
+                           "the plaque's scene did not end");
+    d.advance(0, 4800000);
+    d.capture(out / "den-after.pgm");
+
+    // The true version.
+    leave_cave(d, positions::StrandCaveExit);
+    enter_house(d, positions::StonehavenInnDoor, AREA_STONEHAVEN_INTERIORS);
+    constexpr TilePos table = positions::BertramTable;
+    place_player(d, {table.area, table.x, (uint8_t)(table.y - 1)}, SOUTH);
+    d.advance(0, 4800000);
+    d.tap(BTN_A);
+    play("bertram_truth");
+    require(d.state().get_flag(FLAG_BERTRAM_REPORTED), "the quest is not complete");
+    d.capture(out / "bertram-rewards.pgm");
+}
+
 // Isolde, from the question in her room to the carriers' hall, in the real guest: the offer and the
 // announcement, the follower in the street, and her exchange with Dunn. The traveler is level 7, so
 // that the first-hire rule has something to do.
@@ -5779,10 +5985,10 @@ static void verify_isolde_scenes(Device& d, fs::path const& out) {
     d.capture(out / "isolde-street.pgm");
     summary("isolde_street_north", d, 48, BTN_UP);
 
-    // Dunn's hall: her exchange comes once, with the greeting. The weaver is home, so that he has
-    // no news of her.
+    // Dunn's hall: her exchange comes once, with the greeting. The weaver is home, and Sir
+    // Bertram sews, so that he has no news of either.
     Game settled = d.state();
-    for(uint16_t flag = FLAG_ROSE_STARTED; flag <= FLAG_ROSE_REPORTED; ++flag)
+    for(uint16_t flag = FLAG_ROSE_STARTED; flag <= FLAG_BERTRAM_REPORTED; ++flag)
         settled.flags.set_flag((FLAG)flag);
     d.set_state(settled);
     enter_house(d, positions::CarriersHallDoor, AREA_STONEHAVEN_INTERIORS);
@@ -6010,6 +6216,20 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_finale_scenes(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "unbeatable") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_unbeatable_scenes(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "beast") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_beast_scenes(d, out);
         return 0;
     }
     if(std::string(argv[6]) == "gatehouse") {

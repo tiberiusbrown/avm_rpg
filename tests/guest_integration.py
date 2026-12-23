@@ -31,34 +31,36 @@ WATCH_FRACTION = 0.8
 # The device scenarios as (guest, package variant, scenario), the longest first. `boot` is the one
 # scenario that watches the opening cutscene; the others start past it.
 CASES = [
+    ("rpg_qa", "", "wilderness"),  # The creatures of the wild in view of the whole party.
     ("rpg_qa", "", "breach"),  # Playable seal, defense, and finale.
     ("rpg_qa", "", "scenes"),  # Story cutscenes and boss transitions.
-    ("rpg_qa", "", "village"),  # Site cues, the drawing and Bram's full watch.
-    ("rpg_qa", "", "doorway"),  # Rat sighting into the class chooser.
+    ("rpg_qa", "", "unbeatable"),  # The Unbeatable Sir Bertram: the inn, three boards, and his falls.
     ("rpg_qa", "", "battle-classes"),  # Battle entry and every attack animation.
-    ("rpg_qa", "", "battle"),  # Victory, the battle menu, Game Over, Load and New Game.
-    ("rpg_qa", "", "chains"),  # The Chains Below scenes, with the cage, goblins, and a pair in it.
-    ("rpg_qa", "", "mirror"),  # The Hungry Mirror: the glass, the room's beams, and the girl's scene.
-    ("rpg_qa", "", "moon"),  # The Moon Hunt: the wagon scene and the fight that follows it.
-    ("rpg_qa", "", "lowland"),  # The ford and the orchard: both scenes and the fights that follow.
-    ("rpg_qa", "", "graveyard"),  # The Bell of the Dead: scene, fight and farewell, sound on and off.
-    ("rpg_qa", "", "wilderness"),  # The creatures of the wild in view of the whole party.
-    ("rpg_qa", "", "gatehouse"),  # The Black Knight, The Stolen Hour and The Ghost Ship: scenes, fights, farewells.
-    ("rpg_qa", "", "vanishing"),  # The Vanishing Act: scenes, the field's fight, and its boards.
-    ("rpg_qa", "", "finale"),  # The Vanishing Act: the green, the showman's fight, and the end.
-    ("rpg_qa", "", "isolde"),  # Isolde's offer, her place in the party and her words in the hall.
-    ("rpg_qa", "", "practice"),  # Malrec's practice sessions: their mishaps and mark cuts.
-    ("rpg_qa", "", "boot"),  # Title, audio and every frame of the opening.
-    ("rpg_qa", "", "gate"),  # The longest exploration frames.
-    ("rpg_qa", "", "smoke"),  # Input, menus, save and restart.
-    ("rpg_qa", ".fxc", "smoke"),  # The same on the FX-C chip and its interpreter.
-    ("rpg_qa", "", "transitions"),  # Fades, pause, load and Journal, all near the budget.
-    ("rpg_qa", "", "runic-cave"),  # A three-part slide with simultaneous movement and scrolling.
     ("rpg_qa", "", "companions"),  # Navigation and drawing with all three follower slots filled.
     ("rpg_qa", ".fxc", "companions"),
+    ("rpg_qa", "", "vanishing"),  # The Vanishing Act: scenes, the field's fight, and its boards.
+    ("rpg_qa", "", "beast"),  # The Unbeatable Sir Bertram: the shore, the strand, and the Beast.
+    ("rpg_qa", "", "battle"),  # Victory, the battle menu, Game Over, Load and New Game.
+    ("rpg_qa", "", "gatehouse"),  # The Black Knight, The Stolen Hour and The Ghost Ship: scenes, fights, farewells.
+    ("rpg_qa", "", "practice"),  # Malrec's practice sessions: their mishaps and mark cuts.
+    ("rpg_qa", "", "smoke"),  # Input, menus, save and restart.
+    ("rpg_qa", "", "boot"),  # Title, audio and every frame of the opening.
+    ("rpg_qa", ".fxc", "smoke"),  # The same on the FX-C chip and its interpreter.
+    ("rpg_qa", "", "graveyard"),  # The Bell of the Dead: scene, fight and farewell, sound on and off.
+    ("rpg_qa", "", "lowland"),  # The ford and the orchard: both scenes and the fights that follow.
+    ("rpg_qa", "", "chains"),  # The Chains Below scenes, with the cage, goblins, and a pair in it.
+    ("rpg_qa", "", "moon"),  # The Moon Hunt: the wagon scene and the fight that follows it.
+    ("rpg_qa", "", "finale"),  # The Vanishing Act: the green, the showman's fight, and the end.
     ("rpg_qa", "", "explorer"),  # Bridge and cell exploration at full party size.
+    ("rpg_qa", "", "village"),  # Site cues, the drawing and Bram's full watch.
+    ("rpg_qa", "", "mirror"),  # The Hungry Mirror: the glass, the room's beams, and the girl's scene.
+    ("rpg_qa", "", "gate"),  # The longest exploration frames.
+    ("rpg_qa", "", "isolde"),  # Isolde's offer, her place in the party and her words in the hall.
+    ("rpg_qa", "", "doorway"),  # Rat sighting into the class chooser.
+    ("rpg_qa", "", "transitions"),  # Fades, pause, load and Journal, all near the budget.
     ("rpg_journal_probe", "", "journal-scaling"),  # Open, scroll and track with 200 listed quests.
     ("rpg_journal_probe", ".fxc", "journal-scaling"),
+    ("rpg_qa", "", "runic-cave"),  # A three-part slide with simultaneous movement and scrolling.
     ("m0_proof", "", "proof"),
 ]
 
@@ -292,13 +294,14 @@ def main():
 
     # Each job is its own emulator process, so they run side by side.
     with ThreadPoolExecutor(max_workers=os.cpu_count() or 1) as pool:
-        device_runs = [
-            pool.submit(device_case, device, artifacts, work, *case) for case in cases
-        ]
+        # The first probe takes as long as the longest scenario, so both start at once.
         probes = {
             name: pool.submit(probe_check, sdk, artifacts, work, maps, name, minimum)
             for name, minimum in [("m15_probe", 32), ("m16_probe", 1000)]
         }
+        device_runs = [
+            pool.submit(device_case, device, artifacts, work, *case) for case in cases
+        ]
         checks = [
             pool.submit(sdk_input_check, sdk, artifacts, work, maps, names),
             pool.submit(m0_check, sdk, artifacts, work),

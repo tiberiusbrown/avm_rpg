@@ -167,8 +167,10 @@ template <> struct NpcContent<NPC_BRAM> {
                 (!game.get_flag(FLAG_RAT_REPORTED) || game.get_flag(FLAG_TROUBLE_REPORTED)) &&
                 (!game.get_flag(FLAG_WATCHMAN_STARTED) || game.get_flag(FLAG_WATCHMAN_REPORTED)))
             dialog::fifth_seal::bram_mine();
-        else
+        else {
             story_talk(NPC_BRAM);
+            bertram_rumor(NPC_BRAM);
+        }
     }
 };
 

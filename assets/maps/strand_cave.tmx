@@ -1,0 +1,74 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="17" height="22" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="9">
+  <properties>
+    <property name="area_id" type="int" value="29" />
+    <property name="symbol" type="string" value="STRAND_CAVE" />
+    <property name="spawn" type="string" value="StrandCaveSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/cave.tsx" />
+  <layer id="1" name="Ground" width="17" height="22">
+    <data encoding="csv">
+0,0,0,4,31,31,31,17,26,31,17,17,3,0,0,0,0,
+0,0,4,19,35,35,34,33,33,33,33,35,18,31,3,0,0,
+0,4,19,33,34,46,33,46,33,33,46,65,66,67,3,0,0,
+0,4,33,35,35,35,33,46,33,33,35,81,82,83,3,0,0,
+0,4,35,46,35,33,33,35,35,34,33,97,98,99,3,0,0,
+0,10,6,42,33,35,43,33,35,35,33,33,33,46,3,0,0,
+0,0,10,6,34,33,35,35,35,5,2,2,2,2,9,0,0,
+0,0,0,10,2,2,6,35,5,9,0,0,0,0,0,0,0,
+0,0,0,0,0,0,4,46,3,0,0,0,0,0,0,0,0,
+0,0,4,26,21,17,19,70,18,26,31,3,0,0,0,0,0,
+0,0,4,33,47,35,33,46,34,33,35,18,3,0,0,0,0,
+0,4,19,109,33,16,34,110,35,49,34,35,3,0,0,0,0,
+0,4,34,33,35,35,33,109,110,33,35,33,3,0,0,0,0,
+0,4,35,29,109,33,46,34,35,33,33,34,3,0,0,0,0,
+0,4,33,34,49,34,33,16,33,35,33,35,3,0,0,0,0,
+0,10,6,35,33,33,35,34,33,46,5,2,9,0,0,0,0,
+0,0,10,2,6,33,34,46,5,2,9,0,0,0,0,0,0,
+0,0,0,0,10,6,46,5,9,0,0,0,0,0,0,0,0,
+0,0,0,4,21,19,35,18,26,28,31,3,0,0,0,0,0,
+0,0,0,4,33,34,35,34,34,35,34,3,0,0,0,0,0,
+0,0,0,10,6,33,89,34,34,34,5,9,0,0,0,0,0,
+0,0,0,0,10,2,2,2,2,2,9,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="3" name="Companion Exclusions" color="#ff0000">
+    <object id="1" x="32" y="128" width="160" height="144" />
+  </objectgroup>
+  <objectgroup id="2" name="Logic" color="#0080ff">
+    <object id="2" name="StrandCaveExit" x="152" y="296">
+      <properties>
+        <property name="handler" value="take_passage" />
+      </properties>
+      <point />
+    </object>
+    <object id="3" name="StrandCaveSpawn" x="152" y="312">
+      <point />
+    </object>
+    <object id="4" name="StrandCaveNote" x="104" y="328">
+      <properties>
+        <property name="handler" value="show_message" />
+      </properties>
+      <point />
+    </object>
+    <object id="5" name="StrandBoard" x="32" y="128" width="160" height="144">
+      <properties>
+        <property name="handler" value="march_board" />
+      </properties>
+    </object>
+    <object id="6" name="StrandDen" x="48" y="16" width="160" height="80">
+      <properties>
+        <property name="handler" value="bertram_den" />
+      </properties>
+    </object>
+    <object id="7" name="StrandPlaque" x="152" y="56">
+      <properties>
+        <property name="handler" value="bertram_beast_plaque" />
+      </properties>
+      <point />
+    </object>
+    <object id="8" name="StrandStage" x="120" y="56">
+      <point />
+    </object>
+  </objectgroup>
+</map>

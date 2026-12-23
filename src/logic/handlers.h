@@ -41,5 +41,10 @@
 #include "vanishing_act.h"
 #include "area_old_fold.h"
 #include "area_hall_of_cabinets.h"
+#include "unbeatable.h"
+#include "area_tarn_cave.h"
+#include "area_tor_cave.h"
+#include "area_crag_cave.h"
+#include "area_strand_cave.h"
 
 #endif

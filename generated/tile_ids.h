@@ -51,7 +51,7 @@ inline constexpr uint8_t TILE_WATER_BOTTOM_INNER_TOP_LEFT = 45;
 inline constexpr uint8_t TILE_WATER_BOTTOM_INNER_TOP_RIGHT = 46;
 inline constexpr uint8_t TILE_WATER_INNER_TOP_LEFT_BOTTOM_RIGHT = 47;
 inline constexpr uint8_t TILE_TRADE_SCARECROW_B = 48;
-inline constexpr uint8_t TILE_ATLAS_31 = 49;
+inline constexpr uint8_t TILE_THREAD = 49;
 inline constexpr uint8_t TILE_POT = 50;
 inline constexpr uint8_t TILE_POT_BROKEN = 51;
 inline constexpr uint8_t TILE_ROCK_SMALL = 52;
@@ -275,8 +275,8 @@ inline constexpr uint8_t CAVE_TILE_EDGE_DOT_BOTH = 10;
 inline constexpr uint8_t CAVE_TILE_EDGE_LEFT_DOT_RIGHT = 11;
 inline constexpr uint8_t CAVE_TILE_EDGE_RIGHT_DOT_LEFT = 12;
 inline constexpr uint8_t CAVE_TILE_EDGE_TOP_EXIT = 13;
-inline constexpr uint8_t CAVE_TILE_ATLAS_0E = 14;
-inline constexpr uint8_t CAVE_TILE_ATLAS_0F = 15;
+inline constexpr uint8_t CAVE_TILE_SPOUT_NORTH = 14;
+inline constexpr uint8_t CAVE_TILE_SPOUT_EAST = 15;
 inline constexpr uint8_t CAVE_TILE_WALL = 16;
 inline constexpr uint8_t CAVE_TILE_WALL_END_LEFT = 17;
 inline constexpr uint8_t CAVE_TILE_WALL_END_RIGHT = 18;
@@ -289,7 +289,7 @@ inline constexpr uint8_t CAVE_TILE_WALL_TIMBER = 24;
 inline constexpr uint8_t CAVE_TILE_WALL_TORCH = 25;
 inline constexpr uint8_t CAVE_TILE_TUNNEL = 26;
 inline constexpr uint8_t CAVE_TILE_LADDER_UP = 27;
-inline constexpr uint8_t CAVE_TILE_ATLAS_1C = 28;
+inline constexpr uint8_t CAVE_TILE_SPOUT_SOUTH = 28;
 inline constexpr uint8_t CAVE_TILE_WALL_WATERFALL = 29;
 inline constexpr uint8_t CAVE_TILE_WALL_MOSS = 30;
 inline constexpr uint8_t CAVE_TILE_TUNNEL_BARRED = 31;
@@ -383,12 +383,12 @@ inline constexpr uint8_t CAVE_TILE_ROYAL_SARCOPHAGUS_EAST = 118;
 inline constexpr uint8_t CAVE_TILE_BURIAL_FLOOR = 119;
 inline constexpr uint8_t CAVE_TILE_BURIAL_RUNE_WEST = 120;
 inline constexpr uint8_t CAVE_TILE_BURIAL_RUNE_EAST = 121;
-inline constexpr uint8_t CAVE_TILE_ATLAS_7A = 122;
-inline constexpr uint8_t CAVE_TILE_ATLAS_7B = 123;
-inline constexpr uint8_t CAVE_TILE_ATLAS_7C = 124;
-inline constexpr uint8_t CAVE_TILE_ATLAS_7D = 125;
-inline constexpr uint8_t CAVE_TILE_ATLAS_7E = 126;
-inline constexpr uint8_t CAVE_TILE_ATLAS_7F = 127;
+inline constexpr uint8_t CAVE_TILE_SPOUT_WEST = 122;
+inline constexpr uint8_t CAVE_TILE_STEAM_HORIZONTAL = 123;
+inline constexpr uint8_t CAVE_TILE_STEAM_VERTICAL = 124;
+inline constexpr uint8_t CAVE_TILE_WIND_HORIZONTAL = 125;
+inline constexpr uint8_t CAVE_TILE_WIND_VERTICAL = 126;
+inline constexpr uint8_t CAVE_TILE_WEB = 127;
 inline constexpr uint8_t CAVE_TILE_ATLAS_80 = 128;
 inline constexpr uint8_t CAVE_TILE_ATLAS_81 = 129;
 inline constexpr uint8_t CAVE_TILE_ATLAS_82 = 130;
@@ -519,7 +519,7 @@ inline constexpr uint8_t CAVE_TILE_ATLAS_FE = 254;
 inline constexpr uint8_t CAVE_TILE_COUNT = 255;
 // The atlas frames in the tileset's sprite sheets. The sheets stop after the highest
 // tile that has art or is painted on a map, and a wind block follows them.
-inline constexpr uint16_t CAVE_TILE_SPRITE_COUNT = 122;
+inline constexpr uint16_t CAVE_TILE_SPRITE_COUNT = 128;
 inline constexpr uint8_t DUNGEON_TILE_ATLAS_00 = 0;
 inline constexpr uint8_t DUNGEON_TILE_EDGE_TOP = 1;
 inline constexpr uint8_t DUNGEON_TILE_EDGE_LEFT = 2;
@@ -1039,7 +1039,7 @@ inline constexpr uint8_t HOUSE_TILE_COUNT = 255;
 // tile that has art or is painted on a map, and a wind block follows them.
 inline constexpr uint16_t HOUSE_TILE_SPRITE_COUNT = 134;
 inline constexpr uint8_t TILESET_BLOCKED[] = {
-    63, 240, 63, 255, 63, 255, 255, 255, 15, 255, 0, 253, 8, 255, 13, 248,
+    63, 240, 63, 255, 63, 255, 253, 255, 15, 255, 0, 253, 8, 255, 13, 248,
     255, 191, 255, 255, 255, 255, 255, 255, 255, 191, 255, 135, 255, 255, 255, 255,
     255, 223, 255, 243, 0, 16, 255, 255, 191, 228, 255, 255, 7, 254, 127, 252,
     255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255,
@@ -1074,4 +1074,12 @@ inline constexpr uint8_t NPC_STATIC_FISHING_FLOAT = 21;
 inline constexpr uint8_t NPC_STATIC_TRADE_SCARECROW_A = 22;
 inline constexpr uint8_t NPC_STATIC_TRADE_SCARECROW_B = 23;
 inline constexpr uint8_t NPC_STATIC_TRADE_SCARECROW_C = 24;
-inline constexpr uint8_t NPC_STATIC_COUNT = 25;
+inline constexpr uint8_t NPC_STATIC_BERTRAM_FLAT = 25;
+inline constexpr uint8_t NPC_STATIC_BERTRAM_BOOTS = 26;
+inline constexpr uint8_t NPC_STATIC_BERTRAM_PARCEL = 27;
+inline constexpr uint8_t NPC_STATIC_MOP = 28;
+inline constexpr uint8_t NPC_STATIC_MOP_DOWN = 29;
+inline constexpr uint8_t NPC_STATIC_TORN_COAT = 30;
+inline constexpr uint8_t NPC_STATIC_POT_LID = 31;
+inline constexpr uint8_t NPC_STATIC_PLAQUE = 32;
+inline constexpr uint8_t NPC_STATIC_COUNT = 33;

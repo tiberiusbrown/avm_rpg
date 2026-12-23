@@ -1,0 +1,63 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="15" height="22" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="7">
+  <properties>
+    <property name="area_id" type="int" value="26" />
+    <property name="symbol" type="string" value="TARN_CAVE" />
+    <property name="spawn" type="string" value="TarnCaveSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/cave.tsx" />
+  <layer id="1" name="Ground" width="15" height="22">
+    <data encoding="csv">
+0,0,4,17,17,21,31,26,17,31,3,0,0,0,0,
+0,4,19,35,33,34,34,35,46,46,18,31,3,0,0,
+0,4,35,34,34,34,33,35,65,66,67,33,3,0,0,
+0,4,33,46,35,33,35,35,81,82,83,35,3,0,0,
+0,10,6,46,46,34,35,46,97,98,99,34,3,0,0,
+0,0,10,6,35,35,43,35,35,33,5,2,9,0,0,
+0,0,0,10,6,35,5,2,2,2,9,0,0,0,0,
+0,0,0,4,19,33,18,3,0,0,0,0,0,0,0,
+0,4,21,19,33,33,35,18,26,3,0,0,0,0,0,
+0,4,35,16,46,35,33,34,35,18,17,3,0,0,0,
+0,4,34,33,35,35,33,33,109,35,33,3,0,0,0,
+0,4,35,49,109,34,42,35,35,35,33,3,0,0,0,
+0,4,33,33,33,33,35,33,35,123,33,3,0,0,0,
+0,4,46,33,49,47,33,46,33,49,33,3,0,0,0,
+0,4,16,33,33,33,34,46,35,46,35,3,0,0,0,
+0,10,6,46,33,35,35,42,34,5,2,9,0,0,0,
+0,0,10,6,35,35,5,2,2,9,0,0,0,0,0,
+0,0,0,10,6,46,3,0,0,0,0,0,0,0,0,
+0,0,4,31,19,33,18,26,28,31,17,3,0,0,0,
+0,0,4,46,35,35,33,35,46,35,33,3,0,0,0,
+0,0,10,6,35,33,35,33,35,89,5,9,0,0,0,
+0,0,0,10,2,2,2,2,2,2,9,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="3" name="Companion Exclusions" color="#ff0000">
+    <object id="1" x="32" y="128" width="144" height="144" />
+  </objectgroup>
+  <objectgroup id="2" name="Logic" color="#0080ff">
+    <object id="2" name="TarnCaveExit" x="136" y="296">
+      <properties>
+        <property name="handler" value="take_passage" />
+      </properties>
+      <point />
+    </object>
+    <object id="3" name="TarnCaveSpawn" x="136" y="312">
+      <point />
+    </object>
+    <object id="4" name="TarnCaveNote" x="152" y="328">
+      <properties>
+        <property name="handler" value="show_message" />
+      </properties>
+      <point />
+    </object>
+    <object id="5" name="TarnBoard" x="32" y="128" width="144" height="144">
+      <properties>
+        <property name="handler" value="march_board" />
+      </properties>
+    </object>
+    <object id="6" name="TarnSlimes" x="88" y="56">
+      <point />
+    </object>
+  </objectgroup>
+</map>

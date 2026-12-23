@@ -17,6 +17,7 @@ Keep the current main quest rewards and entry conditions while adding content. T
 - [All 52 equipment placements](#5-where-every-remaining-implemented-item-belongs) and [four companions](#6-companions-who-change-how-the-party-plays)
 - [Small finds and rewards](#7-small-finds-and-rewards), [battle results](#8-what-the-combat-experiments-show), and [specialty shops and boosts above maximum](#9-shops-supplies-and-bonuses-above-maximum)
 - [Release and playtest plan](#10-deliver-and-balance-the-same-content-together) and [implementation constraints](#11-implementation-constraints-and-verification)
+- Outlines for two long quests, not built: [The Backward Burglar](#12-long-quest-outline-the-backward-burglar) and [The Unbeatable Sir Bertram](#13-long-quest-outline-the-unbeatable-sir-bertram), and [how to build them](#14-building-the-two-long-quests)
 
 ## Prioritized implementation order
 
@@ -529,3 +530,348 @@ Record any unrequested interruptions, lost objectives, repeated trips, or clues 
 Ask a player to find the watchtower. Watch what they stop for. If they inspect the footprints, let them decide whether to ask Garrick about them. When they reach the quarry, see whether the crooked cart leads them to the hoist. Someone who spends a minute with Hale and moves on should come away with a story of their own.
 
 Once A3 is playable, take Hale's request down the lift, win the fight, and ride back up to the reunion. Check what changed at the quarry and in town, and whether the dialog still holds up on a second visit. Finally, walk the direct route without touching any of it. The quickest trip should still be quick.
+
+## 12. Long quest outline: The Backward Burglar
+
+**Status:** proposal, not built. **Reward:** the Poacher's Cloak, renamed the **Burglar's Cloak**, with 40 XP per party member and 60 G. **Size:** five puzzles, five fights, and seven scenes, about as long as [The Vanishing Act](game_logic.md#229-quest_vanishing_act--the-vanishing-act). Full spoilers follow.
+
+> Somebody is breaking into houses in Stonehaven. Nothing is ever missing in the morning. There is always something *extra*.
+
+The rules of §3 for simple side quests do not bind this one or the next. Long quests may have a mystery, a mechanism of their own, and new art.
+
+### The truth
+
+- **Osbert** was Stonehaven's treasurer. In the flood winter, nine years ago, he emptied the Keep's strongroom. It held the garrison's pay and everything that the townspeople had carried there to keep dry.
+- The Old Garrison was guarding the door, so it took the blame, and with no pay left it was closed. This answers an open question in the [world bible](world_bible.md#open-questions).
+- Osbert is now the best-loved man in town. He hands out free grain every winter and pays for it with the town's own gold.
+- He hid the loot in secret stores around the country. **Bess's** late husband, a locksmith, built the locks and never knew what they were for. Bess found his drawings this spring, and she has been returning things ever since, one house a night.
+- Osbert has noticed. He leaves food at the stores that remain, so that creatures nest there and guard them for free.
+- The cloak is his. Nobody sees its wearer arrive. He is simply there, behind you.
+
+Bess has no magic at all. Nobody looks twice at an old woman with a basket.
+
+### Clues the player can catch
+
+Nobody explains any of these. Each is something on the screen.
+
+| Clue | Where it shows | What it gives away |
+|---|---|---|
+| A **wren** carved on a lock | Every store, the key, and the lid of Bess's basket | Bess and the locks belong together |
+| A **sheaf** stamped on a sack | Osbert's grain in the square, the scraps at every store, and the granary door | Osbert feeds the creatures |
+| Bess herself | In the street, on a stump near the mill, and by the lake, always on her way somewhere | She is always one step ahead |
+| A cup of tea on a shelf | The mill cellar. It is still warm | The burglar left minutes ago, and is not the frightening kind |
+| Everyone is amused except Osbert | He alone offers money to have the burglar caught | He is the one with something to lose |
+
+### Ways to start
+
+It is open from the start of the game. Any one of these begins it:
+
+- **Voss**, at home, is holding a boot. "Somebody broke in last night and left me this."
+- **Lowen** has a sheep bell that he lost in the flood winter. It was on his pillow.
+- The **Town Hall table** has Osbert's notice: 50 G for the burglar.
+- **Osbert**, in the square with his grain, asks politely.
+- **Greta** and **Pell** pass on the gossip.
+- **Finding a store first.** A door with a wren on it has no handle, only a keyhole. The objective becomes finding what opens it.
+
+**What holds the gate.** Every store outside town takes the same small brass key, and the burglar dropped it in Voss's room. The stores can be found at any time, and none of them opens without the key.
+
+### The new mechanism: walk-in locks
+
+Each store's lock is a room, and the traveler walks through it like a key.
+
+- **Stone pins** stand in the way. A raised pin is a wall, and a lowered pin is floor.
+- **A plate** carries a mark: a circle, a square, a triangle, or a diamond. Stepping on it flips every pin with that mark. Raised pins drop, and lowered pins rise.
+- The rule never changes. What changes is **who steps on the plate**.
+
+| Lock | Who steps on the plates | Fewest actions (target) |
+|---|---|---|
+| Mill, first room | Alden. One plate, one pin, and nowhere else to go. The pin drops in plain view | 2 |
+| Mill, second room | Alden, with three marks | 10 |
+| Lake cave | Also a barrel. A lever opens the sluice, and the current carries the barrel over a plate that Alden cannot reach | 14 |
+| Quarry store | Also an ore cart, pushed along its rail from either end | 16 |
+| Granary, first room | Also Bess, behind a grille. A bell cord sends her to the next of her three plates | 16 |
+| Granary, second room | All of them | 20 |
+
+This reuses the mirror room's rising blocks and plates ([§7.19](game_logic.md#719-the-mirror-room)), the islets' current ([§7.21](game_logic.md#721-the-showmans-boards)), and the pushing code. Every plate can be stepped on again, and leaving resets the room. A search over every arrangement must prove that no order of moves traps anyone, as it did for the hat boards.
+
+### The stages
+
+**1. The extra boot** · *Stonehaven*
+
+- **Scene 1, "A Visitor."** Night in Voss's room, with no words. Voss is asleep. A small dark shape comes in, sets a boot at the foot of the bed, straightens his blanket, and leaves. Something small and bright falls by the door. Morning: Voss picks up the boot, looks under the bed, and puts it on. It fits.
+- Play resumes in his room, and the brass key is on the floor where it fell.
+- Voss's boot has flour in the seams. Lowen's bell is tangled in waterweed. Facing either one shows it.
+- **Iven** has a receipt for everything. His for the boot reads "One boot, right. Held in the strongroom pending signature." His for the bell has the same date.
+- This also pays off the old quarrel in Beneath Stonehaven, where Voss swears that Iven is wearing his right boot.
+
+**2. The mill cellar** · *the river's east bank, near (50, 91)*
+
+- Outside: the footings of the lost mill, half a millstone, and a hatch with a wren on it.
+- **Puzzle 1:** the lesson room and the first lock.
+- **Fight 1:** two Giant Rats and a Giant Beetle, around a torn sack stamped with a sheaf.
+- The store: shelves thick with dust, and clean shapes in the dust where things stood. One is the shape of a boot. Beside it is the warm cup of tea.
+- Outside again, Bess is resting on a stump. "Mind the bottom step on your way down, dear. It's wet." There is no way for her to know that.
+
+**3. The lake cave** · *the crag above the lake west of town, near (61, 82)*
+
+- This and the mill can be done in either order.
+- **Puzzle 2:** the sluice and the barrel.
+- **Fight 2:** two Slimes and a Snake.
+- The store: empty hooks, one of them the width of a sheep bell, another sheaf sack, and one knitted mitten. Bess is knitting the other whenever she is seen after this.
+
+**4. The stakeout** · *Stonehaven, night*
+
+- With both stores read, Iven proposes keeping watch.
+- **Scene 2, "Keeping Watch."** Alden, Voss, and Iven crouch behind barrels in the market street. Bess walks through with her basket. "Evening, dears." "Evening, Bess." She unlocks a door that is not hers, goes in, comes out, and locks it. "Night, dears." "Night, Bess." Voss goes on watching the other end of the street.
+- Nobody in the scene notices. **The player does.** The scene ends with Alden behind the barrels, and Bess is a real person walking away up the west road. The objective stays "Catch the burglar."
+
+**5. The handcart** · *the great boulder on the west road, near (69, 87)*
+
+- Bess's cart is behind the boulder, piled with tagged bundles.
+- **Scene 3, "Dinner Time."** Bess is tying down a bundle. A sack with a sheaf on it lands beside her and splits, and it is full of meat. For one moment a cloaked man stands on the road behind her. The next moment the road is empty, and two shapes are coming out of the trees.
+- **Fight 3:** a Brute and a Goblin, with Alden between them and Bess. The player came to arrest her and ends up defending her, and nobody has to say that sides have changed.
+
+**6. Bess's kitchen** · *the widow's house (85, 102), which opens now*
+
+- She pours tea into the cup from the mill. The pantry door stands open on shelves of labeled parcels, each with a name in neat handwriting.
+- Four drawings of locks hang on the wall. Three are crossed out, and the last is the quarry.
+- Four or five lines at most: her husband made the locks, she found the drawings, and her knees will not do the quarry.
+
+**7. The quarry store** · *the old quarry, near (19, 68)*
+
+- Two rails already run straight into a blank cliff there. Today they are scenery. With the quest begun, the end of the track shows a keyhole and a wren.
+- **Puzzle 3:** the ore cart.
+- **Fight 4:** two Giant Beetles and a Giant Bat.
+- The store: the garrison's pay chest, open and empty, and a ledger beside it.
+- **Scene 4, "The Flood Winter."** Reading the ledger plays it, without words. Rain falls. Young Voss and Iven stand guard with their backs to the strongroom door. Behind them, a cloaked figure is suddenly in the room. The shelves are full, and then they are bare. Morning: Voss and Iven lay their spears on a table and walk away, while Osbert, standing exactly where the figure stood, hands out sacks of grain to a cheering crowd. Each sack has a sheaf on it.
+
+**8. The granary** · *Stonehaven (103, 83), which opens now*
+
+- Bess and her last key let the traveler in. Upstairs is honest grain. Under the third sack is a wren.
+- **Puzzles 4 and 5:** Bess works the far side of the grille. She has opinions about the locks. "He always hid the last one behind the first."
+- No saving inside, so a finished first room stays finished, as in the Hall of Cabinets.
+
+**9. The treasurer** · *the vault under the granary*
+
+- **Scene 5, "Paid in Full."** The vault is full to the ceiling. Osbert is feeding two enormous rats with a ladle. He sees Alden first and counts out 50 G, delighted: "You've found my burglar!" Alden never gets to take it. Then he sees who is holding the lamp. He puts up his hood, and he is gone. The ladle is still falling when he speaks from behind them.
+- **Fight 5:** Osbert and two Giant Rats, who **start all around the party** instead of on their own side. That is the cloak's power, met from the wrong end.
+
+**10. Put back** · *Stonehaven, morning*
+
+- **Scene 6, "The Rounds."** Osbert pushes a wheelbarrow from door to door, with Voss two steps behind him in both boots. At each door he hands something over. Bess ticks her list. Voss's old spear is the last thing out of the barrow, and it goes to Voss.
+- **Scene 7, "Not on the List."** Bess turns the page over, looks at the cloak, and looks at the list again. She puts it around Alden's shoulders. "Nobody's name on this one, dear."
+- The item notice, then the reward panels.
+
+### What changes afterward
+
+- Osbert is in the cell under the Keep. Pettifer does not think much of his act.
+- Bess runs the granary. Her house stays open, and she is always knitting.
+- Voss's and Iven's lines change, and a line on the Town Hall table clears the Old Garrison.
+- The other townspeople each have one returned thing on show or one line about it.
+
+### Fights
+
+Win rates from `rpg_balance_sim`, as a mean over every class pair, with two games a pair on each board and 4,000 positions a choice. "Together" is Alden at level 5 with Garrick at level 3. All have the gear used for the table in game logic §2.29, which is the target to match: 100% together, about 50% to 85% alone at level 6, and 70% to 99% at level 8.
+
+| Fight | Group | Together | Alone, level 6 | Alone, level 8 |
+|---|---|---:|---:|---:|
+| 1, mill | 2 Giant Rat, Giant Beetle | 100% | 64% | 96% |
+| 2, lake | 2 Slime, Snake | 100% | 86% | 99% |
+| 3, road | Brute, Goblin | 100% | 85% | 92% |
+| 4, quarry | 2 Giant Beetle, Giant Bat | 100% | 64% | 78% |
+| 5, Osbert | Osbert, 2 Giant Rat | 100% | 66% | 89% |
+
+Osbert has no preset yet, so fight 5 was measured with a Brute in his place, starting on the usual side. Being surrounded will make it harder. He may need less than the Brute's 12 HP. A Golem was tried as a guard for the vault and dropped, because a lone level 6 Alden won only 38%.
+
+### What it needs
+
+- **Two people** with portraits and actor rows: Bess and Osbert.
+- **One enemy preset**, Osbert, and **one encounter setting** that places enemies on any open cell. Today they always start in their own rectangle.
+- **Four small dungeon maps** (mill, lake, quarry, and granary vault), and two rooms added to the Stonehaven interiors.
+- **Art:** a pin up and down, four plate marks, the wren lock, the sheaf sack, a handcart, and a cloaked figure.
+- **State:** about 12 story flags and 5 defeat bits. The locks fit in the 64 bits that every room already has.
+- **Map moves:** the wild mushrooms at (52, 90) and the wolves at (70, 83) shift aside.
+- **Debug starts:** the boot, each store, the stakeout, the handcart, each granary room, and Osbert.
+
+## 13. Long quest outline: The Unbeatable Sir Bertram
+
+**Status:** built ([game logic §2.30](game_logic.md)). What differs from this outline is listed at its end. **Reward:** the Scarecrow's Coat, renamed the **Hero's Coat**, with the same rule reworded: "Keep 3 HP once." It also pays 40 XP per party member and 60 G. **Size:** four puzzles (and a lesson), four fights, and seven scenes. Full spoilers follow.
+
+> Sir Bertram has fought every monster in the land, and not one of them has beaten him. The monsters are all still there.
+
+### The truth
+
+- Sir Bertram has never won a fight. He has only ever *survived* them. He does not remember how, and has filled the gaps in for himself.
+- His coat turns aside one blow that would have finished him. Then it tears, and until someone mends it, it is only a coat. That is the item's rule, once in each battle, told as a story.
+- His sister **Linnet** has followed him for years, in a gray hood, with a needle. She drags him out, sews up the coat, puts the sword back in his hand, and is gone before he wakes. She never told him, because he was so proud of being brave.
+- He has seen the gray figure at the edge of every battle. He thinks it is his nemesis.
+
+### Clues the player can catch
+
+| Clue | Where it shows | What it gives away |
+|---|---|---|
+| **Red thread** | Seams all over his coat, and a loose end at every battle site | One person does all the mending |
+| Four long red seams across his back | From the first time he turns around | Something with claws once caught him running away |
+| Each plaque has its monster | A few steps behind the plaque | None of the victories happened |
+| The gray figure | Across the water at the tarn, and on the ridge at the tor | Somebody is following him, and means it |
+| Two very large noses | Bertram's portrait and, much later, Linnet's | Family |
+| The ballad's last verse | Torn off every copy | There is one battle he does not sing about |
+
+### Ways to start
+
+It is open from the start of the game. Any one of these begins it:
+
+- **The inn at Stonehaven.** He is there, telling a story with a mop.
+- **The Ballad of Sir Bertram**, pinned up in both inns.
+- **Any of the three plaques.** Reading "HERE SIR BERTRAM SLEW THE TERROR OF THE TARN" with the Terror audible below starts the quest from the other end.
+- **Brother Linus** at the abbey, **Bram**, or **Dunn**, who sells the ballad for a copper and has read it.
+
+**What holds the gate.** A jet of steam or wind fills the first passage of every site, and only Bertram can stand in it. He is not there until he has asked for help. The plaques and the caves can be found at any time.
+
+### The ballad
+
+It works as the quest's map. Each verse names a place, and is wrong about everything else.
+
+> *At the Tarn he met a Terror, ten feet tall and black as night.*
+> *Bertram struck it once, politely, and it never saw the light.*
+>
+> *On the Tor there lived a Giant who could split a hill in two.*
+> *Bertram went to see him Monday, and was home by half past two.*
+>
+> *In the Crag the Spider Empress wove a web to catch the sun.*
+> *Bertram only drew his weapon, and the Empress turned to run.*
+>
+> *On the Strand there came a* — (the rest is torn off)
+
+### The new mechanism: marching orders
+
+Sir Bertram always goes in first, so he is already stuck when Alden arrives. Face him and press A, and he marches the way Alden is facing.
+
+- He marches **until something stops him**: a wall, a pillar, or a closed gate.
+- **Steam and wind jets** stop Alden. They do not stop Bertram. He is knocked flat, gets up, says he is fine, and keeps going.
+- **A jet stops at Bertram.** Where he stands, he shields everything beyond him.
+- **He is heavy**, so he holds a plate down for as long as he stands on it.
+
+So the player spends the quest using the coat's owner as a shield, and sees what the coat is for without a word about it. No jet ever harms Alden. It is only a way that is shut.
+
+| Board | What it adds | Fewest orders (target) |
+|---|---|---|
+| Tarn, first room (the lesson) | One jet and one wall. Send him in, and walk past behind him | 1 |
+| Tarn, second room | Three jets | 6 |
+| Tor | Plates and gates, with wind in place of steam | 9 |
+| Crag | Webs that he breaks by marching through, which opens new lines and removes places to stop | 11 |
+| Strand | Linnet as a second piece. She marches too, and her pot lid **turns a jet** by a quarter | 14 |
+
+The jets reuse the laser vault's beams, which already stop at anything solid and turn at mirrors ([§7.4](game_logic.md#74-laser-vault)). A search must prove that every arrangement can still be solved, and that Alden can always reach him to give another order. The crag's webs return when the room resets, so its search matters most.
+
+### The stages
+
+**1. The hero of the hour** · *the Stonehaven inn*
+
+- **Scene 1, "The Terror of the Tarn."** Bertram fights a mop in front of a full lobby. Greta has seen it before. He wins, and there is applause. The door opens, and Pell comes in out of breath: the Beast is back on the Strand. Everyone turns to look at Bertram. The mop slowly comes down.
+- Play resumes in the emptied lobby. He is behind Greta's counter.
+- He needs his gear first. He left a helmet, a shield, and a sword at the sites of his three greatest victories. "As a courtesy."
+
+**2. The Tarn** · *the reedy pond south of the watchtower, near (14, 58)*
+
+- The plaque, and a hole among the reeds with steam coming out of it.
+- **Puzzle 1:** the lesson room and the first board.
+- **Fight 1:** three Slimes. The Terror is not ten feet tall. The smallest is wearing the **helmet**.
+- **Scene 2, a flashback**, played on picking up the helmet, without words: Bertram strikes a pose. One Slime drops on him from the ceiling, and only his boots stick out. The Slimes lose interest. A gray figure steps in, and something thin and bright flashes in its hand as it bends over him. Cut to black.
+- Outside, the gray figure stands across the water. It steps back into the trees.
+
+**3. The Tor** · *the hill on the riverbank north of the old bridge, at (66, 26)*
+
+- **Puzzle 2:** the wind cave.
+- **Fight 2:** a Brute and a Giant Bat. The Brute is eating its dinner off the **shield**.
+- **Scene 3, a flashback:** the Brute plays catch with Bertram, using the hillside. He lands. The gray figure takes him by the boots and drags him behind a rock.
+
+**4. The Crag** · *the cliff northwest of the abbey, near (6, 89)*
+
+- **Puzzle 3:** the web cave.
+- **Fight 3:** two Giant Spiders and a Giant Bat. The **sword** hangs in the web, holding it up. Taking it brings the whole web down.
+- **Scene 4, a flashback:** Bertram is wrapped up like a parcel. The gray figure cuts him loose, bends over him with the bright thing again, and this time the picture stays. It is a needle. The figure sews, folds his fingers around the sword, and hides. Bertram wakes, sees the sword, and raises both arms.
+
+The three sites can be done in any order. Each flashback shows its own site's fall, and the gray figure's part goes by how many have been found, so the needle always comes third.
+
+**5. The red thread** · *the Stonehaven inn*
+
+- Bertram has all his gear, and his room is empty. There is a sewing basket by the bed, and a spool has rolled away from it, out of the door. The thread is still running.
+- Bertram has gone to the Strand by himself, in a coat that is only half sewn.
+- **Objective: "Follow the red thread."** Bits of it show on the inn's doorpost, the north gate, the bridge, a signpost, and a thornbush on the coast path, each in sight of a fork in the road.
+
+**6. The Strand** · *the shore south of the headland, near (116, 59)*
+
+- The gray figure is waiting at the cave.
+- **Scene 5, "Lunch."** The hood comes down on a very familiar nose. "He's my brother," says Linnet, and holds up a wrapped sandwich. "He forgot this." Then she holds up the needle. "And I wasn't finished."
+- **Puzzle 4:** Bertram has gone in and cannot get out, and Linnet has brought a pot lid. Both of them take orders. He is astonished to see her, and she tells him to stand up straight.
+
+**7. The Beast** · *the open shore beyond the cave*
+
+- The town has already put up the plaque. It says "HERE SIR BERTRAM SLEW THE BEAST" and is dated tomorrow.
+- **Scene 6, "The Last Verse."** Bertram announces himself. The Manticore knocks him flat. The red seams burst one after another, and the coat falls off him in the sand. He gets up anyway. The paw goes back for a second blow, and there is a loud CLANG. The Manticore turns around. Linnet is holding the pot lid. She has not thought any further than that. Bertram, in his shirt, looks at the coat, and then walks past it and stands in front of her.
+- **Fight 4:** a Manticore and a Wolf.
+- **Scene 7, "A True Story."** The Manticore gets up one last time, behind Alden. Bertram pulls the plaque out of the ground and hits it. Silence. He reads the plaque. He faints.
+
+**8. The true version** · *the Stonehaven inn, on returning*
+
+- He is telling it again, with the mop. This time the mop is him, and it spends most of the story on the floor. Linnet takes the bow.
+- She has finished the coat. There is more red in it now than anything else. "He won't be needing it. He's going to learn to sew."
+- The item notice, then the reward panels.
+
+### What changes afterward
+
+- Each plaque has been corrected in chalk: "HERE SIR BERTRAM ~~SLEW~~ *was sat on by* THE TERROR OF THE TARN."
+- The ballad in both inns has its last verse, in different handwriting.
+- Bertram and Linnet keep a table at the inn. He is sewing, badly.
+
+### Fights
+
+Measured the same way as in §12.
+
+| Fight | Group | Together | Alone, level 6 | Alone, level 8 |
+|---|---|---:|---:|---:|
+| 1, tarn | 3 Slime | 100% | 85% | 98% |
+| 2, tor | Brute, Giant Bat | 100% | 94% | 100% |
+| 3, crag | 2 Giant Spider, Giant Bat | 100% | 83% | 96% |
+| 4, strand | Manticore, Wolf | 100% | 72% | 85% |
+
+Bertram's blow is in a scene, not in the battle. That works with a full party, and needs no fifth fighter.
+
+### What it needs
+
+- **Two people** with portraits and actor rows: Bertram and Linnet. Linnet also needs a gray hooded sprite.
+- **No new enemy** and no change to the battle rules. The coat already works. Only its name and wording change.
+- **Four small cave maps.** The inn and the shore are already there.
+- **Art:** jets of steam and wind, a breakable web, a plaque, a helmet, a shield, a sword, a spool, and thread on a post.
+- **State:** about 11 story flags and 4 defeat bits. The boards fit in the 64 bits that every room already has.
+- **Map moves:** the Brute at (117, 51) may need to shift aside.
+- **Debug starts:** the inn, each site, the thread, the Strand's cave, and the Beast.
+
+### What was built differently
+
+- **The boards.** The Tarn's lesson and its first board are one board. The fewest orders are 8 at the Tarn, 8 at the Tor, 9 at the Crag, and 11 on the Strand.
+- **The Tor** was first cut into the cliff beside the steps at (64, 45), and gave away a climb that the player is meant to find. It moved to a hill with nothing to hide.
+- **Plates and gates.** On the Tor and the Strand, the gate stands across the way on with its plate beside it. The first boards had them too far apart to see together, and the Tor's could be solved without its gate.
+- **The Beast's den** is at the back of the Strand's cave, with a sea pool, and not on the open shore, so that nobody walks into it before the end.
+- **The red thread** runs from the inn's door to the shore in 23 pieces, after the basket in his room.
+- **What the coat does, and what he believes.** The first version left both to the pictures, and neither came across. Now the coat tears off him in every fall, he wakes and concludes that he won, and Linnet explains both on the shore.
+- **After his first scene**, Sir Bertram walks out ahead of Alden, because he always goes in first.
+
+## 14. Building the two long quests
+
+**Order.** Build The Unbeatable Sir Bertram first. It needs no change to the battle rules, and it is the smaller of the two. The Backward Burglar follows, with enemies that can start anywhere.
+
+**Steps for each quest.** Build and prove the puzzle mechanism on its own debug start, then the maps, then the fights, then the scenes and words, and then the ways to start and the changes afterward. Play the first dungeon before building the rest.
+
+**Checked for this outline:** both items' rules in the code, the ground at every outdoor site (each named spot is open ground that can be reached, apart from the hidden doors to be cut), and the win rates above.
+
+**Not checked yet:** whether the puzzle targets can be met, frame costs, the win rates of the debug starts' party, and the fight with Osbert once his side starts all around the party.
+
+**Rules for both,** from The Vanishing Act's playtest:
+
+- Alden never says what the player can see, and never names an item before its notice.
+- A scene ends where play resumes, and whatever it leaves behind stays in the world.
+- The first room of a mechanism has one way on, and that way teaches the rule. No sign does the teaching.
+- Fights stay in the middle of the game's range, and the debug starts' party must win each one easily.
+- Neither quest waits for the story. Both may be found early, struggled with, and put off.

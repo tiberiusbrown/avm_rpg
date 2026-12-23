@@ -116,7 +116,7 @@
   <tile id="14">
     <properties>
       <property name="runtime_id" type="int" value="14" />
-      <property name="symbol" type="string" value="ATLAS_0E" />
+      <property name="symbol" type="string" value="SPOUT_NORTH" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -124,7 +124,7 @@
   <tile id="15">
     <properties>
       <property name="runtime_id" type="int" value="15" />
-      <property name="symbol" type="string" value="ATLAS_0F" />
+      <property name="symbol" type="string" value="SPOUT_EAST" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -231,7 +231,7 @@
   <tile id="28">
     <properties>
       <property name="runtime_id" type="int" value="28" />
-      <property name="symbol" type="string" value="ATLAS_1C" />
+      <property name="symbol" type="string" value="SPOUT_SOUTH" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1008,7 +1008,7 @@
   <tile id="122">
     <properties>
       <property name="runtime_id" type="int" value="122" />
-      <property name="symbol" type="string" value="ATLAS_7A" />
+      <property name="symbol" type="string" value="SPOUT_WEST" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1016,23 +1016,25 @@
   <tile id="123">
     <properties>
       <property name="runtime_id" type="int" value="123" />
-      <property name="symbol" type="string" value="ATLAS_7B" />
+      <property name="symbol" type="string" value="STEAM_HORIZONTAL" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="steam" />
     </properties>
   </tile>
   <tile id="124">
     <properties>
       <property name="runtime_id" type="int" value="124" />
-      <property name="symbol" type="string" value="ATLAS_7C" />
+      <property name="symbol" type="string" value="STEAM_VERTICAL" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
+      <property name="ambient" type="string" value="steam" />
     </properties>
   </tile>
   <tile id="125">
     <properties>
       <property name="runtime_id" type="int" value="125" />
-      <property name="symbol" type="string" value="ATLAS_7D" />
+      <property name="symbol" type="string" value="WIND_HORIZONTAL" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1040,7 +1042,7 @@
   <tile id="126">
     <properties>
       <property name="runtime_id" type="int" value="126" />
-      <property name="symbol" type="string" value="ATLAS_7E" />
+      <property name="symbol" type="string" value="WIND_VERTICAL" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1048,7 +1050,7 @@
   <tile id="127">
     <properties>
       <property name="runtime_id" type="int" value="127" />
-      <property name="symbol" type="string" value="ATLAS_7F" />
+      <property name="symbol" type="string" value="WEB" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>

@@ -1,0 +1,61 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="14" height="20" tilewidth="16" tileheight="16" infinite="0" nextlayerid="4" nextobjectid="7">
+  <properties>
+    <property name="area_id" type="int" value="27" />
+    <property name="symbol" type="string" value="TOR_CAVE" />
+    <property name="spawn" type="string" value="TorCaveSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/cave.tsx" />
+  <layer id="1" name="Ground" width="14" height="20">
+    <data encoding="csv">
+0,0,0,4,21,21,17,26,17,17,17,17,3,0,
+0,0,4,19,35,55,34,35,33,33,33,34,18,3,
+0,4,19,33,34,43,35,35,34,35,34,33,34,3,
+0,4,33,49,35,35,34,34,33,33,34,34,5,9,
+0,10,6,34,34,35,35,34,33,34,61,5,9,0,
+0,0,10,2,2,6,34,34,5,2,2,9,0,0,
+0,0,0,0,0,10,6,35,3,0,0,0,0,0,
+0,0,0,0,0,0,4,35,3,0,0,0,0,0,
+0,0,0,4,26,17,19,70,18,17,26,17,3,0,
+0,4,17,19,47,35,33,35,33,33,35,34,3,0,
+0,4,33,35,35,33,35,109,35,34,33,49,3,0,
+0,4,35,110,29,35,33,35,33,15,109,35,3,0,
+0,4,33,35,34,33,49,16,35,33,35,34,3,0,
+0,10,2,6,35,33,35,35,33,34,35,33,3,0,
+0,0,0,4,33,35,34,33,35,35,33,42,3,0,
+0,0,0,4,35,33,33,5,2,2,2,2,9,0,
+0,0,0,4,109,34,109,3,0,0,0,0,0,0,
+0,0,4,19,42,33,33,18,3,0,0,0,0,0,
+0,0,4,89,35,35,35,34,3,0,0,0,0,0,
+0,0,10,2,2,14,2,2,9,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="3" name="Companion Exclusions" color="#ff0000">
+    <object id="1" x="32" y="112" width="160" height="144" />
+  </objectgroup>
+  <objectgroup id="2" name="Logic" color="#0080ff">
+    <object id="2" name="TorCaveExit" x="88" y="312">
+      <properties>
+        <property name="handler" value="take_passage" />
+      </properties>
+      <point />
+    </object>
+    <object id="3" name="TorCaveSpawn" x="88" y="296">
+      <point />
+    </object>
+    <object id="4" name="TorCaveNote" x="56" y="296">
+      <properties>
+        <property name="handler" value="show_message" />
+      </properties>
+      <point />
+    </object>
+    <object id="5" name="TorBoard" x="32" y="112" width="160" height="144">
+      <properties>
+        <property name="handler" value="march_board" />
+      </properties>
+    </object>
+    <object id="6" name="TorBrute" x="120" y="56">
+      <point />
+    </object>
+  </objectgroup>
+</map>

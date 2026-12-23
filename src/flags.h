@@ -25,7 +25,12 @@ inline constexpr uint8_t ROSE_FIELD_SPAWN = SEAL_SLIME_SPAWN + 1;
 inline constexpr uint8_t ROSE_BRIDGE_SPAWN = SEAL_SLIME_SPAWN + 2;
 inline constexpr uint8_t ROSE_HALL_SPAWN = SEAL_SLIME_SPAWN + 3;
 inline constexpr uint8_t ROSE_FINALE_SPAWN = SEAL_SLIME_SPAWN + 4;
-inline constexpr uint8_t ENEMY_SPAWN_CAPACITY = ROSE_FINALE_SPAWN + 1;
+// The four fights of The Unbeatable Sir Bertram, whose defeat bits are quest flags too.
+inline constexpr uint8_t BERTRAM_TARN_SPAWN = ROSE_FINALE_SPAWN + 1;
+inline constexpr uint8_t BERTRAM_TOR_SPAWN = ROSE_FINALE_SPAWN + 2;
+inline constexpr uint8_t BERTRAM_CRAG_SPAWN = ROSE_FINALE_SPAWN + 3;
+inline constexpr uint8_t BERTRAM_STRAND_SPAWN = ROSE_FINALE_SPAWN + 4;
+inline constexpr uint8_t ENEMY_SPAWN_CAPACITY = BERTRAM_STRAND_SPAWN + 1;
 
 // A dismissed companion's 16-bit slot keeps their level in bits 0–3, their perk ranks in bits
 // 4–9, and their experience toward the next level in bits 10–15. Zero denotes an empty slot, and
@@ -269,6 +274,22 @@ enum FLAG : uint16_t {
     FLAG_ROSE_AGNES,
     FLAG_ROSE_FINALE_CLEAR,
     FLAG_ROSE_REPORTED,
+    // The Unbeatable Sir Bertram (quests/unbeatable.h). The _CLEAR flags are the defeat bits of
+    // the quest's fights, and the _OPEN flags the caves' boards, solved for good. The three sites
+    // come in any order.
+    FLAG_BERTRAM_STARTED,
+    FLAG_BERTRAM_HIRED,
+    FLAG_BERTRAM_TARN_OPEN,
+    FLAG_BERTRAM_TARN_CLEAR,
+    FLAG_BERTRAM_TOR_OPEN,
+    FLAG_BERTRAM_TOR_CLEAR,
+    FLAG_BERTRAM_CRAG_OPEN,
+    FLAG_BERTRAM_CRAG_CLEAR,
+    FLAG_BERTRAM_THREAD,
+    FLAG_BERTRAM_LINNET,
+    FLAG_BERTRAM_STRAND_OPEN,
+    FLAG_BERTRAM_STRAND_CLEAR,
+    FLAG_BERTRAM_REPORTED,
     FLAG_COUNT
 };
 
@@ -368,6 +389,14 @@ constexpr FLAG enemy_defeated_flag_at(unsigned index) {
         return FLAG_ROSE_HALL_CLEAR;
     if(index == ROSE_FINALE_SPAWN)
         return FLAG_ROSE_FINALE_CLEAR;
+    if(index == BERTRAM_TARN_SPAWN)
+        return FLAG_BERTRAM_TARN_CLEAR;
+    if(index == BERTRAM_TOR_SPAWN)
+        return FLAG_BERTRAM_TOR_CLEAR;
+    if(index == BERTRAM_CRAG_SPAWN)
+        return FLAG_BERTRAM_CRAG_CLEAR;
+    if(index == BERTRAM_STRAND_SPAWN)
+        return FLAG_BERTRAM_STRAND_CLEAR;
     return FLAG_COUNT;
 }
 

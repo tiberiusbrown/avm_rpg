@@ -30,5 +30,6 @@
 #include "quests/ghost_ship.h"
 #include "quests/wizards_familiar.h"
 #include "quests/vanishing_act.h"
+#include "quests/unbeatable.h"
 
 #endif

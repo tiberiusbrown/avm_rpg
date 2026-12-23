@@ -93,11 +93,14 @@ enum NPC_ID : uint8_t {
     NPC_MOON_WOLF_SOUTH,
     // The weaver of Stonehaven and the showman who took her (quests/vanishing_act.h).
     NPC_AGNES,
-    NPC_PETTIFER
+    NPC_PETTIFER,
+    // The hero whom nothing has beaten, and his sister (quests/unbeatable.h).
+    NPC_BERTRAM,
+    NPC_LINNET
 };
 // One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
-#define RPG_NPC_ID_LIMIT 72
+#define RPG_NPC_ID_LIMIT 74
 #endif
 inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 

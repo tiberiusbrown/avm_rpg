@@ -819,7 +819,7 @@ RPG_NOINLINE static DIRECTION act(BattleScreen& screen, BattleAction action,
     for(uint8_t i = 0; i < state.unit_count; ++i) {
         screen.damage[i] = state.units[i].hp;
         screen.origin[i] = state.units[i].cell;
-        if(battle_scarecrow_ready(state.units[i]))
+        if(battle_heros_coat_ready(state.units[i]))
             screen.rising |= (uint8_t)(1 << i);
     }
     if(choice == BATTLE_NORMAL)
@@ -843,7 +843,7 @@ RPG_NOINLINE static DIRECTION act(BattleScreen& screen, BattleAction action,
         uint8_t before = screen.damage[i];
         screen.damage[i] = (uint8_t)(hp > before ? hp - before : before - hp);
         // A wearer who fell and got back up lost everything they had before rising.
-        bool const rose = ((screen.rising >> i) & 1) && !battle_scarecrow_ready(state.units[i]);
+        bool const rose = ((screen.rising >> i) & 1) && !battle_heros_coat_ready(state.units[i]);
         if(rose)
             screen.damage[i] = before;
         else
@@ -1005,7 +1005,7 @@ RPG_NOINLINE static void swap_places(BattleScreen& screen, BattleAction action) 
     screen.slide = SLIDE_FRAMES;
 }
 
-// The Scarecrow's Coat: after the blow, its wearer is seen to stand back up.
+// The Hero's Coat: after the blow, its wearer is seen to stand back up.
 RPG_NOINLINE static void show_rising(BattleScreen& screen) {
     for(uint8_t i = 0; i < screen.state.unit_count; ++i) {
         if(!((screen.rising >> i) & 1))
@@ -1050,7 +1050,7 @@ RPG_NOINLINE static void play_action(BattleScreen& screen, BattleAction action,
             if(unit.hp && unit.team == screen.state.turn) {
                 screen.flashing |= (uint8_t)(1 << i);
                 screen.damage[i] = BATTLE_MOVE_COST;
-                if(unit.hp <= BATTLE_MOVE_COST && battle_scarecrow_ready(unit))
+                if(unit.hp <= BATTLE_MOVE_COST && battle_heros_coat_ready(unit))
                     screen.rising |= (uint8_t)(1 << i);
             }
         }

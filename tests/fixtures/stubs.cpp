@@ -154,6 +154,26 @@ void rose_agnes_talk() {}
 
 void rose_pettifer_talk() {}
 
+void bertram_rumor(NPC_ID) {}
+
+void bertram_greta_talk() {}
+
+void bertram_ballad() {}
+
+void bertram_plaque(uint8_t) {}
+
+void bertram_talk() {}
+
+void bertram_linnet_talk() {}
+
+void bertram_basket() {}
+
+void bertram_fight_won() {}
+
+void bertram_tale_played() {}
+
+void bertram_truth_played() {}
+
 void chains_hoist() {}
 
 void story_tower_cleared() {}
@@ -199,6 +219,10 @@ void haul() {}
 } // namespace bridge
 
 bool rubbing_available(uint8_t) {
+    return false;
+}
+
+bool bertram_thread_marker(uint8_t, TilePos&) {
     return false;
 }
 

@@ -129,6 +129,7 @@ RPG_NOINLINE void inn_taken_bed_line() {
 // Greta lets a room in Stonehaven as Corwin does in the village: the price first, then the bed.
 RPG_NOINLINE void stonehaven_inn_serve() {
     rose_rumor(NPC_GRETA);
+    bertram_greta_talk();
     if(game.get_flag(FLAG_STONEHAVEN_ROOM_RESERVED)) {
         dialog::inn::greta_reserved();
         return;
@@ -293,6 +294,7 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
             break;
         case NPC_LINUS:
             dialog::abbey::linus();
+            bertram_rumor(NPC_LINUS);
             break;
         case NPC_BENET:
             dialog::abbey::benet();

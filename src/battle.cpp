@@ -1809,20 +1809,20 @@ static void battle_next_turn(BattleState& state) {
     state.turn = state.turn == BATTLE_PARTY ? BATTLE_ENEMY : BATTLE_PARTY;
 }
 
-// A wearer of the Scarecrow's Coat gets back up, once in a battle, the moment they fall, so that
+// A wearer of the Hero's Coat gets back up, once in a battle, the moment they fall, so that
 // nothing ever finds them down. Out of line, because the damage paths are at the stack limit.
-RPG_NOINLINE static bool scarecrow_rises(BattleUnit& unit) {
-    if(!battle_scarecrow_ready(unit))
+RPG_NOINLINE static bool heros_coat_saves(BattleUnit& unit) {
+    if(!battle_heros_coat_ready(unit))
         return false;
     unit.spend_equipment(slot_bit(SLOT_ARMOR));
-    unit.hp = SCARECROW_HP;
+    unit.hp = HEROS_COAT_HP;
     return true;
 }
 
 // Removes HP from a unit, stopping at zero. Returns whether the unit fell and stayed down.
 static bool battle_damage(BattleUnit& unit, uint8_t amount) {
     unit.hp = unit.hp > amount ? (uint8_t)(unit.hp - amount) : 0;
-    return !unit.hp && !scarecrow_rises(unit);
+    return !unit.hp && !heros_coat_saves(unit);
 }
 
 static bool tether_resists(BattleUnit& unit, BATTLE_TEAM attacking_team) {

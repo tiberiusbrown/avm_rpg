@@ -48,7 +48,8 @@ template <> struct Quest<QUEST_BELL_DEAD> {
     static bool marker(uint8_t area, TilePos& out) {
         if(!game.get_flag(FLAG_BELL_CLEAR))
             return quest_fixed_marker<positions::OldestGrave>(area, out);
-        return quest_actor_marker<positions::CuthbertInfirmary>(NPC_CUTHBERT, area, out);
+        return quest_fixed_marker<positions::InfirmaryDoor>(area, out) ||
+               quest_actor_marker<positions::CuthbertInfirmary>(NPC_CUTHBERT, area, out);
     }
 
     static void start() {

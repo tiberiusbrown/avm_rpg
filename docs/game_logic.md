@@ -52,6 +52,10 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | `AREA_MIRROR_ROOM` | 23 | Dungeon | The room of mirrors behind the glass of the abandoned house (§2.20, §7.19, 16x12) |
 | `AREA_HALL_OF_CABINETS` | 24 | Dungeon | Pettifer's rehearsal hall, in the rocks at the river's last bend (§2.29, §7.21, 33x24) |
 | `AREA_OLD_FOLD` | 25 | Dungeon | The wool cellar under the old sheepfold northwest of Stonehaven (§2.29, §7.21, 11x19) |
+| `AREA_TARN_CAVE` | 26 | Cave | The cave under the reeds of the Tarn (§2.30, §7.22, 15x22) |
+| `AREA_TOR_CAVE` | 27 | Cave | The wind cave in the Tor (§2.30, §7.22, 14x20) |
+| `AREA_CRAG_CAVE` | 28 | Cave | The web cave in the Crag (§2.30, §7.22, 15x20) |
+| `AREA_STRAND_CAVE` | 29 | Cave | The cave on the Strand, with the Beast's den at the back of it (§2.30, §7.22, 17x22) |
 
 Each dungeon, the crystal cave, and the runic cave have their own area, map, area header, and passage
 table. A dedicated interior declares `handler_impl::AREA_EXIT<AREA>` for quest guidance across its
@@ -172,8 +176,10 @@ means no identity.
 | `NPC_MOON_WOLF_SOUTH` | 69 | Fixed character, unnamed and silent, prowling, sprite row 17 | `MoonWolfSouth`, one tile south of the other wolf, on the same terms (§2.21) |
 | `NPC_AGNES` | 70 | Fixed character, portrait, sprite row 15 | `AgnesAtLoom` (232, 4) in the weaver's house after `FLAG_ROSE_REPORTED`. Before that she appears only in the scenes of §2.29 |
 | `NPC_PETTIFER` | 71 | Fixed character, portrait. Sprite row 2 in the cell, and row 46, with his hat, in scenes and in battle | `PettiferCell` (9, 22) under the Keep after `FLAG_ROSE_REPORTED`. Before that he appears only in the scenes of §2.29 |
+| `NPC_BERTRAM` | 72 | Fixed character, portrait, sprite row 48 in his coat and 49 out of it | `BertramTable` (216, 12) in Stonehaven's inn before `FLAG_BERTRAM_HIRED` and after `FLAG_BERTRAM_STRAND_CLEAR`. On the boards of §7.22 he is a manual static body |
+| `NPC_LINNET` | 73 | Fixed character, portrait, sprite row 50, and 51 under her gray hood | `LinnetTable` (218, 12) in Stonehaven's inn after `FLAG_BERTRAM_STRAND_CLEAR`. On the Strand's board she is a manual static body |
 
-`NPC_ID_LIMIT = 72`. Enemy identities start at 72. Identities 224–255 are reserved for manually
+`NPC_ID_LIMIT = 74`. Enemy identities start at 74. Identities 224–255 are reserved for manually
 managed static objects in the live pool.
 
 The keepers, guests and villagers are **fixed characters**: they never yield to the player. A
@@ -229,8 +235,9 @@ frame casts at most one actor, only off screen.
 | `QUEST_GHOST_SHIP` | 25 | `src/quests/ghost_ship.h` | `FLAG_SHIP_REPORTED` |
 | `QUEST_FAMILIAR` | 26 | `src/quests/wizards_familiar.h` | `FLAG_FAMILIAR_REPORTED` |
 | `QUEST_VANISHING_ACT` | 27 | `src/quests/vanishing_act.h` | `FLAG_ROSE_REPORTED` |
+| `QUEST_UNBEATABLE` | 28 | `src/quests/unbeatable.h` | `FLAG_BERTRAM_REPORTED` |
 
-`QUEST_ID_LIMIT = 28`. The Journal lists the tracked quest first, then the other active quests,
+`QUEST_ID_LIMIT = 29`. The Journal lists the tracked quest first, then the other active quests,
 then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
@@ -402,7 +409,7 @@ The world flag indices are for save format 50.
 | 494 | `FLAG_FORD_FLOAT` | Examine `FordFloat` during §2.22 | Requires `FORD_STARTED`. Sends the marker on to Piers and changes Hamlin's waiting line |
 | 495 | `FLAG_FORD_LOCATED` | The scene of Piers's account has played | Requires `FORD_STARTED`. Sends the marker on to the rod |
 | 496 | `FLAG_STONEHAVEN_ROOM_RESERVED` | Paying Greta for a room; cleared by sleeping in that room's bed | The bed rests the party (§4.4) |
-| 497–499 | `FLAG_ITEM_LATE_FIRST + ITEM_ID - ITEM_LATE_FIRST` | Equipment acquisition. The Vanishing Act gives the hat (§2.29), and nothing in the world gives the other two yet (§4.1) | Ownership bits of the Scarecrow's Coat, Showman's Hat and Poacher's Cloak |
+| 497–499 | `FLAG_ITEM_LATE_FIRST + ITEM_ID - ITEM_LATE_FIRST` | Equipment acquisition. The Vanishing Act gives the hat (§2.29), The Unbeatable Sir Bertram gives the coat (§2.30), and nothing in the world gives the cloak yet (§4.1) | Ownership bits of the Hero's Coat, Showman's Hat and Poacher's Cloak |
 | 500 | `FLAG_EXPLORER_NOTE` | Reading Jory's note before the quest has started | The Lost Explorer is active and sends the traveler to Nessa (§2.8) |
 | 501 | `FLAG_EXPLORER_GATE` | Unlocking `SunkenKeyGate` with the spare key | The gate stays open. Requires `EXPLORER_STARTED` |
 | 502 | `FLAG_ROSE_STARTED` | Any rumor, notice, stool, or scarecrow of §2.29, or the weaver's door | Requires nothing. Starts §2.29 |
@@ -417,15 +424,29 @@ The world flag indices are for save format 50.
 | 511 | `FLAG_ROSE_AGNES` | `CUTSCENE_ROSE_AGNES` played or skipped | Requires `ROSE_HALL_TWO`. Gathers the town on the fair green, and opens the hall's way out |
 | 512 | `FLAG_ROSE_FINALE_CLEAR` | Win the fight against spawn 135, Pettifer and his creatures: this is its defeat bit | Requires `ROSE_AGNES`. Plays the scene after the fight |
 | 513 | `FLAG_ROSE_REPORTED` | `CUTSCENE_ROSE_AFTER` played or skipped | Requires `ROSE_FINALE_CLEAR`. Gives the Showman's Hat, puts Agnes at her loom and Pettifer in the cell, and completes §2.29 |
+| 514 | `FLAG_BERTRAM_STARTED` | Any rumor, ballad, or plaque of §2.30, or his scene at the inn | Requires nothing. Starts §2.30 |
+| 515 | `FLAG_BERTRAM_HIRED` | `CUTSCENE_BERTRAM_TALE` played or skipped | Requires `BERTRAM_STARTED`. Puts Sir Bertram on the boards of the three sites, and takes him from the inn |
+| 516 | `FLAG_BERTRAM_TARN_OPEN` | Stand on the goal cell of the Tarn's board | Requires `BERTRAM_HIRED`. Opens that board for good, and shows its creatures |
+| 517 | `FLAG_BERTRAM_TARN_CLEAR` | Win the fight against spawn 136, three slimes: this is its defeat bit, and possession of the **helmet** | Requires `BERTRAM_TARN_OPEN` |
+| 518 | `FLAG_BERTRAM_TOR_OPEN` | Stand on the goal cell of the Tor's board | Requires `BERTRAM_HIRED`. As for the Tarn |
+| 519 | `FLAG_BERTRAM_TOR_CLEAR` | Win the fight against spawn 137, a brute and a giant bat: this is its defeat bit, and possession of the **shield** | Requires `BERTRAM_TOR_OPEN` |
+| 520 | `FLAG_BERTRAM_CRAG_OPEN` | Stand on the goal cell of the Crag's board | Requires `BERTRAM_HIRED`. As for the Tarn |
+| 521 | `FLAG_BERTRAM_CRAG_CLEAR` | Win the fight against spawn 138, two giant spiders and a giant bat: this is its defeat bit, and possession of the **sword** | Requires `BERTRAM_CRAG_OPEN` |
+| 522 | `FLAG_BERTRAM_THREAD` | A facing `BertramBasket` once all three pieces are found | Requires the three `_CLEAR` flags of the sites. Lays the red thread outdoors, and brings Linnet to the shore |
+| 523 | `FLAG_BERTRAM_LINNET` | `CUTSCENE_BERTRAM_LUNCH` played or skipped | Requires `BERTRAM_THREAD`. Takes the thread away, and puts Sir Bertram and Linnet on the Strand's board |
+| 524 | `FLAG_BERTRAM_STRAND_OPEN` | Stand on the goal cell of the Strand's board | Requires `BERTRAM_LINNET`. Opens that board for good, and arms the den's scene |
+| 525 | `FLAG_BERTRAM_STRAND_CLEAR` | Win the fight against spawn 139, the Beast and a wolf: this is its defeat bit | Requires `BERTRAM_STRAND_OPEN`. Plays the scene after the fight, and puts both of them at their table in the inn |
+| 526 | `FLAG_BERTRAM_REPORTED` | `CUTSCENE_BERTRAM_TRUTH` played or skipped | Requires `BERTRAM_STRAND_CLEAR`. Gives the Hero's Coat, corrects the plaques and the ballad, and completes §2.30 |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 146`,
 `FLAG_ENEMY_LATE_FIRST = 172`, `FLAG_WILD_FIRST = 428`, `FLAG_ITEM_LATE_FIRST = 497`, and
-`FLAG_COUNT = 514`. The flag set occupies 65 bytes.
+`FLAG_COUNT = 527`. The flag set occupies 66 bytes.
 Bits 428 to 493 are the defeat bits of the 66 wilderness spawns (65 to 130, §6.3). They widen the set to a sixty-second byte (359 saved bytes), and the version stays 50: a save of the old size is rejected. Bits 494 and 495, after the run, are the clues of §2.22. They use the last two bits of that byte, so the size and the version stay, and an earlier save loads with neither clue found. The room at Stonehaven's inn takes bit 496, and the ownership bits of the three pieces after the first 64 follow at 497–499. They add a sixty-third byte (360 saved bytes); the version stays 50, and a save of the old size is rejected. `NPC_GRETA` moves every enemy identity up by one and adds no saved byte. Bits 500 and 501, the
 note and the gate of the sunken hall, use spare bits of the sixty-third byte: the size and the
 version stay, and an earlier save loads with both clear. The twelve flags of §2.29, 502 to 513, fill
 that byte and add two more, and `NPC_AGNES` and `NPC_PETTIFER` move every enemy identity up by two.
-The version stays 50: a save of the old size is rejected.
+The thirteen flags of §2.30, 514 to 526, add one more byte, and `NPC_BERTRAM` and `NPC_LINNET` move
+every enemy identity up by two again. The version stays 50: a save of the old size is rejected.
 Earlier saves at this size resume active investigations at the bench or stove. A `CLEAR` or
 `REPORTED` save keeps its progress even when the corresponding clue bit is absent. Earlier
 builds reject saves with either bit set.
@@ -463,9 +484,10 @@ Defeat bits 79–80 are the clearing's group, 81–82 the watchtower's, and 87 t
   Other uses include the lights-out cave bits 0–8
   (§7.3), the laser vault bits 0–3 (§7.4), the shrine bits 0–4 and the abandoned house bit 8
   (§7.5), the runic cave bits 0–41 (§7.11), the barn and cellar their visit bytes (§7.12), the
-  southern mine's board bits 0–15 (§7.13), and the sunken hall bits 0–52 and 55–63 (§7.14).
+  southern mine's board bits 0–15 (§7.13), the sunken hall bits 0–52 and 55–63 (§7.14), and the
+  marching boards bytes 0–7 (§7.22).
   A fact that must outlast the visit takes a world flag.
-  Version 50 retains 502 world flags in 63 bytes and a 360-byte guest save. Visit bit 16
+  Version 50 retains 527 world flags in 66 bytes and a 363-byte guest save. Visit bit 16
   records the scrape inside Eliza's house or the trail observation outdoors. Outdoor bits 17–19 hold the moved stone, tracing, and diversion. Bits 20–23
   suppress automatic hints in east, oak, quarry, and ruin order. The chamber owns bytes 0–2
   (§2.16), independently of the mine cart. Existing copies, escorts in progress, and giant
@@ -768,6 +790,12 @@ itself, and the prompt stays hidden during dialog while its timer runs.
 | `CUTSCENE_ROSE_AGNES` | Pending in `AREA_HALL_OF_CABINETS` | Entering `HallAgnesRoomRegion` after `ROSE_HALL_TWO`. Playing or skipping sets `ROSE_AGNES` | `src/logic/cutscene_vanishing.cpp` |
 | `CUTSCENE_ROSE_FINALE` | Pending in `FairGreenRegion`, `ROSE_AGNES` set and `ROSE_FINALE_CLEAR` clear | Walking onto the green. Playing or skipping starts encounter 135 | `src/logic/cutscene_vanishing.cpp` |
 | `CUTSCENE_ROSE_AFTER` | Pending in `FairGreenRegion`, `ROSE_FINALE_CLEAR` set and `ROSE_REPORTED` clear | Victory over Pettifer, or coming back to the green after it. Playing or skipping gives the reward | `src/logic/cutscene_vanishing.cpp` |
+| `CUTSCENE_BERTRAM_TALE` | Pending in `StonehavenInnRoomsRegion`, `BERTRAM_STRAND_CLEAR` clear | Talking to Sir Bertram at the inn (§2.30). Playing or skipping starts the quest and sets `BERTRAM_HIRED` | `src/logic/cutscene_unbeatable.cpp` |
+| `CUTSCENE_BERTRAM_FALL` | Pending in `AREA_TARN_CAVE`, `AREA_TOR_CAVE`, or `AREA_CRAG_CAVE` | Victory over the creatures of that cave. The area says which fall it shows, and the number of sites cleared says how much of the gray figure | `src/logic/cutscene_unbeatable.cpp` |
+| `CUTSCENE_BERTRAM_LUNCH` | Pending in `StrandShoreRegion`, `BERTRAM_THREAD` set and `BERTRAM_LINNET` clear | Walking onto the shore. Playing or skipping sets `BERTRAM_LINNET` | `src/logic/cutscene_unbeatable.cpp` |
+| `CUTSCENE_BERTRAM_VERSE` | Pending in `AREA_STRAND_CAVE`, `BERTRAM_STRAND_CLEAR` clear | Walking into `StrandDenRegion` after `BERTRAM_STRAND_OPEN`. Playing or skipping starts encounter 139 | `src/logic/cutscene_unbeatable.cpp` |
+| `CUTSCENE_BERTRAM_STORY` | Pending in `AREA_STRAND_CAVE`, `BERTRAM_STRAND_CLEAR` set | Victory over the Beast | `src/logic/cutscene_unbeatable.cpp` |
+| `CUTSCENE_BERTRAM_TRUTH` | Pending in `StonehavenInnRoomsRegion`, `BERTRAM_STRAND_CLEAR` set | Talking to either of them at the inn. Playing or skipping gives the reward | `src/logic/cutscene_unbeatable.cpp` |
 
 What each scene records, in `story_cutscene_played`: the rubbing sets the flag of the mark that the
 traveler stands on, which `rubbings_site_here` names; the forging sets `FLAG_COLD_IRON_FORGED`; the
@@ -1634,7 +1662,8 @@ The scene is readable with the sound off: the swing, the ghost's rise and the sa
 drawn, and no line is needed to start the fight.
 
 - **Objectives:** "Inspect the oldest grave", then "Report to Brother Cuthbert".
-- **Marker:** `OldestGrave` before `BELL_CLEAR`, then Cuthbert at `CuthbertInfirmary`.
+- **Marker:** `OldestGrave` before `BELL_CLEAR`, then `InfirmaryDoor` outdoors and Cuthbert at
+  `CuthbertInfirmary` indoors.
 - **Reward:** 18 XP per party member and 12 G, once, and the Grave Token at the grave. The Mercy Blade
   is Wilfrid's, and Alys's pendant is a purchase (§7.15).
 - **The tea.** Once Cuthbert has thanked the traveler, Jerome stocks Clearbell Tea at 12 G in the
@@ -1883,6 +1912,70 @@ hold no scene. The Hall also wants the brass rose of the bridge's guard.
   `HALL_OF_CABINETS`, `ROSE_HALL_TWO`, and `ROSE_GREEN`, each with everything before it and the
   veteran party (`docs/content_authoring.md#debug-starts`).
 
+### 2.30 `QUEST_UNBEATABLE` — The Unbeatable Sir Bertram
+
+Logic: `src/quests/unbeatable.cpp`, `src/logic/unbeatable.h`, `src/logic/march_board.cpp`, the four
+headers `src/logic/area_{tarn,tor,crag,strand}_cave.h`, and `src/logic/cutscene_unbeatable.cpp`;
+words: `assets/dialog/unbeatable.md`. It waits for nothing in the story. Sir Bertram has never won a
+fight. His coat turns aside one blow that would finish him, and then it tears, and his sister Linnet
+follows him in a gray hood, sews it up, and is gone before he wakes.
+
+**The gate.** All four caves stand open from a new game on. A jet of steam or wind fills the first
+passage of each, and only Sir Bertram can stand in one (§7.22). He is in the three caves once he has
+asked for help (`BERTRAM_HIRED`), and in the Strand's, with Linnet, after `BERTRAM_LINNET`.
+
+| State or transition | Requirements | Action / result |
+|---|---|---|
+| Hearing of it | `bertram_rumor` before `BERTRAM_STARTED`: Brother Linus, Dunn in the carriers' hall, or Bram after `TROUBLE_REPORTED`, except while he speaks of the mine or of Venlor | The speaker's own beat follows what else they say, and starts the quest |
+| Reading of it | A facing `StonehavenBallad` (216, 10) or `VillageBallad` (61, 4), a portrait in each inn, or a plaque: `TarnPlaque` (13, 58), `TorPlaque` (65, 27), or `CragPlaque` (7, 89) | The ballad's title, its three verses, and `ballad_torn`; or the plaque. The quest starts |
+| Greta | Talk to Greta or face her counter | `greta_mop` before `BERTRAM_STARTED`. `greta_waiting`, which names his room, from the third piece of gear until `BERTRAM_THREAD` |
+| His story | Talk to Sir Bertram at the inn before `BERTRAM_HIRED` | `CUTSCENE_BERTRAM_TALE`: he beats a mop, Pell brings news of the Beast, and he sends for his helmet, shield, and sword. The quest starts if it has not, and `BERTRAM_HIRED` is set |
+| A site | The board of the cave (§7.22), in any order of the three | Standing on its goal sets `_OPEN`, and the creatures beyond appear. Victory sets `_CLEAR` and plays `CUTSCENE_BERTRAM_FALL` at once |
+| The fall | `CUTSCENE_BERTRAM_FALL` | The gear's notice, his version of the fight, and then the fight as it was. The coat takes the last blow and tears. A gray figure comes for the coat, and then for him, and he wakes alone and says that he won. At the first site found something flashes in her hand, at the second she drags him off, and at the third it is a needle, whatever the order. After the first two she is seen outside, leaving |
+| His room | A facing `BertramBasket` (208, 8) in the inn once `bertram_gear_found()` | `basket`, and `BERTRAM_THREAD`. A stool stands there before, and it answers nothing |
+| The red thread | `BERTRAM_THREAD && !BERTRAM_LINNET` | `TILE_THREAD` shows at 23 points named `Thread...`, from `ThreadInn` (83, 112) through the town to `ThreadGate` (94, 76), up the road to `ThreadBridge` (91, 48), and by `ThreadRoad` (100, 42) and `ThreadCoast` (110, 51) to `ThreadShore` (114, 54). Each is at most six columns and five rows from the one before it |
+| The shore | Stand in `StrandShoreRegion` (115, 57, 5x5) in that state | `CUTSCENE_BERTRAM_LUNCH`: the hood comes down, and Linnet goes in after her brother. Sets `BERTRAM_LINNET` |
+| The den | Stand in `StrandDenRegion` (3, 1, 10x5) after `BERTRAM_STRAND_OPEN` | `CUTSCENE_BERTRAM_VERSE`: the Beast knocks him out of his coat, Linnet hits it with a pot lid, and he hears what the coat has been doing for him, and stands in front of her in his shirt. Encounter 139 follows. A defeat sets nothing, and the scene plays again |
+| The plaque | Victory in encounter 139 | `CUTSCENE_BERTRAM_STORY`: the Beast gets up once more, and he hits it with his own plaque |
+| The true version | Talk to Sir Bertram or Linnet at the inn after `BERTRAM_STRAND_CLEAR` | `CUTSCENE_BERTRAM_TRUTH`. Then set `BERTRAM_REPORTED`; grant `ITEM_HEROS_COAT` with the chest sound and `heros_coat`; show the reward panels |
+| Afterward | `BERTRAM_REPORTED` | `table_bertram` and `table_linnet` at their table, `basket_after`, the corrected plaques (`plaque_*_after`), and the ballad's last verse (`ballad_last`). The den's plaque says `plaque_beast_after` from `BERTRAM_STRAND_CLEAR` |
+
+- **The coat.** In every fall the seams burst and the coat comes off him, and the gray figure goes to
+  the coat before she goes to him. On the shore Linnet says that it stops the blow that would have
+  finished him, and in the den she calls out that it is torn and cannot save him this time.
+- **He believes it.** He does not lie. His versions admit that he does not recall the middle. After
+  each fall he wakes unhurt, looks round for the creature, finds none, and says that he won
+  (`scene_woke_*`). Linnet says on the shore that he really thinks so. He learns the truth in the den,
+  and stands in front of her without the coat.
+- **Showing.** Nobody remarks on the red seams, the noses, or who the gray figure is before the hood
+  comes down.
+- **Continuity.** Each scene leaves the traveler where its last picture has him, played or skipped.
+- **Objectives and markers.** Sir Bertram's table, the first site not yet cleared in the order Tarn,
+  Tor, Crag, his basket, the thread, the Strand's cave, the den, and the table again. For the table and
+  the basket, the marker is `StonehavenInnDoor` outdoors. The thread's marker keeps no state: it is the
+  piece after the one nearest to the traveler, and the first piece while he is indoors
+  (`bertram_thread_marker`).
+- **Reward:** 40 XP per party member and 60 G, once, and the Hero's Coat (§4.1).
+- **Invariants.** `BERTRAM_HIRED => BERTRAM_STARTED`; each site's `_OPEN => BERTRAM_HIRED` and its
+  `_CLEAR => _OPEN`; `BERTRAM_THREAD =>` all three `_CLEAR`; and then `BERTRAM_REPORTED =>
+  BERTRAM_STRAND_CLEAR => BERTRAM_STRAND_OPEN => BERTRAM_LINNET => BERTRAM_THREAD`. A load rejects a
+  save that violates any of them.
+- **Balance.** Middle-of-the-game fights, with win rates measured as in §2.29 at 4,000 positions a
+  choice.
+
+  | Encounter | Group | Together | Alone, level 6 | Alone, level 8 |
+  |---|---|---:|---:|---:|
+  | 136, the Tarn | 3 Slime | 100% | 85% | 98% |
+  | 137, the Tor | Brute, Giant Bat | 100% | 94% | 100% |
+  | 138, the Crag | 2 Giant Spider, Giant Bat | 100% | 83% | 96% |
+  | 139, the Strand | Manticore, Wolf | 100% | 72% | 85% |
+
+  The veteran party of the debug starts wins 40 of 40 of each at 30, 120, 480, and 4,000 positions a
+  choice.
+- **Debug starts:** `DEBUG_START_BERTRAM_INN`, `_TARN`, `_TOR`, `_CRAG`, `_ROOM`, `_SHORE`, `_STRAND`,
+  `_BEAST`, and `_TRUTH`, each with everything before it and the veteran party
+  (`docs/content_authoring.md#debug-starts`).
+
 ## 3. NPC conversations and signs
 
 | Target | Result |
@@ -2096,12 +2189,12 @@ Ideas only. See the [late-game proposals](ideas_for_items_perks_abilities.md#lat
 #### Rewards for long quests
 
 Three pieces are meant as the prize of a longer side quest. The Showman's Hat is the reward of The
-Vanishing Act (§2.29). The other two have engine support and no source yet: only their debug starts
-hand them out.
+Vanishing Act (§2.29), and the Hero's Coat that of The Unbeatable Sir Bertram (§2.30). The Poacher's
+Cloak has engine support and no source yet: only its debug start hands it out.
 
 | Item | ID | Slot | Effect |
 |---|---|---|---|
-| `ITEM_SCARECROWS_COAT` | 64 | Armor | The first time the wearer falls in a battle, they get back up at once with 3 HP (`SCARECROW_HP`). Every cause counts: an attack, a reflected or splash hit, engagement, the dragon's fire, a move's price or a pass. A wearer is never counted as down, so the fall that would end the battle does not, and attacks that reward a kill reward nothing. The battle then shows the wearer standing back up. |
+| `ITEM_HEROS_COAT` | 64 | Armor | The first time the wearer falls in a battle, they get back up at once with 3 HP (`HEROS_COAT_HP`). Every cause counts: an attack, a reflected or splash hit, engagement, the dragon's fire, a move's price or a pass. A wearer is never counted as down, so the fall that would end the battle does not, and attacks that reward a kill reward nothing. The battle then shows the wearer standing back up. |
 | `ITEM_SHOWMANS_HAT` | 65 | Relic | Once in a battle, the wearer trades places with any other living unit, friend or foe, at any distance. It is the side's action for the turn. Nobody pays HP or AP, nothing is engaged, and movement rules such as terrain between them and Pike Fence do not apply. The dragon cannot be moved. |
 | `ITEM_POACHERS_CLOAK` | 66 | Armor | During formation the wearer may start on any unblocked cell that no enemy holds, including beside or behind the enemy. The party still moves first. An ally can trade places with the wearer only where the ally may also stand. |
 
@@ -2590,7 +2683,7 @@ The choice count is derived from level and learned ranks. Learned movement rank 
   maximum HP. Ranks 1–4 follow the class name, as in `Step 2 / Strike 3`. Rank 0 uses the name
   alone. Enemy panels show AP while the unit has AP remaining. Party panels show AP from level 3,
   including 0 AP. The panel fits the wider rendered line.
-- A member in the Scarecrow's Coat gets back up the first time they fall in a battle (§4.1).
+- A member in the Hero's Coat gets back up the first time they fall in a battle (§4.1).
 - Zero-HP party members do not deploy in subsequent encounters until revived/rested. Battle outcome is victory/defeat, never a draw. Defeat returns to the title screen rather than applying quest rewards.
 - Victory writes surviving and fallen party HP back to saved members; grants each roster member (including those not deployed or at 0 HP) **2 XP** and victory AP recovery; credits **3 G for each deployed enemy** plus any equipment gold bonus, subject to wallet cap. Then, if Alden is at 0 HP, **Alden revives with 1 HP**; other fallen members stay down.
 
@@ -2704,16 +2797,16 @@ Except where listed, battles use the world boards. Victory gives the ordinary re
 
 | Spawn / NPC ID | Marker | Availability and behavior | Battle | Respawn |
 |---|---|---|---|---|
-| **0 / 70** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
-| **1 / 71** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
-| **2 / 72** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
-| **3 / 73** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
-| **4 / 74** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
-| **5 / 75** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_SUMMONED` |
-| **6 / 76** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_SUMMONED` |
-| **7 / 77** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_SUMMONED` |
-| **8 / 78** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_SUMMONED` |
-| **9 / 79** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
+| **0 / 74** (giant rat) | `RatNest` | `FLAG_RAT_ACCEPTED`. Stands still (`ENEMY_WANDER`, zero range) until `FLAG_MENU_PARTY`, then chases: detect 10 tiles, disengage and leash 12 tiles | `ENEMY_GIANT_RAT` ×1, house boards | `RESPAWN_NEVER` |
+| **1 / 75** (giant bat) | `MineBat` | `FLAG_TROUBLE_STARTED`. Wanders 16x8 pixels | Clearing group: `ENEMY_GIANT_BAT` and `ENEMY_GIANT_RAT`, world boards | `RESPAWN_NEVER` |
+| **2 / 76** (giant rat) | `MineRat` | As spawn 1 | Clearing group | `RESPAWN_NEVER` |
+| **3 / 77** (skeleton) | `TowerSkeleton` | `FLAG_WATCHMAN_STARTED`. Wanders 16x8 pixels | Tower group: `ENEMY_SKELETON` and `ENEMY_GIANT_BAT`, world boards | `RESPAWN_NEVER` |
+| **4 / 78** (giant bat) | `TowerBat` | As spawn 3 | Tower group | `RESPAWN_NEVER` |
+| **5 / 79** (snake) | `RoadSnake` | `FLAG_TROUBLE_REPORTED`. Wanders 32x16 pixels | `ENEMY_SNAKE` ×1 | `RESPAWN_SUMMONED` |
+| **6 / 80** (slime) | `RoadSlime` | As spawn 5 | `ENEMY_SLIME` ×1 | `RESPAWN_SUMMONED` |
+| **7 / 81** (giant spider) | `RoadSpider` | `FLAG_TROUBLE_REPORTED`. Chases with the distances below | `ENEMY_GIANT_SPIDER` ×1 | `RESPAWN_SUMMONED` |
+| **8 / 82** (wolf) | `RoadWolf` | As spawn 7 | `ENEMY_WOLF` ×1 | `RESPAWN_SUMMONED` |
+| **9 / 83** (golem) | `StoneGuardian` | Scripted approach at the landslide (§7.10) | `ENEMY_GOLEM` ×1 | `RESPAWN_NEVER` |
 
 The following encounters are available with `FLAG_TROUBLE_REPORTED` north of the Stone Guardian
 and with `FLAG_STONE_GUARDIAN_DEFEATED` to the south. All use `RESPAWN_SUMMONED`. Each has one map
@@ -2724,43 +2817,43 @@ actor, using the sprite of the first enemy listed. It moves at `SPEED_NORMAL` an
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **10 / 80** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
-| **11 / 81** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
-| **12 / 82** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
-| **13 / 83** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
-| **14 / 84** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
-| **15 / 85** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
-| **16 / 86** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
-| **17 / 87** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
-| **18 / 88** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
-| **19 / 89** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
-| **20 / 90** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
-| **21 / 91** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
-| **22 / 92** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
-| **23 / 93** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
-| **24 / 94** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
-| **25 / 95** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
-| **26 / 96** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
-| **27 / 97** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
-| **28 / 98** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
-| **29 / 99** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
+| **10 / 84** | `MeadowBat` | Wander | `ENEMY_GIANT_BAT` ×1 |
+| **11 / 85** | `EastMeadowBeetle` | Chase | `ENEMY_GIANT_BEETLE` ×1 |
+| **12 / 86** | `CampRats` | Wander | `ENEMY_GIANT_RAT` ×2 |
+| **13 / 87** | `ForkSnakes` | Wander | `ENEMY_SNAKE` ×2 |
+| **14 / 88** | `WestBankBat` | Wander | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_RAT` |
+| **15 / 89** | `HillsideSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT` |
+| **16 / 90** | `PondSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_GIANT_BAT` |
+| **17 / 91** | `RidgeBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE` |
+| **18 / 92** | `QuarryBeetles` | Wander | `ENEMY_GIANT_BEETLE` ×2 |
+| **19 / 93** | `QuarryBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN` |
+| **20 / 94** | `QuarryGhost` | Chase | `ENEMY_GHOST`, `ENEMY_GIANT_BAT` |
+| **21 / 95** | `LowlandMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME` |
+| **22 / 96** | `OakSpiders` | Chase | `ENEMY_GIANT_SPIDER`, `ENEMY_SNAKE`, `ENEMY_GIANT_BAT` |
+| **23 / 97** | `StreamBeetle` | Wander | `ENEMY_GIANT_BEETLE`, `ENEMY_MUSHROOM` |
+| **24 / 98** | `EastRoadGoblin` | Wander | `ENEMY_GOBLIN`, `ENEMY_ZOMBIE` |
+| **25 / 99** | `CragSkeleton` | Wander | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT` |
+| **26 / 100** | `WestMeadowWolves` | Chase | `ENEMY_WOLF` ×2, `ENEMY_GIANT_SPIDER` |
+| **27 / 101** | `SouthMeadowWolf` | Chase | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER` |
+| **28 / 102** | `FarBankMushroom` | Wander | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, `ENEMY_GIANT_RAT` |
+| **29 / 103** | `EastLowlandBrute` | Wander | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, `ENEMY_GIANT_BEETLE` |
 
 The southern mine's three encounters (§7.13) are available from the start of the game, all with
 `RESPAWN_NEVER`, and use the cave boards (`BATTLEFIELDS_CAVE`). Each has one map actor.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **30 / 100** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
-| **31 / 101** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
-| **32 / 102** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
+| **30 / 104** | `MineSkeleton` | Wander 32x16 pixels | `ENEMY_SKELETON` ×1 |
+| **31 / 105** | `MineGoblins` | Chase: stands still until detection at 4 tiles, disengages at 6 tiles, 7-tile home leash | `ENEMY_GOBLIN` ×2 |
+| **32 / 106** | `MineRats` | Wander 48x32 pixels | `ENEMY_GIANT_RAT` ×4 |
 
 The sunken hall's two spiders (§7.14) are one group: one battle against `ENEMY_GIANT_SPIDER` ×2 on
 the dungeon boards (`BATTLEFIELDS_DUNGEON`), `RESPAWN_NEVER`. Both actors chase.
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **33 / 103** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
-| **34 / 104** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
+| **33 / 107** | `SunkenSpiderWest` | Chase: wanders 32x16 pixels, detects at 4 tiles, disengages at 6 tiles, 7-tile home leash | The spiders' group |
+| **34 / 108** | `SunkenSpiderEast` | As spawn 33 | The spiders' group |
 
 Spawn 35 is the duel with Voss (§6.5). It has no map actor and is never available as an encounter
 of its own: `veteran_talk` starts it by `encounter_contact`. Spawn 36 is the creatures of the
@@ -2769,107 +2862,111 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 
 | Spawn / NPC ID | Marker | Behavior | Battle |
 |---|---|---|---|
-| **35 / 105** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
-| **36 / 106** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
-| **37 / 107** | `RuinsMark` | No map actor, triggered by the ruin scene (§2.6), `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, world boards |
-| **38 / 108** | `MalrecCellarSlime` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, dungeon boards |
-| **39 / 109** | `MalrecCellarEye` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_FLOATING_EYE` ×1, dungeon boards |
-| **40 / 110** | `UndercroftRat` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Three giant rats, dungeon boards |
-| **41 / 111** | `UndercroftGhost` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost and giant bat, dungeon boards |
-| **42 / 112** | `TimberBeetles` | `FLAG_SEAL_MAP_READ`, wanders 16x16 pixels, `RESPAWN_NEVER` | Two giant beetles, world boards |
-| **43 / 113** | `HollowBats` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Giant bat, mushroom, and giant beetle, cave boards |
-| **44 / 114** | `HollowGhost` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost, snake, and slime, cave boards |
-| **45 / 115** | `SealChamberKing` | Actorless after Malrec's scene, `RESPAWN_NEVER` | King Slime, dungeon boards (§2.16) |
-| **46 / 116** | `BarnLaneBat` | Wanders after the alarm, `RESPAWN_NEVER` | Giant bat, giant rat and mushroom |
-| **47 / 117** | `CrossingWave` | Actorless, `RESPAWN_NEVER` | Brute, snake and up to two others (§2.17) |
-| **48 / 118** | `CrossingGiant` | Actorless, `RESPAWN_NEVER` | Stone giant and optional giant bat (§2.17) |
-| **49 / 119** | `BanquetRats` | Wanders after the statues align | Four giant rats |
-| **50 / 120** | `LooseMonsters` | Wanders after the banquet | Ghost, zombie, and giant spider |
-| **51 / 121** | `FirstSummons` | Actorless | Mushroom, brute, and giant bat |
-| **52 / 122** | `SecondSummons` | Actorless | Floating eye, snake, and giant beetle |
-| **53 / 123** | `WizardDuel` | Actorless | Malrec |
-| **54 / 124** | `LastDragon` | Actorless | Dragon |
-| **55 / 125** | `ChainsCell` | Actorless, `RESPAWN_NEVER` | Brute and two goblins, cave boards (§2.19) |
-| **56 / 126** | `MoonWagon` | Actorless, `RESPAWN_NEVER` | Two wolves, on the woodland path's board (§2.21) |
-| **57 / 127** | `FordCoil` | Actorless, `RESPAWN_NEVER` | Snake and slime, on the riverbank's board (§2.22) |
-| **58 / 128** | `OrchardHeart` | Actorless, `RESPAWN_NEVER` | Giant spider and two mushrooms, on the grove's board (§2.23) |
-| **59 / 129** | `BellGuard` | Actorless, `RESPAWN_NEVER` | Two skeletons and a zombie, world boards (§2.24) |
-| **60 / 130** | `GardenGhost` | Available once the stone guardian has fallen, like the lowland creatures. Stands still on the old garden path (`ENEMY_WANDER`, zero range) | Ghost and slime, world boards (§7.15) | `RESPAWN_NEVER` |
-| **61 / 131** | `ArmorStand` | Actorless, `RESPAWN_NEVER`. A bout (§6.6) | `ENEMY_GOLEM` ×1, house boards (§2.25) |
-| **62 / 132** | `CorinBench` | Actorless, `RESPAWN_NEVER` | Two goblins, on the store's board (§2.26). Its defeat bit is also set by the riddle |
-| **63 / 133** | `ShipSite` | Actorless, `RESPAWN_NEVER` | Ghost and two skeletons, meadow and riverbank boards (§2.27) |
-| **64 / 134** | `RatHall` | Actorless, `RESPAWN_NEVER` | Three `ENEMY_GIANT_RAT`s, house boards (§2.28). Its defeat bit is `FLAG_FAMILIAR_CLEAR` (`ENEMY_DEFEAT_CAPACITY` is 131) |
-| **65 / 135** | `TollBridgeGuard` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_NEVER` | `ENEMY_MANTICORE`, `ENEMY_FLOATING_EYE`, world boards |
-| **66 / 136** | `VenlorRoadPatrol` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (82, 20) to (91, 20), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_SUMMONED` | `ENEMY_ZOMBIE` ×2, `ENEMY_SKELETON`, world boards |
-| **67 / 137** | `VenlorForkManticores` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_MANTICORE` ×2, `ENEMY_FLOATING_EYE`, world boards |
-| **68 / 138** | `NorthShoreGhosts` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_SUMMONED` | `ENEMY_GHOST` ×2, `ENEMY_ZOMBIE`, world boards |
-| **69 / 139** | `PlateauGate` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_SKELETON` ×2, world boards |
-| **70 / 140** | `PlateauChestGuard` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_SKELETON`, `ENEMY_GIANT_BEETLE`, world boards |
-| **71 / 141** | `PlateauEye` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_FLOATING_EYE`, `ENEMY_GIANT_BAT`, `ENEMY_GIANT_SPIDER`, world boards |
-| **72 / 142** | `NorthMeadowWolves` | `FLAG_TROUBLE_REPORTED`. Fast keen hunter: as `K`, at the speed of the traveler. `RESPAWN_SUMMONED` | `ENEMY_WOLF` ×3, world boards |
-| **73 / 143** | `FarNorthSkeletons` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SKELETON` ×2, `ENEMY_GHOST`, world boards |
-| **74 / 144** | `KeepLawnPatrol` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (100, 35) to (112, 35), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_SUMMONED` | `ENEMY_SKELETON` ×2, `ENEMY_ZOMBIE`, world boards |
-| **75 / 145** | `KeepLawnGargoyle` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_GARGOYLE`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
-| **76 / 146** | `EastLawnGolem` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GOLEM`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT`, world boards |
-| **77 / 147** | `KeepShoreManticores` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_MANTICORE` ×3, world boards |
-| **78 / 148** | `HeadlandRoadGhost` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GHOST`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
-| **79 / 149** | `BridgeheadBats` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GIANT_BAT` ×2, `ENEMY_GIANT_SPIDER`, world boards |
-| **80 / 150** | `EastRoadBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, world boards |
-| **81 / 151** | `ForkSignZombies` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_ZOMBIE` ×2, world boards |
-| **82 / 152** | `LakeChestGuard` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_BRUTE`, world boards |
-| **83 / 153** | `RoadSpiders` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GIANT_SPIDER` ×2, `ENEMY_GIANT_BAT`, world boards |
-| **84 / 154** | `OrchardWolves` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_WOLF` ×2, world boards |
-| **85 / 155** | `EastMeadowMushrooms` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, world boards |
-| **86 / 156** | `MeadowMarkSkeletons` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, world boards |
-| **87 / 157** | `EastRoadPatrolNorth` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (93, 54) to (93, 64), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_SUMMONED` | `ENEMY_GOBLIN` ×2, `ENEMY_GIANT_BEETLE`, world boards |
-| **88 / 158** | `EastRoadPatrolSouth` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (93, 68) to (93, 78), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT`, world boards |
-| **89 / 159** | `RiverbankSnakes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SNAKE` ×2, `ENEMY_SLIME`, world boards |
-| **90 / 160** | `MidRidgeGoblins` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GOBLIN` ×2, world boards |
-| **91 / 161** | `EastStripBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, world boards |
-| **92 / 162** | `EastStripBeetles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_GIANT_BEETLE` ×2, world boards |
-| **93 / 163** | `SouthRoadWolves` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_WOLF` ×2, world boards |
-| **94 / 164** | `StonehavenNorthBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE`, world boards |
-| **95 / 165** | `RuinNicheGuard` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, world boards |
-| **96 / 166** | `NorthMeadowRats` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_GIANT_RAT` ×2, `ENEMY_GIANT_BAT`, world boards |
-| **97 / 167** | `CaveRoadSlimes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SLIME` ×2, world boards |
-| **98 / 168** | `NorthwestBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GIANT_RAT`, world boards |
-| **99 / 169** | `NorthRidgeSpiders` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_SPIDER`, world boards |
-| **100 / 170** | `NortheastSnakes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SNAKE` ×2, world boards |
-| **101 / 171** | `QuarryTerraceGuard` | `FLAG_STONE_GUARDIAN_DEFEATED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE`, world boards |
-| **102 / 172** | `AbbeyNorthBeetles` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_GIANT_BEETLE`, `ENEMY_GIANT_RAT`, world boards |
-| **103 / 173** | `AbbeyEastGhost` | `FLAG_STONE_GUARDIAN_DEFEATED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GHOST`, `ENEMY_GIANT_BAT`, world boards |
-| **104 / 174** | `SouthRoadWest` | `FLAG_STONE_GUARDIAN_DEFEATED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER`, world boards |
-| **105 / 175** | `SouthCentralBrute` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, world boards |
-| **106 / 176** | `SouthBankSlimes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SLIME`, `ENEMY_MUSHROOM`, `ENEMY_GIANT_RAT`, world boards |
-| **107 / 177** | `FarSouthwestSnakes` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SNAKE` ×2, `ENEMY_GIANT_BAT`, world boards |
-| **108 / 178** | `AbbeySouthSkeletons` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT`, world boards |
-| **109 / 179** | `SouthmostBrute` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE`, world boards |
-| **110 / 180** | `CenterHillSkeletons` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, world boards |
-| **111 / 181** | `CenterRidgeSpiders` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GIANT_SPIDER` ×2, world boards |
-| **112 / 182** | `WestOfStonehavenWolves` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER`, world boards |
-| **113 / 183** | `SouthRoadGoblins` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_GOBLIN` ×2, world boards |
-| **114 / 184** | `StonehavenSouthSlimes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SLIME` ×2, `ENEMY_MUSHROOM`, world boards |
-| **115 / 185** | `MidSouthMushrooms` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_MUSHROOM` ×2, world boards |
-| **116 / 186** | `CastleGateWest` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_SUMMONED` | `ENEMY_SENTINEL`, `ENEMY_GOLEM`, `ENEMY_DIRE_MANTICORE`, `ENEMY_SEER`, world boards |
-| **117 / 187** | `CastleGateEast` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_SUMMONED` | `ENEMY_SENTINEL` ×2, `ENEMY_WRAITH` ×2, world boards |
-| **118 / 188** | `CourtyardPatrol` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (108, 21) to (119, 21), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_SUMMONED` | `ENEMY_SENTINEL`, `ENEMY_DREAD_GARGOYLE`, `ENEMY_WRAITH`, `ENEMY_DIRE_MANTICORE`, world boards |
-| **119 / 189** | `CourtyardHunters` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_DREAD_GARGOYLE` ×2, `ENEMY_DIRE_MANTICORE`, `ENEMY_SEER`, world boards |
-| **120 / 190** | `BridgeheadManticores` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_DIRE_MANTICORE` ×3, `ENEMY_SEER`, world boards |
-| **121 / 191** | `BridgeheadGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE` ×2, `ENEMY_MANTICORE`, world boards |
-| **122 / 192** | `EastStripWatch` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SENTINEL`, `ENEMY_GARGOYLE`, `ENEMY_MANTICORE` ×2, world boards |
-| **123 / 193** | `NorthCliffEyes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SEER` ×2, `ENEMY_DREAD_GARGOYLE`, `ENEMY_DIRE_MANTICORE`, world boards |
-| **124 / 194** | `NorthLawnGhosts` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_SUMMONED` | `ENEMY_WRAITH` ×2, `ENEMY_SENTINEL`, `ENEMY_MANTICORE`, world boards |
-| **125 / 195** | `RoadForkGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE`, `ENEMY_SKELETON`, `ENEMY_MANTICORE`, world boards |
-| **126 / 196** | `WestRoadManticores` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_DIRE_MANTICORE` ×2, `ENEMY_MANTICORE`, `ENEMY_SEER`, world boards |
-| **127 / 197** | `RoadsideGhosts` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_SUMMONED` | `ENEMY_WRAITH` ×2, `ENEMY_GHOST` ×2, world boards |
-| **128 / 198** | `PlateauFootGolems` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GOLEM` ×2, `ENEMY_MANTICORE`, `ENEMY_GIANT_BAT`, world boards |
-| **129 / 199** | `SouthBankGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
-| **130 / 200** | `WestBankEyes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SEER` ×2, `ENEMY_WRAITH`, `ENEMY_DIRE_MANTICORE`, world boards |
-| **131 / 201** | `SealChamberRing` | No actor; a chamber slime's touch starts it (§2.16). No defeat flag | `ENEMY_SLIME` ×1, dungeon boards |
-| **132 / 204** | `LoomStool` | Actorless, `RESPAWN_NEVER` | `ENEMY_WOLF` ×2, the meadow's board (§2.29) |
-| **133 / 205** | `RoseBridgeGuard` | `rose_trail_read()`. Wanders 8 pixels on each axis, `RESPAWN_NEVER` | `ENEMY_GARGOYLE`, `ENEMY_SNAKE`, the riverbank's board (§2.29) |
-| **134 / 206** | `HallCreature` | Wanders 8 pixels on each axis, `RESPAWN_NEVER` | `ENEMY_MANTICORE`, `ENEMY_MUSHROOM`, dungeon boards (§2.29) |
-| **135 / 207** | `FairGreenStage` | Actorless, `RESPAWN_NEVER` | `ENEMY_SHOWMAN`, `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER`, the meadow's board (§2.29) |
+| **35 / 109** | `VossQuarters` | No actor; contact only from the conversation (§6.5) | `ENEMY_VETERAN` ×1 on the house boards (`BATTLEFIELDS_HOUSE`) |
+| **36 / 110** | `EastMarkCreatures` | `FLAG_RUBBINGS_STARTED`. Wanders 16x8 pixels beside the meadow mark (§7.17), `RESPAWN_NEVER` | `ENEMY_GHOST`, `ENEMY_SKELETON`, world boards |
+| **37 / 111** | `RuinsMark` | No map actor, triggered by the ruin scene (§2.6), `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, world boards |
+| **38 / 112** | `MalrecCellarSlime` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_SLIME` ×1, dungeon boards |
+| **39 / 113** | `MalrecCellarEye` | Wanders 32x16 pixels, `RESPAWN_NEVER` | `ENEMY_FLOATING_EYE` ×1, dungeon boards |
+| **40 / 114** | `UndercroftRat` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Three giant rats, dungeon boards |
+| **41 / 115** | `UndercroftGhost` | North gate wedged, wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost and giant bat, dungeon boards |
+| **42 / 116** | `TimberBeetles` | `FLAG_SEAL_MAP_READ`, wanders 16x16 pixels, `RESPAWN_NEVER` | Two giant beetles, world boards |
+| **43 / 117** | `HollowBats` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Giant bat, mushroom, and giant beetle, cave boards |
+| **44 / 118** | `HollowGhost` | Wanders 16x16 pixels, `RESPAWN_NEVER` | Ghost, snake, and slime, cave boards |
+| **45 / 119** | `SealChamberKing` | Actorless after Malrec's scene, `RESPAWN_NEVER` | King Slime, dungeon boards (§2.16) |
+| **46 / 120** | `BarnLaneBat` | Wanders after the alarm, `RESPAWN_NEVER` | Giant bat, giant rat and mushroom |
+| **47 / 121** | `CrossingWave` | Actorless, `RESPAWN_NEVER` | Brute, snake and up to two others (§2.17) |
+| **48 / 122** | `CrossingGiant` | Actorless, `RESPAWN_NEVER` | Stone giant and optional giant bat (§2.17) |
+| **49 / 123** | `BanquetRats` | Wanders after the statues align | Four giant rats |
+| **50 / 124** | `LooseMonsters` | Wanders after the banquet | Ghost, zombie, and giant spider |
+| **51 / 125** | `FirstSummons` | Actorless | Mushroom, brute, and giant bat |
+| **52 / 126** | `SecondSummons` | Actorless | Floating eye, snake, and giant beetle |
+| **53 / 127** | `WizardDuel` | Actorless | Malrec |
+| **54 / 128** | `LastDragon` | Actorless | Dragon |
+| **55 / 129** | `ChainsCell` | Actorless, `RESPAWN_NEVER` | Brute and two goblins, cave boards (§2.19) |
+| **56 / 130** | `MoonWagon` | Actorless, `RESPAWN_NEVER` | Two wolves, on the woodland path's board (§2.21) |
+| **57 / 131** | `FordCoil` | Actorless, `RESPAWN_NEVER` | Snake and slime, on the riverbank's board (§2.22) |
+| **58 / 132** | `OrchardHeart` | Actorless, `RESPAWN_NEVER` | Giant spider and two mushrooms, on the grove's board (§2.23) |
+| **59 / 133** | `BellGuard` | Actorless, `RESPAWN_NEVER` | Two skeletons and a zombie, world boards (§2.24) |
+| **60 / 134** | `GardenGhost` | Available once the stone guardian has fallen, like the lowland creatures. Stands still on the old garden path (`ENEMY_WANDER`, zero range) | Ghost and slime, world boards (§7.15) | `RESPAWN_NEVER` |
+| **61 / 135** | `ArmorStand` | Actorless, `RESPAWN_NEVER`. A bout (§6.6) | `ENEMY_GOLEM` ×1, house boards (§2.25) |
+| **62 / 136** | `CorinBench` | Actorless, `RESPAWN_NEVER` | Two goblins, on the store's board (§2.26). Its defeat bit is also set by the riddle |
+| **63 / 137** | `ShipSite` | Actorless, `RESPAWN_NEVER` | Ghost and two skeletons, meadow and riverbank boards (§2.27) |
+| **64 / 138** | `RatHall` | Actorless, `RESPAWN_NEVER` | Three `ENEMY_GIANT_RAT`s, house boards (§2.28). Its defeat bit is `FLAG_FAMILIAR_CLEAR` (`ENEMY_DEFEAT_CAPACITY` is 131) |
+| **65 / 139** | `TollBridgeGuard` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_NEVER` | `ENEMY_MANTICORE`, `ENEMY_FLOATING_EYE`, world boards |
+| **66 / 140** | `VenlorRoadPatrol` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (82, 20) to (91, 20), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_SUMMONED` | `ENEMY_ZOMBIE` ×2, `ENEMY_SKELETON`, world boards |
+| **67 / 141** | `VenlorForkManticores` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_MANTICORE` ×2, `ENEMY_FLOATING_EYE`, world boards |
+| **68 / 142** | `NorthShoreGhosts` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_SUMMONED` | `ENEMY_GHOST` ×2, `ENEMY_ZOMBIE`, world boards |
+| **69 / 143** | `PlateauGate` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_SKELETON` ×2, world boards |
+| **70 / 144** | `PlateauChestGuard` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_SKELETON`, `ENEMY_GIANT_BEETLE`, world boards |
+| **71 / 145** | `PlateauEye` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_FLOATING_EYE`, `ENEMY_GIANT_BAT`, `ENEMY_GIANT_SPIDER`, world boards |
+| **72 / 146** | `NorthMeadowWolves` | `FLAG_TROUBLE_REPORTED`. Fast keen hunter: as `K`, at the speed of the traveler. `RESPAWN_SUMMONED` | `ENEMY_WOLF` ×3, world boards |
+| **73 / 147** | `FarNorthSkeletons` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SKELETON` ×2, `ENEMY_GHOST`, world boards |
+| **74 / 148** | `KeepLawnPatrol` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (100, 35) to (112, 35), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_SUMMONED` | `ENEMY_SKELETON` ×2, `ENEMY_ZOMBIE`, world boards |
+| **75 / 149** | `KeepLawnGargoyle` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_GARGOYLE`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
+| **76 / 150** | `EastLawnGolem` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GOLEM`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT`, world boards |
+| **77 / 151** | `KeepShoreManticores` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_MANTICORE` ×3, world boards |
+| **78 / 152** | `HeadlandRoadGhost` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GHOST`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
+| **79 / 153** | `BridgeheadBats` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GIANT_BAT` ×2, `ENEMY_GIANT_SPIDER`, world boards |
+| **80 / 154** | `EastRoadBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, world boards |
+| **81 / 155** | `ForkSignZombies` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_ZOMBIE` ×2, world boards |
+| **82 / 156** | `LakeChestGuard` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_BRUTE`, world boards |
+| **83 / 157** | `RoadSpiders` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GIANT_SPIDER` ×2, `ENEMY_GIANT_BAT`, world boards |
+| **84 / 158** | `OrchardWolves` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_WOLF` ×2, world boards |
+| **85 / 159** | `EastMeadowMushrooms` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_MUSHROOM`, `ENEMY_SLIME`, world boards |
+| **86 / 160** | `MeadowMarkSkeletons` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, world boards |
+| **87 / 161** | `EastRoadPatrolNorth` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (93, 54) to (93, 64), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_SUMMONED` | `ENEMY_GOBLIN` ×2, `ENEMY_GIANT_BEETLE`, world boards |
+| **88 / 162** | `EastRoadPatrolSouth` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (93, 68) to (93, 78), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, `ENEMY_GIANT_BAT`, world boards |
+| **89 / 163** | `RiverbankSnakes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SNAKE` ×2, `ENEMY_SLIME`, world boards |
+| **90 / 164** | `MidRidgeGoblins` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GOBLIN` ×2, world boards |
+| **91 / 165** | `EastStripBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, world boards |
+| **92 / 166** | `EastStripBeetles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_GIANT_BEETLE` ×2, world boards |
+| **93 / 167** | `SouthRoadWolves` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_WOLF` ×2, world boards |
+| **94 / 168** | `StonehavenNorthBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE`, world boards |
+| **95 / 169** | `RuinNicheGuard` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, world boards |
+| **96 / 170** | `NorthMeadowRats` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_GIANT_RAT` ×2, `ENEMY_GIANT_BAT`, world boards |
+| **97 / 171** | `CaveRoadSlimes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SLIME` ×2, world boards |
+| **98 / 172** | `NorthwestBrute` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GIANT_RAT`, world boards |
+| **99 / 173** | `NorthRidgeSpiders` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GIANT_BAT`, `ENEMY_GIANT_SPIDER`, world boards |
+| **100 / 174** | `NortheastSnakes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SNAKE` ×2, world boards |
+| **101 / 175** | `QuarryTerraceGuard` | `FLAG_STONE_GUARDIAN_DEFEATED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE`, world boards |
+| **102 / 176** | `AbbeyNorthBeetles` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_GIANT_BEETLE`, `ENEMY_GIANT_RAT`, world boards |
+| **103 / 177** | `AbbeyEastGhost` | `FLAG_STONE_GUARDIAN_DEFEATED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GHOST`, `ENEMY_GIANT_BAT`, world boards |
+| **104 / 178** | `SouthRoadWest` | `FLAG_STONE_GUARDIAN_DEFEATED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER`, world boards |
+| **105 / 179** | `SouthCentralBrute` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GOBLIN`, world boards |
+| **106 / 180** | `SouthBankSlimes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SLIME`, `ENEMY_MUSHROOM`, `ENEMY_GIANT_RAT`, world boards |
+| **107 / 181** | `FarSouthwestSnakes` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SNAKE` ×2, `ENEMY_GIANT_BAT`, world boards |
+| **108 / 182** | `AbbeySouthSkeletons` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_GIANT_RAT`, world boards |
+| **109 / 183** | `SouthmostBrute` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_BRUTE`, `ENEMY_GIANT_BEETLE`, world boards |
+| **110 / 184** | `CenterHillSkeletons` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SKELETON`, `ENEMY_ZOMBIE`, world boards |
+| **111 / 185** | `CenterRidgeSpiders` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GIANT_SPIDER` ×2, world boards |
+| **112 / 186** | `WestOfStonehavenWolves` | `FLAG_TROUBLE_REPORTED`. Hunter: notices at 3 tiles, gives up at 5 tiles or a 6-tile leash. `RESPAWN_SUMMONED` | `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER`, world boards |
+| **113 / 187** | `SouthRoadGoblins` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_GOBLIN` ×2, world boards |
+| **114 / 188** | `StonehavenSouthSlimes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SLIME` ×2, `ENEMY_MUSHROOM`, world boards |
+| **115 / 189** | `MidSouthMushrooms` | `FLAG_STONE_GUARDIAN_DEFEATED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_MUSHROOM` ×2, world boards |
+| **116 / 190** | `CastleGateWest` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_SUMMONED` | `ENEMY_SENTINEL`, `ENEMY_GOLEM`, `ENEMY_DIRE_MANTICORE`, `ENEMY_SEER`, world boards |
+| **117 / 191** | `CastleGateEast` | `FLAG_TROUBLE_REPORTED`. Guard: stands still (`ENEMY_WANDER` with zero range). `RESPAWN_SUMMONED` | `ENEMY_SENTINEL` ×2, `ENEMY_WRAITH` ×2, world boards |
+| **118 / 192** | `CourtyardPatrol` | `FLAG_TROUBLE_REPORTED`. Patrol: walks to and fro along its route from (108, 21) to (119, 21), pausing 24 frames at each end and releasing its place when out of sight. `RESPAWN_SUMMONED` | `ENEMY_SENTINEL`, `ENEMY_DREAD_GARGOYLE`, `ENEMY_WRAITH`, `ENEMY_DIRE_MANTICORE`, world boards |
+| **119 / 193** | `CourtyardHunters` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_DREAD_GARGOYLE` ×2, `ENEMY_DIRE_MANTICORE`, `ENEMY_SEER`, world boards |
+| **120 / 194** | `BridgeheadManticores` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_DIRE_MANTICORE` ×3, `ENEMY_SEER`, world boards |
+| **121 / 195** | `BridgeheadGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE` ×2, `ENEMY_MANTICORE`, world boards |
+| **122 / 196** | `EastStripWatch` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SENTINEL`, `ENEMY_GARGOYLE`, `ENEMY_MANTICORE` ×2, world boards |
+| **123 / 197** | `NorthCliffEyes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SEER` ×2, `ENEMY_DREAD_GARGOYLE`, `ENEMY_DIRE_MANTICORE`, world boards |
+| **124 / 198** | `NorthLawnGhosts` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_SUMMONED` | `ENEMY_WRAITH` ×2, `ENEMY_SENTINEL`, `ENEMY_MANTICORE`, world boards |
+| **125 / 199** | `RoadForkGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE`, `ENEMY_SKELETON`, `ENEMY_MANTICORE`, world boards |
+| **126 / 200** | `WestRoadManticores` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_DIRE_MANTICORE` ×2, `ENEMY_MANTICORE`, `ENEMY_SEER`, world boards |
+| **127 / 201** | `RoadsideGhosts` | `FLAG_TROUBLE_REPORTED`. Wanders 32 pixels across and 16 up and down. `RESPAWN_SUMMONED` | `ENEMY_WRAITH` ×2, `ENEMY_GHOST` ×2, world boards |
+| **128 / 202** | `PlateauFootGolems` | `FLAG_TROUBLE_REPORTED`. Keen hunter: notices at 4 tiles, gives up at 7 tiles or a 9-tile leash. `RESPAWN_SUMMONED` | `ENEMY_GOLEM` ×2, `ENEMY_MANTICORE`, `ENEMY_GIANT_BAT`, world boards |
+| **129 / 203** | `SouthBankGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
+| **130 / 204** | `WestBankEyes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SEER` ×2, `ENEMY_WRAITH`, `ENEMY_DIRE_MANTICORE`, world boards |
+| **131 / 205** | `SealChamberRing` | No actor; a chamber slime's touch starts it (§2.16). No defeat flag | `ENEMY_SLIME` ×1, dungeon boards |
+| **132 / 206** | `LoomStool` | Actorless, `RESPAWN_NEVER` | `ENEMY_WOLF` ×2, the meadow's board (§2.29) |
+| **133 / 207** | `RoseBridgeGuard` | `rose_trail_read()`. Wanders 8 pixels on each axis, `RESPAWN_NEVER` | `ENEMY_GARGOYLE`, `ENEMY_SNAKE`, the riverbank's board (§2.29) |
+| **134 / 208** | `HallCreature` | Wanders 8 pixels on each axis, `RESPAWN_NEVER` | `ENEMY_MANTICORE`, `ENEMY_MUSHROOM`, dungeon boards (§2.29) |
+| **135 / 209** | `FairGreenStage` | Actorless, `RESPAWN_NEVER` | `ENEMY_SHOWMAN`, `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER`, the meadow's board (§2.29) |
+| **136 / 210** | `TarnSlimes` | `BERTRAM_TARN_OPEN`. Wanders 8 pixels on each axis, `RESPAWN_NEVER` | `ENEMY_SLIME` ×3, cave boards (§2.30) |
+| **137 / 211** | `TorBrute` | `BERTRAM_TOR_OPEN`. Wanders 8 pixels on each axis, `RESPAWN_NEVER` | `ENEMY_BRUTE`, `ENEMY_GIANT_BAT`, cave boards (§2.30) |
+| **138 / 212** | `CragSpiders` | `BERTRAM_CRAG_OPEN`. Wanders 8 pixels on each axis, `RESPAWN_NEVER` | `ENEMY_GIANT_SPIDER` ×2, `ENEMY_GIANT_BAT`, cave boards (§2.30) |
+| **139 / 213** | `StrandStage` | Actorless, `RESPAWN_NEVER` | `ENEMY_MANTICORE`, `ENEMY_WOLF`, cave boards (§2.30) |
 
 Spawns 65 to 130 are the wilderness (`src/logic/wilderness.h`, appended to the catalog after the
 Familiar's rats, so no earlier identity moves). Each has one map actor, `RESPAWN_SUMMONED`, and a
@@ -4034,6 +4131,49 @@ a board works before `FLAG_ROSE_HOUSE` (§2.29).
   arrangement with the game's own rules, plays the shortest answer to each board with the buttons,
   and checks that nothing answers without the silk rose.
 
+### 7.22 Sir Bertram's marching orders
+
+Four boards in `src/logic/march_board.h` and `march_board.cpp`, one in each cave of §2.30:
+`TarnBoardRegion` (2, 8, 9x9), `TorBoardRegion` (2, 7, 10x9), `CragBoardRegion` (2, 8, 11x8), and
+`StrandBoardRegion` (2, 8, 10x9). None of the caves allows saving.
+
+- **An order.** A facing Sir Bertram sends him the way that Alden faces, until something stops him:
+  rock, a shut gate, Linnet, Alden, or a cell at the way in or the way on, which are kept clear of him.
+  The error tone answers if he cannot take a step. He marches 2 pixels a frame, and Alden stands still
+  until he is at rest (`hold_player`), so nobody runs past a jet in between.
+- **Jets** of steam, or of wind in the Tor, blow from a spout until something solid stops them. They
+  bar Alden's way like a wall, and never harm him: one that starts where he stands stops at him. Sir
+  Bertram is knocked flat for 18 ticks on each cell of a jet that he enters, and marches on. **He stops
+  a jet**, marching or at rest: it ends at the cell that he has last come to, and the cells beyond him
+  are clear.
+- **A valve plate**, in the Tarn, shuts the first jet for the rest of the visit when Alden steps on it.
+- **A plate and its gate**, in the Tor and the Strand. The plate holds the gate up while anyone stands
+  on it, and the gate never comes down on somebody. On both boards the gate stands across the only way
+  on, and its plate is within three columns and one row of it, so that they show together. Alden can
+  reach the plate as soon as he comes in: the gate goes up under his eyes, and shuts behind him when he
+  steps off. Somebody else has to stand there.
+- **Webs**, in the Crag. A web bars Alden and jets. Sir Bertram marching into one tears it for the rest
+  of the visit, and stops in its cell.
+- **Linnet**, on the Strand. She takes orders as he does, and turns to face the way she is sent even if
+  she cannot take a step. A jet that meets her from the side leaves the way that she faces, once, and
+  does so along her march as well. Otherwise she stops it.
+- **The way on.** Standing on a board's goal cell sets its `_OPEN` flag. From then on its jets are off,
+  its gate is up, and its webs are gone, whoever leaves or loads.
+- **The lesson.** The Tarn's first jet fills the only way in, with Sir Bertram beside it, and the valve
+  plate is what he uncovers. He speaks twice in that cave: at the first order, and once he has been
+  knocked flat. No sign explains a rule.
+- **State.** `transient_bits` bytes 0 and 1 hold the two cells, 2 the webs, the valve, and the facings, 3
+  and 4 the march, 5 and 6 the bodies' manual identities, and 7 what has been said. Leaving the cave sets
+  the board out afresh. No saved state besides the `_OPEN` flags.
+- **Bodies.** Both are manual static NPCs whose frame is `NPC_STATIC_ACTOR` plus an actor row, so that
+  they have a facing and a walk.
+- **Difficulty.** The fewest orders that open each board: 8 in the Tarn, 8 in the Tor, 9 in the Crag, and
+  11 on the Strand. From every arrangement that can be reached, the way on or the way out can still be
+  reached, so no board traps anyone.
+- **Tests.** `tests/test_march_board.cpp` compares each layout with its map, searches every arrangement
+  with the game's own rules, plays the shortest answer to each board with the buttons, and checks that
+  nobody passes a board before Sir Bertram comes, and that an open board stays open.
+
 ## 8. Global invariants and design extension checklist
 
 ### 8.1 Logical invariants
@@ -4131,6 +4271,7 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | The Stolen Hour, the bakery and the clockmaker's shop | [`src/quests/stolen_hour.cpp`](../src/quests/stolen_hour.cpp), [`src/quests/stolen_hour.h`](../src/quests/stolen_hour.h), [`src/logic/stolen_hour.h`](../src/logic/stolen_hour.h), [`src/logic/cutscene_hour.cpp`](../src/logic/cutscene_hour.cpp), [`assets/dialog/stolen_hour.md`](../assets/dialog/stolen_hour.md) |
 | The Ghost Ship and the headland | [`src/quests/ghost_ship.cpp`](../src/quests/ghost_ship.cpp), [`src/quests/ghost_ship.h`](../src/quests/ghost_ship.h), [`src/logic/headland.h`](../src/logic/headland.h), [`src/logic/cutscene_ship.cpp`](../src/logic/cutscene_ship.cpp), [`assets/dialog/ghost_ship.md`](../assets/dialog/ghost_ship.md) |
 | The Vanishing Act, its boards, and its two dungeons | [`src/quests/vanishing_act.cpp`](../src/quests/vanishing_act.cpp), [`src/quests/vanishing_act.h`](../src/quests/vanishing_act.h), [`src/logic/vanishing_act.h`](../src/logic/vanishing_act.h), [`src/logic/trade_board.cpp`](../src/logic/trade_board.cpp), [`src/logic/area_old_fold.h`](../src/logic/area_old_fold.h), [`src/logic/area_hall_of_cabinets.h`](../src/logic/area_hall_of_cabinets.h), [`src/logic/cutscene_vanishing.cpp`](../src/logic/cutscene_vanishing.cpp), [`assets/dialog/vanishing_act.md`](../assets/dialog/vanishing_act.md), [`assets/maps/old_fold.tmx`](../assets/maps/old_fold.tmx), [`assets/maps/hall_of_cabinets.tmx`](../assets/maps/hall_of_cabinets.tmx) |
+| The Unbeatable Sir Bertram, his boards, and his four caves | [`src/quests/unbeatable.cpp`](../src/quests/unbeatable.cpp), [`src/quests/unbeatable.h`](../src/quests/unbeatable.h), [`src/logic/unbeatable.h`](../src/logic/unbeatable.h), [`src/logic/march_board.cpp`](../src/logic/march_board.cpp), [`src/logic/area_tarn_cave.h`](../src/logic/area_tarn_cave.h), [`src/logic/area_tor_cave.h`](../src/logic/area_tor_cave.h), [`src/logic/area_crag_cave.h`](../src/logic/area_crag_cave.h), [`src/logic/area_strand_cave.h`](../src/logic/area_strand_cave.h), [`src/logic/cutscene_unbeatable.cpp`](../src/logic/cutscene_unbeatable.cpp), [`assets/dialog/unbeatable.md`](../assets/dialog/unbeatable.md), [`assets/maps/tarn_cave.tmx`](../assets/maps/tarn_cave.tmx), [`assets/maps/tor_cave.tmx`](../assets/maps/tor_cave.tmx), [`assets/maps/crag_cave.tmx`](../assets/maps/crag_cave.tmx), [`assets/maps/strand_cave.tmx`](../assets/maps/strand_cave.tmx) |
 | Stonehaven | [`src/logic/area_village.h`](../src/logic/area_village.h), [`src/logic/area_stonehaven.h`](../src/logic/area_stonehaven.h), [`assets/dialog/signs.md`](../assets/dialog/signs.md), [`assets/dialog/stonehaven.md`](../assets/dialog/stonehaven.md), [`assets/maps/stonehaven_interiors.tmx`](../assets/maps/stonehaven_interiors.tmx), [`assets/maps/stonehaven_fortress.tmx`](../assets/maps/stonehaven_fortress.tmx) |
 | South road, watchtower and companions | [`src/logic/south_road.h`](../src/logic/south_road.h), [`src/game.cpp`](../src/game.cpp) |
 | Debug starts | [`src/logic/debug_start.h`](../src/logic/debug_start.h), [`src/logic/debug_start.cpp`](../src/logic/debug_start.cpp) |

@@ -168,7 +168,7 @@ struct BattleScreen {
     uint8_t banner_width, banner_y;
     uint8_t ticks; // Walk and flash animations take turns using this clock.
     uint8_t offer_cell, offer_choice, offer_rows;
-    uint8_t rising; // One bit per unit that the Scarecrow's Coat is about to stand back up.
+    uint8_t rising; // One bit per unit that the Hero's Coat is about to stand back up.
 };
 
 struct BattleWorkspace {

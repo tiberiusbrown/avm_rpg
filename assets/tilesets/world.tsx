@@ -439,8 +439,8 @@
   <tile id="49">
     <properties>
       <property name="runtime_id" type="int" value="49" />
-      <property name="symbol" type="string" value="ATLAS_31" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="THREAD" />
+      <property name="collision" type="int" value="0" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>

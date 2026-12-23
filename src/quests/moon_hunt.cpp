@@ -47,6 +47,7 @@ RPG_NOINLINE static void keep_the_hall() {
     if(!equipment_owned(ITEM_TRAVELERS_BOOTS))
         offer_boots();
     rose_rumor(NPC_DUNN);
+    bertram_rumor(NPC_DUNN);
 }
 
 // Dunn asks for help, and a yes starts the scene in which the wolves turn on the traveler. A

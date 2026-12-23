@@ -58,6 +58,20 @@ EmptyHandler barn_crate_aside(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler barn_hatch(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler bertram_ballad(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler bertram_basket(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler bertram_beast_plaque(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler bertram_den(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler bertram_plaque(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler bertram_shore(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler bertram_thread(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler black_knight_stand(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler bridge_deck(Tag<POS, STAGE>) { return {}; }
@@ -177,6 +191,8 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler lights_out_cave_plate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler malrec_bars(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler march_board(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler meadow_ash(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -452,6 +468,62 @@ constexpr bool implemented_barn_hatch() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_barn_hatch() {
     barn_hatch(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_bertram_ballad() {
+    return authored_handler<decltype(bertram_ballad(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_bertram_ballad() {
+    bertram_ballad(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_bertram_basket() {
+    return authored_handler<decltype(bertram_basket(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_bertram_basket() {
+    bertram_basket(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_bertram_beast_plaque() {
+    return authored_handler<decltype(bertram_beast_plaque(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_bertram_beast_plaque() {
+    bertram_beast_plaque(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_bertram_den() {
+    return authored_handler<decltype(bertram_den(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_bertram_den() {
+    bertram_den(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_bertram_plaque() {
+    return authored_handler<decltype(bertram_plaque(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_bertram_plaque() {
+    bertram_plaque(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_bertram_shore() {
+    return authored_handler<decltype(bertram_shore(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_bertram_shore() {
+    bertram_shore(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_bertram_thread() {
+    return authored_handler<decltype(bertram_thread(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_bertram_thread() {
+    bertram_thread(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_black_knight_stand() {
@@ -932,6 +1004,14 @@ constexpr bool implemented_malrec_bars() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_malrec_bars() {
     malrec_bars(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_march_board() {
+    return authored_handler<decltype(march_board(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_march_board() {
+    march_board(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_meadow_ash() {
@@ -1721,6 +1801,27 @@ struct Handler {
     void barn_hatch() {
         handler_impl::dispatch_barn_hatch<POS, STAGE>();
     }
+    void bertram_ballad() {
+        handler_impl::dispatch_bertram_ballad<POS, STAGE>();
+    }
+    void bertram_basket() {
+        handler_impl::dispatch_bertram_basket<POS, STAGE>();
+    }
+    void bertram_beast_plaque() {
+        handler_impl::dispatch_bertram_beast_plaque<POS, STAGE>();
+    }
+    void bertram_den() {
+        handler_impl::dispatch_bertram_den<POS, STAGE>();
+    }
+    void bertram_plaque() {
+        handler_impl::dispatch_bertram_plaque<POS, STAGE>();
+    }
+    void bertram_shore() {
+        handler_impl::dispatch_bertram_shore<POS, STAGE>();
+    }
+    void bertram_thread() {
+        handler_impl::dispatch_bertram_thread<POS, STAGE>();
+    }
     void black_knight_stand() {
         handler_impl::dispatch_black_knight_stand<POS, STAGE>();
     }
@@ -1900,6 +2001,9 @@ struct Handler {
     }
     void malrec_bars() {
         handler_impl::dispatch_malrec_bars<POS, STAGE>();
+    }
+    void march_board() {
+        handler_impl::dispatch_march_board<POS, STAGE>();
     }
     void meadow_ash() {
         handler_impl::dispatch_meadow_ash<POS, STAGE>();

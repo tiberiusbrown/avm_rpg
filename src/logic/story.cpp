@@ -194,6 +194,9 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
                game.player_is_in_region(positions::FairGreenRegion))
                 return game.get_flag(FLAG_ROSE_FINALE_CLEAR) ? CUTSCENE_ROSE_AFTER
                                                              : CUTSCENE_ROSE_FINALE;
+            if(game.get_flag(FLAG_BERTRAM_THREAD) && !game.get_flag(FLAG_BERTRAM_LINNET) &&
+               game.player_is_in_region(positions::StrandShoreRegion))
+                return CUTSCENE_BERTRAM_LUNCH;
             game.clear_flag(FLAG_CUTSCENE_PENDING);
             return CUTSCENE_NONE;
         }
@@ -214,7 +217,17 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
             return CUTSCENE_ROSE_ACT;
         case AREA_HALL_OF_CABINETS:
             return CUTSCENE_ROSE_AGNES;
+        case AREA_TARN_CAVE:
+        case AREA_TOR_CAVE:
+        case AREA_CRAG_CAVE:
+            return CUTSCENE_BERTRAM_FALL;
+        case AREA_STRAND_CAVE:
+            return game.get_flag(FLAG_BERTRAM_STRAND_CLEAR) ? CUTSCENE_BERTRAM_STORY
+                                                            : CUTSCENE_BERTRAM_VERSE;
         case AREA_STONEHAVEN_INTERIORS:
+            if(game.player_is_in_region(positions::StonehavenInnRoomsRegion))
+                return game.get_flag(FLAG_BERTRAM_STRAND_CLEAR) ? CUTSCENE_BERTRAM_TRUTH
+                                                                : CUTSCENE_BERTRAM_TALE;
             if(game.player_is_in_region(positions::WeaverRoomsRegion))
                 return CUTSCENE_ROSE_HOUSE;
             if(game.player_is_in_region(positions::ArchiveRoomsRegion))
@@ -330,6 +343,14 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + ROSE_FINALE_SPAWN));
     else if(scene == CUTSCENE_ROSE_AFTER)
         rose_after_played();
+    else if(scene == CUTSCENE_BERTRAM_TALE)
+        bertram_tale_played();
+    else if(scene == CUTSCENE_BERTRAM_LUNCH)
+        game.set_flag(FLAG_BERTRAM_LINNET);
+    else if(scene == CUTSCENE_BERTRAM_VERSE)
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + BERTRAM_STRAND_SPAWN));
+    else if(scene == CUTSCENE_BERTRAM_TRUTH)
+        bertram_truth_played();
     else if(scene == CUTSCENE_FORGING)
         game.set_flag(FLAG_COLD_IRON_FORGED);
 }

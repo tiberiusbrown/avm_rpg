@@ -109,6 +109,21 @@ void rose_finale_won();
 void rose_after_played();
 void rose_agnes_talk();
 void rose_pettifer_talk();
+// The Unbeatable Sir Bertram (quests/unbeatable.h). A person has a word about him, if there is one
+// to say, and Greta one about her guest. The rest are the ballad, the plaques at the three caves,
+// Sir Bertram and Linnet at the inn, his sewing basket, the fights won, and the scenes that end in
+// words.
+void bertram_rumor(NPC_ID id);
+void bertram_greta_talk();
+void bertram_ballad();
+void bertram_plaque(uint8_t site);
+void bertram_talk();
+void bertram_linnet_talk();
+void bertram_basket();
+bool bertram_thread_marker(uint8_t area, TilePos& out);
+void bertram_fight_won();
+void bertram_tale_played();
+void bertram_truth_played();
 // Rolls a boulder one tile away from the traveler, if the gate or the cave's niche has room.
 void story_push_boulder(NPC_ID id);
 // A reward has just been handed over in a conversation: the dialog closes and the waiting quest
@@ -145,6 +160,19 @@ inline bool rose_carried() {
 inline bool rose_trail_read() {
     return game.get_flag(FLAG_ROSE_FIELD_CLEAR) && game.get_flag(FLAG_ROSE_FOLD) &&
            game.get_flag(FLAG_ROSE_RIVER);
+}
+
+// Whether the creatures of one of Sir Bertram's three sites are beaten: the tarn, the tor, or the
+// crag, in the order of their flags.
+inline bool bertram_site_cleared(uint8_t site) {
+    static_assert(FLAG_BERTRAM_TOR_CLEAR == FLAG_BERTRAM_TARN_CLEAR + 2 &&
+                  FLAG_BERTRAM_CRAG_CLEAR == FLAG_BERTRAM_TARN_CLEAR + 4);
+    return game.get_flag((FLAG)(FLAG_BERTRAM_TARN_CLEAR + 2 * site));
+}
+
+// Sir Bertram has his helmet, his shield, and his sword.
+inline bool bertram_gear_found() {
+    return bertram_site_cleared(0) && bertram_site_cleared(1) && bertram_site_cleared(2);
 }
 
 inline bool rose_settled() {

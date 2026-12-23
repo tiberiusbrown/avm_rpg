@@ -5327,15 +5327,15 @@ static void trial_party(EQUIPMENT_SLOT slot, ITEM_ID item) {
 static constexpr ENEMY_ID WEARER = (ENEMY_ID)battle_party_id(0);
 static constexpr ENEMY_ID MATE = (ENEMY_ID)battle_party_id(1);
 
-static void scarecrows_coat() {
-    trial_party(SLOT_ARMOR, ITEM_SCARECROWS_COAT);
-    // A blow that would fell the wearer leaves them standing at SCARECROW_HP, once in a battle.
+static void heros_coat() {
+    trial_party(SLOT_ARMOR, ITEM_HEROS_COAT);
+    // A blow that would fell the wearer leaves them standing at HEROS_COAT_HP, once in a battle.
     auto state = board(BATTLE_ENEMY, {{2, 1, WEARER, BATTLE_PARTY, 1},
                                       {0, 0, MATE, BATTLE_PARTY, 5},
                                       {3, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
-    CHECK(battle_scarecrow_ready(state.units[0]) && !battle_scarecrow_ready(state.units[1]));
+    CHECK(battle_heros_coat_ready(state.units[0]) && !battle_heros_coat_ready(state.units[1]));
     battle_apply(state, act(2, 2, 1));
-    CHECK(state.units[0].hp == SCARECROW_HP && !battle_scarecrow_ready(state.units[0]));
+    CHECK(state.units[0].hp == HEROS_COAT_HP && !battle_heros_coat_ready(state.units[0]));
     CHECK(!state.ended && state.turn == BATTLE_PARTY);
     state.units[0].hp = 1;
     state.turn = BATTLE_ENEMY;
@@ -5349,21 +5349,21 @@ static void scarecrows_coat() {
     BattleAction const blow = battle_enemy_action(lone);
     CHECK(blow.unit_index == 1 && blow.destination == cell(2, 1));
     battle_apply(lone, blow);
-    CHECK(!lone.ended && lone.units[0].hp == SCARECROW_HP);
+    CHECK(!lone.ended && lone.units[0].hp == HEROS_COAT_HP);
 
     // A move's price, a pass, and an enemy that arrives beside the wearer all count as a fall.
     auto moving = board(BATTLE_PARTY, {{2, 1, WEARER, BATTLE_PARTY, 1},
                                        {6, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
     battle_apply(moving, act(0, 2, 2));
-    CHECK(moving.units[0].hp == SCARECROW_HP && moving.units[0].cell == cell(2, 2));
+    CHECK(moving.units[0].hp == HEROS_COAT_HP && moving.units[0].cell == cell(2, 2));
     auto passing = board(BATTLE_PARTY, {{2, 1, WEARER, BATTLE_PARTY, 1},
                                         {6, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
     battle_pass(passing);
-    CHECK(passing.units[0].hp == SCARECROW_HP && !passing.ended);
+    CHECK(passing.units[0].hp == HEROS_COAT_HP && !passing.ended);
     auto engaged = board(BATTLE_ENEMY, {{2, 1, WEARER, BATTLE_PARTY, 1},
                                         {4, 1, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10}});
     battle_apply(engaged, act(1, 3, 1));
-    CHECK(engaged.units[0].hp == SCARECROW_HP && !engaged.ended);
+    CHECK(engaged.units[0].hp == HEROS_COAT_HP && !engaged.ended);
 
     // Without the coat the same blow is the end.
     game.party.members[0].equipment[SLOT_ARMOR] = 0;
@@ -5469,7 +5469,7 @@ static void poachers_cloak() {
 }
 
 int main() {
-    scarecrows_coat();
+    heros_coat();
     showmans_hat();
     showman_trades();
     poachers_cloak();

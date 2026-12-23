@@ -158,6 +158,30 @@ inline constexpr uint8_t OLD_FOLD_CHUNK_COLUMNS = 2;
 inline constexpr uint8_t OLD_FOLD_CHUNK_ROWS = 5;
 extern uint8_t const PROGMEM OLD_FOLD_TILES[];
 extern Area const PROGMEM OLD_FOLD_AREA;
+inline constexpr uint8_t TARN_CAVE_WIDTH = 15;
+inline constexpr uint8_t TARN_CAVE_HEIGHT = 22;
+inline constexpr uint8_t TARN_CAVE_CHUNK_COLUMNS = 2;
+inline constexpr uint8_t TARN_CAVE_CHUNK_ROWS = 6;
+extern uint8_t const PROGMEM TARN_CAVE_TILES[];
+extern Area const PROGMEM TARN_CAVE_AREA;
+inline constexpr uint8_t TOR_CAVE_WIDTH = 14;
+inline constexpr uint8_t TOR_CAVE_HEIGHT = 20;
+inline constexpr uint8_t TOR_CAVE_CHUNK_COLUMNS = 2;
+inline constexpr uint8_t TOR_CAVE_CHUNK_ROWS = 5;
+extern uint8_t const PROGMEM TOR_CAVE_TILES[];
+extern Area const PROGMEM TOR_CAVE_AREA;
+inline constexpr uint8_t CRAG_CAVE_WIDTH = 15;
+inline constexpr uint8_t CRAG_CAVE_HEIGHT = 20;
+inline constexpr uint8_t CRAG_CAVE_CHUNK_COLUMNS = 2;
+inline constexpr uint8_t CRAG_CAVE_CHUNK_ROWS = 5;
+extern uint8_t const PROGMEM CRAG_CAVE_TILES[];
+extern Area const PROGMEM CRAG_CAVE_AREA;
+inline constexpr uint8_t STRAND_CAVE_WIDTH = 17;
+inline constexpr uint8_t STRAND_CAVE_HEIGHT = 22;
+inline constexpr uint8_t STRAND_CAVE_CHUNK_COLUMNS = 3;
+inline constexpr uint8_t STRAND_CAVE_CHUNK_ROWS = 6;
+extern uint8_t const PROGMEM STRAND_CAVE_TILES[];
+extern Area const PROGMEM STRAND_CAVE_AREA;
 inline constexpr uint8_t WORLD_MAP_SCALE = 2;
 inline constexpr uint8_t WORLD_MAP_TILE_SIZE = 16;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
@@ -187,4 +211,8 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {23, 16, 12, 2, 3},
     {24, 33, 24, 5, 6},
     {25, 11, 19, 2, 5},
+    {26, 15, 22, 2, 6},
+    {27, 14, 20, 2, 5},
+    {28, 15, 20, 2, 5},
+    {29, 17, 22, 3, 6},
 };

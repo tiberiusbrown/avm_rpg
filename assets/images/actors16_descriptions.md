@@ -1,6 +1,6 @@
 # actors16 people: physical descriptions
 
-Rows 0-15, 32-37, 41-43, 46, and 47 of `actors16.png` are the people. This file describes each row so that
+Rows 0-15, 32-37, 41-43, and 46-51 of `actors16.png` are the people. This file describes each row so that
 per-NPC face portraits (`dialog_show(NPC_ID, ...)`) can match the sprite in
 sex, hair colour and style, and head covering. Rows 16-31, 44 (manticore), and 45
 (gargoyle) are creatures and are not covered here, except row 31, the hooded figure,
@@ -88,6 +88,10 @@ south-facing idle frame (column 6).
 | 43 | female | dark brown, long, ruffled, below the helmet | plain white helmet over a dark brow line | long hair and a dress, as on row 32 | Maud (`NPC_MAUD`) |
 | 46 | male | white, short, below the hat | tall white top hat with a wide brim | none | Pettifer (`NPC_PETTIFER`) in cutscenes and in battle |
 | 47 | female | long, below the hat | the same top hat | none | Rosalind, in the cutscene of the old act |
+| 48 | male | none, below the helmet of hair | none | none, a very big nose | Sir Bertram (`NPC_BERTRAM`), in his seamed coat |
+| 49 | male | as row 48 | none | as row 48 | Sir Bertram in his shirt, after the Beast |
+| 50 | female | short, tied back | none | none, the same nose | Linnet (`NPC_LINNET`) |
+| 51 | female | hidden | gray hood | none, the same nose | Linnet in cutscenes, before anyone knows her |
 
 ## Rows
 
@@ -404,3 +408,20 @@ and does not speak.
 - **Head covering:** the top hat of row 46.
 - **Clothing:** row 15's dress, because she is Agnes, thirty years younger.
 - **Basis:** row 15 with the hat of row 46.
+
+### Rows 48 and 49: Sir Bertram
+
+Used by Sir Bertram (`NPC_BERTRAM`), on the boards and at the inn.
+
+- **Sex:** male.
+- **Nose:** the largest in the game. It sticks out past the face in profile.
+- **Clothing:** on row 48, a coat with seams all over it, and four long ones across the back. On row 49,
+  a plain shirt.
+
+### Rows 50 and 51: Linnet
+
+Used by Linnet (`NPC_LINNET`), Sir Bertram's sister.
+
+- **Sex:** female.
+- **Nose:** her brother's.
+- **Head covering:** none on row 50. On row 51, a gray hood that hides the hair and shades the face.

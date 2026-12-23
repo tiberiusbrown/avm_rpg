@@ -221,6 +221,18 @@ After that she sent him from one wrong place to the next, so that somebody could
 The town has its weaver back and knows her other name. Pettifer is in the cell under the Keep, with
 the spectacles that he was too vain to wear, and Alden has the hat.
 
+Sir Bertram has fought every monster in the land, by his own account, and not one of them has beaten
+him. None of them has been beaten either. His coat turns aside one blow that would have finished him,
+and then it tears, and until somebody mends it, it is only a coat. His sister Linnet mends it. She has
+followed him for years in a gray hood, with a needle and red thread, and has never told him, because he
+is so proud of being brave. He does not lie. He wakes unhurt, the monster is gone, and he recalls
+nothing in between, so he believes that he won, until she tells him in the Beast's den. He takes the gray figure at the edge of every battle for his nemesis.
+
+Three plaques mark his victories, at the Tarn southwest of the watchtower, at the Tor on the riverbank, and
+at the Crag northwest of the abbey, and what he slew lives a few steps behind each. The fourth is in a
+cave on the Strand, southwest of the headland, where he stood up without the coat. He tells that one
+the way it happened. Somebody has corrected the others in chalk.
+
 ## The marks
 
 Where creatures have appeared from nowhere, a mark is burned into the ground: rings, a pointed
@@ -289,6 +301,8 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Maud | The newest guard of the gatehouse, who shows a traveler a shield that a challenger split in two and, once the armor is answered, thanks them with the guard's crest and offers to come along. |
 | Agnes | The weaver of Stonehaven, who has kept to her loom for twenty-nine years and sends her cloth all over the country. Every piece carries a rose. She was Rosalind, the assistant in Pettifer's act, who quit by doing the trick once more and walking away. She is dry, patient, and unimpressed. |
 | Pettifer | A showman whose hat trades its wearer, and anyone he holds, with a creature or a thing somewhere else. Stonehaven drove him out thirty years ago for the murder of an assistant who had only left him. He took the weaver to make her say where Rosalind was, too vain to wear the spectacles that would have told him. He is in the cell under the Keep. |
+| Sir Bertram | A knight who has survived every fight that he was ever in, and honestly believes that he won them. Loud, courteous, and always first through the door. Once his sister has been found out, he tells the stories as they were, and is learning to sew. |
+| Linnet | Sir Bertram's sister, with the same nose. She has followed him for years, sewn up his coat, and put his sword back in his hand. Brisk and unsentimental, and never without a sandwich for him. |
 | Greta | Keeps Stonehaven's inn. Asks a traveler to wipe their boots, and keeps the fire lit whether or not they stay. |
 | Edda | The archivist of Stonehaven, quiet and exact, who keeps the damaged Register of Wards in the Archive. She needs to see exactly how the marks were drawn, so she gives Alden paper and charcoal to copy four of them. Laid against her register, the copies show the same ring broken at the same stroke in each, in a scribe's hand. She sends Alden to the abbey library. |
 | Ulf | The smith of Stonehaven, curt and sparing, who works a forge in his fireplace behind a counter. His iron comes out soft against what crawls up out of the ground, and he asks Alden for cold iron ore, which comes from deep seams that never saw the sun and which the miners of the old quarry set aside. He forges Alden a fang of it, and holds that it is better with someone heading into trouble than hanging on his wall. |

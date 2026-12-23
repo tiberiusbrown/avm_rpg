@@ -27,7 +27,7 @@ assert set(by_symbol) == {
     "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE", "BARN", "BARN_CELLAR", "SOUTHERN_MINE",
     "SUNKEN_HALL", "ABBEY_INTERIORS", "STONEHAVEN_INTERIORS", "STONEHAVEN_FORTRESS", "MALREC_CELLAR",
     "ARCHIVE_VAULT", "UNDERCROFT", "HOLLOW_MOUNTAIN", "SEAL_CHAMBER", "VENLOR", "MIRROR_ROOM",
-    "HALL_OF_CABINETS", "OLD_FOLD"}
+    "HALL_OF_CABINETS", "OLD_FOLD", "TARN_CAVE", "TOR_CAVE", "CRAG_CAVE", "STRAND_CAVE"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -384,7 +384,7 @@ for index, name, mask in (
 ):
     assert tiles[index]["symbol"] == name and tiles[index]["collision"] == mask, name
     assert not tiles[index]["portal"]
-assert sum(not t["symbol"].startswith("ATLAS_") for index, t in tiles.items() if index != 255) == 178
+assert sum(not t["symbol"].startswith("ATLAS_") for index, t in tiles.items() if index != 255) == 179
 # Unnamed cells are solid, except the shaped roof pieces.
 SHAPED_UNNAMED = {0x81: 0xC600, 0x90: 0xF660, 0x92: 0xCF0C}
 for index, tile in tiles.items():
@@ -621,7 +621,8 @@ assert {o["handler"] for o in m.objects if o["handler"]} == {
     "moon_pennant", "moon_road", "moon_road_north",
     "nessa_call", "open_chest", "show_message", "take_find",
     "take_passage", "rose_hall_door", "rose_board", "rose_bridge_figure", "rose_field", "rose_fold_door",
-    "rose_green", "rose_river_note", "rose_stool", "weaver_door"} | {
+    "rose_green", "rose_river_note", "rose_stool", "weaver_door",
+    "bertram_plaque", "bertram_shore", "bertram_thread"} | {
     f"decor_{name}" for name in RAIL_DECOR} | {
     f"{kind}_{quarter}" for kind in ("decor_scorch", "mine_mark") for quarter in QUARTERS}
 # The cells that a handler lays an overlay decoration on, by handler.
@@ -635,7 +636,7 @@ for o in m.objects:
 # A decoration lies on open ground, and plays as that ground does.
 assert all(tiles[at(*cell)]["collision"] == 0 for cell in decor)
 assert {o["handler"] for o in interiors.objects if o["handler"]} == {
-    "alden_bed", "rat_table", "rat_hall", "rat_wreck",
+    "alden_bed", "bertram_ballad", "rat_table", "rat_hall", "rat_wreck",
     "abandoned_house_mirror", "inn_bed", "inn_counter", "inn_mending_box", "inn_taken_bed",
     "leave_house", "open_chest", "shop_counter", "take_find", "take_passage"}
 # The stone guardian lies across the road south as fallen rock. Its header lists the ground that
@@ -1615,7 +1616,7 @@ def check_rugs(area):
 # from the front, and the edge pieces around a room.
 WALL_ROWS = {
     "house": set(range(0x10, 0x1C)) | set(range(0x20, 0x30)) | set(range(0x30, 0x3B)) | {0x3E, 0x81},
-    "cave": set(range(0x10, 0x20)),
+    "cave": set(range(0x10, 0x20)) - {0x1C},
     "dungeon": (set(range(0x10, 0x24)) | set(range(0x40, 0x4A)) | {0x7B, 0x7E}) - {0x1C, 0x44},
 }
 EDGE_CELLS = set(range(0x01, 0x0E))
@@ -1754,7 +1755,7 @@ INTERIOR_TILESETS = {
         },
     },
     "cave": {
-        "named": 118,
+        "named": 127,
         "walkable": {
             "BONES", "BRIDGE_HORIZONTAL", "BRIDGE_VERTICAL", "EDGE_TOP_EXIT", "FLOOR_A",
             "FLOOR_B", "FLOOR_C", "FLOOR_MOSS", "GATE_FRONT_OPEN",

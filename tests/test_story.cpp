@@ -298,9 +298,11 @@ static CUTSCENE play_due_scene() {
     return scene;
 }
 
-// Agnes is home, and her quest told to its end, so that nobody speaks of her.
-static void weaver_home() {
-    for(uint16_t flag = FLAG_ROSE_STARTED; flag <= FLAG_ROSE_REPORTED; ++flag)
+// The Vanishing Act and The Unbeatable Sir Bertram are told to their ends, so that nobody has a
+// rumor of either for the traveler.
+static void rumors_over() {
+    static_assert(FLAG_BERTRAM_STARTED == FLAG_ROSE_REPORTED + 1);
+    for(uint16_t flag = FLAG_ROSE_STARTED; flag <= FLAG_BERTRAM_REPORTED; ++flag)
         game.set_flag((FLAG)flag);
 }
 
@@ -691,7 +693,7 @@ static void settled_game() {
     game.set_flag(FLAG_INTRO_SHOWN);
     game.set_flag(FLAG_HOME_STARTED);
     game.set_flag(FLAG_MENU_JOURNAL);
-    weaver_home();
+    rumors_over();
 }
 
 // The player's marker takes the tracked quest's place on the map and on the exploration arrow,
@@ -4037,7 +4039,8 @@ static void veteran_party_starts() {
          DEBUG_START_FORD_OFFER, DEBUG_START_BRIAR_OFFER, DEBUG_START_BELL_OFFER,
          DEBUG_START_CHAINS_OFFER, DEBUG_START_ISOLDE_OFFER, DEBUG_START_FALLEN_EDDA,
          DEBUG_START_KNIGHT_OFFER, DEBUG_START_HOUR_BAKERY, DEBUG_START_SHIP_OFFER,
-         DEBUG_START_ROSE_DOOR, DEBUG_START_ROSE_GREEN}) {
+         DEBUG_START_ROSE_DOOR, DEBUG_START_ROSE_GREEN, DEBUG_START_BERTRAM_INN,
+         DEBUG_START_BERTRAM_BEAST}) {
         game_new();
         debug_start(point);
         CHECK(game.party.count == 2 && save_valid() && companion_records_valid());
@@ -4186,7 +4189,7 @@ static void item_trial_starts() {
     };
 
     Trial const TRIALS[] = {
-        {DEBUG_START_SCARECROWS_COAT, SLOT_ARMOR, ITEM_SCARECROWS_COAT},
+        {DEBUG_START_HEROS_COAT, SLOT_ARMOR, ITEM_HEROS_COAT},
         {DEBUG_START_SHOWMANS_HAT, SLOT_RELIC, ITEM_SHOWMANS_HAT},
         {DEBUG_START_POACHERS_CLOAK, SLOT_ARMOR, ITEM_POACHERS_CLOAK},
     };
@@ -4200,7 +4203,7 @@ static void item_trial_starts() {
               player_terrain_clear(game.player.x, game.player.y));
         PartyMember const& alden = game.party.members[0];
         CHECK(equipment_get(alden, trial.slot) == trial.item && equipment_wearer(trial.item) == 0);
-        CHECK(alden.hp == (trial.point == DEBUG_START_SCARECROWS_COAT ? 2 : party_max_hp(alden)));
+        CHECK(alden.hp == (trial.point == DEBUG_START_HEROS_COAT ? 2 : party_max_hp(alden)));
 
         CHECK(encounter_pending() && !story_stub_battles());
         unsigned const logged = story_stub_count();
@@ -4225,7 +4228,7 @@ static void begin_after_the_giant(DEBUG_START_POINT point, uint8_t area) {
     story_stub_reset(BATTLE_VICTORY);
     game_new();
     debug_start(point);
-    weaver_home();
+    rumors_over();
     quest_restore();
     update_visible_world(0, false);
     frame();
@@ -4234,20 +4237,22 @@ static void begin_after_the_giant(DEBUG_START_POINT point, uint8_t area) {
     line_count = 0;
 }
 
-// A start of The Vanishing Act, in its place and with a save that holds.
-static void begin_rose(DEBUG_START_POINT point, uint8_t area) {
+// A start of a long quest, in its place and with a save that holds. Where nobody can save, the
+// boards of §7.22 keep bodies in the pool that no save would accept.
+static void begin_start(DEBUG_START_POINT point, uint8_t area) {
     story_stub_reset(BATTLE_VICTORY);
     game_new();
     debug_start(point);
     update_visible_world(0, false);
     frame();
-    CHECK(save_valid() && game.area == area && player_terrain_clear(game.player.x, game.player.y));
+    CHECK((save_valid() || !scene_allows_saving()) && game.area == area &&
+          player_terrain_clear(game.player.x, game.player.y));
     CHECK(story_cutscene_due() == CUTSCENE_NONE && !encounter_pending());
     line_count = 0;
 }
 
 // Plays the fight that a scene leads to, and checks which it is.
-static void rose_fight(BattleEncounter const* encounter) {
+static void scene_fight(BattleEncounter const* encounter) {
     unsigned const fought = story_stub_battles(), logged = story_stub_count();
     CHECK(encounter_pending());
     update_visible_world(0, false);
@@ -4320,7 +4325,7 @@ static void vanishing_act() {
         {NPC_PIERS, words::piers}, {NPC_HOODED_FIGURE, words::malrec},
     };
     for(Rumor const& rumor : RUMORS) {
-        begin_rose(DEBUG_START_ROSE_DOOR, AREA_OUTDOOR);
+        begin_start(DEBUG_START_ROSE_DOOR, AREA_OUTDOOR);
         CHECK(quest_status(QUEST_VANISHING_ACT) == QUEST_NOT_STARTED);
         rose_rumor(rumor.id);
         CHECK(spoke(rumor.beat));
@@ -4335,14 +4340,14 @@ static void vanishing_act() {
         CHECK(!line_count);
     }
     // So do the notice at Town Hall and the things that Pettifer's trades have left about.
-    begin_rose(DEBUG_START_ROSE_DOOR, AREA_OUTDOOR);
+    begin_start(DEBUG_START_ROSE_DOOR, AREA_OUTDOOR);
     rose_rumor(NPC_NONE);
     CHECK(said(0, NPC_NONE, words::notice()) && game.get_flag(FLAG_ROSE_STARTED));
-    begin_rose(DEBUG_START_ROSE_DOOR, AREA_OUTDOOR);
+    begin_start(DEBUG_START_ROSE_DOOR, AREA_OUTDOOR);
     look_at(LoomStool);
     CHECK(said(0, NPC_NONE, words::stool()) && game.get_flag(FLAG_ROSE_STARTED));
     CHECK(cached_tile(LoomStool) == TILE_LOOM_STOOL);
-    begin_rose(DEBUG_START_ROSE_DOOR, AREA_OUTDOOR);
+    begin_start(DEBUG_START_ROSE_DOOR, AREA_OUTDOOR);
     look_at(RoseBridgeFigure);
     CHECK(said(0, NPC_NONE, words::bridge_figure_quiet()) && game.get_flag(FLAG_ROSE_STARTED));
 
@@ -4358,7 +4363,7 @@ static void vanishing_act() {
 
     // The door, with nobody asked first: broken in, it starts the quest and the scene inside, and
     // the traveler comes away with the silk rose.
-    begin_rose(DEBUG_START_ROSE_DOOR, AREA_OUTDOOR);
+    begin_start(DEBUG_START_ROSE_DOOR, AREA_OUTDOOR);
     game_update(0, BTN_A);
     take_notices();
     CHECK(spoke(words::door) && game.area == AREA_STONEHAVEN_INTERIORS);
@@ -4376,13 +4381,13 @@ static void vanishing_act() {
     CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == LoomStool);
 
     // The field: the scene, the wolves, and the bell.
-    begin_rose(DEBUG_START_ROSE_FIELD, AREA_OUTDOOR);
+    begin_start(DEBUG_START_ROSE_FIELD, AREA_OUTDOOR);
     CHECK(!strcmp(quest_objective(QUEST_VANISHING_ACT), words::objective_field()));
     for(unsigned i = 0; i < 16 * TILE && !game.get_flag(FLAG_CUTSCENE_PENDING); ++i)
         game_update(BTN_RIGHT);
     CHECK(play_due_scene() == CUTSCENE_ROSE_FIELD);
     line_count = 0;
-    rose_fight(&BATTLE_ROSE_FIELD);
+    scene_fight(&BATTLE_ROSE_FIELD);
     CHECK(!line_count && game.get_flag(FLAG_ROSE_FIELD_CLEAR) && save_valid());
     quiet_frames(5);
     CHECK(story_cutscene_due() == CUTSCENE_NONE && !line_count);
@@ -4409,8 +4414,8 @@ static void vanishing_act() {
 
     // The islets come after it or before it, and the guard by the bridge after both.
     for(bool fold_first : {true, false}) {
-        begin_rose(fold_first ? DEBUG_START_ROSE_RIVER : DEBUG_START_OLD_FOLD,
-                   fold_first ? AREA_OUTDOOR : AREA_OLD_FOLD);
+        begin_start(fold_first ? DEBUG_START_ROSE_RIVER : DEBUG_START_OLD_FOLD,
+                    fold_first ? AREA_OUTDOOR : AREA_OLD_FOLD);
         CHECK(game.get_flag(FLAG_ROSE_FOLD) == fold_first);
         press_from(beside(RiverNote, -1, 0), EAST);
         CHECK(said(0, NPC_NONE, words::river_note()) && line_count == 1);
@@ -4419,13 +4424,13 @@ static void vanishing_act() {
         CHECK(quest_map_marker(AREA_OUTDOOR, marker) &&
               marker == (fold_first ? RoseBridgeGuard : OldFoldEntrance));
     }
-    begin_rose(DEBUG_START_ROSE_BRIDGE, AREA_OUTDOOR);
+    begin_start(DEBUG_START_ROSE_BRIDGE, AREA_OUTDOOR);
     look_at(RoseBridgeFigure);
     CHECK(line_count == 1 && said(0, NPC_NONE, words::bridge_figure()));
     CHECK(npc_find(enemy_id(ROSE_BRIDGE_SPAWN)));
     line_count = 0;
     encounter_contact(enemy_id(ROSE_BRIDGE_SPAWN));
-    rose_fight(&BATTLE_ROSE_BRIDGE);
+    scene_fight(&BATTLE_ROSE_BRIDGE);
     CHECK(line_count == 1 && said(0, NPC_NONE, words::brass_rose()) &&
           game.get_flag(FLAG_ROSE_BRIDGE_CLEAR) && save_valid());
     CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == HallOfCabinetsEntrance);
@@ -4442,7 +4447,7 @@ static void vanishing_act() {
     frame();
     CHECK(cached_tile(HallPortcullis) != DUNGEON_TILE_ARCHWAY);
     encounter_contact(enemy_id(ROSE_HALL_SPAWN));
-    rose_fight(&BATTLE_ROSE_HALL);
+    scene_fight(&BATTLE_ROSE_HALL);
     stand(beside(HallCreature, -2, 0));
     frame();
     CHECK(game.get_flag(FLAG_ROSE_HALL_CLEAR) &&
@@ -4465,13 +4470,13 @@ static void vanishing_act() {
     CHECK(game.area == AREA_OUTDOOR && !line_count);
 
     // The green: the scene, the showman's fight, and what follows it at once. The hat is Alden's.
-    begin_rose(DEBUG_START_ROSE_GREEN, AREA_OUTDOOR);
+    begin_start(DEBUG_START_ROSE_GREEN, AREA_OUTDOOR);
     CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == FairGreenStage);
     game.clear_flag(equipment_flag(ITEM_SHOWMANS_HAT));
     stand(beside(FairGreenStage, 0, 1), NORTH);
     frame();
     CHECK(play_due_scene() == CUTSCENE_ROSE_FINALE);
-    rose_fight(&BATTLE_ROSE_FINALE);
+    scene_fight(&BATTLE_ROSE_FINALE);
     CHECK(game.get_flag(FLAG_ROSE_FINALE_CLEAR) && story_cutscene_due() == CUTSCENE_ROSE_AFTER);
     // A traveler who loads between the two sees the end when they come back to the green.
     game.clear_flag(FLAG_CUTSCENE_PENDING);
@@ -4501,6 +4506,243 @@ static void vanishing_act() {
     CHECK(!line_count);
     look_at(PettiferBars);
     CHECK(line_count && npc_find(NPC_PETTIFER));
+}
+
+// A quest that points at a spot indoors points at the way there from outdoors as well, whatever
+// point of the story each start sets out.
+static void markers_lead_indoors() {
+    for(unsigned i = 1; i <= DEBUG_START_POACHERS_CLOAK; ++i) {
+        story_stub_reset(BATTLE_VICTORY);
+        game_new();
+        debug_start((DEBUG_START_POINT)i);
+        for(unsigned id = 1; id < QUEST_ID_LIMIT; ++id) {
+            TilePos out;
+            if(quest_status((QUEST_ID)id) != QUEST_ACTIVE ||
+               quest_marker((QUEST_ID)id, AREA_OUTDOOR, out))
+                continue;
+            for(unsigned area = 1; area <= NUM_AREAS; ++area)
+                if(quest_marker((QUEST_ID)id, (uint8_t)area, out)) {
+                    fprintf(stderr, "start %u quest %u area %u (%u, %u)\n", i, id, area, out.x,
+                            out.y);
+                    CHECK(!"a marker indoors has none outdoors");
+                }
+        }
+    }
+}
+
+// The Unbeatable Sir Bertram: many ways to hear of him, three sites in any order, a thread to the
+// fourth, and the same story told again at the end.
+static void unbeatable() {
+    using namespace positions;
+    namespace words = dialog::unbeatable;
+    static_assert(enemy_defeated_flag_at(BERTRAM_TARN_SPAWN) == FLAG_BERTRAM_TARN_CLEAR &&
+                  enemy_defeated_flag_at(BERTRAM_TOR_SPAWN) == FLAG_BERTRAM_TOR_CLEAR &&
+                  enemy_defeated_flag_at(BERTRAM_CRAG_SPAWN) == FLAG_BERTRAM_CRAG_CLEAR &&
+                  enemy_defeated_flag_at(BERTRAM_STRAND_SPAWN) == FLAG_BERTRAM_STRAND_CLEAR);
+    TilePos marker{};
+
+    // Each way to hear of him leads to the inn. Bram keeps it until he lets the traveler go.
+    story_stub_reset(BATTLE_VICTORY);
+    game_new();
+    line_count = 0;
+    bertram_rumor(NPC_BRAM);
+    CHECK(!line_count && quest_status(QUEST_UNBEATABLE) == QUEST_NOT_STARTED);
+
+    struct Rumor {
+        NPC_ID id;
+        void (*beat)();
+    };
+
+    static constexpr Rumor RUMORS[] = {
+        {NPC_LINUS, words::linus}, {NPC_BRAM, words::bram}, {NPC_DUNN, words::dunn}};
+    for(Rumor const& rumor : RUMORS) {
+        begin_start(DEBUG_START_BERTRAM_INN, AREA_STONEHAVEN_INTERIORS);
+        line_count = 0;
+        bertram_rumor(rumor.id);
+        CHECK(spoke(rumor.beat));
+        take_notices();
+        CHECK(last_started == QUEST_UNBEATABLE && save_valid());
+        CHECK(quest_map_marker(AREA_STONEHAVEN_INTERIORS, marker) && marker == BertramTable);
+        CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == StonehavenInnDoor);
+        line_count = 0;
+        bertram_rumor(rumor.id);
+        CHECK(!line_count);
+    }
+    for(TilePos ballad : {TilePos{StonehavenBallad}, TilePos{VillageBallad}}) {
+        begin_start(DEBUG_START_BERTRAM_INN, AREA_STONEHAVEN_INTERIORS);
+        look_at(ballad);
+        CHECK(line_count == 5 && said(0, NPC_NONE, words::ballad_title()) &&
+              said(4, NPC_NONE, words::ballad_torn()));
+        take_notices();
+        CHECK(last_started == QUEST_UNBEATABLE);
+    }
+
+    struct Plaque {
+        TilePos at, entrance;
+        char const* before;
+        char const* after;
+        uint8_t area;
+    };
+
+    Plaque const PLAQUES[] = {
+        {TarnPlaque, TarnCaveEntrance, words::plaque_tarn(), words::plaque_tarn_after(),
+         AREA_TARN_CAVE},
+        {TorPlaque, TorCaveEntrance, words::plaque_tor(), words::plaque_tor_after(), AREA_TOR_CAVE},
+        {CragPlaque, CragCaveEntrance, words::plaque_crag(), words::plaque_crag_after(),
+         AREA_CRAG_CAVE},
+    };
+    for(Plaque const& plaque : PLAQUES) {
+        begin_start(DEBUG_START_BERTRAM_INN, AREA_STONEHAVEN_INTERIORS);
+        // The cave stands open with nobody asked, and nobody is in it.
+        stand(beside(plaque.entrance, 0, 1), NORTH);
+        for(unsigned i = 0; i < 4 * TILE && game.area == AREA_OUTDOOR; ++i)
+            game_update(BTN_UP);
+        CHECK(game.area == plaque.area && !scene_allows_saving());
+        CHECK(quest_status(QUEST_UNBEATABLE) == QUEST_NOT_STARTED);
+        look_at(plaque.at);
+        CHECK(line_count == 1 && said(0, NPC_NONE, plaque.before));
+        take_notices();
+        CHECK(last_started == QUEST_UNBEATABLE);
+        for(uint16_t flag = FLAG_BERTRAM_STARTED; flag <= FLAG_BERTRAM_REPORTED; ++flag)
+            game.set_flag((FLAG)flag);
+        look_at(plaque.at);
+        CHECK(line_count == 1 && said(0, NPC_NONE, plaque.after));
+    }
+
+    // At the inn, with nobody asked first: his story, and then he is gone.
+    begin_start(DEBUG_START_BERTRAM_INN, AREA_STONEHAVEN_INTERIORS);
+    CHECK(at_site(NPC_BERTRAM, BertramTable) && !npc_find(NPC_LINNET));
+    talk(NPC_BERTRAM);
+    CHECK(play_due_scene() == CUTSCENE_BERTRAM_TALE);
+    take_notices();
+    CHECK(last_started == QUEST_UNBEATABLE && game.get_flag(FLAG_BERTRAM_HIRED) && save_valid());
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
+    // The scene leaves the traveler below the counter, where the table is out of sight.
+    stand(beside(BertramTable, -6, 2), NORTH);
+    quiet_frames(5);
+    CHECK(!npc_find(NPC_BERTRAM));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == TarnCaveEntrance);
+    look_at(BertramBasket);
+    CHECK(!line_count && cached_tile(BertramBasket) == HOUSE_TILE_STOOL);
+
+    // The three sites in an order of the traveler's own: a fight, its scene, and the way back.
+    struct Site {
+        DEBUG_START_POINT start;
+        TilePos creatures, way_on;
+        FLAG open, clear;
+        uint8_t spawn;
+        BattleEncounter const* battle;
+    };
+
+    static constexpr Site SITES[] = {
+        {DEBUG_START_BERTRAM_CRAG, CragSpiders, CragBoardRegion.tile_at(7, 0),
+         FLAG_BERTRAM_CRAG_OPEN, FLAG_BERTRAM_CRAG_CLEAR, BERTRAM_CRAG_SPAWN, &BATTLE_BERTRAM_CRAG},
+        {DEBUG_START_BERTRAM_TARN, TarnSlimes, TarnBoardRegion.tile_at(3, 0),
+         FLAG_BERTRAM_TARN_OPEN, FLAG_BERTRAM_TARN_CLEAR, BERTRAM_TARN_SPAWN, &BATTLE_BERTRAM_TARN},
+        {DEBUG_START_BERTRAM_TOR, TorBrute, TorBoardRegion.tile_at(5, 0), FLAG_BERTRAM_TOR_OPEN,
+         FLAG_BERTRAM_TOR_CLEAR, BERTRAM_TOR_SPAWN, &BATTLE_BERTRAM_TOR},
+    };
+    for(Site const& site : SITES) {
+        CHECK(!bertram_gear_found());
+        stand(beside(site.creatures, 0, 1), NORTH);
+        frame();
+        CHECK(!npc_find(enemy_id(site.spawn)));
+        // They are there before the traveler comes up from the board far enough to see them.
+        stand(site.way_on, NORTH);
+        game.set_flag(site.open);
+        for(unsigned i = 0; i < 2 * TILE && !npc_find(enemy_id(site.spawn)); ++i)
+            game_update(BTN_UP);
+        CHECK(npc_find(enemy_id(site.spawn)));
+        encounter_contact(enemy_id(site.spawn));
+        scene_fight(site.battle);
+        CHECK(game.get_flag(site.clear) && play_due_scene() == CUTSCENE_BERTRAM_FALL);
+        CHECK(save_valid() && story_cutscene_due() == CUTSCENE_NONE);
+        CHECK(!strcmp(quest_objective(QUEST_UNBEATABLE),
+                      !game.get_flag(FLAG_BERTRAM_TARN_CLEAR)  ? words::objective_tarn()
+                      : !game.get_flag(FLAG_BERTRAM_TOR_CLEAR) ? words::objective_tor()
+                                                               : words::objective_room()));
+    }
+
+    // His room, with a basket in it and nobody else. Greta knows which room.
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == StonehavenInnDoor);
+    line_count = 0;
+    bertram_greta_talk();
+    CHECK(spoke(words::greta_waiting));
+    stand(beside(BertramTable, 0, 1), NORTH);
+    frame();
+    CHECK(!npc_find(NPC_BERTRAM));
+    look_at(BertramBasket);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::basket()) &&
+          cached_tile(BertramBasket) == HOUSE_TILE_WOOL_BASKET);
+    CHECK(game.get_flag(FLAG_BERTRAM_THREAD) && save_valid());
+
+    // The marker runs along the thread, piece by piece, and every piece comes into view soon after
+    // the one before it.
+    static constexpr TilePos THREAD[] = {
+        ThreadInn,       ThreadWestStreet, ThreadWestCorner,  ThreadCastleCorner, ThreadCastleWall,
+        ThreadVeteran,   ThreadHesper,     ThreadNorthStreet, ThreadChandler,     ThreadGate,
+        ThreadFence,     ThreadMeadow,     ThreadOrchard,     ThreadSouthRoad,    ThreadLake,
+        ThreadBridge,    ThreadNorthBank,  ThreadRidge,       ThreadRoad,         ThreadBend,
+        ThreadRiverside, ThreadCoast,      ThreadShore,       StrandCaveEntrance};
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == ThreadInn);
+    for(unsigned i = 0; i + 1 < std::size(THREAD); ++i) {
+        stand(THREAD[i], NORTH);
+        frame();
+        CHECK(cached_tile(THREAD[i]) == TILE_THREAD);
+        CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == THREAD[i + 1]);
+        CHECK(std::abs(THREAD[i + 1].x - THREAD[i].x) <= 6 &&
+              std::abs(THREAD[i + 1].y - THREAD[i].y) <= 5);
+    }
+    stand(beside(StonehavenInnDoor, 0, 1), NORTH);
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == ThreadWestStreet);
+
+    // Linnet at the end of it.
+    begin_start(DEBUG_START_BERTRAM_SHORE, AREA_OUTDOOR);
+    for(unsigned i = 0; i < 8 * TILE && !game.get_flag(FLAG_CUTSCENE_PENDING); ++i)
+        game_update(BTN_DOWN);
+    CHECK(play_due_scene() == CUTSCENE_BERTRAM_LUNCH && game.get_flag(FLAG_BERTRAM_LINNET) &&
+          save_valid());
+    stand(beside(ThreadCoast, 0, 1), NORTH);
+    frame();
+    CHECK(cached_tile(ThreadCoast) != TILE_THREAD);
+
+    // The den plays its scene and its fight, and the end of it follows at once.
+    begin_start(DEBUG_START_BERTRAM_BEAST, AREA_STRAND_CAVE);
+    CHECK(quest_map_marker(AREA_STRAND_CAVE, marker) && marker == StrandStage);
+    for(unsigned i = 0; i < 8 * TILE && !game.get_flag(FLAG_CUTSCENE_PENDING); ++i)
+        game_update(BTN_UP);
+    CHECK(play_due_scene() == CUTSCENE_BERTRAM_VERSE);
+    line_count = 0;
+    scene_fight(&BATTLE_BERTRAM_STRAND);
+    CHECK(game.get_flag(FLAG_BERTRAM_STRAND_CLEAR) && play_due_scene() == CUTSCENE_BERTRAM_STORY &&
+          !line_count);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
+    look_at(StrandPlaque);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::plaque_beast_after()));
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == StonehavenInnDoor);
+
+    // The true version, and the coat.
+    begin_start(DEBUG_START_BERTRAM_TRUTH, AREA_STONEHAVEN_INTERIORS);
+    game.clear_flag(equipment_flag(ITEM_HEROS_COAT));
+    CHECK(at_site(NPC_BERTRAM, BertramTable) && at_site(NPC_LINNET, LinnetTable));
+    talk(NPC_LINNET);
+    uint16_t const gold = game.gold;
+    line_count = 0;
+    CHECK(play_due_scene() == CUTSCENE_BERTRAM_TRUTH);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::heros_coat()));
+    take_notices();
+    CHECK(equipment_owned(ITEM_HEROS_COAT) && game.gold == gold + 60 && save_valid() &&
+          quest_status(QUEST_UNBEATABLE) == QUEST_COMPLETED && last_completed == QUEST_UNBEATABLE &&
+          last_experience == 40 && last_gold == 60);
+    update_visible_world(0, false);
+    talk(NPC_BERTRAM);
+    CHECK(spoke(words::table_bertram) && story_cutscene_due() == CUTSCENE_NONE);
+    talk(NPC_LINNET);
+    CHECK(spoke(words::table_linnet));
+    look_at(StonehavenBallad);
+    CHECK(line_count == 5 && said(4, NPC_NONE, words::ballad_last()));
+    look_at(BertramBasket);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::basket_after()));
 }
 
 // The Black Knight: Maud asks in the gate hall, the armor's stand answers a challenge with a scene
@@ -5154,11 +5396,11 @@ static void begin_home(DEBUG_START_POINT point, bool with_party) {
     game_new();
     if(with_party) {
         debug_start(point);
-        weaver_home();
+        rumors_over();
         quest_restore();
     } else {
         debug_start_alone(point);
-        weaver_home();
+        rumors_over();
         quest_restore();
     }
     update_visible_world(0, false);
@@ -6541,7 +6783,7 @@ static void moon_hunt() {
     story_stub_reset(BATTLE_VICTORY);
     game_new();
     debug_start_alone(DEBUG_START_MOON_ROAD);
-    weaver_home();
+    rumors_over();
     update_visible_world(0, false);
     CHECK(save_valid() && game.area == AREA_OUTDOOR && story_cutscene_due() == CUTSCENE_NONE);
     quiet_frames(5);
@@ -6826,7 +7068,7 @@ static void isolde_travels() {
         story_stub_reset(BATTLE_VICTORY);
         game_new();
         debug_start_alone(point);
-        weaver_home();
+        rumors_over();
         update_visible_world(0, false);
         frame();
         CHECK(save_valid() && at_site(NPC_ISOLDE, InnGuestStanding));
@@ -7003,7 +7245,7 @@ static void serpent_of_the_ford() {
         story_stub_reset(BATTLE_VICTORY);
         game_new();
         debug_start_alone(point);
-        weaver_home();
+        rumors_over();
         update_visible_world(0, false);
         frame();
         CHECK(save_valid() && game.area == AREA_OUTDOOR);
@@ -7178,7 +7420,7 @@ static void briar_queen() {
         story_stub_reset(BATTLE_VICTORY);
         game_new();
         debug_start_alone(point);
-        weaver_home();
+        rumors_over();
         update_visible_world(0, false);
         frame();
         CHECK(save_valid() && game.area == AREA_OUTDOOR);
@@ -8207,7 +8449,8 @@ static void rubbings() {
             CHECK(story_cutscene_due() == CUTSCENE_NONE && !game.get_flag(FLAG_CUTSCENE_PENDING));
             CHECK(!strcmp(quest_objective(QUEST_RUBBINGS),
                           prefix == 15 ? "Show Edda the copies" : "Copy the four marks"));
-            CHECK(quest_map_marker(AREA_OUTDOOR, marker) == (prefix != 15));
+            CHECK(quest_map_marker(AREA_OUTDOOR, marker) &&
+                  (marker == ArchiveDoor) == (prefix == 15));
         }
     } while(std::next_permutation(order, order + 4));
     CHECK(!strcmp(quest_objective(QUEST_RUBBINGS), "Show Edda the copies"));
@@ -8736,7 +8979,7 @@ static void fifth_seal() {
     auto begin = [](DEBUG_START_POINT point) {
         story_stub_reset(BATTLE_VICTORY);
         debug_start_alone(point);
-        weaver_home();
+        rumors_over();
         update_visible_world(0, false);
         frame();
         CHECK(player_terrain_clear(game.player.x, game.player.y) && save_valid());
@@ -9729,6 +9972,7 @@ int main() {
     houses();
     ways_out();
     own_marker();
+    markers_lead_indoors();
     bram();
     trouble_close_to_home();
     missing_watchman();
@@ -9792,6 +10036,7 @@ int main() {
     stolen_hour();
     ghost_ship();
     vanishing_act();
+    unbeatable();
     wizards_familiar();
     homecoming();
     all_pieces(true);

@@ -103,4 +103,14 @@ bool cutscene_rose_agnes();
 bool cutscene_rose_finale();
 bool cutscene_rose_after();
 
+// The Unbeatable Sir Bertram (quests/unbeatable.h): his story at the inn, and the news that ends
+// it; how he really fared at whichever of his three sites the traveler stands in; his sister on the
+// shore; the Beast and his coat; the Beast and his plaque; and the true version, at the inn.
+bool cutscene_bertram_tale();
+bool cutscene_bertram_fall();
+bool cutscene_bertram_lunch();
+bool cutscene_bertram_verse();
+bool cutscene_bertram_story();
+bool cutscene_bertram_truth();
+
 #endif

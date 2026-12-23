@@ -30,6 +30,8 @@ uint8_t story_stub_faded_bits() {
 
 void fade_world_in() {}
 
+void input_wait_frame() {}
+
 // The guardian's scenes only draw.
 void stone_guardian_rise(TilePos) {}
 

@@ -328,12 +328,23 @@ Preserve a way out.
 For an interior that occupies a whole area, declare `handler_impl::AREA_EXIT<AREA>` with its inside
 exit marker. Use a room region for quest guidance when multiple interiors share an area.
 
+A quest marker inside a building or a cave needs one at its door outdoors as well:
+`quest_fixed_marker<SomeDoor>(area, out) || quest_fixed_marker<PlaceInside>(area, out)`. Without the
+door, neither the map nor the arrow shows anything until the player walks in. `tests/test_story.cpp`
+checks every quest at every debug start.
+
 A puzzle dungeon allows [no saving](game_logic.md#16-pause-menu-unlocks):
 leave its area out of `area_allows_saving` (`src/save_areas.h`), which allows saving
 outdoors, in friendly interiors and between battles in the ritual chamber. Where the way to the far end is
 long or dangerous, open a way back from there, such as a passage that a plate or
 lever unlocks, so that nothing has to be crossed twice, and keep one way in and
 out.
+
+Put a plate and the gate that it works on one screen, eight tiles by four, so that the player sees what
+the plate does. Every mechanism in a room must matter to its answer. Search the board again with the
+mechanism taken out: if the fewest moves stay the same, it only misleads.
+
+Do not cut an entrance into a cliff beside a ramp, a ladder, or a gap that the player is meant to find.
 
 ### Sliding-block boards
 
@@ -515,14 +526,14 @@ first seconds are quiet.
 | `HEADLAND` | `MidwayHeadland` | The headland road under the lookout and its chest |
 | `ARMORY` | Below Alden's door | The village, with every piece of equipment owned and unworn, for the Party panel |
 
-**Item trial starts** try three late pieces (§4.1 of the game logic): the prize of The Vanishing Act
-and the two that the world does not give out yet. Each has the midway party with one piece on Alden, and a battle with a band of four on the
+**Item trial starts** try three late pieces (§4.1 of the game logic): the prizes of The Vanishing Act
+and The Unbeatable Sir Bertram, and the one that the world does not give out yet. Each has the midway party with one piece on Alden, and a battle with a band of four on the
 river's south bank (`ITEM_TRIAL_SPAWN`: a dread gargoyle, a gargoyle, a manticore and a skeleton)
 begins as soon as the world appears.
 
 | Start | Alden wears | To try it |
 |---|---|---|
-| `DEBUG_START_SCARECROWS_COAT` | Scarecrow's Coat, at 2 HP | Accept the formation and let Alden take a hit, or move him twice |
+| `DEBUG_START_HEROS_COAT` | Hero's Coat, at 2 HP | Accept the formation and let Alden take a hit, or move him twice |
 | `DEBUG_START_SHOWMANS_HAT` | Showman's Hat | Select Alden and confirm on any friend or foe |
 | `DEBUG_START_POACHERS_CLOAK` | Poacher's Cloak | In formation, select Alden and place him anywhere |
 
@@ -663,6 +674,22 @@ that the quest has told before it. Prefix each name with `DEBUG_START_`.
 | `HALL_OF_CABINETS` | Just inside the Hall of Cabinets | Solve the first board and fight the creature beyond it |
 | `ROSE_HALL_TWO` | Where the creature stood, with the portcullis up | Solve the second board: Agnes is behind the door |
 | `ROSE_GREEN` | North of the old fair green | Walk onto it: the scene, the fight with Pettifer, and the end |
+
+**The Unbeatable Sir Bertram starts** (`docs/game_logic.md` §2.30) are built the same way. The three
+sites can be done in any order, and each start has the ones above it done. Prefix each name with
+`DEBUG_START_BERTRAM_`.
+
+| Start | Where and when | Next step |
+| --- | --- | --- |
+| `INN` | In Stonehaven's inn, facing Sir Bertram, with nobody asked | Press A: his story, the news, and the start of the quest |
+| `TARN` | Just inside the cave of the Tarn | Solve the board and fight the slimes: the first flashback plays |
+| `TOR` | Just inside the cave of the Tor | The same, with a plate and a gate, and a brute |
+| `CRAG` | Just inside the cave of the Crag | The same, with webs, and giant spiders |
+| `ROOM` | In the inn, below his room, with all of his gear found | Go up into the room and look in the basket |
+| `SHORE` | North of the shore where the thread ends | Walk south: Linnet's scene |
+| `STRAND` | Just inside the cave on the Strand | Solve the board with both of them |
+| `BEAST` | Below the Beast's den, with the board open | Walk north: the scene, the fight, and the plaque |
+| `TRUTH` | In the inn, facing Sir Bertram, with the Beast beaten | Press A: the true version, and the coat |
 
 Maud's offer can be refused and stands, waits while the party is full, and brings her back as she
 left when she is dismissed and asked again. `tests/test_story.cpp` (`black_knight`, `stolen_hour`,

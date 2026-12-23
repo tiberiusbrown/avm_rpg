@@ -91,8 +91,12 @@ template <TilePos POS> void rose_way_out(Tiles<POS>) {
 
 template <TilePos POS> void rose_way_out(Gameplay<POS>) {
     if(game.get_flag(FLAG_ROSE_AGNES) && player_is_walking_onto<POS>()) {
+        // The exit's cell takes its area from POS, so that the tables of passages are read once
+        // every environment header has registered its own.
+        constexpr TilePos EXIT{POS.area, positions::HallOfCabinetsExit.x,
+                               positions::HallOfCabinetsExit.y};
         sfx_play(SFX_ARCANE_SURGE);
-        teleport_player<passage_arrival<positions::HallOfCabinetsExit>()>(SOUTH);
+        teleport_player<passage_arrival<EXIT>()>(SOUTH);
     }
 }
 

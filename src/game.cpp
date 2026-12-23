@@ -493,7 +493,7 @@ bool game_update(uint8_t held, uint8_t pressed) {
     if((pressed & BTN_A) || (game.area == AREA_OUTDOOR && game.get_flag(FLAG_CUTSCENE_PENDING)))
         return did_teleport;
     RPG_PHASE(6);
-    DIRECTION dir = direction(held);
+    DIRECTION dir = player_held() ? STILL : direction(held);
     if(!did_teleport)
         move_player_frame(dir);
     else

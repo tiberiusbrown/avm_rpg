@@ -2350,6 +2350,189 @@ DIALOG_BEAT void tracks();
 
 } // namespace trouble_close_to_home
 
+namespace unbeatable {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Unbeatable Sir Bertram");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Sir Bertram has fought every monster in the land, and not one of them has beaten "
+             "him. He's staying at the inn in Stonehaven.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_sites() {
+    return F("The Beast is back on the Strand, and Sir Bertram won't go without his gear. He "
+             "left it at his three greatest victories: the Tarn, southwest of the watchtower, "
+             "the Tor, by the river, and the Crag, northwest of the abbey.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_room() {
+    return F("Sir Bertram has his helmet, his shield, and his sword. He's waiting at the inn in "
+             "Stonehaven.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_thread() {
+    return F("Sir Bertram has gone to the Strand alone. A red thread runs from his room, out "
+             "through Stonehaven's north gate.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_strand() {
+    return F("Sir Bertram is stuck in the cave on the Strand. His sister Linnet has gone in "
+             "after him. It's the coat she mends that has saved him every time.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_den() {
+    return F("The Beast's den is at the back of the cave on the Strand.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_after() {
+    return F("The Beast is beaten. Sir Bertram and Linnet have gone back to the inn in "
+             "Stonehaven.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("Sir Bertram tells his stories the way they happened now. Linnet has the bow, and I "
+             "have the coat.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_start() {
+    return F("Find Sir Bertram at the inn");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_tarn() {
+    return F("Find the Tarn");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_tor() {
+    return F("Find the Tor");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_crag() {
+    return F("Find the Crag");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_room() {
+    return F("Meet Sir Bertram at the inn");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_thread() {
+    return F("Follow the red thread");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_strand() {
+    return F("Get Sir Bertram out of the cave");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_den() {
+    return F("Find the Beast's den");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_after() {
+    return F("Go back to the inn");
+}
+DIALOG_BEAT constexpr char const PROGMEM* helmet() {
+    return F("You found Sir Bertram's Helmet! The smallest slime was wearing it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* shield() {
+    return F("You found Sir Bertram's Shield! There's gravy on it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* sword() {
+    return F("You found Sir Bertram's Sword! It was holding up the web.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* heros_coat() {
+    return F("You received the Hero's Coat!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ballad_title() {
+    return F("THE BALLAD OF SIR BERTRAM, as told by Sir Bertram.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ballad_tarn() {
+    return F("At the Tarn he met a Terror, ten feet tall and black as night. Bertram struck it "
+             "once, politely, and it never saw the light.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ballad_tor() {
+    return F("On the Tor there lived a Giant who could split a hill in two. Bertram went to see "
+             "him Monday, and was home by half past two.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ballad_crag() {
+    return F("In the Crag the Spider Empress wove a web to catch the sun. Bertram only drew his "
+             "weapon, and the Empress turned to run.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ballad_torn() {
+    return F("\"On the Strand there came a...\" The rest has been torn off.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* ballad_last() {
+    return F("In different handwriting: \"On the Strand there came a monster, and it knocked him "
+             "off his feet. Bertram got back up in shirtsleeves. That's the verse I'd like to "
+             "keep.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* plaque_tarn() {
+    return F("HERE SIR BERTRAM SLEW THE TERROR OF THE TARN.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* plaque_tarn_after() {
+    return F("HERE SIR BERTRAM ---- THE TERROR OF THE TARN. Someone has chalked over the gap: "
+             "\"was sat on by\".");
+}
+DIALOG_BEAT constexpr char const PROGMEM* plaque_tor() {
+    return F("HERE SIR BERTRAM BESTED THE GIANT OF THE TOR.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* plaque_tor_after() {
+    return F("HERE SIR BERTRAM ------ THE GIANT OF THE TOR. Someone has chalked over the gap: "
+             "\"was thrown by\".");
+}
+DIALOG_BEAT constexpr char const PROGMEM* plaque_crag() {
+    return F("HERE SIR BERTRAM ROUTED THE SPIDER EMPRESS.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* plaque_crag_after() {
+    return F("HERE SIR BERTRAM ------ THE SPIDER EMPRESS. Someone has chalked over the gap: \"was "
+             "put away for later by\".");
+}
+DIALOG_BEAT constexpr char const PROGMEM* plaque_beast() {
+    return F("HERE SIR BERTRAM SLEW THE BEAST. Put up by the grateful people of Stonehaven. It's "
+             "dated tomorrow.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* plaque_beast_after() {
+    return F("HERE SIR BERTRAM SLEW THE BEAST. There's a large dent in it. Someone has chalked "
+             "underneath: \"With this.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* note_tarn() {
+    return F("In neat handwriting: \"If he gets stuck, step outside. He always goes back to where "
+             "he started.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* note_tor() {
+    return F("In neat handwriting: \"Mind the wind. He won't.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* note_crag() {
+    return F("In neat handwriting: \"The webs hold for exactly one person walking into them. He "
+             "is that person.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* note_strand() {
+    return F("In neat handwriting: \"Stand up straight. Eat something.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* basket() {
+    return F("A sewing basket. The needle is gone. A spool of red thread has rolled out of the "
+             "door, and it's still unwinding.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* basket_after() {
+    return F("A sewing basket, and a sampler. It says \"HOEM SWEET HOEM.\"");
+}
+DIALOG_BEAT void linus();
+DIALOG_BEAT void bram();
+DIALOG_BEAT void dunn();
+DIALOG_BEAT void greta_waiting();
+DIALOG_BEAT void greta_mop();
+DIALOG_BEAT void scene_tale();
+DIALOG_BEAT void scene_tale_struck();
+DIALOG_BEAT void scene_tale_pell();
+DIALOG_BEAT void scene_tale_counter();
+DIALOG_BEAT void board_order();
+DIALOG_BEAT void board_fine();
+DIALOG_BEAT void board_door();
+DIALOG_BEAT void board_door_linnet();
+DIALOG_BEAT void scene_tarn();
+DIALOG_BEAT void scene_tor();
+DIALOG_BEAT void scene_crag();
+DIALOG_BEAT void scene_woke_tarn();
+DIALOG_BEAT void scene_woke_tor();
+DIALOG_BEAT void scene_woke_crag();
+DIALOG_BEAT void scene_lunch();
+DIALOG_BEAT void scene_lunch_brother();
+DIALOG_BEAT void scene_verse();
+DIALOG_BEAT void scene_verse_clang();
+DIALOG_BEAT void scene_verse_stand();
+DIALOG_BEAT void scene_story();
+DIALOG_BEAT void scene_story_read();
+DIALOG_BEAT void scene_truth();
+DIALOG_BEAT void scene_truth_bow();
+DIALOG_BEAT void scene_truth_coat();
+DIALOG_BEAT void table_bertram();
+DIALOG_BEAT void table_linnet();
+
+} // namespace unbeatable
+
 namespace vanishing_act {
 
 DIALOG_BEAT constexpr char const PROGMEM* title() {

@@ -393,14 +393,14 @@ static_assert(sizeof(BattleUnit) == 4, "placement, HP, source ID and enemy AP");
 static_assert(SLOT_COUNT == 3, "one use flag per equipment slot");
 static_assert(sizeof(EnemyInfo) == 6, "enemy statistics and artwork stay in ROM");
 
-// The health with which the wearer of the Scarecrow's Coat gets back up.
-inline constexpr uint8_t SCARECROW_HP = 3;
+// The health with which the wearer of the Hero's Coat gets back up.
+inline constexpr uint8_t HEROS_COAT_HP = 3;
 
 // Whether a unit still has its rise: it wears the coat and has not fallen in this battle.
-inline bool battle_scarecrow_ready(BattleUnit const& unit) {
+inline bool battle_heros_coat_ready(BattleUnit const& unit) {
     return (unit.id & BATTLE_PARTY_SOURCE) && !(unit.equipment_used() & (1 << SLOT_ARMOR)) &&
            game.party.members[unit.id & ~BATTLE_PARTY_SOURCE].equipment[SLOT_ARMOR] ==
-               equipment_encode(ITEM_SCARECROWS_COAT);
+               equipment_encode(ITEM_HEROS_COAT);
 }
 
 // Whether a unit wears the Poacher's Cloak, and so may start a battle on any open cell.
@@ -706,8 +706,8 @@ constexpr bool battle_cells_adjacent(uint8_t a, uint8_t b) {
 // An attack applies primary and splash damage, then any healing and displacement, before checking
 // for a winner. Forced displacement costs no HP and deals no engagement damage.
 //
-// A wearer of the Scarecrow's Coat who falls for the first time in a battle gets back up at once
-// with SCARECROW_HP, from any damage, so they are never counted as down.
+// A wearer of the Hero's Coat who falls for the first time in a battle gets back up at once
+// with HEROS_COAT_HP, from any damage, so they are never counted as down.
 //
 // Then the battle ends once a side has no living unit. The acting side wins when no opponent is
 // left; it wins before its mover pays, so the two sides never fall together. When an action removes

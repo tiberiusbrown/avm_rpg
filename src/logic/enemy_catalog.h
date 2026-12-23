@@ -21,7 +21,7 @@ using EnemyEntries =
                   SealEnemies, CrossingEnemies, VenlorEnemies, ChainsEnemies, MoonEnemies,
                   FordEnemies, BriarEnemies, GraveyardEnemies, GatehouseEnemies, ClockmakerEnemies,
                   HeadlandEnemies, FamiliarEnemies, WildernessEnemies, SealSlimeEnemies,
-                  VanishingEnemies>::type;
+                  VanishingEnemies, UnbeatableEnemies>::type;
 #endif
 
 template <typename> struct CatalogFor;
