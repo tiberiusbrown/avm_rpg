@@ -69,11 +69,14 @@ template <uint8_t AREA, HandlerStage STAGE>
 using AreaSites = typename std::conditional_t<STAGE == STAGE_NPCS, SitesInArea<AREA, AllNpcSites>,
                                               MapHandlers<AREA>>::type;
 
+// The grouped sites of one area and stage, under a name without the list in it.
+template <uint8_t AREA, HandlerStage STAGE>
+struct AreaStage : StageSites<AREA, STAGE, AreaSites<AREA, STAGE>> {};
+
 // One chunk of area number A + 1, at INDEX in the area's row-major chunk grid.
 template <unsigned A, unsigned INDEX, HandlerStage STAGE> struct StaticChunk {
     static constexpr auto area = STATIC_AREAS[A];
-    using Sites = AreaSites<area.id, STAGE>;
-    using Work = ChunkSites<area.id, INDEX % area.columns, INDEX / area.columns, STAGE, Sites>;
+    using Work = ChunkSites<AreaStage<area.id, STAGE>, INDEX, STAGE>;
 
     static RPG_NOINLINE void run() {
         using Calls = typename Work::Calls;
@@ -92,7 +95,7 @@ static constexpr auto stage_occupancy(std::index_sequence<A...>) {
     (
         [&] {
             constexpr uint8_t id = STATIC_AREAS[A].id;
-            using Group = StageSites<id, STAGE, AreaSites<id, STAGE>>;
+            using Group = AreaStage<id, STAGE>;
             auto const& first = Group::by_chunk.first;
             for(unsigned i = 0; i < Group::CHUNK_COUNT; ++i)
                 bits[CHUNK_STARTS.first[A] + i] = first[i] != first[i + 1];
@@ -165,40 +168,86 @@ template <HandlerStage STAGE, unsigned... CHUNKS> struct WindowHandler {
     }
 };
 
-// Resolve the area once per origin, shared by every extent and recursive cell.
-template <unsigned FIRST> inline constexpr unsigned WINDOW_AREA = area_of_chunk(FIRST);
+// The chunks with a handler that one window reaches, in row-major order.
+struct WindowChunks {
+    uint16_t chunks[CHUNK_PLAN_CAPACITY];
+    uint8_t count;
+};
 
-template <HandlerStage STAGE, unsigned FIRST, unsigned EXTENT,
-          unsigned CELL = 0, unsigned... CHUNKS>
-static consteval ChunkFunction window_handler() {
-    constexpr auto area = STATIC_AREAS[WINDOW_AREA<FIRST>];
-    constexpr unsigned index = FIRST - CHUNK_STARTS.first[WINDOW_AREA<FIRST>];
-    if constexpr(CELL == 9) {
-        return WindowHandler<STAGE, CHUNKS...>::function();
-    } else {
-        constexpr unsigned row = CELL / 3, column = CELL % 3;
-        if constexpr((column < 2 || (EXTENT & 1)) && (row < 2 || (EXTENT & 2)) &&
-                     index % area.columns + column < area.columns &&
-                     index / area.columns + row < area.rows) {
-            constexpr unsigned chunk = FIRST + row * area.columns + column;
-            if constexpr(StageTable<STAGE>::occupied[chunk])
-                return window_handler<STAGE, FIRST, EXTENT, CELL + 1, CHUNKS..., chunk>();
-            else
-                return window_handler<STAGE, FIRST, EXTENT, CELL + 1, CHUNKS...>();
-        } else {
-            return window_handler<STAGE, FIRST, EXTENT, CELL + 1, CHUNKS...>();
+static constexpr unsigned TOTAL_WINDOWS = TOTAL_CHUNKS * 4;
+
+// Every window of every map: four extents for each first chunk, with a third column in bit 0 and a
+// third row in bit 1. A plain loop works them out, and templates are formed only for the windows
+// that hold something. A recursive template for every window took most of this file's compile time.
+template <HandlerStage STAGE>
+static constexpr auto WINDOWS = [] {
+    std::array<WindowChunks, TOTAL_WINDOWS> windows{};
+    for(unsigned a = 0; a < AREA_COUNT; ++a) {
+        unsigned const columns = STATIC_AREAS[a].columns, rows = STATIC_AREAS[a].rows;
+        for(unsigned index = 0; index < columns * rows; ++index) {
+            unsigned const first = CHUNK_STARTS.first[a] + index;
+            for(unsigned cell = 0; cell < 9; ++cell) {
+                unsigned const row = cell / 3, column = cell % 3;
+                if(index % columns + column >= columns || index / columns + row >= rows)
+                    continue;
+                unsigned const chunk = first + row * columns + column;
+                if(!StageTable<STAGE>::occupied[chunk])
+                    continue;
+                for(unsigned extent = 0; extent < 4; ++extent) {
+                    WindowChunks& window = windows[4 * first + extent];
+                    // areas_within_limit reports a window with too many.
+                    if((column < 2 || (extent & 1)) && (row < 2 || (extent & 2)) &&
+                       window.count < CHUNK_PLAN_CAPACITY)
+                        window.chunks[window.count++] = (uint16_t)chunk;
+                }
+            }
         }
     }
+    return windows;
+}();
+
+template <HandlerStage STAGE>
+static constexpr unsigned USED_WINDOWS = [] {
+    unsigned used = 0;
+    for(WindowChunks const& window : WINDOWS<STAGE>)
+        used += window.count != 0;
+    return used;
+}();
+
+template <HandlerStage STAGE>
+static constexpr auto USED_WINDOW = [] {
+    std::array<uint16_t, USED_WINDOWS<STAGE>> used{};
+    unsigned next = 0;
+    for(unsigned i = 0; i < TOTAL_WINDOWS; ++i)
+        if(WINDOWS<STAGE>[i].count)
+            used[next++] = (uint16_t)i;
+    return used;
+}();
+
+template <HandlerStage STAGE, unsigned WINDOW, std::size_t... N>
+static consteval ChunkFunction window_function(std::index_sequence<N...>) {
+    return WindowHandler<STAGE, WINDOWS<STAGE>[WINDOW].chunks[N]...>::function();
 }
 
-template <HandlerStage STAGE, typename SEQUENCE> struct WindowTable;
-
-template <HandlerStage STAGE, std::size_t... I>
-struct WindowTable<STAGE, std::index_sequence<I...>> {
-    static constexpr ChunkFunction PROGMEM functions[] = {
-        window_handler<STAGE, I / 4, I % 4>()...
-    };
+// Not a std::array, whose functions cannot read flash on the guest.
+struct WindowFunctions {
+    ChunkFunction at[TOTAL_WINDOWS];
 };
+
+template <HandlerStage STAGE, std::size_t... U>
+static consteval WindowFunctions window_functions(std::index_sequence<U...>) {
+    constexpr ChunkFunction used[] = {window_function<STAGE, USED_WINDOW<STAGE>[U]>(
+        std::make_index_sequence<WINDOWS<STAGE>[USED_WINDOW<STAGE>[U]].count>{})...};
+    WindowFunctions functions{};
+    for(unsigned i = 0; i < sizeof...(U); ++i)
+        functions.at[USED_WINDOW<STAGE>[i]] = used[i];
+    return functions;
+}
+
+// One value, not a list of initializers that each read the result: that took GCC 17 seconds.
+template <HandlerStage STAGE>
+static constexpr WindowFunctions PROGMEM WINDOW_TABLE =
+    window_functions<STAGE>(std::make_index_sequence<USED_WINDOWS<STAGE>>{});
 
 struct ChunkArea {
     uint16_t first;
@@ -300,8 +349,7 @@ template <HandlerStage STAGE> void process_all_chunks() {
     if(plan.area != game.area || plan.left != left || plan.top != top)
         plan_window(left, top);
 
-    using Windows = WindowTable<STAGE, std::make_index_sequence<TOTAL_CHUNKS * 4>>;
-    if(auto function = Windows::functions[plan.window_index])
+    if(auto function = WINDOW_TABLE<STAGE>.at[plan.window_index])
         function();
 }
 

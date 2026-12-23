@@ -4,7 +4,6 @@
 #include "chunk.h"
 #include "world_assets.h"
 #include <array>
-#include <tuple>
 #include <utility>
 #include <type_traits>
 
@@ -36,6 +35,22 @@ constexpr bool valid_site(TilePos pos) {
             return pos.x < area.width && pos.y < area.height;
     return false;
 }
+
+// The type at one place of a long list, found as the base class with that number. GCC before 14
+// works out std::tuple_element by peeling the list a few types at a time, afresh for each place,
+// which took gigabytes for a map with a thousand sites.
+template <typename T> struct TypeName {
+    using type = T;
+};
+
+template <std::size_t I, typename T> struct IndexedType {};
+
+template <typename SEQUENCE, typename... T> struct IndexedTypes;
+
+template <std::size_t... I, typename... T>
+struct IndexedTypes<std::index_sequence<I...>, T...> : IndexedType<I, T>... {};
+
+template <std::size_t I, typename T> TypeName<T> indexed_type(IndexedType<I, T>*); // For decltype.
 
 template <uint8_t AREA, HandlerStage STAGE, typename LIST> struct StageSites;
 
@@ -75,7 +90,9 @@ struct StageSites<AREA, STAGE, TypeList<SITES...>> {
         return index;
     }();
 
-    template <unsigned I> using Site = std::tuple_element_t<I, std::tuple<SITES...>>;
+    using Indexed = IndexedTypes<std::index_sequence_for<SITES...>, SITES...>;
+    template <unsigned I>
+    using Site = typename decltype(indexed_type<I>(static_cast<Indexed*>(nullptr)))::type;
 };
 
 // The emitted call helpers are specialized on this chunk's selected sites.
@@ -92,20 +109,21 @@ template <HandlerStage STAGE, typename... SITES> struct ChunkCalls {
     }
 };
 
-template <uint8_t AREA, uint8_t X, uint8_t Y, HandlerStage STAGE, typename LIST> struct ChunkSites;
+// The calls of one chunk, from the StageSites that a short name SITES stands for. A list of a map's
+// sites is over a thousand types long, so it must not be part of the name of anything that is made
+// for each chunk: GCC spends most of its time and gigabytes of memory on such names.
+template <typename SITES, HandlerStage STAGE, unsigned FIRST, typename SEQUENCE> struct SelectCalls;
 
-template <uint8_t AREA, uint8_t X, uint8_t Y, HandlerStage STAGE, typename... SITES>
-struct ChunkSites<AREA, X, Y, STAGE, TypeList<SITES...>> {
-    using Sites = StageSites<AREA, STAGE, TypeList<SITES...>>;
-    static constexpr unsigned CHUNK = (unsigned)Y * Sites::area.columns + X;
-    static constexpr unsigned FIRST = Sites::by_chunk.first[CHUNK];
-    static constexpr unsigned COUNT = Sites::by_chunk.first[CHUNK + 1] - FIRST;
+template <typename SITES, HandlerStage STAGE, unsigned FIRST, std::size_t... I>
+struct SelectCalls<SITES, STAGE, FIRST, std::index_sequence<I...>> {
+    using type =
+        ChunkCalls<STAGE, typename SITES::template Site<SITES::by_chunk.sites[FIRST + I]>...>;
+};
 
-    template <std::size_t... I>
-    static auto calls(std::index_sequence<I...>)
-        -> ChunkCalls<STAGE, typename Sites::template Site<Sites::by_chunk.sites[FIRST + I]>...>;
-
-    using Calls = decltype(calls(std::make_index_sequence<COUNT>{}));
+template <typename SITES, unsigned CHUNK, HandlerStage STAGE> struct ChunkSites {
+    static constexpr unsigned FIRST = SITES::by_chunk.first[CHUNK];
+    static constexpr unsigned COUNT = SITES::by_chunk.first[CHUNK + 1] - FIRST;
+    using Calls = typename SelectCalls<SITES, STAGE, FIRST, std::make_index_sequence<COUNT>>::type;
 };
 
 #endif

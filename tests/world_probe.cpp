@@ -78,12 +78,18 @@ RPG_NOINLINE static void run_edge_probe() {
         game.area = area;
         // No window is loaded here, so give the window the area's tileset.
         cache.tileset = area_tileset(area);
+        // Areas with one tileset have the same collision masks, so check their geometry once.
+        bool checked = false;
+        for(uint8_t previous = 1; !probe_exhaustive && previous < area; ++previous)
+            checked |= area_tileset(previous) == cache.tileset;
         for(uint16_t tile = 0; tile < 256; ++tile) {
             uint16_t mask = tile_collision((uint8_t)tile);
             // Independently compared with TSX metadata by the host, for every tile
             // in every area, including the outside sentinel.
             hash = (hash ^ (uint8_t)mask) * 16777619u;
             hash = (hash ^ (uint8_t)(mask >> 8)) * 16777619u;
+            if(checked)
+                continue;
             bool seen = false;
             // Scan the existing table rather than allocating a second copy in
             // the guest's limited RAM/stack. Most duplicates match the first IDs.
