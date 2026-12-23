@@ -44,6 +44,8 @@ CASES = [
     ("rpg_qa", "", "graveyard"),  # The Bell of the Dead: scene, fight and farewell, sound on and off.
     ("rpg_qa", "", "wilderness"),  # The creatures of the wild in view of the whole party.
     ("rpg_qa", "", "gatehouse"),  # The Black Knight, The Stolen Hour and The Ghost Ship: scenes, fights, farewells.
+    ("rpg_qa", "", "vanishing"),  # The Vanishing Act: scenes, the field's fight, and its boards.
+    ("rpg_qa", "", "finale"),  # The Vanishing Act: the green, the showman's fight, and the end.
     ("rpg_qa", "", "isolde"),  # Isolde's offer, her place in the party and her words in the hall.
     ("rpg_qa", "", "practice"),  # Malrec's practice sessions: their mishaps and mark cuts.
     ("rpg_qa", "", "boot"),  # Title, audio and every frame of the opening.

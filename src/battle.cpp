@@ -2372,6 +2372,37 @@ RPG_NOINLINE static void dragon_turn(BattleState& state, BattleAction action) {
     battle_finish_action(state, BATTLE_ENEMY, true);
 }
 
+// The showman's hat: hit and still standing, he trades places with whichever of his creatures is
+// farthest from him, the first in unit order among equals. Alone, he has nobody to trade with.
+RPG_NOINLINE static void showman_trade(BattleState& state, uint8_t index) {
+    BattleUnit& showman = state.units[index];
+    if(showman.id != ENEMY_SHOWMAN || !showman.hp)
+        return;
+    uint8_t farthest = 0, partner = BATTLE_NO_UNIT;
+    for(uint8_t i = 0; i < state.unit_count; ++i) {
+        BattleUnit const& unit = state.units[i];
+        if(!unit.hp || unit.team != showman.team || i == index)
+            continue;
+        uint8_t const away = cell_distance(showman.cell, unit.cell);
+        if(away > farthest) {
+            farthest = away;
+            partner = i;
+        }
+    }
+    if(partner == BATTLE_NO_UNIT)
+        return;
+    uint8_t const cell = showman.cell;
+    showman.cell = state.units[partner].cell;
+    state.units[partner].cell = cell;
+}
+
+// Ends an attack on `victim`, after any trade. Out of line, so that the callers keep nothing of it
+// on the stack while they plan a signature.
+RPG_NOINLINE static void finish_attack(BattleState& state, uint8_t victim, bool fell) {
+    showman_trade(state, victim);
+    battle_finish_action(state, state.turn, fell);
+}
+
 void battle_apply(BattleState& state, BattleAction action) {
     if(action.unit_index == BATTLE_NO_UNIT) {
         battle_pass(state);
@@ -2396,6 +2427,8 @@ void battle_apply(BattleState& state, BattleAction action) {
         fell = battle_resolve_attack(state, action.unit_index, occupant, false);
         if(victim.large)
             victim.cell = anchor;
+        else
+            showman_trade(state, occupant);
     }
     battle_finish_action(state, acting, fell);
 }
@@ -2470,7 +2503,13 @@ RPG_NOINLINE static void battle_apply_signature(BattleState& state, uint8_t atta
     bool fell = battle_resolve_attack<true>(state, attacker, victim, false, plan.bonus);
     if(!state.units[victim].large)
         fell = apply_signature_effects(state, attacker, victim, plan) || fell;
-    battle_finish_action(state, state.turn, fell);
+    finish_attack(state, victim, fell);
+}
+
+RPG_NOINLINE static void battle_apply_starter(BattleState& state, uint8_t attacker,
+                                              uint8_t victim) {
+    ++state.activations;
+    finish_attack(state, victim, battle_resolve_attack(state, attacker, victim, true));
 }
 
 void battle_apply_special(BattleState& state, BattleAction action, BATTLE_ATTACK_CHOICE choice) {
@@ -2490,9 +2529,7 @@ void battle_apply_special(BattleState& state, BattleAction action, BATTLE_ATTACK
     if(choice == BATTLE_SIGNATURE) {
         battle_apply_signature(state, action.unit_index, victim);
     } else {
-        ++state.activations;
-        bool fell = battle_resolve_attack(state, action.unit_index, victim, true);
-        battle_finish_action(state, state.turn, fell);
+        battle_apply_starter(state, action.unit_index, victim);
     }
     if(target.large)
         target.cell = anchor;
@@ -2515,7 +2552,7 @@ RPG_NOINLINE uint8_t battle_swap_targets(BattleState const& state, uint8_t unit_
     auto const& unit = state.units[unit_index];
     if(state.ended || !unit.hp || unit.team != state.turn ||
        (unit.equipment_used() & slot_bit(SLOT_RELIC)) ||
-       battle_equipment(unit, SLOT_RELIC) != ITEM_TRICKSTERS_HAT)
+       battle_equipment(unit, SLOT_RELIC) != ITEM_SHOWMANS_HAT)
         return 0;
     uint8_t targets = 0;
     for(uint8_t other = 0; other < state.unit_count; ++other)

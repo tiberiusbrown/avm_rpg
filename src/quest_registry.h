@@ -29,5 +29,6 @@
 #include "quests/stolen_hour.h"
 #include "quests/ghost_ship.h"
 #include "quests/wizards_familiar.h"
+#include "quests/vanishing_act.h"
 
 #endif

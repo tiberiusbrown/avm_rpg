@@ -86,7 +86,7 @@ struct Actor {
 inline constexpr uint16_t WALK_POSE_TICKS = 8;
 
 // Character rows in actors16.png; the generated sprite sheet asserts this count.
-inline constexpr uint8_t ACTOR_ROW_COUNT = 46;
+inline constexpr uint8_t ACTOR_ROW_COUNT = 48;
 // Tessa's row, drawn for her because she joins the party. The orchard scene draws her in it too.
 inline constexpr uint8_t TESSA_ROW = 41;
 // Cuthbert's row, drawn for him because he joins the party.
@@ -615,7 +615,13 @@ enum CUTSCENE : uint8_t {
     CUTSCENE_FAMILIAR_ESCAPE, // Malrec's rat sneezes and bolts from his place of custody.
     CUTSCENE_FAMILIAR_NEST,   // The rat calls two giant rats in Eliza's bedroom.
     CUTSCENE_FAMILIAR_AFTER,  // The rat falls asleep on its nest.
-    CUTSCENE_PRACTICE         // Malrec practices, and the creatures that were beaten return.
+    CUTSCENE_PRACTICE,        // Malrec practices, and the creatures that were beaten return.
+    CUTSCENE_ROSE_HOUSE,      // A scarecrow sits at the weaver's loom.
+    CUTSCENE_ROSE_FIELD,      // Pettifer trades himself and Agnes for three wolves.
+    CUTSCENE_ROSE_ACT,        // The vanishing act, as it was played thirty years ago.
+    CUTSCENE_ROSE_AGNES,      // Agnes is found, and taken again.
+    CUTSCENE_ROSE_FINALE,     // Agnes takes her name back before the town.
+    CUTSCENE_ROSE_AFTER       // Pettifer is led away, and Agnes leaves the hat.
 };
 // The cutscene that must play before exploration goes on, or CUTSCENE_NONE. It is asked after a
 // title screen or a load, while the screen is black, and after each exploration frame.

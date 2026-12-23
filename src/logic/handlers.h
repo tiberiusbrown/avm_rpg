@@ -38,5 +38,8 @@
 #include "area_seal_chamber.h"
 #include "last_crossing.h"
 #include "area_venlor.h"
+#include "vanishing_act.h"
+#include "area_old_fold.h"
+#include "area_hall_of_cabinets.h"
 
 #endif

@@ -187,6 +187,13 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
                 return game.get_flag(FLAG_BELL_CLEAR) ? CUTSCENE_BELL_FAREWELL : CUTSCENE_BELL;
             if(rubbings_site_here() < RUBBING_SITES)
                 return CUTSCENE_RUBBING;
+            if(rose_carried() && !game.get_flag(FLAG_ROSE_FIELD_CLEAR) &&
+               game.player_is_in_region(positions::RoseFieldRegion))
+                return CUTSCENE_ROSE_FIELD;
+            if(game.get_flag(FLAG_ROSE_AGNES) && !rose_settled() &&
+               game.player_is_in_region(positions::FairGreenRegion))
+                return game.get_flag(FLAG_ROSE_FINALE_CLEAR) ? CUTSCENE_ROSE_AFTER
+                                                             : CUTSCENE_ROSE_FINALE;
             game.clear_flag(FLAG_CUTSCENE_PENDING);
             return CUTSCENE_NONE;
         }
@@ -203,7 +210,13 @@ RPG_NOINLINE CUTSCENE story_cutscene_due() {
                game.player_is_in_region(positions::AbandonedHouseRoomsRegion))
                 return CUTSCENE_MIRROR;
             return CUTSCENE_NONE;
+        case AREA_OLD_FOLD:
+            return CUTSCENE_ROSE_ACT;
+        case AREA_HALL_OF_CABINETS:
+            return CUTSCENE_ROSE_AGNES;
         case AREA_STONEHAVEN_INTERIORS:
+            if(game.player_is_in_region(positions::WeaverRoomsRegion))
+                return CUTSCENE_ROSE_HOUSE;
             if(game.player_is_in_region(positions::ArchiveRoomsRegion))
                 return CUTSCENE_SLIME_AGAIN;
             if(game.player_is_in_region(positions::GatehouseRoomsRegion))
@@ -305,6 +318,18 @@ RPG_NOINLINE void story_cutscene_played(CUTSCENE scene) {
         encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + FAMILIAR_SPAWN));
     else if(scene == CUTSCENE_RUBBING)
         rubbings_copied_here();
+    else if(scene == CUTSCENE_ROSE_HOUSE)
+        rose_house_played();
+    else if(scene == CUTSCENE_ROSE_FIELD)
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + ROSE_FIELD_SPAWN));
+    else if(scene == CUTSCENE_ROSE_ACT)
+        rose_act_played();
+    else if(scene == CUTSCENE_ROSE_AGNES)
+        game.set_flag(FLAG_ROSE_AGNES);
+    else if(scene == CUTSCENE_ROSE_FINALE)
+        encounter_contact((NPC_ID)(NPC_ENEMY_FIRST + ROSE_FINALE_SPAWN));
+    else if(scene == CUTSCENE_ROSE_AFTER)
+        rose_after_played();
     else if(scene == CUTSCENE_FORGING)
         game.set_flag(FLAG_COLD_IRON_FORGED);
 }

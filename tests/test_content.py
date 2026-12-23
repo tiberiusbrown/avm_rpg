@@ -26,7 +26,8 @@ assert set(by_symbol) == {
     "OUTDOOR", "VILLAGE_INTERIORS", "RITUAL", "VILLAGE_CAVES", "LASER_VAULT",
     "INSCRIPTION_SHRINE", "CRYSTAL_CAVE", "WATCHTOWER", "RUNIC_CAVE", "BARN", "BARN_CELLAR", "SOUTHERN_MINE",
     "SUNKEN_HALL", "ABBEY_INTERIORS", "STONEHAVEN_INTERIORS", "STONEHAVEN_FORTRESS", "MALREC_CELLAR",
-    "ARCHIVE_VAULT", "UNDERCROFT", "HOLLOW_MOUNTAIN", "SEAL_CHAMBER", "VENLOR", "MIRROR_ROOM"}
+    "ARCHIVE_VAULT", "UNDERCROFT", "HOLLOW_MOUNTAIN", "SEAL_CHAMBER", "VENLOR", "MIRROR_ROOM",
+    "HALL_OF_CABINETS", "OLD_FOLD"}
 m, interiors = by_symbol["OUTDOOR"], by_symbol["VILLAGE_INTERIORS"]
 assert m.tileset == "world" and interiors.tileset == "house"
 assert len(tiles) == 255 and 255 not in tiles and m.tiles is tiles
@@ -383,7 +384,7 @@ for index, name, mask in (
 ):
     assert tiles[index]["symbol"] == name and tiles[index]["collision"] == mask, name
     assert not tiles[index]["portal"]
-assert sum(not t["symbol"].startswith("ATLAS_") for index, t in tiles.items() if index != 255) == 168
+assert sum(not t["symbol"].startswith("ATLAS_") for index, t in tiles.items() if index != 255) == 178
 # Unnamed cells are solid, except the shaped roof pieces.
 SHAPED_UNNAMED = {0x81: 0xC600, 0x90: 0xF660, 0x92: 0xCF0C}
 for index, tile in tiles.items():
@@ -395,7 +396,7 @@ for bits in range(16):
     assert symbol["ROAD_" + sides] == 0x44 + (bits // 4) * 16 + bits % 4
 ROADS = {index for name, index in symbol.items() if name.startswith("ROAD_")}
 BRIDGES = {index for name, index in symbol.items() if name.startswith("BRIDGE_")}
-WATER = {index for name, index in symbol.items() if name.startswith("WATER")}
+WATER = {index for name, index in symbol.items() if name.startswith(("WATER", "SHOAL"))}
 
 
 TREE_SEAMS = {
@@ -543,6 +544,12 @@ def check_ground(area, origin):
     walked = ground.walk(origin, avoid=passages)
     assert not walked.reaches_edge(ground.height), "the player can reach the edge of the map"
     seen = standing_tiles(walked)
+    # The showman's hats take the traveler to the river's islets and back (test_trade_board.cpp).
+    board = min(names["RiverBoard"]["points"], key=lambda point: (point["ty"], point["tx"]))
+    islets = [(board["tx"] + dx, board["ty"] + 3) for dx in (7, 13)]
+    for islet in islets:
+        assert islet not in seen, f"the islet at {islet} can be walked to"
+        seen |= standing_tiles(ground.walk(islet))
     for name, o in names.items():
         if o["area"] == area.area and len(o["points"]) == 1:
             cell = position(name)
@@ -613,7 +620,8 @@ assert {o["handler"] for o in m.objects if o["handler"]} == {
     "baker_door", "carriers_hall_door", "clockmaker_door", "enter_house", "garrick_door", "gatehouse_door", "landslide", "lights_out_cave_entrance",
     "moon_pennant", "moon_road", "moon_road_north",
     "nessa_call", "open_chest", "show_message", "take_find",
-    "take_passage"} | {
+    "take_passage", "rose_hall_door", "rose_board", "rose_bridge_figure", "rose_field", "rose_fold_door",
+    "rose_green", "rose_river_note", "rose_stool", "weaver_door"} | {
     f"decor_{name}" for name in RAIL_DECOR} | {
     f"{kind}_{quarter}" for kind in ("decor_scorch", "mine_mark") for quarter in QUARTERS}
 # The cells that a handler lays an overlay decoration on, by handler.
@@ -1273,23 +1281,23 @@ for symbol, moves in (("PEW_LEFT", False), ("PEW_RIGHT", False), ("ALTAR_LEFT", 
     assert (house_symbol[symbol] in abbey_animated) == moves, symbol
     assert house[house_symbol[symbol]]["collision"] != 0, symbol
 
-# Stonehaven's twenty-four doors: fourteen open onto the rooms of one shared map (the carriers' hall
+# Stonehaven's twenty-four doors: fifteen open onto the rooms of one shared map (the carriers' hall
 # only once the trader has been heard, the gatehouse and the baker's once the giant is beaten, and
-# the clockmaker's once the hour has stopped), the keep opens onto a map of its own, and the other
-# nine stay locked and only answer. The buildings that serve the traveler have a sign beside the door, and a
+# the clockmaker's once the hour has stopped, and the weaver's once it is broken in), the keep opens
+# onto a map of its own, and the other eight stay locked and only answer. The buildings that serve the traveler have a sign beside the door, and a
 # signpost stands where the old road comes in.
 stonehaven = by_symbol["STONEHAVEN_INTERIORS"]
 keep_map = by_symbol["STONEHAVEN_FORTRESS"]
 assert stonehaven.tileset == "house" and keep_map.tileset == "house"
 STONEHAVEN_BUILDINGS = ("Apothecary", "Archive", "Baker", "CarriersHall", "Clockmaker", "Cooper", "Fisher",
                         "Gatehouse", "Scholar", "Smithy", "StonehavenInn", "Tollkeeper", "TownHall",
-                        "Veteran")
+                        "Veteran", "Weaver")
 STONEHAVEN_GATED = {"CarriersHall": "carriers_hall_door", "Gatehouse": "gatehouse_door",
-                    "Baker": "baker_door", "Clockmaker": "clockmaker_door"}
+                    "Baker": "baker_door", "Clockmaker": "clockmaker_door", "Weaver": "weaver_door"}
 STONEHAVEN_SIGNED = ("Apothecary", "Archive", "CarriersHall", "Cooper", "Gatehouse", "Scholar", "Smithy",
                      "StonehavenInn", "Tollkeeper", "TownHall", "Veteran")
 STONEHAVEN_LOCKED = ("Boatwright", "Carter", "Chandler", "Ferryman", "Granary", "Shepherd",
-                     "Undertaker", "Weaver", "Widow")
+                     "Undertaker", "Widow")
 # One of the shut doors carries a notice of its own. The others only say that they are locked.
 STONEHAVEN_NOTICES = {"Ferryman": "ferryman_closed"}
 assert sorted(name[:-4] for name, o in names.items()
@@ -1640,7 +1648,8 @@ def check_north_walls(area):
 def check_wall_tops(area):
     """A wall face with floor directly above it has no top of its own. That reads only as a wall
     between two rooms, which runs into more wall at both ends. Where an end of it stands open to
-    floor, as at a one-cell jog in a passage, it is a wall with no top."""
+    floor, as at a one-cell jog in a passage, it is a wall with no top. A hollow cabinet set into the
+    wall fills its gap, and is as tall."""
     walls = WALL_ROWS[area.tileset]
 
     def cell(x, y):
@@ -1649,11 +1658,14 @@ def check_wall_tops(area):
     def room(value):
         return value != 255 and value not in walls and value not in EDGE_CELLS
 
+    def open_end(value):
+        return room(value) and area.tiles[value]["symbol"] != "CABINET_HOLLOW"
+
     for y in range(1, area.height):
         for x in range(area.width):
             if cell(x, y) not in walls or not room(cell(x, y - 1)):
                 continue
-            assert not room(cell(x - 1, y)) and not room(cell(x + 1, y)), (
+            assert not open_end(cell(x - 1, y)) and not open_end(cell(x + 1, y)), (
                 f"{area.symbol}: the wall at {(x, y)} has no top: floor lies above it and beside it"
             )
 
@@ -1728,7 +1740,7 @@ for chimney, roof in (("ROOF_FLAT_CHIMNEY", 0xB5), ("ROOF_SLOPE_CHIMNEY", 0x92))
 # AUTHORING_DUNGEON.md. The three tilesets share their room pieces, cell for cell.
 INTERIOR_TILESETS = {
     "house": {
-        "named": 130,
+        "named": 134,
         "walkable": {
             "ARCHWAY", "DEBRIS", "FLOOR_SCRATCHES", "DOORMAT", "DOOR_OPEN", "EDGE_TOP_EXIT",
             "FLOOR_CHECKER",
@@ -1755,7 +1767,7 @@ INTERIOR_TILESETS = {
         },
     },
     "dungeon": {
-        "named": 155,
+        "named": 164,
         "walkable": {
             "ARCHWAY", "BARS_DOOR_OPEN", "BLOCK_LOWERED", "BONES",
             "CARPET_BOTTOM", "CARPET_BOTTOM_LEFT", "CARPET_BOTTOM_RIGHT", "CARPET_CENTER",

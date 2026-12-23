@@ -439,6 +439,16 @@ three go in the north wall row, and suit all three wall styles.
 - **Keep two ways round a table that a character stands beside.** A character who holds their ground
   at the only end of a long table closes off the floor behind it.
 
+## The weaver's pieces
+
+Drawn for the weaver's house in Stonehaven.
+
+| Hex | Symbol | Passable | Meaning |
+| --- | --- | --- | --- |
+| `0x82`, `0x83` | `LOOM_LEFT`, `LOOM_RIGHT` | no | A loom, two cells across. |
+| `0x84` | `WOOL_BASKET` | partly | A basket of wool. |
+| `0x85` | `SCARECROW` | partly | A scarecrow on a stool. The game shows `STOOL` in its place when Agnes is home. |
+
 ## Cave and dungeon tilesets
 
 [AUTHORING_CAVE.md](AUTHORING_CAVE.md) and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md)

@@ -32,8 +32,10 @@ void hour_hesper_talk() {
     } else if(!game.get_flag(FLAG_HOUR_CLEAR)) {
         dialog::stolen_hour::hesper_frozen();
     } else {
-        if(equipment_owned(ITEM_CLEAVER_AXE))
-            return dialog::stolen_hour::hesper_thanks();
+        if(equipment_owned(ITEM_CLEAVER_AXE)) {
+            dialog::stolen_hour::hesper_thanks();
+            return rose_rumor(NPC_HESPER);
+        }
         dialog::stolen_hour::hesper_clear();
         cleaver_offer();
     }

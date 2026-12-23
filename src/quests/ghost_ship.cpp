@@ -18,12 +18,14 @@ RPG_NOINLINE static void thank_the_traveler() {
 void ship_pell_talk() {
     if(game.get_flag(FLAG_SHIP_REPORTED)) {
         dialog::ghost_ship::thanks();
+        rose_rumor(NPC_PELL);
     } else if(game.get_flag(FLAG_SHIP_CLEAR)) {
         thank_the_traveler();
     } else if(game.get_flag(FLAG_SHIP_SIGNAL)) {
         dialog::ghost_ship::reminder();
     } else if(game.get_flag(FLAG_SHIP_STARTED)) {
         dialog::ghost_ship::waiting();
+        rose_rumor(NPC_PELL);
     } else {
         dialog::ghost_ship::letter();
         if(dialog::ghost_ship::ask()) {

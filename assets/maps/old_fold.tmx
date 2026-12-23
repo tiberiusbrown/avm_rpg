@@ -1,0 +1,60 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="11" height="19" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="6">
+  <properties>
+    <property name="area_id" type="int" value="25" />
+    <property name="symbol" type="string" value="OLD_FOLD" />
+    <property name="spawn" type="string" value="OldFoldSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/dungeon.tsx" />
+  <layer id="1" name="Ground" width="11" height="19">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,
+4,65,22,17,65,65,22,36,127,65,3,
+4,37,38,37,61,37,37,38,37,63,3,
+4,37,37,38,141,38,37,38,37,37,3,
+4,38,37,38,62,37,38,16,38,37,3,
+4,37,38,37,51,62,62,141,62,62,3,
+4,16,38,37,62,38,15,38,37,38,3,
+4,38,37,38,141,38,37,37,38,15,3,
+4,65,33,36,22,65,17,5,2,2,9,
+4,37,38,37,38,37,38,3,0,0,0,
+4,38,37,37,37,38,29,3,0,0,0,
+4,65,127,17,22,141,36,3,0,0,0,
+4,37,38,37,38,37,37,3,0,0,0,
+4,38,37,37,38,37,29,3,0,0,0,
+4,62,62,38,62,62,62,3,0,0,0,
+4,64,37,37,38,37,61,3,0,0,0,
+10,2,2,14,2,2,2,9,0,0,0
+</data>
+  </layer>
+  <objectgroup id="2" name="Logic">
+    <object id="1" name="OldFoldExit" x="56" y="296">
+     <properties>
+      <property name="handler" value="take_passage"/>
+     </properties>
+     <point/>
+    </object>
+    <object id="2" name="OldFoldSpawn" x="56" y="280">
+     <point/>
+    </object>
+    <object id="3" name="FoldBoard" x="16" y="64" width="144" height="208">
+     <properties>
+      <property name="handler" value="rose_board"/>
+     </properties>
+    </object>
+    <object id="4" name="FoldPoster" x="136" y="56">
+     <properties>
+      <property name="handler" value="rose_fold_poster"/>
+     </properties>
+     <point/>
+    </object>
+    <object id="5" name="OldFoldRules" x="40" y="216">
+     <properties>
+      <property name="handler" value="show_message"/>
+     </properties>
+     <point/>
+    </object>
+  </objectgroup>
+</map>

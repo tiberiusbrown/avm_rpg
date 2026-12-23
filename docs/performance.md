@@ -2567,3 +2567,32 @@ with one tile map call a row. Frame work on the device QA guest, in cycles of 32
 Static RAM and the stack bound are unchanged. The fog tiles and their table add about 1.5 KB of
 read-only data. With every chunk explored, the captured screens match the panel renderer's pixel
 for pixel.
+
+## The Vanishing Act (2026-12-22)
+
+The device suite's `vanishing` and `finale` scenarios play the quest's six scenes and the hand-offs to
+the field's and the green's fights, and walk each kind of trade board with three companions along. Each
+frame has 320,000 cycles.
+
+| Workload | Frames | Average | Worst frame |
+| --- | ---: | ---: | ---: |
+| The weaver's house, from the door | 955 | 74,242 | 216,584 |
+| The islets, walking east | 32 | 257,117 | 286,529 |
+| The cellar, walking north | 32 | 266,620 | 293,787 |
+| The hall's first board, walking north | 32 | 269,550 | 300,213 |
+| The hall's second board, walking north | 32 | 266,106 | 297,401 |
+| Agnes is found | 941 | 83,365 | 297,997 |
+| The green | 1,036 | | 291,903 |
+| The end | 768 | | 240,768 |
+
+`trade_board::show` draws a board in every frame that has it in view. It read the layout from flash a
+byte at a time and worked out each scarecrow's cell again for each plate. It now copies the 15 bytes
+that it needs in one read and works out each cell once, which took the hall's worst frames from
+317,107 and 317,641 cycles to those above.
+
+The old act's scene ends with a frame of 317,866 cycles that prepares the cellar again behind the
+black screen. It is a marked transition, which may take two frames' work.
+
+`defeated_respawnable`, which `practice_tick` calls, is out of line. Inlined into the exploration loop, it added
+six bytes to the stack of every battle, which passed the 256-byte limit. The shipping guest uses 866
+bytes of static RAM and has a complete 255-byte stack bound.

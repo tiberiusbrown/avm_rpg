@@ -1059,7 +1059,7 @@
   <tile id="130">
     <properties>
       <property name="runtime_id" type="int" value="130" />
-      <property name="symbol" type="string" value="ATLAS_82" />
+      <property name="symbol" type="string" value="LOOM_LEFT" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1067,7 +1067,7 @@
   <tile id="131">
     <properties>
       <property name="runtime_id" type="int" value="131" />
-      <property name="symbol" type="string" value="ATLAS_83" />
+      <property name="symbol" type="string" value="LOOM_RIGHT" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1075,16 +1075,16 @@
   <tile id="132">
     <properties>
       <property name="runtime_id" type="int" value="132" />
-      <property name="symbol" type="string" value="ATLAS_84" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="WOOL_BASKET" />
+      <property name="collision" type="int" value="37830" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>
   <tile id="133">
     <properties>
       <property name="runtime_id" type="int" value="133" />
-      <property name="symbol" type="string" value="ATLAS_85" />
-      <property name="collision" type="int" value="65535" />
+      <property name="symbol" type="string" value="SCARECROW" />
+      <property name="collision" type="int" value="37830" />
       <property name="portal" type="bool" value="false" />
     </properties>
   </tile>

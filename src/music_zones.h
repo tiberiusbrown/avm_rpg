@@ -76,6 +76,8 @@ constexpr MUSIC_ZONE area_zone(uint8_t area) {
         case AREA_MALREC_CELLAR:
         case AREA_LASER_VAULT:
         case AREA_MIRROR_ROOM:
+        case AREA_HALL_OF_CABINETS:
+        case AREA_OLD_FOLD:
         case AREA_INSCRIPTION_SHRINE:
         case AREA_CRYSTAL_CAVE:
         case AREA_RUNIC_CAVE:

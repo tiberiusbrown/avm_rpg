@@ -62,9 +62,10 @@ void ford_hamlin_talk() {
 // Piers on the bench. While the rod is missing Piers tells what Piers saw, and the scene that shows
 // it follows.
 void ford_piers_talk() {
-    if(game.get_flag(FLAG_FORD_REPORTED))
+    if(game.get_flag(FLAG_FORD_REPORTED)) {
         dialog::serpent_ford::bench();
-    else if(game.get_flag(FLAG_FORD_CLEAR))
+        rose_rumor(NPC_PIERS);
+    } else if(game.get_flag(FLAG_FORD_CLEAR))
         dialog::serpent_ford::landed();
     else if(game.get_flag(FLAG_FORD_LOCATED))
         dialog::serpent_ford::located();

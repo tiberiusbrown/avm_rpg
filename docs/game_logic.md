@@ -41,7 +41,7 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | `AREA_SOUTHERN_MINE` | 12 | Cave | The southern mine: four chambers, two gates and two chests (§7.13, 46x26) |
 | `AREA_SUNKEN_HALL` | 13 | Dungeon | The sunken hall: three puzzles, a spiders' chamber, and a cell (§7.14, 41x29) |
 | `AREA_ABBEY_INTERIORS` | 14 | House | The insides of the abbey's seven buildings (§7.15, 115x12) |
-| `AREA_STONEHAVEN_INTERIORS` | 15 | House | The insides of fourteen of Stonehaven's buildings, the inn and the carriers' hall among them (§7.16, 226x16) |
+| `AREA_STONEHAVEN_INTERIORS` | 15 | House | The insides of fifteen of Stonehaven's buildings, the inn and the carriers' hall among them (§7.16, 240x16) |
 | `AREA_STONEHAVEN_FORTRESS` | 16 | House | The Keep at the center of Stonehaven (§7.16, 30x13) |
 | `AREA_MALREC_CELLAR` | 17 | Dungeon | The laboratory under the abbey dormitory (§2.12, 14x15) |
 | `AREA_ARCHIVE_VAULT` | 18 | House | The case behind the stacks (§2.13, 9x6) |
@@ -50,6 +50,8 @@ content, persistent state, and dependencies. It contains no dialog prose.
 | `AREA_SEAL_CHAMBER` | 21 | Dungeon | The fifth seal (§2.16, 11x10) |
 | `AREA_VENLOR` | 22 | Dungeon | Venlor keep, 15x31. Enter from the island court (§2.18) |
 | `AREA_MIRROR_ROOM` | 23 | Dungeon | The room of mirrors behind the glass of the abandoned house (§2.20, §7.19, 16x12) |
+| `AREA_HALL_OF_CABINETS` | 24 | Dungeon | Pettifer's rehearsal hall, in the rocks at the river's last bend (§2.29, §7.21, 33x24) |
+| `AREA_OLD_FOLD` | 25 | Dungeon | The wool cellar under the old sheepfold northwest of Stonehaven (§2.29, §7.21, 11x19) |
 
 Each dungeon, the crystal cave, and the runic cave have their own area, map, area header, and passage
 table. A dedicated interior declares `handler_impl::AREA_EXIT<AREA>` for quest guidance across its
@@ -82,7 +84,7 @@ Combat deployment uses the party roster and the encounter's Formation screen.
 
 House doors and exits are paired by `handler_impl::HOUSE_LINKS` in
 `src/logic/area_village.h`: `Alden`, `Eliza`, `Shop`, `Inn`, `AbandonedHouse`, `Garrick`,
-`Barn`, `Jory`, `Watchtower`, `MinerDwelling`, Stonehaven's `StonehavenInn` and `CarriersHall` among its fourteen, and the abbey's `Church`, `Refectory`, `Dormitory`,
+`Barn`, `Jory`, `Watchtower`, `MinerDwelling`, Stonehaven's `StonehavenInn` and `CarriersHall` among its fifteen, and the abbey's `Church`, `Refectory`, `Dormitory`,
 `Scriptorium`, `GuestHouse`, `Workshop`, and `Infirmary` (`<Name>Door` ↔ `<Name>Exit`). Houses sharing a map use
 `<Name>RoomsRegion` as the floor. The barn and watchtower each use their area exit. Facing a door
 and pressing A enters; walking onto the exit leaves, in front of the door. `GarrickDoor` opens only
@@ -168,8 +170,10 @@ means no identity.
 | `NPC_GRETA` | 67 | Fixed character, keeper behind the counter of Stonehaven's inn, sprite row 14, portrait [14, 1] | `GretaPost`, in the front hall of the inn. Lets a room for the night (§4.4) |
 | `NPC_MOON_WOLF_NORTH` | 68 | Fixed character, unnamed and silent, prowling, sprite row 17 | `MoonWolfNorth`, beside Dunn's wagon, while the wagon stands and `FLAG_MOON_CLEAR` is clear. Walking into it starts the fight (§2.21) |
 | `NPC_MOON_WOLF_SOUTH` | 69 | Fixed character, unnamed and silent, prowling, sprite row 17 | `MoonWolfSouth`, one tile south of the other wolf, on the same terms (§2.21) |
+| `NPC_AGNES` | 70 | Fixed character, portrait, sprite row 15 | `AgnesAtLoom` (232, 4) in the weaver's house after `FLAG_ROSE_REPORTED`. Before that she appears only in the scenes of §2.29 |
+| `NPC_PETTIFER` | 71 | Fixed character, portrait. Sprite row 2 in the cell, and row 46, with his hat, in scenes and in battle | `PettiferCell` (9, 22) under the Keep after `FLAG_ROSE_REPORTED`. Before that he appears only in the scenes of §2.29 |
 
-`NPC_ID_LIMIT = 70`. Enemy identities start at 70. Identities 224–255 are reserved for manually
+`NPC_ID_LIMIT = 72`. Enemy identities start at 72. Identities 224–255 are reserved for manually
 managed static objects in the live pool.
 
 The keepers, guests and villagers are **fixed characters**: they never yield to the player. A
@@ -224,8 +228,9 @@ frame casts at most one actor, only off screen.
 | `QUEST_STOLEN_HOUR` | 24 | `src/quests/stolen_hour.h` | `FLAG_HOUR_REPORTED` |
 | `QUEST_GHOST_SHIP` | 25 | `src/quests/ghost_ship.h` | `FLAG_SHIP_REPORTED` |
 | `QUEST_FAMILIAR` | 26 | `src/quests/wizards_familiar.h` | `FLAG_FAMILIAR_REPORTED` |
+| `QUEST_VANISHING_ACT` | 27 | `src/quests/vanishing_act.h` | `FLAG_ROSE_REPORTED` |
 
-`QUEST_ID_LIMIT = 26`. The Journal lists the tracked quest first, then the other active quests,
+`QUEST_ID_LIMIT = 28`. The Journal lists the tracked quest first, then the other active quests,
 then completed quests. Each group is ordered by decreasing quest ID.
 
 ### 1.4 Persistent flag ledger
@@ -397,16 +402,30 @@ The world flag indices are for save format 50.
 | 494 | `FLAG_FORD_FLOAT` | Examine `FordFloat` during §2.22 | Requires `FORD_STARTED`. Sends the marker on to Piers and changes Hamlin's waiting line |
 | 495 | `FLAG_FORD_LOCATED` | The scene of Piers's account has played | Requires `FORD_STARTED`. Sends the marker on to the rod |
 | 496 | `FLAG_STONEHAVEN_ROOM_RESERVED` | Paying Greta for a room; cleared by sleeping in that room's bed | The bed rests the party (§4.4) |
-| 497–499 | `FLAG_ITEM_LATE_FIRST + ITEM_ID - ITEM_LATE_FIRST` | Equipment acquisition. Nothing in the world gives one yet (§4.1) | Ownership bits of the Scarecrow's Coat, Trickster's Hat and Poacher's Cloak |
+| 497–499 | `FLAG_ITEM_LATE_FIRST + ITEM_ID - ITEM_LATE_FIRST` | Equipment acquisition. The Vanishing Act gives the hat (§2.29), and nothing in the world gives the other two yet (§4.1) | Ownership bits of the Scarecrow's Coat, Showman's Hat and Poacher's Cloak |
 | 500 | `FLAG_EXPLORER_NOTE` | Reading Jory's note before the quest has started | The Lost Explorer is active and sends the traveler to Nessa (§2.8) |
 | 501 | `FLAG_EXPLORER_GATE` | Unlocking `SunkenKeyGate` with the spare key | The gate stays open. Requires `EXPLORER_STARTED` |
+| 502 | `FLAG_ROSE_STARTED` | Any rumor, notice, stool, or scarecrow of §2.29, or the weaver's door | Requires nothing. Starts §2.29 |
+| 503 | `FLAG_ROSE_HOUSE` | `CUTSCENE_ROSE_HOUSE` played or skipped. This is possession of the **silk rose** | Requires `ROSE_STARTED`. Opens the weaver's house and the old fold's hatch, and puts every practice hat and scarecrow to work |
+| 504 | `FLAG_ROSE_FIELD_CLEAR` | Win the fight against spawn 132, the two wolves in the western field: this is its defeat bit | Requires `ROSE_HOUSE`. Needed for the bridge guard |
+| 505 | `FLAG_ROSE_FOLD` | `CUTSCENE_ROSE_ACT` played or skipped, from the poster in the cellar | Requires `ROSE_HOUSE`. Needed for the bridge guard |
+| 506 | `FLAG_ROSE_RIVER` | Read `RiverNote` on the far islet | Requires `ROSE_HOUSE`. Needed for the bridge guard |
+| 507 | `FLAG_ROSE_BRIDGE_CLEAR` | Win the fight against spawn 133, the guard by the abbey bridge: this is its defeat bit, and possession of the **brass rose** | Requires `ROSE_FIELD_CLEAR`, `ROSE_FOLD`, and `ROSE_RIVER`. Opens the Hall of Cabinets |
+| 508 | `FLAG_ROSE_HALL_ONE` | Stand on `HallPlateOne` | Requires `ROSE_BRIDGE_CLEAR`. Opens the hall's first door and that board's gates for good |
+| 509 | `FLAG_ROSE_HALL_CLEAR` | Win the fight against spawn 134, the creature among the props: this is its defeat bit | Requires `ROSE_HALL_ONE`. Raises the portcullis to the second board |
+| 510 | `FLAG_ROSE_HALL_TWO` | Stand on `HallPlateTwo` | Requires `ROSE_HALL_CLEAR`. Opens the door to Agnes's room and that board's gates for good |
+| 511 | `FLAG_ROSE_AGNES` | `CUTSCENE_ROSE_AGNES` played or skipped | Requires `ROSE_HALL_TWO`. Gathers the town on the fair green, and opens the hall's way out |
+| 512 | `FLAG_ROSE_FINALE_CLEAR` | Win the fight against spawn 135, Pettifer and his creatures: this is its defeat bit | Requires `ROSE_AGNES`. Plays the scene after the fight |
+| 513 | `FLAG_ROSE_REPORTED` | `CUTSCENE_ROSE_AFTER` played or skipped | Requires `ROSE_FINALE_CLEAR`. Gives the Showman's Hat, puts Agnes at her loom and Pettifer in the cell, and completes §2.29 |
 
 `FLAG_ITEM_FIRST = 14`, `FLAG_ENEMY_FIRST = 78`, `FLAG_ENEMY_EXTRA_FIRST = 146`,
 `FLAG_ENEMY_LATE_FIRST = 172`, `FLAG_WILD_FIRST = 428`, `FLAG_ITEM_LATE_FIRST = 497`, and
-`FLAG_COUNT = 502`. The flag set occupies 63 bytes.
+`FLAG_COUNT = 514`. The flag set occupies 65 bytes.
 Bits 428 to 493 are the defeat bits of the 66 wilderness spawns (65 to 130, §6.3). They widen the set to a sixty-second byte (359 saved bytes), and the version stays 50: a save of the old size is rejected. Bits 494 and 495, after the run, are the clues of §2.22. They use the last two bits of that byte, so the size and the version stay, and an earlier save loads with neither clue found. The room at Stonehaven's inn takes bit 496, and the ownership bits of the three pieces after the first 64 follow at 497–499. They add a sixty-third byte (360 saved bytes); the version stays 50, and a save of the old size is rejected. `NPC_GRETA` moves every enemy identity up by one and adds no saved byte. Bits 500 and 501, the
 note and the gate of the sunken hall, use spare bits of the sixty-third byte: the size and the
-version stay, and an earlier save loads with both clear.
+version stay, and an earlier save loads with both clear. The twelve flags of §2.29, 502 to 513, fill
+that byte and add two more, and `NPC_AGNES` and `NPC_PETTIFER` move every enemy identity up by two.
+The version stays 50: a save of the old size is rejected.
 Earlier saves at this size resume active investigations at the bench or stove. A `CLEAR` or
 `REPORTED` save keeps its progress even when the corresponding clue bit is absent. Earlier
 builds reject saves with either bit set.
@@ -743,6 +762,12 @@ itself, and the prompt stays hidden during dialog while its timer runs.
 | `CUTSCENE_FAMILIAR_AFTER` | Pending in Eliza's bedroom, `FAMILIAR_CLEAR` set and `FAMILIAR_REPORTED` clear | Victory over the rats (§2.28) | `src/logic/cutscene_familiar.cpp` |
 | `CUTSCENE_CHAINS_REUNION` | The same place with `FLAG_CHAINS_CLEAR` set | Victory over the goblins below (§2.19) | `src/logic/cutscene_chains.cpp` |
 | `CUTSCENE_PRACTICE` | The practice countdown ends outside `AREA_RITUAL`; no pending flag | A victory over a respawnable enemy, five minutes earlier (§6.4) | `src/logic/cutscene_practice.cpp` |
+| `CUTSCENE_ROSE_HOUSE` | Pending in `WeaverRoomsRegion` | Breaking in the weaver's door (§2.29). Playing or skipping gives the silk rose | `src/logic/cutscene_vanishing.cpp` |
+| `CUTSCENE_ROSE_FIELD` | Pending in `RoseFieldRegion`, `ROSE_HOUSE` set and `ROSE_FIELD_CLEAR` clear | Walking into the western field. Playing or skipping starts encounter 132 | `src/logic/cutscene_vanishing.cpp` |
+| `CUTSCENE_ROSE_ACT` | Pending in `AREA_OLD_FOLD` | Reading `FoldPoster` before `ROSE_FOLD`. The scene is the fair green thirty years ago. Playing or skipping sets `ROSE_FOLD` | `src/logic/cutscene_vanishing.cpp` |
+| `CUTSCENE_ROSE_AGNES` | Pending in `AREA_HALL_OF_CABINETS` | Entering `HallAgnesRoomRegion` after `ROSE_HALL_TWO`. Playing or skipping sets `ROSE_AGNES` | `src/logic/cutscene_vanishing.cpp` |
+| `CUTSCENE_ROSE_FINALE` | Pending in `FairGreenRegion`, `ROSE_AGNES` set and `ROSE_FINALE_CLEAR` clear | Walking onto the green. Playing or skipping starts encounter 135 | `src/logic/cutscene_vanishing.cpp` |
+| `CUTSCENE_ROSE_AFTER` | Pending in `FairGreenRegion`, `ROSE_FINALE_CLEAR` set and `ROSE_REPORTED` clear | Victory over Pettifer, or coming back to the green after it. Playing or skipping gives the reward | `src/logic/cutscene_vanishing.cpp` |
 
 What each scene records, in `story_cutscene_played`: the rubbing sets the flag of the mark that the
 traveler stands on, which `rubbings_site_here` names; the forging sets `FLAG_COLD_IRON_FORGED`; the
@@ -757,6 +782,8 @@ in `cutscenes.h` and called by `cutscene_play`, and a row here. If it is asked f
 `story_cutscene_played`; otherwise give it a clause of its own in `story_cutscene_due()`. Its words go in a dialog script, whose beats the function calls. `src/cutscene.h` documents
 what a script can do: set a scene on any area, pan the camera, place, walk and remove actors, play
 magic effects, speak, wait, fade and offer the A button.
+A scene that moves the traveler calls `cutscene_leave_player` first, so that play goes on from its
+last picture. A `Tiles` handler keeps whatever it leaves lying there.
 A scene holds 10 actors and 6 effects at once; keep its frames within the 50 Hz budget, which the
 device tests check. Name every camera point and actor position as a map marker, or an offset
 from one. A cutscene may not start from a handler, a dialog or `story_update`, because its
@@ -1787,6 +1814,75 @@ no map object. Neither custody blocks it, and neither is changed.
   `FAMILIAR_NEST` (the squeaks heard, on the way to the bedroom) and `FAMILIAR_HOME` (the rats
   beaten, beside Eliza at Alden's house), each with the veteran party.
 
+### 2.29 `QUEST_VANISHING_ACT` — The Vanishing Act
+
+Logic: `src/quests/vanishing_act.cpp`, `src/logic/vanishing_act.h`, `src/logic/trade_board.cpp`,
+`src/logic/area_old_fold.h`, `src/logic/area_hall_of_cabinets.h`, and
+`src/logic/cutscene_vanishing.cpp`; words: `assets/dialog/vanishing_act.md`. It waits for
+nothing in the story: it is open from a new game on, and hard for an early traveler, who may put it
+off. Pettifer, a showman, has taken Agnes the weaver because
+her cloth carries the rose of Rosalind, the assistant who vanished from his act thirty years ago.
+Agnes is Rosalind. His hat trades its wearer, and anyone he holds, with a creature or a thing
+somewhere else, and every trade leaves something standing where they stood.
+
+**The gate.** Every place on the trail stands in the world from a new game on, and a traveler may
+find any of them first. None lets anyone in or on until the quest has reached the weaver's house,
+where Agnes left a silk rose torn from Pettifer's coat. His doors and practice hats answer
+only to someone who carries it (`rose_carried()`, `FLAG_ROSE_HOUSE`). Before that the old fold's
+hatch says `fold_door`, a hat says `hat_quiet`, a scarecrow of the islets says `scarecrow_quiet`,
+the Hall's door says `hall_shut`, and the field and the green
+hold no scene. The Hall also wants the brass rose of the bridge's guard.
+
+| State or transition | Requirements | Action / result |
+|---|---|---|
+| Hearing of it | `rose_rumor` before `ROSE_HOUSE`: Greta, Maren, and Eliza (only before `ROSE_STARTED`, and the last two only after `TROUBLE_REPORTED`, when the bridge out of the village is open), Dunn, Pell, Hesper, Iven, Simeon, Tessa, Lowen, Piers, Malrec in custody, or the notice at Town Hall | The speaker's own beat follows what else they say. The first one starts the quest through `quest_start`, which offers tracking (§1.5). Dunn, Pell, Hesper, Iven, Tessa, Lowen, Piers, and Malrec speak of it only once their own business with the traveler allows (their quests' later lines) |
+| Finding it | A facing `LoomStool` (64, 104) in the western field, or `RoseBridgeFigure` (36, 87) by the abbey bridge | `stool` or `bridge_figure_quiet`, and the quest starts the same way. The stool is gone after `ROSE_REPORTED` |
+| Voss | Talk to Voss at home between `ROSE_STARTED` and `ROSE_AGNES` | `voss`: the showman of thirty years ago |
+| The door | A facing `WeaverDoor` (84, 85) | `door`; the quest starts if it has not; `FLAG_CUTSCENE_PENDING`; and the traveler is inside. After `ROSE_HOUSE` it is an ordinary house door |
+| The house | `CUTSCENE_ROSE_HOUSE` | Without a word: the room from the inside with a still figure at the loom, the bolted door breaking in, and Alden picking up a silk rose beside a scarecrow. Afterward set `FLAG_ROSE_HOUSE`, with the chest sound and `silk_rose`. The debris at `WeaverDoorWreck` (234, 6) stays until `ROSE_REPORTED` |
+| Clues in the house | A facing `WeaverLoom`, `WeaverBasket`, or `WeaverSupper` | `scarecrow` (its tag names the western field), `basket` (the silk mask), and `supper`. After `ROSE_REPORTED`, a stool stands at the loom, and the others say `basket_after` and `supper_after` |
+| The western field | Stand in `RoseFieldRegion` (61, 102, 7x5) after `ROSE_HOUSE`, before `ROSE_FIELD_CLEAR` | `CUTSCENE_ROSE_FIELD`, laid out to face the side that Alden comes from: Pettifer and Agnes argue, she sends him to the old sheepfold, and he trades the two of them for two wolves. Encounter 132 follows. Victory sets `ROSE_FIELD_CLEAR`. A defeat sets nothing, and the scene plays again |
+| The old fold | A hatch, `OldFoldEntrance` (77, 67), at the back of a broken sheep pen; it opens onto a ladder after `ROSE_HOUSE` | The cellar's board (§7.21), then `FoldPoster`: `poster`, and before `ROSE_FOLD`, `CUTSCENE_ROSE_ACT`, then `poster_back` and `ROSE_FOLD`. Read again, it shows both sides |
+| The islets | The board on the river northeast of Stonehaven (§7.21), working after `ROSE_HOUSE` | A facing `RiverNote` (126, 67): `river_note` and `ROSE_RIVER` |
+| The bridge's guard | `rose_trail_read()`: `ROSE_FIELD_CLEAR && ROSE_FOLD && ROSE_RIVER`. The fold and the islets come in either order | Encounter 133 stands at `RoseBridgeGuard` (38, 87), beside the road, and the scarecrow's note reads `bridge_figure`. Victory sets `ROSE_BRIDGE_CLEAR`, with the chest sound and `brass_rose` |
+| The Hall of Cabinets | `HallOfCabinetsEntrance` (53, 122) after `ROSE_BRIDGE_CLEAR` | The first board, the creature (encounter 134), and the second board (§7.21). `CUTSCENE_ROSE_AGNES`: Agnes is found, and Pettifer takes her to the fair green, leaving a scarecrow at `HallAgnes` (28, 6) that stays. The rose opens a door in the back wall, and the scene leaves Alden facing it: `HallWayOut` (28, 3), which leads straight outside |
+| The fair green | Stand in `FairGreenRegion` (115, 120, 5x4) after `ROSE_AGNES`, before `ROSE_REPORTED` | `CUTSCENE_ROSE_FINALE`: Agnes takes her name back before the town. Encounter 135 follows, and its victory plays `CUTSCENE_ROSE_AFTER` at once. A defeat sets nothing, and the scene plays again |
+| The end | `CUTSCENE_ROSE_AFTER` played or skipped | Set `ROSE_REPORTED`; grant `ITEM_SHOWMANS_HAT` with the chest sound and `showmans_hat`; show the reward panels |
+| Agnes at home | Talk to Agnes after `ROSE_REPORTED` | `home` and `home_rose` |
+| Pettifer | Talk to him, or a facing `PettiferBars` (9, 23), after `ROSE_REPORTED` | `cellmates` first while Malrec shares the cell (`CIRCLE_BROKEN && !ABBEY_CUSTODY`), then `pettifer_cell` and `pettifer_cell_again` |
+
+- **Showing.** The scenes and the things to read carry the clues. Alden does not say what the player
+  has just seen, and an item's own notice is the only word about finding it.
+- **Continuity.** Each scene leaves the traveler where its last picture has him
+  (`cutscene_leave_player`), played or skipped.
+- **Objectives and markers.** The weaver's door, the field, the poster in the cellar, the river's
+  note, the bridge's guard, Agnes's place in the hall, and the green, in that order. The marker of a
+  place inside a dungeon stands at its entrance outdoors.
+- **Reward:** 40 XP per party member and 60 G, once, and the Showman's Hat (§4.1).
+- **Invariants.** `ROSE_HOUSE => ROSE_STARTED`, each of
+  `ROSE_FIELD_CLEAR`, `ROSE_FOLD`, and `ROSE_RIVER` `=> ROSE_HOUSE`, `ROSE_BRIDGE_CLEAR =>` all three,
+  and then `ROSE_REPORTED => ROSE_FINALE_CLEAR => ROSE_AGNES => ROSE_HALL_TWO => ROSE_HALL_CLEAR =>
+  ROSE_HALL_ONE => ROSE_BRIDGE_CLEAR`. A load rejects a save that violates any of them.
+- **Balance.** The fights are meant for the middle of the game. Win rates for a careful player, from
+  `tools/simulate_balance.py --games 4 --nodes 8000` as a mean over every class pair, on each
+  fight's own boards. Alden has the Hunter's Blade and the Leather Jerkin, and the Moon Shard when
+  he is alone. "Together" is Alden at level 5 with Garrick at level 3, and "alone" is Alden at the
+  level given. A defeat is a Game Over, as in any fight, and the last save is as it was. The Hall
+  allows no saving, so one there costs the first board as well.
+
+  | Encounter | Group | Together | Alone, level 6 | Alone, level 8 |
+  |---|---|---:|---:|---:|
+  | 132, the field | 2 Wolf | 100% | 86% | 99% |
+  | 133, the bridge | Gargoyle, Snake | 100% | 52% | 79% |
+  | 134, the hall | Manticore, Mushroom | 100% | 71% | 87% |
+  | 135, the green | Pettifer, Wolf, Giant Spider | 100% | 49% | 70% |
+
+  The veteran party of the debug starts wins every fight easily: 199 games in 200 or better, even
+  for a player who looks at only 30 positions a choice.
+- **Debug starts:** `DEBUG_START_ROSE_DOOR`, `ROSE_FIELD`, `OLD_FOLD`, `ROSE_RIVER`, `ROSE_BRIDGE`,
+  `HALL_OF_CABINETS`, `ROSE_HALL_TWO`, and `ROSE_GREEN`, each with everything before it and the
+  veteran party (`docs/content_authoring.md#debug-starts`).
+
 ## 3. NPC conversations and signs
 
 | Target | Result |
@@ -1997,18 +2093,19 @@ at the affected member's maximum.
 
 Ideas only. See the [late-game proposals](ideas_for_items_perks_abilities.md#late-game).
 
-#### Rewards for long quests, not yet placed
+#### Rewards for long quests
 
-Three pieces have engine support and no source. They are meant as the prize of a longer side
-quest; nothing in the world gives them, and only their debug starts hand them out.
+Three pieces are meant as the prize of a longer side quest. The Showman's Hat is the reward of The
+Vanishing Act (§2.29). The other two have engine support and no source yet: only their debug starts
+hand them out.
 
 | Item | ID | Slot | Effect |
 |---|---|---|---|
 | `ITEM_SCARECROWS_COAT` | 64 | Armor | The first time the wearer falls in a battle, they get back up at once with 3 HP (`SCARECROW_HP`). Every cause counts: an attack, a reflected or splash hit, engagement, the dragon's fire, a move's price or a pass. A wearer is never counted as down, so the fall that would end the battle does not, and attacks that reward a kill reward nothing. The battle then shows the wearer standing back up. |
-| `ITEM_TRICKSTERS_HAT` | 65 | Relic | Once in a battle, the wearer trades places with any other living unit, friend or foe, at any distance. It is the side's action for the turn. Nobody pays HP or AP, nothing is engaged, and movement rules such as terrain between them and Pike Fence do not apply. The dragon cannot be moved. |
+| `ITEM_SHOWMANS_HAT` | 65 | Relic | Once in a battle, the wearer trades places with any other living unit, friend or foe, at any distance. It is the side's action for the turn. Nobody pays HP or AP, nothing is engaged, and movement rules such as terrain between them and Pike Fence do not apply. The dragon cannot be moved. |
 | `ITEM_POACHERS_CLOAK` | 66 | Armor | During formation the wearer may start on any unblocked cell that no enemy holds, including beside or behind the enemy. The party still moves first. An ally can trade places with the wearer only where the ally may also stand. |
 
-To use the Trickster's Hat, the player selects its wearer and confirms on the other unit. While the
+To use the Showman's Hat, the player selects its wearer and confirms on the other unit. While the
 swap is unused, selecting the wearer puts the attack's brackets on every unit they can swap with,
 friend or foe, in reach or not. Confirming opens the attack panel with **Swap** as its last row. A foe within the wearer's reach lists the attack and
 specials above it; a friend, or a foe out of reach, lists **Swap** alone, and B closes the panel. So
@@ -2440,7 +2537,7 @@ The choice count is derived from level and learned ranks. Learned movement rank 
 - The Formation panel appears while the cursor is on a legal starting cell. Hovering over a deployed party member or enemy shows the same actor information as in combat. Moved and swapped party members slide to their new cells together.
 - The battle hover panel shows the unit's name above its class and HP/AP lines, on the half of the board opposite the cursor.
 - One **unit action** (move, normal attack, special) consumes **the whole acting side's turn**. Sides alternate; a team may also pass. Automatic pass occurs if no legal action exists and no
-  Trickster's Hat swap is open (§4.1).
+  Showman's Hat swap is open (§4.1).
 - **Move sequence:** Move to the destination, deal **1 base engagement damage** to every
   orthogonally adjacent living enemy, then apply movement perk and equipment effects. Overrun pushes a surviving
   forward enemy after engagement damage. The mover pays **1 HP** before any Footwork or equipment adjustment.
@@ -2546,11 +2643,18 @@ Enemy stats are fixed. Party size, composition, level, and equipment never scale
 | `ENEMY_SENTINEL` | Sentinel | 32 | Step 3 | Impact 4 | 4 | 30 |
 | `ENEMY_WRAITH` | Wraith | 20 | Glide 3 | Drain 4 | 3 | 27 |
 | `ENEMY_SEER` | Seer | 15 | Vault 2 | Blast 4 | 4 | 29 |
+| `ENEMY_SHOWMAN` | Pettifer | 18 | Step 2 | Shoot 2 | 3 | 46 |
 
 The manticore and the gargoyle are summoned beasts, like everything else abroad on the map: no
-roaming enemy is a person. `ENEMY_VETERAN` is Voss alone, in his duel (§6.5).
+roaming enemy is a person. `ENEMY_VETERAN` is Voss alone, in his duel (§6.5), and `ENEMY_SHOWMAN` is
+Pettifer alone, on the fair green (§2.29).
 
-The last five are the **Venlor kin**, tougher forms of the manticore, gargoyle, golem, ghost, and
+**The showman's trade.** When an attack or special is aimed at Pettifer and leaves him standing, he
+trades places with the living creature of his side that is farthest from him in grid steps, the first
+in unit order among equals (`showman_trade`). It costs nothing, engages nobody, and comes after the
+attack's own effects. Alone, he has nobody to trade with. The enemy's search plans with the same rule.
+
+The five before Pettifer are the **Venlor kin**, tougher forms of the manticore, gargoyle, golem, ghost, and
 floating eye. Each wears its original's artwork and plays by its class rules, with more health and
 a higher rank in each track, and none appears outside the ring of groups around the castle (§6.3).
 The Sentinel's rank 4 Impact is Wrecking Line, the Wraith's rank 4 Drain heals every ally when it
@@ -2762,6 +2866,10 @@ meadow mark (§7.17). Careful-player win rates for the ghost and the skeleton, f
 | **129 / 199** | `SouthBankGargoyles` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_DREAD_GARGOYLE`, `ENEMY_GARGOYLE`, `ENEMY_MANTICORE`, `ENEMY_SKELETON`, world boards |
 | **130 / 200** | `WestBankEyes` | `FLAG_TROUBLE_REPORTED`. Wanders 16 pixels on each axis. `RESPAWN_SUMMONED` | `ENEMY_SEER` ×2, `ENEMY_WRAITH`, `ENEMY_DIRE_MANTICORE`, world boards |
 | **131 / 201** | `SealChamberRing` | No actor; a chamber slime's touch starts it (§2.16). No defeat flag | `ENEMY_SLIME` ×1, dungeon boards |
+| **132 / 204** | `LoomStool` | Actorless, `RESPAWN_NEVER` | `ENEMY_WOLF` ×2, the meadow's board (§2.29) |
+| **133 / 205** | `RoseBridgeGuard` | `rose_trail_read()`. Wanders 8 pixels on each axis, `RESPAWN_NEVER` | `ENEMY_GARGOYLE`, `ENEMY_SNAKE`, the riverbank's board (§2.29) |
+| **134 / 206** | `HallCreature` | Wanders 8 pixels on each axis, `RESPAWN_NEVER` | `ENEMY_MANTICORE`, `ENEMY_MUSHROOM`, dungeon boards (§2.29) |
+| **135 / 207** | `FairGreenStage` | Actorless, `RESPAWN_NEVER` | `ENEMY_SHOWMAN`, `ENEMY_WOLF`, `ENEMY_GIANT_SPIDER`, the meadow's board (§2.29) |
 
 Spawns 65 to 130 are the wilderness (`src/logic/wilderness.h`, appended to the catalog after the
 Familiar's rats, so no earlier identity moves). Each has one map actor, `RESPAWN_SUMMONED`, and a
@@ -3567,12 +3675,12 @@ south road ends. Its brothers are in §1.2 and their content is in `src/logic/ar
 ### 7.16 Stonehaven
 
 A settlement in the southeast of `AREA_OUTDOOR`, about columns 76–124 and rows 80–121, at the end of
-the south road. Its twenty-four doors are all placed. Fifteen open: eleven from the start, the Keep among them, the carriers' hall after the Moon Hunt (§2.21), and three that the story opens (the gatehouse and the baker's after the giant falls, the clockmaker's after the hour has stopped, §2.25, §2.26). Nine stay shut, one of them with a notice of its own.
+the south road. Its twenty-four doors are all placed. Sixteen open: eleven from the start, the Keep among them, the carriers' hall after the Moon Hunt (§2.21), and four that the story opens (the gatehouse and the baker's after the giant falls, the clockmaker's after the hour has stopped, and the weaver's when the traveler breaks it in, §2.25, §2.26, §2.29). Eight stay shut, one of them with a notice of its own.
 
 - **Doors that open.** Facing the door and pressing A enters, at any time, and walking onto the
   exit returns in front of the door (§1.1). Ten buildings are rooms of
   `AREA_STONEHAVEN_INTERIORS` (`assets/maps/stonehaven_interiors.tmx`, the house tileset) from the
-  start, with the inn the eleventh, and the three that open later make fourteen; the Keep
+  start, with the inn the eleventh, and the four that open later make fifteen; the Keep
   is the whole of `AREA_STONEHAVEN_FORTRESS` (`assets/maps/stonehaven_fortress.tmx`). Nine have residents. Ulf works in the smithy (§2.9), Voss lives in the veteran's rooms
   (§6.5), Edda works in the Archive (§2.10–2.13), Iven minds the tollkeeper's office (§2.13), Alys
   keeps the apothecary's counter (§4.4), Nim works in the cooperage and Orrin writes in the study
@@ -3596,11 +3704,12 @@ the south road. Its twenty-four doors are all placed. Fifteen open: eleven from 
   | `Gatehouse` | 80, 91 | The guards' gate hall (9×7 at (149, 2)): an armory niche with a suit of armor on a stand (`ArmorStand`), a rack and a crate, and the practice rack `GateYardRack`. Maud stands in the hall at `MaudPost`, and Dara has it after the armor is beaten. Opens once `FLAG_GIANT_DEFEATED` is set (§2.25) |
   | `Baker` | 92, 111 | The bakery (8×4 at (169, 2)), with its oven `BakeryOven`. Hesper stands at her oven at `HesperBakery` once the giant has fallen. Opens once `FLAG_GIANT_DEFEATED` is set (§2.26) |
   | `Clockmaker` | 107, 118 | The clockmaker's shop (8×4 floor at (189, 2), marker region includes row 1) with the bench `CorinBench` and the wall of clocks `ClockWallRegion`. Opens once `FLAG_HOUR_STARTED` is set (§2.26) |
+  | `Weaver` | 84, 85 | A bed, a loom, a wool basket, and a table laid for supper (8×5 at (230, 2)). A scarecrow sits at the loom until Agnes is home at `AgnesAtLoom`. Opens with the scene of §2.29 |
   | `Keep` | 99, 96 | A barracks to the west, an armory with a counter to the east and a locked door to an undercroft, and a great hall between them with a rug, tables, and a war room above, behind an archway |
-- **Doors that stay shut.** Nine doors answer through `AreaMessages<AREA_OUTDOOR>`: `Carter`
-  (97, 81), `Chandler` (90, 82), `Granary` (103, 83), `Weaver` (84, 85), `Shepherd` (119, 86),
+- **Doors that stay shut.** Eight doors answer through `AreaMessages<AREA_OUTDOOR>`: `Carter`
+  (97, 81), `Chandler` (90, 82), `Granary` (103, 83), `Shepherd` (119, 86),
   `Widow` (85, 102), `Boatwright` (120, 109), `Ferryman` (118, 115), and `Undertaker` (93, 118).
-  Eight say `dialog::signs::locked_door()`, and `Ferryman` carries a notice of its own in
+  Seven say `dialog::signs::locked_door()`, and `Ferryman` carries a notice of its own in
   `assets/dialog/signs.md`, a line of the town and not the direction that a quest needs
   (`ferryman_closed`, "Gone to the river. Back when the river is."). The three doors that
   open later answer with notices of their own until they do, through handlers that enter the house
@@ -3610,7 +3719,7 @@ the south road. Its twenty-four doors are all placed. Fifteen open: eleven from 
   said so since spring."). The directions the traveler needs stay on the signs beside the open
   doors. The names are the handles a later quest takes the other doors by. Nothing is behind any of
   them. The
-  carriers' hall's door, `CarriersHall` (100, 120), is the one door of the ten that is not always
+  carriers' hall's door, `CarriersHall` (100, 120), is not always
   open. Its handler (`carriers_hall_door`) shows the notice `carriers_hall_closed` ("No parcels
   today. Ask the ferryman about the post.") until `FLAG_MOON_REPORTED`, and enters afterward (§2.21).
 - **Signs.** Signs stand beside the doors the traveler needs: `ArchiveSign`, `TownHallSign`,
@@ -3892,6 +4001,39 @@ and both have a debug start (§2.22, §2.23).
 - **Cost.** The scenes' worst frames, and the stack, RAM and save sizes of the build with both
   quests, are in docs/performance.md.
 
+### 7.21 The showman's boards
+
+Four boards of practice hats, in `src/logic/trade_board.h` and `trade_board.cpp`: the cellar of the
+old fold (`AREA_OLD_FOLD`, `FoldBoardRegion` (1, 4, 9x13)), the islets of the river northeast of
+Stonehaven (`AREA_OUTDOOR`, `RiverBoardRegion` (112, 64, 16x8)), and two rooms of the Hall of Cabinets
+(`HallBoardOneRegion` (1, 14, 10x6) and `HallBoardTwoRegion` (12, 4, 12x8)). Neither dungeon allows
+saving, and each has a debug start (`DEBUG_START_OLD_FOLD`, `DEBUG_START_HALL_OF_CABINETS`). Nothing on
+a board works before `FLAG_ROSE_HOUSE` (§2.29).
+
+- **The lesson.** The cellar's lower room teaches the rest, in five trades and pushes: a scarecrow
+  stands in the only way in and must be pushed, a cabinet is the only way through the wall, and its
+  hat hangs on both sides. The sign `OldFoldRules` says the same in words.
+- **Cabinets** are for scarecrows alone. The traveler never enters or leaves a place by one.
+- **A hat** hangs on a post, and the scarecrow in the same hat stands somewhere on the same board.
+  A facing a post trades the traveler and that scarecrow: each stands where the other stood. The
+  traveler must be standing where a scarecrow may stand, or the error tone answers.
+- **A push.** A facing a scarecrow pushes it one cell, if nothing is in the way. It slides a pixel
+  each frame. A **hollow cabinet** lets a scarecrow through to the cell beyond, and stops the
+  traveler. Between the islets, a scarecrow pushed into the **current** drifts south to the next
+  **shoal** and is carried east across it to the far bank.
+- **Plates and gates**, in the hall only. A plate holds its gates up while a scarecrow or the
+  traveler stands on it. The plate at the end of each board opens the next door for good, and that
+  board's gates with it (`FLAG_ROSE_HALL_ONE`, `FLAG_ROSE_HALL_TWO`).
+- **State.** The scarecrows' cells, the push in progress, and the board they belong to are in
+  `transient_bits` bytes 3 to 7. Leaving the area, or trading or pushing on another board, puts a
+  board's scarecrows back. No saved state.
+- **Difficulty.** The fewest trades and pushes that lead to each goal: 16 in the cellar, five of them the lesson, 12 on the
+  islets, 16 in the hall's first room, and 20 in its second. From every arrangement of every board
+  that can be reached, the way on or the way back can still be reached, so no board traps anyone.
+- **Tests.** `tests/test_trade_board.cpp` compares each layout with its map, searches every
+  arrangement with the game's own rules, plays the shortest answer to each board with the buttons,
+  and checks that nothing answers without the silk rose.
+
 ## 8. Global invariants and design extension checklist
 
 ### 8.1 Logical invariants
@@ -3988,6 +4130,7 @@ For **new items** record ID, ownership/stack state, slot/target, exact numerical
 | The Black Knight, the gatehouse and bouts | [`src/quests/black_knight.cpp`](../src/quests/black_knight.cpp), [`src/quests/black_knight.h`](../src/quests/black_knight.h), [`src/logic/gatehouse.h`](../src/logic/gatehouse.h), [`src/logic/cutscene_knight.cpp`](../src/logic/cutscene_knight.cpp), [`src/battle.cpp`](../src/battle.cpp), [`assets/dialog/black_knight.md`](../assets/dialog/black_knight.md) |
 | The Stolen Hour, the bakery and the clockmaker's shop | [`src/quests/stolen_hour.cpp`](../src/quests/stolen_hour.cpp), [`src/quests/stolen_hour.h`](../src/quests/stolen_hour.h), [`src/logic/stolen_hour.h`](../src/logic/stolen_hour.h), [`src/logic/cutscene_hour.cpp`](../src/logic/cutscene_hour.cpp), [`assets/dialog/stolen_hour.md`](../assets/dialog/stolen_hour.md) |
 | The Ghost Ship and the headland | [`src/quests/ghost_ship.cpp`](../src/quests/ghost_ship.cpp), [`src/quests/ghost_ship.h`](../src/quests/ghost_ship.h), [`src/logic/headland.h`](../src/logic/headland.h), [`src/logic/cutscene_ship.cpp`](../src/logic/cutscene_ship.cpp), [`assets/dialog/ghost_ship.md`](../assets/dialog/ghost_ship.md) |
+| The Vanishing Act, its boards, and its two dungeons | [`src/quests/vanishing_act.cpp`](../src/quests/vanishing_act.cpp), [`src/quests/vanishing_act.h`](../src/quests/vanishing_act.h), [`src/logic/vanishing_act.h`](../src/logic/vanishing_act.h), [`src/logic/trade_board.cpp`](../src/logic/trade_board.cpp), [`src/logic/area_old_fold.h`](../src/logic/area_old_fold.h), [`src/logic/area_hall_of_cabinets.h`](../src/logic/area_hall_of_cabinets.h), [`src/logic/cutscene_vanishing.cpp`](../src/logic/cutscene_vanishing.cpp), [`assets/dialog/vanishing_act.md`](../assets/dialog/vanishing_act.md), [`assets/maps/old_fold.tmx`](../assets/maps/old_fold.tmx), [`assets/maps/hall_of_cabinets.tmx`](../assets/maps/hall_of_cabinets.tmx) |
 | Stonehaven | [`src/logic/area_village.h`](../src/logic/area_village.h), [`src/logic/area_stonehaven.h`](../src/logic/area_stonehaven.h), [`assets/dialog/signs.md`](../assets/dialog/signs.md), [`assets/dialog/stonehaven.md`](../assets/dialog/stonehaven.md), [`assets/maps/stonehaven_interiors.tmx`](../assets/maps/stonehaven_interiors.tmx), [`assets/maps/stonehaven_fortress.tmx`](../assets/maps/stonehaven_fortress.tmx) |
 | South road, watchtower and companions | [`src/logic/south_road.h`](../src/logic/south_road.h), [`src/game.cpp`](../src/game.cpp) |
 | Debug starts | [`src/logic/debug_start.h`](../src/logic/debug_start.h), [`src/logic/debug_start.cpp`](../src/logic/debug_start.cpp) |

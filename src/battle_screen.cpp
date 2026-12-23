@@ -969,7 +969,7 @@ RPG_NOINLINE static void dragon_action(BattleScreen& screen, BattleAction action
     screen.slide = SLIDE_FRAMES;
 }
 
-// The Trickster's Hat: the two slide past each other under a ring at each end.
+// The Showman's Hat: the two slide past each other under a ring at each end.
 RPG_NOINLINE static void swap_places(BattleScreen& screen, BattleAction action) {
     BattleState& state = screen.state;
     screen.actor = action.unit_index;
@@ -1123,7 +1123,7 @@ RPG_NOINLINE static void resolve(BattleScreen& screen, BattleAction action,
 }
 
 // Handles an A press on `cell`. A friendly hero toggles its selection, replacing any other, unless
-// the selected hero can still swap with them by the Trickster's Hat. A unit that the hero can swap
+// the selected hero can still swap with them by the Showman's Hat. A unit that the hero can swap
 // with opens the offer, with the swap as its last row, so no swap happens on one press.
 // Otherwise the selected hero acts on the cell if that is legal. Returns the action taken, or one
 // with no unit when no action is taken. A selection chirps, deselection cancels, and an invalid
@@ -1192,7 +1192,7 @@ RPG_NOINLINE static BattleAction press_offer(BattleScreen& screen, uint8_t selec
 }
 
 // The offer: the normal attack first, then the selected hero's starting special with its AP cost,
-// and last the Trickster's Hat's swap. A target out of the hero's reach offers the swap alone.
+// and last the Showman's Hat's swap. A target out of the hero's reach offers the swap alone.
 // It is centered on the board, on the half that the target's row leaves clear, and its highlight
 // marks the choice. The panel is redrawn each frame, so an opening animation could change its size
 // or position over the same frames later.

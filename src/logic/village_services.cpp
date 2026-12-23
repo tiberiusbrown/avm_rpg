@@ -26,6 +26,7 @@ RPG_NOINLINE static void offer_bandages() {
 
 // Out of line: the keeper and every cell of the counter share it.
 RPG_NOINLINE void shop_serve() {
+    rose_rumor(NPC_MAREN);
     if(game.get_flag(FLAG_SEAL_MAP_READ))
         dialog::fifth_seal::maren();
     else
@@ -127,6 +128,7 @@ RPG_NOINLINE void inn_taken_bed_line() {
 
 // Greta lets a room in Stonehaven as Corwin does in the village: the price first, then the bed.
 RPG_NOINLINE void stonehaven_inn_serve() {
+    rose_rumor(NPC_GRETA);
     if(game.get_flag(FLAG_STONEHAVEN_ROOM_RESERVED)) {
         dialog::inn::greta_reserved();
         return;
@@ -297,6 +299,7 @@ RPG_NOINLINE void village_talk(NPC_ID id) {
             break;
         case NPC_SIMEON:
             dialog::abbey::simeon();
+            rose_rumor(NPC_SIMEON);
             break;
         case NPC_MATTHIAS:
             fallen_matthias();

@@ -2,6 +2,7 @@
 
 #include "dialog.h"
 #include "encounter.h"
+#include "logic/story.h"
 
 // Voss asks to join, and does so on a yes. One who is not taken along stays in his rooms, and asks
 // again whenever the traveler comes back.
@@ -21,6 +22,7 @@ RPG_NOINLINE static void offer_to_join() {
 RPG_NOINLINE static void talk_to_voss() {
     if(voss_beaten()) {
         dialog::veteran::home();
+        rose_rumor(NPC_VOSS);
         offer_to_join();
         return;
     }

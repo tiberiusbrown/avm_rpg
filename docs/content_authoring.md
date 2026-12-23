@@ -515,15 +515,15 @@ first seconds are quiet.
 | `HEADLAND` | `MidwayHeadland` | The headland road under the lookout and its chest |
 | `ARMORY` | Below Alden's door | The village, with every piece of equipment owned and unworn, for the Party panel |
 
-**Item trial starts** try the three pieces that the world does not give out yet (§4.1 of the game
-logic). Each has the midway party with one piece on Alden, and a battle with a band of four on the
+**Item trial starts** try three late pieces (§4.1 of the game logic): the prize of The Vanishing Act
+and the two that the world does not give out yet. Each has the midway party with one piece on Alden, and a battle with a band of four on the
 river's south bank (`ITEM_TRIAL_SPAWN`: a dread gargoyle, a gargoyle, a manticore and a skeleton)
 begins as soon as the world appears.
 
 | Start | Alden wears | To try it |
 |---|---|---|
 | `DEBUG_START_SCARECROWS_COAT` | Scarecrow's Coat, at 2 HP | Accept the formation and let Alden take a hit, or move him twice |
-| `DEBUG_START_TRICKSTERS_HAT` | Trickster's Hat | Select Alden and confirm on any friend or foe |
+| `DEBUG_START_SHOWMANS_HAT` | Showman's Hat | Select Alden and confirm on any friend or foe |
 | `DEBUG_START_POACHERS_CLOAK` | Poacher's Cloak | In formation, select Alden and place him anywhere |
 
 The nine `Midway` positions are point objects of the outdoor map's Logic group, snapped to open ground.
@@ -649,6 +649,20 @@ Prefix each name with `DEBUG_START_`.
 | `SHIP_OFFER` | On the street, south of Pell, the quest not yet asked | Accept the errand and read the signals on the stove in the galley hut |
 | `SHIP_SHORE` | Facing the mooring stump with the signals learned | Knock twice for the post to call the crew and start the fight |
 | `SHIP_REPORT` | The same place as the offer, the crew beaten and the quest selected | Talk to Pell: the thanks and the pay. The compass and the hut's stove are the finds |
+
+**The Vanishing Act starts** (`docs/game_logic.md` §2.29) are built the same way, each with everything
+that the quest has told before it. Prefix each name with `DEBUG_START_`.
+
+| Start | Where and when | Next step |
+| --- | --- | --- |
+| `ROSE_DOOR` | At the weaver's door, with nobody asked | Press A: Alden breaks it in, and the scene in the house gives the silk rose |
+| `ROSE_FIELD` | West of the western field, with the silk rose | Walk east: the scene, and then two wolves |
+| `OLD_FOLD` | Just inside the cellar of the old fold | Solve the board and read the poster: the old act plays |
+| `ROSE_RIVER` | West of the river's islets | Solve the board and read the note on the far islet |
+| `ROSE_BRIDGE` | South of the scarecrow by the abbey bridge | Read its note, and fight the guard for the brass rose |
+| `HALL_OF_CABINETS` | Just inside the Hall of Cabinets | Solve the first board and fight the creature beyond it |
+| `ROSE_HALL_TWO` | Where the creature stood, with the portcullis up | Solve the second board: Agnes is behind the door |
+| `ROSE_GREEN` | North of the old fair green | Walk onto it: the scene, the fight with Pettifer, and the end |
 
 Maud's offer can be refused and stands, waits while the party is full, and brings her back as she
 left when she is dismissed and asked again. `tests/test_story.cpp` (`black_knight`, `stolen_hour`,

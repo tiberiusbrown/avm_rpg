@@ -2350,6 +2350,197 @@ DIALOG_BEAT void tracks();
 
 } // namespace trouble_close_to_home
 
+namespace vanishing_act {
+
+DIALOG_BEAT constexpr char const PROGMEM* title() {
+    return F("The Vanishing Act");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_start() {
+    return F("Nobody in Stonehaven has seen Agnes the weaver for days. I should look in at her "
+             "house, in the west of town.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_house() {
+    return F("Agnes is gone, and a scarecrow from the western fields is sitting at her loom. Her "
+             "stool is missing. I should look for it out there.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_field() {
+    return F("A man in a tall hat has Agnes, and he vanished with her in front of me. She told "
+             "him to try the old sheepfold, northwest of town. The silk rose may open his doors.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_fold() {
+    return F("The man is Pettifer, a showman whose assistant Rosalind vanished thirty years ago. "
+             "He thinks Agnes knows where she is. They went on to the river's islets, northeast "
+             "of town.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_river() {
+    return F("Agnes keeps sending Pettifer to the wrong places. The last one was the abbey. I "
+             "should look by the bridge north of it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_bridge() {
+    return F("Pettifer has lost patience and taken Agnes to his old hall of cabinets, in the "
+             "rocks at the river's last bend, far to the south. I have the handle to its door.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_agnes() {
+    return F("I found Agnes, but Pettifer whisked her away. He's calling the whole town to the "
+             "old fair green, southeast of Stonehaven.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_finale() {
+    return F("Pettifer is beaten. I should see that Agnes is all right, on the old fair green.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* summary_done() {
+    return F("Agnes was Rosalind all along. Pettifer is in a cell under the Keep, Agnes is home "
+             "at her loom, and I have the hat that did it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_house() {
+    return F("Look in on the weaver");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_field() {
+    return F("Search the western fields");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_fold() {
+    return F("Find the old sheepfold");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_river() {
+    return F("Search the river's islets");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_bridge() {
+    return F("Look by the abbey bridge");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_hall() {
+    return F("Find the hall of cabinets");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_rescue() {
+    return F("Reach Agnes in the hall");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_green() {
+    return F("Go to the old fair green");
+}
+DIALOG_BEAT constexpr char const PROGMEM* objective_after() {
+    return F("Speak with Agnes on the green");
+}
+DIALOG_BEAT constexpr char const PROGMEM* showmans_hat() {
+    return F("You received the Showman's Hat!");
+}
+DIALOG_BEAT constexpr char const PROGMEM* brass_rose() {
+    return F("You found a Brass Rose! It's the handle of a door.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* notice() {
+    return F("HAS ANYONE SEEN THE WEAVER? Agnes has missed two market days. Knock if you pass "
+             "her door. By order of the Town Hall.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* supper() {
+    return F("Two bowls of stew, both cold. Nobody has touched them.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* supper_after() {
+    return F("A bowl of Greta's stew, still warm.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* scarecrow() {
+    return F("A scarecrow, sitting very politely at a loom. The tag on its sleeve says, \"WEST "
+             "FIELD. Do not remove.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* basket() {
+    return F("A mask lies under the wool: a rose, stitched in silk. The silk is very old, and "
+             "the stitches match the cloth on the loom.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* basket_after() {
+    return F("Wool, in more colors than sheep come in.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* stool() {
+    return F("A loom stool, standing alone in a field. A rose is chalked on the seat.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* poster_faded() {
+    return F("An old show poster, too faded to read. There was a rose on it once.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* silk_rose() {
+    return F("You found a Silk Rose! It's been torn off a coat, and it hums very faintly.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* fold_door() {
+    return F("A cellar hatch, at the back of a broken sheep pen. It has no handle, only a rose "
+             "carved in the lid. It won't open.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hat_quiet() {
+    return F("A practice hat on a post. A rose is missing from its band. It's only a hat.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* scarecrow_quiet() {
+    return F("A scarecrow on a heavy iron base. It won't budge.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* old_fold_rules() {
+    return F("HOW TO USE A SCARECROW. One: shove it. It slides one step. Two: shove it into an "
+             "empty cabinet. It comes out the other side. You won't fit. Three: touch a hat to "
+             "trade places with the scarecrow wearing one just like it.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* poster() {
+    return F("PETTIFER THE GREAT presents THE VANISHING ROSE! The lovely ROSALIND steps into a "
+             "cabinet and is GONE! Stonehaven Fair, three nights only.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* poster_back() {
+    return F("On the back, in a shaky hand: \"I never harmed her! The weaver stitches Rosalind's "
+             "rose. The weaver knows where she is.\" Under it, in fresh chalk: \"NOT HERE. Weaver "
+             "says try the islets in the river.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* river_note() {
+    return F("A note, chalked on the sign: \"Not here either. Weaver says ask the monks.\"");
+}
+DIALOG_BEAT constexpr char const PROGMEM* bridge_figure() {
+    return F("A scarecrow with a note pinned on: \"Monks never heard of her. The weaver is "
+             "stalling. No more errands. We wait in the HALL.\" An arrow points south, down the "
+             "river.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* bridge_figure_quiet() {
+    return F("A scarecrow in a round hat, watching the road. A rose is chalked on its coat.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hall_shut() {
+    return F("An iron door, set in the rock. There's a hole where the handle should be, shaped "
+             "like a rose.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* green_sign() {
+    return F("The Old Fair Green. No fair has been held here for thirty years.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hall_note_entry() {
+    return F("Note to assistants. A plate holds its gate up only while something stands on it. "
+             "Scarecrows never complain about standing.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hall_note_wagon() {
+    return F("A bill for one hundred and twelve scarecrows. It was never paid.");
+}
+DIALOG_BEAT constexpr char const PROGMEM* hall_note_two() {
+    return F("A cast list. \"The Vanishing Rose: ROSALIND.\" Someone has written under it, \"Ask "
+             "for more money.\"");
+}
+DIALOG_BEAT void greta();
+DIALOG_BEAT void dunn();
+DIALOG_BEAT void pell();
+DIALOG_BEAT void hesper();
+DIALOG_BEAT void iven();
+DIALOG_BEAT void eliza();
+DIALOG_BEAT void maren();
+DIALOG_BEAT void simeon();
+DIALOG_BEAT void tessa();
+DIALOG_BEAT void lowen();
+DIALOG_BEAT void piers();
+DIALOG_BEAT void voss();
+DIALOG_BEAT void malrec();
+DIALOG_BEAT void door();
+DIALOG_BEAT void scene_field();
+DIALOG_BEAT void scene_field_seen();
+DIALOG_BEAT void scene_act_open();
+DIALOG_BEAT void scene_act_empty();
+DIALOG_BEAT void scene_act_crowd();
+DIALOG_BEAT void scene_agnes();
+DIALOG_BEAT void scene_agnes_taken();
+DIALOG_BEAT void scene_finale();
+DIALOG_BEAT void scene_finale_mask();
+DIALOG_BEAT void scene_finale_turn();
+DIALOG_BEAT void scene_after();
+DIALOG_BEAT void scene_after_hat();
+DIALOG_BEAT void home();
+DIALOG_BEAT void home_rose();
+DIALOG_BEAT void pettifer_cell();
+DIALOG_BEAT void pettifer_cell_again();
+DIALOG_BEAT void cellmates();
+
+} // namespace vanishing_act
+
 namespace veteran {
 
 DIALOG_BEAT void meet();

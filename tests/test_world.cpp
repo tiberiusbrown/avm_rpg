@@ -185,7 +185,7 @@ static void player_shapes() {
     cache.origin_tx = sites::TEST_FIELD.x;
     cache.origin_ty = sites::TEST_FIELD.y;
     memset(cache.tiles, TILE_GRASS_06, sizeof(cache.tiles));
-    constexpr uint8_t SLOPE_TILE = TILE_ATLAS_25;
+    constexpr uint8_t SLOPE_TILE = TILE_ATLAS_31;
     // A 45 degree slope in the grass: solid bottom-right, half of the bottom-left quadrant.
     constexpr uint16_t SLOPE = 0xF600;
     set_tile(field_tile(7, 2), SLOPE_TILE);
@@ -264,7 +264,7 @@ static void corner_assist() {
     cache.origin_tx = sites::TEST_FIELD.x;
     cache.origin_ty = sites::TEST_FIELD.y;
     memset(cache.tiles, TILE_GRASS_06, sizeof(cache.tiles));
-    constexpr uint8_t WALL_TILE = TILE_ATLAS_25;
+    constexpr uint8_t WALL_TILE = TILE_ATLAS_31;
     set_tile(field_tile(7, 2), WALL_TILE);
     tile_collision_override(WALL_TILE, 0xFFFF);
 
@@ -331,7 +331,7 @@ static void random_masks() {
     cache.origin_tx = sites::TEST_FIELD.x;
     cache.origin_ty = sites::TEST_FIELD.y;
     memset(cache.tiles, TILE_GRASS_06, sizeof(cache.tiles));
-    constexpr uint8_t SHAPE = TILE_ATLAS_25;
+    constexpr uint8_t SHAPE = TILE_ATLAS_31;
     set_tile(field_tile(2, 1), SHAPE);
     uint32_t seed = 2026;
     for(unsigned trial = 0; trial < 200; ++trial) {
@@ -357,7 +357,7 @@ static void foot_triangle_windows() {
     cache.origin_tx = sites::TEST_FIELD.x;
     cache.origin_ty = sites::TEST_FIELD.y;
     memset(cache.tiles, TILE_GRASS_06, sizeof(cache.tiles));
-    constexpr uint8_t SHAPE = TILE_ATLAS_25;
+    constexpr uint8_t SHAPE = TILE_ATLAS_31;
     set_tile(field_tile(2, 1), SHAPE);
     for(uint8_t bit = 0; bit < 16; ++bit) {
         tile_collision_override(SHAPE, (uint16_t)(1u << bit));
@@ -376,7 +376,7 @@ static void foot_triangle_windows() {
 static void step_edge_boundaries() {
     game_new();
     cache.origin_tx = cache.origin_ty = 0;
-    constexpr uint8_t SHAPE = TILE_ATLAS_25;
+    constexpr uint8_t SHAPE = TILE_ATLAS_31;
     memset(cache.tiles, SHAPE, sizeof(cache.tiles));
     constexpr MapDimensions DIMENSIONS[] = {{1, 1}, {3, 2}, {2, 3}};
     uint32_t seed = 451;

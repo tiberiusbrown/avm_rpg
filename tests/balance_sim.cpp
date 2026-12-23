@@ -55,7 +55,7 @@ constexpr char const* ENEMY_NAMES[] = {
     "giant_rat",   "giant_beetle", "snake",     "slime",        "zombie",         "goblin",
     "ghost",       "mushroom",     "golem",     "manticore",    "veteran",        "king_slime",
     "stone_giant", "malrec",       "dragon",    "gargoyle",     "dire_manticore", "dread_gargoyle",
-    "sentinel",    "wraith",       "seer",
+    "sentinel",    "wraith",       "seer",      "showman",
 };
 static_assert(sizeof(ENEMY_NAMES) / sizeof(*ENEMY_NAMES) == ENEMY_COUNT, "name every enemy");
 
@@ -68,26 +68,23 @@ constexpr char const* FIELD_NAMES[] = {
 static_assert(sizeof(FIELD_NAMES) / sizeof(*FIELD_NAMES) == BATTLEFIELD_COUNT, "name every field");
 
 constexpr char const* ITEM_NAMES[] = {
-    "firststrike_sword", "hunters_blade",    "needle_spear",   "cracked_saber",
-    "brass_knuckle",     "stonebreaker",     "wolf_fang",      "thorn_pike",
-    "pathfinders_knife", "woodcut_axe",      "mud_sling",      "barn_fork",
-    "guard_vest",        "leather_jerkin",   "oak_shield",     "reed_armor",
-    "river_cloak",       "ash_cloak",        "scout_sandals",  "soft_bandages",
-    "padded_shawl",      "lead_boots",       "turnshoe",       "hopper_vest",
-    "moon_shard",        "survivors_ribbon", "ferry_bead",     "thorn_ring",
-    "grave_token",       "sluice_tally",     "shared_cup",     "lantern_wick",
-    "tessas_rosette",    "split_button",
-    "iron_fang", "duelists_rapier", "jagged_halberd",
-    "vanguard_lance", "mercy_blade", "cleaver_axe",
-    "siege_hammer", "crag_bow", "sparring_mace",
-    "winch_hook", "rage_axe", "travelers_boots",
-    "guardian_crest", "iron_mail", "hare_boots",
-    "thornmail", "moonweave_robe", "wallguard_armor",
-    "tether_belt", "field_robe", "riveted_apron",
-    "dawn_pendant", "vital_pendant", "balanced_hourglass",
-    "lunar_dial", "siphon_tooth", "ram_horn",
-    "pack_totem", "hermits_coin", "hearth_ember",
-    "scarecrows_coat", "tricksters_hat", "poachers_cloak",
+    "firststrike_sword", "hunters_blade",      "needle_spear",   "cracked_saber",
+    "brass_knuckle",     "stonebreaker",       "wolf_fang",      "thorn_pike",
+    "pathfinders_knife", "woodcut_axe",        "mud_sling",      "barn_fork",
+    "guard_vest",        "leather_jerkin",     "oak_shield",     "reed_armor",
+    "river_cloak",       "ash_cloak",          "scout_sandals",  "soft_bandages",
+    "padded_shawl",      "lead_boots",         "turnshoe",       "hopper_vest",
+    "moon_shard",        "survivors_ribbon",   "ferry_bead",     "thorn_ring",
+    "grave_token",       "sluice_tally",       "shared_cup",     "lantern_wick",
+    "tessas_rosette",    "split_button",       "iron_fang",      "duelists_rapier",
+    "jagged_halberd",    "vanguard_lance",     "mercy_blade",    "cleaver_axe",
+    "siege_hammer",      "crag_bow",           "sparring_mace",  "winch_hook",
+    "rage_axe",          "travelers_boots",    "guardian_crest", "iron_mail",
+    "hare_boots",        "thornmail",          "moonweave_robe", "wallguard_armor",
+    "tether_belt",       "field_robe",         "riveted_apron",  "dawn_pendant",
+    "vital_pendant",     "balanced_hourglass", "lunar_dial",     "siphon_tooth",
+    "ram_horn",          "pack_totem",         "hermits_coin",   "hearth_ember",
+    "scarecrows_coat",   "showmans_hat",       "poachers_cloak",
 };
 static_assert(sizeof(ITEM_NAMES) / sizeof(*ITEM_NAMES) == ITEM_DEFINED_COUNT, "name every item");
 

@@ -320,7 +320,7 @@ class Pipeline(unittest.TestCase):
             ("HOUSE_TILE_SPRITES", "tiles16_house.png", counts["house"], False),
             ("CAVE_TILE_SPRITES", "tiles16_cave.png", counts["cave"], False),
             ("DUNGEON_TILE_SPRITES", "tiles16_dungeon.png", counts["dungeon"], False),
-            ("ACTOR_SPRITES", "actors16.png", 552, True),
+            ("ACTOR_SPRITES", "actors16.png", 576, True),
             ("BOSS_SPRITES", "bosses32.png", 6, True),
             ("BREATH_SPRITES", "breath16.png", 2, True),
             ("BATTLE_TARGET_SPRITES", "battle_targets16.png", 8, True),
@@ -1023,7 +1023,7 @@ class Pipeline(unittest.TestCase):
 
     def test_row_major_map_without_chunk_padding(self):
         # Leave space for the named outdoor markers, with a partial chunk on each axis.
-        width, height = 23, 15
+        width, height = 27, 15
         self.dimensions(width, height)
         spawn = self.fit_objects(width, height)
         gids = [1 + i % 255 for i in range(width * height)]

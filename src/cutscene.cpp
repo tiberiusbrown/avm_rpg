@@ -277,17 +277,40 @@ RPG_NOINLINE static void draw_prop(int16_t x, int16_t y, uint8_t row, DIRECTION 
     } else if(row == DARK_ROW)
         avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_DUNGEON, 0),
                                   DUNGEON_TILE_ORB_DARK);
-    else if(row == WRECK_ROW)
+    else if(row == SILK_ROSE_ROW) {
+        // An open bloom over a short stem with two leaves.
+        auto box = [&](uint8_t dx, uint8_t dy, uint8_t width, uint8_t height) {
+            avm_draw_filled_rect_white((int16_t)(x + dx), (int16_t)(y + dy), width, height);
+        };
+        avm_draw_filled_rect_black((int16_t)(x + 3), (int16_t)(y + 4), 9, 10);
+        box(5, 5, 2, 1);
+        box(8, 5, 2, 1);
+        box(4, 6, 7, 2);
+        box(5, 8, 5, 1);
+        box(7, 9, 1, 4);
+        box(5, 10, 1, 1);
+        box(9, 10, 1, 1);
+        box(6, 11, 3, 1);
+        avm_draw_filled_rect_black((int16_t)(x + 5), (int16_t)(y + 6), 1, 1);
+        avm_draw_filled_rect_black((int16_t)(x + 9), (int16_t)(y + 6), 1, 1);
+        avm_draw_filled_rect_black((int16_t)(x + 7), (int16_t)(y + 7), 1, 1);
+    } else if(row == WRECK_ROW)
         avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_HOUSE, 0),
                                   facing == WRECK_POT ? HOUSE_TILE_POT_BROKEN : HOUSE_TILE_DEBRIS);
     else if(row == LOG_LEFT_ROW || row == LOG_RIGHT_ROW)
         avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_WORLD, 0),
                                   row == LOG_LEFT_ROW ? TILE_LOG_LEFT : TILE_LOG_RIGHT);
+    else if(row == CABINET_ROW || row == OPEN_DOOR_ROW)
+        avm_draw_sprite_overwrite(x, y, tileset_phase_sprites(TILESET_DUNGEON, 0),
+                                  row == OPEN_DOOR_ROW ? DUNGEON_TILE_DUNGEON_DOOR_OPEN
+                                  : facing == EAST     ? DUNGEON_TILE_CABINET_HOLLOW
+                                                       : DUNGEON_TILE_CABINET_ROSE);
     else
         avm_draw_sprite_plus_mask(x, y, NPC_STATIC_SPRITES,
-                                  row == CRATE_ROW     ? NPC_STATIC_CRATE
-                                  : row == BOULDER_ROW ? NPC_STATIC_BOULDER
-                                  : row == FLOAT_ROW   ? NPC_STATIC_FISHING_FLOAT
+                                  row == CRATE_ROW       ? NPC_STATIC_CRATE
+                                  : row == BOULDER_ROW   ? NPC_STATIC_BOULDER
+                                  : row == FLOAT_ROW     ? NPC_STATIC_FISHING_FLOAT
+                                  : row == SCARECROW_ROW ? NPC_STATIC_TRADE_SCARECROW_A
                                   : row == ROD_ROW ? (facing == EAST ? NPC_STATIC_FISHING_ROD_TUG
                                                                      : NPC_STATIC_FISHING_ROD)
                                                    : NPC_STATIC_BOULDER_SPLIT);
@@ -335,7 +358,7 @@ RPG_NOINLINE static void draw_cast(Camera view) {
             draw_chain_pile((int16_t)(shown.x - view.x), (int16_t)(shown.y - view.y));
             continue;
         }
-        if(shown.row >= FLOAT_ROW && shown.row <= BOULDER_ROW) {
+        if(shown.row >= OPEN_DOOR_ROW && shown.row <= BOULDER_ROW) {
             draw_prop(shown.x - view.x, shown.y - view.y, shown.row, (DIRECTION)shown.facing);
             continue;
         }
@@ -544,6 +567,11 @@ bool cutscene_continued() {
     return stage.continued;
 }
 
+void cutscene_leave_player(TilePos at, DIRECTION facing) {
+    game.player = {(uint16_t)(at.x * TILE), (uint16_t)(at.y * TILE), facing, 0};
+    game.previous_player_tile = at;
+}
+
 RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
     if(scene == CUTSCENE_NONE)
         return;
@@ -664,6 +692,24 @@ RPG_NOINLINE void cutscene_play(CUTSCENE scene) {
             break;
         case CUTSCENE_PRACTICE:
             finished = cutscene_practice();
+            break;
+        case CUTSCENE_ROSE_HOUSE:
+            finished = cutscene_rose_house();
+            break;
+        case CUTSCENE_ROSE_FIELD:
+            finished = cutscene_rose_field();
+            break;
+        case CUTSCENE_ROSE_ACT:
+            finished = cutscene_rose_act();
+            break;
+        case CUTSCENE_ROSE_AGNES:
+            finished = cutscene_rose_agnes();
+            break;
+        case CUTSCENE_ROSE_FINALE:
+            finished = cutscene_rose_finale();
+            break;
+        case CUTSCENE_ROSE_AFTER:
+            finished = cutscene_rose_after();
             break;
         default:
             break;

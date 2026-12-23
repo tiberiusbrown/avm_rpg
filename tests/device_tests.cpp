@@ -212,6 +212,7 @@ struct FrameStats {
     unsigned frames = 0;
     unsigned over_budget = 0;
     uint64_t total = 0, worst = 0;
+    unsigned worst_frame = 0; // Counted from the first that was measured.
 };
 
 struct Device {
@@ -447,7 +448,10 @@ struct Device {
         }
         ++measured.frames;
         measured.total += cost;
-        measured.worst = std::max(measured.worst, cost);
+        if(cost > measured.worst) {
+            measured.worst = cost;
+            measured.worst_frame = measured.frames;
+        }
         measured.over_budget += cost > 320000;
         if(check_timing && cost > 320000) {
             std::cerr << "Over-budget frame: " << cost << " cycles, serial=" << serial()
@@ -683,8 +687,9 @@ static void report_frames(char const* name, Device const& d, std::string const& 
     std::cout << "{\"workload\":\"" << name << "\",\"frames\":" << measured.frames
               << ",\"average_cycles\":" << measured.total / measured.frames
               << ",\"worst_cycles\":" << measured.worst
-              << ",\"over_budget\":" << measured.over_budget << extra << ",\"budget_cycles\":320000}"
-              << std::endl;
+              << ",\"worst_frame\":" << measured.worst_frame
+              << ",\"over_budget\":" << measured.over_budget << extra
+              << ",\"budget_cycles\":320000}" << std::endl;
 }
 
 // Reads the dialog that is open to its end, answering every page with A, and returns how many
@@ -4135,16 +4140,20 @@ static void verify_scenes(Device& d, fs::path const& out) {
             "closing the map search replaced the tracked quest");
     leave_house(d, positions::ScriptoriumExit);
 
-    // Watch the first gate on the actual device, including the sliding stone's actor.
+    // Watch the first gate on the actual device, including the sliding stone's actor. Pettifer is
+    // already in his cell, for a traveler who beat him before looking for the map.
     enter_house(d, positions::KeepDoor, AREA_STONEHAVEN_FORTRESS);
     Game keep = d.state();
     for(FLAG flag : {FLAG_ARCHIVE_OPEN, FLAG_ARCHIVE_RECEIPT, FLAG_UNDERCROFT_KEY})
         keep.flags.set_flag(flag);
+    for(uint16_t flag = FLAG_ROSE_STARTED; flag <= FLAG_ROSE_REPORTED; ++flag)
+        keep.flags.set_flag((FLAG)flag);
     d.set_state(keep);
     face_from_south(positions::UndercroftDoor);
     d.tap(BTN_A);
     d.advance(0, 4800000);
     require(d.state().area == AREA_UNDERCROFT, "the armory door did not open");
+    require(find_actor(d, NPC_PETTIFER).id == NPC_PETTIFER, "Pettifer is not in his cell");
     face_from_south(positions::UndercroftSouthStone);
     constexpr TilePos gate = positions::UndercroftSouthGate;
     d.measure_frames();
@@ -5325,17 +5334,22 @@ static void verify_graveyard_scenes(Device& d, fs::path const& out) {
     summary("infirmary_with_three_companions", d, 3 * TILE, BTN_UP);
 }
 
-// The three quests that the giant's fall opens, on the device: the armor's bout and the scene after
-// it in the gatehouse, the bakery's scene, the shaken clocks and the restoring scene in the
-// clockmaker's shop, and the fog, the fight and the farewell on the headland. Each is set pending
-// as the conversation or the handler would, and the world around them is walked with the whole
-// party in tow.
-static void verify_gatehouse_scenes(Device& d, fs::path const& out) {
-    fs::create_directories(out / "scenes");
-
+// Scenes that lead into fights and fights that lead into scenes, with one fade between them.
+struct SceneHandoffs {
+    Device& d;
+    fs::path const& out;
     unsigned fade_ins = 0;
     bool dark = true;
-    auto watch = [&] {
+
+    SceneHandoffs(Device& device, fs::path const& directory) : d(device), out(directory) {
+        fs::create_directories(out / "scenes");
+    }
+
+    bool pending() const {
+        return d.state().get_flag(FLAG_CUTSCENE_PENDING);
+    }
+
+    void watch() {
         d.advance(0, 320000);
         d.ab->advance(0);
         auto const& pixels = d.ab->peripherals.display.filtered_pixels;
@@ -5343,11 +5357,10 @@ static void verify_gatehouse_scenes(Device& d, fs::path const& out) {
         if(lit && dark)
             ++fade_ins;
         dark = !lit;
-    };
-    auto pending = [&] { return d.state().get_flag(FLAG_CUTSCENE_PENDING); };
+    }
 
     // A scene that ends on black leads into its fight with one fade in, for the battle.
-    auto fight_follows = [&](char const* what) {
+    void fight_follows(char const* what) {
         fade_ins = 0;
         dark = true;
         for(unsigned i = 0;
@@ -5357,9 +5370,10 @@ static void verify_gatehouse_scenes(Device& d, fs::path const& out) {
             std::cerr << "fade ins before the fight: " << fade_ins << '\n';
         require(d.battle_address() && fade_ins == 1, what);
         d.accept_formation();
-    };
+    }
+
     // The party wins the fight outright, and the result is acknowledged.
-    auto win_fight = [&] {
+    void win_fight() {
         BattleState fight = d.battle_state();
         for(uint8_t i = 0; i < fight.unit_count; ++i)
             if(fight.units[i].team == BATTLE_ENEMY)
@@ -5370,9 +5384,10 @@ static void verify_gatehouse_scenes(Device& d, fs::path const& out) {
         for(unsigned i = 0; i < 8 && d.battle_phase() != BATTLE_QA_RESULT; ++i)
             d.tap(i & 1 ? BTN_A : BTN_B);
         require(d.battle_phase() == BATTLE_QA_RESULT, "the fight did not end");
-    };
+    }
+
     // The scene that follows a victory begins from black with one fade in, and nobody speaks first.
-    auto scene_follows = [&](char const* name, char const* fade_message, char const* end_message) {
+    void scene_follows(char const* name, char const* fade_message, char const* end_message) {
         d.advance(0);
         fade_ins = 0;
         dark = false;
@@ -5385,6 +5400,21 @@ static void verify_gatehouse_scenes(Device& d, fs::path const& out) {
         play_scene(d, [&] { return !pending(); }, end_message, out / "scenes" / name);
         report_frames(name, d);
         d.advance(0, 4800000);
+    }
+};
+
+// The three quests that the giant's fall opens, on the device: the armor's bout and the scene after
+// it in the gatehouse, the bakery's scene, the shaken clocks and the restoring scene in the
+// clockmaker's shop, and the fog, the fight and the farewell on the headland. Each is set pending
+// as the conversation or the handler would, and the world around them is walked with the whole
+// party in tow.
+static void verify_gatehouse_scenes(Device& d, fs::path const& out) {
+    SceneHandoffs handoffs(d, out);
+    auto pending = [&] { return handoffs.pending(); };
+    auto fight_follows = [&](char const* what) { handoffs.fight_follows(what); };
+    auto win_fight = [&] { handoffs.win_fight(); };
+    auto scene_follows = [&](char const* name, char const* fade_message, char const* end_message) {
+        handoffs.scene_follows(name, fade_message, end_message);
     };
 
     Game story = d.state();
@@ -5533,6 +5563,177 @@ static void verify_gatehouse_scenes(Device& d, fs::path const& out) {
     summary("hut_with_three_companions", d, 3 * TILE, BTN_UP);
 }
 
+// The Vanishing Act on the device: its six scenes with the hand-offs to their fights, and its
+// boards with the whole party in tow, each with a hat taken and a scarecrow pushed. The native
+// tests hold the quest's rules and play every board; this shows the frames and the pictures.
+static void verify_vanishing_scenes(Device& d, fs::path const& out) {
+    SceneHandoffs handoffs(d, out);
+    auto ended = [&] { return !handoffs.pending() && d.prompt() == DIALOG_CLOSED; };
+    auto tell = [&](std::initializer_list<FLAG> flags) {
+        Game g = d.state();
+        for(FLAG flag : flags)
+            g.flags.set_flag(flag);
+        d.set_state(g);
+    };
+    auto walk_in = [&](TilePos door, uint8_t area) {
+        place_player(d, {door.area, door.x, (uint8_t)(door.y + 1)}, NORTH);
+        for(unsigned i = 0; i <= 2 * TILE && d.state().area != area; ++i)
+            d.frame(BTN_UP);
+        require(d.state().area == area, "a cabinet did not let the traveler in");
+        d.advance(0, 4800000);
+    };
+    // Play goes on from the scene's last picture.
+    auto left_at = [&](TilePos at, DIRECTION facing) {
+        Actor const player = d.state().player;
+        require(player.x == at.x * TILE && player.y == at.y * TILE && player.facing == facing,
+                "a scene did not leave the traveler where it ended");
+    };
+    auto play = [&](char const* name) {
+        d.measure_frames();
+        require(play_scene(d, ended, name, out / "scenes" / name) >= 1, name);
+        report_frames(name, d);
+    };
+
+    Game story = d.state();
+    story.area = AREA_OUTDOOR;
+    story.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
+    for(FLAG flag : {FLAG_TROUBLE_REPORTED, FLAG_GIANT_DEFEATED, FLAG_ROSE_STARTED})
+        story.flags.set_flag(flag);
+    story.npcs = {};
+    d.set_state(story);
+
+    // The weaver's door is broken in, and the scene plays inside.
+    constexpr TilePos door = positions::WeaverDoor;
+    place_player(d, {door.area, door.x, (uint8_t)(door.y + 1)}, NORTH);
+    d.advance(0, 1600000);
+    d.tap(BTN_A);
+    d.measure_frames();
+    play_scene(
+        d, [&] { return d.state().get_flag(FLAG_ROSE_HOUSE) && ended(); },
+        "the weaver's house did not play its scene", out / "scenes" / "rose_house");
+    report_frames("rose_house", d);
+    require(d.state().area == AREA_STONEHAVEN_INTERIORS, "the door did not lead inside");
+    constexpr TilePos loom = positions::WeaverLoom, stool = positions::LoomStool;
+    left_at({loom.area, (uint8_t)(loom.x + 1), (uint8_t)(loom.y + 1)}, EAST);
+    d.advance(0, 4800000);
+    d.capture(out / "weavers-house.pgm");
+
+    // The field: the scene, met from the town's side, and the wolves.
+    constexpr TileRegion field = positions::RoseFieldRegion;
+    leave_house(d, positions::WeaverExit);
+    place_player(d, field.tile_at(6, 1), WEST);
+    play_scene(
+        d, [&] { return !handoffs.pending(); }, "the field's scene did not end",
+        out / "scenes" / "rose_field");
+    handoffs.fight_follows("the field's scene did not lead into its fight with a single fade in");
+    handoffs.win_fight();
+    d.tap(BTN_A);
+    for(unsigned i = 0; i < 600 && d.battle_address(); ++i)
+        d.advance(0, 320000);
+    d.advance(0, 8000000);
+    require(d.state().get_flag(FLAG_ROSE_FIELD_CLEAR), "the wolves are not beaten");
+    left_at({stool.area, (uint8_t)(stool.x + 1), (uint8_t)(stool.y + 1)}, WEST);
+
+    // The islets, with the water moving and the whole party along.
+    add_companions(d);
+    constexpr TileRegion river = positions::RiverBoardRegion;
+    place_player(d, river.tile_at(1, 4), WEST);
+    d.advance(0, 48000000);
+    d.capture(out / "islets.pgm");
+    summary("rose_islets_south", d, 32, BTN_DOWN);
+    summary("rose_islets_north", d, 48, BTN_UP);
+    summary("rose_islets_east", d, 32, BTN_RIGHT);
+
+    // The cellar: a hat, and the poster's scene.
+    walk_in(positions::OldFoldEntrance, AREA_OLD_FOLD);
+    d.capture(out / "fold-lobby.pgm");
+    // The lesson: a scarecrow in the only way in, to be pushed.
+    constexpr TileRegion fold = positions::FoldBoardRegion;
+    place_player(d, fold.tile_at(2, 12), NORTH);
+    d.advance(0, 3200000);
+    d.capture(out / "fold-lesson.pgm");
+    d.measure_frames();
+    d.tap(BTN_A);
+    d.advance(0, 8000000);
+    report_frames("rose_fold_push", d);
+    d.capture(out / "fold-pushed.pgm");
+    summary("rose_fold_lesson_north", d, 32, BTN_UP);
+    place_player(d, fold.tile_at(1, 4), WEST);
+    d.advance(0, 3200000);
+    d.capture(out / "fold-before.pgm");
+    d.measure_frames();
+    d.tap(BTN_A);
+    d.advance(0, 3200000);
+    report_frames("rose_fold_trade", d);
+    d.capture(out / "fold-traded.pgm");
+    require(d.state().player.x / TILE != fold.origin.x + 1 ||
+                d.state().player.y / TILE != fold.origin.y + 4,
+            "the hat did not trade the traveler");
+    summary("rose_fold_north", d, 32, BTN_UP);
+    constexpr TilePos poster = positions::FoldPoster;
+    place_player(d, {poster.area, poster.x, (uint8_t)(poster.y + 1)}, NORTH);
+    d.advance(0, 1600000);
+    d.tap(BTN_A);
+    read_dialog(d);
+    play("rose_act");
+    require(d.state().get_flag(FLAG_ROSE_FOLD), "the old act was not seen");
+
+    // The hall, whose second board has three scarecrows, two gates, and the most in view.
+    tell({FLAG_ROSE_RIVER, FLAG_ROSE_BRIDGE_CLEAR});
+    leave_house(d, positions::OldFoldExit);
+    d.advance(0, 4800000);
+    walk_in(positions::HallOfCabinetsEntrance, AREA_HALL_OF_CABINETS);
+    constexpr TileRegion one = positions::HallBoardOneRegion;
+    place_player(d, one.tile_at(1, 4), NORTH);
+    d.advance(0, 48000000);
+    d.capture(out / "hall-one.pgm");
+    summary("rose_hall_one_north", d, 32, BTN_UP);
+    tell({FLAG_ROSE_HALL_ONE, FLAG_ROSE_HALL_CLEAR});
+    constexpr TileRegion two = positions::HallBoardTwoRegion;
+    place_player(d, two.tile_at(5, 2), SOUTH);
+    d.advance(0, 48000000);
+    d.capture(out / "hall-two.pgm");
+    summary("rose_hall_two_south", d, 32, BTN_DOWN);
+    summary("rose_hall_two_north", d, 32, BTN_UP);
+
+    // Agnes is found, and Pettifer takes her away again.
+    tell({FLAG_ROSE_HALL_TWO});
+    place_player(d, positions::HallAgnesRoomRegion.tile_at(1, 3), EAST);
+    play("rose_agnes");
+    require(d.state().get_flag(FLAG_ROSE_AGNES), "Agnes was not found");
+    constexpr TilePos way_out = positions::HallWayOut;
+    left_at({way_out.area, way_out.x, (uint8_t)(way_out.y + 1)}, NORTH);
+    d.advance(0, 4800000);
+    d.capture(out / "agnes-gone.pgm");
+}
+
+// The last act: the green before the town, the fight, and the end of the quest.
+static void verify_finale_scenes(Device& d, fs::path const& out) {
+    SceneHandoffs handoffs(d, out);
+    Game story = d.state();
+    story.area = AREA_OUTDOOR;
+    story.dimensions = {OUTDOOR_WIDTH, OUTDOOR_HEIGHT};
+    for(FLAG flag : {FLAG_TROUBLE_REPORTED, FLAG_GIANT_DEFEATED, FLAG_ROSE_STARTED, FLAG_ROSE_HOUSE,
+                     FLAG_ROSE_FIELD_CLEAR, FLAG_ROSE_FOLD, FLAG_ROSE_RIVER, FLAG_ROSE_BRIDGE_CLEAR,
+                     FLAG_ROSE_HALL_ONE, FLAG_ROSE_HALL_CLEAR, FLAG_ROSE_HALL_TWO, FLAG_ROSE_AGNES})
+        story.flags.set_flag(flag);
+    story.npcs = {};
+    d.set_state(story);
+    d.measure_frames();
+    place_player(d, positions::FairGreenRegion.tile_at(3, 1), NORTH);
+    play_scene(
+        d, [&] { return !handoffs.pending(); }, "the green's scene did not end",
+        out / "scenes" / "rose_finale");
+    report_frames("rose_finale", d);
+    handoffs.fight_follows("the green's scene did not lead into its fight with a single fade in");
+    d.capture(out / "showman-fight.pgm");
+    handoffs.win_fight();
+    handoffs.scene_follows("rose_after", "the victory did not lead into the end with one fade in",
+                           "the quest's last scene did not end");
+    require(d.state().get_flag(FLAG_ROSE_REPORTED), "the quest is not complete");
+    d.capture(out / "rose-rewards.pgm");
+}
+
 // Isolde, from the question in her room to the carriers' hall, in the real guest: the offer and the
 // announcement, the follower in the street, and her exchange with Dunn. The traveler is level 7, so
 // that the first-hire rule has something to do.
@@ -5578,7 +5779,12 @@ static void verify_isolde_scenes(Device& d, fs::path const& out) {
     d.capture(out / "isolde-street.pgm");
     summary("isolde_street_north", d, 48, BTN_UP);
 
-    // Dunn's hall: her exchange comes once, with the greeting.
+    // Dunn's hall: her exchange comes once, with the greeting. The weaver is home, so that he has
+    // no news of her.
+    Game settled = d.state();
+    for(uint16_t flag = FLAG_ROSE_STARTED; flag <= FLAG_ROSE_REPORTED; ++flag)
+        settled.flags.set_flag((FLAG)flag);
+    d.set_state(settled);
     enter_house(d, positions::CarriersHallDoor, AREA_STONEHAVEN_INTERIORS);
     place_player(d, below(positions::CarriersHallCounter), NORTH);
     d.advance(0, 1600000);
@@ -5790,6 +5996,20 @@ int main(int argc, char** argv) try {
         start_new_game(d);
         skip_story(d);
         verify_wilderness_frames(d);
+        return 0;
+    }
+    if(std::string(argv[6]) == "vanishing") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_vanishing_scenes(d, out);
+        return 0;
+    }
+    if(std::string(argv[6]) == "finale") {
+        d.open_title();
+        start_new_game(d);
+        skip_story(d);
+        verify_finale_scenes(d, out);
         return 0;
     }
     if(std::string(argv[6]) == "gatehouse") {

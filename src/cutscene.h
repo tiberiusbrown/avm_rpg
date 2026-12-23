@@ -24,6 +24,12 @@ inline constexpr uint8_t DARK_ROW = 245, CHANNEL_ROW = 244, CRATE_ROW = 243, LOG
                          LOG_RIGHT_ROW = 241;
 // A fishing rod, which bends while its facing is east, and its float.
 inline constexpr uint8_t ROD_ROW = 240, FLOAT_ROW = 239;
+// A showman's scarecrow, and his painted cabinet, which is open while its facing is east.
+inline constexpr uint8_t SCARECROW_ROW = 238, CABINET_ROW = 237;
+// A silk rose, lying on the floor.
+inline constexpr uint8_t SILK_ROSE_ROW = 236;
+// A dungeon door standing open, over a shut one.
+inline constexpr uint8_t OPEN_DOOR_ROW = 235;
 
 // The shared cutscene player. A cutscene is a script in src/logic: a function that calls these in
 // order, listed in cutscenes.h and started by cutscene_play when the story says it is due.
@@ -51,6 +57,10 @@ void cutscene_shift_camera(int8_t dx, int8_t dy);
 // overlay, from `first_frame`, in reading order. The world draws these from its handlers, which a
 // scene does not run. The block lies under the actors, and a second call replaces the first.
 void cutscene_decal(TilePos top_left, uint8_t first_frame);
+
+// Puts the traveler where the scene will end, so that play goes on from its last picture. A script
+// calls this first, before anything can be skipped. Without it he stays where the scene found him.
+void cutscene_leave_player(TilePos at, DIRECTION facing);
 
 // ---- Time ----
 

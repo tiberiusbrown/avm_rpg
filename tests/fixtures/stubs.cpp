@@ -128,6 +128,32 @@ bool familiar_eliza_talk() {
 void familiar_escape_played() {}
 void familiar_victory() {}
 
+void rose_rumor(NPC_ID) {}
+
+void rose_door() {}
+
+void rose_house_played() {}
+
+void rose_stool() {}
+
+void rose_fold_poster() {}
+
+void rose_act_played() {}
+
+void rose_river_note() {}
+
+void rose_bridge_figure() {}
+
+void rose_bridge_won() {}
+
+void rose_finale_won() {}
+
+void rose_after_played() {}
+
+void rose_agnes_talk() {}
+
+void rose_pettifer_talk() {}
+
 void chains_hoist() {}
 
 void story_tower_cleared() {}

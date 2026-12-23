@@ -248,6 +248,8 @@ static OracleType oracle_type(uint8_t type) {
         case ENEMY_MANTICORE:
         case ENEMY_DIRE_MANTICORE:
             return {2, 2, 4, 3, 3, false, false, BATTLE_MOVEMENT_VAULT};
+        case ENEMY_SHOWMAN:
+            return {1, 2, 4, 3, 3, false};
         case ENEMY_VETERAN:
         case ENEMY_GARGOYLE:
         case ENEMY_DREAD_GARGOYLE:
@@ -382,8 +384,9 @@ static void unit_definitions() {
         CHECK((type.effect == BATTLE_EFFECT_KNOCKBACK) == rules.knockback);
         CHECK((type.geometry == BATTLE_ATTACK_DIAGONAL) == rules.diagonal);
         CHECK(info.sprite_row < ACTOR_ROW_COUNT);
-        // The veteran is a person, and shares the artwork of the fixtures' human rows.
-        if(t < ENEMY_COUNT && art(t) != ENEMY_VETERAN)
+        // The veteran and the showman are people. The veteran shares the artwork of the fixtures'
+        // human rows, and the showman has his own.
+        if(t < ENEMY_COUNT && art(t) != ENEMY_VETERAN && t != ENEMY_SHOWMAN)
             creature_rows |= uint64_t(1) << info.sprite_row;
         // Two enemies share a sprite row exactly when they share artwork.
         for(uint8_t u = 0; u < t; ++u)
@@ -5370,8 +5373,8 @@ static void scarecrows_coat() {
     CHECK(bare.units[0].hp == 0 && bare.ended && bare.result == BATTLE_DEFEAT);
 }
 
-static void tricksters_hat() {
-    trial_party(SLOT_RELIC, ITEM_TRICKSTERS_HAT);
+static void showmans_hat() {
+    trial_party(SLOT_RELIC, ITEM_SHOWMANS_HAT);
     auto const start = board(BATTLE_PARTY, {{1, 1, WEARER, BATTLE_PARTY, 8},
                                             {0, 0, MATE, BATTLE_PARTY, 9},
                                             {7, 2, BATTLE_TEST_FIGHTER, BATTLE_ENEMY, 10},
@@ -5404,6 +5407,39 @@ static void tricksters_hat() {
     CHECK(!battle_can_swap(waiting) && !battle_swap_legal(waiting, act(0, 7, 2)));
 }
 
+// Pettifer's own hat: whoever hits him and leaves him standing finds the farthest of his creatures
+// in his place. Alone or beaten, he stays where he is.
+static void showman_trades() {
+    auto const start = board(BATTLE_PARTY, {{1, 1, BATTLE_TEST_FIGHTER, BATTLE_PARTY, 8},
+                                            {2, 1, ENEMY_SHOWMAN, BATTLE_ENEMY, 18},
+                                            {4, 1, ENEMY_WOLF, BATTLE_ENEMY, 8},
+                                            {7, 2, ENEMY_MANTICORE, BATTLE_ENEMY, 14}});
+    auto state = start;
+    battle_apply(state, act(0, 2, 1));
+    CHECK(state.units[1].hp == 15 && state.units[1].cell == cell(7, 2) &&
+          state.units[3].cell == cell(2, 1) && state.units[2].cell == cell(4, 1));
+    CHECK(state.units[3].hp == 14 && state.turn == BATTLE_ENEMY);
+
+    // The creatures that have fallen are nobody to trade with, and his friends do not trade.
+    auto thinned = start;
+    thinned.units[3].hp = 0;
+    battle_apply(thinned, act(0, 2, 1));
+    CHECK(thinned.units[1].cell == cell(4, 1) && thinned.units[2].cell == cell(2, 1));
+    auto alone = start;
+    alone.units[2].hp = alone.units[3].hp = 0;
+    battle_apply(alone, act(0, 2, 1));
+    CHECK(alone.units[1].hp == 15 && alone.units[1].cell == cell(2, 1));
+    auto beaten = start;
+    beaten.units[1].hp = 3;
+    battle_apply(beaten, act(0, 2, 1));
+    CHECK(!beaten.units[1].hp && beaten.units[3].cell == cell(7, 2));
+    auto beside = board(BATTLE_PARTY, {{3, 1, BATTLE_TEST_FIGHTER, BATTLE_PARTY, 8},
+                                       {2, 1, ENEMY_SHOWMAN, BATTLE_ENEMY, 18},
+                                       {4, 1, ENEMY_WOLF, BATTLE_ENEMY, 8}});
+    battle_apply(beside, act(0, 4, 1));
+    CHECK(beside.units[1].cell == cell(2, 1) && beside.units[2].cell == cell(4, 1));
+}
+
 static void poachers_cloak() {
     trial_party(SLOT_ARMOR, ITEM_POACHERS_CLOAK);
     // The grove's party side is its three western columns.
@@ -5434,7 +5470,8 @@ static void poachers_cloak() {
 
 int main() {
     scarecrows_coat();
-    tricksters_hat();
+    showmans_hat();
+    showman_trades();
     poachers_cloak();
     dragon_battle();
     malrec_summons();

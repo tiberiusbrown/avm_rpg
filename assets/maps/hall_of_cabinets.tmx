@@ -1,0 +1,126 @@
+<?xml version='1.0' encoding='utf-8'?>
+<map version="1.10" tiledversion="1.11.2" orientation="orthogonal" renderorder="right-down" width="33" height="24" tilewidth="16" tileheight="16" infinite="0" nextlayerid="3" nextobjectid="17">
+  <properties>
+    <property name="area_id" type="int" value="24" />
+    <property name="symbol" type="string" value="HALL_OF_CABINETS" />
+    <property name="spawn" type="string" value="HallOfCabinetsSpawn" />
+  </properties>
+  <tileset firstgid="1" source="../tilesets/dungeon.tsx" />
+  <layer id="1" name="Ground" width="33" height="24">
+    <data encoding="csv">
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,4,36,17,22,17,17,127,17,36,22,17,17,17,17,36,22,17,31,17,22,17,3,
+0,0,0,0,0,0,0,0,0,0,0,4,38,37,38,139,38,37,37,78,37,38,41,38,78,37,38,37,37,37,141,140,3,
+0,0,0,0,0,0,0,0,0,0,0,4,38,29,37,141,37,38,37,140,139,140,139,140,8,37,38,37,37,38,37,38,3,
+0,0,0,0,0,0,0,0,0,0,0,4,37,38,37,139,37,37,38,78,38,37,38,37,7,38,37,38,37,38,37,37,3,
+0,0,0,0,0,0,0,0,0,0,0,4,37,37,38,51,139,141,139,140,37,38,37,38,7,63,37,37,38,37,38,63,3,
+0,0,0,0,0,0,0,0,0,0,0,4,38,37,38,37,37,38,37,38,141,38,37,37,7,62,38,37,38,37,37,61,3,
+0,0,0,0,0,0,0,0,0,0,0,4,37,38,37,140,76,140,139,140,51,37,38,37,12,2,2,2,2,2,2,2,9,
+0,0,0,0,0,0,0,0,0,0,0,4,37,38,37,139,38,41,15,37,140,37,16,41,3,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,4,38,37,38,140,38,37,37,38,141,38,37,38,3,0,0,0,0,0,0,0,0,
+0,0,0,0,0,0,0,0,0,0,0,4,17,71,127,17,22,36,17,5,2,2,2,2,9,0,0,0,0,0,0,0,0,
+4,17,36,22,17,36,17,17,22,17,17,19,37,38,37,38,37,139,140,3,0,0,0,0,0,0,0,0,0,0,0,0,0,
+4,37,38,37,139,37,37,78,37,38,41,78,37,37,38,37,38,37,38,3,0,0,0,0,0,0,0,0,0,0,0,0,0,
+4,37,37,38,78,38,37,139,140,139,140,8,38,37,38,37,37,38,37,3,0,0,0,0,0,0,0,0,0,0,0,0,0,
+4,38,37,38,51,37,16,140,38,37,15,7,37,38,37,38,37,38,37,3,0,0,0,0,0,0,0,0,0,0,0,0,0,
+4,15,38,37,141,37,38,78,37,38,37,7,61,38,37,37,63,37,62,3,0,0,0,0,0,0,0,0,0,0,0,0,0,
+4,41,38,37,139,41,37,140,37,38,37,12,2,2,2,2,2,2,2,9,0,0,0,0,0,0,0,0,0,0,0,0,0,
+4,17,33,17,22,127,17,5,2,2,2,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+4,38,37,37,38,37,140,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+4,37,38,37,38,37,37,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+4,61,37,38,37,38,62,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+10,2,2,14,2,2,2,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0
+</data>
+  </layer>
+  <objectgroup id="2" name="Logic">
+    <object id="1" name="HallOfCabinetsExit" x="56" y="376">
+     <properties>
+      <property name="handler" value="take_passage"/>
+     </properties>
+     <point/>
+    </object>
+    <object id="2" name="HallOfCabinetsSpawn" x="56" y="344">
+     <point/>
+    </object>
+    <object id="3" name="HallBoardOne" x="16" y="224" width="160" height="96">
+     <properties>
+      <property name="handler" value="rose_board"/>
+     </properties>
+    </object>
+    <object id="4" name="HallBoardTwo" x="192" y="64" width="192" height="128">
+     <properties>
+      <property name="handler" value="rose_board"/>
+     </properties>
+    </object>
+    <object id="5" name="HallPlateOne" x="168" y="232">
+     <properties>
+      <property name="handler" value="press_plate"/>
+     </properties>
+     <point/>
+    </object>
+    <object id="6" name="HallPlateTwo" x="360" y="72">
+     <properties>
+      <property name="handler" value="press_plate"/>
+     </properties>
+     <point/>
+    </object>
+    <object id="7" name="HallDoorOne" x="184" y="232">
+     <properties>
+      <property name="handler" value="show_state"/>
+     </properties>
+     <point/>
+    </object>
+    <object id="8" name="HallDoorTwo" x="392" y="72">
+     <properties>
+      <property name="handler" value="show_state"/>
+     </properties>
+     <point/>
+    </object>
+    <object id="9" name="HallPortcullis" x="216" y="200">
+     <properties>
+      <property name="handler" value="rose_portcullis"/>
+     </properties>
+     <point/>
+    </object>
+    <object id="10" name="HallCreature" x="248" y="248">
+     <point/>
+    </object>
+    <object id="11" name="HallAgnes" x="456" y="104">
+     <properties>
+      <property name="handler" value="rose_hall_figure"/>
+     </properties>
+     <point/>
+    </object>
+    <object id="12" name="HallAgnesRoom" x="400" y="64" width="112" height="64">
+     <properties>
+      <property name="handler" value="rose_agnes_room"/>
+     </properties>
+    </object>
+    <object id="13" name="HallWayOut" x="456" y="56">
+     <properties>
+      <property name="handler" value="rose_way_out"/>
+     </properties>
+     <point/>
+    </object>
+    <object id="14" name="HallNoteEntry" x="88" y="312">
+     <properties>
+      <property name="handler" value="show_message"/>
+     </properties>
+     <point/>
+    </object>
+    <object id="15" name="HallNoteWagon" x="232" y="200">
+     <properties>
+      <property name="handler" value="show_message"/>
+     </properties>
+     <point/>
+    </object>
+    <object id="16" name="HallNoteTwo" x="280" y="56">
+     <properties>
+      <property name="handler" value="show_message"/>
+     </properties>
+     <point/>
+    </object>
+  </objectgroup>
+</map>

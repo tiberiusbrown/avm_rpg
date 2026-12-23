@@ -18,8 +18,14 @@ inline constexpr uint8_t ITEM_TRIAL_SPAWN = ENEMY_WILD_FIRST + 64;
 inline constexpr uint8_t ENEMY_DEFEAT_WILD_COUNT = 66;
 inline constexpr uint8_t ENEMY_DEFEAT_CAPACITY = ENEMY_WILD_FIRST + ENEMY_DEFEAT_WILD_COUNT;
 // The seal chamber's slimes come back on every visit, so their fight saves no defeat bit: it is the
-// last spawn of the catalog, past the capacity, where enemy_defeated_flag_at gives no flag.
+// spawn after the wilderness's, where enemy_defeated_flag_at gives no flag.
 inline constexpr uint8_t SEAL_SLIME_SPAWN = ENEMY_DEFEAT_CAPACITY;
+// The four fights of The Vanishing Act, whose defeat bits are quest flags.
+inline constexpr uint8_t ROSE_FIELD_SPAWN = SEAL_SLIME_SPAWN + 1;
+inline constexpr uint8_t ROSE_BRIDGE_SPAWN = SEAL_SLIME_SPAWN + 2;
+inline constexpr uint8_t ROSE_HALL_SPAWN = SEAL_SLIME_SPAWN + 3;
+inline constexpr uint8_t ROSE_FINALE_SPAWN = SEAL_SLIME_SPAWN + 4;
+inline constexpr uint8_t ENEMY_SPAWN_CAPACITY = ROSE_FINALE_SPAWN + 1;
 
 // A dismissed companion's 16-bit slot keeps their level in bits 0–3, their perk ranks in bits
 // 4–9, and their experience toward the next level in bits 10–15. Zero denotes an empty slot, and
@@ -249,6 +255,20 @@ enum FLAG : uint16_t {
     // has been read, and their spare key has unlocked the gate.
     FLAG_EXPLORER_NOTE = FLAG_ITEM_LATE_FIRST + ITEM_DEFINED_COUNT - ITEM_LATE_FIRST,
     FLAG_EXPLORER_GATE,
+    // The Vanishing Act (quests/vanishing_act.h), in the order of the showman's trail. The four
+    // _CLEAR flags are the defeat bits of the quest's fights.
+    FLAG_ROSE_STARTED,
+    FLAG_ROSE_HOUSE,
+    FLAG_ROSE_FIELD_CLEAR,
+    FLAG_ROSE_FOLD,
+    FLAG_ROSE_RIVER,
+    FLAG_ROSE_BRIDGE_CLEAR,
+    FLAG_ROSE_HALL_ONE,
+    FLAG_ROSE_HALL_CLEAR,
+    FLAG_ROSE_HALL_TWO,
+    FLAG_ROSE_AGNES,
+    FLAG_ROSE_FINALE_CLEAR,
+    FLAG_ROSE_REPORTED,
     FLAG_COUNT
 };
 
@@ -340,6 +360,14 @@ constexpr FLAG enemy_defeated_flag_at(unsigned index) {
         return FLAG_FAMILIAR_CLEAR;
     if(index >= ENEMY_WILD_FIRST && index < ENEMY_DEFEAT_CAPACITY)
         return (FLAG)(FLAG_WILD_FIRST + index - ENEMY_WILD_FIRST);
+    if(index == ROSE_FIELD_SPAWN)
+        return FLAG_ROSE_FIELD_CLEAR;
+    if(index == ROSE_BRIDGE_SPAWN)
+        return FLAG_ROSE_BRIDGE_CLEAR;
+    if(index == ROSE_HALL_SPAWN)
+        return FLAG_ROSE_HALL_CLEAR;
+    if(index == ROSE_FINALE_SPAWN)
+        return FLAG_ROSE_FINALE_CLEAR;
     return FLAG_COUNT;
 }
 

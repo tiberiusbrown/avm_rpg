@@ -74,8 +74,11 @@ RPG_NOINLINE void circle() {
 }
 
 RPG_NOINLINE void visit() {
-    if(familiar_malrec_talk())
+    if(familiar_malrec_talk()) {
+        if(game.get_flag(FLAG_FAMILIAR_REPORTED))
+            rose_rumor(NPC_HOODED_FIGURE);
         return;
+    }
     if(game.get_flag(FLAG_ABBEY_CUSTODY))
         dialog::madness::chores();
     else

@@ -169,6 +169,17 @@ enum DEBUG_START_POINT : uint8_t {
     DEBUG_START_FAMILIAR_KEEP,  // At the bars of the keep's cell, with Malrec in it.
     DEBUG_START_FAMILIAR_NEST,  // Before Eliza's bedroom, with the rat loose and the quest taken.
     DEBUG_START_FAMILIAR_HOME,  // Facing Eliza, the rat and its two beaten and asleep in her plant.
+    // The Vanishing Act, in story order. The quest waits for nothing, but these starts come
+    // after the giant's fall, with the veteran party. Each start has everything that
+    // happened before it, and the party of the three quests above.
+    DEBUG_START_ROSE_DOOR,   // At the weaver's door, with nobody asked: press A to break it in.
+    DEBUG_START_ROSE_FIELD,  // West of the western field, with the silk rose.
+    DEBUG_START_OLD_FOLD,    // Just inside the cellar of the old fold.
+    DEBUG_START_ROSE_RIVER,  // West of the river's islets.
+    DEBUG_START_ROSE_BRIDGE, // South of the scarecrow by the abbey bridge, its guard about.
+    DEBUG_START_HALL_OF_CABINETS, // Just inside the Hall of Cabinets.
+    DEBUG_START_ROSE_HALL_TWO,    // Past the creature, before the hall's second board.
+    DEBUG_START_ROSE_GREEN,       // North of the old fair green, where the town is gathered.
     // Points in Trouble Close to Home and The Missing Watchman, in story order: each start has
     // everything that happened before it.
     DEBUG_START_TROUBLE_OFFER,    // Facing Bram on the bridge, with the rat dealt with.
@@ -210,12 +221,12 @@ enum DEBUG_START_POINT : uint8_t {
     // Alden, beside a band of four creatures on the river's south bank, and the battle with them
     // about to start.
     DEBUG_START_SCARECROWS_COAT, // Alden has 2 HP, so that the first blow knocks him down.
-    DEBUG_START_TRICKSTERS_HAT,
+    DEBUG_START_SHOWMANS_HAT,
     DEBUG_START_POACHERS_CLOAK,
 };
 
 // Where the debug package starts, or DEBUG_START_NONE for the normal title flow.
-inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_MOON_ROAD;
+inline constexpr DEBUG_START_POINT DEBUG_START = DEBUG_START_ROSE_GREEN;
 
 // Each of these starts a new game just inside the entrance of its area, as the player would arrive
 // there. The caller then prepares and reveals the world, as after a load.

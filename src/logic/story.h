@@ -93,6 +93,22 @@ bool familiar_malrec_talk();
 bool familiar_eliza_talk();
 void familiar_escape_played();
 void familiar_victory();
+// The Vanishing Act (quests/vanishing_act.h). A person, or the Town Hall's notice (NPC_NONE), has
+// a word about the weaver, if there is one to say. The rest are the things on the showman's trail,
+// the fights won along it, and the scenes that end in words.
+void rose_rumor(NPC_ID id);
+void rose_door();
+void rose_house_played();
+void rose_stool();
+void rose_fold_poster();
+void rose_act_played();
+void rose_river_note();
+void rose_bridge_figure();
+void rose_bridge_won();
+void rose_finale_won();
+void rose_after_played();
+void rose_agnes_talk();
+void rose_pettifer_talk();
 // Rolls a boulder one tile away from the traveler, if the gate or the cave's niche has room.
 void story_push_boulder(NPC_ID id);
 // A reward has just been handed over in a conversation: the dialog closes and the waiting quest
@@ -117,6 +133,22 @@ inline bool moon_wolves_waiting() {
 
 inline bool moon_hall_open() {
     return game.get_flag(FLAG_MOON_REPORTED);
+}
+
+// The traveler carries the silk rose, which the showman's painted doors and practice hats answer
+// to.
+inline bool rose_carried() {
+    return game.get_flag(FLAG_ROSE_HOUSE);
+}
+
+// The traveler has read all that Pettifer wrote on the way to the bridge, where a guard waits.
+inline bool rose_trail_read() {
+    return game.get_flag(FLAG_ROSE_FIELD_CLEAR) && game.get_flag(FLAG_ROSE_FOLD) &&
+           game.get_flag(FLAG_ROSE_RIVER);
+}
+
+inline bool rose_settled() {
+    return game.get_flag(FLAG_ROSE_REPORTED);
 }
 
 // Jory's cell is open and Jory has not yet had their say.

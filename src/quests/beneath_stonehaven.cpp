@@ -44,6 +44,7 @@ RPG_NOINLINE void stonehaven_iven() {
         dialog::beneath_stonehaven::greeting();
     } else if(game.get_flag(FLAG_SEAL_MAP)) {
         dialog::beneath_stonehaven::returned();
+        rose_rumor(NPC_IVEN);
     } else if(game.get_flag(FLAG_UNDERCROFT_KEY)) {
         dialog::beneath_stonehaven::waiting();
     } else {

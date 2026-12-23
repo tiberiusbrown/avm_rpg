@@ -845,6 +845,38 @@ static void debug_start_ship(DEBUG_START_POINT point) {
         stand_by(positions::PellStreet, 0, 1, NORTH);
 }
 
+// Each start of The Vanishing Act has one step more behind it, in the order of its flags.
+static void debug_start_rose(DEBUG_START_POINT point) {
+    using namespace positions;
+    static constexpr FLAG PROGMEM LAST[] = {
+        FLAG_ROSE_STARTED, FLAG_ROSE_HOUSE,        FLAG_ROSE_FIELD_CLEAR, FLAG_ROSE_FOLD,
+        FLAG_ROSE_RIVER,   FLAG_ROSE_BRIDGE_CLEAR, FLAG_ROSE_HALL_CLEAR,  FLAG_ROSE_AGNES,
+    };
+    start_after_giant(DEBUG_START_ROSE_DOOR, point, QUEST_VANISHING_ACT, FLAG_ROSE_STARTED,
+                      FLAG_ROSE_STARTED);
+    if(point != DEBUG_START_ROSE_DOOR)
+        for(uint16_t flag = FLAG_ROSE_STARTED; flag <= LAST[point - DEBUG_START_ROSE_DOOR]; ++flag)
+            game.set_flag((FLAG)flag);
+    switch(point) {
+        case DEBUG_START_ROSE_DOOR:
+            return stand_by(WeaverDoor, 0, 1, NORTH);
+        case DEBUG_START_ROSE_FIELD:
+            return stand_by(LoomStool, -6, 0, EAST);
+        case DEBUG_START_OLD_FOLD:
+            return arrive<OldFoldEntrance>();
+        case DEBUG_START_ROSE_RIVER:
+            return stand_by(RiverBoardRegion.origin, -2, 3, EAST);
+        case DEBUG_START_ROSE_BRIDGE:
+            return stand_by(RoseBridgeFigure, 0, 3, NORTH);
+        case DEBUG_START_HALL_OF_CABINETS:
+            return arrive<HallOfCabinetsEntrance>();
+        case DEBUG_START_ROSE_HALL_TWO:
+            return stand_by(HallCreature, 0, 0, NORTH);
+        default:
+            return stand_by(FairGreenStage, 3, -3, SOUTH);
+    }
+}
+
 // The pie is eaten, and Malrec is held at the abbey or in the keep's cell. The quest is taken from
 // the third start on, and the rat is beaten at the last, asleep in Eliza's plant.
 static void debug_start_familiar(DEBUG_START_POINT point) {
@@ -920,8 +952,8 @@ RPG_NOINLINE static void start_midway(DEBUG_START_POINT point) {
         member.perk_ranks = (uint8_t)(2 | 3 << 3);
         // A trial puts its piece on Alden in place of what the start would give.
         if(!i && point >= DEBUG_START_SCARECROWS_COAT) {
-            if(point == DEBUG_START_TRICKSTERS_HAT)
-                wanted.items[SLOT_RELIC] = ITEM_TRICKSTERS_HAT;
+            if(point == DEBUG_START_SHOWMANS_HAT)
+                wanted.items[SLOT_RELIC] = ITEM_SHOWMANS_HAT;
             else
                 wanted.items[SLOT_ARMOR] = point == DEBUG_START_SCARECROWS_COAT
                                                ? ITEM_SCARECROWS_COAT
@@ -949,7 +981,7 @@ RPG_NOINLINE static void start_midway(DEBUG_START_POINT point) {
 
     switch(point) {
         case DEBUG_START_SCARECROWS_COAT:
-        case DEBUG_START_TRICKSTERS_HAT:
+        case DEBUG_START_SHOWMANS_HAT:
         case DEBUG_START_POACHERS_CLOAK:
             stand_by(SouthBankGargoyles, -2, 0, EAST);
             // The fight waits for the first frame of the world, as a touch would.
@@ -1110,6 +1142,16 @@ RPG_NOINLINE void debug_start(DEBUG_START_POINT point) {
         case DEBUG_START_SHIP_SHORE:
         case DEBUG_START_SHIP_REPORT:
             debug_start_ship(point);
+            break;
+        case DEBUG_START_ROSE_DOOR:
+        case DEBUG_START_ROSE_FIELD:
+        case DEBUG_START_OLD_FOLD:
+        case DEBUG_START_ROSE_RIVER:
+        case DEBUG_START_ROSE_BRIDGE:
+        case DEBUG_START_HALL_OF_CABINETS:
+        case DEBUG_START_ROSE_HALL_TWO:
+        case DEBUG_START_ROSE_GREEN:
+            debug_start_rose(point);
             break;
         case DEBUG_START_FAMILIAR_ABBEY:
         case DEBUG_START_FAMILIAR_KEEP:

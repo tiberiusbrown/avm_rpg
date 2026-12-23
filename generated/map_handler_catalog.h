@@ -717,6 +717,13 @@ struct MapOperation_open_chest {
         Handler<POS, STAGE>{}.open_chest();
     }
 };
+struct MapOperation_pettifer_bars {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_pettifer_bars<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.pettifer_bars();
+    }
+};
 struct MapOperation_press_plate {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_press_plate<POS, STAGE>();
@@ -785,6 +792,125 @@ struct MapOperation_ritual_door {
         handler_impl::implemented_ritual_door<POS, STAGE>();
     template <TilePos POS, HandlerStage STAGE> static void run() {
         Handler<POS, STAGE>{}.ritual_door();
+    }
+};
+struct MapOperation_rose_agnes_room {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_agnes_room<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_agnes_room();
+    }
+};
+struct MapOperation_rose_basket {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_basket<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_basket();
+    }
+};
+struct MapOperation_rose_board {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_board<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_board();
+    }
+};
+struct MapOperation_rose_bridge_figure {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_bridge_figure<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_bridge_figure();
+    }
+};
+struct MapOperation_rose_door_wreck {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_door_wreck<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_door_wreck();
+    }
+};
+struct MapOperation_rose_field {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_field<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_field();
+    }
+};
+struct MapOperation_rose_fold_door {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_fold_door<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_fold_door();
+    }
+};
+struct MapOperation_rose_fold_poster {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_fold_poster<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_fold_poster();
+    }
+};
+struct MapOperation_rose_green {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_green<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_green();
+    }
+};
+struct MapOperation_rose_hall_door {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_hall_door<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_hall_door();
+    }
+};
+struct MapOperation_rose_hall_figure {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_hall_figure<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_hall_figure();
+    }
+};
+struct MapOperation_rose_loom {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_loom<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_loom();
+    }
+};
+struct MapOperation_rose_portcullis {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_portcullis<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_portcullis();
+    }
+};
+struct MapOperation_rose_river_note {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_river_note<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_river_note();
+    }
+};
+struct MapOperation_rose_stool {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_stool<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_stool();
+    }
+};
+struct MapOperation_rose_supper {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_supper<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_supper();
+    }
+};
+struct MapOperation_rose_way_out {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_rose_way_out<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.rose_way_out();
     }
 };
 struct MapOperation_royal_chest {
@@ -1018,6 +1144,13 @@ struct MapOperation_watchtower_cot {
         Handler<POS, STAGE>{}.watchtower_cot();
     }
 };
+struct MapOperation_weaver_door {
+    template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
+        handler_impl::implemented_weaver_door<POS, STAGE>();
+    template <TilePos POS, HandlerStage STAGE> static void run() {
+        Handler<POS, STAGE>{}.weaver_door();
+    }
+};
 struct MapOperation_workshop_counter {
     template <TilePos POS, HandlerStage STAGE> static constexpr bool implemented =
         handler_impl::implemented_workshop_counter<POS, STAGE>();
@@ -1067,6 +1200,27 @@ template <> struct MapHandlers<1> {
     MapSite<positions::EastMark, MapOperation_decor_scorch_north_west>,
     MapSite<positions::ElizaDoor, MapOperation_enter_house>,
     MapSite<positions::ElizaSign, MapOperation_show_message>,
+    MapSite<positions::FairGreenRegion.tile_at(0, 0), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(1, 0), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(2, 0), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(3, 0), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(4, 0), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(0, 1), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(1, 1), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(2, 1), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(3, 1), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(4, 1), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(0, 2), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(1, 2), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(2, 2), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(3, 2), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(4, 2), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(0, 3), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(1, 3), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(2, 3), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(3, 3), MapOperation_rose_green>,
+    MapSite<positions::FairGreenRegion.tile_at(4, 3), MapOperation_rose_green>,
+    MapSite<positions::FairGreenSign, MapOperation_show_message>,
     MapSite<positions::FarChest, MapOperation_open_chest>,
     MapSite<positions::FerrymanDoor, MapOperation_show_message>,
     MapSite<positions::FisherDoor, MapOperation_enter_house>,
@@ -1080,6 +1234,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::GranaryDoor, MapOperation_show_message>,
     MapSite<positions::GuestHouseDoor, MapOperation_enter_house>,
     MapSite<positions::GuestHouseSign, MapOperation_show_message>,
+    MapSite<positions::HallOfCabinetsEntrance, MapOperation_rose_hall_door>,
     MapSite<positions::HollowLogEast, MapOperation_take_find>,
     MapSite<positions::HollowLogWest, MapOperation_take_find>,
     MapSite<positions::HutDoor, MapOperation_enter_house>,
@@ -1111,6 +1266,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::LightsOutCaveEntrance, MapOperation_lights_out_cave_entrance>,
     MapSite<positions::LinePost, MapOperation_bridge_work>,
     MapSite<positions::LookoutChest, MapOperation_open_chest>,
+    MapSite<positions::LoomStool, MapOperation_rose_stool>,
     MapSite<positions::MeadowAshEast, MapOperation_meadow_ash>,
     MapSite<positions::MeadowAshEastNE, MapOperation_meadow_ash>,
     MapSite<positions::MeadowAshEastSE, MapOperation_meadow_ash>,
@@ -1144,6 +1300,8 @@ template <> struct MapHandlers<1> {
     MapSite<positions::OakBoots, MapOperation_take_find>,
     MapSite<positions::OakMark, MapOperation_decor_scorch_north_west>,
     MapSite<positions::OakOldCut, MapOperation_oak_cut>,
+    MapSite<positions::OldFoldEntrance, MapOperation_rose_fold_door>,
+    MapSite<positions::OldFoldPoster, MapOperation_show_message>,
     MapSite<positions::OldestGrave, MapOperation_take_find>,
     MapSite<positions::OrchardBlock, MapOperation_take_find>,
     MapSite<positions::OrchardHollow, MapOperation_take_find>,
@@ -1159,8 +1317,173 @@ template <> struct MapHandlers<1> {
     MapSite<positions::QuarryShedChest, MapOperation_open_chest>,
     MapSite<positions::QuarryTools, MapOperation_take_find>,
     MapSite<positions::RefectoryDoor, MapOperation_enter_house>,
+    MapSite<positions::RiverBoardRegion.tile_at(0, 0), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(1, 0), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(2, 0), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(3, 0), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(4, 0), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(5, 0), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(6, 0), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(7, 0), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(8, 0), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(9, 0), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(10, 0), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(11, 0), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(12, 0), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(13, 0), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(14, 0), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(15, 0), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(0, 1), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(1, 1), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(2, 1), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(3, 1), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(4, 1), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(5, 1), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(6, 1), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(7, 1), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(8, 1), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(9, 1), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(10, 1), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(11, 1), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(12, 1), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(13, 1), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(14, 1), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(15, 1), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(0, 2), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(1, 2), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(2, 2), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(3, 2), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(4, 2), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(5, 2), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(6, 2), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(7, 2), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(8, 2), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(9, 2), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(10, 2), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(11, 2), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(12, 2), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(13, 2), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(14, 2), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(15, 2), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(0, 3), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(1, 3), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(2, 3), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(3, 3), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(4, 3), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(5, 3), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(6, 3), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(7, 3), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(8, 3), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(9, 3), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(10, 3), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(11, 3), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(12, 3), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(13, 3), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(14, 3), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(15, 3), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(0, 4), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(1, 4), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(2, 4), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(3, 4), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(4, 4), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(5, 4), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(6, 4), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(7, 4), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(8, 4), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(9, 4), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(10, 4), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(11, 4), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(12, 4), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(13, 4), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(14, 4), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(15, 4), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(0, 5), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(1, 5), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(2, 5), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(3, 5), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(4, 5), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(5, 5), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(6, 5), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(7, 5), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(8, 5), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(9, 5), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(10, 5), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(11, 5), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(12, 5), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(13, 5), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(14, 5), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(15, 5), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(0, 6), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(1, 6), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(2, 6), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(3, 6), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(4, 6), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(5, 6), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(6, 6), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(7, 6), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(8, 6), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(9, 6), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(10, 6), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(11, 6), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(12, 6), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(13, 6), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(14, 6), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(15, 6), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(0, 7), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(1, 7), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(2, 7), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(3, 7), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(4, 7), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(5, 7), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(6, 7), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(7, 7), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(8, 7), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(9, 7), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(10, 7), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(11, 7), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(12, 7), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(13, 7), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(14, 7), MapOperation_rose_board>,
+    MapSite<positions::RiverBoardRegion.tile_at(15, 7), MapOperation_rose_board>,
     MapSite<positions::RiverChest, MapOperation_open_chest>,
+    MapSite<positions::RiverNote, MapOperation_rose_river_note>,
     MapSite<positions::RoadEndSign, MapOperation_bridge_work>,
+    MapSite<positions::RoseBridgeFigure, MapOperation_rose_bridge_figure>,
+    MapSite<positions::RoseFieldRegion.tile_at(0, 0), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(1, 0), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(2, 0), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(3, 0), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(4, 0), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(5, 0), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(6, 0), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(0, 1), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(1, 1), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(2, 1), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(3, 1), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(4, 1), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(5, 1), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(6, 1), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(0, 2), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(1, 2), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(2, 2), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(3, 2), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(4, 2), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(5, 2), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(6, 2), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(0, 3), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(1, 3), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(2, 3), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(3, 3), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(4, 3), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(5, 3), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(6, 3), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(0, 4), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(1, 4), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(2, 4), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(3, 4), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(4, 4), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(5, 4), MapOperation_rose_field>,
+    MapSite<positions::RoseFieldRegion.tile_at(6, 4), MapOperation_rose_field>,
     MapSite<positions::RuinNiche, MapOperation_take_find>,
     MapSite<positions::RuinPillar, MapOperation_show_message>,
     MapSite<positions::RuinStoneRest, MapOperation_stone_rest>,
@@ -1207,7 +1530,7 @@ template <> struct MapHandlers<1> {
     MapSite<positions::VillageForkSign, MapOperation_bridge_work>,
     MapSite<positions::WatchtowerDoor, MapOperation_enter_house>,
     MapSite<positions::WatchtowerSign, MapOperation_show_message>,
-    MapSite<positions::WeaverDoor, MapOperation_show_message>,
+    MapSite<positions::WeaverDoor, MapOperation_weaver_door>,
     MapSite<positions::WidowDoor, MapOperation_show_message>,
     MapSite<positions::Windlass, MapOperation_bridge_work>,
     MapSite<positions::WindlassTop, MapOperation_bridge_work>,
@@ -2239,7 +2562,12 @@ template <> struct MapHandlers<15> {
     MapSite<positions::TollkeeperExit, MapOperation_leave_house>,
     MapSite<positions::TownHallExit, MapOperation_leave_house>,
     MapSite<positions::TownHallNotice, MapOperation_read_town_notice>,
-    MapSite<positions::VeteranExit, MapOperation_leave_house>
+    MapSite<positions::VeteranExit, MapOperation_leave_house>,
+    MapSite<positions::WeaverBasket, MapOperation_rose_basket>,
+    MapSite<positions::WeaverDoorWreck, MapOperation_rose_door_wreck>,
+    MapSite<positions::WeaverExit, MapOperation_leave_house>,
+    MapSite<positions::WeaverLoom, MapOperation_rose_loom>,
+    MapSite<positions::WeaverSupper, MapOperation_rose_supper>
 >;
 };
 template <> struct MapHandlers<16> {
@@ -2383,6 +2711,7 @@ template <> struct MapHandlers<18> {
 template <> struct MapHandlers<19> {
     using type = TypeList<
     MapSite<positions::MalrecBars, MapOperation_malrec_bars>,
+    MapSite<positions::PettiferBars, MapOperation_pettifer_bars>,
     MapSite<positions::UndercroftCase, MapOperation_undercroft_case>,
     MapSite<positions::UndercroftExit, MapOperation_take_passage>,
     MapSite<positions::UndercroftInstructions, MapOperation_show_message>,
@@ -2583,5 +2912,328 @@ template <> struct MapHandlers<23> {
     MapSite<positions::MirrorRoomPlateB, MapOperation_mirror_room_plate>,
     MapSite<positions::MirrorRoomPlateC, MapOperation_mirror_room_plate>,
     MapSite<positions::MirrorRoomSplitter, MapOperation_show_message>
+>;
+};
+template <> struct MapHandlers<24> {
+    using type = TypeList<
+    MapSite<positions::HallAgnes, MapOperation_rose_hall_figure>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(0, 0), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(1, 0), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(2, 0), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(3, 0), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(4, 0), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(5, 0), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(6, 0), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(0, 1), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(1, 1), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(2, 1), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(3, 1), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(4, 1), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(5, 1), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(6, 1), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(0, 2), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(1, 2), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(2, 2), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(3, 2), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(4, 2), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(5, 2), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(6, 2), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(0, 3), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(1, 3), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(2, 3), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(3, 3), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(4, 3), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(5, 3), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallAgnesRoomRegion.tile_at(6, 3), MapOperation_rose_agnes_room>,
+    MapSite<positions::HallBoardOneRegion.tile_at(0, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(1, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(2, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(3, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(4, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(5, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(6, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(7, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(8, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(9, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(0, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(1, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(2, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(3, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(4, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(5, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(6, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(7, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(8, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(9, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(0, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(1, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(2, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(3, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(4, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(5, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(6, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(7, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(8, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(9, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(0, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(1, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(2, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(3, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(4, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(5, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(6, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(7, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(8, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(9, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(0, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(1, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(2, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(3, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(4, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(5, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(6, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(7, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(8, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(9, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(0, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(1, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(2, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(3, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(4, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(5, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(6, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(7, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(8, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardOneRegion.tile_at(9, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(0, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(1, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(2, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(3, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(4, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(5, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(6, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(7, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(8, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(9, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(10, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(11, 0), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(0, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(1, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(2, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(3, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(4, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(5, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(6, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(7, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(8, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(9, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(10, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(11, 1), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(0, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(1, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(2, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(3, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(4, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(5, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(6, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(7, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(8, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(9, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(10, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(11, 2), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(0, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(1, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(2, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(3, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(4, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(5, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(6, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(7, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(8, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(9, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(10, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(11, 3), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(0, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(1, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(2, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(3, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(4, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(5, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(6, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(7, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(8, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(9, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(10, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(11, 4), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(0, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(1, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(2, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(3, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(4, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(5, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(6, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(7, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(8, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(9, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(10, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(11, 5), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(0, 6), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(1, 6), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(2, 6), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(3, 6), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(4, 6), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(5, 6), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(6, 6), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(7, 6), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(8, 6), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(9, 6), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(10, 6), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(11, 6), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(0, 7), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(1, 7), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(2, 7), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(3, 7), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(4, 7), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(5, 7), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(6, 7), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(7, 7), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(8, 7), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(9, 7), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(10, 7), MapOperation_rose_board>,
+    MapSite<positions::HallBoardTwoRegion.tile_at(11, 7), MapOperation_rose_board>,
+    MapSite<positions::HallDoorOne, MapOperation_show_state>,
+    MapSite<positions::HallDoorTwo, MapOperation_show_state>,
+    MapSite<positions::HallNoteEntry, MapOperation_show_message>,
+    MapSite<positions::HallNoteTwo, MapOperation_show_message>,
+    MapSite<positions::HallNoteWagon, MapOperation_show_message>,
+    MapSite<positions::HallOfCabinetsExit, MapOperation_take_passage>,
+    MapSite<positions::HallPlateOne, MapOperation_press_plate>,
+    MapSite<positions::HallPlateTwo, MapOperation_press_plate>,
+    MapSite<positions::HallPortcullis, MapOperation_rose_portcullis>,
+    MapSite<positions::HallWayOut, MapOperation_rose_way_out>
+>;
+};
+template <> struct MapHandlers<25> {
+    using type = TypeList<
+    MapSite<positions::FoldBoardRegion.tile_at(0, 0), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(1, 0), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(2, 0), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(3, 0), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(4, 0), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(5, 0), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(6, 0), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(7, 0), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(8, 0), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(0, 1), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(1, 1), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(2, 1), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(3, 1), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(4, 1), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(5, 1), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(6, 1), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(7, 1), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(8, 1), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(0, 2), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(1, 2), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(2, 2), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(3, 2), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(4, 2), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(5, 2), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(6, 2), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(7, 2), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(8, 2), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(0, 3), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(1, 3), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(2, 3), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(3, 3), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(4, 3), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(5, 3), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(6, 3), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(7, 3), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(8, 3), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(0, 4), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(1, 4), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(2, 4), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(3, 4), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(4, 4), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(5, 4), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(6, 4), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(7, 4), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(8, 4), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(0, 5), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(1, 5), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(2, 5), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(3, 5), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(4, 5), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(5, 5), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(6, 5), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(7, 5), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(8, 5), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(0, 6), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(1, 6), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(2, 6), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(3, 6), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(4, 6), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(5, 6), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(6, 6), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(7, 6), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(8, 6), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(0, 7), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(1, 7), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(2, 7), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(3, 7), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(4, 7), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(5, 7), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(6, 7), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(7, 7), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(8, 7), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(0, 8), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(1, 8), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(2, 8), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(3, 8), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(4, 8), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(5, 8), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(6, 8), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(7, 8), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(8, 8), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(0, 9), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(1, 9), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(2, 9), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(3, 9), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(4, 9), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(5, 9), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(6, 9), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(7, 9), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(8, 9), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(0, 10), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(1, 10), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(2, 10), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(3, 10), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(4, 10), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(5, 10), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(6, 10), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(7, 10), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(8, 10), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(0, 11), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(1, 11), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(2, 11), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(3, 11), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(4, 11), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(5, 11), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(6, 11), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(7, 11), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(8, 11), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(0, 12), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(1, 12), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(2, 12), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(3, 12), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(4, 12), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(5, 12), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(6, 12), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(7, 12), MapOperation_rose_board>,
+    MapSite<positions::FoldBoardRegion.tile_at(8, 12), MapOperation_rose_board>,
+    MapSite<positions::FoldPoster, MapOperation_rose_fold_poster>,
+    MapSite<positions::OldFoldExit, MapOperation_take_passage>,
+    MapSite<positions::OldFoldRules, MapOperation_show_message>
 >;
 };

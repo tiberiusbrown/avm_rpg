@@ -220,6 +220,19 @@ Pieces of a beam of light that mirrors turn. The beam itself is drawn on the
 | `0x7C` | `SPLITTER` | no | Pane of smoked glass that passes the beam on and also turns it. |
 | `0x7D` | `SLIDING_MIRROR` | no | "/" mirror on a sled, which content code places along a rail. |
 
+### The showman's pieces
+
+For the boards of the old fold and the Hall of Cabinets (`docs/game_logic.md` §7.21). A board is a
+region with the handler `rose_board`, whose layout is in `src/logic/trade_board.cpp`, and a test
+compares the two. All of them are solid.
+
+| Hex | Symbol | Passable | Meaning |
+| --- | --- | --- | --- |
+| `0x0E`, `0x0F`, `0x1C` | `HAT_POST_A` to `HAT_POST_C` | no | A practice hat on a post. |
+| `0x5D`, `0x5F`, `0x7F` | `TRADE_SCARECROW_A` to `TRADE_SCARECROW_C` | no | A scarecrow in the hat of the same letter. The game draws them, so paint floor where one starts. |
+| `0x8A`, `0x8B` | `CABINET_ROSE`, `CABINET_STAR` | no | A painted cabinet, with a rose or a star. Neither is a way through. |
+| `0x8C` | `CABINET_HOLLOW` | no | A cabinet with no back. A pushed scarecrow goes through it, and the traveler does not. |
+
 The laser vault is built from these. Its rules and compile-time geometry are in
 `src/logic/laser_vault.h`: the source casts east, and the beam of every mirror arrangement is
 worked out from the markers, which the build rejects if a beam leaves its region, meets a mirror

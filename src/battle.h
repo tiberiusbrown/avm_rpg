@@ -256,7 +256,7 @@ enum BATTLE_ATTACK_CHOICE : uint8_t {
     BATTLE_NORMAL,
     BATTLE_STARTER,
     BATTLE_SIGNATURE,
-    BATTLE_SWAP, // The Trickster's Hat: trade places with the target.
+    BATTLE_SWAP, // The Showman's Hat: trade places with the target.
 };
 
 // Enemy IDs index immutable definitions, independently of the unit's team or artwork.
@@ -290,6 +290,7 @@ enum ENEMY_ID : uint8_t {
     ENEMY_SENTINEL,       // Golem
     ENEMY_WRAITH,         // Ghost
     ENEMY_SEER,           // Floating Eye
+    ENEMY_SHOWMAN,        // Pettifer, who trades places with his creatures when he is hit.
     ENEMY_COUNT
 };
 
@@ -730,7 +731,7 @@ void battle_apply_special(BattleState& state, BattleAction action,
 // Enemies use the highest available special when attacking. The search uses the same choice.
 BATTLE_ATTACK_CHOICE battle_enemy_attack_choice(BattleState const& state, BattleAction action);
 
-// The Trickster's Hat: once in a battle, its wearer trades places with any other living unit,
+// The Showman's Hat: once in a battle, its wearer trades places with any other living unit,
 // friend or foe, as its side's action. The action names the wearer and the cell of the other unit.
 // The dragon's bulk cannot be moved. Nobody pays HP and nothing is engaged. The enemy's search does
 // not offer it to the party, so it never plans for one.

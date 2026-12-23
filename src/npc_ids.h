@@ -90,11 +90,14 @@ enum NPC_ID : uint8_t {
     NPC_GRETA, // The keeper of Stonehaven's inn.
     // The two wolves that hold Dunn at his wagon: static objects, which the traveler cannot pass.
     NPC_MOON_WOLF_NORTH,
-    NPC_MOON_WOLF_SOUTH
+    NPC_MOON_WOLF_SOUTH,
+    // The weaver of Stonehaven and the showman who took her (quests/vanishing_act.h).
+    NPC_AGNES,
+    NPC_PETTIFER
 };
 // One past the last essential identity. Party and quest dialog use this range.
 #ifndef RPG_NPC_ID_LIMIT
-#define RPG_NPC_ID_LIMIT 70
+#define RPG_NPC_ID_LIMIT 72
 #endif
 inline constexpr uint8_t NPC_ID_LIMIT = RPG_NPC_ID_LIMIT;
 

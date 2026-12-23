@@ -63,6 +63,7 @@ void briar_tessa_talk() {
     if(game.get_flag(FLAG_BRIAR_REPORTED)) {
         dialog::briar_queen::thanks();
         after_the_orchard();
+        rose_rumor(NPC_TESSA);
     } else if(game.get_flag(FLAG_BRIAR_CLEAR)) {
         thank_the_traveler();
     } else {
@@ -93,8 +94,10 @@ void briar_lowen_talk() {
             dialog_show(dialog::briar_queen::wolf_fang());
         }
         dialog::briar_queen::horn();
+        rose_rumor(NPC_LOWEN);
     } else if(game.get_flag(FLAG_BRIAR_STARTED)) {
         dialog::briar_queen::rumor_waiting();
+        rose_rumor(NPC_LOWEN);
     } else if(dialog::briar_queen::rumor()) {
         dialog::briar_queen::rumor_accept();
         quest_start(QUEST_BRIAR_QUEEN);

@@ -298,6 +298,12 @@ static CUTSCENE play_due_scene() {
     return scene;
 }
 
+// Agnes is home, and her quest told to its end, so that nobody speaks of her.
+static void weaver_home() {
+    for(uint16_t flag = FLAG_ROSE_STARTED; flag <= FLAG_ROSE_REPORTED; ++flag)
+        game.set_flag((FLAG)flag);
+}
+
 static void look_at(TilePos place);
 
 static void talk(NPC_ID id) {
@@ -685,6 +691,7 @@ static void settled_game() {
     game.set_flag(FLAG_INTRO_SHOWN);
     game.set_flag(FLAG_HOME_STARTED);
     game.set_flag(FLAG_MENU_JOURNAL);
+    weaver_home();
 }
 
 // The player's marker takes the tracked quest's place on the map and on the exploration arrow,
@@ -744,6 +751,8 @@ static void houses() {
     game.set_flag(FLAG_MOON_REPORTED);
     game.set_flag(FLAG_GIANT_DEFEATED);
     game.set_flag(FLAG_HOUR_STARTED);
+    game.set_flag(FLAG_ROSE_STARTED);
+    game.set_flag(FLAG_ROSE_HOUSE);
     for(auto const& link : handler_impl::HOUSE_LINKS) {
         stand({link.door.area, link.door.x, (uint8_t)(link.door.y + 1)}, NORTH);
         frame();
@@ -1033,7 +1042,7 @@ static void wilderness_encounters() {
 static void wilderness() {
     using namespace positions;
     constexpr unsigned first = ENEMY_WILD_FIRST, count = ENEMY_DEFEAT_WILD_COUNT;
-    static_assert(SEAL_SLIME_SPAWN == first + count && ENEMY_SPAWN_COUNT == SEAL_SLIME_SPAWN + 1);
+    static_assert(SEAL_SLIME_SPAWN == first + count && ENEMY_SPAWN_COUNT == ENEMY_SPAWN_CAPACITY);
     static_assert(enemy_defeated_flag_at(first) == FLAG_WILD_FIRST &&
                   enemy_defeated_flag_at(first + count - 1) == FLAG_FORD_FLOAT - 1);
     constexpr FLAG toll_beaten = enemy_defeated_flag_at(first);
@@ -4027,7 +4036,8 @@ static void veteran_party_starts() {
          DEBUG_START_COLD_IRON_OFFER, DEBUG_START_READER_ODILE, DEBUG_START_RUBBINGS_OFFER,
          DEBUG_START_FORD_OFFER, DEBUG_START_BRIAR_OFFER, DEBUG_START_BELL_OFFER,
          DEBUG_START_CHAINS_OFFER, DEBUG_START_ISOLDE_OFFER, DEBUG_START_FALLEN_EDDA,
-         DEBUG_START_KNIGHT_OFFER, DEBUG_START_HOUR_BAKERY, DEBUG_START_SHIP_OFFER}) {
+         DEBUG_START_KNIGHT_OFFER, DEBUG_START_HOUR_BAKERY, DEBUG_START_SHIP_OFFER,
+         DEBUG_START_ROSE_DOOR, DEBUG_START_ROSE_GREEN}) {
         game_new();
         debug_start(point);
         CHECK(game.party.count == 2 && save_valid() && companion_records_valid());
@@ -4177,7 +4187,7 @@ static void item_trial_starts() {
 
     Trial const TRIALS[] = {
         {DEBUG_START_SCARECROWS_COAT, SLOT_ARMOR, ITEM_SCARECROWS_COAT},
-        {DEBUG_START_TRICKSTERS_HAT, SLOT_RELIC, ITEM_TRICKSTERS_HAT},
+        {DEBUG_START_SHOWMANS_HAT, SLOT_RELIC, ITEM_SHOWMANS_HAT},
         {DEBUG_START_POACHERS_CLOAK, SLOT_ARMOR, ITEM_POACHERS_CLOAK},
     };
     for(Trial const& trial : TRIALS) {
@@ -4215,11 +4225,282 @@ static void begin_after_the_giant(DEBUG_START_POINT point, uint8_t area) {
     story_stub_reset(BATTLE_VICTORY);
     game_new();
     debug_start(point);
+    weaver_home();
+    quest_restore();
     update_visible_world(0, false);
     frame();
     CHECK(save_valid() && game.area == area && game.get_flag(FLAG_GIANT_DEFEATED));
     CHECK(game.party.count == 2 && companion_records_valid());
     line_count = 0;
+}
+
+// A start of The Vanishing Act, in its place and with a save that holds.
+static void begin_rose(DEBUG_START_POINT point, uint8_t area) {
+    story_stub_reset(BATTLE_VICTORY);
+    game_new();
+    debug_start(point);
+    update_visible_world(0, false);
+    frame();
+    CHECK(save_valid() && game.area == area && player_terrain_clear(game.player.x, game.player.y));
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && !encounter_pending());
+    line_count = 0;
+}
+
+// Plays the fight that a scene leads to, and checks which it is.
+static void rose_fight(BattleEncounter const* encounter) {
+    unsigned const fought = story_stub_battles(), logged = story_stub_count();
+    CHECK(encounter_pending());
+    update_visible_world(0, false);
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
+    CHECK(encounter_run() == PLAY_CONTINUE && story_stub_battles() == fought + 1);
+    CHECK(story_stub_event(logged).encounter == encounter && !encounter_pending());
+}
+
+// The Vanishing Act: many ways to hear of it, places that stand shut until the silk rose is found,
+// a trail whose middle two steps come in either order, and a showman beaten before the whole town.
+static void vanishing_act() {
+    using namespace positions;
+    namespace words = dialog::vanishing_act;
+    static_assert(enemy_defeated_flag_at(ROSE_FIELD_SPAWN) == FLAG_ROSE_FIELD_CLEAR &&
+                  enemy_defeated_flag_at(ROSE_BRIDGE_SPAWN) == FLAG_ROSE_BRIDGE_CLEAR &&
+                  enemy_defeated_flag_at(ROSE_HALL_SPAWN) == FLAG_ROSE_HALL_CLEAR &&
+                  enemy_defeated_flag_at(ROSE_FINALE_SPAWN) == FLAG_ROSE_FINALE_CLEAR);
+    TilePos marker{};
+
+    // In a new game the showman's places stand shut, and the village keeps its news of the weaver
+    // until the bridge is open. Nothing else waits on the story.
+    story_stub_reset(BATTLE_VICTORY);
+    game_new();
+    line_count = 0;
+    for(NPC_ID id : {NPC_MAREN, NPC_ELIZA})
+        rose_rumor(id);
+    CHECK(!line_count && quest_status(QUEST_VANISHING_ACT) == QUEST_NOT_STARTED);
+    game.set_flag(FLAG_TROUBLE_REPORTED);
+    rose_rumor(NPC_MAREN);
+    CHECK(spoke(words::maren) && game.get_flag(FLAG_ROSE_STARTED));
+    line_count = 0;
+    rose_rumor(NPC_MAREN);
+    rose_rumor(NPC_ELIZA);
+    CHECK(!line_count);
+
+    // Long before the giant, the trail can be found and followed to its end.
+    story_stub_reset(BATTLE_VICTORY);
+    game_new();
+    debug_start(DEBUG_START_BELL_OFFER);
+    CHECK(!game.get_flag(FLAG_GIANT_DEFEATED) && save_valid());
+    look_at(OldFoldEntrance);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::fold_door()) && game.area == AREA_OUTDOOR);
+    CHECK(cached_tile(OldFoldEntrance) == TILE_CELLAR_HATCH);
+    look_at(HallOfCabinetsEntrance);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::hall_shut()));
+    stand(beside(LoomStool, 0, 1), NORTH);
+    quiet_frames(3);
+    CHECK(cached_tile(LoomStool) == TILE_LOOM_STOOL && story_cutscene_due() == CUTSCENE_NONE);
+    CHECK(quest_status(QUEST_VANISHING_ACT) == QUEST_NOT_STARTED);
+    look_at(WeaverDoor);
+    take_notices();
+    CHECK(spoke(words::door) && game.area == AREA_STONEHAVEN_INTERIORS);
+    CHECK(play_due_scene() == CUTSCENE_ROSE_HOUSE && save_valid());
+    for(uint16_t flag = FLAG_ROSE_FIELD_CLEAR; flag <= FLAG_ROSE_REPORTED; ++flag)
+        game.set_flag((FLAG)flag);
+    CHECK(save_valid() && !game.get_flag(FLAG_GIANT_DEFEATED));
+
+    // Everyone who knows something starts the quest, and each leads to her door.
+    struct Rumor {
+        NPC_ID id;
+        void (*beat)();
+    };
+
+    static constexpr Rumor RUMORS[] = {
+        {NPC_GRETA, words::greta}, {NPC_DUNN, words::dunn},
+        {NPC_PELL, words::pell},   {NPC_HESPER, words::hesper},
+        {NPC_IVEN, words::iven},   {NPC_ELIZA, words::eliza},
+        {NPC_MAREN, words::maren}, {NPC_SIMEON, words::simeon},
+        {NPC_TESSA, words::tessa}, {NPC_LOWEN, words::lowen},
+        {NPC_PIERS, words::piers}, {NPC_HOODED_FIGURE, words::malrec},
+    };
+    for(Rumor const& rumor : RUMORS) {
+        begin_rose(DEBUG_START_ROSE_DOOR, AREA_OUTDOOR);
+        CHECK(quest_status(QUEST_VANISHING_ACT) == QUEST_NOT_STARTED);
+        rose_rumor(rumor.id);
+        CHECK(spoke(rumor.beat));
+        take_notices();
+        CHECK(quest_status(QUEST_VANISHING_ACT) == QUEST_ACTIVE &&
+              last_started == QUEST_VANISHING_ACT && save_valid());
+        CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == WeaverDoor);
+        // The silence ends when the house has been seen.
+        game.set_flag(FLAG_ROSE_HOUSE);
+        line_count = 0;
+        rose_rumor(rumor.id);
+        CHECK(!line_count);
+    }
+    // So do the notice at Town Hall and the things that Pettifer's trades have left about.
+    begin_rose(DEBUG_START_ROSE_DOOR, AREA_OUTDOOR);
+    rose_rumor(NPC_NONE);
+    CHECK(said(0, NPC_NONE, words::notice()) && game.get_flag(FLAG_ROSE_STARTED));
+    begin_rose(DEBUG_START_ROSE_DOOR, AREA_OUTDOOR);
+    look_at(LoomStool);
+    CHECK(said(0, NPC_NONE, words::stool()) && game.get_flag(FLAG_ROSE_STARTED));
+    CHECK(cached_tile(LoomStool) == TILE_LOOM_STOOL);
+    begin_rose(DEBUG_START_ROSE_DOOR, AREA_OUTDOOR);
+    look_at(RoseBridgeFigure);
+    CHECK(said(0, NPC_NONE, words::bridge_figure_quiet()) && game.get_flag(FLAG_ROSE_STARTED));
+
+    // Hearing of it opens nothing. The field is only a field, and the cabinets stay shut.
+    stand(RoseFieldRegion.tile_at(2, 2));
+    quiet_frames(3);
+    CHECK(!game.get_flag(FLAG_CUTSCENE_PENDING) && story_cutscene_due() == CUTSCENE_NONE);
+    look_at(OldFoldEntrance);
+    CHECK(said(0, NPC_NONE, words::fold_door()) && game.area == AREA_OUTDOOR);
+    look_at(HallOfCabinetsEntrance);
+    CHECK(said(0, NPC_NONE, words::hall_shut()) && game.area == AREA_OUTDOOR);
+    CHECK(!npc_find(enemy_id(ROSE_BRIDGE_SPAWN)));
+
+    // The door, with nobody asked first: broken in, it starts the quest and the scene inside, and
+    // the traveler comes away with the silk rose.
+    begin_rose(DEBUG_START_ROSE_DOOR, AREA_OUTDOOR);
+    game_update(0, BTN_A);
+    take_notices();
+    CHECK(spoke(words::door) && game.area == AREA_STONEHAVEN_INTERIORS);
+    CHECK(game.player_is_in_region(WeaverRoomsRegion) && game.get_flag(FLAG_ROSE_STARTED));
+    CHECK(story_cutscene_due() == CUTSCENE_ROSE_HOUSE && !game.get_flag(FLAG_ROSE_HOUSE));
+    line_count = 0;
+    CHECK(play_due_scene() == CUTSCENE_ROSE_HOUSE && game.get_flag(FLAG_ROSE_HOUSE));
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::silk_rose()) && save_valid());
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
+    look_at(WeaverLoom);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::scarecrow()));
+    look_at(WeaverBasket);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::basket()));
+    CHECK(cached_tile(WeaverDoorWreck) == HOUSE_TILE_DEBRIS);
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == LoomStool);
+
+    // The field: the scene, the wolves, and the bell.
+    begin_rose(DEBUG_START_ROSE_FIELD, AREA_OUTDOOR);
+    CHECK(!strcmp(quest_objective(QUEST_VANISHING_ACT), words::objective_field()));
+    for(unsigned i = 0; i < 16 * TILE && !game.get_flag(FLAG_CUTSCENE_PENDING); ++i)
+        game_update(BTN_RIGHT);
+    CHECK(play_due_scene() == CUTSCENE_ROSE_FIELD);
+    line_count = 0;
+    rose_fight(&BATTLE_ROSE_FIELD);
+    CHECK(!line_count && game.get_flag(FLAG_ROSE_FIELD_CLEAR) && save_valid());
+    quiet_frames(5);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && !line_count);
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == OldFoldEntrance);
+
+    // The rose opens the fold's cabinet, and its poster plays the old act once.
+    stand(beside(OldFoldEntrance, 0, 1), NORTH);
+    frame();
+    CHECK(cached_tile(OldFoldEntrance) == TILE_HOLE_LADDER);
+    for(unsigned i = 0; i < 8 * TILE && game.area == AREA_OUTDOOR; ++i)
+        game_update(BTN_UP);
+    CHECK(game.area == AREA_OLD_FOLD && !scene_allows_saving());
+    look_at(OldFoldRules);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::old_fold_rules()));
+    press_from(beside(FoldPoster, 0, 1), NORTH);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::poster()));
+    line_count = 0;
+    CHECK(play_due_scene() == CUTSCENE_ROSE_ACT && line_count == 1 &&
+          said(0, NPC_NONE, words::poster_back()));
+    CHECK(game.get_flag(FLAG_ROSE_FOLD) && save_valid());
+    press_from(beside(FoldPoster, 0, 1), NORTH);
+    CHECK(line_count == 2 && said(1, NPC_NONE, words::poster_back()) &&
+          !game.get_flag(FLAG_CUTSCENE_PENDING));
+
+    // The islets come after it or before it, and the guard by the bridge after both.
+    for(bool fold_first : {true, false}) {
+        begin_rose(fold_first ? DEBUG_START_ROSE_RIVER : DEBUG_START_OLD_FOLD,
+                   fold_first ? AREA_OUTDOOR : AREA_OLD_FOLD);
+        CHECK(game.get_flag(FLAG_ROSE_FOLD) == fold_first);
+        press_from(beside(RiverNote, -1, 0), EAST);
+        CHECK(said(0, NPC_NONE, words::river_note()) && line_count == 1);
+        CHECK(game.get_flag(FLAG_ROSE_RIVER) && save_valid());
+        CHECK(rose_trail_read() == fold_first);
+        CHECK(quest_map_marker(AREA_OUTDOOR, marker) &&
+              marker == (fold_first ? RoseBridgeGuard : OldFoldEntrance));
+    }
+    begin_rose(DEBUG_START_ROSE_BRIDGE, AREA_OUTDOOR);
+    look_at(RoseBridgeFigure);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::bridge_figure()));
+    CHECK(npc_find(enemy_id(ROSE_BRIDGE_SPAWN)));
+    line_count = 0;
+    encounter_contact(enemy_id(ROSE_BRIDGE_SPAWN));
+    rose_fight(&BATTLE_ROSE_BRIDGE);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::brass_rose()) &&
+          game.get_flag(FLAG_ROSE_BRIDGE_CLEAR) && save_valid());
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == HallOfCabinetsEntrance);
+
+    // The hall opens to the brass rose. The creature holds the way to the second board, and Agnes
+    // waits beyond it.
+    stand(beside(HallOfCabinetsEntrance, 0, 1), NORTH);
+    frame();
+    for(unsigned i = 0; i < 8 * TILE && game.area == AREA_OUTDOOR; ++i)
+        game_update(BTN_UP);
+    CHECK(game.area == AREA_HALL_OF_CABINETS && !scene_allows_saving());
+    game.set_flag(FLAG_ROSE_HALL_ONE);
+    stand(beside(HallCreature, -2, 0));
+    frame();
+    CHECK(cached_tile(HallPortcullis) != DUNGEON_TILE_ARCHWAY);
+    encounter_contact(enemy_id(ROSE_HALL_SPAWN));
+    rose_fight(&BATTLE_ROSE_HALL);
+    stand(beside(HallCreature, -2, 0));
+    frame();
+    CHECK(game.get_flag(FLAG_ROSE_HALL_CLEAR) &&
+          cached_tile(HallPortcullis) == DUNGEON_TILE_ARCHWAY);
+    game.set_flag(FLAG_ROSE_HALL_TWO);
+    look_at(HallWayOut);
+    CHECK(game.area == AREA_HALL_OF_CABINETS);
+    game.clear_flag(FLAG_CUTSCENE_PENDING);
+    stand(beside(HallAgnes, -2, 0), EAST);
+    frame();
+    CHECK(play_due_scene() == CUTSCENE_ROSE_AGNES && game.get_flag(FLAG_ROSE_AGNES) &&
+          save_valid());
+    CHECK(story_cutscene_due() == CUTSCENE_NONE);
+    frame();
+    CHECK(cached_tile(HallAgnes) == DUNGEON_TILE_TRADE_SCARECROW_A);
+    CHECK(cached_tile(HallWayOut) == DUNGEON_TILE_DUNGEON_DOOR_OPEN);
+    stand(beside(HallWayOut, 0, 1), NORTH);
+    for(unsigned i = 0; i < 4 * TILE && game.area == AREA_HALL_OF_CABINETS; ++i)
+        game_update(BTN_UP);
+    CHECK(game.area == AREA_OUTDOOR && !line_count);
+
+    // The green: the scene, the showman's fight, and what follows it at once. The hat is Alden's.
+    begin_rose(DEBUG_START_ROSE_GREEN, AREA_OUTDOOR);
+    CHECK(quest_map_marker(AREA_OUTDOOR, marker) && marker == FairGreenStage);
+    game.clear_flag(equipment_flag(ITEM_SHOWMANS_HAT));
+    stand(beside(FairGreenStage, 0, 1), NORTH);
+    frame();
+    CHECK(play_due_scene() == CUTSCENE_ROSE_FINALE);
+    rose_fight(&BATTLE_ROSE_FINALE);
+    CHECK(game.get_flag(FLAG_ROSE_FINALE_CLEAR) && story_cutscene_due() == CUTSCENE_ROSE_AFTER);
+    // A traveler who loads between the two sees the end when they come back to the green.
+    game.clear_flag(FLAG_CUTSCENE_PENDING);
+    reload();
+    frame();
+    CHECK(story_cutscene_due() == CUTSCENE_ROSE_AFTER);
+    uint16_t const gold = game.gold;
+    line_count = 0;
+    CHECK(play_due_scene() == CUTSCENE_ROSE_AFTER);
+    CHECK(line_count == 1 && said(0, NPC_NONE, words::showmans_hat()));
+    take_notices();
+    CHECK(equipment_owned(ITEM_SHOWMANS_HAT) && game.gold == gold + 60 && save_valid() &&
+          quest_status(QUEST_VANISHING_ACT) == QUEST_COMPLETED &&
+          last_completed == QUEST_VANISHING_ACT && last_experience == 40 && last_gold == 60);
+    update_visible_world(0, false);
+    quiet_frames(10);
+    CHECK(story_cutscene_due() == CUTSCENE_NONE && !line_count);
+
+    // Agnes is at her loom again, on her own stool, and Pettifer is behind bars.
+    stand(beside(AgnesAtLoom, 1, 1));
+    quiet_frames(20);
+    CHECK(npc_find(NPC_AGNES) && cached_tile(WeaverLoom) == HOUSE_TILE_STOOL &&
+          cached_tile(WeaverDoorWreck) != HOUSE_TILE_DEBRIS);
+    talk(NPC_AGNES);
+    CHECK(spoke(words::home, words::home_rose));
+    look_at(LoomStool);
+    CHECK(!line_count);
+    look_at(PettiferBars);
+    CHECK(line_count && npc_find(NPC_PETTIFER));
 }
 
 // The Black Knight: Maud asks in the gate hall, the armor's stand answers a challenge with a scene
@@ -4871,10 +5152,15 @@ static void ghost_ship() {
 static void begin_home(DEBUG_START_POINT point, bool with_party) {
     story_stub_reset(BATTLE_VICTORY);
     game_new();
-    if(with_party)
+    if(with_party) {
         debug_start(point);
-    else
+        weaver_home();
+        quest_restore();
+    } else {
         debug_start_alone(point);
+        weaver_home();
+        quest_restore();
+    }
     update_visible_world(0, false);
     frame();
 }
@@ -6255,6 +6541,7 @@ static void moon_hunt() {
     story_stub_reset(BATTLE_VICTORY);
     game_new();
     debug_start_alone(DEBUG_START_MOON_ROAD);
+    weaver_home();
     update_visible_world(0, false);
     CHECK(save_valid() && game.area == AREA_OUTDOOR && story_cutscene_due() == CUTSCENE_NONE);
     quiet_frames(5);
@@ -6539,6 +6826,7 @@ static void isolde_travels() {
         story_stub_reset(BATTLE_VICTORY);
         game_new();
         debug_start_alone(point);
+        weaver_home();
         update_visible_world(0, false);
         frame();
         CHECK(save_valid() && at_site(NPC_ISOLDE, InnGuestStanding));
@@ -6715,6 +7003,7 @@ static void serpent_of_the_ford() {
         story_stub_reset(BATTLE_VICTORY);
         game_new();
         debug_start_alone(point);
+        weaver_home();
         update_visible_world(0, false);
         frame();
         CHECK(save_valid() && game.area == AREA_OUTDOOR);
@@ -6889,6 +7178,7 @@ static void briar_queen() {
         story_stub_reset(BATTLE_VICTORY);
         game_new();
         debug_start_alone(point);
+        weaver_home();
         update_visible_world(0, false);
         frame();
         CHECK(save_valid() && game.area == AREA_OUTDOOR);
@@ -8446,6 +8736,7 @@ static void fifth_seal() {
     auto begin = [](DEBUG_START_POINT point) {
         story_stub_reset(BATTLE_VICTORY);
         debug_start_alone(point);
+        weaver_home();
         update_visible_world(0, false);
         frame();
         CHECK(player_terrain_clear(game.player.x, game.player.y) && save_valid());
@@ -9500,6 +9791,7 @@ int main() {
     black_knight();
     stolen_hour();
     ghost_ship();
+    vanishing_act();
     wizards_familiar();
     homecoming();
     all_pieces(true);

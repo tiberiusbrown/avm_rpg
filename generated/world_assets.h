@@ -92,9 +92,9 @@ inline constexpr uint8_t ABBEY_INTERIORS_CHUNK_COLUMNS = 15;
 inline constexpr uint8_t ABBEY_INTERIORS_CHUNK_ROWS = 3;
 extern uint8_t const PROGMEM ABBEY_INTERIORS_TILES[];
 extern Area const PROGMEM ABBEY_INTERIORS_AREA;
-inline constexpr uint8_t STONEHAVEN_INTERIORS_WIDTH = 226;
+inline constexpr uint8_t STONEHAVEN_INTERIORS_WIDTH = 240;
 inline constexpr uint8_t STONEHAVEN_INTERIORS_HEIGHT = 16;
-inline constexpr uint8_t STONEHAVEN_INTERIORS_CHUNK_COLUMNS = 29;
+inline constexpr uint8_t STONEHAVEN_INTERIORS_CHUNK_COLUMNS = 30;
 inline constexpr uint8_t STONEHAVEN_INTERIORS_CHUNK_ROWS = 4;
 extern uint8_t const PROGMEM STONEHAVEN_INTERIORS_TILES[];
 extern Area const PROGMEM STONEHAVEN_INTERIORS_AREA;
@@ -146,6 +146,18 @@ inline constexpr uint8_t MIRROR_ROOM_CHUNK_COLUMNS = 2;
 inline constexpr uint8_t MIRROR_ROOM_CHUNK_ROWS = 3;
 extern uint8_t const PROGMEM MIRROR_ROOM_TILES[];
 extern Area const PROGMEM MIRROR_ROOM_AREA;
+inline constexpr uint8_t HALL_OF_CABINETS_WIDTH = 33;
+inline constexpr uint8_t HALL_OF_CABINETS_HEIGHT = 24;
+inline constexpr uint8_t HALL_OF_CABINETS_CHUNK_COLUMNS = 5;
+inline constexpr uint8_t HALL_OF_CABINETS_CHUNK_ROWS = 6;
+extern uint8_t const PROGMEM HALL_OF_CABINETS_TILES[];
+extern Area const PROGMEM HALL_OF_CABINETS_AREA;
+inline constexpr uint8_t OLD_FOLD_WIDTH = 11;
+inline constexpr uint8_t OLD_FOLD_HEIGHT = 19;
+inline constexpr uint8_t OLD_FOLD_CHUNK_COLUMNS = 2;
+inline constexpr uint8_t OLD_FOLD_CHUNK_ROWS = 5;
+extern uint8_t const PROGMEM OLD_FOLD_TILES[];
+extern Area const PROGMEM OLD_FOLD_AREA;
 inline constexpr uint8_t WORLD_MAP_SCALE = 2;
 inline constexpr uint8_t WORLD_MAP_TILE_SIZE = 16;
 struct StaticArea { uint8_t id, width, height, columns, rows; };
@@ -164,7 +176,7 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {12, 46, 26, 6, 7},
     {13, 41, 29, 6, 8},
     {14, 115, 12, 15, 3},
-    {15, 226, 16, 29, 4},
+    {15, 240, 16, 30, 4},
     {16, 30, 13, 4, 4},
     {17, 14, 15, 2, 4},
     {18, 9, 6, 2, 2},
@@ -173,4 +185,6 @@ inline constexpr StaticArea STATIC_AREAS[] = {
     {21, 11, 10, 2, 3},
     {22, 15, 31, 2, 8},
     {23, 16, 12, 2, 3},
+    {24, 33, 24, 5, 6},
+    {25, 11, 19, 2, 5},
 };

@@ -240,6 +240,8 @@ EmptyHandler oak_cut(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler open_chest(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
+EmptyHandler pettifer_bars(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
 EmptyHandler press_plate(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler private_drawing(Tag<POS, STAGE>) { return {}; }
@@ -259,6 +261,40 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler read_town_notice(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler ritual_door(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_agnes_room(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_basket(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_board(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_bridge_figure(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_door_wreck(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_field(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_fold_door(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_fold_poster(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_green(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_hall_door(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_hall_figure(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_loom(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_portcullis(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_river_note(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_stool(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_supper(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler rose_way_out(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler royal_chest(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -325,6 +361,8 @@ template <TilePos POS, HandlerStage STAGE>
 EmptyHandler watch_log(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler watchtower_cot(Tag<POS, STAGE>) { return {}; }
+template <TilePos POS, HandlerStage STAGE>
+EmptyHandler weaver_door(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
 EmptyHandler workshop_counter(Tag<POS, STAGE>) { return {}; }
 template <TilePos POS, HandlerStage STAGE>
@@ -1144,6 +1182,14 @@ void dispatch_open_chest() {
     open_chest(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_pettifer_bars() {
+    return authored_handler<decltype(pettifer_bars(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_pettifer_bars() {
+    pettifer_bars(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_press_plate() {
     return authored_handler<decltype(press_plate(Tag<POS, STAGE>{}))>;
 }
@@ -1222,6 +1268,142 @@ constexpr bool implemented_ritual_door() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_ritual_door() {
     ritual_door(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_agnes_room() {
+    return authored_handler<decltype(rose_agnes_room(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_agnes_room() {
+    rose_agnes_room(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_basket() {
+    return authored_handler<decltype(rose_basket(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_basket() {
+    rose_basket(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_board() {
+    return authored_handler<decltype(rose_board(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_board() {
+    rose_board(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_bridge_figure() {
+    return authored_handler<decltype(rose_bridge_figure(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_bridge_figure() {
+    rose_bridge_figure(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_door_wreck() {
+    return authored_handler<decltype(rose_door_wreck(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_door_wreck() {
+    rose_door_wreck(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_field() {
+    return authored_handler<decltype(rose_field(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_field() {
+    rose_field(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_fold_door() {
+    return authored_handler<decltype(rose_fold_door(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_fold_door() {
+    rose_fold_door(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_fold_poster() {
+    return authored_handler<decltype(rose_fold_poster(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_fold_poster() {
+    rose_fold_poster(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_green() {
+    return authored_handler<decltype(rose_green(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_green() {
+    rose_green(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_hall_door() {
+    return authored_handler<decltype(rose_hall_door(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_hall_door() {
+    rose_hall_door(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_hall_figure() {
+    return authored_handler<decltype(rose_hall_figure(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_hall_figure() {
+    rose_hall_figure(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_loom() {
+    return authored_handler<decltype(rose_loom(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_loom() {
+    rose_loom(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_portcullis() {
+    return authored_handler<decltype(rose_portcullis(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_portcullis() {
+    rose_portcullis(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_river_note() {
+    return authored_handler<decltype(rose_river_note(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_river_note() {
+    rose_river_note(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_stool() {
+    return authored_handler<decltype(rose_stool(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_stool() {
+    rose_stool(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_supper() {
+    return authored_handler<decltype(rose_supper(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_supper() {
+    rose_supper(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_rose_way_out() {
+    return authored_handler<decltype(rose_way_out(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_rose_way_out() {
+    rose_way_out(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_royal_chest() {
@@ -1486,6 +1668,14 @@ constexpr bool implemented_watchtower_cot() {
 template <TilePos POS, HandlerStage STAGE>
 void dispatch_watchtower_cot() {
     watchtower_cot(Tag<POS, STAGE>{});
+}
+template <TilePos POS, HandlerStage STAGE>
+constexpr bool implemented_weaver_door() {
+    return authored_handler<decltype(weaver_door(Tag<POS, STAGE>{}))>;
+}
+template <TilePos POS, HandlerStage STAGE>
+void dispatch_weaver_door() {
+    weaver_door(Tag<POS, STAGE>{});
 }
 template <TilePos POS, HandlerStage STAGE>
 constexpr bool implemented_workshop_counter() {
@@ -1804,6 +1994,9 @@ struct Handler {
     void open_chest() {
         handler_impl::dispatch_open_chest<POS, STAGE>();
     }
+    void pettifer_bars() {
+        handler_impl::dispatch_pettifer_bars<POS, STAGE>();
+    }
     void press_plate() {
         handler_impl::dispatch_press_plate<POS, STAGE>();
     }
@@ -1833,6 +2026,57 @@ struct Handler {
     }
     void ritual_door() {
         handler_impl::dispatch_ritual_door<POS, STAGE>();
+    }
+    void rose_agnes_room() {
+        handler_impl::dispatch_rose_agnes_room<POS, STAGE>();
+    }
+    void rose_basket() {
+        handler_impl::dispatch_rose_basket<POS, STAGE>();
+    }
+    void rose_board() {
+        handler_impl::dispatch_rose_board<POS, STAGE>();
+    }
+    void rose_bridge_figure() {
+        handler_impl::dispatch_rose_bridge_figure<POS, STAGE>();
+    }
+    void rose_door_wreck() {
+        handler_impl::dispatch_rose_door_wreck<POS, STAGE>();
+    }
+    void rose_field() {
+        handler_impl::dispatch_rose_field<POS, STAGE>();
+    }
+    void rose_fold_door() {
+        handler_impl::dispatch_rose_fold_door<POS, STAGE>();
+    }
+    void rose_fold_poster() {
+        handler_impl::dispatch_rose_fold_poster<POS, STAGE>();
+    }
+    void rose_green() {
+        handler_impl::dispatch_rose_green<POS, STAGE>();
+    }
+    void rose_hall_door() {
+        handler_impl::dispatch_rose_hall_door<POS, STAGE>();
+    }
+    void rose_hall_figure() {
+        handler_impl::dispatch_rose_hall_figure<POS, STAGE>();
+    }
+    void rose_loom() {
+        handler_impl::dispatch_rose_loom<POS, STAGE>();
+    }
+    void rose_portcullis() {
+        handler_impl::dispatch_rose_portcullis<POS, STAGE>();
+    }
+    void rose_river_note() {
+        handler_impl::dispatch_rose_river_note<POS, STAGE>();
+    }
+    void rose_stool() {
+        handler_impl::dispatch_rose_stool<POS, STAGE>();
+    }
+    void rose_supper() {
+        handler_impl::dispatch_rose_supper<POS, STAGE>();
+    }
+    void rose_way_out() {
+        handler_impl::dispatch_rose_way_out<POS, STAGE>();
     }
     void royal_chest() {
         handler_impl::dispatch_royal_chest<POS, STAGE>();
@@ -1932,6 +2176,9 @@ struct Handler {
     }
     void watchtower_cot() {
         handler_impl::dispatch_watchtower_cot<POS, STAGE>();
+    }
+    void weaver_door() {
+        handler_impl::dispatch_weaver_door<POS, STAGE>();
     }
     void workshop_counter() {
         handler_impl::dispatch_workshop_counter<POS, STAGE>();

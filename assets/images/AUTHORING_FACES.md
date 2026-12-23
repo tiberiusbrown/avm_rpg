@@ -115,6 +115,8 @@ empty pair between two portraits.
 | 65 `NPC_WILFRID` | Brother Wilfrid | 17 (pair 1) | The same face as Perrin's. Follows actor sprite row 34. |
 | 66 `NPC_MAUD` | Maud | 18 (pair 2) | Female. Nessa's face and long dark curls under a plain steel helmet: a solid dome with a black ridge, and a rim band across the brow. Follows actor sprite row 43. |
 | 67 `NPC_GRETA` | Greta | 14 (pair 1) | Female. Long medium-brown hair under a white kerchief with black dots, as on actor sprite row 14, which Maren also wears. A portrait of the sheet that had no speaker. |
+| 70 `NPC_AGNES` | Agnes | 15 (pair 3) | Female. Long center-parted silver hair and an angular jaw. Follows actor sprite row 15. |
+| 71 `NPC_PETTIFER` | Pettifer | 18 (pair 3) | Male. A tall banded top hat with a wide brim, for the showman. Follows actor sprite row 46. |
 
 The brothers of the abbey wear one habit: a rounded hood with a turned hem around the face and
 a cowl over the shoulders. Their faces are fully lit and look kind and good with neutral
@@ -149,7 +151,7 @@ Coordinates start at zero. Pairs 0–3 use frame columns 0–1, 2–3, 4–5, an
 | 15 | Odile | Long silver waves, long cheeks, folded collar | Long symmetric silver waves, round neckline | Long center-parted silver hair, angular jaw |
 | 16 | Hooded Figure | Nessa | Jory | Monk: long beard, arched brows |
 | 17 | Monk: round face, full cheeks | Monk: young, freckled | Monk: moustache and square beard | Monk: broad face, wide brows |
-| 18 | Tessa | Cuthbert: Wendel's face with eye bags | Maud: Nessa's face under a plain helmet | |
+| 18 | Tessa | Cuthbert: Wendel's face with eye bags | Maud: Nessa's face under a plain helmet | Pettifer: a tall top hat |
 
 ## Art style
 

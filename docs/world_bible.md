@@ -171,10 +171,11 @@ Where the south road ends in the southeast, a market town of about two dozen bui
 its Keep, a gabled hall in a court ringed by crenellated towers and walls. A river runs through the
 east side of the town, crossed by two bridges, and the road comes in from the northwest. Its streets
 are quiet, with a few townspeople about on the road in from the gate, in the market street and along
-the banks of the river. Most doors are shut: a carter's, a chandler's, a granary, a weaver's,
+the banks of the river. Most doors are shut: a carter's, a chandler's, a granary,
 a shepherd's, a widow's house, a boatwright's, a ferryman's, an undertaker's, and the
-carriers' hall. Three more open later: the gatehouse and the baker's once the stone giant is beaten,
-and the clockmaker's once the hour has stopped.
+carriers' hall. Four more open later: the gatehouse and the baker's once the stone giant is beaten,
+the clockmaker's once the hour has stopped, and the weaver's once somebody breaks it in to look for
+her.
 
 Eleven buildings stand open from the start. The inn is the largest of them: Greta keeps it, takes ten
 gold for a night, and lets private rooms off two long halls. Signs at its doors and a signpost on the
@@ -203,6 +204,22 @@ East of the road, past the bridge, a path runs past a hut and a lookout on a cra
 where a ship went down. The crew still guards its last letters. The cook scratched their signals on
 the galley stove in the hut. Two knocks on the mooring stump call for the post. The fog makes the
 crew mistake a carrier for a thief until the fight clears it and the captain can hand over the mail.
+
+Thirty years ago, a showman called Pettifer played the fair green southeast of the town. He put his
+assistant Rosalind in a painted cabinet, and a scarecrow came out in her place. She never came back,
+the town called it murder, and Voss ran him off the green. She had only had enough. She did the
+trick once more, walked to Stonehaven's loom, and took the name Agnes.
+
+The trick was the hat, and it was never a trick. It trades whoever wears it, and anyone they hold,
+with a creature or a thing somewhere else, and nobody chooses what is left standing in their place.
+Pettifer hid practice hats, scarecrows, and painted cabinets about the country: in the wool cellar of
+an old sheepfold northwest of the town, on the islets of the river, and in the Hall of Cabinets, his
+winter quarters, in the nook southeast of the abbey. They answer only to someone who carries a rose
+from his coat. Agnes tore one off when he took her, and left it at her loom for whoever came looking.
+After that she sent him from one wrong place to the next, so that somebody could catch up.
+
+The town has its weaver back and knows her other name. Pettifer is in the cell under the Keep, with
+the spectacles that he was too vain to wear, and Alden has the hat.
 
 ## The marks
 
@@ -270,6 +287,8 @@ seals. In the four copies Alden brings her, a scribe's hand has broken the same 
 | Dara | A neighbor on the west bank of the river, who knows that the Town Hall has put up a notice. Sends a stranger to Edda. When the armor has been answered, she takes the gate hall from Maud. |
 | Corin | A clockmaker and a neighbor on the east bank, who has seen a drawing of the like in the Archive. Sends a stranger to Edda. Has dealt with a time imp before and knows how to spot a clock hiding a stolen hour. |
 | Maud | The newest guard of the gatehouse, who shows a traveler a shield that a challenger split in two and, once the armor is answered, thanks them with the guard's crest and offers to come along. |
+| Agnes | The weaver of Stonehaven, who has kept to her loom for twenty-nine years and sends her cloth all over the country. Every piece carries a rose. She was Rosalind, the assistant in Pettifer's act, who quit by doing the trick once more and walking away. She is dry, patient, and unimpressed. |
+| Pettifer | A showman whose hat trades its wearer, and anyone he holds, with a creature or a thing somewhere else. Stonehaven drove him out thirty years ago for the murder of an assistant who had only left him. He took the weaver to make her say where Rosalind was, too vain to wear the spectacles that would have told him. He is in the cell under the Keep. |
 | Greta | Keeps Stonehaven's inn. Asks a traveler to wipe their boots, and keeps the fire lit whether or not they stay. |
 | Edda | The archivist of Stonehaven, quiet and exact, who keeps the damaged Register of Wards in the Archive. She needs to see exactly how the marks were drawn, so she gives Alden paper and charcoal to copy four of them. Laid against her register, the copies show the same ring broken at the same stroke in each, in a scribe's hand. She sends Alden to the abbey library. |
 | Ulf | The smith of Stonehaven, curt and sparing, who works a forge in his fireplace behind a counter. His iron comes out soft against what crawls up out of the ground, and he asks Alden for cold iron ore, which comes from deep seams that never saw the sun and which the miners of the old quarry set aside. He forges Alden a fang of it, and holds that it is better with someone heading into trouble than hanging on his wall. |

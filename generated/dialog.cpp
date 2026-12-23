@@ -3396,6 +3396,184 @@ void tracks() {
 
 } // namespace trouble_close_to_home
 
+namespace vanishing_act {
+
+void greta() {
+    ::dialog_show(NPC_GRETA, F("Agnes, the weaver, comes in for stew every night. Twice now I've "
+                               "carried it to her door, and she hasn't answered."));
+}
+
+void dunn() {
+    ::dialog_show(NPC_DUNN, F("Funny thing. A man in a tall hat gave me a gold piece to point "
+                              "out the weaver's door. A whole gold piece! I'd have done it for "
+                              "six coppers."));
+    ::dialog_show(NPC_DUNN, F("Nobody's seen her since. I don't feel good about that gold piece."));
+}
+
+void pell() {
+    ::dialog_show(NPC_PELL, F("The weaver's post is piling up at the gate. One of the letters "
+                              "has no name on it, only a rose in chalk."));
+}
+
+void hesper() {
+    ::dialog_show(NPC_HESPER, F("Agnes hasn't come for her bread. Three loaves! I've never known "
+                                "a weaver to let a loaf go stale."));
+}
+
+void iven() {
+    ::dialog_show(NPC_IVEN, F("The weaver signs for her lamp oil every week. This week there's "
+                              "no signature. In eleven years, there has always been a signature."));
+}
+
+void eliza() {
+    ::dialog_show(NPC_ELIZA, F("I ordered a new tablecloth from the weaver in Stonehaven, after "
+                               "the rat. It's never come. Look, she sent a corner to show me. "
+                               "Isn't the rose lovely?"));
+}
+
+void maren() {
+    ::dialog_show(NPC_MAREN, F("My cloth from Stonehaven is late. Agnes is never late. She once "
+                               "sent a bolt through a flood."));
+}
+
+void simeon() {
+    ::dialog_show(NPC_SIMEON, F("The weaver promised us an altar cloth by the new moon. I've "
+                                "written twice. I hope she's well."));
+}
+
+void tessa() {
+    ::dialog_show(NPC_TESSA, F("I sent to Stonehaven for ribbons, for the orchard gate. The "
+                               "weaver hasn't answered. She always answers."));
+}
+
+void lowen() {
+    ::dialog_show(NPC_LOWEN, F("I left a fleece on the weaver's step four days ago. It's still "
+                               "there. Nobody leaves a good fleece in the rain."));
+}
+
+void piers() {
+    ::dialog_show(NPC_PIERS, F("I count things, waiting here. On Monday there was a scarecrow by "
+                               "the abbey bridge. On Tuesday, the same scarecrow stood out in a "
+                               "field."));
+    ::dialog_show(NPC_PIERS, F("And now they say the weaver's missing. I don't like it when "
+                               "things move and people don't."));
+}
+
+void voss() {
+    ::dialog_show(NPC_VOSS, F("Agnes? Quiet woman. She came to town a year after that business "
+                              "with the showman."));
+    ::dialog_show(NPC_VOSS, F("He put his girl in a cabinet, and she never came out. We ran him "
+                              "off with torches. Thirty years ago, that was."));
+}
+
+void malrec() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("I can smell trade magic from down here. Someone is "
+                                       "swapping people for furniture. Such sloppy work."));
+}
+
+void door() {
+    ::dialog_show(NPC_ALDEN, F("Agnes?"));
+}
+
+void scene_field() {
+    ::dialog_show(NPC_PETTIFER, F("Not here! You said she kept a cottage in this field!"));
+    ::dialog_show(NPC_AGNES, F("I said she might have. It was thirty years ago. Try the old "
+                               "sheepfold."));
+}
+
+void scene_field_seen() {
+    ::dialog_show(NPC_ALDEN, F("Let her go!"));
+    ::dialog_show(NPC_PETTIFER, F("An audience! Forgive me, sir, the show has moved on. Hold "
+                                  "tight, madam!"));
+}
+
+void scene_act_open() {
+    ::dialog_show(NPC_NONE, F("Stonehaven Fair, thirty years ago."));
+    ::dialog_show(NPC_PETTIFER, F("Ladies and gentlemen! Tonight, before your very eyes, the "
+                                  "lovely Rosalind will vanish!"));
+}
+
+void scene_act_empty() {
+    ::dialog_show(NPC_PETTIFER, F("Behold! She's... Rosalind?"));
+}
+
+void scene_act_crowd() {
+    ::dialog_show(NPC_VOSS, F("That's a scarecrow! Where's the girl?"));
+    ::dialog_show(NPC_VOSS, F("He's killed her! Run him out of town!"));
+}
+
+void scene_agnes() {
+    ::dialog_show(NPC_AGNES, F("You're not him. Good. Mind the cabinets, they pinch."));
+    ::dialog_show(NPC_ALDEN, F("I'm taking you home."));
+    ::dialog_show(NPC_AGNES, F("Gladly. All he wants is to know where Rosalind is. The old fool "
+                               "looked me in the eye and didn't see it."));
+}
+
+void scene_agnes_taken() {
+    ::dialog_show(NPC_PETTIFER, F("There you are! No more errands, madam. You'll tell the whole "
+                                  "town, on the old fair green!"));
+    ::dialog_show(NPC_AGNES, F("Oh, of all the people, you old..."));
+}
+
+void scene_finale() {
+    ::dialog_show(NPC_PETTIFER, F("People of Stonehaven! For thirty years you've called me a "
+                                  "murderer!"));
+    ::dialog_show(NPC_PETTIFER, F("This weaver will tell you where Rosalind is!"));
+    ::dialog_show(NPC_VOSS, F("You kidnapped our weaver?"));
+}
+
+void scene_finale_mask() {
+    ::dialog_show(NPC_AGNES, F("She's right here, Pettifer. I've been selling you cloth all week."));
+    ::dialog_show(NPC_PETTIFER, F("Rosalind?"));
+    ::dialog_show(NPC_AGNES, F("You wouldn't hear me when I said I quit. So I did the trade, put "
+                               "your hat down in the grass, and kept walking."));
+}
+
+void scene_finale_turn() {
+    ::dialog_show(NPC_VOSS, F("So you didn't kill her. You only broke into her house and dragged "
+                              "her across the country. The cell's still a cell."));
+    ::dialog_show(NPC_PETTIFER, F("The show is over? Never! Come, my beauties!"));
+}
+
+void scene_after() {
+    ::dialog_show(NPC_PETTIFER, F("My hat! Thirty years, and she was at the market the whole "
+                                  "time."));
+    ::dialog_show(NPC_VOSS, F("You can tell it to the wall. Walk."));
+    ::dialog_show(NPC_AGNES, F("Get some spectacles, Pettifer."));
+}
+
+void scene_after_hat() {
+    ::dialog_show(NPC_ALDEN, F("This is yours, I think."));
+    ::dialog_show(NPC_AGNES, F("Oh, no. I quit once. You keep it, dear. It suits you."));
+}
+
+void home() {
+    ::dialog_show(NPC_AGNES, F("My own loom, my own stool, and nobody asking me to vanish. "
+                               "Greta's bringing stew."));
+}
+
+void home_rose() {
+    ::dialog_show(NPC_AGNES, F("You found the mask, didn't you? I kept it to remind me. The "
+                               "walking away was the best trick I ever did."));
+}
+
+void pettifer_cell() {
+    ::dialog_show(NPC_PETTIFER, F("She was magnificent, you know. Thirty years, and nobody "
+                                  "guessed. Best vanishing act there ever was."));
+}
+
+void pettifer_cell_again() {
+    ::dialog_show(NPC_PETTIFER, F("They've given me spectacles. Did you know the ceiling has a "
+                                  "crack in it? It's hideous."));
+}
+
+void cellmates() {
+    ::dialog_show(NPC_HOODED_FIGURE, F("He rehearses. All night. He bows to the wall."));
+    ::dialog_show(NPC_PETTIFER, F("The wall was a lovely audience!"));
+}
+
+} // namespace vanishing_act
+
 namespace veteran {
 
 void meet() {

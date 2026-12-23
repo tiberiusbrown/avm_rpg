@@ -79,6 +79,7 @@ bool giant_rat_talk(NPC_ID id) {
             dialog::fifth_seal::eliza();
         else
             dialog::giant_rat::grateful();
+        rose_rumor(NPC_ELIZA);
         return true;
     }
     if(!game.get_flag(FLAG_RAT_ACCEPTED)) {

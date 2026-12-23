@@ -93,4 +93,14 @@ bool cutscene_familiar_after();
 // the rest of the spell brings the beaten creatures back around the burned marks outdoors.
 bool cutscene_practice();
 
+// The Vanishing Act (quests/vanishing_act.h): the weaver's house, with a scarecrow at the loom; the
+// showman and the weaver in the western field; his old act, as it was played; the weaver found and
+// lost again; the town on the fair green; and the end of the show.
+bool cutscene_rose_house();
+bool cutscene_rose_field();
+bool cutscene_rose_act();
+bool cutscene_rose_agnes();
+bool cutscene_rose_finale();
+bool cutscene_rose_after();
+
 #endif

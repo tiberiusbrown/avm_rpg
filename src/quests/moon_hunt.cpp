@@ -46,6 +46,7 @@ RPG_NOINLINE static void keep_the_hall() {
         dialog::moon_hunt::unmarked_stop();
     if(!equipment_owned(ITEM_TRAVELERS_BOOTS))
         offer_boots();
+    rose_rumor(NPC_DUNN);
 }
 
 // Dunn asks for help, and a yes starts the scene in which the wolves turn on the traveler. A

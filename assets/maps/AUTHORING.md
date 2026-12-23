@@ -104,6 +104,12 @@ and [AUTHORING_DUNGEON.md](AUTHORING_DUNGEON.md) describe caves and dungeons.
 | `0x6C`, `0x6D`, `0x7C`, `0x7D` | | `TREE_OAK_*` | partly | A great oak, 2x2. See [Landmarks](#landmarks). |
 | `0x5E` | 94 | `STUMP_HORSE` | partly | A carved horse on a stump. The bottom half blocks. |
 | `0x63`, `0x73`, `0x5D` | 99, 115, 93 | `LOG_LEFT`, `LOG_RIGHT`, `STUMP` | partly | A fallen trunk, two cells across, and a stump. |
+| `0x15`, `0x22` | 21, 34 | `HAT_POST_A`, `HAT_POST_B` | no | A practice hat on a post. See [The showman's pieces](#the-showmans-pieces). |
+| `0x25`, `0x30` | 37, 48 | `TRADE_SCARECROW_A`, `TRADE_SCARECROW_B` | no | A scarecrow in the hat of the same letter. |
+| `0x5B`, `0x5C` | 91, 92 | `CELLAR_HATCH`, `ROSE_DOOR` | no | A wooden hatch in the ground, and an arched door with a rose, both shut. |
+| `0x5F` | 95 | `LOOM_STOOL` | partly | A weaver's stool. |
+| `0x70`, `0x72` | 112, 114 | `SHOAL_WEST`, `SHOAL_EAST` | no | A shoal across a current. |
+| `0xAA` | 170 | `SHOW_POSTER` | no | A faded show poster. |
 | `0x93`, `0x97`, `0xA7` | 147, 151, 167 | `BELFRY`, `ROSE_WINDOW`, `ROOF_FINIAL` | no, no, partly | The church pieces. See [The abbey](#the-abbey). |
 | `0xB8`, `0xB9`, `0xC8`, `0xC9` | 184, 185, 200, 201 | `FOUNTAIN_*` | partly | A fountain, 2x2. See [The abbey](#the-abbey). |
 | `0xBB`, `0xBD`, `0xBE` | 187, 189, 190 | `BEEHIVE`, `VEGETABLE_BED`, `GRAVESTONE` | partly, no, partly | Garden and graveyard pieces. See [The abbey](#the-abbey). |
@@ -579,6 +585,19 @@ a `CLIFF_RAMP`, and leave heights without a ramp as scenery.
 - **A fallen trunk** is `LOG_LEFT` and `LOG_RIGHT` side by side. It, `STUMP`, and `STUMP_HORSE` block the bottom
   half of their cells.
 
+## The showman's pieces
+
+Drawn for The Vanishing Act (`docs/game_logic.md` §2.29 and §7.21).
+
+- **A trade board** is a region with the handler `rose_board`, whose layout is in
+  `src/logic/trade_board.cpp`. A test compares the two. Paint plain ground where a scarecrow starts:
+  the game draws the scarecrows. A hat post and its scarecrow have the same letter.
+- **The shoals** are the ends of the shallows that carry a scarecrow across a current. Both are
+  solid, like the water around them.
+- **The showman's dungeons** are entered by a hatch or a door, never by a cabinet, because inside them
+  the traveler does not fit through one. Paint `CELLAR_HATCH` or `ROSE_DOOR`. The game shows
+  `HOLE_LADDER` or `CLIFF_CAVE` in its place when the way is open.
+
 ## The abbey
 
 The abbey's pieces are drawn for the outdoor map, and the fountain, the beehive, the vegetable bed
@@ -958,12 +977,12 @@ Check a cell before you rely on it. A cell with no entry here is solid by defaul
   See [The quarry](#the-quarry).
 - `0x93`, `0x97`, `0xA7`, `0xB8`, `0xB9`, `0xBB`, `0xBD`, `0xBE`, `0xC8` and `0xC9`: the abbey.
   See [The abbey](#the-abbey).
-- **Free cells**, blank and solid: `0x00`, `0x0F`, `0x15`, `0x22`, `0x25`, `0x30`, `0x31`,
-  `0x40`, `0x4D`, `0x5B`, `0x5C`, `0x5F`, `0x70`, `0x72`, `0xAA`, `0xB7`, `0xC7`,
+- **Free cells**, blank and solid: `0x00`, `0x0F`, `0x31`, `0x40`, `0x4D`, `0xB7`, `0xC7`,
   `0xCD`, `0xCF`, `0xD0` to `0xD6` and `0xDF` to `0xFE`. Draw new art there, after checking that no
   existing terrain or [ground decoration](#ground-decorations) serves.
 - `0x18` to `0x1F`, `0x28` to `0x2F` and `0x38` to `0x3F`: water. Solid. See [Water](#water).
-- `0x25`: a blank black cell that is solid. It looks like floor but is not.
+- `0x15`, `0x22`, `0x25`, `0x30`, `0x5B`, `0x5C`, `0x5F`, `0x70`, `0x72` and `0xAA`: the showman's pieces.
+  See [The showman's pieces](#the-showmans-pieces).
 - `0x34` to `0x37`: rocks and boulders. See [Rocks](#rocks).
 - `0x50` to `0x53`: the extra road pieces for paved squares. Walkable.
 - `0x44` to `0x47`, `0x54` to `0x57`, `0x64` to `0x67` and `0x74` to `0x77`: the sixteen

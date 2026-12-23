@@ -32,7 +32,8 @@ constexpr unsigned PLAIN_SPAWNS =
     ENEMY_SPAWN_COUNT < ENEMY_WILD_FIRST ? ENEMY_SPAWN_COUNT : ENEMY_WILD_FIRST;
 constexpr unsigned WILD_WORDS = (ENEMY_DEFEAT_WILD_COUNT + 15) / 16;
 
-bool defeated_respawnable() {
+// Out of line: inside the exploration loop it would add to every battle's stack.
+RPG_NOINLINE bool defeated_respawnable() {
     for(unsigned i = 0; i < PLAIN_SPAWNS; ++i)
         if(AuthoredEnemies::resummoned[i] && game.get_flag(enemy_defeated_flag_at(i)))
             return true;

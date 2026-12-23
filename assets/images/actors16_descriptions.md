@@ -1,6 +1,6 @@
 # actors16 people: physical descriptions
 
-Rows 0-15, 32-37, and 41-43 of `actors16.png` are the people. This file describes each row so that
+Rows 0-15, 32-37, 41-43, 46, and 47 of `actors16.png` are the people. This file describes each row so that
 per-NPC face portraits (`dialog_show(NPC_ID, ...)`) can match the sprite in
 sex, hair colour and style, and head covering. Rows 16-31, 44 (manticore), and 45
 (gargoyle) are creatures and are not covered here, except row 31, the hooded figure,
@@ -63,7 +63,7 @@ south-facing idle frame (column 6).
 | --- | --- | --- | --- | --- | --- |
 | 0 | male | medium brown, short, fringe | none | none | player (`NPC_ALDEN`) |
 | 1 | male | black, short, heavy fringe | none | none | Hamlin (`NPC_HAMLIN`) |
-| 2 | male | white, short | none | thick dark brows | Corwin (`NPC_CORWIN`), Piers (`NPC_PIERS`) |
+| 2 | male | white, short | none | thick dark brows | Corwin (`NPC_CORWIN`), Piers (`NPC_PIERS`), Pettifer (`NPC_PETTIFER`) without his hat |
 | 3 | male | hidden by the hood | white pointed hood | strap or lacing marks | Tobin (`NPC_TOBIN`) |
 | 4 | male | black, short, heavy fringe | none | black eyepatch with strap; pin at the collar | Fenn (`NPC_FENN`), Voss (`NPC_VOSS`) |
 | 5 | male | medium brown, short | white headband | none | Garrick (`NPC_GARRICK`) |
@@ -76,7 +76,7 @@ south-facing idle frame (column 6).
 | 12 | female | black, long | wide-brimmed hat | none | Isolde (`NPC_ISOLDE`) |
 | 13 | female | dark brown, long, ruffled | none | collar and hip marks | Petra (`NPC_PETRA`) |
 | 14 | female | medium brown, long | polka-dot kerchief | dark waist sash | Maren (`NPC_MAREN`), Greta (`NPC_GRETA`) |
-| 15 | female | silver-gray, long, centre parting | none | no brows | Odile (`NPC_ODILE`), Edda (`NPC_EDDA`) |
+| 15 | female | silver-gray, long, centre parting | none | no brows | Odile (`NPC_ODILE`), Edda (`NPC_EDDA`), Agnes (`NPC_AGNES`) |
 | 32 | female | dark brown, long, ruffled | white headband | none | Nessa (`NPC_NESSA`) |
 | 33 | male | medium brown, short | wide-brimmed hat | satchel strap | Jory (`NPC_JORY`) |
 | 34 | male | hidden by the hood | white pointed hood | rope belt with a hanging end | Perrin, Colm, Odo, Hugh, Wilfrid |
@@ -86,6 +86,8 @@ south-facing idle frame (column 6).
 | 41 | female | medium brown, long, centre parting, two braided pigtails | none | pigtails beside the head | Tessa (`NPC_TESSA`) |
 | 42 | male | hidden by the hood | white pointed hood | mantle over the shoulders, a black diagonal strap and bag marks | Cuthbert (`NPC_CUTHBERT`) |
 | 43 | female | dark brown, long, ruffled, below the helmet | plain white helmet over a dark brow line | long hair and a dress, as on row 32 | Maud (`NPC_MAUD`) |
+| 46 | male | white, short, below the hat | tall white top hat with a wide brim | none | Pettifer (`NPC_PETTIFER`) in cutscenes and in battle |
+| 47 | female | long, below the hat | the same top hat | none | Rosalind, in the cutscene of the old act |
 
 ## Rows
 
@@ -381,3 +383,24 @@ Used by Maud (`NPC_MAUD`).
 - **Clothing:** the dress of row 32.
 - **Basis:** row 32 with its hair and headband above pixel row 4 replaced by a solid white dome on
   pixel rows 1-3 of every frame.
+
+### Row 46: the showman's top hat
+
+Used by Pettifer (`NPC_PETTIFER`) in cutscenes and in battle, while he has the hat.
+
+- **Sex:** male.
+- **Hair:** white and short, as on row 2, below the hat.
+- **Head covering:** a tall, plain white top hat whose brim is as wide as the frame allows.
+- **Clothing:** row 2's.
+- **Basis:** row 2 with the hat in place of the top of the head. In his cell, he is row 2.
+
+### Row 47: Rosalind in the hat
+
+Used by the assistant in the cutscene of the old act (`CUTSCENE_ROSE_ACT`). She has no NPC identity
+and does not speak.
+
+- **Sex:** female.
+- **Hair:** long, below the hat.
+- **Head covering:** the top hat of row 46.
+- **Clothing:** row 15's dress, because she is Agnes, thirty years younger.
+- **Basis:** row 15 with the hat of row 46.

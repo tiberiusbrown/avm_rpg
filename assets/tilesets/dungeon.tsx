@@ -116,7 +116,7 @@
   <tile id="14">
     <properties>
       <property name="runtime_id" type="int" value="14" />
-      <property name="symbol" type="string" value="ATLAS_0E" />
+      <property name="symbol" type="string" value="HAT_POST_A" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -124,7 +124,7 @@
   <tile id="15">
     <properties>
       <property name="runtime_id" type="int" value="15" />
-      <property name="symbol" type="string" value="ATLAS_0F" />
+      <property name="symbol" type="string" value="HAT_POST_B" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -229,7 +229,7 @@
   <tile id="28">
     <properties>
       <property name="runtime_id" type="int" value="28" />
-      <property name="symbol" type="string" value="ATLAS_1C" />
+      <property name="symbol" type="string" value="HAT_POST_C" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -761,7 +761,7 @@
   <tile id="93">
     <properties>
       <property name="runtime_id" type="int" value="93" />
-      <property name="symbol" type="string" value="ATLAS_5D" />
+      <property name="symbol" type="string" value="TRADE_SCARECROW_A" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -777,7 +777,7 @@
   <tile id="95">
     <properties>
       <property name="runtime_id" type="int" value="95" />
-      <property name="symbol" type="string" value="ATLAS_5F" />
+      <property name="symbol" type="string" value="TRADE_SCARECROW_B" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1035,7 +1035,7 @@
   <tile id="127">
     <properties>
       <property name="runtime_id" type="int" value="127" />
-      <property name="symbol" type="string" value="ATLAS_7F" />
+      <property name="symbol" type="string" value="TRADE_SCARECROW_C" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1128,7 +1128,7 @@
   <tile id="138">
     <properties>
       <property name="runtime_id" type="int" value="138" />
-      <property name="symbol" type="string" value="ATLAS_8A" />
+      <property name="symbol" type="string" value="CABINET_ROSE" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1136,7 +1136,7 @@
   <tile id="139">
     <properties>
       <property name="runtime_id" type="int" value="139" />
-      <property name="symbol" type="string" value="ATLAS_8B" />
+      <property name="symbol" type="string" value="CABINET_STAR" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
@@ -1144,7 +1144,7 @@
   <tile id="140">
     <properties>
       <property name="runtime_id" type="int" value="140" />
-      <property name="symbol" type="string" value="ATLAS_8C" />
+      <property name="symbol" type="string" value="CABINET_HOLLOW" />
       <property name="collision" type="int" value="65535" />
       <property name="portal" type="bool" value="false" />
     </properties>
